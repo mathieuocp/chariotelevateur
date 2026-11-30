@@ -88,7 +88,8 @@ b.bad, .bad { color: var(--bad); }
 
 #demo-cap { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); width: min(820px, calc(100% - 24px)); background: rgba(10,14,20,.88); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; font-size: 18px; }
 .badge { font-size: 12px; font-weight: 800; text-transform: uppercase; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
-.badge.bad { background: var(--bad); color: #fff; } .badge.good { background: var(--good); color: #0b2a17; }
+.badge.bad { background: var(--bad); color: #fff; }
+.badge.slow { background: #2c3a49; color: var(--accent); animation: blink .8s infinite alternate; } .badge.good { background: var(--good); color: #0b2a17; }
 #demo-text { flex: 1; }
 .demo-btns { display: flex; gap: 6px; }
 body.demo #hud-steps, body.demo #hud-tr, body.demo #touch, body.demo #map-panel { display: none; }

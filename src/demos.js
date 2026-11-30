@@ -112,9 +112,11 @@ export const DEMOS = [
           ctx.fl.attach(p, 2.0);
         },
         cam: { mode: 'follow', offset: [-2, 4.5, -9] },
+        replayCam: { mode: 'fixed', pos: [-12.5, 3.2, -5.5], look: [-17.5, 1.0, -12.5] },
         segments: [
+          { d: 4, intro: true, in: {}, cap: 'Situation : le cariste n\'a PAS attaché sa ceinture et circule avec une charge de 800 kg levée à 2 m.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
           { d: 2.8, in: { throttle: 1 }, cap: 'Charge levée à 2 m, vitesse ≈ 11 km/h, ceinture NON attachée…' },
-          { d: 3.5, in: { throttle: 0.6, steer: 1 }, cap: 'Virage serré sans ralentir : le centre de gravité sort du triangle de stabilité.',
+          { d: 3.0, slow: 0.3, in: { throttle: 0.6, steer: 1 }, cap: 'Virage serré sans ralentir : le centre de gravité sort du triangle de stabilité.',
             every(ctx) {
               if (ctx.fl.tipping && !ctx.state.ejected) {
                 ctx.state.ejected = true;
@@ -124,7 +126,7 @@ export const DEMOS = [
                 ctx.sfx && ctx.sfx.thud(1);
               }
             } },
-          { d: 4, in: {}, cap: 'Sans ceinture, le cariste est éjecté… et le protège-conducteur retombe sur lui.' },
+          { d: 4, in: {}, cap: 'Sans ceinture, le cariste est éjecté… et le protège-conducteur retombe sur lui.', cam: { mode: 'orbit', r: 7, h: 3, speed: 0.2 } },
         ],
       },
       {
@@ -137,7 +139,8 @@ export const DEMOS = [
         },
         cam: { mode: 'follow', offset: [-2, 4.5, -9] },
         segments: [
-          { d: 2.8, in: { speed: 1.6 }, cap: 'Ceinture attachée, charge basse (≈ 15 cm) inclinée vers l\'arrière.' },
+          { d: 3, intro: true, in: {}, cap: 'Même situation, bonnes pratiques : ceinture attachée, charge basse (≈ 15 cm) inclinée vers l\'arrière.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
+          { d: 2.8, in: { speed: 1.6 }, cap: 'Ceinture attachée, charge basse (≈ 15 cm) inclinée vers l\'arrière.', cam: { mode: 'follow', offset: [-2, 4.5, -9] } },
           { d: 1.2, in: { speed: 0.6 }, cap: 'On ralentit AVANT le virage…' },
           { d: 4.5, in: { speed: 0.7, steer: 1 }, cap: '… puis on tourne lentement : le chariot reste stable.' },
         ],
@@ -165,10 +168,12 @@ export const DEMOS = [
           p.scripted = true;
           ctx.state.ped = p;
         },
-        cam: { mode: 'cab' },
+        cam: { mode: 'fixed', pos: [-15, 8, -3.5], look: [-5, 0, 4.5] },
+        replayCam: { mode: 'fixed', pos: [-15.5, 3.5, 9.5], look: [-8, 0.8, 4] },
         segments: [
-          { d: 2.0, in: { throttle: 1 }, cap: 'Le cariste sort de l\'allée à ≈ 11 km/h sans klaxonner…' },
-          { d: 4.0, in: { throttle: 1 }, cap: 'Le palettier chargé cache le piéton qui arrive de côté.',
+          { d: 4.5, intro: true, in: {}, cap: 'Situation : le chariot (à droite) va sortir de l\'allée. Un piéton (à gauche, en orange) arrive derrière le palettier chargé.' },
+          { d: 2.0, in: { throttle: 1 }, cap: 'Vue du cariste : il sort de l\'allée à ≈ 11 km/h sans klaxonner…', cam: { mode: 'cab' } },
+          { d: 4.0, in: { throttle: 1 }, cap: 'Le palettier chargé cache le piéton qui arrive de côté.', slowIf: (ctx) => ctx.fl.x < -3.5,
             every(ctx, dt) {
               const { fl, state } = ctx;
               const p = state.ped;
@@ -178,7 +183,7 @@ export const DEMOS = [
               const speed = Math.min(3.0, Math.max(0.9, (5 - p.z) / t));
               if (fl.x < 1.5) walkTo(p, -10.2, 8, speed, dt);
             } },
-          { d: 4.5, in: { brake: 1 }, cap: 'Collision : le cariste n\'a vu le piéton qu\'au dernier moment.', cam: { mode: 'fixed', pos: [-14, 4, 0], look: [-10, 0.8, 5] } },
+          { id: 'impact', d: 4.5, in: { brake: 1 }, cap: 'Collision : le cariste n\'a vu le piéton qu\'au dernier moment.', cam: { mode: 'fixed', pos: [-14, 4, 0], look: [-10, 0.8, 5] } },
         ],
         onEvent(ctx, type, d) {
           if (type === 'pedestrian_hit' && !ctx.state.hit) {
@@ -186,7 +191,7 @@ export const DEMOS = [
             ctx.world.knockPedestrian(d.ped);
             ctx.fl.frozen = true;
             ctx.sfx && ctx.sfx.thud(1);
-            ctx.jump(2);
+            ctx.jump('impact');
           }
         },
       },
@@ -199,13 +204,14 @@ export const DEMOS = [
           p.scripted = true;
           ctx.state.ped = p;
         },
-        cam: { mode: 'cab' },
+        cam: { mode: 'fixed', pos: [-15, 8, -3.5], look: [-5, 0, 4.5] },
         segments: [
-          { d: 5.5, in: { speed: 1.8 }, cap: 'Approche de l\'intersection à vitesse modérée.' },
+          { d: 3, intro: true, in: {}, cap: 'Même situation : le chariot va sortir de l\'allée, un piéton arrive derrière le palettier.' },
+          { d: 5.5, in: { speed: 1.8 }, cap: 'Approche de l\'intersection à vitesse modérée.', cam: { mode: 'follow', offset: [1.5, 3.5, -7] } },
           { d: 2.5, in: { speed: 0.6 }, cap: 'On ralentit fortement et on klaxonne avant la zone « KLAXON ».',
             at(ctx) { ctx.horn(1.0); },
             every(ctx, dt) { walkTo(ctx.state.ped, -10.2, 3.0, 1.1, dt); } },
-          { d: 4.0, in: { brake: 1 }, cap: 'Le piéton entend le klaxon et s\'arrête : contact visuel, on lui cède le passage.',
+          { d: 4.0, in: { brake: 1 }, cap: 'Le piéton entend le klaxon et s\'arrête : contact visuel, on lui cède le passage.', cam: { mode: 'fixed', pos: [-15.5, 3.5, 9.5], look: [-8, 0.8, 4] },
             every(ctx, dt) { if (ctx.time > 1.2) walkTo(ctx.state.ped, -10.2, 9.5, 1.2, dt); } },
           { d: 3.5, in: { speed: 1.0 }, cap: 'Une fois la voie libre, on repart prudemment.',
             every(ctx, dt) { walkTo(ctx.state.ped, -10.2, 11, 1.2, dt); } },
@@ -234,9 +240,11 @@ export const DEMOS = [
           ctx.state.p = p;
         },
         cam: { mode: 'fixed', pos: [-15, 4, -7.5], look: [-19.5, 1.2, -14.5] },
+        replayCam: { mode: 'fixed', pos: [-16.5, 2.4, -9.5], look: [-18.5, 1.4, -14.5] },
         segments: [
-          { d: 3.0, in: { throttle: 1 }, cap: 'Charge levée à 2,6 m, mât incliné vers l\'avant…' },
-          { d: 3.5, in: { brake: 1 }, cap: 'Freinage brusque : la charge glisse et tombe devant le chariot.',
+          { d: 4, intro: true, in: {}, cap: 'Situation : charge de 600 kg levée à 2,6 m, mât incliné vers l\'avant (charge non retenue par le dosseret).', cam: { mode: 'orbit', r: 8, h: 3.8 } },
+          { d: 3.0, in: { throttle: 1 }, cap: 'Le cariste roule vite avec la charge haute…' },
+          { d: 2.5, slow: 0.3, in: { brake: 1 }, cap: 'Freinage brusque : la charge glisse et tombe devant le chariot.',
             at(ctx) { const p = ctx.fl.detachFall(); fallingLoad(ctx, p, ctx.fl.h); } },
         ],
       },
@@ -250,7 +258,8 @@ export const DEMOS = [
         },
         cam: { mode: 'fixed', pos: [-15, 4, -7.5], look: [-19.5, 1.2, -14.5] },
         segments: [
-          { d: 3.0, in: { speed: 2.0 }, cap: 'Charge basse, mât incliné vers l\'arrière : centre de gravité bas.' },
+          { d: 3, intro: true, in: {}, cap: 'Même charge, bonnes pratiques : charge basse (≈ 15 cm) et mât incliné vers l\'arrière.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
+          { d: 3.0, in: { speed: 2.0 }, cam: { mode: 'fixed', pos: [-15, 4, -7.5], look: [-19.5, 1.2, -14.5] }, cap: 'Charge basse, mât incliné vers l\'arrière : centre de gravité bas.' },
           { d: 3.0, in: { brake: 0.5 }, cap: 'Freinage progressif et anticipé : la charge reste en place.' },
         ],
       },
@@ -276,11 +285,13 @@ export const DEMOS = [
           ctx.fl.ignoreCapacity = true;
         },
         cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] },
+        replayCam: { mode: 'fixed', pos: [-12.5, 2.2, -18], look: [-13, 1, -12] },
         segments: [
+          { d: 4, intro: true, in: {}, cap: 'Situation : palette de 2900 kg sur les fourches ; capacité du chariot : 2000 kg.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
           { d: 2.0, in: {}, cap: 'Palette de 2900 kg ; capacité du chariot : 2000 kg.' },
-          { d: 4.0, in: { lift: 1 }, cap: 'Le cariste lève quand même…',
+          { d: 4.0, in: { lift: 1 }, cap: 'Le cariste lève quand même…', slowIf: (ctx) => ctx.fl.forkY > 0.4,
             every(ctx) { if (ctx.fl.forkY > 0.6 && !ctx.fl.tipping) { ctx.fl.startPitch(); ctx.sfx && ctx.sfx.thud(0.6); } } },
-          { d: 3.5, in: {}, cap: 'Les roues arrière décollent : le chariot bascule vers l\'avant.' },
+          { d: 2.5, slow: 0.35, in: {}, cap: 'Les roues arrière décollent : le chariot bascule vers l\'avant.' },
         ],
       },
       {
@@ -292,7 +303,8 @@ export const DEMOS = [
         },
         cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] },
         segments: [
-          { d: 2.0, in: {}, cap: 'On vérifie la masse de la charge et la plaque de capacité : 900 kg ≤ 2000 kg.' },
+          { d: 3, intro: true, in: {}, cap: 'Bonne pratique : on choisit une charge dans la capacité du chariot.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
+          { d: 2.0, in: {}, cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] }, cap: 'On vérifie la masse de la charge et la plaque de capacité : 900 kg ≤ 2000 kg.' },
           { d: 3.5, in: { lift: 0.6 }, cap: 'Levée progressive, chariot immobile : aucun problème de stabilité.' },
         ],
       },
@@ -317,10 +329,12 @@ export const DEMOS = [
           p.scripted = true;
           ctx.state.ped = p;
         },
-        cam: { mode: 'cab' },
+        cam: { mode: 'fixed', pos: [7, 7, -5], look: [0, 0, -11] },
+        replayCam: { mode: 'fixed', pos: [7, 3, -16], look: [0, 0.6, -11.5] },
         segments: [
-          { d: 1.0, in: {}, cap: 'Le cariste recule… en regardant vers l\'avant.' },
-          { d: 4.0, in: { throttle: -1 }, cap: 'Il ne voit pas le travailleur qui passe derrière le chariot.',
+          { d: 4, intro: true, in: {}, cap: 'Situation : le chariot va reculer. Un travailleur (en orange) va passer derrière lui.' },
+          { d: 1.5, in: {}, cap: 'Vue du cariste : il recule… en regardant vers l\'avant.', cam: { mode: 'cab' } },
+          { d: 4.0, in: { throttle: -1 }, cap: 'Il ne voit pas le travailleur qui passe derrière le chariot.', slowIf: (ctx) => ctx.fl.z < -9.3, cam: { mode: 'fixed', pos: [7, 7, -5], look: [0, 0, -11] },
             every(ctx, dt) {
               const { fl, state } = ctx;
               if (state.hit) return;
@@ -329,7 +343,7 @@ export const DEMOS = [
               const speed = Math.min(3, Math.max(0.9, (0 - state.ped.x) / t));
               walkTo(state.ped, 6, -12.4, speed, dt);
             } },
-          { d: 4.5, in: { brake: 1 }, cap: 'Impact par l\'arrière : le contrepoids pèse plusieurs tonnes.', cam: { mode: 'fixed', pos: [6, 4, -17], look: [0, 0.5, -12] } },
+          { id: 'impact', d: 4.5, in: { brake: 1 }, cap: 'Impact par l\'arrière : le contrepoids pèse plusieurs tonnes.', cam: { mode: 'fixed', pos: [6, 4, -17], look: [0, 0.5, -12] } },
         ],
         onEvent(ctx, type, d) {
           if (type === 'pedestrian_hit' && !ctx.state.hit) {
@@ -337,7 +351,7 @@ export const DEMOS = [
             ctx.world.knockPedestrian(d.ped);
             ctx.fl.frozen = true;
             ctx.sfx && ctx.sfx.thud(1);
-            ctx.jump(2);
+            ctx.jump('impact');
           }
         },
       },
@@ -349,10 +363,11 @@ export const DEMOS = [
           p.scripted = true;
           ctx.state.ped = p;
         },
-        cam: { mode: 'cab', back: true },
+        cam: { mode: 'fixed', pos: [7, 7, -5], look: [0, 0, -11] },
         segments: [
-          { d: 1.0, in: {}, cap: 'Le cariste se retourne et regarde dans le sens du déplacement.' },
-          { d: 2.2, in: { speed: -0.7 }, cap: 'Recul lent ; alarme de recul et point bleu actifs.',
+          { d: 3, intro: true, in: {}, cap: 'Même situation : le chariot va reculer, un travailleur va passer derrière.' },
+          { d: 2.0, in: {}, cap: 'Vue du cariste : il se retourne et regarde dans le sens du déplacement.', cam: { mode: 'cab', back: true } },
+          { d: 2.2, in: { speed: -0.7 }, cap: 'Recul lent ; alarme de recul et point bleu actifs.', cam: { mode: 'fixed', pos: [7, 3, -16], look: [0, 0.6, -11.5] },
             every(ctx, dt) { walkTo(ctx.state.ped, -3, -13.2, 1.1, dt); } },
           { d: 3.5, in: { brake: 1 }, cap: 'Un travailleur approche : arrêt complet, on le laisse passer.',
             every(ctx, dt) { if (ctx.time > 0.8) walkTo(ctx.state.ped, 6, -13.2, 1.4, dt); } },

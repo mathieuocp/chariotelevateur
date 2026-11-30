@@ -123,8 +123,24 @@ class App {
     }
     if (this.mode === 'demo' && this.demoCam) {
       const c = this.demoCam;
+      const k = this.camSnap ? 1 : Math.min(1, dt * 3);
+      if (c.mode === 'cab') this.camSnap = false;
+      if (c.mode === 'orbit') {
+        // balayage lent autour du chariot, toujours du côté intérieur du bâtiment (jamais dans un mur)
+        if (this.orbitBase === undefined) this.orbitBase = Math.atan2(0 - fl.x, -3 - fl.z);
+        const yaw = this.orbitBase + Math.sin(this.demoT * (c.speed ?? 0.3)) * 0.8;
+        const r = c.r || 8;
+        const px = clamp(fl.x + Math.sin(yaw) * r, -29, 29), pz = clamp(fl.z + Math.cos(yaw) * r, -19.3, 13.3);
+        cam.position.lerp(new THREE.Vector3(px, c.h || 4, pz), k);
+        cam.lookAt(fl.x, 1.1, fl.z);
+        cam.fov = 55; cam.updateProjectionMatrix();
+        fl.driver.visible = true;
+        this.camSnap = false;
+        return;
+      }
       if (c.mode === 'fixed') {
-        cam.position.lerp(new THREE.Vector3(...c.pos), Math.min(1, dt * 3));
+        cam.position.lerp(new THREE.Vector3(...c.pos), k);
+        this.camSnap = false;
         cam.lookAt(...c.look);
         cam.fov = 55; cam.updateProjectionMatrix();
         fl.driver.visible = true;
@@ -132,7 +148,8 @@ class App {
       }
       if (c.mode === 'follow') {
         const p = localToWorld(fl.x, fl.z, this.demoHeading, c.offset[0], c.offset[2]);
-        cam.position.lerp(new THREE.Vector3(p.x, c.offset[1], p.z), Math.min(1, dt * 2.5));
+        cam.position.lerp(new THREE.Vector3(p.x, c.offset[1], p.z), this.camSnap ? 1 : Math.min(1, dt * 2.5));
+        this.camSnap = false;
         cam.lookAt(fl.x, 1.2, fl.z);
         cam.fov = 55; cam.updateProjectionMatrix();
         fl.driver.visible = true;
@@ -541,49 +558,82 @@ class App {
     $('#hud').classList.remove('hidden');
     $('#demo-cap').classList.remove('hidden');
     this.safety.active = false;
-    this.startDemoPhase(0);
+    // Chaque mauvaise pratique est jouée deux fois : vitesse normale, puis reprise au ralenti
+    this.demoRuns = [];
+    demo.phases.forEach((ph, i) => {
+      this.demoRuns.push({ i, replay: false });
+      if (ph.kind === 'bad') this.demoRuns.push({ i, replay: true });
+    });
+    this.runIdx = 0;
+    this.startRun(0);
   }
 
-  startDemoPhase(i) {
+  startRun(r) {
+    this.runIdx = r;
+    const run = this.demoRuns[r];
+    this.startDemoPhase(run.i, run.replay);
+  }
+
+  nextRun() {
+    if (this.runIdx + 1 < this.demoRuns.length) this.startRun(this.runIdx + 1);
+    else this.endDemo();
+  }
+
+  startDemoPhase(i, replay = false) {
     const ph = this.demoPhase = this.demo.phases[i];
     this.demoPhaseIdx = i;
+    this.demoReplay = replay;
+    this.demoScale = replay ? 0.4 : 1;
+    this.demoWaitText = null;
     const ctx = this.demoCtx = {
       world: this.world, fl: this.fl, scene: this.scene, sfx: this.sfx, state: {}, time: 0,
-      jump: (k) => { this.segIdx = k; this.segT = 0; this.enterSeg(); },
+      jump: (k) => {
+        this.segIdx = typeof k === 'string' ? ph.segments.findIndex((s) => s.id === k) : k;
+        this.segT = 0; this.enterSeg();
+      },
       horn: (d) => { this.hornUntil = this.demoT + d; },
     };
     this.demoT = 0;
     this.hornUntil = 0;
     ph.setup(ctx);
     this.demoHeading = this.fl.h;
-    this.demoCam = ph.cam;
+    this.demoCam = replay && ph.replayCam ? ph.replayCam : ph.cam;
     this.curYaw = 0;
-    this.camera.position.copy(this.camera.position);
-    if (ph.cam.mode === 'fixed') this.camera.position.set(...ph.cam.pos);
-    if (ph.cam.mode === 'follow') {
-      const p = localToWorld(this.fl.x, this.fl.z, this.fl.h, ph.cam.offset[0], ph.cam.offset[2]);
-      this.camera.position.set(p.x, ph.cam.offset[1], p.z);
-    }
+    this.camSnap = true;
+    this.orbitBase = undefined;
     this.segIdx = 0; this.segT = 0;
     const b = $('#demo-badge');
-    b.textContent = ph.label;
+    b.textContent = replay ? '🔁 Reprise au ralenti' : ph.label;
     b.className = 'badge ' + ph.kind;
     this.enterSeg();
+    this.updateCamera(0.016, false); // caméra en place AVANT tout mouvement
   }
 
   enterSeg() {
-    const seg = this.demoPhase.segments[this.segIdx];
+    const ph = this.demoPhase;
+    while (this.demoReplay && ph.segments[this.segIdx] && ph.segments[this.segIdx].intro) this.segIdx++;
+    const seg = ph.segments[this.segIdx];
     if (!seg) return;
     this.demoCtx.time = 0;
-    if (seg.cam) this.demoCam = seg.cam;
-    $('#demo-text').textContent = seg.cap || '';
+    if (this.demoReplay && ph.replayCam) {
+      if (seg.id === 'impact' && seg.cam) { this.demoCam = seg.cam; this.camSnap = true; }
+    } else if (seg.cam && seg.cam !== this.demoCam) { this.demoCam = seg.cam; this.camSnap = true; }
+    $('#demo-text').textContent = (this.demoReplay ? '🔁 ' : '') + (seg.cap || '');
     if (seg.at) seg.at(this.demoCtx);
   }
 
-  updateDemo(dt) {
+  updateDemo(dtReal) {
     const ph = this.demoPhase;
     if (!ph) return;
     const seg = ph.segments[this.segIdx];
+    let scale = this.demoScale;
+    if (seg && seg.slow) scale = Math.min(scale, seg.slow);
+    if (seg && seg.slowIf && seg.slowIf(this.demoCtx)) scale = Math.min(scale, seg.slowScale || 0.3);
+    if (!seg) scale = 1;
+    const dt = dtReal * scale;
+    const slowEl = $('#demo-slow');
+    slowEl.classList.toggle('hidden', scale > 0.99);
+    if (scale < 0.99) slowEl.textContent = `⏱ Ralenti ×${String(scale).replace('.', ',')}`;
     this.demoT += dt;
     if (seg) {
       const I = seg.in || {};
@@ -604,16 +654,17 @@ class App {
       }
     } else {
       this.segT += dt;
-      if (this.segT > 0.8) this.nextDemoPhase();
+      if (!this.demoWaitText) {
+        const next = this.demoRuns[this.runIdx + 1];
+        this.demoWaitText = !next ? 'Fin de la démonstration.' : next.replay ? 'Revoyons la scène AU RALENTI, sous un autre angle, pour bien observer l\'erreur…' : 'Voyons maintenant la BONNE PRATIQUE…';
+        $('#demo-text').textContent = this.demoWaitText;
+      }
+      if (this.segT > 2.2) this.nextRun();
     }
     this.world.update(dt, this.fl);
     updateDemoFx(this.demoCtx, dt);
   }
 
-  nextDemoPhase() {
-    if (this.demoPhaseIdx + 1 < this.demo.phases.length) this.startDemoPhase(this.demoPhaseIdx + 1);
-    else this.endDemo();
-  }
 
   endDemo() {
     this.mode = 'demo-end';
@@ -800,7 +851,7 @@ class App {
         case 'menu': this.mode = 'menu'; this.resetIdle(); this.showScreen('#menu'); break;
         case 'print': window.print(); break;
         case 'demo-skip':
-          if (this.demoPhaseIdx + 1 < this.demo.phases.length) this.startDemoPhase(this.demoPhaseIdx + 1); else this.endDemo();
+          this.nextRun();
           break;
         case 'demo-quit': this.quitDemo(); break;
         case 'demo-replay': this.startDemo(this.demo); break;
