@@ -68,6 +68,7 @@ export class Forklift {
     this.stability = 0; this.overT = 0;
     this.tipping = false; this.pitching = false; this.roll = 0; this.tipSide = 1;
     this.frozen = false; this.noTip = false; this.ignoreCapacity = false;
+    this.showSpots = false; this.controlsOverride = false; this.lastInput = null;
     this.horn = false; this.lastHorn = -99;
     this.time = 0;
     this.lastCollisionT = -9;
@@ -99,69 +100,145 @@ export class Forklift {
     const black = m(0x111111, { roughness: 0.9 });
     const grey = m(0x7d848c, { metalness: 0.5, roughness: 0.45 });
     const steel = m(0x8a9099, { metalness: 0.7, roughness: 0.35 });
+    // Repérage des pièces (nomenclature / mode « Découvrir le chariot »)
+    this.partObjs = {};
+    const T = (id, o) => { (this.partObjs[id] ||= []).push(o); o.traverse((c) => { c.userData.part = id; }); return o; };
 
     // Châssis
-    body.add(bx(1.12, 0.85, 2.15, yellow, 0, 0.68, -0.85));
-    body.add(bx(1.16, 0.95, 0.6, dark, 0, 0.67, -1.85));          // contrepoids
-    body.add(bx(0.95, 0.28, 0.9, yellow, 0, 1.24, -1.45));        // capot moteur
-    body.add(bx(1.14, 0.1, 0.5, black, 0, 0.3, 0.05));            // pare-chocs avant
+    // caisse principale surélevée + partie basse étroite : les roues arrière restent visibles
+    body.add(T('chassis', bx(1.12, 0.6, 2.15, yellow, 0, 0.805, -0.85)));
+    body.add(T('chassis', bx(0.56, 0.36, 2.15, yellow, 0, 0.33, -0.85)));
+    body.add(T('contrepoids', bx(1.16, 0.62, 0.6, dark, 0, 0.84, -1.85)));
+    body.add(T('contrepoids', bx(0.56, 0.36, 0.6, dark, 0, 0.35, -1.85)));
+    body.add(T('capot', bx(0.95, 0.28, 0.9, yellow, 0, 1.24, -1.45)));
+    body.add(T('chassis', bx(1.14, 0.1, 0.5, black, 0, 0.3, 0.05)));
     // Bonbonne de propane
     const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.8, 16), m(0xe8e8e8, { metalness: 0.6 }));
     tank.rotation.z = Math.PI / 2;
     tank.position.set(0, 1.52, -1.85);
-    body.add(tank);
+    body.add(T('propane', tank));
     // Siège
-    body.add(bx(0.5, 0.12, 0.48, black, 0, 1.18, -0.95));
-    body.add(bx(0.5, 0.55, 0.1, black, 0, 1.48, -1.2));
+    body.add(T('siege', bx(0.5, 0.12, 0.48, black, 0, 1.18, -0.95)));
+    body.add(T('siege', bx(0.5, 0.55, 0.1, black, 0, 1.48, -1.2)));
+    // Ceinture fixée au siège (visible quand le cariste n'est pas affiché)
+    const beltMat = m(0x1b3a6b, { roughness: 0.8 });
+    this.seatBelt = new THREE.Group();
+    this.seatBelt.add(bx(0.03, 0.04, 0.3, beltMat, -0.27, 1.27, -0.95));
+    this.seatBelt.add(bx(0.03, 0.04, 0.3, beltMat, 0.27, 1.27, -0.95));
+    this.beltBuckleL = bx(0.25, 0.035, 0.04, beltMat, -0.14, 1.29, -0.78);
+    this.beltBuckleR = bx(0.25, 0.035, 0.04, beltMat, 0.14, 1.29, -0.78);
+    this.seatBelt.add(this.beltBuckleL, this.beltBuckleR, bx(0.06, 0.05, 0.05, m(0xb0b0b0, { metalness: 0.8 }), 0, 1.29, -0.78));
+    body.add(T('ceinture', this.seatBelt));
+    // Plancher du poste et pédales
+    body.add(bx(0.7, 0.03, 0.45, m(0x1c1c1c, { roughness: 1 }), 0, 1.12, -0.42));
+    this.pedals = {};
+    for (const [id, x, w] of [['pedale-approche', 0.17, 0.09], ['pedale-frein', 0.04, 0.11], ['pedale-acc', -0.13, 0.08]]) { // +x = gauche du cariste
+      const piv = new THREE.Group();
+      piv.position.set(x, 1.13, -0.26);
+      const pad = bx(w, 0.025, 0.17, m(0xa7adb4, { metalness: 0.7, roughness: 0.35 }), 0, 0.06, -0.06);
+      pad.rotation.x = 0.9;
+      piv.add(pad);
+      body.add(T(id, piv));
+      this.pedals[id] = piv;
+    }
     // Tableau de bord + volant
-    body.add(bx(0.85, 0.28, 0.25, dark, 0, 1.23, -0.12));
+    body.add(T('tableau', bx(0.85, 0.28, 0.25, dark, 0, 1.23, -0.12)));
+    const screen = bx(0.16, 0.08, 0.01, new THREE.MeshStandardMaterial({ color: 0x0a2a12, emissive: 0x1e7a3a, emissiveIntensity: 0.6 }), -0.02, 1.36, -0.25);
+    screen.rotation.x = -0.6;
+    body.add(T('tableau', screen));
     const col = bx(0.06, 0.4, 0.06, black, 0, 1.38, -0.32);
     col.rotation.x = -0.5;
-    body.add(col);
+    body.add(T('volant', col));
+    // Inverseur de marche (sur la colonne, à gauche)
+    this.dirLever = new THREE.Group();
+    this.dirLever.position.set(0.05, 1.47, -0.36);
+    const dl = bx(0.16, 0.015, 0.015, black, 0.08, 0, 0);
+    const dlk = new THREE.Mesh(new THREE.SphereGeometry(0.02), m(0x222222));
+    dlk.position.set(0.16, 0, 0);
+    this.dirLever.add(dl, dlk);
+    body.add(T('inverseur', this.dirLever));
+    // Clé de contact
+    this.key = new THREE.Group();
+    this.key.position.set(-0.24, 1.37, -0.24);
+    this.key.add(bx(0.012, 0.05, 0.03, m(0xc9a227, { metalness: 0.8 }), 0, 0.02, 0));
+    this.key.add(bx(0.03, 0.03, 0.01, m(0x222222), 0, 0.055, 0));
+    this.key.rotation.x = -0.6;
+    body.add(T('cle', this.key));
+    // Frein de stationnement (levier à main, à gauche)
+    this.parkLever = new THREE.Group();
+    this.parkLever.position.set(0.36, 1.26, -0.4);
+    this.parkLever.add(bx(0.03, 0.22, 0.03, black, 0, 0.11, 0), bx(0.05, 0.08, 0.05, m(0xc0392b), 0, 0.24, 0));
+    body.add(T('frein-park', this.parkLever));
     const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.02, 8, 24), black);
     wheel.position.set(0, 1.55, -0.42);
     wheel.rotation.x = -1.1;
-    body.add(wheel);
+    body.add(T('volant', wheel));
     this.steeringWheel = wheel;
+    const spinner = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.06, 8), m(0x333333));
+    spinner.position.set(0.15, 0.0, 0.05);
+    spinner.rotation.x = Math.PI / 2;
+    wheel.add(spinner);
+    const horn = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 16), m(0xb01e1e));
+    horn.rotation.x = Math.PI / 2;
+    wheel.add(T('klaxon', horn));
     // Plaque de capacité (visible depuis le siège)
     const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.19), new THREE.MeshBasicMaterial({ map: capacityPlateTexture() }));
-    plate.position.set(0.26, 1.385, -0.2);
+    plate.position.set(0.22, 1.385, -0.2);
     plate.rotation.x = -0.9;
     plate.rotation.y = Math.PI;
     plate.rotation.order = 'YXZ';
-    body.add(plate);
+    body.add(T('plaque', plate));
     // Leviers hydrauliques
-    for (let i = 0; i < 3; i++) {
-      const lev = bx(0.02, 0.18, 0.02, black, 0.32 + i * 0.05, 1.43, -0.3);
-      lev.rotation.x = -0.3;
-      body.add(lev);
+    this.levers = [];
+    ['levier-levee', 'levier-incl', 'levier-aux'].forEach((id, i) => {
+      const piv = new THREE.Group();
+      piv.position.set(-(0.32 + i * 0.05), 1.36, -0.28); // à droite du cariste
+      const lev = bx(0.02, 0.18, 0.02, black, 0, 0.09, 0);
       const knob = new THREE.Mesh(new THREE.SphereGeometry(0.025), m([0xc0392b, 0x2980b9, 0x27ae60][i]));
-      knob.position.set(0.32 + i * 0.05, 1.52, -0.33);
-      body.add(knob);
-    }
+      knob.position.set(0, 0.18, 0);
+      piv.add(lev, knob);
+      piv.rotation.x = -0.3;
+      body.add(T(id, piv));
+      this.levers.push(piv);
+    });
     // Protège-conducteur
     for (const [x, z, h, rx] of [[0.5, -0.05, 1.12, 0.12], [-0.5, -0.05, 1.12, 0.12], [0.5, -1.35, 1.0, 0], [-0.5, -1.35, 1.0, 0]]) {
       const p = bx(0.07, h, 0.07, black, x, 1.1 + h / 2, z);
       p.rotation.x = rx;
-      body.add(p);
+      body.add(T('protege', p));
     }
+    // Marchepied et poignée (côté gauche)
+    body.add(T('marchepied', bx(0.12, 0.03, 0.32, m(0x555555, { metalness: 0.6 }), 0.6, 0.55, -0.55)));
+    const grab = bx(0.03, 0.4, 0.03, m(0x222222), 0.5, 1.75, 0.02);
+    grab.position.x = 0.56;
+    body.add(T('marchepied', grab));
+    // Vérins d'inclinaison (entre châssis et mât)
+    for (const x of [-0.48, 0.48]) {
+      const v = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.55, 10), steel);
+      v.position.set(x, 1.05, 0.12);
+      v.rotation.x = Math.PI / 2 - 0.35;
+      v.castShadow = true;
+      body.add(T('verins-incl', v));
+    }
+    // Alarme de recul
+    body.add(T('alarme', bx(0.12, 0.08, 0.06, m(0x222222), 0, 1.2, -2.17)));
     // Toit protecteur ajouré (cadre + lattes) : on voit au travers vers le haut
-    for (const x of [-0.53, 0.53]) body.add(bx(0.06, 0.07, 1.55, black, x, 2.2, -0.65));
-    for (const z of [0.1, -1.4]) body.add(bx(1.12, 0.07, 0.06, black, 0, 2.2, z));
-    for (let i = 0; i < 7; i++) body.add(bx(1.0, 0.05, 0.035, black, 0, 2.22, -1.25 + i * 0.2));
+    for (const x of [-0.53, 0.53]) body.add(T('protege', bx(0.06, 0.07, 1.55, black, x, 2.2, -0.65)));
+    for (const z of [0.1, -1.4]) body.add(T('protege', bx(1.12, 0.07, 0.06, black, 0, 2.2, z)));
+    for (let i = 0; i < 7; i++) body.add(T('protege', bx(1.0, 0.05, 0.035, black, 0, 2.22, -1.25 + i * 0.2)));
     // Gyrophare
     const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.12, 12), new THREE.MeshStandardMaterial({ color: 0xff8c00, emissive: 0xff6a00, emissiveIntensity: 1 }));
     beacon.position.set(-0.4, 2.31, -1.3);
-    body.add(beacon);
+    body.add(T('gyrophare', beacon));
     this.beacon = beacon;
     // Feux
     for (const x of [-0.45, 0.45]) {
       const l = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.03), new THREE.MeshStandardMaterial({ color: 0xffffee, emissive: 0xffffcc, emissiveIntensity: 0.8 }));
       l.position.set(x, 2.1, 0.1);
-      body.add(l);
+      body.add(T('feux', l));
       const r = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.03), new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xaa0000, emissiveIntensity: 0.6 }));
       r.position.set(x, 1.0, -2.16);
-      body.add(r);
+      body.add(T('feux', r));
     }
     // Roues
     const tireGeoF = new THREE.CylinderGeometry(0.33, 0.33, 0.26, 22);
@@ -172,7 +249,7 @@ export class Forklift {
       w.rotation.z = Math.PI / 2;
       w.position.set(x, 0.33, 0);
       w.castShadow = true;
-      body.add(w);
+      body.add(T('roues-av', w));
       this.frontWheels.push(w);
     }
     this.rearPivots = [];
@@ -183,7 +260,7 @@ export class Forklift {
       w.rotation.z = Math.PI / 2;
       w.castShadow = true;
       piv.add(w);
-      body.add(piv);
+      body.add(T('roues-ar', piv));
       this.rearPivots.push(piv);
     }
 
@@ -196,23 +273,23 @@ export class Forklift {
     for (const x of [-0.38, 0.38]) outer.add(bx(0.06, 2.3, 0.12, grey, x, 1.15, 0));
     outer.add(bx(0.88, 0.08, 0.1, grey, 0, 2.28, 0));
     outer.add(bx(0.88, 0.1, 0.1, grey, 0, 0.1, 0));
-    mast.add(outer);
+    mast.add(T('mat', outer));
     this.midMast = new THREE.Group();
     for (const x of [-0.35, 0.35]) this.midMast.add(bx(0.05, 2.25, 0.1, steel, x, 1.15, 0.03));
     this.midMast.add(bx(0.72, 0.07, 0.08, steel, 0, 2.26, 0.03));
-    mast.add(this.midMast);
+    mast.add(T('mat', this.midMast));
     this.innerMast = new THREE.Group();
     for (const x of [-0.32, 0.32]) this.innerMast.add(bx(0.05, 2.2, 0.08, grey, x, 1.15, 0.06));
     this.innerMast.add(bx(0.58, 0.06, 0.07, grey, 0, 2.24, 0.06));
-    mast.add(this.innerMast);
+    mast.add(T('mat', this.innerMast));
     const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.1, 10), steel);
     cyl.position.set(0, 1.1, -0.04);
-    mast.add(cyl);
+    mast.add(T('verin-levee', cyl));
     // Chaînes (étirées dynamiquement)
     this.chains = [];
     for (const x of [-0.15, 0.15]) {
       const c = bx(0.03, 1, 0.02, black, x, 0, 0.09);
-      mast.add(c);
+      mast.add(T('chaines', c));
       this.chains.push(c);
     }
 
@@ -220,15 +297,15 @@ export class Forklift {
     const carriage = new THREE.Group();
     body.add(carriage);
     this.carriage = carriage;
-    carriage.add(bx(1.0, 0.42, 0.07, dark, 0, 0.3, -0.04));
+    carriage.add(T('tablier', bx(1.0, 0.42, 0.07, dark, 0, 0.3, -0.04)));
     // dosseret d'appui de charge
-    for (let i = 0; i < 4; i++) carriage.add(bx(0.03, 0.7, 0.03, dark, -0.45 + i * 0.3, 0.85, -0.04));
-    carriage.add(bx(1.0, 0.05, 0.05, dark, 0, 1.2, -0.04));
+    for (let i = 0; i < 4; i++) carriage.add(T('dosseret', bx(0.03, 0.7, 0.03, dark, -0.45 + i * 0.3, 0.85, -0.04)));
+    carriage.add(T('dosseret', bx(1.0, 0.05, 0.05, dark, 0, 1.2, -0.04)));
     for (const x of [-SPEC.forkX, SPEC.forkX]) {
-      carriage.add(bx(0.12, 0.62, 0.045, black, x, 0.31, 0.0));
-      carriage.add(bx(0.12, SPEC.forkThick, SPEC.forkLen, black, x, SPEC.forkThick / 2, SPEC.forkLen / 2));
+      carriage.add(T('fourches', bx(0.12, 0.62, 0.045, black, x, 0.31, 0.0)));
+      carriage.add(T('fourches', bx(0.12, SPEC.forkThick, SPEC.forkLen, black, x, SPEC.forkThick / 2, SPEC.forkLen / 2)));
       const tip = bx(0.12, 0.02, 0.08, black, x, 0.012, SPEC.forkLen + 0.03);
-      carriage.add(tip);
+      carriage.add(T('fourches', tip));
     }
 
     // Point bleu de sécurité (« blue spot ») projeté au sol
@@ -236,11 +313,11 @@ export class Forklift {
     this.blueSpotRear = new THREE.Mesh(new THREE.CircleGeometry(0.35, 24), spotMat);
     this.blueSpotRear.rotation.x = -Math.PI / 2;
     this.blueSpotRear.position.set(0, 0.02, -5.0);
-    root.add(this.blueSpotRear);
+    root.add(T('point-bleu', this.blueSpotRear));
     this.blueSpotFront = new THREE.Mesh(new THREE.CircleGeometry(0.35, 24), spotMat);
     this.blueSpotFront.rotation.x = -Math.PI / 2;
     this.blueSpotFront.position.set(0, 0.02, 4.2);
-    root.add(this.blueSpotFront);
+    root.add(T('point-bleu', this.blueSpotFront));
 
     // Cariste (visible en vue extérieure)
     const driver = new THREE.Group();
@@ -300,9 +377,22 @@ export class Forklift {
     for (const w of this.frontWheels) w.rotation.x += 0; // roues : pas de rotation visible nécessaire
     const t = this.time;
     this.beacon.material.emissiveIntensity = this.engineOn ? (Math.sin(t * 12) > 0 ? 1.6 : 0.1) : 0;
-    this.blueSpotRear.visible = this.engineOn && this.v < -0.05;
-    this.blueSpotFront.visible = this.engineOn && this.v > 0.05;
+    this.blueSpotRear.visible = this.showSpots || (this.engineOn && this.v < -0.05);
+    this.blueSpotFront.visible = this.showSpots || (this.engineOn && this.v > 0.05);
     this.beltStrap.visible = this.belt;
+    this.beltBuckleL.position.x = this.belt ? -0.14 : -0.2;
+    this.beltBuckleR.position.x = this.belt ? 0.14 : 0.2;
+    if (this.controlsOverride) return;
+    const inp = this.lastInput || {};
+    const thr = Math.abs(inp.throttle || 0) * (this.engineOn ? 1 : 0);
+    this.pedals['pedale-acc'].rotation.x = -0.35 * thr;
+    this.pedals['pedale-frein'].rotation.x = -0.35 * Math.min(1, inp.brake || 0);
+    this.pedals['pedale-approche'].rotation.x = 0;
+    this.levers[0].rotation.x = -0.3 - 0.35 * (this.lifting || 0);
+    this.levers[1].rotation.x = -0.3 - 0.35 * Math.sign(inp.tilt || 0);
+    this.dirLever.rotation.y = this.v > 0.05 ? -0.35 : this.v < -0.05 ? 0.35 : 0;
+    this.parkLever.rotation.x = this.parkBrake ? -0.5 : 0.3;
+    this.key.rotation.z = this.engineOn ? -1.2 : 0;
   }
 
   // Place directement une palette sur les fourches (démonstrations / mise en place)
@@ -402,6 +492,7 @@ export class Forklift {
   // --------------------------------------------------------------- Simulation
   update(dt, input, world) {
     this.time += dt;
+    this.lastInput = input;
     if (this.tipping) { this.updateTip(dt); this.syncMesh(); return; }
     if (this.frozen) { this.v = 0; this.syncMesh(); return; }
 

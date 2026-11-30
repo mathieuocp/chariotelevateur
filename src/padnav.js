@@ -22,6 +22,7 @@ export class PadNav {
     const screens = [...document.querySelectorAll('.screen')].filter((s) => !s.classList.contains('hidden'));
     if (screens.length) return screens[screens.length - 1];
     if (this.app.mode === 'demo') return document.querySelector('#demo-cap');
+    if (this.app.mode === 'explore') return document.querySelector('#explore');
     return null;
   }
 
@@ -111,6 +112,7 @@ export class PadNav {
       case 'quiz': click('#qz-quit') ; click('#qz-close'); break;
       case 'demo-end': click('#demo-end [data-act="demo-menu"]'); break;
       case 'demo': click('#demo-cap [data-act="demo-quit"]'); break;
+      case 'explore': click('#explore [data-act="xp-back"]'); break;
     }
     if (this.current) this.current.classList.remove('padfocus');
     this.current = null;

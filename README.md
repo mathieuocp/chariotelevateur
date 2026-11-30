@@ -17,7 +17,15 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
+Version actuelle : **1.4.0**. Elle s'affiche à côté du titre dans le menu principal, dans la fenêtre de pause, en bas du rapport d'exercice et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
+
 ## Contenu
+
+### Découvrir le chariot (pour les débutants)
+
+- Onglet « Découvrir le chariot » : qu'est-ce qu'un chariot élévateur, et nomenclature de 33 pièces avec leur rôle.
+- Exploration 3D pièce par pièce : la pièce est encadrée et nommée, la caméra se place dessus, et une fiche explique à quoi elle sert, comment l'utiliser dans le simulateur et la règle de sécurité associée.
+- Animations : pédales qui s'enfoncent, leviers, montée des fourches, inclinaison du mât, roues arrière qui pivotent, klaxon, gyrophare, alarme de recul, point bleu.
 
 ### Exercices pratiques (notés sur 100)
 
@@ -120,3 +128,11 @@ npm run build
 | `src/main.js` | Interface, caméras, boucle de jeu, rapports |
 
 Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js`. Il comprend une fonction `setup()` et une liste d'étapes, chacune avec une fonction `check()`. Lancez ensuite `npm run build`.
+
+## Historique des versions
+
+- **1.4.0** : section « Découvrir le chariot » (nomenclature et exploration 3D), pédales et commandes animées dans la cabine, numéro de version.
+- **1.3.0** : démonstrations avec plan d'introduction, ralenti et reprise au ralenti.
+- **1.2.0** : navigation des menus à la manette, titres et légende sur les panneaux de l'interface.
+- **1.1.0** : carte des commandes pendant la conduite.
+- **1.0.0** : première version (exercices, inspection, règles, démonstrations, quiz, rapport).

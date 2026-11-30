@@ -124,7 +124,7 @@
   <div class="menu-card">
     <header>
       <div>
-        <h1>🚜 Simulateur de chariot élévateur</h1>
+        <h1>🚜 Simulateur de chariot élévateur <span class="version app-version" title="Numéro de version"></span></h1>
         <p class="sub">Formation professionnelle — cariste · chariot à contrepoids (propane), direction par les roues arrière</p>
       </div>
       <div class="student">
@@ -133,13 +133,15 @@
     </header>
     <div class="pad-hint">🎮 Manette détectée : croix ou stick = se déplacer · <b>A</b> = valider · <b>B</b> = retour · <b>LB</b> / <b>RB</b> = changer d'onglet</div>
     <nav class="tabs">
-      <button data-tab="ex" class="active">Exercices pratiques</button>
+      <button data-tab="discover" class="active">Découvrir le chariot</button>
+      <button data-tab="ex">Exercices pratiques</button>
       <button data-tab="demo">Démonstrations de dangers</button>
       <button data-tab="theory">Théorie et quiz</button>
       <button data-tab="hist">Historique</button>
       <button data-tab="help">Commandes et réglages</button>
     </nav>
-    <section id="tab-ex" class="tab active"><div id="ex-list" class="cards"></div></section>
+    <section id="tab-discover" class="tab active"><div id="discover"></div></section>
+    <section id="tab-ex" class="tab"><div id="ex-list" class="cards"></div></section>
     <section id="tab-demo" class="tab">
       <p class="note">Démonstrations automatiques : chaque scénario montre une <b class="bad">mauvaise pratique</b> puis la <b class="good">bonne pratique</b>. Situations inspirées de types d'accidents décrits dans des rapports d'enquête de la CNESST.</p>
       <div id="demo-list" class="cards"></div>
@@ -234,7 +236,7 @@
 
 <div id="pause" class="screen hidden">
   <div class="modal small">
-    <h2>⏸ Pause</h2>
+    <h2>⏸ Pause <span class="version app-version"></span></h2>
     <div class="stack">
       <button data-act="resume" class="primary">Reprendre</button>
       <button data-act="restart">Recommencer l'exercice</button>
@@ -270,6 +272,29 @@
       <button data-act="demo-menu" class="primary">Retour aux démonstrations</button>
     </div>
   </div>
+</div>
+
+<!-- ===================== DÉCOUVRIR LE CHARIOT (3D) ===================== -->
+<div id="explore" class="hidden">
+  <div id="xp-side" class="panel">
+    <div class="ptitle"><span>Pièces du chariot</span></div>
+    <div id="xp-list"></div>
+  </div>
+  <div id="xp-card" class="panel">
+    <div class="xp-top"><span id="xp-cat"></span><button data-act="xp-back">✕ Retour au menu</button></div>
+    <h2 id="xp-name"></h2>
+    <p id="xp-desc"></p>
+    <p id="xp-sim"></p>
+    <p id="xp-safety"></p>
+    <div class="xp-nav">
+      <button data-act="xp-prev">◀ Précédente</button>
+      <span id="xp-count"></span>
+      <button data-act="xp-anim" id="xp-anim">▶ Voir en action</button>
+      <button data-act="xp-next" class="primary">Suivante ▶</button>
+    </div>
+  </div>
+  <div id="xp-label"></div>
+  <div id="xp-help">Cliquer sur une pièce · glisser = tourner · molette = zoom · ← → = précédente / suivante · <span class="app-version"></span></div>
 </div>
 
 <div id="loading">Chargement du simulateur…</div>

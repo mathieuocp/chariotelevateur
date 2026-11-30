@@ -7,6 +7,9 @@ import { DEMOS, updateDemoFx, fallingLoad, updateFall } from './demos.js';
 import { Input } from './input.js';
 import { Sfx } from './audio.js';
 import { PadNav } from './padnav.js';
+import { Explorer, clampExplore } from './explore.js';
+import { PARTS, PART_CATS, INTRO } from './parts.js';
+import { VERSION } from './version.js';
 import { CHECKLIST, QUIZ, THEORY } from './data.js';
 import { localToWorld, clamp, lerp } from './geom.js';
 
@@ -49,6 +52,7 @@ class App {
     this.input.onAction((a) => this.action(a));
     this.input.bindTouch($('#hud'));
     this.padnav = new PadNav(this);
+    this.explorer = new Explorer(this);
     this.bindUI();
     this.applyTouch();
     this.buildMenu();
@@ -90,14 +94,22 @@ class App {
     // Regard à la souris
     const el = r.domElement;
     let drag = null;
-    el.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; });
-    window.addEventListener('pointerup', () => { drag = null; });
+    let downAt = null;
+    el.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; downAt = { x: e.clientX, y: e.clientY }; });
+    window.addEventListener('pointerup', (e) => {
+      if (downAt && this.mode === 'explore' && e.target === el && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6) this.explorer.pick(e.clientX, e.clientY);
+      drag = null; downAt = null;
+    });
     el.addEventListener('pointermove', (e) => {
       if (!drag) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       drag = { x: e.clientX, y: e.clientY };
       const cam = CAMS[this.camIdx].id;
-      if (cam === 'top' || cam === 'chase') {
+      if (this.mode === 'explore') {
+        this.orbit.yaw -= dx * 0.006;
+        this.orbit.pitch += dy * 0.004;
+        clampExplore(this.orbit);
+      } else if (cam === 'top' || cam === 'chase') {
         this.orbit.yaw -= dx * 0.006;
         this.orbit.pitch = clamp(this.orbit.pitch + dy * 0.004, 0.15, 1.45);
       } else {
@@ -106,11 +118,22 @@ class App {
       }
     });
     el.addEventListener('dblclick', () => { this.camYaw = 0; this.camPitch = -0.12; });
-    el.addEventListener('wheel', (e) => { this.orbit.dist = clamp(this.orbit.dist * (e.deltaY > 0 ? 1.1 : 0.9), 5, 45); }, { passive: true });
+    el.addEventListener('wheel', (e) => {
+      this.orbit.dist = this.orbit.dist * (e.deltaY > 0 ? 1.1 : 0.9);
+      if (this.mode === 'explore') clampExplore(this.orbit); else this.orbit.dist = clamp(this.orbit.dist, 5, 45);
+    }, { passive: true });
+    window.addEventListener('keydown', (e) => {
+      if (this.mode !== 'explore') return;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') this.explorer.select(this.explorer.idx + 1);
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.explorer.select(this.explorer.idx - 1);
+      if (e.code === 'Escape') this.explorer.exit();
+      if (e.code === 'Space') { e.preventDefault(); this.explorer.toggleAnim(); }
+    });
   }
 
   updateCamera(dt, lookBack) {
     const cam = this.camera, fl = this.fl;
+    if (this.mode === 'explore') { this.explorer.updateCamera(dt); return; }
     let mode = CAMS[this.camIdx].id;
     let back = lookBack;
     if (this.mode === 'menu' || this.mode === 'inspection' || this.mode === 'brief') {
@@ -223,10 +246,12 @@ class App {
       }
     } else if (this.mode === 'demo') {
       this.updateDemo(dt);
+    } else if (this.mode === 'explore') {
+      this.explorer.update(dt);
     } else if (this.mode === 'menu') {
       this.world.update(dt, null);
     }
-    this.sfx.update({ engineOn: this.fl.engineOn && (this.mode === 'play' || this.mode === 'demo'), v: this.fl.v, lifting: this.fl.lifting, horn: this.fl.horn && (this.mode === 'play' || this.mode === 'demo') }, performance.now() / 1000);
+    this.sfx.update({ engineOn: this.fl.engineOn && (this.mode === 'play' || this.mode === 'demo'), v: this.fl.v, lifting: this.fl.lifting, horn: this.fl.horn && (this.mode === 'play' || this.mode === 'demo' || this.mode === 'explore') }, performance.now() / 1000);
     this.updateCamera(dt, lookBack);
     if (this.mode === 'play' || this.mode === 'demo') this.updateHud();
     this.renderer.render(this.scene, this.camera);
@@ -508,7 +533,7 @@ class App {
     const failed = !!this.safety.failed;
     const passed = !failed && (allDone || ex.free) && score >= this.settings.pass;
     const result = {
-      type: 'exercice', name: this.settings.name || '(sans nom)', activity: ex.title, date: new Date().toISOString(),
+      type: 'exercice', version: VERSION, name: this.settings.name || '(sans nom)', activity: ex.title, date: new Date().toISOString(),
       duration: Math.round(this.elapsed), score, passed, steps: `${done}/${total}`,
       infractions: this.safety.items.map((i) => ({ label: i.label, pts: i.pts, t: Math.round(i.t), detail: i.detail })),
     };
@@ -536,7 +561,7 @@ class App {
       ${rows ? `<table class="rep-table"><tr><th>Temps</th><th>Description</th><th>Points</th></tr>${rows}</table>` : '<p class="good">Aucune infraction. Excellent travail !</p>'}
       ${failed && this.safety.failed.code === 'tip' ? '<p class="note"><b>Rappel :</b> en cas de renversement, ne sautez pas. Restez attaché, tenez fermement le volant et penchez-vous du côté opposé à la chute.</p>' : ''}
       <div class="sign"><div>Signature de l'élève</div><div>Signature de l'instructeur</div></div>
-      <p class="note">Outil d'apprentissage complémentaire — ne remplace pas l'évaluation pratique supervisée (RSST art. 256.3).</p>`;
+      <p class="note">Outil d'apprentissage complémentaire — ne remplace pas l'évaluation pratique supervisée (RSST art. 256.3). Simulateur v${VERSION}.</p>`;
   }
 
   saveResult(r) {
@@ -854,6 +879,11 @@ class App {
           this.nextRun();
           break;
         case 'demo-quit': this.quitDemo(); break;
+        case 'xp-start': this.explorer.start(b.dataset.part); break;
+        case 'xp-back': this.explorer.exit(); break;
+        case 'xp-prev': this.explorer.select(this.explorer.idx - 1); break;
+        case 'xp-next': this.explorer.select(this.explorer.idx + 1); break;
+        case 'xp-anim': this.explorer.toggleAnim(); break;
         case 'demo-replay': this.startDemo(this.demo); break;
         case 'demo-menu': this.quitDemo(); break;
       }
@@ -901,7 +931,24 @@ class App {
     this.scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; });
   }
 
+  buildDiscover() {
+    let html = `<div class="disc-intro"><h2>Qu'est-ce qu'un chariot élévateur ?</h2>${INTRO.map((p) => `<p>${esc(p)}</p>`).join('')}
+      <button class="primary big" data-act="xp-start" data-part="chassis">🔍 Explorer le chariot en 3D, pièce par pièce</button>
+      <p class="note">Dans l'exploration : cliquez sur une pièce ou choisissez-la dans la liste · glisser = tourner autour · molette = zoom · ← → = pièce précédente / suivante.</p></div>
+      <h2>Nomenclature des pièces</h2>`;
+    for (const cat of PART_CATS) {
+      html += `<h3 class="disc-cat">${esc(cat)}</h3><div class="disc-grid">`;
+      for (const p of PARTS.filter((x) => x.cat === cat)) {
+        html += `<div class="disc-item"><div class="disc-head"><b>${esc(p.name)}</b><button class="mini" data-act="xp-start" data-part="${p.id}">Voir en 3D</button></div><p>${esc(p.desc)}</p>${p.sim ? `<p class="disc-sim">🎮 ${esc(p.sim)}</p>` : ''}</div>`;
+      }
+      html += '</div>';
+    }
+    $('#discover').innerHTML = html;
+  }
+
   buildMenu() {
+    this.buildDiscover();
+    $$('.app-version').forEach((e) => { e.textContent = `v${VERSION}`; });
     this.buildExerciseCards();
     $('#demo-list').innerHTML = DEMOS.map((d, i) => `<div class="card"><h3>${d.icon} ${esc(d.title)}</h3><div class="meta">${esc(d.summary)}</div>
       <ul>${d.lesson.slice(0, 2).map((l) => `<li>${esc(l)}</li>`).join('')}</ul><button class="primary" data-demo="${i}">▶ Voir la démonstration</button></div>`).join('');
