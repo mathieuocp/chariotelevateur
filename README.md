@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.5.0**. Elle s'affiche à côté du titre dans le menu principal, dans la fenêtre de pause, en bas du rapport d'exercice et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
+Version actuelle : **1.5.1**. Elle s'affiche à côté du titre dans le menu principal, dans la fenêtre de pause, en bas du rapport d'exercice et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
 
 ## Contenu
 
@@ -132,6 +132,7 @@ Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js
 
 ## Historique des versions
 
+- **1.5.1** : « À propos et guide » devient la page d'accueil, avec un encadré demandant à l'élève d'inscrire son nom pour pouvoir transmettre une preuve de ses résultats.
 - **1.5.0** : dossier de suivi de l'élève (export / réimport d'un fichier .json pour cumuler les essais d'une séance à l'autre), rapport de progression imprimable, espace enseignant (import des dossiers de la classe, tableau, exports CSV), onglet « À propos et guide ».
 - **1.4.1** : vérins d'inclinaison reliés au châssis et au mât, animés avec l'inclinaison.
 - **1.4.0** : section « Découvrir le chariot » (nomenclature et exploration 3D), pédales et commandes animées dans la cabine, numéro de version.

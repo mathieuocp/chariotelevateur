@@ -675,6 +675,12 @@ class App {
 
   renderTracking() {
     const name = normName(this.settings.name);
+    const ns = $('#name-status');
+    if (ns) {
+      ns.innerHTML = name ? `✔ Nom inscrit : <b>${esc(name)}</b>. Pense à exporter ton dossier à la fin de la séance (onglet « Mes résultats et suivi »).` : '⚠ Aucun nom inscrit pour l\'instant.';
+      ns.className = 'name-status ' + (name ? 'good' : 'bad');
+      $('#name-box').classList.toggle('done', !!name);
+    }
     const mine = name ? this.records.forStudent(name) : [];
     const n = name ? this.records.unexported(name).length : 0;
     const badge = $('#save-badge');
@@ -1059,6 +1065,7 @@ class App {
         case 'cls-print': this.showPrintable(this.records.cls.map((d) => this.progressReportHtml(d.student, d.attempts, d.status)).join('<div class="page-break"></div>') || '<p>Aucun dossier importé.</p>'); break;
         case 'cls-clear': if (confirm('Retirer tous les dossiers importés de l\'espace enseignant (les fichiers des élèves ne sont pas touchés) ?')) { this.records.clearClass(); this.renderTracking(); } break;
         case 'goto-hist': this.selectTab('hist'); break;
+        case 'focus-name': { const s = $('#student'); s.scrollIntoView({ block: 'center' }); s.focus(); s.classList.add('flash'); setTimeout(() => s.classList.remove('flash'), 1500); break; }
         case 'xp-back': this.explorer.exit(); break;
         case 'xp-prev': this.explorer.select(this.explorer.idx - 1); break;
         case 'xp-next': this.explorer.select(this.explorer.idx + 1); break;
