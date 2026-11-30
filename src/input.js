@@ -1,7 +1,7 @@
 // Entrées : clavier, manette (Gamepad API) et commandes tactiles
 
 const ACTION_KEYS = {
-  KeyB: 'belt', KeyE: 'engine', KeyP: 'park', KeyC: 'camera', Escape: 'pause', KeyM: 'mute',
+  Tab: 'controls', KeyB: 'belt', KeyE: 'engine', KeyP: 'park', KeyC: 'camera', Escape: 'pause', KeyM: 'mute',
 };
 
 export class Input {

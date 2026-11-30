@@ -218,6 +218,7 @@ class App {
     const fl = this.fl;
     if (a === 'mute') { this.settings.sound = !this.settings.sound; this.sfx.setMuted(!this.settings.sound); this.saveSettings(); this.syncSettingsUI(); return; }
     if (this.mode === 'pause' && a === 'pause') { this.resume(); return; }
+    if (a === 'controls') { if (this.mode === 'play') this.toggleControls(); return; }
     if (this.mode !== 'play') return;
     switch (a) {
       case 'belt': fl.belt = !fl.belt; this.toast(fl.belt ? 'Ceinture attachée' : 'Ceinture détachée', fl.belt ? 'good' : 'info'); break;
@@ -370,6 +371,68 @@ class App {
     this.showScreen(null);
     $('#hud').classList.remove('hidden');
     this.runStepStart();
+    this.renderControls();
+    this.setControlsVisible(store.get('ctrlCard', !document.body.classList.contains('touch')));
+  }
+
+  // ------------------------------------------------------------- Aide-mémoire des commandes
+  padConnected() {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    return [...pads].some((p) => p && p.connected);
+  }
+
+  renderControls() {
+    const pad = this.padConnected();
+    this.ctrlPad = pad;
+    const K = (...k) => k.map((x) => `<kbd>${x}</kbd>`).join(' ');
+    let html;
+    if (pad) {
+      html = '<div class="ctrl-start">Pour démarrer : X ceinture → Back moteur → A klaxon → RB frein → gâchette D</div>' + [
+        ['Avancer · Reculer', 'Gâchette D · G'],
+        ['Diriger', 'Stick gauche'],
+        ['Frein', 'B (Rond)'],
+        ['Lever · Descendre', 'Stick droit ↕'],
+        ['Incliner arr. · av.', 'Stick droit ↔'],
+        ['Klaxon', 'A (Croix)'],
+        ['Regarder derrière', 'LB (L1)'],
+        ['Ceinture', 'X (Carré)'],
+        ['Moteur', 'Back (Share)'],
+        ['Frein de stationnement', 'RB (R1)'],
+        ['Caméra', 'Y (Triangle)'],
+        ['Pause', 'Start (Options)'],
+      ].map(([l, k]) => `<div class="crow"><span>${l}</span><span class="pad">${k}</span></div>`).join('');
+    } else {
+      html = `<div class="ctrl-start">Pour démarrer : ${K('B')} ceinture → ${K('E')} moteur → ${K('H')} klaxon → ${K('P')} frein → ${K('W')}</div>` + [
+        ['Avancer', K('W', '↑'), 'KeyW ArrowUp'],
+        ['Reculer', K('S', '↓'), 'KeyS ArrowDown'],
+        ['Diriger', K('A', 'D') + ' ' + K('←', '→'), 'KeyA KeyD ArrowLeft ArrowRight'],
+        ['Frein', K('Espace'), 'Space'],
+        ['Lever · Descendre', K('R', 'F'), 'KeyR KeyF PageUp PageDown'],
+        ['Incliner arr. · av.', K('T', 'G'), 'KeyT KeyG'],
+        ['Mode précis', K('Maj'), 'ShiftLeft ShiftRight'],
+        ['Klaxon', K('H'), 'KeyH'],
+        ['Regarder derrière', K('V'), 'KeyV'],
+        ['Ceinture', K('B'), 'KeyB'],
+        ['Moteur', K('E'), 'KeyE'],
+        ['Frein de stationnement', K('P'), 'KeyP'],
+        ['Caméra', K('C'), 'KeyC'],
+        ['Pause', K('Échap'), 'Escape'],
+      ].map(([l, k, codes]) => `<div class="crow" data-codes="${codes}"><span>${l}</span><span>${k}</span></div>`).join('');
+    }
+    $('#ctrl-body').innerHTML = html;
+    $('#ctrl-mode').textContent = pad ? 'Manette' : 'Clavier';
+    this.ctrlRows = $$('#ctrl-body .crow[data-codes]').map((el) => ({ el, codes: el.dataset.codes.split(' ') }));
+  }
+
+  setControlsVisible(v) {
+    this.ctrlVisible = v;
+    $('#ctrl-card').classList.toggle('hidden', !v);
+    $('#ctrl-btn').classList.toggle('active', v);
+  }
+
+  toggleControls() {
+    this.setControlsVisible(!this.ctrlVisible);
+    store.set('ctrlCard', this.ctrlVisible);
   }
 
   ctx() { return { world: this.world, fl: this.fl, data: this.data }; }
@@ -654,6 +717,10 @@ class App {
       $('#step-bar').style.width = `${(this.stepIdx / this.steps.length) * 100}%`;
     }
     this.drawMinimap();
+    if (this.ctrlVisible && this.mode === 'play') {
+      if (this.padConnected() !== this.ctrlPad) this.renderControls();
+      for (const r of this.ctrlRows || []) r.el.classList.toggle('on', r.codes.some((c) => this.input.keys.has(c)));
+    }
   }
 
   drawMinimap() {
@@ -713,7 +780,7 @@ class App {
       this.sfx.init();
       const a = b.dataset.act;
       switch (a) {
-        case 'camera': case 'mute': case 'pause': this.action(a); break;
+        case 'camera': case 'mute': case 'pause': case 'controls': this.action(a); break;
         case 'resume': this.resume(); break;
         case 'restart': this.startExercise(); break;
         case 'finish': this.finish(); break;

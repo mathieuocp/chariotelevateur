@@ -26,6 +26,16 @@
     </div>
   </div>
 
+  <div id="ctrl-card" class="panel">
+    <div class="ctrl-head">
+      <b>Commandes</b>
+      <span id="ctrl-mode"></span>
+      <button class="ctrl-x" data-act="controls" title="Masquer (Tab)">✕</button>
+    </div>
+    <div id="ctrl-body"></div>
+    <div class="ctrl-foot"><kbd>Tab</kbd> ou 🎮 : afficher / masquer</div>
+  </div>
+
   <div id="hud-steps" class="panel">
     <div id="ex-title"></div>
     <div id="step-text"></div>
@@ -38,6 +48,7 @@
     <div class="score-line"><span>Temps</span><b id="timer">0:00</b></div>
     <div class="btn-row">
       <button class="icon-btn" data-act="camera" title="Changer de caméra (C)">🎥 <span id="cam-label">Cabine</span></button>
+      <button class="icon-btn" data-act="controls" title="Afficher / masquer les commandes (Tab)" id="ctrl-btn">🎮</button>
       <button class="icon-btn" data-act="mute" title="Son (M)" id="mute-btn">🔊</button>
       <button class="icon-btn" data-act="pause" title="Pause (Échap)">⏸</button>
     </div>
