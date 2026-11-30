@@ -1,0 +1,17 @@
+{
+  "name": "simulateur-chariot-elevateur",
+  "version": "1.0.0",
+  "description": "Simulateur 3D de chariot élévateur pour la formation professionnelle",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --outfile=app/simulateur.js",
+    "watch": "esbuild src/main.js --bundle --format=iife --target=es2019 --outfile=app/simulateur.js --watch",
+    "serve": "npx --yes http-server -p 8080 -c-1 ."
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2"
+  }
+}

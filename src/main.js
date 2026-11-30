@@ -1,0 +1,822 @@
+import * as THREE from 'three';
+import { World, ZONES, RACK, START_POSE } from './world.js';
+import { Forklift, capacityAt } from './forklift.js';
+import { Safety, RULES } from './rules.js';
+import { EXERCISES, startPedestrians } from './exercises.js';
+import { DEMOS, updateDemoFx, fallingLoad, updateFall } from './demos.js';
+import { Input } from './input.js';
+import { Sfx } from './audio.js';
+import { CHECKLIST, QUIZ, THEORY } from './data.js';
+import { localToWorld, clamp, lerp } from './geom.js';
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtTime = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+// ----------------------------------------------------------- Stockage local
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('chariot.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('chariot.' + k, JSON.stringify(v)); } catch { /* stockage indisponible */ } },
+};
+
+const CAMS = [
+  { id: 'cab', label: 'Cabine' },
+  { id: 'chase', label: 'Extérieure' },
+  { id: 'fork', label: 'Fourches' },
+  { id: 'top', label: 'Dessus' },
+];
+
+class App {
+  constructor() {
+    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', touch: false, pass: 75, name: '' }, store.get('settings', {}));
+    this.mode = 'menu';
+    this.camIdx = 0;
+    this.camYaw = 0; this.camPitch = -0.12;
+    this.orbit = { yaw: 0.6, pitch: 0.9, dist: 16 };
+    this.elapsed = 0;
+    this.lastHud = 0;
+    this.initRenderer();
+    this.world = new World(this.scene);
+    this.fl = new Forklift(this.scene);
+    this.fl.reset(START_POSE);
+    this.sfx = new Sfx();
+    this.sfx.setMuted(!this.settings.sound);
+    this.input = new Input();
+    this.safety = new Safety(this.world, this.fl, (t, lvl, why) => this.toast(t, lvl, why));
+    this.fl.on((type, d) => this.onFlEvent(type, d));
+    this.input.onAction((a) => this.action(a));
+    this.input.bindTouch($('#hud'));
+    this.bindUI();
+    this.applyTouch();
+    this.buildMenu();
+    this.clock = new THREE.Clock();
+    $('#loading').classList.add('hidden');
+    this.loop();
+  }
+
+  // ------------------------------------------------------------- Rendu 3D
+  initRenderer() {
+    const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    r.setPixelRatio(Math.min(window.devicePixelRatio, this.settings.quality === 'low' ? 1 : 2));
+    r.setSize(window.innerWidth, window.innerHeight);
+    r.shadowMap.enabled = this.settings.quality !== 'low';
+    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.outputColorSpace = THREE.SRGBColorSpace;
+    r.toneMapping = THREE.ACESFilmicToneMapping;
+    r.toneMappingExposure = 1.05;
+    $('#app').appendChild(r.domElement);
+    const s = this.scene = new THREE.Scene();
+    s.background = new THREE.Color(0xaab6c4);
+    s.fog = new THREE.Fog(0xaab6c4, 45, 110);
+    s.add(new THREE.HemisphereLight(0xffffff, 0x5a5f66, 1.1));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.7);
+    sun.position.set(14, 30, 8);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    const sc = sun.shadow.camera;
+    sc.left = -34; sc.right = 34; sc.top = 24; sc.bottom = -24; sc.near = 1; sc.far = 80;
+    sun.shadow.bias = -0.0005;
+    s.add(sun);
+    this.camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.05, 200);
+    this.camera.position.set(-10, 14, -24);
+    window.addEventListener('resize', () => {
+      this.camera.aspect = window.innerWidth / window.innerHeight;
+      this.camera.updateProjectionMatrix();
+      r.setSize(window.innerWidth, window.innerHeight);
+    });
+    // Regard à la souris
+    const el = r.domElement;
+    let drag = null;
+    el.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; });
+    window.addEventListener('pointerup', () => { drag = null; });
+    el.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      drag = { x: e.clientX, y: e.clientY };
+      const cam = CAMS[this.camIdx].id;
+      if (cam === 'top' || cam === 'chase') {
+        this.orbit.yaw -= dx * 0.006;
+        this.orbit.pitch = clamp(this.orbit.pitch + dy * 0.004, 0.15, 1.45);
+      } else {
+        this.camYaw = clamp(this.camYaw - dx * 0.005, -2.6, 2.6);
+        this.camPitch = clamp(this.camPitch - dy * 0.004, -1.0, 0.8);
+      }
+    });
+    el.addEventListener('dblclick', () => { this.camYaw = 0; this.camPitch = -0.12; });
+    el.addEventListener('wheel', (e) => { this.orbit.dist = clamp(this.orbit.dist * (e.deltaY > 0 ? 1.1 : 0.9), 5, 45); }, { passive: true });
+  }
+
+  updateCamera(dt, lookBack) {
+    const cam = this.camera, fl = this.fl;
+    let mode = CAMS[this.camIdx].id;
+    let back = lookBack;
+    if (this.mode === 'menu' || this.mode === 'inspection' || this.mode === 'brief') {
+      const t = performance.now() / 1000 * 0.05;
+      cam.position.set(Math.cos(t) * 30, 16, -3 + Math.sin(t) * 22);
+      cam.lookAt(0, 0, -2);
+      cam.fov = 55; cam.updateProjectionMatrix();
+      fl.driver.visible = true;
+      return;
+    }
+    if (this.mode === 'demo' && this.demoCam) {
+      const c = this.demoCam;
+      if (c.mode === 'fixed') {
+        cam.position.lerp(new THREE.Vector3(...c.pos), Math.min(1, dt * 3));
+        cam.lookAt(...c.look);
+        cam.fov = 55; cam.updateProjectionMatrix();
+        fl.driver.visible = true;
+        return;
+      }
+      if (c.mode === 'follow') {
+        const p = localToWorld(fl.x, fl.z, this.demoHeading, c.offset[0], c.offset[2]);
+        cam.position.lerp(new THREE.Vector3(p.x, c.offset[1], p.z), Math.min(1, dt * 2.5));
+        cam.lookAt(fl.x, 1.2, fl.z);
+        cam.fov = 55; cam.updateProjectionMatrix();
+        fl.driver.visible = true;
+        return;
+      }
+      mode = 'cab';
+      back = !!c.back;
+    }
+    fl.driver.visible = mode !== 'cab';
+    if (mode === 'cab') {
+      const p = new THREE.Vector3();
+      fl.cabAnchor.getWorldPosition(p);
+      const yawTarget = back ? Math.PI * 0.92 : this.camYaw;
+      this.curYaw = lerp(this.curYaw ?? 0, yawTarget, Math.min(1, dt * 8));
+      const yaw = fl.h + this.curYaw;
+      const pitch = back ? -0.15 : this.camPitch;
+      cam.position.copy(p);
+      const d = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+      if (fl.tipping) cam.position.y = Math.max(0.6, p.y);
+      cam.lookAt(p.clone().add(d));
+      cam.fov = 75;
+    } else if (mode === 'chase') {
+      const yaw = fl.h + Math.PI + (back ? Math.PI : 0) + (this.orbit.yaw - 0.6) * 0.5;
+      const dist = 7.5, hgt = 3.6;
+      const target = new THREE.Vector3(fl.x + Math.sin(yaw) * dist, hgt, fl.z + Math.cos(yaw) * dist);
+      cam.position.lerp(target, Math.min(1, dt * 4));
+      const look = localToWorld(fl.x, fl.z, fl.h, 0, 1.0);
+      cam.lookAt(look.x, 1.2 + fl.forkY * 0.3, look.z);
+      cam.fov = 60;
+    } else if (mode === 'fork') {
+      const p = new THREE.Vector3();
+      fl.forkCamAnchor.getWorldPosition(p);
+      cam.position.copy(p);
+      const yaw = fl.h + this.camYaw * 0.3;
+      const pitch = -0.08 + this.camPitch * 0.3;
+      cam.lookAt(p.x + Math.sin(yaw) * Math.cos(pitch), p.y + Math.sin(pitch), p.z + Math.cos(yaw) * Math.cos(pitch));
+      cam.fov = 70;
+    } else {
+      const o = this.orbit;
+      cam.position.set(fl.x + Math.sin(o.yaw) * Math.cos(o.pitch) * o.dist, Math.sin(o.pitch) * o.dist, fl.z + Math.cos(o.yaw) * Math.cos(o.pitch) * o.dist);
+      cam.lookAt(fl.x, 0.8, fl.z);
+      cam.fov = 55;
+    }
+    cam.updateProjectionMatrix();
+  }
+
+  // ------------------------------------------------------------- Boucle
+  loop() {
+    requestAnimationFrame(() => this.loop());
+    const dt = Math.min(0.05, this.clock.getDelta());
+    let lookBack = false;
+    if (this.mode === 'play') {
+      const inp = this.input.get();
+      lookBack = inp.lookBack;
+      this.fl.horn = inp.horn;
+      const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
+      for (let i = 0; i < steps; i++) {
+        if (inp.horn) this.fl.lastHorn = this.fl.time;
+        this.fl.update(dt / steps, inp, this.world);
+      }
+      this.world.update(dt, this.fl);
+      updateFall(this.fx, dt);
+      this.safety.update(dt);
+      this.elapsed += dt;
+      this.updateSteps();
+      if (this.safety.failed && !this.failT) this.failT = this.elapsed;
+      if (this.failT && this.elapsed - this.failT > 3.5) this.finish();
+      if (this.safety.warn && this.fl.stability > 0.6 && Math.floor(this.elapsed * 4) % 2 === 0) {
+        if (!this.alarmT || this.elapsed - this.alarmT > 0.5) { this.alarmT = this.elapsed; this.sfx.alarm(); }
+      }
+    } else if (this.mode === 'demo') {
+      this.updateDemo(dt);
+    } else if (this.mode === 'menu') {
+      this.world.update(dt, null);
+    }
+    this.sfx.update({ engineOn: this.fl.engineOn && (this.mode === 'play' || this.mode === 'demo'), v: this.fl.v, lifting: this.fl.lifting, horn: this.fl.horn && (this.mode === 'play' || this.mode === 'demo') }, performance.now() / 1000);
+    this.updateCamera(dt, lookBack);
+    if (this.mode === 'play' || this.mode === 'demo') this.updateHud();
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  // ------------------------------------------------------------- Actions
+  action(a) {
+    this.sfx.init();
+    const fl = this.fl;
+    if (a === 'mute') { this.settings.sound = !this.settings.sound; this.sfx.setMuted(!this.settings.sound); this.saveSettings(); this.syncSettingsUI(); return; }
+    if (this.mode === 'pause' && a === 'pause') { this.resume(); return; }
+    if (this.mode !== 'play') return;
+    switch (a) {
+      case 'belt': fl.belt = !fl.belt; this.toast(fl.belt ? 'Ceinture attachée' : 'Ceinture détachée', fl.belt ? 'good' : 'info'); break;
+      case 'engine':
+        if (!fl.engineOn && !fl.parkBrake) this.toast('Conseil : serrez le frein de stationnement avant de démarrer.', 'info');
+        fl.engineOn = !fl.engineOn;
+        if (!fl.engineOn) fl.v = Math.sign(fl.v) * Math.min(Math.abs(fl.v), 0.5);
+        break;
+      case 'park':
+        if (!fl.parkBrake && Math.abs(fl.v) > 0.5) { this.toast('Immobilisez le chariot avant de serrer le frein de stationnement.', 'info'); break; }
+        fl.parkBrake = !fl.parkBrake; break;
+      case 'camera':
+        this.camIdx = (this.camIdx + 1) % CAMS.length;
+        this.camYaw = 0; this.camPitch = -0.12;
+        $('#cam-label').textContent = CAMS[this.camIdx].label;
+        break;
+      case 'pause': this.pause(); break;
+    }
+  }
+
+  onFlEvent(type, d) {
+    if (this.mode === 'demo') {
+      const ph = this.demoPhase;
+      if (ph && ph.onEvent) ph.onEvent(this.demoCtx, type, d);
+      return;
+    }
+    if (this.mode !== 'play') return;
+    if (type === 'collision' || type === 'cone' || type === 'pedestrian_hit') this.sfx.thud(Math.min(1, (d.speed || 0.4) / 2 + 0.3));
+    if (type === 'tip') {
+      this.sfx.thud(1);
+      const p = this.fl.detachFall();
+      if (p) fallingLoad(this.fx, p, this.fl.h + (d.side > 0 ? -Math.PI / 2 : Math.PI / 2), 1.2);
+    }
+  }
+
+  toast(text, level = 'info', why) {
+    if (this.mode !== 'play') return;
+    if (level === 'bad' || level === 'critical') this.sfx.buzz();
+    const box = $('#toasts');
+    const el = document.createElement('div');
+    el.className = 'toast ' + level;
+    el.innerHTML = esc(text) + (why ? `<small>${esc(why)}</small>` : '');
+    box.prepend(el);
+    while (box.children.length > 5) box.lastChild.remove();
+    setTimeout(() => el.remove(), level === 'info' ? 3500 : 7000);
+  }
+
+  // ------------------------------------------------------------- Exercices
+  prepareExercise(ex) {
+    this.ex = ex;
+    if (this.settings.inspection) this.showInspection();
+    else this.showBrief();
+  }
+
+  showInspection() {
+    this.mode = 'inspection';
+    this.showScreen('#inspection');
+    const defect = Math.random() < 0.55 ? CHECKLIST[Math.floor(Math.random() * CHECKLIST.length)].id : null;
+    this.insp = { defect, answers: {} };
+    let html = '', cat = '';
+    for (const it of CHECKLIST) {
+      if (it.cat !== cat) { cat = it.cat; html += `<div class="insp-cat">${esc(cat)}</div>`; }
+      html += `<div class="insp-row" data-id="${it.id}"><div><b>${esc(it.label)}</b><div class="obs">Observation : ${esc(it.id === defect ? it.bad : it.ok)}</div></div>
+        <div class="choice"><button data-v="ok">✔ Conforme</button><button data-v="bad">✖ Non conforme</button></div></div>`;
+    }
+    $('#insp-list').innerHTML = html;
+    $('#insp-result').classList.add('hidden');
+    $('#insp-submit').textContent = 'Valider l\'inspection';
+    $('#insp-submit').disabled = false;
+    this.insp.done = false;
+    $$('#insp-list .insp-row').forEach((row) => {
+      row.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+        if (this.insp.done) return;
+        this.insp.answers[row.dataset.id] = b.dataset.v;
+        row.querySelectorAll('button').forEach((x) => x.classList.remove('sel-ok', 'sel-bad'));
+        b.classList.add(b.dataset.v === 'ok' ? 'sel-ok' : 'sel-bad');
+      }));
+    });
+  }
+
+  submitInspection() {
+    const I = this.insp;
+    if (I.done) { this.showBrief(); return; }
+    const missing = CHECKLIST.filter((c) => !I.answers[c.id]);
+    if (missing.length) {
+      const r = $('#insp-result');
+      r.classList.remove('hidden');
+      r.innerHTML = `<b class="bad">Inspection incomplète :</b> ${missing.length} point(s) non vérifié(s).`;
+      return;
+    }
+    I.done = true;
+    I.penalties = [];
+    let msg = '';
+    for (const c of CHECKLIST) {
+      const row = $(`.insp-row[data-id="${c.id}"]`);
+      const isBad = c.id === I.defect;
+      const said = I.answers[c.id];
+      if (isBad && said === 'ok') { row.classList.add('wrong'); I.penalties.push({ code: 'inspection_missed', detail: c.label }); }
+      else if (!isBad && said === 'bad') { row.classList.add('wrong'); I.penalties.push({ code: 'inspection_false', detail: c.label }); }
+      else if (isBad) row.classList.add('right');
+    }
+    const def = CHECKLIST.find((c) => c.id === I.defect);
+    if (def && I.answers[def.id] === 'bad') {
+      msg = `<b class="good">✔ Bonne détection :</b> « ${esc(def.bad)} »<br>Le chariot est <b>retiré du service</b>, étiqueté « HORS SERVICE » et la défectuosité est signalée au superviseur. Un autre chariot, conforme, vous est attribué pour l'exercice.`;
+    } else if (def) {
+      msg = `<b class="bad">✖ Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Ce chariot n'aurait pas dû être utilisé. Pénalité de ${RULES.inspection_missed.pts} points. Pour l'exercice, un chariot conforme vous est attribué.`;
+    } else {
+      msg = '<b class="good">✔ Aucune défectuosité ce jour.</b> Le chariot peut être utilisé.';
+    }
+    const fp = I.penalties.filter((p) => p.code === 'inspection_false').length;
+    if (fp) msg += `<br><span class="note">${fp} élément(s) conforme(s) signalé(s) à tort (−${fp * RULES.inspection_false.pts}).</span>`;
+    const r = $('#insp-result');
+    r.classList.remove('hidden');
+    r.innerHTML = msg;
+    $('#insp-submit').textContent = 'Continuer ▶';
+  }
+
+  showBrief() {
+    const ex = this.ex;
+    this.mode = 'brief';
+    this.showScreen('#brief');
+    $('#brief-title').textContent = ex.title;
+    $('#brief-meta').textContent = `Niveau : ${ex.level} · Durée : ${ex.duration}`;
+    $('#brief-text').textContent = ex.brief;
+    $('#brief-goals').innerHTML = ex.goals.map((g) => `<li>${esc(g)}</li>`).join('');
+  }
+
+  startExercise() {
+    const ex = this.ex;
+    this.sfx.init();
+    this.world.clearExercise();
+    this.fl.reset(START_POSE);
+    this.data = { hint: '' };
+    this.fx = { state: {}, sfx: this.sfx };
+    ex.setup({ world: this.world, fl: this.fl, data: this.data });
+    if (ex.pedestrians) startPedestrians(this.world);
+    this.steps = ex.steps();
+    this.stepIdx = 0;
+    this.stepStartT = 0;
+    this.safety.reset();
+    this.safety.active = true;
+    if (this.insp && this.insp.penalties) for (const p of this.insp.penalties) this.safety.penalty(p.code, p.detail);
+    $('#toasts').innerHTML = '';
+    this.elapsed = 0;
+    this.failT = 0;
+    this.camIdx = 0; this.camYaw = 0; this.camPitch = -0.12; this.curYaw = 0;
+    $('#cam-label').textContent = CAMS[0].label;
+    this.mode = 'play';
+    document.body.classList.remove('demo');
+    this.showScreen(null);
+    $('#hud').classList.remove('hidden');
+    this.runStepStart();
+  }
+
+  ctx() { return { world: this.world, fl: this.fl, data: this.data }; }
+
+  runStepStart() {
+    const s = this.steps[this.stepIdx];
+    if (s && s.onStart) s.onStart(this.ctx());
+  }
+
+  updateSteps() {
+    if (!this.steps || this.safety.failed) return;
+    const s = this.steps[this.stepIdx];
+    if (!s) return;
+    this.data.hint = '';
+    if (s.check(this.ctx())) {
+      if (s.onDone) s.onDone(this.ctx());
+      this.stepIdx++;
+      this.sfx.ding();
+      if (this.stepIdx >= this.steps.length) {
+        if (this.ex.free) { this.data.hint = 'Pratique libre : Échap → Terminer pour le rapport.'; return; }
+        this.completed = true;
+        setTimeout(() => this.mode === 'play' && this.finish(), 900);
+        return;
+      }
+      this.runStepStart();
+    }
+  }
+
+  pause() {
+    if (this.mode !== 'play') return;
+    this.mode = 'pause';
+    this.showScreen('#pause');
+  }
+
+  resume() {
+    this.mode = 'play';
+    this.showScreen(null);
+    this.clock.getDelta();
+  }
+
+  finish() {
+    const ex = this.ex;
+    const total = this.steps.length;
+    const done = Math.min(this.stepIdx, total);
+    const allDone = done >= total;
+    const score = this.safety.score;
+    const failed = !!this.safety.failed;
+    const passed = !failed && (allDone || ex.free) && score >= this.settings.pass;
+    const result = {
+      type: 'exercice', name: this.settings.name || '(sans nom)', activity: ex.title, date: new Date().toISOString(),
+      duration: Math.round(this.elapsed), score, passed, steps: `${done}/${total}`,
+      infractions: this.safety.items.map((i) => ({ label: i.label, pts: i.pts, t: Math.round(i.t), detail: i.detail })),
+    };
+    this.saveResult(result);
+    this.mode = 'report';
+    this.fl.engineOn = false;
+    this.safety.active = false;
+    this.showScreen('#report');
+    const rows = this.safety.items.map((i) => `<tr><td>${fmtTime(i.t)}</td><td><b>${esc(i.label)}</b>${i.detail ? ' — ' + esc(i.detail) : ''}<div class="rep-why">${esc(i.why)}</div></td><td>−${i.pts}</td></tr>`).join('');
+    const reason = failed ? `Faute critique : ${esc(this.safety.failed.label)}` : !allDone && !ex.free ? 'Exercice non complété' : score < this.settings.pass ? `Score inférieur au seuil (${this.settings.pass})` : '';
+    $('#report-body').innerHTML = `
+      <div class="rep-head">
+        <div>
+          <h2 style="margin:0">Rapport d'exercice</h2>
+          <div>${esc(ex.title)}</div>
+          <div class="note">Élève : <b>${esc(result.name)}</b> · ${new Date().toLocaleString('fr-CA')} · Durée : ${fmtTime(this.elapsed)} · Étapes : ${result.steps}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="rep-score">${score}<small style="font-size:18px">/100</small></div>
+          <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? 'RÉUSSI' : 'À REPRENDRE'}</div>
+          ${reason ? `<div class="note">${reason}</div>` : ''}
+        </div>
+      </div>
+      <h3>Infractions et erreurs (${this.safety.items.length})</h3>
+      ${rows ? `<table class="rep-table"><tr><th>Temps</th><th>Description</th><th>Points</th></tr>${rows}</table>` : '<p class="good">Aucune infraction. Excellent travail !</p>'}
+      ${failed && this.safety.failed.code === 'tip' ? '<p class="note"><b>Rappel :</b> en cas de renversement, ne sautez pas. Restez attaché, tenez fermement le volant et penchez-vous du côté opposé à la chute.</p>' : ''}
+      <div class="sign"><div>Signature de l'élève</div><div>Signature de l'instructeur</div></div>
+      <p class="note">Outil d'apprentissage complémentaire — ne remplace pas l'évaluation pratique supervisée (RSST art. 256.3).</p>`;
+  }
+
+  saveResult(r) {
+    const h = store.get('history', []);
+    h.unshift(r);
+    store.set('history', h.slice(0, 300));
+    this.renderHistory();
+    this.buildExerciseCards();
+  }
+
+  // ------------------------------------------------------------- Démos
+  startDemo(demo) {
+    this.sfx.init();
+    this.demo = demo;
+    this.demoPhaseIdx = 0;
+    this.mode = 'demo';
+    document.body.classList.add('demo');
+    this.showScreen(null);
+    $('#hud').classList.remove('hidden');
+    $('#demo-cap').classList.remove('hidden');
+    this.safety.active = false;
+    this.startDemoPhase(0);
+  }
+
+  startDemoPhase(i) {
+    const ph = this.demoPhase = this.demo.phases[i];
+    this.demoPhaseIdx = i;
+    const ctx = this.demoCtx = {
+      world: this.world, fl: this.fl, scene: this.scene, sfx: this.sfx, state: {}, time: 0,
+      jump: (k) => { this.segIdx = k; this.segT = 0; this.enterSeg(); },
+      horn: (d) => { this.hornUntil = this.demoT + d; },
+    };
+    this.demoT = 0;
+    this.hornUntil = 0;
+    ph.setup(ctx);
+    this.demoHeading = this.fl.h;
+    this.demoCam = ph.cam;
+    this.curYaw = 0;
+    this.camera.position.copy(this.camera.position);
+    if (ph.cam.mode === 'fixed') this.camera.position.set(...ph.cam.pos);
+    if (ph.cam.mode === 'follow') {
+      const p = localToWorld(this.fl.x, this.fl.z, this.fl.h, ph.cam.offset[0], ph.cam.offset[2]);
+      this.camera.position.set(p.x, ph.cam.offset[1], p.z);
+    }
+    this.segIdx = 0; this.segT = 0;
+    const b = $('#demo-badge');
+    b.textContent = ph.label;
+    b.className = 'badge ' + ph.kind;
+    this.enterSeg();
+  }
+
+  enterSeg() {
+    const seg = this.demoPhase.segments[this.segIdx];
+    if (!seg) return;
+    this.demoCtx.time = 0;
+    if (seg.cam) this.demoCam = seg.cam;
+    $('#demo-text').textContent = seg.cap || '';
+    if (seg.at) seg.at(this.demoCtx);
+  }
+
+  updateDemo(dt) {
+    const ph = this.demoPhase;
+    if (!ph) return;
+    const seg = ph.segments[this.segIdx];
+    this.demoT += dt;
+    if (seg) {
+      const I = seg.in || {};
+      const fl = this.fl;
+      let throttle = I.throttle || 0;
+      if (I.speed !== undefined) throttle = clamp((I.speed - fl.v) * 1.5, -1, 1);
+      const inp = { throttle, steer: I.steer || 0, brake: I.brake || 0, lift: I.lift || 0, tilt: I.tilt || 0, analogSteer: false, analogLift: true };
+      fl.horn = this.demoT < this.hornUntil;
+      if (fl.horn) fl.lastHorn = fl.time;
+      const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
+      for (let i = 0; i < steps; i++) fl.update(dt / steps, inp, this.world);
+      this.demoCtx.time += dt;
+      if (seg.every) seg.every(this.demoCtx, dt);
+      this.segT += dt;
+      if (this.segT >= seg.d && this.demoPhase === ph && ph.segments[this.segIdx] === seg) {
+        this.segIdx++; this.segT = 0;
+        if (this.segIdx < ph.segments.length) this.enterSeg();
+      }
+    } else {
+      this.segT += dt;
+      if (this.segT > 0.8) this.nextDemoPhase();
+    }
+    this.world.update(dt, this.fl);
+    updateDemoFx(this.demoCtx, dt);
+  }
+
+  nextDemoPhase() {
+    if (this.demoPhaseIdx + 1 < this.demo.phases.length) this.startDemoPhase(this.demoPhaseIdx + 1);
+    else this.endDemo();
+  }
+
+  endDemo() {
+    this.mode = 'demo-end';
+    this.fl.engineOn = false;
+    this.fl.horn = false;
+    $('#demo-cap').classList.add('hidden');
+    $('#hud').classList.add('hidden');
+    const d = this.demo;
+    $('#demo-end-body').innerHTML = `<h2>${d.icon} ${esc(d.title)}</h2><h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+      <p class="note">Discutez de ce scénario en groupe : quels gestes auraient évité l'accident ? Quelles mesures l'employeur peut-il prendre (aménagement, signalisation, politique) ?</p>`;
+    this.showScreen('#demo-end');
+  }
+
+  quitDemo() {
+    this.mode = 'menu';
+    document.body.classList.remove('demo');
+    $('#demo-cap').classList.add('hidden');
+    $('#hud').classList.add('hidden');
+    this.resetIdle();
+    this.showScreen('#menu');
+    this.selectTab('demo');
+  }
+
+  resetIdle() {
+    this.world.clearExercise();
+    this.fl.reset(START_POSE);
+    this.fl.driver.visible = true;
+  }
+
+  // ------------------------------------------------------------- Quiz
+  startQuiz() {
+    this.mode = 'quiz';
+    const qs = [...QUIZ].sort(() => Math.random() - 0.5).slice(0, 10).map((q) => {
+      const order = q.a.map((_, i) => i).sort(() => Math.random() - 0.5);
+      return { ...q, order };
+    });
+    this.quiz = { qs, i: 0, good: 0, answers: [] };
+    this.showScreen('#quiz');
+    this.renderQuiz();
+  }
+
+  renderQuiz() {
+    const Q = this.quiz;
+    const body = $('#quiz-body');
+    if (Q.i >= Q.qs.length) {
+      const pct = Math.round((Q.good / Q.qs.length) * 100);
+      const passed = pct >= this.settings.pass;
+      this.saveResult({ type: 'quiz', name: this.settings.name || '(sans nom)', activity: 'Quiz théorique', date: new Date().toISOString(), duration: 0, score: pct, passed, steps: `${Q.good}/${Q.qs.length}`, infractions: [] });
+      body.innerHTML = `<h2>Résultat du quiz</h2><div class="rep-score">${pct}<small style="font-size:18px">%</small></div>
+        <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? 'RÉUSSI' : 'À REPRENDRE'}</div>
+        <p>${Q.good} bonne(s) réponse(s) sur ${Q.qs.length}.</p>
+        <div class="modal-actions"><button id="qz-again">Recommencer</button><button id="qz-close" class="primary">Menu</button></div>`;
+      $('#qz-again').onclick = () => this.startQuiz();
+      $('#qz-close').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); };
+      return;
+    }
+    const q = Q.qs[Q.i];
+    body.innerHTML = `<div class="note">Question ${Q.i + 1} / ${Q.qs.length}</div><div class="quiz-q">${esc(q.q)}</div>
+      <div class="quiz-a">${q.order.map((k) => `<button data-k="${k}">${esc(q.a[k])}</button>`).join('')}</div>
+      <div id="qz-e"></div>
+      <div class="modal-actions"><button id="qz-quit">Quitter</button><button id="qz-next" class="primary hidden">Suivante ▶</button></div>`;
+    $('#qz-quit').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); };
+    body.querySelectorAll('.quiz-a button').forEach((b) => b.addEventListener('click', () => {
+      if (Q.answered === Q.i) return;
+      Q.answered = Q.i;
+      const k = +b.dataset.k;
+      const ok = k === q.c;
+      if (ok) Q.good++;
+      body.querySelectorAll('.quiz-a button').forEach((x) => { if (+x.dataset.k === q.c) x.classList.add('right'); });
+      if (!ok) b.classList.add('wrong');
+      $('#qz-e').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse.</b> ' : '<b class="bad">Mauvaise réponse.</b> '}${esc(q.e)}</div>`;
+      $('#qz-next').classList.remove('hidden');
+    }));
+    $('#qz-next').onclick = () => { Q.i++; this.renderQuiz(); };
+  }
+
+  // ------------------------------------------------------------- HUD
+  updateHud() {
+    const fl = this.fl;
+    const now = performance.now();
+    $('#g-stab').style.width = `${Math.min(100, fl.stability * 100)}%`;
+    $('#g-stab').style.background = fl.stability > 0.85 ? 'var(--bad)' : fl.stability > 0.6 ? 'var(--accent)' : 'var(--good)';
+    const warn = $('#warn');
+    const w = this.mode === 'play' ? this.safety.warn : null;
+    warn.classList.toggle('hidden', !w);
+    if (w) warn.textContent = '⚠ ' + w;
+    if (now - this.lastHud < 90) { this.drawMinimap(); return; }
+    this.lastHud = now;
+    $('#g-speed').textContent = fl.speedKmh.toFixed(1);
+    const dir = $('#g-dir');
+    const d = fl.v > 0.05 ? 'AV' : fl.v < -0.05 ? 'AR' : 'N';
+    dir.textContent = d;
+    dir.className = 'dir ' + (d === 'AV' ? 'f' : d === 'AR' ? 'r' : '');
+    $('#g-fork').textContent = `${fl.forkY.toFixed(2)} m`;
+    $('#g-tilt').textContent = `${(fl.tilt * 180 / Math.PI).toFixed(1)}° ${fl.tilt > 0.005 ? '↶' : fl.tilt < -0.005 ? '↷' : '—'}`;
+    const cap = capacityAt(fl.forkY);
+    $('#g-load').innerHTML = fl.carried ? `<span class="${fl.carried.mass > cap ? 'bad' : ''}">${fl.carried.mass} kg</span>` : '—';
+    $('#g-forkbar').style.height = `${Math.max(2, (fl.forkY / 4.5) * 100)}%`;
+    $('#st-belt').classList.toggle('on', fl.belt);
+    $('#st-engine').classList.toggle('on', fl.engineOn);
+    $('#st-park').classList.toggle('on', !fl.parkBrake);
+    $('#st-park').textContent = fl.parkBrake ? '🅿️ Frein serré' : '🅿️ Frein libre';
+    if (this.mode === 'play') {
+      $('#score').textContent = this.safety.score;
+      $('#timer').textContent = fmtTime(this.elapsed);
+      const s = this.steps[this.stepIdx];
+      $('#ex-title').textContent = this.ex.title;
+      $('#step-text').textContent = s ? s.text : (this.ex.free ? 'Pratique libre' : 'Exercice terminé !');
+      $('#step-hint').textContent = this.data.hint || '';
+      $('#step-bar').style.width = `${(this.stepIdx / this.steps.length) * 100}%`;
+    }
+    this.drawMinimap();
+  }
+
+  drawMinimap() {
+    const c = $('#minimap');
+    if (!c || c.offsetParent === null) return;
+    const g = c.getContext('2d');
+    const W = c.width, H = c.height;
+    const sx = W / 62, sz = H / 36;
+    const X = (x) => (x + 31) * sx, Z = (z) => (15 - z) * sz;
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = '#2a333d';
+    g.fillRect(X(-30), Z(14), 60 * sx, 34 * sz);
+    const rect = (r, col) => { g.fillStyle = col; g.fillRect(X(r.minX), Z(r.maxZ), (r.maxX - r.minX) * sx, (r.maxZ - r.minZ) * sz); };
+    rect(ZONES.walkway, '#2e9e4f');
+    ZONES.horn.forEach((h) => rect(h, 'rgba(242,194,0,.5)'));
+    rect(ZONES.parking, 'rgba(242,194,0,.25)');
+    for (const r of Object.values(RACK.rows)) rect({ minX: RACK.x0, maxX: RACK.x0 + RACK.bays * RACK.bayW, minZ: Math.min(r.zFront, r.zBack), maxZ: Math.max(r.zFront, r.zBack) }, '#1f4fa8');
+    rect({ minX: 18, maxX: 20.5, minZ: -16, maxZ: -4.6 }, '#777');
+    if (this.data && this.data.zone && this.data.zone.minX !== undefined) rect(this.data.zone, 'rgba(46,204,113,.6)');
+    if (this.data && this.data.bay) rect(this.data.bay, 'rgba(46,204,113,.8)');
+    if (this.data && this.data.cps) {
+      const cur = this.steps && this.steps[this.stepIdx];
+      for (const cp of this.data.cps) {
+        g.fillStyle = cp.ring.material.color.getStyle();
+        g.beginPath(); g.arc(X(cp.x), Z(cp.z), 2.5, 0, Math.PI * 2); g.fill();
+      }
+    }
+    for (const p of this.world.pallets) { g.fillStyle = '#c49a63'; g.fillRect(X(p.x) - 2, Z(p.z) - 2, 4, 4); }
+    for (const p of this.world.pedestrians) { g.fillStyle = '#ff7a00'; g.beginPath(); g.arc(X(p.x), Z(p.z), 2.5, 0, Math.PI * 2); g.fill(); }
+    const fl = this.fl;
+    g.save();
+    g.translate(X(fl.x), Z(fl.z));
+    g.rotate(fl.h);
+    g.fillStyle = '#f5b800';
+    g.beginPath(); g.moveTo(0, -6); g.lineTo(4, 5); g.lineTo(-4, 5); g.closePath(); g.fill();
+    g.restore();
+  }
+
+  // ------------------------------------------------------------- Interface
+  showScreen(sel) {
+    $$('.screen').forEach((s) => s.classList.add('hidden'));
+    if (sel) $(sel).classList.remove('hidden');
+    if (sel && sel !== '#pause') $('#hud').classList.add('hidden');
+    this.input.enabled = !sel;
+  }
+
+  selectTab(t) {
+    $$('.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+    $$('.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + t));
+  }
+
+  bindUI() {
+    $$('.tabs button').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.tab)));
+    document.body.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      this.sfx.init();
+      const a = b.dataset.act;
+      switch (a) {
+        case 'camera': case 'mute': case 'pause': this.action(a); break;
+        case 'resume': this.resume(); break;
+        case 'restart': this.startExercise(); break;
+        case 'finish': this.finish(); break;
+        case 'menu': this.mode = 'menu'; this.resetIdle(); this.showScreen('#menu'); break;
+        case 'print': window.print(); break;
+        case 'demo-skip':
+          if (this.demoPhaseIdx + 1 < this.demo.phases.length) this.startDemoPhase(this.demoPhaseIdx + 1); else this.endDemo();
+          break;
+        case 'demo-quit': this.quitDemo(); break;
+        case 'demo-replay': this.startDemo(this.demo); break;
+        case 'demo-menu': this.quitDemo(); break;
+      }
+    });
+    $('#insp-submit').addEventListener('click', () => this.submitInspection());
+    $('#insp-cancel').addEventListener('click', () => { this.mode = 'menu'; this.showScreen('#menu'); });
+    $('#brief-go').addEventListener('click', () => this.startExercise());
+    $('#brief-back').addEventListener('click', () => { this.mode = 'menu'; this.showScreen('#menu'); });
+    $('#quiz-start').addEventListener('click', () => this.startQuiz());
+    const st = $('#student');
+    st.value = this.settings.name;
+    st.addEventListener('input', () => { this.settings.name = st.value.trim(); this.saveSettings(); });
+    $('#opt-inspection').addEventListener('change', (e) => { this.settings.inspection = e.target.checked; this.saveSettings(); });
+    $('#opt-sound').addEventListener('change', (e) => { this.settings.sound = e.target.checked; this.sfx.setMuted(!e.target.checked); this.saveSettings(); this.syncSettingsUI(); });
+    $('#opt-touch').addEventListener('change', (e) => { this.settings.touch = e.target.checked; this.saveSettings(); this.applyTouch(); });
+    $('#opt-quality').addEventListener('change', (e) => { this.settings.quality = e.target.value; this.saveSettings(); this.applyQuality(); });
+    $('#opt-pass').addEventListener('change', (e) => { this.settings.pass = clamp(+e.target.value || 75, 0, 100); this.saveSettings(); });
+    $('#hist-csv').addEventListener('click', () => this.exportCsv());
+    $('#hist-clear').addEventListener('click', () => {
+      if (confirm('Effacer tout l\'historique des résultats sur ce poste ?')) { store.set('history', []); this.renderHistory(); this.buildExerciseCards(); }
+    });
+    this.syncSettingsUI();
+  }
+
+  syncSettingsUI() {
+    $('#opt-inspection').checked = this.settings.inspection;
+    $('#opt-sound').checked = this.settings.sound;
+    $('#opt-touch').checked = this.settings.touch;
+    $('#opt-quality').value = this.settings.quality;
+    $('#opt-pass').value = this.settings.pass;
+    $('#mute-btn').textContent = this.settings.sound ? '🔊' : '🔇';
+  }
+
+  saveSettings() { store.set('settings', this.settings); }
+
+  applyTouch() {
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    document.body.classList.toggle('touch', this.settings.touch || coarse);
+  }
+
+  applyQuality() {
+    const low = this.settings.quality === 'low';
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, low ? 1 : 2));
+    this.renderer.shadowMap.enabled = !low;
+    this.scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; });
+  }
+
+  buildMenu() {
+    this.buildExerciseCards();
+    $('#demo-list').innerHTML = DEMOS.map((d, i) => `<div class="card"><h3>${d.icon} ${esc(d.title)}</h3><div class="meta">${esc(d.summary)}</div>
+      <ul>${d.lesson.slice(0, 2).map((l) => `<li>${esc(l)}</li>`).join('')}</ul><button class="primary" data-demo="${i}">▶ Voir la démonstration</button></div>`).join('');
+    $$('[data-demo]').forEach((b) => b.addEventListener('click', () => this.startDemo(DEMOS[+b.dataset.demo])));
+    $('#theory').innerHTML = THEORY.map((s) => `<h3>${esc(s.t)}</h3><ul>${s.p.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`).join('')
+      + `<h3>Barème du simulateur</h3><table class="rules-table">${Object.values(RULES).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>${r.critical ? '<b class="bad">Échec</b>' : '−' + r.pts}</td></tr>`).join('')}</table>`;
+    this.renderHistory();
+  }
+
+  buildExerciseCards() {
+    const hist = store.get('history', []);
+    $('#ex-list').innerHTML = EXERCISES.map((ex, i) => {
+      const best = hist.filter((h) => h.activity === ex.title && (!this.settings.name || h.name === this.settings.name)).reduce((m, h) => Math.max(m, h.score), -1);
+      return `<div class="card"><h3>${esc(ex.title)}</h3><div class="meta"><span class="tag">${esc(ex.level)}</span><span class="tag">${esc(ex.duration)}</span>${ex.pedestrians ? '<span class="tag">piétons</span>' : ''}</div>
+        <ul>${ex.goals.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>${best >= 0 ? `<div class="best">Meilleur score : ${best}/100</div>` : ''}
+        <button class="primary" data-ex="${i}">Commencer</button></div>`;
+    }).join('');
+    $$('[data-ex]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.prepareExercise(EXERCISES[+b.dataset.ex]); }));
+  }
+
+  renderHistory() {
+    const h = store.get('history', []);
+    if (!h.length) { $('#hist').innerHTML = '<p class="note">Aucun résultat enregistré.</p>'; return; }
+    $('#hist').innerHTML = `<table class="hist-table"><tr><th>Date</th><th>Élève</th><th>Activité</th><th>Score</th><th>Résultat</th><th>Durée</th><th>Infractions</th></tr>
+      ${h.map((r) => `<tr><td>${new Date(r.date).toLocaleString('fr-CA')}</td><td>${esc(r.name)}</td><td>${esc(r.activity)}</td><td>${r.score}</td><td class="${r.passed ? 'good' : 'bad'}">${r.passed ? 'Réussi' : 'À reprendre'}</td><td>${r.duration ? fmtTime(r.duration) : '—'}</td><td>${r.infractions.length}</td></tr>`).join('')}</table>`;
+  }
+
+  exportCsv() {
+    const h = store.get('history', []);
+    const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+    const lines = [['Date', 'Élève', 'Activité', 'Score', 'Résultat', 'Durée (s)', 'Étapes', 'Infractions'].map(q).join(';')];
+    for (const r of h) lines.push([r.date, r.name, r.activity, r.score, r.passed ? 'Réussi' : 'À reprendre', r.duration, r.steps, r.infractions.map((i) => `${i.label} (-${i.pts})`).join(' | ')].map(q).join(';'));
+    const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `resultats-chariot-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  try {
+    window.app = new App();
+  } catch (e) {
+    console.error(e);
+    document.getElementById('loading').textContent = 'Erreur : impossible de démarrer le simulateur (WebGL requis). ' + e.message;
+  }
+});

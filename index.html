@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Simulateur de chariot élévateur</title>
+<meta name="description" content="Simulateur 3D de chariot élévateur pour la formation professionnelle : exercices, règles de sécurité, inspection, quiz et démonstrations de situations dangereuses.">
+<link rel="stylesheet" href="app/style.css">
+</head>
+<body>
+<div id="app"></div>
+
+<!-- ===================== HUD ===================== -->
+<div id="hud" class="hidden">
+  <div id="hud-tl" class="panel">
+    <div class="status">
+      <span id="st-belt" class="ind" title="Ceinture (B)">🔗 Ceinture</span>
+      <span id="st-engine" class="ind" title="Moteur (E)">⚙️ Moteur</span>
+      <span id="st-park" class="ind" title="Frein de stationnement (P)">🅿️ Frein</span>
+    </div>
+    <div class="plate" title="Plaque de capacité">
+      <b>Plaque de capacité</b>
+      <span>≤ 3,0 m : <b>2000 kg</b></span>
+      <span>&gt; 3,0 m : <b>1200 kg</b></span>
+      <span>Centre de charge : 600 mm</span>
+    </div>
+  </div>
+
+  <div id="hud-steps" class="panel">
+    <div id="ex-title"></div>
+    <div id="step-text"></div>
+    <div id="step-hint"></div>
+    <div class="progress"><div id="step-bar"></div></div>
+  </div>
+
+  <div id="hud-tr" class="panel">
+    <div class="score-line"><span>Score</span><b id="score">100</b></div>
+    <div class="score-line"><span>Temps</span><b id="timer">0:00</b></div>
+    <div class="btn-row">
+      <button class="icon-btn" data-act="camera" title="Changer de caméra (C)">🎥 <span id="cam-label">Cabine</span></button>
+      <button class="icon-btn" data-act="mute" title="Son (M)" id="mute-btn">🔊</button>
+      <button class="icon-btn" data-act="pause" title="Pause (Échap)">⏸</button>
+    </div>
+  </div>
+
+  <div id="hud-bl" class="panel">
+    <div class="gauge-big"><b id="g-speed">0.0</b><small>km/h</small><span id="g-dir" class="dir">N</span></div>
+    <div class="gauges">
+      <div><small>Fourches</small><b id="g-fork">0.00 m</b></div>
+      <div><small>Inclinaison</small><b id="g-tilt">0°</b></div>
+      <div><small>Charge</small><b id="g-load">—</b></div>
+    </div>
+    <div class="stab"><small>Stabilité</small><div class="stab-bar"><div id="g-stab"></div></div></div>
+    <div class="forkbar" title="Hauteur des fourches"><div id="g-forkbar"></div><span class="mark m15" style="bottom:33.3%">1,5</span><span class="mark" style="bottom:66.6%">3,0</span></div>
+  </div>
+
+  <canvas id="minimap" width="240" height="140"></canvas>
+  <div id="warn" class="hidden"></div>
+  <div id="toasts"></div>
+
+  <div id="demo-cap" class="hidden">
+    <span id="demo-badge" class="badge"></span>
+    <span id="demo-text"></span>
+    <div class="demo-btns">
+      <button data-act="demo-skip">Passer ⏭</button>
+      <button data-act="demo-quit">Quitter ✕</button>
+    </div>
+  </div>
+
+  <!-- Commandes tactiles -->
+  <div id="touch">
+    <div id="joy"><div id="joy-knob"></div><span class="joy-l">Avancer / Reculer · Diriger</span></div>
+    <div id="touch-right">
+      <div class="tgrid">
+        <button data-hold="lift+">⬆ Lever</button>
+        <button data-hold="tilt+">↶ Incl. arr.</button>
+        <button data-hold="lift-">⬇ Descendre</button>
+        <button data-hold="tilt-">↷ Incl. av.</button>
+        <button data-hold="horn" class="horn">📯 Klaxon</button>
+        <button data-hold="brake" class="brake">■ Frein</button>
+        <button data-hold="look">👀 Arrière</button>
+        <button data-hold="fine">🐢 Précis</button>
+      </div>
+      <div class="trow">
+        <button data-tap="belt">Ceinture</button>
+        <button data-tap="engine">Moteur</button>
+        <button data-tap="park">Frein P</button>
+        <button data-tap="camera">Caméra</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MENU ===================== -->
+<div id="menu" class="screen">
+  <div class="menu-card">
+    <header>
+      <div>
+        <h1>🚜 Simulateur de chariot élévateur</h1>
+        <p class="sub">Formation professionnelle — cariste · chariot à contrepoids (propane), direction par les roues arrière</p>
+      </div>
+      <div class="student">
+        <label>Nom de l'élève<input id="student" type="text" placeholder="Prénom Nom" maxlength="60"></label>
+      </div>
+    </header>
+    <nav class="tabs">
+      <button data-tab="ex" class="active">Exercices pratiques</button>
+      <button data-tab="demo">Démonstrations de dangers</button>
+      <button data-tab="theory">Théorie et quiz</button>
+      <button data-tab="hist">Historique</button>
+      <button data-tab="help">Commandes et réglages</button>
+    </nav>
+    <section id="tab-ex" class="tab active"><div id="ex-list" class="cards"></div></section>
+    <section id="tab-demo" class="tab">
+      <p class="note">Démonstrations automatiques : chaque scénario montre une <b class="bad">mauvaise pratique</b> puis la <b class="good">bonne pratique</b>. Situations inspirées de types d'accidents décrits dans des rapports d'enquête de la CNESST.</p>
+      <div id="demo-list" class="cards"></div>
+    </section>
+    <section id="tab-theory" class="tab">
+      <div class="theory-head">
+        <button id="quiz-start" class="primary">📝 Commencer le quiz théorique</button>
+      </div>
+      <div id="theory"></div>
+    </section>
+    <section id="tab-hist" class="tab">
+      <div class="hist-actions">
+        <button id="hist-csv">⬇ Exporter (CSV)</button>
+        <button id="hist-clear" class="danger">Effacer l'historique</button>
+      </div>
+      <div id="hist"></div>
+      <p class="note">L'historique est enregistré uniquement dans ce navigateur, sur ce poste.</p>
+    </section>
+    <section id="tab-help" class="tab">
+      <div class="help-grid">
+        <div>
+          <h3>Clavier</h3>
+          <table class="keys">
+            <tr><td><kbd>W</kbd>/<kbd>↑</kbd> · <kbd>S</kbd>/<kbd>↓</kbd></td><td>Avancer · Reculer (inverser = freiner)</td></tr>
+            <tr><td><kbd>A</kbd>/<kbd>←</kbd> · <kbd>D</kbd>/<kbd>→</kbd></td><td>Diriger (roues arrière)</td></tr>
+            <tr><td><kbd>Espace</kbd></td><td>Frein de service</td></tr>
+            <tr><td><kbd>R</kbd> · <kbd>F</kbd></td><td>Lever · Descendre les fourches</td></tr>
+            <tr><td><kbd>T</kbd> · <kbd>G</kbd></td><td>Incliner le mât vers l'arrière · l'avant</td></tr>
+            <tr><td><kbd>Maj</kbd> (maintenir)</td><td>Commandes hydrauliques précises</td></tr>
+            <tr><td><kbd>H</kbd></td><td>Klaxon</td></tr>
+            <tr><td><kbd>V</kbd> (maintenir)</td><td>Regarder derrière</td></tr>
+            <tr><td><kbd>B</kbd> · <kbd>E</kbd> · <kbd>P</kbd></td><td>Ceinture · Moteur · Frein de stationnement</td></tr>
+            <tr><td><kbd>C</kbd></td><td>Caméra : cabine / extérieure / fourches / dessus</td></tr>
+            <tr><td><kbd>Échap</kbd> · <kbd>M</kbd></td><td>Pause · Son</td></tr>
+            <tr><td>Souris (glisser)</td><td>Regarder autour (cabine, dessus) · molette = zoom</td></tr>
+          </table>
+        </div>
+        <div>
+          <h3>Manette (Xbox / standard)</h3>
+          <table class="keys">
+            <tr><td>Gâchette droite · gauche</td><td>Avancer · Reculer</td></tr>
+            <tr><td>Stick gauche</td><td>Direction</td></tr>
+            <tr><td>Stick droit ↕ · ↔</td><td>Levée · Inclinaison</td></tr>
+            <tr><td>A · B</td><td>Klaxon · Frein</td></tr>
+            <tr><td>X · Y · RB</td><td>Ceinture · Caméra · Frein P</td></tr>
+            <tr><td>LB · Back · Start</td><td>Regarder derrière · Moteur · Pause</td></tr>
+          </table>
+          <h3>Réglages</h3>
+          <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque exercice</label>
+          <label class="chk"><input type="checkbox" id="opt-sound" checked> Son</label>
+          <label class="chk"><input type="checkbox" id="opt-touch"> Forcer les commandes tactiles</label>
+          <label class="chk">Qualité graphique
+            <select id="opt-quality"><option value="high">Élevée (ombres)</option><option value="low">Basse (postes moins puissants)</option></select>
+          </label>
+          <label class="chk">Seuil de réussite <input type="number" id="opt-pass" min="0" max="100" value="75" style="width:4em"> / 100</label>
+        </div>
+      </div>
+      <p class="note">⚠ Ce simulateur est un outil d'apprentissage complémentaire. Il ne remplace pas la formation théorique et pratique supervisée exigée par l'article 256.3 du RSST ni l'évaluation de l'instructeur. Contenu inspiré du RSST, de la norme CSA B335 et des publications de la CNESST ; à valider avec la politique de votre établissement.</p>
+    </section>
+  </div>
+</div>
+
+<!-- ===================== MODALES ===================== -->
+<div id="inspection" class="screen hidden">
+  <div class="modal wide">
+    <h2>🔍 Inspection avant utilisation</h2>
+    <p>Faites le tour du chariot et effectuez les essais au poste de conduite. Pour chaque point, indiquez s'il est <b>conforme</b> ou <b>non conforme</b>, selon l'observation décrite.</p>
+    <div id="insp-list"></div>
+    <div id="insp-result" class="hidden"></div>
+    <div class="modal-actions">
+      <button id="insp-cancel">Retour</button>
+      <button id="insp-submit" class="primary">Valider l'inspection</button>
+    </div>
+  </div>
+</div>
+
+<div id="brief" class="screen hidden">
+  <div class="modal">
+    <h2 id="brief-title"></h2>
+    <p class="meta" id="brief-meta"></p>
+    <p id="brief-text"></p>
+    <h4>Objectifs</h4>
+    <ul id="brief-goals"></ul>
+    <p class="note">Rappel : <kbd>B</kbd> ceinture · <kbd>E</kbd> moteur · <kbd>H</kbd> klaxon · <kbd>P</kbd> frein de stationnement · <kbd>R</kbd>/<kbd>F</kbd> levée · <kbd>T</kbd>/<kbd>G</kbd> inclinaison · <kbd>C</kbd> caméra · <kbd>V</kbd> regarder derrière</p>
+    <div class="modal-actions">
+      <button id="brief-back">Menu</button>
+      <button id="brief-go" class="primary">Commencer ▶</button>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="screen hidden">
+  <div class="modal small">
+    <h2>⏸ Pause</h2>
+    <div class="stack">
+      <button data-act="resume" class="primary">Reprendre</button>
+      <button data-act="restart">Recommencer l'exercice</button>
+      <button data-act="finish">Terminer et voir le rapport</button>
+      <button data-act="menu">Menu principal</button>
+    </div>
+  </div>
+</div>
+
+<div id="report" class="screen hidden">
+  <div class="modal wide printable">
+    <div id="report-body"></div>
+    <div class="modal-actions noprint">
+      <button data-act="print">🖨 Imprimer</button>
+      <button data-act="restart">Recommencer</button>
+      <button data-act="menu" class="primary">Menu principal</button>
+    </div>
+  </div>
+</div>
+
+<div id="quiz" class="screen hidden">
+  <div class="modal">
+    <div id="quiz-body"></div>
+  </div>
+</div>
+
+<div id="demo-end" class="screen hidden">
+  <div class="modal">
+    <div id="demo-end-body"></div>
+    <div class="modal-actions">
+      <button data-act="demo-replay">↻ Revoir</button>
+      <button data-act="demo-menu" class="primary">Retour aux démonstrations</button>
+    </div>
+  </div>
+</div>
+
+<div id="loading">Chargement du simulateur…</div>
+<script src="app/simulateur.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+// Entrées : clavier, manette (Gamepad API) et commandes tactiles
+
+const ACTION_KEYS = {
+  KeyB: 'belt', KeyE: 'engine', KeyP: 'park', KeyC: 'camera', Escape: 'pause', KeyM: 'mute',
+};
+
+export class Input {
+  constructor() {
+    this.keys = new Set();
+    this.hold = {};
+    this.joy = { x: 0, y: 0, active: false };
+    this.handlers = [];
+    this.padPrev = [];
+    this.enabled = true;
+    window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Tab'].includes(e.code)) e.preventDefault();
+      if (!e.repeat && ACTION_KEYS[e.code]) this.fire(ACTION_KEYS[e.code]);
+      this.keys.add(e.code);
+    });
+    window.addEventListener('keyup', (e) => this.keys.delete(e.code));
+    window.addEventListener('blur', () => { this.keys.clear(); this.hold = {}; });
+  }
+
+  onAction(fn) { this.handlers.push(fn); }
+  fire(a) { for (const h of this.handlers) h(a); }
+
+  bindTouch(root) {
+    root.querySelectorAll('[data-hold]').forEach((el) => {
+      const name = el.dataset.hold;
+      const on = (e) => { e.preventDefault(); this.hold[name] = true; el.classList.add('pressed'); };
+      const off = () => { this.hold[name] = false; el.classList.remove('pressed'); };
+      el.addEventListener('pointerdown', on);
+      el.addEventListener('pointerup', off);
+      el.addEventListener('pointercancel', off);
+      el.addEventListener('pointerleave', off);
+      el.addEventListener('contextmenu', (e) => e.preventDefault());
+    });
+    root.querySelectorAll('[data-tap]').forEach((el) => {
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); this.fire(el.dataset.tap); });
+    });
+    const joy = root.querySelector('#joy');
+    const knob = root.querySelector('#joy-knob');
+    if (joy) {
+      let id = null;
+      const move = (e) => {
+        const r = joy.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2);
+        const l = Math.hypot(dx, dy);
+        if (l > 1) { dx /= l; dy /= l; }
+        this.joy.x = dx; this.joy.y = dy;
+        knob.style.transform = `translate(${dx * r.width * 0.32}px, ${dy * r.height * 0.32}px)`;
+      };
+      joy.addEventListener('pointerdown', (e) => { e.preventDefault(); id = e.pointerId; joy.setPointerCapture(id); this.joy.active = true; move(e); });
+      joy.addEventListener('pointermove', (e) => { if (e.pointerId === id) move(e); });
+      const end = (e) => { if (e.pointerId !== id) return; id = null; this.joy = { x: 0, y: 0, active: false }; knob.style.transform = ''; };
+      joy.addEventListener('pointerup', end);
+      joy.addEventListener('pointercancel', end);
+    }
+  }
+
+  pollPad() {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (const gp of pads) {
+      if (!gp || !gp.connected) continue;
+      const b = gp.buttons.map(x => x.pressed);
+      const edge = (i, a) => { if (b[i] && !this.padPrev[i]) this.fire(a); };
+      edge(2, 'belt'); edge(3, 'camera'); edge(5, 'park'); edge(8, 'engine'); edge(9, 'pause');
+      this.padPrev = b;
+      const dz = (v) => (Math.abs(v) < 0.15 ? 0 : v);
+      return {
+        steer: -dz(gp.axes[0] || 0),
+        throttle: (gp.buttons[7]?.value || 0) - (gp.buttons[6]?.value || 0),
+        lift: -dz(gp.axes[3] || 0),
+        tilt: -dz(gp.axes[2] || 0) ,
+        horn: b[0], brake: b[1] ? 1 : 0, lookBack: b[4],
+      };
+    }
+    return null;
+  }
+
+  get() {
+    const k = this.keys, h = this.hold;
+    const any = (...c) => c.some(x => k.has(x));
+    let throttle = (any('KeyW', 'ArrowUp') || h.fwd ? 1 : 0) - (any('KeyS', 'ArrowDown') || h.rev ? 1 : 0);
+    let steer = (any('KeyA', 'ArrowLeft') ? 1 : 0) - (any('KeyD', 'ArrowRight') ? 1 : 0);
+    let lift = (any('KeyR', 'PageUp') || h['lift+'] ? 1 : 0) - (any('KeyF', 'PageDown') || h['lift-'] ? 1 : 0);
+    let tilt = (any('KeyT') || h['tilt+'] ? 1 : 0) - (any('KeyG') || h['tilt-'] ? 1 : 0);
+    let brake = any('Space') || h.brake ? 1 : 0;
+    let horn = any('KeyH') || !!h.horn;
+    let lookBack = any('KeyV') || !!h.look;
+    const fine = any('ShiftLeft', 'ShiftRight') || !!h.fine;
+    let analogSteer = false, analogLift = false;
+    if (this.joy.active) {
+      steer = -this.joy.x;
+      throttle = Math.abs(this.joy.y) > 0.12 ? -this.joy.y : 0;
+      analogSteer = true;
+    }
+    const pad = this.pollPad();
+    if (pad) {
+      if (pad.steer) { steer = pad.steer; analogSteer = true; }
+      if (Math.abs(pad.throttle) > 0.05) throttle = pad.throttle;
+      if (pad.lift) { lift = pad.lift; analogLift = true; }
+      if (pad.tilt) tilt = pad.tilt;
+      horn = horn || pad.horn;
+      brake = Math.max(brake, pad.brake);
+      lookBack = lookBack || pad.lookBack;
+    }
+    if (!this.enabled) return { throttle: 0, steer: 0, lift: 0, tilt: 0, brake: 0, horn: false, lookBack: false, fine: false };
+    return { throttle, steer, lift, tilt, brake, horn, lookBack, fine, analogSteer, analogLift };
+  }
+}

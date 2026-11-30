@@ -1,0 +1,155 @@
+import { ZONES } from './world.js';
+import { distPointOBB } from './geom.js';
+
+// Règles de sécurité surveillées et barème de pénalités
+export const RULES = {
+  no_belt: { label: 'Conduite sans ceinture de sécurité', pts: 15, once: true,
+    why: 'RSST art. 256.1 : le dispositif de retenue doit être utilisé. En cas de renversement, la ceinture empêche d\'être écrasé par le protège-conducteur.' },
+  speed: { label: 'Excès de vitesse (> 8 km/h)', pts: 5, cd: 6,
+    why: 'Respecter la vitesse prescrite par l\'établissement. La distance de freinage et le risque de renversement augmentent avec la vitesse.' },
+  ped_speed: { label: 'Vitesse excessive près d\'un piéton', pts: 8, cd: 6,
+    why: 'Près des piétons : rouler au pas (≈ 4 km/h max), garder ses distances et établir un contact visuel.' },
+  ped_hit: { label: 'Piéton heurté', pts: 100, critical: true,
+    why: 'Faute critique. Le mât et la charge créent des angles morts : ralentir, klaxonner, regarder dans le sens du déplacement.' },
+  tip: { label: 'Renversement du chariot', pts: 100, critical: true,
+    why: 'Faute critique. Virage trop rapide et/ou charge trop haute. Si le chariot bascule : ne pas sauter, rester attaché, tenir le volant, se pencher du côté opposé.' },
+  stability: { label: 'Perte de stabilité (virage trop rapide)', pts: 5, cd: 6,
+    why: 'Ralentir AVANT le virage. La direction par les roues arrière rend le chariot très vif.' },
+  collision_rack: { label: 'Choc contre le palettier', pts: 10, cd: 2,
+    why: 'Un montant ou une lisse endommagé peut provoquer l\'effondrement du palettier. Tout choc doit être signalé.' },
+  collision_struct: { label: 'Choc contre une structure', pts: 10, cd: 2,
+    why: 'Surveiller le balayage arrière (contrepoids) en virage et garder une distance avec les structures.' },
+  collision_truck: { label: 'Choc contre le camion', pts: 8, cd: 2,
+    why: 'Approcher lentement, fourches à la bonne hauteur.' },
+  collision_pallet: { label: 'Choc contre une charge / palette', pts: 5, cd: 2,
+    why: 'Aligner le chariot et ajuster la hauteur des fourches AVANT d\'avancer dans la palette.' },
+  cone: { label: 'Cône renversé', pts: 3,
+    why: 'Évaluer le gabarit du chariot, y compris le balayage du contrepoids.' },
+  forks_high: { label: 'Fourches / charge trop hautes en déplacement', pts: 4, cd: 8,
+    why: 'En déplacement, la charge doit être juste assez haute pour dégager le sol (≈ 10–15 cm).' },
+  lift_moving: { label: 'Levée ou descente en roulant', pts: 3, cd: 6,
+    why: 'Immobiliser le chariot avant de lever ou de descendre une charge.' },
+  tilt: { label: 'Charge non inclinée vers l\'arrière en déplacement', pts: 2, cd: 12,
+    why: 'Incliner le mât vers l\'arrière stabilise la charge contre le dosseret.' },
+  horn: { label: 'Intersection sans klaxonner', pts: 5, cd: 5,
+    why: 'Klaxonner aux intersections, aux angles morts et en sortant d\'une allée.' },
+  intersection_speed: { label: 'Vitesse excessive à une intersection (> 5 km/h)', pts: 3, cd: 6,
+    why: 'Ralentir à l\'approche des intersections.' },
+  walkway: { label: 'Circulation dans l\'allée piétonne', pts: 5, cd: 10,
+    why: 'Les allées piétonnes ne se traversent qu\'aux endroits prévus, perpendiculairement et lentement.' },
+  overload: { label: 'Levage au-delà de la capacité', pts: 10, cd: 8,
+    why: 'Consulter la plaque de capacité : la capacité diminue avec la hauteur de levée.' },
+  bad_engage: { label: 'Palette mal engagée', pts: 5, cd: 6,
+    why: 'Engager les fourches à fond (jusqu\'au dosseret) avant de lever, pour garder le centre de charge prévu.' },
+  inspection_missed: { label: 'Défectuosité non détectée à l\'inspection', pts: 15,
+    why: 'Un chariot défectueux ne doit pas être utilisé : on le signale et on le retire du service.' },
+  inspection_false: { label: 'Inspection : élément conforme signalé à tort', pts: 2,
+    why: 'Vérifier attentivement chaque point.' },
+  parking: { label: 'Procédure de stationnement incomplète', pts: 5,
+    why: 'Fourches au sol, mât incliné vers l\'avant, frein de stationnement, moteur arrêté.' },
+};
+
+export class Safety {
+  constructor(world, forklift, notify) {
+    this.world = world;
+    this.fl = forklift;
+    this.notify = notify;
+    this.reset();
+    forklift.on((t, d) => this.onEvent(t, d));
+  }
+
+  reset() {
+    this.items = [];
+    this.lastT = {};
+    this.time = 0;
+    this.failed = null;
+    this.speedT = 0;
+    this.walkT = 0;
+    this.inHorn = [false, false];
+    this.active = false;
+    this.warn = null;
+  }
+
+  get score() {
+    return Math.max(0, 100 - this.items.reduce((s, i) => s + i.pts, 0));
+  }
+
+  penalty(code, detail = '') {
+    const r = RULES[code];
+    if (!r || !this.active) return;
+    if (r.once && this.items.some(i => i.code === code)) return;
+    if (r.cd && this.time - (this.lastT[code] ?? -999) < r.cd) return;
+    this.lastT[code] = this.time;
+    const item = { code, label: r.label, pts: r.pts, t: this.time, detail, why: r.why, critical: !!r.critical };
+    this.items.push(item);
+    this.notify(`${r.label}${detail ? ' — ' + detail : ''}  (−${r.pts})`, r.critical ? 'critical' : 'bad', r.why);
+    if (r.critical && !this.failed) this.failed = item;
+  }
+
+  onEvent(type, d) {
+    const fl = this.fl;
+    switch (type) {
+      case 'collision': {
+        const k = d.obs.kind;
+        if (d.speed < 0.25 && !d.mast) { this.notify(`Contact : ${d.obs.label}`, 'info'); return; }
+        const code = k === 'rack' ? 'collision_rack' : k === 'pallet' ? 'collision_pallet' : k === 'truck' ? 'collision_truck' : 'collision_struct';
+        this.penalty(code, `${d.obs.label} (${(d.speed * 3.6).toFixed(1)} km/h)`);
+        break;
+      }
+      case 'cone': this.penalty('cone'); break;
+      case 'pedestrian_hit': this.world.knockPedestrian(d.ped); this.penalty('ped_hit'); break;
+      case 'tip': this.penalty('tip', fl.belt ? 'ceinture attachée' : 'SANS ceinture : blessures graves probables'); break;
+      case 'overload': this.penalty('overload'); this.notify(d.text, 'info'); break;
+      case 'bad_engage': this.penalty('bad_engage'); this.notify(d.text, 'info'); break;
+      case 'mast_blocked':
+      case 'hint': this.notify(d.text, 'info'); break;
+      case 'picked': this.notify(`Palette ${d.pallet.id} soulevée (${d.pallet.mass} kg)`, 'good'); break;
+      case 'placed': this.notify(`Palette ${d.pallet.id} déposée`, 'good'); break;
+    }
+  }
+
+  update(dt) {
+    if (!this.active) return;
+    this.time += dt;
+    const fl = this.fl, w = this.world;
+    const av = Math.abs(fl.v), kmh = av * 3.6;
+    const moving = av > 0.3;
+    this.warn = null;
+
+    if (moving && !fl.belt) this.penalty('no_belt');
+
+    if (kmh > 8.5) { this.speedT += dt; if (this.speedT > 1) this.penalty('speed', `${kmh.toFixed(1)} km/h`); }
+    else this.speedT = 0;
+
+    const body = fl.chassisOBB();
+    for (const p of w.pedestrians) {
+      const d = distPointOBB(body, p.x, p.z);
+      if (d < 3 && kmh > 4.2) this.penalty('ped_speed', `${d.toFixed(1)} m`);
+      if (d < 4) this.warn = this.warn || 'Piéton à proximité';
+    }
+
+    if (fl.stability > 0.85) this.penalty('stability');
+    if (fl.stability > 0.6) this.warn = 'RISQUE DE RENVERSEMENT : ralentissez !';
+
+    const h = fl.carried ? fl.carried.baseY : fl.forkY;
+    if (av > 0.8 && h > 0.35) this.penalty('forks_high', `${h.toFixed(2)} m`);
+    if (fl.lifting !== 0 && av > 0.6) this.penalty('lift_moving');
+    if (fl.carried && av > 0.8 && fl.tilt < 1.5 * Math.PI / 180) this.penalty('tilt');
+
+    const ref = fl.refPoint;
+    ZONES.horn.forEach((z, i) => {
+      const inside = w.inRect(z, ref.x, ref.z);
+      if (inside && !this.inHorn[i] && av > 0.2) {
+        if (fl.time - fl.lastHorn > 5) this.penalty('horn');
+      }
+      if (inside && kmh > 5.5) this.penalty('intersection_speed', `${kmh.toFixed(1)} km/h`);
+      this.inHorn[i] = inside;
+    });
+
+    const inWalk = w.inRect(ZONES.walkway, ref.x, ref.z);
+    if (inWalk && Math.abs(Math.sin(fl.h)) > 0.8 && moving) {
+      this.walkT += dt;
+      if (this.walkT > 1.5) this.penalty('walkway');
+    } else this.walkT = 0;
+  }
+}

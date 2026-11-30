@@ -1,0 +1,370 @@
+import * as THREE from 'three';
+import { bayInfo } from './world.js';
+import { localToWorld } from './geom.js';
+
+// ---------------------------------------------------------------------------
+// Démonstrations automatisées de situations dangereuses.
+// Chaque démonstration présente une MAUVAISE pratique puis la BONNE pratique.
+// Scénarios inspirés de types d'accidents rapportés dans des enquêtes de la
+// CNESST (renversement sans ceinture, piéton dans un angle mort, etc.).
+// ---------------------------------------------------------------------------
+
+const deg = Math.PI / 180;
+
+function base(ctx, pose, opts = {}) {
+  const { world, fl } = ctx;
+  world.clearExercise();
+  fl.reset(pose);
+  fl.engineOn = true;
+  fl.parkBrake = false;
+  fl.belt = opts.belt ?? true;
+  fl.noTip = false;
+  fl.ignoreCapacity = false;
+}
+
+// Fait marcher un piéton « scripté » (ne s'arrête pas de lui-même)
+function walkTo(p, x, z, speed, dt) {
+  const dx = x - p.x, dz = z - p.z;
+  const d = Math.hypot(dx, dz);
+  if (d < 0.05) { p.legs[0].rotation.x = p.legs[1].rotation.x = 0; return true; }
+  const s = Math.min(d, speed * dt);
+  p.x += dx / d * s; p.z += dz / d * s;
+  p.h = Math.atan2(dx, dz);
+  p.phase += dt * speed * 6;
+  const sw = Math.sin(p.phase) * 0.5;
+  p.legs[0].rotation.x = sw; p.legs[1].rotation.x = -sw;
+  p.mesh.position.set(p.x, 0, p.z);
+  p.mesh.rotation.y = p.h;
+  return false;
+}
+
+function occluders(world) {
+  // palettes stockées en bout de palettier : créent l'angle mort
+  for (const [row, bay, lvl] of [['B', 0, 0], ['B', 0, 1], ['A', 0, 0], ['A', 0, 1], ['B', 1, 0], ['A', 1, 0]]) {
+    const b = bayInfo(row, bay, lvl);
+    world.addPallet({ id: '—', x: b.x, z: b.z, h: row === 'A' ? 0 : Math.PI, baseY: b.y, mass: 500, loadH: 1.1 });
+  }
+}
+
+function ejectDriver(ctx) {
+  const { fl, scene } = ctx;
+  const d = fl.driver;
+  const wp = new THREE.Vector3();
+  d.getWorldPosition(wp);
+  const q = new THREE.Quaternion();
+  d.getWorldQuaternion(q);
+  scene.add(d);
+  d.position.copy(wp);
+  d.quaternion.copy(q);
+  const side = localToWorld(0, 0, fl.h, fl.tipSide > 0 ? -1 : 1, 0);
+  ctx.state.eject = { t: 0, vx: side.x * 2.2, vz: side.z * 2.2, vy: 1.5 };
+}
+
+function updateEject(ctx, dt) {
+  const e = ctx.state.eject;
+  if (!e) return;
+  const d = ctx.fl.driver;
+  e.t += dt;
+  if (d.position.y > 0.15) {
+    e.vy -= 9.8 * dt;
+    d.position.x += e.vx * dt; d.position.z += e.vz * dt; d.position.y = Math.max(0.15, d.position.y + e.vy * dt);
+    d.rotation.z += dt * 3 * (ctx.fl.tipSide > 0 ? 1 : -1);
+  }
+}
+
+export function fallingLoad(ctx, p, dir, speed = 3) {
+  ctx.state.fall = { p, vx: Math.sin(dir) * speed, vz: Math.cos(dir) * speed, vy: 0, rot: 0 };
+}
+
+export function updateFall(ctx, dt) {
+  const f = ctx.state.fall;
+  if (!f) return;
+  const m = f.p.mesh;
+  if (m.position.y > 0.001) {
+    f.vy -= 9.8 * dt;
+    m.position.x += f.vx * dt; m.position.z += f.vz * dt;
+    m.position.y = Math.max(0, m.position.y + f.vy * dt);
+    f.rot = Math.min(1.45, f.rot + dt * 2.6);
+    m.rotation.x = f.rot;
+    f.p.x = m.position.x; f.p.z = m.position.z; f.p.baseY = m.position.y;
+    if (m.position.y === 0) { f.vx = f.vz = 0; ctx.sfx && ctx.sfx.thud(1); }
+  }
+}
+
+export const DEMOS = [
+  {
+    id: 'renversement',
+    title: 'Renversement latéral en virage',
+    icon: '⚠️',
+    summary: 'Virage rapide avec une charge levée, cariste sans ceinture.',
+    lesson: [
+      'La vitesse en virage et la hauteur de la charge réduisent fortement la stabilité latérale.',
+      'Le centre de gravité sort du triangle de stabilité : le chariot bascule en moins d\'une seconde.',
+      'Sans ceinture, le cariste est projeté et peut être écrasé par le protège-conducteur — c\'est la cause de nombreux décès.',
+      'En cas de renversement : NE PAS SAUTER. Rester attaché, tenir le volant, se pencher du côté opposé à la chute.',
+    ],
+    phases: [
+      {
+        kind: 'bad', label: 'Mauvaise pratique',
+        setup(ctx) {
+          base(ctx, { x: -24, z: -12, h: Math.PI / 2 }, { belt: false });
+          const p = ctx.world.addPallet({ id: 'D1', x: 0, z: 0, mass: 800 });
+          ctx.fl.attach(p, 2.0);
+        },
+        cam: { mode: 'follow', offset: [-2, 4.5, -9] },
+        segments: [
+          { d: 2.8, in: { throttle: 1 }, cap: 'Charge levée à 2 m, vitesse ≈ 11 km/h, ceinture NON attachée…' },
+          { d: 3.5, in: { throttle: 0.6, steer: 1 }, cap: 'Virage serré sans ralentir : le centre de gravité sort du triangle de stabilité.',
+            every(ctx) {
+              if (ctx.fl.tipping && !ctx.state.ejected) {
+                ctx.state.ejected = true;
+                ejectDriver(ctx);
+                const p = ctx.fl.detachFall();
+                if (p) fallingLoad(ctx, p, ctx.fl.h + (ctx.fl.tipSide > 0 ? -Math.PI / 2 : Math.PI / 2), 1.2);
+                ctx.sfx && ctx.sfx.thud(1);
+              }
+            } },
+          { d: 4, in: {}, cap: 'Sans ceinture, le cariste est éjecté… et le protège-conducteur retombe sur lui.' },
+        ],
+      },
+      {
+        kind: 'good', label: 'Bonne pratique',
+        setup(ctx) {
+          base(ctx, { x: -24, z: -12, h: Math.PI / 2 }, { belt: true });
+          const p = ctx.world.addPallet({ id: 'D1', x: 0, z: 0, mass: 800 });
+          ctx.fl.attach(p, 0.15);
+          ctx.fl.tilt = 5 * deg;
+        },
+        cam: { mode: 'follow', offset: [-2, 4.5, -9] },
+        segments: [
+          { d: 2.8, in: { speed: 1.6 }, cap: 'Ceinture attachée, charge basse (≈ 15 cm) inclinée vers l\'arrière.' },
+          { d: 1.2, in: { speed: 0.6 }, cap: 'On ralentit AVANT le virage…' },
+          { d: 4.5, in: { speed: 0.7, steer: 1 }, cap: '… puis on tourne lentement : le chariot reste stable.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'pieton',
+    title: 'Piéton dans un angle mort à l\'intersection',
+    icon: '🚶',
+    summary: 'Sortie d\'allée rapide sans klaxonner : un piéton surgit derrière le palettier.',
+    lesson: [
+      'Les bouts d\'allées, les palettiers chargés et le mât créent des angles morts.',
+      'À chaque intersection : ralentir, klaxonner, regarder, et établir un contact visuel avec le piéton.',
+      'Le piéton a la priorité. Utiliser les allées piétonnes et les traverses prévues.',
+      'Plusieurs accidents mortels au Québec impliquent un piéton non vu par le cariste.',
+    ],
+    phases: [
+      {
+        kind: 'bad', label: 'Mauvaise pratique',
+        setup(ctx) {
+          base(ctx, { x: 4, z: 5, h: -Math.PI / 2 });
+          occluders(ctx.world);
+          const p = ctx.world.addPedestrian([[-10.2, 0.0], [-10.2, 0.0]], 0);
+          p.scripted = true;
+          ctx.state.ped = p;
+        },
+        cam: { mode: 'cab' },
+        segments: [
+          { d: 2.0, in: { throttle: 1 }, cap: 'Le cariste sort de l\'allée à ≈ 11 km/h sans klaxonner…' },
+          { d: 4.0, in: { throttle: 1 }, cap: 'Le palettier chargé cache le piéton qui arrive de côté.',
+            every(ctx, dt) {
+              const { fl, state } = ctx;
+              const p = state.ped;
+              if (state.hit) return;
+              const tipX = fl.x - 1.6;
+              const t = Math.max(0.15, (tipX - p.x) / Math.max(0.5, Math.abs(fl.v)));
+              const speed = Math.min(3.0, Math.max(0.9, (5 - p.z) / t));
+              if (fl.x < 1.5) walkTo(p, -10.2, 8, speed, dt);
+            } },
+          { d: 4.5, in: { brake: 1 }, cap: 'Collision : le cariste n\'a vu le piéton qu\'au dernier moment.', cam: { mode: 'fixed', pos: [-14, 4, 0], look: [-10, 0.8, 5] } },
+        ],
+        onEvent(ctx, type, d) {
+          if (type === 'pedestrian_hit' && !ctx.state.hit) {
+            ctx.state.hit = true;
+            ctx.world.knockPedestrian(d.ped);
+            ctx.fl.frozen = true;
+            ctx.sfx && ctx.sfx.thud(1);
+            ctx.jump(2);
+          }
+        },
+      },
+      {
+        kind: 'good', label: 'Bonne pratique',
+        setup(ctx) {
+          base(ctx, { x: 4, z: 5, h: -Math.PI / 2 });
+          occluders(ctx.world);
+          const p = ctx.world.addPedestrian([[-10.2, 0.0], [-10.2, 0.0]], 0);
+          p.scripted = true;
+          ctx.state.ped = p;
+        },
+        cam: { mode: 'cab' },
+        segments: [
+          { d: 5.5, in: { speed: 1.8 }, cap: 'Approche de l\'intersection à vitesse modérée.' },
+          { d: 2.5, in: { speed: 0.6 }, cap: 'On ralentit fortement et on klaxonne avant la zone « KLAXON ».',
+            at(ctx) { ctx.horn(1.0); },
+            every(ctx, dt) { walkTo(ctx.state.ped, -10.2, 3.0, 1.1, dt); } },
+          { d: 4.0, in: { brake: 1 }, cap: 'Le piéton entend le klaxon et s\'arrête : contact visuel, on lui cède le passage.',
+            every(ctx, dt) { if (ctx.time > 1.2) walkTo(ctx.state.ped, -10.2, 9.5, 1.2, dt); } },
+          { d: 3.5, in: { speed: 1.0 }, cap: 'Une fois la voie libre, on repart prudemment.',
+            every(ctx, dt) { walkTo(ctx.state.ped, -10.2, 11, 1.2, dt); } },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'charge-haute',
+    title: 'Freinage brusque avec charge haute',
+    icon: '📦',
+    summary: 'Déplacement avec la charge levée et non inclinée, puis freinage d\'urgence.',
+    lesson: [
+      'Une charge haute élève le centre de gravité : au freinage, elle bascule vers l\'avant.',
+      'Une charge non inclinée vers l\'arrière n\'est pas retenue par le dosseret.',
+      'Circuler charge basse (≈ 10–15 cm), mât incliné vers l\'arrière, et anticiper les arrêts.',
+    ],
+    phases: [
+      {
+        kind: 'bad', label: 'Mauvaise pratique',
+        setup(ctx) {
+          base(ctx, { x: -24, z: -14.5, h: Math.PI / 2 });
+          const p = ctx.world.addPallet({ id: 'D3', x: 0, z: 0, mass: 600, loadH: 1.1 });
+          ctx.fl.attach(p, 2.6);
+          ctx.fl.tilt = -2 * deg;
+          ctx.state.p = p;
+        },
+        cam: { mode: 'fixed', pos: [-15, 4, -7.5], look: [-19.5, 1.2, -14.5] },
+        segments: [
+          { d: 3.0, in: { throttle: 1 }, cap: 'Charge levée à 2,6 m, mât incliné vers l\'avant…' },
+          { d: 3.5, in: { brake: 1 }, cap: 'Freinage brusque : la charge glisse et tombe devant le chariot.',
+            at(ctx) { const p = ctx.fl.detachFall(); fallingLoad(ctx, p, ctx.fl.h); } },
+        ],
+      },
+      {
+        kind: 'good', label: 'Bonne pratique',
+        setup(ctx) {
+          base(ctx, { x: -24, z: -14.5, h: Math.PI / 2 });
+          const p = ctx.world.addPallet({ id: 'D3', x: 0, z: 0, mass: 600, loadH: 1.1 });
+          ctx.fl.attach(p, 0.15);
+          ctx.fl.tilt = 6 * deg;
+        },
+        cam: { mode: 'fixed', pos: [-15, 4, -7.5], look: [-19.5, 1.2, -14.5] },
+        segments: [
+          { d: 3.0, in: { speed: 2.0 }, cap: 'Charge basse, mât incliné vers l\'arrière : centre de gravité bas.' },
+          { d: 3.0, in: { brake: 0.5 }, cap: 'Freinage progressif et anticipé : la charge reste en place.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'surcharge',
+    title: 'Surcharge : basculement vers l\'avant',
+    icon: '🏋️',
+    summary: 'Levage d\'une charge qui dépasse la capacité nominale.',
+    lesson: [
+      'La capacité nominale (plaque de capacité) est donnée pour un centre de charge précis (ici 600 mm).',
+      'Au-delà, le centre de gravité passe devant l\'essieu avant : les roues arrière décollent, plus de direction ni de freinage efficace.',
+      'Ne jamais ajouter de contrepoids ni de personnes à l\'arrière pour « compenser ».',
+    ],
+    phases: [
+      {
+        kind: 'bad', label: 'Mauvaise pratique',
+        setup(ctx) {
+          base(ctx, { x: -14, z: -12, h: Math.PI / 2 });
+          const p = ctx.world.addPallet({ id: 'S1', x: 0, z: 0, mass: 2900, load: 'blocks', loadH: 0.9 });
+          ctx.fl.attach(p, 0.07);
+          ctx.fl.ignoreCapacity = true;
+        },
+        cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] },
+        segments: [
+          { d: 2.0, in: {}, cap: 'Palette de 2900 kg ; capacité du chariot : 2000 kg.' },
+          { d: 4.0, in: { lift: 1 }, cap: 'Le cariste lève quand même…',
+            every(ctx) { if (ctx.fl.forkY > 0.6 && !ctx.fl.tipping) { ctx.fl.startPitch(); ctx.sfx && ctx.sfx.thud(0.6); } } },
+          { d: 3.5, in: {}, cap: 'Les roues arrière décollent : le chariot bascule vers l\'avant.' },
+        ],
+      },
+      {
+        kind: 'good', label: 'Bonne pratique',
+        setup(ctx) {
+          base(ctx, { x: -14, z: -12, h: Math.PI / 2 });
+          const p = ctx.world.addPallet({ id: 'S2', x: 0, z: 0, mass: 900 });
+          ctx.fl.attach(p, 0.07);
+        },
+        cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] },
+        segments: [
+          { d: 2.0, in: {}, cap: 'On vérifie la masse de la charge et la plaque de capacité : 900 kg ≤ 2000 kg.' },
+          { d: 3.5, in: { lift: 0.6 }, cap: 'Levée progressive, chariot immobile : aucun problème de stabilité.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'recul',
+    title: 'Marche arrière sans regarder',
+    icon: '↩️',
+    summary: 'Recul rapide en regardant vers l\'avant : un travailleur passe derrière.',
+    lesson: [
+      'En marche arrière, toujours regarder dans le sens du déplacement (tourner la tête et le torse).',
+      'L\'alarme de recul et le point bleu aident, mais ne remplacent pas la vigilance.',
+      'Reculer lentement et s\'arrêter si un piéton s\'approche.',
+    ],
+    phases: [
+      {
+        kind: 'bad', label: 'Mauvaise pratique',
+        setup(ctx) {
+          base(ctx, { x: 0, z: -8, h: 0 });
+          const p = ctx.world.addPedestrian([[-6, -14], [-6, -14]], 0);
+          p.scripted = true;
+          ctx.state.ped = p;
+        },
+        cam: { mode: 'cab' },
+        segments: [
+          { d: 1.0, in: {}, cap: 'Le cariste recule… en regardant vers l\'avant.' },
+          { d: 4.0, in: { throttle: -1 }, cap: 'Il ne voit pas le travailleur qui passe derrière le chariot.',
+            every(ctx, dt) {
+              const { fl, state } = ctx;
+              if (state.hit) return;
+              const rearZ = fl.z - 2.15;
+              const t = Math.max(0.15, (rearZ - (-12.5)) / Math.max(0.5, Math.abs(fl.v)));
+              const speed = Math.min(3, Math.max(0.9, (0 - state.ped.x) / t));
+              walkTo(state.ped, 6, -12.4, speed, dt);
+            } },
+          { d: 4.5, in: { brake: 1 }, cap: 'Impact par l\'arrière : le contrepoids pèse plusieurs tonnes.', cam: { mode: 'fixed', pos: [6, 4, -17], look: [0, 0.5, -12] } },
+        ],
+        onEvent(ctx, type, d) {
+          if (type === 'pedestrian_hit' && !ctx.state.hit) {
+            ctx.state.hit = true;
+            ctx.world.knockPedestrian(d.ped);
+            ctx.fl.frozen = true;
+            ctx.sfx && ctx.sfx.thud(1);
+            ctx.jump(2);
+          }
+        },
+      },
+      {
+        kind: 'good', label: 'Bonne pratique',
+        setup(ctx) {
+          base(ctx, { x: 0, z: -8, h: 0 });
+          const p = ctx.world.addPedestrian([[-6, -14], [-6, -14]], 0);
+          p.scripted = true;
+          ctx.state.ped = p;
+        },
+        cam: { mode: 'cab', back: true },
+        segments: [
+          { d: 1.0, in: {}, cap: 'Le cariste se retourne et regarde dans le sens du déplacement.' },
+          { d: 2.2, in: { speed: -0.7 }, cap: 'Recul lent ; alarme de recul et point bleu actifs.',
+            every(ctx, dt) { walkTo(ctx.state.ped, -3, -13.2, 1.1, dt); } },
+          { d: 3.5, in: { brake: 1 }, cap: 'Un travailleur approche : arrêt complet, on le laisse passer.',
+            every(ctx, dt) { if (ctx.time > 0.8) walkTo(ctx.state.ped, 6, -13.2, 1.4, dt); } },
+          { d: 2.5, in: { speed: -0.7 }, cap: 'Voie libre : on reprend lentement.',
+            every(ctx, dt) { walkTo(ctx.state.ped, 8, -13.2, 1.4, dt); } },
+        ],
+      },
+    ],
+  },
+];
+
+export function updateDemoFx(ctx, dt) {
+  updateEject(ctx, dt);
+  updateFall(ctx, dt);
+}

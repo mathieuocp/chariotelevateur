@@ -1,0 +1,119 @@
+# Simulateur de chariot élévateur
+
+Simulateur 3D web pour la formation des caristes en centre de formation professionnelle.
+Il est entièrement en français et fonctionne dans un navigateur, sans installation ni serveur.
+
+> ⚠️ **Outil d'apprentissage complémentaire.** Il ne remplace pas la formation théorique et la pratique supervisée exigées par l'article 256.3 du RSST, ni l'évaluation de l'instructeur. Le contenu s'inspire du RSST (art. 256 à 256.3), de la norme CSA B335-15 et des publications de la CNESST. **L'instructeur doit le valider** avec la politique de son établissement et les textes officiels.
+
+## Lancer le simulateur
+
+- **Le plus simple :** double-cliquez sur `index.html`. Il s'ouvre dans Chrome, Edge ou Firefox, même hors ligne.
+- **Sur le Web :** activez GitHub Pages (Settings → Pages → branche `main`, dossier `/`). Le simulateur est alors accessible depuis les postes, les tablettes et les téléphones.
+- **Serveur local** (facultatif) :
+
+  ```bash
+  npm run serve
+  ```
+
+Le navigateur doit prendre en charge WebGL.
+
+## Contenu
+
+### Exercices pratiques (notés sur 100)
+
+| # | Exercice | Compétences |
+|---|----------|-------------|
+| 1 | Prise en main et circulation | Démarrage, direction par les roues arrière, klaxon aux intersections, stationnement |
+| 2 | Slalom avant et arrière | Gabarit, marche arrière en regardant derrière |
+| 3 | Manutention au sol | Approche, engagement des fourches, transport charge basse, dépose |
+| 4 | Gerbage en palettier (1,5 m) | Levée à l'arrêt, dépose sur les lisses |
+| 5 | Dégerbage et chargement du camion | Retrait d'une palette du palettier, chargement d'un plateau |
+| 6 | Plaque de capacité et charge lourde | Lecture de la plaque, choix de la charge admissible à 3,0 m |
+| 7 | Pratique libre | Toutes les règles sont surveillées |
+
+**Avant chaque exercice : inspection avant utilisation** (désactivable). L'élève parcourt 13 points de vérification. Dans environ la moitié des cas, une défectuosité est cachée parmi eux : fourche fissurée, fuite, klaxon, freins, ceinture, etc. Si l'élève ne la détecte pas, il est pénalisé.
+
+**Règles surveillées en continu :**
+
+- ceinture ;
+- vitesse (8 km/h) ;
+- vitesse près des piétons ;
+- klaxon et vitesse aux intersections ;
+- circulation dans l'allée piétonne ;
+- hauteur des fourches en déplacement ;
+- levée en roulant ;
+- inclinaison de la charge ;
+- chocs (palettier, structures, charges, cônes) ;
+- surcharge ;
+- palette mal engagée ;
+- stabilité en virage.
+
+Deux fautes critiques entraînent l'échec : **renverser le chariot** et **heurter un piéton**.
+
+**Physique :**
+
+- direction par les roues arrière ;
+- stabilité latérale qui dépend de la vitesse, du virage, de la hauteur et de la masse de la charge ;
+- capacité de 2000 kg jusqu'à 3,0 m, puis 1200 kg au-delà ;
+- prise de palette réaliste : les fourches doivent être à plat, alignées et engagées à fond.
+
+### Démonstrations automatisées de situations dangereuses
+
+Chaque scénario montre la **mauvaise pratique**, puis la **bonne pratique**, et se termine par une fiche « À retenir » :
+
+1. Renversement latéral en virage. Le cariste, sans ceinture, est éjecté.
+2. Piéton dans un angle mort à l'intersection, sans klaxon.
+3. Freinage brusque avec une charge haute : la charge tombe.
+4. Surcharge : le chariot bascule vers l'avant.
+5. Marche arrière sans regarder.
+
+Ces scénarios s'inspirent de types d'accidents décrits dans des rapports d'enquête de la CNESST.
+
+### Théorie, quiz et suivi
+
+- Notions : cadre légal québécois, stabilité, circulation, barème complet.
+- Quiz de 10 questions tirées au hasard parmi 15, avec explications.
+- Rapport imprimable après chaque exercice, avec les signatures de l'élève et de l'instructeur.
+- Historique des résultats et export CSV. Les données restent enregistrées **localement dans le navigateur du poste**.
+- Réglages : seuil de réussite (75 par défaut), qualité graphique, commandes tactiles.
+
+## Commandes
+
+| Action | Clavier | Manette |
+|--------|---------|---------|
+| Avancer / reculer | W / S (ou flèches) | Gâchettes droite / gauche |
+| Diriger | A / D | Stick gauche |
+| Frein | Espace | B |
+| Lever / descendre | R / F (Maj : mode précis) | Stick droit ↕ |
+| Incliner arrière / avant | T / G | Stick droit ↔ |
+| Klaxon | H | A |
+| Regarder derrière | V (maintenir) | LB |
+| Ceinture / moteur / frein de stationnement | B / E / P | X / Back / RB |
+| Caméra (cabine, extérieure, fourches, dessus) | C | Y |
+| Pause | Échap | Start |
+
+Sur tablette et téléphone, un joystick et des boutons à l'écran s'affichent automatiquement.
+
+## Développement
+
+Le code source se trouve dans `src/`. Il utilise des modules ES et Three.js. Le paquet `app/simulateur.js` est généré et **versionné**, pour que `index.html` fonctionne directement.
+
+```bash
+npm install
+```
+
+```bash
+npm run build
+```
+
+| Fichier | Rôle |
+|---------|------|
+| `src/world.js` | Entrepôt, palettiers, zones, palettes, piétons |
+| `src/forklift.js` | Modèle 3D, physique, collisions, prise et dépose des palettes, stabilité |
+| `src/rules.js` | Règles de sécurité et barème |
+| `src/exercises.js` | Exercices et étapes |
+| `src/demos.js` | Démonstrations scénarisées |
+| `src/data.js` | Inspection, quiz, notions théoriques |
+| `src/main.js` | Interface, caméras, boucle de jeu, rapports |
+
+Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js`. Il comprend une fonction `setup()` et une liste d'étapes, chacune avec une fonction `check()`. Lancez ensuite `npm run build`.

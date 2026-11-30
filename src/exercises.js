@@ -1,0 +1,219 @@
+import { ZONES, START_POSE, bayInfo } from './world.js';
+
+// ---------------------------------------------------------------------------
+// Exercices pratiques. Chaque exercice : setup(ctx) puis une suite d'étapes
+// validées automatiquement (check). ctx = { world, fl, data }.
+// ---------------------------------------------------------------------------
+
+const deg = Math.PI / 180;
+
+const START_STEPS = [
+  { text: 'Attachez votre ceinture de sécurité (B)', check: ({ fl }) => fl.belt },
+  { text: 'Démarrez le moteur (E)', check: ({ fl }) => fl.engineOn },
+  { text: 'Klaxonnez avant de démarrer (H)', check: ({ fl }) => fl.time - fl.lastHorn < 0.5 },
+  { text: 'Desserrez le frein de stationnement (P)', check: ({ fl }) => !fl.parkBrake },
+];
+
+const PARK_STEPS = [
+  { text: 'Retournez au stationnement « P »', check: ({ world, fl }) => { const r = fl.refPoint; return world.inRect(ZONES.parking, r.x, r.z) && Math.abs(fl.v) < 0.1; } },
+  { text: 'Fourches au sol et mât incliné vers l\'avant (G)', check: ({ fl }) => fl.forkY < 0.02 && fl.tilt < -1 * deg && !fl.carried },
+  { text: 'Serrez le frein de stationnement (P)', check: ({ fl }) => fl.parkBrake },
+  { text: 'Arrêtez le moteur (E)', check: ({ fl }) => !fl.engineOn && fl.parkBrake },
+];
+
+function checkpoints(points, opts = {}) {
+  return points.map((p, i) => ({
+    text: opts.text ? opts.text(i, points.length) : `Passez par le point ${i + 1} / ${points.length}`,
+    onStart: ({ data, world }) => {
+      data.cps.forEach((c, j) => world.setCheckpointState(c, j < data.cpOffset + i ? 'done' : j === data.cpOffset + i ? 'active' : 'idle'));
+    },
+    check: ({ data, fl }) => {
+      const cp = data.cps[data.cpOffset + i];
+      const r = fl.refPoint;
+      const ok = Math.hypot(r.x - cp.x, r.z - cp.z) < 1.5 && (!opts.reverse || fl.v < -0.05) ;
+      if (ok && opts.reverse === undefined) return true;
+      if (ok) return true;
+      if (opts.reverse && Math.hypot(r.x - cp.x, r.z - cp.z) < 1.5 && fl.v > 0.05) data.hint = 'Ce passage doit se faire en MARCHE ARRIÈRE';
+      return false;
+    },
+    onDone: ({ data, world }) => { world.setCheckpointState(data.cps[data.cpOffset + i], 'done'); if (i === points.length - 1) data.cpOffset += points.length; },
+  }));
+}
+
+function palletIn(p, r) { return p && !p.carried && p.x >= r.minX && p.x <= r.maxX && p.z >= r.minZ && p.z <= r.maxZ; }
+function palletInBay(p, bay) {
+  return p && !p.carried && Math.abs(p.baseY - bay.y) < 0.03 && p.x > bay.minX + 0.3 && p.x < bay.maxX - 0.3 && p.z > bay.minZ - 0.15 && p.z < bay.maxZ + 0.15;
+}
+function forksClear(fl, p) { return !fl.carried && !fl.engaged.has(p) && Math.abs(fl.v) < 0.5; }
+
+export const EXERCISES = [
+  {
+    id: 'prise-en-main',
+    title: '1. Prise en main et circulation',
+    level: 'Débutant',
+    duration: '5–8 min',
+    goals: ['Procédure de démarrage', 'Direction par les roues arrière', 'Klaxon aux intersections', 'Traverser l\'allée piétonne', 'Procédure de stationnement'],
+    brief: 'Suivez le parcours balisé (points bleus → jaune = actif). Le chariot tourne par les roues ARRIÈRE : l\'arrière balaie large dans les virages. Klaxonnez dans les zones jaunes « KLAXON » et ralentissez aux intersections.',
+    pedestrians: false,
+    setup({ world, data }) {
+      const pts = [[-16, -7], [-4, -11], [8, -8], [13, -1], [13, 5], [0, 5], [-13, 5], [-14, -1], [-22, -6]];
+      data.cps = pts.map((p, i) => world.addCheckpoint(p[0], p[1], i + 1));
+      data.cpOffset = 0;
+    },
+    steps() {
+      const pts = 9;
+      return [...START_STEPS, ...checkpoints(new Array(pts).fill(0)), ...PARK_STEPS];
+    },
+  },
+  {
+    id: 'slalom',
+    title: '2. Slalom avant et arrière',
+    level: 'Débutant',
+    duration: '5–8 min',
+    goals: ['Maîtriser le gabarit', 'Marche arrière en regardant dans le sens du déplacement (V)', 'Ne renverser aucun cône'],
+    brief: 'Slalomez entre les cônes en marche avant jusqu\'au dernier point, puis revenez EN MARCHE ARRIÈRE par les points du retour. Maintenez V (ou le bouton 👀) pour regarder derrière vous.',
+    pedestrians: false,
+    setup({ world, data }) {
+      const xs = [-15, -10, -5, 0, 5];
+      xs.forEach(x => world.addCone(x, -13));
+      const fwd = [[-18, -13], [-12.5, -10.8], [-7.5, -15.2], [-2.5, -10.8], [2.5, -15.2], [9, -13]];
+      const back = [[2.5, -10.8], [-2.5, -15.2], [-7.5, -10.8], [-12.5, -15.2], [-18, -13]];
+      data.cps = [...fwd, ...back].map((p, i) => world.addCheckpoint(p[0], p[1], i < fwd.length ? i + 1 : `R${i - fwd.length + 1}`));
+      data.cpOffset = 0;
+    },
+    steps() {
+      return [
+        ...START_STEPS,
+        ...checkpoints(new Array(6).fill(0), { text: (i, n) => `Slalom avant : point ${i + 1} / ${n}` }),
+        ...checkpoints(new Array(5).fill(0), { reverse: true, text: (i, n) => `Retour en MARCHE ARRIÈRE : point R${i + 1} / ${n}` }),
+        ...PARK_STEPS,
+      ];
+    },
+  },
+  {
+    id: 'sol',
+    title: '3. Manutention au sol',
+    level: 'Débutant',
+    duration: '6–10 min',
+    goals: ['Approche alignée de la palette', 'Fourches à plat, engagées à fond', 'Transport charge basse inclinée vers l\'arrière', 'Dépose précise'],
+    brief: 'Prenez la palette P1 et déposez-la dans la zone verte. Approchez droit, fourches à plat au ras du sol, engagez à fond, levez d\'environ 10–15 cm, inclinez vers l\'arrière (T) puis circulez. Un piéton circule dans l\'allée piétonne.',
+    pedestrians: true,
+    setup({ world, data }) {
+      data.p1 = world.addPallet({ id: 'P1', x: -12, z: -10.5, h: 0, mass: 650 });
+      data.zone = world.addTargetZone(1, 3.2, -11.8, -9.0, 'ZONE DE DÉPÔT');
+    },
+    steps() {
+      return [
+        ...START_STEPS,
+        { text: 'Engagez les fourches à fond sous la palette P1', check: ({ fl, data }) => fl.engaged.has(data.p1) && fl.insertion(fl, data.p1) > 0.9 },
+        { text: 'Levez P1 de 10 à 15 cm (R)', check: ({ fl, data }) => fl.carried === data.p1 && data.p1.baseY > 0.06 },
+        { text: 'Inclinez le mât vers l\'arrière (T)', check: ({ fl }) => fl.carried && fl.tilt > 2 * deg },
+        { text: 'Transportez P1 et déposez-la dans la zone verte', check: ({ data }) => palletIn(data.p1, data.zone) && data.p1.baseY < 0.01 },
+        { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.p1) },
+        ...PARK_STEPS,
+      ];
+    },
+  },
+  {
+    id: 'gerbage',
+    title: '4. Gerbage en palettier (1,5 m)',
+    level: 'Intermédiaire',
+    duration: '8–12 min',
+    goals: ['Approche perpendiculaire au palettier', 'Lever seulement à l\'arrêt', 'Dépose sur les lisses sans choc', 'Redescendre avant de circuler'],
+    brief: 'Prenez la palette P2 et rangez-la à l\'emplacement A3, niveau 2 (lisses à 1,5 m). Arrêtez-vous devant l\'emplacement, levez la charge au-dessus des lisses, avancez lentement, mettez à l\'horizontale, descendez jusqu\'à la dépose, puis reculez et redescendez les fourches AVANT de circuler. Utilisez la caméra fourches (C).',
+    pedestrians: true,
+    setup({ world, data }) {
+      data.p2 = world.addPallet({ id: 'P2', x: -4, z: -10.5, h: 0, mass: 820 });
+      data.bay = world.addBayHighlight('A', 2, 1, 'A3 – niv. 2');
+    },
+    steps() {
+      return [
+        ...START_STEPS,
+        { text: 'Prenez la palette P2', check: ({ fl, data }) => fl.carried === data.p2 },
+        { text: 'Rendez-vous devant l\'emplacement A3 (allée entre les palettiers)', check: ({ fl, data }) => Math.abs(fl.x - data.bay.x) < 1.2 && fl.z > 2.5 && fl.z < 7.0 },
+        { text: 'Déposez P2 sur les lisses de l\'emplacement A3 niveau 2', check: ({ data }) => palletInBay(data.p2, data.bay) },
+        { text: 'Reculez, puis redescendez les fourches près du sol', check: ({ fl, data }) => forksClear(fl, data.p2) && fl.forkY < 0.3 },
+        ...PARK_STEPS,
+      ];
+    },
+  },
+  {
+    id: 'camion',
+    title: '5. Dégerbage et chargement du camion',
+    level: 'Intermédiaire',
+    duration: '10–14 min',
+    goals: ['Retirer une palette d\'un palettier', 'Redescendre la charge avant de circuler', 'Chargement latéral d\'un plateau'],
+    brief: 'Retirez la palette P3 de l\'emplacement B4 niveau 2 (côté sud de l\'allée), redescendez-la à 10–15 cm, puis chargez-la sur le plateau du camion (hauteur 1,3 m) à l\'est. Le camion est immobilisé (cales de roue).',
+    pedestrians: true,
+    setup({ world, data }) {
+      const b = bayInfo('B', 3, 1);
+      data.p3 = world.addPallet({ id: 'P3', x: b.x, z: b.z, h: Math.PI, baseY: b.y, mass: 740, load: 'drums', loadH: 0.85 });
+      data.bayB = world.addBayHighlight('B', 3, 1, 'B4 – niv. 2');
+      data.zone = { minX: 18, maxX: 20.5, minZ: -16, maxZ: -6.5 };
+      data.zoneVis = world.addTargetZone(18, 20.5, -12.5, -9.5, 'PLATEAU');
+      data.zoneVis.group.position.y = 1.3;
+    },
+    steps() {
+      return [
+        ...START_STEPS,
+        { text: 'Retirez P3 du palettier (emplacement B4, niveau 2)', check: ({ fl, data }) => fl.carried === data.p3 },
+        { text: 'Reculez et redescendez la charge à 10–15 cm', check: ({ fl, data }) => fl.carried === data.p3 && data.p3.baseY < 0.3 && fl.z > 1.5 + 1.2 },
+        { text: 'Déposez P3 sur le plateau du camion', check: ({ data }) => palletIn(data.p3, data.zone) && Math.abs(data.p3.baseY - 1.3) < 0.03 },
+        { text: 'Reculez et redescendez les fourches', check: ({ fl, data }) => forksClear(fl, data.p3) && fl.forkY < 0.3 },
+        ...PARK_STEPS,
+      ];
+    },
+  },
+  {
+    id: 'capacite',
+    title: '6. Plaque de capacité et charge lourde',
+    level: 'Avancé',
+    duration: '8–12 min',
+    goals: ['Lire la plaque de capacité', 'Choisir la bonne charge', 'Gerbage à 3,0 m'],
+    brief: 'Deux palettes : PA (1700 kg) et PB (800 kg). Une seule peut être rangée au niveau 3 (lisses à 3,0 m) de l\'emplacement A2. Consultez la plaque de capacité (panneau en haut à gauche) et choisissez la bonne. Attention : stabilité réduite avec une charge haute.',
+    pedestrians: true,
+    setup({ world, data }) {
+      data.pa = world.addPallet({ id: 'PA', x: -10, z: -10.5, h: 0, mass: 1700, load: 'blocks', loadH: 0.7 });
+      data.pb = world.addPallet({ id: 'PB', x: -6.5, z: -10.5, h: 0, mass: 800 });
+      data.bay = world.addBayHighlight('A', 1, 2, 'A2 – niv. 3');
+    },
+    steps() {
+      return [
+        ...START_STEPS,
+        { text: 'Choisissez la palette admissible à 3,0 m et prenez-la', check: ({ fl, data }) => { if (fl.carried === data.pa) data.hint = 'PA : 1700 kg > 1200 kg au-delà de 3,0 m. Reposez-la et prenez l\'autre.'; return fl.carried === data.pb; } },
+        { text: 'Rangez-la à l\'emplacement A2, niveau 3 (3,0 m)', check: ({ data }) => palletInBay(data.pb, data.bay) },
+        { text: 'Reculez, puis redescendez les fourches près du sol', check: ({ fl, data }) => forksClear(fl, data.pb) && fl.forkY < 0.3 },
+        ...PARK_STEPS,
+      ];
+    },
+  },
+  {
+    id: 'libre',
+    title: '7. Pratique libre',
+    level: 'Tous',
+    duration: 'Libre',
+    goals: ['Pratique sans consigne', 'Toutes les règles sont surveillées'],
+    brief: 'Entraînez-vous librement : palettes au sol, palettier, camion, piétons. Les infractions sont comptabilisées. Utilisez « Terminer » dans le menu pause (Échap) pour obtenir votre rapport.',
+    pedestrians: true,
+    free: true,
+    setup({ world }) {
+      world.addPallet({ id: 'L1', x: -12, z: -10.5, mass: 500 });
+      world.addPallet({ id: 'L2', x: -9, z: -10.5, mass: 900, load: 'drums', loadH: 0.85, color: 0x27ae60 });
+      world.addPallet({ id: 'L3', x: -6, z: -10.5, mass: 1500, load: 'blocks', loadH: 0.6 });
+      const b = bayInfo('A', 4, 1);
+      world.addPallet({ id: 'L4', x: b.x, z: b.z, h: 0, baseY: b.y, mass: 700 });
+      const c = bayInfo('B', 1, 2);
+      world.addPallet({ id: 'L5', x: c.x, z: c.z, h: Math.PI, baseY: c.y, mass: 600 });
+      [[-15, -15.5], [-10, -15.5], [-5, -15.5]].forEach(p => world.addCone(p[0], p[1]));
+    },
+    steps() { return [...START_STEPS]; },
+  },
+];
+
+export function startPedestrians(world) {
+  world.addPedestrian([[-26, -4.0], [14, -4.0]], 1.05);
+  const p2 = world.addPedestrian([[11.5, -1.5], [11.5, 9.5], [14, 9.5], [14, -1.5]], 0.9, 0xf1c40f);
+  p2.pause = 2;
+}
+
+export { START_POSE };

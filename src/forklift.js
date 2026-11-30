@@ -1,0 +1,666 @@
+import * as THREE from 'three';
+import { obbFromPose, obbOverlap, yOverlap, worldToLocal, localToWorld, angleDiffMod180, clamp, makeOBB } from './geom.js';
+import { PALLET } from './world.js';
+import { capacityPlateTexture } from './textures.js';
+
+// ---------------------------------------------------------------------------
+// Chariot élévateur à contrepoids, direction par les roues ARRIÈRE (comme un vrai).
+// Origine du modèle : centre de l'essieu avant, au sol. Avant = +z local.
+// ---------------------------------------------------------------------------
+
+export const SPEC = {
+  wheelbase: 1.6,
+  maxSteer: 1.15,           // ~66° aux roues arrière
+  steerRate: 2.0,           // rad/s
+  vMaxFwd: 3.4,             // m/s (≈ 12 km/h)
+  vMaxRev: 2.6,
+  accel: 1.3,
+  brake: 4.2,
+  coast: 0.9,
+  maxFork: 4.5,
+  liftUp: 0.42,
+  liftDown: 0.5,
+  tiltMin: -6 * Math.PI / 180, // inclinaison avant
+  tiltMax: 10 * Math.PI / 180, // inclinaison arrière
+  tiltRate: 4 * Math.PI / 180,
+  forkLen: 1.1,
+  forkX: 0.24,
+  forkThick: 0.045,
+  forkHeelZ: 0.5,
+  bodyHalfW: 0.58,
+  rearZ: -2.15,
+  frontZ: 0.3,
+  emptyMass: 3900,
+};
+
+export function capacityAt(forkY) {
+  return forkY <= 3.0 ? 2000 : 1200;
+}
+
+const m = (c, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, metalness: 0.2, ...extra });
+
+function bx(w, h, d, mat, x, y, z) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+export class Forklift {
+  constructor(scene) {
+    this.scene = scene;
+    this.listeners = [];
+    this.buildMesh();
+    this.reset({ x: 0, z: 0, h: 0 });
+  }
+
+  on(fn) { this.listeners.push(fn); }
+  emit(type, data = {}) { for (const fn of this.listeners) fn(type, data); }
+
+  reset(pose) {
+    this.x = pose.x; this.z = pose.z; this.h = pose.h;
+    this.v = 0; this.steer = 0; this.yawRate = 0;
+    this.forkY = 0; this.tilt = 0; this.liftVel = 0; this.liftHold = 0;
+    this.engineOn = false; this.belt = false; this.parkBrake = true;
+    this.carried = null; this.carriedLocal = null;
+    this.engaged = new Set();
+    this.stability = 0; this.overT = 0;
+    this.tipping = false; this.pitching = false; this.roll = 0; this.tipSide = 1;
+    this.frozen = false; this.noTip = false; this.ignoreCapacity = false;
+    this.horn = false; this.lastHorn = -99;
+    this.time = 0;
+    this.lastCollisionT = -9;
+    this.lifting = 0;
+    this.blockedMsgT = -9;
+    this.rollGroup.rotation.set(0, 0, 0);
+    this.rollGroup.position.set(0, 0, 0);
+    if (this.driver.parent !== this.bodyGroup) {
+      this.driver.parent && this.driver.parent.remove(this.driver);
+      this.bodyGroup.add(this.driver);
+    }
+    this.driver.position.set(0, 1.12, -0.98);
+    this.driver.rotation.set(0, 0, 0);
+    this.bodyGroup.position.set(0, 0, 0);
+    this.syncMesh();
+  }
+
+  // --------------------------------------------------------------- Modèle 3D
+  buildMesh() {
+    const root = new THREE.Group();
+    const rollGroup = new THREE.Group();
+    const body = new THREE.Group();
+    root.add(rollGroup);
+    rollGroup.add(body);
+    this.root = root; this.rollGroup = rollGroup; this.bodyGroup = body;
+
+    const yellow = m(0xf5b800);
+    const dark = m(0x2b2b2b, { roughness: 0.7 });
+    const black = m(0x111111, { roughness: 0.9 });
+    const grey = m(0x7d848c, { metalness: 0.5, roughness: 0.45 });
+    const steel = m(0x8a9099, { metalness: 0.7, roughness: 0.35 });
+
+    // Châssis
+    body.add(bx(1.12, 0.85, 2.15, yellow, 0, 0.68, -0.85));
+    body.add(bx(1.16, 0.95, 0.6, dark, 0, 0.67, -1.85));          // contrepoids
+    body.add(bx(0.95, 0.28, 0.9, yellow, 0, 1.24, -1.45));        // capot moteur
+    body.add(bx(1.14, 0.1, 0.5, black, 0, 0.3, 0.05));            // pare-chocs avant
+    // Bonbonne de propane
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.8, 16), m(0xe8e8e8, { metalness: 0.6 }));
+    tank.rotation.z = Math.PI / 2;
+    tank.position.set(0, 1.52, -1.85);
+    body.add(tank);
+    // Siège
+    body.add(bx(0.5, 0.12, 0.48, black, 0, 1.18, -0.95));
+    body.add(bx(0.5, 0.55, 0.1, black, 0, 1.48, -1.2));
+    // Tableau de bord + volant
+    body.add(bx(0.85, 0.28, 0.25, dark, 0, 1.23, -0.12));
+    const col = bx(0.06, 0.4, 0.06, black, 0, 1.38, -0.32);
+    col.rotation.x = -0.5;
+    body.add(col);
+    const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.02, 8, 24), black);
+    wheel.position.set(0, 1.55, -0.42);
+    wheel.rotation.x = -1.1;
+    body.add(wheel);
+    this.steeringWheel = wheel;
+    // Plaque de capacité (visible depuis le siège)
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.19), new THREE.MeshBasicMaterial({ map: capacityPlateTexture() }));
+    plate.position.set(0.26, 1.385, -0.2);
+    plate.rotation.x = -0.9;
+    plate.rotation.y = Math.PI;
+    plate.rotation.order = 'YXZ';
+    body.add(plate);
+    // Leviers hydrauliques
+    for (let i = 0; i < 3; i++) {
+      const lev = bx(0.02, 0.18, 0.02, black, 0.32 + i * 0.05, 1.43, -0.3);
+      lev.rotation.x = -0.3;
+      body.add(lev);
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.025), m([0xc0392b, 0x2980b9, 0x27ae60][i]));
+      knob.position.set(0.32 + i * 0.05, 1.52, -0.33);
+      body.add(knob);
+    }
+    // Protège-conducteur
+    for (const [x, z, h, rx] of [[0.5, -0.05, 1.12, 0.12], [-0.5, -0.05, 1.12, 0.12], [0.5, -1.35, 1.0, 0], [-0.5, -1.35, 1.0, 0]]) {
+      const p = bx(0.07, h, 0.07, black, x, 1.1 + h / 2, z);
+      p.rotation.x = rx;
+      body.add(p);
+    }
+    // Toit protecteur ajouré (cadre + lattes) : on voit au travers vers le haut
+    for (const x of [-0.53, 0.53]) body.add(bx(0.06, 0.07, 1.55, black, x, 2.2, -0.65));
+    for (const z of [0.1, -1.4]) body.add(bx(1.12, 0.07, 0.06, black, 0, 2.2, z));
+    for (let i = 0; i < 7; i++) body.add(bx(1.0, 0.05, 0.035, black, 0, 2.22, -1.25 + i * 0.2));
+    // Gyrophare
+    const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.12, 12), new THREE.MeshStandardMaterial({ color: 0xff8c00, emissive: 0xff6a00, emissiveIntensity: 1 }));
+    beacon.position.set(-0.4, 2.31, -1.3);
+    body.add(beacon);
+    this.beacon = beacon;
+    // Feux
+    for (const x of [-0.45, 0.45]) {
+      const l = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.03), new THREE.MeshStandardMaterial({ color: 0xffffee, emissive: 0xffffcc, emissiveIntensity: 0.8 }));
+      l.position.set(x, 2.1, 0.1);
+      body.add(l);
+      const r = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.03), new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xaa0000, emissiveIntensity: 0.6 }));
+      r.position.set(x, 1.0, -2.16);
+      body.add(r);
+    }
+    // Roues
+    const tireGeoF = new THREE.CylinderGeometry(0.33, 0.33, 0.26, 22);
+    const tireGeoR = new THREE.CylinderGeometry(0.27, 0.27, 0.2, 20);
+    this.frontWheels = [];
+    for (const x of [-0.47, 0.47]) {
+      const w = new THREE.Mesh(tireGeoF, black);
+      w.rotation.z = Math.PI / 2;
+      w.position.set(x, 0.33, 0);
+      w.castShadow = true;
+      body.add(w);
+      this.frontWheels.push(w);
+    }
+    this.rearPivots = [];
+    for (const x of [-0.4, 0.4]) {
+      const piv = new THREE.Group();
+      piv.position.set(x, 0.27, -SPEC.wheelbase);
+      const w = new THREE.Mesh(tireGeoR, black);
+      w.rotation.z = Math.PI / 2;
+      w.castShadow = true;
+      piv.add(w);
+      body.add(piv);
+      this.rearPivots.push(piv);
+    }
+
+    // Mât (pivot à la base)
+    const mast = new THREE.Group();
+    mast.position.set(0, 0.22, 0.36);
+    body.add(mast);
+    this.mast = mast;
+    const outer = new THREE.Group();
+    for (const x of [-0.38, 0.38]) outer.add(bx(0.06, 2.3, 0.12, grey, x, 1.15, 0));
+    outer.add(bx(0.88, 0.08, 0.1, grey, 0, 2.28, 0));
+    outer.add(bx(0.88, 0.1, 0.1, grey, 0, 0.1, 0));
+    mast.add(outer);
+    this.midMast = new THREE.Group();
+    for (const x of [-0.35, 0.35]) this.midMast.add(bx(0.05, 2.25, 0.1, steel, x, 1.15, 0.03));
+    this.midMast.add(bx(0.72, 0.07, 0.08, steel, 0, 2.26, 0.03));
+    mast.add(this.midMast);
+    this.innerMast = new THREE.Group();
+    for (const x of [-0.32, 0.32]) this.innerMast.add(bx(0.05, 2.2, 0.08, grey, x, 1.15, 0.06));
+    this.innerMast.add(bx(0.58, 0.06, 0.07, grey, 0, 2.24, 0.06));
+    mast.add(this.innerMast);
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.1, 10), steel);
+    cyl.position.set(0, 1.1, -0.04);
+    mast.add(cyl);
+    // Chaînes (étirées dynamiquement)
+    this.chains = [];
+    for (const x of [-0.15, 0.15]) {
+      const c = bx(0.03, 1, 0.02, black, x, 0, 0.09);
+      mast.add(c);
+      this.chains.push(c);
+    }
+
+    // Tablier + fourches
+    const carriage = new THREE.Group();
+    body.add(carriage);
+    this.carriage = carriage;
+    carriage.add(bx(1.0, 0.42, 0.07, dark, 0, 0.3, -0.04));
+    // dosseret d'appui de charge
+    for (let i = 0; i < 4; i++) carriage.add(bx(0.03, 0.7, 0.03, dark, -0.45 + i * 0.3, 0.85, -0.04));
+    carriage.add(bx(1.0, 0.05, 0.05, dark, 0, 1.2, -0.04));
+    for (const x of [-SPEC.forkX, SPEC.forkX]) {
+      carriage.add(bx(0.12, 0.62, 0.045, black, x, 0.31, 0.0));
+      carriage.add(bx(0.12, SPEC.forkThick, SPEC.forkLen, black, x, SPEC.forkThick / 2, SPEC.forkLen / 2));
+      const tip = bx(0.12, 0.02, 0.08, black, x, 0.012, SPEC.forkLen + 0.03);
+      carriage.add(tip);
+    }
+
+    // Point bleu de sécurité (« blue spot ») projeté au sol
+    const spotMat = new THREE.MeshBasicMaterial({ color: 0x2f7dff, transparent: true, opacity: 0.85, depthWrite: false });
+    this.blueSpotRear = new THREE.Mesh(new THREE.CircleGeometry(0.35, 24), spotMat);
+    this.blueSpotRear.rotation.x = -Math.PI / 2;
+    this.blueSpotRear.position.set(0, 0.02, -5.0);
+    root.add(this.blueSpotRear);
+    this.blueSpotFront = new THREE.Mesh(new THREE.CircleGeometry(0.35, 24), spotMat);
+    this.blueSpotFront.rotation.x = -Math.PI / 2;
+    this.blueSpotFront.position.set(0, 0.02, 4.2);
+    root.add(this.blueSpotFront);
+
+    // Cariste (visible en vue extérieure)
+    const driver = new THREE.Group();
+    const skin = m(0xd9a37a), shirt = m(0x34495e), vest = m(0xff7a00, { emissive: 0xff5a00, emissiveIntensity: 0.15 }), pants = m(0x22313f);
+    driver.add(bx(0.4, 0.55, 0.26, vest, 0, 0.55, 0));
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), skin);
+    head.position.set(0, 0.97, 0.02);
+    driver.add(head);
+    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), m(0xffffff));
+    helmet.position.set(0, 1.0, 0.02);
+    driver.add(helmet);
+    driver.add(bx(0.38, 0.14, 0.45, pants, 0, 0.12, 0.2));
+    for (const x of [-0.11, 0.11]) driver.add(bx(0.13, 0.45, 0.13, pants, x, -0.1, 0.42));
+    for (const x of [-0.24, 0.24]) {
+      const arm = bx(0.09, 0.42, 0.09, shirt, x, 0.6, 0.18);
+      arm.rotation.x = -1.0;
+      driver.add(arm);
+    }
+    this.beltStrap = bx(0.06, 0.62, 0.02, m(0x111111), 0, 0.55, 0.135);
+    this.beltStrap.rotation.z = 0.7;
+    driver.add(this.beltStrap);
+    driver.position.set(0, 1.12, -0.98);
+    body.add(driver);
+    this.driver = driver;
+
+    // Points d'ancrage des caméras
+    this.cabAnchor = new THREE.Object3D();
+    this.cabAnchor.position.set(0, 2.02, -0.8);
+    body.add(this.cabAnchor);
+    this.forkCamAnchor = new THREE.Object3D();
+    this.forkCamAnchor.position.set(0, 0.25, 0.05);
+    carriage.add(this.forkCamAnchor);
+
+    this.scene.add(root);
+  }
+
+  syncMesh() {
+    this.root.position.set(this.x, 0, this.z);
+    this.root.rotation.y = this.h;
+    for (const p of this.rearPivots) p.rotation.y = -this.steer;
+    this.steeringWheel.rotation.z = this.steer * 3;
+    this.mast.rotation.x = -this.tilt;
+    const extra = Math.max(0, this.forkY - 1.6);
+    this.midMast.position.y = extra * 0.5;
+    this.innerMast.position.y = extra;
+    // Tablier : inclinaison visuelle limitée pour que les pointes ne traversent pas le sol
+    const minVisTilt = -Math.asin(clamp(this.forkY / SPEC.forkLen, 0, 1));
+    const visTilt = Math.max(this.tilt, minVisTilt);
+    this.carriage.position.set(0, this.forkY + 0.22 * (1 - Math.cos(this.tilt)), 0.5 + Math.sin(this.tilt) * -(this.forkY));
+    this.carriage.rotation.x = -visTilt;
+    const topY = 2.25 + extra;
+    for (const c of this.chains) {
+      const len = Math.max(0.3, topY - (this.forkY + 0.5));
+      c.scale.y = len;
+      c.position.y = this.forkY + 0.5 - 0.22 + len / 2;
+    }
+    for (const w of this.frontWheels) w.rotation.x += 0; // roues : pas de rotation visible nécessaire
+    const t = this.time;
+    this.beacon.material.emissiveIntensity = this.engineOn ? (Math.sin(t * 12) > 0 ? 1.6 : 0.1) : 0;
+    this.blueSpotRear.visible = this.engineOn && this.v < -0.05;
+    this.blueSpotFront.visible = this.engineOn && this.v > 0.05;
+    this.beltStrap.visible = this.belt;
+  }
+
+  // Place directement une palette sur les fourches (démonstrations / mise en place)
+  attach(p, forkY) {
+    this.forkY = forkY;
+    this.carried = p;
+    p.carried = true;
+    this.carriedLocal = { lx: 0, lz: SPEC.forkHeelZ + 0.6, dh: 0 };
+    this.updateCarried();
+  }
+
+  detachFall() {
+    const p = this.carried;
+    this.carried = null;
+    this.carriedLocal = null;
+    if (p) p.carried = false;
+    return p;
+  }
+
+  // --------------------------------------------------------------- Collisions
+  parts(pose, forkY, tilt, includeLoad = true) {
+    const rise = Math.sin(tilt) * SPEC.forkLen;
+    const forkBot = Math.max(0, forkY + Math.min(0, rise));
+    const forkTop = forkY + SPEC.forkThick + Math.max(0, rise);
+    const res = [
+      { name: 'chassis', obb: obbFromPose(pose, 0, (SPEC.rearZ + SPEC.frontZ) / 2, SPEC.bodyHalfW, (SPEC.frontZ - SPEC.rearZ) / 2), y0: 0.05, y1: 2.25 },
+      { name: 'mast', obb: obbFromPose(pose, 0, 0.42, 0.48, 0.1), y0: 0.05, y1: Math.max(2.3, forkY + 1.25) },
+    ];
+    for (const sx of [-SPEC.forkX, SPEC.forkX]) {
+      res.push({ name: 'fork', lx: sx, obb: obbFromPose(pose, sx, SPEC.forkHeelZ + SPEC.forkLen / 2, 0.06, SPEC.forkLen / 2), y0: forkBot, y1: forkTop, rise });
+    }
+    if (includeLoad && this.carried) {
+      const p = this.carried;
+      const L = this.carriedLocal;
+      const c = localToWorld(pose.x, pose.z, pose.h, L.lx, L.lz);
+      const base = forkY - 0.07;
+      res.push({ name: 'load', obb: makeOBB(c.x, c.z, PALLET.W / 2, PALLET.D / 2, pose.h + L.dh), y0: base, y1: base + p.height });
+    }
+    return res;
+  }
+
+  chassisOBB() {
+    return obbFromPose(this, 0, (SPEC.rearZ + 0.5 + SPEC.frontZ) / 2 + 0.4, SPEC.bodyHalfW, (SPEC.frontZ + 1.6 - SPEC.rearZ) / 2);
+  }
+
+  forkInPocket(part, pose, p) {
+    const d = angleDiffMod180(pose.h, p.h);
+    if (Math.abs(d) > 0.14) return false;
+    const c = part.obb;
+    const l = worldToLocal(p.x, p.z, p.h, c.cx, c.cz);
+    if (Math.abs(Math.abs(l.x) - 0.235) > 0.145) return false;
+    const rel0 = part.y0 - p.baseY;
+    const relTopHeel = (part.y1 - Math.max(0, part.rise)) - p.baseY;
+    if (rel0 < -0.02) return false;
+    if (this.engaged.has(p)) {
+      return relTopHeel <= PALLET.POCKET_TOP + 0.01;
+    }
+    return part.y1 - p.baseY <= PALLET.POCKET_TOP + 0.005;
+  }
+
+  insertion(pose, p) {
+    let total = 0;
+    for (const sx of [-SPEC.forkX, SPEC.forkX]) {
+      const heel = localToWorld(pose.x, pose.z, pose.h, sx, SPEC.forkHeelZ);
+      const tip = localToWorld(pose.x, pose.z, pose.h, sx, SPEC.forkHeelZ + SPEC.forkLen);
+      const a = worldToLocal(p.x, p.z, p.h, heel.x, heel.z).z;
+      const b = worldToLocal(p.x, p.z, p.h, tip.x, tip.z).z;
+      const lo = Math.max(Math.min(a, b), -PALLET.D / 2);
+      const hi = Math.min(Math.max(a, b), PALLET.D / 2);
+      total += Math.max(0, hi - lo);
+    }
+    return total / 2;
+  }
+
+  // Retourne { hits: [...], pockets: Map(pallet → nb de fourches) }
+  collide(pose, forkY, tilt, world) {
+    const parts = this.parts(pose, forkY, tilt);
+    const obstacles = world.getObstacles(this.carried);
+    const hits = [];
+    const pockets = new Map();
+    for (const o of obstacles) {
+      const r = Math.hypot(o.obb.hx, o.obb.hz);
+      if (Math.hypot(o.obb.cx - pose.x, o.obb.cz - pose.z) > r + 4.2) continue;
+      for (const part of parts) {
+        if (!yOverlap(part.y0, part.y1, o.y0, o.y1)) continue;
+        if (!obbOverlap(part.obb, o.obb)) continue;
+        if (part.name === 'fork' && o.kind === 'pallet' && this.forkInPocket(part, pose, o.ref)) {
+          pockets.set(o.ref, (pockets.get(o.ref) || 0) + 1);
+          continue;
+        }
+        hits.push({ part, obs: o });
+      }
+    }
+    return { hits, pockets };
+  }
+
+  // --------------------------------------------------------------- Simulation
+  update(dt, input, world) {
+    this.time += dt;
+    if (this.tipping) { this.updateTip(dt); this.syncMesh(); return; }
+    if (this.frozen) { this.v = 0; this.syncMesh(); return; }
+
+    // Direction (roues arrière)
+    const target = clamp(input.steer, -1, 1) * SPEC.maxSteer;
+    const ds = target - this.steer;
+    const rate = SPEC.steerRate * (input.analogSteer ? 1.5 : 1) * dt;
+    this.steer += clamp(ds, -rate, rate);
+    if (!input.analogSteer && Math.abs(input.steer) < 0.01) {
+      // retour lent au centre au clavier pour faciliter la conduite
+      this.steer -= clamp(this.steer, -dt * 0.9, dt * 0.9);
+    }
+
+    // Traction
+    let throttle = this.engineOn ? clamp(input.throttle, -1, 1) : 0;
+    if (this.parkBrake && Math.abs(input.throttle) > 0.1) {
+      if (this.time - this.blockedMsgT > 3) { this.emit('hint', { text: 'Frein de stationnement serré : desserrez-le (P).' }); this.blockedMsgT = this.time; }
+      throttle = 0;
+    } else if (!this.engineOn && Math.abs(input.throttle) > 0.1) {
+      if (this.time - this.blockedMsgT > 3) { this.emit('hint', { text: 'Moteur arrêté : démarrez-le (E).' }); this.blockedMsgT = this.time; }
+    }
+    const loadMass = this.carried ? this.carried.mass : 0;
+    const accel = SPEC.accel * (1 - 0.35 * loadMass / 2000);
+    let a = 0;
+    if (throttle > 0.02) a = this.v < -0.05 ? SPEC.brake * throttle : accel * throttle;
+    else if (throttle < -0.02) a = this.v > 0.05 ? -SPEC.brake * -throttle : accel * throttle;
+    else a = -Math.sign(this.v) * Math.min(Math.abs(this.v) / dt, SPEC.coast);
+    if (input.brake > 0 || this.parkBrake) {
+      const b = (this.parkBrake ? 6 : SPEC.brake * input.brake);
+      a = -Math.sign(this.v) * Math.min(Math.abs(this.v) / dt, b);
+    }
+    const prevV = this.v;
+    this.v = clamp(this.v + a * dt, -SPEC.vMaxRev, SPEC.vMaxFwd);
+    if (Math.sign(prevV) !== Math.sign(this.v) && Math.abs(throttle) < 0.02) this.v = 0;
+    this.decel = (prevV - this.v) / dt * Math.sign(prevV || 1);
+
+    // Mât : levée et inclinaison
+    this.updateMast(dt, input, world);
+
+    // Déplacement
+    this.yawRate = this.v * Math.tan(this.steer) / SPEC.wheelbase;
+    if (Math.abs(this.v) > 1e-4) {
+      const nh = this.h + this.yawRate * dt;
+      const mh = (this.h + nh) / 2;
+      const pose = { x: this.x + Math.sin(mh) * this.v * dt, z: this.z + Math.cos(mh) * this.v * dt, h: nh };
+      const res = this.collide(pose, this.forkY, this.tilt, world);
+      let blocked = false;
+      for (const hit of res.hits) {
+        const o = hit.obs;
+        if (o.kind === 'cone') {
+          world.knockCone(o.ref, Math.sin(this.h) * Math.sign(this.v), Math.cos(this.h) * Math.sign(this.v));
+          this.emit('cone', { cone: o.ref });
+          continue;
+        }
+        if (o.kind === 'pedestrian') {
+          this.emit('pedestrian_hit', { ped: o.ref, speed: Math.abs(this.v) });
+          blocked = true;
+          continue;
+        }
+        blocked = true;
+        if (this.time - this.lastCollisionT > 1.0) {
+          this.lastCollisionT = this.time;
+          this.emit('collision', { obs: o, part: hit.part.name, speed: Math.abs(this.v) });
+        }
+      }
+      if (blocked) {
+        this.v = 0;
+      } else {
+        this.x = pose.x; this.z = pose.z; this.h = pose.h;
+        this.engaged = new Set([...res.pockets.keys()]);
+      }
+    }
+
+    this.updateCarried();
+    this.updateStability(dt);
+    this.syncMesh();
+  }
+
+  updateMast(dt, input, world) {
+    const lift = this.engineOn ? clamp(input.lift, -1, 1) : 0;
+    const tiltIn = this.engineOn ? clamp(input.tilt, -1, 1) : 0;
+    if (Math.abs(lift) > 0.05) this.liftHold += dt; else this.liftHold = 0;
+    const ramp = input.analogLift ? 1 : clamp(0.25 + this.liftHold * 1.0, 0.25, 1);
+    const fine = input.fine ? 0.3 : 1;
+    const heavy = this.carried ? 1 - 0.4 * this.carried.mass / 2000 : 1;
+    let dy = 0;
+    if (lift > 0.05) dy = SPEC.liftUp * lift * ramp * fine * heavy * dt;
+    else if (lift < -0.05) dy = SPEC.liftDown * lift * ramp * fine * dt;
+    let dTilt = tiltIn * SPEC.tiltRate * (input.fine ? 0.4 : 1) * dt;
+    this.lifting = dy !== 0 ? Math.sign(dy) : 0;
+    if (dy === 0 && dTilt === 0) return;
+
+    let nY = clamp(this.forkY + dy, 0, SPEC.maxFork);
+    let nT = clamp(this.tilt + dTilt, SPEC.tiltMin, SPEC.tiltMax);
+    if (nY === this.forkY && nT === this.tilt) { this.lifting = 0; return; }
+    const pose = { x: this.x, z: this.z, h: this.h };
+
+    // Prise d'une palette : les fourches remontent contre le plancher de la palette
+    if (!this.carried && nY > this.forkY) {
+      const cur = this.collide(pose, this.forkY, this.tilt, world);
+      for (const [p, n] of cur.pockets) {
+        const top = nY + SPEC.forkThick;
+        if (top > p.baseY + PALLET.POCKET_TOP) {
+          if (n < 2) continue;
+          const ins = this.insertion(pose, p);
+          if (ins < 0.85) {
+            this.emitBlocked('bad_engage', 'Fourches insuffisamment engagées : avancez jusqu\'au dosseret.');
+            return;
+          }
+          if (p.mass > capacityAt(nY) && !this.ignoreCapacity) {
+            this.emitBlocked('overload', `Surcharge : ${p.mass} kg > capacité ${capacityAt(nY)} kg.`);
+            return;
+          }
+          const l = worldToLocal(this.x, this.z, this.h, p.x, p.z);
+          this.carried = p;
+          p.carried = true;
+          this.carriedLocal = { lx: l.x, lz: l.z, dh: angleDiffMod180(p.h, this.h) };
+          this.emit('picked', { pallet: p, insertion: ins });
+          break;
+        }
+      }
+    }
+
+    if (this.carried && nY > this.forkY && this.carried.mass > capacityAt(nY) && !this.ignoreCapacity) {
+      nY = this.forkY;
+      this.emitBlocked('overload', `Surcharge : ${this.carried.mass} kg dépasse la capacité de ${capacityAt(nY + 0.01)} kg au-delà de 3,0 m.`);
+      if (nT === this.tilt) return;
+    }
+
+    // Dépose : la charge touche une surface d'appui
+    let placed = null;
+    if (this.carried && nY < this.forkY) {
+      const p = this.carried;
+      const L = this.carriedLocal;
+      const c = localToWorld(this.x, this.z, this.h, L.lx, L.lz);
+      const obb = makeOBB(c.x, c.z, PALLET.W / 2, PALLET.D / 2, this.h + L.dh);
+      const support = world.supportHeight(obb, p.baseY + 0.02, p);
+      if (nY - 0.07 <= support) {
+        p.baseY = support;
+        p.carried = false;
+        p.tilt = 0;
+        p.x = c.x; p.z = c.z; p.h = this.h + L.dh;
+        world.syncPallet(p);
+        placed = p;
+        this.carried = null;
+        this.carriedLocal = null;
+        this.engaged.add(p);
+      }
+    }
+
+    const res = this.collide(pose, nY, nT, world);
+    const hits = res.hits.filter(h => h.obs.kind !== 'cone');
+    if (hits.length) {
+      if (placed) {
+        // annule la dépose
+        placed.carried = true;
+        this.carried = placed;
+        const l = worldToLocal(this.x, this.z, this.h, placed.x, placed.z);
+        this.carriedLocal = { lx: l.x, lz: l.z, dh: angleDiffMod180(placed.h, this.h) };
+      }
+      const o = hits[0].obs;
+      const what = hits[0].part.name === 'load' ? 'La charge' : hits[0].part.name === 'fork' ? 'Les fourches' : 'Le mât';
+      if (o.kind === 'pallet' && hits[0].part.name === 'fork' && nT !== this.tilt && this.engaged.size === 0) {
+        this.emitBlocked('mast_blocked', 'Fourches inclinées : mettez-les à l\'horizontale pour engager la palette.');
+      } else {
+        this.emitBlocked('mast_blocked', `${what} touche : ${o.label}.`);
+      }
+      if (o.kind === 'rack' && Math.abs(dy) > 0 && this.time - this.lastCollisionT > 1.5) {
+        this.lastCollisionT = this.time;
+        this.emit('collision', { obs: o, part: hits[0].part.name, speed: 0.4, mast: true });
+      }
+      return;
+    }
+    this.forkY = nY;
+    this.tilt = nT;
+    this.engaged = new Set([...res.pockets.keys()]);
+    if (placed) this.emit('placed', { pallet: placed });
+  }
+
+  emitBlocked(type, text) {
+    this.lifting = 0;
+    if (this.time - this.blockedMsgT > 2.0) {
+      this.blockedMsgT = this.time;
+      this.emit(type, { text });
+    }
+  }
+
+  updateCarried() {
+    if (!this.carried) return;
+    const p = this.carried, L = this.carriedLocal;
+    const c = localToWorld(this.x, this.z, this.h, L.lx, L.lz);
+    p.x = c.x; p.z = c.z; p.h = this.h + L.dh;
+    p.baseY = this.forkY - 0.07 + Math.sin(this.tilt) * 0.2;
+    p.tilt = this.tilt * Math.cos(L.dh);
+    p.mesh.position.set(p.x, p.baseY, p.z);
+    p.mesh.rotation.order = 'YXZ';
+    p.mesh.rotation.y = p.h;
+    p.mesh.rotation.x = -this.tilt * Math.cos(L.dh);
+  }
+
+  // Indice de stabilité latérale (0 = stable, 1 = limite de renversement)
+  stabilityLimit() {
+    const mass = this.carried ? this.carried.mass : 0;
+    const hc = this.carried ? this.carried.baseY + this.carried.height / 2 : this.forkY * 0.35;
+    let thr = 3.3 * (1 - 0.12 * hc) * (1 - 0.22 * mass / 2000);
+    return Math.max(0.55, thr);
+  }
+
+  updateStability(dt) {
+    const lat = Math.abs(this.v * this.yawRate);
+    this.latAcc = lat;
+    this.stability = lat / this.stabilityLimit();
+    if (this.stability > 1) this.overT += dt; else this.overT = Math.max(0, this.overT - dt * 2);
+    if (this.overT > 0.3 && !this.noTip) this.startTip(this.steer >= 0 ? 1 : -1);
+  }
+
+  startTip(side) {
+    this.tipping = true;
+    this.tipSide = side; // 1 = bascule vers la droite du conducteur (-x)
+    this.roll = 0;
+    this.rollVel = 0;
+    const ex = side > 0 ? -SPEC.bodyHalfW : SPEC.bodyHalfW;
+    this.rollGroup.position.set(ex, 0, 0);
+    this.bodyGroup.position.set(-ex, 0, 0);
+    this.emit('tip', { side, speed: Math.abs(this.v) });
+  }
+
+  // Basculement avant (surcharge / freinage brusque charge haute) — utilisé par les démonstrations
+  startPitch() {
+    this.pitching = true;
+    this.tipping = true;
+    this.roll = 0;
+    this.rollVel = 0;
+    this.rollGroup.position.set(0, 0, 0.36);
+    this.bodyGroup.position.set(0, 0, -0.36);
+  }
+
+  updateTip(dt) {
+    const limit = this.pitching ? 0.42 : 1.4;
+    this.rollVel += dt * (this.pitching ? 1.2 : 3.5);
+    this.roll = Math.min(limit, this.roll + this.rollVel * dt);
+    this.v *= Math.max(0, 1 - dt * 3);
+    this.x += Math.sin(this.h) * this.v * dt;
+    this.z += Math.cos(this.h) * this.v * dt;
+    this.root.position.set(this.x, 0, this.z);
+    if (this.pitching) {
+      this.rollGroup.rotation.x = this.roll;
+    } else {
+      this.rollGroup.rotation.z = this.tipSide > 0 ? this.roll : -this.roll;
+    }
+    this.updateCarried();
+    if (this.carried) {
+      // la charge accompagne le mouvement
+      const p = this.carried;
+      p.mesh.position.y = Math.max(0, p.baseY - this.roll * (this.pitching ? 2.4 : 0.6));
+      if (this.pitching) p.mesh.rotation.x = this.roll * 0.8;
+    }
+  }
+
+  get speedKmh() { return Math.abs(this.v) * 3.6; }
+  get refPoint() { return localToWorld(this.x, this.z, this.h, 0, -0.7); }
+}
