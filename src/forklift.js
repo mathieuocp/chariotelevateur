@@ -213,12 +213,23 @@ export class Forklift {
     grab.position.x = 0.56;
     body.add(T('marchepied', grab));
     // Vérins d'inclinaison (entre châssis et mât)
-    for (const x of [-0.48, 0.48]) {
-      const v = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.55, 10), steel);
-      v.position.set(x, 1.05, 0.12);
-      v.rotation.x = Math.PI / 2 - 0.35;
-      v.castShadow = true;
-      body.add(T('verins-incl', v));
+    // Chaque vérin : corps (fixé par une chape sur le châssis) + tige chromée (fixée par une chape sur le mât).
+    // Orientation recalculée à chaque image dans syncMesh() pour suivre l'inclinaison du mât.
+    const chrome = m(0xd7dde3, { metalness: 0.9, roughness: 0.15 });
+    const bracketMat = m(0x2b2b2b, { roughness: 0.7 });
+    this.tiltCyls = [];
+    for (const sx of [-1, 1]) {
+      const x = sx * 0.47;
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1, 12), steel);
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 10), chrome);
+      const eyeA = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.1, 10), bracketMat);
+      eyeA.rotation.z = Math.PI / 2;
+      barrel.castShadow = rod.castShadow = true;
+      // chape côté châssis, posée sur le dessus de la caisse
+      const lugA = bx(0.1, 0.1, 0.09, bracketMat, x, 1.15, -0.22);
+      eyeA.position.set(x, 1.18, -0.22);
+      body.add(T('verins-incl', barrel), T('verins-incl', rod), T('verins-incl', lugA), T('verins-incl', eyeA));
+      this.tiltCyls.push({ barrel, rod, a: new THREE.Vector3(x, 1.18, -0.22), mastPt: new THREE.Vector3(x, 0.96, -0.02) });
     }
     // Alarme de recul
     body.add(T('alarme', bx(0.12, 0.08, 0.06, m(0x222222), 0, 1.2, -2.17)));
@@ -285,6 +296,15 @@ export class Forklift {
     const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.1, 10), steel);
     cyl.position.set(0, 1.1, -0.04);
     mast.add(T('verin-levee', cyl));
+    // chapes de fixation des vérins d'inclinaison sur le mât
+    for (const sx of [-1, 1]) {
+      const lug = bx(0.12, 0.08, 0.08, m(0x2b2b2b, { roughness: 0.7 }), sx * 0.43, 0.96, -0.02);
+      mast.add(T('verins-incl', lug));
+      const eye = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.1, 10), m(0x2b2b2b));
+      eye.rotation.z = Math.PI / 2;
+      eye.position.set(sx * 0.47, 0.96, -0.02);
+      mast.add(T('verins-incl', eye));
+    }
     // Chaînes (étirées dynamiquement)
     this.chains = [];
     for (const x of [-0.15, 0.15]) {
@@ -360,6 +380,23 @@ export class Forklift {
     for (const p of this.rearPivots) p.rotation.y = -this.steer;
     this.steeringWheel.rotation.z = this.steer * 3;
     this.mast.rotation.x = -this.tilt;
+    // vérins d'inclinaison : du point d'ancrage châssis au point d'ancrage sur le mât (qui pivote)
+    const up = new THREE.Vector3(0, 1, 0);
+    for (const c of this.tiltCyls) {
+      const b = c.mastPt.clone().applyAxisAngle(new THREE.Vector3(1, 0, 0), -this.tilt).add(this.mast.position);
+      const dir = b.clone().sub(c.a);
+      const L = dir.length();
+      dir.normalize();
+      const q = new THREE.Quaternion().setFromUnitVectors(up, dir);
+      const lb = 0.3;
+      c.barrel.quaternion.copy(q);
+      c.barrel.scale.set(1, lb, 1);
+      c.barrel.position.copy(c.a).addScaledVector(dir, lb / 2);
+      const lr = Math.max(0.05, L - lb + 0.04);
+      c.rod.quaternion.copy(q);
+      c.rod.scale.set(1, lr, 1);
+      c.rod.position.copy(b).addScaledVector(dir, -lr / 2);
+    }
     const extra = Math.max(0, this.forkY - 1.6);
     this.midMast.position.y = extra * 0.5;
     this.innerMast.position.y = extra;

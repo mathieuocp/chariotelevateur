@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.4.0**. Elle s'affiche à côté du titre dans le menu principal, dans la fenêtre de pause, en bas du rapport d'exercice et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
+Version actuelle : **1.4.1**. Elle s'affiche à côté du titre dans le menu principal, dans la fenêtre de pause, en bas du rapport d'exercice et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
 
 ## Contenu
 
@@ -131,6 +131,7 @@ Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js
 
 ## Historique des versions
 
+- **1.4.1** : vérins d'inclinaison reliés au châssis et au mât, animés avec l'inclinaison.
 - **1.4.0** : section « Découvrir le chariot » (nomenclature et exploration 3D), pédales et commandes animées dans la cabine, numéro de version.
 - **1.3.0** : démonstrations avec plan d'introduction, ralenti et reprise au ralenti.
 - **1.2.0** : navigation des menus à la manette, titres et légende sur les panneaux de l'interface.
