@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.4.1**. Elle s'affiche à côté du titre dans le menu principal, dans la fenêtre de pause, en bas du rapport d'exercice et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
+Version actuelle : **1.5.0**. Elle s'affiche à côté du titre dans le menu principal, dans la fenêtre de pause, en bas du rapport d'exercice et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
 
 ## Contenu
 
@@ -82,7 +82,8 @@ Ces scénarios s'inspirent de types d'accidents décrits dans des rapports d'enq
 - Notions : cadre légal québécois, stabilité, circulation, barème complet.
 - Quiz de 10 questions tirées au hasard parmi 15, avec explications.
 - Rapport imprimable après chaque exercice, avec les signatures de l'élève et de l'instructeur.
-- Historique des résultats et export CSV. Les données restent enregistrées **localement dans le navigateur du poste**.
+- **Suivi des résultats sans serveur** : comme le simulateur est une simple page (GitHub Pages), rien n'est enregistré en ligne. Chaque élève **exporte son dossier de suivi** (fichier `.json`) à la fin de la séance et le **réimporte** à la séance suivante, sur n'importe quel poste, pour cumuler ses essais. Un rappel s'affiche après chaque activité, et le navigateur avertit si l'on ferme la page avec des résultats non exportés.
+- **Espace enseignant** : import des dossiers de toute la classe, tableau de progression (exercices réussis, quiz, démonstrations vues, nombre d'essais), rapport imprimable par élève, exports CSV (synthèse et détail). Une empreinte détecte les fichiers modifiés à la main (vérification simple, non infaillible).
 - Réglages : seuil de réussite (75 par défaut), qualité graphique, commandes tactiles.
 
 ## Commandes
@@ -131,6 +132,7 @@ Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js
 
 ## Historique des versions
 
+- **1.5.0** : dossier de suivi de l'élève (export / réimport d'un fichier .json pour cumuler les essais d'une séance à l'autre), rapport de progression imprimable, espace enseignant (import des dossiers de la classe, tableau, exports CSV), onglet « À propos et guide ».
 - **1.4.1** : vérins d'inclinaison reliés au châssis et au mât, animés avec l'inclinaison.
 - **1.4.0** : section « Découvrir le chariot » (nomenclature et exploration 3D), pédales et commandes animées dans la cabine, numéro de version.
 - **1.3.0** : démonstrations avec plan d'introduction, ralenti et reprise au ralenti.

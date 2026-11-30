@@ -10,6 +10,7 @@ import { PadNav } from './padnav.js';
 import { Explorer, clampExplore } from './explore.js';
 import { PARTS, PART_CATS, INTRO } from './parts.js';
 import { VERSION } from './version.js';
+import { Records, download, readFiles, slug, csvLine, normName } from './records.js';
 import { CHECKLIST, QUIZ, THEORY } from './data.js';
 import { localToWorld, clamp, lerp } from './geom.js';
 
@@ -53,6 +54,10 @@ class App {
     this.input.bindTouch($('#hud'));
     this.padnav = new PadNav(this);
     this.explorer = new Explorer(this);
+    this.records = new Records();
+    window.addEventListener('beforeunload', (e) => {
+      if (this.settings.name && this.records.unexported(this.settings.name).length) { e.preventDefault(); e.returnValue = ''; }
+    });
     this.bindUI();
     this.applyTouch();
     this.buildMenu();
@@ -533,7 +538,7 @@ class App {
     const failed = !!this.safety.failed;
     const passed = !failed && (allDone || ex.free) && score >= this.settings.pass;
     const result = {
-      type: 'exercice', version: VERSION, name: this.settings.name || '(sans nom)', activity: ex.title, date: new Date().toISOString(),
+      type: 'exercice', version: VERSION, name: this.settings.name || '(sans nom)', activityId: ex.id, activity: ex.title, date: new Date().toISOString(),
       duration: Math.round(this.elapsed), score, passed, steps: `${done}/${total}`,
       infractions: this.safety.items.map((i) => ({ label: i.label, pts: i.pts, t: Math.round(i.t), detail: i.detail })),
     };
@@ -561,15 +566,177 @@ class App {
       ${rows ? `<table class="rep-table"><tr><th>Temps</th><th>Description</th><th>Points</th></tr>${rows}</table>` : '<p class="good">Aucune infraction. Excellent travail !</p>'}
       ${failed && this.safety.failed.code === 'tip' ? '<p class="note"><b>Rappel :</b> en cas de renversement, ne sautez pas. Restez attaché, tenez fermement le volant et penchez-vous du côté opposé à la chute.</p>' : ''}
       <div class="sign"><div>Signature de l'élève</div><div>Signature de l'instructeur</div></div>
-      <p class="note">Outil d'apprentissage complémentaire — ne remplace pas l'évaluation pratique supervisée (RSST art. 256.3). Simulateur v${VERSION}.</p>`;
+      <p class="note">Outil d'apprentissage complémentaire — ne remplace pas l'évaluation pratique supervisée (RSST art. 256.3). Simulateur v${VERSION}.</p>
+      ${this.saveReminderHtml()}`;
+    $('#report [data-act="restart"]').classList.remove('hidden');
+  }
+
+  // Rappel d'exportation affiché après chaque activité
+  saveReminderHtml() {
+    const name = this.settings.name;
+    const n = name ? this.records.unexported(name).length : 0;
+    if (!name) {
+      return `<div class="save-box noprint"><b>⚠ Aucun nom d'élève.</b> Ce résultat est enregistré sous « (sans nom) ». Inscris ton nom dans le menu principal avant ta prochaine activité pour pouvoir exporter ton dossier de suivi.</div>`;
+    }
+    return `<div class="save-box noprint"><b>💾 Ce résultat est enregistré seulement dans ce navigateur, sur ce poste.</b>
+      ${n} résultat(s) pas encore exporté(s). Exporte ton dossier de suivi avant de partir : à la prochaine séance, tu l'importeras pour continuer et ajouter de nouveaux essais.
+      <div class="save-actions"><button class="primary" data-act="export-dossier">💾 Exporter mon dossier de suivi</button></div></div>`;
   }
 
   saveResult(r) {
-    const h = store.get('history', []);
-    h.unshift(r);
-    store.set('history', h.slice(0, 300));
-    this.renderHistory();
+    this.records.add(r);
+    this.renderTracking();
     this.buildExerciseCards();
+  }
+
+  // ------------------------------------------------------------- Suivi des résultats
+  activities() {
+    return [
+      ...EXERCISES.map((e) => ({ id: e.id, title: e.title, kind: 'Exercice' })),
+      { id: 'quiz', title: 'Quiz théorique', kind: 'Quiz' },
+      ...DEMOS.map((d) => ({ id: 'demo-' + d.id, title: 'Démo : ' + d.title, kind: 'Démonstration' })),
+    ];
+  }
+
+  needName() {
+    if (normName(this.settings.name)) return false;
+    alert('Inscris d\'abord ton nom (prénom et nom) dans le champ « Nom de l\'élève » en haut du menu.');
+    this.mode = 'menu';
+    this.showScreen('#menu');
+    $('#student').focus();
+    return true;
+  }
+
+  exportDossier() {
+    if (this.needName()) return;
+    const name = normName(this.settings.name);
+    const file = this.records.buildFile(name);
+    if (!file.attempts.length) { alert('Aucun résultat à exporter pour « ' + name + ' ».'); return; }
+    download(`dossier-chariot-${slug(name)}-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(file, null, 1), 'application/json');
+    this.records.markExported(name);
+    this.renderTracking();
+    this.toastMenu(`Dossier exporté (${file.attempts.length} résultat(s)). Garde ce fichier : tu l'importeras à la prochaine séance.`);
+  }
+
+  async importDossier(files) {
+    const out = [];
+    for (const f of await readFiles(files)) {
+      if (f.error) { out.push(`✖ ${f.name} : ${f.error}`); continue; }
+      try {
+        const cur = normName(this.settings.name);
+        if (cur && f.data.student && normName(f.data.student).toLowerCase() !== cur.toLowerCase()
+          && !confirm(`Ce dossier appartient à « ${f.data.student} ». Continuer en tant que « ${f.data.student} » ?`)) continue;
+        const r = this.records.importStudent(f.data);
+        this.settings.name = r.student; $('#student').value = r.student; this.saveSettings();
+        out.push(`✔ ${f.name} : ${r.added} nouveau(x) résultat(s) ajouté(s) sur ${r.total}${r.status === 'modified' ? ' — ⚠ le fichier semble avoir été modifié à la main' : ''}`);
+      } catch (e) { out.push(`✖ ${f.name} : ${e.message}`); }
+    }
+    this.renderTracking();
+    this.buildExerciseCards();
+    alert(out.join('\n') || 'Aucun fichier importé.');
+  }
+
+  async importClass(files) {
+    const out = [];
+    for (const f of await readFiles(files)) {
+      if (f.error) { out.push(`✖ ${f.name} : ${f.error}`); continue; }
+      try { const e = this.records.importClass(f.data); out.push(`✔ ${e.student} (${e.attempts.length} résultat(s))${e.status === 'modified' ? ' ⚠ modifié' : ''}`); }
+      catch (e) { out.push(`✖ ${f.name} : ${e.message}`); }
+    }
+    this.renderTracking();
+    alert(out.join('\n') || 'Aucun fichier importé.');
+  }
+
+  toastMenu(text) {
+    const el = $('#menu-toast');
+    el.textContent = text;
+    el.classList.remove('hidden');
+    clearTimeout(this.menuToastT);
+    this.menuToastT = setTimeout(() => el.classList.add('hidden'), 6000);
+  }
+
+  statusLabel(s) {
+    return s.passed ? '<span class="good">✔ Réussi</span>' : s.tries ? '<span class="warn">En cours</span>' : '<span class="note">Pas commencé</span>';
+  }
+
+  summaryTable(attempts) {
+    const rows = this.records.summary(attempts, this.activities()).map((s) => `<tr><td>${esc(s.title)}</td><td>${s.tries}</td>
+      <td>${s.best ?? '—'}</td><td>${s.last ?? '—'}</td><td>${s.kind === 'Démonstration' ? (s.tries ? '<span class="good">✔ Vue</span>' : '<span class="note">Pas vue</span>') : this.statusLabel(s)}</td></tr>`).join('');
+    return `<table class="hist-table"><tr><th>Activité</th><th>Essais</th><th>Meilleur score</th><th>Dernier score</th><th>Statut</th></tr>${rows}</table>`;
+  }
+
+  attemptsTable(attempts, withName = false) {
+    if (!attempts.length) return '<p class="note">Aucun résultat.</p>';
+    return `<table class="hist-table"><tr><th>Date</th>${withName ? '<th>Élève</th>' : ''}<th>Activité</th><th>Score</th><th>Résultat</th><th>Durée</th><th>Erreurs</th></tr>
+      ${attempts.map((r) => `<tr><td>${new Date(r.date).toLocaleString('fr-CA')}</td>${withName ? `<td>${esc(r.name)}</td>` : ''}<td>${esc(r.activity)}</td><td>${r.score ?? '—'}</td>
+      <td class="${r.passed ? 'good' : 'bad'}">${r.type === 'demo' ? 'Vue' : r.passed ? 'Réussi' : 'À reprendre'}</td><td>${r.duration ? fmtTime(r.duration) : '—'}</td>
+      <td>${(r.infractions || []).length ? `<details><summary>${r.infractions.length}</summary>${r.infractions.map((i) => `${esc(i.label)} (−${i.pts})`).join('<br>')}</details>` : '0'}</td></tr>`).join('')}</table>`;
+  }
+
+  renderTracking() {
+    const name = normName(this.settings.name);
+    const mine = name ? this.records.forStudent(name) : [];
+    const n = name ? this.records.unexported(name).length : 0;
+    const badge = $('#save-badge');
+    badge.classList.toggle('hidden', !n);
+    badge.innerHTML = `💾 ${n} résultat(s) non exporté(s) — <u>Exporter mon dossier</u>`;
+    $('#trk-status').innerHTML = !name
+      ? '<b class="bad">Inscris ton nom en haut du menu pour activer ton dossier de suivi.</b>'
+      : `Élève : <b>${esc(name)}</b> · ${mine.length} résultat(s) sur ce poste · ${n ? `<b class="bad">${n} non exporté(s)</b>` : '<span class="good">tout est exporté ✔</span>'}`;
+    $('#trk-summary').innerHTML = name ? this.summaryTable(mine) : '';
+    $('#trk-attempts').innerHTML = name ? this.attemptsTable(mine) : '';
+    const others = this.records.list.filter((r) => !name || normName(r.name).toLowerCase() !== name.toLowerCase());
+    $('#trk-others').innerHTML = others.length ? `<details><summary>Autres résultats enregistrés sur ce poste (${others.length})</summary>${this.attemptsTable(others, true)}</details>` : '';
+    // Espace enseignant
+    const cls = this.records.cls;
+    const exIds = EXERCISES.filter((e) => !e.free).map((e) => e.id);
+    $('#cls-table').innerHTML = !cls.length ? '<p class="note">Aucun dossier importé.</p>' : `<table class="hist-table"><tr><th>Élève</th><th>Exercices réussis</th><th>Quiz (meilleur)</th><th>Démos vues</th><th>Essais</th><th>Dernière activité</th><th>Fichier</th><th></th></tr>
+      ${cls.map((d, i) => {
+        const sum = this.records.summary(d.attempts, this.activities());
+        const exOk = sum.filter((s) => exIds.includes(s.id) && s.passed).length;
+        const quiz = sum.find((s) => s.id === 'quiz');
+        const demos = sum.filter((s) => s.kind === 'Démonstration' && s.tries).length;
+        const last = d.attempts.reduce((m, r) => (r.date > m ? r.date : m), '');
+        return `<tr><td><b>${esc(d.student)}</b></td><td>${exOk} / ${exIds.length}</td><td>${quiz.best ?? '—'}</td><td>${demos} / ${DEMOS.length}</td><td>${d.attempts.length}</td>
+          <td>${last ? new Date(last).toLocaleDateString('fr-CA') : '—'}</td><td>${d.status === 'ok' ? '<span class="good">✔ intact</span>' : '<span class="bad" title="Le contenu ne correspond plus à son empreinte : il a peut-être été modifié à la main.">⚠ modifié</span>'}</td>
+          <td><button class="mini" data-act="cls-report" data-i="${i}">Rapport</button></td></tr>`;
+      }).join('')}</table>`;
+  }
+
+  progressReportHtml(name, attempts, status) {
+    return `<div class="rep-head"><div><h2 style="margin:0">Rapport de progression</h2><div>Simulateur de chariot élévateur</div>
+        <div class="note">Élève : <b>${esc(name)}</b> · Imprimé le ${new Date().toLocaleString('fr-CA')} · ${attempts.length} résultat(s) · v${VERSION}
+        ${status === 'modified' ? ' · <b class="bad">⚠ dossier possiblement modifié à la main</b>' : ''}</div></div></div>
+      <h3>Synthèse par activité</h3>${this.summaryTable(attempts)}
+      <h3>Détail des essais</h3>${this.attemptsTable(attempts.slice().sort((a, b) => (a.date < b.date ? 1 : -1)))}
+      <div class="sign"><div>Signature de l'élève</div><div>Signature de l'instructeur</div></div>
+      <p class="note">Outil d'apprentissage complémentaire — ne remplace pas l'évaluation pratique supervisée (RSST art. 256.3).</p>`;
+  }
+
+  showPrintable(html) {
+    this.mode = 'report';
+    this.showScreen('#report');
+    $('#report-body').innerHTML = html;
+    $('#report [data-act="restart"]').classList.add('hidden');
+    $$('#report-body details').forEach((d) => { d.open = true; });
+  }
+
+  classCsv(detail) {
+    const cls = this.records.cls;
+    if (!cls.length) { alert('Importez d\'abord les dossiers des élèves.'); return; }
+    let lines;
+    if (detail) {
+      lines = [csvLine(['Élève', 'Date', 'Activité', 'Score', 'Résultat', 'Durée (s)', 'Étapes', 'Erreurs', 'Version', 'Fichier'])];
+      for (const d of cls) for (const r of d.attempts) lines.push(csvLine([d.student, r.date, r.activity, r.score, r.type === 'demo' ? 'Vue' : r.passed ? 'Réussi' : 'À reprendre', r.duration, r.steps, (r.infractions || []).map((i) => `${i.label} (-${i.pts})`).join(' | '), r.version, d.status === 'ok' ? 'intact' : 'modifié']));
+    } else {
+      const acts = this.activities();
+      lines = [csvLine(['Élève', ...acts.map((a) => a.title + ' (meilleur)'), ...acts.map((a) => a.title + ' (essais)'), 'Fichier'])];
+      for (const d of cls) {
+        const s = this.records.summary(d.attempts, acts);
+        lines.push(csvLine([d.student, ...s.map((x) => (x.kind === 'Démonstration' ? (x.tries ? 'vue' : '') : x.best ?? '')), ...s.map((x) => x.tries), d.status === 'ok' ? 'intact' : 'modifié']));
+      }
+    }
+    download(`classe-chariot-${detail ? 'detail' : 'synthese'}-${new Date().toISOString().slice(0, 10)}.csv`, '\ufeff' + lines.join('\n'), 'text/csv;charset=utf-8');
   }
 
   // ------------------------------------------------------------- Démos
@@ -698,6 +865,7 @@ class App {
     $('#demo-cap').classList.add('hidden');
     $('#hud').classList.add('hidden');
     const d = this.demo;
+    this.saveResult({ type: 'demo', version: VERSION, activityId: 'demo-' + d.id, name: this.settings.name || '(sans nom)', activity: 'Démo : ' + d.title, date: new Date().toISOString(), duration: 0, score: null, passed: true, steps: 'vue', infractions: [] });
     $('#demo-end-body').innerHTML = `<h2>${d.icon} ${esc(d.title)}</h2><h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
       <p class="note">Discutez de ce scénario en groupe : quels gestes auraient évité l'accident ? Quelles mesures l'employeur peut-il prendre (aménagement, signalisation, politique) ?</p>`;
     this.showScreen('#demo-end');
@@ -737,10 +905,11 @@ class App {
     if (Q.i >= Q.qs.length) {
       const pct = Math.round((Q.good / Q.qs.length) * 100);
       const passed = pct >= this.settings.pass;
-      this.saveResult({ type: 'quiz', name: this.settings.name || '(sans nom)', activity: 'Quiz théorique', date: new Date().toISOString(), duration: 0, score: pct, passed, steps: `${Q.good}/${Q.qs.length}`, infractions: [] });
+      this.saveResult({ type: 'quiz', version: VERSION, activityId: 'quiz', name: this.settings.name || '(sans nom)', activity: 'Quiz théorique', date: new Date().toISOString(), duration: 0, score: pct, passed, steps: `${Q.good}/${Q.qs.length}`, infractions: [] });
       body.innerHTML = `<h2>Résultat du quiz</h2><div class="rep-score">${pct}<small style="font-size:18px">%</small></div>
         <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? 'RÉUSSI' : 'À REPRENDRE'}</div>
         <p>${Q.good} bonne(s) réponse(s) sur ${Q.qs.length}.</p>
+        ${this.saveReminderHtml()}
         <div class="modal-actions"><button id="qz-again">Recommencer</button><button id="qz-close" class="primary">Menu</button></div>`;
       $('#qz-again').onclick = () => this.startQuiz();
       $('#qz-close').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); };
@@ -880,6 +1049,16 @@ class App {
           break;
         case 'demo-quit': this.quitDemo(); break;
         case 'xp-start': this.explorer.start(b.dataset.part); break;
+        case 'export-dossier': this.exportDossier(); break;
+        case 'import-dossier': $('#file-student').click(); break;
+        case 'progress-report': if (!this.needName()) this.showPrintable(this.progressReportHtml(normName(this.settings.name), this.records.forStudent(this.settings.name))); break;
+        case 'import-class': $('#file-class').click(); break;
+        case 'cls-report': { const d = this.records.cls[+b.dataset.i]; this.showPrintable(this.progressReportHtml(d.student, d.attempts, d.status)); break; }
+        case 'cls-csv': this.classCsv(false); break;
+        case 'cls-csv-detail': this.classCsv(true); break;
+        case 'cls-print': this.showPrintable(this.records.cls.map((d) => this.progressReportHtml(d.student, d.attempts, d.status)).join('<div class="page-break"></div>') || '<p>Aucun dossier importé.</p>'); break;
+        case 'cls-clear': if (confirm('Retirer tous les dossiers importés de l\'espace enseignant (les fichiers des élèves ne sont pas touchés) ?')) { this.records.clearClass(); this.renderTracking(); } break;
+        case 'goto-hist': this.selectTab('hist'); break;
         case 'xp-back': this.explorer.exit(); break;
         case 'xp-prev': this.explorer.select(this.explorer.idx - 1); break;
         case 'xp-next': this.explorer.select(this.explorer.idx + 1); break;
@@ -895,7 +1074,7 @@ class App {
     $('#quiz-start').addEventListener('click', () => this.startQuiz());
     const st = $('#student');
     st.value = this.settings.name;
-    st.addEventListener('input', () => { this.settings.name = st.value.trim(); this.saveSettings(); });
+    st.addEventListener('input', () => { this.settings.name = st.value.trim(); this.saveSettings(); this.renderTracking(); this.buildExerciseCards(); });
     $('#opt-inspection').addEventListener('change', (e) => { this.settings.inspection = e.target.checked; this.saveSettings(); });
     $('#opt-sound').addEventListener('change', (e) => { this.settings.sound = e.target.checked; this.sfx.setMuted(!e.target.checked); this.saveSettings(); this.syncSettingsUI(); });
     $('#opt-touch').addEventListener('change', (e) => { this.settings.touch = e.target.checked; this.saveSettings(); this.applyTouch(); });
@@ -903,8 +1082,12 @@ class App {
     $('#opt-pass').addEventListener('change', (e) => { this.settings.pass = clamp(+e.target.value || 75, 0, 100); this.saveSettings(); });
     $('#hist-csv').addEventListener('click', () => this.exportCsv());
     $('#hist-clear').addEventListener('click', () => {
-      if (confirm('Effacer tout l\'historique des résultats sur ce poste ?')) { store.set('history', []); this.renderHistory(); this.buildExerciseCards(); }
+      const n = this.records.list.filter((r) => !this.records.exported.has(r.id)).length;
+      if (confirm(`Effacer TOUS les résultats enregistrés sur ce poste ?${n ? `\n\n⚠ ${n} résultat(s) n'ont jamais été exportés et seront perdus.` : ''}`)) { this.records.clearLocal(); this.renderTracking(); this.buildExerciseCards(); }
     });
+    $('#file-student').addEventListener('change', (e) => { this.importDossier(e.target.files); e.target.value = ''; });
+    $('#file-class').addEventListener('change', (e) => { this.importClass(e.target.files); e.target.value = ''; });
+    $('#save-badge').addEventListener('click', () => this.exportDossier());
     this.syncSettingsUI();
   }
 
@@ -955,32 +1138,26 @@ class App {
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => this.startDemo(DEMOS[+b.dataset.demo])));
     $('#theory').innerHTML = THEORY.map((s) => `<h3>${esc(s.t)}</h3><ul>${s.p.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`).join('')
       + `<h3>Barème du simulateur</h3><table class="rules-table">${Object.values(RULES).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>${r.critical ? '<b class="bad">Échec</b>' : '−' + r.pts}</td></tr>`).join('')}</table>`;
-    this.renderHistory();
+    this.renderTracking();
   }
 
   buildExerciseCards() {
-    const hist = store.get('history', []);
+    const hist = this.settings.name ? this.records.forStudent(this.settings.name) : [];
     $('#ex-list').innerHTML = EXERCISES.map((ex, i) => {
-      const best = hist.filter((h) => h.activity === ex.title && (!this.settings.name || h.name === this.settings.name)).reduce((m, h) => Math.max(m, h.score), -1);
+      const mine = hist.filter((h) => h.activityId === ex.id || h.activity === ex.title);
+      const best = mine.reduce((m, h) => Math.max(m, h.score ?? -1), -1);
       return `<div class="card"><h3>${esc(ex.title)}</h3><div class="meta"><span class="tag">${esc(ex.level)}</span><span class="tag">${esc(ex.duration)}</span>${ex.pedestrians ? '<span class="tag">piétons</span>' : ''}</div>
-        <ul>${ex.goals.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>${best >= 0 ? `<div class="best">Meilleur score : ${best}/100</div>` : ''}
+        <ul>${ex.goals.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>${best >= 0 ? `<div class="best">${mine.some((h) => h.passed) ? '✔ Réussi · ' : ''}Meilleur score : ${best}/100 · ${mine.length} essai(s)</div>` : ''}
         <button class="primary" data-ex="${i}">Commencer</button></div>`;
     }).join('');
     $$('[data-ex]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.prepareExercise(EXERCISES[+b.dataset.ex]); }));
   }
 
-  renderHistory() {
-    const h = store.get('history', []);
-    if (!h.length) { $('#hist').innerHTML = '<p class="note">Aucun résultat enregistré.</p>'; return; }
-    $('#hist').innerHTML = `<table class="hist-table"><tr><th>Date</th><th>Élève</th><th>Activité</th><th>Score</th><th>Résultat</th><th>Durée</th><th>Infractions</th></tr>
-      ${h.map((r) => `<tr><td>${new Date(r.date).toLocaleString('fr-CA')}</td><td>${esc(r.name)}</td><td>${esc(r.activity)}</td><td>${r.score}</td><td class="${r.passed ? 'good' : 'bad'}">${r.passed ? 'Réussi' : 'À reprendre'}</td><td>${r.duration ? fmtTime(r.duration) : '—'}</td><td>${r.infractions.length}</td></tr>`).join('')}</table>`;
-  }
-
   exportCsv() {
-    const h = store.get('history', []);
+    const h = this.records.list;
     const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
     const lines = [['Date', 'Élève', 'Activité', 'Score', 'Résultat', 'Durée (s)', 'Étapes', 'Infractions'].map(q).join(';')];
-    for (const r of h) lines.push([r.date, r.name, r.activity, r.score, r.passed ? 'Réussi' : 'À reprendre', r.duration, r.steps, r.infractions.map((i) => `${i.label} (-${i.pts})`).join(' | ')].map(q).join(';'));
+    for (const r of h) lines.push([r.date, r.name, r.activity, r.score ?? '', r.type === 'demo' ? 'Vue' : r.passed ? 'Réussi' : 'À reprendre', r.duration, r.steps, (r.infractions || []).map((i) => `${i.label} (-${i.pts})`).join(' | ')].map(q).join(';'));
     const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
