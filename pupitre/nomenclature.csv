@@ -1,0 +1,48 @@
+Réf;Catégorie;Description;Spécification / numéro de pièce;Qté;Prix unitaire estimé (CAD);Fournisseurs suggérés;Remarques
+E1;Électronique;Carte de développement ESP32-S3 (USB natif);Espressif ESP32-S3-DevKitC-1-N8 (ou -N8R8);2;22;Digi-Key, Mouser, RobotShop, Amazon;1 + 1 de rechange. ⚠ Prendre un ESP32-S3 (ou S2) : l'ESP32 « classique » (WROOM-32) n'a pas d'USB natif et ne peut pas être vu comme une manette USB.
+E2;Électronique;Carte d'extension à borniers à vis pour ESP32-S3-DevKitC-1;« Breakout / terminal adapter » 44 broches pour DevKitC-1;1;18;Amazon, AliExpress, RobotShop;Évite de souder sur la carte ; fils démontables. Vérifier que le brochage correspond à la DevKitC-1.
+E3;Électronique;Potentiomètre 10 tours 10 kΩ linéaire, axe 1/4 po;Bourns 3590S-2-103L;1;25;Digi-Key, Mouser;Capteur du volant (position absolue, aucune dérive).
+E4;Électronique;Capteur à effet Hall linéaire bipolaire 5 V;Honeywell SS49E (ou équivalent 49E);8;3;Digi-Key, Mouser, Amazon;Pédales (3) et leviers (2) + 3 de rechange.
+E5;Électronique;Aimants néodyme disque 10 × 3 mm;N42 ou N52, aimantation axiale;10;1;Amazon, Lee Valley, KJ Magnetics;Un par capteur Hall + rechange. Repérer le pôle Nord au marqueur.
+E6;Électronique;Résistances à couches métalliques 1 %, 1/4 W;10 kΩ ×2, 1 kΩ ×1, 2,2 kΩ ×1, 3,9 kΩ ×1, 6,8 kΩ ×1, 15 kΩ ×1;1 lot;5;Digi-Key, Addison;Échelle de résistances de navigation (§6.4).
+E7;Électronique;Condensateurs céramique 100 nF 50 V;Pas 5,08 mm;10;0,3;Digi-Key, Addison;Filtrage au pied de chaque capteur analogique.
+E8;Électronique;Petite plaque de prototypage à pastilles;5 × 7 cm;2;3;Addison, Amazon;Montage de l'échelle de résistances et des capteurs Hall.
+E10;Électronique;DEL 5 mm verte + résistance 220 Ω;Témoin de fonctionnement sur le tableau de bord;1;1;Addison;Facultatif (GPIO 40).
+E9;Électronique;Bague collectrice (« slip ring ») 6 fils;Adafruit 736 (ou capsule 6 fils 2 A);1;20;Adafruit, Digi-Key, RobotShop;Seulement si le klaxon est au centre du volant (le volant fait plusieurs tours).
+C1;Commandes;Volant de chariot ou de tracteur 33 à 38 cm avec moyeu;Volant récupéré ou de remplacement (tracteur de jardin / chariot);1;60;Princess Auto, ferrailleur, fournisseur de pièces de chariot;Idéal : volant usagé d'un vrai chariot.
+C2;Commandes;Pommeau de volant (« spinner »);Pommeau à collier;1;15;Princess Auto, Canadian Tire;
+C3;Commandes;Interrupteur à bascule 3 positions maintenues ON-OFF-ON;Unipolaire bidirectionnel (SPDT) 6 A min.;1;8;Addison, Digi-Key, Princess Auto;Inverseur de marche AV / N / AR.
+C4;Commandes;Interrupteur à clé 2 positions (OFF / ON);Interrupteur à clé, montage panneau 19 mm;1;15;Addison, Amazon, Princess Auto;Clé de contact.
+C5;Commandes;Boucle de ceinture avec contact intégré + sangle;Ceinture ventrale 2 points avec interrupteur de boucle (go-kart / tracteur);1;45;Amazon, fournisseurs de pièces go-kart;Sinon : boucle ordinaire + microrupteur.
+C6;Commandes;Microrupteurs à levier (fin de course);Type Omron V-15 / SS-5GL ou équivalent;4;4;Digi-Key, Addison;Frein de stationnement, boucle de ceinture (si besoin), réserve.
+C7;Commandes;Boutons-poussoirs robustes 22 mm (NO);Bouton industriel 22 mm, couleurs variées;5;8;Addison, AutomationDirect, Amazon;Klaxon (rouge), Regarder derrière, Caméra, Précis, Pause.
+C8;Commandes;Boutons-poussoirs 16 mm (NO) pour la navigation;Bouton 16 mm;6;4;Addison, Amazon;Haut, bas, gauche, droite, valider, retour.
+C9;Commandes;Siège de chariot ou de tracteur avec glissière;Siège à suspension avec rail de réglage;1;120;Princess Auto, Agri-Supply, ferrailleur;Peut inclure un contact de présence (non utilisé pour l'instant).
+C10;Commandes;Pommeaux de levier rouge / bleu (M8 ou M10);Boule de levier filetée;3;5;Princess Auto, Lee Valley;Levée = rouge, inclinaison = bleu, auxiliaire = vert (facultatif).
+M1;Mécanique;Tube d'acier carré 1 po × 1 po, calibre 14 (≈ 1,9 mm);Acier doux;10 m;6 /m;Fournisseur d'acier local, Home Depot;Châssis, colonne, supports.
+M2;Mécanique;Tube d'acier rond 1-1/4 po, paroi 2 mm;Acier doux;1 m;15 /m;Fournisseur d'acier;Gaine de la colonne de direction.
+M3;Mécanique;Arbre d'acier rond 20 mm (ou 3/4 po) poli;Acier 1045 ou équivalent;0,8 m;25;Fournisseur d'acier, McMaster-Carr;Arbre du volant.
+M4;Mécanique;Paliers à semelle 2 trous, alésage 20 mm;UCFL204 (ou UCFL204-12 pour 3/4 po);2;15;Princess Auto, Applied Industrial, Amazon;Guidage de l'arbre du volant.
+M5;Mécanique;Accouplement à mâchoires (alésages 20 mm et 1/4 po);Type L-050 + élastomère;1;20;Applied Industrial, Princess Auto, McMaster-Carr;Arbre du volant vers potentiomètre 10 tours.
+M6;Mécanique;Tige filetée 1/2-13 + 2 écrous + écrou à oreilles;Butée mécanique multitours;1;10;Quincaillerie;Limite la rotation du volant AVANT la butée du potentiomètre (§7.3).
+M7;Mécanique;Tôle d'acier calibre 14 ou aluminium 3 mm;Plaques de pédales, tableau de bord, supports;1 m²;60;Fournisseur d'acier;Plier / découper à l'atelier.
+M8;Mécanique;Boulons à épaulement 3/8 po + bagues en bronze;Pivots des pédales et des leviers;5;8;Princess Auto, McMaster-Carr;Pivots sans jeu.
+M9;Mécanique;Ressorts de compression et de traction assortis;Assortiment;1 lot;25;Princess Auto, Canadian Tire;Rappel des pédales (traction) et centrage des leviers (compression).
+M10;Mécanique;Contreplaqué 3/4 po (19 mm) ou tôle à motif;Plancher du poste;1 feuille 4 × 4 pi;45;Quincaillerie;Antidérapant recommandé.
+M11;Mécanique;Patins de nivellement M10 ou roulettes verrouillables;Pieds du pupitre;4;6;Princess Auto;Roulettes : choisir des modèles à frein.
+B1;Boîtier;Boîtier ABS ou polycarbonate pour l'électronique;Ex. : Hammond 1554 ou 1591 (≈ 150 × 100 × 60 mm);1;25;Digi-Key, Addison;Fixé sous le tableau de bord.
+B2;Boîtier;Rallonge USB de panneau (USB-B femelle vers USB-C mâle);Prise USB de panneau;1;15;Amazon, Digi-Key;Branchée sur le port « USB » (natif) de la DevKitC-1, PAS sur le port « UART ». Le câble de l'ordinateur se branche sur le boîtier, jamais directement sur la carte.
+B3;Boîtier;Câble USB-A vers USB-B 3 m;USB 2.0 blindé;1;10;Tout fournisseur;Vers l'ordinateur.
+B4;Boîtier;Presse-étoupes PG7 / PG9;Nylon;8;1;Addison, Digi-Key;Entrée des câbles dans le boîtier.
+B5;Boîtier;Entretoises M3 × 10 mm + vis M3;Nylon ou laiton;1 lot;8;Addison, Amazon;Fixation de l'Arduino dans le boîtier.
+W1;Câblage;Câble blindé 3 conducteurs 22 AWG;Ex. : Belden 8771 ou équivalent;15 m;1,5 /m;Addison, Digi-Key;Capteurs analogiques (3,3 V, signal, GND) ; blindage relié à GND côté microcontrôleur SEULEMENT.
+W2;Câblage;Fil multibrin 22 AWG, couleurs (rouge, noir, jaune, vert, bleu, blanc);Fil de raccordement;6 rouleaux;8;Addison, Digi-Key;Boutons et interrupteurs.
+W3;Câblage;Connecteurs débrochables JST-XH 3 broches (ou bornier enfichable 3,5 mm);Prise + embase;10;1;Addison, Amazon;Chaque commande démontable sans dessouder.
+W4;Câblage;Gaine thermorétractable assortie, embouts de câblage (ferrules);Assortiment;1 lot;20;Princess Auto, Addison;Ferrules sur tous les fils serrés sous vis.
+W5;Câblage;Attaches autobloquantes, embases adhésives, gaine spiralée;Assortiment;1 lot;15;Quincaillerie;Rangement et protection des câbles.
+F1;Visserie;Boulons hexagonaux 1/4-20 et 5/16-18 + écrous nylock + rondelles;Zingués, longueurs assorties;1 lot;30;Quincaillerie;Fixation des sous-ensembles au châssis (démontables).
+F2;Visserie;Vis à tôle n° 8 et rivets aveugles 3/16 po;Assortiment;1 lot;15;Quincaillerie;Tableau de bord, caches.
+F3;Visserie;Vis M3 et M4 + écrous + rondelles;Inox;1 lot;10;Quincaillerie;Capteurs, plaquettes, microrupteurs.
+S1;Finition;Peinture antirouille + peinture jaune sécurité;Aérosol ou pistolet;1 lot;40;Quincaillerie;Jaune « chariot » et noir.
+S2;Finition;Ruban antidérapant et ruban de signalisation jaune-noir;Rouleaux;1 lot;20;Quincaillerie;Marchepied, plancher, arêtes.
+S3;Finition;Étiquettes (graveuse ou imprimante d'étiquettes);Identification des commandes;1 lot;10;Atelier;« Levée », « Inclinaison », « AV / N / AR », etc.

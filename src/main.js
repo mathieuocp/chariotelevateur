@@ -11,6 +11,7 @@ import { Explorer, clampExplore } from './explore.js';
 import { PARTS, PART_CATS, INTRO } from './parts.js';
 import { VERSION } from './version.js';
 import { Records, download, readFiles, slug, csvLine, normName } from './records.js';
+import { PupitreUI } from './pupitre-ui.js';
 import { CHECKLIST, QUIZ, THEORY } from './data.js';
 import { localToWorld, clamp, lerp } from './geom.js';
 
@@ -55,6 +56,7 @@ class App {
     this.padnav = new PadNav(this);
     this.explorer = new Explorer(this);
     this.records = new Records();
+    this.pupUI = new PupitreUI(this);
     window.addEventListener('beforeunload', (e) => {
       if (this.settings.name && this.records.unexported(this.settings.name).length) { e.preventDefault(); e.returnValue = ''; }
     });
@@ -233,6 +235,7 @@ class App {
     if (this.mode === 'play') {
       const inp = this.input.get();
       lookBack = inp.lookBack;
+      this.applyPupitreStates(inp);
       this.fl.horn = inp.horn;
       const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
       for (let i = 0; i < steps; i++) {
@@ -255,6 +258,7 @@ class App {
       this.explorer.update(dt);
     } else if (this.mode === 'menu') {
       this.world.update(dt, null);
+      if ($('#tab-help').classList.contains('active')) this.pupUI.update();
     }
     this.sfx.update({ engineOn: this.fl.engineOn && (this.mode === 'play' || this.mode === 'demo'), v: this.fl.v, lifting: this.fl.lifting, horn: this.fl.horn && (this.mode === 'play' || this.mode === 'demo' || this.mode === 'explore') }, performance.now() / 1000);
     this.updateCamera(dt, lookBack);
@@ -287,6 +291,27 @@ class App {
         break;
       case 'pause': this.pause(); break;
     }
+  }
+
+  // Le pupitre a des commandes à position fixe (clé, boucle de ceinture, levier de frein) :
+  // on recopie leur état quand il change (le clavier reste utilisable entre-temps).
+  applyPupitreStates(inp) {
+    const fl = this.fl;
+    if (!inp.abs) { this.pupAbs = null; return; }
+    const p = this.pupAbs || {};
+    const a = inp.abs;
+    if (a.belt !== p.belt) { fl.belt = a.belt; if (p.belt !== undefined) this.toast(a.belt ? 'Ceinture attachée' : 'Ceinture détachée', a.belt ? 'good' : 'info'); }
+    if (a.engine !== p.engine) { if (a.engine && !fl.engineOn && !fl.parkBrake && p.engine !== undefined) this.toast('Conseil : serrez le frein de stationnement avant de démarrer.', 'info'); fl.engineOn = a.engine; }
+    if (a.park !== p.park) {
+      if (a.park && Math.abs(fl.v) > 0.5) this.toast('Frein de stationnement serré en roulant !', 'bad');
+      fl.parkBrake = a.park;
+    }
+    if (inp.gear === 'N' && inp.accelPedal > 0.3 && fl.engineOn && !this.gearHintT) {
+      this.toast('Inverseur au neutre : choisissez marche avant ou arrière.', 'info');
+      this.gearHintT = setTimeout(() => { this.gearHintT = null; }, 4000);
+    }
+    this.gear = inp.gear;
+    this.pupAbs = { ...a };
   }
 
   onFlEvent(type, d) {
@@ -403,6 +428,7 @@ class App {
     this.fl.reset(START_POSE);
     this.data = { hint: '' };
     this.fx = { state: {}, sfx: this.sfx };
+    this.pupAbs = null;
     ex.setup({ world: this.world, fl: this.fl, data: this.data });
     if (ex.pedestrians) startPedestrians(this.world);
     this.steps = ex.steps();
@@ -427,6 +453,7 @@ class App {
 
   // ------------------------------------------------------------- Aide-mémoire des commandes
   padConnected() {
+    if (this.input.pupitre.find()) return 'pupitre';
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     return [...pads].some((p) => p && p.connected);
   }
@@ -436,7 +463,19 @@ class App {
     this.ctrlPad = pad;
     const K = (...k) => k.map((x) => `<kbd>${x}</kbd>`).join(' ');
     let html;
-    if (pad) {
+    if (pad === 'pupitre') {
+      html = '<div class="ctrl-start">Pour démarrer : boucler la ceinture → clé sur MARCHE → klaxon → desserrer le frein à main → inverseur sur AVANT → accélérateur</div>' + [
+        ['Avancer · Reculer', 'Inverseur + accélérateur'],
+        ['Diriger', 'Volant'],
+        ['Freiner', 'Pédale de frein'],
+        ['Approche lente', 'Pédale de gauche'],
+        ['Lever · Descendre', 'Levier rouge'],
+        ['Incliner', 'Levier bleu'],
+        ['Klaxon', 'Bouton du volant'],
+        ['Regarder derrière', 'Bouton « Arrière »'],
+        ['Caméra · Précis · Pause', 'Boutons du tableau'],
+      ].map(([l, k]) => `<div class="crow"><span>${l}</span><span class="pad">${k}</span></div>`).join('');
+    } else if (pad) {
       html = '<div class="ctrl-start">Pour démarrer : X ceinture → Back moteur → A klaxon → RB frein → gâchette D</div>' + [
         ['Avancer · Reculer', 'Gâchette D · G'],
         ['Diriger', 'Stick gauche'],
@@ -470,7 +509,7 @@ class App {
       ].map(([l, k, codes]) => `<div class="crow" data-codes="${codes}"><span>${l}</span><span>${k}</span></div>`).join('');
     }
     $('#ctrl-body').innerHTML = html;
-    $('#ctrl-mode').textContent = pad ? 'Manette' : 'Clavier';
+    $('#ctrl-mode').textContent = pad === 'pupitre' ? 'Pupitre' : pad ? 'Manette' : 'Clavier';
     this.ctrlRows = $$('#ctrl-body .crow[data-codes]').map((el) => ({ el, codes: el.dataset.codes.split(' ') }));
   }
 
@@ -955,7 +994,8 @@ class App {
     this.lastHud = now;
     $('#g-speed').textContent = fl.speedKmh.toFixed(1);
     const dir = $('#g-dir');
-    const d = fl.v > 0.05 ? 'AV' : fl.v < -0.05 ? 'AR' : 'N';
+    // avec le pupitre, on affiche la position de l'inverseur ; sinon le sens du déplacement
+    const d = this.pupAbs && this.gear ? this.gear : fl.v > 0.05 ? 'AV' : fl.v < -0.05 ? 'AR' : 'N';
     dir.textContent = d;
     dir.className = 'dir ' + (d === 'AV' ? 'f' : d === 'AR' ? 'r' : '');
     $('#g-fork').textContent = `${fl.forkY.toFixed(2)} m`;

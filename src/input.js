@@ -1,4 +1,10 @@
-// Entrées : clavier, manette (Gamepad API) et commandes tactiles
+// Entrées : clavier, manette (Gamepad API), pupitre physique et commandes tactiles
+import { Pupitre } from './pupitre.js';
+
+const lsStore = {
+  get(k, d) { try { const v = localStorage.getItem('chariot.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('chariot.' + k, JSON.stringify(v)); } catch { /* indisponible */ } },
+};
 
 const ACTION_KEYS = {
   Tab: 'controls', KeyB: 'belt', KeyE: 'engine', KeyP: 'park', KeyC: 'camera', Escape: 'pause', KeyM: 'mute',
@@ -12,6 +18,8 @@ export class Input {
     this.handlers = [];
     this.padPrev = [];
     this.enabled = true;
+    this.pupitre = new Pupitre(lsStore);
+    this.pupPrev = {};
     window.addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Tab'].includes(e.code)) e.preventDefault();
@@ -60,7 +68,42 @@ export class Input {
     }
   }
 
+  // Manette utilisée pour naviguer dans les menus (pupitre traduit au format standard)
+  navPad() {
+    const pg = this.pupitre.find();
+    if (pg) return this.pupitre.virtualPad(pg);
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (const gp of pads) if (gp && gp.connected) return gp;
+    return null;
+  }
+
+  pollPupitre(gp) {
+    const s = this.pupitre.read(gp);
+    const prev = this.pupPrev;
+    if (s.camera && !prev.camera) this.fire('camera');
+    if (s.pause && !prev.pause) this.fire('pause');
+    this.pupPrev = s;
+    const dir = s.gear === 'AV' ? 1 : s.gear === 'AR' ? -1 : 0;
+    const inchBrake = s.inch > 0.85 ? (s.inch - 0.85) / 0.15 : 0;
+    return {
+      pupitre: true,
+      gear: s.gear,
+      accel: s.accel,
+      steer: s.steer,
+      throttle: dir * s.accel * (1 - 0.85 * s.inch),
+      brake: Math.max(s.brake, inchBrake),
+      lift: s.lift,
+      tilt: s.tilt,
+      horn: s.horn,
+      lookBack: s.look,
+      fine: s.fine,
+      abs: { park: s.park, belt: s.belt, engine: s.key },
+    };
+  }
+
   pollPad() {
+    const pg = this.pupitre.find();
+    if (pg) return this.pollPupitre(pg);
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     for (const gp of pads) {
       if (!gp || !gp.connected) continue;
@@ -99,7 +142,18 @@ export class Input {
       analogSteer = true;
     }
     const pad = this.pollPad();
-    if (pad) {
+    let abs = null, gear = null, accelPedal = 0;
+    if (pad && pad.pupitre) {
+      // Pupitre physique : commandes analogiques qui remplacent le clavier
+      steer = pad.steer; analogSteer = true;
+      if (Math.abs(throttle) < 0.01 || Math.abs(pad.throttle) > 0.01) throttle = pad.throttle;
+      if (!lift && pad.lift) { lift = pad.lift; analogLift = true; }
+      if (!tilt) tilt = pad.tilt;
+      horn = horn || pad.horn;
+      brake = Math.max(brake, pad.brake);
+      lookBack = lookBack || pad.lookBack;
+      abs = pad.abs; gear = pad.gear; accelPedal = pad.accel;
+    } else if (pad) {
       if (pad.steer) { steer = pad.steer; analogSteer = true; }
       if (Math.abs(pad.throttle) > 0.05) throttle = pad.throttle;
       if (pad.lift) { lift = pad.lift; analogLift = true; }
@@ -109,6 +163,6 @@ export class Input {
       lookBack = lookBack || pad.lookBack;
     }
     if (!this.enabled) return { throttle: 0, steer: 0, lift: 0, tilt: 0, brake: 0, horn: false, lookBack: false, fine: false };
-    return { throttle, steer, lift, tilt, brake, horn, lookBack, fine, analogSteer, analogLift };
+    return { throttle, steer, lift, tilt, brake, horn, lookBack, fine: fine || !!(pad && pad.pupitre && pad.fine), analogSteer, analogLift, abs, gear, accelPedal };
   }
 }

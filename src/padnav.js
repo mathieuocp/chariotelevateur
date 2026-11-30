@@ -74,9 +74,7 @@ export class PadNav {
 
   defaultFocus(root, list) {
     if (root.id === 'inspection') { const f = root.querySelector('.insp-row button'); if (f && !root.querySelector('#insp-result:not(.hidden)')) return f; }
-    return root.querySelector('button.primary:not(.hidden)') && list.includes(root.querySelector('button.primary:not(.hidden)'))
-      ? root.querySelector('button.primary:not(.hidden)')
-      : list[0];
+    return list.find((el) => el.classList.contains('primary')) || list[0];
   }
 
   activate() {
@@ -129,9 +127,7 @@ export class PadNav {
 
   // Appelée à chaque image, AVANT la mise à jour de la conduite
   poll(dt) {
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-    let gp = null;
-    for (const p of pads) if (p && p.connected) { gp = p; break; }
+    const gp = this.app.input.navPad();
     if (!gp) { this.prev = []; return; }
     const b = gp.buttons.map((x) => x.pressed);
     const edge = (i) => b[i] && !this.prev[i];

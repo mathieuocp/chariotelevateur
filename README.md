@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.5.1**. Elle s'affiche à côté du titre dans le menu principal, dans la fenêtre de pause, en bas du rapport d'exercice et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
+Version actuelle : **1.6.0**. Elle s'affiche à côté du titre dans le menu principal, dans la fenêtre de pause, en bas du rapport d'exercice et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
 
 ## Contenu
 
@@ -86,6 +86,15 @@ Ces scénarios s'inspirent de types d'accidents décrits dans des rapports d'enq
 - **Espace enseignant** : import des dossiers de toute la classe, tableau de progression (exercices réussis, quiz, démonstrations vues, nombre d'essais), rapport imprimable par élève, exports CSV (synthèse et détail). Une empreinte détecte les fichiers modifiés à la main (vérification simple, non infaillible).
 - Réglages : seuil de réussite (75 par défaut), qualité graphique, commandes tactiles.
 
+## Pupitre de commande physique (projet d'atelier)
+
+Le dossier [`pupitre/`](pupitre/) contient tout ce qu'il faut pour fabriquer un vrai poste de conduite qui remplace la manette :
+- [`pupitre/README.md`](pupitre/README.md) : **cahier des charges** (commandes, électronique, mécanique, plan de réalisation par programme, essais, sécurité) ;
+- [`pupitre/nomenclature.csv`](pupitre/nomenclature.csv) : **liste des pièces** (s'ouvre dans Excel) ;
+- [`pupitre/firmware/pupitre_chariot/`](pupitre/firmware/pupitre_chariot/) : **micrologiciel ESP32-S3** (USB natif, vu comme une manette sans pilote).
+
+Dans le simulateur : **Commandes et réglages → Pupitre de commande physique** (détection, moniteur en direct, assignation et calibration).
+
 ## Commandes
 
 | Action | Clavier | Manette |
@@ -132,6 +141,7 @@ Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js
 
 ## Historique des versions
 
+- **1.6.0** : prise en charge d'un pupitre de commande physique (ESP32-S3 vu comme manette USB) : détection, moniteur en direct, assignation, calibration, commandes à position fixe (clé, ceinture, frein à main), inverseur AV/N/AR, navigation des menus ; dossier `pupitre/` (cahier des charges, nomenclature, micrologiciel).
 - **1.5.1** : « À propos et guide » devient la page d'accueil, avec un encadré demandant à l'élève d'inscrire son nom pour pouvoir transmettre une preuve de ses résultats.
 - **1.5.0** : dossier de suivi de l'élève (export / réimport d'un fichier .json pour cumuler les essais d'une séance à l'autre), rapport de progression imprimable, espace enseignant (import des dossiers de la classe, tableau, exports CSV), onglet « À propos et guide ».
 - **1.4.1** : vérins d'inclinaison reliés au châssis et au mât, animés avec l'inclinaison.

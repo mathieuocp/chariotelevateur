@@ -185,6 +185,18 @@ code { background: #263241; padding: 0 5px; border-radius: 4px; font-size: 13px;
 #student.flash { outline: 3px solid var(--accent); box-shadow: 0 0 0 6px rgba(245,184,0,.3); }
 @media (max-width: 600px) { .name-box { flex-direction: column; align-items: stretch; } }
 
+/* ---------------- Pupitre de commande ---------------- */
+.pup-panel { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--line); }
+.pup-status { font-size: 14px; }
+.pup-table td { vertical-align: middle; }
+.pup-bar { position: relative; width: 160px; height: 10px; background: #2a3542; border-radius: 5px; overflow: hidden; }
+.pup-bar i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--accent); }
+.pup-bar.c::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #888; }
+.pup-led { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #2a3542; border: 1px solid #555; }
+.pup-led.on { background: var(--good); box-shadow: 0 0 8px var(--good); }
+.pup-table tr.assigning td { background: rgba(245,184,0,.15); }
+.pup-val { font-variant-numeric: tabular-nums; width: 60px; }
+
 /* ---------------- Tactile ---------------- */
 #touch { display: none; }
 body.touch #touch { display: block; }
