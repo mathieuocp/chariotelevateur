@@ -13,6 +13,7 @@
 <!-- ===================== HUD ===================== -->
 <div id="hud" class="hidden">
   <div id="hud-tl" class="panel">
+    <div class="ptitle">État du chariot</div>
     <div class="status">
       <span id="st-belt" class="ind" title="Ceinture (B)">🔗 Ceinture</span>
       <span id="st-engine" class="ind" title="Moteur (E)">⚙️ Moteur</span>
@@ -37,13 +38,14 @@
   </div>
 
   <div id="hud-steps" class="panel">
-    <div id="ex-title"></div>
+    <div class="ptitle steps-title"><span id="ex-title"></span><span id="step-count"></span></div>
     <div id="step-text"></div>
     <div id="step-hint"></div>
     <div class="progress"><div id="step-bar"></div></div>
   </div>
 
   <div id="hud-tr" class="panel">
+    <div class="ptitle">Évaluation</div>
     <div class="score-line"><span>Score</span><b id="score">100</b></div>
     <div class="score-line"><span>Temps</span><b id="timer">0:00</b></div>
     <div class="btn-row">
@@ -55,6 +57,7 @@
   </div>
 
   <div id="hud-bl" class="panel">
+    <div class="ptitle">Tableau de bord</div>
     <div class="gauge-big"><b id="g-speed">0.0</b><small>km/h</small><span id="g-dir" class="dir">N</span></div>
     <div class="gauges">
       <div><small>Fourches</small><b id="g-fork">0.00 m</b></div>
@@ -62,10 +65,23 @@
       <div><small>Charge</small><b id="g-load">—</b></div>
     </div>
     <div class="stab"><small>Stabilité</small><div class="stab-bar"><div id="g-stab"></div></div></div>
-    <div class="forkbar" title="Hauteur des fourches"><div id="g-forkbar"></div><span class="mark m15" style="bottom:33.3%">1,5</span><span class="mark" style="bottom:66.6%">3,0</span></div>
+    <div class="forkbar" title="Hauteur des fourches"><span class="fb-label">Haut.<br>fourches</span><div id="g-forkbar"></div><span class="mark m15" style="bottom:33.3%">1,5</span><span class="mark" style="bottom:66.6%">3,0</span></div>
   </div>
 
-  <canvas id="minimap" width="240" height="140"></canvas>
+  <div id="map-panel" class="panel">
+    <div class="ptitle"><span>Plan de l'entrepôt</span><span class="north">N ↑</span></div>
+    <canvas id="minimap" width="480" height="280"></canvas>
+    <div class="legend">
+      <span><i class="tri"></i>Votre chariot</span>
+      <span><i style="background:#ff7a00;border-radius:50%"></i>Piéton</span>
+      <span><i style="background:#c49a63"></i>Palette</span>
+      <span><i style="background:#1f4fa8"></i>Palettier</span>
+      <span><i style="background:#2e9e4f"></i>Allée piétonne</span>
+      <span><i style="background:rgba(242,194,0,.7)"></i>Zone klaxon</span>
+      <span><i style="background:#2ecc71;outline:1px solid #fff"></i>Destination</span>
+      <span><i style="background:#f1c40f;border-radius:50%"></i>Point à atteindre</span>
+    </div>
+  </div>
   <div id="warn" class="hidden"></div>
   <div id="toasts"></div>
 
@@ -114,6 +130,7 @@
         <label>Nom de l'élève<input id="student" type="text" placeholder="Prénom Nom" maxlength="60"></label>
       </div>
     </header>
+    <div class="pad-hint">🎮 Manette détectée : croix ou stick = se déplacer · <b>A</b> = valider · <b>B</b> = retour · <b>LB</b> / <b>RB</b> = changer d'onglet</div>
     <nav class="tabs">
       <button data-tab="ex" class="active">Exercices pratiques</button>
       <button data-tab="demo">Démonstrations de dangers</button>
@@ -168,6 +185,7 @@
             <tr><td>A · B</td><td>Klaxon · Frein</td></tr>
             <tr><td>X · Y · RB</td><td>Ceinture · Caméra · Frein P</td></tr>
             <tr><td>LB · Back · Start</td><td>Regarder derrière · Moteur · Pause</td></tr>
+            <tr><td>Dans les menus</td><td>Croix ou stick = se déplacer · A = valider · B = retour · LB/RB = onglets</td></tr>
           </table>
           <h3>Réglages</h3>
           <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque exercice</label>
@@ -222,6 +240,7 @@
       <button data-act="finish">Terminer et voir le rapport</button>
       <button data-act="menu">Menu principal</button>
     </div>
+    <p class="pad-hint">🎮 <b>A</b> valider · <b>B</b> ou <b>Start</b> reprendre</p>
   </div>
 </div>
 

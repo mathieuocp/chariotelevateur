@@ -68,13 +68,14 @@ export class Input {
       const edge = (i, a) => { if (b[i] && !this.padPrev[i]) this.fire(a); };
       edge(2, 'belt'); edge(3, 'camera'); edge(5, 'park'); edge(8, 'engine'); edge(9, 'pause');
       this.padPrev = b;
+      if (!b[0]) this.swallowA = false;
       const dz = (v) => (Math.abs(v) < 0.15 ? 0 : v);
       return {
         steer: -dz(gp.axes[0] || 0),
         throttle: (gp.buttons[7]?.value || 0) - (gp.buttons[6]?.value || 0),
         lift: -dz(gp.axes[3] || 0),
         tilt: -dz(gp.axes[2] || 0) ,
-        horn: b[0], brake: b[1] ? 1 : 0, lookBack: b[4],
+        horn: b[0] && !this.swallowA, brake: b[1] ? 1 : 0, lookBack: b[4],
       };
     }
     return null;

@@ -6,6 +6,7 @@ import { EXERCISES, startPedestrians } from './exercises.js';
 import { DEMOS, updateDemoFx, fallingLoad, updateFall } from './demos.js';
 import { Input } from './input.js';
 import { Sfx } from './audio.js';
+import { PadNav } from './padnav.js';
 import { CHECKLIST, QUIZ, THEORY } from './data.js';
 import { localToWorld, clamp, lerp } from './geom.js';
 
@@ -47,6 +48,7 @@ class App {
     this.fl.on((type, d) => this.onFlEvent(type, d));
     this.input.onAction((a) => this.action(a));
     this.input.bindTouch($('#hud'));
+    this.padnav = new PadNav(this);
     this.bindUI();
     this.applyTouch();
     this.buildMenu();
@@ -182,6 +184,7 @@ class App {
     requestAnimationFrame(() => this.loop());
     const dt = Math.min(0.05, this.clock.getDelta());
     let lookBack = false;
+    this.padnav.poll(dt);
     if (this.mode === 'play') {
       const inp = this.input.get();
       lookBack = inp.lookBack;
@@ -422,6 +425,12 @@ class App {
     $('#ctrl-body').innerHTML = html;
     $('#ctrl-mode').textContent = pad ? 'Manette' : 'Clavier';
     this.ctrlRows = $$('#ctrl-body .crow[data-codes]').map((el) => ({ el, codes: el.dataset.codes.split(' ') }));
+  }
+
+  onPadChange() {
+    const pad = this.padConnected();
+    document.body.classList.toggle('pad', pad);
+    if (this.mode === 'play') this.renderControls();
   }
 
   setControlsVisible(v) {
@@ -712,6 +721,7 @@ class App {
       $('#timer').textContent = fmtTime(this.elapsed);
       const s = this.steps[this.stepIdx];
       $('#ex-title').textContent = this.ex.title;
+      $('#step-count').textContent = this.ex.free ? '' : `Étape ${Math.min(this.stepIdx + 1, this.steps.length)} / ${this.steps.length}`;
       $('#step-text').textContent = s ? s.text : (this.ex.free ? 'Pratique libre' : 'Exercice terminé !');
       $('#step-hint').textContent = this.data.hint || '';
       $('#step-bar').style.width = `${(this.stepIdx / this.steps.length) * 100}%`;
@@ -728,6 +738,7 @@ class App {
     if (!c || c.offsetParent === null) return;
     const g = c.getContext('2d');
     const W = c.width, H = c.height;
+    const k = W / 240;
     const sx = W / 62, sz = H / 36;
     const X = (x) => (x + 31) * sx, Z = (z) => (15 - z) * sz;
     g.clearRect(0, 0, W, H);
@@ -745,17 +756,19 @@ class App {
       const cur = this.steps && this.steps[this.stepIdx];
       for (const cp of this.data.cps) {
         g.fillStyle = cp.ring.material.color.getStyle();
-        g.beginPath(); g.arc(X(cp.x), Z(cp.z), 2.5, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(X(cp.x), Z(cp.z), (cp.ring.material.color.getHex() === 0xf1c40f ? 4.5 : 2.5) * k, 0, Math.PI * 2); g.fill();
       }
     }
-    for (const p of this.world.pallets) { g.fillStyle = '#c49a63'; g.fillRect(X(p.x) - 2, Z(p.z) - 2, 4, 4); }
-    for (const p of this.world.pedestrians) { g.fillStyle = '#ff7a00'; g.beginPath(); g.arc(X(p.x), Z(p.z), 2.5, 0, Math.PI * 2); g.fill(); }
+    for (const p of this.world.pallets) { g.fillStyle = '#c49a63'; g.fillRect(X(p.x) - 2 * k, Z(p.z) - 2 * k, 4 * k, 4 * k); }
+    for (const p of this.world.pedestrians) { g.fillStyle = '#ff7a00'; g.beginPath(); g.arc(X(p.x), Z(p.z), 2.8 * k, 0, Math.PI * 2); g.fill(); }
     const fl = this.fl;
     g.save();
     g.translate(X(fl.x), Z(fl.z));
     g.rotate(fl.h);
     g.fillStyle = '#f5b800';
-    g.beginPath(); g.moveTo(0, -6); g.lineTo(4, 5); g.lineTo(-4, 5); g.closePath(); g.fill();
+    g.scale(k, k);
+    g.strokeStyle = '#111'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(0, -7); g.lineTo(4.5, 5); g.lineTo(-4.5, 5); g.closePath(); g.fill(); g.stroke();
     g.restore();
   }
 

@@ -91,6 +91,7 @@ Ces scénarios s'inspirent de types d'accidents décrits dans des rapports d'enq
 | Ceinture / moteur / frein de stationnement | B / E / P | X / Back / RB |
 | Caméra (cabine, extérieure, fourches, dessus) | C | Y |
 | Pause | Échap | Start |
+| Menus (naviguer · valider · retour · onglets) | Souris | Croix ou stick · A · B · LB/RB |
 
 Pendant la conduite, une carte « Commandes » (touche **Tab** ou bouton 🎮) rappelle toutes les touches et s’illumine quand on appuie dessus ; elle s’dapte automatiquement à la manette si elle est branchée.
 
