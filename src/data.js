@@ -47,6 +47,24 @@ export const CHECKLIST = [
 ];
 
 export const QUIZ = [
+  { q: 'Avant d\'entrer dans une remorque à quai, que devez-vous vérifier en priorité ?',
+    a: ['Que le camionneur est dans sa cabine', 'Que la remorque est immobilisée (retenue engagée ou roues calées, voyant vert) et que le niveleur est bien appuyé', 'Que les portes de la remorque sont fermées', 'Rien, le camionneur s\'en occupe'], c: 1,
+    e: 'Une remorque non retenue peut partir ou avancer sous l\'effet du freinage du chariot : le chariot tombe alors entre le quai et la remorque.' },
+  { q: 'Vous descendez une rampe avec une palette chargée. Comment circulez-vous ?',
+    a: ['En marche avant, fourches basses', 'En marche arrière, la charge en amont', 'En marche avant, la charge levée', 'En diagonale pour réduire la pente'], c: 1,
+    e: 'Avec une charge, la charge reste toujours du côté amont : on descend en marche arrière.' },
+  { q: 'Lors du changement d\'une bouteille de propane, comment vérifie-t-on l\'absence de fuite ?',
+    a: ['Avec un briquet', 'Avec de l\'eau savonneuse (ou un détecteur), en écoutant et en sentant', 'En démarrant le moteur à plein régime', 'On ne vérifie pas'], c: 1,
+    e: 'Jamais de flamme : le propane est inflammable et plus lourd que l\'air.' },
+  { q: 'Pendant la recharge d\'une batterie plomb-acide, pourquoi ne débranche-t-on jamais le connecteur pendant que le chargeur est en marche ?',
+    a: ['Pour ne pas abîmer le chargeur', 'Parce que l\'étincelle peut enflammer l\'hydrogène dégagé par la batterie', 'Parce que la charge serait perdue', 'Ce n\'est pas un problème'], c: 1,
+    e: 'On arrête toujours le chargeur avant de brancher ou de débrancher.' },
+  { q: 'Un collègue doit être soulevé pour changer un luminaire. Quelle est la seule façon acceptable avec un chariot élévateur ?',
+    a: ['Debout sur une palette bien centrée', 'Dans une plateforme de travail conçue pour le chariot, approuvée, verrouillée au tablier, avec harnais, le cariste restant aux commandes', 'Debout sur les fourches en se tenant au mât', 'Dans un bac à rebuts'], c: 1,
+    e: 'Lever une personne sur les fourches ou sur une palette est interdit et cause des accidents mortels.' },
+  { q: 'Vous installez des rallonges de fourches. Quelle capacité utilisez-vous ?',
+    a: ['Celle de la plaque d\'origine', 'La capacité résiduelle indiquée sur la plaque modifiée pour cet accessoire', 'Le double, puisque les fourches sont plus longues', 'Aucune limite si la charge est légère'], c: 1,
+    e: 'Un accessoire ajoute du poids et éloigne le centre de charge : la capacité diminue.' },
   { q: 'Au Québec, quel article du RSST exige qu\'un cariste ait reçu une formation avant de conduire un chariot élévateur ?',
     a: ['Article 256.3', 'Article 12', 'Article 313', 'Aucun, la formation est facultative'], c: 0,
     e: 'L\'article 256.3 du RSST exige une formation théorique et pratique (pratique supervisée, d\'abord hors des opérations courantes, puis dans la zone habituelle de travail).' },
@@ -113,6 +131,27 @@ export const THEORY = [
     'Basculement vers l\'avant : il survient quand le moment de la charge (masse × distance devant l\'essieu avant), augmenté de l\'effet du freinage (masse × décélération × hauteur), dépasse le moment du contrepoids.',
     'Glissement de la charge : la palette tient sur les fourches par frottement (environ 0,3 × g). Si le freinage dépasse cette valeur, la charge glisse vers l\'avant ; incliner le mât vers l\'arrière augmente la retenue.',
     'Charge qui tombe : elle conserve la vitesse et la rotation qu\'elle avait au moment de quitter les fourches, puis rebondit et glisse au sol avant de s\'immobiliser.',
+  ] },
+  { t: 'Quai de chargement et remorque', p: [
+    'Avant d\'entrer : remorque immobilisée (retenue de remorque engagée ou roues calées) et voyant VERT au poste de quai.',
+    'Niveleur déployé, lèvre bien appuyée sur le plancher de la remorque ; vérifier le plancher (état, capacité), l\'éclairage et la hauteur libre.',
+    'Circuler lentement dans la remorque ; un freinage brusque fait avancer une remorque mal retenue et ouvre l\'espace entre le quai et la remorque.',
+    'À la fin : ressortir, relever le niveleur, puis libérer la remorque. Ne jamais circuler près du bord d\'un quai sans remorque.',
+  ] },
+  { t: 'Pentes et rampes', p: [
+    'Avec une charge : la charge toujours EN AMONT. Monter en marche avant, descendre en marche arrière.',
+    'À vide : fourches vers le bas de la pente. Monter en marche arrière, descendre en marche avant.',
+    'Ne jamais tourner dans une pente ni la traverser en diagonale ; rouler lentement et garder le contrôle avec le frein.',
+  ] },
+  { t: 'Charges longues, instables et accessoires', p: [
+    'Charge longue : surveiller les extrémités dans les virages et aux portes, passer au centre, se faire guider au besoin ; la charge doit être centrée et équilibrée.',
+    'Charge instable (haute, non filmée, mal empilée) : la refaire ou l\'arrimer avant de la déplacer ; sinon, virages lents, accélération et freinage progressifs, mât incliné vers l\'arrière.',
+    'Accessoire : approuvé par le fabricant, plaque de capacité résiduelle à jour, inspecté et verrouillé. La capacité diminue toujours avec un accessoire.',
+  ] },
+  { t: 'Propane, batteries et levage de personnes', p: [
+    'Propane : changer la bouteille dans l\'aire désignée, sans source d\'inflammation, avec gants et lunettes ; fermer le robinet et laisser le moteur s\'arrêter ; chercher les fuites à l\'eau savonneuse.',
+    'Batteries : recharger au poste désigné et ventilé (hydrogène) ; ÉPI contre l\'acide ; chargeur arrêté avant de brancher ou de débrancher ; douche oculaire accessible.',
+    'Levage de personnes : seulement dans une plateforme de travail conçue pour le chariot, approuvée et verrouillée ; harnais attaché ; le cariste reste aux commandes ; aucun déplacement avec la personne en hauteur. Jamais debout sur les fourches ou une palette.',
   ] },
   { t: 'Circulation', p: [
     'Charge basse (≈ 10–15 cm) et inclinée vers l\'arrière en déplacement.',

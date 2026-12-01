@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.8.0**. Elle s'affiche à côté du titre dans le menu principal, dans la fenêtre de pause, en bas du rapport d'exercice et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
+Version actuelle : **1.9.0**. Elle s'affiche à côté du titre dans le menu principal, dans la fenêtre de pause, en bas du rapport d'exercice et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
 
 ## Contenu
 
@@ -37,7 +37,21 @@ Version actuelle : **1.8.0**. Elle s'affiche à côté du titre dans le menu pri
 | 4 | Gerbage en palettier (1,5 m) | Levée à l'arrêt, dépose sur les lisses |
 | 5 | Dégerbage et chargement du camion | Retrait d'une palette du palettier, chargement d'un plateau |
 | 6 | Plaque de capacité et charge lourde | Lecture de la plaque, choix de la charge admissible à 3,0 m |
-| 7 | Pratique libre | Toutes les règles sont surveillées |
+| 7 | Quai de chargement et remorque *(optionnel)* | Retenue de remorque et voyants, niveleur de quai, chargement d'une remorque, ordre de libération du quai |
+| 8 | Pente et rampe *(optionnel)* | Charge en amont, montée en marche avant et descente en marche arrière avec charge, aucun virage dans la pente |
+| 9 | Charges longues et instables *(optionnel)* | Gabarit d'une charge de 4,2 m, conduite douce avec une charge haute non filmée |
+| 10 | Pratique libre | Toutes les règles sont surveillées ; panneau « Situation » : remorque retenue, non retenue ou absente, charges longue ou instable, piétons |
+
+### Procédures guidées (optionnelles, notées sur 100)
+
+L'élève remet les étapes dans le bon ordre, devant le poste 3D correspondant (coin nord-ouest de l'entrepôt), et doit éviter les gestes dangereux proposés parmi les choix. Une étape hors séquence coûte 5 points ; un geste dangereux coûte 15 points et entraîne la reprise.
+
+| Procédure | Poste 3D | Points clés |
+|-----------|----------|-------------|
+| Changement de la bouteille de propane | Cage d'entreposage ventilée, affiches, extincteur | Robinet fermé et moteur qui s'arrête, gants et lunettes, raccord serré à la main, goupille de positionnement, fuite à l'eau savonneuse |
+| Recharge de la batterie | Chargeur, batterie de traction, douche oculaire | ÉPI contre l'acide, capot ouvert (hydrogène), chargeur arrêté avant de brancher ou débrancher, eau distillée après la charge |
+| Levage de personnes | Plateforme de travail sur les fourches | Plateforme approuvée et verrouillée, harnais, zone délimitée, cariste aux commandes, aucun déplacement en hauteur |
+| Utilisation d'un accessoire | Râtelier (rallonges, déplaceur latéral, potence) | Accessoire approuvé, plaque de capacité résiduelle, inspection, goupille de retenue, règles 150 % / 60 % des rallonges |
 
 **Avant chaque exercice : inspection avant utilisation** (désactivable). L'élève parcourt 13 points de vérification. Dans environ la moitié des cas, une défectuosité est cachée parmi eux : fourche fissurée, fuite, klaxon, freins, ceinture, etc. Si l'élève ne la détecte pas, il est pénalisé.
 
@@ -54,9 +68,12 @@ Version actuelle : **1.8.0**. Elle s'affiche à côté du titre dans le menu pri
 - chocs (palettier, structures, charges, cônes) ;
 - surcharge ;
 - palette mal engagée ;
-- stabilité en virage.
+- stabilité en virage ;
+- quai : entrée dans une remorque non retenue, remorque qui avance sous l'effet du freinage, vitesse dans la remorque ;
+- pente : charge en aval, fourches vers le haut à vide, virage dans la pente, vitesse ;
+- charge instable : manœuvre trop brusque.
 
-Deux fautes critiques entraînent l'échec : **renverser le chariot** et **heurter un piéton**.
+Les fautes critiques entraînent l'échec : **renverser le chariot**, **heurter un piéton**, **faire tomber la charge**, **basculer vers l'avant** et **tomber du quai**.
 
 **Physique :**
 
@@ -74,6 +91,7 @@ Chaque scénario montre la **mauvaise pratique**, puis la **bonne pratique**, et
 3. Freinage brusque avec une charge haute : la charge tombe.
 4. Surcharge : le chariot bascule vers l'avant.
 5. Marche arrière sans regarder.
+6. Remorque qui part du quai : la retenue n'est pas engagée, le camion démarre et le chariot tombe entre le quai et la remorque.
 
 Ces scénarios s'inspirent de types d'accidents décrits dans des rapports d'enquête de la CNESST.
 
@@ -142,6 +160,8 @@ npm run build
 Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js`. Il comprend une fonction `setup()` et une liste d'étapes, chacune avec une fonction `check()`. Lancez ensuite `npm run build`.
 
 ## Historique des versions
+
+- **1.9.0** : quai de chargement avec remorque (retenue et voyants, niveleur, remorque qui avance si elle n'est pas retenue, chute possible entre le quai et la remorque) ; rampe de 7,5 % et plateforme, le chariot suit le sol (gravité dans la pente) ; nouveaux exercices optionnels 7 (quai), 8 (pente) et 9 (charges longues et instables) ; démonstration « Remorque qui part du quai » ; procédures guidées (propane, batterie, levage de personnes, accessoires) avec postes 3D ; panneau « Situation » en pratique libre ; nouvelles règles surveillées, théorie et questions de quiz.
 
 - **1.8.0** : finition du modèle 3D (bonbonne sur berceau avec sangles, essieu avant et fixations du mât, jantes, volant à branches, console des leviers, supports du frein à main, de la poignée et du marchepied, siège détaillé, pédales striées, clé, alarme, projecteurs du point bleu, goupilles des fourches) ; exploration 3D : pièces qui masquent la vue rendues transparentes, pièce centrée dans la zone libre, vues revues pour les 34 pièces ; nouvelle activité notée « Identifier les pièces » enregistrée dans le dossier de suivi.
 - **1.7.0** : physique réaliste de la stabilité : centre de gravité combiné, triangle de stabilité, renversement latéral et basculement avant calculés (moments, inertie de rotation, point de non-retour), glissement de la charge par frottement, chute de la charge en corps rigide (gravité, rebonds, frottement) ; adhérence des pneus ; indicateur chiffré dans le tableau de bord ; calculateur de stabilité dans l'onglet Théorie ; nouvelles fautes critiques « chute de la charge » et « basculement vers l'avant ».

@@ -291,7 +291,11 @@ export const EXERCISES = [
     brief: 'Entraînez-vous librement : palettes au sol, palettier, camion, piétons. Les infractions sont comptabilisées. Utilisez « Terminer » dans le menu pause (Échap) pour obtenir votre rapport.',
     pedestrians: true,
     free: true,
-    setup({ world }) {
+    setup({ world, situation = {} }) {
+      if (situation.dock === 'none') world.dockReset({ trailer: false, locked: false, leveler: 0 });
+      else world.dockReset({ trailer: true, locked: situation.dock !== 'unlocked', leveler: 0 });
+      if (situation.loads === 'long' || situation.loads === 'all') world.addPallet({ id: 'LG', x: 6, z: -10.5, h: 0, mass: 480, load: 'long', loadH: 0.45, len: 4.2 });
+      if (situation.loads === 'unstable' || situation.loads === 'all') world.addPallet({ id: 'IN', x: 1.5, z: -10.5, h: 0, mass: 380, load: 'unstable', loadH: 1.5, unstable: { lat: 1.0, lon: 2.0 } });
       world.addPallet({ id: 'L1', x: -12, z: -10.5, mass: 500 });
       world.addPallet({ id: 'L2', x: -9, z: -10.5, mass: 900, load: 'drums', loadH: 0.85, color: 0x27ae60 });
       world.addPallet({ id: 'L3', x: -6, z: -10.5, mass: 1500, load: 'blocks', loadH: 0.6 });

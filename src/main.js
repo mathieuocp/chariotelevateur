@@ -444,6 +444,18 @@ class App {
     $('#brief-meta').textContent = `Niveau : ${ex.level} · Durée : ${ex.duration}`;
     $('#brief-text').textContent = ex.brief;
     $('#brief-goals').innerHTML = ex.goals.map((g) => `<li>${esc(g)}</li>`).join('');
+    // Pratique libre : l'élève (ou l'enseignant) choisit la situation
+    const sit = $('#brief-sit');
+    sit.classList.toggle('hidden', !ex.free);
+    if (ex.free) {
+      const S = this.situation = Object.assign({ dock: 'locked', loads: 'std', peds: 'yes' }, this.situation || {});
+      const sel = (id, label, opts) => `<label>${label}<select data-sit="${id}">${opts.map(([v, t]) => `<option value="${v}" ${S[id] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+      sit.innerHTML = `<h3>Situation</h3><div class="sit-grid">
+        ${sel('dock', 'Quai 1', [['locked', 'Remorque à quai, retenue engagée'], ['unlocked', 'Remorque à quai, NON retenue'], ['none', 'Aucune remorque (bord de quai)']])}
+        ${sel('loads', 'Charges', [['std', 'Palettes standards'], ['long', '+ charge longue (4,2 m)'], ['unstable', '+ charge instable'], ['all', '+ longue et instable']])}
+        ${sel('peds', 'Piétons', [['yes', 'Oui'], ['no', 'Non']])}</div>`;
+      sit.querySelectorAll('[data-sit]').forEach((s) => s.addEventListener('change', () => { S[s.dataset.sit] = s.value; }));
+    }
   }
 
   startExercise() {
@@ -455,8 +467,9 @@ class App {
     this.fx = { state: {}, sfx: this.sfx };
     this.pupAbs = null;
     this.world.dockReset();
-    ex.setup({ world: this.world, fl: this.fl, data: this.data });
-    if (ex.pedestrians) startPedestrians(this.world);
+    const situation = ex.free ? (this.situation || {}) : {};
+    ex.setup({ world: this.world, fl: this.fl, data: this.data, situation });
+    if (ex.pedestrians && situation.peds !== 'no') startPedestrians(this.world);
     this.steps = ex.steps();
     this.stepIdx = 0;
     this.stepStartT = 0;
