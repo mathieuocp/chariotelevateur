@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.29.2**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.30.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Contenu
 
@@ -177,6 +177,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.30.0** : accueil sans ascenseur sur écran 16:9 (s'ajuste à la hauteur de la fenêtre, barres du navigateur comprises) et sans tuiles (le menu de gauche suffit) : bouton « Commencer » ; chaque section a le même en-tête (icône, titre, but de la section) ; Sécurité refaite en **vignettes** (illustration + titre, cochées une fois vues) et grande diapositive (illustration, danger, règles), règles des parcours et calculateur compris ; version et plein écran en haut à droite ; logo du CSS seul en bas du menu.
 - **1.29.2** : icônes des sections dessinées pour le cours : casque de sécurité, chariot et ses pièces, clap de cinéma (démonstrations), planchette cochée (quiz), chariot élévateur en mouvement (conduite) ; mot de bienvenue réorganisé.
 - **1.29.1** : accueil : image du chariot du simulateur (rendu du modèle 3D, vue de trois quarts avant) à droite du mot de bienvenue.
 - **1.29.0** : accueil qui explique la raison d'être du cours et présente chaque section ; inspection avant utilisation en **cartes illustrées** (dessin au recto, la défectuosité est dessinée sans être nommée ; boutons Conforme / Non conforme ; clic = description au verso) ; conduite : tous les panneaux se replient de la même façon (le panneau Commandes ne disparaît plus), plan orienté par deux icônes (chariot en haut / nord en haut), **commandes à la souris** en cabine (clé, klaxon, ceinture, frein de stationnement, leviers glissés ou à la molette), regard par défaut un peu plus bas pour voir le tableau de bord ; Le chariot : fiche de la pièce ouverte sous son nom dans la liste, sécurité en texte de même taille, notes « dans le simulateur » retirées ; plaque de capacité rivetée à plat sur le tableau de bord ; touches retirées des pages hors conduite (tables repliées dans Réglages).

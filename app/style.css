@@ -249,7 +249,7 @@ code { background: #263241; padding: 0 5px; border-radius: 4px; font-size: 13px;
 .pup-val { font-variant-numeric: tabular-nums; width: 60px; }
 
 /* ---------------- Calculateur de stabilité ---------------- */
-.calc { margin-top: 22px; padding: 14px 16px; background: var(--info-bg); border: 1px solid var(--info-line); border-radius: 10px; }
+.calc { margin-top: 4px; }
 .calc h3 { margin-top: 0 !important; }
 .calc-in { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 8px 0 12px; }
 .calc-in label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
@@ -293,7 +293,7 @@ body.touch #toasts { top: 150px; right: auto; left: 12px; width: 300px; }
 /* ---------------- Menu principal : navigation latérale, fond sombre opaque ----------------
    Pensé pour un grand écran en classe : fond gris-bleu foncé (pas de blanc qui éblouit), texte plus gros. */
 #menu { padding: 0; place-items: stretch; background: var(--menu-bg); font-size: clamp(15px, 0.55vw + 7px, 19px); }
-.menu-shell { display: grid; grid-template-columns: 1fr; width: 100%; height: 100vh; padding-left: var(--nav-w); }
+.menu-shell { display: grid; grid-template-columns: 1fr; width: 100%; height: 100%; min-height: 0; padding-left: var(--nav-w); }
 /* Barre de navigation partagée : fixe à gauche, visible dans le menu et dans la vue 3D du chariot */
 #side-nav { position: fixed; top: 0; left: 0; bottom: 0; width: var(--nav-w); z-index: 32; zoom: var(--ui-scale); height: calc(100vh / var(--ui-scale)); display: none; }
 body.with-nav #side-nav { display: flex; }
@@ -306,19 +306,29 @@ body.with-nav #side-nav { display: flex; }
 .tabs button:hover { background: rgba(255,255,255,.05); color: var(--text); }
 .tabs button.active { background: rgba(245,184,0,.13); border-color: rgba(245,184,0,.35); color: var(--accent); }
 .tabs .ico { width: 1.6em; text-align: center; font-size: 1.15em; }
-.nav-foot { margin-top: auto; display: grid; gap: 8px; justify-items: start; padding: 0 6px; }
+.nav-foot { margin-top: auto; display: grid; justify-items: center; padding: 0 6px 4px; }
 .nav-foot .logo-css-wrap { background: #fff; border-radius: 8px; padding: 6px 10px; }
-.nav-foot .logo-css { width: 150px; height: auto; display: block; }
+.nav-foot .logo-css { width: 100%; max-width: 170px; height: auto; display: block; }
 .menu-main { overflow: auto; padding: 36px 48px 48px; user-select: text; }
 .menu-main > .tab, .menu-main > .pad-hint { max-width: 1180px; margin-left: auto; margin-right: auto; }
 .tab-title { margin: 0 0 10px; font-size: 1.9em; }
 .lead { font-size: 1.12em; color: #c9d3dd; max-width: 60ch; margin: 0 0 22px; line-height: 1.5; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 16px; margin: 8px 0 28px; }
-.home-intro { display: grid; grid-template-columns: minmax(0, 680px) minmax(240px, 420px); gap: 28px; align-items: center; }
+/* Accueil pensé pour un écran 16:9 : texte large à gauche, image à droite, tuiles sur une rangée.
+   Si la fenêtre est trop basse (barres du navigateur), fitHome() réduit l'ensemble pour éviter l'ascenseur. */
+.home-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 30%); gap: 28px; align-items: center; }
+.home-intro .lead { max-width: none; margin-bottom: 14px; }
+#tab-home .tab-title { margin-bottom: 8px; }
+#tab-home .tiles { gap: 14px; margin: 10px 0 18px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+#tab-home .tile { padding: 16px 16px 18px; container-type: inline-size; }
+/* titre de la tuile toujours sur une ligne : la taille suit la largeur de la tuile */
+#tab-home .tile b { white-space: nowrap; font-size: min(1.25em, calc((100cqi - 2px) / 10.2)); }
+#tab-home .tile span:last-child { font-size: .92em; line-height: 1.4; }
+#tab-home .disclaimer { max-width: none; font-size: .78em; padding-top: 10px; }
 .home-fig { margin: 0; text-align: center; }
-.home-fig img { display: block; width: 100%; height: auto; filter: drop-shadow(0 18px 24px rgba(0,0,0,.35)); }
+.home-fig img { display: block; width: 100%; height: auto; max-height: 46vh; object-fit: contain; filter: drop-shadow(0 18px 24px rgba(0,0,0,.35)); }
 .home-fig figcaption { margin-top: 6px; font-size: 13px; color: var(--muted); line-height: 1.4; }
-@media (max-width: 1100px) { .home-intro { grid-template-columns: 1fr; } .home-fig { max-width: 360px; justify-self: center; } }
+@media (max-width: 1000px) { .home-intro { grid-template-columns: 1fr; } .home-fig { max-width: 320px; justify-self: center; } #tab-home .tiles { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); } }
 .tile { display: grid; gap: 6px; justify-items: start; align-content: start; text-align: left; padding: 22px; background: var(--card-bg); border: 1px solid var(--line); border-radius: 14px; font-size: 1em; }
 .tile:hover { background: #26323f; border-color: rgba(245,184,0,.5); }
 .tile b { font-size: 1.25em; }
@@ -497,7 +507,7 @@ body.theme-dark .hud-logo.on-dark { display: inline-block !important; }
 /* boutons plus faciles à toucher sur un téléviseur interactif */
 body.big-ui button { min-height: 40px; }
 body.big-ui .card button, body.big-ui .modal-actions button { padding: 10px 18px; }
-.nav-foot .fs-btn { font-size: 14px; padding: 8px 12px; }
+
 
 /* ---------------- Numéros d'étape (ordre d'apprentissage) et liste des pièces ---------------- */
 .tabs .step-n { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: var(--surface-2); color: var(--muted); font-size: .78em; font-weight: 800; margin-right: -2px; }
@@ -652,3 +662,48 @@ body.touch #xp-help { display: none; }
 
 /* Infobulle des commandes cliquables dans la cabine */
 #cab-tip { position: fixed; z-index: 60; max-width: 290px; padding: 6px 10px; border-radius: 8px; background: rgba(15, 20, 26, .92); color: #fff; border: 1px solid var(--accent); font-size: 13px; line-height: 1.35; pointer-events: none; }
+
+/* ---------------- En-tête commun des sections ---------------- */
+.sec-head { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 14px; }
+.sec-head > .sec-ico { width: 3em; height: 3em; flex: none; margin-top: 2px; }
+.sec-head .tab-title { margin: 0 0 4px; }
+.sec-head .lead { margin: 0; max-width: 95ch; }
+.home-start { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin: 6px 0 18px; color: var(--muted); }
+.home-start .big { font-size: 1.1em; padding: 12px 22px; }
+
+/* ---------------- Sécurité : vignettes + diapositive ---------------- */
+#tab-theory.active { display: flex; flex-direction: column; height: 100%; }
+.menu-main:has(#tab-theory.active) { display: flex; flex-direction: column; }
+.menu-main:has(#tab-theory.active) > #tab-theory { flex: 1 1 auto; min-height: 0; width: 100%; }
+.sec-deck { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.sec-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(104px, 1fr); gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.sec-thumb { position: relative; display: grid; gap: 4px; align-content: start; padding: 6px; text-align: left; background: var(--card-bg); border: 1px solid var(--line); border-radius: 10px; font-size: .78em; line-height: 1.25; color: var(--text); min-height: 0; }
+.sec-thumb .th-mini { display: block; width: 100%; aspect-ratio: 3 / 2; border-radius: 6px; background: #1b222b; overflow: hidden; }
+.sec-thumb .th-mini svg { width: 100%; height: 100%; display: block; }
+.sec-thumb .th-mini .th-svg * { animation: none !important; }
+.sec-thumb:hover { border-color: rgba(245,184,0,.5); }
+.sec-thumb.on { border-color: var(--accent); background: var(--sel-bg); box-shadow: inset 0 2px 6px rgba(0,0,0,.45); transform: translateY(1px); }
+.sec-thumb .seen { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: rgba(0,0,0,.55); color: transparent; border: 1px solid var(--line); }
+.sec-thumb.read .seen { background: var(--btn-good); color: #fff; border-color: transparent; }
+.sec-slide { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); gap: 22px; padding: 16px 18px; background: var(--card-bg); border: 1px solid var(--line); border-radius: 14px; }
+.sec-slide.wide { grid-template-columns: minmax(0, 1fr); }
+.sec-slide .th-fig { margin: 0; align-self: start; max-height: 100%; }
+.sec-slide .th-fig .th-svg { max-height: 52vh; }
+.sec-text { min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+.sec-text h3 { margin: 0 0 8px; font-size: 1.35em; }
+.sec-text ul { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 6px; line-height: 1.45; }
+.sec-nav { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.sec-nav span { color: var(--muted); font-size: .9em; }
+.sec-reset { background: none; border: none; color: var(--muted); text-decoration: underline; padding: 0; font-size: .85em; }
+@media (max-width: 1000px) { .sec-slide { grid-template-columns: 1fr; } .sec-slide .th-fig { max-width: 360px; } }
+
+/* ---------------- Coin supérieur droit du menu : version et plein écran ---------------- */
+.menu-shell { position: relative; }
+.top-tools { position: absolute; top: 10px; right: 16px; z-index: 5; display: flex; align-items: center; gap: 10px; }
+.top-ver { font-size: 12px; color: var(--muted); }
+.top-tools .fs-btn { font-size: 13px; padding: 6px 12px; background: var(--surface-2); }
+@media (max-width: 900px) { .top-tools { top: 66px; } }
+/* Sécurité : la diapositive ne dépasse jamais l'écran ; son texte défile à l'intérieur au besoin */
+.sec-slide { grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+.sec-slide .th-fig { overflow: auto; max-height: 100%; }
+.sec-text { max-height: 100%; }

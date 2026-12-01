@@ -79,8 +79,12 @@ class App {
     this.bindUI();
     this.applyTouch();
     this.applyLook();
+    requestAnimationFrame(() => this.fitHome());
+    const homeImg = document.querySelector(".home-fig img");
+    if (homeImg && !homeImg.complete) homeImg.addEventListener("load", () => this.fitHome());
     this.initDrawers();
-    window.addEventListener('resize', () => { if (this.settings.scale === 'auto') this.applyLook(); });
+    document.addEventListener('fullscreenchange', () => { this.syncFullscreenBtn(); this.fitHome(); });
+    window.addEventListener('resize', () => { if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); });
     this.buildMenu();
     this.clock = new THREE.Clock();
     $('#loading').classList.add('hidden');
@@ -1443,6 +1447,19 @@ class App {
     $$('.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + t));
     const main = $('.menu-main');
     if (main) main.scrollTop = 0;
+    this.fitHome();
+  }
+
+  // Accueil : tient dans la fenêtre sans ascenseur (téléviseur 16:9, barres du navigateur visibles ou non).
+  // Si le contenu dépasse la hauteur disponible, on réduit tout l'accueil (zoom) juste assez.
+  fitHome() {
+    const home = $('#tab-home'), main = $('.menu-main');
+    if (!home || !main || !home.classList.contains('active') || main.offsetParent === null) return;
+    home.style.zoom = '';
+    const cs = getComputedStyle(main);
+    const avail = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const need = home.getBoundingClientRect().height;
+    if (need > avail + 1) home.style.zoom = String(Math.max(0.6, (avail - 2) / need));
   }
 
   bindUI() {
@@ -1487,7 +1504,7 @@ class App {
     $('#opt-narration').addEventListener('change', (e) => this.setNarration(e.target.checked));
     $('#opt-sound').addEventListener('change', (e) => { this.settings.sound = e.target.checked; this.sfx.setMuted(!e.target.checked); this.saveSettings(); this.syncSettingsUI(); });
     $('#opt-touch').addEventListener('change', (e) => { this.settings.touch = e.target.checked; this.saveSettings(); this.applyTouch(); });
-    $('#opt-scale').addEventListener('change', (e) => { this.settings.scale = e.target.value; this.saveSettings(); this.applyLook(); });
+    $('#opt-scale').addEventListener('change', (e) => { this.settings.scale = e.target.value; this.saveSettings(); this.applyLook(); this.fitHome(); });
     $('#opt-quality').addEventListener('change', (e) => { this.settings.quality = e.target.value; this.saveSettings(); this.applyQuality(); });
     $('#opt-pass').addEventListener('change', (e) => { this.settings.pass = clamp(+e.target.value || 75, 0, 100); this.saveSettings(); });
     this.syncSettingsUI();
@@ -1520,6 +1537,12 @@ class App {
     document.body.classList.toggle('compact', window.innerWidth < 1300 || coarse);
     document.documentElement.style.setProperty('--ui-scale', k);
     document.body.classList.toggle('big-ui', k > 1.01);
+  }
+
+  // libellé du bouton selon l'état du plein écran
+  syncFullscreenBtn() {
+    const on = !!document.fullscreenElement;
+    $$('.fs-btn').forEach((b) => { b.textContent = on ? '⛶ Quitter le plein écran' : '⛶ Plein écran'; });
   }
 
   toggleFullscreen() {
@@ -1559,20 +1582,84 @@ class App {
     $('#demo-list').innerHTML = DEMOS.map((d, i) => `<div class="card"><h3>${d.icon} ${esc(d.title)}</h3><div class="meta">${esc(d.summary)}</div>
       <ul>${d.lesson.slice(0, 2).map((l) => `<li>${esc(l)}</li>`).join('')}</ul><button class="primary" data-demo="${i}">▶ Voir la démonstration</button></div>`).join('');
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => this.startDemo(DEMOS[+b.dataset.demo])));
-    // chaque rubrique : le texte à gauche, une illustration (animée) à droite
-    // d : le danger à retenir (encadré) ; img : légende qui explique ce qui se passe dans l'illustration
-    $('#theory').innerHTML = THEORY.map((s) => `<details class="fold"><summary>${esc(s.t)}</summary><div class="th-body"><div>${s.d ? `<p class="th-danger"><b>⚠ Danger :</b> ${esc(s.d)}</p>` : ''}<ul>${s.p.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>${THEORY_ILLUS[s.t] ? `<figure class="th-fig">${THEORY_ILLUS[s.t]}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>` : ''}</div></details>`).join('')
-      + `<details class="fold"><summary>Règles surveillées pendant les parcours</summary>
-        <p class="note">Ce tableau résume ce que le simulateur vérifie pendant les exercices de la section Conduite (parcours notés sur 100). Chaque règle correspond à un geste sécuritaire attendu en entreprise : la colonne de droite indique les points retirés quand elle n'est pas respectée. Les fautes marquées « Échec » sont des fautes graves (renversement, piéton heurté, etc.) : comme lors d'une évaluation réelle, elles font échouer le parcours, peu importe le reste. Utile pour expliquer aux élèves ce qui sera observé avant qu'ils prennent les commandes.</p>
-        <table class="rules-table">${Object.values(RULES).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>${r.critical ? '<b class="bad">Échec</b>' : '−' + r.pts}</td></tr>`).join('')}</table></details>`;
     this.buildStabilityCalc();
+    this.buildTheoryDeck();
+  }
+
+  // Section Sécurité : vignettes à l'horizontale (illustration + titre, cochée une fois vue),
+  // et une grande diapositive en dessous : illustration à gauche, danger et règles à droite.
+  buildTheoryDeck() {
+    const mini = (body) => `<svg class="th-svg" viewBox="0 0 240 160">${body}</svg>`;
+    this.theorySlides = [
+      ...THEORY.map((s) => ({ t: s.t, kind: 'theory', s })),
+      { t: 'Règles surveillées pendant les parcours', kind: 'rules',
+        art: mini(`<rect x="70" y="18" width="100" height="128" rx="8" fill="#e8e8e8"/><rect x="96" y="8" width="48" height="20" rx="5" fill="#8a929c"/>
+          ${[48, 78, 108].map((y, i) => `<path d="M86 ${y} l8 8 l14 -16" stroke="${i === 2 ? '#e74c3c' : '#2ecc71'}" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="118" y="${y - 2}" width="38" height="8" rx="3" fill="#8a929c"/>`).join('')}`) },
+      { t: 'Calculateur de stabilité (pour aller plus loin)', kind: 'calc',
+        art: mini(`<rect x="72" y="14" width="96" height="132" rx="10" fill="#3b4652" stroke="#c9d3dd" stroke-width="2"/><rect x="84" y="26" width="72" height="28" rx="4" fill="#0e3a1c"/>
+          <text x="150" y="47" fill="#2ecc71" font-size="18" font-weight="700" text-anchor="end">13,0</text>
+          ${[0, 1, 2].map((r) => [0, 1, 2].map((c) => `<rect x="${86 + c * 24}" y="${66 + r * 24}" width="18" height="18" rx="3" fill="${c === 2 && r === 2 ? '#f5b800' : '#c9d3dd'}"/>`).join('')).join('')}`) },
+    ];
+    let read = {};
+    try { read = store.get('theoryRead', {}) || {}; } catch (e) { read = {}; }
+    this.theoryRead = read;
+    $('#theory').innerHTML = `<div class="sec-deck">
+      <div class="sec-strip" role="tablist">${this.theorySlides.map((sl, i) => `<button class="sec-thumb${read[sl.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(sl.t)}">
+        <span class="th-mini">${sl.kind === 'theory' ? (THEORY_ILLUS[sl.t] || '') : sl.art}</span><span>${esc(sl.t.replace(/ \(.*\)$/, ''))}</span><i class="seen">✔</i></button>`).join('')}</div>
+      <div class="sec-slide" id="sec-slide"></div>
+    </div>`;
+    $$('#theory .sec-thumb').forEach((b) => b.addEventListener('click', () => this.showTheorySlide(+b.dataset.slide)));
+    this.showTheorySlide(0);
+  }
+
+  showTheorySlide(i) {
+    const n = this.theorySlides.length;
+    i = (i + n) % n;
+    this.theoryIdx = i;
+    const sl = this.theorySlides[i], box = $('#sec-slide');
+    const nav = `<div class="sec-nav"><button data-sec="-1">◀ Précédent</button><span>${i + 1} / ${n} · <button class="sec-reset" data-sec="reset" title="Décocher toutes les vignettes">tout décocher</button></span><button class="primary" data-sec="1">Suivant ▶</button></div>`;
+    box.classList.toggle('wide', sl.kind !== 'theory');
+    if (sl.kind === 'theory') {
+      const s = sl.s;
+      box.innerHTML = `${THEORY_ILLUS[s.t] ? `<figure class="th-fig">${THEORY_ILLUS[s.t]}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>` : '<div></div>'}
+        <div class="sec-text"><h3>${esc(s.t)}</h3>${s.d ? `<p class="th-danger"><b>⚠ Danger :</b> ${esc(s.d)}</p>` : ''}<ul>${s.p.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${nav}</div>`;
+    } else if (sl.kind === 'rules') {
+      box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3>
+        <p class="note">Ce que le simulateur vérifie pendant les parcours de la section Conduite (notés sur 100). Chaque règle correspond à un geste sécuritaire attendu en entreprise ; la colonne de droite indique les points retirés. Une faute « Échec » (renversement, piéton heurté…) fait échouer le parcours, comme lors d'une évaluation réelle.</p>
+        <table class="rules-table rules-2col">${Object.values(RULES).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>${r.critical ? '<b class="bad">Échec</b>' : '−' + r.pts}</td></tr>`).join('')}</table>${nav}</div>`;
+    } else {
+      box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3><div id="calc-slot"></div>${nav}</div>`;
+      $('#calc-slot').appendChild(this.calcBox);
+    }
+    box.querySelectorAll('[data-sec]').forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.sec === 'reset') {
+        this.theoryRead = {};
+        try { store.set('theoryRead', {}); } catch (e) { /* stockage indisponible */ }
+        $$('#theory .sec-thumb').forEach((t) => t.classList.remove('read'));
+        this.markTheoryRead(sl);
+        return;
+      }
+      this.showTheorySlide(this.theoryIdx + +b.dataset.sec);
+    }));
+    $$('#theory .sec-thumb').forEach((t) => { const on = +t.dataset.slide === i; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); });
+    const th = $(`#theory .sec-thumb[data-slide="${i}"]`);
+    if (th) th.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    this.markTheoryRead(sl);
+  }
+
+  // une vignette vue se coche (mémorisé sur ce poste)
+  markTheoryRead(sl) {
+    this.theoryRead[sl.t] = true;
+    try { store.set('theoryRead', this.theoryRead); } catch (e) { /* stockage indisponible */ }
+    const th = $(`#theory .sec-thumb[data-slide="${this.theorySlides.indexOf(sl)}"]`);
+    if (th) th.classList.add('read');
   }
 
   // Calculateur de stabilité (onglet Théorie) : mêmes équations que le simulateur
   buildStabilityCalc() {
-    const box = document.createElement('details');
-    box.className = 'calc fold';
-    box.innerHTML = `<summary>Calculateur de stabilité (pour aller plus loin)</summary>
+    const box = this.calcBox = document.createElement('div');
+    box.className = 'calc';
+    box.innerHTML = `
       <p class="note"><b>À quoi ça sert :</b> outil facultatif de démonstration en classe. Il répond à des questions comme « jusqu'à quelle vitesse puis-je prendre ce virage avec la charge à 3 m ? » ou « cette charge fait-elle lever l'arrière du chariot si je freine ? ». Il n'est pas nécessaire de comprendre les calculs : seuls les verdicts comptent.</p>
       <p class="note"><b>Comment l'utiliser :</b> changez UNE valeur à la fois (par exemple la hauteur des fourches) et regardez les deux résultats encadrés : la <b>vitesse maximale dans le virage</b> et le <b>basculement vers l'avant</b> (Stable, Limite ou BASCULEMENT). Les autres champs peuvent rester à leur valeur par défaut.</p>
       <div class="calc-in">
@@ -1587,7 +1674,11 @@ class App {
         <label>Freinage (m/s²)<input type="number" id="c-a" value="2" min="0" max="6" step="0.5"></label>
       </div>
       <div id="c-out"></div>`;
-    $('#theory').appendChild(box);
+    // rangé dans un conteneur caché jusqu'à l'ouverture de sa diapositive (Sécurité)
+    const park = document.createElement('div');
+    park.hidden = true;
+    park.appendChild(box);
+    document.body.appendChild(park);
     const calc = () => {
       const num = (id, d) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : d; };
       const m = num('#c-m', 0), h = num('#c-h', 0), lc = num('#c-lc', 600) / 1000, lx = num('#c-lx', 0) / 100;

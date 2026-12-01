@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Simulateur de chariot élévateur</title>
 <meta name="description" content="Simulateur 3D de chariot élévateur pour la formation professionnelle : exercices, règles de sécurité, inspection, quiz et démonstrations de situations dangereuses.">
-<link rel="stylesheet" href="app/style.css?v=1.29.2">
+<link rel="stylesheet" href="app/style.css?v=1.30.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -175,15 +175,15 @@
     <button data-tab="help"><span class="ico">⚙️</span>Réglages</button>
   </nav>
   <div class="nav-foot">
-    <button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)">⛶ Plein écran</button>
     <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.png" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup — Québec"></span>
-    <div class="note">Version <span class="app-version"></span></div>
   </div>
 </aside>
 
 <!-- ===================== MENU ===================== -->
 <div id="menu" class="screen">
   <div class="menu-shell">
+    <!-- coin supérieur droit : version et plein écran -->
+    <div class="top-tools"><span class="app-version top-ver" title="Version du simulateur"></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)">⛶ Plein écran</button></div>
     <main class="menu-main">
     <div class="pad-hint">🎮 Manette détectée : croix ou stick = se déplacer · <b>A</b> = valider · <b>B</b> = retour · <b>LB</b> / <b>RB</b> = changer de section</div>
     <section id="tab-home" class="tab active">
@@ -193,40 +193,29 @@
           <p class="lead">Bienvenue au cours de <b>conduite de chariot élévateur</b>&nbsp;! Vous y apprendrez les bonnes pratiques de travail qui rendent l'utilisation d'un chariot élévateur <b>sécuritaire</b>, pour vous comme pour les personnes qui travaillent autour de vous.</p>
           <p class="lead">Le chariot élévateur est un outil précieux en entrepôt, mais il exige de la rigueur&nbsp;: un virage trop rapide, une charge mal placée ou un piéton qu'on ne voit pas peuvent causer un accident grave. C'est pourquoi, au Québec, seul un cariste formé peut le conduire (RSST, art. 256.3).</p>
           <p class="lead">Ce simulateur vous accompagne tout au long du cours&nbsp;: il permet de <b>voir les situations dangereuses sans risque</b> et de <b>pratiquer autant qu'il le faut</b> avant de monter sur un vrai chariot.</p>
-          <p class="lead">Les sections suivent l'ordre d'apprentissage :</p>
         </div>
         <figure class="home-fig">
           <img src="assets/chariot.png" alt="Le chariot élévateur à contrepoids du simulateur, vu de trois quarts avant">
           <figcaption>Le chariot du simulateur : chariot élévateur à contrepoids au propane, mât triplex, capacité 2000 kg (1200 kg au-delà de 3,0 m).</figcaption>
         </figure>
       </div>
-      <div class="tiles">
-        <button class="tile" data-goto="theory"><span class="tile-ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg></span><b>1. Sécurité</b><span>La loi, la stabilité, le quai, les pentes, la circulation : les dangers et les règles à connaître.</span></button>
-        <button class="tile" data-goto="discover"><span class="tile-ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-chariot"/></svg></span><b>2. Le chariot</b><span>Les pièces du chariot en 3D, une à une : à quoi elles servent et comment les vérifier.</span></button>
-        <button class="tile" data-goto="demo"><span class="tile-ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg></span><b>3. Démonstrations</b><span>Des accidents réels rejoués : la mauvaise pratique, au ralenti, puis la bonne.</span></button>
-        <button class="tile" data-goto="quiz"><span class="tile-ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><b>4. Quiz</b><span>Vérifier ensemble, en classe, ce qui a été retenu.</span></button>
-        <button class="tile" data-goto="ex"><span class="tile-ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg></span><b>5. Conduite</b><span>Inspection avant utilisation, puis parcours notés : appliquer les règles aux commandes.</span></button>
-      </div>
+      <p class="home-start"><button class="primary big" data-goto="theory">Commencer : 1. Sécurité ▶</button> <span>Les sections suivent l'ordre d'apprentissage, dans le menu de gauche.</span></p>
       <p class="disclaimer">Outil d'apprentissage complémentaire : il ne remplace pas la formation théorique et la pratique supervisée exigées par l'article 256.3 du RSST. Contenu inspiré du RSST, de la norme CSA B335 et des publications de la CNESST, à valider avec la politique de l'établissement. Code source : github.com/mathieuocp/simulateur-chariot-elevateur</p>
     </section>
     <section id="tab-theory" class="tab">
-      <h2 class="tab-title">1. Sécurité</h2>
-      <p class="lead">Les règles de sécurité à connaître avant de s'approcher du chariot. Ouvrez une rubrique pour la présenter.</p>
+      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg><div><h2 class="tab-title">1. Sécurité</h2><p class="lead">La loi, la stabilité, le quai, les pentes, la circulation : les dangers et les règles à connaître avant de s'approcher du chariot. Choisissez une vignette ; elle se coche une fois vue.</p></div></header>
       <div id="theory"></div>
     </section>
     <section id="tab-demo" class="tab">
-      <h2 class="tab-title">3. Démonstrations</h2>
-      <p class="lead">Manœuvres dangereuses : chaque scénario montre une <b class="bad">mauvaise pratique</b> à vitesse réelle, la rejoue au ralenti, puis montre la <b class="good">bonne pratique</b>. Situations inspirées d'accidents décrits par la CNESST.</p>
+      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg><div><h2 class="tab-title">3. Démonstrations</h2><p class="lead">Des accidents réels rejoués comme de petits films : la <b class="bad">mauvaise pratique</b> à vitesse réelle, puis au ralenti, puis la <b class="good">bonne pratique</b>. Situations inspirées d'accidents décrits par la CNESST.</p></div></header>
       <div id="demo-list" class="cards"></div>
     </section>
     <section id="tab-quiz" class="tab">
-      <h2 class="tab-title">4. Quiz</h2>
-      <p class="lead">Quiz à faire ensemble devant la classe, affichés en grand. Aucun nom ni résultat n'est enregistré.</p>
+      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg><div><h2 class="tab-title">4. Quiz</h2><p class="lead">Vérifier ensemble, devant la classe, ce qui a été retenu : un quiz par section, affiché en grand. Aucun nom ni résultat n'est enregistré.</p></div></header>
       <div id="quiz-list" class="cards"></div>
     </section>
     <section id="tab-ex" class="tab">
-      <h2 class="tab-title">5. Conduite</h2>
-      <p class="lead">Parcours à faire au clavier, à la manette ou au pupitre. Les règles de sécurité sont surveillées, le plan indique la prochaine destination et un bilan s'affiche à la fin.</p>
+      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg><div><h2 class="tab-title">5. Conduite</h2><p class="lead">Inspection avant utilisation, puis parcours notés au clavier, à la manette ou au pupitre : appliquer les règles aux commandes. Le plan indique la prochaine destination et un bilan s'affiche à la fin.</p></div></header>
       <div id="ex-list" class="cards"></div>
       <h3 class="sec-title">Procédures guidées</h3>
       <p class="note">Remettre les étapes dans le bon ordre en évitant les gestes dangereux, devant le poste correspondant dans l'entrepôt.</p>
@@ -381,6 +370,6 @@
 </div>
 
 <div id="loading">Chargement du simulateur…</div>
-<script src="app/simulateur.js?v=1.29.2"></script>
+<script src="app/simulateur.js?v=1.30.0"></script>
 </body>
 </html>
