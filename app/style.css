@@ -314,6 +314,11 @@ body.with-nav #side-nav { display: flex; }
 .tab-title { margin: 0 0 10px; font-size: 1.9em; }
 .lead { font-size: 1.12em; color: #c9d3dd; max-width: 60ch; margin: 0 0 22px; line-height: 1.5; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 16px; margin: 8px 0 28px; }
+.home-intro { display: grid; grid-template-columns: minmax(0, 680px) minmax(240px, 420px); gap: 28px; align-items: center; }
+.home-fig { margin: 0; text-align: center; }
+.home-fig img { display: block; width: 100%; height: auto; filter: drop-shadow(0 18px 24px rgba(0,0,0,.35)); }
+.home-fig figcaption { margin-top: 6px; font-size: 13px; color: var(--muted); line-height: 1.4; }
+@media (max-width: 1100px) { .home-intro { grid-template-columns: 1fr; } .home-fig { max-width: 360px; justify-self: center; } }
 .tile { display: grid; gap: 6px; justify-items: start; align-content: start; text-align: left; padding: 22px; background: var(--card-bg); border: 1px solid var(--line); border-radius: 14px; font-size: 1em; }
 .tile:hover { background: #26323f; border-color: rgba(245,184,0,.5); }
 .tile b { font-size: 1.25em; }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Simulateur de chariot élévateur</title>
 <meta name="description" content="Simulateur 3D de chariot élévateur pour la formation professionnelle : exercices, règles de sécurité, inspection, quiz et démonstrations de situations dangereuses.">
-<link rel="stylesheet" href="app/style.css?v=1.29.0">
+<link rel="stylesheet" href="app/style.css?v=1.29.1">
 </head>
 <body>
 <div id="app"></div>
@@ -145,9 +145,17 @@
     <div class="pad-hint">🎮 Manette détectée : croix ou stick = se déplacer · <b>A</b> = valider · <b>B</b> = retour · <b>LB</b> / <b>RB</b> = changer de section</div>
     <section id="tab-home" class="tab active">
       <h2 class="tab-title">Bienvenue</h2>
-      <p class="lead">Le chariot élévateur est un outil de travail essentiel, mais aussi l'un des plus dangereux en entrepôt : renversements, piétons heurtés, charges qui tombent, chutes au quai. Au Québec, seul un cariste formé peut le conduire (RSST, art. 256.3).</p>
-      <p class="lead">Ce cours vise à faire de vous un cariste <b>prudent et compétent</b> : comprendre pourquoi un chariot se renverse, connaître son équipement, reconnaître les gestes dangereux et adopter les bons réflexes. Le simulateur permet de <b>voir les accidents sans danger</b> et de <b>pratiquer autant qu'il le faut</b> avant de monter sur un vrai chariot.</p>
-      <p class="lead">Les sections suivent l'ordre d'apprentissage :</p>
+      <div class="home-intro">
+        <div>
+          <p class="lead">Le chariot élévateur est un outil de travail essentiel, mais aussi l'un des plus dangereux en entrepôt : renversements, piétons heurtés, charges qui tombent, chutes au quai. Au Québec, seul un cariste formé peut le conduire (RSST, art. 256.3).</p>
+          <p class="lead">Ce cours vise à faire de vous un cariste <b>prudent et compétent</b> : comprendre pourquoi un chariot se renverse, connaître son équipement, reconnaître les gestes dangereux et adopter les bons réflexes. Le simulateur permet de <b>voir les accidents sans danger</b> et de <b>pratiquer autant qu'il le faut</b> avant de monter sur un vrai chariot.</p>
+          <p class="lead">Les sections suivent l'ordre d'apprentissage :</p>
+        </div>
+        <figure class="home-fig">
+          <img src="assets/chariot.png" alt="Le chariot élévateur à contrepoids du simulateur, vu de trois quarts avant">
+          <figcaption>Le chariot du simulateur : chariot élévateur à contrepoids au propane, mât triplex, capacité 2000 kg (1200 kg au-delà de 3,0 m).</figcaption>
+        </figure>
+      </div>
       <div class="tiles">
         <button class="tile" data-goto="theory"><span class="tile-ico">🦺</span><b>1. Sécurité</b><span>La loi, la stabilité, le quai, les pentes, la circulation : les dangers et les règles à connaître.</span></button>
         <button class="tile" data-goto="discover"><span class="tile-ico">🔍</span><b>2. Le chariot</b><span>Les pièces du chariot en 3D, une à une : à quoi elles servent et comment les vérifier.</span></button>
@@ -329,6 +337,6 @@
 </div>
 
 <div id="loading">Chargement du simulateur…</div>
-<script src="app/simulateur.js?v=1.29.0"></script>
+<script src="app/simulateur.js?v=1.29.1"></script>
 </body>
 </html>
