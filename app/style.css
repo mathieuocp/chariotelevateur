@@ -498,3 +498,9 @@ body.theme-dark .hud-logo.on-dark { display: inline-block !important; }
 /* boutons plus faciles à toucher sur un téléviseur interactif */
 body.big-ui button { min-height: 40px; }
 body.big-ui .card button, body.big-ui .modal-actions button { padding: 10px 18px; }
+
+/* Poste partagé : changer d'élève, rappel du nom au début des activités */
+.switch-btn { width: 100%; margin-top: 6px; font-size: 14px; }
+.who-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  background: var(--info-bg); border: 1px solid var(--info-line); border-radius: 8px; padding: 6px 10px; margin: 0 0 10px; font-size: 14px; }
+.who-box:empty { display: none; }
