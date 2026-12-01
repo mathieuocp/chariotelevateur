@@ -1544,9 +1544,9 @@ class App {
   // Section Quiz : un quiz par section, dans l'ordre d'apprentissage
   buildQuizList() {
     const quizzes = [
-      { icon: '🦺', title: '1. Sécurité', sub: 'Les règles de sécurité', n: `${Math.min(10, QUIZ.length)} questions`, act: 'quiz-rules' },
-      { icon: '🔍', title: '2. Le chariot', sub: 'Identifier les pièces sur le chariot en 3D', n: '10 pièces', act: 'xq-start' },
-      { icon: '⚠️', title: '3. Démonstrations', sub: 'Quelle mauvaise pratique a causé l\'accident ?', n: `${DEMOS.length} questions`, act: 'quiz-demos' },
+      { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg>', title: '1. Sécurité', sub: 'Les règles de sécurité', n: `${Math.min(10, QUIZ.length)} questions`, act: 'quiz-rules' },
+      { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-chariot"/></svg>', title: '2. Le chariot', sub: 'Identifier les pièces sur le chariot en 3D', n: '10 pièces', act: 'xq-start' },
+      { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg>', title: '3. Démonstrations', sub: 'Quelle mauvaise pratique a causé l\'accident ?', n: `${DEMOS.length} questions`, act: 'quiz-demos' },
     ];
     $('#quiz-list').innerHTML = quizzes.map((q) => `<div class="card"><h3>${q.icon} ${q.title}</h3><div class="meta"><span class="tag">${q.n}</span></div>
       <p>${q.sub}</p><button class="primary" data-act="${q.act}">▶ Commencer le quiz</button></div>`).join('');
