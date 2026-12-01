@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.10.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
+Version actuelle : **1.10.1**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
 
 ## Contenu
 
@@ -163,6 +163,7 @@ Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js
 
 ## Historique des versions
 
+- **1.10.1** : démonstrations jouées à vitesse réelle au premier passage (on voit la vraie chute, gravité 9,81 m/s²), ralenti seulement à la reprise ; vue cabine plus lisible : protège-conducteur jaune, lampe de cabine douce, ombres moins noires.
 - **1.10.0** : outil de présentation pour l'enseignant : retrait de tout le suivi des élèves (nom, dossier .json, export/import, espace enseignant, rapports imprimables et signatures) ; nouveau menu sombre avec barre de navigation latérale (Accueil, Le chariot, Sécurité, Dangers, Conduite, Réglages), texte plus gros pour grand écran, théorie en sections repliables ; quiz affichés en grand, sans enregistrement ; plan de l'entrepôt corrigé (il était inversé gauche-droite) et indication de la prochaine destination de l'étape en cours.
 - **1.9.2** : mode « Découvrir le chariot » : la pièce choisie est mise en évidence par un contour et une teinte (plus de boîte englobante), arrière-plan sombre, animations jouées deux fois puis arrêtées (bouton « Revoir l'animation ») ; chapes des vérins d'inclinaison fixées visiblement sur les montants du mât.
 - **1.9.1** : logos du Pavillon de l'Avenir et du Centre de services scolaire de Kamouraska–Rivière-du-Loup dans le menu principal, le tableau de bord de conduite et les rapports imprimables (version foncée du logo du Pavillon à l'impression) ; logo du Pavillon sur le chariot 3D (tableau de bord et flancs du châssis, intégré au bundle via `--loader:.png=dataurl` pour fonctionner en `file://`). Fichiers dans `assets/` et `src/decal-*.png`.

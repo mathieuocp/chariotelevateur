@@ -73,25 +73,6 @@ function updateEject(ctx, dt) {
   }
 }
 
-export function fallingLoad(ctx, p, dir, speed = 3) {
-  ctx.state.fall = { p, vx: Math.sin(dir) * speed, vz: Math.cos(dir) * speed, vy: 0, rot: 0 };
-}
-
-export function updateFall(ctx, dt) {
-  const f = ctx.state.fall;
-  if (!f) return;
-  const m = f.p.mesh;
-  if (m.position.y > 0.001) {
-    f.vy -= 9.8 * dt;
-    m.position.x += f.vx * dt; m.position.z += f.vz * dt;
-    m.position.y = Math.max(0, m.position.y + f.vy * dt);
-    f.rot = Math.min(1.45, f.rot + dt * 2.6);
-    m.rotation.x = f.rot;
-    f.p.x = m.position.x; f.p.z = m.position.z; f.p.baseY = m.position.y;
-    if (m.position.y === 0) { f.vx = f.vz = 0; ctx.sfx && ctx.sfx.thud(1); }
-  }
-}
-
 export const DEMOS = [
   {
     id: 'renversement',
@@ -427,5 +408,4 @@ export const DEMOS = [
 
 export function updateDemoFx(ctx, dt) {
   updateEject(ctx, dt);
-  updateFall(ctx, dt);
 }

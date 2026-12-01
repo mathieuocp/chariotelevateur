@@ -296,9 +296,11 @@ export class Forklift {
       body.add(T(id, piv));
       this.levers.push(piv);
     });
-    // Protège-conducteur
+    // Protège-conducteur : montants et cadre jaunes (comme le châssis) pour bien les distinguer
+    // de l'entrepôt depuis le siège ; lattes du toit foncées
+    const guardMat = m(0xf5b800, { roughness: 0.5, metalness: 0.25 });
     for (const [x, z, h, rx] of [[0.5, -0.05, 1.12, 0.12], [-0.5, -0.05, 1.12, 0.12], [0.5, -1.35, 1.0, 0], [-0.5, -1.35, 1.0, 0]]) {
-      const p = bx(0.07, h, 0.07, black, x, 1.1 + h / 2, z);
+      const p = bx(0.07, h, 0.07, guardMat, x, 1.1 + h / 2, z);
       p.rotation.x = rx;
       body.add(T('protege', p));
     }
@@ -333,9 +335,16 @@ export class Forklift {
     body.add(T('alarme', bx(0.1, 0.06, 0.01, m(0x222222), 0, 1.2, -2.203)));
     for (let k = -1; k <= 1; k++) body.add(T('alarme', bx(0.08, 0.006, 0.012, m(0x999999), 0, 1.2 + k * 0.017, -2.208)));
     // Toit protecteur ajouré (cadre + lattes) : on voit au travers vers le haut
-    for (const x of [-0.53, 0.53]) body.add(T('protege', bx(0.06, 0.07, 1.55, black, x, 2.2, -0.65)));
-    for (const z of [0.1, -1.4]) body.add(T('protege', bx(1.12, 0.07, 0.06, black, 0, 2.2, z)));
-    for (let i = 0; i < 7; i++) body.add(T('protege', bx(1.0, 0.05, 0.035, black, 0, 2.22, -1.25 + i * 0.2)));
+    for (const x of [-0.53, 0.53]) body.add(T('protege', bx(0.06, 0.07, 1.55, guardMat, x, 2.2, -0.65)));
+    for (const z of [0.1, -1.4]) body.add(T('protege', bx(1.12, 0.07, 0.06, guardMat, 0, 2.2, z)));
+    const slatMat = m(0x4a5159, { roughness: 0.6, metalness: 0.3 });
+    for (let i = 0; i < 7; i++) body.add(T('protege', bx(1.0, 0.05, 0.035, slatMat, 0, 2.22, -1.25 + i * 0.2)));
+    // Lampe de cabine (douce, sans ombre) : éclaire l'intérieur du toit, les montants, le tableau de bord
+    // et l'arrière du mât, qui restaient dans l'ombre du soleil vu depuis le siège
+    const cabLight = new THREE.PointLight(0xfff4e0, 2.2, 3.2, 1.6);
+    cabLight.position.set(0, 1.95, -0.55);
+    body.add(cabLight);
+    this.cabLight = cabLight;
     // Gyrophare
     const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.12, 12), new THREE.MeshStandardMaterial({ color: 0xff8c00, emissive: 0xff6a00, emissiveIntensity: 1 }));
     beacon.position.set(-0.4, 2.31, -1.3);

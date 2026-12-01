@@ -83,7 +83,7 @@ class App {
     const s = this.scene = new THREE.Scene();
     s.background = new THREE.Color(0xaab6c4);
     s.fog = new THREE.Fog(0xaab6c4, 45, 110);
-    s.add(new THREE.HemisphereLight(0xffffff, 0x5a5f66, 1.1));
+    s.add(new THREE.HemisphereLight(0xffffff, 0x727882, 1.15));
     const sun = new THREE.DirectionalLight(0xffffff, 1.7);
     sun.position.set(14, 30, 8);
     sun.castShadow = true;
@@ -718,8 +718,9 @@ class App {
     if (!ph) return;
     const seg = ph.segments[this.segIdx];
     let scale = this.demoScale;
-    if (seg && seg.slow) scale = Math.min(scale, seg.slow);
-    if (seg && seg.slowIf && seg.slowIf(this.demoCtx)) scale = Math.min(scale, seg.slowScale || 0.3);
+    // Premier passage à vitesse réelle (on voit la chute brutale, gravité réelle) ; ralenti seulement à la reprise
+    if (this.demoReplay && seg && seg.slow) scale = Math.min(scale, seg.slow);
+    if (this.demoReplay && seg && seg.slowIf && seg.slowIf(this.demoCtx)) scale = Math.min(scale, seg.slowScale || 0.3);
     if (!seg) scale = 1;
     const dt = dtReal * scale;
     const slowEl = $('#demo-slow');
