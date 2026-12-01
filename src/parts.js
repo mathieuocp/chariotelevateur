@@ -64,7 +64,7 @@ export const PARTS = [
   { id: 'protege', cat: 'Poste de conduite', name: 'Protège-conducteur (toit)', view: [45, 35, 4.5],
     desc: 'Le toit en grille et ses 4 montants au-dessus du cariste. Il le protège des objets qui pourraient tomber d\'en haut (boîtes, palettes).',
     safety: 'Il ne protège PAS en cas de renversement si le cariste n\'est pas attaché : il peut au contraire l\'écraser. D\'où la ceinture obligatoire.' },
-  { id: 'marchepied', cat: 'Poste de conduite', name: 'Marchepied et poignée', view: [95, 12, 2.4],
+  { id: 'marchepied', cat: 'Poste de conduite', name: 'Marchepied et poignée', view: [128, 40, 2.3],
     desc: 'La marche sur le côté gauche et la poignée sur le montant avant servent à monter et descendre du chariot.',
     safety: 'Règle des 3 points d\'appui : toujours 2 mains + 1 pied ou 2 pieds + 1 main. Monter et descendre face au chariot, ne jamais sauter.' },
   { id: 'siege', cat: 'Poste de conduite', name: 'Siège', view: [145, 35, 1.8],

@@ -347,7 +347,7 @@ export class Forklift {
     // Leviers hydrauliques
     this.levers = [];
     // bloc de distribution hydraulique (console à droite du volant, accolée au tableau de bord)
-    body.add(T('levier-levee', bx(0.2, 0.14, 0.13, dark, -0.37, 1.30, -0.29)));
+    body.add(T('tableau', bx(0.2, 0.14, 0.13, dark, -0.37, 1.30, -0.29)));   // boîtier des trois leviers (console)
     ['levier-levee', 'levier-incl', 'levier-aux'].forEach((id, i) => {
       const boot = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.05, 10), black);
       boot.position.set(-(0.31 + i * 0.06), 1.395, -0.29);
@@ -666,12 +666,13 @@ export class Forklift {
   // Pose du tablier dans le repère du châssis (le tablier porte les fourches et la charge).
   // Inclinaison visuelle limitée pour que les pointes ne traversent pas le sol.
   carriagePose(forkY = this.forkY, tilt = this.tilt - (this.sway || 0)) {
+    // le tablier coulisse dans le mât et tourne avec lui autour de l'articulation du mât (y 0,22 ; z 0,36) :
+    // mât, chapes des vérins, tablier et dosseret bougent d'un seul bloc. Fourches au sol : l'inclinaison
+    // vers l'avant est limitée (les pointes touchent le sol), pour le mât comme pour le tablier.
     const minVisTilt = -Math.asin(clamp(forkY / SPEC.forkLen, 0, 1));
-    return {
-      y: forkY + 0.22 * (1 - Math.cos(tilt)),
-      z: 0.5 + Math.sin(tilt) * -forkY,
-      tilt: Math.max(tilt, minVisTilt),
-    };
+    const t = Math.max(tilt, minVisTilt), c = Math.cos(t), s = Math.sin(t);
+    const ry = forkY - 0.22, rz = 0.14;
+    return { y: 0.22 + ry * c + rz * s, z: 0.36 - ry * s + rz * c, tilt: t };
   }
 
   // Hauteur (monde) du dessus des fourches à la distance d du talon.
@@ -815,11 +816,12 @@ export class Forklift {
     }
     this.steeringWheel.rotation.z = this.steer * 3;
     this.poseArms();
-    this.mast.rotation.x = -this.tilt + (this.sway || 0);   // flexion du mât (balancement)
+    const mastTilt = this.carriagePose().tilt;              // inclinaison réelle (flexion comprise, limitée au sol)
+    this.mast.rotation.x = -mastTilt;
     // vérins d'inclinaison : du point d'ancrage châssis au point d'ancrage sur le mât (qui pivote)
     const up = new THREE.Vector3(0, 1, 0);
     for (const c of this.tiltCyls) {
-      const b = c.mastPt.clone().applyAxisAngle(new THREE.Vector3(1, 0, 0), -this.tilt).add(this.mast.position);
+      const b = c.mastPt.clone().applyAxisAngle(new THREE.Vector3(1, 0, 0), -mastTilt).add(this.mast.position);
       const dir = b.clone().sub(c.a);
       const L = dir.length();
       dir.normalize();

@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.24.6**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.24.7**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Contenu
 
@@ -167,6 +167,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.24.7** : le tablier et le dosseret tournent autour de l'articulation du mât, d'un bloc avec le mât et les chapes des vérins d'inclinaison (les vérins traversaient le dosseret à l'inclinaison avant et arrière) ; inclinaison avant limitée au sol pour le mât comme pour le tablier ; animation d'inclinaison de la vue 3D avec les fourches levées de 30 cm ; levier de levée : seul le levier est mis en évidence (le boîtier fait partie du tableau de bord) ; nouvelle prise de vue initiale du marchepied et de la poignée.
 - **1.24.6** : illustration « Propane, batteries et levage de personnes » : plateforme de travail redessinée (sur les fourches, plancher, plinthe, garde-corps, lisse intermédiaire) avec une personne complète (casque, harnais, bras au garde-corps, jambes) et la longe attachée au point d'ancrage.
 - **1.24.5** : illustration « Pentes et rampes » : animation en deux temps, chariot toujours tourné vers le haut de la pente (charge en amont) : montée en marche avant, puis descente en marche arrière, avec la flèche et la ligne de texte de la phase en cours.
 - **1.24.4** : illustration « Quai » : roues de la remorque visibles (pneus, jantes, essieu), ligne du sol, cale appuyée contre la roue.

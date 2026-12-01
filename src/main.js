@@ -1222,7 +1222,7 @@ class App {
     const T = fl.tilt - (fl.sway || 0), pv = { h: 0.22, z: 0.36 }, top = 2.3 + Math.max(0, fl.forkY - 1.6);
     g.strokeStyle = '#9aa3ad'; g.lineWidth = 3 * k;
     g.beginPath(); g.moveTo(X(pv.z), Y(pv.h)); g.lineTo(X(pv.z - top * Math.sin(T)), Y(pv.h + top * Math.cos(T))); g.stroke();
-    const cpY = fl.forkY + 0.22 * (1 - Math.cos(T)), cpZ = 0.5 - Math.sin(T) * fl.forkY;
+    const cpY = 0.22 + (fl.forkY - 0.22) * Math.cos(T) + 0.14 * Math.sin(T), cpZ = 0.36 - (fl.forkY - 0.22) * Math.sin(T) + 0.14 * Math.cos(T);
     g.strokeStyle = '#d8dde2'; g.lineWidth = 2 * k;
     g.beginPath(); g.moveTo(X(cpZ), Y(cpY)); g.lineTo(X(cpZ + 1.1 * Math.cos(T)), Y(cpY + 1.1 * Math.sin(T))); g.stroke();
     // roues : essieu avant (pivot de basculement) et roue arrière
@@ -1470,7 +1470,7 @@ class App {
       const kmh = num('#c-v', 0), R = Math.max(0.5, num('#c-r', 3)), a = num('#c-a', 0);
       // centre de gravité de la charge : 0,53 m au-dessus du dessus des fourches, « lc » devant le talon,
       // ramené dans le repère du chariot par l'inclinaison du tablier (même géométrie que le modèle 3D)
-      const cpY = h + 0.22 * (1 - Math.cos(T)), cpZ = 0.5 - Math.sin(T) * h, Y = 0.53;
+      const cpY = 0.22 + (h - 0.22) * Math.cos(T) + 0.14 * Math.sin(T), cpZ = 0.36 - (h - 0.22) * Math.sin(T) + 0.14 * Math.cos(T), Y = 0.53;
       const load = m > 0 ? { m, h: cpY + Y * Math.cos(T) + lc * Math.sin(T), z: cpZ - Y * Math.sin(T) + lc * Math.cos(T), x: lx } : null;
       const mp = massProps(h, load, { tilt: T, cwZ: -cw });
       const v = kmh / 3.6, aLat = v * v / R, ratio = aLat / mp.aLatLimit;

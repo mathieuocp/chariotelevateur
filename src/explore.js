@@ -375,7 +375,7 @@ export class Explorer {
     const wave = 0.5 - 0.5 * Math.cos(t * 2);
     switch (p.anim) {
       case 'lift': fl.forkY = 1.25 * (1 - Math.cos(t * 0.8)); break;
-      case 'tilt': fl.tilt = Math.sin(t * 1.1) > 0 ? Math.sin(t * 1.1) * SPEC.tiltMax : Math.sin(t * 1.1) * -SPEC.tiltMin; break;
+      case 'tilt': fl.forkY = 0.3; fl.tilt = Math.sin(t * 1.1) > 0 ? Math.sin(t * 1.1) * SPEC.tiltMax : Math.sin(t * 1.1) * -SPEC.tiltMin; break;
       case 'steer': fl.steer = Math.sin(t * 1.0) * SPEC.maxSteer; break;
       case 'horn': fl.horn = (t % 1.8) < 0.5; break;
       case 'belt': fl.belt = (t % 3) < 1.5; break;
@@ -386,7 +386,7 @@ export class Explorer {
       case 'dir': fl.dirLever.rotation.y = [-0.35, 0, 0.35, 0][Math.floor(t / 1.2) % 4]; break;
       case 'park': fl.parkLever.rotation.x = (t % 3) < 1.5 ? -0.5 : 0.3; break;
       case 'lever-lift': fl.levers[0].rotation.x = -0.3 - 0.35 * Math.sin(t * 0.8); fl.forkY = 1.0 * (1 - Math.cos(t * 0.8)); break;
-      case 'lever-tilt': fl.levers[1].rotation.x = -0.3 - 0.35 * Math.cos(t * 1.1); fl.tilt = Math.sin(t * 1.1) * 6 * deg; break;
+      case 'lever-tilt': fl.forkY = 0.3; fl.levers[1].rotation.x = -0.3 - 0.35 * Math.cos(t * 1.1); fl.tilt = Math.sin(t * 1.1) * 6 * deg; break;
       case 'lever-aux': fl.levers[2].rotation.x = -0.3 - 0.3 * Math.sin(t * 1.5); break;
       case 'beacon': fl.engineOn = true; break;
       case 'spot': fl.showSpots = true; break;

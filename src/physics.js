@@ -46,7 +46,7 @@ export function massProps(forkY, load, opts = {}) {
   const mast = (y, z) => ({ h: piv.h + y * c + z * s, z: piv.z - y * s + z * c });
   const extra = Math.max(0, forkY - P.mastInner.lift);
   // tablier : même géométrie que le modèle 3D (Forklift.carriagePose)
-  const cpY = forkY + 0.22 * (1 - Math.cos(T)), cpZ = 0.5 - Math.sin(T) * forkY;
+  const cpY = 0.22 + (forkY - 0.22) * c + 0.14 * s, cpZ = 0.36 - (forkY - 0.22) * s + 0.14 * c;
   const parts = [
     { name: 'Châssis', m: P.chassis.m, h: P.chassis.h, z: P.chassis.z, x: 0 },
     { name: 'Contrepoids', m: P.counterweight.m, h: P.counterweight.h, z: opts.cwZ ?? P.counterweight.z, x: 0 },
