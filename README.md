@@ -17,11 +17,11 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.15.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.16.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Contenu
 
-Le simulateur est pensé comme un **outil de présentation pour l'enseignant**, projeté en classe : présenter les pièces du chariot, les règles de sécurité, les manœuvres de base et les dangers. Il n'y a **aucun suivi des élèves** : pas de nom à inscrire, aucun résultat enregistré ni exporté. Le menu suit l'**ordre d'apprentissage** dans une barre latérale : Accueil, 1. Sécurité (les règles), 2. Le chariot (identification des pièces, chariot affiché seul sans l'entrepôt), 3. Démonstrations (manœuvres dangereuses), 4. Quiz (un quiz par section : Sécurité, Le chariot, Démonstrations), 5. Conduite (parcours et procédures), puis Réglages.
+Le simulateur est pensé comme un **outil de présentation pour l'enseignant**, projeté en classe : présenter les pièces du chariot, les règles de sécurité, les manœuvres de base et les dangers. Il n'y a **aucun suivi des élèves** : pas de nom à inscrire, aucun résultat enregistré ni exporté. Le menu suit l'**ordre d'apprentissage** dans une barre latérale : Accueil, 1. Sécurité (les règles), 2. Le chariot (ouvre directement le chariot en 3D, seul sans l'entrepôt, avec la liste des pièces regroupées par partie), 3. Démonstrations (manœuvres dangereuses), 4. Quiz (un quiz par section : Sécurité, Le chariot, Démonstrations), 5. Conduite (parcours et procédures), puis Réglages.
 
 ### Le chariot
 
@@ -163,6 +163,7 @@ Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js
 
 ## Historique des versions
 
+- **1.16.0** : accélérateur à crans au clavier (chaque appui sur ↑ ou W ajoute un cran de 20 % qui reste en position ; ↓ ou S freine tant qu'on la tient, puis passe en marche arrière à l'arrêt), barre de l'accélérateur dans le tableau de bord ; carte « chariot en haut » par défaut ; « Le chariot » ouvre directement la vue 3D (plus de page intermédiaire) ; carte des commandes du clavier compacte (10 lignes) qui ne chevauche plus le tableau de bord.
 - **1.15.0** : plan de l'entrepôt : chariot vu de dessus (carrosserie, contrepoids, fourches) avec cône de vision vers l'avant ; prochain point toujours affiché (celui de l'étape suivante pendant les étapes sans déplacement) avec sa distance dans le titre du plan ; bouton « Nord en haut / Chariot en haut » (carte qui tourne avec le chariot, comme un GPS), mémorisé sur le poste.
 - **1.14.0** : menu dans l'ordre d'apprentissage (Sécurité, Le chariot, Démonstrations, Quiz, Conduite), numéroté ; nouvelle section Quiz qui regroupe les quiz par section, dont un nouveau quiz Démonstrations (« quelle mauvaise pratique a causé l'accident ? », construit à partir des 6 démonstrations) ; pièces du chariot en listes regroupées par partie ; exploration 3D du chariot seul, sans l'entrepôt, sur un plateau sombre.
 - **1.13.3** : capot moteur raccourci derrière le siège : le siège ne le traverse plus.

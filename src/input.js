@@ -20,15 +20,46 @@ export class Input {
     this.enabled = true;
     this.pupitre = new Pupitre(lsStore);
     this.pupPrev = {};
+    // Accélérateur au clavier « à crans » : chaque appui sur ↑ ou W ajoute un cran qui RESTE en position
+    // (la vitesse est conservée sans tenir la touche). ↓ ou S : en roulant vers l'avant, coupe
+    // l'accélérateur et freine tant qu'on tient la touche ; à l'arrêt, un nouvel appui passe en marche
+    // arrière (crans négatifs). Symétrique en marche arrière.
+    this.kbThr = 0;
+    this.kbBrakeKey = null;     // touche qui freine tant qu'elle est tenue
+    this.kbLastStep = 0;
+    this.vehicle = null;        // () => { v, engineOn, parkBrake } fourni par l'application
     window.addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Tab'].includes(e.code)) e.preventDefault();
       if (!e.repeat && ACTION_KEYS[e.code]) this.fire(ACTION_KEYS[e.code]);
+      if (this.enabled) {
+        if (e.code === 'KeyW' || e.code === 'ArrowUp') this.throttleKey(1, e);
+        if (e.code === 'KeyS' || e.code === 'ArrowDown') this.throttleKey(-1, e);
+        if (e.code === 'Space') this.kbThr = 0;
+      }
       this.keys.add(e.code);
     });
-    window.addEventListener('keyup', (e) => this.keys.delete(e.code));
-    window.addEventListener('blur', () => { this.keys.clear(); this.hold = {}; });
+    window.addEventListener('keyup', (e) => { this.keys.delete(e.code); if (e.code === this.kbBrakeKey) this.kbBrakeKey = null; });
+    window.addEventListener('blur', () => { this.keys.clear(); this.hold = {}; this.kbThr = 0; this.kbBrakeKey = null; });
   }
+
+  // Un appui (ou une répétition de touche tenue) sur ↑/W (dir = 1) ou ↓/S (dir = −1)
+  throttleKey(dir, e) {
+    const now = performance.now();
+    if (e.repeat && (this.kbBrakeKey || now - this.kbLastStep < 180)) return;   // touche tenue : un cran toutes les 0,18 s
+    const v = this.vehicle ? this.vehicle().v : 0;
+    const moving = Math.abs(v) > 0.15 ? Math.sign(v) : 0;
+    if (this.kbThr * dir < 0 || (this.kbThr === 0 && moving && moving !== dir)) {
+      // sens opposé à la marche : on coupe l'accélérateur et on freine tant que la touche est tenue
+      this.kbThr = 0;
+      this.kbBrakeKey = e.code;
+    } else {
+      this.kbThr = Math.max(-1, Math.min(1, Math.round((this.kbThr + dir * 0.2) * 10) / 10));
+    }
+    this.kbLastStep = now;
+  }
+
+  resetThrottle() { this.kbThr = 0; this.kbBrakeKey = null; }
 
   onAction(fn) { this.handlers.push(fn); }
   fire(a) { for (const h of this.handlers) h(a); }
@@ -127,11 +158,14 @@ export class Input {
   get() {
     const k = this.keys, h = this.hold;
     const any = (...c) => c.some(x => k.has(x));
-    let throttle = (any('KeyW', 'ArrowUp') || h.fwd ? 1 : 0) - (any('KeyS', 'ArrowDown') || h.rev ? 1 : 0);
+    // l'accélérateur à crans retombe à zéro si le moteur est arrêté ou le frein de stationnement serré
+    const veh = this.vehicle ? this.vehicle() : null;
+    if (veh && (!veh.engineOn || veh.parkBrake)) this.kbThr = 0;
+    let throttle = h.fwd || h.rev ? (h.fwd ? 1 : 0) - (h.rev ? 1 : 0) : this.kbThr;
     let steer = (any('KeyA', 'ArrowLeft') ? 1 : 0) - (any('KeyD', 'ArrowRight') ? 1 : 0);
     let lift = (any('KeyR', 'PageUp') || h['lift+'] ? 1 : 0) - (any('KeyF', 'PageDown') || h['lift-'] ? 1 : 0);
     let tilt = (any('KeyT') || h['tilt+'] ? 1 : 0) - (any('KeyG') || h['tilt-'] ? 1 : 0);
-    let brake = any('Space') || h.brake ? 1 : 0;
+    let brake = any('Space') || h.brake || this.kbBrakeKey ? 1 : 0;
     let horn = any('KeyH') || !!h.horn;
     let lookBack = any('KeyV') || !!h.look;
     const fine = any('ShiftLeft', 'ShiftRight') || !!h.fine;
@@ -162,6 +196,7 @@ export class Input {
       brake = Math.max(brake, pad.brake);
       lookBack = lookBack || pad.lookBack;
     }
+    if (!this.enabled) { this.kbThr = 0; this.kbBrakeKey = null; }
     if (!this.enabled) return { throttle: 0, steer: 0, lift: 0, tilt: 0, brake: 0, horn: false, lookBack: false, fine: false };
     return { throttle, steer, lift, tilt, brake, horn, lookBack, fine: fine || !!(pad && pad.pupitre && pad.fine), analogSteer, analogLift, abs, gear, accelPedal };
   }

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PARTS, PART_CATS } from './parts.js';
+import { PARTS, PART_CATS, INTRO } from './parts.js';
 import { SPEC } from './forklift.js';
 import { clamp, lerp } from './geom.js';
 
@@ -70,7 +70,7 @@ export class Explorer {
   }
 
   buildList() {
-    let html = '';
+    let html = `<div class="xp-intro"><p>${esc(INTRO[0])}</p><p class="note">Choisissez une pièce ou cliquez dessus : elle est mise en évidence et expliquée.</p></div>`;
     for (const cat of PART_CATS) {
       html += `<div class="xp-cat">${esc(cat)}</div>`;
       PARTS.forEach((p, i) => { if (p.cat === cat) html += `<button class="xp-item" data-part="${i}">${esc(p.name)}</button>`; });
@@ -86,7 +86,7 @@ export class Explorer {
     const app = this.app, fl = app.fl;
     this.quiz = null;
     document.body.classList.toggle('xp-quiz', quiz);
-    this.returnTab = quiz ? 'quiz' : 'discover';
+    this.returnTab = quiz ? 'quiz' : (this.app.currentTab || 'home');
     app.mode = 'explore';
     app.world.clearExercise();
     fl.reset(POSE);
@@ -141,7 +141,7 @@ export class Explorer {
     app.mode = 'menu';
     app.resetIdle();
     app.showScreen('#menu');
-    app.selectTab(this.returnTab || 'discover');
+    app.selectTab(this.returnTab || 'home');
   }
 
   // Matériaux propres à chaque pièce pendant l'exploration (pour pouvoir rendre

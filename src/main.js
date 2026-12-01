@@ -50,6 +50,7 @@ class App {
     this.sfx = new Sfx();
     this.sfx.setMuted(!this.settings.sound);
     this.input = new Input();
+    this.input.vehicle = () => this.fl;
     this.safety = new Safety(this.world, this.fl, (t, lvl, why) => this.toast(t, lvl, why));
     this.fl.on((type, d) => this.onFlEvent(type, d));
     this.input.onAction((a) => this.action(a));
@@ -61,7 +62,8 @@ class App {
       if (type === 'trailer_moved' && this.mode === 'play') this.safety.penalty('trailer_moved');
     };
     this.pupUI = new PupitreUI(this);
-    this.mapMode = store.get('mapMode', 'north');
+    // carte « chariot en haut » par défaut : elle tourne avec le chariot (le bouton permet le plan fixe)
+    this.mapMode = store.get('mapView', 'heading');
     this.bindUI();
     this.applyTouch();
     this.applyLook();
@@ -459,6 +461,7 @@ class App {
   }
 
   startExercise() {
+    this.input.resetThrottle();
     const ex = this.ex;
     this.sfx.init();
     this.world.clearExercise();
@@ -532,27 +535,31 @@ class App {
       ].map(([l, k]) => `<div class="crow"><span>${l}</span><span class="pad">${k}</span></div>`).join('');
     } else {
       html = `<div class="ctrl-start">Pour démarrer : ${K('B')} ceinture → ${K('E')} moteur → ${K('H')} klaxon → ${K('P')} frein → ${K('W')}</div>` + [
-        ['Avancer', K('W', '↑'), 'KeyW ArrowUp'],
-        ['Reculer', K('S', '↓'), 'KeyS ArrowDown'],
+        ['Accélérer (crans)', K('W', '↑'), 'KeyW ArrowUp'],
+        ['Freiner · marche arr.', K('S', '↓'), 'KeyS ArrowDown'],
         ['Diriger', K('A', 'D') + ' ' + K('←', '→'), 'KeyA KeyD ArrowLeft ArrowRight'],
         ['Frein', K('Espace'), 'Space'],
-        ['Lever · Descendre', K('R', 'F'), 'KeyR KeyF PageUp PageDown'],
-        ['Incliner arr. · av.', K('T', 'G'), 'KeyT KeyG'],
-        ['Mode précis', K('Maj'), 'ShiftLeft ShiftRight'],
-        ['Klaxon', K('H'), 'KeyH'],
-        ['Regarder derrière', K('V'), 'KeyV'],
-        ['Ceinture', K('B'), 'KeyB'],
-        ['Moteur', K('E'), 'KeyE'],
-        ['Frein de stationnement', K('P'), 'KeyP'],
-        ['Caméra', K('C'), 'KeyC'],
-        ['Quai : retenue de remorque', K('Q'), 'KeyQ'],
-        ['Quai : niveleur', K('N'), 'KeyN'],
+        ['Lever · Incliner', K('R', 'F') + ' ' + K('T', 'G'), 'KeyR KeyF PageUp PageDown KeyT KeyG'],
+        ['Ceinture · Moteur · Frein P', K('B', 'E', 'P'), 'KeyB KeyE KeyP'],
+        ['Klaxon · Regarder derr.', K('H', 'V'), 'KeyH KeyV'],
+        ['Précis · Caméra', K('Maj', 'C'), 'ShiftLeft ShiftRight KeyC'],
+        ['Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN'],
         ['Pause', K('Échap'), 'Escape'],
       ].map(([l, k, codes]) => `<div class="crow" data-codes="${codes}"><span>${l}</span><span>${k}</span></div>`).join('');
     }
     $('#ctrl-body').innerHTML = html;
     $('#ctrl-mode').textContent = pad === 'pupitre' ? 'Pupitre' : pad ? 'Manette' : 'Clavier';
     this.ctrlRows = $$('#ctrl-body .crow[data-codes]').map((el) => ({ el, codes: el.dataset.codes.split(' ') }));
+    requestAnimationFrame(() => this.fitControls());
+  }
+
+  fitControls() {
+    const card = $('#ctrl-card'), bl = $('#hud-bl');
+    if (!card || !bl || card.offsetParent === null) return;
+    const z = parseFloat(getComputedStyle(card).zoom) || 1;
+    const top = card.getBoundingClientRect().top;
+    const limit = bl.offsetParent !== null ? bl.getBoundingClientRect().top - 10 : window.innerHeight - 12;
+    card.style.maxHeight = `${Math.max(120, (limit - top) / z)}px`;
   }
 
   onPadChange() {
@@ -599,6 +606,7 @@ class App {
   }
 
   pause() {
+    this.input.resetThrottle();
     if (this.mode !== 'play') return;
     this.mode = 'pause';
     this.showScreen('#pause');
@@ -793,6 +801,7 @@ class App {
   }
 
   resetIdle() {
+    this.input.resetThrottle();
     this.world.clearExercise();
     this.world.dockReset();
     this.fl.reset(START_POSE);
@@ -940,6 +949,14 @@ class App {
     if (now - this.lastHud < 90) { this.drawMinimap(); return; }
     this.lastHud = now;
     $('#g-speed').textContent = fl.speedKmh.toFixed(1);
+    this.fitControls();
+    // accélérateur à crans du clavier
+    const thr = this.input.kbThr, tb = $('#g-thr');
+    if (tb) {
+      tb.style.width = `${Math.abs(thr) * 100}%`;
+      tb.className = thr < 0 ? 'r' : '';
+      $('#g-thr-txt').textContent = this.input.kbBrakeKey ? 'Freinage' : thr ? `${Math.round(Math.abs(thr) * 100)} % ${thr > 0 ? 'AV' : 'AR'}` : '0 %';
+    }
     const dir = $('#g-dir');
     // avec le pupitre, on affiche la position de l'inverseur ; sinon le sens du déplacement
     const d = this.pupAbs && this.gear ? this.gear : fl.v > 0.05 ? 'AV' : fl.v < -0.05 ? 'AR' : 'N';
@@ -1089,7 +1106,7 @@ class App {
 
   toggleMapMode() {
     this.mapMode = this.mapMode === 'heading' ? 'north' : 'heading';
-    store.set('mapMode', this.mapMode);
+    store.set('mapView', this.mapMode);
     const b = $('#map-mode');
     if (b) b.textContent = this.mapMode === 'heading' ? 'Chariot en haut' : 'Nord en haut';
     this.drawMinimap();
@@ -1105,6 +1122,9 @@ class App {
 
 
   selectTab(t) {
+    // « Le chariot » ouvre directement le chariot en 3D (liste des pièces à gauche) : pas de page intermédiaire
+    if (t === 'discover') { this.explorer.start('chassis'); return; }
+    this.currentTab = t;
     $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
     $$('.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + t));
     const main = $('.menu-main');
@@ -1198,18 +1218,6 @@ class App {
     this.scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; });
   }
 
-  buildDiscover() {
-    let html = `<p class="lead">${esc(INTRO[0])}</p>
-      <div class="disc-actions"><button class="primary big" data-act="xp-start" data-part="chassis">🔍 Explorer le chariot en 3D</button></div>
-      <p class="note">Le chariot s'affiche seul, sans l'entrepôt. Choisissez une pièce dans la liste : elle est mise en évidence et expliquée.</p>
-      <div class="part-groups">`;
-    for (const cat of PART_CATS) {
-      html += `<div class="part-group"><h3 class="disc-cat">${esc(cat)}</h3><ul class="part-list">`;
-      for (const p of PARTS.filter((x) => x.cat === cat)) html += `<li><button data-act="xp-start" data-part="${p.id}">${esc(p.name)}<span>›</span></button></li>`;
-      html += '</ul></div>';
-    }
-    $('#discover').innerHTML = html + '</div>';
-  }
 
   // Section Quiz : un quiz par section, dans l'ordre d'apprentissage
   buildQuizList() {
@@ -1223,7 +1231,6 @@ class App {
   }
 
   buildMenu() {
-    this.buildDiscover();
     this.buildQuizList();
     $$('.app-version').forEach((e) => { e.textContent = `v${VERSION}`; });
     this.buildExerciseCards();
