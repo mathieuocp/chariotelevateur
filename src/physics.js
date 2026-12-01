@@ -87,6 +87,16 @@ export class RigidBox {
     for (const sx of [-0.5, 0.5]) for (const sy of [0, 1]) for (const sz of [-0.5, 0.5]) {
       this.corners.push(new THREE.Vector3(sx * x, sy * y, sz * z).sub(com));
     }
+    // points de contact répartis sur toute la surface de la boîte (grille de 5 × 5 par face, 98 points,
+    // espacés d'environ 25 cm) : elle peut se poser sur une surface étroite (lisse, bord de quai)
+    this.samples = [];
+    const g = [-0.5, -0.25, 0, 0.25, 0.5], gy = [0, 0.25, 0.5, 0.75, 1];
+    for (const sx of g) for (const sy of gy) for (const sz of g) {
+      if (Math.abs(sx) < 0.5 && sy > 0 && sy < 1 && Math.abs(sz) < 0.5) continue;   // intérieur : pas sur la surface
+      this.samples.push(new THREE.Vector3(sx * x, sy * y, sz * z).sub(com));
+    }
+    this.pointObstacles = null;   // () => points fixes du monde (ex. dessus des fourches) qui retiennent la boîte
+    this.pocket = 0;              // hauteur des ouvertures de fourches sous le plateau de la palette (m)
     this.asleep = false;
     this.restT = 0;
     this.impacts = [];
@@ -122,33 +132,82 @@ export class RigidBox {
     } else this.restT = 0;
   }
 
+  // Résolution des contacts par impulsions cumulées (méthode d'Erin Catto) :
+  //  - chaque point en appui accumule son impulsion au fil des passes ; elle peut être réduite si un
+  //    autre point en a trop pris, mais jamais devenir négative (un appui pousse, il ne tire pas) ;
+  //  - le rebond se calcule une seule fois, à partir de la vitesse d'impact (aucun pour un contact lent) ;
+  //  - le frottement de Coulomb est borné par μ × l'impulsion normale cumulée.
+  // On obtient la vraie répartition des appuis : une charge posée sur un bord ne tourne que si son
+  // centre de gravité est au-delà de ce bord.
   contacts() {
-    const e = 0.15, mu = PHYS.muGround, up = new THREE.Vector3(0, 1, 0);
+    const E = 0.15, mu = PHYS.muGround, up = new THREE.Vector3(0, 1, 0);
+    const list = [];
     let deepest = 0;
-    for (let it = 0; it < 2; it++) {
-      for (const c of this.corners) {
-        const r = c.clone().applyQuaternion(this.q);
-        const gy = this.groundAt ? this.groundAt(this.pos.x + r.x, this.pos.z + r.z) : 0;
-        const py = this.pos.y + r.y - gy;
-        if (py >= 0) continue;
-        deepest = Math.min(deepest, py);
-        const vc = this.w.clone().cross(r).add(this.v);  // vitesse du coin = v + ω × r
-        if (vc.y >= 0) continue;
-        const jn = -(1 + e) * vc.y / this.invMass(r, up);
-        if (-vc.y > 1.5 && it === 0) this.impacts.push(-vc.y);
-        this.applyImpulse(up.clone().multiplyScalar(jn), r);
-        // frottement de Coulomb : |Jt| ≤ μ·Jn
-        const vc2 = this.w.clone().cross(r).add(this.v);
-        const vt = new THREE.Vector3(vc2.x, 0, vc2.z);
+    // 1. points de la surface de la boîte sous lesquels se trouve un appui (sol, rampe, lisse, plateau, palette)
+    for (const c of this.samples) {
+      const r = c.clone().applyQuaternion(this.q);
+      const gy = this.groundAt ? this.groundAt(this.pos.x + r.x, this.pos.z + r.z, this.pos.y + r.y) : 0;
+      const py = this.pos.y + r.y - gy;
+      if (py < 0) { list.push({ r, n: up }); deepest = Math.min(deepest, py); }
+    }
+    // 2. points fixes qui entrent dans la boîte (arêtes des supports, dessus des fourches)
+    let bestPt = null;
+    if (this.pointObstacles) {
+      const qi = this.q.clone().invert();
+      for (const P of this.pointObstacles()) {
+        const h = this.pointPenetration(P, qi);
+        if (!h) continue;
+        list.push({ r: P.clone().sub(this.pos), n: h.n });
+        if (!bestPt || h.depth > bestPt.depth) bestPt = h;
+      }
+    }
+    // préparation : masse effective, vitesse d'impact visée (rebond), impulsions cumulées
+    for (const k of list) {
+      const vn0 = this.w.clone().cross(k.r).add(this.v).dot(k.n);
+      k.kn = 1 / this.invMass(k.r, k.n);
+      k.target = vn0 < -1 ? -E * vn0 : 0;
+      k.jn = 0; k.jt = new THREE.Vector3();
+      if (vn0 < -1.5) this.impacts.push(-vn0);
+    }
+    for (let it = 0; it < 8; it++) {
+      for (const k of list) {
+        const vc = this.w.clone().cross(k.r).add(this.v);
+        const vn = vc.dot(k.n);
+        const old = k.jn;
+        k.jn = Math.max(0, old + (k.target - vn) * k.kn);
+        const dj = k.jn - old;
+        if (dj !== 0) this.applyImpulse(k.n.clone().multiplyScalar(dj), k.r);
+        // frottement : annule la vitesse de glissement au point, dans la limite μ × impulsion normale
+        const vc2 = this.w.clone().cross(k.r).add(this.v);
+        const vt = vc2.clone().sub(k.n.clone().multiplyScalar(vc2.dot(k.n)));
         const vtl = vt.length();
-        if (vtl > 1e-4) {
-          const tdir = vt.multiplyScalar(1 / vtl);
-          const jt = Math.min(vtl / this.invMass(r, tdir), mu * jn);
-          this.applyImpulse(tdir.multiplyScalar(-jt), r);
+        if (vtl > 1e-5) {
+          const tdir = vt.clone().multiplyScalar(1 / vtl);
+          const want = k.jt.clone().addScaledVector(tdir, -vtl / this.invMass(k.r, tdir));
+          const lim = mu * k.jn;
+          if (want.length() > lim) want.setLength(lim);
+          const djt = want.clone().sub(k.jt);
+          k.jt = want;
+          this.applyImpulse(djt, k.r);
         }
       }
     }
-    if (deepest < 0) this.pos.y -= deepest * 0.8; // correction de pénétration
+    // correction de position : une seule fois, selon la pénétration la plus profonde
+    if (deepest < 0) this.pos.y -= deepest * 0.8;
+    if (bestPt) this.pos.addScaledVector(bestPt.n, bestPt.depth * 0.8);
+  }
+
+  // Point fixe à l'intérieur de la boîte : profondeur et normale (la boîte s'en écarte par la face la plus proche)
+  pointPenetration(P, qi) {
+    const hx = this.size.x / 2, hz = this.size.z / 2, H = this.size.y;
+    const L = P.clone().sub(this.pos).applyQuaternion(qi).add(this.com);   // repère de la boîte (origine : centre du dessous)
+    const pk = P.pocket || 0;   // fourches : elles touchent le dessous du plateau (ouvertures de fourches)
+    if (Math.abs(L.x) >= hx || Math.abs(L.z) >= hz || L.y <= pk || L.y >= H) return null;
+    const faces = [[L.y - pk, 0, -1, 0], [H - L.y, 0, 1, 0], [hx - L.x, 1, 0, 0], [hx + L.x, -1, 0, 0], [hz - L.z, 0, 0, 1], [hz + L.z, 0, 0, -1]];
+    faces.sort((a, b) => a[0] - b[0]);
+    const [depth, fx, fy, fz] = faces[0];
+    if (depth > 0.15) return null;                                          // point trop profond : on ne force pas
+    return { depth, n: new THREE.Vector3(-fx, -fy, -fz).applyQuaternion(this.q) };
   }
 
   applyImpulse(J, r) {
@@ -163,13 +222,13 @@ export class RigidBox {
 
   // empreinte au sol et hauteur (pour les collisions une fois immobile)
   footprint() {
-    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, maxY = 0;
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, maxY = 0, minY = Infinity;
     for (const c of this.corners) {
       _r.copy(c).applyQuaternion(this.q).add(this.pos);
       minX = Math.min(minX, _r.x); maxX = Math.max(maxX, _r.x);
       minZ = Math.min(minZ, _r.z); maxZ = Math.max(maxZ, _r.z);
-      maxY = Math.max(maxY, _r.y);
+      maxY = Math.max(maxY, _r.y); minY = Math.min(minY, _r.y);
     }
-    return { minX, maxX, minZ, maxZ, maxY };
+    return { minX, maxX, minZ, maxZ, maxY, minY };
   }
 }

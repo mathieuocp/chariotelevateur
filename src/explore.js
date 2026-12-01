@@ -285,7 +285,7 @@ export class Explorer {
     $('#xp-safety').innerHTML = `<b>⚠ Sécurité :</b> ${esc(p.safety)}`;
     $('#xp-count').textContent = `${this.idx + 1} / ${n}`;
     const ab = $('#xp-anim');
-    ab.classList.toggle('hidden', !p.anim);
+    ab.style.visibility = p.anim ? '' : 'hidden';   // place réservée : la mise en page ne bouge pas
     ab.textContent = '⏸ Arrêter l\'animation';
     $('#xp-label').textContent = p.name;
     document.querySelectorAll('.xp-item').forEach((b) => b.classList.toggle('active', +b.dataset.part === this.idx));

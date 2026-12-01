@@ -211,8 +211,10 @@ body.xp-quiz #xp-card { max-height: none; }
 #xp-desc { margin: 0 0 10px; font-size: 16px; line-height: 1.55; color: #eef2f6; }
 #xp-sim { margin: 0 0 8px; font-size: 13px; color: var(--accent-ink); }
 #xp-safety { margin: 0 0 10px; font-size: 13px; background: rgba(231, 76, 60, .12); border-left: 3px solid var(--bad); padding: 6px 8px; border-radius: 4px; }
-.xp-nav { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-#xp-count { color: var(--muted); font-size: 12px; margin: 0 auto 0 4px; }
+.xp-nav { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; padding-bottom: 12px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+.xp-nav button { width: 100%; }
+#xp-count { color: var(--muted); font-size: 13px; text-align: center; min-width: 48px; font-variant-numeric: tabular-nums; }
+#xp-anim { white-space: nowrap; min-height: 30px; }
 #xp-label { position: absolute; transform: translate(-50%, -130%); background: var(--accent); color: #111; font-weight: 800; padding: 4px 10px; border-radius: 6px; font-size: 14px; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 12px var(--shadow); }
 #xp-label::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--accent); }
 #xp-help { position: absolute; bottom: 12px; left: calc((260px * var(--ui-scale) + 100% - 392px * var(--ui-scale)) / 2); transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--muted); white-space: nowrap; }

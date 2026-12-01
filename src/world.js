@@ -959,9 +959,47 @@ export class World {
     return best;
   }
 
+  // Surface d'appui la plus haute sous le point (x, z) qui n'est pas au-dessus de y : sol, rampe,
+  // plateforme, lisses du palettier, plateau du camion, dessus des autres palettes.
+  surfaceBelow(x, z, y, exclude) {
+    let best = this.groundAt(x, z);
+    for (const s of this.surfaces) {
+      if (s.y <= y + 0.03 && s.y > best && pointInOBB(s.obb, x, z)) best = s.y;
+    }
+    for (const p of this.pallets) {
+      if (p === exclude || p.carried || p.falling) continue;
+      const fb = p.fallen && p.fallBox;
+      const top = fb ? fb.maxY : p.baseY + p.height;
+      if (top > y + 0.03 || top <= best) continue;
+      if (fb ? (x >= fb.minX && x <= fb.maxX && z >= fb.minZ && z <= fb.maxZ) : pointInOBB(p.obb(), x, z)) best = top;
+    }
+    return best;
+  }
+
+  // Arêtes des supports voisins (dessus des palettes, lisses, plateau, plateforme) : leurs coins et
+  // milieux de bords sont des points de contact, pour que le bord réel d'un appui soit respecté au cm près.
+  supportEdgePoints(x, z, r, exclude) {
+    const pts = [];
+    const add = (obb, y) => {
+      const c = Math.cos(obb.h || 0), s = Math.sin(obb.h || 0);
+      for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [1, 0], [0, 1], [-1, 0]]) {
+        const lx = u * obb.hx, lz = v * obb.hz;
+        pts.push(new THREE.Vector3(obb.cx + lx * c + lz * s, y, obb.cz - lx * s + lz * c));
+      }
+    };
+    for (const s of this.surfaces) if (Math.hypot(s.obb.cx - x, s.obb.cz - z) < r + Math.max(s.obb.hx, s.obb.hz)) add(s.obb, s.y);
+    for (const p of this.pallets) {
+      if (p === exclude || p.carried || p.falling || p.fallen) continue;
+      if (Math.hypot(p.x - x, p.z - z) < r + 1) add(p.obb(), p.baseY + p.height);
+    }
+    return pts;
+  }
+
   // Charge tombée des fourches : simulée en corps rigide jusqu'à l'immobilité
   addFalling(p, body) {
-    body.groundAt = (x, z) => this.groundAt(x, z);
+    body.groundAt = (x, z, y = Infinity) => this.surfaceBelow(x, z, y, p);
+    const forkPts = body.pointObstacles;
+    body.pointObstacles = () => [...(forkPts ? forkPts() : []), ...this.supportEdgePoints(body.pos.x, body.pos.z, 1.5, p)];
     p.falling = true;
     this.falling.push({ p, body });
   }
@@ -977,7 +1015,8 @@ export class World {
       if (body.asleep) {
         p.falling = false; p.fallen = true;
         p.fallBox = body.footprint();
-        p.x = (p.fallBox.minX + p.fallBox.maxX) / 2; p.z = (p.fallBox.minZ + p.fallBox.maxZ) / 2; p.baseY = 0;
+        p.x = (p.fallBox.minX + p.fallBox.maxX) / 2; p.z = (p.fallBox.minZ + p.fallBox.maxZ) / 2;
+        p.baseY = Math.max(0, p.fallBox.minY);   // hauteur réelle : au sol, sur une lisse, sur une autre palette ou sur les fourches
         f.done = true;
       }
     }

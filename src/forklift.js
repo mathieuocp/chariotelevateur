@@ -1301,7 +1301,7 @@ export class Forklift {
       m = new THREE.Matrix4().multiplyMatrices(this.bodyGroup.matrixWorld, carr);
       if (tipTh > 0) {
         // rotation autour de l'arête des pointes (repère du tablier : dessus des fourches, bout des fourches)
-        const P = new THREE.Vector3(0, LOAD_Y, SPEC.forkLen);
+        const P = new THREE.Vector3(0, SPEC.forkThick, SPEC.forkLen);   // dessus de la pointe = dessous du plateau
         m.multiply(new THREE.Matrix4().makeTranslation(P.x, P.y, P.z))
           .multiply(new THREE.Matrix4().makeRotationX(tipTh))
           .multiply(new THREE.Matrix4().makeTranslation(-P.x, -P.y, -P.z));
@@ -1323,9 +1323,33 @@ export class Forklift {
     // la charge quitte les fourches : renversement latéral, ou après avoir basculé sur les pointes
     // (nez au sol, ou arrière de la palette au-delà des pointes : plus aucun appui)
     const backPast = rel - PALLET.D / 2 > SPEC.forkLen - 0.02;
-    const noseY = p.baseY - (rel + PALLET.D / 2 - SPEC.forkLen) * Math.sin(tipTh);
-    const noseDown = tipTh > 0.05 && noseY <= (this.y || 0) + 0.03;
+    let noseDown = false;
+    if (tipTh > 0.02 && world) {
+      const W = p.w || PALLET.W, Hh = p.height;
+      for (const cx of [-W / 2, W / 2]) for (const cy of [0, Hh]) for (const cz of [-PALLET.D / 2, PALLET.D / 2]) {
+        const c = new THREE.Vector3(cx, cy, cz).applyMatrix4(m);
+        if (c.y <= world.surfaceBelow(c.x, c.z, c.y + 0.05, p) + 0.003) { noseDown = true; break; }
+      }
+    }
     if (world && (this.roll > 0.3 || backPast || noseDown || tipTh > 1.2)) this.releaseLoad(world);
+  }
+
+  // Points de contact du dessus des fourches (monde), tous les 10 cm du talon à la pointe, sur l'axe
+  // de chaque fourche : une charge lâchée peut s'y appuyer ou y pivoter au lieu de passer au travers.
+  forkContactPoints() {
+    const cp = this.carriagePose();
+    this.root.updateMatrixWorld(true);
+    const M = new THREE.Matrix4().multiplyMatrices(this.bodyGroup.matrixWorld, new THREE.Matrix4().compose(
+      new THREE.Vector3(0, cp.y, cp.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(-cp.tilt, 0, 0)), new THREE.Vector3(1, 1, 1)));
+    const pts = [];
+    for (const sx of [-SPEC.forkX, SPEC.forkX]) {
+      for (let d = 0; d <= SPEC.forkLen + 1e-6; d += 0.1) {
+        const pt = new THREE.Vector3(sx, SPEC.forkThick, d).applyMatrix4(M);
+        pt.pocket = PALLET.POCKET_TOP;   // la fourche touche le dessous du plateau, dans l'ouverture de la palette
+        pts.push(pt);
+      }
+    }
+    return pts;
   }
 
   // Basculement de la charge sur l'arête des pointes des fourches. Retourne l'angle (rad, nez vers le bas).
@@ -1335,7 +1359,7 @@ export class Forklift {
     if (!dt) return this.loadPitch || 0;
     const comY = p.height > 0.25 ? 0.15 + (p.height - 0.15) * 0.5 : 0.075;
     const rx = rel - SPEC.forkLen;               // centre de gravité au-delà des pointes (> 0) ou au-dessus des fourches
-    const ry = comY;                             // hauteur du centre de gravité au-dessus du dessous de la palette
+    const ry = comY - PALLET.POCKET_TOP;          // hauteur du centre de gravité au-dessus de l'arête (dessous du plateau)
     let th = this.loadPitch || 0, w = this.loadPitchVel || 0;
     if (rx <= 0 && th <= 0) { this.loadPitch = 0; this.loadPitchVel = 0; return 0; }
     const psi = th - cp.tilt + (this.pitch || 0) - (this.slope || 0);   // inclinaison réelle, nez vers le bas
@@ -1439,6 +1463,7 @@ export class Forklift {
     this.loadSlide = 0; this.slideVel = 0; this.loadPrev = null; this.loadPivoting = false;
     this.loadPitch = 0; this.loadPitchVel = 0; this.tipFor = null;
     this.engaged = new Set();
+    body.pointObstacles = () => this.forkContactPoints();
     world.addFalling(p, body);
     this.emit('load_fall', { pallet: p, height: p.baseY });
   }
