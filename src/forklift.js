@@ -434,7 +434,8 @@ export class Forklift {
     mast.add(T('verin-levee', cyl));
     // chapes de fixation des vérins d'inclinaison sur le mât
     for (const sx of [-1, 1]) {
-      const lug = bx(0.12, 0.08, 0.08, m(0x2b2b2b, { roughness: 0.7 }), sx * 0.43, 0.96, -0.02);
+      // chape soudée sur le montant extérieur : elle l'enveloppe (x 0,35 → 0,52) pour que la tige s'y fixe visiblement
+      const lug = bx(0.17, 0.12, 0.13, m(0x2b2b2b, { roughness: 0.7 }), sx * 0.435, 0.96, -0.01);
       mast.add(T('verins-incl', lug));
       const eye = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.1, 10), m(0x2b2b2b));
       eye.rotation.z = Math.PI / 2;
