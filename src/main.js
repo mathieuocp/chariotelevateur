@@ -1198,6 +1198,17 @@ class App {
     g.clearRect(0, 0, W, H);
     const risk = Math.max(fl.fwdRatio || 0, (fl.latAcc || 0) / (fl.aLatLimit || 1));
     const col = risk > 0.85 ? '#e74c3c' : risk > 0.6 ? '#f5b800' : '#2ecc71';
+    // Animation du déplacement : position lissée (le point glisse), trace des 3 dernières secondes,
+    // et repère du centre de gravité « à vide » relié à la position actuelle par une flèche
+    const now = performance.now();
+    const dtv = Math.min(0.1, (now - (this.cgT || now)) / 1000); this.cgT = now;
+    const sm = this.cgSm || (this.cgSm = { z: mp.zc, h: mp.hc, x: mp.xc });
+    const al = 1 - Math.exp(-dtv / 0.12);
+    sm.z += (mp.zc - sm.z) * al; sm.h += (mp.hc - sm.h) * al; sm.x += (mp.xc - sm.x) * al;
+    this.cgTrail = (this.cgTrail || []).filter((q) => now - q.t < 3000);
+    const lastQ = this.cgTrail[this.cgTrail.length - 1];
+    if (!lastQ || now - lastQ.t > 80) this.cgTrail.push({ z: sm.z, h: sm.h, x: sm.x, t: now });
+    const ref = this.cgRef || (this.cgRef = massProps(0, null, { tilt: 0 }));
     // --- vue de côté : z de -2,4 à +2,2 m
     // échelle adaptée à la hauteur utilisée (fourches basses : schéma plus grand)
     const hMax = Math.max(2.6, fl.forkY + 1.7, mp.hc + 0.6);
@@ -1223,12 +1234,38 @@ class App {
       g.fillStyle = p.name === 'Contrepoids' ? '#b0b7bf' : p.name === 'Charge' ? '#c49a63' : '#7d848c';
       g.beginPath(); g.arc(X(p.z), Y(p.h), (1.2 + Math.sqrt(p.m) / 14) * k, 0, Math.PI * 2); g.fill();
     }
-    // centre de gravité combiné + sa verticale jusqu'au sol
+    // repère « à vide » (cercle creux) et flèche vers la position actuelle
+    const arrow = (x0, y0, x1, y1) => {
+      const L = Math.hypot(x1 - x0, y1 - y0); if (L < 6 * k) return;
+      const ux = (x1 - x0) / L, uy = (y1 - y0) / L, e = 6 * k;
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 - ux * e, y1 - uy * e); g.stroke();
+      g.beginPath(); g.moveTo(x1 - ux * e * 0.2, y1 - uy * e * 0.2); g.lineTo(x1 - ux * e - uy * 3.5 * k, y1 - uy * e + ux * 3.5 * k);
+      g.lineTo(x1 - ux * e + uy * 3.5 * k, y1 - uy * e - ux * 3.5 * k); g.closePath(); g.fill();
+    };
+    g.strokeStyle = '#c9d3dd'; g.lineWidth = 1.2 * k; g.setLineDash([2 * k, 2 * k]);
+    g.beginPath(); g.arc(X(ref.zc), Y(ref.hc), 4.5 * k, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#c9d3dd'; g.font = `${7 * k}px system-ui, sans-serif`; g.fillText('à vide', X(ref.zc) - 26 * k, Y(ref.hc) + 3 * k);
+    g.strokeStyle = 'rgba(201,211,221,.8)'; g.fillStyle = 'rgba(201,211,221,.8)';
+    arrow(X(ref.zc), Y(ref.hc), X(sm.z), Y(sm.h));
+    // trace des 3 dernières secondes (ligne qui s'estompe + points)
+    g.strokeStyle = col; g.lineWidth = 2 * k;
+    for (let i = 1; i < this.cgTrail.length; i++) {
+      const q0 = this.cgTrail[i - 1], q1 = this.cgTrail[i];
+      g.globalAlpha = 0.6 * (1 - (now - q1.t) / 3000);
+      g.beginPath(); g.moveTo(X(q0.z), Y(q0.h)); g.lineTo(X(q1.z), Y(q1.h)); g.stroke();
+    }
+    for (const q of this.cgTrail) {
+      const age = (now - q.t) / 3000;
+      g.fillStyle = col; g.globalAlpha = 0.55 * (1 - age);
+      g.beginPath(); g.arc(X(q.z), Y(q.h), 2.2 * k, 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 1;
+    // centre de gravité combiné (position lissée) + sa verticale jusqu'au sol
     g.strokeStyle = col; g.setLineDash([3 * k, 3 * k]); g.lineWidth = 1.2 * k;
-    g.beginPath(); g.moveTo(X(mp.zc), Y(mp.hc)); g.lineTo(X(mp.zc), Y(0)); g.stroke(); g.setLineDash([]);
+    g.beginPath(); g.moveTo(X(sm.z), Y(sm.h)); g.lineTo(X(sm.z), Y(0)); g.stroke(); g.setLineDash([]);
     g.fillStyle = col; g.strokeStyle = '#111'; g.lineWidth = 1.5 * k;
-    g.beginPath(); g.arc(X(mp.zc), Y(mp.hc), 5 * k, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.fillStyle = '#111'; g.fillRect(X(mp.zc) - 5 * k, Y(mp.hc) - 0.7 * k, 10 * k, 1.4 * k); g.fillRect(X(mp.zc) - 0.7 * k, Y(mp.hc) - 5 * k, 1.4 * k, 10 * k);
+    g.beginPath(); g.arc(X(sm.z), Y(sm.h), 5 * k, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = '#111'; g.fillRect(X(sm.z) - 5 * k, Y(sm.h) - 0.7 * k, 10 * k, 1.4 * k); g.fillRect(X(sm.z) - 0.7 * k, Y(sm.h) - 5 * k, 1.4 * k, 10 * k);
     g.font = `${8 * k}px system-ui, sans-serif`; g.fillStyle = '#9aa7b4';
     g.fillText(`${Math.abs(mp.zc).toFixed(2)} m derrière l'essieu`, 2 * k, 9 * k);
     // --- vue de dessus : triangle de stabilité (roues avant en haut)
@@ -1236,8 +1273,19 @@ class App {
     const P = (x, z) => [ox - x * ts, oy - z * ts];
     g.strokeStyle = 'rgba(46,204,113,.9)'; g.fillStyle = 'rgba(46,204,113,.12)'; g.lineWidth = 1.5 * k;
     g.beginPath(); g.moveTo(...P(0.47, 0)); g.lineTo(...P(-0.47, 0)); g.lineTo(...P(0, -1.6)); g.closePath(); g.fill(); g.stroke();
-    const [cx, cz] = P(mp.xc, mp.zc);
-    g.fillStyle = col; g.strokeStyle = '#111';
+    const [rx, rz] = P(ref.xc, ref.zc);
+    g.strokeStyle = '#c9d3dd'; g.lineWidth = 1.2 * k; g.setLineDash([2 * k, 2 * k]);
+    g.beginPath(); g.arc(rx, rz, 4 * k, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+    for (const q of this.cgTrail) {
+      const [tx, tz] = P(q.x, q.z), age = (now - q.t) / 3000;
+      g.fillStyle = col; g.globalAlpha = 0.55 * (1 - age);
+      g.beginPath(); g.arc(tx, tz, 2 * k, 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 1;
+    const [cx, cz] = P(sm.x, sm.z);
+    g.strokeStyle = 'rgba(201,211,221,.8)'; g.fillStyle = 'rgba(201,211,221,.8)'; g.lineWidth = 1.2 * k;
+    arrow(rx, rz, cx, cz);
+    g.fillStyle = col; g.strokeStyle = '#111'; g.lineWidth = 1.5 * k;
     g.beginPath(); g.arc(cx, cz, 4.5 * k, 0, Math.PI * 2); g.fill(); g.stroke();
     g.fillStyle = '#9aa7b4'; g.fillText('dessus', ox - 14 * k, H - 2 * k);
     g.fillText('avant', ox - 11 * k, oy - 6 * k);
