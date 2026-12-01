@@ -49,6 +49,13 @@ export const SPEC = {
   emptyMass: 3900,
 };
 
+// Hauteur de l'origine de la palette (dessous des longerons) par rapport au dessous des fourches :
+// le plancher de la palette (POCKET_TOP) repose sur le dessus des fourches, avec 2 mm de jeu visuel.
+const LOAD_Y = SPEC.forkThick - PALLET.POCKET_TOP + 0.002;
+// Distance minimale entre le talon des fourches et le centre de la palette (moitié de la
+// profondeur + demi-épaisseur du montant vertical des fourches + jeu) : la palette ne traverse pas le montant.
+const LOAD_MIN_REL = PALLET.D / 2 + 0.0225 + 0.003;
+
 export function capacityAt(forkY) {
   return forkY <= 3.0 ? 2000 : 1200;
 }
@@ -523,6 +530,30 @@ export class Forklift {
     this.scene.add(root);
   }
 
+  // Pose du tablier dans le repère du châssis (le tablier porte les fourches et la charge).
+  // Inclinaison visuelle limitée pour que les pointes ne traversent pas le sol.
+  carriagePose(forkY = this.forkY, tilt = this.tilt) {
+    const minVisTilt = -Math.asin(clamp(forkY / SPEC.forkLen, 0, 1));
+    return {
+      y: forkY + 0.22 * (1 - Math.cos(tilt)),
+      z: 0.5 + Math.sin(tilt) * -forkY,
+      tilt: Math.max(tilt, minVisTilt),
+    };
+  }
+
+  // Hauteur (monde) du dessus des fourches à la distance d du talon.
+  forkTopAt(forkY, tilt, d) {
+    const cp = this.carriagePose(forkY, tilt);
+    return (this.y || 0) + cp.y + SPEC.forkThick * Math.cos(cp.tilt) + d * Math.sin(cp.tilt);
+  }
+
+  // Point le plus haut du dessus des fourches sous une palette dont le centre est à `rel` du talon.
+  // Fourches inclinées vers l'arrière : ce sont les pointes ; vers l'avant : le talon.
+  forkTopMaxUnder(forkY, tilt, rel) {
+    const a = clamp(rel - PALLET.D / 2, 0, SPEC.forkLen), c = clamp(rel + PALLET.D / 2, 0, SPEC.forkLen);
+    return Math.max(this.forkTopAt(forkY, tilt, a), this.forkTopAt(forkY, tilt, c));
+  }
+
   syncMesh() {
     this.root.position.set(this.x, this.y || 0, this.z);
     this.root.rotation.order = 'YXZ';
@@ -562,10 +593,9 @@ export class Forklift {
     this.midMast.position.y = extra * 0.5;
     this.innerMast.position.y = extra;
     // Tablier : inclinaison visuelle limitée pour que les pointes ne traversent pas le sol
-    const minVisTilt = -Math.asin(clamp(this.forkY / SPEC.forkLen, 0, 1));
-    const visTilt = Math.max(this.tilt, minVisTilt);
-    this.carriage.position.set(0, this.forkY + 0.22 * (1 - Math.cos(this.tilt)), 0.5 + Math.sin(this.tilt) * -(this.forkY));
-    this.carriage.rotation.x = -visTilt;
+    const cp = this.carriagePose();
+    this.carriage.position.set(0, cp.y, cp.z);
+    this.carriage.rotation.x = -cp.tilt;
     const topY = 2.25 + extra;
     for (const c of this.chains) {
       const len = Math.max(0.3, topY - (this.forkY + 0.5));
@@ -598,7 +628,7 @@ export class Forklift {
     this.forkY = forkY;
     this.carried = p;
     p.carried = true;
-    this.carriedLocal = { lx: 0, lz: SPEC.forkHeelZ + 0.6, dh: 0 };
+    this.carriedLocal = { lx: 0, lz: SPEC.forkHeelZ + LOAD_MIN_REL, dh: 0 };
     this.updateCarried();
   }
 
@@ -627,7 +657,7 @@ export class Forklift {
       const p = this.carried;
       const L = this.carriedLocal;
       const c = localToWorld(pose.x, pose.z, pose.h, L.lx, L.lz);
-      const base = gy + forkY - 0.07;
+      const base = gy + forkY + LOAD_Y;
       const hw = (p.w || PALLET.W) / 2;
       res.push({ name: 'load', obb: makeOBB(c.x, c.z, hw, PALLET.D / 2, pose.h + L.dh), y0: base, y1: base + p.height });
     }
@@ -645,10 +675,9 @@ export class Forklift {
     const l = worldToLocal(p.x, p.z, p.h, c.cx, c.cz);
     if (Math.abs(Math.abs(l.x) - 0.235) > 0.145) return false;
     const rel0 = part.y0 - p.baseY;
-    const relTopHeel = (part.y1 - Math.max(0, part.rise)) - p.baseY;
     if (rel0 < -0.02) return false;
     if (this.engaged.has(p)) {
-      return relTopHeel <= PALLET.POCKET_TOP + 0.01;
+      return part.y1 - p.baseY <= PALLET.POCKET_TOP + 0.01;   // pointes comprises : pas à travers le plancher
     }
     return part.y1 - p.baseY <= PALLET.POCKET_TOP + 0.005;
   }
@@ -679,6 +708,8 @@ export class Forklift {
       for (const part of parts) {
         if (!yOverlap(part.y0, part.y1, o.y0, o.y1)) continue;
         if (!obbOverlap(part.obb, o.obb)) continue;
+        // charge qui pivote en appui sur une lisse (fourches inclinées) : elle repose dessus, pas de choc
+        if (part.name === 'load' && this.carried && o.y1 <= this.carried.baseY + 0.01) continue;
         if (part.name === 'fork' && o.kind === 'pallet' && this.forkInPocket(part, pose, o.ref)) {
           pockets.set(o.ref, (pockets.get(o.ref) || 0) + 1);
           continue;
@@ -819,10 +850,11 @@ export class Forklift {
     const pose = { x: this.x, z: this.z, h: this.h };
 
     // Prise d'une palette : les fourches remontent contre le plancher de la palette
-    if (!this.carried && nY > this.forkY) {
+    // (en levant, ou en inclinant vers l'arrière : les pointes soulèvent alors le plancher)
+    if (!this.carried && (nY > this.forkY || nT > this.tilt)) {
       const cur = this.collide(pose, this.forkY, this.tilt, world);
       for (const [p, n] of cur.pockets) {
-        const top = (this.y || 0) + nY + SPEC.forkThick;
+        const top = this.forkTopMaxUnder(nY, nT, worldToLocal(this.x, this.z, this.h, p.x, p.z).z - 0.5);
         if (top > p.baseY + PALLET.POCKET_TOP) {
           if (n < 2) continue;
           const ins = this.insertion(pose, p);
@@ -850,15 +882,22 @@ export class Forklift {
       if (nT === this.tilt) return;
     }
 
+    // Charge en appui sur un bord (fourches inclinées) : on indique comment la poser à plat
+    if (this.carried && this.loadPivoting && dy < 0) {
+      this.emitBlocked('hint', 'La palette touche par un bord : mettez les fourches à l\'horizontale pour la poser à plat.');
+    }
+
     // Dépose : la charge touche une surface d'appui
     let placed = null;
-    if (this.carried && nY < this.forkY) {
+    if (this.carried && (nY < this.forkY || nT !== this.tilt)) {
       const p = this.carried;
       const L = this.carriedLocal;
       const c = localToWorld(this.x, this.z, this.h, L.lx, L.lz);
       const obb = makeOBB(c.x, c.z, PALLET.W / 2, PALLET.D / 2, this.h + L.dh);
       const support = world.supportHeight(obb, p.baseY + 0.02, p);
-      if ((this.y || 0) + nY - 0.07 <= support) {
+      // la palette est posée quand le point le plus haut des fourches sous elle est descendu
+      // au niveau du plancher d'une palette à plat sur l'appui (sinon elle pivote sur un bord)
+      if (this.forkTopMaxUnder(nY, nT, Math.max(LOAD_MIN_REL, L.lz - 0.5)) <= support + PALLET.POCKET_TOP + 0.002) {
         p.baseY = support;
         p.carried = false;
         p.tilt = 0;
@@ -968,15 +1007,28 @@ export class Forklift {
     const lz = L.lz + this.loadSlide;
     const c = localToWorld(this.x, this.z, this.h, L.lx, lz);
     p.x = c.x; p.z = c.z; p.h = this.h + L.dh;
-    p.baseY = (this.y || 0) + this.forkY - 0.07 + Math.sin(this.tilt) * 0.2;
+    // La charge est posée SUR les fourches, dans le repère du tablier : elle suit exactement
+    // la hauteur et l'inclinaison des fourches (le plancher reste au-dessus de l'acier).
+    const cp = this.carriagePose();
+    const rel = Math.max(LOAD_MIN_REL, lz - 0.5);   // distance talon des fourches → centre de la palette
+    p.baseY = (this.y || 0) + cp.y + LOAD_Y * Math.cos(cp.tilt) + rel * Math.sin(cp.tilt);
     p.tilt = this.tilt * Math.cos(L.dh);
-    // transformation complète : repère du chariot (avec roulis / tangage) × position sur les fourches
+    if (world) this.lastWorld = world;
+    const pivot = this.loadPivot(p, cp, rel, L);
+    this.loadPivoting = !!pivot;
+    // transformation complète : repère du chariot (avec roulis / tangage) × tablier × position sur les fourches
     this.root.updateMatrixWorld(true);
-    const local = new THREE.Matrix4().compose(
-      new THREE.Vector3(L.lx, p.baseY, lz),
-      new THREE.Quaternion().setFromEuler(new THREE.Euler(-this.tilt * Math.cos(L.dh) + (p.swayP || 0), L.dh, p.swayR || 0, 'YXZ')),
+    const carr = new THREE.Matrix4().compose(
+      new THREE.Vector3(0, cp.y, cp.z),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(-cp.tilt, 0, 0)),
       new THREE.Vector3(1, 1, 1));
-    const m = new THREE.Matrix4().multiplyMatrices(this.bodyGroup.matrixWorld, local);
+    const local = new THREE.Matrix4().compose(
+      new THREE.Vector3(L.lx, LOAD_Y, rel),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(p.swayP || 0, L.dh, p.swayR || 0, 'YXZ')),
+      new THREE.Vector3(1, 1, 1));
+    const m = pivot
+      ? new THREE.Matrix4().multiplyMatrices(this.bodyGroup.matrixWorld, pivot)
+      : new THREE.Matrix4().multiplyMatrices(this.bodyGroup.matrixWorld, carr).multiply(local);
     const pos = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
     m.decompose(pos, q, sc);
     p.mesh.position.copy(pos);
@@ -991,6 +1043,37 @@ export class Forklift {
     this.loadPrev = { pos, q };
     // la charge quitte les fourches : renversement latéral ou glissement au-delà des pointes
     if (world && (this.roll > 0.3 || this.loadSlide > 0.52)) this.releaseLoad(world);
+  }
+
+  // Fourches inclinées près de l'appui : la palette touche d'abord par un bord (côté mât si
+  // inclinées vers l'arrière, côté pointes si vers l'avant) et pivote sur ce bord en restant
+  // appuyée sur les fourches, au lieu de s'enfoncer dans le sol. Retourne la matrice (repère
+  // du châssis) de la palette dans ce cas, sinon null.
+  loadPivot(p, cp, rel, L) {
+    const world = this.lastWorld;
+    const v = cp.tilt;
+    if (!world || Math.abs(v) < 1e-4) return null;
+    const c = localToWorld(this.x, this.z, this.h, L.lx, L.lz);
+    const support = world.supportHeight(makeOBB(c.x, c.z, PALLET.W / 2, PALLET.D / 2, this.h + L.dh), p.baseY + 0.02, p);
+    const gy = this.y || 0;
+    const half = PALLET.D / 2;
+    const low = v > 0 ? -1 : 1;                       // bord le plus bas : côté mât (-1) ou côté pointes (+1)
+    const lowestY = p.baseY + low * half * Math.sin(v);
+    if (lowestY >= support) return null;
+    // point d'appui sur les fourches : l'extrémité opposée des fourches sous la palette
+    const dPin = rel + low * half;
+    const dC = clamp(rel - low * half, 0, SPEC.forkLen);
+    const yC = this.forkTopAt(this.forkY, this.tilt, dC) - PALLET.POCKET_TOP;   // dessous de la palette au contact
+    const phi = Math.atan2((yC - support) * -low, Math.abs(dC - dPin));        // inclinaison de la palette (même sens que v)
+    if (Math.sign(phi) !== Math.sign(v)) return null;
+    const zPin = cp.z + dPin * Math.cos(v);
+    const zc = zPin - low * half * Math.cos(phi);
+    const yc = support - gy - low * half * Math.sin(phi);
+    p.baseY = Math.max(support, p.baseY);
+    return new THREE.Matrix4().compose(
+      new THREE.Vector3(L.lx, yc, zc),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(-phi + (p.swayP || 0), L.dh, p.swayR || 0, 'YXZ')),
+      new THREE.Vector3(1, 1, 1));
   }
 
   // Glissement de la palette sur les fourches (frottement de Coulomb)
@@ -1047,7 +1130,7 @@ export class Forklift {
       angularVelocity: this.loadAngVel.clone(),
     });
     this.carried = null; this.carriedLocal = null; p.carried = false;
-    this.loadSlide = 0; this.slideVel = 0; this.loadPrev = null;
+    this.loadSlide = 0; this.slideVel = 0; this.loadPrev = null; this.loadPivoting = false;
     this.engaged = new Set();
     world.addFalling(p, body);
     this.emit('load_fall', { pallet: p, height: p.baseY });
