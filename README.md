@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.13.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
+Version actuelle : **1.13.1**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Contenu
 
@@ -163,6 +163,7 @@ Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js
 
 ## Historique des versions
 
+- **1.13.1** : correction du démarrage après une mise à jour (« Cannot set properties of null ») : le navigateur gardait l'ancien programme en cache ; les liens vers le programme et le style portent maintenant le numéro de version.
 - **1.13.0** : fusion avec la version 1.12.0 ; outil de présentation pour l'enseignant : retrait de tout le suivi des élèves (nom, dossier .json, export/import, espace enseignant, rapports imprimables et signatures) ; nouveau menu sombre avec barre de navigation latérale (Accueil, Le chariot, Sécurité, Dangers, Conduite, Réglages), texte plus gros pour grand écran, théorie en sections repliables ; quiz affichés en grand, sans enregistrement ; plan de l'entrepôt corrigé (il était inversé gauche-droite) et indication de la prochaine destination de l'étape en cours ; retrait de la fenêtre « Qui es-tu ? », du poste partagé (changer d'élève), de l'accueil en diaporama et du thème clair (thème sombre uniquement) ; conservés de la 1.10.0 à 1.12.0 : taille de l'interface pour téléviseur et bouton plein écran ; démonstrations jouées à vitesse réelle au premier passage (on voit la vraie chute, gravité 9,81 m/s²), ralenti seulement à la reprise ; vue cabine plus lisible : protège-conducteur jaune, lampe de cabine douce, ombres moins noires.
 - **1.12.0** : fenêtre « Qui es-tu ? » au démarrage et à chaque changement d'élève (nom pour enregistrer sa progression, ou « Continuer sans nom » ; Entrée pour valider) ; page d'accueil allégée en écrans successifs illustrés (découvrir, dangers, s'exercer, progression), guide détaillé dans une section repliable ; menus et fenêtres opaques (la 3D ne gêne plus la lecture) ; procédures guidées accessibles sans nom.
 - **1.11.0** : poste partagé par plusieurs élèves (téléviseur de la classe) — bouton « 👥 Changer d'élève », rappel « Élève : … — Pas toi ? » au début de chaque activité notée ; Espace enseignant « élèves enregistrés sur ce poste » (tableau, rapports, CSV sans export ni import) ; sauvegarde de tout le poste en un seul fichier, restaurable sur ce poste ou importable avec les dossiers remis par les élèves.
