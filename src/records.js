@@ -9,6 +9,7 @@
 import { VERSION } from './version.js';
 
 export const FILE_FORMAT = 'simulateur-chariot-dossier';
+export const POSTE_FORMAT = 'simulateur-chariot-poste';   // sauvegarde de tous les élèves d'un poste
 const SALT = 'chariot-cfp-v1';
 
 const store = {
@@ -143,6 +144,24 @@ export class Records {
   }
 
   clearClass() { this.cls = []; store.set('classe', []); }
+
+  // Élèves dont des résultats sont enregistrés sur ce poste (regroupés par nom)
+  localStudents() {
+    const map = new Map();
+    for (const r of this.list) {
+      const n = normName(r.name) || '(sans nom)';
+      const k = n.toLowerCase();
+      if (!map.has(k)) map.set(k, { student: n, attempts: [], status: 'ok' });
+      map.get(k).attempts.push(r);
+    }
+    return [...map.values()].sort((a, b) => a.student.localeCompare(b.student, 'fr'));
+  }
+
+  // Sauvegarde du poste : un dossier signé par élève, dans un seul fichier
+  buildPoste() {
+    const students = this.localStudents().filter((d) => d.student !== '(sans nom)').map((d) => this.buildFile(d.student));
+    return { format: POSTE_FORMAT, formatVersion: 1, appVersion: VERSION, exportedAt: new Date().toISOString(), students };
+  }
 
   clearLocal() {
     this.list = [];

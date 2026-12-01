@@ -50,10 +50,11 @@ export function textTexture(text, opts = {}) {
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.font = font;
-    g.fillText(text, w / 2, sub ? h * 0.4 : h / 2);
+    const maxW = w - (border ? 56 : 24);   // le texte se resserre pour rester dans le cadre
+    g.fillText(text, w / 2, sub ? h * 0.4 : h / 2, maxW);
     if (sub) {
       g.font = subFont;
-      g.fillText(sub, w / 2, h * 0.76);
+      g.fillText(sub, w / 2, h * 0.76, maxW);
     }
   });
 }

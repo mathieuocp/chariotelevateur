@@ -57,7 +57,7 @@
   </div>
 
   <div id="hud-bl" class="panel">
-    <div class="ptitle">Tableau de bord<img class="hud-logo" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir"></div>
+    <div class="ptitle">Tableau de bord<img class="hud-logo on-dark" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir"><img class="hud-logo on-light" src="assets/logo-pavillon-avenir-fonce.png" alt="Pavillon de l'Avenir"></div>
     <div class="gauge-big"><b id="g-speed">0.0</b><small>km/h</small><span id="g-dir" class="dir">N</span></div>
     <div class="gauges">
       <div><small>Fourches</small><b id="g-fork">0.00 m</b></div>
@@ -137,6 +137,7 @@
         <button data-tab="help"><span class="ico">⚙️</span>Réglages</button>
       </nav>
       <div class="nav-foot">
+        <button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)">⛶ Plein écran</button>
         <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.png" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup — Québec"></span>
         <div class="note">Version <span class="app-version"></span></div>
       </div>
@@ -210,6 +211,9 @@
           <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque exercice</label>
           <label class="chk"><input type="checkbox" id="opt-sound" checked> Son</label>
           <label class="chk"><input type="checkbox" id="opt-touch"> Forcer les commandes tactiles</label>
+          <label class="chk">Taille de l'interface
+            <select id="opt-scale"><option value="auto">Automatique (selon l'écran)</option><option value="1">Normale (poste de travail)</option><option value="1.25">Grande (téléviseur interactif)</option><option value="1.5">Très grande (téléviseur vu de loin)</option></select>
+          </label>
           <label class="chk">Qualité graphique
             <select id="opt-quality"><option value="high">Élevée (ombres)</option><option value="low">Basse (postes moins puissants)</option></select>
           </label>

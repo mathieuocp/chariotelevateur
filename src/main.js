@@ -36,7 +36,7 @@ const CAMS = [
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', touch: false, pass: 75 }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto' }, store.get('settings', {}));
     this.mode = 'menu';
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = -0.12;
@@ -63,6 +63,8 @@ class App {
     this.pupUI = new PupitreUI(this);
     this.bindUI();
     this.applyTouch();
+    this.applyLook();
+    window.addEventListener('resize', () => { if (this.settings.scale === 'auto') this.applyLook(); });
     this.buildMenu();
     this.clock = new THREE.Clock();
     $('#loading').classList.add('hidden');
@@ -78,12 +80,12 @@ class App {
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 1.05;
+    r.toneMappingExposure = 1.3;   // entrepôt bien éclairé (lisible sur un téléviseur)
     $('#app').appendChild(r.domElement);
     const s = this.scene = new THREE.Scene();
-    s.background = new THREE.Color(0xaab6c4);
-    s.fog = new THREE.Fog(0xaab6c4, 45, 110);
-    s.add(new THREE.HemisphereLight(0xffffff, 0x727882, 1.15));
+    s.background = new THREE.Color(0xc9d3dd);
+    s.fog = new THREE.Fog(0xc9d3dd, 50, 120);
+    s.add(new THREE.HemisphereLight(0xffffff, 0x8a9098, 1.6));
     const sun = new THREE.DirectionalLight(0xffffff, 1.7);
     sun.position.set(14, 30, 8);
     sun.castShadow = true;
@@ -192,7 +194,9 @@ class App {
       }
       if (c.mode === 'follow') {
         const p = localToWorld(fl.x, fl.z, this.demoHeading, c.offset[0], c.offset[2]);
-        cam.position.lerp(new THREE.Vector3(p.x, c.offset[1], p.z), this.camSnap ? 1 : Math.min(1, dt * 2.5));
+        // toujours à l'intérieur du bâtiment (sinon on ne voit que le mur)
+        const px = clamp(p.x, -29, 29), pz = clamp(p.z, -19.3, 13.3);
+        cam.position.lerp(new THREE.Vector3(px, c.offset[1], pz), this.camSnap ? 1 : Math.min(1, dt * 2.5));
         this.camSnap = false;
         cam.lookAt(fl.x, 1.2, fl.z);
         cam.fov = 55; cam.updateProjectionMatrix();
@@ -346,7 +350,7 @@ class App {
     }
     if (this.mode !== 'play') return;
     if (type === 'collision' || type === 'cone' || type === 'pedestrian_hit') this.sfx.thud(Math.min(1, (d.speed || 0.4) / 2 + 0.3));
-    if (type === 'tip') this.sfx.thud(1);
+    if (type === 'tip' || type === 'ejected') this.sfx.thud(1);
   }
 
   toast(text, level = 'info', why) {
@@ -706,9 +710,16 @@ class App {
     const seg = ph.segments[this.segIdx];
     if (!seg) return;
     this.demoCtx.time = 0;
-    if (this.demoReplay && ph.replayCam) {
-      if (seg.id === 'impact' && seg.cam) { this.demoCam = seg.cam; this.camSnap = true; }
-    } else if (seg.cam && seg.cam !== this.demoCam) { this.demoCam = seg.cam; this.camSnap = true; }
+    // Caméra du segment : celle du segment s'il en a une ; sinon la dernière caméra d'un segment
+    // non introductif, ou celle de la scène. La caméra d'introduction ne vaut que pour l'intro.
+    let cam;
+    if (this.demoReplay && ph.replayCam) cam = seg.id === 'impact' && seg.cam ? seg.cam : ph.replayCam;
+    else {
+      if (this.segIdx === 0 || this.segCamFrom !== ph) { this.segCam = null; this.segCamFrom = ph; }
+      if (seg.cam && !seg.intro) this.segCam = seg.cam;
+      cam = seg.cam || this.segCam || ph.cam;
+    }
+    if (cam !== this.demoCam) { this.demoCam = cam; this.camSnap = true; this.orbitBase = undefined; }
     $('#demo-text').textContent = (this.demoReplay ? '🔁 ' : '') + (seg.cap || '');
     if (seg.at) seg.at(this.demoCtx);
   }
@@ -1030,8 +1041,9 @@ class App {
     this.input.enabled = !sel;
   }
 
+
   selectTab(t) {
-    $$('.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+    $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
     $$('.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + t));
     const main = $('.menu-main');
     if (main) main.scrollTop = 0;
@@ -1063,6 +1075,8 @@ class App {
         case 'xp-anim': this.explorer.toggleAnim(); break;
         case 'demo-replay': this.startDemo(this.demo); break;
         case 'demo-menu': this.quitDemo(); break;
+        case 'fullscreen': this.toggleFullscreen(); break;
+        case 'goto-tab': this.selectTab(b.dataset.tab); break;
       }
     });
     $('#insp-submit').addEventListener('click', () => this.submitInspection());
@@ -1073,6 +1087,7 @@ class App {
     $('#opt-inspection').addEventListener('change', (e) => { this.settings.inspection = e.target.checked; this.saveSettings(); });
     $('#opt-sound').addEventListener('change', (e) => { this.settings.sound = e.target.checked; this.sfx.setMuted(!e.target.checked); this.saveSettings(); this.syncSettingsUI(); });
     $('#opt-touch').addEventListener('change', (e) => { this.settings.touch = e.target.checked; this.saveSettings(); this.applyTouch(); });
+    $('#opt-scale').addEventListener('change', (e) => { this.settings.scale = e.target.value; this.saveSettings(); this.applyLook(); });
     $('#opt-quality').addEventListener('change', (e) => { this.settings.quality = e.target.value; this.saveSettings(); this.applyQuality(); });
     $('#opt-pass').addEventListener('change', (e) => { this.settings.pass = clamp(+e.target.value || 75, 0, 100); this.saveSettings(); });
     this.syncSettingsUI();
@@ -1083,11 +1098,28 @@ class App {
     $('#opt-sound').checked = this.settings.sound;
     $('#opt-touch').checked = this.settings.touch;
     $('#opt-quality').value = this.settings.quality;
+    $('#opt-scale').value = this.settings.scale;
     $('#opt-pass').value = this.settings.pass;
     $('#mute-btn').textContent = this.settings.sound ? '🔊' : '🔇';
   }
 
   saveSettings() { store.set('settings', this.settings); }
+
+  // Taille de l'interface. En automatique, l'interface grossit sur les grands écrans 16:9
+  // (téléviseur interactif) pour rester lisible de loin. Thème sombre uniquement.
+  applyLook() {
+    document.body.classList.add('theme-dark');
+    let k = parseFloat(this.settings.scale);
+    if (!(k > 0)) k = window.innerWidth >= 2400 ? 1.5 : window.innerWidth >= 1800 ? 1.15 : 1;
+    document.documentElement.style.setProperty('--ui-scale', k);
+    document.body.classList.toggle('big-ui', k > 1.01);
+  }
+
+  toggleFullscreen() {
+    const doc = document;
+    if (doc.fullscreenElement) { if (doc.exitFullscreen) doc.exitFullscreen(); }
+    else if (doc.documentElement.requestFullscreen) doc.documentElement.requestFullscreen().catch(() => {});
+  }
 
   applyTouch() {
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;

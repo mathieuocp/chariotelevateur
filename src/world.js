@@ -147,6 +147,13 @@ export class World {
     // Poutres de toit (décor)
     const beamMat = mat('roofbeam', { color: 0x6b7480, roughness: 0.7, metalness: 0.3 });
     for (let x = -24; x <= 24; x += 8) s.add(box(0.3, 0.5, 34, beamMat, x, 6.8, -3, false));
+    // Luminaires suspendus entre les poutres (panneaux lumineux : l'éclairage se voit)
+    const lampMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff8e8, emissiveIntensity: 1.4 });
+    const housing = mat('lamphousing', { color: 0x9aa3ad, roughness: 0.5, metalness: 0.4 });
+    for (let x = -20; x <= 20; x += 8) for (let z = -15; z <= 9; z += 6) {
+      s.add(box(0.5, 0.08, 1.6, housing, x, 6.2, z, false));
+      s.add(box(0.42, 0.02, 1.5, lampMat, x, 6.15, z, false));
+    }
 
     // Colonnes de bâtiment avec protections jaunes
     const colMat = mat('col', { color: 0xa0a4aa, roughness: 0.9 });
@@ -221,7 +228,8 @@ export class World {
     const cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
     const w = b.maxX - b.minX, d = b.maxZ - b.minZ;
     this.root.add(box(w, 0.25, d, bedMat, cx, b.y - 0.125, cz));
-    const deck = box(w - 0.05, 0.02, d - 0.05, deckMat, cx, b.y + 0.001, cz);
+    // plancher en bois affleurant la surface d'appui (b.y) : les palettes posées ne s'y enfoncent pas
+    const deck = box(w - 0.05, 0.02, d - 0.05, deckMat, cx, b.y - 0.009, cz);
     this.root.add(deck);
     this.root.add(box(w * 0.8, b.y - 0.6, d * 0.9, mat('chassis', { color: 0x222222, roughness: 0.8 }), cx, (b.y - 0.25) / 2 + 0.35, cz));
     const wheelMat = mat('tire', { color: 0x161616, roughness: 0.95 });
@@ -332,7 +340,7 @@ export class World {
     lp.position.set(P.x, 1.25, P.z + 0.051);
     s.add(lp);
     this.addObstacle(P.x - 0.2, P.x + 0.2, P.z - 0.1, P.z + 0.1, 0.9, 1.7, 'structure', 'poste de commande du quai');
-    this.sign(24.4, -18.6, Math.PI, 'CALES / RETENUE', '#c0392b');
+    this.sign(24.4, -18.6, Math.PI, 'REMORQUE RETENUE ?', '#c0392b', 'Voyant VERT avant d\'entrer');
     // remorque
     this.trailer = this.buildTrailer();
     s.add(this.trailer);
@@ -528,11 +536,11 @@ export class World {
     this.sign(13.2, 12.4, -Math.PI / 2, 'CHARGE EN AMONT', '#c0392b');
   }
 
-  sign(x, z, ry, text, color) {
+  sign(x, z, ry, text, color, sub = null) {
     const poleMat = mat('pole', { color: 0x888888, metalness: 0.6, roughness: 0.4 });
     const pole = box(0.06, 2.2, 0.06, poleMat, x, 1.1, z);
     this.root.add(pole);
-    const t = textTexture(text, { w: 512, h: 256, bg: color, color: '#ffffff', font: 'bold 84px sans-serif', border: '#ffffff' });
+    const t = textTexture(text, { w: 512, h: 256, bg: color, color: '#ffffff', font: 'bold 84px sans-serif', border: '#ffffff', sub, subFont: 'bold 44px sans-serif' });
     for (const flip of [0, Math.PI]) {
       const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.5), new THREE.MeshStandardMaterial({ map: t }));
       panel.position.set(x, 2.3, z);
@@ -627,7 +635,13 @@ export class World {
     const px = -14.5, pz = 10.6;
     const pf = new THREE.Group();
     pf.add(box(1.2, 0.1, 1.2, mat('pfdeck', { color: 0x7f8c8d, roughness: 0.9, metalness: 0.4 }), 0, 0.2, 0));
-    for (const sx of [-0.24, 0.24]) pf.add(box(0.2, 0.12, 1.15, dark, sx, 0.08, 0));   // fourreaux
+    // fourreaux creux (tubes rectangulaires) : les fourches s'y glissent sans traverser l'acier
+    for (const sx of [-0.24, 0.24]) {
+      const t = 0.012;
+      pf.add(box(0.2, t, 1.15, dark, sx, 0.14 - t / 2, 0));            // dessus (sous le plancher)
+      pf.add(box(0.2, t, 1.15, dark, sx, 0.02 + t / 2, 0));            // dessous
+      for (const e of [-1, 1]) pf.add(box(t, 0.12, 1.15, dark, sx + e * (0.1 - t / 2), 0.08, 0));   // flancs
+    }
     for (const [x, z] of [[-0.58, -0.58], [0.58, -0.58], [-0.58, 0.58], [0.58, 0.58]]) pf.add(box(0.04, 1.1, 0.04, yellow, x, 0.8, z));
     for (const y of [0.75, 1.32]) {
       pf.add(box(1.2, 0.04, 0.04, yellow, 0, y, -0.58)); pf.add(box(0.04, 0.04, 1.2, yellow, -0.58, y, 0)); pf.add(box(0.04, 0.04, 1.2, yellow, 0.58, y, 0));
@@ -815,9 +829,27 @@ export class World {
       g.add(leg);
       legs.push(leg);
     }
+    // Bras : pivot à l'épaule, balancement opposé à la jambe du même côté
+    const sleeveMat = mat('vest' + vest, { color: vest, roughness: 0.6, emissive: vest, emissiveIntensity: 0.15 });
+    const skinMat = mat('skin', { color: 0xd9a37a });
+    const arms = [];
+    for (const ax of [-0.25, 0.25]) {
+      const arm = new THREE.Group();
+      arm.position.set(ax, 1.46, 0);
+      const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.3, 0.1), sleeveMat);
+      sleeve.position.y = -0.14;
+      const forearm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.09), mat('shirt', { color: 0x34495e }));
+      forearm.position.y = -0.42;
+      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 0.08), skinMat);
+      hand.position.y = -0.6;
+      sleeve.castShadow = forearm.castShadow = true;
+      arm.add(sleeve, forearm, hand);
+      g.add(arm);
+      arms.push(arm);
+    }
     body.castShadow = head.castShadow = true;
     this.scene.add(g);
-    const p = { path, idx: 1, x: path[0][0], z: path[0][1], h: 0, speed, mesh: g, legs, phase: 0, waiting: false, scripted: false };
+    const p = { path, idx: 1, x: path[0][0], z: path[0][1], h: 0, speed, mesh: g, legs, arms, phase: 0, waiting: false, scripted: false };
     this.pedestrians.push(p);
     return p;
   }
@@ -1000,6 +1032,8 @@ export class World {
     const swing = moving ? Math.sin(p.phase) * 0.5 : 0;
     p.legs[0].rotation.x = swing;
     p.legs[1].rotation.x = -swing;
+    p.arms[0].rotation.x = -swing * 0.8;
+    p.arms[1].rotation.x = swing * 0.8;
     p.mesh.position.set(p.x, moving ? Math.abs(Math.sin(p.phase)) * 0.03 : 0, p.z);
     p.mesh.rotation.y = p.h;
   }
