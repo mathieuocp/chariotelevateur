@@ -1455,8 +1455,10 @@ class App {
   // Accueil : tient dans la fenêtre sans ascenseur (téléviseur 16:9, barres du navigateur visibles ou non).
   // Si le contenu dépasse la hauteur disponible, on réduit tout l'accueil (zoom) juste assez.
   fitHome() {
-    const home = $('#tab-home'), main = $('.menu-main');
-    if (!home || !main || !home.classList.contains('active') || main.offsetParent === null) return;
+    const main = $('.menu-main');
+    const home = $('#tab-home.active, #tab-demo.active, #tab-quiz.active');
+    $$('#tab-home, #tab-demo, #tab-quiz').forEach((t) => { if (t !== home) t.style.zoom = ''; });
+    if (!home || !main || main.offsetParent === null) return;
     home.style.zoom = '';
     const cs = getComputedStyle(main);
     const avail = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
@@ -1573,16 +1575,19 @@ class App {
       { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-chariot"/></svg>', title: '2. Le chariot', sub: 'Identifier les pièces sur le chariot en 3D', n: '10 pièces', act: 'xq-start' },
       { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg>', title: '3. Démonstrations', sub: 'Quelle mauvaise pratique a causé l\'accident ?', n: `${DEMOS.length} questions`, act: 'quiz-demos' },
     ];
-    $('#quiz-list').innerHTML = quizzes.map((q) => `<div class="card"><h3>${q.icon} ${q.title}</h3><div class="meta"><span class="tag">${q.n}</span></div>
-      <p>${q.sub}</p><button class="primary" data-act="${q.act}">▶ Commencer le quiz</button></div>`).join('');
+    $('#quiz-list').innerHTML = quizzes.map((q) => `<button class="card vcard" data-act="${q.act}" title="${esc(q.sub)}">
+      <span class="vcard-pic vcard-ico">${q.icon.replace('class="sec-ico"', 'class="sec-ico big"')}<i class="vcard-play">▶</i></span>
+      <h3>${q.title}</h3><span class="meta"><span class="tag">${q.n}</span></span></button>`).join('');
   }
 
   buildMenu() {
     this.buildQuizList();
     $$('.app-version').forEach((e) => { e.textContent = `v${VERSION}`; });
     this.buildExerciseCards();
-    $('#demo-list').innerHTML = DEMOS.map((d, i) => `<div class="card"><h3>${d.icon} ${esc(d.title)}</h3><div class="meta">${esc(d.summary)}</div>
-      <ul>${d.lesson.slice(0, 2).map((l) => `<li>${esc(l)}</li>`).join('')}</ul><button class="primary" data-demo="${i}">▶ Voir la démonstration</button></div>`).join('');
+    // cartes illustrées : une image tirée du simulateur, un titre, une phrase (lisible de loin)
+    $('#demo-list').innerHTML = DEMOS.map((d, i) => `<button class="card vcard" data-demo="${i}" title="${esc(d.summary)}">
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i></span>
+      <h3>${esc(d.title)}</h3></button>`).join('');
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => this.startDemo(DEMOS[+b.dataset.demo])));
     this.buildStabilityCalc();
     this.buildTheoryDeck();
@@ -1731,14 +1736,15 @@ class App {
   }
 
   buildExerciseCards() {
-    $('#ex-list').innerHTML = EXERCISES.map((ex, i) => `<div class="card"><h3>${esc(ex.title)}</h3>
-      <div class="meta"><span class="tag">${esc(ex.level)}</span><span class="tag">${esc(ex.duration)}</span>${ex.optional ? '<span class="tag">optionnel</span>' : ''}</div>
-      <ul>${ex.goals.slice(0, 3).map((g) => `<li>${esc(g)}</li>`).join('')}</ul>
-      <button class="primary" data-ex="${i}">▶ Commencer</button></div>`).join('');
+    $('#ex-list').innerHTML = EXERCISES.map((ex, i) => `<button class="card vcard" data-ex="${i}">
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i></span>
+      <h3>${esc(ex.title)}</h3>
+      <span class="meta"><span class="tag">${esc(ex.level)}</span><span class="tag">${esc(ex.duration)}</span>${ex.optional ? '<span class="tag">optionnel</span>' : ''}</span></button>`).join('');
     $$('[data-ex]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.prepareExercise(EXERCISES[+b.dataset.ex]); }));
-    $('#proc-list').innerHTML = PROCEDURES.map((pr, i) => `<div class="card"><h3>${pr.icon} ${esc(pr.title)}</h3>
-      <div class="meta"><span class="tag">${esc(pr.duration)}</span><span class="tag">${pr.steps.length} étapes</span></div>
-      <button class="primary" data-proc="${i}">▶ Commencer</button></div>`).join('');
+    $('#proc-list').innerHTML = PROCEDURES.map((pr, i) => `<button class="card vcard" data-proc="${i}">
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/proc-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i></span>
+      <h3>${esc(pr.title)}</h3>
+      <span class="meta"><span class="tag">${esc(pr.duration)}</span><span class="tag">${pr.steps.length} étapes</span></span></button>`).join('');
     $$('[data-proc]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.startProcedure(PROCEDURES[+b.dataset.proc]); }));
   }
 }

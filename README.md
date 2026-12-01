@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.31.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.32.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Contenu
 
@@ -177,6 +177,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.32.0** : plus d'images, moins de texte : cartes illustrées (image tirée du simulateur, bouton ▶, titre) pour les démonstrations (moment critique de chaque accident), les parcours et les procédures ; quiz avec les mêmes cartes ; la carte entière se clique ; Démonstrations et Quiz ajustés à la fenêtre sans ascenseur.
 - **1.31.0** : lisibilité à distance (téléviseur) : texte des menus plus gros ; Sécurité réécrite en phrases courtes (une idée par ligne, danger en une phrase, légende d'image en une phrase) et texte de la diapositive ajusté automatiquement à la plus grande taille qui tient ; typographie française automatique (espaces insécables avant « : », dans les guillemets, entre nombre et unité, 2 000 kg).
 - **1.30.2** : Sécurité : un mot par vignette (Loi, Stabilité, Équilibre, Quai, Pentes, Charges, Énergie, Circulation, Évaluation, Calculateur) ; navigation par les vignettes seulement (plus de Précédent / Suivant) ; l'illustration s'ajuste à la hauteur (plus de double défilement) ; « tout décocher » dans l'en-tête.
 - **1.30.1** : Sécurité : la diapositive tient dans la fenêtre même petite (texte qui défile à l'intérieur, boutons Précédent / Suivant toujours visibles).
