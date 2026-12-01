@@ -12,7 +12,7 @@ import { Explorer, clampExplore } from './explore.js';
 import { PARTS, PART_CATS, INTRO } from './parts.js';
 import { VERSION } from './version.js';
 import { PHYS, massProps, forwardTipRatio } from './physics.js';
-import { Records, download, readFiles, slug, csvLine, normName } from './records.js';
+import { Records, download, readFiles, slug, csvLine, normName, POSTE_FORMAT } from './records.js';
 import { PupitreUI } from './pupitre-ui.js';
 import { CHECKLIST, QUIZ, THEORY } from './data.js';
 import { localToWorld, clamp, lerp } from './geom.js';
@@ -734,10 +734,36 @@ class App {
     const out = [];
     for (const f of await readFiles(files)) {
       if (f.error) { out.push(`✖ ${f.name} : ${f.error}`); continue; }
-      try { const e = this.records.importClass(f.data); out.push(`✔ ${e.student} (${e.attempts.length} résultat(s))${e.status === 'modified' ? ' ⚠ modifié' : ''}`); }
-      catch (e) { out.push(`✖ ${f.name} : ${e.message}`); }
+      const list = f.data && f.data.format === POSTE_FORMAT && Array.isArray(f.data.students) ? f.data.students : [f.data];
+      for (const d of list) {
+        try { const e = this.records.importClass(d); out.push(`✔ ${e.student} (${e.attempts.length} résultat(s))${e.status === 'modified' ? ' ⚠ modifié' : ''}`); }
+        catch (e) { out.push(`✖ ${f.name} : ${e.message}`); }
+      }
     }
     this.renderTracking();
+    alert(out.join('\n') || 'Aucun fichier importé.');
+  }
+
+  // Sauvegarde de tous les élèves du poste dans un seul fichier
+  backupPoste() {
+    const file = this.records.buildPoste();
+    if (!file.students.length) { alert('Aucun résultat d\'élève (avec un nom) sur ce poste.'); return; }
+    download(`poste-chariot-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(file, null, 1), 'application/json');
+    this.toastMenu(`Sauvegarde du poste téléchargée (${file.students.length} élève(s)). Gardez ce fichier en lieu sûr.`);
+  }
+
+  async restorePoste(files) {
+    const out = [];
+    for (const f of await readFiles(files)) {
+      if (f.error) { out.push(`✖ ${f.name} : ${f.error}`); continue; }
+      const list = f.data && f.data.format === POSTE_FORMAT && Array.isArray(f.data.students) ? f.data.students : [f.data];
+      for (const d of list) {
+        try { const r = this.records.importStudent(d); out.push(`✔ ${r.student} : ${r.added} résultat(s) ajouté(s) sur ${r.total}${r.status === 'modified' ? ' — ⚠ modifié' : ''}`); }
+        catch (e) { out.push(`✖ ${f.name} : ${e.message}`); }
+      }
+    }
+    this.renderTracking();
+    this.buildExerciseCards();
     alert(out.join('\n') || 'Aucun fichier importé.');
   }
 
@@ -767,6 +793,22 @@ class App {
       <td>${(r.infractions || []).length ? `<details><summary>${r.infractions.length}</summary>${r.infractions.map((i) => `${esc(i.label)} (−${i.pts})`).join('<br>')}</details>` : '0'}</td></tr>`).join('')}</table>`;
   }
 
+  // Tableau de progression d'un groupe d'élèves (poste ou dossiers importés)
+  classTableHtml(list, act, empty) {
+    const exIds = EXERCISES.filter((e) => !e.free).map((e) => e.id);
+    return !list.length ? `<p class="note">${empty}</p>` : `<table class="hist-table"><tr><th>Élève</th><th>Exercices réussis</th><th>Quiz (meilleur)</th><th>Démos vues</th><th>Essais</th><th>Dernière activité</th><th>Fichier</th><th></th></tr>
+      ${list.map((d, i) => {
+        const sum = this.records.summary(d.attempts, this.activities());
+        const exOk = sum.filter((s) => exIds.includes(s.id) && s.passed).length;
+        const quiz = sum.find((s) => s.id === 'quiz');
+        const demos = sum.filter((s) => s.kind === 'Démonstration' && s.tries).length;
+        const last = d.attempts.reduce((m, r) => (r.date > m ? r.date : m), '');
+        return `<tr><td><b>${esc(d.student)}</b></td><td>${exOk} / ${exIds.length}</td><td>${quiz.best ?? '—'}</td><td>${demos} / ${DEMOS.length}</td><td>${d.attempts.length}</td>
+          <td>${last ? new Date(last).toLocaleDateString('fr-CA') : '—'}</td><td>${d.status === 'ok' ? '<span class="good">✔ intact</span>' : '<span class="bad" title="Le contenu ne correspond plus à son empreinte : il a peut-être été modifié à la main.">⚠ modifié</span>'}</td>
+          <td><button class="mini" data-act="${act}" data-i="${i}">Rapport</button></td></tr>`;
+      }).join('')}</table>`;
+  }
+
   renderTracking() {
     const name = normName(this.settings.name);
     const ns = $('#name-status');
@@ -789,18 +831,8 @@ class App {
     $('#trk-others').innerHTML = others.length ? `<details><summary>Autres résultats enregistrés sur ce poste (${others.length})</summary>${this.attemptsTable(others, true)}</details>` : '';
     // Espace enseignant
     const cls = this.records.cls;
-    const exIds = EXERCISES.filter((e) => !e.free).map((e) => e.id);
-    $('#cls-table').innerHTML = !cls.length ? '<p class="note">Aucun dossier importé.</p>' : `<table class="hist-table"><tr><th>Élève</th><th>Exercices réussis</th><th>Quiz (meilleur)</th><th>Démos vues</th><th>Essais</th><th>Dernière activité</th><th>Fichier</th><th></th></tr>
-      ${cls.map((d, i) => {
-        const sum = this.records.summary(d.attempts, this.activities());
-        const exOk = sum.filter((s) => exIds.includes(s.id) && s.passed).length;
-        const quiz = sum.find((s) => s.id === 'quiz');
-        const demos = sum.filter((s) => s.kind === 'Démonstration' && s.tries).length;
-        const last = d.attempts.reduce((m, r) => (r.date > m ? r.date : m), '');
-        return `<tr><td><b>${esc(d.student)}</b></td><td>${exOk} / ${exIds.length}</td><td>${quiz.best ?? '—'}</td><td>${demos} / ${DEMOS.length}</td><td>${d.attempts.length}</td>
-          <td>${last ? new Date(last).toLocaleDateString('fr-CA') : '—'}</td><td>${d.status === 'ok' ? '<span class="good">✔ intact</span>' : '<span class="bad" title="Le contenu ne correspond plus à son empreinte : il a peut-être été modifié à la main.">⚠ modifié</span>'}</td>
-          <td><button class="mini" data-act="cls-report" data-i="${i}">Rapport</button></td></tr>`;
-      }).join('')}</table>`;
+    $('#cls-table').innerHTML = this.classTableHtml(cls, 'cls-report', 'Aucun dossier importé.');
+    $('#poste-table').innerHTML = this.classTableHtml(this.records.localStudents(), 'poste-report', 'Aucun résultat enregistré sur ce poste pour l\'instant.');
   }
 
   progressReportHtml(name, attempts, status) {
@@ -821,9 +853,9 @@ class App {
     $$('#report-body details').forEach((d) => { d.open = true; });
   }
 
-  classCsv(detail) {
-    const cls = this.records.cls;
-    if (!cls.length) { alert('Importez d\'abord les dossiers des élèves.'); return; }
+  classCsv(detail, source = 'classe') {
+    const cls = source === 'poste' ? this.records.localStudents() : this.records.cls;
+    if (!cls.length) { alert(source === 'poste' ? 'Aucun résultat sur ce poste.' : 'Importez d\'abord les dossiers des élèves.'); return; }
     let lines;
     if (detail) {
       lines = [csvLine(['Élève', 'Date', 'Activité', 'Score', 'Résultat', 'Durée (s)', 'Étapes', 'Erreurs', 'Version', 'Fichier'])];
@@ -836,7 +868,7 @@ class App {
         lines.push(csvLine([d.student, ...s.map((x) => (x.kind === 'Démonstration' ? (x.tries ? 'vue' : '') : x.best ?? '')), ...s.map((x) => x.tries), d.status === 'ok' ? 'intact' : 'modifié']));
       }
     }
-    download(`classe-chariot-${detail ? 'detail' : 'synthese'}-${new Date().toISOString().slice(0, 10)}.csv`, '\ufeff' + lines.join('\n'), 'text/csv;charset=utf-8');
+    download(`${source === 'poste' ? 'poste' : 'classe'}-chariot-${detail ? 'detail' : 'synthese'}-${new Date().toISOString().slice(0, 10)}.csv`, '\ufeff' + lines.join('\n'), 'text/csv;charset=utf-8');
   }
 
   // ------------------------------------------------------------- Démos
@@ -1222,8 +1254,40 @@ class App {
   showScreen(sel) {
     $$('.screen').forEach((s) => s.classList.add('hidden'));
     if (sel) $(sel).classList.remove('hidden');
+    if (sel) this.renderWho();
     if (sel && sel !== '#pause') $('#hud').classList.add('hidden');
     this.input.enabled = !sel;
+  }
+
+  // Encadré « Élève : … — Pas toi ? » au début des activités notées (poste partagé)
+  renderWho() {
+    const name = normName(this.settings.name);
+    $$('.who-box').forEach((el) => {
+      el.innerHTML = name
+        ? `<span>👤 Élève : <b>${esc(name)}</b></span><button class="mini" data-act="who-change">Pas toi ? Changer d'élève</button>`
+        : '<span class="bad">⚠ Aucun nom inscrit : ce résultat ne sera rattaché à aucun élève.</span><button class="mini" data-act="who-change">Inscrire mon nom</button>';
+    });
+  }
+
+  // Passe à l'élève suivant sur ce poste : les résultats du précédent restent enregistrés ici
+  switchStudent() {
+    const name = normName(this.settings.name);
+    if (name) {
+      const n = this.records.unexported(name).length;
+      if (!confirm(`Changer d'élève ?\n\nLes résultats de « ${name} » restent enregistrés sur ce poste : l'enseignant les retrouve dans « Mes résultats et suivi » → Espace enseignant.${n ? `\n\n${n} résultat(s) n'ont pas encore été exportés dans le dossier personnel de cet élève.` : ''}`)) return;
+    }
+    this.settings.name = '';
+    this.saveSettings();
+    $('#student').value = '';
+    this.renderTracking();
+    this.buildExerciseCards();
+    this.mode = 'menu';
+    this.showScreen('#menu');
+    const s = $('#student');
+    s.focus();
+    s.classList.add('flash');
+    setTimeout(() => s.classList.remove('flash'), 1500);
+    this.toastMenu('Élève suivant : inscris ton prénom et ton nom.');
   }
 
   selectTab(t) {
@@ -1269,6 +1333,14 @@ class App {
         case 'demo-replay': this.startDemo(this.demo); break;
         case 'demo-menu': this.quitDemo(); break;
         case 'fullscreen': this.toggleFullscreen(); break;
+        case 'switch-student': this.switchStudent(); break;
+        case 'who-change': this.resetIdle(); this.switchStudent(); break;
+        case 'poste-backup': this.backupPoste(); break;
+        case 'poste-restore': $('#file-poste').click(); break;
+        case 'poste-csv': this.classCsv(false, 'poste'); break;
+        case 'poste-csv-detail': this.classCsv(true, 'poste'); break;
+        case 'poste-report': { const d = this.records.localStudents()[+b.dataset.i]; if (d) this.showPrintable(this.progressReportHtml(d.student, d.attempts, d.status)); break; }
+        case 'poste-print': this.showPrintable(this.records.localStudents().map((d) => this.progressReportHtml(d.student, d.attempts, d.status)).join('<div class="page-break"></div>') || '<p>Aucun résultat sur ce poste.</p>'); break;
       }
     });
     $('#insp-submit').addEventListener('click', () => this.submitInspection());
@@ -1293,6 +1365,7 @@ class App {
     });
     $('#file-student').addEventListener('change', (e) => { this.importDossier(e.target.files); e.target.value = ''; });
     $('#file-class').addEventListener('change', (e) => { this.importClass(e.target.files); e.target.value = ''; });
+    $('#file-poste').addEventListener('change', (e) => { this.restorePoste(e.target.files); e.target.value = ''; });
     $('#save-badge').addEventListener('click', () => this.exportDossier());
     this.syncSettingsUI();
   }

@@ -135,6 +135,7 @@
       <div class="student">
         <label>Nom de l'élève<input id="student" type="text" placeholder="Prénom Nom" maxlength="60"></label>
         <button id="save-badge" class="save-badge hidden" title="Exporter mon dossier de suivi"></button>
+        <button class="switch-btn" data-act="switch-student" title="Passer à l'élève suivant sur ce poste">👥 Changer d'élève</button>
       </div>
     </header>
     <div id="menu-toast" class="menu-toast hidden"></div>
@@ -186,8 +187,20 @@
       <details class="trk-details"><summary>Tous mes essais</summary><div id="trk-attempts"></div></details>
       <div id="trk-others"></div>
 
-      <h2 class="cls-title">Espace enseignant : suivi de la classe</h2>
-      <div class="info-box">Demandez à chaque élève son dossier <code>.json</code> le plus récent, puis importez-les ici (plusieurs fichiers à la fois). Vous obtenez un tableau de la classe, un rapport imprimable par élève et des exports CSV pour Excel. Une mention « ⚠ modifié » signale un fichier dont le contenu a été changé à la main (vérification simple, non infaillible).</div>
+      <h2 class="cls-title">Espace enseignant : élèves enregistrés sur ce poste</h2>
+      <div class="info-box">Quand les élèves utilisent le simulateur <b>à tour de rôle sur ce même poste</b> (par exemple le téléviseur de la classe), leurs résultats sont déjà ici : aucun fichier à exporter ni à importer. Chaque élève inscrit son nom (ou clique « 👥 Changer d'élève ») avant son activité.
+        <br><b>Sauvegardez le poste à la fin de chaque séance</b> : un seul fichier contient les dossiers de tous les élèves. Il permet de restaurer les résultats sur ce poste (ou un autre) si le navigateur est nettoyé, ou de les importer plus bas avec les dossiers remis par les élèves.</div>
+      <div class="hist-actions">
+        <button class="primary" data-act="poste-backup">💾 Sauvegarder tout le poste</button>
+        <button data-act="poste-restore">📂 Restaurer une sauvegarde</button>
+        <button data-act="poste-csv">⬇ Synthèse du poste (CSV)</button>
+        <button data-act="poste-csv-detail">⬇ Tous les essais du poste (CSV)</button>
+        <button data-act="poste-print">🖨 Rapports de tous les élèves du poste</button>
+      </div>
+      <div id="poste-table"></div>
+
+      <h2 class="cls-title">Espace enseignant : dossiers remis par les élèves</h2>
+      <div class="info-box">Demandez à chaque élève son dossier <code>.json</code> le plus récent, puis importez-les ici (plusieurs fichiers à la fois, ou une sauvegarde de poste). Vous obtenez un tableau de la classe, un rapport imprimable par élève et des exports CSV pour Excel. Une mention « ⚠ modifié » signale un fichier dont le contenu a été changé à la main (vérification simple, non infaillible).</div>
       <div class="hist-actions">
         <button class="primary" data-act="import-class">📂 Importer des dossiers d'élèves</button>
         <button data-act="cls-csv">⬇ Synthèse de la classe (CSV)</button>
@@ -204,6 +217,7 @@
       </div>
       <input type="file" id="file-student" accept=".json,application/json" hidden>
       <input type="file" id="file-class" accept=".json,application/json" multiple hidden>
+      <input type="file" id="file-poste" accept=".json,application/json" hidden>
     </section>
     <section id="tab-about" class="tab active">
       <div class="about">
@@ -238,7 +252,7 @@
         <ul>
           <li>Seuil de réussite réglable dans « Commandes et réglages » (75 par défaut) ; une faute critique (renversement, piéton heurté) entraîne toujours l'échec.</li>
           <li>Chaque exercice produit un rapport imprimable avec les erreurs commises, leur explication et des zones de signature.</li>
-          <li>« Mes résultats et suivi » → Espace enseignant : importer les dossiers des élèves pour obtenir le tableau de la classe et les exports CSV.</li>
+          <li>« Mes résultats et suivi » → Espace enseignant : sur un poste partagé (téléviseur de la classe), tous les élèves qui y ont travaillé apparaissent directement ; sauvegardez le poste à la fin de la séance. Sinon, importez les dossiers remis par les élèves pour obtenir le tableau de la classe et les exports CSV.</li>
           <li>Aucune donnée n'est envoyée sur Internet : tout reste dans le navigateur et dans les fichiers des élèves.</li>
         </ul>
         <h2>Configuration requise</h2>
@@ -301,6 +315,7 @@
 <!-- ===================== MODALES ===================== -->
 <div id="inspection" class="screen hidden">
   <div class="modal wide">
+    <div class="who-box"></div>
     <h2>🔍 Inspection avant utilisation</h2>
     <p>Faites le tour du chariot et effectuez les essais au poste de conduite. Pour chaque point, indiquez s'il est <b>conforme</b> ou <b>non conforme</b>, selon l'observation décrite.</p>
     <div id="insp-list"></div>
@@ -314,6 +329,7 @@
 
 <div id="brief" class="screen hidden">
   <div class="modal">
+    <div class="who-box"></div>
     <h2 id="brief-title"></h2>
     <p class="meta" id="brief-meta"></p>
     <p id="brief-text"></p>
@@ -354,12 +370,14 @@
 
 <div id="proc" class="screen hidden">
   <div class="modal proc-panel">
+    <div class="who-box"></div>
     <div id="proc-body"></div>
   </div>
 </div>
 
 <div id="quiz" class="screen hidden">
   <div class="modal">
+    <div class="who-box"></div>
     <div id="quiz-body"></div>
   </div>
 </div>
