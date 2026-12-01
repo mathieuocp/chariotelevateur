@@ -134,9 +134,14 @@ export class Forklift {
     this.pedals = {};
     for (const [id, x, w] of [['pedale-approche', 0.17, 0.09], ['pedale-frein', 0.04, 0.11], ['pedale-acc', -0.13, 0.08]]) { // +x = gauche du cariste
       const piv = new THREE.Group();
-      piv.position.set(x, 1.13, -0.26);
-      const pad = bx(w, 0.025, 0.17, m(0xa7adb4, { metalness: 0.7, roughness: 0.35 }), 0, 0.06, -0.06);
-      pad.rotation.x = 0.9;
+      // Pédale « à plancher » : charnière au talon (côté cariste, au ras du plancher),
+      // plaque inclinée vers l'avant et vers le haut ; appuyer fait basculer le haut vers l'avant.
+      piv.position.set(x, 1.14, -0.42);
+      const pad = bx(w, 0.022, 0.18, m(0xa7adb4, { metalness: 0.7, roughness: 0.35 }), 0, 0.055, 0.075);
+      pad.rotation.x = -0.65;
+      const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, w + 0.02, 8), m(0x333333));
+      hinge.rotation.z = Math.PI / 2;
+      piv.add(hinge);
       piv.add(pad);
       body.add(T(id, piv));
       this.pedals[id] = piv;
@@ -422,8 +427,8 @@ export class Forklift {
     if (this.controlsOverride) return;
     const inp = this.lastInput || {};
     const thr = Math.abs(inp.throttle || 0) * (this.engineOn ? 1 : 0);
-    this.pedals['pedale-acc'].rotation.x = -0.35 * thr;
-    this.pedals['pedale-frein'].rotation.x = -0.35 * Math.min(1, inp.brake || 0);
+    this.pedals['pedale-acc'].rotation.x = 0.3 * thr;
+    this.pedals['pedale-frein'].rotation.x = 0.3 * Math.min(1, inp.brake || 0);
     this.pedals['pedale-approche'].rotation.x = 0;
     this.levers[0].rotation.x = -0.3 - 0.35 * (this.lifting || 0);
     this.levers[1].rotation.x = -0.3 - 0.35 * Math.sign(inp.tilt || 0);

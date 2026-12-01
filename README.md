@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.6.0**. Elle s'affiche à côté du titre dans le menu principal, dans la fenêtre de pause, en bas du rapport d'exercice et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
+Version actuelle : **1.6.1**. Elle s'affiche à côté du titre dans le menu principal, dans la fenêtre de pause, en bas du rapport d'exercice et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
 
 ## Contenu
 
@@ -143,6 +143,7 @@ Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js
 
 ## Historique des versions
 
+- **1.6.1** : pédales corrigées (charnière au talon, plaque inclinée vers l'avant, bascule vers l'avant quand on appuie).
 - **1.6.0** : prise en charge d'un pupitre de commande physique (ESP32-S3 vu comme manette USB) : détection, moniteur en direct, assignation, calibration, commandes à position fixe (clé, ceinture, frein à main), inverseur AV/N/AR, navigation des menus ; dossier `pupitre/` (cahier des charges, nomenclature, micrologiciel).
 - **1.5.1** : « À propos et guide » devient la page d'accueil, avec un encadré demandant à l'élève d'inscrire son nom pour pouvoir transmettre une preuve de ses résultats.
 - **1.5.0** : dossier de suivi de l'élève (export / réimport d'un fichier .json pour cumuler les essais d'une séance à l'autre), rapport de progression imprimable, espace enseignant (import des dossiers de la classe, tableau, exports CSV), onglet « À propos et guide ».

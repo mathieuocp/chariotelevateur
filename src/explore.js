@@ -125,9 +125,9 @@ export class Explorer {
       case 'horn': fl.horn = (t % 1.8) < 0.5; break;
       case 'belt': fl.belt = (t % 3) < 1.5; break;
       case 'key': fl.key.rotation.z = (t % 3) < 1.5 ? -1.2 : 0; fl.engineOn = (t % 3) < 1.5; break;
-      case 'pedal-acc': fl.pedals['pedale-acc'].rotation.x = -0.35 * wave; break;
-      case 'pedal-brake': fl.pedals['pedale-frein'].rotation.x = -0.35 * wave; break;
-      case 'pedal-inch': fl.pedals['pedale-approche'].rotation.x = -0.35 * wave; break;
+      case 'pedal-acc': fl.pedals['pedale-acc'].rotation.x = 0.3 * wave; break;
+      case 'pedal-brake': fl.pedals['pedale-frein'].rotation.x = 0.3 * wave; break;
+      case 'pedal-inch': fl.pedals['pedale-approche'].rotation.x = 0.3 * wave; break;
       case 'dir': fl.dirLever.rotation.y = [-0.35, 0, 0.35, 0][Math.floor(t / 1.2) % 4]; break;
       case 'park': fl.parkLever.rotation.x = (t % 3) < 1.5 ? -0.5 : 0.3; break;
       case 'lever-lift': fl.levers[0].rotation.x = -0.3 - 0.35 * Math.sin(t * 0.8); fl.forkY = 1.0 * (1 - Math.cos(t * 0.8)); break;
