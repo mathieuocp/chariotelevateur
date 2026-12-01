@@ -12,10 +12,18 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const deg = Math.PI / 180;
 const POSE = { x: -4, z: -11, h: 0.5 };
 
+// Transparence des pièces qui cachent la pièce étudiée : seulement en vue rapprochée
+// (hystérésis pour ne pas clignoter à la limite), avec un fondu progressif.
+const OCC_ON = 3.0, OCC_OFF = 3.5;   // distance caméra → pièce (m)
+const FADE_A = 0.14;                 // opacité d'une pièce estompée
+const FADE_SPEED = 4;                // vitesse du fondu (1/s)
+
 function fade(o) {
+  if (o.userData.fadeOrig) return;
   const mt = o.material;
   o.userData.fadeOrig = { opacity: mt.opacity, transparent: mt.transparent, depthWrite: mt.depthWrite };
-  mt.transparent = true; mt.opacity = Math.min(mt.opacity, 0.14); mt.depthWrite = false; mt.needsUpdate = true;
+  o.userData.fadeK = 0;              // 0 = opaque, 1 = estompée
+  mt.transparent = true; mt.depthWrite = false; mt.needsUpdate = true;
 }
 function unfade(o) {
   const f = o.userData.fadeOrig;
@@ -23,6 +31,17 @@ function unfade(o) {
   Object.assign(o.material, f);
   o.material.needsUpdate = true;
   delete o.userData.fadeOrig;
+  delete o.userData.fadeK;
+}
+// avance le fondu ; retourne true quand une pièce qui s'éclaircit est redevenue opaque
+function stepFade(o, target, dt) {
+  const f = o.userData.fadeOrig;
+  if (!f) return target === 0;
+  const k = o.userData.fadeK + Math.sign(target - o.userData.fadeK) * Math.min(Math.abs(target - o.userData.fadeK), FADE_SPEED * dt);
+  o.userData.fadeK = k;
+  o.material.opacity = f.opacity + (Math.min(f.opacity, FADE_A) - f.opacity) * k;
+  if (target === 0 && k <= 0) { unfade(o); return true; }
+  return false;
 }
 
 export class Explorer {
@@ -93,26 +112,38 @@ export class Explorer {
   // Matériaux propres à chaque pièce pendant l'exploration (pour pouvoir rendre
   // transparentes celles qui cachent la pièce étudiée), restaurés à la sortie.
   isolateMaterials(on) {
+    if (this.faded) for (const o of this.faded) unfade(o);   // avant de rendre les matériaux d'origine
     this.app.fl.root.traverse((o) => {
       if (!o.isMesh) return;
       if (on && !o.userData.origMat) { o.userData.origMat = o.material; o.material = o.material.clone(); }
       else if (!on && o.userData.origMat) { o.material.dispose(); o.material = o.userData.origMat; delete o.userData.origMat; }
     });
     this.faded = new Set();
+    this.fadeHit = new Map();   // pièce → instant où elle a caché la pièce étudiée pour la dernière fois
+    this.occNear = false;
   }
 
-  // Rend semi-transparentes les pièces situées entre la caméra et la pièce étudiée
-  updateOcclusion() {
-    const fl = this.app.fl, cam = this.app.camera;
+  // Rend semi-transparentes les pièces situées entre la caméra et la pièce étudiée.
+  // Une pièce estompée le reste tant que la vue (sélection, angle, distance) ne change pas :
+  // l'animation seule (fourches qui montent…) ne la fait pas clignoter.
+  updateOcclusion(dt = 0.016) {
+    const fl = this.app.fl, cam = this.app.camera, o = this.app.orbit;
     const id = PARTS[this.idx].id;
+    const now = performance.now() / 1000;
+    const viewKey = `${this.idx}|${o.yaw.toFixed(2)}|${o.pitch.toFixed(2)}|${o.dist.toFixed(2)}`;
+    if (viewKey !== this.viewKey) {
+      if (this.idx !== this.occIdx) { this.occIdx = this.idx; this.occNear = false; }   // nouvelle pièce : on repart du seuil
+      this.viewKey = viewKey; this.viewChangedT = now;
+    }
     const targets = [];
     const b = this.lastBox;
-    if (!b) return;
-    const sz = b.getSize(new THREE.Vector3());
-    // grosses pièces (châssis, mât…) : pas de transparence, elles sont déjà bien visibles
-    if (sz.x * sz.y * sz.z > 0.9) {
-      for (const o of this.faded) unfade(o);
-      this.faded = new Set();
+    const d = o.dist;   // distance visée (pas l'interpolée, qui hérite de la pièce précédente)
+    this.occNear = this.occNear ? d < OCC_OFF : d < OCC_ON;
+    const sz = b ? b.getSize(new THREE.Vector3()) : null;
+    // vue éloignée, ou grosse pièce (châssis, mât…) déjà bien visible : pas de transparence
+    if (!b || !this.occNear || sz.x * sz.y * sz.z > 0.9) {
+      for (const f of this.faded) if (stepFade(f, 0, dt)) this.faded.delete(f);
+      this.fadeHit.clear();
       return;
     }
     const c = b.getCenter(new THREE.Vector3());
@@ -120,7 +151,7 @@ export class Explorer {
     for (const sx of [-0.35, 0.35]) for (const sy of [-0.35, 0.35]) for (const sz of [-0.35, 0.35]) {
       targets.push(new THREE.Vector3(c.x + (b.max.x - b.min.x) * sx, c.y + (b.max.y - b.min.y) * sy, c.z + (b.max.z - b.min.z) * sz));
     }
-    const hide = new Set();
+    const hit = new Set();
     for (const t of targets) {
       const dir = t.clone().sub(cam.position);
       const dist = dir.length();
@@ -129,13 +160,17 @@ export class Explorer {
       for (const h of this.ray.intersectObject(fl.root, true)) {
         const o = h.object;
         if (!o.isMesh || !o.visible || o.userData.part === id) continue;
-        hide.add(o);
+        hit.add(o);
       }
     }
     this.ray.far = Infinity;
-    for (const o of this.faded) if (!hide.has(o)) unfade(o);
-    for (const o of hide) if (!this.faded.has(o)) fade(o);
-    this.faded = hide;
+    for (const m of hit) { this.fadeHit.set(m, now); if (!this.faded.has(m)) { fade(m); this.faded.add(m); } }
+    for (const m of this.faded) {
+      const last = this.fadeHit.get(m) ?? -1;
+      // ne redevient opaque que si la vue a changé depuis qu'elle cachait la pièce
+      const release = !hit.has(m) && this.viewChangedT > last && now - last > 0.4;
+      if (stepFade(m, release ? 0 : 1, dt)) { this.faded.delete(m); this.fadeHit.delete(m); }
+    }
   }
 
   restPose() {
@@ -335,7 +370,7 @@ export class Explorer {
     } else cam.clearViewOffset();
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
-    this.updateOcclusion();
+    this.updateOcclusion(dt);
   }
 
   pick(clientX, clientY) {
