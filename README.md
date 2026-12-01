@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.9.0**. Elle s'affiche à côté du titre dans le menu principal, dans la fenêtre de pause, en bas du rapport d'exercice et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
+Version actuelle : **1.9.1**. Elle s'affiche à côté du titre dans le menu principal, dans la fenêtre de pause, en bas du rapport d'exercice et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
 
 ## Contenu
 
@@ -161,6 +161,7 @@ Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js
 
 ## Historique des versions
 
+- **1.9.1** : logos du Pavillon de l'Avenir et du Centre de services scolaire de Kamouraska–Rivière-du-Loup dans le menu principal, le tableau de bord de conduite et les rapports imprimables (version foncée du logo du Pavillon à l'impression) ; logo du Pavillon sur le chariot 3D (tableau de bord et flancs du châssis, intégré au bundle via `--loader:.png=dataurl` pour fonctionner en `file://`). Fichiers dans `assets/` et `src/decal-*.png`.
 - **1.9.0** : quai de chargement avec remorque (retenue et voyants, niveleur, remorque qui avance si elle n'est pas retenue, chute possible entre le quai et la remorque) ; rampe de 7,5 % et plateforme, le chariot suit le sol (gravité dans la pente) ; nouveaux exercices optionnels 7 (quai), 8 (pente) et 9 (charges longues et instables) ; démonstration « Remorque qui part du quai » ; procédures guidées (propane, batterie, levage de personnes, accessoires) avec postes 3D ; panneau « Situation » en pratique libre ; nouvelles règles surveillées, théorie et questions de quiz.
 
 - **1.8.0** : finition du modèle 3D (bonbonne sur berceau avec sangles, essieu avant et fixations du mât, jantes, volant à branches, console des leviers, supports du frein à main, de la poignée et du marchepied, siège détaillé, pédales striées, clé, alarme, projecteurs du point bleu, goupilles des fourches) ; exploration 3D : pièces qui masquent la vue rendues transparentes, pièce centrée dans la zone libre, vues revues pour les 34 pièces ; nouvelle activité notée « Identifier les pièces » enregistrée dans le dossier de suivi.

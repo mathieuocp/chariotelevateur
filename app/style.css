@@ -238,6 +238,19 @@ body.touch #toasts { top: 150px; right: auto; left: 12px; width: 300px; }
 .menu-card { width: min(1100px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: rgba(15, 20, 27, .92); border: 1px solid var(--line); border-radius: 16px; padding: 22px 26px; box-shadow: 0 20px 60px rgba(0,0,0,.5); user-select: text; }
 .menu-card header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 h1 { margin: 0; font-size: 28px; }
+/* Logos du centre de formation et du centre de services scolaire */
+.logos { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.logos img { display: block; height: auto; }
+.logo-pavillon { width: 220px; max-width: 45%; }
+.logo-css-wrap { background: #fff; border-radius: 8px; padding: 8px 12px; max-width: 45%; }
+.logo-css { width: 200px; max-width: 100%; }
+.rep-logos { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.rep-logos img { display: block; height: auto; }
+.rep-logos .logo-pavillon { width: 150px; }
+.rep-logos .logo-css-wrap { padding: 4px 8px; }
+.rep-logos .logo-css { width: 140px; }
+.print-only { display: none !important; }
+.hud-logo { margin-left: auto; height: 22px; width: auto; opacity: .9; }
 .sub { margin: 4px 0 0; color: var(--muted); }
 .student label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
 .student input { width: 240px; font-size: 16px; }
@@ -307,6 +320,8 @@ h3 { margin: 6px 0; }
 }
 @media (max-width: 600px) {
   .menu-card { padding: 16px; }
+  .logo-pavillon { width: 150px; }
+  .logo-css { width: 140px; }
   h1 { font-size: 22px; }
   .student input { width: 100%; }
   #hud-tr { width: 170px; }
@@ -324,6 +339,9 @@ h3 { margin: 6px 0; }
   .modal { box-shadow: none; border: none; background: #fff; color: #000; max-height: none; width: 100%; }
   .rep-why, .note { color: #444; }
   .rep-table td, .rep-table th { border-color: #ccc; }
+  .screen-only { display: none !important; }
+  .print-only { display: block !important; }
+  .rep-logos .logo-css-wrap { padding: 0; }
 }
 
 /* Procédures guidées : panneau à droite, la scène 3D reste visible */

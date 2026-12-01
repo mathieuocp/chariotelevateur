@@ -221,7 +221,8 @@ export class World {
     const cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
     const w = b.maxX - b.minX, d = b.maxZ - b.minZ;
     this.root.add(box(w, 0.25, d, bedMat, cx, b.y - 0.125, cz));
-    const deck = box(w - 0.05, 0.02, d - 0.05, deckMat, cx, b.y + 0.001, cz);
+    // plancher en bois affleurant la surface d'appui (b.y) : les palettes posées ne s'y enfoncent pas
+    const deck = box(w - 0.05, 0.02, d - 0.05, deckMat, cx, b.y - 0.009, cz);
     this.root.add(deck);
     this.root.add(box(w * 0.8, b.y - 0.6, d * 0.9, mat('chassis', { color: 0x222222, roughness: 0.8 }), cx, (b.y - 0.25) / 2 + 0.35, cz));
     const wheelMat = mat('tire', { color: 0x161616, roughness: 0.95 });
@@ -627,7 +628,13 @@ export class World {
     const px = -14.5, pz = 10.6;
     const pf = new THREE.Group();
     pf.add(box(1.2, 0.1, 1.2, mat('pfdeck', { color: 0x7f8c8d, roughness: 0.9, metalness: 0.4 }), 0, 0.2, 0));
-    for (const sx of [-0.24, 0.24]) pf.add(box(0.2, 0.12, 1.15, dark, sx, 0.08, 0));   // fourreaux
+    // fourreaux creux (tubes rectangulaires) : les fourches s'y glissent sans traverser l'acier
+    for (const sx of [-0.24, 0.24]) {
+      const t = 0.012;
+      pf.add(box(0.2, t, 1.15, dark, sx, 0.14 - t / 2, 0));            // dessus (sous le plancher)
+      pf.add(box(0.2, t, 1.15, dark, sx, 0.02 + t / 2, 0));            // dessous
+      for (const e of [-1, 1]) pf.add(box(t, 0.12, 1.15, dark, sx + e * (0.1 - t / 2), 0.08, 0));   // flancs
+    }
     for (const [x, z] of [[-0.58, -0.58], [0.58, -0.58], [-0.58, 0.58], [0.58, 0.58]]) pf.add(box(0.04, 1.1, 0.04, yellow, x, 0.8, z));
     for (const y of [0.75, 1.32]) {
       pf.add(box(1.2, 0.04, 0.04, yellow, 0, y, -0.58)); pf.add(box(0.04, 0.04, 1.2, yellow, -0.58, y, 0)); pf.add(box(0.04, 0.04, 1.2, yellow, 0.58, y, 0));
@@ -815,9 +822,27 @@ export class World {
       g.add(leg);
       legs.push(leg);
     }
+    // Bras : pivot à l'épaule, balancement opposé à la jambe du même côté
+    const sleeveMat = mat('vest' + vest, { color: vest, roughness: 0.6, emissive: vest, emissiveIntensity: 0.15 });
+    const skinMat = mat('skin', { color: 0xd9a37a });
+    const arms = [];
+    for (const ax of [-0.25, 0.25]) {
+      const arm = new THREE.Group();
+      arm.position.set(ax, 1.46, 0);
+      const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.3, 0.1), sleeveMat);
+      sleeve.position.y = -0.14;
+      const forearm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.09), mat('shirt', { color: 0x34495e }));
+      forearm.position.y = -0.42;
+      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 0.08), skinMat);
+      hand.position.y = -0.6;
+      sleeve.castShadow = forearm.castShadow = true;
+      arm.add(sleeve, forearm, hand);
+      g.add(arm);
+      arms.push(arm);
+    }
     body.castShadow = head.castShadow = true;
     this.scene.add(g);
-    const p = { path, idx: 1, x: path[0][0], z: path[0][1], h: 0, speed, mesh: g, legs, phase: 0, waiting: false, scripted: false };
+    const p = { path, idx: 1, x: path[0][0], z: path[0][1], h: 0, speed, mesh: g, legs, arms, phase: 0, waiting: false, scripted: false };
     this.pedestrians.push(p);
     return p;
   }
@@ -1000,6 +1025,8 @@ export class World {
     const swing = moving ? Math.sin(p.phase) * 0.5 : 0;
     p.legs[0].rotation.x = swing;
     p.legs[1].rotation.x = -swing;
+    p.arms[0].rotation.x = -swing * 0.8;
+    p.arms[1].rotation.x = swing * 0.8;
     p.mesh.position.set(p.x, moving ? Math.abs(Math.sin(p.phase)) * 0.03 : 0, p.z);
     p.mesh.rotation.y = p.h;
   }

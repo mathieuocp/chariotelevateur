@@ -19,6 +19,12 @@ import { localToWorld, clamp, lerp } from './geom.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
+// En-tête des rapports imprimables : logo blanc à l'écran (fond sombre), logo foncé à l'impression (papier blanc)
+const LOGOS_HTML = `<div class="rep-logos">
+  <img class="logo-pavillon screen-only" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle">
+  <img class="logo-pavillon print-only" src="assets/logo-pavillon-avenir-fonce.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle">
+  <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.png" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup — Québec"></span>
+</div>`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtTime = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
@@ -630,7 +636,7 @@ class App {
     this.showScreen('#report');
     const rows = this.safety.items.map((i) => `<tr><td>${fmtTime(i.t)}</td><td><b>${esc(i.label)}</b>${i.detail ? ' — ' + esc(i.detail) : ''}<div class="rep-why">${esc(i.why)}</div></td><td>−${i.pts}</td></tr>`).join('');
     const reason = failed ? `Faute critique : ${esc(this.safety.failed.label)}` : !allDone && !ex.free ? 'Exercice non complété' : score < this.settings.pass ? `Score inférieur au seuil (${this.settings.pass})` : '';
-    $('#report-body').innerHTML = `
+    $('#report-body').innerHTML = `${LOGOS_HTML}
       <div class="rep-head">
         <div>
           <h2 style="margin:0">Rapport d'exercice</h2>
@@ -793,7 +799,7 @@ class App {
   }
 
   progressReportHtml(name, attempts, status) {
-    return `<div class="rep-head"><div><h2 style="margin:0">Rapport de progression</h2><div>Simulateur de chariot élévateur</div>
+    return `${LOGOS_HTML}<div class="rep-head"><div><h2 style="margin:0">Rapport de progression</h2><div>Simulateur de chariot élévateur</div>
         <div class="note">Élève : <b>${esc(name)}</b> · Imprimé le ${new Date().toLocaleString('fr-CA')} · ${attempts.length} résultat(s) · v${VERSION}
         ${status === 'modified' ? ' · <b class="bad">⚠ dossier possiblement modifié à la main</b>' : ''}</div></div></div>
       <h3>Synthèse par activité</h3>${this.summaryTable(attempts)}
