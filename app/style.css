@@ -193,12 +193,15 @@ button.mini { padding: 3px 9px; font-size: 12px; }
 .disc-sim { color: var(--accent-ink) !important; font-size: 12px !important; }
 #explore { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
 #explore > * { pointer-events: auto; }
-#xp-side { top: 12px; left: 12px; bottom: 12px; width: 240px; overflow: auto; padding: 10px; }
+#xp-side { position: static; flex: 1 1 auto; min-height: 120px; overflow: auto; padding: 10px; }
 .xp-cat { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--accent-ink); margin: 10px 0 4px; }
 .xp-item { display: block; width: 100%; text-align: left; padding: 5px 8px; margin: 2px 0; font-size: 13px; background: transparent; border-color: transparent; }
 .xp-item:hover { background: var(--surface-2); }
 .xp-item.active { background: var(--sel-bg); border-color: var(--accent); }
-#xp-card { right: 12px; top: 12px; width: 380px; max-height: calc(100vh - 24px); overflow: auto; padding: 14px 16px; }
+#xp-right { position: absolute; top: 12px; right: 12px; bottom: 12px; width: 380px; display: flex; flex-direction: column; gap: 10px; zoom: var(--ui-scale); height: calc((100vh - 24px) / var(--ui-scale)); }
+#xp-card { position: static; flex: 0 1 auto; max-height: 62%; overflow: auto; padding: 14px 16px; }
+body.xp-quiz #xp-right { width: min(560px, 46vw); }
+body.xp-quiz #xp-card { max-height: none; }
 .xp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 #xp-cat { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .xp-top button { padding: 4px 10px; font-size: 12px; }
@@ -210,10 +213,10 @@ button.mini { padding: 3px 9px; font-size: 12px; }
 #xp-count { color: var(--muted); font-size: 12px; margin: 0 auto 0 4px; }
 #xp-label { position: absolute; transform: translate(-50%, -130%); background: var(--accent); color: #111; font-weight: 800; padding: 4px 10px; border-radius: 6px; font-size: 14px; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 12px var(--shadow); }
 #xp-label::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--accent); }
-#xp-help { position: absolute; bottom: 12px; left: calc(50% - 70px); transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+#xp-help { position: absolute; bottom: 12px; left: calc((260px * var(--ui-scale) + 100% - 392px * var(--ui-scale)) / 2); transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--muted); white-space: nowrap; }
 @media (max-width: 800px) {
-  #xp-side { bottom: auto; right: 12px; width: auto; max-height: 30vh; }
-  #xp-card { left: 12px; top: auto; bottom: 12px; width: auto; max-height: 45vh; overflow: auto; }
+  #xp-right { left: 12px; top: auto; width: auto; height: auto; max-height: 55vh; }
+  #xp-side { max-height: 22vh; }
   #xp-help { display: none; }
 }
 
@@ -247,7 +250,7 @@ body.xp-quiz .xp-learn, body.xp-quiz #xp-side, body.xp-quiz #xp-help { display: 
 #xq-body h2 { margin: 6px 0 4px; font-size: 20px; }
 .xq-opts { display: grid; gap: 8px; margin: 10px 0; }
 .xq-opts button { text-align: left; padding: 10px 12px; }
-body.xp-quiz #xp-card { width: min(560px, 46vw); font-size: clamp(15px, 0.6vw + 8px, 21px); }
+body.xp-quiz #xp-card { font-size: clamp(15px, 0.6vw + 8px, 21px); }
 body.xp-quiz #xq-body h2 { font-size: 1.5em; }
 body.xp-quiz .xq-opts button { font-size: 1.1em; padding: 14px 16px; }
 .xq-opts button.right { background: var(--btn-good); color: #fff; } .xq-opts button.wrong { background: var(--btn-bad); color: #fff; }
@@ -278,7 +281,10 @@ body.touch #toasts { top: 150px; right: auto; left: 12px; width: 300px; }
 /* ---------------- Menu principal : navigation latérale, fond sombre opaque ----------------
    Pensé pour un grand écran en classe : fond gris-bleu foncé (pas de blanc qui éblouit), texte plus gros. */
 #menu { padding: 0; place-items: stretch; background: var(--menu-bg); font-size: clamp(15px, 0.55vw + 7px, 19px); }
-.menu-shell { display: grid; grid-template-columns: 260px 1fr; width: 100%; height: 100vh; }
+.menu-shell { display: grid; grid-template-columns: 1fr; width: 100%; height: 100vh; padding-left: 260px; }
+/* Barre de navigation partagée : fixe à gauche, visible dans le menu et dans la vue 3D du chariot */
+#side-nav { position: fixed; top: 0; left: 0; bottom: 0; width: 260px; z-index: 32; zoom: var(--ui-scale); height: calc(100vh / var(--ui-scale)); display: none; }
+body.with-nav #side-nav { display: flex; }
 .menu-nav { display: flex; flex-direction: column; gap: 22px; padding: 22px 16px; background: var(--nav-bg); border-right: 1px solid var(--line); overflow: auto; }
 .brand { display: grid; gap: 10px; padding: 0 6px; }
 .brand .logo-pavillon { width: 100%; max-width: 210px; height: auto; display: block; }
@@ -313,7 +319,9 @@ details.fold[open] > summary { border-bottom: 1px solid var(--line); margin-bott
 details.fold li { margin: 6px 0; }
 .theory-head { margin: 0 0 16px; }
 @media (max-width: 800px) {
-  .menu-shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .menu-shell { padding-left: 0; padding-top: 58px; }
+  #side-nav { bottom: auto; right: 0; width: auto; height: 58px; }
+  #explore #xp-help { display: none; }
   .menu-nav { flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
   .brand, .nav-foot { display: none; }
   .tabs { flex-direction: row; }
@@ -436,9 +444,7 @@ body.theme-dark .hud-logo.on-dark { display: inline-block !important; }
 #menu { padding: 0; }
 .menu-shell { height: 100%; }
 .modal { max-height: calc((100vh - 32px) / var(--ui-scale)); }
-#hud > .panel, #toasts, #warn, #demo-cap, #touch, #xp-card, #xp-help { zoom: var(--ui-scale); }
-#xp-side { zoom: var(--ui-scale); bottom: auto; height: calc((100vh - 24px) / var(--ui-scale)); }
-#xp-card { max-height: calc((100vh - 24px) / var(--ui-scale)); }
+#hud > .panel, #toasts, #warn, #demo-cap, #touch, #xp-help { zoom: var(--ui-scale); }
 #proc .proc-panel { max-height: calc((100vh - 32px) / var(--ui-scale)); }
 /* boutons plus faciles à toucher sur un téléviseur interactif */
 body.big-ui button { min-height: 40px; }
@@ -468,3 +474,11 @@ body.pad .kb-only, body.touch .kb-only { display: none; }
 .xp-intro { font-size: 13px; line-height: 1.45; color: var(--text-2); padding: 2px 4px 6px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
 .xp-intro p { margin: 0 0 6px; }
 .xp-intro .note { font-size: 12px; }
+
+/* Barre de navigation affichée hors conduite : fenêtres et tableaux de bord décalés à sa droite */
+body.with-nav .screen:not(#menu) { padding-left: 276px; }
+body.with-nav #hud { left: calc(260px * var(--ui-scale)); }
+@media (max-width: 800px) {
+  body.with-nav .screen:not(#menu) { padding-left: 16px; padding-top: 70px; }
+  body.with-nav #hud { left: 0; top: 58px; }
+}

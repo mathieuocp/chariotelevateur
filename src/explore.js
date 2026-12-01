@@ -122,7 +122,7 @@ export class Explorer {
     this.select(i);
   }
 
-  exit() {
+  exit(tab = null) {
     const app = this.app;
     document.body.classList.remove('xp-quiz');
     this.quiz = null;
@@ -141,7 +141,7 @@ export class Explorer {
     app.mode = 'menu';
     app.resetIdle();
     app.showScreen('#menu');
-    app.selectTab(this.returnTab || 'home');
+    app.selectTab(tab || this.returnTab || 'home');
   }
 
   // Matériaux propres à chaque pièce pendant l'exploration (pour pouvoir rendre
@@ -442,10 +442,12 @@ export class Explorer {
     if (fog && this.savedBg) { fog.near = c.dist + 2.5; fog.far = c.dist + 14; }
     // décale l'image pour centrer la pièce dans la zone libre entre la liste et la fiche
     const W = window.innerWidth, H = window.innerHeight;
-    const side = document.querySelector('#xp-side').getBoundingClientRect();
-    const card = document.querySelector('#xp-card').getBoundingClientRect();
-    if (W > 800 && card.left > side.right) {
-      const cx = (side.right + card.left) / 2;
+    // centre le chariot dans l'espace libre entre la barre de navigation (gauche) et la colonne de droite
+    const nav = document.querySelector('#side-nav');
+    const left = nav && nav.offsetParent !== null && W > 800 ? nav.getBoundingClientRect().right : 0;
+    const right = document.querySelector('#xp-right').getBoundingClientRect().left;
+    if (W > 800 && right > left) {
+      const cx = (left + right) / 2;
       cam.setViewOffset(W, H, W / 2 - cx, 0, W, H);
     } else cam.clearViewOffset();
     cam.updateProjectionMatrix();

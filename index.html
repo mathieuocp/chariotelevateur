@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Simulateur de chariot élévateur</title>
 <meta name="description" content="Simulateur 3D de chariot élévateur pour la formation professionnelle : exercices, règles de sécurité, inspection, quiz et démonstrations de situations dangereuses.">
-<link rel="stylesheet" href="app/style.css?v=1.16.0">
+<link rel="stylesheet" href="app/style.css?v=1.17.0">
 </head>
 <body>
 <div id="app"></div>
@@ -121,29 +121,31 @@
   </div>
 </div>
 
+<!-- ===================== NAVIGATION (menu et vue 3D du chariot) ===================== -->
+<aside id="side-nav" class="menu-nav">
+  <div class="brand">
+    <img class="logo-pavillon" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle">
+    <div class="brand-title">Simulateur de chariot élévateur</div>
+  </div>
+  <nav class="tabs">
+    <button data-tab="home" class="active"><span class="ico">🏠</span>Accueil</button>
+    <button data-tab="theory"><span class="ico">🦺</span><span class="step-n">1</span>Sécurité</button>
+    <button data-tab="discover"><span class="ico">🔍</span><span class="step-n">2</span>Le chariot</button>
+    <button data-tab="demo"><span class="ico">⚠️</span><span class="step-n">3</span>Démonstrations</button>
+    <button data-tab="quiz"><span class="ico">📝</span><span class="step-n">4</span>Quiz</button>
+    <button data-tab="ex"><span class="ico">🚜</span><span class="step-n">5</span>Conduite</button>
+    <button data-tab="help"><span class="ico">⚙️</span>Réglages</button>
+  </nav>
+  <div class="nav-foot">
+    <button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)">⛶ Plein écran</button>
+    <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.png" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup — Québec"></span>
+    <div class="note">Version <span class="app-version"></span></div>
+  </div>
+</aside>
+
 <!-- ===================== MENU ===================== -->
 <div id="menu" class="screen">
   <div class="menu-shell">
-    <aside class="menu-nav">
-      <div class="brand">
-        <img class="logo-pavillon" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle">
-        <div class="brand-title">Simulateur de chariot élévateur</div>
-      </div>
-      <nav class="tabs">
-        <button data-tab="home" class="active"><span class="ico">🏠</span>Accueil</button>
-        <button data-tab="theory"><span class="ico">🦺</span><span class="step-n">1</span>Sécurité</button>
-        <button data-tab="discover"><span class="ico">🔍</span><span class="step-n">2</span>Le chariot</button>
-        <button data-tab="demo"><span class="ico">⚠️</span><span class="step-n">3</span>Démonstrations</button>
-        <button data-tab="quiz"><span class="ico">📝</span><span class="step-n">4</span>Quiz</button>
-        <button data-tab="ex"><span class="ico">🚜</span><span class="step-n">5</span>Conduite</button>
-        <button data-tab="help"><span class="ico">⚙️</span>Réglages</button>
-      </nav>
-      <div class="nav-foot">
-        <button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)">⛶ Plein écran</button>
-        <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.png" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup — Québec"></span>
-        <div class="note">Version <span class="app-version"></span></div>
-      </div>
-    </aside>
     <main class="menu-main">
     <div class="pad-hint">🎮 Manette détectée : croix ou stick = se déplacer · <b>A</b> = valider · <b>B</b> = retour · <b>LB</b> / <b>RB</b> = changer de section</div>
     <section id="tab-home" class="tab active">
@@ -309,22 +311,24 @@
 
 <!-- ===================== DÉCOUVRIR LE CHARIOT (3D) ===================== -->
 <div id="explore" class="hidden">
-  <div id="xp-side" class="panel">
-    <div class="ptitle"><span>2. Le chariot · les pièces</span></div>
-    <div id="xp-list"></div>
-  </div>
-  <div id="xp-card" class="panel">
-    <div id="xq-body"></div>
-    <div class="xp-top xp-learn"><span id="xp-cat"></span><button data-act="xp-back">✕ Retour au menu</button></div>
-    <h2 id="xp-name" class="xp-learn"></h2>
-    <p id="xp-desc" class="xp-learn"></p>
-    <p id="xp-sim" class="xp-learn"></p>
-    <p id="xp-safety" class="xp-learn"></p>
-    <div class="xp-nav xp-learn">
-      <button data-act="xp-prev">◀ Précédente</button>
-      <span id="xp-count"></span>
-      <button data-act="xp-anim" id="xp-anim">▶ Voir en action</button>
-      <button data-act="xp-next" class="primary">Suivante ▶</button>
+  <div id="xp-right">
+    <div id="xp-card" class="panel">
+      <div id="xq-body"></div>
+      <div class="xp-top xp-learn"><span id="xp-cat"></span><button data-act="xp-back">✕ Fermer</button></div>
+      <h2 id="xp-name" class="xp-learn"></h2>
+      <p id="xp-desc" class="xp-learn"></p>
+      <p id="xp-sim" class="xp-learn"></p>
+      <p id="xp-safety" class="xp-learn"></p>
+      <div class="xp-nav xp-learn">
+        <button data-act="xp-prev">◀ Précédente</button>
+        <span id="xp-count"></span>
+        <button data-act="xp-anim" id="xp-anim">▶ Voir en action</button>
+        <button data-act="xp-next" class="primary">Suivante ▶</button>
+      </div>
+    </div>
+    <div id="xp-side" class="panel">
+      <div class="ptitle"><span>2. Le chariot · les pièces</span></div>
+      <div id="xp-list"></div>
     </div>
   </div>
   <div id="xp-label"></div>
@@ -332,6 +336,6 @@
 </div>
 
 <div id="loading">Chargement du simulateur…</div>
-<script src="app/simulateur.js?v=1.16.0"></script>
+<script src="app/simulateur.js?v=1.17.0"></script>
 </body>
 </html>

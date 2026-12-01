@@ -164,7 +164,10 @@ class App {
       cam.lookAt(this.procLook);
       cam.fov = 55;
       // la scène est décalée vers la gauche pour rester visible à côté du panneau
-      const W = innerWidth, H = innerHeight, off = W > 760 ? Math.min(260, W * 0.2) : 0;
+      const W = innerWidth, H = innerHeight;
+      const panel = $('#proc .proc-panel');
+      const right = panel && W > 760 ? panel.getBoundingClientRect().left : W;
+      const off = W > 760 ? W / 2 - (this.navWidth() + right) / 2 : 0;
       if (off) cam.setViewOffset(W, H, off, 0, W, H); else cam.clearViewOffset();
       cam.updateProjectionMatrix();
       fl.driver.visible = false;
@@ -251,6 +254,7 @@ class App {
   loop() {
     requestAnimationFrame(() => this.loop());
     const dt = Math.min(0.05, this.clock.getDelta());
+    if (this.navMode !== this.mode) { this.navMode = this.mode; this.syncNav(); }
     let lookBack = false;
     this.padnav.poll(dt);
     if (this.mode === 'play') {
@@ -283,6 +287,12 @@ class App {
     this.sfx.update({ engineOn: this.fl.engineOn && (this.mode === 'play' || this.mode === 'demo'), v: this.fl.v, lifting: this.fl.lifting, horn: this.fl.horn && (this.mode === 'play' || this.mode === 'demo' || this.mode === 'explore') }, performance.now() / 1000);
     this.updateCamera(dt, lookBack);
     if (this.mode === 'play' || this.mode === 'demo') this.updateHud();
+    if (this.mode !== 'explore' && this.mode !== 'proc') {
+      const nav = this.navWidth();
+      if (nav) this.camera.setViewOffset(innerWidth, innerHeight, -nav / 2, 0, innerWidth, innerHeight);
+      else this.camera.clearViewOffset();
+      this.camera.updateProjectionMatrix();
+    }
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -1118,12 +1128,34 @@ class App {
     if (sel) $(sel).classList.remove('hidden');
     if (sel && sel !== '#pause') $('#hud').classList.add('hidden');
     this.input.enabled = !sel;
+    this.syncNav();
+  }
+
+  // La barre de navigation de gauche est toujours affichée, sauf pendant la conduite
+  // (inspection, consignes, parcours, pause, bilan)
+  syncNav() {
+    const driving = ['inspection', 'brief', 'play', 'pause', 'report'].includes(this.mode);
+    document.body.classList.toggle('with-nav', !driving);
+  }
+
+  navWidth() {
+    if (!document.body.classList.contains('with-nav') || innerWidth <= 800) return 0;
+    return $('#side-nav').getBoundingClientRect().right;
   }
 
 
   selectTab(t) {
     // « Le chariot » ouvre directement le chariot en 3D (liste des pièces à gauche) : pas de page intermédiaire
-    if (t === 'discover') { this.explorer.start('chassis'); return; }
+    if (t === 'discover') {
+      $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+      if (this.mode !== 'explore' || document.body.classList.contains('xp-quiz')) this.explorer.start('chassis');
+      return;
+    }
+    // depuis la vue 3D : on la quitte et on ouvre directement la section choisie
+    if (this.mode === 'explore') { this.explorer.exit(t); return; }
+    if (this.mode === 'demo' || this.mode === 'demo-end') this.quitDemo();
+    else if (this.mode === 'proc') this.closeProcedure();
+    else if (this.mode === 'quiz') { this.mode = 'menu'; this.showScreen('#menu'); }
     this.currentTab = t;
     $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
     $$('.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + t));
