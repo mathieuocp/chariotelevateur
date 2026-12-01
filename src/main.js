@@ -648,7 +648,8 @@ class App {
         ['Précis · Caméra', K('Maj', 'C'), 'ShiftLeft ShiftRight KeyC'],
         ['Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN'],
         ['Pause', K('Échap'), 'Escape'],
-      ].map(([l, k, codes]) => `<div class="crow" data-codes="${codes}"><span>${l}</span><span>${k}</span></div>`).join('');      html += '<div class="ctrl-mouse">🖱️ Souris : cliquez sur la clé, le klaxon, le frein P ; glissez les leviers.</div>';
+      ].map(([l, k, codes]) => `<div class="crow" data-codes="${codes}"><span>${l}</span><span>${k}</span></div>`).join('');
+      html += '<div class="ctrl-mouse">🖱️ Souris : cliquez sur la clé, le klaxon, le frein P ; glissez les leviers.</div>';
     }
     $('#ctrl-body').innerHTML = html;
     $('#ctrl-mode').textContent = pad === 'pupitre' ? 'Pupitre' : pad ? 'Manette' : 'Clavier';

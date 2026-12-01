@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PARTS, PART_CATS, INTRO } from './parts.js';
+import { PARTS, PART_CATS } from './parts.js';
 import { SPEC } from './forklift.js';
 import { clamp, lerp } from './geom.js';
 
@@ -70,7 +70,7 @@ export class Explorer {
   }
 
   buildList() {
-    let html = `<div class="xp-intro"><p>${esc(INTRO[0])}</p><p class="note">Choisissez une pièce ou cliquez dessus : elle est mise en évidence et expliquée.</p></div>`;
+    let html = `<p class="xp-intro">Choisissez une pièce dans la liste ou cliquez dessus sur le chariot.</p>`;
     for (const cat of PART_CATS) {
       html += `<div class="xp-cat">${esc(cat)}</div>`;
       PARTS.forEach((p, i) => { if (p.cat === cat) html += `<button class="xp-item" data-part="${i}">${esc(p.name)}</button>`; });
@@ -277,18 +277,20 @@ export class Explorer {
     this.app.orbit.yaw = fl.h + p.view[0] * deg;
     this.app.orbit.pitch = p.view[1] * deg;
     this.app.orbit.dist = p.view[2];
-    $('#xp-cat').textContent = p.cat;
-    $('#xp-name').textContent = p.name;
-    $('#xp-desc').textContent = p.desc;
-    $('#xp-safety').innerHTML = `<b>⚠ Sécurité :</b> ${esc(p.safety)}`;
     $('#xp-count').textContent = `${this.idx + 1} / ${n}`;
-    const ab = $('#xp-anim');
-    ab.style.visibility = p.anim ? '' : 'hidden';   // place réservée : la mise en page ne bouge pas
-    ab.textContent = '⏸ Arrêter l\'animation';
     $('#xp-label').textContent = p.name;
+    // fiche de la pièce : sous son nom, dans la liste (à quoi elle sert + sécurité, même taille de texte)
+    document.querySelectorAll('.xp-detail').forEach((d) => d.remove());
     document.querySelectorAll('.xp-item').forEach((b) => b.classList.toggle('active', +b.dataset.part === this.idx));
     const act = document.querySelector('.xp-item.active');
-    if (act) act.scrollIntoView({ block: 'nearest' });
+    if (act) {
+      const d = document.createElement('div');
+      d.className = 'xp-detail';
+      d.innerHTML = `<p>${esc(p.desc)}</p><p class="xp-safe"><b>⚠ Sécurité :</b> ${esc(p.safety)}</p>`
+        + (p.anim ? `<button data-act="xp-anim" id="xp-anim">⏸ Arrêter l'animation</button>` : '');
+      act.after(d);
+      requestAnimationFrame(() => { act.scrollIntoView({ block: 'nearest' }); d.scrollIntoView({ block: 'nearest' }); });
+    }
   }
 
   // ------------------------------------------------------------ Activité notée
@@ -357,7 +359,7 @@ export class Explorer {
     this.animOn = !this.animOn;
     if (!this.animOn) this.restPose();
     this.t = 0;
-    $('#xp-anim').textContent = this.animOn ? '⏸ Arrêter l\'animation' : '▶ Revoir l\'animation';
+    if ($('#xp-anim')) $('#xp-anim').textContent = this.animOn ? '⏸ Arrêter l\'animation' : '▶ Revoir l\'animation';
   }
 
   animate(dt) {
@@ -367,7 +369,7 @@ export class Explorer {
     if (t >= (ANIM_DUR[p.anim] || 6)) {
       this.animOn = false;
       this.restPose();
-      $('#xp-anim').textContent = '▶ Revoir l\'animation';
+      if ($('#xp-anim')) $('#xp-anim').textContent = '▶ Revoir l\'animation';
       return;
     }
     const wave = 0.5 - 0.5 * Math.cos(t * 2);

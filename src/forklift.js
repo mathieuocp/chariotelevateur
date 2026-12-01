@@ -337,13 +337,21 @@ export class Forklift {
     horn.rotation.x = Math.PI / 2;
     horn.position.z = 0.022;
     wheel.add(T('klaxon', horn));
-    // Plaque de capacité (visible depuis le siège)
+    // Plaque de capacité : rivetée à plat sur le dessus du tableau de bord (dessus à y = 1,37),
+    // texte lisible depuis le siège ; une mince tôle d'aluminium lui donne de l'épaisseur
+    const plateBack = bx(0.31, 0.004, 0.2, m(0xb8bec5), 0.255, 1.372, -0.12);
+    body.add(T('plaque', plateBack));
     const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.19), new THREE.MeshBasicMaterial({ map: capacityPlateTexture() }));
-    plate.position.set(0.22, 1.385, -0.2);
-    plate.rotation.x = -0.9;
-    plate.rotation.y = Math.PI;
+    plate.position.set(0.255, 1.3765, -0.12);
     plate.rotation.order = 'YXZ';
+    plate.rotation.x = -Math.PI / 2;
+    plate.rotation.y = Math.PI;
     body.add(T('plaque', plate));
+    for (const [rx, rz] of [[-0.14, -0.085], [0.14, -0.085], [-0.14, 0.085], [0.14, 0.085]]) {
+      const rivet = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.003, 8), m(0x8a9099));
+      rivet.position.set(0.255 + rx, 1.3775, -0.12 + rz);
+      body.add(T('plaque', rivet));
+    }
     // Leviers hydrauliques
     this.levers = [];
     // bloc de distribution hydraulique (console à droite du volant, accolée au tableau de bord)
