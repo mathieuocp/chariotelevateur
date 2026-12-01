@@ -502,3 +502,38 @@ body.with-nav #hud { left: calc(260px * var(--ui-scale)); }
 .insp-recap li em { margin-left: auto; font-style: normal; color: var(--muted); font-size: 12px; }
 .insp-recap li.ok span { color: var(--good); } .insp-recap li.ko span { color: var(--bad); }
 .insp-recap li.ko { background: var(--bad-bg); }
+
+/* ---------------- Illustrations de la section Sécurité ---------------- */
+.th-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
+.th-fig { margin: 4px 0 14px; background: #1b222b; border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+.th-svg { display: block; width: 100%; height: auto; }
+@media (max-width: 900px) { .th-body { grid-template-columns: 1fr; } .th-fig { max-width: 340px; } }
+.th-svg .th-draw { stroke-dasharray: 40; animation: th-draw 3s ease-in-out infinite; }
+@keyframes th-draw { 0%, 15% { stroke-dashoffset: 40; } 55%, 100% { stroke-dashoffset: 0; } }
+.th-svg .th-buckle { animation: th-buckle 3s ease-in-out infinite; }
+@keyframes th-buckle { 0%, 20% { transform: translateX(-12px); } 50%, 100% { transform: translateX(0); } }
+.th-svg .th-cg { animation: th-cg 6s ease-in-out infinite; }
+.th-svg .th-cg circle { animation: th-cgc 6s ease-in-out infinite; }
+@keyframes th-cg { 0%, 100% { transform: translate(120px, 72px); } 30% { transform: translate(110px, 84px); } 55%, 70% { transform: translate(152px, 98px); } 85% { transform: translate(126px, 80px); } }
+@keyframes th-cgc { 0%, 45% { fill: #f5b800; } 55%, 72% { fill: #e74c3c; } 82%, 100% { fill: #f5b800; } }
+.th-svg .th-lift { animation: th-lift 6s ease-in-out infinite; }
+.th-svg .th-cgup { animation: th-cgup 6s ease-in-out infinite; }
+@keyframes th-lift { 0%, 12%, 100% { transform: translateY(0); } 50%, 62% { transform: translateY(-46px); } }
+@keyframes th-cgup { 0%, 12%, 100% { transform: translateY(0); } 50%, 62% { transform: translateY(-16px); } }
+.th-svg .th-leveler { transform-box: fill-box; transform-origin: left center; animation: th-lev 5s ease-in-out infinite; }
+@keyframes th-lev { 0%, 15% { transform: rotate(-35deg); } 45%, 100% { transform: rotate(0); } }
+.th-svg .th-blink { animation: th-blink 1.4s ease-in-out infinite; }
+@keyframes th-blink { 50% { opacity: .35; } }
+.th-svg .th-climb { animation: th-climb 6s ease-in-out infinite; }
+@keyframes th-climb { 0%, 10% { transform: translate(0, 0); } 80%, 100% { transform: translate(60px, -19px); } }
+.th-svg .th-swing { animation: th-swing 4s ease-in-out infinite; }
+@keyframes th-swing { 0%, 100% { transform: translateX(0); } 60%, 75% { transform: translateX(16px); } }
+.th-svg .th-wobble { transform-box: fill-box; transform-origin: 50% 100%; animation: th-wobble 2.2s ease-in-out infinite; }
+@keyframes th-wobble { 0%, 100% { transform: rotate(-3.5deg); } 50% { transform: rotate(3.5deg); } }
+.th-svg .th-bubble { animation: th-bubble 2.4s ease-out infinite; }
+.th-svg .th-bubble.b2 { animation-delay: 1.2s; }
+@keyframes th-bubble { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-34px); opacity: 0; } }
+.th-svg .th-horn { animation: th-blink 1s ease-in-out infinite; }
+.th-svg .th-road { animation: th-road 1.2s linear infinite; }
+@keyframes th-road { to { stroke-dashoffset: 24; } }
+@media (prefers-reduced-motion: reduce) { .th-svg * { animation: none !important; } }

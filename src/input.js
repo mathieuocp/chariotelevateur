@@ -46,7 +46,7 @@ export class Input {
   // Un appui (ou une répétition de touche tenue) sur ↑/W (dir = 1) ou ↓/S (dir = −1)
   throttleKey(dir, e) {
     const now = performance.now();
-    if (e.repeat && (this.kbBrakeKey || now - this.kbLastStep < 180)) return;   // touche tenue : un cran toutes les 0,18 s
+    if (e.repeat && (this.kbBrakeKey || now - this.kbLastStep < 110)) return;   // touche tenue : un cran toutes les 0,11 s
     const v = this.vehicle ? this.vehicle().v : 0;
     const moving = Math.abs(v) > 0.15 ? Math.sign(v) : 0;
     if (this.kbThr * dir < 0 || (this.kbThr === 0 && moving && moving !== dir)) {
@@ -54,7 +54,7 @@ export class Input {
       this.kbThr = 0;
       this.kbBrakeKey = e.code;
     } else {
-      this.kbThr = Math.max(-1, Math.min(1, Math.round((this.kbThr + dir * 0.2) * 10) / 10));
+      this.kbThr = Math.max(-1, Math.min(1, Math.round((this.kbThr + dir * 0.1) * 10) / 10));   // crans de 10 %
     }
     this.kbLastStep = now;
   }

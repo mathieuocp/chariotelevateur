@@ -14,6 +14,7 @@ import { VERSION } from './version.js';
 import { PHYS, massProps, forwardTipRatio } from './physics.js';
 import { PupitreUI } from './pupitre-ui.js';
 import { CHECKLIST, QUIZ, THEORY } from './data.js';
+import { THEORY_ILLUS } from './illustrations.js';
 import { localToWorld, clamp, lerp } from './geom.js';
 
 const $ = (s) => document.querySelector(s);
@@ -1324,7 +1325,8 @@ class App {
     $('#demo-list').innerHTML = DEMOS.map((d, i) => `<div class="card"><h3>${d.icon} ${esc(d.title)}</h3><div class="meta">${esc(d.summary)}</div>
       <ul>${d.lesson.slice(0, 2).map((l) => `<li>${esc(l)}</li>`).join('')}</ul><button class="primary" data-demo="${i}">▶ Voir la démonstration</button></div>`).join('');
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => this.startDemo(DEMOS[+b.dataset.demo])));
-    $('#theory').innerHTML = THEORY.map((s) => `<details class="fold"><summary>${esc(s.t)}</summary><ul>${s.p.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></details>`).join('')
+    // chaque rubrique : le texte à gauche, une illustration (animée) à droite
+    $('#theory').innerHTML = THEORY.map((s) => `<details class="fold"><summary>${esc(s.t)}</summary><div class="th-body"><ul>${s.p.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${THEORY_ILLUS[s.t] ? `<figure class="th-fig">${THEORY_ILLUS[s.t]}</figure>` : ''}</div></details>`).join('')
       + `<details class="fold"><summary>Règles surveillées pendant les parcours</summary><table class="rules-table">${Object.values(RULES).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>${r.critical ? '<b class="bad">Échec</b>' : '−' + r.pts}</td></tr>`).join('')}</table></details>`;
     this.buildStabilityCalc();
   }

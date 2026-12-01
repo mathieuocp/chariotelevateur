@@ -1021,7 +1021,8 @@ export class Forklift {
         const vmax = te > 0 ? SPEC.vMaxFwd : SPEC.vMaxRev;
         const Fmax = Math.min(DRIVE.force, DRIVE.power / Math.max(0.5, Math.abs(v0)));   // limité en puissance
         const gov = clamp((vmax - Math.abs(v0)) / 0.2, 0, 1);            // régulateur de vitesse maximale
-        F = Math.sign(te) * Math.abs(te) * Fmax * gov;
+        // reptation (convertisseur de couple) : un petit effort dès qu'on touche l'accélérateur, puis proportionnel
+        F = Math.sign(te) * (0.12 + 0.88 * Math.abs(te)) * Fmax * gov;
       }
     }
     // composante de la gravité le long de la pente (fait rouler le chariot vers le bas)
