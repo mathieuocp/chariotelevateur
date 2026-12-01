@@ -220,27 +220,62 @@
       <input type="file" id="file-poste" accept=".json,application/json" hidden>
     </section>
     <section id="tab-about" class="tab active">
-      <div class="about">
-        <div class="name-box" id="name-box">
-          <div>
-            <b>✏️ Élève : inscris ton nom avant de commencer</b> si tu veux transmettre une preuve de tes résultats à ton enseignant.
-            Tape ton prénom et ton nom dans le champ « Nom de l'élève » du menu. Sans nom, tu peux utiliser le simulateur, mais tes résultats ne pourront pas être exportés dans ton dossier de suivi ni remis à ton enseignant.
-            <div id="name-status" class="name-status"></div>
+      <div class="home">
+        <div class="slides" id="slides">
+          <div class="slide active">
+            <img src="assets/accueil-1.jpg" alt="Chariot élévateur transportant une palette dans l'entrepôt virtuel">
+            <div class="slide-text">
+              <h2>Apprendre à conduire un chariot élévateur, sans risque</h2>
+              <p>Un entrepôt virtuel pour se familiariser avec le chariot à contrepoids, les règles de sécurité et les manœuvres de base. Ici, une erreur ne blesse personne : on la comprend et on recommence.</p>
+              <div class="slide-actions"><button class="primary big" data-act="slide-next">Voir comment ça marche ▶</button></div>
+            </div>
           </div>
-          <button class="primary" data-act="focus-name">Inscrire mon nom</button>
+          <div class="slide">
+            <img src="assets/accueil-2.jpg" alt="Exploration des pièces du chariot en 3D">
+            <div class="slide-text">
+              <div class="slide-kicker">Étape 1</div>
+              <h2>Découvrir le chariot</h2>
+              <p>Explore chaque pièce en 3D : mât, fourches, vérins, protège-conducteur… Une fiche explique son rôle et la règle de sécurité qui s'y rattache. Puis teste-toi avec l'activité « Identifier les pièces ».</p>
+              <div class="slide-actions"><button class="primary big" data-act="goto-tab" data-tab="discover">🔍 Découvrir le chariot</button></div>
+            </div>
+          </div>
+          <div class="slide">
+            <img src="assets/accueil-3.jpg" alt="Démonstration : chariot renversé en virage">
+            <div class="slide-text">
+              <div class="slide-kicker">Étape 2</div>
+              <h2>Comprendre les dangers</h2>
+              <p>Six accidents types (renversement, piéton heurté, surcharge, remorque qui part du quai…), montrés puis repris au ralenti, suivis de la bonne pratique. À regarder et à discuter en groupe.</p>
+              <div class="slide-actions"><button class="primary big" data-act="goto-tab" data-tab="demo">⚠️ Voir les démonstrations</button></div>
+            </div>
+          </div>
+          <div class="slide">
+            <img src="assets/accueil-4.jpg" alt="Gerbage d'une palette dans le palettier">
+            <div class="slide-text">
+              <div class="slide-kicker">Étape 3</div>
+              <h2>S'exercer et réviser</h2>
+              <p>Inspection avant utilisation, puis des exercices notés sur 100 : circulation, manutention, gerbage, camion, quai, pente… Chaque erreur est expliquée dans un rapport. La théorie et le quiz permettent de réviser.</p>
+              <div class="slide-actions"><button class="primary big" data-act="goto-tab" data-tab="ex">🚜 Exercices pratiques</button><button class="big" data-act="goto-tab" data-tab="theory">📘 Théorie et quiz</button></div>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="slide-art">📊</div>
+            <div class="slide-text">
+              <div class="slide-kicker">Étape 4</div>
+              <h2>Suivre sa progression</h2>
+              <p>Avec ton nom inscrit, tes résultats sont enregistrés : tu vois ce qui est réussi et ce qui reste à reprendre, et ton enseignant suit la progression de toute la classe.</p>
+              <div class="slide-actions"><button class="primary big" data-act="goto-tab" data-tab="hist">📊 Mes résultats et suivi</button><button class="big" data-act="welcome">👤 Inscrire mon nom</button></div>
+            </div>
+          </div>
         </div>
-        <h2>À quoi sert ce simulateur ?</h2>
-        <p>C'est un outil d'apprentissage pour les cours de conduite de chariot élévateur en centre de formation professionnelle. Il permet de se familiariser avec le chariot, les règles de sécurité et les manœuvres de base <b>sans risque</b>, avant et pendant la pratique sur un vrai chariot.</p>
-        <p class="warn-box">⚠ Il ne remplace pas la formation théorique et la pratique supervisée exigées par l'article 256.3 du RSST, ni l'évaluation de l'instructeur. Contenu inspiré du RSST (art. 256 à 256.3), de la norme CSA B335 et des publications de la CNESST, à valider avec la politique de votre établissement.</p>
-        <h2>Que peut-on y faire ?</h2>
-        <ul>
-          <li><b>Découvrir le chariot</b> : nomenclature des pièces et exploration 3D, pour les débutants, et <b>activité notée « Identifier les pièces »</b> (10 questions).</li>
-          <li><b>Démonstrations de dangers</b> : 6 accidents types (dont la remorque qui part du quai), montrés au ralenti, puis la bonne pratique.</li>
-          <li><b>Théorie et quiz</b> : notions clés et quiz de 10 questions.</li>
-          <li><b>Exercices pratiques</b> : 10 exercices notés sur 100 (inspection avant utilisation, circulation, slalom, manutention, gerbage, camion, capacité ; en option : quai de chargement et remorque, pente et rampe, charges longues et instables ; pratique libre avec choix de la situation), avec rapport imprimable.</li>
-          <li><b>Procédures guidées</b> (optionnelles) : changement de la bouteille de propane, recharge de batterie, levage de personnes avec plateforme de travail, utilisation d'un accessoire ; devant les postes 3D de l'entrepôt.</li>
-          <li><b>Suivi des résultats</b> : dossier de l'élève à exporter et réimporter, rapports et exports pour l'enseignant.</li>
-        </ul>
+        <div class="slide-nav">
+          <button data-act="slide-prev" aria-label="Écran précédent">◀</button>
+          <span id="slide-dots"></span>
+          <button data-act="slide-next" aria-label="Écran suivant">▶</button>
+        </div>
+        <p class="home-warn">⚠ Outil d'apprentissage complémentaire : il ne remplace ni la formation théorique et pratique supervisée exigée par l'article 256.3 du RSST, ni l'évaluation de l'instructeur.</p>
+        <details class="home-more">
+          <summary>Guide complet : parcours conseillé, pour l'enseignant, configuration</summary>
+          <div class="about">
         <h2>Parcours conseillé pour l'élève</h2>
         <ol>
           <li>Inscrire son nom en haut du menu (ou reprendre son dossier dans « Mes résultats et suivi »).</li>
@@ -258,6 +293,8 @@
         <h2>Configuration requise</h2>
         <p>Navigateur récent (Chrome, Edge ou Firefox) avec WebGL. Clavier, manette ou écran tactile. Fonctionne en ligne (GitHub Pages) ou hors ligne en ouvrant <code>index.html</code>.</p>
         <p class="note">Version <span class="app-version"></span> · Code source : github.com/mathieuocp/simulateur-chariot-elevateur</p>
+          </div>
+        </details>
       </div>
     </section>
     <section id="tab-help" class="tab">
@@ -313,6 +350,25 @@
 </div>
 
 <!-- ===================== MODALES ===================== -->
+<div id="welcome" class="screen hidden">
+  <div class="modal welcome">
+    <h2>👋 Bienvenue ! Qui es-tu ?</h2>
+    <p class="welcome-lead">Inscris ton prénom et ton nom pour <b>enregistrer ta progression</b>.</p>
+    <ul class="welcome-why">
+      <li><span>📊</span><div>Tes résultats (exercices, quiz, démonstrations vues) sont <b>gardés à ton nom</b> sur ce poste.</div></li>
+      <li><span>👩‍🏫</span><div>Ton enseignant <b>voit ta progression</b> et peut imprimer ton rapport.</div></li>
+      <li><span>💾</span><div>Tu peux <b>exporter ton dossier</b> et le reprendre à la prochaine séance, sur n'importe quel poste.</div></li>
+    </ul>
+    <div id="welcome-prev" class="welcome-prev hidden"></div>
+    <input id="welcome-name" type="text" placeholder="Prénom Nom" maxlength="60" autocomplete="off" aria-label="Prénom et nom">
+    <div class="modal-actions">
+      <button data-act="welcome-skip">Continuer sans nom</button>
+      <button class="primary" data-act="welcome-ok">Enregistrer ma progression ▶</button>
+    </div>
+    <p class="note"><kbd>Entrée</kbd> : enregistre ton nom, ou continue sans nom si le champ est vide. Sans nom, tu peux tout essayer, mais tes résultats ne seront rattachés à personne et ne pourront pas être remis à ton enseignant.</p>
+  </div>
+</div>
+
 <div id="inspection" class="screen hidden">
   <div class="modal wide">
     <div class="who-box"></div>

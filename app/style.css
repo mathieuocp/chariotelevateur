@@ -289,7 +289,7 @@ body.touch #toasts { top: 150px; right: auto; left: 12px; width: 300px; }
 /* ---------------- Écrans ---------------- */
 .screen { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: var(--screen-dim); overflow: auto; }
 #menu { background: linear-gradient(90deg, var(--screen-dim), transparent 85%); }
-.menu-card { width: min(1100px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px 26px; box-shadow: 0 20px 60px var(--shadow); user-select: text; }
+.menu-card { width: min(1100px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 16px; padding: 22px 26px; box-shadow: 0 20px 60px var(--shadow); user-select: text; }
 .menu-card header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 h1 { margin: 0; font-size: 28px; }
 /* Logos du centre de formation et du centre de services scolaire */
@@ -504,3 +504,44 @@ body.big-ui .card button, body.big-ui .modal-actions button { padding: 10px 18px
 .who-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   background: var(--info-bg); border: 1px solid var(--info-line); border-radius: 8px; padding: 6px 10px; margin: 0 0 10px; font-size: 14px; }
 .who-box:empty { display: none; }
+
+/* ---------------- Accueil : présentation en écrans successifs ---------------- */
+.home { max-width: 1280px; margin: 0 auto; }
+.slides { position: relative; }
+.slide { display: none; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.slide.active { display: grid; animation: slidein .35s ease; }
+@keyframes slidein { from { opacity: 0; transform: translateX(24px); } }
+.slide img, .slide-art { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 10px 30px var(--shadow); background: var(--surface); }
+.slide-art { display: grid; place-items: center; font-size: 140px; background: linear-gradient(135deg, var(--info-bg), var(--warn-bg)); }
+.slide-text h2 { font-size: 30px; line-height: 1.15; margin: 4px 0 14px; }
+.slide-text p { font-size: 18px; line-height: 1.55; color: var(--text-2); margin: 0 0 22px; }
+.slide-kicker { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-ink); }
+.slide-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.slide-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 22px 0 8px; }
+.slide-nav > button { width: 48px; height: 48px; border-radius: 50%; font-size: 18px; padding: 0; }
+#slide-dots { display: flex; gap: 10px; }
+#slide-dots .dot { width: 14px; height: 14px; min-height: 0; padding: 0; border-radius: 50%; background: var(--surface-3); border: none; }
+#slide-dots .dot.on { background: var(--accent); width: 34px; border-radius: 7px; }
+.home-warn { text-align: center; font-size: 13px; color: var(--muted); margin: 14px auto 10px; max-width: 900px; }
+.home-more { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+.home-more summary { cursor: pointer; color: var(--muted); font-size: 14px; text-align: center; }
+.home-more .about { margin-top: 12px; }
+@media (max-width: 900px) { .slide.active { grid-template-columns: 1fr; } .slide-text h2 { font-size: 24px; } .slide-text p { font-size: 16px; } }
+
+/* ---------------- Fenêtre d'accueil « Qui es-tu ? » ---------------- */
+#welcome { z-index: 35; background: rgba(20, 30, 40, .45); }
+.modal.welcome { width: min(620px, 100%); padding: 28px 32px; }
+.welcome h2 { font-size: 28px; margin: 0 0 6px; }
+.welcome-lead { font-size: 18px; margin: 0 0 14px; }
+.welcome-why { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
+.welcome-why li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.welcome-why li > span { font-size: 22px; line-height: 1; }
+.welcome-prev { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 14px; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+#welcome-name { width: 100%; font-size: 22px; padding: 12px 14px; border-radius: 10px; border: 2px solid var(--accent); }
+.welcome .modal-actions { margin-top: 14px; }
+.welcome .modal-actions button { font-size: 16px; padding: 11px 18px; }
+@media (min-width: 1100px) {
+  #tab-about.active { display: flex; flex-direction: column; }
+  .home { max-width: 1500px; width: 100%; margin: auto; }   /* centré, sans couper le haut quand le guide est ouvert */
+  .slide { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 40px; }
+}
