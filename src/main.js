@@ -382,70 +382,125 @@ class App {
   prepareExercise(ex) {
     this.ex = ex;
     if (this.settings.inspection) this.showInspection();
-    else this.showBrief();
+    else { this.insp = null; this.showBrief(); }
   }
 
+  // Inspection avant utilisation, en pages : importance → tour visuel → essais au poste → résultat
   showInspection() {
     this.mode = 'inspection';
     this.showScreen('#inspection');
     const defect = Math.random() < 0.55 ? CHECKLIST[Math.floor(Math.random() * CHECKLIST.length)].id : null;
-    this.insp = { defect, answers: {} };
-    let html = '', cat = '';
-    for (const it of CHECKLIST) {
-      if (it.cat !== cat) { cat = it.cat; html += `<div class="insp-cat">${esc(cat)}</div>`; }
-      html += `<div class="insp-row" data-id="${it.id}"><div><b>${esc(it.label)}</b><div class="obs">Observation : ${esc(it.id === defect ? it.bad : it.ok)}</div></div>
-        <div class="choice"><button data-v="ok">✔ Conforme</button><button data-v="bad">✖ Non conforme</button></div></div>`;
+    const cats = [...new Set(CHECKLIST.map((c) => c.cat))];
+    this.insp = { defect, answers: {}, page: 0, cats, done: false, penalties: [] };
+    this.renderInspection();
+  }
+
+  inspPages() { return ['Pourquoi inspecter ?', ...this.insp.cats, 'Résultat']; }
+
+  renderInspection() {
+    const I = this.insp, pages = this.inspPages(), last = pages.length - 1;
+    $('#insp-steps').innerHTML = pages.map((t, k) => `<li class="${k === I.page ? 'on' : k < I.page ? 'done' : ''}"><span>${k + 1}</span>${esc(t)}</li>`).join('');
+    const r = $('#insp-result');
+    r.classList.add('hidden');
+    let html = '';
+    if (I.page === 0) {
+      html = `<div class="insp-why">
+        <p class="insp-lead">Avant chaque quart de travail, le cariste <b>inspecte le chariot avant de l'utiliser</b>. C'est la première étape de toute utilisation, prévue par la norme CSA B335-15.</p>
+        <ul>
+          <li><b>Un chariot défectueux peut causer un accident grave</b> : freins qui ne retiennent pas, fourche fissurée qui casse sous la charge, fuite hydraulique, chaînes usées.</li>
+          <li><b>Un point non conforme ?</b> Le chariot est <b>retiré du service</b>, étiqueté « HORS SERVICE » et la défectuosité est signalée au superviseur. On ne l'utilise pas tant qu'il n'est pas réparé.</li>
+          <li><b>Comment faire ?</b> D'abord le <b>tour visuel</b> du chariot, moteur arrêté, puis les <b>essais au poste de conduite</b>. Pour chaque point, lisez l'observation et indiquez s'il est conforme ou non conforme.</li>
+        </ul>
+        <p class="note">Dans ce simulateur, une défectuosité est parfois cachée parmi les points : une défectuosité manquée ou un point conforme signalé à tort coûte des points.</p>
+      </div>`;
+    } else if (I.page < last) {
+      const cat = I.cats[I.page - 1];
+      html = `<p class="insp-lead">${I.page === 1 ? 'Faites le tour du chariot, moteur arrêté.' : 'Assis au poste de conduite, ceinture bouclée, essayez chaque commande.'} Pour chaque point, indiquez s'il est <b>conforme</b> ou <b>non conforme</b> selon l'observation décrite.</p>`;
+      for (const it of CHECKLIST.filter((c) => c.cat === cat)) {
+        const a = I.answers[it.id];
+        html += `<div class="insp-row" data-id="${it.id}"><div><b>${esc(it.label)}</b><div class="obs">Observation : ${esc(it.id === I.defect ? it.bad : it.ok)}</div></div>
+          <div class="choice"><button data-v="ok" class="${a === 'ok' ? 'sel-ok' : ''}">✔ Conforme</button><button data-v="bad" class="${a === 'bad' ? 'sel-bad' : ''}">✖ Non conforme</button></div></div>`;
+      }
+    } else {
+      html = this.inspResultHtml();
     }
     $('#insp-list').innerHTML = html;
-    $('#insp-result').classList.add('hidden');
-    $('#insp-submit').textContent = 'Valider l\'inspection';
-    $('#insp-submit').disabled = false;
-    this.insp.done = false;
     $$('#insp-list .insp-row').forEach((row) => {
       row.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-        if (this.insp.done) return;
-        this.insp.answers[row.dataset.id] = b.dataset.v;
+        if (I.done) return;
+        I.answers[row.dataset.id] = b.dataset.v;
         row.querySelectorAll('button').forEach((x) => x.classList.remove('sel-ok', 'sel-bad'));
         b.classList.add(b.dataset.v === 'ok' ? 'sel-ok' : 'sel-bad');
       }));
     });
+    $('#insp-submit').textContent = I.page === 0 ? 'Commencer l\'inspection ▶' : I.page === last ? 'Continuer vers l\'exercice ▶' : I.page === last - 1 ? 'Voir le résultat ▶' : 'Suivant ▶';
+    $('#insp-cancel').textContent = I.page === 0 || I.page === last ? 'Menu' : '◀ Retour';
+    const list = $('#insp-list');
+    if (list) list.scrollTop = 0;
   }
 
+  // Bouton principal : page suivante (si tous les points de la page sont vérifiés), puis résultat, puis consignes
   submitInspection() {
-    const I = this.insp;
-    if (I.done) { this.showBrief(); return; }
-    const missing = CHECKLIST.filter((c) => !I.answers[c.id]);
-    if (missing.length) {
-      const r = $('#insp-result');
-      r.classList.remove('hidden');
-      r.innerHTML = `<b class="bad">Inspection incomplète :</b> ${missing.length} point(s) non vérifié(s).`;
-      return;
+    const I = this.insp, last = this.inspPages().length - 1;
+    if (I.page === last) { this.showBrief(); return; }
+    if (I.page > 0) {
+      const cat = I.cats[I.page - 1];
+      const missing = CHECKLIST.filter((c) => c.cat === cat && !I.answers[c.id]);
+      if (missing.length) {
+        const r = $('#insp-result');
+        r.classList.remove('hidden');
+        r.innerHTML = `<b class="bad">Vérification incomplète :</b> ${missing.length} point(s) à vérifier sur cette page.`;
+        return;
+      }
     }
+    I.page++;
+    if (I.page === last) this.gradeInspection();
+    this.renderInspection();
+  }
+
+  backInspection() {
+    const I = this.insp;
+    if (!I || I.page === 0 || I.page === this.inspPages().length - 1) { this.mode = 'menu'; this.showScreen('#menu'); return; }
+    I.page--;
+    this.renderInspection();
+  }
+
+  gradeInspection() {
+    const I = this.insp;
     I.done = true;
     I.penalties = [];
-    let msg = '';
     for (const c of CHECKLIST) {
-      const row = $(`.insp-row[data-id="${c.id}"]`);
-      const isBad = c.id === I.defect;
-      const said = I.answers[c.id];
-      if (isBad && said === 'ok') { row.classList.add('wrong'); I.penalties.push({ code: 'inspection_missed', detail: c.label }); }
-      else if (!isBad && said === 'bad') { row.classList.add('wrong'); I.penalties.push({ code: 'inspection_false', detail: c.label }); }
-      else if (isBad) row.classList.add('right');
+      const isBad = c.id === I.defect, said = I.answers[c.id];
+      if (isBad && said === 'ok') I.penalties.push({ code: 'inspection_missed', detail: c.label });
+      else if (!isBad && said === 'bad') I.penalties.push({ code: 'inspection_false', detail: c.label });
     }
+  }
+
+  inspResultHtml() {
+    const I = this.insp;
     const def = CHECKLIST.find((c) => c.id === I.defect);
+    let msg;
     if (def && I.answers[def.id] === 'bad') {
-      msg = `<b class="good">✔ Bonne détection :</b> « ${esc(def.bad)} »<br>Le chariot est <b>retiré du service</b>, étiqueté « HORS SERVICE » et la défectuosité est signalée au superviseur. Un autre chariot, conforme, vous est attribué pour l'exercice.`;
+      msg = `<div class="insp-verdict good"><b>✔ Bonne détection :</b> « ${esc(def.bad)} »<br>Le chariot est <b>retiré du service</b>, étiqueté « HORS SERVICE » et la défectuosité est signalée au superviseur. Un autre chariot, conforme, vous est attribué pour l'exercice.</div>`;
     } else if (def) {
-      msg = `<b class="bad">✖ Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Ce chariot n'aurait pas dû être utilisé. Pénalité de ${RULES.inspection_missed.pts} points. Pour l'exercice, un chariot conforme vous est attribué.`;
+      msg = `<div class="insp-verdict bad"><b>✖ Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Ce chariot n'aurait pas dû être utilisé. Pénalité de ${RULES.inspection_missed.pts} points. Pour l'exercice, un chariot conforme vous est attribué.</div>`;
     } else {
-      msg = '<b class="good">✔ Aucune défectuosité ce jour.</b> Le chariot peut être utilisé.';
+      msg = '<div class="insp-verdict good"><b>✔ Aucune défectuosité ce jour.</b> Le chariot peut être utilisé.</div>';
     }
     const fp = I.penalties.filter((p) => p.code === 'inspection_false').length;
-    if (fp) msg += `<br><span class="note">${fp} élément(s) conforme(s) signalé(s) à tort (−${fp * RULES.inspection_false.pts}).</span>`;
-    const r = $('#insp-result');
-    r.classList.remove('hidden');
-    r.innerHTML = msg;
-    $('#insp-submit').textContent = 'Continuer ▶';
+    if (fp) msg += `<p class="note">${fp} élément(s) conforme(s) signalé(s) à tort (−${fp * RULES.inspection_false.pts}).</p>`;
+    // récapitulatif : chaque point, la réponse donnée et si elle était juste
+    let recap = '';
+    for (const cat of I.cats) {
+      recap += `<div class="insp-cat">${esc(cat)}</div><ul class="insp-recap">`;
+      for (const c of CHECKLIST.filter((x) => x.cat === cat)) {
+        const isBad = c.id === I.defect, said = I.answers[c.id];
+        const right = (isBad && said === 'bad') || (!isBad && said === 'ok');
+        recap += `<li class="${right ? 'ok' : 'ko'}"><span>${right ? '✔' : '✖'}</span>${esc(c.label)}<em>${said === 'bad' ? 'non conforme' : 'conforme'}${isBad ? ' — défectuosité' : ''}</em></li>`;
+      }
+      recap += '</ul>';
+    }
+    return msg + recap;
   }
 
   showBrief() {
@@ -1197,7 +1252,7 @@ class App {
       }
     });
     $('#insp-submit').addEventListener('click', () => this.submitInspection());
-    $('#insp-cancel').addEventListener('click', () => { this.mode = 'menu'; this.showScreen('#menu'); });
+    $('#insp-cancel').addEventListener('click', () => this.backInspection());
     $('#brief-go').addEventListener('click', () => this.startExercise());
     $('#brief-back').addEventListener('click', () => { this.mode = 'menu'; this.showScreen('#menu'); });
     $('#opt-inspection').addEventListener('change', (e) => { this.settings.inspection = e.target.checked; this.saveSettings(); });
