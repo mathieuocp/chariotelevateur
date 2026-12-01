@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.18.1**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.19.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Contenu
 
@@ -163,6 +163,7 @@ Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js
 
 ## Historique des versions
 
+- **1.19.0** : physique d'accélération et de ralentissement par bilan des forces sur la masse réelle (chariot 3 900 kg + charge) : effort de traction de 5 200 N limité en puissance (14 kW), réponse progressive du moteur, régulateur à 12 km/h, résistance au roulement et frein moteur en roue libre, effort de freinage fixe (la charge allonge la distance d'arrêt), gravité dans la pente ; repères mesurés : 0 → 10 km/h en 3,5 s, roue libre depuis 12 km/h ≈ 11 m, freinage à fond à vide ≈ 1,2 m ; crans du clavier ≈ 2, 7, 11 et 12 km/h ; démonstrations vérifiées (mêmes accidents).
 - **1.18.1** : vue 3D du chariot : fiche de la pièce mise en évidence (bordure jaune, fond plus clair, texte plus gros), entière et sans chevauchement (la liste des pièces défile dessous) ; bouton « Fermer » retiré (la barre de navigation suffit, Échap fonctionne toujours).
 - **1.18.0** : inspection avant utilisation en pages avec indicateur d'étapes : 1. Pourquoi inspecter ? (importance de la vérification, chariot défectueux retiré du service), 2. Tour visuel, 3. Essais au poste de conduite, 4. Résultat avec récapitulatif de chaque point ; « Suivant » exige toutes les réponses de la page ; correction : une inspection précédente ne pénalise plus un exercice lancé avec l'inspection désactivée.
 - **1.17.0** : barre de navigation de gauche toujours affichée, sauf pendant la conduite (inspection, consignes, parcours, pause, bilan) ; dans la vue 3D du chariot, fiche et liste des pièces dans une colonne à droite ; cliquer une section quitte proprement la vue 3D, la démonstration, le quiz ou la procédure en cours ; scène 3D centrée dans l'espace libre.

@@ -65,6 +65,19 @@ export const SPEC = {
   emptyMass: 3900,
 };
 
+// Motorisation et freins (bilan des forces sur la masse réelle : chariot + charge)
+export const DRIVE = {
+  force: 5200,      // N  : effort de traction maximal (départ arrêté)
+  power: 14000,     // W  : puissance disponible à la roue (l'effort diminue quand la vitesse augmente)
+  roll: 0.015,      //    : coefficient de résistance au roulement (pneus pleins sur béton)
+  drag: 700,        // N/(m/s) : frein moteur / convertisseur quand on relâche l'accélérateur
+  brake: 17000,     // N  : effort de freinage maximal (pédale à fond) — plus la charge est lourde, plus on freine long
+  park: 24000,      // N  : frein de stationnement
+  plug: 9000,       // N  : freinage par inversion du sens de marche
+  tauUp: 0.4,       // s  : réponse du moteur quand on accélère
+  tauDown: 0.18,    // s  : réponse quand on relâche
+};
+
 // Hauteur de l'origine de la palette (dessous des longerons) par rapport au dessous des fourches :
 // le plancher de la palette (POCKET_TOP) repose sur le dessus des fourches, avec 2 mm de jeu visuel.
 const LOAD_Y = SPEC.forkThick - PALLET.POCKET_TOP + 0.002;
@@ -108,7 +121,7 @@ export class Forklift {
 
   reset(pose) {
     this.x = pose.x; this.z = pose.z; this.h = pose.h;
-    this.v = 0; this.steer = 0; this.yawRate = 0;
+    this.v = 0; this.steer = 0; this.yawRate = 0; this.thrEff = 0;
     this.forkY = 0; this.tilt = 0; this.liftVel = 0; this.liftHold = 0;
     this.engineOn = false; this.belt = false; this.parkBrake = true;
     this.carried = null; this.carriedLocal = null;
@@ -992,20 +1005,37 @@ export class Forklift {
     } else if (!this.engineOn && Math.abs(input.throttle) > 0.1) {
       if (this.time - this.blockedMsgT > 3) { this.emit('hint', { text: 'Moteur arrêté : démarrez-le (E).' }); this.blockedMsgT = this.time; }
     }
+    // Bilan des forces longitudinales : a = (traction − résistances) / masse, + gravité dans la pente
     const loadMass = this.carried ? this.carried.mass : 0;
-    const accel = SPEC.accel * (1 - 0.35 * loadMass / 2000);
-    let a = 0;
-    if (throttle > 0.02) a = this.v < -0.05 ? SPEC.brake * throttle : accel * throttle;
-    else if (throttle < -0.02) a = this.v > 0.05 ? -SPEC.brake * -throttle : accel * throttle;
-    else a = -Math.sign(this.v) * Math.min(Math.abs(this.v) / dt, Math.abs(this.slope || 0) > 0.02 ? 0.2 : SPEC.coast); // en pente, le chariot roule
+    const M = SPEC.emptyMass + loadMass;
+    // le moteur ne répond pas instantanément : l'effort suit l'accélérateur avec un petit délai
+    const tau = Math.abs(throttle) > Math.abs(this.thrEff || 0) ? DRIVE.tauUp : DRIVE.tauDown;
+    this.thrEff = (this.thrEff || 0) + (throttle - (this.thrEff || 0)) * (1 - Math.exp(-dt / tau));
+    if (!this.engineOn || this.parkBrake) this.thrEff = 0;
+    const te = this.thrEff, v0 = this.v;
+    let F = 0;
+    if (Math.abs(te) > 0.02) {
+      if (v0 * te < 0 && Math.abs(v0) > 0.05) {
+        F = Math.sign(te) * DRIVE.plug * Math.abs(te);                   // inversion du sens : freine
+      } else {
+        const vmax = te > 0 ? SPEC.vMaxFwd : SPEC.vMaxRev;
+        const Fmax = Math.min(DRIVE.force, DRIVE.power / Math.max(0.5, Math.abs(v0)));   // limité en puissance
+        const gov = clamp((vmax - Math.abs(v0)) / 0.2, 0, 1);            // régulateur de vitesse maximale
+        F = Math.sign(te) * Math.abs(te) * Fmax * gov;
+      }
+    }
     // composante de la gravité le long de la pente (fait rouler le chariot vers le bas)
     const gSlope = -PHYS.g * Math.sin(this.slope || 0) * 0.85;
-    if (Math.abs(throttle) < 0.02 && !(input.brake > 0) && !this.parkBrake) a += gSlope;
-    else if (Math.abs(throttle) >= 0.02) a += gSlope;
+    let a = F / M + gSlope;
+    // résistances (roulement + frein moteur) : elles s'opposent au mouvement sans jamais l'inverser
+    const aRes = (DRIVE.roll * M * PHYS.g + DRIVE.drag * Math.abs(v0)) / M;
+    if (Math.abs(v0) > 0.01) a -= Math.sign(v0) * Math.min(aRes, Math.abs(v0) / dt + Math.abs(a));
+    else if (Math.abs(a) <= DRIVE.roll * PHYS.g) a = -v0 / dt;              // à l'arrêt : le roulement retient
+    else a -= Math.sign(a) * DRIVE.roll * PHYS.g;
     if (input.brake > 0 || this.parkBrake) {
-      const b = (this.parkBrake ? 6 : SPEC.brake * input.brake);
-      a = -Math.sign(this.v) * Math.min(Math.abs(this.v) / dt, b);
-      if (Math.abs(this.v) < 0.02) a = 0;   // le frein retient le chariot immobile dans la pente
+      const ab = (this.parkBrake ? DRIVE.park : DRIVE.brake * input.brake) / M;
+      a = -Math.sign(v0) * Math.min(Math.abs(v0) / dt, ab);
+      if (Math.abs(v0) < 0.02) a = 0;   // le frein retient le chariot immobile dans la pente
     }
     const prevV = this.v;
     this.v = clamp(this.v + a * dt, -SPEC.vMaxRev, SPEC.vMaxFwd);
