@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Simulateur de chariot élévateur</title>
 <meta name="description" content="Simulateur 3D de chariot élévateur pour la formation professionnelle : exercices, règles de sécurité, inspection, quiz et démonstrations de situations dangereuses.">
-<link rel="stylesheet" href="app/style.css?v=1.23.0">
+<link rel="stylesheet" href="app/style.css?v=1.24.0">
 </head>
 <body>
 <div id="app"></div>
@@ -65,7 +65,8 @@
       <div><small>Inclinaison</small><b id="g-tilt">0°</b></div>
       <div><small>Charge</small><b id="g-load">—</b></div>
     </div>
-    <div class="stab"><small>Stabilité <span id="g-stab-txt" title="Latéral : accélération centrifuge actuelle (v²/R) / limite de renversement (g × distance au triangle de stabilité ÷ hauteur du centre de gravité). Avant : moment de basculement vers l'avant en % du moment du contrepoids (100 % = les roues arrière décollent)."></span></small><div class="stab-bar"><div id="g-stab"></div></div></div>
+    <div class="stab"><small>Stabilité <span id="g-stab-txt" title="Latéral : accélération centrifuge actuelle (v²/R) / limite de renversement (g × distance au triangle de stabilité ÷ hauteur du centre de gravité). Avant : moment de basculement vers l'avant en % du moment du contrepoids (100 % = les roues arrière décollent)."></span></small><div class="stab-bar"><div id="g-stab"></div></div>
+      <canvas id="cg-view" width="480" height="176" title="Équilibre : à gauche, vue de côté (centre de gravité de chaque pièce et centre de gravité combiné par rapport à l'essieu avant) ; à droite, vue de dessus (triangle de stabilité)."></canvas></div>
     <div class="forkbar" title="Hauteur des fourches"><span class="fb-label">Haut.<br>fourches</span><div id="g-forkbar"></div><span class="mark m15" style="bottom:33.3%">1,5</span><span class="mark" style="bottom:66.6%">3,0</span></div>
   </div>
 
@@ -336,6 +337,6 @@
 </div>
 
 <div id="loading">Chargement du simulateur…</div>
-<script src="app/simulateur.js?v=1.23.0"></script>
+<script src="app/simulateur.js?v=1.24.0"></script>
 </body>
 </html>

@@ -17,8 +17,16 @@ import * as THREE from 'three';
 
 export const PHYS = {
   g: 9.81,
-  truck: { m: 3600, h: 0.70, z: -0.85 },
-  carriage: { m: 300, dh: 0.40, z: 0.5 },
+  // Bilan des masses d'un chariot de 2 t (valeurs typiques, à valider) — repère du chariot :
+  // x = gauche du cariste, h = hauteur, z = avant ; origine au centre de l'essieu avant, au sol.
+  chassis: { m: 1830, h: 0.62, z: -0.40 },        // châssis, moteur, roues, protège-conducteur
+  counterweight: { m: 1300, h: 0.84, z: -1.85 },  // contrepoids en fonte, à l'arrière
+  driver: { m: 80, h: 1.20, z: -0.95 },           // cariste assis
+  mastPivot: { h: 0.22, z: 0.36 },                // articulation du mât (vérins d'inclinaison)
+  mastOuter: { m: 250, h: 1.15 },                 // mât extérieur (fixe en hauteur, tourne avec l'inclinaison)
+  mastInner: { m: 140, h: 1.15, lift: 1.6 },      // sections intérieures : montent au-delà de 1,6 m de levée
+  carriage: { m: 300, dh: 0.40, z: 0.5 },         // tablier + fourches : 0,4 m au-dessus des fourches
+  truck: { m: 3600, h: 0.79, z: -0.85 },          // ensemble sans tablier (somme des pièces ci-dessus)
   halfTrack: 0.47,       // demi-voie avant (m)
   rearPivot: 1.6,        // distance essieu avant -> pivot arrière (m)
   gyration: 0.6,         // rayon de giration du chariot (m)
@@ -26,26 +34,44 @@ export const PHYS = {
   muGround: 0.55,        // frottement charge / béton
 };
 
-// Masse totale, centre de gravité combiné et marges de stabilité
-export function massProps(forkY, load) {
-  const P = PHYS;
+// Centre de gravité combiné, pièce par pièce, et marges de stabilité.
+//   forkY : hauteur des fourches ; load : { m, h, z, x } centre de gravité de la charge (repère du chariot) ;
+//   opts.tilt : inclinaison du mât (rad, > 0 = vers l'arrière ; flexion comprise) ;
+//   opts.cwZ : position du contrepoids (m, négative = derrière l'essieu avant).
+// Un point du mât ou du tablier (y vers le haut, z vers l'avant, dans leur repère) est ramené dans le
+// repère du chariot par la rotation de l'inclinaison autour de l'articulation du mât.
+export function massProps(forkY, load, opts = {}) {
+  const P = PHYS, T = opts.tilt || 0, c = Math.cos(T), s = Math.sin(T);
+  const piv = P.mastPivot;
+  const mast = (y, z) => ({ h: piv.h + y * c + z * s, z: piv.z - y * s + z * c });
+  const extra = Math.max(0, forkY - P.mastInner.lift);
+  // tablier : même géométrie que le modèle 3D (Forklift.carriagePose)
+  const cpY = forkY + 0.22 * (1 - Math.cos(T)), cpZ = 0.5 - Math.sin(T) * forkY;
   const parts = [
-    { m: P.truck.m, h: P.truck.h, z: P.truck.z },
-    { m: P.carriage.m, h: forkY + P.carriage.dh, z: P.carriage.z },
+    { name: 'Châssis', m: P.chassis.m, h: P.chassis.h, z: P.chassis.z, x: 0 },
+    { name: 'Contrepoids', m: P.counterweight.m, h: P.counterweight.h, z: opts.cwZ ?? P.counterweight.z, x: 0 },
+    { name: 'Cariste', m: P.driver.m, h: P.driver.h, z: P.driver.z, x: 0 },
+    { name: 'Mât', m: P.mastOuter.m, ...mast(P.mastOuter.h - piv.h, 0), x: 0 },
+    { name: 'Mât (sections)', m: P.mastInner.m, ...mast(P.mastInner.h - piv.h + 0.75 * extra, 0.03), x: 0 },
+    { name: 'Tablier', m: P.carriage.m, h: cpY + P.carriage.dh * c + 0.05 * s, z: cpZ - P.carriage.dh * s + 0.05 * c, x: 0 },
   ];
-  if (load) parts.push({ m: load.m, h: load.h, z: load.z });
-  let m = 0, hz = 0, zz = 0;
-  for (const p of parts) { m += p.m; hz += p.m * p.h; zz += p.m * p.z; }
-  const hc = hz / m, zc = zz / m;
-  // distance (vue de dessus) du centre de gravité au côté du triangle de stabilité
-  const t = P.halfTrack, L = P.rearPivot;
-  const dLat = Math.max(0.02, (t * (L + zc)) / Math.hypot(t, L));
+  if (load) parts.push({ name: 'Charge', m: load.m, h: load.h, z: load.z, x: load.x || 0 });
+  let m = 0, hz = 0, zz = 0, xx = 0;
+  for (const p of parts) { m += p.m; hz += p.m * p.h; zz += p.m * p.z; xx += p.m * p.x; }
+  const hc = hz / m, zc = zz / m, xc = xx / m;
+  // triangle de stabilité (vue de dessus) : roues avant (±t, 0) et pivot arrière (0, −L).
+  // distance du centre de gravité à chacun des deux côtés (> 0 = à l'intérieur)
+  const t = P.halfTrack, L = P.rearPivot, k = Math.hypot(t, L);
+  const dPlus = (t * (L + zc) - L * xc) / k;      // côté +x (gauche du cariste)
+  const dMinus = (t * (L + zc) + L * xc) / k;     // côté −x (droite du cariste)
+  const dLat = Math.max(0.02, Math.min(dPlus, dMinus));
   // accélération latérale (centrifuge) qui fait décoller les roues : a = g · d / h
   const aLatLimit = P.g * dLat / hc;
+  const aLatFor = (side) => P.g * Math.max(0.02, side > 0 ? dMinus : dPlus) / hc;   // side > 0 : chute vers −x
   // moments autour de l'essieu avant (basculement vers l'avant)
   let mFront = 0, mRear = 0;
   for (const p of parts) { if (p.z > 0) mFront += p.m * p.z; else mRear += p.m * -p.z; }
-  return { m, hc, zc, dLat, aLatLimit, mFront, mRear, parts };
+  return { m, hc, zc, xc, dLat, dPlus, dMinus, aLatLimit, aLatFor, mFront, mRear, parts };
 }
 
 // Rapport de basculement avant (> 1 = le chariot bascule) pour une

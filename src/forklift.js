@@ -1506,11 +1506,17 @@ export class Forklift {
     this.emit('load_fall', { pallet: p, height: p.baseY });
   }
 
+  // Centre de gravité de la charge dans le repère du chariot : position sur les fourches (glissement
+  // compris), hauteur, décalage latéral, et déplacement dû à l'inclinaison et à la flexion du mât
+  // (une charge haute inclinée vers l'avant avance devant l'essieu).
   loadInfo() {
     if (!this.carried) return null;
-    const p = this.carried;
+    const p = this.carried, L = this.carriedLocal;
     const comY = p.height > 0.25 ? 0.15 + (p.height - 0.15) * 0.5 : 0.075;
-    return { m: p.mass, h: p.baseY - (this.y || 0) + comY, z: this.carriedLocal.lz + this.loadSlide };
+    const cp = this.carriagePose();
+    const rel = Math.max(LOAD_MIN_REL, L.lz + this.loadSlide - 0.5);   // distance talon des fourches → centre de la palette
+    const Y = LOAD_Y + comY, c = Math.cos(cp.tilt), s = Math.sin(cp.tilt);
+    return { m: p.mass, h: cp.y + Y * c + rel * s, z: cp.z - Y * s + rel * c, x: L.lx || 0 };
   }
 
   // Géométrie du renversement latéral, à partir des sommets réels du modèle (cariste exclu) :
@@ -1545,21 +1551,24 @@ export class Forklift {
 
   // Stabilité et basculements calculés à partir du centre de gravité combiné (voir physics.js)
   updateStability(dt, world) {
-    const mp = this.mp = massProps(this.forkY, this.loadInfo());
-    this.aLatLimit = mp.aLatLimit;
+    const mp = this.mp = massProps(this.forkY, this.loadInfo(), { tilt: this.tilt - (this.sway || 0) });
     const aLat = this.tipping ? this.v * this.yawRate : this.v * this.yawRate;   // centrifuge (≈ v²/R)
+    // limite du côté vers lequel le chariot pencherait (une charge décalée rend ce côté moins stable)
+    const sideNow = aLat >= 0 ? 1 : -1;
+    const dSide = (sd) => Math.max(0.02, sd > 0 ? mp.dMinus : mp.dPlus);
+    this.aLatLimit = mp.aLatFor(this.roll > 0 ? this.tipSide : sideNow);
     this.latAcc = Math.abs(aLat);
     this.latAccSigned = aLat;
     const aFwd = clamp(-this.accLong * Math.sign(this.v || 1) * Math.sign(this.v || 1), -15, 15);
     const aF = -this.accLong - PHYS.g * Math.sin(this.slope || 0); // inertie + pente (nez vers le bas)
     this.fwdRatio = forwardTipRatio(mp, aF);
-    this.stability = Math.max(this.latAcc / mp.aLatLimit, this.fwdRatio);
+    this.stability = Math.max(this.latAcc / this.aLatLimit, this.fwdRatio);
 
     // --- basculement latéral (autour d'un côté du triangle de stabilité)
     if (this.pitch <= 0 && !this.noTip) {
       if (this.roll <= 0) {
         const side = aLat >= 0 ? 1 : -1;     // virage à gauche -> bascule à droite
-        if (pivotAccel(0, mp.dLat, mp.hc, Math.abs(aLat)) > 0) {
+        if (pivotAccel(0, dSide(side), mp.hc, Math.abs(aLat)) > 0) {
           this.tipSide = side;
           const tg = this.tipGeometry(side);
           const ex = tg.ex;
@@ -1571,7 +1580,7 @@ export class Forklift {
       }
       if (this.roll > 0) {
         const a = aLat * this.tipSide;
-        const acc = pivotAccel(this.roll, mp.dLat, mp.hc, a);
+        const acc = pivotAccel(this.roll, dSide(this.tipSide), mp.hc, a);
         this.rollVel += acc * dt;
         this.roll += this.rollVel * dt;
         const ground = this.groundRoll ?? 1.42;   // angle où une pièce touche le sol
@@ -1586,10 +1595,10 @@ export class Forklift {
           this.rollGroup.position.set(0, 0, 0); this.bodyGroup.position.set(0, 0, 0);
         }
         if (this.roll > 0.025 && !this.liftWarned) { this.liftWarned = true; this.emit('wheel_lift', { roll: this.roll }); }
-        const noReturn = Math.atan2(mp.dLat, mp.hc);
+        const noReturn = Math.atan2(dSide(this.tipSide), mp.hc);
         if (!this.tipping && this.roll > noReturn) {
           this.tipping = true;
-          this.emit('tip', { side: this.tipSide, speed: Math.abs(this.v), aLat: this.latAcc, aLim: mp.aLatLimit });
+          this.emit('tip', { side: this.tipSide, speed: Math.abs(this.v), aLat: this.latAcc, aLim: this.aLatLimit });
           if (!this.belt) this.ejectDriver('side');
         }
       }

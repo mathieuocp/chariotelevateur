@@ -1008,6 +1008,7 @@ class App {
     $('#g-stab').style.width = `${Math.min(100, fl.stability * 100)}%`;
     $('#g-stab').style.background = fl.stability > 0.85 ? 'var(--bad)' : fl.stability > 0.6 ? 'var(--accent)' : 'var(--good)';
     $('#g-stab-txt').textContent = `· lat. ${fl.latAcc.toFixed(1)}/${fl.aLatLimit.toFixed(1)} m/s² · avant ${Math.round((fl.fwdRatio || 0) * 100)} %`;
+    this.drawBalance();
     const warn = $('#warn');
     const w = this.mode === 'play' ? this.safety.warn : null;
     warn.classList.toggle('hidden', !w);
@@ -1178,6 +1179,60 @@ class App {
     this.drawMinimap();
   }
 
+  // Schéma « Équilibre » : vue de côté (centre de gravité de chaque pièce et combiné, essieu avant)
+  // et vue de dessus (triangle de stabilité et projection du centre de gravité)
+  drawBalance() {
+    const c = $('#cg-view'), mp = this.fl.mp, fl = this.fl;
+    if (!c || !mp || c.offsetParent === null) return;
+    const g = c.getContext('2d'), W = c.width, H = c.height, k = W / 240;
+    g.clearRect(0, 0, W, H);
+    const risk = Math.max(fl.fwdRatio || 0, (fl.latAcc || 0) / (fl.aLatLimit || 1));
+    const col = risk > 0.85 ? '#e74c3c' : risk > 0.6 ? '#f5b800' : '#2ecc71';
+    // --- vue de côté : z de -2,4 à +2,2 m
+    // échelle adaptée à la hauteur utilisée (fourches basses : schéma plus grand)
+    const hMax = Math.max(2.6, fl.forkY + 1.7, mp.hc + 0.6);
+    const sw = 150 * k, s = Math.min(sw / 4.6, (H - 14 * k) / hMax);
+    const X = (z) => (z + 2.4) * s, Y = (h) => H - 10 * k - h * s;
+    g.strokeStyle = '#5b6672'; g.lineWidth = 1 * k;
+    g.beginPath(); g.moveTo(0, Y(0)); g.lineTo(sw, Y(0)); g.stroke();
+    // silhouette : châssis, contrepoids, mât incliné, fourches
+    g.fillStyle = 'rgba(245,184,0,.25)'; g.fillRect(X(-1.9), Y(1.1), (2.2) * s, 0.6 * s);
+    g.fillStyle = 'rgba(120,128,138,.45)'; g.fillRect(X(-2.15), Y(1.15), 0.6 * s, 0.6 * s);
+    const T = fl.tilt - (fl.sway || 0), pv = { h: 0.22, z: 0.36 }, top = 2.3 + Math.max(0, fl.forkY - 1.6);
+    g.strokeStyle = '#9aa3ad'; g.lineWidth = 3 * k;
+    g.beginPath(); g.moveTo(X(pv.z), Y(pv.h)); g.lineTo(X(pv.z - top * Math.sin(T)), Y(pv.h + top * Math.cos(T))); g.stroke();
+    const cpY = fl.forkY + 0.22 * (1 - Math.cos(T)), cpZ = 0.5 - Math.sin(T) * fl.forkY;
+    g.strokeStyle = '#d8dde2'; g.lineWidth = 2 * k;
+    g.beginPath(); g.moveTo(X(cpZ), Y(cpY)); g.lineTo(X(cpZ + 1.1 * Math.cos(T)), Y(cpY + 1.1 * Math.sin(T))); g.stroke();
+    // roues : essieu avant (pivot de basculement) et roue arrière
+    g.fillStyle = '#1d1f22'; g.strokeStyle = '#9aa3ad'; g.lineWidth = 1 * k;
+    for (const [z, r] of [[0, 0.33], [-1.6, 0.27]]) { g.beginPath(); g.arc(X(z), Y(r), r * s, 0, Math.PI * 2); g.fill(); g.stroke(); }
+    g.fillStyle = '#00e5ff'; g.beginPath(); g.moveTo(X(0), Y(0) - 1 * k); g.lineTo(X(0) - 4 * k, Y(0) + 6 * k); g.lineTo(X(0) + 4 * k, Y(0) + 6 * k); g.fill();
+    // centre de gravité de chaque pièce (taille selon la masse)
+    for (const p of mp.parts) {
+      g.fillStyle = p.name === 'Contrepoids' ? '#b0b7bf' : p.name === 'Charge' ? '#c49a63' : '#7d848c';
+      g.beginPath(); g.arc(X(p.z), Y(p.h), (1.2 + Math.sqrt(p.m) / 14) * k, 0, Math.PI * 2); g.fill();
+    }
+    // centre de gravité combiné + sa verticale jusqu'au sol
+    g.strokeStyle = col; g.setLineDash([3 * k, 3 * k]); g.lineWidth = 1.2 * k;
+    g.beginPath(); g.moveTo(X(mp.zc), Y(mp.hc)); g.lineTo(X(mp.zc), Y(0)); g.stroke(); g.setLineDash([]);
+    g.fillStyle = col; g.strokeStyle = '#111'; g.lineWidth = 1.5 * k;
+    g.beginPath(); g.arc(X(mp.zc), Y(mp.hc), 5 * k, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = '#111'; g.fillRect(X(mp.zc) - 5 * k, Y(mp.hc) - 0.7 * k, 10 * k, 1.4 * k); g.fillRect(X(mp.zc) - 0.7 * k, Y(mp.hc) - 5 * k, 1.4 * k, 10 * k);
+    g.font = `${8 * k}px system-ui, sans-serif`; g.fillStyle = '#9aa7b4';
+    g.fillText(`${Math.abs(mp.zc).toFixed(2)} m derrière l'essieu`, 2 * k, 9 * k);
+    // --- vue de dessus : triangle de stabilité (roues avant en haut)
+    const ox = sw + 45 * k, oy = 18 * k, ts = 38 * k / 1.6;
+    const P = (x, z) => [ox - x * ts, oy - z * ts];
+    g.strokeStyle = 'rgba(46,204,113,.9)'; g.fillStyle = 'rgba(46,204,113,.12)'; g.lineWidth = 1.5 * k;
+    g.beginPath(); g.moveTo(...P(0.47, 0)); g.lineTo(...P(-0.47, 0)); g.lineTo(...P(0, -1.6)); g.closePath(); g.fill(); g.stroke();
+    const [cx, cz] = P(mp.xc, mp.zc);
+    g.fillStyle = col; g.strokeStyle = '#111';
+    g.beginPath(); g.arc(cx, cz, 4.5 * k, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = '#9aa7b4'; g.fillText('dessus', ox - 14 * k, H - 2 * k);
+    g.fillText('avant', ox - 11 * k, oy - 6 * k);
+  }
+
   // ------------------------------------------------------------- Interface
   showScreen(sel) {
     $$('.screen').forEach((s) => s.classList.add('hidden'));
@@ -1336,10 +1391,14 @@ class App {
     const box = document.createElement('details');
     box.className = 'calc fold';
     box.innerHTML = `<summary>Calculateur de stabilité</summary>
-      <p class="note">Mêmes équations que le simulateur. Chariot de 3 900 kg (dont tablier 300 kg), centre de gravité à vide à 0,70 m de haut et 0,85 m derrière l'essieu avant ; charge au centre de charge de 600 mm (0,6 m devant le talon des fourches).</p>
+      <p class="note">Mêmes équations que le simulateur. Le centre de gravité combiné est calculé pièce par pièce : châssis, contrepoids, cariste, mât (qui tourne avec l'inclinaison et dont les sections montent avec les fourches), tablier et charge (hauteur, position sur les fourches, décalage latéral).</p>
       <div class="calc-in">
         <label>Masse de la charge (kg)<input type="number" id="c-m" value="800" min="0" max="3500" step="50"></label>
         <label>Hauteur des fourches (m)<input type="number" id="c-h" value="0.15" min="0" max="4.5" step="0.05"></label>
+        <label>Centre de la charge devant le talon (mm)<input type="number" id="c-lc" value="600" min="300" max="1400" step="50"></label>
+        <label>Décalage latéral de la charge (cm, + = gauche)<input type="number" id="c-lx" value="0" min="-50" max="50" step="5"></label>
+        <label>Inclinaison du mât (°, + = arrière)<input type="number" id="c-t" value="0" min="-6" max="10" step="1"></label>
+        <label>Contrepoids derrière l'essieu avant (m)<input type="number" id="c-cw" value="1.85" min="1.2" max="2.4" step="0.05"></label>
         <label>Vitesse (km/h)<input type="number" id="c-v" value="8" min="0" max="15" step="0.5"></label>
         <label>Rayon du virage (m)<input type="number" id="c-r" value="3" min="0.5" max="30" step="0.5"></label>
         <label>Freinage (m/s²)<input type="number" id="c-a" value="2" min="0" max="6" step="0.5"></label>
@@ -1347,25 +1406,34 @@ class App {
       <div id="c-out"></div>`;
     $('#theory').appendChild(box);
     const calc = () => {
-      const m = +$('#c-m').value || 0, h = +$('#c-h').value || 0, kmh = +$('#c-v').value || 0, R = Math.max(0.5, +$('#c-r').value || 1), a = +$('#c-a').value || 0;
-      const load = m > 0 ? { m, h: h - 0.07 + 0.15 + 0.45, z: 0.5 + 0.6 } : null;
-      const mp = massProps(h, load);
+      const num = (id, d) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : d; };
+      const m = num('#c-m', 0), h = num('#c-h', 0), lc = num('#c-lc', 600) / 1000, lx = num('#c-lx', 0) / 100;
+      const T = num('#c-t', 0) * Math.PI / 180, cw = num('#c-cw', 1.85);
+      const kmh = num('#c-v', 0), R = Math.max(0.5, num('#c-r', 3)), a = num('#c-a', 0);
+      // centre de gravité de la charge : 0,53 m au-dessus du dessus des fourches, « lc » devant le talon,
+      // ramené dans le repère du chariot par l'inclinaison du tablier (même géométrie que le modèle 3D)
+      const cpY = h + 0.22 * (1 - Math.cos(T)), cpZ = 0.5 - Math.sin(T) * h, Y = 0.53;
+      const load = m > 0 ? { m, h: cpY + Y * Math.cos(T) + lc * Math.sin(T), z: cpZ - Y * Math.sin(T) + lc * Math.cos(T), x: lx } : null;
+      const mp = massProps(h, load, { tilt: T, cwZ: -cw });
       const v = kmh / 3.6, aLat = v * v / R, ratio = aLat / mp.aLatLimit;
       const vmax = Math.sqrt(mp.aLatLimit * R) * 3.6;
       const fwd0 = forwardTipRatio(mp, 0), fwd = forwardTipRatio(mp, a);
       const pct = (x) => `${Math.round(x * 100)} %`;
       const verdict = (x) => (x >= 1 ? '<b class="bad">BASCULEMENT</b>' : x > 0.8 ? '<b class="warn">Limite</b>' : '<b class="good">Stable</b>');
-      $('#c-out').innerHTML = `<table class="rules-table">
-        <tr><td>Masse totale (chariot + charge)</td><td>${Math.round(mp.m)} kg</td></tr>
-        <tr><td>Hauteur du centre de gravité combiné</td><td>${mp.hc.toFixed(2)} m</td></tr>
-        <tr><td>Distance du centre de gravité au côté du triangle de stabilité</td><td>${(mp.dLat * 100).toFixed(0)} cm</td></tr>
-        <tr><td><b>Latéral</b> — accélération limite a = g × d ÷ h</td><td>${mp.aLatLimit.toFixed(2)} m/s²</td></tr>
+      const rows = mp.parts.map((p) => `<tr><td>${p.name}</td><td>${Math.round(p.m)} kg</td><td>${p.h.toFixed(2)} m</td><td>${p.z >= 0 ? p.z.toFixed(2) + ' m devant' : (-p.z).toFixed(2) + ' m derrière'}</td><td>${Math.round(p.m * Math.abs(p.z))} kg·m ${p.z > 0 ? '↘ bascule' : '↙ retient'}</td></tr>`).join('');
+      $('#c-out').innerHTML = `<table class="rules-table calc-parts">
+        <tr><th>Pièce</th><th>Masse</th><th>Hauteur du CdG</th><th>Par rapport à l'essieu avant</th><th>Moment</th></tr>${rows}
+        <tr><td><b>Centre de gravité combiné</b></td><td><b>${Math.round(mp.m)} kg</b></td><td><b>${mp.hc.toFixed(2)} m</b></td><td><b>${(-mp.zc).toFixed(2)} m derrière</b>${Math.abs(mp.xc) > 0.005 ? ` · ${Math.abs(mp.xc * 100).toFixed(0)} cm ${mp.xc > 0 ? 'à gauche' : 'à droite'}` : ''}</td><td></td></tr>
+      </table>
+      <table class="rules-table">
+        <tr><td>Distance du centre de gravité aux côtés du triangle de stabilité (gauche · droite)</td><td>${(mp.dPlus * 100).toFixed(0)} cm · ${(mp.dMinus * 100).toFixed(0)} cm</td></tr>
+        <tr><td><b>Latéral</b> — accélération limite a = g × d ÷ h (côté le plus faible)</td><td>${mp.aLatLimit.toFixed(2)} m/s²</td></tr>
         <tr><td>Accélération centrifuge dans ce virage a = v² ÷ R</td><td>${aLat.toFixed(2)} m/s² (${pct(ratio)}) ${verdict(ratio)}</td></tr>
         <tr><td>Vitesse maximale dans ce virage avant renversement</td><td><b>${vmax.toFixed(1)} km/h</b></td></tr>
-        <tr><td><b>Vers l'avant</b> — moment de la charge ÷ moment du contrepoids, à l'arrêt</td><td>${pct(fwd0)} ${verdict(fwd0)}</td></tr>
+        <tr><td><b>Vers l'avant</b> — moments qui font basculer ÷ moments qui retiennent, à l'arrêt</td><td>${pct(fwd0)} ${verdict(fwd0)}</td></tr>
         <tr><td>Même rapport pendant un freinage de ${a} m/s²</td><td>${pct(fwd)} ${verdict(fwd)}</td></tr>
       </table>
-      <p class="note">Essayez : levez la charge à 3 m (la vitesse maximale en virage chute), ou mettez 2 900 kg (le chariot bascule vers l'avant même à l'arrêt). Valeurs pédagogiques : la vraie stabilité dépend du modèle de chariot, des pneus et du sol.</p>`;
+      <p class="note">Essayez : levez la charge à 3 m (la vitesse maximale en virage chute) ; inclinez le mât vers l'avant avec la charge haute (le centre de gravité avance) ; avancez la charge sur les fourches (centre de charge 900 mm) ; décalez-la sur le côté ; rapprochez le contrepoids (1,5 m) ; ou mettez 2 900 kg. Valeurs pédagogiques : la vraie stabilité dépend du modèle de chariot, des pneus et du sol.</p>`;
     };
     box.querySelectorAll('input').forEach((i) => i.addEventListener('input', calc));
     calc();

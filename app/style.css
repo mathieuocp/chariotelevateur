@@ -539,3 +539,6 @@ body.with-nav #hud { left: calc(260px * var(--ui-scale)); }
 .th-svg .th-road { animation: th-road 1.2s linear infinite; }
 @keyframes th-road { to { stroke-dashoffset: 24; } }
 @media (prefers-reduced-motion: reduce) { .th-svg * { animation: none !important; } }
+
+/* Schéma « Équilibre » du tableau de bord */
+#cg-view { display: block; width: 100%; height: auto; aspect-ratio: 480 / 176; margin-top: 6px; border-radius: 6px; background: #1a2029; border: 1px solid var(--line); }
