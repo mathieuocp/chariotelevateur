@@ -14,6 +14,7 @@ export class Input {
   constructor() {
     this.keys = new Set();
     this.hold = {};
+    this.mouseAxis = { lift: 0, tilt: 0 }; // leviers actionnés à la souris (cabine)
     this.joy = { x: 0, y: 0, active: false };
     this.handlers = [];
     this.padPrev = [];
@@ -165,6 +166,8 @@ export class Input {
     let steer = (any('KeyA', 'ArrowLeft') ? 1 : 0) - (any('KeyD', 'ArrowRight') ? 1 : 0);
     let lift = (any('KeyR', 'PageUp') || h['lift+'] ? 1 : 0) - (any('KeyF', 'PageDown') || h['lift-'] ? 1 : 0);
     let tilt = (any('KeyT') || h['tilt+'] ? 1 : 0) - (any('KeyG') || h['tilt-'] ? 1 : 0);
+    if (!lift && this.mouseAxis.lift) lift = this.mouseAxis.lift;
+    if (!tilt && this.mouseAxis.tilt) tilt = this.mouseAxis.tilt;
     let brake = any('Space') || h.brake || this.kbBrakeKey ? 1 : 0;
     let horn = any('KeyH') || !!h.horn;
     let lookBack = any('KeyV') || !!h.look;

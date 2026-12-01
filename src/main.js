@@ -17,6 +17,11 @@ import { CHECKLIST, QUIZ, THEORY } from './data.js';
 import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator } from './narrator.js';
+import { CabMouse } from './cab-mouse.js';
+
+// Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
+// la clé et les leviers (cliquables à la souris)
+const CAB_PITCH = -0.3;
 import { localToWorld, clamp, lerp } from './geom.js';
 
 const $ = (s) => document.querySelector(s);
@@ -42,7 +47,7 @@ class App {
     this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true }, store.get('settings', {}));
     this.mode = 'menu';
     this.camIdx = 0;
-    this.camYaw = 0; this.camPitch = -0.12;
+    this.camYaw = 0; this.camPitch = CAB_PITCH;
     this.orbit = { yaw: 0.6, pitch: 0.9, dist: 16 };
     this.elapsed = 0;
     this.lastHud = 0;
@@ -63,6 +68,7 @@ class App {
     this.input.bindTouch($('#hud'));
     this.padnav = new PadNav(this);
     this.explorer = new Explorer(this);
+    this.cabMouse = new CabMouse(this);
     this.world.onImpact = (s) => this.sfx.thud(Math.min(1, 0.25 + s / 5));
     this.world.onDockEvent = (type) => {
       if (type === 'trailer_moved' && this.mode === 'play') this.safety.penalty('trailer_moved');
@@ -115,12 +121,18 @@ class App {
     const el = r.domElement;
     let drag = null;
     let downAt = null;
-    el.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; downAt = { x: e.clientX, y: e.clientY }; });
+    el.addEventListener('pointerdown', (e) => {
+      // en conduite : clic sur une commande du chariot (clé, leviers, klaxon…) plutôt que regarder autour
+      if (this.cabMouse.down(e)) { el.setPointerCapture?.(e.pointerId); return; }
+      drag = { x: e.clientX, y: e.clientY }; downAt = { x: e.clientX, y: e.clientY };
+    });
     window.addEventListener('pointerup', (e) => {
+      this.cabMouse.up();
       if (downAt && this.mode === 'explore' && e.target === el && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6) this.explorer.pick(e.clientX, e.clientY);
       drag = null; downAt = null;
     });
     el.addEventListener('pointermove', (e) => {
+      this.cabMouse.move(e);
       if (!drag) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       drag = { x: e.clientX, y: e.clientY };
@@ -137,8 +149,9 @@ class App {
         this.camPitch = clamp(this.camPitch - dy * 0.004, -1.0, 0.8);
       }
     });
-    el.addEventListener('dblclick', () => { this.camYaw = 0; this.camPitch = -0.12; });
+    el.addEventListener('dblclick', () => { this.camYaw = 0; this.camPitch = CAB_PITCH; });
     el.addEventListener('wheel', (e) => {
+      if (this.cabMouse.wheel(e)) return;
       this.orbit.dist = this.orbit.dist * (e.deltaY > 0 ? 1.1 : 0.9);
       if (this.mode === 'explore') clampExplore(this.orbit); else this.orbit.dist = clamp(this.orbit.dist, 5, 45);
     }, { passive: true });
@@ -265,6 +278,7 @@ class App {
     let lookBack = false;
     this.padnav.poll(dt);
     if (this.mode === 'play') {
+      this.cabMouse.update();
       const inp = this.input.get();
       lookBack = inp.lookBack;
       this.applyPupitreStates(inp);
@@ -323,7 +337,7 @@ class App {
         fl.parkBrake = !fl.parkBrake; break;
       case 'camera':
         this.camIdx = (this.camIdx + 1) % CAMS.length;
-        this.camYaw = 0; this.camPitch = -0.12;
+        this.camYaw = 0; this.camPitch = CAB_PITCH;
         $('#cam-label').textContent = CAMS[this.camIdx].label;
         break;
       case 'pause': this.pause(); break;
@@ -572,7 +586,7 @@ class App {
     $('#toasts').innerHTML = '';
     this.elapsed = 0;
     this.failT = 0;
-    this.camIdx = 0; this.camYaw = 0; this.camPitch = -0.12; this.curYaw = 0;
+    this.camIdx = 0; this.camYaw = 0; this.camPitch = CAB_PITCH; this.curYaw = 0;
     $('#cam-label').textContent = CAMS[0].label;
     this.mode = 'play';
     document.body.classList.remove('demo');
@@ -634,7 +648,7 @@ class App {
         ['Précis · Caméra', K('Maj', 'C'), 'ShiftLeft ShiftRight KeyC'],
         ['Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN'],
         ['Pause', K('Échap'), 'Escape'],
-      ].map(([l, k, codes]) => `<div class="crow" data-codes="${codes}"><span>${l}</span><span>${k}</span></div>`).join('');
+      ].map(([l, k, codes]) => `<div class="crow" data-codes="${codes}"><span>${l}</span><span>${k}</span></div>`).join('');      html += '<div class="ctrl-mouse">🖱️ Souris : cliquez sur la clé, le klaxon, le frein P ; glissez les leviers.</div>';
     }
     $('#ctrl-body').innerHTML = html;
     $('#ctrl-mode').textContent = pad === 'pupitre' ? 'Pupitre' : pad ? 'Manette' : 'Clavier';
