@@ -5,6 +5,8 @@
 **Version du document :** 1.0, pour le simulateur v1.6.0.
 **Destinataire :** la personne responsable de la conception et de la fabrication du pupitre, ainsi que les enseignants et élèves des programmes concernés (soudage, électromécanique, programmation).
 
+> 📌 **À régénérer.** Le PDF `cahier-des-charges-pupitre.pdf` est une photo du document au 1er décembre 2026. Il faudra le régénérer une fois le projet plus avancé : voir [`A_FAIRE.md`](A_FAIRE.md).
+
 > ⚠ **Statut du document.** C'est un document de départ : les dimensions sont indicatives, les prix sont des estimations, et le micrologiciel n'a **pas encore été compilé ni essayé sur une carte réelle**. La première étape du projet est un prototype sur table (§ 10, phase 1) pour tout valider avant la fabrication.
 
 ---

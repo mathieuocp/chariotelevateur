@@ -89,7 +89,7 @@ Ces scénarios s'inspirent de types d'accidents décrits dans des rapports d'enq
 ## Pupitre de commande physique (projet d'atelier)
 
 Le dossier [`pupitre/`](pupitre/) contient tout ce qu'il faut pour fabriquer un vrai poste de conduite qui remplace la manette :
-- [`pupitre/cahier-des-charges-pupitre.pdf`](pupitre/cahier-des-charges-pupitre.pdf) : **cahier des charges en PDF**, prêt à imprimer ;
+- [`pupitre/cahier-des-charges-pupitre.pdf`](pupitre/cahier-des-charges-pupitre.pdf) : **cahier des charges en PDF**, prêt à imprimer. ⚠ Version du 1er décembre 2026, **à régénérer une fois le projet plus avancé** (voir [`pupitre/A_FAIRE.md`](pupitre/A_FAIRE.md)) ;
 - [`pupitre/README.md`](pupitre/README.md) : **cahier des charges** (commandes, électronique, mécanique, plan de réalisation par programme, essais, sécurité) ;
 - [`pupitre/liste-des-pieces-pupitre.xlsx`](pupitre/liste-des-pieces-pupitre.xlsx) : **liste des pièces en Excel** (budget avec taxes, suivi des achats) ;
 - [`pupitre/nomenclature.csv`](pupitre/nomenclature.csv) : la même liste au format CSV ;
