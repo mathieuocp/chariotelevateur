@@ -145,11 +145,25 @@ export const THEORY_ILLUS = {
       <circle class="th-bubble" cx="22" cy="0" r="4" fill="none" stroke="${CY}"/><circle class="th-bubble b2" cx="44" cy="0" r="3" fill="none" stroke="${CY}"/>
       <text x="0" y="78" fill="${LT}" font-size="8">Batterie : poste</text><text x="0" y="88" fill="${LT}" font-size="8">ventilé (hydrogène)</text>
     </g>
-    <g transform="translate(168 24)">
-      <rect x="2" y="30" width="56" height="44" fill="none" stroke="${Y}" stroke-width="3"/><path d="M2 46 H58 M2 60 H58" stroke="${Y}" stroke-width="2"/>
-      <circle cx="30" cy="10" r="7" fill="${LT}"/><rect x="24" y="17" width="12" height="20" rx="3" fill="#ff7a00"/>
-      <path d="M36 22 Q52 24 52 32" stroke="${RD}" stroke-width="2" fill="none"/>
-      <text x="-2" y="90" fill="${LT}" font-size="8">Personnes : plate-</text><text x="-2" y="100" fill="${LT}" font-size="8">forme + harnais</text>
+    <!-- plateforme de travail posée sur les fourches, personne debout, harnais attaché au point d'ancrage -->
+    <g transform="translate(166 14)">
+      <rect x="0" y="0" width="5" height="104" fill="${GR}"/>
+      <rect x="5" y="100" width="62" height="3" fill="${LT}"/>
+      <!-- personne : jambes et bottes sur le plancher, corps avec harnais, bras au garde-corps, tête et casque -->
+      <rect x="31" y="52" width="5" height="40" rx="1.5" fill="#2c4a7a"/><rect x="37" y="52" width="5" height="40" rx="1.5" fill="#2c4a7a"/>
+      <rect x="30" y="90" width="7" height="4" rx="1" fill="#1d1f22"/><rect x="36" y="90" width="7" height="4" rx="1" fill="#1d1f22"/>
+      <rect x="30" y="28" width="13" height="25" rx="3" fill="#ff7a00"/>
+      <path d="M31 30 L42 50 M42 30 L31 50" stroke="#1d1f22" stroke-width="1.6"/>
+      <path d="M31 31 L22 42 M42 31 L51 42" stroke="#ff7a00" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="36.5" cy="20" r="6" fill="#e0b98f"/><path d="M30 18 Q36.5 9 43 18 Z" fill="${Y}" stroke="#b08000"/>
+      <!-- longe : du dos du harnais au point d'ancrage de la plateforme -->
+      <path d="M42 30 Q56 26 60 38" stroke="${RD}" stroke-width="2" fill="none"/><circle cx="60" cy="40" r="2.5" fill="none" stroke="${RD}" stroke-width="1.5"/>
+      <!-- plateforme : plancher, plinthe, montants, garde-corps et lisse intermédiaire -->
+      <rect x="8" y="94" width="58" height="6" fill="${Y}"/>
+      <rect x="8" y="86" width="58" height="8" fill="none" stroke="${Y}" stroke-width="2"/>
+      <rect x="8" y="40" width="3" height="54" fill="${Y}"/><rect x="63" y="40" width="3" height="54" fill="${Y}"/>
+      <rect x="8" y="40" width="58" height="3" fill="${Y}"/><rect x="8" y="63" width="58" height="2.5" fill="${Y}"/>
+      <text x="-2" y="116" fill="${LT}" font-size="8">Personnes : plate-</text><text x="-2" y="126" fill="${LT}" font-size="8">forme + harnais</text>
     </g>`, 'Bouteille de propane, batterie qui dégage de l\'hydrogène, plateforme de travail avec harnais'),
 
   'Circulation': svg(`
