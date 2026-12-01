@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { obbFromPose, obbOverlap, yOverlap, worldToLocal, localToWorld, angleDiffMod180, clamp, makeOBB } from './geom.js';
 import { PALLET } from './world.js';
 import { capacityPlateTexture } from './textures.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 // Logos intégrés au bundle (data URL) : WebGL refuse les images chargées depuis file://
 import decalBlanc from './decal-pavillon-blanc.png';
 import decalFonce from './decal-pavillon-fonce.png';
@@ -61,6 +62,15 @@ export function capacityAt(forkY) {
 }
 
 const m = (c, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, metalness: 0.2, ...extra });
+
+// boîte à arêtes arrondies (sellerie, tubes du protège-conducteur)
+function rbx(w, h, d, r, mat, x, y, z) {
+  const mesh = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), mat);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
 
 function bx(w, h, d, mat, x, y, z) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -168,22 +178,37 @@ export class Forklift {
     valve.rotation.z = Math.PI / 2;
     valve.position.set(0.53, 1.37, -1.95);
     body.add(T('propane', valve));
-    // Siège
-    const seatMat = m(0x2e3134, { roughness: 0.85 });
+    // Siège : sellerie vinyle anthracite, inserts en tissu, passepoil jaune (couleur du châssis),
+    // coque arrière en plastique, ailes latérales de maintien des hanches
+    const seatMat = m(0x24272b, { roughness: 0.6, metalness: 0.05 });
+    const insertMat = m(0x3b4148, { roughness: 1, metalness: 0 });
+    const pipingMat = m(0xf5b800, { roughness: 0.5 });
+    const shellMat = m(0x161616, { roughness: 0.45, metalness: 0.1 });
     body.add(T('siege', bx(0.44, 0.04, 0.42, m(0x555555, { metalness: 0.5 }), 0, 1.125, -0.95)));   // glissière / embase
-    body.add(T('siege', bx(0.5, 0.1, 0.47, seatMat, 0, 1.19, -0.95)));                             // coussin d'assise
-    for (const sx of [-1, 1]) body.add(T('siege', bx(0.05, 0.05, 0.44, seatMat, sx * 0.235, 1.255, -0.95))); // rebords
-    const back = bx(0.5, 0.52, 0.1, seatMat, 0, 1.5, -1.2);
+    body.add(T('siege', rbx(0.5, 0.1, 0.47, 0.035, seatMat, 0, 1.19, -0.95)));                       // coussin d'assise
+    body.add(T('siege', rbx(0.34, 0.012, 0.36, 0.005, insertMat, 0, 1.237, -0.94)));                 // insert en tissu
+    body.add(T('siege', rbx(0.44, 0.014, 0.014, 0.006, pipingMat, 0, 1.205, -0.714)));               // passepoil avant
+    for (const sx of [-1, 1]) {
+      body.add(T('siege', rbx(0.06, 0.06, 0.44, 0.025, seatMat, sx * 0.235, 1.255, -0.95)));         // rebords
+      body.add(T('siege', rbx(0.014, 0.014, 0.4, 0.006, pipingMat, sx * 0.206, 1.27, -0.95)));        // passepoil des rebords
+    }
+    const back = rbx(0.5, 0.52, 0.1, 0.04, seatMat, 0, 1.5, -1.2);
     back.rotation.x = -0.12;
+    back.add(rbx(0.34, 0.38, 0.012, 0.005, insertMat, 0, 0.0, 0.05));      // insert en tissu
+    back.add(rbx(0.42, 0.014, 0.014, 0.006, pipingMat, 0, 0.235, 0.04));   // passepoil du haut
+    back.add(rbx(0.48, 0.5, 0.02, 0.008, shellMat, 0, 0, -0.058));         // coque arrière
     body.add(T('siege', back));
     for (const sx of [-1, 1]) {
-      const bol = bx(0.06, 0.4, 0.12, seatMat, sx * 0.24, 1.47, -1.18);
+      const bol = rbx(0.06, 0.4, 0.12, 0.025, seatMat, sx * 0.24, 1.47, -1.18);
       bol.rotation.x = -0.12;
       body.add(T('siege', bol));
     }
-    body.add(T('siege', bx(0.03, 0.03, 0.12, m(0x111111), -0.2, 1.135, -0.72)));                  // levier de réglage
-    // Ceinture fixée au siège (visible quand le cariste n'est pas affiché)
-    const beltMat = m(0x1b3a6b, { roughness: 0.8 });
+    // levier de réglage avec poignée
+    body.add(T('siege', bx(0.03, 0.03, 0.12, m(0x111111), -0.2, 1.135, -0.72)));
+    body.add(T('siege', rbx(0.05, 0.035, 0.035, 0.012, m(0x111111), -0.2, 1.135, -0.655)));
+    // Ceinture ventrale orange haute visibilité (on voit de loin qu'elle est bouclée)
+    // fixée au siège (visible quand le cariste n'est pas affiché)
+    const beltMat = m(0xff6a00, { roughness: 0.7, emissive: 0x401800 });
     this.seatBelt = new THREE.Group();
     this.seatBelt.add(bx(0.03, 0.03, 0.3, beltMat, -0.265, 1.255, -0.95));
     this.seatBelt.add(bx(0.03, 0.03, 0.3, beltMat, 0.265, 1.255, -0.95));
@@ -305,10 +330,29 @@ export class Forklift {
       this.levers.push(piv);
     });
     // Protège-conducteur
+    // Poteaux en tube d'acier rectangulaire à coins arrondis, platine boulonnée à la base,
+    // gousset de renfort sous le toit
+    const guardMat = m(0x151515, { roughness: 0.55, metalness: 0.35 });
     for (const [x, z, h, rx] of [[0.5, -0.05, 1.12, 0.12], [-0.5, -0.05, 1.12, 0.12], [0.5, -1.35, 1.1, 0], [-0.5, -1.35, 1.1, 0]]) {
-      const p = bx(0.07, h, 0.07, black, x, 1.1 + h / 2, z);
+      const p = rbx(0.07, h, 0.08, 0.014, guardMat, x, 1.1 + h / 2, z);
       p.rotation.x = rx;
       body.add(T('protege', p));
+      const zb = z - Math.sin(rx) * h / 2;                 // pied du poteau
+      body.add(T('protege', bx(0.12, 0.014, 0.13, guardMat, x, 1.112, zb)));   // platine
+      for (const bxo of [-0.04, 0.04]) for (const bzo of [-0.045, 0.045]) {
+        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.012, 6), m(0x777777, { metalness: 0.7 }));
+        bolt.position.set(x + bxo, 1.124, zb + bzo);
+        body.add(T('protege', bolt));
+      }
+      // gousset triangulaire entre le poteau et le longeron du toit, côté cabine
+      const zt = z + Math.sin(rx) * h / 2, dir = z > -0.7 ? -1 : 1;
+      const g = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, -0.13, 0), new THREE.Vector3(0, 0, 0.13 * dir),
+      ]), guardMat);
+      g.geometry.computeVertexNormals();
+      g.material = guardMat.clone(); g.material.side = THREE.DoubleSide;
+      g.position.set(x, 2.165, zt + dir * 0.04);
+      body.add(T('protege', g));
     }
     // Marchepied et poignée (côté gauche)
     body.add(T('marchepied', bx(0.12, 0.03, 0.32, m(0x555555, { metalness: 0.6 }), 0.6, 0.55, -0.55)));
@@ -341,9 +385,9 @@ export class Forklift {
     body.add(T('alarme', bx(0.1, 0.06, 0.01, m(0x222222), 0, 1.2, -2.203)));
     for (let k = -1; k <= 1; k++) body.add(T('alarme', bx(0.08, 0.006, 0.012, m(0x999999), 0, 1.2 + k * 0.017, -2.208)));
     // Toit protecteur ajouré (cadre + lattes) : on voit au travers vers le haut
-    for (const x of [-0.53, 0.53]) body.add(T('protege', bx(0.06, 0.07, 1.55, black, x, 2.2, -0.65)));
-    for (const z of [0.1, -1.4]) body.add(T('protege', bx(1.12, 0.07, 0.06, black, 0, 2.2, z)));
-    for (let i = 0; i < 7; i++) body.add(T('protege', bx(1.0, 0.05, 0.035, black, 0, 2.22, -1.25 + i * 0.2)));
+    for (const x of [-0.53, 0.53]) body.add(T('protege', rbx(0.06, 0.07, 1.55, 0.012, guardMat, x, 2.2, -0.65)));
+    for (const z of [0.1, -1.4]) body.add(T('protege', rbx(1.12, 0.07, 0.06, 0.012, guardMat, 0, 2.2, z)));
+    for (let i = 0; i < 7; i++) body.add(T('protege', rbx(1.0, 0.05, 0.035, 0.008, guardMat, 0, 2.22, -1.25 + i * 0.2)));
     // Gyrophare
     const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.12, 12), new THREE.MeshStandardMaterial({ color: 0xff8c00, emissive: 0xff6a00, emissiveIntensity: 1 }));
     beacon.position.set(-0.4, 2.31, -1.3);
@@ -491,12 +535,12 @@ export class Forklift {
     // Cariste (visible en vue extérieure)
     const driver = new THREE.Group();
     const skin = m(0xd9a37a), shirt = m(0x34495e), vest = m(0xff7a00, { emissive: 0xff5a00, emissiveIntensity: 0.15 }), pants = m(0x22313f);
-    driver.add(bx(0.4, 0.55, 0.26, vest, 0, 0.55, 0));
+    driver.add(bx(0.4, 0.5, 0.26, vest, 0, 0.52, 0));   // buste (casque sous les lattes du toit)
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), skin);
-    head.position.set(0, 0.97, 0.02);
+    head.position.set(0, 0.89, 0.02);
     driver.add(head);
     const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), m(0xffffff));
-    helmet.position.set(0, 1.0, 0.02);
+    helmet.position.set(0, 0.92, 0.02);
     driver.add(helmet);
     // Bassin + jambes : cuisses vers l'avant, tibias jusqu'au plancher, pieds posés
     // juste derrière les charnières des pédales (z local 0.56) pour ne pas les masquer.
@@ -512,8 +556,8 @@ export class Forklift {
       arm.rotation.x = -1.0;
       driver.add(arm);
     }
-    this.beltStrap = bx(0.06, 0.62, 0.02, m(0x111111), 0, 0.55, 0.135);
-    this.beltStrap.rotation.z = 0.7;
+    // ceinture ventrale (orange haute visibilité) en travers des hanches
+    this.beltStrap = bx(0.42, 0.03, 0.07, m(0xff6a00, { roughness: 0.7, emissive: 0x401800 }), 0, 0.205, 0.13);
     driver.add(this.beltStrap);
     driver.position.set(0, 1.12, -0.98);
     body.add(driver);
