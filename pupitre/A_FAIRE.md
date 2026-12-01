@@ -1,6 +1,6 @@
 # À faire : régénérer le cahier des charges PDF
 
-> **Note du 1er décembre 2026.** Le fichier `cahier-des-charges-pupitre.pdf` est une **photo** du cahier des charges à cette date (version 1.0 du document, simulateur v1.6.0). Il **ne se met pas à jour tout seul**. Il faudra le **régénérer une fois le projet plus avancé**, puis à chaque modification importante.
+> **Note du 1er décembre 2026.** Le fichier `cahier-des-charges-pupitre.pdf` est une **photo** du cahier des charges à cette date (version 1.1 du document, régénérée pour le simulateur v1.13.3 ; la version 1.0 correspondait au simulateur v1.6.0). Il **ne se met pas à jour tout seul**. Il faudra le **régénérer une fois le projet plus avancé**, puis à chaque modification importante.
 
 ## Quand le régénérer
 
@@ -16,7 +16,7 @@
    - `pupitre/nomenclature.csv` : la liste des pièces ;
    - `pupitre/firmware/pupitre_chariot/pupitre_chariot.ino` : le micrologiciel (annexe B).
 2. Dans `outils/generer_html.py`, mettre à jour sur la page de titre :
-   - le **numéro de version du document** (actuellement « 1.0 ») ;
+   - le **numéro de version du document** (actuellement « 1.1 ») ;
    - la **version du simulateur** ;
    - la **date**.
 3. Retirer ou adapter l'avertissement « Statut du document » au début de `README.md` lorsque le micrologiciel aura été essayé sur une vraie carte.

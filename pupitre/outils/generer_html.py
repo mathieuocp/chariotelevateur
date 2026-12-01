@@ -80,7 +80,7 @@ doc = f'''<!doctype html><html lang="fr-CA"><head><meta charset="utf-8"><title>C
   <div class="cover-sub">Pupitre de commande physique<br>pour le simulateur de chariot élévateur</div>
   <table class="cover-meta">
     <tr><th>Microcontrôleur</th><td>ESP32-S3 — carte Espressif ESP32-S3-DevKitC-1-N8</td></tr>
-    <tr><th>Version du document</th><td>1.0 — pour le simulateur v1.6.0</td></tr>
+    <tr><th>Version du document</th><td>1.1 — pour le simulateur v1.13.3</td></tr>
     <tr><th>Date</th><td>1<sup>er</sup> décembre 2026</td></tr>
     <tr><th>Programmes concernés</th><td>Soudage · Électromécanique · Programmation</td></tr>
     <tr><th>Responsable du projet</th><td class="blank"></td></tr>

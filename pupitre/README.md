@@ -2,10 +2,10 @@
 
 **Projet :** poste de conduite réel (volant, pédales, leviers, clé, ceinture) qui remplace la manette Xbox pour piloter le simulateur de chariot élévateur.
 **Microcontrôleur retenu :** ESP32-S3, carte Espressif **ESP32-S3-DevKitC-1-N8** (ou -N8R8).
-**Version du document :** 1.0, pour le simulateur v1.6.0.
+**Version du document :** 1.1, pour le simulateur v1.13.3.
 **Destinataire :** la personne responsable de la conception et de la fabrication du pupitre, ainsi que les enseignants et élèves des programmes concernés (soudage, électromécanique, programmation).
 
-> 📌 **À régénérer.** Le PDF `cahier-des-charges-pupitre.pdf` est une photo du document au 1er décembre 2026. Il faudra le régénérer une fois le projet plus avancé : voir [`A_FAIRE.md`](A_FAIRE.md).
+> 📌 **À régénérer.** Le PDF `cahier-des-charges-pupitre.pdf` est une photo du document (version 1.1, régénérée le 1er décembre 2026 pour le simulateur v1.13.3). Il faudra le régénérer de nouveau une fois le projet plus avancé : voir [`A_FAIRE.md`](A_FAIRE.md).
 
 > ⚠ **Statut du document.** C'est un document de départ : les dimensions sont indicatives, les prix sont des estimations, et le micrologiciel n'a **pas encore été compilé ni essayé sur une carte réelle**. La première étape du projet est un prototype sur table (§ 10, phase 1) pour tout valider avant la fabrication.
 
@@ -83,6 +83,8 @@ Disposition calquée sur un chariot à contrepoids à cariste assis. **Mesurer l
 
 Les contacts maintenus (clé, ceinture, frein à main) sont lus **en état absolu** : le simulateur recopie leur position réelle. Par exemple, l'exercice demande de boucler la ceinture, et l'élève doit vraiment la boucler.
 
+**Commandes qui ne sont pas sur le pupitre.** La retenue de remorque (touche **Q**) et le niveleur de quai (touche **N**) de l'exercice 7 sont des commandes du **poste de quai fixé au mur**, pas du chariot : elles restent au **clavier** (l'enseignant ou l'élève les actionne, comme le cariste qui descend au poste de commande). Les réglages d'affichage (plein écran, taille de l'interface) se font aussi au clavier ou à la souris.
+
 ## 4. Exigences non fonctionnelles
 
 | Exigence | Valeur cible |
@@ -121,7 +123,7 @@ Chaîne de traitement :
 1. **Capteur.** Il produit une tension de 0 à 3,3 V, ou bien c'est un contact fermé vers GND.
 2. **ESP32-S3.** Il convertit la tension en nombre (ADC 12 bits), puis il filtre et anti-rebondit les signaux.
 3. **USB HID.** La carte envoie 6 axes et 16 boutons, 250 fois par seconde au maximum.
-4. **Navigateur.** Le simulateur lit la manette. L'écran **Commandes et réglages → Pupitre** sert à vérifier, assigner et calibrer chaque commande.
+4. **Navigateur.** Le simulateur lit la manette. La section **Réglages** du menu (Commandes et réglages → Pupitre de commande physique) sert à vérifier, assigner et calibrer chaque commande.
 
 ## 6. Électronique
 
@@ -306,7 +308,7 @@ Le fichier est `firmware/pupitre_chariot/pupitre_chariot.ino`. Il est entièreme
 
 ### 8.2 Configuration dans le simulateur
 
-Menu **Commandes et réglages → Pupitre de commande physique** :
+Menu principal, section **Réglages** (barre de gauche), rubrique **Pupitre de commande physique** :
 1. **Détection.** Brancher le pupitre puis appuyer sur un de ses boutons ; le navigateur l'exige avant de signaler une manette. Le message « ✔ Pupitre détecté : Pupitre chariot CFP… » s'affiche.
 2. **Moniteur en direct.** Chaque fonction affiche sa valeur (barre et pourcentage) et l'état de chaque bouton.
 3. **Assignation.** Si une commande ne correspond pas, cliquer sur « Assigner » puis bouger la commande : l'axe ou le bouton est détecté automatiquement.
@@ -324,7 +326,7 @@ Menu **Commandes et réglages → Pupitre de commande physique** :
 | Inverseur et accélérateur | Traction (en neutre, aucune traction ; un message le rappelle) |
 | Clé, ceinture, frein à main | Recopiés tels quels |
 | Commandes du tableau de bord | Toujours actives |
-| Pavé de navigation | Remplace la souris dans les menus |
+| Pavé de navigation | Remplace la souris dans les menus : les flèches déplacent la sélection vers le bouton voisin (sections de la barre de gauche, cartes, réponses des quiz), valider l'active, retour revient en arrière |
 
 Le HUD affiche la position de l'inverseur (AV / N / AR). Le clavier reste utilisable en parallèle, par exemple pour l'instructeur.
 
