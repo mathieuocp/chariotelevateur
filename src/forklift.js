@@ -225,8 +225,9 @@ export class Forklift {
     collar.rotation.x = -0.5;
     body.add(T('inverseur', collar));
     this.dirLever.position.set(0.035, 1.47, -0.369);
-    const dl = bx(0.16, 0.015, 0.015, black, 0.08, 0, 0);
-    const dlk = new THREE.Mesh(new THREE.SphereGeometry(0.02), m(0x222222));
+    // tige métal clair + pommeau jaune : bien visible sur la console foncée
+    const dl = bx(0.16, 0.015, 0.015, m(0xa8adb3, { metalness: 0.7, roughness: 0.35 }), 0.08, 0, 0);
+    const dlk = new THREE.Mesh(new THREE.SphereGeometry(0.026, 16, 12), m(0xf5c400, { roughness: 0.4, emissive: 0x3a2e00 }));
     dlk.position.set(0.16, 0, 0);
     this.dirLever.add(dl, dlk);
     body.add(T('inverseur', this.dirLever));
