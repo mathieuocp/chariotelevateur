@@ -819,9 +819,6 @@ class App {
     this.camSnap = true;
     this.orbitBase = undefined;
     this.segIdx = 0; this.segT = 0;
-    const b = $('#demo-badge');
-    b.textContent = replay ? '🔁 Reprise au ralenti' : ph.label;
-    b.className = 'badge ' + ph.kind;
     const banner = $('#demo-phase');
     banner.className = ph.kind + (replay ? ' replay' : '');
     banner.innerHTML = replay ? '🔁 Reprise au ralenti <small>mauvaise pratique</small>' : ph.kind === 'bad' ? '✖ Mauvaise pratique' : '✔ Bonne pratique';
@@ -847,7 +844,7 @@ class App {
       cam = seg.cam || this.segCam || ph.cam;
     }
     if (cam !== this.demoCam) { this.demoCam = cam; this.camSnap = true; this.orbitBase = undefined; }
-    $('#demo-text').textContent = (this.demoReplay ? '🔁 ' : '') + (seg.cap || '');
+    $('#demo-text').textContent = seg.cap || '';
     if (seg.cap) this.narrator.say(seg.cap);
     if (seg.at) seg.at(this.demoCtx);
   }
