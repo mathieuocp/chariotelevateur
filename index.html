@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Simulateur de chariot élévateur</title>
 <meta name="description" content="Simulateur 3D de chariot élévateur pour la formation professionnelle : exercices, règles de sécurité, inspection, quiz et démonstrations de situations dangereuses.">
-<link rel="stylesheet" href="app/style.css?v=1.13.3">
+<link rel="stylesheet" href="app/style.css?v=1.14.0">
 </head>
 <body>
 <div id="app"></div>
@@ -130,10 +130,11 @@
       </div>
       <nav class="tabs">
         <button data-tab="home" class="active"><span class="ico">🏠</span>Accueil</button>
-        <button data-tab="discover"><span class="ico">🔍</span>Le chariot</button>
-        <button data-tab="theory"><span class="ico">🦺</span>Sécurité</button>
-        <button data-tab="demo"><span class="ico">⚠️</span>Dangers</button>
-        <button data-tab="ex"><span class="ico">🚜</span>Conduite</button>
+        <button data-tab="theory"><span class="ico">🦺</span><span class="step-n">1</span>Sécurité</button>
+        <button data-tab="discover"><span class="ico">🔍</span><span class="step-n">2</span>Le chariot</button>
+        <button data-tab="demo"><span class="ico">⚠️</span><span class="step-n">3</span>Démonstrations</button>
+        <button data-tab="quiz"><span class="ico">📝</span><span class="step-n">4</span>Quiz</button>
+        <button data-tab="ex"><span class="ico">🚜</span><span class="step-n">5</span>Conduite</button>
         <button data-tab="help"><span class="ico">⚙️</span>Réglages</button>
       </nav>
       <div class="nav-foot">
@@ -146,31 +147,38 @@
     <div class="pad-hint">🎮 Manette détectée : croix ou stick = se déplacer · <b>A</b> = valider · <b>B</b> = retour · <b>LB</b> / <b>RB</b> = changer de section</div>
     <section id="tab-home" class="tab active">
       <h2 class="tab-title">Bienvenue</h2>
-      <p class="lead">Présentez en classe le chariot élévateur à contrepoids : ses pièces, les règles de sécurité, les manœuvres de base et les dangers, dans un entrepôt en 3D.</p>
+      <p class="lead">Présentez en classe le chariot élévateur à contrepoids, dans l'ordre d'apprentissage : les règles de sécurité, les pièces du chariot, les manœuvres dangereuses, un quiz, puis la pratique de la conduite.</p>
       <div class="tiles">
-        <button class="tile" data-goto="discover"><span class="tile-ico">🔍</span><b>Le chariot</b><span>Les pièces en 3D et leur rôle</span></button>
-        <button class="tile" data-goto="theory"><span class="tile-ico">🦺</span><b>Sécurité</b><span>Règles, stabilité et quiz en classe</span></button>
-        <button class="tile" data-goto="demo"><span class="tile-ico">⚠️</span><b>Dangers</b><span>Accidents types et bonnes pratiques</span></button>
-        <button class="tile" data-goto="ex"><span class="tile-ico">🚜</span><b>Conduite</b><span>Parcours et manœuvres à pratiquer</span></button>
+        <button class="tile" data-goto="theory"><span class="tile-ico">🦺</span><b>1. Sécurité</b><span>Les règles de sécurité</span></button>
+        <button class="tile" data-goto="discover"><span class="tile-ico">🔍</span><b>2. Le chariot</b><span>Identifier les pièces en 3D</span></button>
+        <button class="tile" data-goto="demo"><span class="tile-ico">⚠️</span><b>3. Démonstrations</b><span>Manœuvres dangereuses et bonnes pratiques</span></button>
+        <button class="tile" data-goto="quiz"><span class="tile-ico">📝</span><b>4. Quiz</b><span>Vérifier les connaissances en classe</span></button>
+        <button class="tile" data-goto="ex"><span class="tile-ico">🚜</span><b>5. Conduite</b><span>Parcours et manœuvres à pratiquer</span></button>
       </div>
       <p class="disclaimer">Outil d'apprentissage complémentaire : il ne remplace pas la formation théorique et la pratique supervisée exigées par l'article 256.3 du RSST. Contenu inspiré du RSST, de la norme CSA B335 et des publications de la CNESST, à valider avec la politique de l'établissement. Code source : github.com/mathieuocp/simulateur-chariot-elevateur</p>
     </section>
-    <section id="tab-discover" class="tab"><h2 class="tab-title">Le chariot</h2><div id="discover"></div></section>
     <section id="tab-theory" class="tab">
-      <h2 class="tab-title">Sécurité</h2>
-      <div class="theory-head">
-        <button id="quiz-start" class="primary big">📝 Quiz en classe (10 questions)</button>
-      </div>
+      <h2 class="tab-title">1. Sécurité</h2>
+      <p class="lead">Les règles de sécurité à connaître avant de s'approcher du chariot. Ouvrez une rubrique pour la présenter.</p>
       <div id="theory"></div>
     </section>
+    <section id="tab-discover" class="tab">
+      <h2 class="tab-title">2. Le chariot</h2>
+      <div id="discover"></div>
+    </section>
     <section id="tab-demo" class="tab">
-      <h2 class="tab-title">Dangers</h2>
-      <p class="lead">Chaque scénario montre une <b class="bad">mauvaise pratique</b>, la rejoue au ralenti, puis montre la <b class="good">bonne pratique</b>. Situations inspirées d'accidents décrits par la CNESST.</p>
+      <h2 class="tab-title">3. Démonstrations</h2>
+      <p class="lead">Manœuvres dangereuses : chaque scénario montre une <b class="bad">mauvaise pratique</b> à vitesse réelle, la rejoue au ralenti, puis montre la <b class="good">bonne pratique</b>. Situations inspirées d'accidents décrits par la CNESST.</p>
       <div id="demo-list" class="cards"></div>
     </section>
+    <section id="tab-quiz" class="tab">
+      <h2 class="tab-title">4. Quiz</h2>
+      <p class="lead">Quiz à faire ensemble devant la classe, affichés en grand. Aucun nom ni résultat n'est enregistré.</p>
+      <div id="quiz-list" class="cards"></div>
+    </section>
     <section id="tab-ex" class="tab">
-      <h2 class="tab-title">Conduite</h2>
-      <p class="lead">Parcours à faire au clavier, à la manette ou au pupitre. Les règles de sécurité sont surveillées et un bilan s'affiche à la fin.</p>
+      <h2 class="tab-title">5. Conduite</h2>
+      <p class="lead">Parcours à faire au clavier, à la manette ou au pupitre. Les règles de sécurité sont surveillées, le plan indique la prochaine destination et un bilan s'affiche à la fin.</p>
       <div id="ex-list" class="cards"></div>
       <h3 class="sec-title">Procédures guidées</h3>
       <p class="note">Remettre les étapes dans le bon ordre en évitant les gestes dangereux, devant le poste correspondant dans l'entrepôt.</p>
@@ -326,6 +334,6 @@
 </div>
 
 <div id="loading">Chargement du simulateur…</div>
-<script src="app/simulateur.js?v=1.13.3"></script>
+<script src="app/simulateur.js?v=1.14.0"></script>
 </body>
 </html>

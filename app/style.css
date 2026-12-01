@@ -294,7 +294,7 @@ body.touch #toasts { top: 150px; right: auto; left: 12px; width: 300px; }
 .tab-title { margin: 0 0 10px; font-size: 1.9em; }
 .lead { font-size: 1.12em; color: #c9d3dd; max-width: 60ch; margin: 0 0 22px; line-height: 1.5; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 8px 0 28px; }
-.tile { display: grid; gap: 6px; justify-items: start; text-align: left; padding: 22px; background: var(--card-bg); border: 1px solid var(--line); border-radius: 14px; font-size: 1em; }
+.tile { display: grid; gap: 6px; justify-items: start; align-content: start; text-align: left; padding: 22px; background: var(--card-bg); border: 1px solid var(--line); border-radius: 14px; font-size: 1em; }
 .tile:hover { background: #26323f; border-color: rgba(245,184,0,.5); }
 .tile b { font-size: 1.25em; }
 .tile span:last-child { color: var(--muted); }
@@ -442,3 +442,14 @@ body.theme-dark .hud-logo.on-dark { display: inline-block !important; }
 body.big-ui button { min-height: 40px; }
 body.big-ui .card button, body.big-ui .modal-actions button { padding: 10px 18px; }
 .nav-foot .fs-btn { font-size: 14px; padding: 8px 12px; }
+
+/* ---------------- Numéros d'étape (ordre d'apprentissage) et liste des pièces ---------------- */
+.tabs .step-n { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: var(--surface-2); color: var(--muted); font-size: .78em; font-weight: 800; margin-right: -2px; }
+.tabs button.active .step-n { background: var(--accent); color: #1a1a1a; }
+.part-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px 24px; align-items: start; margin-top: 8px; }
+.part-group .disc-cat { margin: 14px 0 6px; }
+.part-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card-bg); }
+.part-list li + li { border-top: 1px solid var(--line); }
+.part-list button { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; background: none; border: 0; border-radius: 0; padding: 11px 14px; font-size: 1em; }
+.part-list button:hover { background: rgba(245,184,0,.1); color: var(--accent); }
+.part-list button span { color: var(--muted); font-size: 1.2em; }

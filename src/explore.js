@@ -86,6 +86,7 @@ export class Explorer {
     const app = this.app, fl = app.fl;
     this.quiz = null;
     document.body.classList.toggle('xp-quiz', quiz);
+    this.returnTab = quiz ? 'quiz' : 'discover';
     app.mode = 'explore';
     app.world.clearExercise();
     fl.reset(POSE);
@@ -100,6 +101,22 @@ export class Explorer {
     if (!this.savedBg) this.savedBg = { bg: sc.background, fog: sc.fog };
     sc.background = new THREE.Color(XP_BG);
     sc.fog = new THREE.Fog(XP_BG, 6, 20);
+    // Chariot seul, sans l'entrepôt : on cache le décor et on pose le chariot sur un plateau sombre
+    this.hiddenWorld = [app.world.root, app.world.exGroup].filter((g) => g && g.visible);
+    for (const g of this.hiddenWorld) g.visible = false;
+    if (!this.stage) {
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(4.2, 64), new THREE.MeshStandardMaterial({ color: 0x343e4b, roughness: 0.9 }));
+      disc.rotation.x = -Math.PI / 2;
+      disc.receiveShadow = true;
+      const ring = new THREE.Mesh(new THREE.RingGeometry(4.05, 4.2, 64), new THREE.MeshBasicMaterial({ color: 0xf5b800 }));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.002;
+      this.stage = new THREE.Group();
+      this.stage.add(disc, ring);
+      app.scene.add(this.stage);
+    }
+    this.stage.position.set(POSE.x, 0.001, POSE.z);
+    this.stage.visible = true;
     const i = Math.max(0, PARTS.findIndex((p) => p.id === partId));
     this.snap = true;
     this.select(i);
@@ -115,13 +132,16 @@ export class Explorer {
     this.setHighlight(null);
     this.isolateMaterials(false);
     if (this.savedBg) { app.scene.background = this.savedBg.bg; app.scene.fog = this.savedBg.fog; this.savedBg = null; }
+    for (const g of this.hiddenWorld || []) g.visible = true;
+    this.hiddenWorld = null;
+    if (this.stage) this.stage.visible = false;
     app.camera.clearViewOffset();
     app.camera.updateProjectionMatrix();
     app.fl.controlsOverride = false;
     app.mode = 'menu';
     app.resetIdle();
     app.showScreen('#menu');
-    app.selectTab('discover');
+    app.selectTab(this.returnTab || 'discover');
   }
 
   // Matériaux propres à chaque pièce pendant l'exploration (pour pouvoir rendre

@@ -875,12 +875,19 @@ class App {
   }
 
   // ------------------------------------------------------------- Quiz
-  startQuiz() {
+  startQuiz(kind = 'rules') {
     this.mode = 'quiz';
-    const qs = [...QUIZ].sort(() => Math.random() - 0.5).slice(0, 10).map((q) => {
-      const order = q.a.map((_, i) => i).sort(() => Math.random() - 0.5);
-      return { ...q, order };
-    });
+    const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((u, v) => u[0] - v[0]).map((x) => x[1]);
+    let base;
+    if (kind === 'demos') {
+      // Pour chaque démonstration : retrouver la mauvaise pratique parmi celles des autres scénarios
+      base = DEMOS.map((d) => {
+        const others = shuffle(DEMOS.filter((x) => x !== d)).slice(0, 3).map((x) => x.summary);
+        return { q: `Démonstration « ${d.title} » : quelle mauvaise pratique a causé l'accident ?`, a: [d.summary, ...others], c: 0, e: d.lesson[0] };
+      });
+    } else base = QUIZ;
+    this.quizKind = kind;
+    const qs = shuffle(base).slice(0, 10).map((q) => ({ ...q, order: shuffle(q.a.map((_, i) => i)) }));
     this.quiz = { qs, i: 0, good: 0, answers: [] };
     this.showScreen('#quiz');
     this.renderQuiz();
@@ -894,8 +901,8 @@ class App {
       body.innerHTML = `<h2>Résultat de la classe</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p>${Q.good} bonne(s) réponse(s) sur ${Q.qs.length} (${pct} %).</p>
         <div class="modal-actions"><button id="qz-again">Recommencer</button><button id="qz-close" class="primary">Menu</button></div>`;
-      $('#qz-again').onclick = () => this.startQuiz();
-      $('#qz-close').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); };
+      $('#qz-again').onclick = () => this.startQuiz(this.quizKind);
+      $('#qz-close').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab('quiz'); };
       return;
     }
     const q = Q.qs[Q.i];
@@ -903,7 +910,7 @@ class App {
       <div class="quiz-a">${q.order.map((k) => `<button data-k="${k}">${esc(q.a[k])}</button>`).join('')}</div>
       <div id="qz-e"></div>
       <div class="modal-actions"><button id="qz-quit">Quitter</button><button id="qz-next" class="primary hidden">Suivante ▶</button></div>`;
-    $('#qz-quit').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); };
+    $('#qz-quit').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab('quiz'); };
     body.querySelectorAll('.quiz-a button').forEach((b) => b.addEventListener('click', () => {
       if (Q.answered === Q.i) return;
       Q.answered = Q.i;
@@ -1069,6 +1076,8 @@ class App {
         case 'demo-quit': this.quitDemo(); break;
         case 'xp-start': this.explorer.start(b.dataset.part); break;
         case 'xq-start': this.explorer.startQuiz(10); break;
+        case 'quiz-rules': this.startQuiz('rules'); break;
+        case 'quiz-demos': this.startQuiz('demos'); break;
         case 'xp-back': this.explorer.exit(); break;
         case 'xp-prev': this.explorer.select(this.explorer.idx - 1); break;
         case 'xp-next': this.explorer.select(this.explorer.idx + 1); break;
@@ -1083,7 +1092,6 @@ class App {
     $('#insp-cancel').addEventListener('click', () => { this.mode = 'menu'; this.showScreen('#menu'); });
     $('#brief-go').addEventListener('click', () => this.startExercise());
     $('#brief-back').addEventListener('click', () => { this.mode = 'menu'; this.showScreen('#menu'); });
-    $('#quiz-start').addEventListener('click', () => this.startQuiz());
     $('#opt-inspection').addEventListener('change', (e) => { this.settings.inspection = e.target.checked; this.saveSettings(); });
     $('#opt-sound').addEventListener('change', (e) => { this.settings.sound = e.target.checked; this.sfx.setMuted(!e.target.checked); this.saveSettings(); this.syncSettingsUI(); });
     $('#opt-touch').addEventListener('change', (e) => { this.settings.touch = e.target.checked; this.saveSettings(); this.applyTouch(); });
@@ -1135,20 +1143,31 @@ class App {
 
   buildDiscover() {
     let html = `<p class="lead">${esc(INTRO[0])}</p>
-      <div class="disc-actions">
-        <button class="primary big" data-act="xp-start" data-part="chassis">🔍 Explorer le chariot en 3D</button>
-        <button class="big" data-act="xq-start">🎯 Quiz en classe : identifier les pièces</button>
-      </div>`;
+      <div class="disc-actions"><button class="primary big" data-act="xp-start" data-part="chassis">🔍 Explorer le chariot en 3D</button></div>
+      <p class="note">Le chariot s'affiche seul, sans l'entrepôt. Choisissez une pièce dans la liste : elle est mise en évidence et expliquée.</p>
+      <div class="part-groups">`;
     for (const cat of PART_CATS) {
-      html += `<h3 class="disc-cat">${esc(cat)}</h3><div class="chips">`;
-      for (const p of PARTS.filter((x) => x.cat === cat)) html += `<button class="chip" data-act="xp-start" data-part="${p.id}">${esc(p.name)}</button>`;
-      html += '</div>';
+      html += `<div class="part-group"><h3 class="disc-cat">${esc(cat)}</h3><ul class="part-list">`;
+      for (const p of PARTS.filter((x) => x.cat === cat)) html += `<li><button data-act="xp-start" data-part="${p.id}">${esc(p.name)}<span>›</span></button></li>`;
+      html += '</ul></div>';
     }
-    $('#discover').innerHTML = html;
+    $('#discover').innerHTML = html + '</div>';
+  }
+
+  // Section Quiz : un quiz par section, dans l'ordre d'apprentissage
+  buildQuizList() {
+    const quizzes = [
+      { icon: '🦺', title: '1. Sécurité', sub: 'Les règles de sécurité', n: `${Math.min(10, QUIZ.length)} questions`, act: 'quiz-rules' },
+      { icon: '🔍', title: '2. Le chariot', sub: 'Identifier les pièces sur le chariot en 3D', n: '10 pièces', act: 'xq-start' },
+      { icon: '⚠️', title: '3. Démonstrations', sub: 'Quelle mauvaise pratique a causé l\'accident ?', n: `${DEMOS.length} questions`, act: 'quiz-demos' },
+    ];
+    $('#quiz-list').innerHTML = quizzes.map((q) => `<div class="card"><h3>${q.icon} ${q.title}</h3><div class="meta"><span class="tag">${q.n}</span></div>
+      <p>${q.sub}</p><button class="primary" data-act="${q.act}">▶ Commencer le quiz</button></div>`).join('');
   }
 
   buildMenu() {
     this.buildDiscover();
+    this.buildQuizList();
     $$('.app-version').forEach((e) => { e.textContent = `v${VERSION}`; });
     this.buildExerciseCards();
     $('#demo-list').innerHTML = DEMOS.map((d, i) => `<div class="card"><h3>${d.icon} ${esc(d.title)}</h3><div class="meta">${esc(d.summary)}</div>

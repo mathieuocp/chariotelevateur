@@ -17,11 +17,11 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.13.3**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.14.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Contenu
 
-Le simulateur est pensé comme un **outil de présentation pour l'enseignant**, projeté en classe : présenter les pièces du chariot, les règles de sécurité, les manœuvres de base et les dangers. Il n'y a **aucun suivi des élèves** : pas de nom à inscrire, aucun résultat enregistré ni exporté. Le menu est organisé en six sections dans une barre latérale : Accueil, Le chariot, Sécurité, Dangers, Conduite, Réglages.
+Le simulateur est pensé comme un **outil de présentation pour l'enseignant**, projeté en classe : présenter les pièces du chariot, les règles de sécurité, les manœuvres de base et les dangers. Il n'y a **aucun suivi des élèves** : pas de nom à inscrire, aucun résultat enregistré ni exporté. Le menu suit l'**ordre d'apprentissage** dans une barre latérale : Accueil, 1. Sécurité (les règles), 2. Le chariot (identification des pièces, chariot affiché seul sans l'entrepôt), 3. Démonstrations (manœuvres dangereuses), 4. Quiz (un quiz par section : Sécurité, Le chariot, Démonstrations), 5. Conduite (parcours et procédures), puis Réglages.
 
 ### Le chariot
 
@@ -163,6 +163,7 @@ Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js
 
 ## Historique des versions
 
+- **1.14.0** : menu dans l'ordre d'apprentissage (Sécurité, Le chariot, Démonstrations, Quiz, Conduite), numéroté ; nouvelle section Quiz qui regroupe les quiz par section, dont un nouveau quiz Démonstrations (« quelle mauvaise pratique a causé l'accident ? », construit à partir des 6 démonstrations) ; pièces du chariot en listes regroupées par partie ; exploration 3D du chariot seul, sans l'entrepôt, sur un plateau sombre.
 - **1.13.3** : capot moteur raccourci derrière le siège : le siège ne le traverse plus.
 - **1.13.2** : exploration 3D : une pièce ne devient transparente que si elle cache au moins la moitié de la pièce étudiée (centres de ses morceaux réels) ; le châssis ne devient plus transparent pour le marchepied ; vérifié pour les 34 pièces.
 - **1.13.1** : correction du démarrage après une mise à jour (« Cannot set properties of null ») : le navigateur gardait l'ancien programme en cache ; les liens vers le programme et le style portent maintenant le numéro de version.
