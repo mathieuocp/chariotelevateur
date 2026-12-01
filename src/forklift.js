@@ -121,13 +121,14 @@ export class Forklift {
 
   reset(pose) {
     this.x = pose.x; this.z = pose.z; this.h = pose.h;
-    this.v = 0; this.steer = 0; this.yawRate = 0; this.thrEff = 0;
+    this.v = 0; this.steer = 0; this.yawRate = 0; this.thrEff = 0; this.brakeEff = 0;
     this.forkY = 0; this.tilt = 0; this.liftVel = 0; this.liftHold = 0;
     this.engineOn = false; this.belt = false; this.parkBrake = true;
     this.carried = null; this.carriedLocal = null;
     this.engaged = new Set();
     this.stability = 0; this.overT = 0;
     this.tipping = false; this.pitching = false; this.roll = 0; this.tipSide = 1;
+    this.rock = 0; this.rockVel = 0; this.sway = 0; this.swayVel = 0; this.swayAcc = 0;
     this.rollVel = 0; this.pitch = 0; this.pitchVel = 0; this.liftWarned = false; this.fwdWarned = false;
     this.loadSlide = 0; this.slideVel = 0; this.accLong = 0; this.latAcc = 0; this.aLatLimit = 3; this.mp = null;
     this.loadPrev = null; this.loadVel = new THREE.Vector3(); this.loadAngVel = new THREE.Vector3();
@@ -664,7 +665,7 @@ export class Forklift {
 
   // Pose du tablier dans le repère du châssis (le tablier porte les fourches et la charge).
   // Inclinaison visuelle limitée pour que les pointes ne traversent pas le sol.
-  carriagePose(forkY = this.forkY, tilt = this.tilt) {
+  carriagePose(forkY = this.forkY, tilt = this.tilt - (this.sway || 0)) {
     const minVisTilt = -Math.asin(clamp(forkY / SPEC.forkLen, 0, 1));
     return {
       y: forkY + 0.22 * (1 - Math.cos(tilt)),
@@ -792,7 +793,7 @@ export class Forklift {
     } else if (this.roll > 0) {
       this.rollGroup.rotation.set(0, 0, this.tipSide > 0 ? this.roll : -this.roll);
     } else {
-      this.rollGroup.rotation.set(0, 0, 0);
+      this.rollGroup.rotation.set(this.rock || 0, 0, 0);   // tangage du châssis sur ses pneus
     }
     // Ackermann : chaque roue est perpendiculaire au rayon issu du centre de virage
     // (situé sur l'axe de l'essieu avant) → la roue intérieure braque davantage
@@ -814,7 +815,7 @@ export class Forklift {
     }
     this.steeringWheel.rotation.z = this.steer * 3;
     this.poseArms();
-    this.mast.rotation.x = -this.tilt;
+    this.mast.rotation.x = -this.tilt + (this.sway || 0);   // flexion du mât (balancement)
     // vérins d'inclinaison : du point d'ancrage châssis au point d'ancrage sur le mât (qui pivote)
     const up = new THREE.Vector3(0, 1, 0);
     for (const c of this.tiltCyls) {
@@ -1033,8 +1034,12 @@ export class Forklift {
     if (Math.abs(v0) > 0.01) a -= Math.sign(v0) * Math.min(aRes, Math.abs(v0) / dt + Math.abs(a));
     else if (Math.abs(a) <= DRIVE.roll * PHYS.g) a = -v0 / dt;              // à l'arrêt : le roulement retient
     else a -= Math.sign(a) * DRIVE.roll * PHYS.g;
-    if (input.brake > 0 || this.parkBrake) {
-      const ab = (this.parkBrake ? DRIVE.park : DRIVE.brake * input.brake) / M;
+    // l'effort de freinage monte en ≈ 0,15 s (circuit hydraulique, pied du cariste) : pas de choc instantané
+    const bIn = clamp(input.brake || 0, 0, 1);
+    this.brakeEff = (this.brakeEff || 0) + (bIn - (this.brakeEff || 0)) * (1 - Math.exp(-dt / (bIn > (this.brakeEff || 0) ? 0.15 : 0.05)));
+    if (this.brakeEff < 0.005) this.brakeEff = 0;
+    if (this.brakeEff > 0 || this.parkBrake) {
+      const ab = (this.parkBrake ? DRIVE.park : DRIVE.brake * this.brakeEff) / M;
       a = -Math.sign(v0) * Math.min(Math.abs(v0) / dt, ab);
       if (Math.abs(v0) < 0.02) a = 0;   // le frein retient le chariot immobile dans la pente
     }
@@ -1090,6 +1095,7 @@ export class Forklift {
     if (this.fall) { this.syncMesh(); return; }
     // accélération longitudinale réelle (limitée : un choc est amorti par les pneus et le châssis)
     this.accLong = clamp((this.v - this.prevVForAcc) / dt, -15, 15);
+    this.updateSway(dt);
     this.updateStability(dt, world);
     this.updateCarried(dt, world);
     this.syncMesh();
@@ -1301,7 +1307,7 @@ export class Forklift {
       m = new THREE.Matrix4().multiplyMatrices(this.bodyGroup.matrixWorld, carr);
       if (tipTh > 0) {
         // rotation autour de l'arête des pointes (repère du tablier : dessus des fourches, bout des fourches)
-        const P = new THREE.Vector3(0, SPEC.forkThick, SPEC.forkLen);   // dessus de la pointe = dessous du plateau
+        const P = new THREE.Vector3(0, SPEC.forkThick, this.tipEdgeZ ?? SPEC.forkLen);   // arête d'appui (dessus des fourches = dessous du plateau)
         m.multiply(new THREE.Matrix4().makeTranslation(P.x, P.y, P.z))
           .multiply(new THREE.Matrix4().makeRotationX(tipTh))
           .multiply(new THREE.Matrix4().makeTranslation(-P.x, -P.y, -P.z));
@@ -1352,23 +1358,54 @@ export class Forklift {
     return pts;
   }
 
+  // Balancement du chariot sous l'effet des accélérations (freinage, départ, inversion du sens) :
+  //  - tangage du châssis sur ses pneus : ressort amorti, moment = masse totale × accélération × hauteur
+  //    du centre de gravité combiné ;
+  //  - flexion du mât (porte-à-faux) : moment = masse portée × accélération × hauteur de la charge.
+  //    Plus la charge est haute et lourde, plus le mât fléchit et plus il oscille lentement après l'arrêt.
+  updateSway(dt) {
+    if (!dt) return;
+    const aF = clamp(-(this.accLong || 0), -8, 8);             // > 0 : inertie vers l'avant (freinage, départ en marche arrière)
+    const mp = this.mp, M = mp ? mp.m : SPEC.emptyMass + PHYS.carriage.m, hc = mp ? mp.hc : PHYS.truck.h;
+    const Kc = 1.0e6, Jc = M * (0.36 + hc * hc), Cc = 2 * 0.35 * Math.sqrt(Kc * Jc);
+    this.rockVel += (M * aF * hc - Kc * this.rock - Cc * this.rockVel) / Jc * dt;
+    this.rock = clamp(this.rock + this.rockVel * dt, -0.03, 0.03);
+    const li = this.carried;
+    const mL = (li ? li.mass : 0) + PHYS.carriage.m;
+    const hM = Math.max(0.3, this.forkY + (li ? (li.height > 0.25 ? 0.15 + (li.height - 0.15) * 0.5 : 0.075) : PHYS.carriage.dh));
+    const Km = 2.5e5, Jm = mL * hM * hM + 60, Cm = 2 * 0.12 * Math.sqrt(Km * Jm);
+    const acc = (mL * aF * hM - Km * this.sway - Cm * this.swayVel) / Jm;
+    this.swayAcc = acc;
+    this.swayVel += acc * dt;
+    this.sway = clamp(this.sway + this.swayVel * dt, -0.08, 0.08);
+  }
+
   // Basculement de la charge sur l'arête des pointes des fourches. Retourne l'angle (rad, nez vers le bas).
   // Moment de la gravité (et de l'inertie au freinage) autour de l'arête ÷ moment d'inertie de la
   // charge autour de cette arête (théorème de Huygens) : θ'' = (g·z' + a·y') ÷ (I_cdg/m + r²).
   updateLoadTip(dt, p, rel, cp) {
     if (!dt) return this.loadPitch || 0;
     const comY = p.height > 0.25 ? 0.15 + (p.height - 0.15) * 0.5 : 0.075;
-    const rx = rel - SPEC.forkLen;               // centre de gravité au-delà des pointes (> 0) ou au-dessus des fourches
+    // arête de pivot : l'appui le plus avancé sous la palette (bout des fourches, ou avant de la palette
+    // si elle ne dépasse pas les pointes)
+    const pz = Math.min(SPEC.forkLen, rel + PALLET.D / 2);
+    this.tipEdgeZ = pz;
+    const rx = rel - pz;                         // centre de gravité au-delà de l'arête (> 0) ou en deçà (< 0)
     const ry = comY - PALLET.POCKET_TOP;          // hauteur du centre de gravité au-dessus de l'arête (dessous du plateau)
     let th = this.loadPitch || 0, w = this.loadPitchVel || 0;
-    if (rx <= 0 && th <= 0) { this.loadPitch = 0; this.loadPitchVel = 0; return 0; }
-    const psi = th - cp.tilt + (this.pitch || 0) - (this.slope || 0);   // inclinaison réelle, nez vers le bas
+    const psi = th - cp.tilt + (this.pitch || 0) + (this.rock || 0) - (this.slope || 0);   // inclinaison réelle, nez vers le bas
     const zArm = rx * Math.cos(psi) + ry * Math.sin(psi);                 // bras de levier horizontal
     const yArm = ry * Math.cos(psi) - rx * Math.sin(psi);                 // hauteur du centre de gravité au-dessus de l'arête
-    const aF = clamp(-(this.accLong || 0), -15, 15);                      // inertie vers l'avant au freinage
+    // inertie ressentie par la charge : décélération du chariot + balancement du mât à la hauteur de la charge
+    const hLoad = this.forkY + comY;
+    const aF = clamp(-(this.accLong || 0) - hLoad * (this.swayAcc || 0), -15, 15);
     const D = PALLET.D, H = Math.max(0.15, p.height || 0.15);
     const Ipiv = (D * D + H * H) / 12 + rx * rx + ry * ry;
-    w += (PHYS.g * zArm + aF * yArm) / Ipiv * dt;
+    // moment du poids (retient la charge si son centre de gravité est en deçà de l'arête) + moment de
+    // l'inertie à la hauteur du centre de gravité (la pousse vers l'avant) : si la somme est positive, elle pivote
+    const torque = PHYS.g * zArm + aF * yArm;
+    if (th <= 0 && torque <= 0) { this.loadPitch = 0; this.loadPitchVel = 0; return 0; }
+    w += torque / Ipiv * dt;
     th += w * dt;
     if (th <= 0) { th = 0; w = 0; }              // la charge revient à plat sur les fourches
     this.loadPitch = th; this.loadPitchVel = w;
@@ -1410,8 +1447,9 @@ export class Forklift {
   updateLoadSlide(dt) {
     if (!dt || !this.carried) return;
     const g = PHYS.g, mu = PHYS.muLoad;
-    const t = this.tilt;                         // > 0 = inclinaison arrière (retient la charge)
-    const aF = clamp(-this.accLong, -15, 15);    // inertie qui pousse la charge vers l'avant
+    const t = this.tilt - (this.sway || 0) - (this.rock || 0);   // > 0 = inclinaison arrière (retient la charge)
+    const L = this.carried, hl = this.forkY + (L.height > 0.25 ? 0.15 + (L.height - 0.15) * 0.5 : 0.075);
+    const aF = clamp(-this.accLong - hl * (this.swayAcc || 0), -15, 15);    // inertie qui pousse la charge vers l'avant
     const drive = aF * Math.cos(t) + g * Math.sin(this.pitch - (this.slope || 0) - t + (this.loadPitch || 0));
     const grip = mu * g * Math.cos(t);
     if (this.slideVel <= 0 && this.loadSlide <= 0 && drive <= grip) { this.slideVel = 0; this.loadSlide = 0; return; }
