@@ -1,6 +1,6 @@
 Réf;Catégorie;Description;Spécification / numéro de pièce;Qté;Prix unitaire estimé (CAD);Fournisseurs suggérés;Remarques
 E1;Électronique;Carte de développement ESP32-S3 (USB natif);Espressif ESP32-S3-DevKitC-1-N8 (ou -N8R8);2;22;Digi-Key, Mouser, RobotShop, Amazon;1 + 1 de rechange. ⚠ Prendre un ESP32-S3 (ou S2) : l'ESP32 « classique » (WROOM-32) n'a pas d'USB natif et ne peut pas être vu comme une manette USB.
-E2;Électronique;Carte d'extension à borniers à vis pour ESP32-S3-DevKitC-1;« Breakout / terminal adapter » 44 broches pour DevKitC-1;1;18;Amazon, AliExpress, RobotShop;Évite de souder sur la carte ; fils démontables. Vérifier que le brochage correspond à la DevKitC-1.
+E2;Électronique;Carte d'extension à borniers à vis pour ESP32-S3-DevKitC-1;« Breakout / terminal adapter » 44 broches pour DevKitC-1;1;18;Amazon, AliExpress, RobotShop;Évite de souder sur la carte, fils démontables. Vérifier que le brochage correspond à la DevKitC-1.
 E3;Électronique;Potentiomètre 10 tours 10 kΩ linéaire, axe 1/4 po;Bourns 3590S-2-103L;1;25;Digi-Key, Mouser;Capteur du volant (position absolue, aucune dérive).
 E4;Électronique;Capteur à effet Hall linéaire bipolaire 5 V;Honeywell SS49E (ou équivalent 49E);8;3;Digi-Key, Mouser, Amazon;Pédales (3) et leviers (2) + 3 de rechange.
 E5;Électronique;Aimants néodyme disque 10 × 3 mm;N42 ou N52, aimantation axiale;10;1;Amazon, Lee Valley, KJ Magnetics;Un par capteur Hall + rechange. Repérer le pôle Nord au marqueur.
@@ -35,7 +35,7 @@ B2;Boîtier;Rallonge USB de panneau (USB-B femelle vers USB-C mâle);Prise USB d
 B3;Boîtier;Câble USB-A vers USB-B 3 m;USB 2.0 blindé;1;10;Tout fournisseur;Vers l'ordinateur.
 B4;Boîtier;Presse-étoupes PG7 / PG9;Nylon;8;1;Addison, Digi-Key;Entrée des câbles dans le boîtier.
 B5;Boîtier;Entretoises M3 × 10 mm + vis M3;Nylon ou laiton;1 lot;8;Addison, Amazon;Fixation de l'Arduino dans le boîtier.
-W1;Câblage;Câble blindé 3 conducteurs 22 AWG;Ex. : Belden 8771 ou équivalent;15 m;1,5 /m;Addison, Digi-Key;Capteurs analogiques (3,3 V, signal, GND) ; blindage relié à GND côté microcontrôleur SEULEMENT.
+W1;Câblage;Câble blindé 3 conducteurs 22 AWG;Ex. : Belden 8771 ou équivalent;15 m;1,5 /m;Addison, Digi-Key;Capteurs analogiques (3,3 V, signal, GND), blindage relié à GND côté microcontrôleur SEULEMENT.
 W2;Câblage;Fil multibrin 22 AWG, couleurs (rouge, noir, jaune, vert, bleu, blanc);Fil de raccordement;6 rouleaux;8;Addison, Digi-Key;Boutons et interrupteurs.
 W3;Câblage;Connecteurs débrochables JST-XH 3 broches (ou bornier enfichable 3,5 mm);Prise + embase;10;1;Addison, Amazon;Chaque commande démontable sans dessouder.
 W4;Câblage;Gaine thermorétractable assortie, embouts de câblage (ferrules);Assortiment;1 lot;20;Princess Auto, Addison;Ferrules sur tous les fils serrés sous vis.
