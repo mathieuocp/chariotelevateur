@@ -1,4 +1,4 @@
-import { ZONES, START_POSE, bayInfo } from './world.js';
+import { ZONES, START_POSE, bayInfo, DOCK, RAMP, PLATFORM } from './world.js';
 
 // ---------------------------------------------------------------------------
 // Exercices pratiques. Chaque exercice : setup(ctx) puis une suite d'étapes
@@ -188,8 +188,73 @@ export const EXERCISES = [
     },
   },
   {
+    id: 'quai',
+    title: '7. Quai de chargement et remorque',
+    level: 'Avancé',
+    optional: true,
+    duration: '10–15 min',
+    goals: ['Immobiliser la remorque (retenue, voyant vert)', 'Déployer le niveleur de quai', 'Charger une remorque sans heurter les parois', 'Libérer le quai dans le bon ordre'],
+    brief: 'Chargez les palettes Q1 et Q2 dans la remorque du quai 1 (mur sud-est). Arrêtez-vous au poste de commande, engagez la RETENUE de remorque (Q) et attendez le voyant VERT, puis déployez le NIVELEUR (N). Entrez lentement, fourches basses. À la fin : ressortez, relevez le niveleur, puis libérez la remorque. Attention : une remorque non retenue avance quand vous freinez à l\'intérieur, et l\'espace entre le quai et la remorque peut faire tomber le chariot.',
+    pedestrians: true,
+    setup({ world, data }) {
+      world.dockReset({ trailer: true, locked: false, leveler: 0 });
+      data.q1 = world.addPallet({ id: 'Q1', x: 24.6, z: -11, h: Math.PI, mass: 700 });
+      data.q2 = world.addPallet({ id: 'Q2', x: 27.2, z: -11, h: Math.PI, mass: 650, load: 'drums', loadH: 0.85, color: 0x2e86c1 });
+      const r = DOCK.wallZ - DOCK.gap;
+      data.z1 = world.addTargetZone(DOCK.inX0 + 0.15, DOCK.inX1 - 0.15, r - 11.9, r - 9.6, 'FOND');
+      data.z2 = world.addTargetZone(DOCK.inX0 + 0.15, DOCK.inX1 - 0.15, r - 9.4, r - 7.3, 'Q2');
+      data.zone = data.z1;
+    },
+    steps() {
+      const P = DOCK.panel;
+      return [
+        ...START_STEPS,
+        { text: 'Approchez du quai 1 et arrêtez-vous près du poste de commande (zone hachurée)', check: ({ fl }) => Math.hypot(fl.x - 21.5, fl.z + 16.5) < 3.5 && Math.abs(fl.v) < 0.1 },
+        { text: 'Immobilisez la remorque : retenue de remorque (Q) — attendez le voyant VERT', check: ({ world }) => world.dock.locked },
+        { text: 'Déployez le niveleur de quai (N) et attendez qu\'il repose sur la remorque', check: ({ world }) => world.dock.leveler > 0.95 },
+        { text: 'Chargez la palette Q1 au fond de la remorque (zone verte « FOND »)', check: ({ data }) => palletIn(data.q1, data.z1) && data.q1.baseY < 0.02 },
+        { text: 'Chargez la palette Q2 devant Q1 (zone « Q2 »)', check: ({ data }) => palletIn(data.q2, data.z2) && data.q2.baseY < 0.02 },
+        { text: 'Ressortez de la remorque, fourches basses', check: ({ fl }) => fl.z > -18.3 && !fl.carried && fl.forkY < 0.3 },
+        { text: 'Relevez le niveleur (N), puis libérez la remorque (Q)', check: ({ world }) => world.dock.levTarget === 0 && world.dock.leveler < 0.05 && !world.dock.locked },
+        ...PARK_STEPS,
+      ];
+      void P;
+    },
+  },
+  {
+    id: 'rampe',
+    title: '8. Pente et rampe',
+    level: 'Avancé',
+    optional: true,
+    duration: '10–15 min',
+    goals: ['Charge toujours en amont', 'Monter en marche avant avec une charge', 'Descendre en marche arrière avec une charge', 'Aucun virage dans la pente'],
+    brief: 'La rampe (nord-est) a une pente de 7,5 % et mène à une plateforme. Avec une charge, la charge reste EN AMONT : on monte en marche avant et on descend en MARCHE ARRIÈRE. Ne tournez jamais dans la pente, roulez lentement et utilisez le frein : le chariot roule seul vers le bas si vous relâchez l\'accélérateur.',
+    pedestrians: false,
+    setup({ world, data }) {
+      const zc = (RAMP.z0 + RAMP.z1) / 2;
+      data.r1 = world.addPallet({ id: 'R1', x: 9.6, z: zc, h: Math.PI / 2, mass: 750 });
+      data.r2 = world.addPallet({ id: 'R2', x: 28.4, z: 8.4, h: Math.PI / 2, baseY: PLATFORM.h, mass: 600, load: 'blocks', loadH: 0.6 });
+      data.zp = world.addTargetZone(24.2, 26.4, 11.6, 13.4, 'PLATEFORME');
+      data.zp.group.position.y = PLATFORM.h;
+      data.zf = world.addTargetZone(10.6, 12.8, zc - 1.0, zc + 1.0, 'DÉPÔT');
+    },
+    steps() {
+      return [
+        ...START_STEPS,
+        { text: 'Prenez la palette R1 (à l\'ouest de la rampe)', check: ({ fl, data }) => fl.carried === data.r1 },
+        { text: 'Montez la rampe en MARCHE AVANT, charge en amont, en ligne droite', check: ({ fl, data }) => fl.carried === data.r1 && fl.y > PLATFORM.h - 0.02 },
+        { text: 'Déposez R1 dans la zone verte de la plateforme', check: ({ data }) => palletIn(data.r1, data.zp) && Math.abs(data.r1.baseY - PLATFORM.h) < 0.03 },
+        { text: 'Prenez la palette R2 sur la plateforme (fourches vers l\'est)', check: ({ fl, data }) => fl.carried === data.r2 },
+        { text: 'Descendez la rampe en MARCHE ARRIÈRE (charge en amont)', check: ({ fl, data }) => fl.carried === data.r2 && fl.x < RAMP.x0 - 0.5 && fl.y < 0.02 },
+        { text: 'Déposez R2 dans la zone verte au bas de la rampe', check: ({ data }) => palletIn(data.r2, data.zf) && data.r2.baseY < 0.02 },
+        { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.r2) },
+        ...PARK_STEPS,
+      ];
+    },
+  },
+  {
     id: 'libre',
-    title: '7. Pratique libre',
+    title: '10. Pratique libre',
     level: 'Tous',
     duration: 'Libre',
     goals: ['Pratique sans consigne', 'Toutes les règles sont surveillées'],
@@ -212,7 +277,7 @@ export const EXERCISES = [
 
 export function startPedestrians(world) {
   world.addPedestrian([[-26, -4.0], [14, -4.0]], 1.05);
-  const p2 = world.addPedestrian([[11.5, -1.5], [11.5, 9.5], [14, 9.5], [14, -1.5]], 0.9, 0xf1c40f);
+  const p2 = world.addPedestrian([[11.5, -1.5], [11.5, 8], [13.5, 8], [13.5, -1.5]], 0.9, 0xf1c40f);
   p2.pause = 2;
 }
 

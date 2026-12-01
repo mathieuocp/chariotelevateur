@@ -116,7 +116,7 @@ export class RigidBox {
       this.q.set(this.q.x + wq.x, this.q.y + wq.y, this.q.z + wq.z, this.q.w + wq.w).normalize();
       this.contacts();
     }
-    if (this.v.length() < 0.08 && this.w.length() < 0.15 && this.pos.y < Math.max(this.size.x, this.size.y, this.size.z)) {
+    if (this.v.length() < 0.08 && this.w.length() < 0.15) {
       this.restT += dt;
       if (this.restT > 0.6) { this.asleep = true; this.v.set(0, 0, 0); this.w.set(0, 0, 0); }
     } else this.restT = 0;
@@ -128,7 +128,8 @@ export class RigidBox {
     for (let it = 0; it < 2; it++) {
       for (const c of this.corners) {
         const r = c.clone().applyQuaternion(this.q);
-        const py = this.pos.y + r.y;
+        const gy = this.groundAt ? this.groundAt(this.pos.x + r.x, this.pos.z + r.z) : 0;
+        const py = this.pos.y + r.y - gy;
         if (py >= 0) continue;
         deepest = Math.min(deepest, py);
         const vc = this.w.clone().cross(r).add(this.v);  // vitesse du coin = v + ω × r

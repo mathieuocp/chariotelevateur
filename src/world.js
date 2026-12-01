@@ -34,6 +34,19 @@ export const ZONES = {
 
 export const START_POSE = { x: -22, z: -9.0, h: 0 };
 
+// Quai de chargement (mur sud) : le plancher de la remorque est au niveau du quai,
+// la cour extérieure est 1,25 m plus bas.
+export const DOCK = {
+  x0: 20.2, x1: 22.8, wallZ: -20.3, yard: -1.25,
+  levX0: 20.5, levX1: 22.5, lipLen: 0.45,
+  gap: 0.2, trailerLen: 12, inX0: 20.28, inX1: 22.72, roof: 2.75,
+  panel: { x: 23.4, z: -19.9 },
+};
+
+// Rampe et plateforme surélevée (nord-est) : pente de 7,5 %
+export const RAMP = { x0: 14, x1: 22, z0: 9, z1: 12, h: 0.6 };
+export const PLATFORM = { x0: 22, x1: 29.7, z0: 6.5, z1: 13.7, h: 0.6 };
+
 export function bayInfo(row, bay, level) {
   const r = RACK.rows[row];
   const x = RACK.x0 + (bay + 0.5) * RACK.bayW;
@@ -114,7 +127,7 @@ export class World {
     const bandMat = new THREE.MeshStandardMaterial({ map: hatchTexture('#f2c200', '#1a1a1a'), roughness: 0.8 });
     const H = 7;
     const walls = [
-      [-30.3, -30, -20, 14], [30, 30.3, -20, 14], [-30.3, 30.3, -20.3, -20], [-30.3, 30.3, 14, 14.3],
+      [-30.3, -30, -20, 14], [30, 30.3, -20, 14], [-30.3, DOCK.x0, -20.3, -20], [DOCK.x1, 30.3, -20.3, -20], [-30.3, 30.3, 14, 14.3],
     ];
     for (const [x0, x1, z0, z1] of walls) {
       const w = x1 - x0, d = z1 - z0;
@@ -123,9 +136,13 @@ export class World {
       s.add(band);
       this.addObstacle(x0, x1, z0, z1, 0, H, 'wall', 'mur');
     }
-    // Porte de quai (décor)
-    const door = box(4, 4, 0.05, mat('door', { color: 0x5d6d7e, roughness: 0.6, metalness: 0.4 }), 24, 2, -19.95, false);
+    // linteau au-dessus de la porte de quai
+    s.add(box(DOCK.x1 - DOCK.x0, H - 3.1, 0.3, wallMat, (DOCK.x0 + DOCK.x1) / 2, 3.1 + (H - 3.1) / 2, -20.15, false));
+    this.addObstacle(DOCK.x0, DOCK.x1, -20.3, -20, 3.1, H, 'wall', 'linteau de la porte de quai');
+    // porte de quai n° 2, fermée (décor)
+    const door = box(2.8, 3.1, 0.05, mat('door', { color: 0x5d6d7e, roughness: 0.6, metalness: 0.4 }), 26.5, 1.55, -19.97, false);
     s.add(door);
+    for (let i = 1; i < 8; i++) s.add(box(2.8, 0.02, 0.06, mat('doorline', { color: 0x46525e }), 26.5, i * 0.39, -19.95, false));
 
     // Poutres de toit (décor)
     const beamMat = mat('roofbeam', { color: 0x6b7480, roughness: 0.7, metalness: 0.3 });
@@ -144,6 +161,8 @@ export class World {
     this.buildTruck();
     this.buildMarkings();
     this.buildDecor();
+    this.buildDock();
+    this.buildRamp();
   }
 
   buildRacks() {
@@ -270,6 +289,243 @@ export class World {
     this.line(-28, -5.4, 16, -5.4, 0xf2c200, 0.12);
     // Panneau de vitesse
     this.sign(-20, -2.2, Math.PI, 'MAX 8 km/h', '#1f4fa8');
+  }
+
+  // ------------------------------------------------------------ Quai de chargement
+  buildDock() {
+    const D = DOCK, s = this.root;
+    const concrete = mat('dockconc', { color: 0x9a9da2, roughness: 0.95 });
+    const asphalt = mat('asphalt', { color: 0x3a3d41, roughness: 1 });
+    // cour extérieure (en contrebas) et mur de fondation sous le quai
+    const yard = new THREE.Mesh(new THREE.PlaneGeometry(80, 30), asphalt);
+    yard.rotation.x = -Math.PI / 2;
+    yard.position.set(0, D.yard, -35.3);
+    yard.receiveShadow = true;
+    s.add(yard);
+    s.add(box(60.6, -D.yard, 0.3, concrete, 0, D.yard / 2, -20.15, false));
+    // marquage jaune du bord du quai et zone hachurée devant la porte
+    s.add(box(D.x1 - D.x0, 0.01, 0.12, mat('line' + 0xf2c200, { color: 0xf2c200 }), (D.x0 + D.x1) / 2, 0.006, -19.92));
+    const hatch = new THREE.MeshStandardMaterial({ map: hatchTexture('#f2c200', 'rgba(0,0,0,0)', 'QUAI 1'), transparent: true });
+    this.floorDecal(D.x0 - 0.4, D.x1 + 0.4, -19.9, -16.9, hatch, 0.006);
+    // butoirs en caoutchouc
+    for (const x of [D.x0 - 0.15, D.x1 + 0.15]) s.add(box(0.25, 0.35, 0.18, mat('bumper', { color: 0x111111, roughness: 1 }), x, -0.3, -20.39));
+    // niveleur : tablier encastré dans le plancher + lèvre articulée au bord du quai
+    const steel = mat('levsteel', { color: 0x6e757c, metalness: 0.6, roughness: 0.5 });
+    const levW = D.levX1 - D.levX0;
+    s.add(box(levW, 0.02, 1.9, steel, (D.levX0 + D.levX1) / 2, 0.01, -19.15));
+    for (let i = 0; i < 9; i++) s.add(box(levW - 0.1, 0.006, 0.03, mat('levtread', { color: 0x4b5157 }), (D.levX0 + D.levX1) / 2, 0.023, -19.95 + i * 0.2));
+    this.levLip = new THREE.Group();
+    this.levLip.position.set((D.levX0 + D.levX1) / 2, 0, D.wallZ);
+    const lip = box(levW, 0.03, D.lipLen, steel, 0, -0.015, -D.lipLen / 2);
+    this.levLip.add(lip);
+    s.add(this.levLip);
+    // poste de commande avec voyants
+    const P = D.panel;
+    s.add(box(0.35, 0.5, 0.1, mat('panelbox', { color: 0x2b3a4a }), P.x, 1.35, P.z));
+    this.lightRed = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshStandardMaterial({ color: 0x550000, emissive: 0xff2020, emissiveIntensity: 1 }));
+    this.lightGreen = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshStandardMaterial({ color: 0x004400, emissive: 0x20ff40, emissiveIntensity: 0 }));
+    this.lightRed.position.set(P.x - 0.08, 1.48, P.z + 0.06);
+    this.lightGreen.position.set(P.x + 0.08, 1.48, P.z + 0.06);
+    s.add(this.lightRed, this.lightGreen);
+    const lbl = textTexture('QUAI 1', { w: 256, h: 96, bg: '#2b3a4a', color: '#ffffff', font: 'bold 56px sans-serif' });
+    const lp = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.11), new THREE.MeshBasicMaterial({ map: lbl }));
+    lp.position.set(P.x, 1.25, P.z + 0.051);
+    s.add(lp);
+    this.addObstacle(P.x - 0.2, P.x + 0.2, P.z - 0.1, P.z + 0.1, 0.9, 1.7, 'structure', 'poste de commande du quai');
+    this.sign(24.4, -18.6, Math.PI, 'CALES / RETENUE', '#c0392b');
+    // remorque
+    this.trailer = this.buildTrailer();
+    s.add(this.trailer);
+    this.dock = { trailer: true, locked: false, leveler: 0, levTarget: 0, offset: 0, pull: 0, tractor: false, lastCreep: -9 };
+    this.updateDock(0, null);
+  }
+
+  buildTrailer() {
+    const D = DOCK, g = new THREE.Group();
+    const white = mat('trwhite', { color: 0xe9ecef, roughness: 0.6 });
+    const grey = mat('trgrey', { color: 0x5a6068, metalness: 0.5, roughness: 0.5 });
+    const dark = mat('trdark', { color: 0x1c1c1c, roughness: 0.9 });
+    const floor = new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0.9 });
+    const L = D.trailerLen, w = 2.6, hgt = D.roof;
+    g.add(box(w, 0.25, L, grey, 0, -0.125, -L / 2));                    // châssis-plancher
+    g.add(box(w - 0.16, 0.01, L - 0.1, floor, 0, 0.002, -L / 2));       // plancher bois
+    for (const sx of [-1, 1]) g.add(box(0.08, hgt, L, white, sx * (w / 2 - 0.04), hgt / 2, -L / 2));
+    g.add(box(w, hgt, 0.08, white, 0, hgt / 2, -L + 0.04));             // paroi avant
+    g.add(box(w, 0.08, L, white, 0, hgt + 0.04, -L / 2));               // toit
+    for (const sx of [-1, 1]) g.add(box(0.12, hgt + 0.1, 0.12, grey, sx * (w / 2 - 0.06), hgt / 2, -0.06)); // montants arrière
+    g.add(box(w, 0.14, 0.12, grey, 0, hgt + 0.02, -0.06));
+    // portes arrière ouvertes, rabattues le long des côtés
+    for (const sx of [-1, 1]) {
+      const door = box(0.04, hgt - 0.1, w / 2, white, sx * (w / 2 + 0.03), hgt / 2, -w / 4 - 0.05);
+      g.add(door);
+    }
+    // pare-chocs arrière, feux, essieux, béquilles
+    g.add(box(2.3, 0.12, 0.12, grey, 0, -0.75, -0.35));
+    for (const sx of [-1, 1]) g.add(box(0.2, 0.08, 0.04, mat('trlight', { color: 0xff2222, emissive: 0x880000 }), sx * 1.05, -0.35, 0.0));
+    const tire = new THREE.CylinderGeometry(0.5, 0.5, 0.28, 18);
+    for (const z of [-1.8, -3.1]) for (const sx of [-1, 1]) for (const dx of [0.55, 0.88]) {
+      const t = new THREE.Mesh(tire, dark);
+      t.rotation.z = Math.PI / 2;
+      t.position.set(sx * dx, D.yard + 0.5, z);
+      t.castShadow = true;
+      g.add(t);
+    }
+    g.add(box(2.0, 0.3, 3.2, grey, 0, D.yard + 0.95, -2.45));
+    for (const sx of [-1, 1]) g.add(box(0.1, -D.yard - 0.25, 0.1, grey, sx * 0.9, (D.yard - 0.25) / 2, -L + 2));
+    // tracteur routier (visible seulement dans la démonstration)
+    this.tractor = new THREE.Group();
+    const red = mat('tractor', { color: 0xb3262d, metalness: 0.3, roughness: 0.5 });
+    this.tractor.add(box(2.5, 2.6, 2.4, red, 0, D.yard + 2.0, -L - 2.6));
+    this.tractor.add(box(2.5, 1.0, 3.0, grey, 0, D.yard + 0.9, -L - 0.9));
+    for (const z of [-L - 1.0, -L - 3.2]) for (const sx of [-1, 1]) {
+      const t = new THREE.Mesh(tire, dark);
+      t.rotation.z = Math.PI / 2;
+      t.position.set(sx * 1.05, D.yard + 0.5, z);
+      this.tractor.add(t);
+    }
+    this.tractor.visible = false;
+    g.add(this.tractor);
+    // éclairage intérieur de la remorque
+    const lamp = new THREE.PointLight(0xfff1d6, 9, 15, 1);
+    lamp.position.set(0, 2.5, -6);
+    g.add(lamp);
+    return g;
+  }
+
+  // Commandes du poste de quai
+  dockToggleLock() { this.dock.locked = !this.dock.locked; return this.dock.locked; }
+  dockToggleLeveler() {
+    const d = this.dock;
+    d.levTarget = d.levTarget ? 0 : 1;
+    return d.levTarget;
+  }
+  dockReset(opts = {}) {
+    Object.assign(this.dock, { trailer: true, locked: false, leveler: 0, levTarget: 0, offset: 0, pull: 0, tractor: false, lastCreep: -9 }, opts);
+    if (opts.leveler) this.dock.levTarget = this.dock.leveler;
+    this.updateDock(0, null);
+  }
+
+  trailerRearZ() { return DOCK.wallZ - DOCK.gap - this.dock.offset; }
+
+  // Le chariot est-il dans la remorque (ou sur la lèvre du niveleur) ?
+  inTrailer(x, z) {
+    return x > DOCK.inX0 - 0.3 && x < DOCK.inX1 + 0.3 && z < DOCK.wallZ;
+  }
+
+  updateDock(dt, fl) {
+    const d = this.dock;
+    // la remorque recule si personne ne la retient : départ du camion (démo) ou freinages du chariot
+    if (d.pull) d.offset += d.pull * dt;
+    if (fl && d.trailer && !d.locked && this.inTrailer(fl.x, fl.z) && Math.abs(fl.accLong || 0) > 2.2 && this.time - d.lastCreep > 0.8) {
+      d.lastCreep = this.time;
+      d.offset += 0.06;
+      this.onDockEvent && this.onDockEvent('trailer_moved', { offset: d.offset });
+    }
+    // niveleur : la lèvre se déploie (repose sur la remorque) ou se rabat
+    d.leveler += Math.sign(d.levTarget - d.leveler) * Math.min(Math.abs(d.levTarget - d.leveler), dt * 0.6);
+    const supported = d.trailer && d.offset < 0.25;
+    const down = d.leveler * (supported ? 1 : 0);
+    // repliée = verticale vers le bas ; déployée = horizontale (posée sur le plancher de la remorque)
+    const ang = (1 - down) * (Math.PI / 2) + (d.leveler > 0 && !supported ? 0.2 : 0);
+    this.levLip.rotation.x = -ang;
+    this.trailer.visible = d.trailer;
+    this.trailer.position.set((DOCK.x0 + DOCK.x1) / 2, 0, this.trailerRearZ());
+    this.tractor.visible = d.tractor;
+    // voyants : vert = remorque retenue, on peut entrer ; rouge = interdit
+    this.lightGreen.material.emissiveIntensity = d.locked ? 1.4 : 0.05;
+    this.lightRed.material.emissiveIntensity = d.locked ? 0.05 : 1.4;
+  }
+
+  // Hauteur du sol sous un point (quai, remorque, cour, rampe, plateforme)
+  groundAt(x, z) {
+    const D = DOCK, d = this.dock;
+    if (z < D.wallZ) {
+      if (d && d.leveler > 0.95 && d.trailer && d.offset < 0.25 && x > D.levX0 && x < D.levX1 && z >= D.wallZ - D.lipLen) return 0;
+      if (d && d.trailer) {
+        const rear = this.trailerRearZ();
+        if (x > D.inX0 && x < D.inX1 && z <= rear && z >= rear - D.trailerLen) return 0;
+      }
+      return D.yard;
+    }
+    const P = PLATFORM, R = RAMP;
+    if (x >= P.x0 && x <= P.x1 && z >= P.z0 && z <= P.z1) return P.h;
+    if (x >= R.x0 && x <= R.x1 && z >= R.z0 && z <= R.z1) return R.h * (x - R.x0) / (R.x1 - R.x0);
+    return 0;
+  }
+
+  onRamp(x, z) {
+    const R = RAMP;
+    return x >= R.x0 - 0.3 && x <= R.x1 + 0.3 && z >= R.z0 - 0.3 && z <= R.z1 + 0.3;
+  }
+
+  // Obstacles mobiles de la remorque (parois, toit) — suivent son déplacement
+  trailerObstacles() {
+    const d = this.dock, D = DOCK;
+    if (!d || !d.trailer) return [];
+    const rear = this.trailerRearZ(), front = rear - D.trailerLen;
+    const o = (x0, x1, z0, z1, y0, y1, label) => ({ obb: aabbOBB(x0, x1, z0, z1), y0, y1, kind: 'truck', label });
+    return [
+      o(D.x0, D.inX0, front, rear, 0, D.roof, 'paroi de la remorque'),
+      o(D.inX1, D.x1, front, rear, 0, D.roof, 'paroi de la remorque'),
+      o(D.x0, D.x1, front - 0.08, front, 0, D.roof, 'paroi avant de la remorque'),
+      o(D.x0, D.x1, front, rear, D.roof, D.roof + 0.1, 'toit de la remorque'),
+    ];
+  }
+
+  // ------------------------------------------------------------ Rampe et plateforme
+  buildRamp() {
+    const R = RAMP, P = PLATFORM, s = this.root;
+    const concrete = mat('rampconc', { color: 0xa4a7ab, roughness: 0.95 });
+    const L = R.x1 - R.x0;
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 0); shape.lineTo(L, 0); shape.lineTo(L, R.h); shape.lineTo(0, 0);
+    const wedge = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: R.z1 - R.z0, bevelEnabled: false }), concrete);
+    wedge.position.set(R.x0, 0, R.z0);
+    wedge.receiveShadow = wedge.castShadow = true;
+    s.add(wedge);
+    // stries antidérapantes et bordures jaunes de la rampe
+    const ang = Math.atan2(R.h, L);
+    for (let i = 1; i < 16; i++) {
+      const x = R.x0 + i * L / 16;
+      s.add(box(0.06, 0.012, R.z1 - R.z0 - 0.3, mat('rampgroove', { color: 0x7d8086 }), x, R.h * (x - R.x0) / L + 0.006, (R.z0 + R.z1) / 2, false));
+    }
+    for (const z of [R.z0 - 0.06, R.z1 + 0.06]) {
+      const curb = box(Math.hypot(L, R.h), 0.18, 0.12, mat('guard', {}), (R.x0 + R.x1) / 2, R.h / 2 + 0.09, z);
+      curb.rotation.z = ang;
+      s.add(curb);
+      this.addObstacle(R.x0, R.x1, z - 0.06, z + 0.06, 0, R.h + 0.2, 'structure', 'bordure de la rampe');
+    }
+    // plateforme surélevée
+    s.add(box(P.x1 - P.x0, P.h, P.z1 - P.z0, concrete, (P.x0 + P.x1) / 2, P.h / 2, (P.z0 + P.z1) / 2));
+    // bords de la plateforme (le chariot ne peut y monter que par la rampe)
+    this.addObstacle(P.x0, P.x1, P.z0, P.z0 + 0.1, 0, P.h, 'structure', 'bord de la plateforme');
+    this.addObstacle(P.x0, P.x1, P.z1 - 0.1, P.z1, 0, P.h, 'structure', 'bord de la plateforme');
+    this.addObstacle(P.x0, P.x0 + 0.1, P.z0, R.z0, 0, P.h, 'structure', 'bord de la plateforme');
+    this.addObstacle(P.x0, P.x0 + 0.1, R.z1, P.z1, 0, P.h, 'structure', 'bord de la plateforme');
+    this.surfaces.push({ obb: aabbOBB(P.x0 + 0.1, P.x1 - 0.1, P.z0 + 0.1, P.z1 - 0.1), y: P.h, kind: 'platform' });
+    // garde-corps (sauf à l'arrivée de la rampe)
+    const rail = mat('guard', {});
+    const railRun = (x0, z0, x1, z1) => {
+      const len = Math.hypot(x1 - x0, z1 - z0), ang2 = Math.atan2(x1 - x0, z1 - z0);
+      for (const y of [P.h + 0.5, P.h + 1.0]) {
+        const r = box(0.05, 0.05, len, rail, (x0 + x1) / 2, y, (z0 + z1) / 2);
+        r.rotation.y = ang2;
+        s.add(r);
+      }
+      const n = Math.max(2, Math.round(len / 1.5) + 1);
+      for (let i = 0; i < n; i++) {
+        const t = i / (n - 1);
+        s.add(box(0.06, 1.05, 0.06, rail, x0 + (x1 - x0) * t, P.h + 0.52, z0 + (z1 - z0) * t));
+      }
+      this.addObstacle(Math.min(x0, x1) - 0.05, Math.max(x0, x1) + 0.05, Math.min(z0, z1) - 0.05, Math.max(z0, z1) + 0.05, P.h, P.h + 1.1, 'structure', 'garde-corps');
+    };
+    railRun(P.x0 + 0.05, P.z0 + 0.05, P.x1 - 0.05, P.z0 + 0.05);
+    railRun(P.x0 + 0.05, P.z1 - 0.05, P.x1 - 0.05, P.z1 - 0.05);
+    railRun(P.x0 + 0.05, P.z0 + 0.05, P.x0 + 0.05, R.z0 - 0.15);
+    railRun(P.x0 + 0.05, R.z1 + 0.15, P.x0 + 0.05, P.z1 - 0.05);
+    // panneaux
+    this.sign(13.2, 8.6, -Math.PI / 2, 'PENTE 7,5 %', '#1f4fa8');
+    this.sign(13.2, 12.4, -Math.PI / 2, 'CHARGE EN AMONT', '#c0392b');
   }
 
   sign(x, z, ry, text, color) {
@@ -511,6 +767,7 @@ export class World {
   // ------------------------------------------------------------ Requêtes
   getObstacles(exclude) {
     const list = this.staticObstacles.slice();
+    for (const o of this.trailerObstacles()) list.push(o);
     for (const p of this.pallets) {
       if (p.carried || p.falling || p === exclude) continue;
       if (p.fallen) {
@@ -532,7 +789,7 @@ export class World {
 
   // Hauteur de la surface d'appui la plus haute sous le centre d'une charge
   supportHeight(obb, maxY, exclude) {
-    let best = 0;
+    let best = this.groundAt(obb.cx, obb.cz);
     for (const s of this.surfaces) {
       if (s.y <= maxY + 0.001 && s.y > best && pointInOBB(s.obb, obb.cx, obb.cz)) best = s.y;
     }
@@ -546,6 +803,7 @@ export class World {
 
   // Charge tombée des fourches : simulée en corps rigide jusqu'à l'immobilité
   addFalling(p, body) {
+    body.groundAt = (x, z) => this.groundAt(x, z);
     p.falling = true;
     this.falling.push({ p, body });
   }
@@ -572,6 +830,7 @@ export class World {
   update(dt, forklift) {
     this.time += dt;
     this.updateFalling(dt);
+    if (this.dock) this.updateDock(dt, forklift);
     const pulse = 0.18 + 0.12 * Math.sin(this.time * 4);
     for (const m of this.pulsers) m.opacity = pulse;
     for (const c of this.cones) {

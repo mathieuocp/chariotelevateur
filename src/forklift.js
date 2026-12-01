@@ -74,6 +74,7 @@ export class Forklift {
     this.frozen = false; this.noTip = false; this.ignoreCapacity = false;
     this.showSpots = false; this.controlsOverride = false; this.lastInput = null;
     this.horn = false; this.lastHorn = -99;
+    this.y = 0; this.slope = 0; this.fall = null;
     this.time = 0;
     this.lastCollisionT = -9;
     this.lifting = 0;
@@ -495,8 +496,11 @@ export class Forklift {
   }
 
   syncMesh() {
-    this.root.position.set(this.x, 0, this.z);
+    this.root.position.set(this.x, this.y || 0, this.z);
+    this.root.rotation.order = 'YXZ';
     this.root.rotation.y = this.h;
+    this.root.rotation.x = -(this.slope || 0);
+    this.root.rotation.z = 0;
     // basculement : latéral autour de l'arête des roues, ou avant autour de l'essieu avant
     if (this.pitch > 0) {
       this.rollGroup.position.set(0, 0, 0); this.bodyGroup.position.set(0, 0, 0);
@@ -580,12 +584,13 @@ export class Forklift {
 
   // --------------------------------------------------------------- Collisions
   parts(pose, forkY, tilt, includeLoad = true) {
+    const gy = this.y || 0;                     // hauteur du sol sous le chariot (quai, rampe, plateforme)
     const rise = Math.sin(tilt) * SPEC.forkLen;
-    const forkBot = Math.max(0, forkY + Math.min(0, rise));
-    const forkTop = forkY + SPEC.forkThick + Math.max(0, rise);
+    const forkBot = gy + Math.max(0, forkY + Math.min(0, rise));
+    const forkTop = gy + forkY + SPEC.forkThick + Math.max(0, rise);
     const res = [
-      { name: 'chassis', obb: obbFromPose(pose, 0, (SPEC.rearZ + SPEC.frontZ) / 2, SPEC.bodyHalfW, (SPEC.frontZ - SPEC.rearZ) / 2), y0: 0.05, y1: 2.25 },
-      { name: 'mast', obb: obbFromPose(pose, 0, 0.42, 0.48, 0.1), y0: 0.05, y1: Math.max(2.3, forkY + 1.25) },
+      { name: 'chassis', obb: obbFromPose(pose, 0, (SPEC.rearZ + SPEC.frontZ) / 2, SPEC.bodyHalfW, (SPEC.frontZ - SPEC.rearZ) / 2), y0: gy + 0.05, y1: gy + 2.25 },
+      { name: 'mast', obb: obbFromPose(pose, 0, 0.42, 0.48, 0.1), y0: gy + 0.05, y1: gy + Math.max(2.3, forkY + 1.25) },
     ];
     for (const sx of [-SPEC.forkX, SPEC.forkX]) {
       res.push({ name: 'fork', lx: sx, obb: obbFromPose(pose, sx, SPEC.forkHeelZ + SPEC.forkLen / 2, 0.06, SPEC.forkLen / 2), y0: forkBot, y1: forkTop, rise });
@@ -594,8 +599,9 @@ export class Forklift {
       const p = this.carried;
       const L = this.carriedLocal;
       const c = localToWorld(pose.x, pose.z, pose.h, L.lx, L.lz);
-      const base = forkY - 0.07;
-      res.push({ name: 'load', obb: makeOBB(c.x, c.z, PALLET.W / 2, PALLET.D / 2, pose.h + L.dh), y0: base, y1: base + p.height });
+      const base = gy + forkY - 0.07;
+      const hw = (p.w || PALLET.W) / 2;
+      res.push({ name: 'load', obb: makeOBB(c.x, c.z, hw, PALLET.D / 2, pose.h + L.dh), y0: base, y1: base + p.height });
     }
     return res;
   }
@@ -660,6 +666,7 @@ export class Forklift {
     this.time += dt;
     this.lastInput = input;
     if (this.frozen) { this.v = 0; this.syncMesh(); return; }
+    if (this.fall) { this.updateFall(dt, world); return; }
     if (this.tipping || this.pitch > 0.03) {
       // roues soulevées : plus de direction ni de traction, le chariot glisse et ralentit
       const prev = this.v;
@@ -699,14 +706,19 @@ export class Forklift {
     let a = 0;
     if (throttle > 0.02) a = this.v < -0.05 ? SPEC.brake * throttle : accel * throttle;
     else if (throttle < -0.02) a = this.v > 0.05 ? -SPEC.brake * -throttle : accel * throttle;
-    else a = -Math.sign(this.v) * Math.min(Math.abs(this.v) / dt, SPEC.coast);
+    else a = -Math.sign(this.v) * Math.min(Math.abs(this.v) / dt, Math.abs(this.slope || 0) > 0.02 ? 0.2 : SPEC.coast); // en pente, le chariot roule
+    // composante de la gravité le long de la pente (fait rouler le chariot vers le bas)
+    const gSlope = -PHYS.g * Math.sin(this.slope || 0) * 0.85;
+    if (Math.abs(throttle) < 0.02 && !(input.brake > 0) && !this.parkBrake) a += gSlope;
+    else if (Math.abs(throttle) >= 0.02) a += gSlope;
     if (input.brake > 0 || this.parkBrake) {
       const b = (this.parkBrake ? 6 : SPEC.brake * input.brake);
       a = -Math.sign(this.v) * Math.min(Math.abs(this.v) / dt, b);
+      if (Math.abs(this.v) < 0.02) a = 0;   // le frein retient le chariot immobile dans la pente
     }
     const prevV = this.v;
     this.v = clamp(this.v + a * dt, -SPEC.vMaxRev, SPEC.vMaxFwd);
-    if (Math.sign(prevV) !== Math.sign(this.v) && Math.abs(throttle) < 0.02) this.v = 0;
+    if (Math.sign(prevV) !== Math.sign(this.v) && Math.abs(throttle) < 0.02 && Math.abs(gSlope) < 0.05) this.v = 0;
     this.decel = (prevV - this.v) / dt * Math.sign(prevV || 1);
     this.prevVForAcc = prevV;
 
@@ -750,6 +762,8 @@ export class Forklift {
       }
     }
 
+    this.followGround(world);
+    if (this.fall) { this.syncMesh(); return; }
     // accélération longitudinale réelle (limitée : un choc est amorti par les pneus et le châssis)
     this.accLong = clamp((this.v - this.prevVForAcc) / dt, -15, 15);
     this.updateStability(dt, world);
@@ -780,7 +794,7 @@ export class Forklift {
     if (!this.carried && nY > this.forkY) {
       const cur = this.collide(pose, this.forkY, this.tilt, world);
       for (const [p, n] of cur.pockets) {
-        const top = nY + SPEC.forkThick;
+        const top = (this.y || 0) + nY + SPEC.forkThick;
         if (top > p.baseY + PALLET.POCKET_TOP) {
           if (n < 2) continue;
           const ins = this.insertion(pose, p);
@@ -816,7 +830,7 @@ export class Forklift {
       const c = localToWorld(this.x, this.z, this.h, L.lx, L.lz);
       const obb = makeOBB(c.x, c.z, PALLET.W / 2, PALLET.D / 2, this.h + L.dh);
       const support = world.supportHeight(obb, p.baseY + 0.02, p);
-      if (nY - 0.07 <= support) {
+      if ((this.y || 0) + nY - 0.07 <= support) {
         p.baseY = support;
         p.carried = false;
         p.tilt = 0;
@@ -858,6 +872,54 @@ export class Forklift {
     if (placed) this.emit('placed', { pallet: placed });
   }
 
+  // Hauteur du sol sous les roues : pente de la rampe, ou chute si une roue n'est plus appuyée
+  followGround(world) {
+    if (!world || !world.groundAt) return;
+    const L = SPEC.wheelbase;
+    const pts = [[-0.47, 0], [0.47, 0], [0, -L]].map(([lx, lz]) => localToWorld(this.x, this.z, this.h, lx, lz));
+    const g = pts.map((p) => world.groundAt(p.x, p.z));
+    const cur = this.y || 0;
+    const drop = g.map((v) => cur - v);
+    if (drop[0] > 0.4 || drop[1] > 0.4 || drop[2] > 0.4) {
+      const front = Math.max(drop[0], drop[1]) > drop[2];
+      this.startFall(front ? 1 : -1, Math.min(...g));
+      return;
+    }
+    const gf = (g[0] + g[1]) / 2;
+    this.y = gf;
+    this.slope = Math.atan2(gf - g[2], L);
+  }
+
+  startFall(dir, ground) {
+    this.fall = { dir, vy: 0, ground, landed: false };
+    this.emit('dock_fall', { dir, speed: Math.abs(this.v) });
+  }
+
+  updateFall(dt, world) {
+    const f = this.fall;
+    if (!f.landed) {
+      f.vy -= PHYS.g * dt;
+      this.y += f.vy * dt;
+      this.v *= Math.max(0, 1 - 2 * dt);
+      this.x += Math.sin(this.h) * this.v * dt;
+      this.z += Math.cos(this.h) * this.v * dt;
+      // le chariot bascule du côté où il a perdu appui
+      this.slope = clamp(this.slope - f.dir * 1.6 * dt, -0.75, 0.75);
+      // coincé entre le quai et la remorque (espace étroit) ou au sol de la cour
+      const pts = [[0, 0.2], [0, -SPEC.wheelbase]].map(([lx, lz]) => localToWorld(this.x, this.z, this.h, lx, lz));
+      const narrowGap = world && world.dock && world.dock.trailer && world.dock.offset < 0.9 && this.z < -20 && this.z > -21.6;
+      const floor = narrowGap ? -0.55 : Math.max(f.ground, -1.25) + 0.3;
+      if (this.y <= floor) {
+        this.y = floor;
+        f.landed = true;
+        this.emit('impact', { speed: Math.abs(f.vy) * 1.5 });
+        void pts;
+      }
+      if (this.carried && world) this.releaseLoad(world);
+    }
+    this.syncMesh();
+  }
+
   emitBlocked(type, text) {
     this.lifting = 0;
     if (this.time - this.blockedMsgT > 2.0) {
@@ -874,7 +936,7 @@ export class Forklift {
     const lz = L.lz + this.loadSlide;
     const c = localToWorld(this.x, this.z, this.h, L.lx, lz);
     p.x = c.x; p.z = c.z; p.h = this.h + L.dh;
-    p.baseY = this.forkY - 0.07 + Math.sin(this.tilt) * 0.2;
+    p.baseY = (this.y || 0) + this.forkY - 0.07 + Math.sin(this.tilt) * 0.2;
     p.tilt = this.tilt * Math.cos(L.dh);
     // transformation complète : repère du chariot (avec roulis / tangage) × position sur les fourches
     this.root.updateMatrixWorld(true);
@@ -905,7 +967,7 @@ export class Forklift {
     const g = PHYS.g, mu = PHYS.muLoad;
     const t = this.tilt;                         // > 0 = inclinaison arrière (retient la charge)
     const aF = clamp(-this.accLong, -15, 15);    // inertie qui pousse la charge vers l'avant
-    const drive = aF * Math.cos(t) + g * Math.sin(this.pitch - t);
+    const drive = aF * Math.cos(t) + g * Math.sin(this.pitch - (this.slope || 0) - t);
     const grip = mu * g * Math.cos(t);
     if (this.slideVel <= 0 && this.loadSlide <= 0 && drive <= grip) { this.slideVel = 0; this.loadSlide = 0; return; }
     let acc = drive - Math.sign(this.slideVel || 1) * grip * 0.9;
@@ -940,7 +1002,7 @@ export class Forklift {
     if (!this.carried) return null;
     const p = this.carried;
     const comY = p.height > 0.25 ? 0.15 + (p.height - 0.15) * 0.5 : 0.075;
-    return { m: p.mass, h: p.baseY + comY, z: this.carriedLocal.lz + this.loadSlide };
+    return { m: p.mass, h: p.baseY - (this.y || 0) + comY, z: this.carriedLocal.lz + this.loadSlide };
   }
 
   // Stabilité et basculements calculés à partir du centre de gravité combiné (voir physics.js)
@@ -950,7 +1012,7 @@ export class Forklift {
     const aLat = this.tipping ? this.v * this.yawRate : this.v * this.yawRate;   // centrifuge (≈ v²/R)
     this.latAcc = Math.abs(aLat);
     const aFwd = clamp(-this.accLong * Math.sign(this.v || 1) * Math.sign(this.v || 1), -15, 15);
-    const aF = -this.accLong; // > 0 : l'inertie pousse vers l'avant
+    const aF = -this.accLong - PHYS.g * Math.sin(this.slope || 0); // inertie + pente (nez vers le bas)
     this.fwdRatio = forwardTipRatio(mp, aF);
     this.stability = Math.max(this.latAcc / mp.aLatLimit, this.fwdRatio);
 

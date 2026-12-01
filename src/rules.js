@@ -1,4 +1,4 @@
-import { ZONES } from './world.js';
+import { ZONES, DOCK } from './world.js';
 import { distPointOBB } from './geom.js';
 
 // Règles de sécurité surveillées et barème de pénalités
@@ -41,6 +41,22 @@ export const RULES = {
     why: 'Ralentir à l\'approche des intersections.' },
   walkway: { label: 'Circulation dans l\'allée piétonne', pts: 5, cd: 10,
     why: 'Les allées piétonnes ne se traversent qu\'aux endroits prévus, perpendiculairement et lentement.' },
+  dock_fall: { label: 'Chute du chariot au quai', pts: 100, critical: true,
+    why: 'Faute critique. Le chariot est tombé dans l\'espace entre le quai et la remorque, ou du bord du quai. Avant d\'entrer : remorque immobilisée (retenue ou cales, voyant vert) et niveleur déployé ; ne jamais circuler près du bord sans remorque.' },
+  dock_unsecured: { label: 'Entrée dans une remorque non immobilisée', pts: 20, once: true,
+    why: 'Une remorque non retenue peut avancer sous l\'effet du freinage du chariot ou partir avec le camion. Engager la retenue (ou faire caler les roues) et attendre le voyant vert.' },
+  trailer_moved: { label: 'La remorque a bougé sous l\'effet du chariot', pts: 10, cd: 3,
+    why: 'Chaque freinage du chariot dans une remorque non retenue la fait avancer : l\'espace entre le quai et la remorque s\'ouvre.' },
+  trailer_speed: { label: 'Vitesse excessive dans la remorque (> 5 km/h)', pts: 3, cd: 6,
+    why: 'Circuler lentement dans une remorque : espace restreint, plancher et éclairage à vérifier.' },
+  slope_load: { label: 'Charge en aval dans la pente', pts: 8, cd: 8,
+    why: 'Avec une charge, la charge doit toujours être EN AMONT : monter en marche avant, descendre en marche arrière.' },
+  slope_empty: { label: 'À vide, fourches vers le haut de la pente', pts: 3, cd: 8,
+    why: 'Sans charge, les fourches sont dirigées vers le bas de la pente : monter en marche arrière, descendre en marche avant.' },
+  slope_turn: { label: 'Virage dans une pente', pts: 5, cd: 5,
+    why: 'Ne jamais tourner dans une pente : risque de renversement latéral. Monter et descendre en ligne droite.' },
+  slope_speed: { label: 'Vitesse excessive dans la pente (> 5 km/h)', pts: 3, cd: 6,
+    why: 'Circuler lentement dans une pente et garder le contrôle avec le frein.' },
   overload: { label: 'Levage au-delà de la capacité', pts: 10, cd: 8,
     why: 'Consulter la plaque de capacité : la capacité diminue avec la hauteur de levée.' },
   bad_engage: { label: 'Palette mal engagée', pts: 5, cd: 6,
@@ -107,6 +123,7 @@ export class Safety {
       case 'forward_tip': this.penalty('forward_tip'); break;
       case 'load_fall': this.penalty('load_fall', `chute depuis ${Math.max(0, d.height).toFixed(2)} m`); break;
       case 'load_slide': this.notify('La charge glisse sur les fourches !', 'bad'); break;
+      case 'dock_fall': this.penalty('dock_fall', d.dir > 0 ? 'les roues avant ont perdu appui' : 'les roues arrière ont perdu appui'); break;
       case 'overload': this.penalty('overload'); this.notify(d.text, 'info'); break;
       case 'bad_engage': this.penalty('bad_engage'); this.notify(d.text, 'info'); break;
       case 'mast_blocked':
@@ -117,7 +134,7 @@ export class Safety {
   }
 
   update(dt) {
-    if (!this.active) return;
+    if (!this.active || this.fl.fall) return;
     this.time += dt;
     const fl = this.fl, w = this.world;
     const av = Math.abs(fl.v), kmh = av * 3.6;
@@ -154,6 +171,18 @@ export class Safety {
       this.inHorn[i] = inside;
     });
 
+    // quai et remorque
+    if (fl.z < DOCK.wallZ && w.inTrailer(fl.x, fl.z) && moving) {
+      if (!w.dock.locked) this.penalty('dock_unsecured');
+      if (kmh > 5.5) this.penalty('trailer_speed', `${kmh.toFixed(1)} km/h`);
+    }
+    // pente : charge en amont, pas de virage, vitesse réduite
+    if (Math.abs(fl.slope || 0) > 0.03 && moving) {
+      if (fl.carried && fl.slope < -0.03) this.penalty('slope_load');
+      if (!fl.carried && fl.slope > 0.03) this.penalty('slope_empty');
+      if (Math.abs(fl.steer) > 0.35) this.penalty('slope_turn');
+      if (kmh > 5) this.penalty('slope_speed', `${kmh.toFixed(1)} km/h`);
+    }
     const inWalk = w.inRect(ZONES.walkway, ref.x, ref.z);
     if (inWalk && Math.abs(Math.sin(fl.h)) > 0.8 && moving) {
       this.walkT += dt;

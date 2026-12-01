@@ -14,6 +14,7 @@ const deg = Math.PI / 180;
 function base(ctx, pose, opts = {}) {
   const { world, fl } = ctx;
   world.clearExercise();
+  world.dockReset(opts.dock || {});
   fl.reset(pose);
   fl.engineOn = true;
   fl.parkBrake = false;
@@ -369,6 +370,55 @@ export const DEMOS = [
             every(ctx, dt) { if (ctx.time > 0.8) walkTo(ctx.state.ped, 6, -13.2, 1.4, dt); } },
           { d: 2.5, in: { speed: -0.7 }, cap: 'Voie libre : on reprend lentement.',
             every(ctx, dt) { walkTo(ctx.state.ped, 8, -13.2, 1.4, dt); } },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'remorque',
+    title: 'Remorque qui part du quai',
+    icon: '🚚',
+    summary: 'Remorque non immobilisée : le camion démarre pendant que le chariot entre.',
+    lesson: [
+      'Une remorque non retenue peut partir avec le camion, ou avancer à chaque freinage du chariot : l\'espace entre le quai et la remorque s\'ouvre et le chariot y tombe.',
+      'Avant d\'entrer : retenue de remorque engagée (ou roues calées) et voyant VERT au poste de quai ; niveleur bien appuyé sur le plancher de la remorque.',
+      'Vérifier aussi le plancher de la remorque (état, capacité), l\'éclairage et la hauteur libre avant d\'y entrer.',
+      'Plusieurs accidents graves au Québec sont survenus de cette façon : le chariot est tombé entre le quai et la remorque.',
+    ],
+    phases: [
+      {
+        kind: 'bad', label: 'Mauvaise pratique',
+        setup(ctx) {
+          base(ctx, { x: 21.5, z: -14.5, h: Math.PI }, { dock: { trailer: true, locked: false, leveler: 1, tractor: true } });
+          const p = ctx.world.addPallet({ id: 'D7', x: 0, z: 0, mass: 700 });
+          ctx.fl.attach(p, 0.15);
+          ctx.fl.tilt = 4 * deg;
+        },
+        cam: { mode: 'fixed', pos: [27, 1.4, -24.5], look: [21.5, -0.2, -19.8] },
+        segments: [
+          { d: 4.5, intro: true, in: {}, cap: 'Situation : la remorque est à quai, le camion est attelé. La retenue n\'est PAS engagée : voyant ROUGE au poste de quai.', cam: { mode: 'fixed', pos: [25.5, 2.6, -13], look: [21.5, 0.6, -19.5] } },
+          { d: 7, in: { speed: 0.9 }, cap: 'Le cariste entre quand même dans la remorque…', slowIf: (ctx) => ctx.fl.z < -19.2,
+            every(ctx) {
+              const { fl, world, state } = ctx;
+              if (fl.z < -19.0 && !state.pulled) { state.pulled = true; world.dock.pull = 1.4; }
+            } },
+          { d: 4, in: { speed: 0.5 }, slow: 0.4, cap: 'Le camionneur, croyant le chargement terminé, démarre : la lèvre du niveleur n\'est plus appuyée et le chariot tombe dans l\'espace.' },
+        ],
+      },
+      {
+        kind: 'good', label: 'Bonne pratique',
+        setup(ctx) {
+          base(ctx, { x: 21.5, z: -12.5, h: Math.PI }, { dock: { trailer: true, locked: true, leveler: 1, tractor: true } });
+          const p = ctx.world.addPallet({ id: 'D7', x: 0, z: 0, mass: 700 });
+          ctx.fl.attach(p, 0.15);
+          ctx.fl.tilt = 4 * deg;
+        },
+        cam: { mode: 'fixed', pos: [27, 1.4, -24.5], look: [21.5, -0.2, -19.8] },
+        segments: [
+          { d: 3, intro: true, in: {}, cap: 'Même situation, mais la retenue de remorque est engagée : voyant VERT, la remorque ne peut pas partir.', cam: { mode: 'fixed', pos: [25.5, 2.6, -13], look: [21.5, 0.6, -19.5] } },
+          { d: 8.5, in: { speed: 0.9 }, cap: 'Le cariste entre lentement, fourches basses, sur le niveleur bien appuyé.', cam: { mode: 'follow', offset: [1.0, 2.8, -6] } },
+          { d: 2.2, in: { lift: -0.6, tilt: -0.5 }, cap: 'Il dépose la palette au fond de la remorque.' },
+          { d: 7.5, in: { speed: -0.9 }, cap: 'Il ressort en marche arrière. Le camion ne pourra partir qu\'après le relèvement du niveleur et la libération de la retenue.' },
         ],
       },
     ],

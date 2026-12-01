@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { World, ZONES, RACK, START_POSE } from './world.js';
+import { World, ZONES, RACK, START_POSE, DOCK, RAMP, PLATFORM } from './world.js';
 import { Forklift, capacityAt } from './forklift.js';
 import { Safety, RULES } from './rules.js';
 import { EXERCISES, startPedestrians } from './exercises.js';
@@ -57,6 +57,9 @@ class App {
     this.padnav = new PadNav(this);
     this.explorer = new Explorer(this);
     this.world.onImpact = (s) => this.sfx.thud(Math.min(1, 0.25 + s / 5));
+    this.world.onDockEvent = (type) => {
+      if (type === 'trailer_moved' && this.mode === 'play') this.safety.penalty('trailer_moved');
+    };
     this.records = new Records();
     this.pupUI = new PupitreUI(this);
     window.addEventListener('beforeunload', (e) => {
@@ -291,6 +294,16 @@ class App {
         $('#cam-label').textContent = CAMS[this.camIdx].label;
         break;
       case 'pause': this.pause(); break;
+      case 'dock-lock':
+      case 'dock-level': {
+        const w = this.world, P = DOCK.panel;
+        if (Math.hypot(fl.x - P.x, fl.z - (P.z + 2)) > 6) { this.toast('Commande du quai : approchez-vous du poste de commande du quai 1.', 'info'); break; }
+        if (Math.abs(fl.v) > 0.1) { this.toast('Immobilisez d\'abord le chariot pour utiliser le poste de quai.', 'info'); break; }
+        if (a === 'dock-lock') this.toast(w.dockToggleLock() ? 'Retenue de remorque engagée : voyant VERT, entrée permise.' : 'Retenue de remorque libérée : voyant ROUGE.', 'good');
+        else if (!w.dock.trailer) this.toast('Aucune remorque à quai.', 'info');
+        else this.toast(w.dockToggleLeveler() ? 'Niveleur : la lèvre se déploie sur la remorque.' : 'Niveleur : la lèvre se replie.', 'good');
+        break;
+      }
     }
   }
 
@@ -427,6 +440,7 @@ class App {
     this.data = { hint: '' };
     this.fx = { state: {}, sfx: this.sfx };
     this.pupAbs = null;
+    this.world.dockReset();
     ex.setup({ world: this.world, fl: this.fl, data: this.data });
     if (ex.pedestrians) startPedestrians(this.world);
     this.steps = ex.steps();
@@ -486,6 +500,7 @@ class App {
         ['Moteur', 'Back (Share)'],
         ['Frein de stationnement', 'RB (R1)'],
         ['Caméra', 'Y (Triangle)'],
+        ['Quai : niveleur · retenue', 'Croix ↑ · ↓'],
         ['Pause', 'Start (Options)'],
       ].map(([l, k]) => `<div class="crow"><span>${l}</span><span class="pad">${k}</span></div>`).join('');
     } else {
@@ -503,6 +518,8 @@ class App {
         ['Moteur', K('E'), 'KeyE'],
         ['Frein de stationnement', K('P'), 'KeyP'],
         ['Caméra', K('C'), 'KeyC'],
+        ['Quai : retenue de remorque', K('Q'), 'KeyQ'],
+        ['Quai : niveleur', K('N'), 'KeyN'],
         ['Pause', K('Échap'), 'Escape'],
       ].map(([l, k, codes]) => `<div class="crow" data-codes="${codes}"><span>${l}</span><span>${k}</span></div>`).join('');
     }
@@ -927,6 +944,7 @@ class App {
 
   resetIdle() {
     this.world.clearExercise();
+    this.world.dockReset();
     this.fl.reset(START_POSE);
     this.fl.driver.visible = true;
   }
@@ -1041,6 +1059,9 @@ class App {
     rect(ZONES.parking, 'rgba(242,194,0,.25)');
     for (const r of Object.values(RACK.rows)) rect({ minX: RACK.x0, maxX: RACK.x0 + RACK.bays * RACK.bayW, minZ: Math.min(r.zFront, r.zBack), maxZ: Math.max(r.zFront, r.zBack) }, '#1f4fa8');
     rect({ minX: 18, maxX: 20.5, minZ: -16, maxZ: -4.6 }, '#777');
+    if (this.world.dock && this.world.dock.trailer) { const r = this.world.trailerRearZ(); rect({ minX: DOCK.x0, maxX: DOCK.x1, minZ: r - 12, maxZ: r }, '#cfd4da'); }
+    rect({ minX: RAMP.x0, maxX: RAMP.x1, minZ: RAMP.z0, maxZ: RAMP.z1 }, '#8a8f96');
+    rect({ minX: PLATFORM.x0, maxX: PLATFORM.x1, minZ: PLATFORM.z0, maxZ: PLATFORM.z1 }, '#a7acb3');
     if (this.data && this.data.zone && this.data.zone.minX !== undefined) rect(this.data.zone, 'rgba(46,204,113,.6)');
     if (this.data && this.data.bay) rect(this.data.bay, 'rgba(46,204,113,.8)');
     if (this.data && this.data.cps) {
