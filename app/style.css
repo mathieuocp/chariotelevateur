@@ -49,7 +49,7 @@ body.theme-dark {
   --muted: #9aa7b4;
   --accent-ink: #f5b800;
   --good: #2ecc71;
-  --bad: #e74c3c;
+  --bad: #ff6b5e; /* contraste ≥ 4,5:1 sur les fonds sombres (WCAG AA) */
   --info: #3498db;
   --radius: 10px;
   --menu-bg: #19212b;
@@ -760,3 +760,5 @@ button.vcard:hover .vcard-play, button.vcard:focus-visible .vcard-play { transfo
 .vcard-ico .sec-ico.big { width: 38%; height: auto; aspect-ratio: 1; }
 #quiz-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .vcard .tag { font-size: .8em; }
+/* Accessibilité : focus clavier toujours bien visible (WCAG 2.4.7) */
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
