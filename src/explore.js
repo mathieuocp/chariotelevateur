@@ -280,8 +280,6 @@ export class Explorer {
     $('#xp-cat').textContent = p.cat;
     $('#xp-name').textContent = p.name;
     $('#xp-desc').textContent = p.desc;
-    $('#xp-sim').innerHTML = p.sim ? `<b>🎮 Dans le simulateur :</b> ${esc(p.sim)}` : '';
-    $('#xp-sim').classList.toggle('hidden', !p.sim);
     $('#xp-safety').innerHTML = `<b>⚠ Sécurité :</b> ${esc(p.safety)}`;
     $('#xp-count').textContent = `${this.idx + 1} / ${n}`;
     const ab = $('#xp-anim');

@@ -28,13 +28,8 @@
   </div>
 
   <div id="ctrl-card" class="panel">
-    <div class="ctrl-head">
-      <b>Commandes</b>
-      <span id="ctrl-mode"></span>
-      <button class="ctrl-x" data-act="controls" title="Masquer (Tab)">✕</button>
-    </div>
+    <div class="ptitle"><span>Commandes</span><span id="ctrl-mode"></span></div>
     <div id="ctrl-body"></div>
-    <div class="ctrl-foot"><kbd>Tab</kbd> ou 🎮 : afficher / masquer</div>
   </div>
 
   <div id="hud-steps" class="panel">
@@ -50,7 +45,6 @@
     <div class="score-line"><span>Temps</span><b id="timer">0:00</b></div>
     <div class="btn-row">
       <button class="icon-btn" data-act="camera" title="Changer de caméra (C)">🎥 <span id="cam-label">Cabine</span></button>
-      <button class="icon-btn" data-act="controls" title="Afficher / masquer les commandes (Tab)" id="ctrl-btn">🎮</button>
       <button class="icon-btn" data-act="mute" title="Son (M)" id="mute-btn">🔊</button>
       <button class="icon-btn" data-act="pause" title="Pause (Échap)">⏸</button>
     </div>
@@ -71,14 +65,12 @@
   </div>
 
   <div id="map-panel" class="panel">
-    <div class="ptitle"><span>Plan</span><span id="map-next" class="map-next"></span><button id="map-mode" class="map-mode" data-act="map-mode" title="Orientation de la carte : nord en haut, ou avant du chariot en haut (comme un GPS)">Nord en haut</button><span id="map-north" class="north" title="Nord">N↑</span></div>
+    <div class="ptitle"><span>Plan</span><span id="map-next" class="map-next"></span><span class="map-orient" role="group" aria-label="Orientation du plan"><button id="map-head" class="map-ori" data-act="map-mode" data-mode="heading" title="Le plan tourne avec le chariot : l'avant du chariot est toujours vers le haut (comme un GPS)"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M10 2 L17 17 L10 13 L3 17 Z" fill="#f5b800" stroke="#7a5a00"/></svg></button><button id="map-fix" class="map-ori" data-act="map-mode" data-mode="north" title="Plan fixe : le nord est toujours en haut (la flèche N montre le nord)"><svg id="map-north" viewBox="0 0 20 20" width="16" height="16"><path d="M10 1 L14 10 L10 8.5 L6 10 Z" fill="#e74c3c"/><path d="M10 19 L14 10 L10 11.5 L6 10 Z" fill="currentColor" opacity=".55"/><text x="10" y="7.2" font-size="5" font-weight="800" text-anchor="middle" fill="#fff">N</text></svg></button></span></div>
     <canvas id="minimap" width="480" height="280"></canvas>
     <div class="legend">
       <span><i class="tri"></i>Votre chariot</span>
       <span><i style="background:#00e5ff;border-radius:50%"></i>Prochaine étape</span>
       <span><i style="background:#ff7a00;border-radius:50%"></i>Piéton</span>
-      <span><i style="background:#c49a63"></i>Palette</span>
-      <span><i style="background:#1f4fa8"></i>Palettier</span>
       <span><i style="background:#2e9e4f"></i>Allée piétonne</span>
       <span><i style="background:rgba(242,194,0,.7)"></i>Zone klaxon</span>
       <span><i style="background:#2ecc71;outline:1px solid #fff"></i>Zone de dépôt</span>
@@ -190,7 +182,7 @@
       <h2 class="tab-title">Commandes et réglages</h2>
       <div class="help-grid">
         <div>
-          <h3>Clavier</h3>
+          <details class="fold keys-fold"><summary>Commandes au clavier</summary>
           <table class="keys">
             <tr><td><kbd>W</kbd>/<kbd>↑</kbd></td><td>Accélérer : chaque appui ajoute un cran qui reste en position (la vitesse est conservée sans tenir la touche)</td></tr>
             <tr><td><kbd>S</kbd>/<kbd>↓</kbd></td><td>Freiner tant qu'on tient la touche (l'accélérateur revient à zéro) ; à l'arrêt, un nouvel appui passe en marche arrière</td></tr>
@@ -205,10 +197,10 @@
             <tr><td><kbd>C</kbd></td><td>Caméra : cabine / extérieure / fourches / dessus</td></tr>
             <tr><td><kbd>Échap</kbd> · <kbd>M</kbd></td><td>Pause · Son</td></tr>
             <tr><td>Souris (glisser)</td><td>Regarder autour (cabine, dessus) · molette = zoom</td></tr>
-          </table>
+          </table></details>
         </div>
         <div>
-          <h3>Manette (Xbox / standard)</h3>
+          <details class="fold keys-fold"><summary>Commandes à la manette (Xbox / standard)</summary>
           <table class="keys">
             <tr><td>Gâchette droite · gauche</td><td>Avancer · Reculer</td></tr>
             <tr><td>Stick gauche</td><td>Direction</td></tr>
@@ -217,7 +209,7 @@
             <tr><td>X · Y · RB</td><td>Ceinture · Caméra · Frein P</td></tr>
             <tr><td>LB · Back · Start</td><td>Regarder derrière · Moteur · Pause</td></tr>
             <tr><td>Dans les menus</td><td>Croix ou stick = se déplacer · A = valider · B = retour · LB/RB = onglets</td></tr>
-          </table>
+          </table></details>
           <h3>Réglages</h3>
           <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque exercice</label>
           <label class="chk"><input type="checkbox" id="opt-sound" checked> Son</label>
@@ -261,7 +253,6 @@
     <h4>Objectifs</h4>
     <ul id="brief-goals"></ul>
     <div id="brief-sit" class="hidden"></div>
-    <p class="note">Rappel : <kbd>B</kbd> ceinture · <kbd>E</kbd> moteur · <kbd>H</kbd> klaxon · <kbd>P</kbd> frein de stationnement · <kbd>R</kbd>/<kbd>F</kbd> levée · <kbd>T</kbd>/<kbd>G</kbd> inclinaison · <kbd>C</kbd> caméra · <kbd>V</kbd> regarder derrière</p>
     <div class="modal-actions">
       <button id="brief-back">Menu</button>
       <button id="brief-go" class="primary">Commencer ▶</button>
@@ -328,8 +319,7 @@
       <div class="xp-top xp-learn"><span id="xp-cat"></span><button data-act="xp-anim" id="xp-anim">⏸ Arrêter l'animation</button></div>
       <h2 id="xp-name" class="xp-learn"></h2>
       <p id="xp-desc" class="xp-learn"></p>
-      <p id="xp-sim" class="xp-learn"></p>
-      <p id="xp-safety" class="xp-learn"></p>
+            <p id="xp-safety" class="xp-learn"></p>
     </div>
     <div id="xp-side" class="panel">
       <div class="ptitle"><span>2. Le chariot · les pièces</span></div>

@@ -561,7 +561,6 @@ class App {
     $('#hud').classList.remove('hidden');
     this.runStepStart();
     this.renderControls();
-    this.setControlsVisible(store.get('ctrlCard', !document.body.classList.contains('touch')));
   }
 
   // ------------------------------------------------------------- Aide-mémoire des commandes
@@ -627,9 +626,11 @@ class App {
   // Tiroirs : chaque panneau de conduite se replie à son titre (bouton ▾ / ▸), choix mémorisé.
   // Sur tablette et petit écran, l'état du chariot et le plan démarrent repliés.
   initDrawers() {
-    const ids = ['hud-tl', 'hud-tr', 'hud-bl', 'map-panel'];
+    const ids = ['hud-tl', 'ctrl-card', 'hud-steps', 'hud-tr', 'hud-bl', 'map-panel'];
     const compact = document.body.classList.contains('compact');
-    const saved = store.get('drawers', null) || (compact ? { 'hud-tl': true, 'map-panel': true } : {});
+    const saved = { ...(compact ? { 'hud-tl': true, 'map-panel': true, 'ctrl-card': true } : {}),
+      ...(document.body.classList.contains('touch') ? { 'ctrl-card': true } : {}), ...(store.get('drawers', null) || {}) };
+    this.drawerSync = {};
     for (const id of ids) {
       const panel = $('#' + id), title = panel && panel.querySelector('.ptitle');
       if (!title) continue;
@@ -637,14 +638,19 @@ class App {
       btn.className = 'drawer-btn';
       btn.title = 'Replier / déplier ce panneau';
       const sync = () => { const c = panel.classList.contains('collapsed'); btn.textContent = c ? '▸' : '▾'; btn.setAttribute('aria-expanded', String(!c)); };
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
+      const toggle = () => {
         panel.classList.toggle('collapsed');
         const st = store.get('drawers', {}) || {};
         st[id] = panel.classList.contains('collapsed');
         store.set('drawers', st);
         sync();
-      });
+        if (id === 'ctrl-card') requestAnimationFrame(() => this.fitControls());
+      };
+      this.drawerSync[id] = toggle;
+      btn.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
+      // tout le titre sert de poignée (plus facile à toucher sur un écran tactile)
+      title.addEventListener('click', (e) => { if (!e.target.closest('button')) toggle(); });
+      title.classList.add('drawer-head');
       title.appendChild(btn);
       panel.classList.toggle('collapsed', !!saved[id]);
       sync();
@@ -682,16 +688,10 @@ class App {
     if (this.mode === 'play') this.renderControls();
   }
 
-  setControlsVisible(v) {
-    this.ctrlVisible = v;
-    $('#ctrl-card').classList.toggle('hidden', !v);
-    $('#ctrl-btn').classList.toggle('active', v);
-  }
+  // Panneau Commandes : replié ou déplié comme les autres panneaux (Tab ou ▾ / ▸ dans son titre)
+  get ctrlVisible() { const c = $('#ctrl-card'); return !!c && !c.classList.contains('collapsed'); }
 
-  toggleControls() {
-    this.setControlsVisible(!this.ctrlVisible);
-    store.set('ctrlCard', this.ctrlVisible);
-  }
+  toggleControls() { if (this.drawerSync && this.drawerSync['ctrl-card']) this.drawerSync['ctrl-card'](); }
 
   ctx() { return { world: this.world, fl: this.fl, data: this.data }; }
 
@@ -1256,12 +1256,16 @@ class App {
               : 'Voix choisie au lancement d\'une démonstration : voix naturelle du navigateur ou voix neuronale téléchargée (Internet), sinon voix de base.';
   }
 
-  toggleMapMode() {
-    this.mapMode = this.mapMode === 'heading' ? 'north' : 'heading';
+  // Orientation du plan : 'heading' (tourne avec le chariot) ou 'north' (fixe, nord en haut)
+  setMapMode(mode) {
+    this.mapMode = mode === 'north' ? 'north' : 'heading';
     store.set('mapView', this.mapMode);
-    const b = $('#map-mode');
-    if (b) b.textContent = this.mapMode === 'heading' ? 'Chariot en haut' : 'Nord en haut';
+    this.syncMapMode();
     this.drawMinimap();
+  }
+
+  syncMapMode() {
+    $$('.map-ori').forEach((b) => { const on = b.dataset.mode === this.mapMode; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
   }
 
   // Schéma « Équilibre » : vue de côté (centre de gravité de chaque pièce et combiné, essieu avant)
@@ -1430,7 +1434,7 @@ class App {
         case 'quiz-rules': this.startQuiz('rules'); break;
         case 'quiz-demos': this.startQuiz('demos'); break;
         case 'xp-back': this.explorer.exit(); break;
-        case 'map-mode': this.toggleMapMode(); break;
+        case 'map-mode': this.setMapMode(b.dataset.mode); break;
         case 'narration': this.setNarration(!this.settings.narration); break;
         case 'xp-prev': this.explorer.select(this.explorer.idx - 1); break;
         case 'xp-next': this.explorer.select(this.explorer.idx + 1); break;
@@ -1460,7 +1464,7 @@ class App {
     this.syncVoiceInfo();
     const nb = $('#narr-btn');
     if (nb) { nb.textContent = this.settings.narration ? '🗣️ Voix' : '🔇 Voix'; nb.classList.toggle('off', !this.settings.narration); }
-    if ($('#map-mode')) $('#map-mode').textContent = this.mapMode === 'heading' ? 'Chariot en haut' : 'Nord en haut';
+    this.syncMapMode();
     $('#opt-inspection').checked = this.settings.inspection;
     $('#opt-sound').checked = this.settings.sound;
     $('#opt-touch').checked = this.settings.touch;
