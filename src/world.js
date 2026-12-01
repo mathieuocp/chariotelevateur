@@ -333,7 +333,7 @@ export class World {
     lp.position.set(P.x, 1.25, P.z + 0.051);
     s.add(lp);
     this.addObstacle(P.x - 0.2, P.x + 0.2, P.z - 0.1, P.z + 0.1, 0.9, 1.7, 'structure', 'poste de commande du quai');
-    this.sign(24.4, -18.6, Math.PI, 'CALES / RETENUE', '#c0392b');
+    this.sign(24.4, -18.6, Math.PI, 'REMORQUE RETENUE ?', '#c0392b', 'Voyant VERT avant d\'entrer');
     // remorque
     this.trailer = this.buildTrailer();
     s.add(this.trailer);
@@ -529,11 +529,11 @@ export class World {
     this.sign(13.2, 12.4, -Math.PI / 2, 'CHARGE EN AMONT', '#c0392b');
   }
 
-  sign(x, z, ry, text, color) {
+  sign(x, z, ry, text, color, sub = null) {
     const poleMat = mat('pole', { color: 0x888888, metalness: 0.6, roughness: 0.4 });
     const pole = box(0.06, 2.2, 0.06, poleMat, x, 1.1, z);
     this.root.add(pole);
-    const t = textTexture(text, { w: 512, h: 256, bg: color, color: '#ffffff', font: 'bold 84px sans-serif', border: '#ffffff' });
+    const t = textTexture(text, { w: 512, h: 256, bg: color, color: '#ffffff', font: 'bold 84px sans-serif', border: '#ffffff', sub, subFont: 'bold 44px sans-serif' });
     for (const flip of [0, Math.PI]) {
       const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.5), new THREE.MeshStandardMaterial({ map: t }));
       panel.position.set(x, 2.3, z);

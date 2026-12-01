@@ -25,6 +25,9 @@ import { PHYS, massProps, forwardTipRatio, pivotAccel, RigidBox } from './physic
 // Origine du modèle : centre de l'essieu avant, au sol. Avant = +z local.
 // ---------------------------------------------------------------------------
 
+// Essieu directeur : position latérale des pivots de fusée, déport du centre de roue
+const KINGPIN_X = 0.30, KNUCKLE_E = 0.12;
+
 // Longueurs du bras et de l'avant-bras du cariste
 const ARM_L1 = 0.34, ARM_L2 = 0.33;
 const _Y = new THREE.Vector3(0, 1, 0);
@@ -153,12 +156,13 @@ export class Forklift {
     // Châssis
     // caisse principale surélevée + partie basse étroite : les roues arrière restent visibles
     body.add(T('chassis', bx(1.12, 0.6, 2.15, yellow, 0, 0.805, -0.85)));
-    body.add(T('chassis', bx(0.56, 0.36, 2.15, yellow, 0, 0.33, -0.85)));
+    // partie basse étroite, interrompue au-dessus de l'essieu directeur (dégagement des roues braquées)
+    body.add(T('chassis', bx(0.56, 0.36, 1.555, yellow, 0, 0.33, -0.5525)));
     // Logo du Pavillon de l'Avenir sur les deux flancs (version foncée, lisible sur le jaune)
     body.add(T('chassis', decal(decalFonce, 0.6, 0.562, 0.86, -0.9, Math.PI / 2)));
     body.add(T('chassis', decal(decalFonce, 0.6, -0.562, 0.86, -0.9, -Math.PI / 2)));
     body.add(T('contrepoids', bx(1.16, 0.62, 0.6, dark, 0, 0.84, -1.85)));
-    body.add(T('contrepoids', bx(0.56, 0.36, 0.6, dark, 0, 0.35, -1.85)));
+    body.add(T('contrepoids', bx(0.56, 0.36, 0.28, dark, 0, 0.35, -2.01)));
     body.add(T('capot', bx(0.95, 0.28, 0.72, yellow, 0, 1.24, -1.39)));
     // grille d'aération du capot
     for (let i = 0; i < 5; i++) body.add(T('capot', bx(0.6, 0.012, 0.03, dark, 0, 1.383, -1.6 + i * 0.07)));
@@ -460,18 +464,51 @@ export class Forklift {
       this.frontWheels.push(w);
     }
     this.rearPivots = [];
-    for (const x of [-0.4, 0.4]) {
+    // Essieu directeur arrière : poutre articulée au centre sous le châssis (oscillation),
+    // pivot de fusée à chaque bout ; chaque roue tourne autour de son pivot (géométrie d'Ackermann).
+    const axleMat = m(0x2b2b2b, { roughness: 0.6, metalness: 0.3 });
+    const zA = -SPEC.wheelbase;
+    body.add(T('roues-ar', bx(2 * KINGPIN_X, 0.12, 0.14, axleMat, 0, 0.28, zA)));          // poutre d'essieu
+    body.add(T('roues-ar', bx(0.22, 0.17, 0.2, axleMat, 0, 0.42, zA)));                    // support d'oscillation
+    const trun = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.26, 12), m(0x777777, { metalness: 0.7 }));
+    trun.rotation.x = Math.PI / 2; trun.position.set(0, 0.42, zA);
+    body.add(T('roues-ar', trun));
+    // vérin de direction double effet devant la poutre ; ses tiges poussent les biellettes
+    const steerBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.3, 12), axleMat);
+    steerBarrel.rotation.z = Math.PI / 2; steerBarrel.position.set(0, 0.2, zA + 0.12);
+    body.add(T('roues-ar', steerBarrel));
+    const chromeMat = m(0xd7dde3, { metalness: 0.9, roughness: 0.15 });
+    this.steerRod = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.5, 10), chromeMat);
+    this.steerRod.rotation.z = Math.PI / 2; this.steerRod.position.set(0, 0.2, zA + 0.12);
+    body.add(T('roues-ar', this.steerRod));
+    this.tieRods = [];
+    for (const sx of [-1, 1]) {
+      // chape du pivot de fusée (fixe) et axe vertical
+      for (const y of [0.19, 0.37]) body.add(T('roues-ar', bx(0.08, 0.025, 0.12, axleMat, sx * KINGPIN_X, y, zA)));
+      const kp = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.22, 10), m(0x777777, { metalness: 0.7 }));
+      kp.position.set(sx * KINGPIN_X, 0.28, zA);
+      body.add(T('roues-ar', kp));
       const piv = new THREE.Group();
-      piv.position.set(x, 0.27, -SPEC.wheelbase);
+      piv.position.set(sx * KINGPIN_X, 0.27, zA);
+      piv.userData.sx = sx;
+      // fusée (tourne avec la roue) : bloc + fusée vers le moyeu + bras de direction vers l'avant
+      piv.add(bx(0.05, 0.13, 0.1, axleMat, sx * 0.035, 0.01, 0));
+      const spindle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, KNUCKLE_E, 10), m(0x777777, { metalness: 0.7 }));
+      spindle.rotation.z = Math.PI / 2; spindle.position.set(sx * KNUCKLE_E / 2, 0, 0);
+      piv.add(spindle);
+      piv.add(bx(0.03, 0.03, 0.13, axleMat, -sx * 0.01, -0.07, 0.065));
       const w = new THREE.Mesh(tireGeoR, black);
-      w.rotation.z = Math.PI / 2;
+      w.rotation.z = Math.PI / 2; w.position.x = sx * KNUCKLE_E;
       w.castShadow = true;
       piv.add(w);
       const rimR = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.21, 16), m(0xd8b400, { metalness: 0.4, roughness: 0.5 }));
-      rimR.rotation.z = Math.PI / 2;
+      rimR.rotation.z = Math.PI / 2; rimR.position.x = sx * KNUCKLE_E;
       piv.add(rimR);
       body.add(T('roues-ar', piv));
       this.rearPivots.push(piv);
+      const tie = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 1, 8), axleMat);
+      body.add(T('roues-ar', tie));
+      this.tieRods.push({ sx, piv, tie });
     }
 
     // Mât (pivot à la base)
@@ -649,6 +686,18 @@ export class Forklift {
     }
   }
 
+  // Bras relâchés le long du corps (cariste éjecté : il ne tient plus les commandes)
+  relaxArms() {
+    for (const a of this.arms || []) {
+      const E = a.shoulder.clone().add(new THREE.Vector3(a.sx * 0.03, -ARM_L1, 0));
+      const H = E.clone().add(new THREE.Vector3(a.sx * 0.02, -ARM_L2 * 0.6, ARM_L2 * 0.8));
+      placeLimb(a.upper, a.shoulder, E);
+      placeLimb(a.fore, E, H);
+      a.hand.position.copy(H).addScaledVector(H.clone().sub(E).normalize(), 0.03);
+      a.hand.quaternion.copy(a.fore.quaternion);
+    }
+  }
+
   syncMesh() {
     this.root.position.set(this.x, this.y || 0, this.z);
     this.root.rotation.order = 'YXZ';
@@ -664,7 +713,24 @@ export class Forklift {
     } else {
       this.rollGroup.rotation.set(0, 0, 0);
     }
-    for (const p of this.rearPivots) p.rotation.y = -this.steer;
+    // Ackermann : chaque roue est perpendiculaire au rayon issu du centre de virage
+    // (situé sur l'axe de l'essieu avant) → la roue intérieure braque davantage
+    const tS = Math.tan(this.steer);
+    for (const p of this.rearPivots) {
+      if (Math.abs(tS) < 1e-4) { p.rotation.y = 0; continue; }
+      const X = SPEC.wheelbase / tS;
+      p.rotation.y = Math.atan(SPEC.wheelbase / (p.position.x - X));
+    }
+    // vérin de direction et biellettes
+    const shift = clamp(-this.steer / SPEC.maxSteer, -1, 1) * 0.05;
+    this.steerRod.position.x = shift;
+    for (const t of this.tieRods) {
+      const a = new THREE.Vector3(shift + t.sx * 0.25, 0.2, -SPEC.wheelbase + 0.12);
+      const r = t.piv.rotation.y, lx = -t.sx * 0.01, lz = 0.13;
+      const b = new THREE.Vector3(t.piv.position.x + lx * Math.cos(r) + lz * Math.sin(r), 0.2, t.piv.position.z - lx * Math.sin(r) + lz * Math.cos(r));
+      placeLimb(t.tie, a, b);
+      t.tie.scale.y = a.distanceTo(b);
+    }
     this.steeringWheel.rotation.z = this.steer * 3;
     this.poseArms();
     this.mast.rotation.x = -this.tilt;
@@ -1239,6 +1305,36 @@ export class Forklift {
     return { m: p.mass, h: p.baseY - (this.y || 0) + comY, z: this.carriedLocal.lz + this.loadSlide };
   }
 
+  // Géométrie du renversement latéral, à partir des sommets réels du modèle (cariste exclu) :
+  // - pivot : point d'appui au sol le plus à l'extérieur du côté de la chute (roue braquée comprise)
+  // - groundRoll : angle auquel la première pièce (protège-conducteur, roue…) touche le sol
+  tipGeometry(side) {
+    const sgn = side > 0 ? -1 : 1;                 // côté de la chute : -x si side > 0
+    this.root.updateMatrixWorld(true);
+    const inv = this.bodyGroup.matrixWorld.clone().invert();
+    const rel = new THREE.Matrix4(), v = new THREE.Vector3();
+    const pts = [];
+    this.bodyGroup.traverseVisible((o) => {
+      if (!o.isMesh || !o.geometry.attributes.position) return;
+      for (let p = o; p && p !== this.bodyGroup; p = p.parent) if (p === this.driver) return;
+      rel.multiplyMatrices(inv, o.matrixWorld);
+      const pos = o.geometry.attributes.position;
+      const step = Math.max(1, Math.floor(pos.count / 400));
+      for (let i = 0; i < pos.count; i += step) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(rel);
+        pts.push(v.x * sgn, v.y);                    // (écart latéral vers la chute, hauteur)
+      }
+    });
+    let lat = SPEC.bodyHalfW;
+    for (let i = 0; i < pts.length; i += 2) if (pts[i + 1] < 0.06) lat = Math.max(lat, pts[i]);
+    let groundRoll = 1.5;
+    for (let i = 0; i < pts.length; i += 2) {
+      const u = pts[i] - lat, h = pts[i + 1];
+      if (u > 0.005 && h > 0.06) groundRoll = Math.min(groundRoll, Math.atan2(h, u));
+    }
+    return { ex: lat * sgn, groundRoll: clamp(groundRoll, 0.5, 1.5) };
+  }
+
   // Stabilité et basculements calculés à partir du centre de gravité combiné (voir physics.js)
   updateStability(dt, world) {
     const mp = this.mp = massProps(this.forkY, this.loadInfo());
@@ -1257,7 +1353,9 @@ export class Forklift {
         const side = aLat >= 0 ? 1 : -1;     // virage à gauche -> bascule à droite
         if (pivotAccel(0, mp.dLat, mp.hc, Math.abs(aLat)) > 0) {
           this.tipSide = side;
-          const ex = side > 0 ? -SPEC.bodyHalfW : SPEC.bodyHalfW;
+          const tg = this.tipGeometry(side);
+          const ex = tg.ex;
+          this.groundRoll = tg.groundRoll;
           this.rollGroup.position.set(ex, 0, 0);
           this.bodyGroup.position.set(-ex, 0, 0);
           this.roll = 1e-4; this.rollVel = 0;
@@ -1268,7 +1366,7 @@ export class Forklift {
         const acc = pivotAccel(this.roll, mp.dLat, mp.hc, a);
         this.rollVel += acc * dt;
         this.roll += this.rollVel * dt;
-        const ground = 1.42;
+        const ground = this.groundRoll ?? 1.42;   // angle où une pièce touche le sol
         if (this.roll >= ground) {
           this.roll = ground;
           if (Math.abs(this.rollVel) > 0.3) this.emit('impact', { speed: this.rollVel * 2.2 });

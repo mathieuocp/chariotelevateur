@@ -203,7 +203,9 @@ class App {
       }
       if (c.mode === 'follow') {
         const p = localToWorld(fl.x, fl.z, this.demoHeading, c.offset[0], c.offset[2]);
-        cam.position.lerp(new THREE.Vector3(p.x, c.offset[1], p.z), this.camSnap ? 1 : Math.min(1, dt * 2.5));
+        // toujours à l'intérieur du bâtiment (sinon on ne voit que le mur)
+        const px = clamp(p.x, -29, 29), pz = clamp(p.z, -19.3, 13.3);
+        cam.position.lerp(new THREE.Vector3(px, c.offset[1], pz), this.camSnap ? 1 : Math.min(1, dt * 2.5));
         this.camSnap = false;
         cam.lookAt(fl.x, 1.2, fl.z);
         cam.fov = 55; cam.updateProjectionMatrix();
