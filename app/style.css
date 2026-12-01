@@ -710,3 +710,20 @@ body.touch #xp-help { display: none; }
 #tab-theory > #theory { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
 .sec-strip { flex: none; }
 .sec-nav { position: sticky; bottom: 0; background: var(--card-bg); }
+
+/* Sécurité : vignettes à un mot, illustration ajustée à la hauteur (un seul défilement possible : le texte) */
+.sec-strip { grid-auto-columns: minmax(96px, 1fr); }
+.sec-thumb { gap: 5px; padding: 5px 5px 7px; }
+.sec-thumb .th-word { font-size: 1.15em; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sec-slide .th-fig { display: flex; flex-direction: column; overflow: hidden; height: 100%; min-height: 0; }
+.sec-slide .th-fig .th-svg { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; max-height: none; }
+.sec-slide .th-fig figcaption { flex: none; }
+.sec-nav { display: none; }
+@media (max-height: 720px) {
+  .sec-thumb .th-mini { aspect-ratio: 2 / 1; }
+  .sec-head .lead { font-size: 1em; }
+  .sec-text { font-size: .9em; }
+  .sec-text .th-danger { margin-bottom: 6px; }
+  .sec-text ul { gap: 3px; }
+  .sec-slide { padding: 10px 14px; gap: 16px; }
+}

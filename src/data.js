@@ -114,7 +114,7 @@ export const QUIZ = [
 
 // d : le danger à retenir ; p : les règles ; img : ce que montre l'illustration à côté.
 export const THEORY = [
-  { t: 'Cadre légal (Québec)',
+  { t: 'Cadre légal (Québec)', w: 'Loi',
     d: 'Un cariste qui n\'a pas été formé ne reconnaît pas les situations dangereuses (charge trop lourde, virage trop rapide, quai mal sécurisé). C\'est pourquoi la loi exige une formation avant de conduire.',
     p: [
       'RSST art. 256.3 : seul un cariste ayant reçu une formation (théorique et pratique supervisée) peut conduire un chariot élévateur.',
@@ -123,7 +123,7 @@ export const THEORY = [
       'L\'employeur établit une politique d\'utilisation (vitesses, circulation, piétons) connue de tous.',
     ],
     img: 'La carte de cariste se coche : formation théorique et pratique réussie. À droite, la ceinture se boucle : lors d\'un renversement, elle garde le cariste dans la cabine, à l\'abri du toit protecteur. Le réflexe de sauter du chariot est souvent mortel.' },
-  { t: 'Stabilité',
+  { t: 'Stabilité', w: 'Stabilité',
     d: 'Le renversement latéral est l\'accident de chariot le plus souvent mortel : le cariste est écrasé par le toit protecteur ou le mât. Il arrive surtout dans un virage pris trop vite.',
     p: [
       'Triangle de stabilité : roues avant + pivot de l\'essieu arrière.',
@@ -131,7 +131,7 @@ export const THEORY = [
       'Direction par les roues arrière : l\'arrière du chariot balaie large en virage. Attention aux piétons et aux montants.',
     ],
     img: 'Vue de dessus. Le chariot ne s\'appuie que sur trois points : les deux roues avant et le pivot de l\'essieu arrière, qui forment le triangle vert. Pendant le virage, le centre de gravité (cercle jaune) est poussé vers l\'extérieur. Tant qu\'il reste dans le triangle, le chariot est stable ; s\'il en sort, le chariot se renverse sur le côté.' },
-  { t: 'Centre de gravité et renversement',
+  { t: 'Centre de gravité et renversement', w: 'Équilibre',
     d: 'Plus la charge est haute, lourde ou avancée, plus le chariot devient facile à renverser, sur le côté comme vers l\'avant. Une fois qu\'il commence à basculer, il est trop tard pour le rattraper.',
     p: [
       'Le centre de gravité est le point d\'équilibre du chariot et de sa charge ensemble. Lever la charge le fait monter ; une charge lourde ou placée au bout des fourches l\'avance.',
@@ -143,7 +143,7 @@ export const THEORY = [
       'Une charge qui tombe garde sa vitesse : elle peut rebondir et glisser loin au sol. Personne ne doit se tenir devant ou sous une charge.',
     ],
     img: 'Quand les fourches montent, le centre de gravité (cercle jaune) monte avec la charge (flèche bleue « h »). Plus il est haut, moins il faut de vitesse en virage ou de freinage pour faire basculer le chariot. C\'est pourquoi on circule toujours charge basse.' },
-  { t: 'Quai de chargement et remorque',
+  { t: 'Quai de chargement et remorque', w: 'Quai',
     d: 'Une remorque mal immobilisée peut avancer pendant le chargement : un espace s\'ouvre entre le quai et la remorque et le chariot y tombe. Une chute du bord d\'un quai vide est aussi très grave.',
     p: [
       'Avant d\'entrer : remorque immobilisée (retenue de remorque engagée ou roues calées) et voyant VERT au poste de quai.',
@@ -152,7 +152,7 @@ export const THEORY = [
       'À la fin : ressortir, relever le niveleur, puis libérer la remorque. Ne jamais circuler près du bord d\'un quai sans remorque.',
     ],
     img: 'La remorque est reculée contre le quai. Le crochet rouge de la retenue agrippe le pare-chocs arrière et la cale jaune bloque les roues : la remorque ne peut pas s\'éloigner. Le niveleur gris fait le pont entre le quai et le plancher. Le voyant vert indique au cariste qu\'il peut entrer.' },
-  { t: 'Pentes et rampes',
+  { t: 'Pentes et rampes', w: 'Pentes',
     d: 'Dans une pente, une charge placée vers le bas peut glisser des fourches ou faire basculer le chariot vers l\'avant. Tourner dans une pente peut le renverser sur le côté.',
     p: [
       'Avec une charge : la charge toujours EN AMONT. Monter en marche avant, descendre en marche arrière.',
@@ -160,7 +160,7 @@ export const THEORY = [
       'Ne jamais tourner dans une pente ni la traverser en diagonale ; rouler lentement et garder le contrôle avec le frein.',
     ],
     img: 'Le chariot chargé garde ses fourches tournées vers le haut de la pente. Il monte en avançant (flèche verte) et redescend en reculant (flèche bleue). Ainsi, la charge reste appuyée contre le mât au lieu de glisser vers le bas.' },
-  { t: 'Charges longues, instables et accessoires',
+  { t: 'Charges longues, instables et accessoires', w: 'Charges',
     d: 'Une charge longue balaie large dans les virages et peut frapper un piéton, un montant ou un cadre de porte. Une charge instable peut tomber sur le cariste ou sur quelqu\'un à proximité.',
     p: [
       'Charge longue : surveiller les extrémités dans les virages et aux portes, passer au centre, se faire guider au besoin ; la charge doit être centrée et équilibrée.',
@@ -168,7 +168,7 @@ export const THEORY = [
       'Accessoire : approuvé par le fabricant, plaque de capacité résiduelle à jour, inspecté et verrouillé. La capacité diminue toujours avec un accessoire.',
     ],
     img: 'À gauche, vue de dessus : la poutre dépasse beaucoup de chaque côté du chariot ; ses extrémités (drapeaux rouges) balancent et doivent passer bien au centre de la porte. À droite : une pile de boîtes non filmée oscille et risque de tomber ; il faut la refaire avant de la déplacer.' },
-  { t: 'Propane, batteries et levage de personnes',
+  { t: 'Propane, batteries et levage de personnes', w: 'Énergie',
     d: 'Le propane peut s\'enflammer ou causer des brûlures par le froid ; une batterie en recharge dégage de l\'hydrogène explosif et contient de l\'acide. Une personne levée sans plateforme peut faire une chute mortelle.',
     p: [
       'Propane : changer la bouteille dans l\'aire désignée, sans source d\'inflammation, avec gants et lunettes ; fermer le robinet et laisser le moteur s\'arrêter ; chercher les fuites à l\'eau savonneuse.',
@@ -176,7 +176,7 @@ export const THEORY = [
       'Levage de personnes : seulement dans une plateforme de travail conçue pour le chariot, approuvée et verrouillée ; harnais attaché ; le cariste reste aux commandes ; aucun déplacement avec la personne en hauteur. Jamais debout sur les fourches ou une palette.',
     ],
     img: 'La bouteille de propane se change dans l\'aire prévue, avec des gants. Les bulles au-dessus de la batterie représentent l\'hydrogène dégagé pendant la recharge : le poste doit être ventilé. À droite, la personne est dans une plateforme avec garde-corps, et la longe rouge de son harnais est attachée au point d\'ancrage.' },
-  { t: 'Circulation',
+  { t: 'Circulation', w: 'Circulation',
     d: 'Les collisions avec les piétons sont parmi les accidents les plus graves : le chariot est lourd, la charge cache la vue et le cariste ne voit pas toujours qui arrive.',
     p: [
       'Charge basse (≈ 10–15 cm) et inclinée vers l\'arrière en déplacement.',

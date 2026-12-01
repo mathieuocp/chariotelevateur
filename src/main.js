@@ -1591,11 +1591,11 @@ class App {
   buildTheoryDeck() {
     const mini = (body) => `<svg class="th-svg" viewBox="0 0 240 160">${body}</svg>`;
     this.theorySlides = [
-      ...THEORY.map((s) => ({ t: s.t, kind: 'theory', s })),
-      { t: 'Règles surveillées pendant les parcours', kind: 'rules',
+      ...THEORY.map((s) => ({ t: s.t, kind: 'theory', s, w: s.w || s.t })),
+      { t: 'Règles surveillées pendant les parcours', w: 'Évaluation', kind: 'rules',
         art: mini(`<rect x="70" y="18" width="100" height="128" rx="8" fill="#e8e8e8"/><rect x="96" y="8" width="48" height="20" rx="5" fill="#8a929c"/>
           ${[48, 78, 108].map((y, i) => `<path d="M86 ${y} l8 8 l14 -16" stroke="${i === 2 ? '#e74c3c' : '#2ecc71'}" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="118" y="${y - 2}" width="38" height="8" rx="3" fill="#8a929c"/>`).join('')}`) },
-      { t: 'Calculateur de stabilité (pour aller plus loin)', kind: 'calc',
+      { t: 'Calculateur de stabilité (pour aller plus loin)', w: 'Calculateur', kind: 'calc',
         art: mini(`<rect x="72" y="14" width="96" height="132" rx="10" fill="#3b4652" stroke="#c9d3dd" stroke-width="2"/><rect x="84" y="26" width="72" height="28" rx="4" fill="#0e3a1c"/>
           <text x="150" y="47" fill="#2ecc71" font-size="18" font-weight="700" text-anchor="end">13,0</text>
           ${[0, 1, 2].map((r) => [0, 1, 2].map((c) => `<rect x="${86 + c * 24}" y="${66 + r * 24}" width="18" height="18" rx="3" fill="${c === 2 && r === 2 ? '#f5b800' : '#c9d3dd'}"/>`).join('')).join('')}`) },
@@ -1605,10 +1605,20 @@ class App {
     this.theoryRead = read;
     $('#theory').innerHTML = `<div class="sec-deck">
       <div class="sec-strip" role="tablist">${this.theorySlides.map((sl, i) => `<button class="sec-thumb${read[sl.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(sl.t)}">
-        <span class="th-mini">${sl.kind === 'theory' ? (THEORY_ILLUS[sl.t] || '') : sl.art}</span><span>${esc(sl.t.replace(/ \(.*\)$/, ''))}</span><i class="seen">✔</i></button>`).join('')}</div>
+        <span class="th-mini">${sl.kind === 'theory' ? (THEORY_ILLUS[sl.t] || '') : sl.art}</span><span class="th-word">${esc(sl.w)}</span><i class="seen">✔</i></button>`).join('')}</div>
       <div class="sec-slide" id="sec-slide"></div>
     </div>`;
     $$('#theory .sec-thumb').forEach((b) => b.addEventListener('click', () => this.showTheorySlide(+b.dataset.slide)));
+    const reset = $('#sec-reset');
+    if (reset && !reset.dataset.bound) {
+      reset.dataset.bound = '1';
+      reset.addEventListener('click', () => {
+        this.theoryRead = {};
+        try { store.set('theoryRead', {}); } catch (e) { /* stockage indisponible */ }
+        $$('#theory .sec-thumb').forEach((t) => t.classList.remove('read'));
+        this.markTheoryRead(this.theorySlides[this.theoryIdx]);
+      });
+    }
     this.showTheorySlide(0);
   }
 
@@ -1617,7 +1627,7 @@ class App {
     i = (i + n) % n;
     this.theoryIdx = i;
     const sl = this.theorySlides[i], box = $('#sec-slide');
-    const nav = `<div class="sec-nav"><button data-sec="-1">◀ Précédent</button><span>${i + 1} / ${n} · <button class="sec-reset" data-sec="reset" title="Décocher toutes les vignettes">tout décocher</button></span><button class="primary" data-sec="1">Suivant ▶</button></div>`;
+    const nav = '';
     box.classList.toggle('wide', sl.kind !== 'theory');
     if (sl.kind === 'theory') {
       const s = sl.s;
@@ -1631,16 +1641,6 @@ class App {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3><div id="calc-slot"></div>${nav}</div>`;
       $('#calc-slot').appendChild(this.calcBox);
     }
-    box.querySelectorAll('[data-sec]').forEach((b) => b.addEventListener('click', () => {
-      if (b.dataset.sec === 'reset') {
-        this.theoryRead = {};
-        try { store.set('theoryRead', {}); } catch (e) { /* stockage indisponible */ }
-        $$('#theory .sec-thumb').forEach((t) => t.classList.remove('read'));
-        this.markTheoryRead(sl);
-        return;
-      }
-      this.showTheorySlide(this.theoryIdx + +b.dataset.sec);
-    }));
     $$('#theory .sec-thumb').forEach((t) => { const on = +t.dataset.slide === i; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); });
     const th = $(`#theory .sec-thumb[data-slide="${i}"]`);
     if (th) th.scrollIntoView({ block: 'nearest', inline: 'nearest' });
