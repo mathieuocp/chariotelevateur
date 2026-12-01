@@ -49,6 +49,7 @@ Le simulateur de chariot élévateur (page web) se conduit actuellement au clavi
 
 Fichiers fournis dans ce dossier :
 - `README.md` : ce cahier des charges ;
+- `cahier-des-charges-pupitre.pdf` : le même cahier des charges en PDF, prêt à imprimer (avec la liste des pièces et le micrologiciel en annexes) ;
 - `nomenclature.csv` : liste des pièces avec quantités, références, prix estimés et fournisseurs (s'ouvre dans Excel) ;
 - `firmware/pupitre_chariot/pupitre_chariot.ino` : **micrologiciel ESP32-S3** (principal) ;
 - `firmware/alternative_arduino_leonardo/` : variante pour Arduino Leonardo, si l'école préfère cette carte (non requise).
