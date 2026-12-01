@@ -1071,7 +1071,11 @@ class App {
         g.beginPath(); g.arc(X(cp.x), Z(cp.z), (cp.ring.material.color.getHex() === 0xf1c40f ? 4.5 : 2.5) * k, 0, Math.PI * 2); g.fill();
       }
     }
-    for (const p of this.world.pallets) { g.fillStyle = '#c49a63'; g.fillRect(X(p.x) - 2 * k, Z(p.z) - 2 * k, 4 * k, 4 * k); }
+    for (const p of this.world.pallets) {
+      g.fillStyle = '#c49a63';
+      if (p.w) { const s = Math.abs(X(1) - X(0)); g.save(); g.translate(X(p.x), Z(p.z)); g.rotate(p.h); g.fillRect(-p.w / 2 * s, -2 * k, p.w * s, 4 * k); g.restore(); }
+      else g.fillRect(X(p.x) - 2 * k, Z(p.z) - 2 * k, 4 * k, 4 * k);
+    }
     for (const p of this.world.pedestrians) { g.fillStyle = '#ff7a00'; g.beginPath(); g.arc(X(p.x), Z(p.z), 2.8 * k, 0, Math.PI * 2); g.fill(); }
     const fl = this.fl;
     g.save();

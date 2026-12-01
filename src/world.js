@@ -587,7 +587,7 @@ export class World {
     while (this.exGroup.children.length) this.exGroup.remove(this.exGroup.children[0]);
   }
 
-  addPallet({ id, x, z, h = 0, baseY = 0, mass = 600, load = 'boxes', loadH = 0.9, color = null }) {
+  addPallet({ id, x, z, h = 0, baseY = 0, mass = 600, load = 'boxes', loadH = 0.9, color = null, len = 4.2, unstable = null }) {
     const g = new THREE.Group();
     const woodMat = mat('wood', { map: woodTexture(), roughness: 0.9 });
     for (const sx of PALLET.STRINGERS) g.add(box(0.06, 0.12, PALLET.D, woodMat, sx, 0.06, 0));
@@ -618,6 +618,33 @@ export class World {
       const bm = mat('blocks', { color: 0x8e8e8e, roughness: 0.95 });
       g.add(box(0.95, loadH, 1.15, bm, 0, PALLET.DECK + loadH / 2, 0));
       height += loadH;
+    } else if (load === 'long') {
+      // botte de profilés / madriers, perpendiculaire aux fourches, cerclée, drapeaux rouges aux bouts
+      const lm = mat('lumber', { map: woodTexture(), color: 0xe0c08a, roughness: 0.85 });
+      const sm = mat('steelband', { color: 0x30343a, roughness: 0.4, metalness: 0.7 });
+      const rows = 3, cols = 5, s = loadH / rows, dz = 0.9 / cols;
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        g.add(box(len, s * 0.94, dz * 0.94, lm, 0, PALLET.DECK + s * (r + 0.5), -0.45 + dz * (c + 0.5)));
+      }
+      for (const bx of [-len * 0.35, 0.55, -0.55, len * 0.35]) g.add(box(0.04, loadH + 0.02, 0.93, sm, bx, PALLET.DECK + loadH / 2, 0));
+      const flagMat = mat('flagred', { color: 0xe02020, roughness: 0.6, side: THREE.DoubleSide });
+      for (const sx of [-1, 1]) {
+        const f = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), flagMat);
+        f.position.set(sx * (len / 2 + 0.02), PALLET.DECK + loadH - 0.1, 0);
+        f.rotation.y = Math.PI / 2;
+        g.add(f);
+      }
+      height += loadH;
+    } else if (load === 'unstable') {
+      // cartons empilés sans film, rangées décalées : centre de gravité haut et instable
+      const cb = new THREE.MeshStandardMaterial({ map: cardboardTexture(id), roughness: 0.9 });
+      const layers = 4, lh = loadH / layers;
+      const offs = [[0, 0, 0.42, 1.0], [0.04, -0.05, 0.4, 0.95], [-0.05, 0.06, 0.38, 0.9], [0.06, 0.02, 0.32, 0.7]];
+      for (let i = 0; i < layers; i++) {
+        const [ox, oz, hw, dd] = offs[i];
+        for (const sx of [-1, 1]) g.add(box(hw * 0.98, lh * 0.97, dd, cb, ox + sx * hw / 2, PALLET.DECK + lh * (i + 0.5), oz));
+      }
+      height += loadH;
     }
     // étiquette
     const tag = textTexture(id, { w: 256, h: 128, bg: '#ffffff', color: '#111', font: 'bold 54px sans-serif', sub: `${mass} kg`, subFont: 'bold 40px sans-serif', border: '#c0392b' });
@@ -626,8 +653,10 @@ export class World {
     sprite.position.set(0, height + 0.3, 0);
     g.add(sprite);
     this.scene.add(g);
-    const p = { id, x, z, h, baseY, mass, height, mesh: g, carried: false, tilt: 0, sprite };
-    p.obb = () => makeOBB(p.x, p.z, PALLET.W / 2, PALLET.D / 2, p.h);
+    const p = { id, x, z, h, baseY, mass, height, mesh: g, carried: false, tilt: 0, sprite, load };
+    if (load === 'long') p.w = len;
+    if (unstable) p.unstable = Object.assign({ lat: 1.0, lon: 2.0, over: 0 }, unstable);
+    p.obb = () => makeOBB(p.x, p.z, (p.w || PALLET.W) / 2, PALLET.D / 2, p.h);
     this.pallets.push(p);
     this.syncPallet(p);
     return p;

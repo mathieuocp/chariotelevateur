@@ -212,8 +212,8 @@ export const EXERCISES = [
         { text: 'Approchez du quai 1 et arrêtez-vous près du poste de commande (zone hachurée)', check: ({ fl }) => Math.hypot(fl.x - 21.5, fl.z + 16.5) < 3.5 && Math.abs(fl.v) < 0.1 },
         { text: 'Immobilisez la remorque : retenue de remorque (Q) — attendez le voyant VERT', check: ({ world }) => world.dock.locked },
         { text: 'Déployez le niveleur de quai (N) et attendez qu\'il repose sur la remorque', check: ({ world }) => world.dock.leveler > 0.95 },
-        { text: 'Chargez la palette Q1 au fond de la remorque (zone verte « FOND »)', check: ({ data }) => palletIn(data.q1, data.z1) && data.q1.baseY < 0.02 },
-        { text: 'Chargez la palette Q2 devant Q1 (zone « Q2 »)', check: ({ data }) => palletIn(data.q2, data.z2) && data.q2.baseY < 0.02 },
+        { text: 'Chargez la palette Q1 au fond de la remorque (zone verte « FOND »)', onStart: ({ data }) => { data.zone = data.z1; }, check: ({ data }) => palletIn(data.q1, data.z1) && data.q1.baseY < 0.02 },
+        { text: 'Chargez la palette Q2 devant Q1 (zone « Q2 »)', onStart: ({ data }) => { data.zone = data.z2; }, check: ({ data }) => palletIn(data.q2, data.z2) && data.q2.baseY < 0.02 },
         { text: 'Ressortez de la remorque, fourches basses', check: ({ fl }) => fl.z > -18.3 && !fl.carried && fl.forkY < 0.3 },
         { text: 'Relevez le niveleur (N), puis libérez la remorque (Q)', check: ({ world }) => world.dock.levTarget === 0 && world.dock.leveler < 0.05 && !world.dock.locked },
         ...PARK_STEPS,
@@ -242,12 +242,42 @@ export const EXERCISES = [
       return [
         ...START_STEPS,
         { text: 'Prenez la palette R1 (à l\'ouest de la rampe)', check: ({ fl, data }) => fl.carried === data.r1 },
-        { text: 'Montez la rampe en MARCHE AVANT, charge en amont, en ligne droite', check: ({ fl, data }) => fl.carried === data.r1 && fl.y > PLATFORM.h - 0.02 },
+        { text: 'Montez la rampe en MARCHE AVANT, charge en amont, en ligne droite', onStart: ({ data }) => { data.zone = data.zp; }, check: ({ fl, data }) => fl.carried === data.r1 && fl.y > PLATFORM.h - 0.02 },
         { text: 'Déposez R1 dans la zone verte de la plateforme', check: ({ data }) => palletIn(data.r1, data.zp) && Math.abs(data.r1.baseY - PLATFORM.h) < 0.03 },
         { text: 'Prenez la palette R2 sur la plateforme (fourches vers l\'est)', check: ({ fl, data }) => fl.carried === data.r2 },
-        { text: 'Descendez la rampe en MARCHE ARRIÈRE (charge en amont)', check: ({ fl, data }) => fl.carried === data.r2 && fl.x < RAMP.x0 - 0.5 && fl.y < 0.02 },
+        { text: 'Descendez la rampe en MARCHE ARRIÈRE (charge en amont)', onStart: ({ data }) => { data.zone = data.zf; }, check: ({ fl, data }) => fl.carried === data.r2 && fl.x < RAMP.x0 - 0.5 && fl.y < 0.02 },
         { text: 'Déposez R2 dans la zone verte au bas de la rampe', check: ({ data }) => palletIn(data.r2, data.zf) && data.r2.baseY < 0.02 },
         { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.r2) },
+        ...PARK_STEPS,
+      ];
+    },
+  },
+  {
+    id: 'charges',
+    title: '9. Charges longues et instables',
+    level: 'Avancé',
+    optional: true,
+    duration: '10–15 min',
+    goals: ['Évaluer la charge avant de la soulever', 'Gérer le gabarit d\'une charge longue (4,2 m)', 'Manœuvrer en douceur avec une charge instable', 'Freinage et virages progressifs'],
+    brief: 'Deux charges particulières. LG : une botte de madriers de 4,2 m, beaucoup plus large que le chariot. Surveillez les extrémités (drapeaux rouges) dans les virages et passez au centre de la porte de cônes. IN : des cartons empilés haut, sans film étirable. Cette charge tombe si vous tournez trop vite ou freinez brusquement : roulez lentement, freinez progressivement, fourches basses et mât incliné vers l\'arrière. En situation réelle, une charge instable doit être refaite ou arrimée avant d\'être déplacée.',
+    pedestrians: false,
+    setup({ world, data }) {
+      data.lg = world.addPallet({ id: 'LG', x: -11, z: -10.5, h: 0, mass: 480, load: 'long', loadH: 0.45, len: 4.2 });
+      data.inst = world.addPallet({ id: 'IN', x: -4.5, z: -10.5, h: 0, mass: 380, load: 'unstable', loadH: 1.5, unstable: { lat: 1.0, lon: 2.0 } });
+      // porte de cônes : 5,4 m entre les cônes intérieurs
+      for (const z of [-13.4, -13.9, -7.6, -7.1]) world.addCone(2.2, z);
+      data.zl = world.addTargetZone(6.0, 8.0, -12.9, -8.1, 'LG');
+      data.zi = world.addTargetZone(11.5, 13.7, -12.0, -9.3, 'IN');
+    },
+    steps() {
+      return [
+        ...START_STEPS,
+        { text: 'Prenez la charge longue LG au centre, bien engagée', check: ({ fl, data }) => fl.carried === data.lg },
+        { text: 'Passez la porte de cônes avec LG sans la toucher, puis déposez-la dans la zone « LG »', onStart: ({ data }) => { data.zone = data.zl; }, check: ({ data }) => palletIn(data.lg, data.zl) && data.lg.baseY < 0.02 },
+        { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.lg) },
+        { text: 'Prenez la charge instable IN, mât incliné vers l\'arrière', check: ({ fl, data }) => fl.carried === data.inst },
+        { text: 'Transportez IN tout en douceur et déposez-la dans la zone « IN »', onStart: ({ data }) => { data.zone = data.zi; }, check: ({ data }) => palletIn(data.inst, data.zi) && data.inst.baseY < 0.02 },
+        { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.inst) },
         ...PARK_STEPS,
       ];
     },

@@ -933,6 +933,10 @@ export class Forklift {
     if (!this.carried) return;
     const p = this.carried, L = this.carriedLocal;
     this.updateLoadSlide(dt);
+    if (p.unstable && dt > 0 && world) {
+      this.updateUnstable(dt);
+      if (p.unstable.drop) { p.unstable.drop = false; this.releaseLoad(world, p.unstable.push); return; }
+    }
     const lz = L.lz + this.loadSlide;
     const c = localToWorld(this.x, this.z, this.h, L.lx, lz);
     p.x = c.x; p.z = c.z; p.h = this.h + L.dh;
@@ -942,7 +946,7 @@ export class Forklift {
     this.root.updateMatrixWorld(true);
     const local = new THREE.Matrix4().compose(
       new THREE.Vector3(L.lx, p.baseY, lz),
-      new THREE.Quaternion().setFromEuler(new THREE.Euler(-this.tilt * Math.cos(L.dh), L.dh, 0, 'YXZ')),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(-this.tilt * Math.cos(L.dh) + (p.swayP || 0), L.dh, p.swayR || 0, 'YXZ')),
       new THREE.Vector3(1, 1, 1));
     const m = new THREE.Matrix4().multiplyMatrices(this.bodyGroup.matrixWorld, local);
     const pos = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
@@ -977,14 +981,37 @@ export class Forklift {
     if (this.slideVel > 0.4 && !this.slideWarned) { this.slideWarned = true; this.emit('load_slide', {}); }
   }
 
-  releaseLoad(world) {
+  // Charge instable (empilage haut, non filmé) : oscille et tombe si l'accélération latérale
+  // (virage) ou longitudinale (freinage, accélération brusque) dépasse sa tenue.
+  updateUnstable(dt) {
+    const p = this.carried, U = p.unstable;
+    const lat = (this.latAccSigned || 0) / U.lat;
+    const lon = (this.accLong || 0) / U.lon;
+    const k = Math.min(1, dt * 6);
+    p.swayR = (p.swayR || 0) + (Math.max(-1.6, Math.min(1.6, lat)) * 0.045 - (p.swayR || 0)) * k;
+    p.swayP = (p.swayP || 0) + (Math.max(-1.6, Math.min(1.6, -lon)) * 0.04 - (p.swayP || 0)) * k;
+    const s = Math.max(Math.abs(lat), Math.abs(lon));
+    this.unstableLevel = s;
+    if (s > 0.7) this.emit('load_wobble', { s });
+    U.over = s > 1 ? U.over + dt : Math.max(0, U.over - dt * 0.6);
+    if (U.over > 0.35) {
+      const right = new THREE.Vector3(-Math.cos(this.h), 0, Math.sin(this.h));
+      const fwd = new THREE.Vector3(Math.sin(this.h), 0, Math.cos(this.h));
+      U.push = Math.abs(lat) >= Math.abs(lon) ? right.multiplyScalar(-Math.sign(lat) * 0.9) : fwd.multiplyScalar(Math.sign(-lon || 1) * 0.9);
+      U.drop = true;
+    }
+  }
+
+  releaseLoad(world, push = null) {
     const p = this.carried;
     if (!p) return;
+    p.swayR = 0; p.swayP = 0; this.unstableLevel = 0;
+    if (push) this.loadVel.add(push);
     const comY = p.height > 0.25 ? 0.15 + (p.height - 0.15) * 0.5 : 0.075;
     const com = new THREE.Vector3(0, comY, 0);
     const body = new RigidBox({
       mass: p.mass,
-      size: new THREE.Vector3(PALLET.W, p.height, PALLET.D),
+      size: new THREE.Vector3(p.w || PALLET.W, p.height, PALLET.D),
       com,
       position: com.clone().applyQuaternion(p.mesh.quaternion).add(p.mesh.position),
       quaternion: p.mesh.quaternion,
@@ -1011,6 +1038,7 @@ export class Forklift {
     this.aLatLimit = mp.aLatLimit;
     const aLat = this.tipping ? this.v * this.yawRate : this.v * this.yawRate;   // centrifuge (≈ v²/R)
     this.latAcc = Math.abs(aLat);
+    this.latAccSigned = aLat;
     const aFwd = clamp(-this.accLong * Math.sign(this.v || 1) * Math.sign(this.v || 1), -15, 15);
     const aF = -this.accLong - PHYS.g * Math.sin(this.slope || 0); // inertie + pente (nez vers le bas)
     this.fwdRatio = forwardTipRatio(mp, aF);
