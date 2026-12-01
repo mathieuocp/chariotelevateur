@@ -146,7 +146,7 @@ export class Explorer {
     for (const l of fl.levers) l.rotation.x = -0.3;
     fl.dirLever.rotation.y = 0;
     fl.parkLever.rotation.x = -0.5;
-    fl.key.rotation.z = 0;
+    fl.key.rotation.y = 0;
   }
 
   select(i) {
@@ -263,7 +263,7 @@ export class Explorer {
       case 'steer': fl.steer = Math.sin(t * 1.0) * SPEC.maxSteer; break;
       case 'horn': fl.horn = (t % 1.8) < 0.5; break;
       case 'belt': fl.belt = (t % 3) < 1.5; break;
-      case 'key': fl.key.rotation.z = (t % 3) < 1.5 ? -1.2 : 0; fl.engineOn = (t % 3) < 1.5; break;
+      case 'key': fl.key.rotation.y = (t % 3) < 1.5 ? -1.2 : 0; fl.engineOn = (t % 3) < 1.5; break;
       case 'pedal-acc': fl.pedals['pedale-acc'].rotation.x = 0.3 * wave; break;
       case 'pedal-brake': fl.pedals['pedale-frein'].rotation.x = 0.3 * wave; break;
       case 'pedal-inch': fl.pedals['pedale-approche'].rotation.x = 0.3 * wave; break;

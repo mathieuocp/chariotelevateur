@@ -230,7 +230,7 @@ export class Forklift {
     dlk.position.set(0.16, 0, 0);
     this.dirLever.add(dl, dlk);
     body.add(T('inverseur', this.dirLever));
-    // Clé de contact
+    // Clé de contact (verticale dans le barillet, tourne sur son axe dans le plan horizontal)
     this.key = new THREE.Group();
     const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.014, 16), m(0xb0b6bc, { metalness: 0.8, roughness: 0.3 }));
     barrel.position.set(-0.27, 1.374, -0.17);
@@ -251,7 +251,7 @@ export class Forklift {
     body.add(T('frein-park', this.parkLever));
     const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.02, 8, 24), black);
     wheel.position.set(0, 1.55, -0.42);
-    wheel.rotation.x = -1.1;
+    wheel.rotation.x = -(Math.PI / 2 + 0.5); // perpendiculaire à la colonne (inclinée de 0.5 rad vers le cariste)
     body.add(T('volant', wheel));
     this.steeringWheel = wheel;
     const spinner = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.06, 8), m(0x333333));
@@ -582,7 +582,7 @@ export class Forklift {
     this.levers[1].rotation.x = -0.3 - 0.35 * Math.sign(inp.tilt || 0);
     this.dirLever.rotation.y = this.v > 0.05 ? -0.35 : this.v < -0.05 ? 0.35 : 0;
     this.parkLever.rotation.x = this.parkBrake ? -0.5 : 0.3;
-    this.key.rotation.z = this.engineOn ? -1.2 : 0;
+    this.key.rotation.y = this.engineOn ? -1.2 : 0;
   }
 
   // Place directement une palette sur les fourches (démonstrations / mise en place)
