@@ -50,7 +50,8 @@ Le simulateur de chariot élévateur (page web) se conduit actuellement au clavi
 Fichiers fournis dans ce dossier :
 - `README.md` : ce cahier des charges ;
 - `cahier-des-charges-pupitre.pdf` : le même cahier des charges en PDF, prêt à imprimer (avec la liste des pièces et le micrologiciel en annexes) ;
-- `nomenclature.csv` : liste des pièces avec quantités, références, prix estimés et fournisseurs (s'ouvre dans Excel) ;
+- `liste-des-pieces-pupitre.xlsx` : liste des pièces en **Excel**, avec sous-totaux calculés, résumé du budget (imprévus, TPS, TVQ) et colonnes de suivi d'achat (fournisseur retenu, prix réel, commandé, reçu) ;
+- `nomenclature.csv` : la même liste au format texte CSV ;
 - `firmware/pupitre_chariot/pupitre_chariot.ino` : **micrologiciel ESP32-S3** (principal) ;
 - `firmware/alternative_arduino_leonardo/` : variante pour Arduino Leonardo, si l'école préfère cette carte (non requise).
 
@@ -327,7 +328,7 @@ Le HUD affiche la position de l'inverseur (AV / N / AR). Le clavier reste utilis
 
 ## 9. Liste des pièces (nomenclature)
 
-La liste détaillée est dans [`nomenclature.csv`](nomenclature.csv), qui s'ouvre dans Excel (séparateur « ; »). Elle donne pour chaque pièce : référence, quantité, numéro de pièce, prix estimé et fournisseurs. Principales pièces :
+La liste détaillée est dans [`liste-des-pieces-pupitre.xlsx`](liste-des-pieces-pupitre.xlsx) (Excel, avec budget taxes incluses et suivi des achats) et dans [`nomenclature.csv`](nomenclature.csv). Elle donne pour chaque pièce : référence, quantité, numéro de pièce, prix estimé et fournisseurs. Principales pièces :
 
 | Réf | Pièce | Qté |
 |---|---|---|

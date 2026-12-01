@@ -91,7 +91,8 @@ Ces scénarios s'inspirent de types d'accidents décrits dans des rapports d'enq
 Le dossier [`pupitre/`](pupitre/) contient tout ce qu'il faut pour fabriquer un vrai poste de conduite qui remplace la manette :
 - [`pupitre/cahier-des-charges-pupitre.pdf`](pupitre/cahier-des-charges-pupitre.pdf) : **cahier des charges en PDF**, prêt à imprimer ;
 - [`pupitre/README.md`](pupitre/README.md) : **cahier des charges** (commandes, électronique, mécanique, plan de réalisation par programme, essais, sécurité) ;
-- [`pupitre/nomenclature.csv`](pupitre/nomenclature.csv) : **liste des pièces** (s'ouvre dans Excel) ;
+- [`pupitre/liste-des-pieces-pupitre.xlsx`](pupitre/liste-des-pieces-pupitre.xlsx) : **liste des pièces en Excel** (budget avec taxes, suivi des achats) ;
+- [`pupitre/nomenclature.csv`](pupitre/nomenclature.csv) : la même liste au format CSV ;
 - [`pupitre/firmware/pupitre_chariot/`](pupitre/firmware/pupitre_chariot/) : **micrologiciel ESP32-S3** (USB natif, vu comme une manette sans pilote).
 
 Dans le simulateur : **Commandes et réglages → Pupitre de commande physique** (détection, moniteur en direct, assignation et calibration).
