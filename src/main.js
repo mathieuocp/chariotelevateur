@@ -14,6 +14,7 @@ import { VERSION } from './version.js';
 import { PHYS, massProps, forwardTipRatio } from './physics.js';
 import { PupitreUI } from './pupitre-ui.js';
 import { CHECKLIST, QUIZ, THEORY } from './data.js';
+import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator } from './narrator.js';
 import { localToWorld, clamp, lerp } from './geom.js';
@@ -415,29 +416,47 @@ class App {
         <ul>
           <li><b>Un chariot défectueux peut causer un accident grave</b> : freins qui ne retiennent pas, fourche fissurée qui casse sous la charge, fuite hydraulique, chaînes usées.</li>
           <li><b>Un point non conforme ?</b> Le chariot est <b>retiré du service</b>, étiqueté « HORS SERVICE » et la défectuosité est signalée au superviseur. On ne l'utilise pas tant qu'il n'est pas réparé.</li>
-          <li><b>Comment faire ?</b> D'abord le <b>tour visuel</b> du chariot, moteur arrêté, puis les <b>essais au poste de conduite</b>. Pour chaque point, lisez l'observation et indiquez s'il est conforme ou non conforme.</li>
+          <li><b>Comment faire ?</b> D'abord le <b>tour visuel</b> du chariot, moteur arrêté, puis les <b>essais au poste de conduite</b>.</li>
         </ul>
+        <div class="insp-how"><b>Comment fonctionnent les cartes</b>
+          <ol>
+            <li>Chaque carte montre <b>un dessin</b> de ce que vous voyez (ou entendez) en vérifiant ce point.</li>
+            <li>Observez bien : si quelque chose ne va pas, c'est <b>dessiné</b>. Choisissez <b class="good">✔ Conforme</b> ou <b class="bad">✖ Non conforme</b> sous la carte.</li>
+            <li>Vous ne comprenez pas le dessin ? <b>Cliquez sur la carte</b> pour la retourner et lire la description. Cliquez de nouveau pour revenir au dessin.</li>
+          </ol>
+        </div>
         <p class="note">Dans ce simulateur, une défectuosité est parfois cachée parmi les points : une défectuosité manquée ou un point conforme signalé à tort coûte des points.</p>
       </div>`;
     } else if (I.page < last) {
       const cat = I.cats[I.page - 1];
-      html = `<p class="insp-lead">${I.page === 1 ? 'Faites le tour du chariot, moteur arrêté.' : 'Assis au poste de conduite, ceinture bouclée, essayez chaque commande.'} Pour chaque point, indiquez s'il est <b>conforme</b> ou <b>non conforme</b> selon l'observation décrite.</p>`;
+      html = `<p class="insp-lead">${I.page === 1 ? 'Faites le tour du chariot, moteur arrêté.' : 'Assis au poste de conduite, ceinture bouclée, essayez chaque commande.'} Observez chaque dessin, puis choisissez <b>Conforme</b> ou <b>Non conforme</b>. <span class="muted">Cliquez sur une carte pour la retourner et lire sa description.</span></p><div class="ic-grid">`;
+      // cartes : dessin au recto (défectuosité dessinée, non nommée), description au verso
       for (const it of CHECKLIST.filter((c) => c.cat === cat)) {
-        const a = I.answers[it.id];
-        html += `<div class="insp-row" data-id="${it.id}"><div><b>${esc(it.label)}</b><div class="obs">Observation : ${esc(it.id === I.defect ? it.bad : it.ok)}</div></div>
+        const a = I.answers[it.id], bad = it.id === I.defect;
+        html += `<div class="ic${a ? ' answered' : ''}" data-id="${it.id}">
+          <div class="ic-flip" role="button" tabindex="0" title="Cliquer pour retourner la carte"><div class="ic-in">
+            <div class="ic-face ic-front">${inspectionArt(it.id, bad)}<b>${esc(it.label)}</b><span class="ic-turn">↻</span></div>
+            <div class="ic-face ic-back"><b>${esc(it.label)}</b><p>${esc(bad ? it.bad : it.ok)}</p><span class="ic-turn">↻ dessin</span></div>
+          </div></div>
           <div class="choice"><button data-v="ok" class="${a === 'ok' ? 'sel-ok' : ''}">✔ Conforme</button><button data-v="bad" class="${a === 'bad' ? 'sel-bad' : ''}">✖ Non conforme</button></div></div>`;
       }
+      html += '</div>';
     } else {
       html = this.inspResultHtml();
     }
     $('#insp-list').innerHTML = html;
-    $$('#insp-list .insp-row').forEach((row) => {
-      row.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    $$('#insp-list .ic').forEach((row) => {
+      row.querySelectorAll('.choice button').forEach((b) => b.addEventListener('click', () => {
         if (I.done) return;
         I.answers[row.dataset.id] = b.dataset.v;
-        row.querySelectorAll('button').forEach((x) => x.classList.remove('sel-ok', 'sel-bad'));
+        row.classList.add('answered');
+        row.querySelectorAll('.choice button').forEach((x) => x.classList.remove('sel-ok', 'sel-bad'));
         b.classList.add(b.dataset.v === 'ok' ? 'sel-ok' : 'sel-bad');
       }));
+      const flip = row.querySelector('.ic-flip');
+      const turn = () => row.classList.toggle('flipped');
+      flip.addEventListener('click', turn);
+      flip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } });
     });
     $('#insp-submit').textContent = I.page === 0 ? 'Commencer l\'inspection ▶' : I.page === last ? 'Continuer vers l\'exercice ▶' : I.page === last - 1 ? 'Voir le résultat ▶' : 'Suivant ▶';
     $('#insp-cancel').textContent = I.page === 0 || I.page === last ? 'Menu' : '◀ Retour';
