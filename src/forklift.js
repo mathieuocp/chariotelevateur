@@ -25,6 +25,15 @@ import { PHYS, massProps, forwardTipRatio, pivotAccel, RigidBox } from './physic
 // Origine du modèle : centre de l'essieu avant, au sol. Avant = +z local.
 // ---------------------------------------------------------------------------
 
+// Longueurs du bras et de l'avant-bras du cariste
+const ARM_L1 = 0.34, ARM_L2 = 0.33;
+const _Y = new THREE.Vector3(0, 1, 0);
+// Oriente une boîte (axe y) pour qu'elle relie les points a et b
+function placeLimb(mesh, a, b) {
+  mesh.position.copy(a).add(b).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(_Y, b.clone().sub(a).normalize());
+}
+
 export const SPEC = {
   wheelbase: 1.6,
   maxSteer: 1.15,           // ~66° aux roues arrière
@@ -291,6 +300,7 @@ export class Forklift {
     spinner.position.set(0.15, 0.0, 0.05);
     spinner.rotation.x = Math.PI / 2;
     wheel.add(spinner);
+    this.spinner = spinner;
     const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.05, 18), black);
     hub.rotation.x = Math.PI / 2;
     hub.position.z = -0.01;
@@ -325,6 +335,7 @@ export class Forklift {
       const knob = new THREE.Mesh(new THREE.SphereGeometry(0.025), m([0xc0392b, 0x2980b9, 0x27ae60][i]));
       knob.position.set(0, 0.18, 0);
       piv.add(lev, knob);
+      if (i === 0) this.liftKnob = knob;
       piv.rotation.x = -0.3;
       body.add(T(id, piv));
       this.levers.push(piv);
@@ -551,10 +562,15 @@ export class Forklift {
       driver.add(bx(0.12, 0.17, 0.12, pants, x, 0.1, 0.42));        // tibia
       driver.add(bx(0.11, 0.06, 0.17, boot, x, 0.045, 0.455));      // botte de sécurité
     }
-    for (const x of [-0.24, 0.24]) {
-      const arm = bx(0.09, 0.42, 0.09, shirt, x, 0.6, 0.18);
-      arm.rotation.x = -1.0;
-      driver.add(arm);
+    // Bras articulés (épaule → coude → main), orientés à chaque image vers leur prise :
+    // main gauche sur la molette du volant, main droite sur le levier de levée (+x = gauche)
+    this.arms = [];
+    for (const sx of [1, -1]) {
+      const upper = bx(0.085, ARM_L1, 0.085, shirt, 0, 0, 0);
+      const fore = bx(0.075, ARM_L2, 0.075, shirt, 0, 0, 0);
+      const hand = bx(0.07, 0.09, 0.075, skin, 0, 0, 0);
+      driver.add(upper, fore, hand);
+      this.arms.push({ sx, upper, fore, hand, shoulder: new THREE.Vector3(sx * 0.25, 0.71, 0.0) });
     }
     // ceinture ventrale (orange haute visibilité) en travers des hanches
     this.beltStrap = bx(0.42, 0.03, 0.07, m(0xff6a00, { roughness: 0.7, emissive: 0x401800 }), 0, 0.205, 0.13);
@@ -598,6 +614,32 @@ export class Forklift {
     return Math.max(this.forkTopAt(forkY, tilt, a), this.forkTopAt(forkY, tilt, c));
   }
 
+  // Cinématique inverse à deux segments : chaque main va sur sa prise, coude plié vers le bas
+  // et vers l'extérieur (le bras ne traverse pas le torse).
+  poseArms() {
+    const d = this.driver;
+    if (!d || !d.visible || d.parent !== this.bodyGroup || !this.arms) return;
+    this.root.updateMatrixWorld(true);
+    for (const a of this.arms) {
+      const grip = a.sx > 0 ? this.spinner : this.liftKnob;
+      const T = d.worldToLocal(grip.getWorldPosition(new THREE.Vector3()));
+      T.y += a.sx > 0 ? 0.0 : 0.035;                      // paume posée sur le pommeau
+      const S = a.shoulder;
+      const v = T.clone().sub(S);
+      const dist = Math.min(v.length(), ARM_L1 + ARM_L2 - 0.002);
+      const dir = v.normalize();
+      const cosA = clamp((ARM_L1 * ARM_L1 + dist * dist - ARM_L2 * ARM_L2) / (2 * ARM_L1 * dist), -1, 1);
+      const hint = new THREE.Vector3(a.sx * 0.7, -1, 0);
+      const perp = hint.sub(dir.clone().multiplyScalar(hint.dot(dir))).normalize();
+      const E = S.clone().addScaledVector(dir, ARM_L1 * cosA).addScaledVector(perp, ARM_L1 * Math.sqrt(1 - cosA * cosA));
+      const H = S.clone().addScaledVector(dir, dist);
+      placeLimb(a.upper, S, E);
+      placeLimb(a.fore, E, H);
+      a.hand.position.copy(H).addScaledVector(H.clone().sub(E).normalize(), 0.03);
+      a.hand.quaternion.copy(a.fore.quaternion);
+    }
+  }
+
   syncMesh() {
     this.root.position.set(this.x, this.y || 0, this.z);
     this.root.rotation.order = 'YXZ';
@@ -615,6 +657,7 @@ export class Forklift {
     }
     for (const p of this.rearPivots) p.rotation.y = -this.steer;
     this.steeringWheel.rotation.z = this.steer * 3;
+    this.poseArms();
     this.mast.rotation.x = -this.tilt;
     // vérins d'inclinaison : du point d'ancrage châssis au point d'ancrage sur le mât (qui pivote)
     const up = new THREE.Vector3(0, 1, 0);
