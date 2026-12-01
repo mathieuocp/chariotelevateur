@@ -57,7 +57,7 @@
   </div>
 
   <div id="hud-bl" class="panel">
-    <div class="ptitle">Tableau de bord<img class="hud-logo" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir"></div>
+    <div class="ptitle">Tableau de bord<img class="hud-logo on-dark" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir"><img class="hud-logo on-light" src="assets/logo-pavillon-avenir-fonce.png" alt="Pavillon de l'Avenir"></div>
     <div class="gauge-big"><b id="g-speed">0.0</b><small>km/h</small><span id="g-dir" class="dir">N</span></div>
     <div class="gauges">
       <div><small>Fourches</small><b id="g-fork">0.00 m</b></div>
@@ -123,7 +123,8 @@
 <div id="menu" class="screen">
   <div class="menu-card">
     <div class="logos" aria-label="Partenaires">
-      <img class="logo-pavillon" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle">
+      <img class="logo-pavillon on-dark" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle">
+      <img class="logo-pavillon on-light" src="assets/logo-pavillon-avenir-fonce.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle">
       <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.png" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup — Québec"></span>
     </div>
     <header>
@@ -139,13 +140,14 @@
     <div id="menu-toast" class="menu-toast hidden"></div>
     <div class="pad-hint">🎮 Manette détectée : croix ou stick = se déplacer · <b>A</b> = valider · <b>B</b> = retour · <b>LB</b> / <b>RB</b> = changer d'onglet</div>
     <nav class="tabs">
-      <button data-tab="about" class="active">À propos et guide</button>
-      <button data-tab="discover">Découvrir le chariot</button>
-      <button data-tab="ex">Exercices pratiques</button>
-      <button data-tab="demo">Démonstrations de dangers</button>
-      <button data-tab="theory">Théorie et quiz</button>
-      <button data-tab="hist">Mes résultats et suivi</button>
-      <button data-tab="help">Commandes et réglages</button>
+      <button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)"><i>⛶</i>Plein écran</button>
+      <button data-tab="about" class="active"><i>ℹ️</i>À propos et guide</button>
+      <button data-tab="discover"><i>🔍</i>Découvrir le chariot</button>
+      <button data-tab="ex"><i>🚜</i>Exercices pratiques</button>
+      <button data-tab="demo"><i>⚠️</i>Démonstrations de dangers</button>
+      <button data-tab="theory"><i>📘</i>Théorie et quiz</button>
+      <button data-tab="hist"><i>📊</i>Mes résultats et suivi</button>
+      <button data-tab="help"><i>🎮</i>Commandes et réglages</button>
     </nav>
     <section id="tab-discover" class="tab"><div id="discover"></div></section>
     <section id="tab-ex" class="tab"><div id="ex-list" class="cards"></div>
@@ -208,7 +210,7 @@
         <div class="name-box" id="name-box">
           <div>
             <b>✏️ Élève : inscris ton nom avant de commencer</b> si tu veux transmettre une preuve de tes résultats à ton enseignant.
-            Tape ton prénom et ton nom dans le champ « Nom de l'élève », en haut à droite. Sans nom, tu peux utiliser le simulateur, mais tes résultats ne pourront pas être exportés dans ton dossier de suivi ni remis à ton enseignant.
+            Tape ton prénom et ton nom dans le champ « Nom de l'élève » du menu. Sans nom, tu peux utiliser le simulateur, mais tes résultats ne pourront pas être exportés dans ton dossier de suivi ni remis à ton enseignant.
             <div id="name-status" class="name-status"></div>
           </div>
           <button class="primary" data-act="focus-name">Inscrire mon nom</button>
@@ -278,6 +280,12 @@
           <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque exercice</label>
           <label class="chk"><input type="checkbox" id="opt-sound" checked> Son</label>
           <label class="chk"><input type="checkbox" id="opt-touch"> Forcer les commandes tactiles</label>
+          <label class="chk">Taille de l'interface
+            <select id="opt-scale"><option value="auto">Automatique (selon l'écran)</option><option value="1">Normale (poste de travail)</option><option value="1.25">Grande (téléviseur interactif)</option><option value="1.5">Très grande (téléviseur vu de loin)</option></select>
+          </label>
+          <label class="chk">Thème
+            <select id="opt-theme"><option value="light">Clair</option><option value="dark">Sombre</option></select>
+          </label>
           <label class="chk">Qualité graphique
             <select id="opt-quality"><option value="high">Élevée (ombres)</option><option value="low">Basse (postes moins puissants)</option></select>
           </label>

@@ -118,7 +118,7 @@ export class PadNav {
 
   tab(step) {
     if (this.app.mode !== 'menu') return;
-    const tabs = [...document.querySelectorAll('.tabs button')];
+    const tabs = [...document.querySelectorAll('.tabs button[data-tab]')];
     const i = tabs.findIndex((t) => t.classList.contains('active'));
     const n = tabs[(i + step + tabs.length) % tabs.length];
     n.click();

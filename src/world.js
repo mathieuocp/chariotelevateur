@@ -147,6 +147,13 @@ export class World {
     // Poutres de toit (décor)
     const beamMat = mat('roofbeam', { color: 0x6b7480, roughness: 0.7, metalness: 0.3 });
     for (let x = -24; x <= 24; x += 8) s.add(box(0.3, 0.5, 34, beamMat, x, 6.8, -3, false));
+    // Luminaires suspendus entre les poutres (panneaux lumineux : l'éclairage se voit)
+    const lampMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff8e8, emissiveIntensity: 1.4 });
+    const housing = mat('lamphousing', { color: 0x9aa3ad, roughness: 0.5, metalness: 0.4 });
+    for (let x = -20; x <= 20; x += 8) for (let z = -15; z <= 9; z += 6) {
+      s.add(box(0.5, 0.08, 1.6, housing, x, 6.2, z, false));
+      s.add(box(0.42, 0.02, 1.5, lampMat, x, 6.15, z, false));
+    }
 
     // Colonnes de bâtiment avec protections jaunes
     const colMat = mat('col', { color: 0xa0a4aa, roughness: 0.9 });
