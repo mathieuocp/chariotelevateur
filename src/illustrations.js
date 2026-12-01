@@ -80,8 +80,12 @@ export const THEORY_ILLUS = {
     <text x="8" y="152" fill="${LT}" font-size="8">QUAI</text>
     <rect x="128" y="52" width="112" height="56" fill="#cfd4da" stroke="#9aa3ad"/>
     <text x="150" y="80" fill="${DK}" font-size="9" font-weight="700">REMORQUE</text>
-    <circle cx="200" cy="120" r="11" fill="#1d1f22"/><circle cx="224" cy="120" r="11" fill="#1d1f22"/>
-    <path d="M186 132 L196 118 L206 132 Z" fill="${Y}" stroke="${DK}"/>
+    <line x1="92" y1="132" x2="240" y2="132" stroke="${GR}" stroke-width="2"/>
+    <rect x="186" y="108" width="50" height="6" fill="#5b6672"/>
+    <circle cx="200" cy="120" r="11" fill="#2b2f35" stroke="${LT}" stroke-width="1.5"/><circle cx="200" cy="120" r="4" fill="${GR}"/>
+    <circle cx="225" cy="120" r="11" fill="#2b2f35" stroke="${LT}" stroke-width="1.5"/><circle cx="225" cy="120" r="4" fill="${GR}"/>
+    <path d="M176 131 L188 131 L188 121 Z" fill="${Y}" stroke="${DK}"/>
+    <text x="166" y="146" fill="${Y}" font-size="7">cale</text>
     <rect x="128" y="108" width="8" height="18" fill="${GR}"/><path d="M128 112 h-10 v8 h10" stroke="${RD}" stroke-width="4" fill="none"/>
     <g class="th-leveler"><rect x="88" y="94" width="44" height="5" rx="1" fill="${GR}"/></g>
     <rect x="54" y="40" width="26" height="40" rx="3" fill="${DK}" stroke="${GR}"/>
