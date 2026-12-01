@@ -80,6 +80,8 @@ class App {
     this.buildMenu();
     this.clock = new THREE.Clock();
     $('#loading').classList.add('hidden');
+    this.showSlide(0);
+    this.showWelcome();
     this.loop();
   }
 
@@ -694,10 +696,7 @@ class App {
 
   needName() {
     if (normName(this.settings.name)) return false;
-    alert('Inscris d\'abord ton nom (prénom et nom) dans le champ « Nom de l\'élève » en haut du menu.');
-    this.mode = 'menu';
-    this.showScreen('#menu');
-    $('#student').focus();
+    this.showWelcome();
     return true;
   }
 
@@ -1029,7 +1028,6 @@ class App {
 
   // ------------------------------------------------------------- Procédures guidées
   startProcedure(pr) {
-    if (this.needName()) return;
     const st = this.world.stations[pr.station];
     this.world.clearExercise();
     this.world.dockReset();
@@ -1281,13 +1279,51 @@ class App {
     $('#student').value = '';
     this.renderTracking();
     this.buildExerciseCards();
+    this.showWelcome();
+  }
+
+  // Fenêtre « Qui es-tu ? » : au démarrage et à chaque changement d'élève
+  showWelcome() {
     this.mode = 'menu';
     this.showScreen('#menu');
-    const s = $('#student');
-    s.focus();
-    s.classList.add('flash');
-    setTimeout(() => s.classList.remove('flash'), 1500);
-    this.toastMenu('Élève suivant : inscris ton prénom et ton nom.');
+    const prev = normName(this.settings.name);
+    const box = $('#welcome-prev');
+    box.classList.toggle('hidden', !prev);
+    box.innerHTML = prev ? `Dernier élève sur ce poste : <b>${esc(prev)}</b>. <button class="mini" data-act="welcome-same">C'est moi, continuer</button>` : '';
+    const inp = $('#welcome-name');
+    inp.value = '';
+    $('#welcome').classList.remove('hidden');
+    setTimeout(() => inp.focus(), 50);
+  }
+
+  welcomeOk() {
+    const name = normName($('#welcome-name').value);
+    if (!name) { this.welcomeSkip(); return; }
+    this.settings.name = name;
+    this.saveSettings();
+    $('#student').value = name;
+    this.renderTracking();
+    this.buildExerciseCards();
+    $('#welcome').classList.add('hidden');
+    this.toastMenu(`Bonjour ${name} ! Ta progression est enregistrée à ton nom.`);
+  }
+
+  welcomeSkip() {
+    this.settings.name = '';
+    this.saveSettings();
+    $('#student').value = '';
+    this.renderTracking();
+    this.buildExerciseCards();
+    $('#welcome').classList.add('hidden');
+  }
+
+  // Présentation de l'accueil : un écran à la fois
+  showSlide(i) {
+    const slides = $$('#slides .slide');
+    if (!slides.length) return;
+    this.slideIdx = (i + slides.length) % slides.length;
+    slides.forEach((el, k) => el.classList.toggle('active', k === this.slideIdx));
+    $('#slide-dots').innerHTML = slides.map((_, k) => `<button class="dot${k === this.slideIdx ? ' on' : ''}" data-act="slide-go" data-i="${k}" aria-label="Écran ${k + 1}"></button>`).join('');
   }
 
   selectTab(t) {
@@ -1334,6 +1370,14 @@ class App {
         case 'demo-menu': this.quitDemo(); break;
         case 'fullscreen': this.toggleFullscreen(); break;
         case 'switch-student': this.switchStudent(); break;
+        case 'welcome': this.showWelcome(); break;
+        case 'welcome-ok': this.welcomeOk(); break;
+        case 'welcome-skip': this.welcomeSkip(); break;
+        case 'welcome-same': $('#welcome').classList.add('hidden'); break;
+        case 'slide-next': this.showSlide(this.slideIdx + 1); break;
+        case 'slide-prev': this.showSlide(this.slideIdx - 1); break;
+        case 'slide-go': this.showSlide(+b.dataset.i); break;
+        case 'goto-tab': this.selectTab(b.dataset.tab); break;
         case 'who-change': this.resetIdle(); this.switchStudent(); break;
         case 'poste-backup': this.backupPoste(); break;
         case 'poste-restore': $('#file-poste').click(); break;
@@ -1367,6 +1411,7 @@ class App {
     $('#file-class').addEventListener('change', (e) => { this.importClass(e.target.files); e.target.value = ''; });
     $('#file-poste').addEventListener('change', (e) => { this.restorePoste(e.target.files); e.target.value = ''; });
     $('#save-badge').addEventListener('click', () => this.exportDossier());
+    $('#welcome-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); this.welcomeOk(); } });
     this.syncSettingsUI();
   }
 
