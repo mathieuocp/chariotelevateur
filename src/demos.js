@@ -27,13 +27,13 @@ function base(ctx, pose, opts = {}) {
 function walkTo(p, x, z, speed, dt) {
   const dx = x - p.x, dz = z - p.z;
   const d = Math.hypot(dx, dz);
-  if (d < 0.05) { p.legs[0].rotation.x = p.legs[1].rotation.x = 0; return true; }
+  if (d < 0.05) { p.legs[0].rotation.x = p.legs[1].rotation.x = p.arms[0].rotation.x = p.arms[1].rotation.x = 0; return true; }
   const s = Math.min(d, speed * dt);
   p.x += dx / d * s; p.z += dz / d * s;
   p.h = Math.atan2(dx, dz);
   p.phase += dt * speed * 6;
   const sw = Math.sin(p.phase) * 0.5;
-  p.legs[0].rotation.x = sw; p.legs[1].rotation.x = -sw;
+  p.legs[0].rotation.x = sw; p.legs[1].rotation.x = -sw; p.arms[0].rotation.x = -sw * 0.8; p.arms[1].rotation.x = sw * 0.8;
   p.mesh.position.set(p.x, 0, p.z);
   p.mesh.rotation.y = p.h;
   return false;

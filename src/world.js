@@ -815,9 +815,27 @@ export class World {
       g.add(leg);
       legs.push(leg);
     }
+    // Bras : pivot à l'épaule, balancement opposé à la jambe du même côté
+    const sleeveMat = mat('vest' + vest, { color: vest, roughness: 0.6, emissive: vest, emissiveIntensity: 0.15 });
+    const skinMat = mat('skin', { color: 0xd9a37a });
+    const arms = [];
+    for (const ax of [-0.25, 0.25]) {
+      const arm = new THREE.Group();
+      arm.position.set(ax, 1.46, 0);
+      const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.3, 0.1), sleeveMat);
+      sleeve.position.y = -0.14;
+      const forearm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.09), mat('shirt', { color: 0x34495e }));
+      forearm.position.y = -0.42;
+      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 0.08), skinMat);
+      hand.position.y = -0.6;
+      sleeve.castShadow = forearm.castShadow = true;
+      arm.add(sleeve, forearm, hand);
+      g.add(arm);
+      arms.push(arm);
+    }
     body.castShadow = head.castShadow = true;
     this.scene.add(g);
-    const p = { path, idx: 1, x: path[0][0], z: path[0][1], h: 0, speed, mesh: g, legs, phase: 0, waiting: false, scripted: false };
+    const p = { path, idx: 1, x: path[0][0], z: path[0][1], h: 0, speed, mesh: g, legs, arms, phase: 0, waiting: false, scripted: false };
     this.pedestrians.push(p);
     return p;
   }
@@ -1000,6 +1018,8 @@ export class World {
     const swing = moving ? Math.sin(p.phase) * 0.5 : 0;
     p.legs[0].rotation.x = swing;
     p.legs[1].rotation.x = -swing;
+    p.arms[0].rotation.x = -swing * 0.8;
+    p.arms[1].rotation.x = swing * 0.8;
     p.mesh.position.set(p.x, moving ? Math.abs(Math.sin(p.phase)) * 0.03 : 0, p.z);
     p.mesh.rotation.y = p.h;
   }

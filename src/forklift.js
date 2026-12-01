@@ -490,8 +490,15 @@ export class Forklift {
     const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), m(0xffffff));
     helmet.position.set(0, 1.0, 0.02);
     driver.add(helmet);
-    driver.add(bx(0.38, 0.14, 0.45, pants, 0, 0.12, 0.2));
-    for (const x of [-0.11, 0.11]) driver.add(bx(0.13, 0.45, 0.13, pants, x, -0.1, 0.42));
+    // Bassin + jambes : cuisses vers l'avant, tibias jusqu'au plancher, pieds posés
+    // juste derrière les charnières des pédales (z local 0.56) pour ne pas les masquer.
+    const boot = m(0x2a1d12, { roughness: 0.8 });
+    driver.add(bx(0.38, 0.14, 0.22, pants, 0, 0.12, 0.05));
+    for (const x of [-0.1, 0.1]) {
+      driver.add(bx(0.14, 0.13, 0.4, pants, x, 0.13, 0.24));        // cuisse
+      driver.add(bx(0.12, 0.17, 0.12, pants, x, 0.1, 0.42));        // tibia
+      driver.add(bx(0.11, 0.06, 0.17, boot, x, 0.045, 0.455));      // botte de sécurité
+    }
     for (const x of [-0.24, 0.24]) {
       const arm = bx(0.09, 0.42, 0.09, shirt, x, 0.6, 0.18);
       arm.rotation.x = -1.0;
