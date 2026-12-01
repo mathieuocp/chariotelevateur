@@ -542,3 +542,7 @@ body.with-nav #hud { left: calc(260px * var(--ui-scale)); }
 
 /* Schéma « Équilibre » du tableau de bord */
 #cg-view { display: block; width: 100%; height: auto; aspect-ratio: 480 / 176; margin-top: 6px; border-radius: 6px; background: #1a2029; border: 1px solid var(--line); }
+
+/* Démonstrations : la légende occupe l'espace libre à droite du tableau de bord (et de la jauge des fourches) */
+body.demo #demo-cap { left: 316px; right: 12px; transform: none; width: auto; max-width: 900px; }
+@media (max-width: 900px) { body.demo #demo-cap { left: 12px; } }

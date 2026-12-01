@@ -1,0 +1,50 @@
+// Vérifie que les panneaux de l'interface ne se touchent pas et ne se chevauchent pas (écart minimal 6 px),
+// en conduite (avec notifications et avertissement), en démonstration, en procédure guidée et dans la vue 3D
+// du chariot, sur 5 tailles d'écran (de 1280×720 au téléviseur 2560×1440).
+// Usage : npm run build, puis npm run test:interface (nécessite Playwright et Chromium).
+const { chromium } = require('playwright');
+const SIZES = [[1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1440]];
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader'] });
+  const out = []; const errs = [];
+  for (const [W, H] of SIZES) {
+    const p = await b.newPage({ viewport: { width: W, height: H } }); p.on('pageerror', e => errs.push(e.message));
+    await p.goto('file://' + process.cwd() + '/index.html'); await p.waitForTimeout(1000);
+    const scenarios = {
+      conduite: async () => { await p.evaluate(() => { const a = window.app; a.settings.inspection = false; a.selectTab('ex'); document.querySelector('[data-ex="2"]').click(); document.querySelector('#brief-go').click(); });
+        await p.waitForTimeout(300);
+        await p.evaluate(() => { const a = window.app; a.toast('Ralentissez : intersection, klaxonnez.', 'warn', 'Explication du message affiché pour le test.'); a.toast('Deuxième message', 'info');
+          const w = document.querySelector('#warn'); w.classList.remove('hidden'); w.textContent = '⚠ Charge haute : risque de renversement'; }); },
+      'démo': async () => { await p.evaluate(() => { const a = window.app; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('demo'); document.querySelector('[data-demo="2"]').click(); }); },
+      'procédure': async () => { await p.evaluate(() => { const a = window.app; a.quitDemo(); a.selectTab('ex'); document.querySelector('[data-proc="0"]').click(); }); },
+      'vue 3D': async () => { await p.evaluate(() => { const a = window.app; a.closeProcedure(); a.selectTab('discover'); }); },
+    };
+    for (const [name, go] of Object.entries(scenarios)) {
+      await go(); await p.waitForTimeout(900);
+      const res = await p.evaluate(() => {
+        const sel = ['#side-nav', '#hud-tl', '#ctrl-card', '#hud-steps', '#hud-tr', '#hud-bl', '#hud-bl .forkbar', '#map-panel', '#demo-cap', '#warn', '#toasts > *', '#proc .proc-panel', '#xp-right', '#xp-help', '#xp-label'];
+        const boxes = [];
+        for (const s of sel) document.querySelectorAll(s).forEach((e) => {
+          const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+          if (r.width < 2 || r.height < 2 || e.offsetParent === null && cs.position !== 'fixed' || cs.visibility === 'hidden' || cs.display === 'none') return;
+          boxes.push({ s, l: r.left, t: r.top, r: r.right, b: r.bottom });
+        });
+        const hits = [];
+        const gap = 6;   // écart minimal souhaité entre deux panneaux
+        for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+          const A = boxes[i], B = boxes[j];
+          if ((A.s === '#hud-bl' && B.s === '#hud-bl .forkbar') || (B.s === '#hud-bl' && A.s === '#hud-bl .forkbar')) continue;
+          const dx = Math.max(B.l - A.r, A.l - B.r), dy = Math.max(B.t - A.b, A.t - B.b);
+          if (dx < gap && dy < gap) hits.push(`${A.s} ↔ ${B.s} (${dx < 0 && dy < 0 ? 'chevauche' : 'se touchent'})`);
+        }
+        return hits;
+      });
+      if (res.length) out.push(`${W}x${H} ${name} : ${res.join(' ; ')}`);
+    }
+    await p.close();
+  }
+  console.log(out.length ? out.join('\n') : 'Aucun contact entre les panneaux.');
+  if (errs.length) console.log('Erreurs JavaScript :', errs);
+  await b.close();
+  process.exit(out.length || errs.length ? 1 : 0);
+})();

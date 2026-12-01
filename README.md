@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.24.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.24.1**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Contenu
 
@@ -161,8 +161,13 @@ npm run build
 
 Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js`. Il comprend une fonction `setup()` et une liste d'étapes, chacune avec une fonction `check()`. Lancez ensuite `npm run build`.
 
+## Vérifier l'interface
+
+Après une modification de l'interface : `npm run build`, puis `npm run test:interface`. Le test ouvre le simulateur dans Chromium (Playwright) en conduite (avec notifications et avertissement), en démonstration, en procédure guidée et dans la vue 3D du chariot, sur 5 tailles d'écran (de 1280×720 au téléviseur 2560×1440), et signale tout panneau qui en touche ou en chevauche un autre (écart minimal de 6 px).
+
 ## Historique des versions
 
+- **1.24.1** : interface : la légende des démonstrations se place à droite du tableau de bord (elle le chevauchait) ; les notifications se placent sous le panneau Évaluation (elles le chevauchaient) ; nouveau test `npm run test:interface` qui vérifie qu'aucun panneau ne se touche, dans chaque mode et sur 5 tailles d'écran.
 - **1.24.0** : centre de gravité combiné calculé pièce par pièce (châssis 1 830 kg, contrepoids 1 300 kg à 1,85 m derrière l'essieu, cariste, mât extérieur qui tourne avec l'inclinaison, sections intérieures qui montent avec les fourches, tablier, charge avec sa hauteur, sa position sur les fourches, son décalage latéral et le déplacement dû à l'inclinaison et à la flexion du mât) ; renversement latéral calculé du côté de la chute (une charge décalée rend ce côté moins stable) ; schéma « Équilibre » en direct dans le tableau de bord (vue de côté et triangle de stabilité) ; calculateur de stabilité : position de la charge sur les fourches, décalage latéral, inclinaison du mât, distance du contrepoids et tableau des moments pièce par pièce.
 - **1.23.0** : balancement du chariot : tangage du châssis sur ses pneus (masse totale × accélération × hauteur du centre de gravité combiné) et flexion du mât en porte-à-faux (masse portée × accélération × hauteur de la charge), avec oscillation après l'arrêt ; l'inertie ressentie par la charge inclut ce balancement ; une charge juste en deçà du point d'équilibre peut basculer sur l'appui le plus avancé (bout des fourches ou avant de la palette) si l'inertie l'emporte sur son poids, d'autant plus que les fourches sont hautes ; montée progressive de l'effort de freinage (≈ 0,15 s).
 - **1.22.0** : points de contact précis : arête de bascule sur le dessus de la pointe des fourches (dessous du plateau de la palette) ; lâcher quand un coin réel de la charge touche la surface en dessous ; en chute, 98 points de contact répartis sur la charge, surface d'appui réelle sous chaque point (sol, rampe, plateforme, lisses, plateau du camion, autres palettes), arêtes exactes des supports voisins et dessus des fourches (tous les 10 cm, au niveau des ouvertures de la palette) ; résolution par impulsions cumulées (répartition réelle des appuis : une charge ne bascule d'un bord que si son centre de gravité le dépasse) ; hauteur réelle d'une charge tombée enregistrée (elle peut reposer sur une lisse ou une palette) ; vue 3D du chariot : boutons Précédente / Suivante et animation en haut de la fiche, à position fixe.

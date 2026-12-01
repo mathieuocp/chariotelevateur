@@ -619,6 +619,15 @@ class App {
     requestAnimationFrame(() => this.fitControls());
   }
 
+  // Notifications : juste sous le panneau Évaluation (en haut à droite), quelle que soit sa hauteur
+  placeToasts() {
+    const t = $('#toasts'), tr = $('#hud-tr');
+    if (!t || !tr || tr.offsetParent === null) return;
+    const z = parseFloat(getComputedStyle(t).zoom) || 1;
+    const hud = $('#hud').getBoundingClientRect();
+    t.style.top = `${(tr.getBoundingClientRect().bottom - hud.top + 10) / z}px`;
+  }
+
   fitControls() {
     const card = $('#ctrl-card'), bl = $('#hud-bl');
     if (!card || !bl || card.offsetParent === null) return;
@@ -1017,6 +1026,7 @@ class App {
     this.lastHud = now;
     $('#g-speed').textContent = fl.speedKmh.toFixed(1);
     this.fitControls();
+    this.placeToasts();
     // accélérateur à crans du clavier
     const thr = this.input.kbThr, tb = $('#g-thr');
     if (tb) {
