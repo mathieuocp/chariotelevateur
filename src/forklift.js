@@ -546,13 +546,20 @@ export class Forklift {
     // Cariste (visible en vue extérieure)
     const driver = new THREE.Group();
     const skin = m(0xd9a37a), shirt = m(0x34495e), vest = m(0xff7a00, { emissive: 0xff5a00, emissiveIntensity: 0.15 }), pants = m(0x22313f);
-    driver.add(bx(0.4, 0.5, 0.26, vest, 0, 0.52, 0));   // buste (casque sous les lattes du toit)
+    // Haut du corps légèrement penché vers l'avant (pivot aux hanches) : les épaules se
+    // rapprochent du volant et des leviers, les coudes restent pliés
+    const LEAN = 0.18, HIP_Y = 0.19;
+    const upperBody = new THREE.Group();
+    upperBody.position.set(0, HIP_Y, 0);
+    upperBody.rotation.x = LEAN;
+    driver.add(upperBody);
+    upperBody.add(bx(0.4, 0.5, 0.26, vest, 0, 0.52 - HIP_Y, 0));   // buste (casque sous les lattes du toit)
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), skin);
-    head.position.set(0, 0.89, 0.02);
-    driver.add(head);
+    head.position.set(0, 0.89 - HIP_Y, 0.02);
+    upperBody.add(head);
     const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), m(0xffffff));
-    helmet.position.set(0, 0.92, 0.02);
-    driver.add(helmet);
+    helmet.position.set(0, 0.92 - HIP_Y, 0.02);
+    upperBody.add(helmet);
     // Bassin + jambes : cuisses vers l'avant, tibias jusqu'au plancher, pieds posés
     // juste derrière les charnières des pédales (z local 0.56) pour ne pas les masquer.
     const boot = m(0x2a1d12, { roughness: 0.8 });
@@ -570,7 +577,9 @@ export class Forklift {
       const fore = bx(0.075, ARM_L2, 0.075, shirt, 0, 0, 0);
       const hand = bx(0.07, 0.09, 0.075, skin, 0, 0, 0);
       driver.add(upper, fore, hand);
-      this.arms.push({ sx, upper, fore, hand, shoulder: new THREE.Vector3(sx * 0.25, 0.71, 0.0) });
+      const shoulder = new THREE.Vector3(sx * 0.25, 0.71 - HIP_Y, 0).applyAxisAngle(new THREE.Vector3(1, 0, 0), LEAN);
+      shoulder.y += HIP_Y;
+      this.arms.push({ sx, upper, fore, hand, shoulder });
     }
     // ceinture ventrale (orange haute visibilité) en travers des hanches
     this.beltStrap = bx(0.42, 0.03, 0.07, m(0xff6a00, { roughness: 0.7, emissive: 0x401800 }), 0, 0.205, 0.13);
