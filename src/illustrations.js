@@ -94,11 +94,20 @@ export const THEORY_ILLUS = {
 
   'Pentes et rampes': svg(`
     <path d="M0 150 L240 150 L240 74 Z" fill="#4a525c"/>
-    <g class="th-climb"><g transform="translate(46 141) rotate(-17.6) scale(.72)">${forklift({ forkY: 4 })}</g></g>
-    <path d="M178 66 l24 -8" stroke="${GN}" stroke-width="3" marker-end="url(#th-up)"/>
-    <defs><marker id="th-up" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${GN}"/></marker></defs>
-    <text x="4" y="16" fill="${GN}" font-size="10" font-weight="700">Charge EN AMONT</text>
-    <text x="4" y="29" fill="${LT}" font-size="9">monter en marche avant,</text><text x="4" y="40" fill="${LT}" font-size="9">descendre en marche arrière</text>`, 'Chariot chargé qui monte une rampe, charge en amont'),
+    <!-- le chariot reste tourné vers le haut de la pente (charge en amont) : il monte en avançant,
+         puis redescend en reculant -->
+    <g class="th-climb">
+      <g transform="translate(46 141) rotate(-17.6) scale(.72)">${forklift({ forkY: 4 })}</g>
+      <path class="th-up" d="M140 102 l24 -8" stroke="${GN}" stroke-width="3" marker-end="url(#th-upm)"/>
+      <path class="th-down" d="M40 124 l-24 8" stroke="${CY}" stroke-width="3" marker-end="url(#th-dnm)"/>
+    </g>
+    <defs>
+      <marker id="th-upm" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${GN}"/></marker>
+      <marker id="th-dnm" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${CY}"/></marker>
+    </defs>
+    <text x="4" y="16" fill="${Y}" font-size="10" font-weight="700">Charge toujours EN AMONT</text>
+    <text class="th-up" x="4" y="30" fill="${GN}" font-size="9" font-weight="700">▲ Montée : marche avant</text>
+    <text class="th-down" x="4" y="42" fill="${CY}" font-size="9" font-weight="700">▼ Descente : marche arrière</text>`, 'Chariot chargé qui monte une rampe, charge en amont'),
 
   'Charges longues, instables et accessoires': svg(`
     <text x="4" y="12" fill="${LT}" font-size="9" font-weight="700">Charge longue</text>

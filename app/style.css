@@ -533,8 +533,13 @@ body.with-nav #hud { left: calc(260px * var(--ui-scale)); }
 @keyframes th-lev { 0%, 15% { transform: rotate(-35deg); } 45%, 100% { transform: rotate(0); } }
 .th-svg .th-blink { animation: th-blink 1.4s ease-in-out infinite; }
 @keyframes th-blink { 50% { opacity: .35; } }
-.th-svg .th-climb { animation: th-climb 6s ease-in-out infinite; }
-@keyframes th-climb { 0%, 10% { transform: translate(0, 0); } 80%, 100% { transform: translate(60px, -19px); } }
+.th-svg .th-climb { animation: th-climb 9s ease-in-out infinite; }
+@keyframes th-climb { 0%, 6% { transform: translate(0, 0); } 44%, 56% { transform: translate(60px, -19px); } 94%, 100% { transform: translate(0, 0); } }
+/* montée (marche avant) puis descente (marche arrière) : flèche et ligne de texte de la phase en cours */
+.th-svg .th-up { animation: th-phase-up 9s linear infinite; }
+.th-svg .th-down { animation: th-phase-down 9s linear infinite; }
+@keyframes th-phase-up { 0%, 46% { opacity: 1; } 50%, 96% { opacity: .2; } 100% { opacity: 1; } }
+@keyframes th-phase-down { 0%, 46% { opacity: .2; } 50%, 96% { opacity: 1; } 100% { opacity: .2; } }
 .th-svg .th-swing { animation: th-swing 4s ease-in-out infinite; }
 @keyframes th-swing { 0%, 100% { transform: translateX(0); } 60%, 75% { transform: translateX(16px); } }
 .th-svg .th-wobble { transform-box: fill-box; transform-origin: 50% 100%; animation: th-wobble 2.2s ease-in-out infinite; }
