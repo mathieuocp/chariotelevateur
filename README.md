@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.28.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.29.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Contenu
 
@@ -27,7 +27,7 @@ Le simulateur est pensé comme un **outil de présentation pour l'enseignant**, 
 
 - Section « Le chariot » : qu'est-ce qu'un chariot élévateur, et les 34 pièces classées par famille (un clic ouvre la pièce en 3D).
 - Quiz en classe « Identifier les pièces » : 10 pièces mises en évidence, à nommer ensemble ; affiché en grand, rien n'est enregistré.
-- Exploration 3D pièce par pièce : la pièce est mise en évidence (contour et teinte lumineuse) et nommée, la caméra se place dessus, et une fiche explique à quoi elle sert, comment l'utiliser dans le simulateur et la règle de sécurité associée.
+- Exploration 3D pièce par pièce : la pièce est mise en évidence (contour et teinte lumineuse) et nommée, la caméra se place dessus, et sa fiche s'ouvre sous son nom, dans la liste : à quoi elle sert et la règle de sécurité associée.
 - Animations : pédales qui s'enfoncent, leviers, montée des fourches, inclinaison du mât, roues arrière qui pivotent, klaxon, gyrophare, alarme de recul, point bleu.
 
 ### Exercices pratiques (notés sur 100)
@@ -117,6 +117,14 @@ Le dossier [`pupitre/`](pupitre/) contient tout ce qu'il faut pour fabriquer un 
 
 Dans le simulateur : **Commandes et réglages → Pupitre de commande physique** (détection, moniteur en direct, assignation et calibration).
 
+## Projets pour plus tard
+
+Idées notées pour des versions futures (rien n'est commencé) :
+
+- **Pupitre de commande physique** : poste de conduite réel (volant, pédales, leviers) branché comme une manette ; voir la section précédente et le dossier [`pupitre/`](pupitre/).
+- **Casque de réalité virtuelle** : conduite en immersion (WebXR), vue depuis le siège, mains sur les leviers.
+- **Souris** : étendre les commandes cliquables (inverseur de marche, pédales, regard par le rétroviseur).
+
 ## Commandes
 
 | Action | Clavier | Manette |
@@ -132,8 +140,10 @@ Dans le simulateur : **Commandes et réglages → Pupitre de commande physique**
 | Caméra (cabine, extérieure, fourches, dessus) | C | Y |
 | Pause | Échap | Start |
 | Menus (naviguer · valider · retour · onglets) | Souris | Croix ou stick · A · B · LB/RB |
+| Clé, klaxon, frein de stationnement, ceinture | Clic sur la pièce, en cabine | — |
+| Leviers de levée et d'inclinaison | Glisser le levier (vers soi = tirer) ou molette dessus | — |
 
-Pendant la conduite, une carte « Commandes » (touche **Tab** ou bouton 🎮) rappelle toutes les touches et s’illumine quand on appuie dessus ; elle s’dapte automatiquement à la manette si elle est branchée.
+Pendant la conduite, le panneau « Commandes » rappelle toutes les touches et s’illumine quand on appuie dessus ; il s’adapte automatiquement à la manette si elle est branchée. Comme tous les panneaux de conduite, il se replie ou se déplie par son titre (▾ / ▸) ou avec la touche **Tab**.
 
 Sur tablette et téléphone, un joystick et des boutons à l'écran s'affichent automatiquement.
 
@@ -167,6 +177,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.29.0** : accueil qui explique la raison d'être du cours et présente chaque section ; inspection avant utilisation en **cartes illustrées** (dessin au recto, la défectuosité est dessinée sans être nommée ; boutons Conforme / Non conforme ; clic = description au verso) ; conduite : tous les panneaux se replient de la même façon (le panneau Commandes ne disparaît plus), plan orienté par deux icônes (chariot en haut / nord en haut), **commandes à la souris** en cabine (clé, klaxon, ceinture, frein de stationnement, leviers glissés ou à la molette), regard par défaut un peu plus bas pour voir le tableau de bord ; Le chariot : fiche de la pièce ouverte sous son nom dans la liste, sécurité en texte de même taille, notes « dans le simulateur » retirées ; plaque de capacité rivetée à plat sur le tableau de bord ; touches retirées des pages hors conduite (tables repliées dans Réglages).
 - **1.28.0** : narration plus naturelle et gratuite, vitesse 1,1 par défaut : voix naturelle du navigateur quand il en offre (Microsoft Edge : Sylvie, Jean, Antoine… ; Chrome : Google français), sinon voix neuronale libre Piper (« siwis », ~60 Mo téléchargés une fois depuis Hugging Face, exécutée dans le navigateur, mise en cache), sinon, sans Internet, voix de base de l'ordinateur ; état de la voix affiché dans Réglages. Démonstrations : titre de la démonstration affiché en permanence dans le bandeau du haut.
 - **1.27.1** : démonstrations : retrait du badge de phase dans la légende du bas (déjà indiqué par le bandeau du haut).
 - **1.27.0** : section Sécurité centrée sur les dangers : encadré « Danger » en tête de chaque rubrique et légende qui explique chaque illustration ; rubrique « Physique de la stabilité » réécrite en notions simples (« Centre de gravité et renversement ») ; explication du tableau des règles surveillées ; calculateur de stabilité présenté comme outil facultatif, avec mode d'emploi, deux résultats clés et détail du calcul replié ; remorque du quai aux proportions réalistes (essieux près de l'arrière, cale du côté opposé au quai).
