@@ -297,7 +297,7 @@ export class Forklift {
       this.levers.push(piv);
     });
     // Protège-conducteur
-    for (const [x, z, h, rx] of [[0.5, -0.05, 1.12, 0.12], [-0.5, -0.05, 1.12, 0.12], [0.5, -1.35, 1.0, 0], [-0.5, -1.35, 1.0, 0]]) {
+    for (const [x, z, h, rx] of [[0.5, -0.05, 1.12, 0.12], [-0.5, -0.05, 1.12, 0.12], [0.5, -1.35, 1.1, 0], [-0.5, -1.35, 1.1, 0]]) {
       const p = bx(0.07, h, 0.07, black, x, 1.1 + h / 2, z);
       p.rotation.x = rx;
       body.add(T('protege', p));
