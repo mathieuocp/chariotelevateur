@@ -902,9 +902,16 @@ class App {
     const seg = ph.segments[this.segIdx];
     if (!seg) return;
     this.demoCtx.time = 0;
-    if (this.demoReplay && ph.replayCam) {
-      if (seg.id === 'impact' && seg.cam) { this.demoCam = seg.cam; this.camSnap = true; }
-    } else if (seg.cam && seg.cam !== this.demoCam) { this.demoCam = seg.cam; this.camSnap = true; }
+    // Caméra du segment : celle du segment s'il en a une ; sinon la dernière caméra d'un segment
+    // non introductif, ou celle de la scène. La caméra d'introduction ne vaut que pour l'intro.
+    let cam;
+    if (this.demoReplay && ph.replayCam) cam = seg.id === 'impact' && seg.cam ? seg.cam : ph.replayCam;
+    else {
+      if (this.segIdx === 0 || this.segCamFrom !== ph) { this.segCam = null; this.segCamFrom = ph; }
+      if (seg.cam && !seg.intro) this.segCam = seg.cam;
+      cam = seg.cam || this.segCam || ph.cam;
+    }
+    if (cam !== this.demoCam) { this.demoCam = cam; this.camSnap = true; this.orbitBase = undefined; }
     $('#demo-text').textContent = (this.demoReplay ? '🔁 ' : '') + (seg.cap || '');
     if (seg.at) seg.at(this.demoCtx);
   }
