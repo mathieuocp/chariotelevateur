@@ -292,7 +292,7 @@ body.touch #toasts { top: 150px; right: auto; left: 12px; width: 300px; }
 
 /* ---------------- Menu principal : navigation latérale, fond sombre opaque ----------------
    Pensé pour un grand écran en classe : fond gris-bleu foncé (pas de blanc qui éblouit), texte plus gros. */
-#menu { padding: 0; place-items: stretch; background: var(--menu-bg); font-size: clamp(15px, 0.55vw + 7px, 19px); }
+#menu { padding: 0; place-items: stretch; background: var(--menu-bg); font-size: clamp(16px, 0.7vw + 7px, 24px); }
 .menu-shell { display: grid; grid-template-columns: 1fr; width: 100%; height: 100%; min-height: 0; padding-left: var(--nav-w); }
 /* Barre de navigation partagée : fixe à gauche, visible dans le menu et dans la vue 3D du chariot */
 #side-nav { position: fixed; top: 0; left: 0; bottom: 0; width: var(--nav-w); z-index: 32; zoom: var(--ui-scale); height: calc(100vh / var(--ui-scale)); display: none; }
@@ -727,3 +727,13 @@ body.touch #xp-help { display: none; }
   .sec-text ul { gap: 3px; }
   .sec-slide { padding: 10px 14px; gap: 16px; }
 }
+/* Lisibilité à distance (téléviseur vu du fond de la classe) : texte des diapositives plus gros */
+.sec-text { font-size: 1.12em; }
+.sec-text h3 { font-size: 1.4em; }
+.sec-text ul { gap: 10px; }
+.sec-slide .th-fig figcaption { font-size: .9em; line-height: 1.4; color: var(--text-2); }
+.th-danger { font-size: 1.02em; }
+
+.sec-thumb { container-type: inline-size; }
+.sec-thumb .th-word { font-size: min(1.15em, calc((100cqi - 4px) / 6.6)); text-overflow: clip; }
+.sec-head .sec-reset { font-size: .8em; margin-left: 6px; }

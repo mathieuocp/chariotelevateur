@@ -18,6 +18,7 @@ import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator } from './narrator.js';
 import { CabMouse } from './cab-mouse.js';
+import { startTypo } from './typo.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
 // la clé et les leviers (cliquables à la souris)
@@ -84,7 +85,7 @@ class App {
     if (homeImg && !homeImg.complete) homeImg.addEventListener("load", () => this.fitHome());
     this.initDrawers();
     document.addEventListener('fullscreenchange', () => { this.syncFullscreenBtn(); this.fitHome(); });
-    window.addEventListener('resize', () => { if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); });
+    window.addEventListener('resize', () => { if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); });
     this.buildMenu();
     this.clock = new THREE.Clock();
     $('#loading').classList.add('hidden');
@@ -1448,6 +1449,7 @@ class App {
     const main = $('.menu-main');
     if (main) main.scrollTop = 0;
     this.fitHome();
+    if (t === 'theory') requestAnimationFrame(() => this.fitSlideText());
   }
 
   // Accueil : tient dans la fenêtre sans ascenseur (téléviseur 16:9, barres du navigateur visibles ou non).
@@ -1645,6 +1647,16 @@ class App {
     const th = $(`#theory .sec-thumb[data-slide="${i}"]`);
     if (th) th.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     this.markTheoryRead(sl);
+    requestAnimationFrame(() => this.fitSlideText());
+  }
+
+  // Texte de la diapositive aussi gros que possible sans défiler (lisible du fond de la classe)
+  fitSlideText() {
+    const t = $('#sec-slide .sec-text');
+    if (!t || t.offsetParent === null || this.theorySlides[this.theoryIdx].kind === 'calc') return;
+    let size = 1.25;
+    t.style.fontSize = size + 'em';
+    while (t.scrollHeight > t.clientHeight + 1 && size > 0.8) { size -= 0.03; t.style.fontSize = size.toFixed(2) + 'em'; }
   }
 
   // une vignette vue se coche (mémorisé sur ce poste)
@@ -1734,6 +1746,7 @@ class App {
 window.addEventListener('DOMContentLoaded', () => {
   try {
     window.app = new App();
+    startTypo(); // typographie française (espaces insécables) sur tout le texte affiché
   } catch (e) {
     console.error(e);
     document.getElementById('loading').textContent = 'Erreur : impossible de démarrer le simulateur (WebGL requis). ' + e.message;
