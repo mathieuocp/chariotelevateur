@@ -2,6 +2,21 @@ import * as THREE from 'three';
 import { obbFromPose, obbOverlap, yOverlap, worldToLocal, localToWorld, angleDiffMod180, clamp, makeOBB } from './geom.js';
 import { PALLET } from './world.js';
 import { capacityPlateTexture } from './textures.js';
+// Logos intégrés au bundle (data URL) : WebGL refuse les images chargées depuis file://
+import decalBlanc from './decal-pavillon-blanc.png';
+import decalFonce from './decal-pavillon-fonce.png';
+
+// Autocollant plat (logo) : léger décalage de profondeur pour éviter le scintillement sur la surface
+function decal(url, w, x, y, z, rotY) {
+  const tex = new THREE.TextureLoader().load(url);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.05, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 202 / 512), mat);
+  mesh.position.set(x, y, z);
+  mesh.rotation.y = rotY;
+  return mesh;
+}
 import { PHYS, massProps, forwardTipRatio, pivotAccel, RigidBox } from './physics.js';
 
 // ---------------------------------------------------------------------------
@@ -113,6 +128,9 @@ export class Forklift {
     // caisse principale surélevée + partie basse étroite : les roues arrière restent visibles
     body.add(T('chassis', bx(1.12, 0.6, 2.15, yellow, 0, 0.805, -0.85)));
     body.add(T('chassis', bx(0.56, 0.36, 2.15, yellow, 0, 0.33, -0.85)));
+    // Logo du Pavillon de l'Avenir sur les deux flancs (version foncée, lisible sur le jaune)
+    body.add(T('chassis', decal(decalFonce, 0.6, 0.562, 0.86, -0.9, Math.PI / 2)));
+    body.add(T('chassis', decal(decalFonce, 0.6, -0.562, 0.86, -0.9, -Math.PI / 2)));
     body.add(T('contrepoids', bx(1.16, 0.62, 0.6, dark, 0, 0.84, -1.85)));
     body.add(T('contrepoids', bx(0.56, 0.36, 0.6, dark, 0, 0.35, -1.85)));
     body.add(T('capot', bx(0.95, 0.28, 0.72, yellow, 0, 1.24, -1.39)));
@@ -192,6 +210,8 @@ export class Forklift {
     }
     // Tableau de bord + volant
     body.add(T('tableau', bx(0.85, 0.28, 0.25, dark, 0, 1.23, -0.12)));
+    // Logo du Pavillon de l'Avenir sur la face du tableau de bord tournée vers le cariste
+    body.add(T('tableau', decal(decalBlanc, 0.18, -0.31, 1.29, -0.246, Math.PI)));
     const screen = bx(0.16, 0.08, 0.01, new THREE.MeshStandardMaterial({ color: 0x0a2a12, emissive: 0x1e7a3a, emissiveIntensity: 0.6 }), -0.02, 1.36, -0.25);
     screen.rotation.x = -0.6;
     body.add(T('tableau', screen));
