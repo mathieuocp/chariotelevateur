@@ -1503,8 +1503,11 @@ class App {
       <ul>${d.lesson.slice(0, 2).map((l) => `<li>${esc(l)}</li>`).join('')}</ul><button class="primary" data-demo="${i}">▶ Voir la démonstration</button></div>`).join('');
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => this.startDemo(DEMOS[+b.dataset.demo])));
     // chaque rubrique : le texte à gauche, une illustration (animée) à droite
-    $('#theory').innerHTML = THEORY.map((s) => `<details class="fold"><summary>${esc(s.t)}</summary><div class="th-body"><ul>${s.p.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${THEORY_ILLUS[s.t] ? `<figure class="th-fig">${THEORY_ILLUS[s.t]}</figure>` : ''}</div></details>`).join('')
-      + `<details class="fold"><summary>Règles surveillées pendant les parcours</summary><table class="rules-table">${Object.values(RULES).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>${r.critical ? '<b class="bad">Échec</b>' : '−' + r.pts}</td></tr>`).join('')}</table></details>`;
+    // d : le danger à retenir (encadré) ; img : légende qui explique ce qui se passe dans l'illustration
+    $('#theory').innerHTML = THEORY.map((s) => `<details class="fold"><summary>${esc(s.t)}</summary><div class="th-body"><div>${s.d ? `<p class="th-danger"><b>⚠ Danger :</b> ${esc(s.d)}</p>` : ''}<ul>${s.p.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>${THEORY_ILLUS[s.t] ? `<figure class="th-fig">${THEORY_ILLUS[s.t]}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>` : ''}</div></details>`).join('')
+      + `<details class="fold"><summary>Règles surveillées pendant les parcours</summary>
+        <p class="note">Ce tableau résume ce que le simulateur vérifie pendant les exercices de la section Conduite (parcours notés sur 100). Chaque règle correspond à un geste sécuritaire attendu en entreprise : la colonne de droite indique les points retirés quand elle n'est pas respectée. Les fautes marquées « Échec » sont des fautes graves (renversement, piéton heurté, etc.) : comme lors d'une évaluation réelle, elles font échouer le parcours, peu importe le reste. Utile pour expliquer aux élèves ce qui sera observé avant qu'ils prennent les commandes.</p>
+        <table class="rules-table">${Object.values(RULES).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>${r.critical ? '<b class="bad">Échec</b>' : '−' + r.pts}</td></tr>`).join('')}</table></details>`;
     this.buildStabilityCalc();
   }
 
@@ -1512,8 +1515,9 @@ class App {
   buildStabilityCalc() {
     const box = document.createElement('details');
     box.className = 'calc fold';
-    box.innerHTML = `<summary>Calculateur de stabilité</summary>
-      <p class="note">Mêmes équations que le simulateur. Le centre de gravité combiné est calculé pièce par pièce : châssis, contrepoids, cariste, mât (qui tourne avec l'inclinaison et dont les sections montent avec les fourches), tablier et charge (hauteur, position sur les fourches, décalage latéral).</p>
+    box.innerHTML = `<summary>Calculateur de stabilité (pour aller plus loin)</summary>
+      <p class="note"><b>À quoi ça sert :</b> outil facultatif de démonstration en classe. Il répond à des questions comme « jusqu'à quelle vitesse puis-je prendre ce virage avec la charge à 3 m ? » ou « cette charge fait-elle lever l'arrière du chariot si je freine ? ». Il n'est pas nécessaire de comprendre les calculs : seuls les verdicts comptent.</p>
+      <p class="note"><b>Comment l'utiliser :</b> changez UNE valeur à la fois (par exemple la hauteur des fourches) et regardez les deux résultats encadrés : la <b>vitesse maximale dans le virage</b> et le <b>basculement vers l'avant</b> (Stable, Limite ou BASCULEMENT). Les autres champs peuvent rester à leur valeur par défaut.</p>
       <div class="calc-in">
         <label>Masse de la charge (kg)<input type="number" id="c-m" value="800" min="0" max="3500" step="50"></label>
         <label>Hauteur des fourches (m)<input type="number" id="c-h" value="0.15" min="0" max="4.5" step="0.05"></label>
@@ -1543,7 +1547,12 @@ class App {
       const pct = (x) => `${Math.round(x * 100)} %`;
       const verdict = (x) => (x >= 1 ? '<b class="bad">BASCULEMENT</b>' : x > 0.8 ? '<b class="warn">Limite</b>' : '<b class="good">Stable</b>');
       const rows = mp.parts.map((p) => `<tr><td>${p.name}</td><td>${Math.round(p.m)} kg</td><td>${p.h.toFixed(2)} m</td><td>${p.z >= 0 ? p.z.toFixed(2) + ' m devant' : (-p.z).toFixed(2) + ' m derrière'}</td><td>${Math.round(p.m * Math.abs(p.z))} kg·m ${p.z > 0 ? '↘ bascule' : '↙ retient'}</td></tr>`).join('');
-      $('#c-out').innerHTML = `<table class="rules-table calc-parts">
+      $('#c-out').innerHTML = `<div class="calc-key">
+        <div><span>Vitesse maximale dans ce virage</span><b>${vmax.toFixed(1)} km/h</b><em>à ${kmh} km/h : ${verdict(ratio)}</em></div>
+        <div><span>Basculement vers l'avant</span><b>${pct(fwd)}</b><em>en freinant à ${a} m/s² (100 % = l'arrière se soulève) : ${verdict(fwd)}</em></div>
+      </div>
+      <details class="calc-detail"><summary>Détail du calcul (pour l'enseignant)</summary>
+      <table class="rules-table calc-parts">
         <tr><th>Pièce</th><th>Masse</th><th>Hauteur du CdG</th><th>Par rapport à l'essieu avant</th><th>Moment</th></tr>${rows}
         <tr><td><b>Centre de gravité combiné</b></td><td><b>${Math.round(mp.m)} kg</b></td><td><b>${mp.hc.toFixed(2)} m</b></td><td><b>${(-mp.zc).toFixed(2)} m derrière</b>${Math.abs(mp.xc) > 0.005 ? ` · ${Math.abs(mp.xc * 100).toFixed(0)} cm ${mp.xc > 0 ? 'à gauche' : 'à droite'}` : ''}</td><td></td></tr>
       </table>
@@ -1554,7 +1563,7 @@ class App {
         <tr><td>Vitesse maximale dans ce virage avant renversement</td><td><b>${vmax.toFixed(1)} km/h</b></td></tr>
         <tr><td><b>Vers l'avant</b> — moments qui font basculer ÷ moments qui retiennent, à l'arrêt</td><td>${pct(fwd0)} ${verdict(fwd0)}</td></tr>
         <tr><td>Même rapport pendant un freinage de ${a} m/s²</td><td>${pct(fwd)} ${verdict(fwd)}</td></tr>
-      </table>
+      </table></details>
       <p class="note">Essayez : levez la charge à 3 m (la vitesse maximale en virage chute) ; inclinez le mât vers l'avant avec la charge haute (le centre de gravité avance) ; avancez la charge sur les fourches (centre de charge 900 mm) ; décalez-la sur le côté ; rapprochez le contrepoids (1,5 m) ; ou mettez 2 900 kg. Valeurs pédagogiques : la vraie stabilité dépend du modèle de chariot, des pneus et du sol.</p>`;
     };
     box.querySelectorAll('input').forEach((i) => i.addEventListener('input', calc));

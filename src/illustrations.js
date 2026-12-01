@@ -65,7 +65,7 @@ export const THEORY_ILLUS = {
     <g class="th-cg"><circle cx="0" cy="0" r="7" fill="${Y}" stroke="${DK}" stroke-width="2"/><path d="M-7 0 H7 M0 -7 V7" stroke="${DK}" stroke-width="2"/></g>
     <text x="184" y="90" fill="${Y}" font-size="8">centre de</text><text x="184" y="100" fill="${Y}" font-size="8">gravité</text>`, 'Triangle de stabilité et centre de gravité'),
 
-  'Physique de la stabilité (ce que calcule le simulateur)': svg(`
+  'Centre de gravité et renversement': svg(`
     <line x1="0" y1="140" x2="240" y2="140" stroke="${GR}" stroke-width="2"/>
     <g transform="translate(40 140)">${forklift({ forkY: 6, forkCls: 'th-lift' })}
       <g class="th-cgup"><circle cx="60" cy="-46" r="6" fill="${Y}" stroke="${DK}" stroke-width="2"/><path d="M54 -46 H66 M60 -52 V-40" stroke="${DK}" stroke-width="2"/></g>
@@ -81,11 +81,12 @@ export const THEORY_ILLUS = {
     <rect x="128" y="52" width="112" height="56" fill="#cfd4da" stroke="#9aa3ad"/>
     <text x="150" y="80" fill="${DK}" font-size="9" font-weight="700">REMORQUE</text>
     <line x1="92" y1="132" x2="240" y2="132" stroke="${GR}" stroke-width="2"/>
-    <rect x="186" y="108" width="50" height="6" fill="#5b6672"/>
-    <circle cx="200" cy="120" r="11" fill="#2b2f35" stroke="${LT}" stroke-width="1.5"/><circle cx="200" cy="120" r="4" fill="${GR}"/>
-    <circle cx="225" cy="120" r="11" fill="#2b2f35" stroke="${LT}" stroke-width="1.5"/><circle cx="225" cy="120" r="4" fill="${GR}"/>
-    <path d="M176 131 L188 131 L188 121 Z" fill="${Y}" stroke="${DK}"/>
-    <text x="166" y="146" fill="${Y}" font-size="7">cale</text>
+    <!-- remorque réelle : essieux tandem près de l'arrière (porte à ~1,5 m du premier essieu), cale du côté opposé au quai -->
+    <rect x="146" y="108" width="50" height="6" fill="#5b6672"/>
+    <circle cx="159" cy="120" r="11" fill="#2b2f35" stroke="${LT}" stroke-width="1.5"/><circle cx="159" cy="120" r="4" fill="${GR}"/>
+    <circle cx="184" cy="120" r="11" fill="#2b2f35" stroke="${LT}" stroke-width="1.5"/><circle cx="184" cy="120" r="4" fill="${GR}"/>
+    <path d="M195 131 L207 131 L195 121 Z" fill="${Y}" stroke="${DK}"/>
+    <text x="203" y="146" fill="${Y}" font-size="7">cale</text>
     <rect x="128" y="108" width="8" height="18" fill="${GR}"/><path d="M128 112 h-10 v8 h10" stroke="${RD}" stroke-width="4" fill="none"/>
     <g class="th-leveler"><rect x="88" y="94" width="44" height="5" rx="1" fill="${GR}"/></g>
     <rect x="54" y="40" width="26" height="40" rx="3" fill="${DK}" stroke="${GR}"/>
