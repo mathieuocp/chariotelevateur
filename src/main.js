@@ -3,13 +3,14 @@ import { World, ZONES, RACK, START_POSE } from './world.js';
 import { Forklift, capacityAt } from './forklift.js';
 import { Safety, RULES } from './rules.js';
 import { EXERCISES, startPedestrians } from './exercises.js';
-import { DEMOS, updateDemoFx, fallingLoad, updateFall } from './demos.js';
+import { DEMOS, updateDemoFx } from './demos.js';
 import { Input } from './input.js';
 import { Sfx } from './audio.js';
 import { PadNav } from './padnav.js';
 import { Explorer, clampExplore } from './explore.js';
 import { PARTS, PART_CATS, INTRO } from './parts.js';
 import { VERSION } from './version.js';
+import { PHYS, massProps, forwardTipRatio } from './physics.js';
 import { Records, download, readFiles, slug, csvLine, normName } from './records.js';
 import { PupitreUI } from './pupitre-ui.js';
 import { CHECKLIST, QUIZ, THEORY } from './data.js';
@@ -55,6 +56,7 @@ class App {
     this.input.bindTouch($('#hud'));
     this.padnav = new PadNav(this);
     this.explorer = new Explorer(this);
+    this.world.onImpact = (s) => this.sfx.thud(Math.min(1, 0.25 + s / 5));
     this.records = new Records();
     this.pupUI = new PupitreUI(this);
     window.addEventListener('beforeunload', (e) => {
@@ -243,7 +245,6 @@ class App {
         this.fl.update(dt / steps, inp, this.world);
       }
       this.world.update(dt, this.fl);
-      updateFall(this.fx, dt);
       this.safety.update(dt);
       this.elapsed += dt;
       this.updateSteps();
@@ -315,6 +316,7 @@ class App {
   }
 
   onFlEvent(type, d) {
+    if (type === 'impact') this.sfx.thud(Math.min(1, 0.3 + d.speed / 4));
     if (this.mode === 'demo') {
       const ph = this.demoPhase;
       if (ph && ph.onEvent) ph.onEvent(this.demoCtx, type, d);
@@ -322,11 +324,7 @@ class App {
     }
     if (this.mode !== 'play') return;
     if (type === 'collision' || type === 'cone' || type === 'pedestrian_hit') this.sfx.thud(Math.min(1, (d.speed || 0.4) / 2 + 0.3));
-    if (type === 'tip') {
-      this.sfx.thud(1);
-      const p = this.fl.detachFall();
-      if (p) fallingLoad(this.fx, p, this.fl.h + (d.side > 0 ? -Math.PI / 2 : Math.PI / 2), 1.2);
-    }
+    if (type === 'tip') this.sfx.thud(1);
   }
 
   toast(text, level = 'info', why) {
@@ -986,6 +984,7 @@ class App {
     const now = performance.now();
     $('#g-stab').style.width = `${Math.min(100, fl.stability * 100)}%`;
     $('#g-stab').style.background = fl.stability > 0.85 ? 'var(--bad)' : fl.stability > 0.6 ? 'var(--accent)' : 'var(--good)';
+    $('#g-stab-txt').textContent = `· lat. ${fl.latAcc.toFixed(1)}/${fl.aLatLimit.toFixed(1)} m/s² · avant ${Math.round((fl.fwdRatio || 0) * 100)} %`;
     const warn = $('#warn');
     const w = this.mode === 'play' ? this.safety.warn : null;
     warn.classList.toggle('hidden', !w);
@@ -1186,6 +1185,47 @@ class App {
     $('#theory').innerHTML = THEORY.map((s) => `<h3>${esc(s.t)}</h3><ul>${s.p.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`).join('')
       + `<h3>Barème du simulateur</h3><table class="rules-table">${Object.values(RULES).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>${r.critical ? '<b class="bad">Échec</b>' : '−' + r.pts}</td></tr>`).join('')}</table>`;
     this.renderTracking();
+    this.buildStabilityCalc();
+  }
+
+  // Calculateur de stabilité (onglet Théorie) : mêmes équations que le simulateur
+  buildStabilityCalc() {
+    const box = document.createElement('div');
+    box.className = 'calc';
+    box.innerHTML = `<h3>Calculateur de stabilité</h3>
+      <p class="note">Mêmes équations que le simulateur. Chariot de 3 900 kg (dont tablier 300 kg), centre de gravité à vide à 0,70 m de haut et 0,85 m derrière l'essieu avant ; charge au centre de charge de 600 mm (0,6 m devant le talon des fourches).</p>
+      <div class="calc-in">
+        <label>Masse de la charge (kg)<input type="number" id="c-m" value="800" min="0" max="3500" step="50"></label>
+        <label>Hauteur des fourches (m)<input type="number" id="c-h" value="0.15" min="0" max="4.5" step="0.05"></label>
+        <label>Vitesse (km/h)<input type="number" id="c-v" value="8" min="0" max="15" step="0.5"></label>
+        <label>Rayon du virage (m)<input type="number" id="c-r" value="3" min="0.5" max="30" step="0.5"></label>
+        <label>Freinage (m/s²)<input type="number" id="c-a" value="2" min="0" max="6" step="0.5"></label>
+      </div>
+      <div id="c-out"></div>`;
+    $('#theory').appendChild(box);
+    const calc = () => {
+      const m = +$('#c-m').value || 0, h = +$('#c-h').value || 0, kmh = +$('#c-v').value || 0, R = Math.max(0.5, +$('#c-r').value || 1), a = +$('#c-a').value || 0;
+      const load = m > 0 ? { m, h: h - 0.07 + 0.15 + 0.45, z: 0.5 + 0.6 } : null;
+      const mp = massProps(h, load);
+      const v = kmh / 3.6, aLat = v * v / R, ratio = aLat / mp.aLatLimit;
+      const vmax = Math.sqrt(mp.aLatLimit * R) * 3.6;
+      const fwd0 = forwardTipRatio(mp, 0), fwd = forwardTipRatio(mp, a);
+      const pct = (x) => `${Math.round(x * 100)} %`;
+      const verdict = (x) => (x >= 1 ? '<b class="bad">BASCULEMENT</b>' : x > 0.8 ? '<b class="warn">Limite</b>' : '<b class="good">Stable</b>');
+      $('#c-out').innerHTML = `<table class="rules-table">
+        <tr><td>Masse totale (chariot + charge)</td><td>${Math.round(mp.m)} kg</td></tr>
+        <tr><td>Hauteur du centre de gravité combiné</td><td>${mp.hc.toFixed(2)} m</td></tr>
+        <tr><td>Distance du centre de gravité au côté du triangle de stabilité</td><td>${(mp.dLat * 100).toFixed(0)} cm</td></tr>
+        <tr><td><b>Latéral</b> — accélération limite a = g × d ÷ h</td><td>${mp.aLatLimit.toFixed(2)} m/s²</td></tr>
+        <tr><td>Accélération centrifuge dans ce virage a = v² ÷ R</td><td>${aLat.toFixed(2)} m/s² (${pct(ratio)}) ${verdict(ratio)}</td></tr>
+        <tr><td>Vitesse maximale dans ce virage avant renversement</td><td><b>${vmax.toFixed(1)} km/h</b></td></tr>
+        <tr><td><b>Vers l'avant</b> — moment de la charge ÷ moment du contrepoids, à l'arrêt</td><td>${pct(fwd0)} ${verdict(fwd0)}</td></tr>
+        <tr><td>Même rapport pendant un freinage de ${a} m/s²</td><td>${pct(fwd)} ${verdict(fwd)}</td></tr>
+      </table>
+      <p class="note">Essayez : levez la charge à 3 m (la vitesse maximale en virage chute), ou mettez 2 900 kg (le chariot bascule vers l'avant même à l'arrêt). Valeurs pédagogiques : la vraie stabilité dépend du modèle de chariot, des pneus et du sol.</p>`;
+    };
+    box.querySelectorAll('input').forEach((i) => i.addEventListener('input', calc));
+    calc();
   }
 
   buildExerciseCards() {

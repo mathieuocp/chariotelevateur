@@ -40,9 +40,9 @@ function checkpoints(points, opts = {}) {
   }));
 }
 
-function palletIn(p, r) { return p && !p.carried && p.x >= r.minX && p.x <= r.maxX && p.z >= r.minZ && p.z <= r.maxZ; }
+function palletIn(p, r) { return p && !p.carried && !p.fallen && !p.falling && p.x >= r.minX && p.x <= r.maxX && p.z >= r.minZ && p.z <= r.maxZ; }
 function palletInBay(p, bay) {
-  return p && !p.carried && Math.abs(p.baseY - bay.y) < 0.03 && p.x > bay.minX + 0.3 && p.x < bay.maxX - 0.3 && p.z > bay.minZ - 0.15 && p.z < bay.maxZ + 0.15;
+  return p && !p.carried && !p.fallen && !p.falling && Math.abs(p.baseY - bay.y) < 0.03 && p.x > bay.minX + 0.3 && p.x < bay.maxX - 0.3 && p.z > bay.minZ - 0.15 && p.z < bay.maxZ + 0.15;
 }
 function forksClear(fl, p) { return !fl.carried && !fl.engaged.has(p) && Math.abs(fl.v) < 0.5; }
 

@@ -13,8 +13,12 @@ export const RULES = {
     why: 'Faute critique. Le mât et la charge créent des angles morts : ralentir, klaxonner, regarder dans le sens du déplacement.' },
   tip: { label: 'Renversement du chariot', pts: 100, critical: true,
     why: 'Faute critique. Virage trop rapide et/ou charge trop haute. Si le chariot bascule : ne pas sauter, rester attaché, tenir le volant, se pencher du côté opposé.' },
-  stability: { label: 'Perte de stabilité (virage trop rapide)', pts: 5, cd: 6,
-    why: 'Ralentir AVANT le virage. La direction par les roues arrière rend le chariot très vif.' },
+  stability: { label: 'Perte de stabilité (roues soulevées / virage trop rapide)', pts: 8, cd: 6,
+    why: 'L\'accélération latérale (v²/R) a dépassé la limite g·d/h fixée par le triangle de stabilité et la hauteur du centre de gravité. Ralentir AVANT le virage, garder la charge basse.' },
+  forward_tip: { label: 'Basculement vers l\'avant (roues arrière soulevées)', pts: 100, critical: true,
+    why: 'Faute critique. Le moment de la charge (masse × distance à l\'essieu avant) et l\'inertie au freinage ont dépassé le moment du contrepoids. Respecter la capacité, garder la charge basse, freiner progressivement.' },
+  load_fall: { label: 'Chute de la charge', pts: 100, critical: true,
+    why: 'Faute critique. Au freinage, l\'inertie a dépassé le frottement palette-fourches (≈ 0,3·g) : la charge a glissé puis est tombée. Transporter la charge basse, inclinée vers l\'arrière, et freiner progressivement.' },
   collision_rack: { label: 'Choc contre le palettier', pts: 10, cd: 2,
     why: 'Un montant ou une lisse endommagé peut provoquer l\'effondrement du palettier. Tout choc doit être signalé.' },
   collision_struct: { label: 'Choc contre une structure', pts: 10, cd: 2,
@@ -98,7 +102,11 @@ export class Safety {
       }
       case 'cone': this.penalty('cone'); break;
       case 'pedestrian_hit': this.world.knockPedestrian(d.ped); this.penalty('ped_hit'); break;
-      case 'tip': this.penalty('tip', fl.belt ? 'ceinture attachée' : 'SANS ceinture : blessures graves probables'); break;
+      case 'tip': this.penalty('tip', `${fl.belt ? 'ceinture attachée' : 'SANS ceinture : blessures graves probables'} — ${d.aLat.toFixed(1)} m/s² pour une limite de ${d.aLim.toFixed(1)} m/s²`); break;
+      case 'wheel_lift': this.penalty('stability', 'les roues se sont soulevées'); break;
+      case 'forward_tip': this.penalty('forward_tip'); break;
+      case 'load_fall': this.penalty('load_fall', `chute depuis ${Math.max(0, d.height).toFixed(2)} m`); break;
+      case 'load_slide': this.notify('La charge glisse sur les fourches !', 'bad'); break;
       case 'overload': this.penalty('overload'); this.notify(d.text, 'info'); break;
       case 'bad_engage': this.penalty('bad_engage'); this.notify(d.text, 'info'); break;
       case 'mast_blocked':
@@ -128,7 +136,7 @@ export class Safety {
       if (d < 4) this.warn = this.warn || 'Piéton à proximité';
     }
 
-    if (fl.stability > 0.85) this.penalty('stability');
+    if (fl.stability > 0.92) this.penalty('stability');
     if (fl.stability > 0.6) this.warn = 'RISQUE DE RENVERSEMENT : ralentissez !';
 
     const h = fl.carried ? fl.carried.baseY : fl.forkY;

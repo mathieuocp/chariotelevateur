@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { obbFromPose, obbOverlap, yOverlap, worldToLocal, localToWorld, angleDiffMod180, clamp, makeOBB } from './geom.js';
 import { PALLET } from './world.js';
 import { capacityPlateTexture } from './textures.js';
+import { PHYS, massProps, forwardTipRatio, pivotAccel, RigidBox } from './physics.js';
 
 // ---------------------------------------------------------------------------
 // Chariot élévateur à contrepoids, direction par les roues ARRIÈRE (comme un vrai).
@@ -67,6 +68,9 @@ export class Forklift {
     this.engaged = new Set();
     this.stability = 0; this.overT = 0;
     this.tipping = false; this.pitching = false; this.roll = 0; this.tipSide = 1;
+    this.rollVel = 0; this.pitch = 0; this.pitchVel = 0; this.liftWarned = false; this.fwdWarned = false;
+    this.loadSlide = 0; this.slideVel = 0; this.accLong = 0; this.latAcc = 0; this.aLatLimit = 3; this.mp = null;
+    this.loadPrev = null; this.loadVel = new THREE.Vector3(); this.loadAngVel = new THREE.Vector3();
     this.frozen = false; this.noTip = false; this.ignoreCapacity = false;
     this.showSpots = false; this.controlsOverride = false; this.lastInput = null;
     this.horn = false; this.lastHorn = -99;
@@ -382,6 +386,15 @@ export class Forklift {
   syncMesh() {
     this.root.position.set(this.x, 0, this.z);
     this.root.rotation.y = this.h;
+    // basculement : latéral autour de l'arête des roues, ou avant autour de l'essieu avant
+    if (this.pitch > 0) {
+      this.rollGroup.position.set(0, 0, 0); this.bodyGroup.position.set(0, 0, 0);
+      this.rollGroup.rotation.set(this.pitch, 0, 0);
+    } else if (this.roll > 0) {
+      this.rollGroup.rotation.set(0, 0, this.tipSide > 0 ? this.roll : -this.roll);
+    } else {
+      this.rollGroup.rotation.set(0, 0, 0);
+    }
     for (const p of this.rearPivots) p.rotation.y = -this.steer;
     this.steeringWheel.rotation.z = this.steer * 3;
     this.mast.rotation.x = -this.tilt;
@@ -535,8 +548,22 @@ export class Forklift {
   update(dt, input, world) {
     this.time += dt;
     this.lastInput = input;
-    if (this.tipping) { this.updateTip(dt); this.syncMesh(); return; }
     if (this.frozen) { this.v = 0; this.syncMesh(); return; }
+    if (this.tipping || this.pitch > 0.03) {
+      // roues soulevées : plus de direction ni de traction, le chariot glisse et ralentit
+      const prev = this.v;
+      this.v -= Math.sign(this.v) * Math.min(Math.abs(this.v), 4 * dt);
+      this.accLong = (this.v - prev) / dt;
+      this.x += Math.sin(this.h) * this.v * dt;
+      this.z += Math.cos(this.h) * this.v * dt;
+      this.yawRate *= Math.max(0, 1 - 3 * dt);
+      this.h += this.yawRate * dt;
+      if (!this.tipping) this.updateMast(dt, input, world); // l'hydraulique fonctionne encore
+      this.updateStability(dt, world);
+      this.updateCarried(dt, world);
+      this.syncMesh();
+      return;
+    }
 
     // Direction (roues arrière)
     const target = clamp(input.steer, -1, 1) * SPEC.maxSteer;
@@ -570,12 +597,16 @@ export class Forklift {
     this.v = clamp(this.v + a * dt, -SPEC.vMaxRev, SPEC.vMaxFwd);
     if (Math.sign(prevV) !== Math.sign(this.v) && Math.abs(throttle) < 0.02) this.v = 0;
     this.decel = (prevV - this.v) / dt * Math.sign(prevV || 1);
+    this.prevVForAcc = prevV;
 
     // Mât : levée et inclinaison
     this.updateMast(dt, input, world);
 
     // Déplacement
     this.yawRate = this.v * Math.tan(this.steer) / SPEC.wheelbase;
+    // adhérence des pneus : l'accélération latérale ne peut dépasser ≈ 0,8 g (au-delà, les roues dérapent)
+    const maxYaw = 0.8 * PHYS.g / Math.max(0.3, Math.abs(this.v));
+    if (Math.abs(this.yawRate) > maxYaw) this.yawRate = Math.sign(this.yawRate) * maxYaw;
     if (Math.abs(this.v) > 1e-4) {
       const nh = this.h + this.yawRate * dt;
       const mh = (this.h + nh) / 2;
@@ -601,15 +632,17 @@ export class Forklift {
         }
       }
       if (blocked) {
-        this.v = 0;
+        this.v = 0; // arrêt brutal : l'inertie s'applique à la charge et au chariot
       } else {
         this.x = pose.x; this.z = pose.z; this.h = pose.h;
         this.engaged = new Set([...res.pockets.keys()]);
       }
     }
 
-    this.updateCarried();
-    this.updateStability(dt);
+    // accélération longitudinale réelle (limitée : un choc est amorti par les pneus et le châssis)
+    this.accLong = clamp((this.v - this.prevVForAcc) / dt, -15, 15);
+    this.updateStability(dt, world);
+    this.updateCarried(dt, world);
     this.syncMesh();
   }
 
@@ -722,75 +755,153 @@ export class Forklift {
     }
   }
 
-  updateCarried() {
+  // Charge sur les fourches : suit le chariot (y compris quand il bascule) et peut glisser
+  updateCarried(dt = 0, world = null) {
     if (!this.carried) return;
     const p = this.carried, L = this.carriedLocal;
-    const c = localToWorld(this.x, this.z, this.h, L.lx, L.lz);
+    this.updateLoadSlide(dt);
+    const lz = L.lz + this.loadSlide;
+    const c = localToWorld(this.x, this.z, this.h, L.lx, lz);
     p.x = c.x; p.z = c.z; p.h = this.h + L.dh;
     p.baseY = this.forkY - 0.07 + Math.sin(this.tilt) * 0.2;
     p.tilt = this.tilt * Math.cos(L.dh);
-    p.mesh.position.set(p.x, p.baseY, p.z);
-    p.mesh.rotation.order = 'YXZ';
-    p.mesh.rotation.y = p.h;
-    p.mesh.rotation.x = -this.tilt * Math.cos(L.dh);
-  }
-
-  // Indice de stabilité latérale (0 = stable, 1 = limite de renversement)
-  stabilityLimit() {
-    const mass = this.carried ? this.carried.mass : 0;
-    const hc = this.carried ? this.carried.baseY + this.carried.height / 2 : this.forkY * 0.35;
-    let thr = 3.3 * (1 - 0.12 * hc) * (1 - 0.22 * mass / 2000);
-    return Math.max(0.55, thr);
-  }
-
-  updateStability(dt) {
-    const lat = Math.abs(this.v * this.yawRate);
-    this.latAcc = lat;
-    this.stability = lat / this.stabilityLimit();
-    if (this.stability > 1) this.overT += dt; else this.overT = Math.max(0, this.overT - dt * 2);
-    if (this.overT > 0.3 && !this.noTip) this.startTip(this.steer >= 0 ? 1 : -1);
-  }
-
-  startTip(side) {
-    this.tipping = true;
-    this.tipSide = side; // 1 = bascule vers la droite du conducteur (-x)
-    this.roll = 0;
-    this.rollVel = 0;
-    const ex = side > 0 ? -SPEC.bodyHalfW : SPEC.bodyHalfW;
-    this.rollGroup.position.set(ex, 0, 0);
-    this.bodyGroup.position.set(-ex, 0, 0);
-    this.emit('tip', { side, speed: Math.abs(this.v) });
-  }
-
-  // Basculement avant (surcharge / freinage brusque charge haute) — utilisé par les démonstrations
-  startPitch() {
-    this.pitching = true;
-    this.tipping = true;
-    this.roll = 0;
-    this.rollVel = 0;
-    this.rollGroup.position.set(0, 0, 0.36);
-    this.bodyGroup.position.set(0, 0, -0.36);
-  }
-
-  updateTip(dt) {
-    const limit = this.pitching ? 0.42 : 1.4;
-    this.rollVel += dt * (this.pitching ? 1.2 : 3.5);
-    this.roll = Math.min(limit, this.roll + this.rollVel * dt);
-    this.v *= Math.max(0, 1 - dt * 3);
-    this.x += Math.sin(this.h) * this.v * dt;
-    this.z += Math.cos(this.h) * this.v * dt;
-    this.root.position.set(this.x, 0, this.z);
-    if (this.pitching) {
-      this.rollGroup.rotation.x = this.roll;
-    } else {
-      this.rollGroup.rotation.z = this.tipSide > 0 ? this.roll : -this.roll;
+    // transformation complète : repère du chariot (avec roulis / tangage) × position sur les fourches
+    this.root.updateMatrixWorld(true);
+    const local = new THREE.Matrix4().compose(
+      new THREE.Vector3(L.lx, p.baseY, lz),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(-this.tilt * Math.cos(L.dh), L.dh, 0, 'YXZ')),
+      new THREE.Vector3(1, 1, 1));
+    const m = new THREE.Matrix4().multiplyMatrices(this.bodyGroup.matrixWorld, local);
+    const pos = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+    m.decompose(pos, q, sc);
+    p.mesh.position.copy(pos);
+    p.mesh.quaternion.copy(q);
+    // vitesses de la charge (pour la lâcher avec la bonne inertie)
+    if (this.loadPrev && dt > 0) {
+      this.loadVel.copy(pos).sub(this.loadPrev.pos).divideScalar(dt);
+      const dq = q.clone().multiply(this.loadPrev.q.clone().invert());
+      if (dq.w < 0) { dq.x = -dq.x; dq.y = -dq.y; dq.z = -dq.z; dq.w = -dq.w; }
+      this.loadAngVel.set(dq.x, dq.y, dq.z).multiplyScalar(2 / dt);
     }
-    this.updateCarried();
-    if (this.carried) {
-      // la charge accompagne le mouvement
-      const p = this.carried;
-      p.mesh.position.y = Math.max(0, p.baseY - this.roll * (this.pitching ? 2.4 : 0.6));
-      if (this.pitching) p.mesh.rotation.x = this.roll * 0.8;
+    this.loadPrev = { pos, q };
+    // la charge quitte les fourches : renversement latéral ou glissement au-delà des pointes
+    if (world && (this.roll > 0.3 || this.loadSlide > 0.52)) this.releaseLoad(world);
+  }
+
+  // Glissement de la palette sur les fourches (frottement de Coulomb)
+  updateLoadSlide(dt) {
+    if (!dt || !this.carried) return;
+    const g = PHYS.g, mu = PHYS.muLoad;
+    const t = this.tilt;                         // > 0 = inclinaison arrière (retient la charge)
+    const aF = clamp(-this.accLong, -15, 15);    // inertie qui pousse la charge vers l'avant
+    const drive = aF * Math.cos(t) + g * Math.sin(this.pitch - t);
+    const grip = mu * g * Math.cos(t);
+    if (this.slideVel <= 0 && this.loadSlide <= 0 && drive <= grip) { this.slideVel = 0; this.loadSlide = 0; return; }
+    let acc = drive - Math.sign(this.slideVel || 1) * grip * 0.9;
+    this.slideVel += acc * dt;
+    if (this.slideVel < 0 && this.loadSlide <= 0) this.slideVel = 0;
+    this.loadSlide = Math.max(0, this.loadSlide + this.slideVel * dt);
+    if (this.slideVel > 0.4 && !this.slideWarned) { this.slideWarned = true; this.emit('load_slide', {}); }
+  }
+
+  releaseLoad(world) {
+    const p = this.carried;
+    if (!p) return;
+    const comY = p.height > 0.25 ? 0.15 + (p.height - 0.15) * 0.5 : 0.075;
+    const com = new THREE.Vector3(0, comY, 0);
+    const body = new RigidBox({
+      mass: p.mass,
+      size: new THREE.Vector3(PALLET.W, p.height, PALLET.D),
+      com,
+      position: com.clone().applyQuaternion(p.mesh.quaternion).add(p.mesh.position),
+      quaternion: p.mesh.quaternion,
+      velocity: this.loadVel.clone().add(new THREE.Vector3(Math.sin(this.h), 0, Math.cos(this.h)).multiplyScalar(this.slideVel)),
+      angularVelocity: this.loadAngVel.clone(),
+    });
+    this.carried = null; this.carriedLocal = null; p.carried = false;
+    this.loadSlide = 0; this.slideVel = 0; this.loadPrev = null;
+    this.engaged = new Set();
+    world.addFalling(p, body);
+    this.emit('load_fall', { pallet: p, height: p.baseY });
+  }
+
+  loadInfo() {
+    if (!this.carried) return null;
+    const p = this.carried;
+    const comY = p.height > 0.25 ? 0.15 + (p.height - 0.15) * 0.5 : 0.075;
+    return { m: p.mass, h: p.baseY + comY, z: this.carriedLocal.lz + this.loadSlide };
+  }
+
+  // Stabilité et basculements calculés à partir du centre de gravité combiné (voir physics.js)
+  updateStability(dt, world) {
+    const mp = this.mp = massProps(this.forkY, this.loadInfo());
+    this.aLatLimit = mp.aLatLimit;
+    const aLat = this.tipping ? this.v * this.yawRate : this.v * this.yawRate;   // centrifuge (≈ v²/R)
+    this.latAcc = Math.abs(aLat);
+    const aFwd = clamp(-this.accLong * Math.sign(this.v || 1) * Math.sign(this.v || 1), -15, 15);
+    const aF = -this.accLong; // > 0 : l'inertie pousse vers l'avant
+    this.fwdRatio = forwardTipRatio(mp, aF);
+    this.stability = Math.max(this.latAcc / mp.aLatLimit, this.fwdRatio);
+
+    // --- basculement latéral (autour d'un côté du triangle de stabilité)
+    if (this.pitch <= 0 && !this.noTip) {
+      if (this.roll <= 0) {
+        const side = aLat >= 0 ? 1 : -1;     // virage à gauche -> bascule à droite
+        if (pivotAccel(0, mp.dLat, mp.hc, Math.abs(aLat)) > 0) {
+          this.tipSide = side;
+          const ex = side > 0 ? -SPEC.bodyHalfW : SPEC.bodyHalfW;
+          this.rollGroup.position.set(ex, 0, 0);
+          this.bodyGroup.position.set(-ex, 0, 0);
+          this.roll = 1e-4; this.rollVel = 0;
+        }
+      }
+      if (this.roll > 0) {
+        const a = aLat * this.tipSide;
+        const acc = pivotAccel(this.roll, mp.dLat, mp.hc, a);
+        this.rollVel += acc * dt;
+        this.roll += this.rollVel * dt;
+        const ground = 1.42;
+        if (this.roll >= ground) {
+          this.roll = ground;
+          if (Math.abs(this.rollVel) > 0.3) this.emit('impact', { speed: this.rollVel * 2.2 });
+          this.rollVel = Math.abs(this.rollVel) > 0.4 ? -0.2 * this.rollVel : 0;
+        }
+        if (this.roll <= 0) {
+          if (this.rollVel < -0.4) this.emit('impact', { speed: -this.rollVel * 0.5 });
+          this.roll = 0; this.rollVel = 0; this.liftWarned = false;
+          this.rollGroup.position.set(0, 0, 0); this.bodyGroup.position.set(0, 0, 0);
+        }
+        if (this.roll > 0.025 && !this.liftWarned) { this.liftWarned = true; this.emit('wheel_lift', { roll: this.roll }); }
+        const noReturn = Math.atan2(mp.dLat, mp.hc);
+        if (!this.tipping && this.roll > noReturn) {
+          this.tipping = true;
+          this.emit('tip', { side: this.tipSide, speed: Math.abs(this.v), aLat: this.latAcc, aLim: mp.aLatLimit });
+        }
+      }
+    }
+
+    // --- basculement vers l'avant (autour de l'essieu avant)
+    if (this.roll <= 0) {
+      const d = -mp.zc;   // distance du CdG derrière l'essieu avant (> 0 = stable)
+      // limite : les pointes des fourches ou le dessous de la charge touchent le sol
+      const pts = [[this.forkY, SPEC.forkHeelZ + SPEC.forkLen]];
+      if (this.carried) pts.push([Math.max(0, this.carried.baseY), this.carriedLocal.lz + this.loadSlide + PALLET.D / 2]);
+      let maxPitch = 0.6;
+      for (const [y, z] of pts) maxPitch = Math.min(maxPitch, Math.atan2(Math.max(0, y), z));
+      const acc = pivotAccel(this.pitch, d, mp.hc, aF);
+      if (this.pitch > 0 || acc > 0) {
+        this.pitchVel += acc * dt;
+        this.pitch += this.pitchVel * dt;
+        if (this.pitch >= maxPitch) {
+          if (this.pitchVel > 0.3) this.emit('impact', { speed: this.pitchVel * 1.5 });
+          this.pitch = maxPitch; this.pitchVel = Math.min(0, this.pitchVel);
+        }
+        if (this.pitch <= 0) {
+          if (this.pitchVel < -0.4) this.emit('impact', { speed: -this.pitchVel });
+          this.pitch = 0; this.pitchVel = 0; this.fwdWarned = false;
+        }
+        if (this.pitch > 0.03 && !this.fwdWarned) { this.fwdWarned = true; this.emit('forward_tip', { pitch: this.pitch }); }
+      }
     }
   }
 

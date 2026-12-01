@@ -66,6 +66,7 @@ export class World {
     this.pallets = [];
     this.cones = [];
     this.pedestrians = [];
+    this.falling = [];
     this.time = 0;
     this.root = new THREE.Group();
     this.exGroup = new THREE.Group();
@@ -325,6 +326,7 @@ export class World {
     this.pallets = [];
     this.cones = [];
     this.pedestrians = [];
+    this.falling = [];
     this.pulsers = [];
     while (this.exGroup.children.length) this.exGroup.remove(this.exGroup.children[0]);
   }
@@ -377,6 +379,7 @@ export class World {
 
   syncPallet(p) {
     p.mesh.position.set(p.x, p.baseY, p.z);
+    p.mesh.quaternion.identity();
     p.mesh.rotation.set(0, 0, 0);
     p.mesh.rotation.order = 'YXZ';
     p.mesh.rotation.y = p.h;
@@ -509,7 +512,12 @@ export class World {
   getObstacles(exclude) {
     const list = this.staticObstacles.slice();
     for (const p of this.pallets) {
-      if (p.carried || p === exclude) continue;
+      if (p.carried || p.falling || p === exclude) continue;
+      if (p.fallen) {
+        const f = p.fallBox;
+        list.push({ obb: aabbOBB(f.minX, f.maxX, f.minZ, f.maxZ), y0: 0, y1: f.maxY, kind: 'pallet', ref: p, label: 'charge tombée' });
+        continue;
+      }
       list.push({ obb: p.obb(), y0: p.baseY, y1: p.baseY + p.height, kind: 'pallet', ref: p, label: `palette ${p.id}` });
     }
     for (const c of this.cones) {
@@ -536,9 +544,34 @@ export class World {
     return best;
   }
 
+  // Charge tombée des fourches : simulée en corps rigide jusqu'à l'immobilité
+  addFalling(p, body) {
+    p.falling = true;
+    this.falling.push({ p, body });
+  }
+
+  updateFalling(dt) {
+    for (const f of this.falling) {
+      const { p, body } = f;
+      body.step(dt);
+      body.originWorld(p.mesh.position);
+      p.mesh.quaternion.copy(body.q);
+      for (const s of body.impacts) this.onImpact && this.onImpact(s);
+      body.impacts.length = 0;
+      if (body.asleep) {
+        p.falling = false; p.fallen = true;
+        p.fallBox = body.footprint();
+        p.x = (p.fallBox.minX + p.fallBox.maxX) / 2; p.z = (p.fallBox.minZ + p.fallBox.maxZ) / 2; p.baseY = 0;
+        f.done = true;
+      }
+    }
+    this.falling = this.falling.filter((f) => !f.done);
+  }
+
   // ------------------------------------------------------------ Animation
   update(dt, forklift) {
     this.time += dt;
+    this.updateFalling(dt);
     const pulse = 0.18 + 0.12 * Math.sin(this.time * 4);
     for (const m of this.pulsers) m.opacity = pulse;
     for (const c of this.cones) {

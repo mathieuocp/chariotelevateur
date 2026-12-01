@@ -121,8 +121,6 @@ export const DEMOS = [
               if (ctx.fl.tipping && !ctx.state.ejected) {
                 ctx.state.ejected = true;
                 ejectDriver(ctx);
-                const p = ctx.fl.detachFall();
-                if (p) fallingLoad(ctx, p, ctx.fl.h + (ctx.fl.tipSide > 0 ? -Math.PI / 2 : Math.PI / 2), 1.2);
                 ctx.sfx && ctx.sfx.thud(1);
               }
             } },
@@ -236,7 +234,7 @@ export const DEMOS = [
           base(ctx, { x: -24, z: -14.5, h: Math.PI / 2 });
           const p = ctx.world.addPallet({ id: 'D3', x: 0, z: 0, mass: 600, loadH: 1.1 });
           ctx.fl.attach(p, 2.6);
-          ctx.fl.tilt = -2 * deg;
+          ctx.fl.tilt = -4 * deg;
           ctx.state.p = p;
         },
         cam: { mode: 'fixed', pos: [-15, 4, -7.5], look: [-19.5, 1.2, -14.5] },
@@ -244,8 +242,7 @@ export const DEMOS = [
         segments: [
           { d: 4, intro: true, in: {}, cap: 'Situation : charge de 600 kg levée à 2,6 m, mât incliné vers l\'avant (charge non retenue par le dosseret).', cam: { mode: 'orbit', r: 8, h: 3.8 } },
           { d: 3.0, in: { throttle: 1 }, cap: 'Le cariste roule vite avec la charge haute…' },
-          { d: 2.5, slow: 0.3, in: { brake: 1 }, cap: 'Freinage brusque : la charge glisse et tombe devant le chariot.',
-            at(ctx) { const p = ctx.fl.detachFall(); fallingLoad(ctx, p, ctx.fl.h); } },
+          { d: 3.2, slow: 0.35, in: { brake: 1 }, cap: 'Freinage brusque : l\'inertie dépasse le frottement, la charge glisse sur les fourches et tombe.' },
         ],
       },
       {
@@ -289,8 +286,7 @@ export const DEMOS = [
         segments: [
           { d: 4, intro: true, in: {}, cap: 'Situation : palette de 2900 kg sur les fourches ; capacité du chariot : 2000 kg.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
           { d: 2.0, in: {}, cap: 'Palette de 2900 kg ; capacité du chariot : 2000 kg.' },
-          { d: 4.0, in: { lift: 1 }, cap: 'Le cariste lève quand même…', slowIf: (ctx) => ctx.fl.forkY > 0.4,
-            every(ctx) { if (ctx.fl.forkY > 0.6 && !ctx.fl.tipping) { ctx.fl.startPitch(); ctx.sfx && ctx.sfx.thud(0.6); } } },
+          { d: 4.0, in: { lift: 1 }, cap: 'Le cariste lève quand même : le moment de la charge dépasse celui du contrepoids…', slowIf: (ctx) => ctx.fl.pitch > 0.01 },
           { d: 2.5, slow: 0.35, in: {}, cap: 'Les roues arrière décollent : le chariot bascule vers l\'avant.' },
         ],
       },

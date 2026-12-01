@@ -106,6 +106,14 @@ export const THEORY = [
     'La stabilité diminue avec : la hauteur de la charge, la vitesse en virage, l\'inclinaison avant du mât, une charge excentrée ou trop lourde, un sol inégal ou en pente.',
     'Direction par les roues arrière : l\'arrière du chariot balaie large en virage. Attention aux piétons et aux montants.',
   ] },
+  { t: 'Physique de la stabilité (ce que calcule le simulateur)', p: [
+    'Centre de gravité combiné : moyenne des positions du chariot et de la charge, pondérée par leurs masses. Lever la charge le fait monter ; une charge lourde l\'avance vers l\'essieu avant.',
+    'Renversement latéral : en virage, l\'accélération centrifuge vaut v² ÷ R (vitesse au carré divisée par le rayon). Les roues décollent quand elle dépasse g × d ÷ h, où d est la distance du centre de gravité au côté du triangle de stabilité et h sa hauteur. Doubler la vitesse multiplie l\'accélération par 4.',
+    'Point de non-retour : une fois le chariot incliné d\'un angle dont la tangente vaut d ÷ h, la gravité ne le ramène plus : il tombe, de plus en plus vite (inertie de rotation).',
+    'Basculement vers l\'avant : il survient quand le moment de la charge (masse × distance devant l\'essieu avant), augmenté de l\'effet du freinage (masse × décélération × hauteur), dépasse le moment du contrepoids.',
+    'Glissement de la charge : la palette tient sur les fourches par frottement (environ 0,3 × g). Si le freinage dépasse cette valeur, la charge glisse vers l\'avant ; incliner le mât vers l\'arrière augmente la retenue.',
+    'Charge qui tombe : elle conserve la vitesse et la rotation qu\'elle avait au moment de quitter les fourches, puis rebondit et glisse au sol avant de s\'immobiliser.',
+  ] },
   { t: 'Circulation', p: [
     'Charge basse (≈ 10–15 cm) et inclinée vers l\'arrière en déplacement.',
     'Respect des limites de vitesse de l\'établissement (dans ce simulateur : 8 km/h).',

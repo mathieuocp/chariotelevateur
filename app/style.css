@@ -197,6 +197,12 @@ code { background: #263241; padding: 0 5px; border-radius: 4px; font-size: 13px;
 .pup-table tr.assigning td { background: rgba(245,184,0,.15); }
 .pup-val { font-variant-numeric: tabular-nums; width: 60px; }
 
+/* ---------------- Calculateur de stabilité ---------------- */
+.calc { margin-top: 22px; padding: 14px 16px; background: #15202b; border: 1px solid #2c4a66; border-radius: 10px; }
+.calc h3 { margin-top: 0 !important; }
+.calc-in { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 8px 0 12px; }
+.calc-in label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+
 /* ---------------- Tactile ---------------- */
 #touch { display: none; }
 body.touch #touch { display: block; }
