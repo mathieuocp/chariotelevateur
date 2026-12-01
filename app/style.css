@@ -391,7 +391,7 @@ h3 { margin: 6px 0; }
 .rep-why { color: var(--muted); font-size: 12px; }
 
 @media (max-width: 900px) {
-  #hud-steps { width: calc(100% - 24px); top: 100px; min-width: 0; }
+  #hud-steps { width: calc(100% - 24px); top: 178px; min-width: 0; }
   #hud-tl { width: auto; } #hud-tl .plate { display: none; }
   #ctrl-card { top: 165px; }
   .help-grid { grid-template-columns: 1fr; }
@@ -558,7 +558,7 @@ body.with-nav #hud { left: calc(var(--nav-w) * var(--ui-scale)); }
 
 /* Démonstrations : la légende occupe l'espace libre à droite du tableau de bord (et de la jauge des fourches) */
 body.demo #demo-cap { left: 316px; right: 12px; transform: none; width: auto; max-width: 900px; }
-@media (max-width: 900px) { body.demo #demo-cap { left: 12px; } }
+@media (max-width: 800px) { body.demo #demo-cap { left: 12px; } }
 
 /* ---------------- Démonstrations : bandeau de phase, voyant de ralenti, bouton de voix ---------------- */
 #demo-phase { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 10px 26px; border-radius: 12px;
@@ -576,3 +576,24 @@ body.demo #demo-cap { left: 316px; right: 12px; transform: none; width: auto; ma
 @keyframes sm-blink { to { opacity: .3; } }
 #narr-btn.off { opacity: .6; text-decoration: line-through; }
 @media (max-width: 900px) { #demo-phase { font-size: 18px; padding: 8px 14px; } #demo-slowmo { top: 70px; } }
+
+/* ---------------- Tiroirs (panneaux repliables) ---------------- */
+.drawer-btn { margin-left: 6px; min-height: 0 !important; padding: 0 7px; font-size: 13px; line-height: 20px; border-radius: 6px; background: var(--surface-2); pointer-events: auto; }
+.panel.collapsed > :not(.ptitle) { display: none !important; }
+.panel.collapsed > .ptitle { margin-bottom: -4px; border-bottom: 0; padding-bottom: 0; }
+.panel.collapsed { width: auto !important; min-width: 150px; height: auto !important; }
+
+/* ---------------- Tablette / petit écran ---------------- */
+/* démonstrations : pas de commandes tactiles ; tableau de bord à gauche ; légende sur deux lignes si besoin */
+body.demo #touch { display: none !important; }
+body.demo.touch #hud-bl { left: 12px; }
+#demo-cap { flex-wrap: wrap; }
+#demo-text { flex: 1 1 240px; min-width: 200px; }
+body.compact #demo-cap { font-size: 16px; }
+body.compact #demo-phase { font-size: 20px; padding: 8px 18px; }
+body.compact #demo-slowmo .sm-arrows { font-size: 26px; }
+body.compact #demo-slowmo b { font-size: 16px; }
+/* conduite tactile : notifications à droite, sous le panneau Évaluation */
+body.touch #toasts { left: auto; right: 12px; width: 300px; }
+/* vue 3D : l'aide du bas est inutile au toucher */
+body.touch #xp-help { display: none; }

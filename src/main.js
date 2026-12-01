@@ -71,6 +71,7 @@ class App {
     this.bindUI();
     this.applyTouch();
     this.applyLook();
+    this.initDrawers();
     window.addEventListener('resize', () => { if (this.settings.scale === 'auto') this.applyLook(); });
     this.buildMenu();
     this.clock = new THREE.Clock();
@@ -622,13 +623,47 @@ class App {
     requestAnimationFrame(() => this.fitControls());
   }
 
+  // Tiroirs : chaque panneau de conduite se replie à son titre (bouton ▾ / ▸), choix mémorisé.
+  // Sur tablette et petit écran, l'état du chariot et le plan démarrent repliés.
+  initDrawers() {
+    const ids = ['hud-tl', 'hud-tr', 'hud-bl', 'map-panel'];
+    const compact = document.body.classList.contains('compact');
+    const saved = store.get('drawers', null) || (compact ? { 'hud-tl': true, 'map-panel': true } : {});
+    for (const id of ids) {
+      const panel = $('#' + id), title = panel && panel.querySelector('.ptitle');
+      if (!title) continue;
+      const btn = document.createElement('button');
+      btn.className = 'drawer-btn';
+      btn.title = 'Replier / déplier ce panneau';
+      const sync = () => { const c = panel.classList.contains('collapsed'); btn.textContent = c ? '▸' : '▾'; btn.setAttribute('aria-expanded', String(!c)); };
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        panel.classList.toggle('collapsed');
+        const st = store.get('drawers', {}) || {};
+        st[id] = panel.classList.contains('collapsed');
+        store.set('drawers', st);
+        sync();
+      });
+      title.appendChild(btn);
+      panel.classList.toggle('collapsed', !!saved[id]);
+      sync();
+    }
+  }
+
   // Notifications : juste sous le panneau Évaluation (en haut à droite), quelle que soit sa hauteur
   placeToasts() {
     const t = $('#toasts'), tr = $('#hud-tr');
     if (!t || !tr || tr.offsetParent === null) return;
     const z = parseFloat(getComputedStyle(t).zoom) || 1;
     const hud = $('#hud').getBoundingClientRect();
-    t.style.top = `${(tr.getBoundingClientRect().bottom - hud.top + 10) / z}px`;
+    // sous le panneau Évaluation, et sous la consigne d'étape si elle est dans la même colonne (écran étroit)
+    let bottom = tr.getBoundingClientRect().bottom;
+    const st = $('#hud-steps');
+    if (st && st.offsetParent !== null) {
+      const r = st.getBoundingClientRect(), tl = tr.getBoundingClientRect();
+      if (r.right > tl.left - 310) bottom = Math.max(bottom, r.bottom);
+    }
+    t.style.top = `${(bottom - hud.top + 10) / z}px`;
   }
 
   fitControls() {
@@ -1423,7 +1458,9 @@ class App {
   applyLook() {
     document.body.classList.add('theme-dark');
     let k = parseFloat(this.settings.scale);
-    if (!(k > 0)) k = window.innerWidth >= 2400 ? 1.5 : window.innerWidth >= 1800 ? 1.15 : 1;
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (!(k > 0)) k = window.innerWidth >= 2400 ? 1.5 : window.innerWidth >= 1800 ? 1.15 : (window.innerWidth < 1300 || coarse) ? 0.85 : 1;
+    document.body.classList.toggle('compact', window.innerWidth < 1300 || coarse);
     document.documentElement.style.setProperty('--ui-scale', k);
     document.body.classList.toggle('big-ui', k > 1.01);
   }

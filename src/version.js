@@ -1,2 +1,2 @@
 // Numéro de version affiché dans l'application (garder synchronisé avec package.json)
-export const VERSION = '1.25.0';
+export const VERSION = '1.26.0';
