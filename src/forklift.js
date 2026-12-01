@@ -167,7 +167,8 @@ export class Forklift {
     body.add(T('chassis', decal(decalFonce, 0.6, -0.562, 0.86, -0.9, -Math.PI / 2)));
     body.add(T('contrepoids', bx(1.16, 0.62, 0.6, dark, 0, 0.84, -1.85)));
     body.add(T('contrepoids', bx(0.56, 0.36, 0.28, dark, 0, 0.35, -2.01)));
-    body.add(T('capot', bx(0.95, 0.28, 0.72, yellow, 0, 1.24, -1.39)));
+    // capot derrière le siège (de z −1,75 à −1,30) : le dossier du siège s'appuie devant, sans le traverser
+    body.add(T('capot', bx(0.95, 0.28, 0.45, yellow, 0, 1.24, -1.525)));
     // grille d'aération du capot
     for (let i = 0; i < 5; i++) body.add(T('capot', bx(0.6, 0.012, 0.03, dark, 0, 1.383, -1.6 + i * 0.07)));
     body.add(T('chassis', bx(1.14, 0.1, 0.5, black, 0, 0.3, 0.05)));
