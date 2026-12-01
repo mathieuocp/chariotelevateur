@@ -570,6 +570,7 @@ body.demo #demo-cap { left: 316px; right: 12px; transform: none; width: auto; ma
 #demo-phase { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 10px 26px; border-radius: 12px;
   font-size: 26px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; color: #fff; box-shadow: 0 8px 28px rgba(0,0,0,.45);
   white-space: nowrap; text-align: center; line-height: 1.15; }
+#demo-phase .dp-title { display: block; margin-bottom: 4px; font-size: 16px; font-weight: 800; text-transform: none; letter-spacing: .01em; opacity: .95; }
 #demo-phase small { display: block; font-size: 13px; font-weight: 700; letter-spacing: .08em; opacity: .85; }
 #demo-phase.bad { background: rgba(192, 40, 30, .94); border: 3px solid #ff8a80; }
 #demo-phase.good { background: rgba(26, 128, 64, .94); border: 3px solid #8ff0b0; }
@@ -581,7 +582,7 @@ body.demo #demo-cap { left: 316px; right: 12px; transform: none; width: auto; ma
 #demo-slowmo span { font-size: 15px; color: #f5b800; font-weight: 800; }
 @keyframes sm-blink { to { opacity: .3; } }
 #narr-btn.off { opacity: .6; text-decoration: line-through; }
-@media (max-width: 900px) { #demo-phase { font-size: 18px; padding: 8px 14px; } #demo-slowmo { top: 70px; } }
+@media (max-width: 900px) { #demo-phase { font-size: 18px; padding: 8px 14px; } #demo-phase .dp-title { font-size: 13px; } #demo-slowmo { top: 70px; } }
 
 /* ---------------- Tiroirs (panneaux repliables) ---------------- */
 .drawer-btn { margin-left: 6px; min-height: 0 !important; padding: 0 7px; font-size: 13px; line-height: 20px; border-radius: 6px; background: var(--surface-2); pointer-events: auto; }

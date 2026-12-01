@@ -53,6 +53,7 @@ class App {
     this.sfx.setMuted(!this.settings.sound);
     this.narrator = new Narrator();
     this.narrator.setEnabled(this.settings.narration);
+    this.narrator.piper.onstate = () => this.syncVoiceInfo();
     this.input = new Input();
     this.input.vehicle = () => this.fl;
     this.safety = new Safety(this.world, this.fl, (t, lvl, why) => this.toast(t, lvl, why));
@@ -781,6 +782,10 @@ class App {
       this.demoRuns.push({ i, replay: false });
       if (ph.kind === 'bad') this.demoRuns.push({ i, replay: true });
     });
+    // voix : charge la voix neuronale au besoin et prépare d'avance l'audio de toutes les phrases
+    this.narrator.prepare(['Mauvaise pratique.', 'Bonne pratique.', 'Reprise au ralenti.',
+      'Revoyons la scène AU RALENTI, sous un autre angle, pour bien observer l\'erreur…', 'Voyons maintenant la BONNE PRATIQUE…', 'Fin de la démonstration.',
+      ...demo.phases.flatMap((ph) => ph.segments.map((sg) => sg.cap).filter(Boolean))]);
     this.runIdx = 0;
     this.startRun(0);
   }
@@ -821,7 +826,9 @@ class App {
     this.segIdx = 0; this.segT = 0;
     const banner = $('#demo-phase');
     banner.className = ph.kind + (replay ? ' replay' : '');
-    banner.innerHTML = replay ? '🔁 Reprise au ralenti <small>mauvaise pratique</small>' : ph.kind === 'bad' ? '✖ Mauvaise pratique' : '✔ Bonne pratique';
+    // le titre de la démonstration reste affiché au-dessus de la phase : on sait toujours ce qu'on regarde
+    banner.innerHTML = `<span class="dp-title">${this.demo.icon} ${esc(this.demo.title)}</span>`
+      + (replay ? '🔁 Reprise au ralenti <small>mauvaise pratique</small>' : ph.kind === 'bad' ? '✖ Mauvaise pratique' : '✔ Bonne pratique');
     banner.classList.remove('hidden');
     this.narrator.say(replay ? 'Reprise au ralenti.' : ph.kind === 'bad' ? 'Mauvaise pratique.' : 'Bonne pratique.', true);
     this.enterSeg();
@@ -1235,6 +1242,20 @@ class App {
     if (on && this.mode === 'demo') this.narrator.say($('#demo-text').textContent, true);
   }
 
+  // Réglages : quelle voix sera utilisée
+  syncVoiceInfo() {
+    const el = $('#voice-info');
+    if (!el) return;
+    const n = this.narrator, st = n.piper.state;
+    const name = n.voice ? n.voice.name.replace(/^Microsoft\s+/, '').replace(/\s*-\s*.*$/, '') : '';
+    el.textContent = !this.settings.narration ? ''
+      : n.engine === 'navigateur' ? `Voix naturelle du navigateur : ${name} (Internet requis), vitesse 1,1.`
+        : st === 'ready' ? 'Voix neuronale Piper (gratuite, téléchargée une fois), vitesse 1,1.'
+          : st === 'loading' ? 'Téléchargement de la voix neuronale (~60 Mo, une seule fois)… voix de base en attendant.'
+            : st === 'failed' ? 'Sans Internet : voix de base de l\'ordinateur. Astuce : Microsoft Edge offre des voix naturelles (Sylvie, Jean…).'
+              : 'Voix choisie au lancement d\'une démonstration : voix naturelle du navigateur ou voix neuronale téléchargée (Internet), sinon voix de base.';
+  }
+
   toggleMapMode() {
     this.mapMode = this.mapMode === 'heading' ? 'north' : 'heading';
     store.set('mapView', this.mapMode);
@@ -1436,6 +1457,7 @@ class App {
 
   syncSettingsUI() {
     $('#opt-narration').checked = this.settings.narration;
+    this.syncVoiceInfo();
     const nb = $('#narr-btn');
     if (nb) { nb.textContent = this.settings.narration ? '🗣️ Voix' : '🔇 Voix'; nb.classList.toggle('off', !this.settings.narration); }
     if ($('#map-mode')) $('#map-mode').textContent = this.mapMode === 'heading' ? 'Chariot en haut' : 'Nord en haut';

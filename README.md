@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.27.1**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.28.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Contenu
 
@@ -167,6 +167,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.28.0** : narration plus naturelle et gratuite, vitesse 1,1 par défaut : voix naturelle du navigateur quand il en offre (Microsoft Edge : Sylvie, Jean, Antoine… ; Chrome : Google français), sinon voix neuronale libre Piper (« siwis », ~60 Mo téléchargés une fois depuis Hugging Face, exécutée dans le navigateur, mise en cache), sinon, sans Internet, voix de base de l'ordinateur ; état de la voix affiché dans Réglages. Démonstrations : titre de la démonstration affiché en permanence dans le bandeau du haut.
 - **1.27.1** : démonstrations : retrait du badge de phase dans la légende du bas (déjà indiqué par le bandeau du haut).
 - **1.27.0** : section Sécurité centrée sur les dangers : encadré « Danger » en tête de chaque rubrique et légende qui explique chaque illustration ; rubrique « Physique de la stabilité » réécrite en notions simples (« Centre de gravité et renversement ») ; explication du tableau des règles surveillées ; calculateur de stabilité présenté comme outil facultatif, avec mode d'emploi, deux résultats clés et détail du calcul replié ; remorque du quai aux proportions réalistes (essieux près de l'arrière, cale du côté opposé au quai).
 - **1.26.0** : tablette (iPad) et petits écrans : interface réduite automatiquement (taille 0,85 sous 1 300 px ou sur écran tactile) ; panneaux de conduite repliables en tiroirs (bouton ▾ / ▸, choix mémorisé ; état du chariot et plan repliés au départ sur tablette) ; démonstrations sans commandes tactiles, légende sur deux lignes ; notifications sous le panneau Évaluation ; à la verticale, consigne d'étape sous les panneaux du haut ; test d'interface étendu à 3 iPad (tactile, horizontal et vertical).
