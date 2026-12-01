@@ -7,6 +7,13 @@ import { ZONES, START_POSE, bayInfo, DOCK, RAMP, PLATFORM } from './world.js';
 
 const deg = Math.PI / 180;
 
+// Destination de l'étape, affichée sur le plan de l'entrepôt : { x, z, label }
+const center = (r) => ({ x: (r.minX + r.maxX) / 2, z: (r.minZ + r.maxZ) / 2 });
+const toPallet = (key) => ({ data }) => { const p = data[key]; return p && !p.carried ? { x: p.x, z: p.z, label: p.id } : null; };
+const toZone = (key, label) => ({ data }) => data[key] ? { ...center(data[key]), label } : null;
+const toBay = (key, label) => ({ data }) => data[key] ? { x: data[key].x, z: data[key].z, label } : null;
+const toPoint = (x, z, label) => () => ({ x, z, label });
+
 const START_STEPS = [
   { text: 'Attachez votre ceinture de sécurité (B)', check: ({ fl }) => fl.belt },
   { text: 'Démarrez le moteur (E)', check: ({ fl }) => fl.engineOn },
@@ -15,7 +22,7 @@ const START_STEPS = [
 ];
 
 const PARK_STEPS = [
-  { text: 'Retournez au stationnement « P »', check: ({ world, fl }) => { const r = fl.refPoint; return world.inRect(ZONES.parking, r.x, r.z) && Math.abs(fl.v) < 0.1; } },
+  { text: 'Retournez au stationnement « P »', dest: () => ({ ...center(ZONES.parking), label: 'P' }), check: ({ world, fl }) => { const r = fl.refPoint; return world.inRect(ZONES.parking, r.x, r.z) && Math.abs(fl.v) < 0.1; } },
   { text: 'Fourches au sol et mât incliné vers l\'avant (G)', check: ({ fl }) => fl.forkY < 0.02 && fl.tilt < -1 * deg && !fl.carried },
   { text: 'Serrez le frein de stationnement (P)', check: ({ fl }) => fl.parkBrake },
   { text: 'Arrêtez le moteur (E)', check: ({ fl }) => !fl.engineOn && fl.parkBrake },
@@ -24,6 +31,7 @@ const PARK_STEPS = [
 function checkpoints(points, opts = {}) {
   return points.map((p, i) => ({
     text: opts.text ? opts.text(i, points.length) : `Passez par le point ${i + 1} / ${points.length}`,
+    dest: ({ data }) => { const cp = data.cps[data.cpOffset + i]; return cp ? { x: cp.x, z: cp.z, label: String(cp.n ?? i + 1) } : null; },
     onStart: ({ data, world }) => {
       data.cps.forEach((c, j) => world.setCheckpointState(c, j < data.cpOffset + i ? 'done' : j === data.cpOffset + i ? 'active' : 'idle'));
     },
@@ -105,10 +113,10 @@ export const EXERCISES = [
     steps() {
       return [
         ...START_STEPS,
-        { text: 'Engagez les fourches à fond sous la palette P1', check: ({ fl, data }) => fl.engaged.has(data.p1) && fl.insertion(fl, data.p1) > 0.9 },
+        { text: 'Engagez les fourches à fond sous la palette P1', dest: toPallet('p1'), check: ({ fl, data }) => fl.engaged.has(data.p1) && fl.insertion(fl, data.p1) > 0.9 },
         { text: 'Levez P1 de 10 à 15 cm (R)', check: ({ fl, data }) => fl.carried === data.p1 && data.p1.baseY > 0.06 },
         { text: 'Inclinez le mât vers l\'arrière (T)', check: ({ fl }) => fl.carried && fl.tilt > 2 * deg },
-        { text: 'Transportez P1 et déposez-la dans la zone verte', check: ({ data }) => palletIn(data.p1, data.zone) && data.p1.baseY < 0.01 },
+        { text: 'Transportez P1 et déposez-la dans la zone verte', dest: toZone('zone', 'Dépôt'), check: ({ data }) => palletIn(data.p1, data.zone) && data.p1.baseY < 0.01 },
         { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.p1) },
         ...PARK_STEPS,
       ];
@@ -129,9 +137,9 @@ export const EXERCISES = [
     steps() {
       return [
         ...START_STEPS,
-        { text: 'Prenez la palette P2', check: ({ fl, data }) => fl.carried === data.p2 },
-        { text: 'Rendez-vous devant l\'emplacement A3 (allée entre les palettiers)', check: ({ fl, data }) => Math.abs(fl.x - data.bay.x) < 1.2 && fl.z > 2.5 && fl.z < 7.0 },
-        { text: 'Déposez P2 sur les lisses de l\'emplacement A3 niveau 2', check: ({ data }) => palletInBay(data.p2, data.bay) },
+        { text: 'Prenez la palette P2', dest: toPallet('p2'), check: ({ fl, data }) => fl.carried === data.p2 },
+        { text: 'Rendez-vous devant l\'emplacement A3 (allée entre les palettiers)', dest: ({ data }) => ({ x: data.bay.x, z: 4.7, label: 'A3' }), check: ({ fl, data }) => Math.abs(fl.x - data.bay.x) < 1.2 && fl.z > 2.5 && fl.z < 7.0 },
+        { text: 'Déposez P2 sur les lisses de l\'emplacement A3 niveau 2', dest: toBay('bay', 'A3'), check: ({ data }) => palletInBay(data.p2, data.bay) },
         { text: 'Reculez, puis redescendez les fourches près du sol', check: ({ fl, data }) => forksClear(fl, data.p2) && fl.forkY < 0.3 },
         ...PARK_STEPS,
       ];
@@ -156,9 +164,9 @@ export const EXERCISES = [
     steps() {
       return [
         ...START_STEPS,
-        { text: 'Retirez P3 du palettier (emplacement B4, niveau 2)', check: ({ fl, data }) => fl.carried === data.p3 },
+        { text: 'Retirez P3 du palettier (emplacement B4, niveau 2)', dest: toBay('bayB', 'B4'), check: ({ fl, data }) => fl.carried === data.p3 },
         { text: 'Reculez et redescendez la charge à 10–15 cm', check: ({ fl, data }) => fl.carried === data.p3 && data.p3.baseY < 0.3 && fl.z > 1.5 + 1.2 },
-        { text: 'Déposez P3 sur le plateau du camion', check: ({ data }) => palletIn(data.p3, data.zone) && Math.abs(data.p3.baseY - 1.3) < 0.03 },
+        { text: 'Déposez P3 sur le plateau du camion', dest: toPoint(19.25, -11, 'Camion'), check: ({ data }) => palletIn(data.p3, data.zone) && Math.abs(data.p3.baseY - 1.3) < 0.03 },
         { text: 'Reculez et redescendez les fourches', check: ({ fl, data }) => forksClear(fl, data.p3) && fl.forkY < 0.3 },
         ...PARK_STEPS,
       ];
@@ -180,8 +188,8 @@ export const EXERCISES = [
     steps() {
       return [
         ...START_STEPS,
-        { text: 'Choisissez la palette admissible à 3,0 m et prenez-la', check: ({ fl, data }) => { if (fl.carried === data.pa) data.hint = 'PA : 1700 kg > 1200 kg au-delà de 3,0 m. Reposez-la et prenez l\'autre.'; return fl.carried === data.pb; } },
-        { text: 'Rangez-la à l\'emplacement A2, niveau 3 (3,0 m)', check: ({ data }) => palletInBay(data.pb, data.bay) },
+        { text: 'Choisissez la palette admissible à 3,0 m et prenez-la', dest: ({ data }) => ({ x: (data.pa.x + data.pb.x) / 2, z: data.pa.z, label: 'PA / PB' }), check: ({ fl, data }) => { if (fl.carried === data.pa) data.hint = 'PA : 1700 kg > 1200 kg au-delà de 3,0 m. Reposez-la et prenez l\'autre.'; return fl.carried === data.pb; } },
+        { text: 'Rangez-la à l\'emplacement A2, niveau 3 (3,0 m)', dest: toBay('bay', 'A2'), check: ({ data }) => palletInBay(data.pb, data.bay) },
         { text: 'Reculez, puis redescendez les fourches près du sol', check: ({ fl, data }) => forksClear(fl, data.pb) && fl.forkY < 0.3 },
         ...PARK_STEPS,
       ];
@@ -209,11 +217,11 @@ export const EXERCISES = [
       const P = DOCK.panel;
       return [
         ...START_STEPS,
-        { text: 'Approchez du quai 1 et arrêtez-vous près du poste de commande (zone hachurée)', check: ({ fl }) => Math.hypot(fl.x - 21.5, fl.z + 16.5) < 3.5 && Math.abs(fl.v) < 0.1 },
+        { text: 'Approchez du quai 1 et arrêtez-vous près du poste de commande (zone hachurée)', dest: toPoint(21.5, -16.5, 'Quai 1'), check: ({ fl }) => Math.hypot(fl.x - 21.5, fl.z + 16.5) < 3.5 && Math.abs(fl.v) < 0.1 },
         { text: 'Immobilisez la remorque : retenue de remorque (Q) — attendez le voyant VERT', check: ({ world }) => world.dock.locked },
         { text: 'Déployez le niveleur de quai (N) et attendez qu\'il repose sur la remorque', check: ({ world }) => world.dock.leveler > 0.95 },
-        { text: 'Chargez la palette Q1 au fond de la remorque (zone verte « FOND »)', onStart: ({ data }) => { data.zone = data.z1; }, check: ({ data }) => palletIn(data.q1, data.z1) && data.q1.baseY < 0.02 },
-        { text: 'Chargez la palette Q2 devant Q1 (zone « Q2 »)', onStart: ({ data }) => { data.zone = data.z2; }, check: ({ data }) => palletIn(data.q2, data.z2) && data.q2.baseY < 0.02 },
+        { text: 'Chargez la palette Q1 au fond de la remorque (zone verte « FOND »)', dest: ({ data, fl }) => (fl.carried === data.q1 ? { ...center(data.z1), label: 'FOND' } : toPallet('q1')({ data })), onStart: ({ data }) => { data.zone = data.z1; }, check: ({ data }) => palletIn(data.q1, data.z1) && data.q1.baseY < 0.02 },
+        { text: 'Chargez la palette Q2 devant Q1 (zone « Q2 »)', dest: ({ data, fl }) => (fl.carried === data.q2 ? { ...center(data.z2), label: 'Q2' } : toPallet('q2')({ data })), onStart: ({ data }) => { data.zone = data.z2; }, check: ({ data }) => palletIn(data.q2, data.z2) && data.q2.baseY < 0.02 },
         { text: 'Ressortez de la remorque, fourches basses', check: ({ fl }) => fl.z > -18.3 && !fl.carried && fl.forkY < 0.3 },
         { text: 'Relevez le niveleur (N), puis libérez la remorque (Q)', check: ({ world }) => world.dock.levTarget === 0 && world.dock.leveler < 0.05 && !world.dock.locked },
         ...PARK_STEPS,
@@ -241,12 +249,12 @@ export const EXERCISES = [
     steps() {
       return [
         ...START_STEPS,
-        { text: 'Prenez la palette R1 (à l\'ouest de la rampe)', check: ({ fl, data }) => fl.carried === data.r1 },
-        { text: 'Montez la rampe en MARCHE AVANT, charge en amont, en ligne droite', onStart: ({ data }) => { data.zone = data.zp; }, check: ({ fl, data }) => fl.carried === data.r1 && fl.y > PLATFORM.h - 0.02 },
-        { text: 'Déposez R1 dans la zone verte de la plateforme', check: ({ data }) => palletIn(data.r1, data.zp) && Math.abs(data.r1.baseY - PLATFORM.h) < 0.03 },
-        { text: 'Prenez la palette R2 sur la plateforme (fourches vers l\'est)', check: ({ fl, data }) => fl.carried === data.r2 },
-        { text: 'Descendez la rampe en MARCHE ARRIÈRE (charge en amont)', onStart: ({ data }) => { data.zone = data.zf; }, check: ({ fl, data }) => fl.carried === data.r2 && fl.x < RAMP.x0 - 0.5 && fl.y < 0.02 },
-        { text: 'Déposez R2 dans la zone verte au bas de la rampe', check: ({ data }) => palletIn(data.r2, data.zf) && data.r2.baseY < 0.02 },
+        { text: 'Prenez la palette R1 (à l\'ouest de la rampe)', dest: toPallet('r1'), check: ({ fl, data }) => fl.carried === data.r1 },
+        { text: 'Montez la rampe en MARCHE AVANT, charge en amont, en ligne droite', dest: toZone('zp', 'Plateforme'), onStart: ({ data }) => { data.zone = data.zp; }, check: ({ fl, data }) => fl.carried === data.r1 && fl.y > PLATFORM.h - 0.02 },
+        { text: 'Déposez R1 dans la zone verte de la plateforme', dest: toZone('zp', 'Plateforme'), check: ({ data }) => palletIn(data.r1, data.zp) && Math.abs(data.r1.baseY - PLATFORM.h) < 0.03 },
+        { text: 'Prenez la palette R2 sur la plateforme (fourches vers l\'est)', dest: toPallet('r2'), check: ({ fl, data }) => fl.carried === data.r2 },
+        { text: 'Descendez la rampe en MARCHE ARRIÈRE (charge en amont)', dest: toZone('zf', 'Dépôt'), onStart: ({ data }) => { data.zone = data.zf; }, check: ({ fl, data }) => fl.carried === data.r2 && fl.x < RAMP.x0 - 0.5 && fl.y < 0.02 },
+        { text: 'Déposez R2 dans la zone verte au bas de la rampe', dest: toZone('zf', 'Dépôt'), check: ({ data }) => palletIn(data.r2, data.zf) && data.r2.baseY < 0.02 },
         { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.r2) },
         ...PARK_STEPS,
       ];
@@ -272,11 +280,11 @@ export const EXERCISES = [
     steps() {
       return [
         ...START_STEPS,
-        { text: 'Prenez la charge longue LG au centre, bien engagée', check: ({ fl, data }) => fl.carried === data.lg },
-        { text: 'Passez la porte de cônes avec LG sans la toucher, puis déposez-la dans la zone « LG »', onStart: ({ data }) => { data.zone = data.zl; }, check: ({ data }) => palletIn(data.lg, data.zl) && data.lg.baseY < 0.02 },
+        { text: 'Prenez la charge longue LG au centre, bien engagée', dest: toPallet('lg'), check: ({ fl, data }) => fl.carried === data.lg },
+        { text: 'Passez la porte de cônes avec LG sans la toucher, puis déposez-la dans la zone « LG »', dest: toZone('zl', 'LG'), onStart: ({ data }) => { data.zone = data.zl; }, check: ({ data }) => palletIn(data.lg, data.zl) && data.lg.baseY < 0.02 },
         { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.lg) },
-        { text: 'Prenez la charge instable IN, mât incliné vers l\'arrière', check: ({ fl, data }) => fl.carried === data.inst },
-        { text: 'Transportez IN tout en douceur et déposez-la dans la zone « IN »', onStart: ({ data }) => { data.zone = data.zi; }, check: ({ data }) => palletIn(data.inst, data.zi) && data.inst.baseY < 0.02 },
+        { text: 'Prenez la charge instable IN, mât incliné vers l\'arrière', dest: toPallet('inst'), check: ({ fl, data }) => fl.carried === data.inst },
+        { text: 'Transportez IN tout en douceur et déposez-la dans la zone « IN »', dest: toZone('zi', 'IN'), onStart: ({ data }) => { data.zone = data.zi; }, check: ({ data }) => palletIn(data.inst, data.zi) && data.inst.baseY < 0.02 },
         { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.inst) },
         ...PARK_STEPS,
       ];

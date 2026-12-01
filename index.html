@@ -73,12 +73,13 @@
     <canvas id="minimap" width="480" height="280"></canvas>
     <div class="legend">
       <span><i class="tri"></i>Votre chariot</span>
+      <span><i style="background:#00e5ff;border-radius:50%"></i>Prochaine étape</span>
       <span><i style="background:#ff7a00;border-radius:50%"></i>Piéton</span>
       <span><i style="background:#c49a63"></i>Palette</span>
       <span><i style="background:#1f4fa8"></i>Palettier</span>
       <span><i style="background:#2e9e4f"></i>Allée piétonne</span>
       <span><i style="background:rgba(242,194,0,.7)"></i>Zone klaxon</span>
-      <span><i style="background:#2ecc71;outline:1px solid #fff"></i>Destination</span>
+      <span><i style="background:#2ecc71;outline:1px solid #fff"></i>Zone de dépôt</span>
       <span><i style="background:#f1c40f;border-radius:50%"></i>Point à atteindre</span>
     </div>
   </div>
@@ -121,130 +122,61 @@
 
 <!-- ===================== MENU ===================== -->
 <div id="menu" class="screen">
-  <div class="menu-card">
-    <div class="logos" aria-label="Partenaires">
-      <img class="logo-pavillon" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle">
-      <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.png" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup — Québec"></span>
-    </div>
-    <header>
-      <div>
-        <h1>🚜 Simulateur de chariot élévateur <span class="version app-version" title="Numéro de version"></span></h1>
-        <p class="sub">Formation professionnelle — cariste · chariot à contrepoids (propane), direction par les roues arrière</p>
+  <div class="menu-shell">
+    <aside class="menu-nav">
+      <div class="brand">
+        <img class="logo-pavillon" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle">
+        <div class="brand-title">Simulateur de chariot élévateur</div>
       </div>
-      <div class="student">
-        <label>Nom de l'élève<input id="student" type="text" placeholder="Prénom Nom" maxlength="60"></label>
-        <button id="save-badge" class="save-badge hidden" title="Exporter mon dossier de suivi"></button>
+      <nav class="tabs">
+        <button data-tab="home" class="active"><span class="ico">🏠</span>Accueil</button>
+        <button data-tab="discover"><span class="ico">🔍</span>Le chariot</button>
+        <button data-tab="theory"><span class="ico">🦺</span>Sécurité</button>
+        <button data-tab="demo"><span class="ico">⚠️</span>Dangers</button>
+        <button data-tab="ex"><span class="ico">🚜</span>Conduite</button>
+        <button data-tab="help"><span class="ico">⚙️</span>Réglages</button>
+      </nav>
+      <div class="nav-foot">
+        <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.png" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup — Québec"></span>
+        <div class="note">Version <span class="app-version"></span></div>
       </div>
-    </header>
-    <div id="menu-toast" class="menu-toast hidden"></div>
-    <div class="pad-hint">🎮 Manette détectée : croix ou stick = se déplacer · <b>A</b> = valider · <b>B</b> = retour · <b>LB</b> / <b>RB</b> = changer d'onglet</div>
-    <nav class="tabs">
-      <button data-tab="about" class="active">À propos et guide</button>
-      <button data-tab="discover">Découvrir le chariot</button>
-      <button data-tab="ex">Exercices pratiques</button>
-      <button data-tab="demo">Démonstrations de dangers</button>
-      <button data-tab="theory">Théorie et quiz</button>
-      <button data-tab="hist">Mes résultats et suivi</button>
-      <button data-tab="help">Commandes et réglages</button>
-    </nav>
-    <section id="tab-discover" class="tab"><div id="discover"></div></section>
-    <section id="tab-ex" class="tab"><div id="ex-list" class="cards"></div>
-      <h3 class="sec-title">Procédures guidées (optionnelles)</h3>
-      <p class="note">Remettez les étapes dans le bon ordre et évitez les gestes dangereux. Chaque procédure se déroule devant son poste dans l'entrepôt (coin nord-ouest).</p>
-      <div id="proc-list" class="cards"></div>
+    </aside>
+    <main class="menu-main">
+    <div class="pad-hint">🎮 Manette détectée : croix ou stick = se déplacer · <b>A</b> = valider · <b>B</b> = retour · <b>LB</b> / <b>RB</b> = changer de section</div>
+    <section id="tab-home" class="tab active">
+      <h2 class="tab-title">Bienvenue</h2>
+      <p class="lead">Présentez en classe le chariot élévateur à contrepoids : ses pièces, les règles de sécurité, les manœuvres de base et les dangers, dans un entrepôt en 3D.</p>
+      <div class="tiles">
+        <button class="tile" data-goto="discover"><span class="tile-ico">🔍</span><b>Le chariot</b><span>Les pièces en 3D et leur rôle</span></button>
+        <button class="tile" data-goto="theory"><span class="tile-ico">🦺</span><b>Sécurité</b><span>Règles, stabilité et quiz en classe</span></button>
+        <button class="tile" data-goto="demo"><span class="tile-ico">⚠️</span><b>Dangers</b><span>Accidents types et bonnes pratiques</span></button>
+        <button class="tile" data-goto="ex"><span class="tile-ico">🚜</span><b>Conduite</b><span>Parcours et manœuvres à pratiquer</span></button>
+      </div>
+      <p class="disclaimer">Outil d'apprentissage complémentaire : il ne remplace pas la formation théorique et la pratique supervisée exigées par l'article 256.3 du RSST. Contenu inspiré du RSST, de la norme CSA B335 et des publications de la CNESST, à valider avec la politique de l'établissement. Code source : github.com/mathieuocp/simulateur-chariot-elevateur</p>
     </section>
-    <section id="tab-demo" class="tab">
-      <p class="note">Démonstrations automatiques : chaque scénario montre une <b class="bad">mauvaise pratique</b> puis la <b class="good">bonne pratique</b>. Situations inspirées de types d'accidents décrits dans des rapports d'enquête de la CNESST.</p>
-      <div id="demo-list" class="cards"></div>
-    </section>
+    <section id="tab-discover" class="tab"><h2 class="tab-title">Le chariot</h2><div id="discover"></div></section>
     <section id="tab-theory" class="tab">
+      <h2 class="tab-title">Sécurité</h2>
       <div class="theory-head">
-        <button id="quiz-start" class="primary">📝 Commencer le quiz théorique</button>
+        <button id="quiz-start" class="primary big">📝 Quiz en classe (10 questions)</button>
       </div>
       <div id="theory"></div>
     </section>
-    <section id="tab-hist" class="tab">
-      <h2>Mon dossier de suivi</h2>
-      <div class="info-box">
-        <b>Comment conserver tes résultats ?</b> Le simulateur n'a pas de serveur : tes résultats restent <b>seulement dans ce navigateur, sur ce poste</b>, et peuvent disparaître (autre ordinateur, navigation privée, nettoyage).
-        <ol>
-          <li><b>À la fin de chaque séance</b>, clique sur « 💾 Exporter mon dossier ». Un fichier <code>.json</code> est téléchargé.</li>
-          <li><b>Garde ce fichier</b> (clé USB, OneDrive, Teams, courriel…). Ne le modifie pas.</li>
-          <li><b>À la séance suivante</b>, sur n'importe quel poste, clique sur « 📂 Reprendre mon dossier » et choisis ce fichier : tes anciens résultats reviennent et tes nouveaux essais s'y ajoutent. Exporte de nouveau à la fin.</li>
-          <li><b>Remets le fichier le plus récent à ton enseignant</b> quand il le demande.</li>
-        </ol>
-      </div>
-      <div class="hist-actions">
-        <button class="primary" data-act="export-dossier">💾 Exporter mon dossier</button>
-        <button data-act="import-dossier">📂 Reprendre mon dossier (importer)</button>
-        <button data-act="progress-report">🖨 Rapport de progression</button>
-      </div>
-      <p id="trk-status"></p>
-      <div id="trk-summary"></div>
-      <details class="trk-details"><summary>Tous mes essais</summary><div id="trk-attempts"></div></details>
-      <div id="trk-others"></div>
-
-      <h2 class="cls-title">Espace enseignant : suivi de la classe</h2>
-      <div class="info-box">Demandez à chaque élève son dossier <code>.json</code> le plus récent, puis importez-les ici (plusieurs fichiers à la fois). Vous obtenez un tableau de la classe, un rapport imprimable par élève et des exports CSV pour Excel. Une mention « ⚠ modifié » signale un fichier dont le contenu a été changé à la main (vérification simple, non infaillible).</div>
-      <div class="hist-actions">
-        <button class="primary" data-act="import-class">📂 Importer des dossiers d'élèves</button>
-        <button data-act="cls-csv">⬇ Synthèse de la classe (CSV)</button>
-        <button data-act="cls-csv-detail">⬇ Tous les essais (CSV)</button>
-        <button data-act="cls-print">🖨 Rapports de toute la classe</button>
-        <button data-act="cls-clear" class="danger">Vider l'espace enseignant</button>
-      </div>
-      <div id="cls-table"></div>
-
-      <h2 class="cls-title">Ce poste</h2>
-      <div class="hist-actions">
-        <button id="hist-csv">⬇ Tous les résultats de ce poste (CSV)</button>
-        <button id="hist-clear" class="danger">Effacer les résultats de ce poste</button>
-      </div>
-      <input type="file" id="file-student" accept=".json,application/json" hidden>
-      <input type="file" id="file-class" accept=".json,application/json" multiple hidden>
+    <section id="tab-demo" class="tab">
+      <h2 class="tab-title">Dangers</h2>
+      <p class="lead">Chaque scénario montre une <b class="bad">mauvaise pratique</b>, la rejoue au ralenti, puis montre la <b class="good">bonne pratique</b>. Situations inspirées d'accidents décrits par la CNESST.</p>
+      <div id="demo-list" class="cards"></div>
     </section>
-    <section id="tab-about" class="tab active">
-      <div class="about">
-        <div class="name-box" id="name-box">
-          <div>
-            <b>✏️ Élève : inscris ton nom avant de commencer</b> si tu veux transmettre une preuve de tes résultats à ton enseignant.
-            Tape ton prénom et ton nom dans le champ « Nom de l'élève », en haut à droite. Sans nom, tu peux utiliser le simulateur, mais tes résultats ne pourront pas être exportés dans ton dossier de suivi ni remis à ton enseignant.
-            <div id="name-status" class="name-status"></div>
-          </div>
-          <button class="primary" data-act="focus-name">Inscrire mon nom</button>
-        </div>
-        <h2>À quoi sert ce simulateur ?</h2>
-        <p>C'est un outil d'apprentissage pour les cours de conduite de chariot élévateur en centre de formation professionnelle. Il permet de se familiariser avec le chariot, les règles de sécurité et les manœuvres de base <b>sans risque</b>, avant et pendant la pratique sur un vrai chariot.</p>
-        <p class="warn-box">⚠ Il ne remplace pas la formation théorique et la pratique supervisée exigées par l'article 256.3 du RSST, ni l'évaluation de l'instructeur. Contenu inspiré du RSST (art. 256 à 256.3), de la norme CSA B335 et des publications de la CNESST, à valider avec la politique de votre établissement.</p>
-        <h2>Que peut-on y faire ?</h2>
-        <ul>
-          <li><b>Découvrir le chariot</b> : nomenclature des pièces et exploration 3D, pour les débutants, et <b>activité notée « Identifier les pièces »</b> (10 questions).</li>
-          <li><b>Démonstrations de dangers</b> : 6 accidents types (dont la remorque qui part du quai), montrés au ralenti, puis la bonne pratique.</li>
-          <li><b>Théorie et quiz</b> : notions clés et quiz de 10 questions.</li>
-          <li><b>Exercices pratiques</b> : 10 exercices notés sur 100 (inspection avant utilisation, circulation, slalom, manutention, gerbage, camion, capacité ; en option : quai de chargement et remorque, pente et rampe, charges longues et instables ; pratique libre avec choix de la situation), avec rapport imprimable.</li>
-          <li><b>Procédures guidées</b> (optionnelles) : changement de la bouteille de propane, recharge de batterie, levage de personnes avec plateforme de travail, utilisation d'un accessoire ; devant les postes 3D de l'entrepôt.</li>
-          <li><b>Suivi des résultats</b> : dossier de l'élève à exporter et réimporter, rapports et exports pour l'enseignant.</li>
-        </ul>
-        <h2>Parcours conseillé pour l'élève</h2>
-        <ol>
-          <li>Inscrire son nom en haut du menu (ou reprendre son dossier dans « Mes résultats et suivi »).</li>
-          <li>Découvrir le chariot (exploration, puis activité « Identifier les pièces ») → Démonstrations de dangers → Quiz théorique.</li>
-          <li>Exercices 1 à 6 dans l'ordre, en recommençant jusqu'à la réussite ; exercices 7 à 9 et procédures guidées selon le programme de l'enseignant ; l'exercice 10 pour s'entraîner librement.</li>
-          <li><b>Exporter son dossier à la fin de chaque séance.</b></li>
-        </ol>
-        <h2>Pour l'enseignant</h2>
-        <ul>
-          <li>Seuil de réussite réglable dans « Commandes et réglages » (75 par défaut) ; une faute critique (renversement, piéton heurté) entraîne toujours l'échec.</li>
-          <li>Chaque exercice produit un rapport imprimable avec les erreurs commises, leur explication et des zones de signature.</li>
-          <li>« Mes résultats et suivi » → Espace enseignant : importer les dossiers des élèves pour obtenir le tableau de la classe et les exports CSV.</li>
-          <li>Aucune donnée n'est envoyée sur Internet : tout reste dans le navigateur et dans les fichiers des élèves.</li>
-        </ul>
-        <h2>Configuration requise</h2>
-        <p>Navigateur récent (Chrome, Edge ou Firefox) avec WebGL. Clavier, manette ou écran tactile. Fonctionne en ligne (GitHub Pages) ou hors ligne en ouvrant <code>index.html</code>.</p>
-        <p class="note">Version <span class="app-version"></span> · Code source : github.com/mathieuocp/simulateur-chariot-elevateur</p>
-      </div>
+    <section id="tab-ex" class="tab">
+      <h2 class="tab-title">Conduite</h2>
+      <p class="lead">Parcours à faire au clavier, à la manette ou au pupitre. Les règles de sécurité sont surveillées et un bilan s'affiche à la fin.</p>
+      <div id="ex-list" class="cards"></div>
+      <h3 class="sec-title">Procédures guidées</h3>
+      <p class="note">Remettre les étapes dans le bon ordre en évitant les gestes dangereux, devant le poste correspondant dans l'entrepôt.</p>
+      <div id="proc-list" class="cards"></div>
     </section>
     <section id="tab-help" class="tab">
+      <h2 class="tab-title">Commandes et réglages</h2>
       <div class="help-grid">
         <div>
           <h3>Clavier</h3>
@@ -281,12 +213,12 @@
           <label class="chk">Qualité graphique
             <select id="opt-quality"><option value="high">Élevée (ombres)</option><option value="low">Basse (postes moins puissants)</option></select>
           </label>
-          <label class="chk">Seuil de réussite <input type="number" id="opt-pass" min="0" max="100" value="75" style="width:4em"> / 100</label>
+          <label class="chk">Seuil de réussite des parcours <input type="number" id="opt-pass" min="0" max="100" value="75" style="width:4em"> / 100</label>
         </div>
       </div>
       <div id="pup-panel" class="pup-panel"></div>
-      <p class="note">⚠ Ce simulateur est un outil d'apprentissage complémentaire. Il ne remplace pas la formation théorique et pratique supervisée exigée par l'article 256.3 du RSST ni l'évaluation de l'instructeur. Contenu inspiré du RSST, de la norme CSA B335 et des publications de la CNESST ; à valider avec la politique de votre établissement.</p>
     </section>
+    </main>
   </div>
 </div>
 
@@ -326,7 +258,7 @@
     <div class="stack">
       <button data-act="resume" class="primary">Reprendre</button>
       <button data-act="restart">Recommencer l'exercice</button>
-      <button data-act="finish">Terminer et voir le rapport</button>
+      <button data-act="finish">Terminer et voir le bilan</button>
       <button data-act="menu">Menu principal</button>
     </div>
     <p class="pad-hint">🎮 <b>A</b> valider · <b>B</b> ou <b>Start</b> reprendre</p>
@@ -334,10 +266,9 @@
 </div>
 
 <div id="report" class="screen hidden">
-  <div class="modal wide printable">
+  <div class="modal wide">
     <div id="report-body"></div>
-    <div class="modal-actions noprint">
-      <button data-act="print">🖨 Imprimer</button>
+    <div class="modal-actions">
       <button data-act="restart">Recommencer</button>
       <button data-act="menu" class="primary">Menu principal</button>
     </div>
@@ -351,7 +282,7 @@
 </div>
 
 <div id="quiz" class="screen hidden">
-  <div class="modal">
+  <div class="modal quiz-big">
     <div id="quiz-body"></div>
   </div>
 </div>

@@ -17,13 +17,16 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.9.2**. Elle s'affiche à côté du titre dans le menu principal, dans la fenêtre de pause, en bas du rapport d'exercice et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
+Version actuelle : **1.10.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
 
 ## Contenu
 
-### Découvrir le chariot (pour les débutants)
+Le simulateur est pensé comme un **outil de présentation pour l'enseignant**, projeté en classe : présenter les pièces du chariot, les règles de sécurité, les manœuvres de base et les dangers. Il n'y a **aucun suivi des élèves** : pas de nom à inscrire, aucun résultat enregistré ni exporté. Le menu est organisé en six sections dans une barre latérale : Accueil, Le chariot, Sécurité, Dangers, Conduite, Réglages.
 
-- Onglet « Découvrir le chariot » : qu'est-ce qu'un chariot élévateur, et nomenclature de 33 pièces avec leur rôle.
+### Le chariot
+
+- Section « Le chariot » : qu'est-ce qu'un chariot élévateur, et les 34 pièces classées par famille (un clic ouvre la pièce en 3D).
+- Quiz en classe « Identifier les pièces » : 10 pièces mises en évidence, à nommer ensemble ; affiché en grand, rien n'est enregistré.
 - Exploration 3D pièce par pièce : la pièce est mise en évidence (contour et teinte lumineuse) et nommée, la caméra se place dessus, et une fiche explique à quoi elle sert, comment l'utiliser dans le simulateur et la règle de sécurité associée.
 - Animations : pédales qui s'enfoncent, leviers, montée des fourches, inclinaison du mât, roues arrière qui pivotent, klaxon, gyrophare, alarme de recul, point bleu.
 
@@ -95,14 +98,13 @@ Chaque scénario montre la **mauvaise pratique**, puis la **bonne pratique**, et
 
 Ces scénarios s'inspirent de types d'accidents décrits dans des rapports d'enquête de la CNESST.
 
-### Théorie, quiz et suivi
+### Sécurité (théorie et quiz)
 
-- Notions : cadre légal québécois, stabilité, circulation, barème complet.
-- Quiz de 10 questions tirées au hasard parmi 15, avec explications.
-- Rapport imprimable après chaque exercice, avec les signatures de l'élève et de l'instructeur.
-- **Suivi des résultats sans serveur** : comme le simulateur est une simple page (GitHub Pages), rien n'est enregistré en ligne. Chaque élève **exporte son dossier de suivi** (fichier `.json`) à la fin de la séance et le **réimporte** à la séance suivante, sur n'importe quel poste, pour cumuler ses essais. Un rappel s'affiche après chaque activité, et le navigateur avertit si l'on ferme la page avec des résultats non exportés.
-- **Espace enseignant** : import des dossiers de toute la classe, tableau de progression (exercices réussis, quiz, démonstrations vues, nombre d'essais), rapport imprimable par élève, exports CSV (synthèse et détail). Une empreinte détecte les fichiers modifiés à la main (vérification simple, non infaillible).
-- Réglages : seuil de réussite (75 par défaut), qualité graphique, commandes tactiles.
+- Notions en sections repliables : cadre légal québécois, stabilité, circulation, quai, pentes, charges particulières, règles surveillées, calculateur de stabilité.
+- Quiz en classe de 10 questions tirées au hasard, avec explications, affiché en grand ; résultat de la classe à la fin, rien n'est enregistré.
+- Bilan à l'écran après chaque parcours (score et erreurs expliquées), sans nom ni impression.
+- Plan de l'entrepôt pendant les parcours : la **prochaine destination** de l'étape en cours (palette à prendre, zone de dépôt, emplacement du palettier, point de passage, stationnement) est indiquée par une cible bleue et une ligne pointillée depuis le chariot.
+- Réglages : seuil de réussite des parcours (75 par défaut), qualité graphique, commandes tactiles.
 
 ## Pupitre de commande physique (projet d'atelier)
 
@@ -155,12 +157,13 @@ npm run build
 | `src/exercises.js` | Exercices et étapes |
 | `src/demos.js` | Démonstrations scénarisées |
 | `src/data.js` | Inspection, quiz, notions théoriques |
-| `src/main.js` | Interface, caméras, boucle de jeu, rapports |
+| `src/main.js` | Interface, caméras, boucle de jeu, bilans |
 
 Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js`. Il comprend une fonction `setup()` et une liste d'étapes, chacune avec une fonction `check()`. Lancez ensuite `npm run build`.
 
 ## Historique des versions
 
+- **1.10.0** : outil de présentation pour l'enseignant : retrait de tout le suivi des élèves (nom, dossier .json, export/import, espace enseignant, rapports imprimables et signatures) ; nouveau menu sombre avec barre de navigation latérale (Accueil, Le chariot, Sécurité, Dangers, Conduite, Réglages), texte plus gros pour grand écran, théorie en sections repliables ; quiz affichés en grand, sans enregistrement ; plan de l'entrepôt corrigé (il était inversé gauche-droite) et indication de la prochaine destination de l'étape en cours.
 - **1.9.2** : mode « Découvrir le chariot » : la pièce choisie est mise en évidence par un contour et une teinte (plus de boîte englobante), arrière-plan sombre, animations jouées deux fois puis arrêtées (bouton « Revoir l'animation ») ; chapes des vérins d'inclinaison fixées visiblement sur les montants du mât.
 - **1.9.1** : logos du Pavillon de l'Avenir et du Centre de services scolaire de Kamouraska–Rivière-du-Loup dans le menu principal, le tableau de bord de conduite et les rapports imprimables (version foncée du logo du Pavillon à l'impression) ; logo du Pavillon sur le chariot 3D (tableau de bord et flancs du châssis, intégré au bundle via `--loader:.png=dataurl` pour fonctionner en `file://`). Fichiers dans `assets/` et `src/decal-*.png`.
 - **1.9.0** : quai de chargement avec remorque (retenue et voyants, niveleur, remorque qui avance si elle n'est pas retenue, chute possible entre le quai et la remorque) ; rampe de 7,5 % et plateforme, le chariot suit le sol (gravité dans la pente) ; nouveaux exercices optionnels 7 (quai), 8 (pente) et 9 (charges longues et instables) ; démonstration « Remorque qui part du quai » ; procédures guidées (propane, batterie, levage de personnes, accessoires) avec postes 3D ; panneau « Situation » en pratique libre ; nouvelles règles surveillées, théorie et questions de quiz.

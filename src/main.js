@@ -12,19 +12,12 @@ import { Explorer, clampExplore } from './explore.js';
 import { PARTS, PART_CATS, INTRO } from './parts.js';
 import { VERSION } from './version.js';
 import { PHYS, massProps, forwardTipRatio } from './physics.js';
-import { Records, download, readFiles, slug, csvLine, normName } from './records.js';
 import { PupitreUI } from './pupitre-ui.js';
 import { CHECKLIST, QUIZ, THEORY } from './data.js';
 import { localToWorld, clamp, lerp } from './geom.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
-// En-tête des rapports imprimables : logo blanc à l'écran (fond sombre), logo foncé à l'impression (papier blanc)
-const LOGOS_HTML = `<div class="rep-logos">
-  <img class="logo-pavillon screen-only" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle">
-  <img class="logo-pavillon print-only" src="assets/logo-pavillon-avenir-fonce.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle">
-  <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.png" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup — Québec"></span>
-</div>`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtTime = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
@@ -43,7 +36,7 @@ const CAMS = [
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', touch: false, pass: 75, name: '' }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', touch: false, pass: 75 }, store.get('settings', {}));
     this.mode = 'menu';
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = -0.12;
@@ -67,11 +60,7 @@ class App {
     this.world.onDockEvent = (type) => {
       if (type === 'trailer_moved' && this.mode === 'play') this.safety.penalty('trailer_moved');
     };
-    this.records = new Records();
     this.pupUI = new PupitreUI(this);
-    window.addEventListener('beforeunload', (e) => {
-      if (this.settings.name && this.records.unexported(this.settings.name).length) { e.preventDefault(); e.returnValue = ''; }
-    });
     this.bindUI();
     this.applyTouch();
     this.buildMenu();
@@ -624,24 +613,18 @@ class App {
     const score = this.safety.score;
     const failed = !!this.safety.failed;
     const passed = !failed && (allDone || ex.free) && score >= this.settings.pass;
-    const result = {
-      type: 'exercice', version: VERSION, name: this.settings.name || '(sans nom)', activityId: ex.id, activity: ex.title, date: new Date().toISOString(),
-      duration: Math.round(this.elapsed), score, passed, steps: `${done}/${total}`,
-      infractions: this.safety.items.map((i) => ({ label: i.label, pts: i.pts, t: Math.round(i.t), detail: i.detail })),
-    };
-    this.saveResult(result);
     this.mode = 'report';
     this.fl.engineOn = false;
     this.safety.active = false;
     this.showScreen('#report');
     const rows = this.safety.items.map((i) => `<tr><td>${fmtTime(i.t)}</td><td><b>${esc(i.label)}</b>${i.detail ? ' — ' + esc(i.detail) : ''}<div class="rep-why">${esc(i.why)}</div></td><td>−${i.pts}</td></tr>`).join('');
     const reason = failed ? `Faute critique : ${esc(this.safety.failed.label)}` : !allDone && !ex.free ? 'Exercice non complété' : score < this.settings.pass ? `Score inférieur au seuil (${this.settings.pass})` : '';
-    $('#report-body').innerHTML = `${LOGOS_HTML}
+    $('#report-body').innerHTML = `
       <div class="rep-head">
         <div>
-          <h2 style="margin:0">Rapport d'exercice</h2>
+          <h2 style="margin:0">Bilan du parcours</h2>
           <div>${esc(ex.title)}</div>
-          <div class="note">Élève : <b>${esc(result.name)}</b> · ${new Date().toLocaleString('fr-CA')} · Durée : ${fmtTime(this.elapsed)} · Étapes : ${result.steps}</div>
+          <div class="note">Durée : ${fmtTime(this.elapsed)} · Étapes : ${done}/${total}</div>
         </div>
         <div style="text-align:right">
           <div class="rep-score">${score}<small style="font-size:18px">/100</small></div>
@@ -652,186 +635,7 @@ class App {
       <h3>Infractions et erreurs (${this.safety.items.length})</h3>
       ${rows ? `<table class="rep-table"><tr><th>Temps</th><th>Description</th><th>Points</th></tr>${rows}</table>` : '<p class="good">Aucune infraction. Excellent travail !</p>'}
       ${failed && this.safety.failed.code === 'tip' ? '<p class="note"><b>Rappel :</b> en cas de renversement, ne sautez pas. Restez attaché, tenez fermement le volant et penchez-vous du côté opposé à la chute.</p>' : ''}
-      <div class="sign"><div>Signature de l'élève</div><div>Signature de l'instructeur</div></div>
-      <p class="note">Outil d'apprentissage complémentaire — ne remplace pas l'évaluation pratique supervisée (RSST art. 256.3). Simulateur v${VERSION}.</p>
-      ${this.saveReminderHtml()}`;
-    $('#report [data-act="restart"]').classList.remove('hidden');
-  }
-
-  // Rappel d'exportation affiché après chaque activité
-  saveReminderHtml() {
-    const name = this.settings.name;
-    const n = name ? this.records.unexported(name).length : 0;
-    if (!name) {
-      return `<div class="save-box noprint"><b>⚠ Aucun nom d'élève.</b> Ce résultat est enregistré sous « (sans nom) ». Inscris ton nom dans le menu principal avant ta prochaine activité pour pouvoir exporter ton dossier de suivi.</div>`;
-    }
-    return `<div class="save-box noprint"><b>💾 Ce résultat est enregistré seulement dans ce navigateur, sur ce poste.</b>
-      ${n} résultat(s) pas encore exporté(s). Exporte ton dossier de suivi avant de partir : à la prochaine séance, tu l'importeras pour continuer et ajouter de nouveaux essais.
-      <div class="save-actions"><button class="primary" data-act="export-dossier">💾 Exporter mon dossier de suivi</button></div></div>`;
-  }
-
-  saveResult(r) {
-    this.records.add(r);
-    this.renderTracking();
-    this.buildExerciseCards();
-  }
-
-  // ------------------------------------------------------------- Suivi des résultats
-  activities() {
-    return [
-      ...EXERCISES.map((e) => ({ id: e.id, title: e.title, kind: 'Exercice' })),
-      { id: 'identification', title: 'Identification des pièces', kind: 'Activité' },
-      ...PROCEDURES.map((p) => ({ id: 'proc-' + p.id, title: 'Procédure : ' + p.title, kind: 'Procédure' })),
-      { id: 'quiz', title: 'Quiz théorique', kind: 'Quiz' },
-      ...DEMOS.map((d) => ({ id: 'demo-' + d.id, title: 'Démo : ' + d.title, kind: 'Démonstration' })),
-    ];
-  }
-
-  needName() {
-    if (normName(this.settings.name)) return false;
-    alert('Inscris d\'abord ton nom (prénom et nom) dans le champ « Nom de l\'élève » en haut du menu.');
-    this.mode = 'menu';
-    this.showScreen('#menu');
-    $('#student').focus();
-    return true;
-  }
-
-  exportDossier() {
-    if (this.needName()) return;
-    const name = normName(this.settings.name);
-    const file = this.records.buildFile(name);
-    if (!file.attempts.length) { alert('Aucun résultat à exporter pour « ' + name + ' ».'); return; }
-    download(`dossier-chariot-${slug(name)}-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(file, null, 1), 'application/json');
-    this.records.markExported(name);
-    this.renderTracking();
-    this.toastMenu(`Dossier exporté (${file.attempts.length} résultat(s)). Garde ce fichier : tu l'importeras à la prochaine séance.`);
-  }
-
-  async importDossier(files) {
-    const out = [];
-    for (const f of await readFiles(files)) {
-      if (f.error) { out.push(`✖ ${f.name} : ${f.error}`); continue; }
-      try {
-        const cur = normName(this.settings.name);
-        if (cur && f.data.student && normName(f.data.student).toLowerCase() !== cur.toLowerCase()
-          && !confirm(`Ce dossier appartient à « ${f.data.student} ». Continuer en tant que « ${f.data.student} » ?`)) continue;
-        const r = this.records.importStudent(f.data);
-        this.settings.name = r.student; $('#student').value = r.student; this.saveSettings();
-        out.push(`✔ ${f.name} : ${r.added} nouveau(x) résultat(s) ajouté(s) sur ${r.total}${r.status === 'modified' ? ' — ⚠ le fichier semble avoir été modifié à la main' : ''}`);
-      } catch (e) { out.push(`✖ ${f.name} : ${e.message}`); }
-    }
-    this.renderTracking();
-    this.buildExerciseCards();
-    alert(out.join('\n') || 'Aucun fichier importé.');
-  }
-
-  async importClass(files) {
-    const out = [];
-    for (const f of await readFiles(files)) {
-      if (f.error) { out.push(`✖ ${f.name} : ${f.error}`); continue; }
-      try { const e = this.records.importClass(f.data); out.push(`✔ ${e.student} (${e.attempts.length} résultat(s))${e.status === 'modified' ? ' ⚠ modifié' : ''}`); }
-      catch (e) { out.push(`✖ ${f.name} : ${e.message}`); }
-    }
-    this.renderTracking();
-    alert(out.join('\n') || 'Aucun fichier importé.');
-  }
-
-  toastMenu(text) {
-    const el = $('#menu-toast');
-    el.textContent = text;
-    el.classList.remove('hidden');
-    clearTimeout(this.menuToastT);
-    this.menuToastT = setTimeout(() => el.classList.add('hidden'), 6000);
-  }
-
-  statusLabel(s) {
-    return s.passed ? '<span class="good">✔ Réussi</span>' : s.tries ? '<span class="warn">En cours</span>' : '<span class="note">Pas commencé</span>';
-  }
-
-  summaryTable(attempts) {
-    const rows = this.records.summary(attempts, this.activities()).map((s) => `<tr><td>${esc(s.title)}</td><td>${s.tries}</td>
-      <td>${s.best ?? '—'}</td><td>${s.last ?? '—'}</td><td>${s.kind === 'Démonstration' ? (s.tries ? '<span class="good">✔ Vue</span>' : '<span class="note">Pas vue</span>') : this.statusLabel(s)}</td></tr>`).join('');
-    return `<table class="hist-table"><tr><th>Activité</th><th>Essais</th><th>Meilleur score</th><th>Dernier score</th><th>Statut</th></tr>${rows}</table>`;
-  }
-
-  attemptsTable(attempts, withName = false) {
-    if (!attempts.length) return '<p class="note">Aucun résultat.</p>';
-    return `<table class="hist-table"><tr><th>Date</th>${withName ? '<th>Élève</th>' : ''}<th>Activité</th><th>Score</th><th>Résultat</th><th>Durée</th><th>Erreurs</th></tr>
-      ${attempts.map((r) => `<tr><td>${new Date(r.date).toLocaleString('fr-CA')}</td>${withName ? `<td>${esc(r.name)}</td>` : ''}<td>${esc(r.activity)}</td><td>${r.score ?? '—'}</td>
-      <td class="${r.passed ? 'good' : 'bad'}">${r.type === 'demo' ? 'Vue' : r.passed ? 'Réussi' : 'À reprendre'}</td><td>${r.duration ? fmtTime(r.duration) : '—'}</td>
-      <td>${(r.infractions || []).length ? `<details><summary>${r.infractions.length}</summary>${r.infractions.map((i) => `${esc(i.label)} (−${i.pts})`).join('<br>')}</details>` : '0'}</td></tr>`).join('')}</table>`;
-  }
-
-  renderTracking() {
-    const name = normName(this.settings.name);
-    const ns = $('#name-status');
-    if (ns) {
-      ns.innerHTML = name ? `✔ Nom inscrit : <b>${esc(name)}</b>. Pense à exporter ton dossier à la fin de la séance (onglet « Mes résultats et suivi »).` : '⚠ Aucun nom inscrit pour l\'instant.';
-      ns.className = 'name-status ' + (name ? 'good' : 'bad');
-      $('#name-box').classList.toggle('done', !!name);
-    }
-    const mine = name ? this.records.forStudent(name) : [];
-    const n = name ? this.records.unexported(name).length : 0;
-    const badge = $('#save-badge');
-    badge.classList.toggle('hidden', !n);
-    badge.innerHTML = `💾 ${n} résultat(s) non exporté(s) — <u>Exporter mon dossier</u>`;
-    $('#trk-status').innerHTML = !name
-      ? '<b class="bad">Inscris ton nom en haut du menu pour activer ton dossier de suivi.</b>'
-      : `Élève : <b>${esc(name)}</b> · ${mine.length} résultat(s) sur ce poste · ${n ? `<b class="bad">${n} non exporté(s)</b>` : '<span class="good">tout est exporté ✔</span>'}`;
-    $('#trk-summary').innerHTML = name ? this.summaryTable(mine) : '';
-    $('#trk-attempts').innerHTML = name ? this.attemptsTable(mine) : '';
-    const others = this.records.list.filter((r) => !name || normName(r.name).toLowerCase() !== name.toLowerCase());
-    $('#trk-others').innerHTML = others.length ? `<details><summary>Autres résultats enregistrés sur ce poste (${others.length})</summary>${this.attemptsTable(others, true)}</details>` : '';
-    // Espace enseignant
-    const cls = this.records.cls;
-    const exIds = EXERCISES.filter((e) => !e.free).map((e) => e.id);
-    $('#cls-table').innerHTML = !cls.length ? '<p class="note">Aucun dossier importé.</p>' : `<table class="hist-table"><tr><th>Élève</th><th>Exercices réussis</th><th>Quiz (meilleur)</th><th>Démos vues</th><th>Essais</th><th>Dernière activité</th><th>Fichier</th><th></th></tr>
-      ${cls.map((d, i) => {
-        const sum = this.records.summary(d.attempts, this.activities());
-        const exOk = sum.filter((s) => exIds.includes(s.id) && s.passed).length;
-        const quiz = sum.find((s) => s.id === 'quiz');
-        const demos = sum.filter((s) => s.kind === 'Démonstration' && s.tries).length;
-        const last = d.attempts.reduce((m, r) => (r.date > m ? r.date : m), '');
-        return `<tr><td><b>${esc(d.student)}</b></td><td>${exOk} / ${exIds.length}</td><td>${quiz.best ?? '—'}</td><td>${demos} / ${DEMOS.length}</td><td>${d.attempts.length}</td>
-          <td>${last ? new Date(last).toLocaleDateString('fr-CA') : '—'}</td><td>${d.status === 'ok' ? '<span class="good">✔ intact</span>' : '<span class="bad" title="Le contenu ne correspond plus à son empreinte : il a peut-être été modifié à la main.">⚠ modifié</span>'}</td>
-          <td><button class="mini" data-act="cls-report" data-i="${i}">Rapport</button></td></tr>`;
-      }).join('')}</table>`;
-  }
-
-  progressReportHtml(name, attempts, status) {
-    return `${LOGOS_HTML}<div class="rep-head"><div><h2 style="margin:0">Rapport de progression</h2><div>Simulateur de chariot élévateur</div>
-        <div class="note">Élève : <b>${esc(name)}</b> · Imprimé le ${new Date().toLocaleString('fr-CA')} · ${attempts.length} résultat(s) · v${VERSION}
-        ${status === 'modified' ? ' · <b class="bad">⚠ dossier possiblement modifié à la main</b>' : ''}</div></div></div>
-      <h3>Synthèse par activité</h3>${this.summaryTable(attempts)}
-      <h3>Détail des essais</h3>${this.attemptsTable(attempts.slice().sort((a, b) => (a.date < b.date ? 1 : -1)))}
-      <div class="sign"><div>Signature de l'élève</div><div>Signature de l'instructeur</div></div>
-      <p class="note">Outil d'apprentissage complémentaire — ne remplace pas l'évaluation pratique supervisée (RSST art. 256.3).</p>`;
-  }
-
-  showPrintable(html) {
-    this.mode = 'report';
-    this.showScreen('#report');
-    $('#report-body').innerHTML = html;
-    $('#report [data-act="restart"]').classList.add('hidden');
-    $$('#report-body details').forEach((d) => { d.open = true; });
-  }
-
-  classCsv(detail) {
-    const cls = this.records.cls;
-    if (!cls.length) { alert('Importez d\'abord les dossiers des élèves.'); return; }
-    let lines;
-    if (detail) {
-      lines = [csvLine(['Élève', 'Date', 'Activité', 'Score', 'Résultat', 'Durée (s)', 'Étapes', 'Erreurs', 'Version', 'Fichier'])];
-      for (const d of cls) for (const r of d.attempts) lines.push(csvLine([d.student, r.date, r.activity, r.score, r.type === 'demo' ? 'Vue' : r.passed ? 'Réussi' : 'À reprendre', r.duration, r.steps, (r.infractions || []).map((i) => `${i.label} (-${i.pts})`).join(' | '), r.version, d.status === 'ok' ? 'intact' : 'modifié']));
-    } else {
-      const acts = this.activities();
-      lines = [csvLine(['Élève', ...acts.map((a) => a.title + ' (meilleur)'), ...acts.map((a) => a.title + ' (essais)'), 'Fichier'])];
-      for (const d of cls) {
-        const s = this.records.summary(d.attempts, acts);
-        lines.push(csvLine([d.student, ...s.map((x) => (x.kind === 'Démonstration' ? (x.tries ? 'vue' : '') : x.best ?? '')), ...s.map((x) => x.tries), d.status === 'ok' ? 'intact' : 'modifié']));
-      }
-    }
-    download(`classe-chariot-${detail ? 'detail' : 'synthese'}-${new Date().toISOString().slice(0, 10)}.csv`, '\ufeff' + lines.join('\n'), 'text/csv;charset=utf-8');
+`;
   }
 
   // ------------------------------------------------------------- Démos
@@ -960,7 +764,6 @@ class App {
     $('#demo-cap').classList.add('hidden');
     $('#hud').classList.add('hidden');
     const d = this.demo;
-    this.saveResult({ type: 'demo', version: VERSION, activityId: 'demo-' + d.id, name: this.settings.name || '(sans nom)', activity: 'Démo : ' + d.title, date: new Date().toISOString(), duration: 0, score: null, passed: true, steps: 'vue', infractions: [] });
     $('#demo-end-body').innerHTML = `<h2>${d.icon} ${esc(d.title)}</h2><h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
       <p class="note">Discutez de ce scénario en groupe : quels gestes auraient évité l'accident ? Quelles mesures l'employeur peut-il prendre (aménagement, signalisation, politique) ?</p>`;
     this.showScreen('#demo-end');
@@ -985,7 +788,6 @@ class App {
 
   // ------------------------------------------------------------- Procédures guidées
   startProcedure(pr) {
-    if (this.needName()) return;
     const st = this.world.stations[pr.station];
     this.world.clearExercise();
     this.world.dockReset();
@@ -1012,17 +814,10 @@ class App {
     const seq = P.done.map((i) => `<li>${esc(pr.steps[i].t)}</li>`).join('');
     if (finished) {
       const passed = score >= this.settings.pass && P.trapErr === 0;
-      if (!P.saved) {
-        P.saved = true;
-        const infractions = [...P.traps].map((i) => ({ label: 'Geste dangereux : ' + pr.traps[i].t, pts: 15 }));
-        if (P.order) infractions.push({ label: `Étape(s) hors séquence (${P.order})`, pts: P.order * 5 });
-        this.saveResult({ type: 'proc', version: VERSION, activityId: 'proc-' + pr.id, name: this.settings.name || '(sans nom)', activity: 'Procédure : ' + pr.title, date: new Date().toISOString(), duration: Math.round((performance.now() - P.t0) / 1000), score, passed, steps: `${pr.steps.length}/${pr.steps.length}`, infractions });
-      }
       body.innerHTML = `<div class="proc-head"><h2>${pr.icon} ${esc(pr.title)}</h2><span class="proc-score">${score}/100</span></div>
         <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? 'RÉUSSI' : 'À REPRENDRE'}</div>
         <p>${P.order} étape(s) choisie(s) hors séquence · ${P.trapErr} geste(s) dangereux choisi(s)${P.trapErr ? ' (un geste dangereux entraîne la reprise)' : ''}.</p>
         <div class="proc-sub">Procédure complète</div><ol class="proc-seq">${seq}</ol>
-        ${this.saveReminderHtml()}
         <div class="modal-actions"><button id="pr-again">Recommencer</button><button id="pr-close" class="primary">Menu</button></div>`;
       $('#pr-again').onclick = () => this.startProcedure(pr);
       $('#pr-close').onclick = () => this.closeProcedure();
@@ -1084,12 +879,8 @@ class App {
     const body = $('#quiz-body');
     if (Q.i >= Q.qs.length) {
       const pct = Math.round((Q.good / Q.qs.length) * 100);
-      const passed = pct >= this.settings.pass;
-      this.saveResult({ type: 'quiz', version: VERSION, activityId: 'quiz', name: this.settings.name || '(sans nom)', activity: 'Quiz théorique', date: new Date().toISOString(), duration: 0, score: pct, passed, steps: `${Q.good}/${Q.qs.length}`, infractions: [] });
-      body.innerHTML = `<h2>Résultat du quiz</h2><div class="rep-score">${pct}<small style="font-size:18px">%</small></div>
-        <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? 'RÉUSSI' : 'À REPRENDRE'}</div>
-        <p>${Q.good} bonne(s) réponse(s) sur ${Q.qs.length}.</p>
-        ${this.saveReminderHtml()}
+      body.innerHTML = `<h2>Résultat de la classe</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
+        <p>${Q.good} bonne(s) réponse(s) sur ${Q.qs.length} (${pct} %).</p>
         <div class="modal-actions"><button id="qz-again">Recommencer</button><button id="qz-close" class="primary">Menu</button></div>`;
       $('#qz-again').onclick = () => this.startQuiz();
       $('#qz-close').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); };
@@ -1167,11 +958,12 @@ class App {
     const W = c.width, H = c.height;
     const k = W / 240;
     const sx = W / 62, sz = H / 36;
-    const X = (x) => (x + 31) * sx, Z = (z) => (15 - z) * sz;
+    // Vue de dessus, nord (+z) en haut : la droite du plan est −x (repère main droite de Three.js)
+    const X = (x) => (31 - x) * sx, Z = (z) => (15 - z) * sz;
     g.clearRect(0, 0, W, H);
     g.fillStyle = '#2a333d';
-    g.fillRect(X(-30), Z(14), 60 * sx, 34 * sz);
-    const rect = (r, col) => { g.fillStyle = col; g.fillRect(X(r.minX), Z(r.maxZ), (r.maxX - r.minX) * sx, (r.maxZ - r.minZ) * sz); };
+    g.fillRect(X(30), Z(14), 60 * sx, 34 * sz);
+    const rect = (r, col) => { g.fillStyle = col; g.fillRect(X(r.maxX), Z(r.maxZ), (r.maxX - r.minX) * sx, (r.maxZ - r.minZ) * sz); };
     rect(ZONES.walkway, '#2e9e4f');
     ZONES.horn.forEach((h) => rect(h, 'rgba(242,194,0,.5)'));
     rect(ZONES.parking, 'rgba(242,194,0,.25)');
@@ -1191,14 +983,37 @@ class App {
     }
     for (const p of this.world.pallets) {
       g.fillStyle = '#c49a63';
-      if (p.w) { const s = Math.abs(X(1) - X(0)); g.save(); g.translate(X(p.x), Z(p.z)); g.rotate(p.h); g.fillRect(-p.w / 2 * s, -2 * k, p.w * s, 4 * k); g.restore(); }
+      if (p.w) { const s = Math.abs(X(1) - X(0)); g.save(); g.translate(X(p.x), Z(p.z)); g.rotate(-p.h); g.fillRect(-p.w / 2 * s, -2 * k, p.w * s, 4 * k); g.restore(); }
       else g.fillRect(X(p.x) - 2 * k, Z(p.z) - 2 * k, 4 * k, 4 * k);
     }
     for (const p of this.world.pedestrians) { g.fillStyle = '#ff7a00'; g.beginPath(); g.arc(X(p.x), Z(p.z), 2.8 * k, 0, Math.PI * 2); g.fill(); }
     const fl = this.fl;
+    // Prochaine destination : ligne pointillée depuis le chariot + cible qui pulse + étiquette
+    const step = this.mode === 'play' && this.steps && this.steps[this.stepIdx];
+    const dest = step && step.dest ? step.dest(this.ctx()) : null;
+    if (dest) {
+      const dx = X(dest.x), dz = Z(dest.z);
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
+      g.save();
+      g.strokeStyle = 'rgba(0, 229, 255, .85)'; g.lineWidth = 1.6 * k; g.setLineDash([5 * k, 4 * k]);
+      g.beginPath(); g.moveTo(X(fl.x), Z(fl.z)); g.lineTo(dx, dz); g.stroke();
+      g.setLineDash([]);
+      g.lineWidth = 2 * k;
+      g.beginPath(); g.arc(dx, dz, (6 + 4 * pulse) * k, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = '#00e5ff';
+      g.beginPath(); g.arc(dx, dz, 3 * k, 0, Math.PI * 2); g.fill();
+      if (dest.label) {
+        g.font = `bold ${11 * k}px system-ui, sans-serif`;
+        g.textAlign = 'center'; g.textBaseline = 'bottom';
+        g.lineWidth = 3 * k; g.strokeStyle = 'rgba(0,0,0,.8)';
+        g.strokeText(dest.label, dx, dz - 11 * k);
+        g.fillText(dest.label, dx, dz - 11 * k);
+      }
+      g.restore();
+    }
     g.save();
     g.translate(X(fl.x), Z(fl.z));
-    g.rotate(fl.h);
+    g.rotate(-fl.h);
     g.fillStyle = '#f5b800';
     g.scale(k, k);
     g.strokeStyle = '#111'; g.lineWidth = 1;
@@ -1217,10 +1032,13 @@ class App {
   selectTab(t) {
     $$('.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
     $$('.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + t));
+    const main = $('.menu-main');
+    if (main) main.scrollTop = 0;
   }
 
   bindUI() {
     $$('.tabs button').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.tab)));
+    $$('[data-goto]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.goto)));
     document.body.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
       if (!b) return;
@@ -1232,24 +1050,12 @@ class App {
         case 'restart': this.startExercise(); break;
         case 'finish': this.finish(); break;
         case 'menu': this.mode = 'menu'; this.resetIdle(); this.showScreen('#menu'); break;
-        case 'print': window.print(); break;
         case 'demo-skip':
           this.nextRun();
           break;
         case 'demo-quit': this.quitDemo(); break;
         case 'xp-start': this.explorer.start(b.dataset.part); break;
         case 'xq-start': this.explorer.startQuiz(10); break;
-        case 'export-dossier': this.exportDossier(); break;
-        case 'import-dossier': $('#file-student').click(); break;
-        case 'progress-report': if (!this.needName()) this.showPrintable(this.progressReportHtml(normName(this.settings.name), this.records.forStudent(this.settings.name))); break;
-        case 'import-class': $('#file-class').click(); break;
-        case 'cls-report': { const d = this.records.cls[+b.dataset.i]; this.showPrintable(this.progressReportHtml(d.student, d.attempts, d.status)); break; }
-        case 'cls-csv': this.classCsv(false); break;
-        case 'cls-csv-detail': this.classCsv(true); break;
-        case 'cls-print': this.showPrintable(this.records.cls.map((d) => this.progressReportHtml(d.student, d.attempts, d.status)).join('<div class="page-break"></div>') || '<p>Aucun dossier importé.</p>'); break;
-        case 'cls-clear': if (confirm('Retirer tous les dossiers importés de l\'espace enseignant (les fichiers des élèves ne sont pas touchés) ?')) { this.records.clearClass(); this.renderTracking(); } break;
-        case 'goto-hist': this.selectTab('hist'); break;
-        case 'focus-name': { const s = $('#student'); s.scrollIntoView({ block: 'center' }); s.focus(); s.classList.add('flash'); setTimeout(() => s.classList.remove('flash'), 1500); break; }
         case 'xp-back': this.explorer.exit(); break;
         case 'xp-prev': this.explorer.select(this.explorer.idx - 1); break;
         case 'xp-next': this.explorer.select(this.explorer.idx + 1); break;
@@ -1263,22 +1069,11 @@ class App {
     $('#brief-go').addEventListener('click', () => this.startExercise());
     $('#brief-back').addEventListener('click', () => { this.mode = 'menu'; this.showScreen('#menu'); });
     $('#quiz-start').addEventListener('click', () => this.startQuiz());
-    const st = $('#student');
-    st.value = this.settings.name;
-    st.addEventListener('input', () => { this.settings.name = st.value.trim(); this.saveSettings(); this.renderTracking(); this.buildExerciseCards(); });
     $('#opt-inspection').addEventListener('change', (e) => { this.settings.inspection = e.target.checked; this.saveSettings(); });
     $('#opt-sound').addEventListener('change', (e) => { this.settings.sound = e.target.checked; this.sfx.setMuted(!e.target.checked); this.saveSettings(); this.syncSettingsUI(); });
     $('#opt-touch').addEventListener('change', (e) => { this.settings.touch = e.target.checked; this.saveSettings(); this.applyTouch(); });
     $('#opt-quality').addEventListener('change', (e) => { this.settings.quality = e.target.value; this.saveSettings(); this.applyQuality(); });
     $('#opt-pass').addEventListener('change', (e) => { this.settings.pass = clamp(+e.target.value || 75, 0, 100); this.saveSettings(); });
-    $('#hist-csv').addEventListener('click', () => this.exportCsv());
-    $('#hist-clear').addEventListener('click', () => {
-      const n = this.records.list.filter((r) => !this.records.exported.has(r.id)).length;
-      if (confirm(`Effacer TOUS les résultats enregistrés sur ce poste ?${n ? `\n\n⚠ ${n} résultat(s) n'ont jamais été exportés et seront perdus.` : ''}`)) { this.records.clearLocal(); this.renderTracking(); this.buildExerciseCards(); }
-    });
-    $('#file-student').addEventListener('change', (e) => { this.importDossier(e.target.files); e.target.value = ''; });
-    $('#file-class').addEventListener('change', (e) => { this.importClass(e.target.files); e.target.value = ''; });
-    $('#save-badge').addEventListener('click', () => this.exportDossier());
     this.syncSettingsUI();
   }
 
@@ -1306,18 +1101,14 @@ class App {
   }
 
   buildDiscover() {
-    let html = `<div class="disc-intro"><h2>Qu'est-ce qu'un chariot élévateur ?</h2>${INTRO.map((p) => `<p>${esc(p)}</p>`).join('')}
+    let html = `<p class="lead">${esc(INTRO[0])}</p>
       <div class="disc-actions">
-        <button class="primary big" data-act="xp-start" data-part="chassis">🔍 Explorer le chariot en 3D, pièce par pièce</button>
-        <button class="big" data-act="xq-start">🎯 Activité notée : identifier 10 pièces</button>
-      </div>
-      <p class="note">Dans l'exploration : cliquez sur une pièce ou choisissez-la dans la liste · glisser = tourner autour · molette = zoom · ← → = pièce précédente / suivante.</p></div>
-      <h2>Nomenclature des pièces</h2>`;
+        <button class="primary big" data-act="xp-start" data-part="chassis">🔍 Explorer le chariot en 3D</button>
+        <button class="big" data-act="xq-start">🎯 Quiz en classe : identifier les pièces</button>
+      </div>`;
     for (const cat of PART_CATS) {
-      html += `<h3 class="disc-cat">${esc(cat)}</h3><div class="disc-grid">`;
-      for (const p of PARTS.filter((x) => x.cat === cat)) {
-        html += `<div class="disc-item"><div class="disc-head"><b>${esc(p.name)}</b><button class="mini" data-act="xp-start" data-part="${p.id}">Voir en 3D</button></div><p>${esc(p.desc)}</p>${p.sim ? `<p class="disc-sim">🎮 ${esc(p.sim)}</p>` : ''}</div>`;
-      }
+      html += `<h3 class="disc-cat">${esc(cat)}</h3><div class="chips">`;
+      for (const p of PARTS.filter((x) => x.cat === cat)) html += `<button class="chip" data-act="xp-start" data-part="${p.id}">${esc(p.name)}</button>`;
       html += '</div>';
     }
     $('#discover').innerHTML = html;
@@ -1330,17 +1121,16 @@ class App {
     $('#demo-list').innerHTML = DEMOS.map((d, i) => `<div class="card"><h3>${d.icon} ${esc(d.title)}</h3><div class="meta">${esc(d.summary)}</div>
       <ul>${d.lesson.slice(0, 2).map((l) => `<li>${esc(l)}</li>`).join('')}</ul><button class="primary" data-demo="${i}">▶ Voir la démonstration</button></div>`).join('');
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => this.startDemo(DEMOS[+b.dataset.demo])));
-    $('#theory').innerHTML = THEORY.map((s) => `<h3>${esc(s.t)}</h3><ul>${s.p.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`).join('')
-      + `<h3>Barème du simulateur</h3><table class="rules-table">${Object.values(RULES).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>${r.critical ? '<b class="bad">Échec</b>' : '−' + r.pts}</td></tr>`).join('')}</table>`;
-    this.renderTracking();
+    $('#theory').innerHTML = THEORY.map((s) => `<details class="fold"><summary>${esc(s.t)}</summary><ul>${s.p.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></details>`).join('')
+      + `<details class="fold"><summary>Règles surveillées pendant les parcours</summary><table class="rules-table">${Object.values(RULES).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>${r.critical ? '<b class="bad">Échec</b>' : '−' + r.pts}</td></tr>`).join('')}</table></details>`;
     this.buildStabilityCalc();
   }
 
   // Calculateur de stabilité (onglet Théorie) : mêmes équations que le simulateur
   buildStabilityCalc() {
-    const box = document.createElement('div');
-    box.className = 'calc';
-    box.innerHTML = `<h3>Calculateur de stabilité</h3>
+    const box = document.createElement('details');
+    box.className = 'calc fold';
+    box.innerHTML = `<summary>Calculateur de stabilité</summary>
       <p class="note">Mêmes équations que le simulateur. Chariot de 3 900 kg (dont tablier 300 kg), centre de gravité à vide à 0,70 m de haut et 0,85 m derrière l'essieu avant ; charge au centre de charge de 600 mm (0,6 m devant le talon des fourches).</p>
       <div class="calc-in">
         <label>Masse de la charge (kg)<input type="number" id="c-m" value="800" min="0" max="3500" step="50"></label>
@@ -1377,36 +1167,15 @@ class App {
   }
 
   buildExerciseCards() {
-    const hist = this.settings.name ? this.records.forStudent(this.settings.name) : [];
-    $('#ex-list').innerHTML = EXERCISES.map((ex, i) => {
-      const mine = hist.filter((h) => h.activityId === ex.id || h.activity === ex.title);
-      const best = mine.reduce((m, h) => Math.max(m, h.score ?? -1), -1);
-      return `<div class="card"><h3>${esc(ex.title)}</h3><div class="meta"><span class="tag">${esc(ex.level)}</span><span class="tag">${esc(ex.duration)}</span>${ex.pedestrians ? '<span class="tag">piétons</span>' : ''}</div>
-        <ul>${ex.goals.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>${best >= 0 ? `<div class="best">${mine.some((h) => h.passed) ? '✔ Réussi · ' : ''}Meilleur score : ${best}/100 · ${mine.length} essai(s)</div>` : ''}
-        <button class="primary" data-ex="${i}">Commencer</button></div>`;
-    }).join('');
+    $('#ex-list').innerHTML = EXERCISES.map((ex, i) => `<div class="card"><h3>${esc(ex.title)}</h3>
+      <div class="meta"><span class="tag">${esc(ex.level)}</span><span class="tag">${esc(ex.duration)}</span>${ex.optional ? '<span class="tag">optionnel</span>' : ''}</div>
+      <ul>${ex.goals.slice(0, 3).map((g) => `<li>${esc(g)}</li>`).join('')}</ul>
+      <button class="primary" data-ex="${i}">▶ Commencer</button></div>`).join('');
     $$('[data-ex]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.prepareExercise(EXERCISES[+b.dataset.ex]); }));
-    $('#proc-list').innerHTML = PROCEDURES.map((pr, i) => {
-      const mine = hist.filter((h) => h.activityId === 'proc-' + pr.id);
-      const best = mine.reduce((m, h) => Math.max(m, h.score ?? -1), -1);
-      return `<div class="card"><h3>${pr.icon} ${esc(pr.title)}</h3><div class="meta"><span class="tag">Procédure</span><span class="tag">${esc(pr.duration)}</span><span class="tag">${pr.steps.length} étapes</span></div>
-        <p>${esc(pr.intro)}</p>${best >= 0 ? `<div class="best">${mine.some((h) => h.passed) ? '✔ Réussi · ' : ''}Meilleur score : ${best}/100 · ${mine.length} essai(s)</div>` : ''}
-        <button class="primary" data-proc="${i}">Commencer</button></div>`;
-    }).join('');
+    $('#proc-list').innerHTML = PROCEDURES.map((pr, i) => `<div class="card"><h3>${pr.icon} ${esc(pr.title)}</h3>
+      <div class="meta"><span class="tag">${esc(pr.duration)}</span><span class="tag">${pr.steps.length} étapes</span></div>
+      <button class="primary" data-proc="${i}">▶ Commencer</button></div>`).join('');
     $$('[data-proc]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.startProcedure(PROCEDURES[+b.dataset.proc]); }));
-  }
-
-  exportCsv() {
-    const h = this.records.list;
-    const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
-    const lines = [['Date', 'Élève', 'Activité', 'Score', 'Résultat', 'Durée (s)', 'Étapes', 'Infractions'].map(q).join(';')];
-    for (const r of h) lines.push([r.date, r.name, r.activity, r.score ?? '', r.type === 'demo' ? 'Vue' : r.passed ? 'Réussi' : 'À reprendre', r.duration, r.steps, (r.infractions || []).map((i) => `${i.label} (-${i.pts})`).join(' | ')].map(q).join(';'));
-    const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `resultats-chariot-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 }
 

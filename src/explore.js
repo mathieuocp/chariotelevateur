@@ -249,7 +249,7 @@ export class Explorer {
     const other = PARTS.filter((x) => x !== p && x.cat !== p.cat).sort(() => Math.random() - 0.5);
     const opts = [p, ...[...same, ...other].slice(0, 3)].sort(() => Math.random() - 0.5);
     Q.answered = false;
-    $('#xq-body').innerHTML = `<div class="xq-head">Activité notée · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
+    $('#xq-body').innerHTML = `<div class="xq-head">Quiz en classe · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
       <h2>Quelle est la pièce mise en évidence ?</h2>
       <p class="note">Tournez autour du chariot (glisser) et zoomez (molette) pour bien l'observer.</p>
       <div class="xq-opts">${opts.map((o) => `<button data-xq="${PARTS.indexOf(o)}">${esc(o.name)}</button>`).join('')}</div>
@@ -280,20 +280,12 @@ export class Explorer {
 
   finishQuiz() {
     const Q = this.quiz;
-    const app = this.app;
-    const score = Math.round((Q.good / Q.pool.length) * 100);
-    const passed = score >= app.settings.pass;
-    app.saveResult({ type: 'identification', activityId: 'identification', name: app.settings.name || '(sans nom)', activity: 'Identification des pièces',
-      date: new Date().toISOString(), duration: Math.round((performance.now() - Q.t0) / 1000), score, passed, steps: `${Q.good}/${Q.pool.length}`, infractions: Q.errors });
     this.hlVisible = false;
     this.setHighlight(null);
-    $('#xq-body').innerHTML = `<div class="xq-head">Activité notée · Identification des pièces</div>
-      <h2>Résultat</h2>
-      <div class="rep-score">${score}<small style="font-size:18px">/100</small></div>
-      <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? 'RÉUSSI' : 'À REPRENDRE'}</div>
-      <p>${Q.good} bonne(s) réponse(s) sur ${Q.pool.length}.</p>
-      ${Q.errors.length ? `<p class="note">Erreurs : ${Q.errors.map((e) => esc(e.label)).join(' · ')}</p>` : ''}
-      ${app.saveReminderHtml()}
+    $('#xq-body').innerHTML = `<div class="xq-head">Quiz en classe · Identification des pièces</div>
+      <h2>Résultat de la classe</h2>
+      <div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>
+      ${Q.errors.length ? `<p class="note">À revoir : ${Q.errors.map((e) => esc(e.label)).join(' · ')}</p>` : '<p class="good">Toutes les pièces ont été reconnues !</p>'}
       <div class="xp-nav"><button id="xq-again">↻ Recommencer</button><button class="primary" data-act="xp-back">Retour au menu</button></div>`;
     $('#xq-again').addEventListener('click', () => this.startQuiz());
     this.quiz = null;

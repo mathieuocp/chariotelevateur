@@ -880,7 +880,7 @@ export class World {
     g.add(sp);
     g.position.set(x, 0, z);
     this.exGroup.add(g);
-    return { x, z, group: g, ring, beacon, done: false };
+    return { x, z, n, group: g, ring, beacon, done: false };
   }
 
   setCheckpointState(cp, state) {
