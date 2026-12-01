@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.14.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.15.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Contenu
 
@@ -163,6 +163,7 @@ Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js
 
 ## Historique des versions
 
+- **1.15.0** : plan de l'entrepôt : chariot vu de dessus (carrosserie, contrepoids, fourches) avec cône de vision vers l'avant ; prochain point toujours affiché (celui de l'étape suivante pendant les étapes sans déplacement) avec sa distance dans le titre du plan ; bouton « Nord en haut / Chariot en haut » (carte qui tourne avec le chariot, comme un GPS), mémorisé sur le poste.
 - **1.14.0** : menu dans l'ordre d'apprentissage (Sécurité, Le chariot, Démonstrations, Quiz, Conduite), numéroté ; nouvelle section Quiz qui regroupe les quiz par section, dont un nouveau quiz Démonstrations (« quelle mauvaise pratique a causé l'accident ? », construit à partir des 6 démonstrations) ; pièces du chariot en listes regroupées par partie ; exploration 3D du chariot seul, sans l'entrepôt, sur un plateau sombre.
 - **1.13.3** : capot moteur raccourci derrière le siège : le siège ne le traverse plus.
 - **1.13.2** : exploration 3D : une pièce ne devient transparente que si elle cache au moins la moitié de la pièce étudiée (centres de ses morceaux réels) ; le châssis ne devient plus transparent pour le marchepied ; vérifié pour les 34 pièces.

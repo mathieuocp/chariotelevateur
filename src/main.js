@@ -61,6 +61,7 @@ class App {
       if (type === 'trailer_moved' && this.mode === 'play') this.safety.penalty('trailer_moved');
     };
     this.pupUI = new PupitreUI(this);
+    this.mapMode = store.get('mapMode', 'north');
     this.bindUI();
     this.applyTouch();
     this.applyLook();
@@ -970,6 +971,17 @@ class App {
     }
   }
 
+  // Prochaine destination : celle de l'étape en cours, sinon celle de la première étape suivante qui en a une
+  nextDest() {
+    if (this.mode !== 'play' || !this.steps) return null;
+    for (let k = this.stepIdx; k < this.steps.length; k++) {
+      const st = this.steps[k];
+      const d = st && st.dest ? st.dest(this.ctx()) : null;
+      if (d) return { ...d, later: k !== this.stepIdx };
+    }
+    return null;
+  }
+
   drawMinimap() {
     const c = $('#minimap');
     if (!c || c.offsetParent === null) return;
@@ -979,7 +991,20 @@ class App {
     const sx = W / 62, sz = H / 36;
     // Vue de dessus, nord (+z) en haut : la droite du plan est −x (repère main droite de Three.js)
     const X = (x) => (31 - x) * sx, Z = (z) => (15 - z) * sz;
+    const fl = this.fl;
+    const headingUp = this.mapMode === 'heading';
+    g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, W, H);
+    g.fillStyle = '#1e252d';
+    g.fillRect(0, 0, W, H);
+    g.save();
+    if (headingUp) {
+      // « Chariot en haut » : la carte tourne autour du chariot, zoomée, avant du chariot vers le haut
+      g.translate(W / 2, H * 0.62);
+      g.scale(1.7, 1.7);
+      g.rotate(fl.h);
+      g.translate(-X(fl.x), -Z(fl.z));
+    }
     g.fillStyle = '#2a333d';
     g.fillRect(X(30), Z(14), 60 * sx, 34 * sz);
     const rect = (r, col) => { g.fillStyle = col; g.fillRect(X(r.maxX), Z(r.maxZ), (r.maxX - r.minX) * sx, (r.maxZ - r.minZ) * sz); };
@@ -994,7 +1019,6 @@ class App {
     if (this.data && this.data.zone && this.data.zone.minX !== undefined) rect(this.data.zone, 'rgba(46,204,113,.6)');
     if (this.data && this.data.bay) rect(this.data.bay, 'rgba(46,204,113,.8)');
     if (this.data && this.data.cps) {
-      const cur = this.steps && this.steps[this.stepIdx];
       for (const cp of this.data.cps) {
         g.fillStyle = cp.ring.material.color.getStyle();
         g.beginPath(); g.arc(X(cp.x), Z(cp.z), (cp.ring.material.color.getHex() === 0xf1c40f ? 4.5 : 2.5) * k, 0, Math.PI * 2); g.fill();
@@ -1006,14 +1030,14 @@ class App {
       else g.fillRect(X(p.x) - 2 * k, Z(p.z) - 2 * k, 4 * k, 4 * k);
     }
     for (const p of this.world.pedestrians) { g.fillStyle = '#ff7a00'; g.beginPath(); g.arc(X(p.x), Z(p.z), 2.8 * k, 0, Math.PI * 2); g.fill(); }
-    const fl = this.fl;
-    // Prochaine destination : ligne pointillée depuis le chariot + cible qui pulse + étiquette
-    const step = this.mode === 'play' && this.steps && this.steps[this.stepIdx];
-    const dest = step && step.dest ? step.dest(this.ctx()) : null;
+    // Prochaine destination : ligne pointillée depuis le chariot + cible qui pulse
+    const dest = this.nextDest();
+    let labelAt = null;
     if (dest) {
       const dx = X(dest.x), dz = Z(dest.z);
       const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
       g.save();
+      g.globalAlpha = dest.later ? 0.55 : 1;
       g.strokeStyle = 'rgba(0, 229, 255, .85)'; g.lineWidth = 1.6 * k; g.setLineDash([5 * k, 4 * k]);
       g.beginPath(); g.moveTo(X(fl.x), Z(fl.z)); g.lineTo(dx, dz); g.stroke();
       g.setLineDash([]);
@@ -1021,23 +1045,54 @@ class App {
       g.beginPath(); g.arc(dx, dz, (6 + 4 * pulse) * k, 0, Math.PI * 2); g.stroke();
       g.fillStyle = '#00e5ff';
       g.beginPath(); g.arc(dx, dz, 3 * k, 0, Math.PI * 2); g.fill();
-      if (dest.label) {
-        g.font = `bold ${11 * k}px system-ui, sans-serif`;
-        g.textAlign = 'center'; g.textBaseline = 'bottom';
-        g.lineWidth = 3 * k; g.strokeStyle = 'rgba(0,0,0,.8)';
-        g.strokeText(dest.label, dx, dz - 11 * k);
-        g.fillText(dest.label, dx, dz - 11 * k);
-      }
       g.restore();
+      labelAt = g.getTransform().transformPoint({ x: dx, y: dz });
     }
+    // Chariot vu de dessus, à l'échelle agrandie : cône de vision vers l'avant, carrosserie, contrepoids et fourches
     g.save();
     g.translate(X(fl.x), Z(fl.z));
     g.rotate(-fl.h);
-    g.fillStyle = '#f5b800';
-    g.scale(k, k);
-    g.strokeStyle = '#111'; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(0, -7); g.lineTo(4.5, 5); g.lineTo(-4.5, 5); g.closePath(); g.fill(); g.stroke();
+    const m = sx * 1.6;   // pixels par mètre (chariot agrandi pour rester lisible)
+    const cone = g.createRadialGradient(0, -0.6 * m, 0, 0, -0.6 * m, 5 * m);
+    cone.addColorStop(0, 'rgba(255, 236, 160, .45)'); cone.addColorStop(1, 'rgba(255, 236, 160, 0)');
+    g.fillStyle = cone;
+    g.beginPath(); g.moveTo(0, -0.6 * m); g.arc(0, -0.6 * m, 5 * m, -Math.PI / 2 - 0.45, -Math.PI / 2 + 0.45); g.closePath(); g.fill();
+    g.lineWidth = 1.2 * k / 2; g.strokeStyle = '#111';
+    g.fillStyle = '#3a3f45'; g.fillRect(-0.58 * m, 0.55 * m, 1.16 * m, 0.55 * m);                       // contrepoids (arrière)
+    g.fillStyle = '#f5b800'; g.fillRect(-0.56 * m, -0.6 * m, 1.12 * m, 1.2 * m); g.strokeRect(-0.56 * m, -0.6 * m, 1.12 * m, 1.7 * m);   // carrosserie
+    g.fillStyle = '#7d848c'; g.fillRect(-0.45 * m, -0.78 * m, 0.9 * m, 0.16 * m);                     // mât
+    g.fillStyle = '#d8dde2';
+    for (const fx of [-0.3, 0.3]) g.fillRect((fx - 0.06) * m, -1.95 * m, 0.12 * m, 1.18 * m);       // fourches vers l'avant
     g.restore();
+    g.restore();
+    // Étiquette de la destination (toujours lisible, même carte tournée)
+    if (dest && labelAt && dest.label) {
+      g.save();
+      g.globalAlpha = dest.later ? 0.7 : 1;
+      g.font = `bold ${11 * k}px system-ui, sans-serif`;
+      g.textAlign = 'center'; g.textBaseline = 'bottom';
+      g.lineWidth = 3 * k; g.strokeStyle = 'rgba(0,0,0,.8)'; g.fillStyle = '#00e5ff';
+      const ly = Math.max(14 * k, labelAt.y - 11 * k);
+      g.strokeText(dest.label, labelAt.x, ly);
+      g.fillText(dest.label, labelAt.x, ly);
+      g.restore();
+    }
+    // Titre de la carte : prochain point et distance ; boussole qui tourne en mode « chariot en haut »
+    const info = $('#map-next');
+    if (info) {
+      const txt = dest ? `➜ ${dest.label || 'cible'} · ${Math.round(Math.hypot(dest.x - fl.x, dest.z - fl.z))} m${dest.later ? ' (ensuite)' : ''}` : '';
+      if (info.textContent !== txt) info.textContent = txt;
+    }
+    const north = $('#map-north');
+    if (north) north.style.transform = headingUp ? `rotate(${fl.h}rad)` : '';
+  }
+
+  toggleMapMode() {
+    this.mapMode = this.mapMode === 'heading' ? 'north' : 'heading';
+    store.set('mapMode', this.mapMode);
+    const b = $('#map-mode');
+    if (b) b.textContent = this.mapMode === 'heading' ? 'Chariot en haut' : 'Nord en haut';
+    this.drawMinimap();
   }
 
   // ------------------------------------------------------------- Interface
@@ -1079,6 +1134,7 @@ class App {
         case 'quiz-rules': this.startQuiz('rules'); break;
         case 'quiz-demos': this.startQuiz('demos'); break;
         case 'xp-back': this.explorer.exit(); break;
+        case 'map-mode': this.toggleMapMode(); break;
         case 'xp-prev': this.explorer.select(this.explorer.idx - 1); break;
         case 'xp-next': this.explorer.select(this.explorer.idx + 1); break;
         case 'xp-anim': this.explorer.toggleAnim(); break;
@@ -1102,6 +1158,7 @@ class App {
   }
 
   syncSettingsUI() {
+    if ($('#map-mode')) $('#map-mode').textContent = this.mapMode === 'heading' ? 'Chariot en haut' : 'Nord en haut';
     $('#opt-inspection').checked = this.settings.inspection;
     $('#opt-sound').checked = this.settings.sound;
     $('#opt-touch').checked = this.settings.touch;

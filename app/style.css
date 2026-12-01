@@ -125,7 +125,9 @@ b.bad, .bad { color: var(--bad); }
 .forkbar .mark { position: absolute; left: 20px; font-size: 10px; color: var(--muted); }
 #map-panel { bottom: 12px; right: 12px; width: 264px; padding: 8px 10px; }
 #minimap { display: block; width: 244px; height: 142px; border-radius: 6px; background: #2a333d; border: 1px solid var(--line); }
-.north { margin-left: auto; color: var(--text); font-weight: 800; }
+.north { color: var(--text); font-weight: 800; display: inline-block; transition: transform .1s linear; }
+.map-next { margin-left: auto; color: #00e5ff; font-weight: 800; text-transform: none; letter-spacing: 0; white-space: nowrap; }
+.map-mode { font-size: 10px; padding: 2px 6px; text-transform: none; letter-spacing: 0; min-height: 0 !important; }
 .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; margin-top: 6px; font-size: 11px; color: var(--text-2); }
 .legend span { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 .legend i { display: inline-block; width: 10px; height: 10px; flex: none; border-radius: 2px; }

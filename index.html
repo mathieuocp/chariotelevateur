@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Simulateur de chariot élévateur</title>
 <meta name="description" content="Simulateur 3D de chariot élévateur pour la formation professionnelle : exercices, règles de sécurité, inspection, quiz et démonstrations de situations dangereuses.">
-<link rel="stylesheet" href="app/style.css?v=1.14.0">
+<link rel="stylesheet" href="app/style.css?v=1.15.0">
 </head>
 <body>
 <div id="app"></div>
@@ -69,7 +69,7 @@
   </div>
 
   <div id="map-panel" class="panel">
-    <div class="ptitle"><span>Plan de l'entrepôt</span><span class="north">N ↑</span></div>
+    <div class="ptitle"><span>Plan</span><span id="map-next" class="map-next"></span><button id="map-mode" class="map-mode" data-act="map-mode" title="Orientation de la carte : nord en haut, ou avant du chariot en haut (comme un GPS)">Nord en haut</button><span id="map-north" class="north" title="Nord">N↑</span></div>
     <canvas id="minimap" width="480" height="280"></canvas>
     <div class="legend">
       <span><i class="tri"></i>Votre chariot</span>
@@ -334,6 +334,6 @@
 </div>
 
 <div id="loading">Chargement du simulateur…</div>
-<script src="app/simulateur.js?v=1.14.0"></script>
+<script src="app/simulateur.js?v=1.15.0"></script>
 </body>
 </html>
