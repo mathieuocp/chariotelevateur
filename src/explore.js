@@ -197,23 +197,32 @@ export class Explorer {
       this.fadeHit.clear();
       return;
     }
-    const c = b.getCenter(new THREE.Vector3());
-    targets.push(c);
-    for (const sx of [-0.35, 0.35]) for (const sy of [-0.35, 0.35]) for (const sz of [-0.35, 0.35]) {
-      targets.push(new THREE.Vector3(c.x + (b.max.x - b.min.x) * sx, c.y + (b.max.y - b.min.y) * sy, c.z + (b.max.z - b.min.z) * sz));
+    // Points visés : le centre de chaque morceau réel de la pièce (marche, poignée, supports…),
+    // pas des points de la boîte englobante qui peuvent tomber dans le vide ou dans le châssis
+    for (const obj of fl.partObjs[id] || []) {
+      obj.traverse((m) => {
+        if (m.isMesh && m.visible && targets.length < 16) targets.push(new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3()));
+      });
     }
-    const hit = new Set();
+    if (!targets.length) targets.push(b.getCenter(new THREE.Vector3()));
+    // Une pièce devient transparente seulement si elle cache au moins la moitié de ces points :
+    // elle masque vraiment la pièce étudiée (et pas seulement un coin)
+    const counts = new Map();
     for (const t of targets) {
       const dir = t.clone().sub(cam.position);
       const dist = dir.length();
       this.ray.set(cam.position, dir.normalize());
       this.ray.far = dist - 0.02;
+      const seen = new Set();
       for (const h of this.ray.intersectObject(fl.root, true)) {
         const o = h.object;
-        if (!o.isMesh || !o.visible || o.userData.part === id) continue;
-        hit.add(o);
+        if (!o.isMesh || !o.visible || o.userData.part === id || seen.has(o)) continue;
+        seen.add(o);
+        counts.set(o, (counts.get(o) || 0) + 1);
       }
     }
+    const need = Math.max(1, Math.ceil(targets.length / 2));
+    const hit = new Set([...counts].filter(([, n]) => n >= need).map(([m]) => m));
     this.ray.far = Infinity;
     for (const m of hit) { this.fadeHit.set(m, now); if (!this.faded.has(m)) { fade(m); this.faded.add(m); } }
     for (const m of this.faded) {
