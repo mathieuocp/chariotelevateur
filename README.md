@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.24.2**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.24.3**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Contenu
 
@@ -167,6 +167,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.24.3** : illustration « Stabilité » : les pneus avant roulent et la roue arrière directrice braque en même temps que le centre de gravité se déplace ; une flèche « virage à gauche » montre la cause (le centre de gravité part vers l'extérieur du virage).
 - **1.24.2** : schéma « Équilibre » animé : le centre de gravité glisse (position lissée), laisse une trace des 3 dernières secondes, et une flèche le relie au repère du centre de gravité « à vide » (vue de côté et vue de dessus).
 - **1.24.1** : interface : la légende des démonstrations se place à droite du tableau de bord (elle le chevauchait) ; les notifications se placent sous le panneau Évaluation (elles le chevauchaient) ; nouveau test `npm run test:interface` qui vérifie qu'aucun panneau ne se touche, dans chaque mode et sur 5 tailles d'écran.
 - **1.24.0** : centre de gravité combiné calculé pièce par pièce (châssis 1 830 kg, contrepoids 1 300 kg à 1,85 m derrière l'essieu, cariste, mât extérieur qui tourne avec l'inclinaison, sections intérieures qui montent avec les fourches, tablier, charge avec sa hauteur, sa position sur les fourches, son décalage latéral et le déplacement dû à l'inclinaison et à la flexion du mât) ; renversement latéral calculé du côté de la chute (une charge décalée rend ce côté moins stable) ; schéma « Équilibre » en direct dans le tableau de bord (vue de côté et triangle de stabilité) ; calculateur de stabilité : position de la charge sur les fourches, décalage latéral, inclinaison du mât, distance du contrepoids et tableau des moments pièce par pièce.

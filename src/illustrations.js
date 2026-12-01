@@ -49,7 +49,16 @@ export const THEORY_ILLUS = {
     <text x="146" y="16" fill="${LT}" font-size="8">AVANT</text>
     <rect x="70" y="32" width="100" height="106" rx="10" fill="rgba(245,184,0,.08)" stroke="${Y}" stroke-width="2" stroke-dasharray="4 3"/>
     <rect x="60" y="38" width="14" height="24" rx="3" fill="#3a3f45" stroke="${LT}"/><rect x="166" y="38" width="14" height="24" rx="3" fill="#3a3f45" stroke="${LT}"/>
-    <rect x="113" y="116" width="14" height="20" rx="3" fill="#3a3f45" stroke="${LT}"/>
+    <!-- sculptures des pneus avant qui défilent : le chariot roule -->
+    <path class="th-tread" d="M67 40 V60 M173 40 V60" stroke="#9aa3ad" stroke-width="9" stroke-dasharray="2 3"/>
+    <!-- roue arrière directrice qui braque : c'est le virage qui déplace le centre de gravité -->
+    <g class="th-steer"><rect x="113" y="116" width="14" height="20" rx="3" fill="#3a3f45" stroke="${LT}"/>
+      <path class="th-tread" d="M120 118 V134" stroke="#9aa3ad" stroke-width="9" stroke-dasharray="2 3"/></g>
+    <g class="th-turn">
+      <path d="M44 134 Q42 108 24 96" stroke="${CY}" stroke-width="2.5" fill="none" marker-end="url(#th-turnarr)"/>
+      <text x="4" y="144" fill="${CY}" font-size="8" font-weight="700">virage à</text><text x="4" y="153" fill="${CY}" font-size="8" font-weight="700">gauche</text>
+    </g>
+    <defs><marker id="th-turnarr" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${CY}"/></marker></defs>
     <path d="M67 50 L173 50 L120 126 Z" fill="rgba(46,204,113,.16)" stroke="${GN}" stroke-width="2"/>
     <text x="40" y="76" fill="${LT}" font-size="7" text-anchor="middle">roue</text><text x="40" y="84" fill="${LT}" font-size="7" text-anchor="middle">avant</text>
     <text x="120" y="152" fill="${LT}" font-size="8" text-anchor="middle">pivot de l'essieu arrière</text>
