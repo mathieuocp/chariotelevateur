@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { World, ZONES, RACK, START_POSE, DOCK, RAMP, PLATFORM } from './world.js';
+import { PROCEDURES } from './procedures.js';
 import { Forklift, capacityAt } from './forklift.js';
 import { Safety, RULES } from './rules.js';
 import { EXERCISES, startPedestrians } from './exercises.js';
@@ -154,6 +155,19 @@ class App {
       cam.lookAt(0, 0, -2);
       cam.fov = 55; cam.updateProjectionMatrix();
       fl.driver.visible = true;
+      return;
+    }
+    if (this.mode === 'proc' && this.proc) {
+      const c = this.proc.cam, k = Math.min(1, dt * 2.5);
+      cam.position.lerp(new THREE.Vector3(...c.pos), k);
+      this.procLook = (this.procLook || new THREE.Vector3(...c.look)).lerp(new THREE.Vector3(...c.look), k);
+      cam.lookAt(this.procLook);
+      cam.fov = 55;
+      // la scène est décalée vers la gauche pour rester visible à côté du panneau
+      const W = innerWidth, H = innerHeight, off = W > 760 ? Math.min(260, W * 0.2) : 0;
+      if (off) cam.setViewOffset(W, H, off, 0, W, H); else cam.clearViewOffset();
+      cam.updateProjectionMatrix();
+      fl.driver.visible = false;
       return;
     }
     if (this.mode === 'demo' && this.demoCam) {
@@ -648,6 +662,7 @@ class App {
     return [
       ...EXERCISES.map((e) => ({ id: e.id, title: e.title, kind: 'Exercice' })),
       { id: 'identification', title: 'Identification des pièces', kind: 'Activité' },
+      ...PROCEDURES.map((p) => ({ id: 'proc-' + p.id, title: 'Procédure : ' + p.title, kind: 'Procédure' })),
       { id: 'quiz', title: 'Quiz théorique', kind: 'Quiz' },
       ...DEMOS.map((d) => ({ id: 'demo-' + d.id, title: 'Démo : ' + d.title, kind: 'Démonstration' })),
     ];
@@ -947,6 +962,90 @@ class App {
     this.world.dockReset();
     this.fl.reset(START_POSE);
     this.fl.driver.visible = true;
+  }
+
+  // ------------------------------------------------------------- Procédures guidées
+  startProcedure(pr) {
+    if (this.needName()) return;
+    const st = this.world.stations[pr.station];
+    this.world.clearExercise();
+    this.world.dockReset();
+    this.fl.reset(st.pose);
+    this.fl.engineOn = false; this.fl.parkBrake = true;
+    if (pr.station === 'lift') {
+      // le chariot porte la plateforme de travail, fourches au sol
+      this.fl.reset({ x: -14.5, z: 10.6 - 1.2, h: 0 });
+    }
+    const opts = [...pr.steps.map((s, i) => ({ ...s, i, kind: 'step' })), ...pr.traps.map((s, i) => ({ ...s, i, kind: 'trap' }))]
+      .sort(() => Math.random() - 0.5);
+    this.proc = { pr, cam: st.cam, opts, done: [], traps: new Set(), order: 0, trapErr: 0, t0: performance.now(), fb: { cls: 'info', html: esc(pr.intro) } };
+    this.procLook = null;
+    this.mode = 'proc';
+    this.showScreen('#proc');
+    this.renderProcedure();
+  }
+
+  renderProcedure() {
+    const P = this.proc, pr = P.pr;
+    const score = Math.max(0, 100 - P.order * 5 - P.trapErr * 15);
+    const finished = P.done.length === pr.steps.length;
+    const body = $('#proc-body');
+    const seq = P.done.map((i) => `<li>${esc(pr.steps[i].t)}</li>`).join('');
+    if (finished) {
+      const passed = score >= this.settings.pass && P.trapErr === 0;
+      if (!P.saved) {
+        P.saved = true;
+        const infractions = [...P.traps].map((i) => ({ label: 'Geste dangereux : ' + pr.traps[i].t, pts: 15 }));
+        if (P.order) infractions.push({ label: `Étape(s) hors séquence (${P.order})`, pts: P.order * 5 });
+        this.saveResult({ type: 'proc', version: VERSION, activityId: 'proc-' + pr.id, name: this.settings.name || '(sans nom)', activity: 'Procédure : ' + pr.title, date: new Date().toISOString(), duration: Math.round((performance.now() - P.t0) / 1000), score, passed, steps: `${pr.steps.length}/${pr.steps.length}`, infractions });
+      }
+      body.innerHTML = `<div class="proc-head"><h2>${pr.icon} ${esc(pr.title)}</h2><span class="proc-score">${score}/100</span></div>
+        <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? 'RÉUSSI' : 'À REPRENDRE'}</div>
+        <p>${P.order} étape(s) choisie(s) hors séquence · ${P.trapErr} geste(s) dangereux choisi(s)${P.trapErr ? ' (un geste dangereux entraîne la reprise)' : ''}.</p>
+        <div class="proc-sub">Procédure complète</div><ol class="proc-seq">${seq}</ol>
+        ${this.saveReminderHtml()}
+        <div class="modal-actions"><button id="pr-again">Recommencer</button><button id="pr-close" class="primary">Menu</button></div>`;
+      $('#pr-again').onclick = () => this.startProcedure(pr);
+      $('#pr-close').onclick = () => this.closeProcedure();
+      return;
+    }
+    const left = P.opts.filter((o) => !(o.kind === 'step' && P.done.includes(o.i)));
+    body.innerHTML = `<div class="proc-head"><h2>${pr.icon} ${esc(pr.title)}</h2><span class="proc-score">${score}/100</span></div>
+      <div class="proc-fb ${P.fb.cls}">${P.fb.html}</div>
+      ${seq ? `<div class="proc-sub">Étapes réalisées (${P.done.length} / ${pr.steps.length})</div><ol class="proc-seq">${seq}</ol>` : ''}
+      <div class="proc-sub">Choisissez la prochaine étape</div>
+      <div class="proc-opts">${left.map((o) => `<button data-k="${o.kind}" data-i="${o.i}" class="${o.kind === 'trap' && P.traps.has(o.i) ? 'trap-hit' : ''}" ${o.kind === 'trap' && P.traps.has(o.i) ? 'disabled' : ''}>${esc(o.t)}</button>`).join('')}</div>
+      <div class="modal-actions"><button id="pr-quit">Quitter</button></div>`;
+    $('#pr-quit').onclick = () => this.closeProcedure();
+    body.querySelectorAll('.proc-opts button').forEach((b) => b.addEventListener('click', () => this.chooseProcedure(b.dataset.k, +b.dataset.i)));
+  }
+
+  chooseProcedure(kind, i) {
+    const P = this.proc, pr = P.pr;
+    if (kind === 'trap') {
+      P.traps.add(i); P.trapErr++;
+      this.sfx.thud && this.sfx.thud(0.4);
+      P.fb = { cls: 'bad', html: `<b class="bad">Geste dangereux (−15).</b> ${esc(pr.traps[i].why)}` };
+    } else {
+      const s = pr.steps[i];
+      const minRank = Math.min(...pr.steps.filter((_, j) => !P.done.includes(j)).map((x) => x.r));
+      if (s.r === minRank) {
+        P.done.push(i);
+        P.fb = { cls: 'good', html: `<b class="good">Bonne étape.</b> ${esc(s.why)}` };
+      } else {
+        P.order++;
+        P.fb = { cls: 'bad', html: '<b class="bad">Pas encore (−5).</b> Une autre étape doit être faite avant celle-ci. Relisez la situation : qu\'est-ce qui vient d\'abord ?' };
+      }
+    }
+    this.renderProcedure();
+  }
+
+  closeProcedure() {
+    this.proc = null;
+    this.camera.clearViewOffset();
+    this.resetIdle();
+    this.mode = 'menu';
+    this.showScreen('#menu');
   }
 
   // ------------------------------------------------------------- Quiz
@@ -1268,6 +1367,14 @@ class App {
         <button class="primary" data-ex="${i}">Commencer</button></div>`;
     }).join('');
     $$('[data-ex]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.prepareExercise(EXERCISES[+b.dataset.ex]); }));
+    $('#proc-list').innerHTML = PROCEDURES.map((pr, i) => {
+      const mine = hist.filter((h) => h.activityId === 'proc-' + pr.id);
+      const best = mine.reduce((m, h) => Math.max(m, h.score ?? -1), -1);
+      return `<div class="card"><h3>${pr.icon} ${esc(pr.title)}</h3><div class="meta"><span class="tag">Procédure</span><span class="tag">${esc(pr.duration)}</span><span class="tag">${pr.steps.length} étapes</span></div>
+        <p>${esc(pr.intro)}</p>${best >= 0 ? `<div class="best">${mine.some((h) => h.passed) ? '✔ Réussi · ' : ''}Meilleur score : ${best}/100 · ${mine.length} essai(s)</div>` : ''}
+        <button class="primary" data-proc="${i}">Commencer</button></div>`;
+    }).join('');
+    $$('[data-proc]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.startProcedure(PROCEDURES[+b.dataset.proc]); }));
   }
 
   exportCsv() {

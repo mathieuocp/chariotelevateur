@@ -1,0 +1,115 @@
+// ---------------------------------------------------------------------------
+// Activités de procédure : l'élève remet les étapes dans le bon ordre et évite
+// les gestes dangereux (pièges). Chaque étape a un rang : les étapes de même rang
+// peuvent être faites dans n'importe quel ordre.
+// Références : RSST (chariots élévateurs), CSA B335-15, NFPA 58 / CSA B149.2
+// (propane), fiches de la CNESST et guides des fabricants.
+// ---------------------------------------------------------------------------
+
+export const PROCEDURES = [
+  {
+    id: 'propane',
+    title: 'Changement de la bouteille de propane',
+    icon: '🔥',
+    station: 'propane',
+    duration: '5–10 min',
+    intro: 'Le moteur s\'essouffle : la bouteille de propane est vide. Remplacez-la de façon sécuritaire. Le propane liquide sort à −42 °C (brûlure par le froid) et le gaz, plus lourd que l\'air, s\'accumule au sol.',
+    steps: [
+      { r: 1, t: 'Conduire le chariot à l\'aire de remplacement désignée, bien ventilée, loin de toute flamme, étincelle ou source de chaleur', why: 'Une fuite pendant le changement doit se disperser sans rencontrer de source d\'inflammation. Pas près d\'une bouche d\'égout ou d\'une fosse : le propane s\'y accumule.' },
+      { r: 2, t: 'Abaisser les fourches au sol et serrer le frein de stationnement', why: 'Chariot immobilisé et sans charge élevée avant de descendre.' },
+      { r: 3, t: 'Mettre des gants (cuir ou résistants au froid) et des lunettes de sécurité', why: 'Un jet de propane liquide gèle la peau et les yeux instantanément.' },
+      { r: 4, t: 'Fermer le robinet de la bouteille (sens horaire) et laisser le moteur tourner jusqu\'à ce qu\'il s\'arrête', why: 'Le moteur consomme le gaz resté dans la conduite : on débranche ensuite un circuit vide, sans rejet de propane.' },
+      { r: 5, t: 'Mettre la clé à « OFF »', why: 'Empêche un redémarrage et coupe l\'électrovanne.' },
+      { r: 6, t: 'Débrancher le raccord rapide en tournant à la main (sans outil)', why: 'Le raccord se serre et se desserre à la main ; un outil abîme le joint et cause des fuites.' },
+      { r: 7, t: 'Défaire les courroies et retirer la bouteille vide en gardant le dos droit (environ 30 kg pleine, se faire aider au besoin)', why: 'Bonne posture : prévenir les blessures au dos. Ne jamais laisser tomber ni rouler une bouteille.' },
+      { r: 8, t: 'Inspecter la bouteille pleine : bosses, corrosion, date de requalification, joint torique du raccord', why: 'Une bouteille endommagée ou périmée doit être retirée du service et identifiée.' },
+      { r: 9, t: 'Installer la bouteille pleine : goupille de positionnement dans son trou (soupape de sûreté vers le haut), puis attacher les courroies', why: 'La goupille place la soupape de sûreté dans la phase gazeuse et oriente le tube de prélèvement dans le liquide.' },
+      { r: 10, t: 'Raccorder le raccord rapide à la main, puis ouvrir LENTEMENT le robinet', why: 'Une ouverture brusque peut fermer le clapet limiteur de débit.' },
+      { r: 11, t: 'Vérifier l\'absence de fuite : odeur, sifflement, givre, ou eau savonneuse', why: 'Une fuite se cherche à l\'eau savonneuse, jamais avec une flamme. En cas de fuite : refermer, ne pas démarrer, aviser le superviseur.' },
+      { r: 12, t: 'Ranger la bouteille vide dans la cage d\'entreposage, robinet fermé, et noter le remplacement', why: 'Les bouteilles, vides ou pleines, sont entreposées dans une cage ventilée prévue à cet effet, loin des sorties et des escaliers.' },
+    ],
+    traps: [
+      { t: 'Débrancher la bouteille pendant que le moteur tourne, robinet ouvert', why: 'DANGEREUX : rejet de propane liquide, risque d\'incendie et de gelure.' },
+      { t: 'Chercher une fuite avec un briquet ou une allumette', why: 'DANGEREUX : risque d\'explosion. On utilise de l\'eau savonneuse ou un détecteur.' },
+      { t: 'Fumer en attendant que le moteur s\'arrête', why: 'INTERDIT : aucune source d\'inflammation dans l\'aire de remplacement (affiche « Interdit de fumer »).' },
+      { t: 'Serrer le raccord avec une clé à tuyau pour être sûr qu\'il ne fuie pas', why: 'Le raccord se serre à la main seulement ; un outil endommage le joint.' },
+      { t: 'Faire rouler la bouteille vide sur le sol jusqu\'à la cage', why: 'Une bouteille ne se fait pas rouler ni tomber : la valve peut être arrachée. La transporter ou utiliser un chariot porte-bouteille.' },
+    ],
+  },
+  {
+    id: 'batterie',
+    title: 'Recharge de la batterie d\'un chariot électrique',
+    icon: '🔋',
+    station: 'battery',
+    duration: '5–10 min',
+    intro: 'Votre chariot électrique indique une batterie faible (moins de 20 %). Une batterie plomb-acide en charge dégage de l\'hydrogène (explosif) et contient de l\'acide sulfurique (corrosif).',
+    steps: [
+      { r: 1, t: 'Conduire le chariot au poste de recharge désigné et ventilé', why: 'La recharge se fait seulement dans un endroit prévu : ventilation (hydrogène), douche oculaire, extincteur, affichage.' },
+      { r: 2, t: 'Abaisser les fourches, serrer le frein de stationnement, mettre la clé à « OFF » et la retirer', why: 'Le chariot ne doit pas pouvoir bouger pendant la recharge.' },
+      { r: 3, t: 'Mettre l\'ÉPI : lunettes étanches et écran facial, gants et tablier résistants aux acides', why: 'Protection contre les projections d\'électrolyte (acide sulfurique).' },
+      { r: 3, t: 'Repérer la douche oculaire et vérifier qu\'elle est accessible', why: 'En cas de projection dans les yeux : rincer au moins 15 minutes immédiatement.' },
+      { r: 4, t: 'Ouvrir le capot du compartiment de la batterie', why: 'Laisse s\'échapper l\'hydrogène produit pendant la charge et évite la surchauffe.' },
+      { r: 5, t: 'Vérifier que le chargeur est à l\'arrêt et inspecter câbles et connecteurs (isolant, fissures, corrosion)', why: 'Un câble ou un connecteur endommagé doit être signalé et retiré du service.' },
+      { r: 6, t: 'Brancher le connecteur de la batterie à celui du chargeur', why: 'Le branchement se fait chargeur à l\'arrêt : pas d\'arc électrique près de l\'hydrogène.' },
+      { r: 7, t: 'Mettre le chargeur en marche et vérifier qu\'il indique la charge', why: 'Confirme que la recharge a bien démarré.' },
+      { r: 8, t: 'À la fin de la charge, ARRÊTER le chargeur avant de débrancher', why: 'Débrancher sous tension crée une étincelle : risque d\'explosion de l\'hydrogène.' },
+      { r: 9, t: 'Vérifier le niveau d\'électrolyte et, au besoin, ajouter de l\'eau distillée seulement (après la charge)', why: 'L\'électrolyte gonfle en charge : remplir avant ferait déborder l\'acide. Jamais d\'acide ajouté par le cariste.' },
+      { r: 10, t: 'Refermer le capot, ranger le câble du chargeur et noter la recharge', why: 'Un câble au sol fait trébucher et peut être écrasé.' },
+    ],
+    traps: [
+      { t: 'Débrancher le connecteur pendant que le chargeur est en marche', why: 'DANGEREUX : arc électrique en présence d\'hydrogène, risque d\'explosion.' },
+      { t: 'Déposer une clé ou un outil métallique sur le dessus de la batterie', why: 'DANGEREUX : court-circuit entre les bornes, arc, brûlures, explosion.' },
+      { t: 'Remplir les éléments d\'eau jusqu\'au bord avant de lancer la charge', why: 'L\'électrolyte prend du volume pendant la charge : il déborde et projette de l\'acide.' },
+      { t: 'Éclairer les bouchons avec un briquet pour mieux voir le niveau', why: 'DANGEREUX : l\'hydrogène s\'enflamme. Utiliser une lampe de poche.' },
+      { t: 'Brancher le chariot sur une rallonge électrique dans l\'allée de circulation', why: 'La recharge se fait au poste désigné seulement (ventilation, équipement d\'urgence).' },
+    ],
+  },
+  {
+    id: 'levage',
+    title: 'Levage de personnes avec une plateforme de travail',
+    icon: '🧍',
+    station: 'lift',
+    duration: '5–10 min',
+    intro: 'Un collègue doit changer un luminaire à 4 m. On ne soulève jamais une personne sur les fourches ou sur une palette : seulement dans une plateforme de travail conçue pour le chariot, fixée au tablier et approuvée par le fabricant (CSA B335, RSST).',
+    steps: [
+      { r: 1, t: 'Confirmer que la tâche est autorisée et que le fabricant du chariot permet l\'usage d\'une plateforme de travail', why: 'Le chariot et la plateforme doivent être compatibles ; sinon, utiliser une plateforme élévatrice (nacelle) conçue pour les personnes.' },
+      { r: 2, t: 'Inspecter la plateforme : garde-corps, plinthes, porte à fermeture automatique, plancher antidérapant, plaque de capacité', why: 'La plateforme doit être conforme et en bon état ; sa capacité inclut la personne, les outils et le matériel.' },
+      { r: 3, t: 'Installer la plateforme sur les fourches et la verrouiller au tablier (goupilles / chaîne de retenue)', why: 'Elle ne doit pas pouvoir glisser ni basculer hors des fourches.' },
+      { r: 4, t: 'Placer le chariot sur un sol ferme et de niveau, mât vertical, frein de stationnement serré', why: 'Une inclinaison du mât ou du sol déplace la plateforme et la personne.' },
+      { r: 4, t: 'Délimiter la zone au sol sous la plateforme (cônes ou barrière)', why: 'Protège les piétons contre la chute d\'outils ou de matériel.' },
+      { r: 5, t: 'La personne entre, ferme la porte et attache son harnais au point d\'ancrage de la plateforme', why: 'Protection contre les chutes en hauteur.' },
+      { r: 6, t: 'Rester aux commandes, garder le contact (visuel ou radio) et lever lentement et en douceur', why: 'Le cariste doit pouvoir descendre la personne en tout temps.' },
+      { r: 7, t: 'Ne jamais déplacer le chariot pendant que la personne est en hauteur', why: 'Le déplacement avec une personne élevée est interdit (risque de renversement et d\'éjection).' },
+      { r: 8, t: 'Descendre lentement jusqu\'au sol avant que la personne sorte de la plateforme', why: 'On ne sort jamais d\'une plateforme en hauteur (ni vers une échelle ni vers un palier).' },
+    ],
+    traps: [
+      { t: 'Faire monter la personne debout sur les fourches ou sur une palette', why: 'INTERDIT : aucune protection contre les chutes. Cause fréquente d\'accidents mortels.' },
+      { t: 'Quitter le poste de conduite pendant que la personne travaille en hauteur', why: 'INTERDIT : personne ne pourrait la redescendre en cas de problème.' },
+      { t: 'Avancer lentement jusqu\'au luminaire suivant avec la personne en hauteur', why: 'INTERDIT : descendre, déplacer, puis remonter.' },
+      { t: 'Ajouter des boîtes de matériel dans la plateforme sans vérifier la capacité', why: 'La capacité de la plateforme inclut la personne, les outils et le matériel.' },
+    ],
+  },
+  {
+    id: 'accessoires',
+    title: 'Utilisation d\'un accessoire (rallonges de fourches)',
+    icon: '🔧',
+    station: 'accessory',
+    duration: '5 min',
+    intro: 'Vous devez déplacer des caisses de 1,8 m de profondeur : on vous propose des rallonges de fourches. Tout accessoire (rallonges, déplaceur latéral, potence, pinces) modifie la capacité du chariot et son centre de charge.',
+    steps: [
+      { r: 1, t: 'Vérifier que l\'accessoire est approuvé par le fabricant du chariot', why: 'Un accessoire non approuvé ou fabriqué « maison » peut céder ou rendre le chariot instable.' },
+      { r: 2, t: 'Lire la plaque de capacité modifiée du chariot AVEC cet accessoire (capacité résiduelle)', why: 'L\'accessoire ajoute du poids et éloigne le centre de charge : la capacité réelle diminue. Sans plaque à jour, l\'accessoire ne doit pas être utilisé.' },
+      { r: 3, t: 'Inspecter l\'accessoire : fissures, soudures, usure, goupilles, boyaux hydrauliques', why: 'Un accessoire endommagé est retiré du service et signalé.' },
+      { r: 4, t: 'Vérifier les dimensions : rallonges au plus 150 % de la longueur des fourches, et au moins 60 % de la rallonge appuyée sur la fourche', why: 'Règle de bonne pratique des fabricants (CSA B335 / ANSI B56.1) pour éviter la flexion ou le bris.' },
+      { r: 5, t: 'Installer l\'accessoire et le verrouiller (goupille ou boulon de retenue)', why: 'Sans retenue, la rallonge peut glisser vers l\'avant et la charge tomber.' },
+      { r: 6, t: 'Faire un essai à vide : lever, incliner, manœuvrer', why: 'Confirme que l\'accessoire ne nuit pas aux commandes et ne frotte pas sur le mât.' },
+      { r: 7, t: 'Manutentionner en tenant compte du centre de charge plus éloigné : charge réduite, mât incliné vers l\'arrière, conduite plus douce', why: 'Le chariot bascule plus facilement vers l\'avant avec une rallonge.' },
+    ],
+    traps: [
+      { t: 'Se fier à la plaque de capacité d\'origine, car la charge est légère', why: 'La plaque d\'origine ne s\'applique plus avec un accessoire ; il faut la capacité résiduelle.' },
+      { t: 'Faire souder des rallonges maison par l\'atelier pour gagner du temps', why: 'INTERDIT : modification non approuvée par le fabricant.' },
+      { t: 'Utiliser les rallonges sans goupille de retenue pour un seul transport', why: 'Sans retenue, la rallonge peut glisser et la charge tomber.' },
+      { t: 'Soulever la charge avec la pointe des rallonges seulement', why: 'La charge doit reposer sur toute la longueur ; la pointe seule augmente le risque de bris et de basculement.' },
+    ],
+  },
+];

@@ -325,3 +325,26 @@ h3 { margin: 6px 0; }
   .rep-why, .note { color: #444; }
   .rep-table td, .rep-table th { border-color: #ccc; }
 }
+
+/* Procédures guidées : panneau à droite, la scène 3D reste visible */
+.sec-title { margin: 22px 0 4px; }
+#proc { background: transparent; place-items: stretch end; pointer-events: none; }
+#proc { overflow: hidden; }
+#proc .proc-panel { pointer-events: auto; width: min(500px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column; gap: 10px; background: rgba(15, 20, 27, .94); }
+.proc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.proc-head h2 { margin: 0; font-size: 19px; }
+.proc-score { font-weight: 700; color: var(--accent, #f5b800); white-space: nowrap; }
+.proc-seq { margin: 0; padding-left: 22px; display: grid; gap: 4px; font-size: 13.5px; }
+.proc-seq li { color: #b8f5c8; }
+.proc-opts { display: grid; gap: 6px; overflow: auto; min-height: 120px; flex: 1 1 auto; padding-right: 4px; }
+#proc-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; flex: 1 1 auto; }
+.proc-seq { max-height: 26vh; overflow: auto; flex: 0 0 auto; }
+.proc-opts button { text-align: left; font-size: 13.5px; line-height: 1.3; padding: 8px 10px; }
+.proc-opts button.trap-hit { border-color: #e74c3c; color: #f5b7b1; text-decoration: line-through; }
+.proc-head, .proc-sub, .verdict { flex: 0 0 auto; }
+.proc-fb { flex: 0 0 auto; min-height: 44px; font-size: 13.5px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.04); }
+.proc-fb.good { border-left: 3px solid #2ecc71; }
+.proc-fb.bad { border-left: 3px solid #e74c3c; }
+.proc-fb.info { border-left: 3px solid #f5b800; }
+.proc-sub { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-top: 4px; }
+@media (max-width: 700px) { #proc { place-items: end stretch; } #proc .proc-panel { max-height: 62vh; } }

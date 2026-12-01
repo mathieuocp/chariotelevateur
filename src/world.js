@@ -543,23 +543,120 @@ export class World {
   }
 
   buildDecor() {
-    // Cage à bonbonnes de propane
-    const cageMat = mat('cage', { color: 0x9aa3ad, roughness: 0.5, metalness: 0.6, wireframe: true });
-    const cage = box(2.2, 2.0, 1.2, cageMat, -27.5, 1.0, 11.5, false);
-    this.root.add(cage);
-    const tankMat = mat('tank', { color: 0xe6e6e6, roughness: 0.4, metalness: 0.5 });
-    for (let i = 0; i < 4; i++) {
-      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.75, 16), tankMat);
-      t.rotation.z = Math.PI / 2;
-      t.position.set(-28.2 + i * 0.45, 0.25 + (i % 2) * 0.4, 11.5);
-      this.root.add(t);
-    }
-    this.addObstacle(-28.7, -26.3, 10.8, 12.2, 0, 2.0, 'structure', 'cage à propane');
-    this.sign(-25.6, 10.6, Math.PI, 'PROPANE', '#c0392b');
+    this.buildStations();
     // Rangées de palettes stockées au sol (décor, obstacles) au nord-ouest
     for (let i = 0; i < 4; i++) {
       this.decorStack(-26 + i * 1.4, 4, 2);
     }
+  }
+
+  // Affiche murale (texte sur panneau)
+  placard(x, y, z, ry, w, h, text, opts = {}) {
+    const t = textTexture(text, Object.assign({ w: 512, h: Math.round(512 * h / w), bg: '#ffffff', color: '#111', font: 'bold 64px sans-serif', border: '#c0392b' }, opts));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }));
+    m.position.set(x, y, z);
+    m.rotation.y = ry;
+    this.root.add(m);
+    return m;
+  }
+
+  // Postes de service (nord-ouest) : propane, recharge de batteries, plateforme de travail, accessoires
+  buildStations() {
+    const steel = mat('stgrey', { color: 0x9aa3ad, roughness: 0.5, metalness: 0.6 });
+    const red = mat('extred', { color: 0xc0392b, roughness: 0.5 });
+    const yellow = mat('styellow', { color: 0xf2c200, roughness: 0.6 });
+    const dark = mat('stdark', { color: 0x2c3138, roughness: 0.6, metalness: 0.3 });
+    const extinguisher = (x, z) => {
+      const e = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 14), red);
+      e.position.set(x, 1.05, z); this.root.add(e);
+      this.root.add(box(0.03, 0.12, 0.03, dark, x, 1.36, z));
+    };
+    this.stations = {};
+
+    // --- Cage d'entreposage des bouteilles de propane (barreaux, toit, bouteilles couchées valve en haut)
+    const cx = -27.5, cz = 11.9, cw = 2.6, cd = 1.4, ch = 2.0;
+    this.root.add(box(cw, 0.05, cd, steel, cx, ch, cz, false));
+    for (let i = 0; i <= 12; i++) {
+      const x = cx - cw / 2 + i * cw / 12;
+      this.root.add(box(0.025, ch, 0.025, steel, x, ch / 2, cz - cd / 2, false));
+    }
+    for (const sx of [-1, 1]) for (let i = 0; i <= 6; i++) this.root.add(box(0.025, ch, 0.025, steel, cx + sx * cw / 2, ch / 2, cz - cd / 2 + i * cd / 6, false));
+    for (const y of [0.05, 1.0, 1.95]) this.root.add(box(cw, 0.04, 0.04, steel, cx, y, cz - cd / 2, false));
+    const tankMat = mat('tank', { color: 0xe6e6e6, roughness: 0.4, metalness: 0.5 });
+    const valveMat = mat('valve', { color: 0xb08d2a, roughness: 0.4, metalness: 0.8 });
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) {
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.8, 18), tankMat);
+      t.rotation.x = Math.PI / 2;
+      t.position.set(cx - 0.9 + i * 0.6, 0.25 + j * 0.85, cz);
+      t.castShadow = true;
+      this.root.add(t);
+      this.root.add(box(0.06, 0.08, 0.06, valveMat, t.position.x, t.position.y + 0.06, cz - 0.42));
+      this.root.add(box(cw - 0.1, 0.03, cd - 0.1, steel, cx, 0.05 + j * 0.85, cz, false));
+    }
+    this.addObstacle(cx - cw / 2, cx + cw / 2, cz - cd / 2, cz + cd / 2, 0, ch, 'structure', 'cage à propane');
+    this.placard(cx, 2.35, cz - cd / 2 - 0.01, Math.PI, 1.6, 0.5, 'PROPANE', { bg: '#c0392b', color: '#fff', font: 'bold 110px sans-serif', sub: 'INFLAMMABLE', subFont: 'bold 56px sans-serif', border: null });
+    this.placard(cx + 1.0, 1.55, cz - cd / 2 - 0.02, Math.PI, 0.5, 0.5, 'INTERDIT', { font: 'bold 110px sans-serif', sub: 'DE FUMER', subFont: 'bold 100px sans-serif' });
+    extinguisher(cx + cw / 2 + 0.25, cz - 0.3);
+    this.stations.propane = { cam: { pos: [-22.6, 2.5, 7.6], look: [-26.6, 0.9, 11.2] }, pose: { x: -26.2, z: 9.6, h: Math.PI } };
+
+    // --- Poste de recharge des batteries (mur ouest) : chargeur, batterie, douche oculaire
+    const bz = 7.6;
+    this.root.add(box(0.35, 0.9, 0.7, mat('charger', { color: 0x2d5f8a, roughness: 0.5, metalness: 0.3 }), -29.75, 1.25, bz, false));
+    this.root.add(box(0.02, 0.18, 0.3, mat('chscreen', { color: 0x9fe2a0, emissive: 0x2a7a2c, emissiveIntensity: 0.6 }), -29.57, 1.45, bz));
+    // batterie de traction sur son support
+    this.root.add(box(1.1, 0.5, 0.9, dark, -28.7, 0.25, bz));
+    const batt = box(1.0, 0.62, 0.8, mat('batt', { color: 0x3b4048, roughness: 0.6 }), -28.7, 0.81, bz);
+    this.root.add(batt);
+    const capMat = mat('cellcap', { color: 0xe9e9e9, roughness: 0.5 });
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) this.root.add(box(0.07, 0.03, 0.07, capMat, -29.08 + i * 0.15, 1.13, bz - 0.27 + j * 0.18, false));
+    this.root.add(box(0.2, 0.12, 0.14, red, -28.15, 1.0, bz, false));     // connecteur
+    const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-29.57, 1.0, bz), new THREE.Vector3(-29.3, 0.4, bz + 0.5), new THREE.Vector3(-28.4, 0.35, bz + 0.55), new THREE.Vector3(-28.05, 1.0, bz)]), 24, 0.025, 8), dark);
+    this.root.add(cable);
+    this.addObstacle(-30, -28.1, bz - 0.5, bz + 0.5, 0, 1.7, 'structure', 'poste de recharge');
+    // douche oculaire
+    this.root.add(box(0.06, 1.0, 0.06, steel, -29.85, 0.5, bz + 1.6));
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.12, 0.12, 18), mat('eyewash', { color: 0x2ecc71, roughness: 0.4 }));
+    bowl.position.set(-29.65, 1.05, bz + 1.6); this.root.add(bowl);
+    this.placard(-29.97, 1.9, bz + 1.6, Math.PI / 2, 0.7, 0.45, 'DOUCHE', { bg: '#1e8449', color: '#fff', font: 'bold 96px sans-serif', sub: 'OCULAIRE', border: null });
+    this.placard(-29.97, 2.45, bz, Math.PI / 2, 2.0, 0.5, 'RECHARGE DES BATTERIES', { bg: '#f2c200', color: '#111', font: 'bold 52px sans-serif', sub: 'Ventiler · Interdit de fumer · ÉPI', subFont: 'bold 34px sans-serif', border: '#111' });
+    extinguisher(-29.8, bz - 1.2);
+    this.stations.battery = { cam: { pos: [-25.4, 2.1, 5.0], look: [-29.3, 1.0, 8.3] }, pose: { x: -23, z: 1.6, h: Math.PI / 2 } };
+
+    // --- Plateforme de travail (nacelle) pour chariot élévateur
+    const px = -14.5, pz = 10.6;
+    const pf = new THREE.Group();
+    pf.add(box(1.2, 0.1, 1.2, mat('pfdeck', { color: 0x7f8c8d, roughness: 0.9, metalness: 0.4 }), 0, 0.2, 0));
+    for (const sx of [-0.24, 0.24]) pf.add(box(0.2, 0.12, 1.15, dark, sx, 0.08, 0));   // fourreaux
+    for (const [x, z] of [[-0.58, -0.58], [0.58, -0.58], [-0.58, 0.58], [0.58, 0.58]]) pf.add(box(0.04, 1.1, 0.04, yellow, x, 0.8, z));
+    for (const y of [0.75, 1.32]) {
+      pf.add(box(1.2, 0.04, 0.04, yellow, 0, y, -0.58)); pf.add(box(0.04, 0.04, 1.2, yellow, -0.58, y, 0)); pf.add(box(0.04, 0.04, 1.2, yellow, 0.58, y, 0));
+      pf.add(box(0.5, 0.04, 0.04, yellow, -0.35, y, 0.58));
+    }
+    pf.add(box(1.2, 0.12, 0.02, yellow, 0, 0.31, 0.59)); pf.add(box(0.02, 0.12, 1.2, yellow, -0.59, 0.31, 0)); pf.add(box(0.02, 0.12, 1.2, yellow, 0.59, 0.31, 0));
+    pf.add(box(0.03, 1.6, 0.6, mat('pfscreen', { color: 0xbdc3c7, roughness: 0.4, metalness: 0.5, wireframe: true }), 0, 1.05, -0.62));   // grillage côté mât
+    for (const y of [0.75, 1.32]) pf.add(box(0.6, 0.045, 0.045, red, 0.28, y, 0.58));   // porte à fermeture automatique
+    const anchor = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 8, 16), dark); anchor.position.set(0.5, 1.0, 0.5); pf.add(anchor);
+    const plate = this.placard(0, 0.55, 0.61, 0, 0.36, 0.2, 'MAX 225 kg', { font: 'bold 70px sans-serif', border: '#111' });
+    this.root.remove(plate); pf.add(plate);
+    pf.position.set(px, 0, pz);
+    this.root.add(pf);
+    this.platformMesh = pf;
+    this.addObstacle(px - 0.62, px + 0.62, pz - 0.62, pz + 0.62, 0.14, 1.4, 'structure', 'plateforme de travail');
+    this.stations.lift = { cam: { pos: [-10.6, 2.3, 11.6], look: [-14.6, 0.9, 10.0] }, pose: { x: -14.5, z: 8.9, h: 0 } };
+
+    // --- Râtelier d'accessoires (mur nord) : rallonges de fourches, déplaceur latéral, potence
+    const ax = -20.5, az = 13.45;
+    this.root.add(box(2.6, 0.06, 0.5, steel, ax, 0.9, az, false));
+    this.root.add(box(2.6, 0.06, 0.5, steel, ax, 0.3, az, false));
+    for (const sx of [-1.25, 1.25]) this.root.add(box(0.06, 1.6, 0.5, steel, ax + sx, 0.8, az, false));
+    for (const sx of [-0.8, -0.45]) this.root.add(box(0.13, 0.1, 1.6, dark, ax + sx, 0.98, az - 0.4));   // rallonges
+    this.root.add(box(1.0, 0.45, 0.18, mat('shifter', { color: 0x34495e, roughness: 0.5, metalness: 0.5 }), ax + 0.55, 0.56, az));   // déplaceur latéral
+    this.root.add(box(0.15, 0.15, 1.6, yellow, ax + 0.6, 1.05, az - 0.4));   // potence
+    this.root.add(new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.015, 8, 16), dark).translateX(ax + 0.6).translateY(0.93).translateZ(az - 1.15));
+    this.addObstacle(ax - 1.3, ax + 1.3, az - 1.25, az + 0.3, 0, 1.6, 'structure', 'râtelier d\'accessoires');
+    this.placard(ax, 2.1, az + 0.27, Math.PI, 2.2, 0.45, 'ACCESSOIRES', { bg: '#2c3e50', color: '#fff', font: 'bold 80px sans-serif', sub: 'Approuvés par le fabricant seulement', subFont: 'bold 32px sans-serif', border: null });
+    this.stations.accessory = { cam: { pos: [-18.6, 2.6, 7.4], look: [-19.6, 0.9, 12.3] }, pose: { x: -16.2, z: 11.6, h: -Math.PI / 2 } };
   }
 
   decorStack(x, z, n) {

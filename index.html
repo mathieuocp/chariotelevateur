@@ -144,7 +144,11 @@
       <button data-tab="help">Commandes et réglages</button>
     </nav>
     <section id="tab-discover" class="tab"><div id="discover"></div></section>
-    <section id="tab-ex" class="tab"><div id="ex-list" class="cards"></div></section>
+    <section id="tab-ex" class="tab"><div id="ex-list" class="cards"></div>
+      <h3 class="sec-title">Procédures guidées (optionnelles)</h3>
+      <p class="note">Remettez les étapes dans le bon ordre et évitez les gestes dangereux. Chaque procédure se déroule devant son poste dans l'entrepôt (coin nord-ouest).</p>
+      <div id="proc-list" class="cards"></div>
+    </section>
     <section id="tab-demo" class="tab">
       <p class="note">Démonstrations automatiques : chaque scénario montre une <b class="bad">mauvaise pratique</b> puis la <b class="good">bonne pratique</b>. Situations inspirées de types d'accidents décrits dans des rapports d'enquête de la CNESST.</p>
       <div id="demo-list" class="cards"></div>
@@ -331,6 +335,12 @@
       <button data-act="restart">Recommencer</button>
       <button data-act="menu" class="primary">Menu principal</button>
     </div>
+  </div>
+</div>
+
+<div id="proc" class="screen hidden">
+  <div class="modal proc-panel">
+    <div id="proc-body"></div>
   </div>
 </div>
 
