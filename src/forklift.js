@@ -1281,6 +1281,10 @@ export class Forklift {
     if (world) this.lastWorld = world;
     const pivot = this.loadPivot(p, cp, rel, L);
     this.loadPivoting = !!pivot;
+    // Charge qui dépasse le bout des fourches : quand son centre de gravité passe au-delà des pointes,
+    // elle bascule (nez vers le bas) en pivotant sur l'arête des pointes, tout en continuant de glisser.
+    if (this.tipFor !== p) { this.tipFor = p; this.loadPitch = 0; this.loadPitchVel = 0; }
+    const tipTh = pivot ? 0 : this.updateLoadTip(dt, p, rel, cp);
     // transformation complète : repère du chariot (avec roulis / tangage) × tablier × position sur les fourches
     this.root.updateMatrixWorld(true);
     const carr = new THREE.Matrix4().compose(
@@ -1291,9 +1295,19 @@ export class Forklift {
       new THREE.Vector3(L.lx, LOAD_Y, rel),
       new THREE.Quaternion().setFromEuler(new THREE.Euler(p.swayP || 0, L.dh, p.swayR || 0, 'YXZ')),
       new THREE.Vector3(1, 1, 1));
-    const m = pivot
-      ? new THREE.Matrix4().multiplyMatrices(this.bodyGroup.matrixWorld, pivot)
-      : new THREE.Matrix4().multiplyMatrices(this.bodyGroup.matrixWorld, carr).multiply(local);
+    let m;
+    if (pivot) m = new THREE.Matrix4().multiplyMatrices(this.bodyGroup.matrixWorld, pivot);
+    else {
+      m = new THREE.Matrix4().multiplyMatrices(this.bodyGroup.matrixWorld, carr);
+      if (tipTh > 0) {
+        // rotation autour de l'arête des pointes (repère du tablier : dessus des fourches, bout des fourches)
+        const P = new THREE.Vector3(0, LOAD_Y, SPEC.forkLen);
+        m.multiply(new THREE.Matrix4().makeTranslation(P.x, P.y, P.z))
+          .multiply(new THREE.Matrix4().makeRotationX(tipTh))
+          .multiply(new THREE.Matrix4().makeTranslation(-P.x, -P.y, -P.z));
+      }
+      m.multiply(local);
+    }
     const pos = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
     m.decompose(pos, q, sc);
     p.mesh.position.copy(pos);
@@ -1306,8 +1320,35 @@ export class Forklift {
       this.loadAngVel.set(dq.x, dq.y, dq.z).multiplyScalar(2 / dt);
     }
     this.loadPrev = { pos, q };
-    // la charge quitte les fourches : renversement latéral ou glissement au-delà des pointes
-    if (world && (this.roll > 0.3 || this.loadSlide > 0.52)) this.releaseLoad(world);
+    // la charge quitte les fourches : renversement latéral, ou après avoir basculé sur les pointes
+    // (nez au sol, ou arrière de la palette au-delà des pointes : plus aucun appui)
+    const backPast = rel - PALLET.D / 2 > SPEC.forkLen - 0.02;
+    const noseY = p.baseY - (rel + PALLET.D / 2 - SPEC.forkLen) * Math.sin(tipTh);
+    const noseDown = tipTh > 0.05 && noseY <= (this.y || 0) + 0.03;
+    if (world && (this.roll > 0.3 || backPast || noseDown || tipTh > 1.2)) this.releaseLoad(world);
+  }
+
+  // Basculement de la charge sur l'arête des pointes des fourches. Retourne l'angle (rad, nez vers le bas).
+  // Moment de la gravité (et de l'inertie au freinage) autour de l'arête ÷ moment d'inertie de la
+  // charge autour de cette arête (théorème de Huygens) : θ'' = (g·z' + a·y') ÷ (I_cdg/m + r²).
+  updateLoadTip(dt, p, rel, cp) {
+    if (!dt) return this.loadPitch || 0;
+    const comY = p.height > 0.25 ? 0.15 + (p.height - 0.15) * 0.5 : 0.075;
+    const rx = rel - SPEC.forkLen;               // centre de gravité au-delà des pointes (> 0) ou au-dessus des fourches
+    const ry = comY;                             // hauteur du centre de gravité au-dessus du dessous de la palette
+    let th = this.loadPitch || 0, w = this.loadPitchVel || 0;
+    if (rx <= 0 && th <= 0) { this.loadPitch = 0; this.loadPitchVel = 0; return 0; }
+    const psi = th - cp.tilt + (this.pitch || 0) - (this.slope || 0);   // inclinaison réelle, nez vers le bas
+    const zArm = rx * Math.cos(psi) + ry * Math.sin(psi);                 // bras de levier horizontal
+    const yArm = ry * Math.cos(psi) - rx * Math.sin(psi);                 // hauteur du centre de gravité au-dessus de l'arête
+    const aF = clamp(-(this.accLong || 0), -15, 15);                      // inertie vers l'avant au freinage
+    const D = PALLET.D, H = Math.max(0.15, p.height || 0.15);
+    const Ipiv = (D * D + H * H) / 12 + rx * rx + ry * ry;
+    w += (PHYS.g * zArm + aF * yArm) / Ipiv * dt;
+    th += w * dt;
+    if (th <= 0) { th = 0; w = 0; }              // la charge revient à plat sur les fourches
+    this.loadPitch = th; this.loadPitchVel = w;
+    return th;
   }
 
   // Fourches inclinées près de l'appui : la palette touche d'abord par un bord (côté mât si
@@ -1347,7 +1388,7 @@ export class Forklift {
     const g = PHYS.g, mu = PHYS.muLoad;
     const t = this.tilt;                         // > 0 = inclinaison arrière (retient la charge)
     const aF = clamp(-this.accLong, -15, 15);    // inertie qui pousse la charge vers l'avant
-    const drive = aF * Math.cos(t) + g * Math.sin(this.pitch - (this.slope || 0) - t);
+    const drive = aF * Math.cos(t) + g * Math.sin(this.pitch - (this.slope || 0) - t + (this.loadPitch || 0));
     const grip = mu * g * Math.cos(t);
     if (this.slideVel <= 0 && this.loadSlide <= 0 && drive <= grip) { this.slideVel = 0; this.loadSlide = 0; return; }
     let acc = drive - Math.sign(this.slideVel || 1) * grip * 0.9;
@@ -1396,6 +1437,7 @@ export class Forklift {
     });
     this.carried = null; this.carriedLocal = null; p.carried = false;
     this.loadSlide = 0; this.slideVel = 0; this.loadPrev = null; this.loadPivoting = false;
+    this.loadPitch = 0; this.loadPitchVel = 0; this.tipFor = null;
     this.engaged = new Set();
     world.addFalling(p, body);
     this.emit('load_fall', { pallet: p, height: p.baseY });

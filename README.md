@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.20.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.21.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Contenu
 
@@ -163,6 +163,7 @@ Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js
 
 ## Historique des versions
 
+- **1.21.0** : charge qui glisse au bout des fourches : dès que son centre de gravité dépasse les pointes, elle bascule nez vers le bas en pivotant sur l'arête des pointes (moment de la gravité et de l'inertie au freinage ÷ moment d'inertie autour de l'arête), continue de glisser, puis quitte les fourches (nez au sol ou arrière au-delà des pointes) en gardant sa rotation ; une palette prise seulement du bout des fourches bascule de la même façon.
 - **1.20.0** : section Sécurité : une illustration animée (SVG) à droite de chaque rubrique (carte de formation et ceinture, triangle de stabilité et centre de gravité, centre de gravité qui monte avec la charge, remorque retenue au quai, charge en amont dans la rampe, charge longue et charge instable, propane / batterie / plateforme, circulation charge basse et klaxon) ; animations coupées si le poste demande moins d'animations ; accélérateur au clavier en crans de 10 % avec reptation du moteur (chaque cran donne une vitesse distincte : ≈ 2, 4, 6, 8, 10 km/h, puis jusqu'à 12 km/h).
 - **1.19.0** : physique d'accélération et de ralentissement par bilan des forces sur la masse réelle (chariot 3 900 kg + charge) : effort de traction de 5 200 N limité en puissance (14 kW), réponse progressive du moteur, régulateur à 12 km/h, résistance au roulement et frein moteur en roue libre, effort de freinage fixe (la charge allonge la distance d'arrêt), gravité dans la pente ; repères mesurés : 0 → 10 km/h en 3,5 s, roue libre depuis 12 km/h ≈ 11 m, freinage à fond à vide ≈ 1,2 m ; démonstrations vérifiées (mêmes accidents).
 - **1.18.1** : vue 3D du chariot : fiche de la pièce mise en évidence (bordure jaune, fond plus clair, texte plus gros), entière et sans chevauchement (la liste des pièces défile dessous) ; bouton « Fermer » retiré (la barre de navigation suffit, Échap fonctionne toujours).
