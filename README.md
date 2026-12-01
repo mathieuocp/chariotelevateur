@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.30.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.30.1**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Contenu
 
@@ -177,6 +177,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.30.1** : Sécurité : la diapositive tient dans la fenêtre même petite (texte qui défile à l'intérieur, boutons Précédent / Suivant toujours visibles).
 - **1.30.0** : accueil sans ascenseur sur écran 16:9 (s'ajuste à la hauteur de la fenêtre, barres du navigateur comprises) et sans tuiles (le menu de gauche suffit) : bouton « Commencer » ; chaque section a le même en-tête (icône, titre, but de la section) ; Sécurité refaite en **vignettes** (illustration + titre, cochées une fois vues) et grande diapositive (illustration, danger, règles), règles des parcours et calculateur compris ; version et plein écran en haut à droite ; logo du CSS seul en bas du menu.
 - **1.29.2** : icônes des sections dessinées pour le cours : casque de sécurité, chariot et ses pièces, clap de cinéma (démonstrations), planchette cochée (quiz), chariot élévateur en mouvement (conduite) ; mot de bienvenue réorganisé.
 - **1.29.1** : accueil : image du chariot du simulateur (rendu du modèle 3D, vue de trois quarts avant) à droite du mot de bienvenue.
