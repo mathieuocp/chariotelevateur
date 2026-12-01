@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Simulateur de chariot élévateur</title>
 <meta name="description" content="Simulateur 3D de chariot élévateur pour la formation professionnelle : exercices, règles de sécurité, inspection, quiz et démonstrations de situations dangereuses.">
-<link rel="stylesheet" href="app/style.css?v=1.24.8">
+<link rel="stylesheet" href="app/style.css?v=1.25.0">
 </head>
 <body>
 <div id="app"></div>
@@ -88,11 +88,14 @@
   <div id="warn" class="hidden"></div>
   <div id="toasts"></div>
 
+  <!-- Démonstrations : bandeau de phase (haut, centre) et voyant de ralenti (haut, droite) -->
+  <div id="demo-phase" class="hidden"></div>
+  <div id="demo-slowmo" class="hidden"><div class="sm-arrows">▶▶</div><div><b>RALENTI</b><span id="demo-slowmo-x">×0,4</span></div></div>
   <div id="demo-cap" class="hidden">
     <span id="demo-badge" class="badge"></span>
-    <span id="demo-slow" class="badge slow hidden"></span>
     <span id="demo-text"></span>
     <div class="demo-btns">
+      <button data-act="narration" id="narr-btn" title="Voix de narration (les bruits de la scène restent)">🗣️ Voix</button>
       <button data-act="demo-skip">Passer ⏭</button>
       <button data-act="demo-quit">Quitter ✕</button>
     </div>
@@ -219,6 +222,7 @@
           <h3>Réglages</h3>
           <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque exercice</label>
           <label class="chk"><input type="checkbox" id="opt-sound" checked> Son</label>
+          <label class="chk"><input type="checkbox" id="opt-narration" checked> Voix de narration des démonstrations</label>
           <label class="chk"><input type="checkbox" id="opt-touch"> Forcer les commandes tactiles</label>
           <label class="chk">Taille de l'interface
             <select id="opt-scale"><option value="auto">Automatique (selon l'écran)</option><option value="1">Normale (poste de travail)</option><option value="1.25">Grande (téléviseur interactif)</option><option value="1.5">Très grande (téléviseur vu de loin)</option></select>
@@ -337,6 +341,6 @@
 </div>
 
 <div id="loading">Chargement du simulateur…</div>
-<script src="app/simulateur.js?v=1.24.8"></script>
+<script src="app/simulateur.js?v=1.25.0"></script>
 </body>
 </html>

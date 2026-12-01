@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.24.8**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.25.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Contenu
 
@@ -167,6 +167,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.25.0** : démonstrations : grand bandeau de phase en haut de l'écran (✖ Mauvaise pratique, 🔁 Reprise au ralenti, ✔ Bonne pratique), voyant de ralenti clignotant en haut à droite (▶▶ RALENTI ×0,4), narration vocale des légendes (voix française du navigateur, de préférence québécoise), coupée par le bouton « Voix » ou dans Réglages sans couper les bruits de la scène ; entre deux passages, la démonstration attend la fin de la phrase.
 - **1.24.8** : barre de navigation de gauche moins large (220 px au lieu de 260, variable `--nav-w`), les 5 tuiles de l'accueil sur une ligne dès 1366 px de large.
 - **1.24.7** : le tablier et le dosseret tournent autour de l'articulation du mât, d'un bloc avec le mât et les chapes des vérins d'inclinaison (les vérins traversaient le dosseret à l'inclinaison avant et arrière) ; inclinaison avant limitée au sol pour le mât comme pour le tablier ; animation d'inclinaison de la vue 3D avec les fourches levées de 30 cm ; levier de levée : seul le levier est mis en évidence (le boîtier fait partie du tableau de bord) ; nouvelle prise de vue initiale du marchepied et de la poignée.
 - **1.24.6** : illustration « Propane, batteries et levage de personnes » : plateforme de travail redessinée (sur les fourches, plancher, plinthe, garde-corps, lisse intermédiaire) avec une personne complète (casque, harnais, bras au garde-corps, jambes) et la longe attachée au point d'ancrage.

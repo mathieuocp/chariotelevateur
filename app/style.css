@@ -449,7 +449,7 @@ body.theme-dark .hud-logo.on-dark { display: inline-block !important; }
 #menu { padding: 0; }
 .menu-shell { height: 100%; }
 .modal { max-height: calc((100vh - 32px) / var(--ui-scale)); }
-#hud > .panel, #toasts, #warn, #demo-cap, #touch, #xp-help { zoom: var(--ui-scale); }
+#hud > .panel, #toasts, #warn, #demo-cap, #demo-phase, #demo-slowmo, #touch, #xp-help { zoom: var(--ui-scale); }
 #proc .proc-panel { max-height: calc((100vh - 32px) / var(--ui-scale)); }
 /* boutons plus faciles à toucher sur un téléviseur interactif */
 body.big-ui button { min-height: 40px; }
@@ -559,3 +559,20 @@ body.with-nav #hud { left: calc(var(--nav-w) * var(--ui-scale)); }
 /* Démonstrations : la légende occupe l'espace libre à droite du tableau de bord (et de la jauge des fourches) */
 body.demo #demo-cap { left: 316px; right: 12px; transform: none; width: auto; max-width: 900px; }
 @media (max-width: 900px) { body.demo #demo-cap { left: 12px; } }
+
+/* ---------------- Démonstrations : bandeau de phase, voyant de ralenti, bouton de voix ---------------- */
+#demo-phase { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 10px 26px; border-radius: 12px;
+  font-size: 26px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; color: #fff; box-shadow: 0 8px 28px rgba(0,0,0,.45);
+  white-space: nowrap; text-align: center; line-height: 1.15; }
+#demo-phase small { display: block; font-size: 13px; font-weight: 700; letter-spacing: .08em; opacity: .85; }
+#demo-phase.bad { background: rgba(192, 40, 30, .94); border: 3px solid #ff8a80; }
+#demo-phase.good { background: rgba(26, 128, 64, .94); border: 3px solid #8ff0b0; }
+#demo-phase.replay { background: rgba(120, 22, 16, .94); }
+#demo-slowmo { position: absolute; top: 14px; right: 18px; display: flex; align-items: center; gap: 10px; padding: 8px 16px;
+  background: rgba(0, 0, 0, .62); border: 2px solid #fff; border-radius: 10px; color: #fff; animation: sm-blink 1s steps(2, start) infinite; }
+#demo-slowmo .sm-arrows { font-size: 34px; letter-spacing: -6px; line-height: 1; }
+#demo-slowmo b { display: block; font-size: 20px; letter-spacing: .08em; }
+#demo-slowmo span { font-size: 15px; color: #f5b800; font-weight: 800; }
+@keyframes sm-blink { to { opacity: .3; } }
+#narr-btn.off { opacity: .6; text-decoration: line-through; }
+@media (max-width: 900px) { #demo-phase { font-size: 18px; padding: 8px 14px; } #demo-slowmo { top: 70px; } }

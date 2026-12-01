@@ -15,6 +15,7 @@ import { PHYS, massProps, forwardTipRatio } from './physics.js';
 import { PupitreUI } from './pupitre-ui.js';
 import { CHECKLIST, QUIZ, THEORY } from './data.js';
 import { THEORY_ILLUS } from './illustrations.js';
+import { Narrator } from './narrator.js';
 import { localToWorld, clamp, lerp } from './geom.js';
 
 const $ = (s) => document.querySelector(s);
@@ -37,7 +38,7 @@ const CAMS = [
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto' }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true }, store.get('settings', {}));
     this.mode = 'menu';
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = -0.12;
@@ -50,6 +51,8 @@ class App {
     this.fl.reset(START_POSE);
     this.sfx = new Sfx();
     this.sfx.setMuted(!this.settings.sound);
+    this.narrator = new Narrator();
+    this.narrator.setEnabled(this.settings.narration);
     this.input = new Input();
     this.input.vehicle = () => this.fl;
     this.safety = new Safety(this.world, this.fl, (t, lvl, why) => this.toast(t, lvl, why));
@@ -784,6 +787,11 @@ class App {
     const b = $('#demo-badge');
     b.textContent = replay ? '🔁 Reprise au ralenti' : ph.label;
     b.className = 'badge ' + ph.kind;
+    const banner = $('#demo-phase');
+    banner.className = ph.kind + (replay ? ' replay' : '');
+    banner.innerHTML = replay ? '🔁 Reprise au ralenti <small>mauvaise pratique</small>' : ph.kind === 'bad' ? '✖ Mauvaise pratique' : '✔ Bonne pratique';
+    banner.classList.remove('hidden');
+    this.narrator.say(replay ? 'Reprise au ralenti.' : ph.kind === 'bad' ? 'Mauvaise pratique.' : 'Bonne pratique.', true);
     this.enterSeg();
     this.updateCamera(0.016, false); // caméra en place AVANT tout mouvement
   }
@@ -805,6 +813,7 @@ class App {
     }
     if (cam !== this.demoCam) { this.demoCam = cam; this.camSnap = true; this.orbitBase = undefined; }
     $('#demo-text').textContent = (this.demoReplay ? '🔁 ' : '') + (seg.cap || '');
+    if (seg.cap) this.narrator.say(seg.cap);
     if (seg.at) seg.at(this.demoCtx);
   }
 
@@ -818,9 +827,9 @@ class App {
     if (this.demoReplay && seg && seg.slowIf && seg.slowIf(this.demoCtx)) scale = Math.min(scale, seg.slowScale || 0.3);
     if (!seg) scale = 1;
     const dt = dtReal * scale;
-    const slowEl = $('#demo-slow');
+    const slowEl = $('#demo-slowmo');
     slowEl.classList.toggle('hidden', scale > 0.99);
-    if (scale < 0.99) slowEl.textContent = `⏱ Ralenti ×${String(scale).replace('.', ',')}`;
+    if (scale < 0.99) $('#demo-slowmo-x').textContent = `×${String(scale).replace('.', ',')}`;
     this.demoT += dt;
     if (seg) {
       const I = seg.in || {};
@@ -845,8 +854,9 @@ class App {
         const next = this.demoRuns[this.runIdx + 1];
         this.demoWaitText = !next ? 'Fin de la démonstration.' : next.replay ? 'Revoyons la scène AU RALENTI, sous un autre angle, pour bien observer l\'erreur…' : 'Voyons maintenant la BONNE PRATIQUE…';
         $('#demo-text').textContent = this.demoWaitText;
+        this.narrator.say(this.demoWaitText);
       }
-      if (this.segT > 2.2) this.nextRun();
+      if (this.segT > 2.2 && (!this.narrator.speaking || this.segT > 8)) this.nextRun();
     }
     this.world.update(dt, this.fl);
     updateDemoFx(this.demoCtx, dt);
@@ -855,6 +865,7 @@ class App {
 
   endDemo() {
     this.mode = 'demo-end';
+    $('#demo-phase').classList.add('hidden'); $('#demo-slowmo').classList.add('hidden');
     this.fl.engineOn = false;
     this.fl.horn = false;
     $('#demo-cap').classList.add('hidden');
@@ -866,6 +877,8 @@ class App {
   }
 
   quitDemo() {
+    this.narrator.stop();
+    $('#demo-phase').classList.add('hidden'); $('#demo-slowmo').classList.add('hidden');
     this.mode = 'menu';
     document.body.classList.remove('demo');
     $('#demo-cap').classList.add('hidden');
@@ -1181,6 +1194,15 @@ class App {
     if (north) north.style.transform = headingUp ? `rotate(${fl.h}rad)` : '';
   }
 
+  // Voix de narration (démonstrations), indépendante du son de la scène
+  setNarration(on) {
+    this.settings.narration = on;
+    this.narrator.setEnabled(on);
+    this.saveSettings();
+    this.syncSettingsUI();
+    if (on && this.mode === 'demo') this.narrator.say($('#demo-text').textContent, true);
+  }
+
   toggleMapMode() {
     this.mapMode = this.mapMode === 'heading' ? 'north' : 'heading';
     store.set('mapView', this.mapMode);
@@ -1356,6 +1378,7 @@ class App {
         case 'quiz-demos': this.startQuiz('demos'); break;
         case 'xp-back': this.explorer.exit(); break;
         case 'map-mode': this.toggleMapMode(); break;
+        case 'narration': this.setNarration(!this.settings.narration); break;
         case 'xp-prev': this.explorer.select(this.explorer.idx - 1); break;
         case 'xp-next': this.explorer.select(this.explorer.idx + 1); break;
         case 'xp-anim': this.explorer.toggleAnim(); break;
@@ -1370,6 +1393,7 @@ class App {
     $('#brief-go').addEventListener('click', () => this.startExercise());
     $('#brief-back').addEventListener('click', () => { this.mode = 'menu'; this.showScreen('#menu'); });
     $('#opt-inspection').addEventListener('change', (e) => { this.settings.inspection = e.target.checked; this.saveSettings(); });
+    $('#opt-narration').addEventListener('change', (e) => this.setNarration(e.target.checked));
     $('#opt-sound').addEventListener('change', (e) => { this.settings.sound = e.target.checked; this.sfx.setMuted(!e.target.checked); this.saveSettings(); this.syncSettingsUI(); });
     $('#opt-touch').addEventListener('change', (e) => { this.settings.touch = e.target.checked; this.saveSettings(); this.applyTouch(); });
     $('#opt-scale').addEventListener('change', (e) => { this.settings.scale = e.target.value; this.saveSettings(); this.applyLook(); });
@@ -1379,6 +1403,9 @@ class App {
   }
 
   syncSettingsUI() {
+    $('#opt-narration').checked = this.settings.narration;
+    const nb = $('#narr-btn');
+    if (nb) { nb.textContent = this.settings.narration ? '🗣️ Voix' : '🔇 Voix'; nb.classList.toggle('off', !this.settings.narration); }
     if ($('#map-mode')) $('#map-mode').textContent = this.mapMode === 'heading' ? 'Chariot en haut' : 'Nord en haut';
     $('#opt-inspection').checked = this.settings.inspection;
     $('#opt-sound').checked = this.settings.sound;
