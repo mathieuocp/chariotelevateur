@@ -19,9 +19,10 @@ import { localToWorld, clamp, lerp } from './geom.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
-// En-tête des rapports imprimables : logo blanc à l'écran (fond sombre), logo foncé à l'impression (papier blanc)
+// En-tête des rapports imprimables : logo adapté au thème à l'écran, logo foncé à l'impression (papier blanc)
 const LOGOS_HTML = `<div class="rep-logos">
-  <img class="logo-pavillon screen-only" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle">
+  <img class="logo-pavillon screen-only on-dark" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle">
+  <img class="logo-pavillon screen-only on-light" src="assets/logo-pavillon-avenir-fonce.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle">
   <img class="logo-pavillon print-only" src="assets/logo-pavillon-avenir-fonce.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle">
   <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.png" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup — Québec"></span>
 </div>`;
@@ -43,7 +44,7 @@ const CAMS = [
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', touch: false, pass: 75, name: '' }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', touch: false, pass: 75, name: '', theme: 'light', scale: 'auto' }, store.get('settings', {}));
     this.mode = 'menu';
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = -0.12;
@@ -74,6 +75,8 @@ class App {
     });
     this.bindUI();
     this.applyTouch();
+    this.applyLook();
+    window.addEventListener('resize', () => { if (this.settings.scale === 'auto') this.applyLook(); });
     this.buildMenu();
     this.clock = new THREE.Clock();
     $('#loading').classList.add('hidden');
@@ -89,12 +92,12 @@ class App {
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 1.05;
+    r.toneMappingExposure = 1.3;   // entrepôt bien éclairé (lisible sur un téléviseur)
     $('#app').appendChild(r.domElement);
     const s = this.scene = new THREE.Scene();
-    s.background = new THREE.Color(0xaab6c4);
-    s.fog = new THREE.Fog(0xaab6c4, 45, 110);
-    s.add(new THREE.HemisphereLight(0xffffff, 0x5a5f66, 1.1));
+    s.background = new THREE.Color(0xc9d3dd);
+    s.fog = new THREE.Fog(0xc9d3dd, 50, 120);
+    s.add(new THREE.HemisphereLight(0xffffff, 0x8a9098, 1.6));
     const sun = new THREE.DirectionalLight(0xffffff, 1.7);
     sun.position.set(14, 30, 8);
     sun.castShadow = true;
@@ -1224,12 +1227,12 @@ class App {
   }
 
   selectTab(t) {
-    $$('.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+    $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
     $$('.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + t));
   }
 
   bindUI() {
-    $$('.tabs button').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.tab)));
+    $$('.tabs button[data-tab]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.tab)));
     document.body.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
       if (!b) return;
@@ -1265,6 +1268,7 @@ class App {
         case 'xp-anim': this.explorer.toggleAnim(); break;
         case 'demo-replay': this.startDemo(this.demo); break;
         case 'demo-menu': this.quitDemo(); break;
+        case 'fullscreen': this.toggleFullscreen(); break;
       }
     });
     $('#insp-submit').addEventListener('click', () => this.submitInspection());
@@ -1278,6 +1282,8 @@ class App {
     $('#opt-inspection').addEventListener('change', (e) => { this.settings.inspection = e.target.checked; this.saveSettings(); });
     $('#opt-sound').addEventListener('change', (e) => { this.settings.sound = e.target.checked; this.sfx.setMuted(!e.target.checked); this.saveSettings(); this.syncSettingsUI(); });
     $('#opt-touch').addEventListener('change', (e) => { this.settings.touch = e.target.checked; this.saveSettings(); this.applyTouch(); });
+    $('#opt-scale').addEventListener('change', (e) => { this.settings.scale = e.target.value; this.saveSettings(); this.applyLook(); });
+    $('#opt-theme').addEventListener('change', (e) => { this.settings.theme = e.target.value; this.saveSettings(); this.applyLook(); });
     $('#opt-quality').addEventListener('change', (e) => { this.settings.quality = e.target.value; this.saveSettings(); this.applyQuality(); });
     $('#opt-pass').addEventListener('change', (e) => { this.settings.pass = clamp(+e.target.value || 75, 0, 100); this.saveSettings(); });
     $('#hist-csv').addEventListener('click', () => this.exportCsv());
@@ -1296,11 +1302,29 @@ class App {
     $('#opt-sound').checked = this.settings.sound;
     $('#opt-touch').checked = this.settings.touch;
     $('#opt-quality').value = this.settings.quality;
+    $('#opt-scale').value = this.settings.scale;
+    $('#opt-theme').value = this.settings.theme;
     $('#opt-pass').value = this.settings.pass;
     $('#mute-btn').textContent = this.settings.sound ? '🔊' : '🔇';
   }
 
   saveSettings() { store.set('settings', this.settings); }
+
+  // Thème (clair / sombre) et taille de l'interface. En automatique, l'interface grossit sur
+  // les grands écrans 16:9 (téléviseur interactif) pour rester lisible de loin.
+  applyLook() {
+    document.body.classList.toggle('theme-dark', this.settings.theme === 'dark');
+    let k = parseFloat(this.settings.scale);
+    if (!(k > 0)) k = window.innerWidth >= 2400 ? 1.5 : window.innerWidth >= 1800 ? 1.15 : 1;
+    document.documentElement.style.setProperty('--ui-scale', k);
+    document.body.classList.toggle('big-ui', k > 1.01);
+  }
+
+  toggleFullscreen() {
+    const doc = document;
+    if (doc.fullscreenElement) { if (doc.exitFullscreen) doc.exitFullscreen(); }
+    else if (doc.documentElement.requestFullscreen) doc.documentElement.requestFullscreen().catch(() => {});
+  }
 
   applyTouch() {
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
@@ -1339,7 +1363,7 @@ class App {
     $('#demo-list').innerHTML = DEMOS.map((d, i) => `<div class="card"><h3>${d.icon} ${esc(d.title)}</h3><div class="meta">${esc(d.summary)}</div>
       <ul>${d.lesson.slice(0, 2).map((l) => `<li>${esc(l)}</li>`).join('')}</ul><button class="primary" data-demo="${i}">▶ Voir la démonstration</button></div>`).join('');
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => this.startDemo(DEMOS[+b.dataset.demo])));
-    $('#theory').innerHTML = THEORY.map((s) => `<h3>${esc(s.t)}</h3><ul>${s.p.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`).join('')
+    $('#theory').innerHTML = '<div class="th-cols">' + THEORY.map((s) => `<section class="th-sec"><h3>${esc(s.t)}</h3><ul>${s.p.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></section>`).join('') + '</div>'
       + `<h3>Barème du simulateur</h3><table class="rules-table">${Object.values(RULES).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>${r.critical ? '<b class="bad">Échec</b>' : '−' + r.pts}</td></tr>`).join('')}</table>`;
     this.renderTracking();
     this.buildStabilityCalc();
