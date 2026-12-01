@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { obbFromPose, obbOverlap, yOverlap, worldToLocal, localToWorld, angleDiffMod180, clamp, makeOBB } from './geom.js';
+import { obbFromPose, obbOverlap, yOverlap, worldToLocal, localToWorld, angleDiffMod180, clamp, makeOBB, pointInOBB } from './geom.js';
 import { PALLET } from './world.js';
 import { capacityPlateTexture } from './textures.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -24,6 +24,9 @@ import { PHYS, massProps, forwardTipRatio, pivotAccel, RigidBox } from './physic
 // Chariot élévateur à contrepoids, direction par les roues ARRIÈRE (comme un vrai).
 // Origine du modèle : centre de l'essieu avant, au sol. Avant = +z local.
 // ---------------------------------------------------------------------------
+
+// Vitesse de choc (m/s) au-delà de laquelle un cariste sans ceinture est éjecté (≈ 8 km/h)
+const EJECT_SPEED = 2.2;
 
 // Essieu directeur : position latérale des pivots de fusée, déport du centre de roue
 const KINGPIN_X = 0.30, KNUCKLE_E = 0.12;
@@ -125,6 +128,7 @@ export class Forklift {
     this.blockedMsgT = -9;
     this.rollGroup.rotation.set(0, 0, 0);
     this.rollGroup.position.set(0, 0, 0);
+    this.ejectState = null;
     if (this.driver.parent !== this.bodyGroup) {
       this.driver.parent && this.driver.parent.remove(this.driver);
       this.bodyGroup.add(this.driver);
@@ -686,6 +690,61 @@ export class Forklift {
     }
   }
 
+  // Éjection du cariste sans ceinture. kind : 'side' (renversement latéral, vers le côté de la
+  // chute), 'front' / 'back' (choc en marche avant / arrière : il continue sur sa lancée).
+  // Trajectoire : il sort d'abord de côté, à hauteur du siège, par l'ouverture du poste (sans
+  // traverser le toit ni les poteaux), puis retombe couché au sol. Le point d'arrivée suit le
+  // chariot, qui peut encore glisser.
+  ejectDriver(kind) {
+    const d = this.driver;
+    if (this.ejectState || !d || d.parent !== this.bodyGroup) return;
+    this.root.updateMatrixWorld(true);
+    const start = d.getWorldPosition(new THREE.Vector3());
+    const q0 = d.getWorldQuaternion(new THREE.Quaternion());
+    this.scene.add(d);
+    d.position.copy(start); d.quaternion.copy(q0);
+    this.relaxArms();
+    // côté de sortie : celui de la chute, sinon celui vers lequel on braque (gauche par défaut)
+    let s = kind === 'side' ? (this.tipSide > 0 ? -1 : 1) : (this.steer < -0.05 ? -1 : 1);
+    const base = { side: [2.0, -0.98], front: [1.35, 1.25], back: [1.35, -2.75] }[kind];
+    // point d'arrivée libre (pas dans un mur, un palettier…) : côté prévu, plus court, puis l'autre côté
+    const world = this.lastWorld;
+    const free = (lx, lz) => {
+      if (!world) return true;
+      const p = localToWorld(this.x, this.z, this.h, lx, lz);
+      if (Math.abs(p.x) > 29.4 || p.z < -19.6 || p.z > 13.6) return false;
+      return !world.getObstacles(null).some((o) => o.y0 < 0.6 && o.kind !== 'cone' && o.kind !== 'pedestrian' && pointInOBB(o.obb, p.x, p.z, 0.35));
+    };
+    let T = [s * base[0], base[1]];
+    const tries = kind === 'side' ? [[s, 1]] : [[s, 1], [s, 0.7], [-s, 1], [-s, 0.7]];
+    for (const [ss, f] of tries) { const c = [ss * base[0], base[1] * f]; if (free(...c)) { T = c; s = ss; break; } }
+    // posture d'arrivée : sur le côté (renversement), face contre le sol (avant), sur le dos (arrière)
+    const pose = { side: [0, -s * Math.PI / 2], front: [Math.PI / 2, 0], back: [-Math.PI / 2, 0] }[kind];
+    const qEnd = (h) => new THREE.Quaternion().setFromEuler(new THREE.Euler(pose[0], h, pose[1], 'YXZ'));
+    d.position.set(0, 0, 0); d.quaternion.copy(qEnd(0)); d.updateMatrixWorld(true);
+    const lowY = new THREE.Box3().setFromObject(d).min.y;
+    d.position.copy(start); d.quaternion.copy(q0); d.updateMatrixWorld(true);
+    this.ejectState = { t: 0, T: 0.8, start, q0, qEnd, s, lx: T[0], lz: T[1], y: -lowY + 0.005 };
+    this.emit('ejected', { kind });
+  }
+
+  updateEject(dt) {
+    const e = this.ejectState;
+    if (!e || e.t >= e.T) return;
+    const d = this.driver;
+    e.t = Math.min(e.T, e.t + dt);
+    const u = e.t / e.T;
+    const gy = this.y || 0;
+    const w = (lx, lz) => localToWorld(this.x, this.z, this.h, lx, lz);
+    const P1 = w(e.lx, e.lz);
+    const C = w(e.s * 1.05, -0.98 + (e.lz + 0.98) * 0.25);   // point de sortie, sur le côté du poste
+    const a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u;
+    d.position.set(a * e.start.x + b * C.x + c * P1.x, a * e.start.y + b * (gy + 1.2) + c * (gy + e.y), a * e.start.z + b * C.z + c * P1.z);
+    // il ne bascule qu'une fois sorti du poste (sinon la tête traverserait le toit)
+    const k = clamp((u - 0.25) / 0.6, 0, 1);
+    d.quaternion.slerpQuaternions(e.q0, e.qEnd(this.h), k * k * (3 - 2 * k));
+  }
+
   // Bras relâchés le long du corps (cariste éjecté : il ne tient plus les commandes)
   relaxArms() {
     for (const a of this.arms || []) {
@@ -885,6 +944,8 @@ export class Forklift {
   // --------------------------------------------------------------- Simulation
   update(dt, input, world) {
     this.time += dt;
+    if (world) this.lastWorld = world;
+    this.updateEject(dt);
     this.lastInput = input;
     if (this.frozen) { this.v = 0; this.syncMesh(); return; }
     if (this.fall) { this.updateFall(dt, world); return; }
@@ -976,6 +1037,8 @@ export class Forklift {
         }
       }
       if (blocked) {
+        // choc à plus de ~8 km/h sans ceinture : le cariste continue sur sa lancée et est éjecté
+        if (!this.belt && Math.abs(this.v) >= EJECT_SPEED) this.ejectDriver(this.v > 0 ? 'front' : 'back');
         this.v = 0; // arrêt brutal : l'inertie s'applique à la charge et au chariot
       } else {
         this.x = pose.x; this.z = pose.z; this.h = pose.h;
@@ -1382,6 +1445,7 @@ export class Forklift {
         if (!this.tipping && this.roll > noReturn) {
           this.tipping = true;
           this.emit('tip', { side: this.tipSide, speed: Math.abs(this.v), aLat: this.latAcc, aLim: mp.aLatLimit });
+          if (!this.belt) this.ejectDriver('side');
         }
       }
     }

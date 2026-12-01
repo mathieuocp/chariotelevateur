@@ -47,49 +47,6 @@ function occluders(world) {
   }
 }
 
-// Éjection du cariste sans ceinture : il est projeté par l'ouverture latérale du poste, en arc
-// au-dessus du châssis, et retombe couché sur le côté, au sol, à côté du chariot (là où le
-// protège-conducteur se rabat). Trajectoire calculée d'avance : il ne traverse ni le chariot ni le sol.
-function ejectDriver(ctx) {
-  const { fl, scene } = ctx;
-  const d = fl.driver;
-  const wp = new THREE.Vector3();
-  d.getWorldPosition(wp);
-  const q0 = new THREE.Quaternion();
-  d.getWorldQuaternion(q0);
-  scene.add(d);
-  d.position.copy(wp);
-  d.quaternion.copy(q0);
-  fl.relaxArms && fl.relaxArms();
-  const dir = fl.tipSide > 0 ? -1 : 1;                       // côté de la chute (repère du chariot)
-  // couché sur le côté, tête vers l'extérieur
-  const q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, fl.h, -dir * Math.PI / 2, 'YXZ'));
-  // hauteur de l'origine pour que le point le plus bas touche le sol
-  d.position.set(0, 0, 0); d.quaternion.copy(q1); d.updateMatrixWorld(true);
-  const lowY = new THREE.Box3().setFromObject(d).min.y;
-  d.position.copy(wp); d.quaternion.copy(q0); d.updateMatrixWorld(true);
-  const fwd = localToWorld(0, 0, fl.h, 0, 1);                // vecteur avant du chariot (au départ)
-  const along = (wp.x - fl.x) * fwd.x + (wp.z - fl.z) * fwd.z;  // position du siège le long du chariot
-  ctx.state.eject = { t: 0, T: 0.75, start: wp.clone(), q0, dir, arc: 0.55, along, lateral: 2.0, y: -lowY + 0.005 };
-}
-
-function updateEject(ctx, dt) {
-  const e = ctx.state.eject;
-  if (!e) return;
-  const d = ctx.fl.driver;
-  e.t = Math.min(e.T, e.t + dt);
-  const u = e.t / e.T;
-  // point d'arrivée : à côté du poste de conduite, recalculé à chaque image car le chariot
-  // peut encore glisser et pivoter pendant la chute
-  const fl = ctx.fl;
-  const side = localToWorld(0, 0, fl.h, e.dir, 0), fwd = localToWorld(0, 0, fl.h, 0, 1);
-  const end = new THREE.Vector3(fl.x + fwd.x * e.along + side.x * e.lateral, e.y, fl.z + fwd.z * e.along + side.z * e.lateral);
-  d.position.lerpVectors(e.start, end, u);
-  d.position.y += 4 * e.arc * u * (1 - u);                  // arc au-dessus du châssis
-  const q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, fl.h, -e.dir * Math.PI / 2, 'YXZ'));   // couché sur le côté
-  d.quaternion.slerpQuaternions(e.q0, q1, Math.min(1, u * 1.15));
-}
-
 export function fallingLoad(ctx, p, dir, speed = 3) {
   ctx.state.fall = { p, vx: Math.sin(dir) * speed, vz: Math.cos(dir) * speed, vy: 0, rot: 0 };
 }
@@ -137,8 +94,7 @@ export const DEMOS = [
           { d: 3.0, slow: 0.3, in: { throttle: 0.6, steer: 1 }, cap: 'Virage serré sans ralentir : le centre de gravité sort du triangle de stabilité.',
             every(ctx) {
               if (ctx.fl.tipping && !ctx.state.ejected) {
-                ctx.state.ejected = true;
-                ejectDriver(ctx);
+                ctx.state.ejected = true;   // l'éjection elle-même est gérée par le chariot (ceinture non attachée)
                 ctx.sfx && ctx.sfx.thud(1);
               }
             } },
@@ -389,7 +345,7 @@ export const DEMOS = [
           { d: 3.5, in: { brake: 1 }, cap: 'Un travailleur approche : arrêt complet, on le laisse passer.',
             every(ctx, dt) { if (ctx.time > 0.8) walkTo(ctx.state.ped, 3.5, -13.2, 1.4, dt); } },
           { d: 2.5, in: { speed: -0.7 }, cap: 'Voie libre : on reprend lentement.',
-            every(ctx, dt) { walkTo(ctx.state.ped, 4.5, -12.6, 1.4, dt); } },
+            every(ctx, dt) { walkTo(ctx.state.ped, 3.0, -10.8, 1.4, dt); } },
         ],
       },
     ],
@@ -447,6 +403,5 @@ export const DEMOS = [
 ];
 
 export function updateDemoFx(ctx, dt) {
-  updateEject(ctx, dt);
   updateFall(ctx, dt);
 }

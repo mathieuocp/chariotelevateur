@@ -15,6 +15,8 @@ export const RULES = {
     why: 'Faute critique. Virage trop rapide et/ou charge trop haute. Si le chariot bascule : ne pas sauter, rester attaché, tenir le volant, se pencher du côté opposé.' },
   stability: { label: 'Perte de stabilité (roues soulevées / virage trop rapide)', pts: 8, cd: 6,
     why: 'L\'accélération latérale (v²/R) a dépassé la limite g·d/h fixée par le triangle de stabilité et la hauteur du centre de gravité. Ralentir AVANT le virage, garder la charge basse.' },
+  ejected: { label: 'Cariste éjecté : ceinture non attachée', pts: 100, critical: true,
+    why: 'Faute critique. Lors d\'un choc ou d\'un renversement, un cariste sans ceinture continue sur sa lancée et est projeté hors du poste ; il peut être écrasé par le chariot ou le protège-conducteur. Toujours boucler la ceinture avant de démarrer.' },
   forward_tip: { label: 'Basculement vers l\'avant (roues arrière soulevées)', pts: 100, critical: true,
     why: 'Faute critique. Le moment de la charge (masse × distance à l\'essieu avant) et l\'inertie au freinage ont dépassé le moment du contrepoids. Respecter la capacité, garder la charge basse, freiner progressivement.' },
   load_fall: { label: 'Chute de la charge', pts: 100, critical: true,
@@ -120,6 +122,7 @@ export class Safety {
       }
       case 'cone': this.penalty('cone'); break;
       case 'pedestrian_hit': this.world.knockPedestrian(d.ped); this.penalty('ped_hit'); break;
+      case 'ejected': this.penalty('ejected', d.kind === 'side' ? 'projeté lors du renversement' : 'projeté par le choc'); break;
       case 'tip': this.penalty('tip', `${fl.belt ? 'ceinture attachée' : 'SANS ceinture : blessures graves probables'} — ${d.aLat.toFixed(1)} m/s² pour une limite de ${d.aLim.toFixed(1)} m/s²`); break;
       case 'wheel_lift': this.penalty('stability', 'les roues se sont soulevées'); break;
       case 'forward_tip': this.penalty('forward_tip'); break;

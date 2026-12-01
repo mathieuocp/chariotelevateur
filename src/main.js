@@ -359,7 +359,7 @@ class App {
     }
     if (this.mode !== 'play') return;
     if (type === 'collision' || type === 'cone' || type === 'pedestrian_hit') this.sfx.thud(Math.min(1, (d.speed || 0.4) / 2 + 0.3));
-    if (type === 'tip') this.sfx.thud(1);
+    if (type === 'tip' || type === 'ejected') this.sfx.thud(1);
   }
 
   toast(text, level = 'info', why) {
