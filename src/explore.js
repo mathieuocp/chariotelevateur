@@ -12,6 +12,19 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const deg = Math.PI / 180;
 const POSE = { x: -4, z: -11, h: 0.5 };
 
+function fade(o) {
+  const mt = o.material;
+  o.userData.fadeOrig = { opacity: mt.opacity, transparent: mt.transparent, depthWrite: mt.depthWrite };
+  mt.transparent = true; mt.opacity = Math.min(mt.opacity, 0.14); mt.depthWrite = false; mt.needsUpdate = true;
+}
+function unfade(o) {
+  const f = o.userData.fadeOrig;
+  if (!f) return;
+  Object.assign(o.material, f);
+  o.material.needsUpdate = true;
+  delete o.userData.fadeOrig;
+}
+
 export class Explorer {
   constructor(app) {
     this.app = app;
@@ -41,8 +54,10 @@ export class Explorer {
     });
   }
 
-  start(partId) {
+  start(partId, quiz = false) {
     const app = this.app, fl = app.fl;
+    this.quiz = null;
+    document.body.classList.toggle('xp-quiz', quiz);
     app.mode = 'explore';
     app.world.clearExercise();
     fl.reset(POSE);
@@ -52,6 +67,7 @@ export class Explorer {
     $('#hud').classList.add('hidden');
     $('#explore').classList.remove('hidden');
     this.box.visible = this.edges.visible = true;
+    this.isolateMaterials(true);
     const i = Math.max(0, PARTS.findIndex((p) => p.id === partId));
     this.snap = true;
     this.select(i);
@@ -59,13 +75,67 @@ export class Explorer {
 
   exit() {
     const app = this.app;
+    document.body.classList.remove('xp-quiz');
+    this.quiz = null;
+    $('#xp-label').style.display = '';
     $('#explore').classList.add('hidden');
     this.box.visible = this.edges.visible = false;
+    this.isolateMaterials(false);
+    app.camera.clearViewOffset();
+    app.camera.updateProjectionMatrix();
     app.fl.controlsOverride = false;
     app.mode = 'menu';
     app.resetIdle();
     app.showScreen('#menu');
     app.selectTab('discover');
+  }
+
+  // Matériaux propres à chaque pièce pendant l'exploration (pour pouvoir rendre
+  // transparentes celles qui cachent la pièce étudiée), restaurés à la sortie.
+  isolateMaterials(on) {
+    this.app.fl.root.traverse((o) => {
+      if (!o.isMesh) return;
+      if (on && !o.userData.origMat) { o.userData.origMat = o.material; o.material = o.material.clone(); }
+      else if (!on && o.userData.origMat) { o.material.dispose(); o.material = o.userData.origMat; delete o.userData.origMat; }
+    });
+    this.faded = new Set();
+  }
+
+  // Rend semi-transparentes les pièces situées entre la caméra et la pièce étudiée
+  updateOcclusion() {
+    const fl = this.app.fl, cam = this.app.camera;
+    const id = PARTS[this.idx].id;
+    const targets = [];
+    const b = this.lastBox;
+    if (!b) return;
+    const sz = b.getSize(new THREE.Vector3());
+    // grosses pièces (châssis, mât…) : pas de transparence, elles sont déjà bien visibles
+    if (sz.x * sz.y * sz.z > 0.9) {
+      for (const o of this.faded) unfade(o);
+      this.faded = new Set();
+      return;
+    }
+    const c = b.getCenter(new THREE.Vector3());
+    targets.push(c);
+    for (const sx of [-0.35, 0.35]) for (const sy of [-0.35, 0.35]) for (const sz of [-0.35, 0.35]) {
+      targets.push(new THREE.Vector3(c.x + (b.max.x - b.min.x) * sx, c.y + (b.max.y - b.min.y) * sy, c.z + (b.max.z - b.min.z) * sz));
+    }
+    const hide = new Set();
+    for (const t of targets) {
+      const dir = t.clone().sub(cam.position);
+      const dist = dir.length();
+      this.ray.set(cam.position, dir.normalize());
+      this.ray.far = dist - 0.02;
+      for (const h of this.ray.intersectObject(fl.root, true)) {
+        const o = h.object;
+        if (!o.isMesh || !o.visible || o.userData.part === id) continue;
+        hide.add(o);
+      }
+    }
+    this.ray.far = Infinity;
+    for (const o of this.faded) if (!hide.has(o)) unfade(o);
+    for (const o of hide) if (!this.faded.has(o)) fade(o);
+    this.faded = hide;
   }
 
   restPose() {
@@ -104,6 +174,75 @@ export class Explorer {
     document.querySelectorAll('.xp-item').forEach((b) => b.classList.toggle('active', +b.dataset.part === this.idx));
     const act = document.querySelector('.xp-item.active');
     if (act) act.scrollIntoView({ block: 'nearest' });
+  }
+
+  // ------------------------------------------------------------ Activité notée
+  startQuiz(n = 10) {
+    const pool = PARTS.map((p, i) => i).sort(() => Math.random() - 0.5).slice(0, n);
+    this.start(PARTS[pool[0]].id, true);
+    this.quiz = { pool, k: 0, good: 0, errors: [], t0: performance.now() };
+    this.showQuestion();
+  }
+
+  showQuestion() {
+    const Q = this.quiz;
+    const i = Q.pool[Q.k];
+    this.snap = true;
+    this.select(i);
+    $('#xp-label').textContent = '?';
+    const p = PARTS[i];
+    // 3 mauvaises réponses, de préférence de la même famille de pièces
+    const same = PARTS.filter((x) => x !== p && x.cat === p.cat).sort(() => Math.random() - 0.5);
+    const other = PARTS.filter((x) => x !== p && x.cat !== p.cat).sort(() => Math.random() - 0.5);
+    const opts = [p, ...[...same, ...other].slice(0, 3)].sort(() => Math.random() - 0.5);
+    Q.answered = false;
+    $('#xq-body').innerHTML = `<div class="xq-head">Activité notée · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
+      <h2>Quelle est la pièce encadrée ?</h2>
+      <p class="note">Tournez autour du chariot (glisser) et zoomez (molette) pour bien l'observer.</p>
+      <div class="xq-opts">${opts.map((o) => `<button data-xq="${PARTS.indexOf(o)}">${esc(o.name)}</button>`).join('')}</div>
+      <div id="xq-fb"></div>`;
+    $('#xq-body').querySelectorAll('[data-xq]').forEach((b) => b.addEventListener('click', () => this.answer(+b.dataset.xq, b)));
+  }
+
+  answer(j, btn) {
+    const Q = this.quiz;
+    if (!Q || Q.answered) return;
+    Q.answered = true;
+    const i = Q.pool[Q.k];
+    const p = PARTS[i];
+    const ok = j === i;
+    if (ok) Q.good++; else Q.errors.push({ label: `« ${PARTS[j].name} » au lieu de « ${p.name} »`, pts: Math.round(100 / Q.pool.length), t: 0, detail: '' });
+    $('#xq-body').querySelectorAll('[data-xq]').forEach((b) => {
+      if (+b.dataset.xq === i) b.classList.add('right');
+      b.disabled = true;
+    });
+    if (!ok) btn.classList.add('wrong');
+    $('#xp-label').textContent = p.name;
+    const last = Q.k + 1 >= Q.pool.length;
+    $('#xq-fb').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse !</b>' : `<b class="bad">C'était : ${esc(p.name)}.</b>`} ${esc(p.desc)}</div>
+      <div class="xp-nav"><button class="primary" id="xq-next">${last ? 'Voir mon résultat' : 'Question suivante ▶'}</button></div>`;
+    $('#xq-next').addEventListener('click', () => { Q.k++; if (Q.k >= Q.pool.length) this.finishQuiz(); else this.showQuestion(); });
+    $('#xq-next').focus();
+  }
+
+  finishQuiz() {
+    const Q = this.quiz;
+    const app = this.app;
+    const score = Math.round((Q.good / Q.pool.length) * 100);
+    const passed = score >= app.settings.pass;
+    app.saveResult({ type: 'identification', activityId: 'identification', name: app.settings.name || '(sans nom)', activity: 'Identification des pièces',
+      date: new Date().toISOString(), duration: Math.round((performance.now() - Q.t0) / 1000), score, passed, steps: `${Q.good}/${Q.pool.length}`, infractions: Q.errors });
+    this.box.visible = this.edges.visible = false;
+    $('#xq-body').innerHTML = `<div class="xq-head">Activité notée · Identification des pièces</div>
+      <h2>Résultat</h2>
+      <div class="rep-score">${score}<small style="font-size:18px">/100</small></div>
+      <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? 'RÉUSSI' : 'À REPRENDRE'}</div>
+      <p>${Q.good} bonne(s) réponse(s) sur ${Q.pool.length}.</p>
+      ${Q.errors.length ? `<p class="note">Erreurs : ${Q.errors.map((e) => esc(e.label)).join(' · ')}</p>` : ''}
+      ${app.saveReminderHtml()}
+      <div class="xp-nav"><button id="xq-again">↻ Recommencer</button><button class="primary" data-act="xp-back">Retour au menu</button></div>`;
+    $('#xq-again').addEventListener('click', () => this.startQuiz());
+    this.quiz = null;
   }
 
   toggleAnim() {
@@ -153,6 +292,7 @@ export class Explorer {
     fl.root.updateMatrixWorld(true);
     for (const o of objs) b.expandByObject(o);
     if (b.isEmpty()) return;
+    this.lastBox = b.clone();
     const size = b.getSize(new THREE.Vector3()).addScalar(0.06);
     const c = b.getCenter(new THREE.Vector3());
     this.box.position.copy(c); this.box.scale.copy(size);
@@ -162,6 +302,7 @@ export class Explorer {
     if (this.snap) { this.cam.target.copy(c); this.snap = false; this.cam.yaw = this.app.orbit.yaw; this.cam.pitch = this.app.orbit.pitch; this.cam.dist = this.app.orbit.dist; }
     else this.cam.target.lerp(c, Math.min(1, dt * 4));
     // étiquette flottante au-dessus de la pièce
+    if (!this.box.visible) { $('#xp-label').style.display = 'none'; return; }
     const top = new THREE.Vector3(c.x, b.max.y + 0.05, c.z).project(this.app.camera);
     const lab = $('#xp-label');
     lab.style.left = `${(top.x * 0.5 + 0.5) * window.innerWidth}px`;
@@ -183,16 +324,28 @@ export class Explorer {
       t.z + Math.cos(c.yaw) * Math.cos(c.pitch) * c.dist,
     );
     cam.lookAt(t);
-    cam.fov = 50; cam.updateProjectionMatrix();
+    cam.fov = 50;
+    // décale l'image pour centrer la pièce dans la zone libre entre la liste et la fiche
+    const W = window.innerWidth, H = window.innerHeight;
+    const side = document.querySelector('#xp-side').getBoundingClientRect();
+    const card = document.querySelector('#xp-card').getBoundingClientRect();
+    if (W > 800 && card.left > side.right) {
+      const cx = (side.right + card.left) / 2;
+      cam.setViewOffset(W, H, W / 2 - cx, 0, W, H);
+    } else cam.clearViewOffset();
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
+    this.updateOcclusion();
   }
 
   pick(clientX, clientY) {
+    if (document.body.classList.contains('xp-quiz')) return;
     const v = new THREE.Vector2((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
     this.ray.setFromCamera(v, this.app.camera);
     const hits = this.ray.intersectObject(this.app.fl.root, true);
     for (const h of hits) {
       let o = h.object;
-      if (!o.visible) continue;
+      if (!o.visible || (this.faded && this.faded.has(o))) continue;
       const id = o.userData.part;
       if (id) { const i = PARTS.findIndex((p) => p.id === id); if (i >= 0) { this.select(i); return; } }
     }

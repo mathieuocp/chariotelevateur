@@ -630,6 +630,7 @@ class App {
   activities() {
     return [
       ...EXERCISES.map((e) => ({ id: e.id, title: e.title, kind: 'Exercice' })),
+      { id: 'identification', title: 'Identification des pièces', kind: 'Activité' },
       { id: 'quiz', title: 'Quiz théorique', kind: 'Quiz' },
       ...DEMOS.map((d) => ({ id: 'demo-' + d.id, title: 'Démo : ' + d.title, kind: 'Démonstration' })),
     ];
@@ -1094,6 +1095,7 @@ class App {
           break;
         case 'demo-quit': this.quitDemo(); break;
         case 'xp-start': this.explorer.start(b.dataset.part); break;
+        case 'xq-start': this.explorer.startQuiz(10); break;
         case 'export-dossier': this.exportDossier(); break;
         case 'import-dossier': $('#file-student').click(); break;
         case 'progress-report': if (!this.needName()) this.showPrintable(this.progressReportHtml(normName(this.settings.name), this.records.forStudent(this.settings.name))); break;
@@ -1162,7 +1164,10 @@ class App {
 
   buildDiscover() {
     let html = `<div class="disc-intro"><h2>Qu'est-ce qu'un chariot élévateur ?</h2>${INTRO.map((p) => `<p>${esc(p)}</p>`).join('')}
-      <button class="primary big" data-act="xp-start" data-part="chassis">🔍 Explorer le chariot en 3D, pièce par pièce</button>
+      <div class="disc-actions">
+        <button class="primary big" data-act="xp-start" data-part="chassis">🔍 Explorer le chariot en 3D, pièce par pièce</button>
+        <button class="big" data-act="xq-start">🎯 Activité notée : identifier 10 pièces</button>
+      </div>
       <p class="note">Dans l'exploration : cliquez sur une pièce ou choisissez-la dans la liste · glisser = tourner autour · molette = zoom · ← → = pièce précédente / suivante.</p></div>
       <h2>Nomenclature des pièces</h2>`;
     for (const cat of PART_CATS) {

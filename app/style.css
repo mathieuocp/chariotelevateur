@@ -138,7 +138,7 @@ button.mini { padding: 3px 9px; font-size: 12px; }
 .xp-item { display: block; width: 100%; text-align: left; padding: 5px 8px; margin: 2px 0; font-size: 13px; background: transparent; border-color: transparent; }
 .xp-item:hover { background: #263241; }
 .xp-item.active { background: #4a3c10; border-color: var(--accent); }
-#xp-card { right: 12px; bottom: 12px; width: min(460px, calc(100% - 280px)); padding: 14px 16px; }
+#xp-card { right: 12px; top: 12px; width: 380px; max-height: calc(100vh - 24px); overflow: auto; padding: 14px 16px; }
 .xp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 #xp-cat { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .xp-top button { padding: 4px 10px; font-size: 12px; }
@@ -150,10 +150,10 @@ button.mini { padding: 3px 9px; font-size: 12px; }
 #xp-count { color: var(--muted); font-size: 12px; margin: 0 auto 0 4px; }
 #xp-label { position: absolute; transform: translate(-50%, -130%); background: var(--accent); color: #111; font-weight: 800; padding: 4px 10px; border-radius: 6px; font-size: 14px; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
 #xp-label::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--accent); }
-#xp-help { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+#xp-help { position: absolute; bottom: 12px; left: calc(50% - 70px); transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--muted); white-space: nowrap; }
 @media (max-width: 800px) {
   #xp-side { bottom: auto; right: 12px; width: auto; max-height: 30vh; }
-  #xp-card { left: 12px; width: auto; max-height: 45vh; overflow: auto; }
+  #xp-card { left: 12px; top: auto; bottom: 12px; width: auto; max-height: 45vh; overflow: auto; }
   #xp-help { display: none; }
 }
 
@@ -202,6 +202,17 @@ code { background: #263241; padding: 0 5px; border-radius: 4px; font-size: 13px;
 .calc h3 { margin-top: 0 !important; }
 .calc-in { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 8px 0 12px; }
 .calc-in label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+
+/* ---------------- Activité « Identifier les pièces » ---------------- */
+#xq-body { display: none; }
+body.xp-quiz #xq-body { display: block; }
+body.xp-quiz .xp-learn, body.xp-quiz #xp-side, body.xp-quiz #xp-help { display: none !important; }
+.xq-head { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); }
+#xq-body h2 { margin: 6px 0 4px; font-size: 20px; }
+.xq-opts { display: grid; gap: 8px; margin: 10px 0; }
+.xq-opts button { text-align: left; padding: 10px 12px; }
+.xq-opts button.right { background: #1d5d34; } .xq-opts button.wrong { background: #7a2020; }
+.disc-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
 /* ---------------- Tactile ---------------- */
 #touch { display: none; }

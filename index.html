@@ -210,7 +210,7 @@
         <p class="warn-box">⚠ Il ne remplace pas la formation théorique et la pratique supervisée exigées par l'article 256.3 du RSST, ni l'évaluation de l'instructeur. Contenu inspiré du RSST (art. 256 à 256.3), de la norme CSA B335 et des publications de la CNESST, à valider avec la politique de votre établissement.</p>
         <h2>Que peut-on y faire ?</h2>
         <ul>
-          <li><b>Découvrir le chariot</b> : nomenclature des pièces et exploration 3D, pour les débutants.</li>
+          <li><b>Découvrir le chariot</b> : nomenclature des pièces et exploration 3D, pour les débutants, et <b>activité notée « Identifier les pièces »</b> (10 questions).</li>
           <li><b>Démonstrations de dangers</b> : 5 accidents types, montrés au ralenti, puis la bonne pratique.</li>
           <li><b>Théorie et quiz</b> : notions clés et quiz de 10 questions.</li>
           <li><b>Exercices pratiques</b> : 7 exercices notés sur 100 (inspection avant utilisation, circulation, slalom, manutention, gerbage, camion, capacité), avec rapport imprimable.</li>
@@ -219,7 +219,7 @@
         <h2>Parcours conseillé pour l'élève</h2>
         <ol>
           <li>Inscrire son nom en haut du menu (ou reprendre son dossier dans « Mes résultats et suivi »).</li>
-          <li>Découvrir le chariot → Démonstrations de dangers → Quiz théorique.</li>
+          <li>Découvrir le chariot (exploration, puis activité « Identifier les pièces ») → Démonstrations de dangers → Quiz théorique.</li>
           <li>Exercices 1 à 6 dans l'ordre, en recommençant jusqu'à la réussite ; l'exercice 7 pour s'entraîner librement.</li>
           <li><b>Exporter son dossier à la fin de chaque séance.</b></li>
         </ol>
@@ -357,12 +357,13 @@
     <div id="xp-list"></div>
   </div>
   <div id="xp-card" class="panel">
-    <div class="xp-top"><span id="xp-cat"></span><button data-act="xp-back">✕ Retour au menu</button></div>
-    <h2 id="xp-name"></h2>
-    <p id="xp-desc"></p>
-    <p id="xp-sim"></p>
-    <p id="xp-safety"></p>
-    <div class="xp-nav">
+    <div id="xq-body"></div>
+    <div class="xp-top xp-learn"><span id="xp-cat"></span><button data-act="xp-back">✕ Retour au menu</button></div>
+    <h2 id="xp-name" class="xp-learn"></h2>
+    <p id="xp-desc" class="xp-learn"></p>
+    <p id="xp-sim" class="xp-learn"></p>
+    <p id="xp-safety" class="xp-learn"></p>
+    <div class="xp-nav xp-learn">
       <button data-act="xp-prev">◀ Précédente</button>
       <span id="xp-count"></span>
       <button data-act="xp-anim" id="xp-anim">▶ Voir en action</button>

@@ -17,7 +17,7 @@ Il est entièrement en français et fonctionne dans un navigateur, sans installa
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.7.0**. Elle s'affiche à côté du titre dans le menu principal, dans la fenêtre de pause, en bas du rapport d'exercice et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
+Version actuelle : **1.8.0**. Elle s'affiche à côté du titre dans le menu principal, dans la fenêtre de pause, en bas du rapport d'exercice et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json`).
 
 ## Contenu
 
@@ -143,6 +143,7 @@ Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js
 
 ## Historique des versions
 
+- **1.8.0** : finition du modèle 3D (bonbonne sur berceau avec sangles, essieu avant et fixations du mât, jantes, volant à branches, console des leviers, supports du frein à main, de la poignée et du marchepied, siège détaillé, pédales striées, clé, alarme, projecteurs du point bleu, goupilles des fourches) ; exploration 3D : pièces qui masquent la vue rendues transparentes, pièce centrée dans la zone libre, vues revues pour les 34 pièces ; nouvelle activité notée « Identifier les pièces » enregistrée dans le dossier de suivi.
 - **1.7.0** : physique réaliste de la stabilité : centre de gravité combiné, triangle de stabilité, renversement latéral et basculement avant calculés (moments, inertie de rotation, point de non-retour), glissement de la charge par frottement, chute de la charge en corps rigide (gravité, rebonds, frottement) ; adhérence des pneus ; indicateur chiffré dans le tableau de bord ; calculateur de stabilité dans l'onglet Théorie ; nouvelles fautes critiques « chute de la charge » et « basculement vers l'avant ».
 - **1.6.1** : pédales corrigées (charnière au talon, plaque inclinée vers l'avant, bascule vers l'avant quand on appuie).
 - **1.6.0** : prise en charge d'un pupitre de commande physique (ESP32-S3 vu comme manette USB) : détection, moniteur en direct, assignation, calibration, commandes à position fixe (clé, ceinture, frein à main), inverseur AV/N/AR, navigation des menus ; dossier `pupitre/` (cahier des charges, nomenclature, micrologiciel).
