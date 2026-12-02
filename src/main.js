@@ -19,7 +19,7 @@ import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator } from './narrator.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
-import { STEPS, WELCOME_VOICE, stepOf, slideVoice, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
+import { STEPS, WELCOME_VOICE, stepOf, slideVoice, TOUR, TOUR_PARTS, partVoice, lessonVoice, DEMO_VOICE, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
 // la clé et les leviers (cliquables à la souris)
@@ -62,7 +62,6 @@ class App {
     this.narrator = new Narrator();
     this.narrator.setEnabled(true); // chaque narration est réglée à part : pages (narrSlides) et démonstrations (narration)
     try { this.progress = store.get('progress', {}) || {}; } catch (e) { this.progress = {}; }
-    this.narrator.piper.onstate = () => this.syncVoiceInfo();
     this.input = new Input();
     this.input.vehicle = () => this.fl;
     this.safety = new Safety(this.world, this.fl, (t, lvl, why) => this.toast(t, lvl, why));
@@ -841,9 +840,8 @@ class App {
       this.demoRuns.push({ i, replay: false });
       if (ph.kind === 'bad') this.demoRuns.push({ i, replay: true });
     });
-    // voix : charge la voix neuronale au besoin et prépare d'avance l'audio de toutes les phrases
-    if (this.settings.narration || this.tour) this.narrator.prepare(['Mauvaise pratique.', 'Bonne pratique.', 'Reprise au ralenti.',
-      'Revoyons la scène AU RALENTI, sous un autre angle, pour bien observer l\'erreur…', 'Voyons maintenant la BONNE PRATIQUE…', 'Fin de la démonstration.',
+    // voix : précharge les enregistrements des phrases du film
+    if (this.settings.narration || this.tour) this.narrator.prepare([...Object.values(DEMO_VOICE), TOUR.predict,
       ...demo.phases.flatMap((ph) => ph.segments.map((sg) => sg.cap).filter(Boolean))]);
     this.runIdx = 0;
     this.startRun(0);
@@ -857,7 +855,7 @@ class App {
     if (!box) return;
     this.demoHoldUntil = performance.now() + 10000;
     box.classList.remove('hidden');
-    this.demoSay('Selon vous, que va-t-il se passer ?');
+    this.demoSay(TOUR.predict);
     const tick = () => {
       if (!this.demoHoldUntil || this.mode !== 'demo') { box.classList.add('hidden'); return; }
       const left = Math.ceil((this.demoHoldUntil - performance.now()) / 1000);
@@ -914,7 +912,7 @@ class App {
     banner.innerHTML = `<span class="dp-title">${this.demo.icon} ${esc(this.demo.title)}</span>`
       + (replay ? '🔁 Reprise au ralenti <small>mauvaise pratique</small>' : ph.kind === 'bad' ? '✖ Mauvaise pratique' : '✔ Bonne pratique');
     banner.classList.remove('hidden');
-    this.demoSay(replay ? 'Reprise au ralenti.' : ph.kind === 'bad' ? 'Mauvaise pratique.' : 'Bonne pratique.', true);
+    this.demoSay(replay ? DEMO_VOICE.replay : ph.kind === 'bad' ? DEMO_VOICE.bad : DEMO_VOICE.good, true);
     this.enterSeg();
     this.updateCamera(0.016, false); // caméra en place AVANT tout mouvement
   }
@@ -976,7 +974,7 @@ class App {
       this.segT += dt;
       if (!this.demoWaitText) {
         const next = this.demoRuns[this.runIdx + 1];
-        this.demoWaitText = !next ? 'Fin de la démonstration.' : next.replay ? 'Revoyons la scène AU RALENTI, sous un autre angle, pour bien observer l\'erreur…' : 'Voyons maintenant la BONNE PRATIQUE…';
+        this.demoWaitText = !next ? DEMO_VOICE.end : next.replay ? DEMO_VOICE.toReplay : DEMO_VOICE.toGood;
         $('#demo-text').textContent = this.demoWaitText;
         this.demoSay(this.demoWaitText);
       }
@@ -1374,14 +1372,10 @@ class App {
   syncVoiceInfo() {
     const el = $('#voice-info');
     if (!el) return;
-    const n = this.narrator, st = n.piper.state;
-    const name = n.voice ? n.voice.name.replace(/^Microsoft\s+/, '').replace(/\s*-\s*.*$/, '') : '';
-    el.textContent = !this.settings.narration ? ''
-      : n.engine === 'navigateur' ? `Voix naturelle du navigateur : ${name} (Internet requis), vitesse 1,1.`
-        : st === 'ready' ? 'Voix neuronale Piper (gratuite, téléchargée une fois), vitesse 1,1.'
-          : st === 'loading' ? 'Téléchargement de la voix neuronale (~60 Mo, une seule fois)… voix de base en attendant.'
-            : st === 'failed' ? 'Sans Internet : voix de base de l\'ordinateur. Astuce : Microsoft Edge offre des voix naturelles (Sylvie, Jean…).'
-              : 'Voix choisie au lancement d\'une démonstration : voix naturelle du navigateur ou voix neuronale téléchargée (Internet), sinon voix de base.';
+    const n = this.narrator.recordedCount;
+    el.textContent = n
+      ? `Voix préenregistrée (voix neuronale du Québec, vitesse 1,1) : ${n} phrases enregistrées, refaites automatiquement quand le contenu change. Texte pas encore enregistré : voix de l'ordinateur.`
+      : 'Voix préenregistrée pas encore générée : la voix de l\'ordinateur est utilisée en attendant.';
   }
 
   // Orientation du plan : 'heading' (tourne avec le chariot) ou 'north' (fixe, nord en haut)
@@ -1743,11 +1737,11 @@ class App {
     };
     label('Ouverture');
     go('home');
-    await say('Avant de commencer, regardez ceci.', 1500);
+    await say(TOUR.open, 1500);
     if (!tour.stop) await playFilm(DEMOS[0], true);
     label('Accueil');
     go('home');
-    await say('Ce que vous venez de voir arrive vraiment, en moins d\'une seconde. Cette formation est là pour que ça ne vous arrive jamais. ' + WELCOME_VOICE, 8000);
+    await say(TOUR.welcome, 8000);
 
     // 1. Sécurité : chaque diapositive
     await intro('theory');
@@ -1755,52 +1749,52 @@ class App {
       this.showTheorySlide(i, true);
       await say(slideVoice(this.theorySlides[i]), 4000);
     }
-    await say('Voilà pour la sécurité. Passons à l\'étape 2 : le chariot.', 2500);
+    await say(TOUR.afterTheory, 2500);
 
     // 2. Le chariot : quelques pièces clés
     await intro('discover');
-    for (const id of ['fourches', 'mat', 'contrepoids', 'protege', 'ceinture', 'plaque']) {
+    for (const id of TOUR_PARTS) {
       if (tour.stop) break;
       const i = PARTS.findIndex((x) => x.id === id);
       if (i < 0 || this.mode !== 'explore') continue;
       this.explorer.select(i);
       const pt = PARTS[i];
-      await say(`${pt.name}. ${pt.desc} Sécurité : ${pt.safety}`, 4000);
+      await say(partVoice(pt), 4000);
     }
-    await say('Les autres pièces se présentent de la même façon, dans la liste. Passons à l\'étape 3 : les démonstrations.', 3000);
+    await say(TOUR.afterParts, 3000);
 
     // 3. Démonstrations : un film complet
     await intro('demo');
     if (!tour.stop) {
       focus(document.querySelector('#demo-list [data-demo="1"]'));
-      await say('Regardons un film en entier : le piéton dans un angle mort. Observez la vitesse à la sortie de l\'allée, et le klaxon.', 3000);
+      await say(TOUR.film, 3000);
       focus(null);
     }
     if (!tour.stop) {
       label(`Étape 3 / ${STEPS.length} · Film`);
       await playFilm(DEMOS[1], false);
       if (!tour.stop && this.mode === 'demo') { this.tourDriving = true; this.endDemo(); this.tourDriving = false; }
-      if (!tour.stop && this.mode === 'demo-end') await say(`À retenir : ${DEMOS[1].lesson[1] || DEMOS[1].lesson[0]}`, 3000);
+      if (!tour.stop && this.mode === 'demo-end') await say(lessonVoice(DEMOS[1]), 3000);
       go('demo');
-      await say('Les autres films se lancent de la même façon. Après chacun, demandez au groupe : quel geste aurait évité l\'accident ? Passons à l\'étape 4 : le quiz.', 4000);
+      await say(TOUR.afterFilm, 4000);
     }
 
     // 4. Quiz
     await intro('quiz');
     if (!tour.stop) {
       focus(document.querySelector('#quiz-list .vcard'));
-      await say('Il y a un quiz par étape : la sécurité, les pièces du chariot, et les démonstrations. Faites-les après chaque étape, ou tous à la fin.', 3000);
+      await say(TOUR.quiz, 3000);
       focus(null);
-      await say('Passons à la dernière étape : la conduite.', 2000);
+      await say(TOUR.toDrive, 2000);
     }
 
     // 5. Conduite
     await intro('ex');
     if (!tour.stop) {
       focus(document.querySelector('#ex-list [data-ex="0"]'));
-      await say('Commencez par le premier parcours : prise en main et circulation. Puis progressez, du niveau débutant au niveau avancé. Plus bas, les procédures guidées se font devant le poste correspondant : propane, batterie, levage de personnes.', 4000);
+      await say(TOUR.drive, 4000);
       focus(null);
-      await say('Passons à la dernière étape : la synthèse.', 2000);
+      await say(TOUR.toSynth, 2000);
     }
 
     // 6. Synthèse : les règles d'or, une à une
@@ -1811,7 +1805,7 @@ class App {
       await say(GOLDEN_RULES[i].v, 2500);
     }
     $$('#gold-grid .gold').forEach((x) => x.classList.remove('on'));
-    await say('C\'est la fin de la visite guidée. Bonne formation, et prudence !', 2500);
+    await say(TOUR.end, 2500);
     if (this.tour === tour) this.stopTour(false);
   }
 
@@ -1868,7 +1862,7 @@ class App {
         case 'xq-touch': this.explorer.startQuiz(10, true); break;
         case 'quiz-rules': this.startQuiz('rules', b.dataset.from || null); break;
         case 'quiz-demos': this.startQuiz('demos', b.dataset.from || null); break;
-        case 'show-rules': this.showScreen('#rules-modal'); this.speakPage('Avant de conduire, voici ce qui est évalué. Les fautes graves font échouer le parcours ; les autres retirent des points.'); break;
+        case 'show-rules': this.showScreen('#rules-modal'); this.speakPage(TOUR.rules); break;
         case 'close-rules': this.showScreen('#menu'); break;
         case 'remedy':
           this.mode = 'menu'; this.showScreen('#menu'); this.selectTab('theory');

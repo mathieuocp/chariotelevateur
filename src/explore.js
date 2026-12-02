@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PARTS, PART_CATS } from './parts.js';
+import { partVoice, touchVoice } from './course.js';
 import { SPEC } from './forklift.js';
 import { clamp, lerp } from './geom.js';
 
@@ -298,7 +299,7 @@ export class Explorer {
   say() {
     if (this.quiz) return;
     const p = PARTS[this.idx];
-    this.app.speakPage(`${p.name}. ${p.desc} Sécurité : ${p.safety}`);
+    this.app.speakPage(partVoice(p));
   }
 
   // ------------------------------------------------------------ Activité notée
@@ -327,7 +328,7 @@ export class Explorer {
         <div class="xp-nav"><button id="xq-skip">Je ne sais pas</button></div>
         <div id="xq-fb"></div>`;
       $('#xq-skip').addEventListener('click', () => this.answer(-1, null));
-      this.app.speakPage(`Touchez la pièce : ${PARTS[i].name}.`);
+      this.app.speakPage(touchVoice(PARTS[i]));
       return;
     }
     this.select(i);

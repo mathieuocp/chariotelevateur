@@ -1,0 +1,52 @@
+# Narration préenregistrée : à chaque changement du contenu de la formation, les phrases dites par la
+# voix sont extraites (tools/narration-texts.mjs) et les enregistrements MP3 nouveaux ou modifiés sont
+# générés (tools/gen-voices.py), puis ajoutés au dépôt dans assets/voix/.
+name: Narration (enregistrements)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tools/narration-texts.mjs'
+      - 'tools/gen-voices.py'
+      - '.github/workflows/narration.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: narration
+  cancel-in-progress: false
+
+jobs:
+  voix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install edge-tts==7.4.2
+      - name: Phrases de la narration
+        run: node tools/narration-texts.mjs > "$RUNNER_TEMP/textes.json"
+      - name: Enregistrements
+        run: python tools/gen-voices.py "$RUNNER_TEMP/textes.json" assets/voix
+      - name: Ajout au dépôt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A assets/voix
+          if git diff --cached --quiet; then echo "Aucun changement."; exit 0; fi
+          git commit -m "Narration : enregistrements mis à jour"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # un envoi fait avec GITHUB_TOKEN ne relance pas GitHub Pages : on demande la publication
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+        env:
+          GH_TOKEN: ${{ github.token }}

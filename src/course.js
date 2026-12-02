@@ -72,3 +72,31 @@ export const NEXT_PATH = [
   { t: 'Autorisation', d: 'L\'employeur autorise à conduire ses chariots.' },
   { t: 'Recyclage', d: 'Environ aux 3 ans, ou après un incident.' },
 ];
+
+// Phrases de la visite guidée et autres phrases dites par la voix (toutes ici pour être préenregistrées)
+export const TOUR = {
+  open: 'Avant de commencer, regardez ceci.',
+  welcome: 'Ce que vous venez de voir arrive vraiment, en moins d\'une seconde. Cette formation est là pour que ça ne vous arrive jamais. ' + WELCOME_VOICE,
+  afterTheory: 'Voilà pour la sécurité. Passons à l\'étape 2 : le chariot.',
+  afterParts: 'Les autres pièces se présentent de la même façon, dans la liste. Passons à l\'étape 3 : les démonstrations.',
+  film: 'Regardons un film en entier : le piéton dans un angle mort. Observez la vitesse à la sortie de l\'allée, et le klaxon.',
+  afterFilm: 'Les autres films se lancent de la même façon. Après chacun, demandez au groupe : quel geste aurait évité l\'accident ? Passons à l\'étape 4 : le quiz.',
+  quiz: 'Il y a un quiz par étape : la sécurité, les pièces du chariot, et les démonstrations. Faites-les après chaque étape, ou tous à la fin.',
+  toDrive: 'Passons à la dernière étape : la conduite.',
+  drive: 'Commencez par le premier parcours : prise en main et circulation. Puis progressez, du niveau débutant au niveau avancé. Plus bas, les procédures guidées se font devant le poste correspondant : propane, batterie, levage de personnes.',
+  toSynth: 'Passons à la dernière étape : la synthèse.',
+  end: 'C\'est la fin de la visite guidée. Bonne formation, et prudence !',
+  rules: 'Avant de conduire, voici ce qui est évalué. Les fautes graves font échouer le parcours ; les autres retirent des points.',
+  predict: 'Selon vous, que va-t-il se passer ?',
+};
+export const TOUR_PARTS = ['fourches', 'mat', 'contrepoids', 'protege', 'ceinture', 'plaque'];
+export const partVoice = (p) => `${p.name}. ${p.desc} Sécurité : ${p.safety}`;
+export const touchVoice = (p) => `Touchez la pièce : ${p.name}.`;
+export const lessonVoice = (d) => `À retenir : ${d.lesson[1] || d.lesson[0]}`;
+
+// Phrases fixes des démonstrations
+export const DEMO_VOICE = {
+  bad: 'Mauvaise pratique.', good: 'Bonne pratique.', replay: 'Reprise au ralenti.',
+  toReplay: 'Revoyons la scène AU RALENTI, sous un autre angle, pour bien observer l\'erreur…',
+  toGood: 'Voyons maintenant la BONNE PRATIQUE…', end: 'Fin de la démonstration.',
+};

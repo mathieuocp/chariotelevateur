@@ -17,7 +17,7 @@ Elle se présente en classe sur un téléviseur interactif, avec narration vocal
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.46.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.47.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Animer la formation (guide de l'animateur)
 
@@ -135,6 +135,16 @@ Le dossier [`pupitre/`](pupitre/) contient tout ce qu'il faut pour fabriquer un 
 
 Dans le simulateur : **Commandes et réglages → Pupitre de commande physique** (détection, moniteur en direct, assignation et calibration).
 
+## Narration préenregistrée
+
+Les phrases dites par la voix sont des fichiers MP3 dans `assets/voix/` (un fichier par phrase, nommé par une clé calculée à partir du texte).
+
+- **Voix :** Microsoft fr-CA Sylvie (voix neuronale gratuite, accent du Québec), vitesse 1,1, MP3 mono 48 kbit/s.
+- **Mise à jour automatique :** à chaque modification du contenu (`src/`) envoyée sur `main`, le flux GitHub Actions `.github/workflows/narration.yml` extrait toutes les phrases (`tools/narration-texts.mjs`), génère les enregistrements nouveaux ou modifiés, supprime ceux qui ne servent plus (`tools/gen-voices.py`) et les ajoute au dépôt. On peut aussi le lancer à la main : onglet **Actions → Narration (enregistrements) → Run workflow**.
+- **Secours :** une phrase pas encore enregistrée est lue par la voix de l'ordinateur.
+- **Nouvelle phrase dite par la voix :** l'ajouter dans `src/course.js` (ou dans le contenu existant) et dans la liste de `tools/narration-texts.mjs` si elle vient d'ailleurs.
+- **Réglages :** dans **Outils**, narration des diapositives et des pages (désactivée par défaut) et narration des démonstrations.
+
 ## Projets pour plus tard
 
 Idées notées pour des versions futures (rien n'est commencé) :
@@ -195,6 +205,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.47.0** : **narration préenregistrée** : chaque phrase dite par la voix (présentation des étapes, diapositives, pièces, démonstrations, visite guidée, règles d'or) est un MP3 généré avec une voix neuronale gratuite du Québec (Microsoft fr-CA Sylvie, vitesse 1,1), mono 48 kbit/s ; GitHub Actions refait automatiquement les enregistrements quand le contenu change ; la voix de l'ordinateur ne sert plus que de secours ; voix Piper retirée.
 - **1.46.0** : **mode enseignant** (par défaut : toutes les étapes ouvertes) et **mode étudiant** (progression étape par étape : une étape s'ouvre quand la précédente est terminée ; critères affichés dans chaque en-tête ; étapes verrouillées 🔒 dans le menu ; progression remise à zéro dans Outils) ; deux réglages de narration séparés : diapositives et pages (désactivée par défaut, activée en mode étudiant) et démonstrations ; Outils : mode et narration en tête de page.
 - **1.45.2** : navigation simplifiée : boutons « Étape suivante » retirés (en-têtes, Le chariot, fin de quiz) ; on change d'étape par le menu de gauche seulement ; la fin d'un quiz ramène à son étape.
 - **1.45.1** : icônes des 6 étapes redessinées en traits fins, d'une seule couleur, style manuel technique (casque, chariot avec repère, pellicule, planchette, chariot en mouvement, mortier).
