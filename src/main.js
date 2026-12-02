@@ -19,6 +19,7 @@ import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator } from './narrator.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
+import { STEPS, WELCOME_VOICE, stepOf, nextStep, slideVoice } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
 // la clé et les leviers (cliquables à la souris)
@@ -1278,6 +1279,7 @@ class App {
     this.narrator.setEnabled(on);
     this.saveSettings();
     this.syncSettingsUI();
+    this.syncVoiceBtn();
     if (on && this.mode === 'demo') this.narrator.say($('#demo-text').textContent, true);
   }
 
@@ -1436,6 +1438,7 @@ class App {
     if (t === 'discover') {
       $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
       if (this.mode !== 'explore' || document.body.classList.contains('xp-quiz')) this.explorer.start('chassis');
+      this.enterStep(t);
       return;
     }
     // depuis la vue 3D : on la quitte et on ouvre directement la section choisie
@@ -1449,7 +1452,122 @@ class App {
     const main = $('.menu-main');
     if (main) main.scrollTop = 0;
     this.fitHome();
+    this.enterStep(t);
     if (t === 'theory') requestAnimationFrame(() => this.fitSlideText());
+  }
+
+  // ------------------------------------------------------------- Formation : fil conducteur
+  // En-têtes des sections (objectif + étape suivante), parcours de l'accueil, étapes déjà vues
+  buildCourse() {
+    let seen = {};
+    try { seen = store.get('stepsSeen', {}) || {}; } catch (e) { seen = {}; }
+    this.stepsSeen = seen;
+    const ico = (id) => `<svg class="sec-ico" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
+    $('#course-path').innerHTML = STEPS.map((st) => `<li data-step="${st.tab}"><button data-goto="${st.tab}">${ico(st.icon)}<span class="p-step">${st.n}. ${st.title}</span><span class="p-goal">${st.goal}</span></button></li>`).join('');
+    $$('#course-path [data-goto]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.goto)));
+    for (const st of STEPS) {
+      const head = document.querySelector(`#tab-${st.tab} .sec-head`);
+      if (!head) continue;
+      const nx = nextStep(st.tab);
+      const extra = st.tab === 'theory' ? ' <button class="sec-reset" id="sec-reset" title="Décocher toutes les vignettes">↺ tout décocher</button>' : '';
+      head.innerHTML = `${ico(st.icon)}<div><h2 class="tab-title">${st.n}. ${st.title}</h2><p class="lead">${st.lead}${extra}</p></div>`
+        + (nx ? `<button class="primary next-step" data-goto="${nx.tab}">Étape suivante : ${nx.n}. ${nx.title} ▶</button>` : '<button class="next-step" data-goto="home">Retour à l\'accueil</button>');
+      head.querySelector('.next-step').addEventListener('click', (e) => this.selectTab(e.currentTarget.dataset.goto));
+      const rs = head.querySelector('#sec-reset');
+      if (rs) rs.addEventListener('click', () => this.resetTheory());
+    }
+    const xpIntro = document.querySelector('#xp-list .xp-intro');
+    if (xpIntro) xpIntro.innerHTML = `${stepOf('discover').lead}<button class="primary xp-next" data-goto-xp="demo">Étape suivante : 3. Démonstrations ▶</button>`;
+    const xn = document.querySelector('[data-goto-xp]');
+    if (xn) xn.addEventListener('click', () => this.selectTab('demo'));
+    this.syncSteps();
+    this.syncVoiceBtn();
+  }
+
+  syncSteps() {
+    for (const st of STEPS) {
+      const on = !!this.stepsSeen[st.tab];
+      const nb = document.querySelector(`.tabs button[data-tab="${st.tab}"]`);
+      if (nb) { nb.classList.toggle('visited', on); const n = nb.querySelector('.step-n'); if (n) n.textContent = on ? '✔' : String(st.n); }
+      const li = document.querySelector(`#course-path li[data-step="${st.tab}"]`);
+      if (li) li.classList.toggle('visited', on);
+    }
+  }
+
+  // Arrivée sur une page : l'étape est notée comme vue, et la voix la présente (si la narration est active)
+  enterStep(t) {
+    const st = stepOf(t);
+    if (st && !this.stepsSeen[t]) {
+      this.stepsSeen[t] = true;
+      try { store.set('stepsSeen', this.stepsSeen); } catch (e) { /* stockage indisponible */ }
+      this.syncSteps();
+    }
+    if (this.tour && !this.tourDriving) this.stopTour();
+    if (this.tourDriving) return; // la visite guidée gère elle-même la narration
+    if (t === 'home') { this.narrator.stop(); return; }
+    if (st) this.speakPage(st.voice);
+  }
+
+  // La voix ne démarre qu'après une première action de l'utilisateur (règle des navigateurs)
+  speakPage(text) {
+    if (!this.settings.narration || !text) return;
+    const active = !navigator.userActivation || navigator.userActivation.hasBeenActive;
+    if (!active) return;
+    this.narrator.prepare([text]);
+    this.narrator.say(text, true);
+  }
+
+  syncVoiceBtn() {
+    const b = $('#voice-btn');
+    if (b) { b.textContent = this.settings.narration ? '🔊 Narration' : '🔇 Narration'; b.classList.toggle('off', !this.settings.narration); }
+  }
+
+  // ------------------------------------------------------------- Visite guidée
+  // L'accueil se présente, puis la visite entre dans l'étape 1, la présente et passe chaque diapositive
+  // de la section Sécurité ; elle s'arrête à la fin de l'étape et invite à passer à la suivante.
+  async startTour() {
+    if (!this.settings.narration) this.setNarration(true);
+    this.stopTour();
+    const tour = this.tour = { stop: false };
+    $('#tour-stop').classList.remove('hidden');
+    const say = async (text, minMs = 2500) => {
+      if (tour.stop) return;
+      this.narrator.prepare([text]);
+      this.narrator.say(text, true);
+      const t0 = performance.now();
+      // attend la fin de la phrase (voix neuronale : le temps de la générer), ou une durée de lecture estimée
+      const est = Math.max(minMs, text.split(/\s+/).length * 330);
+      await new Promise((res) => {
+        const tick = () => {
+          if (tour.stop) return res();
+          const el = performance.now() - t0;
+          const ended = !this.narrator.speaking && el > 1200;
+          if ((ended && el > minMs) || el > est * 2.5 + 8000) return res();
+          setTimeout(tick, 200);
+        };
+        tick();
+      });
+      await new Promise((r) => setTimeout(r, 700));
+    };
+    const go = (tab) => { this.tourDriving = true; this.selectTab(tab); this.tourDriving = false; };
+    go('home');
+    await say(WELCOME_VOICE, 6000);
+    go('theory');
+    await say(stepOf('theory').voice, 5000);
+    for (let i = 0; i < this.theorySlides.length && !tour.stop; i++) {
+      this.showTheorySlide(i, true);
+      await say(slideVoice(this.theorySlides[i]), 4000);
+    }
+    if (!tour.stop) await say('Fin de l\'étape 1. Quand vous serez prêts, passez à l\'étape 2 : le chariot, avec le bouton Étape suivante.', 3000);
+    if (this.tour === tour) this.stopTour(false);
+  }
+
+  stopTour(silence = true) {
+    if (this.tour) this.tour.stop = true;
+    this.tour = null;
+    const b = $('#tour-stop');
+    if (b) b.classList.add('hidden');
+    if (silence) this.narrator.stop();
   }
 
   // Accueil : tient dans la fenêtre sans ascenseur (téléviseur 16:9, barres du navigateur visibles ou non).
@@ -1491,6 +1609,9 @@ class App {
         case 'xp-back': this.explorer.exit(); break;
         case 'map-mode': this.setMapMode(b.dataset.mode); break;
         case 'narration': this.setNarration(!this.settings.narration); break;
+        case 'voice': this.setNarration(!this.settings.narration); if (!this.settings.narration) this.stopTour(); break;
+        case 'tour': this.startTour(); break;
+        case 'tour-stop': this.stopTour(); break;
         case 'xp-prev': this.explorer.select(this.explorer.idx - 1); break;
         case 'xp-next': this.explorer.select(this.explorer.idx + 1); break;
         case 'xp-anim': this.explorer.toggleAnim(); break;
@@ -1591,6 +1712,7 @@ class App {
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => this.startDemo(DEMOS[+b.dataset.demo])));
     this.buildStabilityCalc();
     this.buildTheoryDeck();
+    this.buildCourse();
   }
 
   // Section Sécurité : vignettes à l'horizontale (illustration + titre, cochée une fois vue),
@@ -1615,21 +1737,17 @@ class App {
         <span class="th-mini">${sl.kind === 'theory' ? (THEORY_ILLUS[sl.t] || '') : sl.art}</span><span class="th-word">${esc(sl.w)}</span><i class="seen">✔</i></button>`).join('')}</div>
       <div class="sec-slide" id="sec-slide"></div>
     </div>`;
-    $$('#theory .sec-thumb').forEach((b) => b.addEventListener('click', () => this.showTheorySlide(+b.dataset.slide)));
-    const reset = $('#sec-reset');
-    if (reset && !reset.dataset.bound) {
-      reset.dataset.bound = '1';
-      reset.addEventListener('click', () => {
-        this.theoryRead = {};
-        try { store.set('theoryRead', {}); } catch (e) { /* stockage indisponible */ }
-        $$('#theory .sec-thumb').forEach((t) => t.classList.remove('read'));
-        this.markTheoryRead(this.theorySlides[this.theoryIdx]);
-      });
-    }
+    $$('#theory .sec-thumb').forEach((b) => b.addEventListener('click', () => { this.theoryUser = true; this.showTheorySlide(+b.dataset.slide); }));
+    this.resetTheory = () => {
+      this.theoryRead = {};
+      try { store.set('theoryRead', {}); } catch (e) { /* stockage indisponible */ }
+      $$('#theory .sec-thumb').forEach((t) => t.classList.remove('read'));
+      this.markTheoryRead(this.theorySlides[this.theoryIdx]);
+    };
     this.showTheorySlide(0);
   }
 
-  showTheorySlide(i) {
+  showTheorySlide(i, fromTour = false) {
     const n = this.theorySlides.length;
     i = (i + n) % n;
     this.theoryIdx = i;
@@ -1653,6 +1771,7 @@ class App {
     if (th) th.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     this.markTheoryRead(sl);
     requestAnimationFrame(() => this.fitSlideText());
+    if (!fromTour && this.theoryUser) { if (this.tour) this.stopTour(); this.speakPage(slideVoice(sl)); }
   }
 
   // Texte de la diapositive aussi gros que possible sans défiler (lisible du fond de la classe)

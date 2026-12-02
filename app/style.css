@@ -762,3 +762,33 @@ button.vcard:hover .vcard-play, button.vcard:focus-visible .vcard-play { transfo
 .vcard .tag { font-size: .8em; }
 /* Accessibilité : focus clavier toujours bien visible (WCAG 2.4.7) */
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---------------- Formation : accueil, parcours, fil conducteur ---------------- */
+.home-kicker { margin: 0 0 2px; color: var(--accent); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: .85em; }
+.home-title { font-size: 2.1em; line-height: 1.15; margin-bottom: 12px; }
+.home-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 6px; }
+.home-actions .big { font-size: 1.1em; padding: 12px 22px; }
+.home-fig img { max-height: 40vh; }
+.path-title { margin: 14px 0 10px; font-size: 1.1em; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.path { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 26px; counter-reset: none; }
+.path li { position: relative; }
+.path li + li::before { content: '➜'; position: absolute; left: -22px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 1.1em; }
+.path button { width: 100%; display: grid; justify-items: center; gap: 6px; padding: 16px 10px 14px; background: var(--card-bg); border: 1px solid var(--line); border-radius: 14px; color: var(--text); text-align: center; font: inherit; }
+.path button:hover { border-color: rgba(245,184,0,.5); }
+.path .sec-ico { width: 3.2em; height: 3.2em; }
+.path .p-step { font-size: 1.15em; font-weight: 800; white-space: nowrap; }
+.path .p-goal { color: var(--text-2); font-size: .95em; line-height: 1.3; }
+.path li.visited button { border-color: var(--good); }
+.path li.visited .p-step::after { content: ' ✔'; color: var(--good); }
+.sec-head { align-items: center; }
+.sec-head > div { flex: 1 1 auto; min-width: 0; }
+.next-step { flex: none; align-self: center; white-space: nowrap; }
+.top-tools .voice-btn, .top-tools .tour-stop { font-size: 13px; padding: 6px 12px; background: var(--surface-2); }
+.top-tools .voice-btn.off { opacity: .6; text-decoration: line-through; }
+.top-tools .tour-stop { background: var(--btn-bad); color: #fff; }
+.tabs button.visited .step-n { background: var(--btn-good); color: #fff; }
+.xp-next { display: block; margin: 6px 0 2px; width: 100%; }
+@media (max-width: 1000px) { .path { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .path li + li::before { display: none; } }
+.path li { display: flex; }
+.path button { height: 100%; align-content: start; container-type: inline-size; }
+.path .p-step { font-size: min(1.15em, calc((100cqi - 4px) / 10.4)); }

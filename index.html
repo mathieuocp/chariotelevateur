@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Simulateur de chariot élévateur</title>
+<title>Formation — Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Simulateur 3D de chariot élévateur pour la formation professionnelle : exercices, règles de sécurité, inspection, quiz et démonstrations de situations dangereuses.">
-<link rel="stylesheet" href="app/style.css?v=1.32.1">
+<link rel="stylesheet" href="app/style.css?v=1.33.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -163,7 +163,7 @@
 <aside id="side-nav" class="menu-nav">
   <div class="brand">
     <img class="logo-pavillon" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle">
-    <div class="brand-title">Simulateur de chariot élévateur</div>
+    <div class="brand-title">Formation<br>Chariot élévateur</div>
   </div>
   <nav class="tabs">
     <button data-tab="home" class="active"><span class="ico">🏠</span>Accueil</button>
@@ -183,23 +183,26 @@
 <div id="menu" class="screen">
   <div class="menu-shell">
     <!-- coin supérieur droit : version et plein écran -->
-    <div class="top-tools"><span class="app-version top-ver" title="Version du simulateur"></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)">⛶ Plein écran</button></div>
+    <div class="top-tools"><button class="tour-stop hidden" data-act="tour-stop" id="tour-stop">⏹ Arrêter la visite</button><button class="voice-btn" data-act="voice" id="voice-btn" title="Narration : la voix présente chaque page">🔊 Narration</button><span class="app-version top-ver" title="Version"></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)">⛶ Plein écran</button></div>
     <main class="menu-main">
     <div class="pad-hint">🎮 Manette détectée : croix ou stick = se déplacer · <b>A</b> = valider · <b>B</b> = retour · <b>LB</b> / <b>RB</b> = changer de section</div>
     <section id="tab-home" class="tab active">
-      <h2 class="tab-title">Bienvenue</h2>
       <div class="home-intro">
         <div>
-          <p class="lead">Bienvenue au cours de <b>conduite de chariot élévateur</b>&nbsp;! Vous y apprendrez les bonnes pratiques de travail qui rendent l'utilisation d'un chariot élévateur <b>sécuritaire</b>, pour vous comme pour les personnes qui travaillent autour de vous.</p>
-          <p class="lead">Le chariot élévateur est un outil précieux en entrepôt, mais il exige de la rigueur&nbsp;: un virage trop rapide, une charge mal placée ou un piéton qu'on ne voit pas peuvent causer un accident grave. C'est pourquoi, au Québec, seul un cariste formé peut le conduire (RSST, art. 256.3).</p>
-          <p class="lead">Ce simulateur vous accompagne tout au long du cours&nbsp;: il permet de <b>voir les situations dangereuses sans risque</b> et de <b>pratiquer autant qu'il le faut</b> avant de monter sur un vrai chariot.</p>
+          <p class="home-kicker">Formation</p>
+          <h2 class="tab-title home-title">Conduite sécuritaire du chariot élévateur</h2>
+          <p class="lead">Bienvenue&nbsp;! En cinq étapes, apprenez à conduire un chariot élévateur de façon <b>sécuritaire</b>, pour vous et pour les personnes autour de vous. Le simulateur permet de <b>voir les accidents sans danger</b> et de <b>pratiquer</b> avant le vrai chariot.</p>
+          <div class="home-actions">
+            <button class="primary big" data-act="tour">▶ Visite guidée</button>
+            <button class="big" data-goto="theory">Commencer l'étape 1</button>
+          </div>
         </div>
         <figure class="home-fig">
-          <img src="assets/chariot.png" alt="Le chariot élévateur à contrepoids du simulateur, vu de trois quarts avant">
-          <figcaption>Le chariot du simulateur : chariot élévateur à contrepoids au propane, mât triplex, capacité 2000 kg (1200 kg au-delà de 3,0 m).</figcaption>
+          <img src="assets/chariot.png" alt="Le chariot élévateur à contrepoids utilisé dans la formation">
         </figure>
       </div>
-      <p class="home-start"><button class="primary big" data-goto="theory">Commencer : 1. Sécurité ▶</button> <span>Les sections suivent l'ordre d'apprentissage, dans le menu de gauche.</span></p>
+      <h3 class="path-title">Votre parcours</h3>
+      <ol class="path" id="course-path"></ol>
       <p class="disclaimer">Outil d'apprentissage complémentaire : il ne remplace pas la formation théorique et la pratique supervisée exigées par l'article 256.3 du RSST. Contenu inspiré du RSST, de la norme CSA B335 et des publications de la CNESST, à valider avec la politique de l'établissement. Code source : github.com/mathieuocp/simulateur-chariot-elevateur</p>
     </section>
     <section id="tab-theory" class="tab">
@@ -370,6 +373,6 @@
 </div>
 
 <div id="loading">Chargement du simulateur…</div>
-<script src="app/simulateur.js?v=1.32.1"></script>
+<script src="app/simulateur.js?v=1.33.0"></script>
 </body>
 </html>

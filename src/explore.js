@@ -78,7 +78,7 @@ export class Explorer {
     $('#xp-list').innerHTML = html;
     $('#xp-list').addEventListener('click', (e) => {
       const b = e.target.closest('[data-part]');
-      if (b) this.select(+b.dataset.part);
+      if (b) { this.select(+b.dataset.part); this.say(); }
     });
   }
 
@@ -293,6 +293,13 @@ export class Explorer {
     }
   }
 
+  // Narration de la pièce choisie (nom, rôle, règle de sécurité), si la narration est active
+  say() {
+    if (this.quiz) return;
+    const p = PARTS[this.idx];
+    this.app.speakPage(`${p.name}. ${p.desc} Sécurité : ${p.safety}`);
+  }
+
   // ------------------------------------------------------------ Activité notée
   startQuiz(n = 10) {
     const pool = PARTS.map((p, i) => i).sort(() => Math.random() - 0.5).slice(0, n);
@@ -464,7 +471,7 @@ export class Explorer {
       let o = h.object;
       if (!o.visible || (this.faded && this.faded.has(o))) continue;
       const id = o.userData.part;
-      if (id) { const i = PARTS.findIndex((p) => p.id === id); if (i >= 0) { this.select(i); return; } }
+      if (id) { const i = PARTS.findIndex((p) => p.id === id); if (i >= 0) { this.select(i); this.say(); return; } }
     }
   }
 }
