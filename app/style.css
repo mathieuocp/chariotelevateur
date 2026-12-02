@@ -1590,3 +1590,54 @@ body.narr-explore #narr-ctl { bottom: 70px; left: calc(var(--nav-w) * var(--ui-s
   body #nav-toggle, body.theme-cahier #nav-toggle { background: #f5b800; color: #16191c; border: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
   body #nav-toggle .sec-ico, body #nav-toggle svg { color: #16191c; }
 }
+
+/* =====================================================================
+   Téléphone : conduite, fenêtres, vue 3D du chariot, démonstrations
+   ===================================================================== */
+#rotate-hint { display: none; }
+@media (orientation: portrait) and (max-width: 600px) {
+  body.in-play #rotate-hint { display: flex; position: fixed; inset: 0; z-index: 200; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px; text-align: center; background: rgba(12, 16, 22, .94); color: #fff; font-size: 18px; line-height: 1.4; }
+  #rotate-hint .rh-ico { font-size: 64px; animation: rh-turn 2.4s ease-in-out infinite; }
+  #rotate-hint span { color: #c3cdd7; font-size: 15px; max-width: 320px; }
+  @keyframes rh-turn { 0%, 30% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+}
+
+/* conduite sur téléphone à l'horizontale (écran bas) : tableau de bord compact, consigne courte,
+   commandes tactiles plus petites ; état du chariot, plan et aide-mémoire masqués (pas la place) */
+@media (max-height: 500px) and (orientation: landscape) {
+  body.in-play #hud-tl, body.in-play #map-panel, body.in-play #ctrl-card { display: none !important; }
+  body.in-play #hud #hud-bl { top: 8px; bottom: auto; left: 8px; width: 250px; zoom: .62; padding: 8px 10px; }
+  body.in-play #hud #hud-bl .stab, body.in-play #hud #hud-bl .thr-row, body.in-play #hud #hud-bl .ptitle { display: none; }
+  body.in-play #hud #hud-steps { top: 6px; width: min(40vw, 360px); min-width: 0; padding: 6px 12px 8px; zoom: .85; }
+  body.in-play #hud #step-text { font-size: 16px; }
+  body.in-play #hud #hud-steps .ptitle { display: none; }
+  body.in-play #hud #hud-tr { top: 8px; right: 8px; width: 150px; zoom: .7; }
+  body.in-play #hud #hud-tr .ptitle { display: none; }
+  body.in-play #toasts { top: 70px !important; left: 50%; right: auto; transform: translateX(-50%); width: min(44vw, 380px); zoom: .8; }
+  body.in-play #joy { width: 120px; height: 120px; left: 14px; bottom: 14px; }
+  body.in-play #touch-right { width: 230px; right: 10px; bottom: 10px; zoom: .82; }
+  body.in-play .tgrid button { padding: 8px 4px; font-size: 13px; }
+  body.in-play #warn { top: 64px; font-size: 15px; }
+}
+
+/* fenêtres (fin de démonstration, fiche, rapport) : défilent si l'écran est bas, boutons toujours accessibles */
+@media (max-height: 600px) {
+  body.with-nav .screen:not(#menu) { padding-top: 64px; padding-bottom: 8px; }
+  .screen .modal { max-height: calc(100dvh - 76px); padding: 14px 18px; }
+}
+
+/* vue 3D du chariot en portrait : la liste des pièces prend la moitié de l'écran */
+@media (max-width: 800px) and (orientation: portrait) {
+  #xp-right { max-height: 50vh; }
+  #xp-side { max-height: none; flex: 1 1 auto; min-height: 0; }
+}
+
+/* démonstration en portrait : invitation « Observez bien la situation » plus compacte */
+@media (max-width: 600px) {
+  #demo-predict { padding: 10px 14px; gap: 6px; max-width: calc(100vw - 24px); }
+  #demo-predict .dp-q { font-size: 20px; }
+  #demo-predict .dp-sub { font-size: 14px; }
+  #demo-predict button { font-size: 15px; padding: 8px 16px; }
+}
+@media (max-width: 800px) and (orientation: portrait) { #xp-right { height: 50vh; } }
+@media (max-height: 500px) and (orientation: landscape) { body.in-play #hud #hud-tr { width: 190px; } body.in-play #hud #hud-tr .icon-btn { padding: 4px 8px; } }
