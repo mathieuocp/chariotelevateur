@@ -792,3 +792,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .path li { display: flex; }
 .path button { height: 100%; align-content: start; container-type: inline-size; }
 .path .p-step { font-size: min(1.15em, calc((100cqi - 4px) / 10.4)); }
+
+/* Visite guidée : barre dans le menu de gauche, carte mise en évidence */
+.tour-bar { margin: 10px 6px 0; padding: 10px; border: 2px solid var(--accent); border-radius: 12px; background: var(--sel-bg); display: grid; gap: 6px; font-size: 14px; }
+.tour-bar .tour-title { font-weight: 800; color: var(--accent); }
+.tour-bar .tour-step { color: var(--text); }
+.tour-bar .tour-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tour-bar button { padding: 6px 4px; font-size: 13px; }
+.tour-bar button.stop { background: var(--btn-bad); color: #fff; }
+.tour-focus { outline: 4px solid var(--accent); outline-offset: 4px; box-shadow: 0 0 0 10px rgba(245,184,0,.18); transition: outline-color .3s; }

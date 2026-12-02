@@ -1523,23 +1523,28 @@ class App {
   }
 
   // ------------------------------------------------------------- Visite guidée
-  // L'accueil se présente, puis la visite entre dans l'étape 1, la présente et passe chaque diapositive
-  // de la section Sécurité ; elle s'arrête à la fin de l'étape et invite à passer à la suivante.
+  // Parcourt toute la formation avec la voix : accueil, puis chaque étape (objectif, puis contenu) :
+  // les diapositives Sécurité, quelques pièces clés du chariot, un film de démonstration, les quiz,
+  // le premier parcours. Bouton « Passer » (segment suivant) et « Arrêter » dans le menu de gauche.
   async startTour() {
     if (!this.settings.narration) this.setNarration(true);
     this.stopTour();
-    const tour = this.tour = { stop: false };
-    $('#tour-stop').classList.remove('hidden');
+    const tour = this.tour = { stop: false, skip: false };
+    const bar = $('#tour-bar');
+    bar.classList.remove('hidden');
+    const label = (txt) => { $('#tour-step').textContent = txt; };
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const say = async (text, minMs = 2500) => {
       if (tour.stop) return;
+      tour.skip = false;
       this.narrator.prepare([text]);
       this.narrator.say(text, true);
       const t0 = performance.now();
-      // attend la fin de la phrase (voix neuronale : le temps de la générer), ou une durée de lecture estimée
+      // attend la fin de la phrase (voix neuronale : le temps de la générer) ou une durée de lecture estimée
       const est = Math.max(minMs, text.split(/\s+/).length * 330);
       await new Promise((res) => {
         const tick = () => {
-          if (tour.stop) return res();
+          if (tour.stop || tour.skip) { tour.skip = false; this.narrator.stop(); return res(); }
           const el = performance.now() - t0;
           const ended = !this.narrator.speaking && el > 1200;
           if ((ended && el > minMs) || el > est * 2.5 + 8000) return res();
@@ -1547,26 +1552,86 @@ class App {
         };
         tick();
       });
-      await new Promise((r) => setTimeout(r, 700));
+      if (!tour.stop) await sleep(700);
     };
-    const go = (tab) => { this.tourDriving = true; this.selectTab(tab); this.tourDriving = false; };
+    const go = (tab) => { if (tour.stop) return; this.tourDriving = true; this.selectTab(tab); this.tourDriving = false; };
+    const focus = (el) => { $$('.tour-focus').forEach((x) => x.classList.remove('tour-focus')); if (el) { el.classList.add('tour-focus'); el.scrollIntoView({ block: 'nearest' }); } };
+    const intro = async (tab) => { const st = stepOf(tab); label(`Étape ${st.n} / 5 · ${st.title}`); go(tab); await say(st.voice, 5000); };
+
+    // Accueil
+    label('Accueil');
     go('home');
     await say(WELCOME_VOICE, 6000);
-    go('theory');
-    await say(stepOf('theory').voice, 5000);
+
+    // 1. Sécurité : chaque diapositive
+    await intro('theory');
     for (let i = 0; i < this.theorySlides.length && !tour.stop; i++) {
       this.showTheorySlide(i, true);
       await say(slideVoice(this.theorySlides[i]), 4000);
     }
-    if (!tour.stop) await say('Fin de l\'étape 1. Quand vous serez prêts, passez à l\'étape 2 : le chariot, avec le bouton Étape suivante.', 3000);
+    await say('Voilà pour la sécurité. Passons à l\'étape 2 : le chariot.', 2500);
+
+    // 2. Le chariot : quelques pièces clés
+    await intro('discover');
+    for (const id of ['fourches', 'mat', 'contrepoids', 'protege', 'ceinture', 'plaque']) {
+      if (tour.stop) break;
+      const i = PARTS.findIndex((x) => x.id === id);
+      if (i < 0 || this.mode !== 'explore') continue;
+      this.explorer.select(i);
+      const pt = PARTS[i];
+      await say(`${pt.name}. ${pt.desc} Sécurité : ${pt.safety}`, 4000);
+    }
+    await say('Les autres pièces se présentent de la même façon, dans la liste. Passons à l\'étape 3 : les démonstrations.', 3000);
+
+    // 3. Démonstrations : un film complet
+    await intro('demo');
+    if (!tour.stop) {
+      focus(document.querySelector('#demo-list [data-demo="0"]'));
+      await say('Regardons un premier film : le renversement latéral en virage. Observez la vitesse, la hauteur de la charge, et la ceinture.', 3000);
+      focus(null);
+    }
+    if (!tour.stop) {
+      this.tourDriving = true;
+      this.startDemo(DEMOS[0]);
+      this.tourDriving = false;
+      label('Étape 3 / 5 · Film');
+      const t0 = performance.now();
+      while (!tour.stop && !tour.skip && this.mode === 'demo' && performance.now() - t0 < 240000) await sleep(300);
+      tour.skip = false;
+      if (!tour.stop && this.mode === 'demo') { this.tourDriving = true; this.endDemo(); this.tourDriving = false; }
+      if (!tour.stop && this.mode === 'demo-end') await say(`À retenir : ${DEMOS[0].lesson[0]}`, 3000);
+      go('demo');
+      await say('Les autres films se lancent de la même façon. Après chacun, demandez au groupe : quel geste aurait évité l\'accident ? Passons à l\'étape 4 : le quiz.', 4000);
+    }
+
+    // 4. Quiz
+    await intro('quiz');
+    if (!tour.stop) {
+      focus(document.querySelector('#quiz-list .vcard'));
+      await say('Il y a un quiz par étape : la sécurité, les pièces du chariot, et les démonstrations. Faites-les après chaque étape, ou tous à la fin.', 3000);
+      focus(null);
+      await say('Passons à la dernière étape : la conduite.', 2000);
+    }
+
+    // 5. Conduite
+    await intro('ex');
+    if (!tour.stop) {
+      focus(document.querySelector('#ex-list [data-ex="0"]'));
+      await say('Commencez par le premier parcours : prise en main et circulation. Puis progressez, du niveau débutant au niveau avancé. Plus bas, les procédures guidées se font devant le poste correspondant : propane, batterie, levage de personnes.', 4000);
+      focus(null);
+      await say('C\'est la fin de la visite guidée. Bonne formation, et prudence !', 2500);
+    }
     if (this.tour === tour) this.stopTour(false);
   }
+
+  skipTour() { if (this.tour) this.tour.skip = true; }
 
   stopTour(silence = true) {
     if (this.tour) this.tour.stop = true;
     this.tour = null;
-    const b = $('#tour-stop');
-    if (b) b.classList.add('hidden');
+    const bar = $('#tour-bar');
+    if (bar) bar.classList.add('hidden');
+    $$('.tour-focus').forEach((x) => x.classList.remove('tour-focus'));
     if (silence) this.narrator.stop();
   }
 
@@ -1612,6 +1677,7 @@ class App {
         case 'voice': this.setNarration(!this.settings.narration); if (!this.settings.narration) this.stopTour(); break;
         case 'tour': this.startTour(); break;
         case 'tour-stop': this.stopTour(); break;
+        case 'tour-skip': this.skipTour(); break;
         case 'xp-prev': this.explorer.select(this.explorer.idx - 1); break;
         case 'xp-next': this.explorer.select(this.explorer.idx + 1); break;
         case 'xp-anim': this.explorer.toggleAnim(); break;

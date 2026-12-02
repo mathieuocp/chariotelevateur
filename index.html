@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Formation — Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Simulateur 3D de chariot élévateur pour la formation professionnelle : exercices, règles de sécurité, inspection, quiz et démonstrations de situations dangereuses.">
-<link rel="stylesheet" href="app/style.css?v=1.33.0">
+<link rel="stylesheet" href="app/style.css?v=1.34.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -174,6 +174,12 @@
     <button data-tab="ex"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg></span><span class="step-n">5</span>Conduite</button>
     <button data-tab="help"><span class="ico">⚙️</span>Réglages</button>
   </nav>
+  <!-- visite guidée en cours : visible aussi dans la vue 3D -->
+  <div id="tour-bar" class="tour-bar hidden" role="status">
+    <span class="tour-title">🎙 Visite guidée</span>
+    <span id="tour-step" class="tour-step"></span>
+    <span class="tour-btns"><button data-act="tour-skip" title="Passer à la suite">⏭ Passer</button><button data-act="tour-stop" class="stop" title="Arrêter la visite guidée">⏹ Arrêter</button></span>
+  </div>
   <div class="nav-foot">
     <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.png" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup — Québec"></span>
   </div>
@@ -183,7 +189,7 @@
 <div id="menu" class="screen">
   <div class="menu-shell">
     <!-- coin supérieur droit : version et plein écran -->
-    <div class="top-tools"><button class="tour-stop hidden" data-act="tour-stop" id="tour-stop">⏹ Arrêter la visite</button><button class="voice-btn" data-act="voice" id="voice-btn" title="Narration : la voix présente chaque page">🔊 Narration</button><span class="app-version top-ver" title="Version"></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)">⛶ Plein écran</button></div>
+    <div class="top-tools"><button class="voice-btn" data-act="voice" id="voice-btn" title="Narration : la voix présente chaque page">🔊 Narration</button><span class="app-version top-ver" title="Version"></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)">⛶ Plein écran</button></div>
     <main class="menu-main">
     <div class="pad-hint">🎮 Manette détectée : croix ou stick = se déplacer · <b>A</b> = valider · <b>B</b> = retour · <b>LB</b> / <b>RB</b> = changer de section</div>
     <section id="tab-home" class="tab active">
@@ -373,6 +379,6 @@
 </div>
 
 <div id="loading">Chargement du simulateur…</div>
-<script src="app/simulateur.js?v=1.33.0"></script>
+<script src="app/simulateur.js?v=1.34.0"></script>
 </body>
 </html>
