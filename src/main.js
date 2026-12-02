@@ -46,7 +46,7 @@ const CAMS = [
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, invertY: false, stillIllus: false, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, student: false }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, student: false }, store.get('settings', {}));
     this.mode = 'menu';
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = CAB_PITCH;
@@ -168,6 +168,7 @@ class App {
       if (this.mode === 'explore') clampExplore(this.orbit); else this.orbit.dist = clamp(this.orbit.dist, 5, 45);
     }, { passive: true });
     window.addEventListener('keydown', (e) => {
+      if (this.mode === 'demo' && e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); this.endPrediction(); this.setDemoPaused(!this.demoPaused); return; }
       if (this.mode !== 'explore') return;
       if (e.code === 'ArrowRight' || e.code === 'KeyD') this.explorer.select(this.explorer.idx + 1);
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.explorer.select(this.explorer.idx - 1);
@@ -319,7 +320,7 @@ class App {
       this.world.update(dt, null);
       if ($('#tab-help').classList.contains('active')) this.pupUI.update();
     }
-    this.sfx.update({ engineOn: this.fl.engineOn && (this.mode === 'play' || this.mode === 'demo'), v: this.fl.v, lifting: this.fl.lifting, horn: this.fl.horn && (this.mode === 'play' || this.mode === 'demo' || this.mode === 'explore') }, performance.now() / 1000);
+    this.sfx.update({ engineOn: this.fl.engineOn && (this.mode === 'play' || this.mode === 'demo'), v: this.fl.v, lifting: this.fl.lifting, demo: this.mode === 'demo', speaking: !!this.narrator.speaking, horn: this.fl.horn && (this.mode === 'play' || this.mode === 'demo' || this.mode === 'explore') }, performance.now() / 1000);
     this.updateCamera(dt, lookBack);
     if (this.mode === 'play' || this.mode === 'demo') this.updateHud();
     if (this.mode !== 'explore' && this.mode !== 'proc') {
@@ -859,6 +860,8 @@ class App {
     if (this.settings.narration) this.narrator.prepare([...Object.values(DEMO_VOICE), VOICE_LINES.predict,
       ...demo.phases.flatMap((ph) => ph.segments.map((sg) => sg.cap).filter(Boolean))]);
     this.runIdx = 0;
+    this.demoPaused = false;
+    this.buildTimeline();
     this.startRun(0);
     this.startPrediction();
   }
@@ -903,6 +906,8 @@ class App {
     this.demoPhaseIdx = i;
     this.demoReplay = replay;
     this.demoScale = replay ? 0.4 : 1;
+    this.demoAcc = 0;
+    this.runTime = 0;
     this.demoWaitText = null;
     const ctx = this.demoCtx = {
       world: this.world, fl: this.fl, scene: this.scene, sfx: this.sfx, state: {}, time: 0,
@@ -927,7 +932,7 @@ class App {
     banner.innerHTML = `<span class="dp-title">Démonstration ${DEMOS.indexOf(this.demo) + 1} · ${esc(this.demo.title)}</span>`
       + (replay ? '🔁 Reprise au ralenti <small>mauvaise pratique</small>' : ph.kind === 'bad' ? '✖ Mauvaise pratique' : '✔ Bonne pratique');
     banner.classList.remove('hidden');
-    if (replay) this.narrator.stop();
+    if (replay && !this.demoSilent) this.narrator.stop();
     this.enterSeg();
     this.updateCamera(0.016, false); // caméra en place AVANT tout mouvement
   }
@@ -949,7 +954,7 @@ class App {
     }
     if (cam !== this.demoCam) { this.demoCam = cam; this.camSnap = true; this.orbitBase = undefined; }
     $('#demo-text').textContent = seg.cap || '';
-    if (seg.cap && !this.demoReplay) {
+    if (seg.cap && !this.demoReplay && !this.demoSilent) {
       // tout début du film : numéro et titre de la démonstration, « Voici une mauvaise pratique », puis la situation
       const opening = this.demoPhase === this.demo.phases[0] && this.segIdx === 0 && seg.intro;
       this.demoSay(opening ? demoOpenVoice(this.demo, DEMOS.indexOf(this.demo)) : seg.cap);
@@ -961,17 +966,28 @@ class App {
     const ph = this.demoPhase;
     if (!ph) return;
     if (this.demoHoldUntil && performance.now() < this.demoHoldUntil) return; // pause de prédiction
+    this.syncTimeline();
+    if (this.demoPaused) return;                                              // pause de l'enseignant
     const seg = ph.segments[this.segIdx];
     let scale = this.demoScale;
     // Premier passage à vitesse réelle (on voit la chute brutale, gravité réelle) ; ralenti seulement à la reprise
     if (this.demoReplay && seg && seg.slow) scale = Math.min(scale, seg.slow);
     if (this.demoReplay && seg && seg.slowIf && seg.slowIf(this.demoCtx)) scale = Math.min(scale, seg.slowScale || 0.3);
-    if (!seg) scale = 1;
-    const dt = dtReal * scale;
+    // segment « realtime » (ce qui suit un accident) et fin de passage : vitesse réelle, même à la reprise au ralenti
+    if (!seg || seg.realtime) scale = 1;
     const slowEl = $('#demo-slowmo');
     slowEl.classList.toggle('hidden', scale > 0.99);
     if (scale < 0.99) $('#demo-slowmo-x').textContent = `×${String(scale).replace('.', ',')}`;
+    this.demoStep(dtReal * scale);
+  }
+
+  // Une tranche de simulation de la démonstration (dt en temps simulé). Sert à la lecture et au
+  // déplacement dans la ligne du temps (rejouée en silence depuis le début du passage).
+  demoStep(dt) {
+    const ph = this.demoPhase;
+    const seg = ph.segments[this.segIdx];
     this.demoT += dt;
+    this.runTime = (this.runTime || 0) + dt;
     if (seg) {
       const I = seg.in || {};
       const fl = this.fl;
@@ -980,8 +996,11 @@ class App {
       const inp = { throttle, steer: I.steer || 0, brake: I.brake || 0, lift: I.lift || 0, tilt: I.tilt || 0, analogSteer: false, analogLift: true };
       fl.horn = this.demoT < this.hornUntil;
       if (fl.horn) fl.lastHorn = fl.time;
-      const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
-      for (let i = 0; i < steps; i++) fl.update(dt / steps, inp, this.world);
+      // pas de physique fixe (1/120 s), quelle que soit la vitesse de lecture : le ralenti montre exactement
+      // la même physique que la vitesse réelle (la charge glisse et tombe de la même façon), seulement plus lentement
+      const H = 1 / 120;
+      this.demoAcc = (this.demoAcc || 0) + dt;
+      while (this.demoAcc >= H) { fl.update(H, inp, this.world); this.demoAcc -= H; }
       this.demoCtx.time += dt;
       if (seg.every) seg.every(this.demoCtx, dt);
       this.segT += dt;
@@ -989,20 +1008,89 @@ class App {
         this.segIdx++; this.segT = 0;
         if (this.segIdx < ph.segments.length) this.enterSeg();
       }
-    } else {
+    } else if (!this.demoSilent) {
       this.segT += dt;
       if (!this.demoWaitText) {
         const next = this.demoRuns[this.runIdx + 1];
         this.demoWaitText = !next ? lessonVoice(this.demo) : next.replay ? DEMO_VOICE.toReplay : DEMO_VOICE.toGood;
         $('#demo-text').textContent = this.demoWaitText;
-        this.demoSay(this.demoWaitText);
+        // la phrase de transition passe devant les légendes restées en attente, et on la laisse finir
+        this.demoSay(this.demoWaitText, true);
+        this.demoWaitAt = performance.now();
       }
-      if (this.segT > 2.2 && (!this.narrator.speaking || this.segT > 8)) this.nextRun();
+      const spoken = !this.settings.narration || (!this.narrator.speaking && performance.now() - this.demoWaitAt > 600);
+      if (this.segT > 1.5 && (spoken || this.segT > 12)) this.nextRun();
     }
     this.world.update(dt, this.fl);
     updateDemoFx(this.demoCtx, dt);
   }
 
+  // ---------------- Ligne du temps de la démonstration (comme un film : pause, avancer, reculer)
+  runDuration(r = this.runIdx) {
+    const run = this.demoRuns[r], ph = this.demo.phases[run.i];
+    return ph.segments.filter((sg) => !(run.replay && sg.intro)).reduce((t, sg) => t + sg.d, 0);
+  }
+
+  buildTimeline() {
+    const el = $('#demo-tl');
+    if (!el) return;
+    const label = (run) => (run.replay ? 'Ralenti' : this.demo.phases[run.i].kind === 'bad' ? 'Mauvaise pratique' : 'Bonne pratique');
+    el.innerHTML = `<div class="dtl-runs" role="group" aria-label="Passages">${this.demoRuns.map((run, k) => `<button class="dtl-run ${this.demo.phases[run.i].kind}${run.replay ? ' replay' : ''}" data-run="${k}">${k + 1}. ${label(run)}</button>`).join('')}</div>
+      <button class="dtl-btn" data-tl="restart" title="Revenir au début du passage" aria-label="Revenir au début du passage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z" fill="currentColor"/></svg></button>
+      <button class="dtl-btn dtl-play" data-tl="play" title="Pause (Espace)" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button>
+      <input type="range" id="dtl-range" min="0" max="100" step="0.05" value="0" aria-label="Position dans le passage">
+      <span id="dtl-time" class="dtl-time">0,0 s</span>`;
+    el.querySelectorAll('[data-run]').forEach((b) => b.addEventListener('click', () => { this.endPrediction(); this.startRun(+b.dataset.run); this.setDemoPaused(false); }));
+    el.querySelector('[data-tl="restart"]').addEventListener('click', () => { this.endPrediction(); this.seekDemo(0); });
+    el.querySelector('[data-tl="play"]').addEventListener('click', () => { this.endPrediction(); this.setDemoPaused(!this.demoPaused); });
+    const r = $('#dtl-range');
+    let wasPaused = false, pending = null;
+    r.addEventListener('pointerdown', () => { wasPaused = this.demoPaused; this.tlDrag = true; this.setDemoPaused(true); });
+    r.addEventListener('input', () => {
+      this.endPrediction();
+      pending = +r.value;
+      requestAnimationFrame(() => { if (pending !== null) { this.seekDemo(pending); pending = null; } });
+    });
+    const release = () => { if (!this.tlDrag) return; this.tlDrag = false; this.setDemoPaused(wasPaused); };
+    r.addEventListener('pointerup', release);
+    r.addEventListener('change', release);
+  }
+
+  syncTimeline() {
+    const r = $('#dtl-range');
+    if (!r || !this.demoRuns) return;
+    const dur = Math.max(this.runDuration(), this.runTime || 0);
+    r.max = dur.toFixed(2);
+    if (!this.tlDrag) r.value = String(Math.min(dur, this.runTime || 0));
+    $('#dtl-time').textContent = `${(this.runTime || 0).toFixed(1).replace('.', ',')} s / ${dur.toFixed(0)} s`;
+    $$('#demo-tl .dtl-run').forEach((b) => b.classList.toggle('on', +b.dataset.run === this.runIdx));
+    $('#demo-tl').classList.toggle('paused', !!this.demoPaused);
+  }
+
+  setDemoPaused(p) {
+    this.demoPaused = p;
+    if (p) this.narrator.stop();
+    const b = $('#demo-tl [data-tl="play"]');
+    if (b) { b.title = p ? 'Lecture (Espace)' : 'Pause (Espace)'; b.setAttribute('aria-label', p ? 'Lecture' : 'Pause'); }
+    this.syncTimeline();
+  }
+
+  // Aller à l'instant t (secondes du passage) : on rejoue le passage depuis son début, sans voix ni rendu
+  seekDemo(t) {
+    const run = this.demoRuns[this.runIdx];
+    if (!run) return;
+    this.narrator.stop();
+    this.demoSilent = true;
+    this.startDemoPhase(run.i, run.replay);
+    let guard = 0;
+    while ((this.runTime || 0) + 1e-6 < t && this.demoPhase.segments[this.segIdx] && guard++ < 6000) this.demoStep(Math.min(1 / 60, t - this.runTime));
+    this.demoSilent = false;
+    const seg = this.demoPhase.segments[this.segIdx];
+    $('#demo-text').textContent = seg ? (seg.cap || '') : '';
+    this.camSnap = true;
+    this.updateCamera(0.016, false);
+    this.syncTimeline();
+  }
 
   endDemo() {
     this.endPrediction();
@@ -1364,6 +1452,24 @@ class App {
 
   // Voix de narration (démonstrations), indépendante du son de la scène
   // Narration des démonstrations (situations dangereuses)
+  // Son du moteur : volume de 0 à 1 (bouton = couper / rétablir le dernier volume), mémorisé
+  setEngineVol(v) {
+    if (v > 0) this.engVolBefore = v; else if (this.settings.engineVol > 0) this.engVolBefore = this.settings.engineVol;
+    this.settings.engineVol = Math.max(0, Math.min(1, v));
+    this.sfx.engineVol = this.settings.engineVol;
+    this.saveSettings();
+    this.syncEngineUI();
+  }
+
+  syncEngineUI() {
+    const v = this.settings.engineVol ?? 0.6, pct = Math.round(v * 100);
+    this.sfx.engineVol = v;
+    const b = $('#eng-btn');
+    if (b) { b.classList.toggle('off', v === 0); b.setAttribute('aria-pressed', String(v > 0)); b.title = v > 0 ? `Son du moteur : ${pct} % (cliquer pour couper)` : 'Son du moteur coupé (cliquer pour le rétablir)'; }
+    for (const id of ['#eng-vol', '#opt-eng-vol']) { const r = $(id); if (r && document.activeElement !== r) r.value = String(pct); }
+    const t = $('#opt-eng-vol-txt'); if (t) t.textContent = v > 0 ? `${pct} %` : 'coupé';
+  }
+
   setNarration(on) {
     this.settings.narration = on;
     this.saveSettings();
@@ -1783,6 +1889,7 @@ class App {
         case 'xp-back': this.explorer.exit(); break;
         case 'map-mode': this.setMapMode(b.dataset.mode); break;
         case 'narration': this.setNarration(!this.settings.narration); break;
+        case 'engine-sound': this.setEngineVol(this.settings.engineVol > 0 ? 0 : (this.engVolBefore || 0.6)); break;
         case 'voice': this.setNarrSlides(!this.settings.narrSlides); break;
         case 'reset-progress': this.resetProgress(); break;
         case 'xp-prev': this.explorer.select(this.explorer.idx - 1); break;
@@ -1802,6 +1909,7 @@ class App {
     $('#opt-invert-y').addEventListener('change', (e) => { this.settings.invertY = e.target.checked; this.saveSettings(); });
     $('#opt-still').addEventListener('change', (e) => { this.settings.stillIllus = e.target.checked; document.body.classList.toggle('still-illus', e.target.checked); this.saveSettings(); });
     $('#opt-narration').addEventListener('change', (e) => this.setNarration(e.target.checked));
+    for (const id of ['#eng-vol', '#opt-eng-vol']) $(id).addEventListener('input', (e) => this.setEngineVol(+e.target.value / 100));
     $('#opt-narr-slides').addEventListener('change', (e) => this.setNarrSlides(e.target.checked));
     $$('input[name="opt-mode"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) this.setStudent(r.value === 'student'); }));
     $('#opt-sound').addEventListener('change', (e) => { this.settings.sound = e.target.checked; this.sfx.setMuted(!e.target.checked); this.saveSettings(); this.syncSettingsUI(); });
@@ -1818,7 +1926,8 @@ class App {
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!this.settings.student; });
     this.syncVoiceInfo();
     const nb = $('#narr-btn');
-    if (nb) { nb.textContent = this.settings.narration ? '🗣️ Voix' : '🔇 Voix'; nb.classList.toggle('off', !this.settings.narration); }
+    if (nb) { nb.classList.toggle('off', !this.settings.narration); nb.setAttribute('aria-pressed', String(!!this.settings.narration)); nb.title = this.settings.narration ? 'Narration activée : cliquer pour couper la voix' : 'Narration coupée : cliquer pour l\'activer'; }
+    this.syncEngineUI();
     this.syncMapMode();
     $('#opt-inspection').checked = this.settings.inspection;
     $('#opt-invert-y').checked = !!this.settings.invertY;

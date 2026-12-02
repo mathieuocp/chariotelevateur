@@ -1222,7 +1222,11 @@ export class World {
       l.m.rotation.x = l.x; l.m.rotation.z = l.z;
     }
     p.mesh.rotation.set(k.sign * k.ang, p.h, k.roll, 'YXZ');
-    p.mesh.position.set(p.x, Math.sin(k.ang) * 0.13, p.z);
+    p.mesh.position.set(p.x, 0, p.z);
+    // jamais sous le sol : on mesure le point le plus bas du corps (tronc, tête, bras, jambes) et on remonte d'autant
+    p.mesh.updateMatrixWorld(true);
+    const box = (this._koBox || (this._koBox = new THREE.Box3())).setFromObject(p.mesh);
+    if (box.min.y < 0.004) p.mesh.position.y = 0.004 - box.min.y;
   }
 
   inRect(r, x, z) {

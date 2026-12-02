@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.50.1">
+<link rel="stylesheet" href="app/style.css?v=1.51.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -151,9 +151,11 @@
   </div>
   <div id="demo-slowmo" class="hidden"><div class="sm-arrows">▶▶</div><div><b>RALENTI</b><span id="demo-slowmo-x">×0,4</span></div></div>
   <div id="demo-cap" class="hidden">
+    <div id="demo-tl" class="dtl"></div>
     <span id="demo-text"></span>
     <div class="demo-btns">
-      <button data-act="narration" id="narr-btn" title="Voix de narration (les bruits de la scène restent)">🗣️ Voix</button>
+      <button data-act="narration" id="narr-btn" class="dc-ico" title="Narration : activer / couper la voix" aria-label="Narration"><svg class="talk-ico" viewBox="0 0 44 40" aria-hidden="true"><path d="M7 17a11 11 0 0 1 22 0z" fill="#f5b800"/><rect x="4.5" y="15.5" width="27" height="3.2" rx="1.6" fill="#d99f00"/><rect x="16.5" y="6" width="3" height="6" rx="1.2" fill="#d99f00"/><circle cx="18" cy="27" r="9" fill="#e0b98f"/><circle cx="14.6" cy="24.6" r="1.2" fill="#2b2f35"/><circle cx="21.4" cy="24.6" r="1.2" fill="#2b2f35"/><ellipse class="talk-mouth" cx="18" cy="30.6" rx="2.8" ry="2" fill="#7a2a1a"/><path class="talk-w1" d="M31 23.5q2.6 3.5 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="talk-w2" d="M35 20q4.6 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <span class="dc-eng" role="group" aria-label="Son du moteur"><button data-act="engine-sound" id="eng-btn" class="dc-ico" title="Son du moteur : activer / couper" aria-label="Son du moteur"><svg class="eng-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10h2V8h3V6h5v2h2l2 2h2v6h-2l-2 2H9l-2-2H4z"/><path d="M1 11v4M11 6V4M9 4h4"/></svg></button><input type="range" id="eng-vol" min="0" max="100" step="5" aria-label="Volume du moteur" title="Volume du moteur"></span>
       <button data-act="demo-skip">Passer ⏭</button>
       <button data-act="demo-quit">Quitter ✕</button>
     </div>
@@ -317,6 +319,7 @@
           <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque exercice</label>
           <label class="chk"><input type="checkbox" id="opt-invert-y"> Inverser le haut et le bas quand on regarde autour de soi à la souris</label>
           <label class="chk"><input type="checkbox" id="opt-still"> Figer les animations des illustrations (Sécurité, inspection)</label>
+          <label class="chk eng-vol-row">Volume du moteur <input type="range" id="opt-eng-vol" min="0" max="100" step="5"> <span id="opt-eng-vol-txt"></span></label>
           <label class="chk"><input type="checkbox" id="opt-sound" checked> Son</label>
           <label class="chk"><input type="checkbox" id="opt-touch"> Forcer les commandes tactiles</label>
           <label class="chk">Taille de l'interface
@@ -436,6 +439,6 @@
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/simulateur.js?v=1.50.1"></script>
+<script src="app/simulateur.js?v=1.51.0"></script>
 </body>
 </html>

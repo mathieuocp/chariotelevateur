@@ -4,6 +4,7 @@ export class Sfx {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    this.engineVol = 0.6; // volume du moteur (réglable), 0 = coupé
   }
 
   init() {
@@ -14,21 +15,48 @@ export class Sfx {
     this.master = c.createGain();
     this.master.gain.value = this.muted ? 0 : 0.6;
     this.master.connect(c.destination);
-    // Moteur
+    // Moteur : son grave et doux (triangle + sinus une octave plus bas, filtré), grondement de bruit filtré,
+    // légère pulsation des cylindres et petites dérives lentes de hauteur : il ne reste jamais parfaitement
+    // identique, donc moins lassant qu'une note fixe. Le régime suit la vitesse et surtout l'accélération.
     this.engOsc = c.createOscillator();
-    this.engOsc.type = 'sawtooth';
+    this.engOsc.type = 'triangle';
     this.engOsc2 = c.createOscillator();
-    this.engOsc2.type = 'square';
+    this.engOsc2.type = 'sine';
     this.engFilter = c.createBiquadFilter();
     this.engFilter.type = 'lowpass';
-    this.engFilter.frequency.value = 400;
+    this.engFilter.frequency.value = 260;
+    this.engFilter.Q.value = 0.6;
+    this.engPulse = c.createGain();          // pulsation des cylindres (trémolo)
+    this.engPulse.gain.value = 1;
     this.engGain = c.createGain();
     this.engGain.gain.value = 0;
     this.engOsc.connect(this.engFilter);
     this.engOsc2.connect(this.engFilter);
-    this.engFilter.connect(this.engGain);
+    this.engFilter.connect(this.engPulse);
+    // grondement : bruit blanc en boucle, filtré très bas
+    const len = c.sampleRate * 2, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this.engNoise = c.createBufferSource();
+    this.engNoise.buffer = buf; this.engNoise.loop = true;
+    this.engNoiseF = c.createBiquadFilter();
+    this.engNoiseF.type = 'lowpass'; this.engNoiseF.frequency.value = 110;
+    this.engNoiseG = c.createGain(); this.engNoiseG.gain.value = 0.35;
+    this.engNoise.connect(this.engNoiseF); this.engNoiseF.connect(this.engNoiseG); this.engNoiseG.connect(this.engPulse);
+    this.engPulse.connect(this.engGain);
     this.engGain.connect(this.master);
-    this.engOsc.start(); this.engOsc2.start();
+    // pulsation : oscillateur lent qui module le volume (profondeur faible)
+    this.pulseLfo = c.createOscillator(); this.pulseLfo.type = 'sine'; this.pulseLfo.frequency.value = 9;
+    this.pulseDepth = c.createGain(); this.pulseDepth.gain.value = 0.12;
+    this.pulseLfo.connect(this.pulseDepth); this.pulseDepth.connect(this.engPulse.gain);
+    // dérives lentes de hauteur (deux vitesses différentes : jamais périodique à l'oreille)
+    for (const [f, cents] of [[0.23, 9], [0.61, 5]]) {
+      const l = c.createOscillator(); l.frequency.value = f;
+      const g = c.createGain(); g.gain.value = cents;
+      l.connect(g); g.connect(this.engOsc.detune); g.connect(this.engOsc2.detune);
+      l.start();
+    }
+    this.engOsc.start(); this.engOsc2.start(); this.engNoise.start(); this.pulseLfo.start();
+    this.rpm = 0.2; this.lastV = 0; this.lastT = 0; this.idleT = 0;
     // Klaxon
     this.hornGain = c.createGain();
     this.hornGain.gain.value = 0;
@@ -69,11 +97,24 @@ export class Sfx {
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
     const on = state.engineOn;
-    const rpm = 0.25 + Math.min(1, Math.abs(state.v) / 3.4) * 0.6 + (state.lifting ? 0.35 : 0);
-    this.engOsc.frequency.setTargetAtTime(on ? 38 + rpm * 60 : 0.01, now, 0.1);
-    this.engOsc2.frequency.setTargetAtTime(on ? 19 + rpm * 30 : 0.01, now, 0.1);
-    this.engFilter.frequency.setTargetAtTime(250 + rpm * 500, now, 0.1);
-    this.engGain.gain.setTargetAtTime(on ? 0.12 + rpm * 0.06 : 0, now, 0.15);
+    // régime : vitesse + accélération (on « monte dans les tours » en accélérant, on redescend en roulant
+    // à vitesse constante) + pompe hydraulique quand on lève
+    const dt = Math.min(0.1, Math.max(0.001, t - (this.lastT || t - 0.016)));
+    const acc = (Math.abs(state.v) - Math.abs(this.lastV)) / dt;
+    this.lastV = state.v; this.lastT = t;
+    const target = 0.15 + Math.min(1, Math.abs(state.v) / 3.4) * 0.35 + Math.max(0, Math.min(1, acc / 1.2)) * 0.45 + (state.lifting ? 0.3 : 0);
+    this.rpm += (Math.min(1.1, target) - this.rpm) * Math.min(1, dt * 3);
+    const rpm = this.rpm;
+    // au ralenti, immobile depuis un moment : le moteur se fait oublier
+    this.idleT = Math.abs(state.v) < 0.05 && !state.lifting ? this.idleT + dt : 0;
+    const settle = this.idleT > 4 ? Math.max(0.55, 1 - (this.idleT - 4) * 0.1) : 1;
+    // démonstrations : plus discret ; et la voix passe toujours devant (le moteur baisse quand elle parle)
+    const mix = (state.demo ? 0.7 : 1) * (state.speaking ? 0.45 : 1) * settle * (this.engineVol / 0.6);
+    this.engOsc.frequency.setTargetAtTime(on ? 32 + rpm * 46 : 0.01, now, 0.12);
+    this.engOsc2.frequency.setTargetAtTime(on ? 16 + rpm * 23 : 0.01, now, 0.12);
+    this.engFilter.frequency.setTargetAtTime(200 + rpm * 380, now, 0.12);
+    this.pulseLfo.frequency.setTargetAtTime(7 + rpm * 14, now, 0.15);
+    this.engGain.gain.setTargetAtTime(on ? (0.075 + rpm * 0.05) * mix : 0, now, 0.25);
     this.hornGain.gain.setTargetAtTime(state.horn ? 0.12 : 0, now, 0.01);
     this.hydGain.gain.setTargetAtTime(on && state.lifting ? 0.05 : 0, now, 0.05);
     this.hydOsc.frequency.setTargetAtTime(state.lifting > 0 ? 190 : 140, now, 0.1);
