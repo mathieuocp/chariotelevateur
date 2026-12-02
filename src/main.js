@@ -1691,6 +1691,8 @@ class App {
         case 'xq-start': this.explorer.startQuiz(10); break;
         case 'quiz-rules': this.startQuiz('rules', b.dataset.from || null); break;
         case 'quiz-demos': this.startQuiz('demos', b.dataset.from || null); break;
+        case 'show-rules': this.showScreen('#rules-modal'); this.speakPage('Avant de conduire, voici ce qui est évalué. Les fautes graves font échouer le parcours ; les autres retirent des points.'); break;
+        case 'close-rules': this.showScreen('#menu'); break;
         case 'quiz-review': this.startQuiz('review', b.dataset.from || null); break;
         case 'xp-back': this.explorer.exit(); break;
         case 'map-mode': this.setMapMode(b.dataset.mode); break;
@@ -1809,13 +1811,6 @@ class App {
     const mini = (body) => `<svg class="th-svg" viewBox="0 0 240 160">${body}</svg>`;
     this.theorySlides = [
       ...THEORY.map((s) => ({ t: s.t, kind: 'theory', s, w: s.w || s.t })),
-      { t: 'Règles surveillées pendant les parcours', w: 'Évaluation', kind: 'rules',
-        art: mini(`<rect x="70" y="18" width="100" height="128" rx="8" fill="#e8e8e8"/><rect x="96" y="8" width="48" height="20" rx="5" fill="#8a929c"/>
-          ${[48, 78, 108].map((y, i) => `<path d="M86 ${y} l8 8 l14 -16" stroke="${i === 2 ? '#e74c3c' : '#2ecc71'}" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="118" y="${y - 2}" width="38" height="8" rx="3" fill="#8a929c"/>`).join('')}`) },
-      { t: 'Calculateur de stabilité (pour aller plus loin)', w: 'Calculateur', kind: 'calc',
-        art: mini(`<rect x="72" y="14" width="96" height="132" rx="10" fill="#3b4652" stroke="#c9d3dd" stroke-width="2"/><rect x="84" y="26" width="72" height="28" rx="4" fill="#0e3a1c"/>
-          <text x="150" y="47" fill="#2ecc71" font-size="18" font-weight="700" text-anchor="end">13,0</text>
-          ${[0, 1, 2].map((r) => [0, 1, 2].map((c) => `<rect x="${86 + c * 24}" y="${66 + r * 24}" width="18" height="18" rx="3" fill="${c === 2 && r === 2 ? '#f5b800' : '#c9d3dd'}"/>`).join('')).join('')}`) },
     ];
     let read = {};
     try { read = store.get('theoryRead', {}) || {}; } catch (e) { read = {}; }
@@ -1879,7 +1874,20 @@ class App {
     if (th) th.classList.add('read');
   }
 
-  // Calculateur de stabilité (onglet Théorie) : mêmes équations que le simulateur
+  // Conduite : « Ce qui est évalué » (critères connus avant de pratiquer) : fautes graves, puis fautes à points
+  buildRulesModal() {
+    const all = Object.values(RULES);
+    const crit = all.filter((r) => r.critical), pts = all.filter((r) => !r.critical).sort((a, b) => b.pts - a.pts);
+    $('#rules-body').innerHTML = `<h2>Ce qui est évalué pendant les parcours</h2>
+      <p class="lead">Chaque parcours est noté sur 100. Le simulateur surveille les règles de sécurité : une faute retire des points ; une <b class="bad">faute grave</b> fait échouer le parcours, comme lors d'une vraie évaluation. Seuil de réussite : ${this.settings.pass} / 100.</p>
+      <div class="rules-cols">
+        <div><h3 class="bad">✖ Fautes graves : échec</h3><ul class="rules-list">${crit.map((r) => `<li><b>${esc(r.label)}</b></li>`).join('')}</ul></div>
+        <div><h3>− Fautes qui retirent des points</h3><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></div>
+      </div>
+      <div class="modal-actions"><button class="primary" data-act="close-rules">Compris : je commence</button></div>`;
+  }
+
+  // Calculateur de stabilité (Outils de l'animateur) : mêmes équations que le simulateur
   buildStabilityCalc() {
     const box = this.calcBox = document.createElement('div');
     box.className = 'calc';
@@ -1899,10 +1907,7 @@ class App {
       </div>
       <div id="c-out"></div>`;
     // rangé dans un conteneur caché jusqu'à l'ouverture de sa diapositive (Sécurité)
-    const park = document.createElement('div');
-    park.hidden = true;
-    park.appendChild(box);
-    document.body.appendChild(park);
+    $('#calc-slot-tools').appendChild(box);
     const calc = () => {
       const num = (id, d) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : d; };
       const m = num('#c-m', 0), h = num('#c-h', 0), lc = num('#c-lc', 600) / 1000, lx = num('#c-lx', 0) / 100;
@@ -1943,10 +1948,14 @@ class App {
   }
 
   buildExerciseCards() {
-    $('#ex-list').innerHTML = EXERCISES.map((ex, i) => `<button class="card vcard" data-ex="${i}">
+    const rulesCard = `<button class="card vcard" data-act="show-rules">
+      <span class="vcard-pic vcard-ico"><svg class="sec-ico big" viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="vcard-play">▶</i></span>
+      <h3>Ce qui est évalué</h3><span class="meta"><span class="tag">à voir avant de conduire</span></span></button>`;
+    $('#ex-list').innerHTML = rulesCard + EXERCISES.map((ex, i) => `<button class="card vcard" data-ex="${i}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i></span>
       <h3>${esc(ex.title)}</h3>
       <span class="meta"><span class="tag">${esc(ex.level)}</span><span class="tag">${esc(ex.duration)}</span>${ex.optional ? '<span class="tag">optionnel</span>' : ''}</span></button>`).join('');
+    this.buildRulesModal();
     $$('[data-ex]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.prepareExercise(EXERCISES[+b.dataset.ex]); }));
     $('#proc-list').innerHTML = PROCEDURES.map((pr, i) => `<button class="card vcard" data-proc="${i}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/proc-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i></span>

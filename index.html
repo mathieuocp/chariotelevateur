@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Formation — Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Simulateur 3D de chariot élévateur pour la formation professionnelle : exercices, règles de sécurité, inspection, quiz et démonstrations de situations dangereuses.">
-<link rel="stylesheet" href="app/style.css?v=1.35.0">
+<link rel="stylesheet" href="app/style.css?v=1.36.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -172,7 +172,7 @@
     <button data-tab="demo"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg></span><span class="step-n">3</span>Démonstrations</button>
     <button data-tab="quiz"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="step-n">4</span>Quiz</button>
     <button data-tab="ex"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg></span><span class="step-n">5</span>Conduite</button>
-    <button data-tab="help"><span class="ico">⚙️</span>Réglages</button>
+    <button data-tab="help"><span class="ico">🧰</span>Outils</button>
   </nav>
   <!-- visite guidée en cours : visible aussi dans la vue 3D -->
   <div id="tour-bar" class="tour-bar hidden" role="status">
@@ -231,7 +231,20 @@
       <div id="proc-list" class="cards"></div>
     </section>
     <section id="tab-help" class="tab">
-      <h2 class="tab-title">Commandes et réglages</h2>
+      <h2 class="tab-title">Outils de l'animateur</h2>
+      <details class="fold" open><summary>Guide de séance</summary>
+        <table class="rules-table guide-table">
+          <tr><th>Étape</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
+          <tr><td>Accueil</td><td>Situer la formation</td><td>5 min</td><td>▶ Visite guidée : la voix présente toute la formation.</td></tr>
+          <tr><td>1. Sécurité</td><td>Reconnaître les dangers</td><td>30–45 min</td><td>Une vignette à la fois ; faire décrire l'image avant d'écouter. Quiz de l'étape.</td></tr>
+          <tr><td>2. Le chariot</td><td>Connaître ses pièces</td><td>20–30 min</td><td>Faire nommer la pièce allumée ; insister sur les pièces ★. Quiz de l'étape.</td></tr>
+          <tr><td>3. Démonstrations</td><td>Comprendre les accidents</td><td>30 min</td><td>Avant : « que va-t-il se passer ? » ; après : « quel geste l'aurait évité ? ». Quiz de l'étape.</td></tr>
+          <tr><td>4. Quiz</td><td>Réviser l'ensemble</td><td>15–20 min</td><td>Réponse seul, discussion en groupe, puis la réponse. Objectif : 80 %.</td></tr>
+          <tr><td>5. Conduite</td><td>Appliquer les règles</td><td>selon le groupe</td><td>« Ce qui est évalué » d'abord ; du parcours 1 au plus avancé ; commenter le bilan.</td></tr>
+          <tr><td>6. Synthèse</td><td>Se préparer au vrai chariot</td><td>10–15 min</td><td>Règles d'or, « Suis-je prêt ? », la suite de la formation.</td></tr>
+        </table>
+      </details>
+      <details class="fold"><summary>Calculateur de stabilité (pour démontrer en classe)</summary><div id="calc-slot-tools"></div></details>
       <div class="help-grid">
         <div>
           <details class="fold keys-fold"><summary>Commandes au clavier</summary>
@@ -265,7 +278,7 @@
           <h3>Réglages</h3>
           <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque exercice</label>
           <label class="chk"><input type="checkbox" id="opt-sound" checked> Son</label>
-          <label class="chk"><input type="checkbox" id="opt-narration" checked> Voix de narration des démonstrations</label>
+          <label class="chk"><input type="checkbox" id="opt-narration" checked> Narration (la voix présente les pages et les démonstrations)</label>
           <p class="note" id="voice-info"></p>
           <label class="chk"><input type="checkbox" id="opt-touch"> Forcer les commandes tactiles</label>
           <label class="chk">Taille de l'interface
@@ -341,6 +354,10 @@
   </div>
 </div>
 
+<div id="rules-modal" class="screen hidden">
+  <div class="modal wide" id="rules-body"></div>
+</div>
+
 <div id="quiz" class="screen hidden">
   <div class="modal quiz-big">
     <div id="quiz-body"></div>
@@ -379,6 +396,6 @@
 </div>
 
 <div id="loading">Chargement du simulateur…</div>
-<script src="app/simulateur.js?v=1.35.0"></script>
+<script src="app/simulateur.js?v=1.36.0"></script>
 </body>
 </html>

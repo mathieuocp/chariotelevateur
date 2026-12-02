@@ -810,3 +810,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .menu-main { padding-top: 56px; }
 #quiz-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1000px) { #quiz-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Conduite : ce qui est évalué */
+.rules-cols { display: grid; grid-template-columns: 1fr 1.4fr; gap: 22px; margin: 6px 0 12px; }
+.rules-cols h3 { margin: 0 0 8px; font-size: 1.05em; }
+.rules-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: .95em; }
+.rules-list li { padding: 4px 8px; border-radius: 6px; background: var(--surface); }
+.rules-list.pts li { display: flex; justify-content: space-between; gap: 10px; }
+.rules-list.pts b { color: var(--bad); white-space: nowrap; }
+.guide-table th { text-align: left; color: var(--muted); font-weight: 700; padding: 6px 8px; }
+@media (max-width: 900px) { .rules-cols { grid-template-columns: 1fr; } }
+.rules-cols { grid-template-columns: 1fr 2fr; }
+.rules-list.pts { display: block; columns: 2; column-gap: 10px; }
+.rules-list.pts li { break-inside: avoid; margin-bottom: 4px; }
