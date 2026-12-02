@@ -1641,10 +1641,20 @@ class App {
     const focus = (el) => { $$('.tour-focus').forEach((x) => x.classList.remove('tour-focus')); if (el) { el.classList.add('tour-focus'); el.scrollIntoView({ block: 'nearest' }); } };
     const intro = async (tab) => { const st = stepOf(tab); label(`Étape ${st.n} / ${STEPS.length} · ${st.title}`); go(tab); await say(st.voice, 5000); };
 
-    // Accueil
+    // Ouverture : un accident réel d'abord (capter l'attention), puis la bienvenue
+    const playFilm = async (demo, onlyBad) => {
+      this.tourDriving = true; this.startDemo(demo); this.tourDriving = false;
+      const t0 = performance.now();
+      while (!tour.stop && !tour.skip && this.mode === 'demo' && (!onlyBad || this.runIdx < 1) && performance.now() - t0 < 240000) await sleep(300);
+      tour.skip = false;
+    };
+    label('Ouverture');
+    go('home');
+    await say('Avant de commencer, regardez ceci.', 1500);
+    if (!tour.stop) await playFilm(DEMOS[0], true);
     label('Accueil');
     go('home');
-    await say(WELCOME_VOICE, 6000);
+    await say('Ce que vous venez de voir arrive vraiment, en moins d\'une seconde. Cette formation est là pour que ça ne vous arrive jamais. ' + WELCOME_VOICE, 8000);
 
     // 1. Sécurité : chaque diapositive
     await intro('theory');
@@ -1669,20 +1679,15 @@ class App {
     // 3. Démonstrations : un film complet
     await intro('demo');
     if (!tour.stop) {
-      focus(document.querySelector('#demo-list [data-demo="0"]'));
-      await say('Regardons un premier film : le renversement latéral en virage. Observez la vitesse, la hauteur de la charge, et la ceinture.', 3000);
+      focus(document.querySelector('#demo-list [data-demo="1"]'));
+      await say('Regardons un film en entier : le piéton dans un angle mort. Observez la vitesse à la sortie de l\'allée, et le klaxon.', 3000);
       focus(null);
     }
     if (!tour.stop) {
-      this.tourDriving = true;
-      this.startDemo(DEMOS[0]);
-      this.tourDriving = false;
       label(`Étape 3 / ${STEPS.length} · Film`);
-      const t0 = performance.now();
-      while (!tour.stop && !tour.skip && this.mode === 'demo' && performance.now() - t0 < 240000) await sleep(300);
-      tour.skip = false;
+      await playFilm(DEMOS[1], false);
       if (!tour.stop && this.mode === 'demo') { this.tourDriving = true; this.endDemo(); this.tourDriving = false; }
-      if (!tour.stop && this.mode === 'demo-end') await say(`À retenir : ${DEMOS[0].lesson[0]}`, 3000);
+      if (!tour.stop && this.mode === 'demo-end') await say(`À retenir : ${DEMOS[1].lesson[1] || DEMOS[1].lesson[0]}`, 3000);
       go('demo');
       await say('Les autres films se lancent de la même façon. Après chacun, demandez au groupe : quel geste aurait évité l\'accident ? Passons à l\'étape 4 : le quiz.', 4000);
     }

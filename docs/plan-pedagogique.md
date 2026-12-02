@@ -70,10 +70,10 @@ Analyse de la formation (version 1.34.0) et plan d'action. Cadre de référence 
 | Explications des fautes en langage simple (plus de formules) | Fait | 1.39.0 |
 | Nom de la formation dans la description de la page et le chargement | Fait | 1.39.0 |
 | Prédiction avant chaque film (« Que va-t-il se passer ? ») | Fait | 1.40.0 |
+| Ouverture de la visite guidée sur un accident réel | Fait | 1.41.0 |
 
 ## 8. Pistes pour la suite
 
-- **Mise en situation d'ouverture** : un court film (le renversement) dès l'accueil, pour capter l'attention avant les règles (Gagné 1).
 - **Images de parcours plus parlantes** pour les cartes de Conduite qui se ressemblent (manutention au sol, gerbage).
 - **Quiz du chariot** : version « montrer la pièce » utilisable au tableau interactif (toucher la pièce nommée).
 - **Validation du contenu** par l'instructeur, avec le RSST, la norme CSA B335 et la politique de l'établissement.
