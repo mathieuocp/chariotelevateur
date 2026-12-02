@@ -1966,11 +1966,11 @@ class App {
   // Section Quiz : un quiz par section, dans l'ordre d'apprentissage
   buildQuizList() {
     const quizzes = [
-      { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg>', title: 'Révision générale', sub: 'Toutes les étapes, questions mêlées', n: '10 questions', act: 'quiz-review' },
       { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg>', title: '1. Sécurité', sub: 'Les règles de sécurité', n: `${Math.min(10, QUIZ.length)} questions`, act: 'quiz-rules' },
-      { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-chariot"/></svg>', title: '2. Le chariot : toucher la pièce', sub: 'Au tableau interactif : la pièce est nommée, on la touche sur le chariot', n: '10 pièces', act: 'xq-touch' },
-      { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-chariot"/></svg>', title: '2. Le chariot', sub: 'Identifier les pièces sur le chariot en 3D', n: '10 pièces', act: 'xq-start' },
+      { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-chariot"/></svg>', title: '2. Le chariot : nommer la pièce', sub: 'Une pièce est allumée : on choisit son nom parmi quatre', n: '10 pièces', act: 'xq-start' },
+      { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-chariot"/></svg>', title: '2. Le chariot : trouver la pièce', sub: 'Le nom est donné : on touche la pièce sur le chariot (tableau interactif)', n: '10 pièces', act: 'xq-touch' },
       { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg>', title: '3. Démonstrations', sub: 'Quelle mauvaise pratique a causé l\'accident ?', n: `${DEMOS.length} questions`, act: 'quiz-demos' },
+      { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg>', title: '4. Révision générale', sub: 'Toutes les étapes, questions mêlées', n: '10 questions', act: 'quiz-review' },
     ];
     $('#quiz-list').innerHTML = quizzes.map((q) => `<button class="card vcard" data-act="${q.act}" title="${esc(q.sub)}">
       <span class="vcard-pic vcard-ico">${q.icon.replace('class="sec-ico"', 'class="sec-ico big"')}<i class="vcard-play">▶</i></span>

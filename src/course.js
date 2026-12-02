@@ -48,7 +48,7 @@ export function slideVoice(sl) {
 export const GOLDEN_RULES = [
   { r: 'Inspecter avant chaque quart', art: { insp: 'fourches' }, v: 'Règle 1 : inspecter le chariot avant chaque quart de travail. Un chariot défectueux est retiré du service.' },
   { r: 'Ceinture toujours bouclée', art: { insp: 'ceinture' }, v: 'Règle 2 : la ceinture, toujours bouclée. Si le chariot se renverse, on reste dans la cabine.' },
-  { r: 'Charge basse, mât vers l\'arrière', art: { th: 'Circulation' }, v: 'Règle 3 : en déplacement, la charge basse, à dix ou quinze centimètres, et le mât incliné vers l\'arrière.' },
+  { r: 'Charge basse, mât vers l\'arrière', art: { th: 'Circulation et sécurité des personnes' }, v: 'Règle 3 : en déplacement, la charge basse, à dix ou quinze centimètres, et le mât incliné vers l\'arrière.' },
   { r: 'Ralentir avant les virages', art: { th: 'Stabilité' }, v: 'Règle 4 : ralentir avant les virages. Deux fois plus vite, c\'est quatre fois plus de force vers l\'extérieur.' },
   { r: 'Klaxonner aux intersections', art: { insp: 'klaxon' }, v: 'Règle 5 : ralentir et klaxonner à chaque intersection et à chaque angle mort.' },
   { r: 'Le piéton a la priorité', art: { img: 'demo-1' }, v: 'Règle 6 : le piéton a toujours la priorité. On s\'arrête et on établit un contact visuel.' },

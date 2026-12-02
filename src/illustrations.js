@@ -26,21 +26,34 @@ const svg = (body, label) => `<svg class="th-svg" viewBox="0 0 240 160" role="im
 
 export const THEORY_ILLUS = {
   'Cadre légal (Québec)': svg(`
-    <rect x="22" y="18" width="120" height="82" rx="8" fill="#26313e" stroke="${Y}" stroke-width="2"/>
-    <rect x="34" y="30" width="26" height="30" rx="3" fill="#3b4652"/>
-    <circle cx="47" cy="40" r="6" fill="${LT}"/><path d="M37 58 Q47 46 57 58" fill="${LT}"/>
-    <text x="68" y="40" fill="${LT}" font-size="10" font-weight="700">CARISTE</text>
-    <text x="68" y="53" fill="${LT}" font-size="8">Formation</text>
-    <text x="68" y="63" fill="${LT}" font-size="8">théorie + pratique</text>
-    <text x="34" y="88" fill="${Y}" font-size="9" font-weight="700">RSST art. 256.3</text>
-    <path class="th-draw" d="M112 78 l8 8 l16 -18" stroke="${GN}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <g transform="translate(156 104)">
-      <rect x="-8" y="-6" width="30" height="12" rx="2" fill="#ff7a00"/>
-      <rect class="th-buckle" x="22" y="-8" width="16" height="16" rx="3" fill="${GR}" stroke="${LT}"/>
-      <rect x="38" y="-6" width="30" height="12" rx="2" fill="#ff7a00"/>
-      <text x="-8" y="26" fill="${LT}" font-size="9">Ceinture : art. 256.1</text>
+    <text x="120" y="16" fill="${LT}" font-size="10" font-weight="700" text-anchor="middle">Ce que la loi exige</text>
+    <!-- 1. formation : carte de cariste -->
+    <g transform="translate(6 28)">
+      <rect x="0" y="0" width="70" height="92" rx="6" fill="#26313e" stroke="${Y}" stroke-width="2"/>
+      <rect x="10" y="14" width="50" height="34" rx="3" fill="#3b4652"/>
+      <circle cx="24" cy="26" r="6" fill="${LT}"/><path d="M15 44 Q24 32 33 44" fill="${LT}"/>
+      <path d="M38 24 h16 M38 31 h16 M38 38 h10" stroke="${LT}" stroke-width="2"/>
+      <path class="th-draw" d="M22 66 l7 7 l16 -16" stroke="${GN}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="35" y="108" fill="${LT}" font-size="9" font-weight="700" text-anchor="middle">Formation</text>
+      <text x="35" y="120" fill="${Y}" font-size="8" text-anchor="middle">RSST 256.3</text>
     </g>
-    <text x="22" y="150" fill="${LT}" font-size="9">CSA B335-15 : formation, inspection</text>`, 'Carte de formation du cariste et ceinture de sécurité'),
+    <!-- 2. ceinture : boucle qui se ferme -->
+    <g transform="translate(85 28)">
+      <rect x="0" y="0" width="70" height="92" rx="6" fill="#26313e" stroke="${Y}" stroke-width="2"/>
+      <rect x="4" y="40" width="26" height="12" rx="2" fill="#ff7a00"/>
+      <rect class="th-buckle" x="30" y="37" width="14" height="18" rx="3" fill="${GR}" stroke="${LT}"/>
+      <rect x="44" y="40" width="22" height="12" rx="2" fill="#ff7a00"/>
+      <text x="35" y="108" fill="${LT}" font-size="9" font-weight="700" text-anchor="middle">Ceinture</text>
+      <text x="35" y="120" fill="${Y}" font-size="8" text-anchor="middle">RSST 256.1</text>
+    </g>
+    <!-- 3. norme : document CSA -->
+    <g transform="translate(164 28)">
+      <rect x="0" y="0" width="70" height="92" rx="6" fill="#26313e" stroke="${Y}" stroke-width="2"/>
+      <path d="M20 14 h22 l10 10 v48 h-32 Z" fill="#e8e8e8"/><path d="M42 14 v10 h10" fill="#c9d3dd"/>
+      <path d="M26 34 h20 M26 42 h20 M26 50 h20 M26 58 h14" stroke="#7d848c" stroke-width="2"/>
+      <text x="35" y="108" fill="${LT}" font-size="9" font-weight="700" text-anchor="middle">Norme</text>
+      <text x="35" y="120" fill="${Y}" font-size="8" text-anchor="middle">CSA B335</text>
+    </g>`, 'Les trois exigences : formation du cariste, ceinture bouclée, norme CSA B335'),
 
   'Stabilité': svg(`
     <text x="4" y="12" fill="${LT}" font-size="8">Vue de dessus</text>
@@ -115,15 +128,17 @@ export const THEORY_ILLUS = {
     <text x="4" y="12" fill="${LT}" font-size="9" font-weight="700">Charge longue</text>
     <text x="4" y="23" fill="${LT}" font-size="7">vue de dessus</text>
     <rect x="112" y="24" width="10" height="30" fill="${GR}"/><rect x="112" y="112" width="10" height="30" fill="${GR}"/>
-    <text x="108" y="152" fill="${LT}" font-size="7">porte</text>
+    <text x="117" y="152" fill="${LT}" font-size="7" text-anchor="middle">porte</text>
     <g class="th-swing">
       <rect x="20" y="66" width="44" height="34" rx="5" fill="${Y}"/>
       <rect x="64" y="70" width="22" height="5" fill="${LT}"/><rect x="64" y="91" width="22" height="5" fill="${LT}"/>
       <rect x="78" y="32" width="10" height="102" rx="2" fill="${WD}" stroke="#7a5630"/>
-      <path d="M83 32 l10 -6 v10 Z M83 134 l10 6 v-10 Z" fill="${RD}"/>
     </g>
-    <path d="M96 83 h10" stroke="${CY}" stroke-width="2" marker-end="url(#th-go)"/>
-    <defs><marker id="th-go" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${CY}"/></marker></defs>
+    <!-- choc : les deux bouts de la poutre frappent les montants -->
+    <g class="th-hit">
+      <path d="M112 42 l-7 -8 l2 6 l-8 -1 l7 4 l-6 5 l8 -3 z M112 124 l-7 -8 l2 6 l-8 -1 l7 4 l-6 5 l8 -3 z" fill="${RD}"/>
+      <text x="96" y="86" fill="${RD}" font-size="10" font-weight="800" text-anchor="end">CHOC</text>
+    </g>
     <line x1="130" y1="4" x2="130" y2="156" stroke="${GR}" stroke-width="1" opacity=".4"/>
     <text x="140" y="12" fill="${LT}" font-size="9" font-weight="700">Charge instable</text>
     <line x1="132" y1="140" x2="236" y2="140" stroke="${GR}" stroke-width="2"/>
@@ -133,22 +148,32 @@ export const THEORY_ILLUS = {
       <rect x="160" y="90" width="28" height="22" fill="#c49a63" stroke="#7a5630"/><rect x="186" y="90" width="26" height="22" fill="#c49a63" stroke="#7a5630"/>
       <rect x="168" y="68" width="30" height="22" fill="#c49a63" stroke="#7a5630"/>
     </g>
-    <text x="140" y="56" fill="${RD}" font-size="8" font-weight="700">non filmée : à refaire</text>`, 'Charge longue avec drapeaux et charge instable qui oscille'),
+    <text x="140" y="56" fill="${RD}" font-size="8" font-weight="700">non filmée : à refaire</text>`, 'Charge longue qui frappe les montants d\'une porte, et charge instable qui oscille'),
 
-  'Propane, batteries et levage de personnes': svg(`
-    <g transform="translate(10 30)">
-      <rect x="6" y="14" width="44" height="74" rx="18" fill="#e8e8e8"/><rect x="20" y="4" width="16" height="12" rx="2" fill="${GR}"/>
+  'Propane et batteries': svg(`
+    <g transform="translate(34 30)">
+      <rect x="6" y="14" width="44" height="74" rx="18" fill="#c3c9d0" stroke="#3a3f45" stroke-width="2.5"/><path d="M8 34 h40 M8 70 h40" stroke="#8a929b" stroke-width="2"/><rect x="20" y="4" width="16" height="12" rx="2" fill="${GR}"/>
       <circle cx="28" cy="2" r="5" fill="${RD}"/>
-      <text x="0" y="104" fill="${LT}" font-size="8">Propane : aire</text><text x="0" y="114" fill="${LT}" font-size="8">désignée, gants</text>
+      <text x="28" y="104" fill="${LT}" font-size="8" text-anchor="middle">Propane : aire</text><text x="28" y="114" fill="${LT}" font-size="8" text-anchor="middle">désignée, gants</text>
     </g>
-    <g transform="translate(84 46)">
+    <g transform="translate(130 46)">
       <rect x="0" y="16" width="64" height="44" rx="4" fill="#2e86c1"/><rect x="10" y="8" width="10" height="8" fill="${GR}"/><rect x="44" y="8" width="10" height="8" fill="${GR}"/>
       <text x="16" y="44" fill="#fff" font-size="12" font-weight="700">+ −</text>
       <circle class="th-bubble" cx="22" cy="0" r="4" fill="none" stroke="${CY}"/><circle class="th-bubble b2" cx="44" cy="0" r="3" fill="none" stroke="${CY}"/>
-      <text x="0" y="78" fill="${LT}" font-size="8">Batterie : poste</text><text x="0" y="88" fill="${LT}" font-size="8">ventilé (hydrogène)</text>
+      <text x="32" y="78" fill="${LT}" font-size="8" text-anchor="middle">Batterie : poste</text><text x="32" y="88" fill="${LT}" font-size="8" text-anchor="middle">ventilé (hydrogène)</text>
+    </g>`, 'Bouteille de propane dans l\'aire prévue et batterie qui dégage de l\'hydrogène'),
+
+  'Circulation et sécurité des personnes': svg(`
+    <line x1="0" y1="140" x2="160" y2="140" stroke="${GR}" stroke-width="2"/>
+    <path class="th-road" d="M0 146 H160" stroke="${Y}" stroke-width="3" stroke-dasharray="14 10"/>
+    <g transform="translate(6 140) scale(.85)">${forklift({ forkY: 8, tilt: 6 })}
+      <g class="th-horn"><path d="M84 -70 q8 8 0 16 M90 -74 q12 12 0 24" stroke="${CY}" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+      <path d="M140 -2 V-14" stroke="${CY}" stroke-width="1.5"/><text x="120" y="-20" fill="${CY}" font-size="9">10–15 cm</text>
     </g>
+    <text x="4" y="16" fill="${LT}" font-size="9">Charge basse, inclinée</text><text x="4" y="27" fill="${LT}" font-size="9">vers l'arrière ; klaxon</text><text x="4" y="38" fill="${LT}" font-size="9">aux intersections</text>
+    <line x1="160" y1="4" x2="160" y2="156" stroke="${GR}" stroke-width="1" opacity=".4"/>
     <!-- plateforme de travail posée sur les fourches, personne debout, harnais attaché au point d'ancrage -->
-    <g transform="translate(166 14)">
+    <g transform="translate(170 22) scale(.9)">
       <rect x="0" y="0" width="5" height="104" fill="${GR}"/>
       <rect x="5" y="100" width="62" height="3" fill="${LT}"/>
       <!-- personne : jambes et bottes sur le plancher, corps avec harnais, bras au garde-corps, tête et casque -->
@@ -165,17 +190,6 @@ export const THEORY_ILLUS = {
       <rect x="8" y="86" width="58" height="8" fill="none" stroke="${Y}" stroke-width="2"/>
       <rect x="8" y="40" width="3" height="54" fill="${Y}"/><rect x="63" y="40" width="3" height="54" fill="${Y}"/>
       <rect x="8" y="40" width="58" height="3" fill="${Y}"/><rect x="8" y="63" width="58" height="2.5" fill="${Y}"/>
-      <text x="-2" y="116" fill="${LT}" font-size="8">Personnes : plate-</text><text x="-2" y="126" fill="${LT}" font-size="8">forme + harnais</text>
-    </g>`, 'Bouteille de propane, batterie qui dégage de l\'hydrogène, plateforme de travail avec harnais'),
-
-  'Circulation': svg(`
-    <line x1="0" y1="140" x2="240" y2="140" stroke="${GR}" stroke-width="2"/>
-    <path class="th-road" d="M0 146 H240" stroke="${Y}" stroke-width="3" stroke-dasharray="14 10"/>
-    <g transform="translate(28 140)">${forklift({ forkY: 8, tilt: 6 })}
-      <g class="th-horn"><path d="M84 -70 q8 8 0 16 M90 -74 q12 12 0 24" stroke="${CY}" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
-      <path d="M140 -2 V-14" stroke="${CY}" stroke-width="1.5"/><text x="143" y="-4" fill="${CY}" font-size="8">10–15 cm</text>
-    </g>
-    <circle cx="214" cy="34" r="20" fill="#fff" stroke="${RD}" stroke-width="5"/><text x="214" y="38" fill="${DK}" font-size="12" font-weight="800" text-anchor="middle">8</text>
-    <text x="198" y="66" fill="${LT}" font-size="8">km/h</text>
-    <text x="4" y="16" fill="${LT}" font-size="9">Charge basse, inclinée</text><text x="4" y="27" fill="${LT}" font-size="9">vers l'arrière ; klaxon</text><text x="4" y="38" fill="${LT}" font-size="9">aux intersections</text>`, 'Chariot qui circule charge basse et inclinée vers l\'arrière, klaxon, limite de 8 km/h'),
+      <text x="34" y="118" fill="${LT}" font-size="9" text-anchor="middle">Plateforme</text><text x="34" y="129" fill="${LT}" font-size="9" text-anchor="middle">+ harnais</text>
+    </g>`, 'Chariot qui circule charge basse en klaxonnant, et personne levée dans une plateforme avec harnais'),
 };

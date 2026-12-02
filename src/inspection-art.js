@@ -62,13 +62,18 @@ const ART = {
     ${bad ? `<path d="M155 50 L162 55 L156 60 L163 65 L157 70" stroke="${OIL}" stroke-width="2.8" fill="none"/>` : ''}`),
 
   propane: (bad) => svg(`${floor}
+    <!-- support, bouteille couchée (contour foncé pour ressortir sur fond clair), robinet et raccord, boyau -->
     <rect x="20" y="58" width="160" height="10" rx="3" fill="#3a3f45"/>
-    <rect x="36" y="18" width="118" height="40" rx="20" fill="#e8e8e8"/>
-    <rect x="150" y="30" width="16" height="16" rx="3" fill="${GR}"/><circle cx="168" cy="38" r="5" fill="${Y}"/>
-    <path d="M172 38 q8 0 10 14" stroke="#111" stroke-width="3" fill="none"/>
-    ${bad ? `<path d="M64 12 v12 q0 14 -10 22" stroke="#e67e22" stroke-width="5" fill="none"/>
-      <path class="ic-smell" d="M176 26 q4 -5 0 -10 q-4 -5 0 -10 M186 28 q4 -5 0 -10 q-4 -5 0 -10" stroke="#9be7a8" stroke-width="2" fill="none"/>`
-    : `<path d="M64 10 v48" stroke="#e67e22" stroke-width="5"/><rect x="58" y="34" width="12" height="8" rx="2" fill="${GR}"/>`}`),
+    <rect x="36" y="18" width="114" height="40" rx="20" fill="#c3c9d0" stroke="#3a3f45" stroke-width="2.5"/>
+    <path d="M56 20 v36 M130 20 v36" stroke="#8a929b" stroke-width="2"/>
+    <text x="102" y="43" fill="#2b2f35" font-size="10" font-weight="800" text-anchor="middle" letter-spacing="1">PROPANE</text>
+    <rect x="148" y="30" width="14" height="16" rx="2" fill="#4a525c" stroke="#2b2f35" stroke-width="1.5"/>
+    <circle cx="168" cy="38" r="6" fill="${Y}" stroke="#2b2f35" stroke-width="1.5"/>
+    <text x="160" y="14" fill="#2b2f35" font-size="8" text-anchor="middle">raccord</text><path d="M162 16 L167 31" stroke="#2b2f35" stroke-width="1"/>
+    <path d="M174 38 q8 0 10 14" stroke="#111" stroke-width="3" fill="none"/>
+    ${bad ? `<path d="M64 10 v12 q0 14 -10 24" stroke="#e05a00" stroke-width="5" fill="none"/>
+      <path class="ic-smell" d="M186 34 q4 -5 0 -10 q-4 -5 0 -10 M195 36 q4 -5 0 -10 q-4 -5 0 -10" stroke="#1c7c45" stroke-width="2.2" fill="none"/>`
+    : `<path d="M64 10 v48" stroke="#e05a00" stroke-width="5"/><rect x="58" y="34" width="12" height="8" rx="2" fill="#4a525c"/>`}`),
 
   plaque: (bad) => svg(`
     <rect x="20" y="10" width="160" height="110" rx="6" fill="${Y}"/>
