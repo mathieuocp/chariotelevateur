@@ -866,7 +866,7 @@ class App {
     this.startPrediction();
   }
 
-  // « Que va-t-il se passer ? » : la scène reste figée sur la situation de départ quelques secondes,
+  // « Observez bien la situation » : la scène reste figée sur la situation de départ quelques secondes,
   // le temps que le groupe fasse sa prédiction ; « Lancer le film » ou la fin du décompte la lance.
   startPrediction() {
     const box = $('#demo-predict');
@@ -920,6 +920,9 @@ class App {
     this.demoT = 0;
     this.hornUntil = 0;
     ph.setup(ctx);
+    // mise en place visible tout de suite (fourches, mât, charge), même pendant la pause de prédiction
+    this.fl.updateCarried();
+    this.fl.syncMesh();
     this.demoHeading = this.fl.h;
     this.demoCam = replay && ph.replayCam ? ph.replayCam : ph.cam;
     this.curYaw = 0;

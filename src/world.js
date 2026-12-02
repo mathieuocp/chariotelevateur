@@ -1,3 +1,4 @@
+import { addFace } from './face.js';
 import * as THREE from 'three';
 import { aabbOBB, makeOBB, pointInOBB, distPointOBB, worldToLocal } from './geom.js';
 import { concreteTexture, textTexture, hatchTexture, cardboardTexture, woodTexture } from './textures.js';
@@ -827,6 +828,11 @@ export class World {
     const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat('helmet', { color: 0xffffff }));
     helmet.position.y = 1.68;
     g.add(helmet);
+    // visage tourné vers l'avant (sens de la marche)
+    const face = new THREE.Group();
+    face.position.y = 1.65;
+    addFace(face, 0.13);
+    g.add(face);
     const legMat = mat('pants', { color: 0x223355 });
     const legs = [];
     for (const lx of [-0.09, 0.09]) {

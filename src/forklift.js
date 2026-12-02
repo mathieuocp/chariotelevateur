@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { obbFromPose, obbOverlap, yOverlap, worldToLocal, localToWorld, angleDiffMod180, clamp, makeOBB, pointInOBB } from './geom.js';
 import { PALLET } from './world.js';
+import { addFace } from './face.js';
 import { capacityPlateTexture } from './textures.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 // Logos intégrés au bundle (data URL) : WebGL refuse les images chargées depuis file://
@@ -154,6 +155,8 @@ export class Forklift {
     }
     this.driver.position.set(0, 1.12, -0.98);
     this.driver.rotation.set(0, 0, 0);
+    this.driverLook = null; this.lookAmt = 0;
+    if (this.driverHead) { this.driverHead.rotation.y = 0; this.driverTorso.rotation.y = 0; }
     this.bodyGroup.position.set(0, 0, 0);
     this.syncMesh();
   }
@@ -632,12 +635,18 @@ export class Forklift {
     upperBody.rotation.x = LEAN;
     driver.add(upperBody);
     upperBody.add(bx(0.4, 0.5, 0.26, vest, 0, 0.52 - HIP_Y, 0));   // buste (casque sous les lattes du toit)
+    // tête sur un pivot de cou : elle se tourne pour regarder derrière en marche arrière
+    const headPivot = new THREE.Group();
+    headPivot.position.set(0, 0.89 - HIP_Y, 0.02);
+    upperBody.add(headPivot);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), skin);
-    head.position.set(0, 0.89 - HIP_Y, 0.02);
-    upperBody.add(head);
+    headPivot.add(head);
+    addFace(headPivot, 0.12);
     const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), m(0xffffff));
-    helmet.position.set(0, 0.92 - HIP_Y, 0.02);
-    upperBody.add(helmet);
+    helmet.position.set(0, 0.03, 0);
+    headPivot.add(helmet);
+    this.driverHead = headPivot;
+    this.driverTorso = upperBody;
     // Bassin + jambes : cuisses vers l'avant, tibias jusqu'au plancher, pieds posés
     // juste derrière les charnières des pédales (z local 0.56) pour ne pas les masquer.
     const boot = m(0x2a1d12, { roughness: 0.8 });
@@ -876,6 +885,15 @@ export class Forklift {
     this.pedals['pedale-acc'].rotation.x = 0.3 * thr;
     this.pedals['pedale-frein'].rotation.x = 0.3 * Math.min(1, inp.brake || 0);
     this.pedals['pedale-approche'].rotation.x = 0;
+    // le cariste tourne la tête (et un peu le torse) vers l'arrière : V en conduite, ou imposé par une démonstration
+    const lookWant = this.driverLook != null ? this.driverLook : (inp.lookBack ? 1 : 0);
+    const lookDt = Math.min(0.1, Math.max(0, (this.time || 0) - (this.lookClock ?? (this.time || 0))));
+    this.lookClock = this.time || 0;
+    this.lookAmt = (this.lookAmt || 0) + (lookWant - (this.lookAmt || 0)) * Math.min(1, lookDt * 5);
+    if (this.driverHead) {
+      this.driverHead.rotation.y = 1.3 * this.lookAmt;
+      this.driverTorso.rotation.y = 0.22 * this.lookAmt;
+    }
     this.levers[0].rotation.x = LEVER_REST - LEVER_TRAVEL * (this.lifting || 0);
     this.levers[1].rotation.x = LEVER_REST - LEVER_TRAVEL * Math.sign(inp.tilt || 0);
     this.dirLever.rotation.y = this.v > 0.05 ? -0.35 : this.v < -0.05 ? 0.35 : 0;

@@ -82,7 +82,7 @@ export const NEXT_PATH = [
 // Autres phrases dites par la voix (toutes ici pour être préenregistrées)
 export const VOICE_LINES = {
   rules: 'Avant de conduire, voici ce qui est évalué. Les fautes graves font échouer le parcours ; les autres retirent des points.',
-  predict: 'Selon vous, que va-t-il se passer ?',
+  predict: 'Observez bien la situation. Elle paraît simple, mais elle peut cacher un danger important. Ne négligez jamais de regarder là où vous allez.',
 };
 export const partVoice = (p) => `${p.name}. ${p.desc} Sécurité : ${p.safety}`;
 export const touchVoice = (p) => `Touchez la pièce : ${p.name}.`;
