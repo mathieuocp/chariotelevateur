@@ -101,7 +101,9 @@ export class Safety {
   penalty(code, detail = '') {
     const r = RULES[code];
     if (!r || !this.active) return;
-    if (r.once && this.items.some(i => i.code === code)) return;
+    // faute grave : notée une seule fois par parcours (un même événement ne remplit pas le bilan) ;
+    // sauf « piéton heurté », compté une fois par piéton (voir onEvent)
+    if ((r.once || (r.critical && code !== 'ped_hit')) && this.items.some(i => i.code === code)) return;
     if (r.cd && this.time - (this.lastT[code] ?? -999) < r.cd) return;
     this.lastT[code] = this.time;
     const item = { code, label: r.label, pts: r.pts, t: this.time, detail, why: r.why, critical: !!r.critical };
@@ -121,7 +123,12 @@ export class Safety {
         break;
       }
       case 'cone': this.penalty('cone'); break;
-      case 'pedestrian_hit': this.world.knockPedestrian(d.ped, { x: this.fl.x, z: this.fl.z, speed: d.speed }); this.penalty('ped_hit'); break;
+      case 'pedestrian_hit':
+        // le contact dure plusieurs images : une seule faute par piéton heurté
+        if (d.ped.ko) break;
+        this.world.knockPedestrian(d.ped, { x: this.fl.x, z: this.fl.z, speed: d.speed });
+        this.penalty('ped_hit');
+        break;
       case 'ejected': this.penalty('ejected', d.kind === 'side' ? 'projeté lors du renversement' : 'projeté par le choc'); break;
       case 'tip': this.penalty('tip', `${fl.belt ? 'ceinture attachée' : 'SANS ceinture : blessures graves probables'} — ${d.aLat.toFixed(1)} m/s² pour une limite de ${d.aLim.toFixed(1)} m/s²`); break;
       case 'wheel_lift': this.penalty('stability', 'les roues se sont soulevées'); break;
