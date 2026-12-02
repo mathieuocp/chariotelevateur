@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { PARTS, PART_CATS } from './parts.js';
 import { partVoice, touchVoice } from './course.js';
-import { SPEC } from './forklift.js';
+import { SPEC, LEVER_REST, LEVER_TRAVEL } from './forklift.js';
 import { clamp, lerp } from './geom.js';
 
 // ---------------------------------------------------------------------------
@@ -263,7 +263,7 @@ export class Explorer {
     fl.forkY = 0; fl.tilt = 0; fl.steer = 0; fl.engineOn = false; fl.horn = false;
     fl.belt = false; fl.showSpots = false; fl.lifting = 0;
     for (const p of Object.values(fl.pedals)) p.rotation.x = 0;
-    for (const l of fl.levers) l.rotation.x = -0.3;
+    for (const l of fl.levers) l.rotation.x = LEVER_REST;
     fl.dirLever.rotation.y = 0;
     fl.parkLever.rotation.x = -0.5;
     fl.key.rotation.y = 0;
@@ -434,9 +434,9 @@ export class Explorer {
       case 'pedal-inch': fl.pedals['pedale-approche'].rotation.x = 0.3 * wave; break;
       case 'dir': fl.dirLever.rotation.y = [-0.35, 0, 0.35, 0][Math.floor(t / 1.2) % 4]; break;
       case 'park': fl.parkLever.rotation.x = (t % 3) < 1.5 ? -0.5 : 0.3; break;
-      case 'lever-lift': fl.levers[0].rotation.x = -0.3 - 0.35 * Math.sin(t * 0.8); fl.forkY = 1.0 * (1 - Math.cos(t * 0.8)); break;
-      case 'lever-tilt': fl.forkY = 0.3; fl.levers[1].rotation.x = -0.3 - 0.35 * Math.cos(t * 1.1); fl.tilt = Math.sin(t * 1.1) * 6 * deg; break;
-      case 'lever-aux': fl.levers[2].rotation.x = -0.3 - 0.3 * Math.sin(t * 1.5); break;
+      case 'lever-lift': fl.levers[0].rotation.x = LEVER_REST - LEVER_TRAVEL * Math.sin(t * 0.8); fl.forkY = 1.0 * (1 - Math.cos(t * 0.8)); break;
+      case 'lever-tilt': fl.forkY = 0.3; fl.levers[1].rotation.x = LEVER_REST - LEVER_TRAVEL * Math.cos(t * 1.1); fl.tilt = Math.sin(t * 1.1) * 6 * deg; break;
+      case 'lever-aux': fl.levers[2].rotation.x = LEVER_REST - 0.3 * Math.sin(t * 1.5); break;
       case 'beacon': fl.engineOn = true; break;
       case 'spot': fl.showSpots = true; break;
       case 'alarm':

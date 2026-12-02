@@ -40,6 +40,11 @@ function placeLimb(mesh, a, b) {
   mesh.quaternion.setFromUnitVectors(_Y, b.clone().sub(a).normalize());
 }
 
+// Leviers hydrauliques : au repos, légèrement penchés vers l'avant. Tirer (lever les fourches, incliner
+// le mât vers l'arrière) ramène la poignée vers le cariste et la redresse ; pousser (descendre, incliner
+// vers l'avant) l'éloigne et l'abaisse vers l'avant. Vu du siège, le geste se lit dans le bon sens.
+export const LEVER_REST = 0.25, LEVER_TRAVEL = 0.35;
+
 export const SPEC = {
   wheelbase: 1.6,
   maxSteer: 1.15,           // ~66° aux roues arrière
@@ -367,7 +372,7 @@ export class Forklift {
       knob.position.set(0, 0.18, 0);
       piv.add(lev, knob);
       if (i === 0) this.liftKnob = knob;
-      piv.rotation.x = -0.3;
+      piv.rotation.x = LEVER_REST;
       body.add(T(id, piv));
       this.levers.push(piv);
     });
@@ -871,8 +876,8 @@ export class Forklift {
     this.pedals['pedale-acc'].rotation.x = 0.3 * thr;
     this.pedals['pedale-frein'].rotation.x = 0.3 * Math.min(1, inp.brake || 0);
     this.pedals['pedale-approche'].rotation.x = 0;
-    this.levers[0].rotation.x = -0.3 - 0.35 * (this.lifting || 0);
-    this.levers[1].rotation.x = -0.3 - 0.35 * Math.sign(inp.tilt || 0);
+    this.levers[0].rotation.x = LEVER_REST - LEVER_TRAVEL * (this.lifting || 0);
+    this.levers[1].rotation.x = LEVER_REST - LEVER_TRAVEL * Math.sign(inp.tilt || 0);
     this.dirLever.rotation.y = this.v > 0.05 ? -0.35 : this.v < -0.05 ? 0.35 : 0;
     this.parkLever.rotation.x = this.parkBrake ? -0.5 : 0.3;
     this.key.rotation.y = this.engineOn ? -1.2 : 0;

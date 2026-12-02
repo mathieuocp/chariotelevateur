@@ -289,6 +289,7 @@ class App {
     if (this.navMode !== this.mode) { this.navMode = this.mode; this.syncNav(); }
     let lookBack = false;
     this.padnav.poll(dt);
+    if (this.mode !== 'play' && this.world.guide) this.world.guide.visible = false;
     if (this.mode === 'play') {
       this.cabMouse.update();
       const inp = this.input.get();
@@ -300,6 +301,7 @@ class App {
         if (inp.horn) this.fl.lastHorn = this.fl.time;
         this.fl.update(dt / steps, inp, this.world);
       }
+      this.world.updateGuide(this.fl, this.nextDest());
       this.world.update(dt, this.fl);
       this.safety.update(dt);
       this.elapsed += dt;
