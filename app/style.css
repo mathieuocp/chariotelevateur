@@ -493,7 +493,8 @@ body.with-nav #hud { left: calc(var(--nav-w) * var(--ui-scale)); }
 @keyframes th-buckle { 0%, 20% { transform: translateX(-12px); } 50%, 100% { transform: translateX(0); } }
 .th-svg .th-cg { animation: th-cg 12s ease-in-out infinite; }
 /* roues : les pneus avant roulent, la roue arrière braque en même temps que le centre de gravité se déplace */.th-svg .th-tread { animation: th-tread .5s linear infinite; }
-@keyframes th-tread { to { stroke-dashoffset: -5; } }
+/* vue de dessus : le dessus du pneu avance dans le même sens que le chariot (vers l'AVANT, en haut) */
+@keyframes th-tread { to { stroke-dashoffset: 5; } }
 .th-svg .th-steer { transform-box: fill-box; transform-origin: 50% 50%; animation: th-steer 12s ease-in-out infinite; }
 /* 0-45 % : petits coups de volant en S (le centre de gravité bouge un peu, reste dans le triangle) ; 50-85 % : virage brusque */
 @keyframes th-steer { 0%, 100% { transform: rotate(0); } 8% { transform: rotate(-10deg); } 17% { transform: rotate(10deg); } 26% { transform: rotate(-10deg); } 35% { transform: rotate(10deg); } 42%, 50% { transform: rotate(0); } 58%, 80% { transform: rotate(28deg); } 90% { transform: rotate(0); } }
@@ -1653,4 +1654,23 @@ body.narr-explore #narr-ctl { bottom: 70px; left: calc(var(--nav-w) * var(--ui-s
   .sec-slide .th-fig { height: auto; max-height: none; max-width: none; overflow: visible; }
   .sec-slide .th-fig .th-svg { height: auto; aspect-ratio: 240 / 160; max-height: 52vh; }
   .sec-slide .sec-text { max-height: none; overflow: visible; font-size: 1em; }
+}
+
+/* Téléphone (iPhone / Safari) : la barre flottante du navigateur recouvre le bas de la page.
+   Hauteur réellement visible (dvh) au lieu de 100vh, et marge en bas des zones qui défilent pour que
+   la fin du contenu puisse remonter au-dessus de la barre. */
+@supports (height: 100dvh) {
+  .screen { height: calc(100dvh / var(--ui-scale)); }
+}
+@media (max-width: 800px), (max-height: 500px) {
+  .menu-main, .menu-main:has(#tab-theory.active) { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+  #xp-right { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .screen .modal { margin-bottom: env(safe-area-inset-bottom, 0px); }
+  #proc .proc-panel { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+}
+/* écran étroit : la section Sécurité prend la hauteur de son contenu (la marge du bas s'applique) */
+@media (max-width: 1000px) {
+  #tab-theory.active { height: auto; }
+  .menu-main:has(#tab-theory.active) > #tab-theory { flex: none; }
+  #tab-theory > #theory { flex: none; }
 }
