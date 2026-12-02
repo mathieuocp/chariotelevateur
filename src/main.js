@@ -1126,9 +1126,15 @@ class App {
     $('#demo-cap').classList.add('hidden');
     $('#hud').classList.add('hidden');
     const d = this.demo;
-    $('#demo-end-body').innerHTML = `<h2>${d.icon} ${esc(d.title)}</h2><h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+    const di = DEMOS.indexOf(d), next = DEMOS[di + 1];
+    // numéro de la démonstration et la suivante : l'élève sait où il en est
+    $('#demo-end-body').innerHTML = `<p class="de-num">Démonstration ${di + 1} sur ${DEMOS.length}</p><h2>${d.icon} ${esc(d.title)}</h2>${next ? `<p class="de-next">Prochaine : ${di + 2}. ${esc(next.title)}</p>` : '<p class="de-next">C\'était la dernière démonstration.</p>'}<h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
       <p class="note">Discutez de ce scénario en groupe : quels gestes auraient évité l'accident ? Quelles mesures l'employeur peut-il prendre (aménagement, signalisation, politique) ?</p>`;
     this.showScreen('#demo-end');
+    // dernière démonstration : pas de « suivante », le retour à la liste devient le bouton principal
+    const last = !DEMOS[DEMOS.indexOf(d) + 1];
+    $('#demo-next-btn').hidden = last;
+    $('#demo-menu-btn').classList.toggle('primary', last);
     if (allDemos) this.inviteQuiz($('#demo-end .modal'), 'demo-quiz', 'demo');
   }
 
@@ -1965,6 +1971,7 @@ class App {
         case 'xp-anim': this.explorer.toggleAnim(); break;
         case 'demo-replay': this.startDemo(this.demo); break;
         case 'demo-menu': this.quitDemo(); break;
+        case 'demo-next': { const k = DEMOS.indexOf(this.demo) + 1; if (DEMOS[k]) this.startDemo(DEMOS[k]); else this.quitDemo(); break; }
         case 'fullscreen': this.toggleFullscreen(); break;
         case 'goto-tab': this.selectTab(b.dataset.tab); break;
       }

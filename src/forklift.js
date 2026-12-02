@@ -962,12 +962,14 @@ export class Forklift {
   }
 
   // Place directement une palette sur les fourches (démonstrations / mise en place)
-  attach(p, forkY) {
+  attach(p, forkY, resting = false) {
     this.forkY = forkY;
     this.carried = p;
     p.carried = true;
     this.carriedLocal = { lx: 0, lz: SPEC.forkHeelZ + LOAD_MIN_REL, dh: 0 };
     this.updateCarried();
+    // charge encore posée sur son appui : son poids passe sur le chariot seulement quand les fourches la soulèvent
+    this.liftRef = resting ? p.baseY : null;
   }
 
   detachFall() {
@@ -1235,6 +1237,7 @@ export class Forklift {
           this.carried = p;
           p.carried = true;
           this.carriedLocal = { lx: l.x, lz: l.z, dh: angleDiffMod180(p.h, this.h) };
+          this.liftRef = p.baseY;   // hauteur de repos de la palette (sol ou tablette)
           this.emit('picked', { pallet: p, insertion: ins });
           break;
         }
@@ -1612,7 +1615,10 @@ export class Forklift {
     const cp = this.carriagePose();
     const rel = Math.max(LOAD_MIN_REL, L.lz + this.loadSlide - 0.5);   // distance talon des fourches → centre de la palette
     const Y = LOAD_Y + comY, c = Math.cos(cp.tilt), s = Math.sin(cp.tilt);
-    return { m: p.mass, h: cp.y + Y * c + rel * s, z: cp.z - Y * s + rel * c, x: L.lx || 0 };
+    // transfert de masse : tant que la palette repose sur son appui, son poids reste sur l'appui ; il passe
+    // progressivement sur le chariot pendant les 3 premiers centimètres de levée (on le voit au tableau de bord)
+    const lifted = this.liftRef == null ? 1 : clamp(((p.baseY || 0) - this.liftRef) / 0.03, 0, 1);
+    return { m: p.mass * lifted, h: cp.y + Y * c + rel * s, z: cp.z - Y * s + rel * c, x: L.lx || 0 };
   }
 
   // Géométrie du renversement latéral, à partir des sommets réels du modèle (cariste exclu) :

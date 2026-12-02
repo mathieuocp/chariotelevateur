@@ -244,13 +244,14 @@ export const DEMOS = [
         setup(ctx) {
           base(ctx, { x: -14, z: -12, h: Math.PI / 2 });
           const p = ctx.world.addPallet({ id: 'S1', x: 0, z: 0, mass: 2900, load: 'blocks', loadH: 0.9 });
-          ctx.fl.attach(p, 0.07);
+          // palette posée au sol, fourches engagées dessous : le poids passe sur le chariot quand il lève
+          ctx.fl.attach(p, 0.0, true);
           ctx.fl.ignoreCapacity = true;
         },
         cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] },
         replayCam: { mode: 'fixed', pos: [-12.5, 2.2, -18], look: [-13, 1, -12] },
         segments: [
-          { d: 4, intro: true, in: {}, cap: 'Situation : palette de 2900 kg sur les fourches ; capacité du chariot : 2000 kg.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
+          { d: 4, intro: true, in: {}, cap: 'Situation : palette de 2900 kg au sol, fourches engagées dessous ; capacité du chariot : 2000 kg.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
           { d: 2.0, in: {}, cap: 'Il s\'approche du palettier sans vérifier la plaque de capacité.' },
           { d: 4.0, in: { lift: 1 }, cap: 'Le cariste lève quand même : le moment de la charge dépasse celui du contrepoids…', slowIf: (ctx) => ctx.fl.pitch > 0.01 },
           { d: 3.0, slow: 0.35, in: {}, cap: 'Les roues arrière décollent et le chariot bascule vers l\'avant ; la charge glisse des fourches et le chariot retombe lourdement : perte de contrôle totale.' },
@@ -261,7 +262,7 @@ export const DEMOS = [
         setup(ctx) {
           base(ctx, { x: -14, z: -12, h: Math.PI / 2 });
           const p = ctx.world.addPallet({ id: 'S2', x: 0, z: 0, mass: 900 });
-          ctx.fl.attach(p, 0.07);
+          ctx.fl.attach(p, 0.0, true);
         },
         cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] },
         segments: [

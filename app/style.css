@@ -1510,3 +1510,17 @@ body.narr-explore #narr-ctl { bottom: 70px; left: calc(var(--nav-w) * var(--ui-s
 #demo-cap .dtl-demos { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; padding-left: 10px; border-left: 1px solid rgba(255, 255, 255, .12); }
 #demo-cap .dtl-dn { font-size: 12.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 #demo-cap .dtl-btn:disabled { opacity: .35; cursor: default; }
+
+/* Tableau de bord : jauge de hauteur des fourches intégrée au compteur, équilibre plus compact */
+#hud #hud-bl .gauge-big { grid-template-columns: 132px 1fr 46px; }
+#hud #hud-bl .forkbar { position: relative; right: auto; bottom: auto; justify-self: center; align-self: end; width: 14px; height: 92px; margin: 18px 0 6px; border-radius: 999px; }
+#hud #hud-bl .forkbar .fb-label { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); width: auto; padding: 0; border: 0; background: none; font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+#hud #hud-bl .forkbar .mark { left: 17px; font-size: 9px; transform: translateY(50%); }
+#hud #cg-view { display: block; width: 78%; height: auto; margin: 4px auto 0; }
+#hud #hud-bl .gauge-big { grid-template-columns: 132px 1fr 52px; }
+#hud #hud-bl .forkbar { justify-self: end; margin-right: 22px; }
+#hud #hud-bl .forkbar .fb-label { left: auto; right: -20px; transform: none; }
+
+/* Fin de démonstration : numéro et démonstration suivante */
+#demo-end .de-num { margin: 0 0 2px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#demo-end .de-next { margin: 4px 0 10px; font-size: 14px; color: var(--text-2); }

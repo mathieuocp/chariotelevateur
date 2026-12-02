@@ -717,6 +717,7 @@ export class World {
       g.add(box(PALLET.W, 0.03, 0.12, woodMat, 0, 0.135, z0));
     }
     let height = PALLET.DECK;
+    let loadGroup = null;   // charge séparée de la palette (bloc de béton) : elle peut glisser à l'impact
     if (load === 'boxes') {
       const cb = new THREE.MeshStandardMaterial({ map: cardboardTexture(id), roughness: 0.9 });
       g.add(box(0.95, loadH, 1.1, cb, 0, PALLET.DECK + loadH / 2, 0));
@@ -737,7 +738,9 @@ export class World {
       height += loadH;
     } else if (load === 'blocks') {
       const bm = mat('blocks', { color: 0x8e8e8e, roughness: 0.95 });
-      g.add(box(0.95, loadH, 1.15, bm, 0, PALLET.DECK + loadH / 2, 0));
+      loadGroup = new THREE.Group();
+      loadGroup.add(box(0.95, loadH, 1.15, bm, 0, PALLET.DECK + loadH / 2, 0));
+      g.add(loadGroup);
       height += loadH;
     } else if (load === 'long') {
       // botte de profilés / madriers, perpendiculaire aux fourches, cerclée, drapeaux rouges aux bouts
@@ -769,12 +772,19 @@ export class World {
     }
     // étiquette
     const tag = textTexture(id, { w: 256, h: 128, bg: '#ffffff', color: '#111', font: 'bold 54px sans-serif', sub: `${mass} kg`, subFont: 'bold 40px sans-serif', border: '#c0392b' });
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tag, depthTest: true }));
-    sprite.scale.set(0.7, 0.35, 1);
-    sprite.position.set(0, height + 0.3, 0);
-    g.add(sprite);
+    const tagMat = new THREE.MeshBasicMaterial({ map: tag, side: THREE.FrontSide });
+    const sprite = new THREE.Group();
+    const faceZ = load === 'long' ? 0.47 : load === 'drums' ? 0.53 : load === 'blocks' ? 0.585 : load ? 0.565 : PALLET.D / 2 + 0.005;
+    const tagY = load ? PALLET.DECK + Math.min(loadH, 1.2) * 0.5 : PALLET.DECK - 0.05;
+    for (const sz of [1, -1]) {
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.22), tagMat);
+      plate.position.set(0, tagY, sz * faceZ);
+      if (sz < 0) plate.rotation.y = Math.PI;
+      sprite.add(plate);
+    }
+    (loadGroup || g).add(sprite);
     this.scene.add(g);
-    const p = { id, x, z, h, baseY, mass, height, mesh: g, carried: false, tilt: 0, sprite, load };
+    const p = { id, x, z, h, baseY, mass, height, mesh: g, carried: false, tilt: 0, sprite, load, loadGroup };
     if (load === 'long') p.w = len;
     if (unstable) p.unstable = Object.assign({ lat: 1.0, lon: 2.0, over: 0 }, unstable);
     p.obb = () => makeOBB(p.x, p.z, (p.w || PALLET.W) / 2, PALLET.D / 2, p.h);
@@ -1100,6 +1110,19 @@ export class World {
       body.step(dt);
       body.originWorld(p.mesh.position);
       p.mesh.quaternion.copy(body.q);
+      if (p.loadGroup && body.impacts.length && !p.loadShift) {
+        // sens du glissement : vitesse de la palette exprimée dans son propre repère
+        const lv = body.v.clone().applyQuaternion(body.q.clone().invert());
+        const dz = Math.sign(lv.z || 1) * Math.min(0.28, 0.12 + Math.abs(lv.z) * 0.08), dx = Math.max(-0.12, Math.min(0.12, lv.x * 0.06));
+        p.loadShift = { t: 0, dx, dz, ry: (Math.random() - 0.5) * 0.35, rx: Math.sign(dz) * 0.06 };
+      }
+      if (p.loadShift && p.loadShift.t < 1) {
+        const k = p.loadShift;
+        k.t = Math.min(1, k.t + dt / 0.45);
+        const e = 1 - (1 - k.t) * (1 - k.t);
+        p.loadGroup.position.set(k.dx * e, 0, k.dz * e);
+        p.loadGroup.rotation.set(k.rx * e, k.ry * e, 0);
+      }
       for (const s of body.impacts) this.onImpact && this.onImpact(s);
       body.impacts.length = 0;
       if (body.asleep) {
