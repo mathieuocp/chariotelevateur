@@ -76,10 +76,13 @@ export const DEMOS = [
             every(ctx) {
               if (ctx.fl.tipping && !ctx.state.ejected) {
                 ctx.state.ejected = true;   // l'éjection elle-même est gérée par le chariot (ceinture non attachée)
+                ctx.state.tipT = ctx.time;
                 ctx.sfx && ctx.sfx.thud(1);
               }
+              // la chute est finie : on passe tout de suite à la suite (pas de temps mort)
+              if (ctx.state.tipT !== undefined && ctx.time - ctx.state.tipT > 1.6) ctx.jump('after');
             } },
-          { d: 4, in: {}, cap: 'Sans ceinture, le cariste est éjecté… et le protège-conducteur retombe sur lui.', cam: { mode: 'orbit', r: 7, h: 3, speed: 0.2 } },
+          { id: 'after', d: 2.6, realtime: true, in: {}, cap: 'Sans ceinture, le cariste est éjecté… et le protège-conducteur retombe sur lui.', cam: { mode: 'orbit', r: 7, h: 3, speed: 0.2 } },
         ],
       },
       {
@@ -136,7 +139,7 @@ export const DEMOS = [
               const speed = Math.min(3.0, Math.max(0.9, (5 - p.z) / t));
               if (fl.x < 1.5) walkTo(p, -10.2, 8, speed, dt);
             } },
-          { id: 'impact', d: 4.5, in: { brake: 1 }, cap: 'Collision : le cariste n\'a vu le piéton qu\'au dernier moment.', cam: { mode: 'fixed', pos: [-14, 4, 0], look: [-10, 0.8, 5] } },
+          { id: 'impact', d: 3.2, in: { brake: 1 }, cap: 'Collision : le cariste n\'a vu le piéton qu\'au dernier moment.', cam: { mode: 'fixed', pos: [-14, 4, 0], look: [-10, 0.8, 5] } },
         ],
         onEvent(ctx, type, d) {
           if (type === 'pedestrian_hit' && !ctx.state.hit) {
@@ -287,7 +290,7 @@ export const DEMOS = [
         replayCam: { mode: 'fixed', pos: [7, 3, -16], look: [0, 0.6, -11.5] },
         segments: [
           { d: 4, intro: true, in: {}, cap: 'Situation : le chariot va reculer. Un travailleur (en orange) va passer derrière lui.', cam: { mode: 'fixed', pos: [6, 5.5, -4], look: [-2.5, 0.6, -11.5] } },
-          { d: 1.5, in: {}, cap: 'Vue du cariste : il recule… en regardant vers l\'avant.', cam: { mode: 'cab' } },
+          { d: 1.5, in: {}, cap: 'Vue du cariste : il recule… en regardant vers l\'avant.', cam: { mode: 'cab' }, at(ctx) { ctx.fl.driverLook = 0; } },
           { d: 4.0, in: { throttle: -1 }, cap: 'Il ne voit pas le travailleur qui passe derrière le chariot.', slowIf: (ctx) => ctx.fl.z < -9.3, cam: { mode: 'fixed', pos: [7, 7, -5], look: [0, 0, -11] },
             every(ctx, dt) {
               const { fl, state } = ctx;
@@ -297,7 +300,7 @@ export const DEMOS = [
               const speed = Math.min(3, Math.max(0.9, (0 - state.ped.x) / t));
               walkTo(state.ped, 6, -12.4, speed, dt);
             } },
-          { id: 'impact', d: 4.5, in: { brake: 1 }, cap: 'Impact par l\'arrière : le contrepoids pèse plusieurs tonnes.', cam: { mode: 'fixed', pos: [6, 4, -17], look: [0, 0.5, -12] } },
+          { id: 'impact', d: 3.2, in: { brake: 1 }, cap: 'Impact par l\'arrière : le contrepoids pèse plusieurs tonnes.', cam: { mode: 'fixed', pos: [6, 4, -17], look: [0, 0.5, -12] } },
         ],
         onEvent(ctx, type, d) {
           if (type === 'pedestrian_hit' && !ctx.state.hit) {
@@ -320,7 +323,7 @@ export const DEMOS = [
         cam: { mode: 'fixed', pos: [7, 7, -5], look: [0, 0, -11] },
         segments: [
           { d: 3, intro: true, in: {}, cap: 'Même situation : le chariot va reculer, un travailleur va passer derrière.', cam: { mode: 'fixed', pos: [6, 5.5, -4], look: [-2.5, 0.6, -11.5] } },
-          { d: 2.0, in: {}, cap: 'Vue du cariste : il se retourne et regarde dans le sens du déplacement.', cam: { mode: 'cab', back: true } },
+          { d: 2.0, in: {}, cap: 'Vue du cariste : il se retourne et regarde dans le sens du déplacement.', cam: { mode: 'cab', back: true }, at(ctx) { ctx.fl.driverLook = 1; } },
           { d: 2.2, in: { speed: -0.7 }, cap: 'Recul lent ; alarme de recul et point bleu actifs.', cam: { mode: 'fixed', pos: [7, 3, -16], look: [0, 0.6, -11.5] },
             every(ctx, dt) { walkTo(ctx.state.ped, -3, -13.2, 1.1, dt); } },
           { d: 3.5, in: { brake: 1 }, cap: 'Un travailleur approche : arrêt complet, on le laisse passer.',

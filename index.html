@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.50.1">
+<link rel="stylesheet" href="app/style.css?v=1.52.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -145,15 +145,17 @@
   <!-- Démonstrations : bandeau de phase (haut, centre) et voyant de ralenti (haut, droite) -->
   <div id="demo-phase" class="hidden"></div>
   <div id="demo-predict" class="hidden" role="status">
-    <div class="dp-q">🤔 Que va-t-il se passer&nbsp;?</div>
-    <div class="dp-sub">Observez la situation et faites votre prédiction. Le film commence dans <b id="demo-predict-n">10</b>&nbsp;s.</div>
+    <div class="dp-q">👀 Observez bien la situation</div>
+    <div class="dp-sub">Elle paraît simple, mais elle peut cacher un danger important. Ne négligez jamais de regarder là où vous allez. Le film commence dans <b id="demo-predict-n">10</b>&nbsp;s.</div>
     <button class="primary" data-act="predict-go">▶ Lancer le film</button>
   </div>
   <div id="demo-slowmo" class="hidden"><div class="sm-arrows">▶▶</div><div><b>RALENTI</b><span id="demo-slowmo-x">×0,4</span></div></div>
   <div id="demo-cap" class="hidden">
+    <div id="demo-tl" class="dtl"></div>
     <span id="demo-text"></span>
     <div class="demo-btns">
-      <button data-act="narration" id="narr-btn" title="Voix de narration (les bruits de la scène restent)">🗣️ Voix</button>
+      <button data-act="narration" id="narr-btn" class="dc-ico" title="Narration : activer / couper la voix" aria-label="Narration"><svg class="talk-ico" viewBox="0 0 44 40" aria-hidden="true"><path d="M7 17a11 11 0 0 1 22 0z" fill="#f5b800"/><rect x="4.5" y="15.5" width="27" height="3.2" rx="1.6" fill="#d99f00"/><rect x="16.5" y="6" width="3" height="6" rx="1.2" fill="#d99f00"/><circle cx="18" cy="27" r="9" fill="#e0b98f"/><circle cx="14.6" cy="24.6" r="1.2" fill="#2b2f35"/><circle cx="21.4" cy="24.6" r="1.2" fill="#2b2f35"/><ellipse class="talk-mouth" cx="18" cy="30.6" rx="2.8" ry="2" fill="#7a2a1a"/><path class="talk-w1" d="M31 23.5q2.6 3.5 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="talk-w2" d="M35 20q4.6 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <span class="dc-eng" role="group" aria-label="Son du moteur"><button data-act="engine-sound" id="eng-btn" class="dc-ico" title="Son du moteur : activer / couper" aria-label="Son du moteur"><svg class="eng-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10h2V8h3V6h5v2h2l2 2h2v6h-2l-2 2H9l-2-2H4z"/><path d="M1 11v4M11 6V4M9 4h4"/></svg></button><input type="range" id="eng-vol" min="0" max="100" step="5" aria-label="Volume du moteur" title="Volume du moteur"></span>
       <button data-act="demo-skip">Passer ⏭</button>
       <button data-act="demo-quit">Quitter ✕</button>
     </div>
@@ -216,7 +218,7 @@
         <div>
           <p class="home-kicker">Formation</p>
           <h2 class="tab-title home-title">Conduite sécuritaire du chariot élévateur</h2>
-          <p class="lead">Bienvenue&nbsp;! En cinq étapes, apprenez à conduire un chariot élévateur de façon <b>sécuritaire</b>, pour vous et pour les personnes autour de vous. Le simulateur permet de <b>voir les accidents sans danger</b>, puis de <b>pratiquer la conduite</b> avant le vrai chariot.</p>
+          <p class="lead">Bienvenue dans cette formation. Étape par étape, vous verrez les <b>règles de sécurité et la loi</b>, les <b>pièces du chariot</b> et des <b>accidents rejoués</b>, puis vous <b>pratiquerez la conduite</b> dans le simulateur. Objectif : vous préparer à conduire un vrai chariot, avec votre instructeur.</p>
           <div class="home-actions">
             <button class="primary big" data-goto="theory">Commencer l'étape 1</button>
           </div>
@@ -276,7 +278,7 @@
           <tr><th>Étape</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
           <tr><td>1. Sécurité</td><td>Reconnaître les dangers</td><td>30–45 min</td><td>Une vignette à la fois ; faire décrire l'image avant d'écouter. Le quiz est proposé quand toutes les vignettes sont vues.</td></tr>
           <tr><td>2. Le chariot</td><td>Connaître ses pièces</td><td>20–30 min</td><td>Faire nommer la pièce allumée ; insister sur les pièces ★. Le quiz est proposé quand toutes les pièces sont vues.</td></tr>
-          <tr><td>3. Démonstrations</td><td>Comprendre les accidents</td><td>30 min</td><td>Avant : « que va-t-il se passer ? » ; après : « quel geste l'aurait évité ? ». Le quiz est proposé après la dernière démonstration.</td></tr>
+          <tr><td>3. Démonstrations</td><td>Comprendre les accidents</td><td>30 min</td><td>Avant : faire repérer le danger caché dans une situation qui paraît simple ; après : « quel geste l'aurait évité ? ». Le quiz est proposé après la dernière démonstration.</td></tr>
           <tr><td>4. Quiz</td><td>Réviser l'ensemble</td><td>15–20 min</td><td>Réponse seul, discussion en groupe, puis la réponse. Objectif : 80 %.</td></tr>
           <tr><td>5. Synthèse</td><td>Se préparer au vrai chariot</td><td>10–15 min</td><td>Règles d'or, « Suis-je prêt ? », la suite de la formation.</td></tr>
           <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>selon le groupe</td><td>« Ce qui est évalué » d'abord ; du parcours 1 au plus avancé ; commenter le bilan.</td></tr>
@@ -317,6 +319,7 @@
           <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque exercice</label>
           <label class="chk"><input type="checkbox" id="opt-invert-y"> Inverser le haut et le bas quand on regarde autour de soi à la souris</label>
           <label class="chk"><input type="checkbox" id="opt-still"> Figer les animations des illustrations (Sécurité, inspection)</label>
+          <label class="chk eng-vol-row">Volume du moteur <input type="range" id="opt-eng-vol" min="0" max="100" step="5"> <span id="opt-eng-vol-txt"></span></label>
           <label class="chk"><input type="checkbox" id="opt-sound" checked> Son</label>
           <label class="chk"><input type="checkbox" id="opt-touch"> Forcer les commandes tactiles</label>
           <label class="chk">Taille de l'interface
@@ -420,13 +423,16 @@
     </div>
     <!-- une seule colonne : la fiche de la pièce s'ouvre directement sous son nom, dans la liste -->
     <div id="xp-side" class="panel">
-      <div class="ptitle"><span>2. Le chariot · les pièces</span></div>
-      <div class="xp-nav">
-        <button data-act="xp-prev">◀ Précédente</button>
-        <span id="xp-count"></span>
-        <button data-act="xp-next" class="primary">Suivante ▶</button>
+      <div class="xp-head">
+        <h3>Les pièces du chariot</h3>
+        <div class="xp-prog"><span id="xp-prog-txt"></span><div class="xp-bar-t"><i id="xp-bar"></i></div></div>
       </div>
       <div id="xp-list"></div>
+      <div class="xp-nav">
+        <button data-act="xp-prev" aria-label="Pièce précédente">◀ Précédente</button>
+        <span id="xp-count"></span>
+        <button data-act="xp-next" class="primary" aria-label="Pièce suivante">Suivante ▶</button>
+      </div>
     </div>
   </div>
   <div id="xp-label"></div>
@@ -436,6 +442,6 @@
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/simulateur.js?v=1.50.1"></script>
+<script src="app/simulateur.js?v=1.52.0"></script>
 </body>
 </html>

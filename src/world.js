@@ -1,3 +1,4 @@
+import { addFace } from './face.js';
 import * as THREE from 'three';
 import { aabbOBB, makeOBB, pointInOBB, distPointOBB, worldToLocal } from './geom.js';
 import { concreteTexture, textTexture, hatchTexture, cardboardTexture, woodTexture } from './textures.js';
@@ -827,6 +828,11 @@ export class World {
     const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat('helmet', { color: 0xffffff }));
     helmet.position.y = 1.68;
     g.add(helmet);
+    // visage tourné vers l'avant (sens de la marche)
+    const face = new THREE.Group();
+    face.position.y = 1.65;
+    addFace(face, 0.13);
+    g.add(face);
     const legMat = mat('pants', { color: 0x223355 });
     const legs = [];
     for (const lx of [-0.09, 0.09]) {
@@ -1222,7 +1228,11 @@ export class World {
       l.m.rotation.x = l.x; l.m.rotation.z = l.z;
     }
     p.mesh.rotation.set(k.sign * k.ang, p.h, k.roll, 'YXZ');
-    p.mesh.position.set(p.x, Math.sin(k.ang) * 0.13, p.z);
+    p.mesh.position.set(p.x, 0, p.z);
+    // jamais sous le sol : on mesure le point le plus bas du corps (tronc, tête, bras, jambes) et on remonte d'autant
+    p.mesh.updateMatrixWorld(true);
+    const box = (this._koBox || (this._koBox = new THREE.Box3())).setFromObject(p.mesh);
+    if (box.min.y < 0.004) p.mesh.position.y = 0.004 - box.min.y;
   }
 
   inRect(r, x, z) {
