@@ -503,8 +503,10 @@ body.with-nav #hud { left: calc(var(--nav-w) * var(--ui-scale)); }
 @keyframes th-cgc { 0%, 52% { fill: #f5b800; } 60%, 82% { fill: #e74c3c; } 90%, 100% { fill: #f5b800; } }
 .th-svg .th-lift { animation: th-lift 6s ease-in-out infinite; }
 .th-svg .th-cgup { animation: th-cgup 6s ease-in-out infinite; }
-@keyframes th-lift { 0%, 12%, 100% { transform: translateY(0); } 50%, 62% { transform: translateY(-46px); } }
-@keyframes th-cgup { 0%, 12%, 100% { transform: translateY(0); } 50%, 62% { transform: translateY(-16px); } }
+/* la charge monte et s'avance un peu (mât incliné vers l'avant, comme pour déposer sur une étagère) ;
+   le centre de gravité monte et s'avance vers l'essieu avant */
+@keyframes th-lift { 0%, 12%, 100% { transform: translate(0, 0); } 50%, 62% { transform: translate(5px, -46px); } }
+@keyframes th-cgup { 0%, 12%, 100% { transform: translate(0, 0); } 50%, 62% { transform: translate(9px, -18px); } }
 /* quai : le niveleur se dépose sur la remorque, puis le feu passe du rouge au vert et reste vert un bon moment avant de recommencer */
 .th-svg .th-leveler { transform-box: fill-box; transform-origin: left center; animation: th-lev 12s ease-in-out infinite; }
 @keyframes th-lev { 0%, 8% { transform: rotate(-35deg); } 28%, 92% { transform: rotate(0); } 100% { transform: rotate(-35deg); } }

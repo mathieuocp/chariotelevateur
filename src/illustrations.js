@@ -86,12 +86,18 @@ export const THEORY_ILLUS = {
   'Centre de gravité et renversement': svg(`
     <line x1="0" y1="140" x2="240" y2="140" stroke="${GR}" stroke-width="2"/>
     <g transform="translate(40 140)">${forklift({ forkY: 6, forkCls: 'th-lift' })}
+      <!-- position de départ du centre de gravité (estompée) et son déplacement : vers le haut ET vers l'avant -->
+      <circle cx="60" cy="-46" r="5" fill="none" stroke="${Y}" stroke-width="1.5" stroke-dasharray="2 2" opacity=".7"/>
+      <path d="M61 -50 L68 -61" stroke="${CY}" stroke-width="1.6" marker-end="url(#th-arr)"/>
       <g class="th-cgup"><circle cx="60" cy="-46" r="6" fill="${Y}" stroke="${DK}" stroke-width="2"/><path d="M54 -46 H66 M60 -52 V-40" stroke="${DK}" stroke-width="2"/></g>
     </g>
+    <!-- essieu avant : limite de basculement vers l'avant (pointillé au-dessus de la roue avant) -->
+    <path d="M110 150 V58" stroke="${RD}" stroke-width="1.5" stroke-dasharray="4 3" opacity=".85"/>
+    <text x="110" y="157" fill="${RD}" font-size="7" text-anchor="middle">essieu avant</text>
     <path d="M18 128 V40" stroke="${CY}" stroke-width="2" marker-end="url(#th-arr)"/>
     <defs><marker id="th-arr" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${CY}"/></marker></defs>
     <text x="6" y="30" fill="${CY}" font-size="9">h ↑</text>
-    <text x="140" y="18" fill="${LT}" font-size="9">Lever la charge</text><text x="140" y="29" fill="${LT}" font-size="9">fait monter le</text><text x="140" y="40" fill="${LT}" font-size="9">centre de gravité :</text><text x="140" y="51" fill="${RD}" font-size="9" font-weight="700">moins stable</text>`, 'Centre de gravité qui monte quand on lève la charge'),
+    <text x="150" y="14" fill="${LT}" font-size="8.5">Lever la charge :</text><text x="150" y="25" fill="${LT}" font-size="8.5">le centre de gravité</text><text x="150" y="36" fill="${LT}" font-size="8.5">monte et s'avance :</text><text x="150" y="48" fill="${RD}" font-size="8.5" font-weight="700">moins stable</text>`, 'Centre de gravité qui monte et avance vers l\'essieu avant quand on lève la charge'),
 
   'Quai de chargement et remorque': svg(`
     <rect x="0" y="96" width="92" height="64" fill="#4a525c"/>
