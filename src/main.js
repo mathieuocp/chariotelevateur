@@ -1527,7 +1527,11 @@ class App {
 
   // Narration activée : lire tout de suite ce qui est affiché (sans attendre un changement de page)
   speakCurrent() {
-    if (this.mode === 'explore') { if (!this.explorer.quiz) this.explorer.say(); return; }
+    if (this.mode === 'explore') {
+      if (this.explorer.quiz) return;
+      if (this.explorer.idx < 0) this.speakPage(stepOf('discover').voice); else this.explorer.say();
+      return;
+    }
     if (this.mode !== 'menu') return;
     const t = this.currentTab;
     if (t === 'theory' && this.theorySlides) { this.speakPage(slideVoice(this.theorySlides[this.theoryIdx || 0])); return; }
@@ -1702,7 +1706,7 @@ class App {
     // « Le chariot » ouvre directement le chariot en 3D (liste des pièces à gauche) : pas de page intermédiaire
     if (t === 'discover') {
       $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
-      if (this.mode !== 'explore' || document.body.classList.contains('xp-quiz')) this.explorer.start('chassis');
+      if (this.mode !== 'explore' || document.body.classList.contains('xp-quiz')) this.explorer.start(null);
       this.enterStep(t);
       return;
     }
