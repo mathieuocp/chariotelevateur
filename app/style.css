@@ -1549,3 +1549,14 @@ body.narr-explore #narr-ctl { bottom: 70px; left: calc(var(--nav-w) * var(--ui-s
 .fs-btn.fs-pop .fs-ico { animation: fs-pop .35s ease-out; }
 @keyframes fs-pop { 0% { transform: scale(.75); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .fs-btn .fs-ico, .fs-btn .fs-ico path { animation: none !important; transition: none; } }
+
+/* Narration en cours : pause / arrêt dans la barre d'outils, à côté du bouton de narration */
+#menu .top-tools .nc-inline { display: inline-flex; align-items: center; gap: 2px; padding: 0 4px 0 2px; animation: nc-in2 .2s ease-out; }
+#menu .top-tools .nc-inline.hidden { display: none; }
+#menu .top-tools .nc-inline button { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; line-height: 0; background: var(--surface-2); color: var(--text); }
+#menu .top-tools .nc-inline .nci-toggle { background: #f5b800; color: #14171a; }
+#menu .top-tools .nc-inline button svg { width: 14px; height: 14px; }
+#menu .top-tools .nc-inline .i-play { display: none; }
+#menu .top-tools .nc-inline.paused .i-play { display: block; }
+#menu .top-tools .nc-inline.paused .i-pause { display: none; }
+@keyframes nc-in2 { from { opacity: 0; transform: translateX(-6px); } }

@@ -4,7 +4,7 @@
 
 // Texte lisible : sans emojis ni symboles décoratifs
 export function clean(t) {
-  return String(t || '').replace(/[\u{1F000}-\u{1FFFF}\u{2190}-\u{21FF}\u{2300}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu, '')
+  return String(t || '').replace(/\*\*/g, '').replace(/[\u{1F000}-\u{1FFFF}\u{2190}-\u{21FF}\u{2300}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu, '')
     .replace(/≈/g, 'environ').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
 }
 
