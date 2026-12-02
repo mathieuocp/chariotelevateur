@@ -61,7 +61,7 @@ export const EXERCISES = [
     level: 'Débutant',
     duration: '5–8 min',
     goals: ['Procédure de démarrage', 'Direction par les roues arrière', 'Klaxon aux intersections', 'Traverser l\'allée piétonne', 'Procédure de stationnement'],
-    brief: 'Suivez le parcours balisé (points bleus → jaune = actif). Le chariot tourne par les roues ARRIÈRE : l\'arrière balaie large dans les virages. Klaxonnez dans les zones jaunes « KLAXON » et ralentissez aux intersections.',
+    brief: 'Suivez le parcours balisé (points bleus → jaune = actif). Le chariot tourne par les roues ARRIÈRE : l\'arrière balaie large dans les virages. En approchant d\'une intersection, ralentissez et klaxonnez avant d\'y arriver : les zones jaunes « KLAXON » marquent la sortie des allées.',
     pedestrians: false,
     setup({ world, data }) {
       const pts = [[-16, -7], [-4, -11], [8, -8], [13, -1], [13, 5], [0, 5], [-13, 5], [-14, -1], [-22, -6]];

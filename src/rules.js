@@ -38,7 +38,7 @@ export const RULES = {
   tilt: { label: 'Charge non inclinée vers l\'arrière en déplacement', pts: 2, cd: 12,
     why: 'Incliner le mât vers l\'arrière stabilise la charge contre le dosseret.' },
   horn: { label: 'Intersection sans klaxonner', pts: 5, cd: 5,
-    why: 'Klaxonner aux intersections, aux angles morts et en sortant d\'une allée.' },
+    why: 'Klaxonnez en approchant d\'une intersection ou en sortant d\'une allée, avant d\'y arriver : les palettiers cachent les piétons.' },
   intersection_speed: { label: 'Vitesse excessive à une intersection (> 5 km/h)', pts: 3, cd: 6,
     why: 'Ralentir à l\'approche des intersections.' },
   walkway: { label: 'Circulation dans l\'allée piétonne', pts: 5, cd: 10,

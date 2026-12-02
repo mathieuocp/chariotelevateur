@@ -24,9 +24,12 @@ export const RACK = {
 export const ZONES = {
   parking: { minX: -23.3, maxX: -20.7, minZ: -13.4, maxZ: -8.0 },
   walkway: { minX: -30, maxX: 16, minZ: -4.6, maxZ: -3.4 },
+  // Zones « KLAXON » : à la sortie des allées, elles commencent 2 m AVANT le bout des palettiers
+  // (là où les palettiers cachent encore la vue) et couvrent l'entrée de l'intersection : on klaxonne
+  // en approchant, avant d'arriver au croisement (klaxon accepté jusqu'à 5 s avant d'y entrer).
   horn: [
-    { minX: -11.2, maxX: -8.6, minZ: 2.3, maxZ: 7.7 },
-    { minX: 8.6, maxX: 11.2, minZ: 2.3, maxZ: 7.7 },
+    { minX: -11.2, maxX: -6.1, minZ: 2.3, maxZ: 7.7 },
+    { minX: 6.1, maxX: 11.2, minZ: 2.3, maxZ: 7.7 },
   ],
   truckBed: { minX: 18, maxX: 20.5, minZ: -16, maxZ: -6.5, y: 1.3 },
   inclineRamp: null,

@@ -17,7 +17,7 @@ Elle se présente en classe sur un téléviseur interactif, avec narration vocal
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.49.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.49.1**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Animer la formation (guide de l'animateur)
 
@@ -205,6 +205,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.49.1** : zones « KLAXON » déplacées : elles commencent 2 m avant le bout des palettiers (et non plus dans l'intersection), pour klaxonner en approchant ; consigne et explication de la faute reformulées (« klaxonnez avant d'arriver à l'intersection »).
 - **1.49.0** : Sécurité : « Loi » montre les trois exigences à égalité (formation, ceinture, norme CSA B335) ; stabilité : la roue braque d'abord, le centre de gravité suit avec un retard ; charge longue : le chariot avance et la poutre frappe les montants de la porte (« choc ») ; le levage de personnes passe d'« Énergie » (devenue « Propane et batteries ») à « Circulation et sécurité des personnes », illustration comprise ; quiz dans l'ordre de la formation (révision générale à la fin), quiz du chariot nommés « nommer la pièce » et « trouver la pièce » ; inspection : bouteille de propane et raccord bien visibles.
 - **1.48.2** : orientations vérifiées : schéma des pentes corrigé (en montée, flèche derrière le chariot qui le pousse vers le haut ; en descente, flèche devant qui le pousse vers le bas ; la flèche et la ligne de l'autre phase disparaissent) ; légendes des démonstrations sans « gauche / droite » ambigus (piéton et travailleur repérés par leur veste orange) ; textes jaune et cyan des schémas assombris sur fond clair.
 - **1.48.1** : Sécurité réécrite en phrases complètes adressées à l'apprenant (« vous ») : le risque expliqué, puis ce qu'il faut faire ; règle des pentes à vide expliquée clairement ; mot « Danger » retiré (l'icône ⚠ suffit) ; légendes des illustrations en phrases.
