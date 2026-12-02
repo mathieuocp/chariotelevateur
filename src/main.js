@@ -19,6 +19,7 @@ import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator } from './narrator.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
+import { VR } from './vr.js';
 import { STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, predictVoice, DEMO_VOICE, demoOpenVoice, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
@@ -95,6 +96,9 @@ class App {
     this.buildMenu();
     this.clock = new THREE.Clock();
     $('#loading').classList.add('hidden');
+    // réalité virtuelle (casque WebXR) : bouton affiché seulement si le navigateur la prend en charge
+    this.vr = new VR(this);
+    this.vr.onSupport = (ok) => { const b = $('#brief-vr'); if (b) b.hidden = !ok; };
     this.loop();
   }
 
@@ -289,8 +293,14 @@ class App {
 
   // ------------------------------------------------------------- Boucle
   loop() {
+    if (this.vr && this.vr.active) return;   // en RV, c'est le casque qui cadence les images
     requestAnimationFrame(() => this.loop());
+    this.frame();
+  }
+
+  frame() {
     const dt = Math.min(0.05, this.clock.getDelta());
+    const inVR = !!(this.vr && this.vr.active);
     if (this.navMode !== this.mode) { this.navMode = this.mode; this.syncNav(); }
     let lookBack = false;
     this.padnav.poll(dt);
@@ -325,6 +335,12 @@ class App {
       if ($('#tab-help').classList.contains('active')) this.pupUI.update();
     }
     this.sfx.update({ engineOn: this.fl.engineOn && (this.mode === 'play' || this.mode === 'demo'), v: this.fl.v, lifting: this.fl.lifting, demo: this.mode === 'demo', speaking: !!this.narrator.speaking, horn: this.fl.horn && (this.mode === 'play' || this.mode === 'demo' || this.mode === 'explore') }, performance.now() / 1000);
+    if (inVR) {
+      this.vr.update();
+      if (this.mode === 'play') this.updateHud();
+      this.renderer.render(this.scene, this.vr.cam);
+      return;
+    }
     this.updateCamera(dt, lookBack);
     if (this.mode === 'play' || this.mode === 'demo') this.updateHud();
     if (this.mode !== 'explore' && this.mode !== 'proc') {
@@ -2011,6 +2027,8 @@ class App {
     $('#insp-submit').addEventListener('click', () => this.submitInspection());
     $('#insp-cancel').addEventListener('click', () => this.backInspection());
     $('#brief-go').addEventListener('click', () => this.startExercise());
+    // la demande de session RV doit partir du clic lui-même (règle des navigateurs)
+    $('#brief-vr').addEventListener('click', () => { this.vr.start(); this.startExercise(); });
     $('#brief-back').addEventListener('click', () => { this.mode = 'menu'; this.showScreen('#menu'); });
     $('#opt-inspection').addEventListener('change', (e) => { this.settings.inspection = e.target.checked; this.saveSettings(); });
     $('#opt-invert-y').addEventListener('change', (e) => { this.settings.invertY = e.target.checked; this.saveSettings(); });

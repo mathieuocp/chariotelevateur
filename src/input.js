@@ -178,7 +178,8 @@ export class Input {
       throttle = Math.abs(this.joy.y) > 0.12 ? -this.joy.y : 0;
       analogSteer = true;
     }
-    const pad = this.pollPad();
+    // manettes du casque de RV (si une session est ouverte), sinon manette / pupitre
+    const pad = this.xrPad || this.pollPad();
     let abs = null, gear = null, accelPedal = 0;
     if (pad && pad.pupitre) {
       // Pupitre physique : commandes analogiques qui remplacent le clavier
@@ -201,6 +202,6 @@ export class Input {
     }
     if (!this.enabled) { this.kbThr = 0; this.kbBrakeKey = null; }
     if (!this.enabled) return { throttle: 0, steer: 0, lift: 0, tilt: 0, brake: 0, horn: false, lookBack: false, fine: false };
-    return { throttle, steer, lift, tilt, brake, horn, lookBack, fine: fine || !!(pad && pad.pupitre && pad.fine), analogSteer, analogLift, abs, gear, accelPedal };
+    return { throttle, steer, lift, tilt, brake, horn, lookBack, fine: fine || !!(pad && pad.fine), analogSteer, analogLift, abs, gear, accelPedal };
   }
 }

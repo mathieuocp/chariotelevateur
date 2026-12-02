@@ -137,6 +137,21 @@ Le dossier [`pupitre/`](pupitre/) contient tout ce qu'il faut pour fabriquer un 
 
 Dans le simulateur : **Commandes et réglages → Pupitre de commande physique** (détection, moniteur en direct, assignation et calibration).
 
+## Conduite en réalité virtuelle (Meta Quest 3)
+
+Dans le navigateur du casque (Meta Quest Browser), ouvrez l'adresse du simulateur, choisissez un parcours de la section Conduite, puis **« 🥽 Conduire en réalité virtuelle »** sur la fiche du parcours (le bouton n'apparaît que sur un appareil compatible WebXR). Restez **assis** : la vue démarre à la place du cariste ; recentrez-la au besoin avec le bouton Meta (appui long).
+
+| Manette gauche | | Manette droite | |
+|---|---|---|---|
+| Manche | avancer / reculer, diriger | Manche vers vous / vers l'avant | lever / descendre les fourches |
+| Gâchette | freiner | Manche à gauche / à droite | incliner le mât vers l'arrière / l'avant |
+| Poignée | frein de stationnement | Gâchette ou A | klaxon |
+| X | ceinture | Poignée | mode précis |
+| Y | moteur | Clic du manche | niveleur de quai |
+| Clic du manche | retenue de remorque | | |
+
+Un panneau au-dessus du tableau de bord affiche la vitesse, le sens de marche, les fourches, la consigne, le score et les alertes. En fin de parcours, on sort de la réalité virtuelle pour voir le bilan. Conseil : commencez par de courtes séances, à basse vitesse (risque de mal des transports).
+
 ## Narration préenregistrée
 
 Les phrases dites par la voix sont des fichiers MP3 dans `assets/voix/` (un fichier par phrase, nommé par une clé calculée à partir du texte).
