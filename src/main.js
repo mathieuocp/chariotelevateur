@@ -46,7 +46,7 @@ const CAMS = [
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, student: false }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, invertY: false, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, student: false }, store.get('settings', {}));
     this.mode = 'menu';
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = CAB_PITCH;
@@ -142,7 +142,9 @@ class App {
     el.addEventListener('pointermove', (e) => {
       this.cabMouse.move(e);
       if (!drag) return;
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      const dx = e.clientX - drag.x;
+      // option « Inverser le haut et le bas » (réglages) : inverse l'axe vertical dans toutes les vues
+      const dy = (e.clientY - drag.y) * (this.settings.invertY ? -1 : 1);
       drag = { x: e.clientX, y: e.clientY };
       const cam = CAMS[this.camIdx].id;
       if (this.mode === 'explore') {
@@ -153,9 +155,10 @@ class App {
         this.orbit.yaw -= dx * 0.006;
         this.orbit.pitch = clamp(this.orbit.pitch + dy * 0.004, 0.15, 1.45);
       } else {
-        // même sens que la vue 3D du chariot : on « attrape » la scène (glisser à gauche = regarder à droite)
+        // on « attrape » la scène, dans les deux axes : glisser à gauche = regarder à droite,
+        // glisser vers le bas = regarder vers le haut (comme la vue 3D du chariot)
         this.camYaw = clamp(this.camYaw + dx * 0.005, -2.6, 2.6);
-        this.camPitch = clamp(this.camPitch - dy * 0.004, -1.0, 0.8);
+        this.camPitch = clamp(this.camPitch + dy * 0.004, -1.0, 0.8);
       }
     });
     el.addEventListener('dblclick', () => { this.camYaw = 0; this.camPitch = CAB_PITCH; });
@@ -1794,6 +1797,7 @@ class App {
     $('#brief-go').addEventListener('click', () => this.startExercise());
     $('#brief-back').addEventListener('click', () => { this.mode = 'menu'; this.showScreen('#menu'); });
     $('#opt-inspection').addEventListener('change', (e) => { this.settings.inspection = e.target.checked; this.saveSettings(); });
+    $('#opt-invert-y').addEventListener('change', (e) => { this.settings.invertY = e.target.checked; this.saveSettings(); });
     $('#opt-narration').addEventListener('change', (e) => this.setNarration(e.target.checked));
     $('#opt-narr-slides').addEventListener('change', (e) => this.setNarrSlides(e.target.checked));
     $$('input[name="opt-mode"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) this.setStudent(r.value === 'student'); }));
@@ -1814,6 +1818,7 @@ class App {
     if (nb) { nb.textContent = this.settings.narration ? '🗣️ Voix' : '🔇 Voix'; nb.classList.toggle('off', !this.settings.narration); }
     this.syncMapMode();
     $('#opt-inspection').checked = this.settings.inspection;
+    $('#opt-invert-y').checked = !!this.settings.invertY;
     $('#opt-sound').checked = this.settings.sound;
     $('#opt-touch').checked = this.settings.touch;
     $('#opt-quality').value = this.settings.quality;

@@ -17,6 +17,23 @@ const PARTS = {
   'levier-incl': { tip: 'Levier d\'inclinaison : glisser vers soi = mât vers l\'arrière, vers l\'avant = mât vers l\'avant (ou molette)', axis: 'tilt' },
 };
 
+// Levier tenu à la souris : point mort large (petits mouvements sans effet), puis réponse progressive
+// jusqu'à pleine course ; on dose la vitesse sans devoir viser au pixel près.
+const LEVER_DEAD = 18;   // px sans effet autour du point de départ
+const LEVER_FULL = 170;  // px pour la pleine vitesse
+function leverValue(dy) {
+  const a = Math.abs(dy);
+  if (a <= LEVER_DEAD) return 0;
+  const t = Math.min(1, (a - LEVER_DEAD) / (LEVER_FULL - LEVER_DEAD));
+  return Math.sign(dy) * (0.15 + 0.85 * t * t);
+}
+function leverTip(axis, v) {
+  if (!v) return axis === 'lift' ? 'Levier de levée : point mort (glisser vers soi = lever, vers l\'avant = descendre)' : 'Levier d\'inclinaison : point mort (glisser vers soi = vers l\'arrière, vers l\'avant = vers l\'avant)';
+  const pct = `${Math.round(Math.abs(v) * 100)} %`;
+  if (axis === 'lift') return v > 0 ? `▲ Lever les fourches · ${pct}` : `▼ Descendre les fourches · ${pct}`;
+  return v > 0 ? `↶ Mât vers l'arrière · ${pct}` : `↷ Mât vers l'avant · ${pct}`;
+}
+
 export class CabMouse {
   constructor(app) {
     this.app = app;
@@ -66,8 +83,11 @@ export class CabMouse {
     if (this.grab) {
       const p = PARTS[this.grab.id];
       // glisser vers le bas de l'écran = tirer le levier vers soi
-      if (p.axis) this.app.input.mouseAxis[p.axis] = Math.max(-1, Math.min(1, (e.clientY - this.grab.y0) / 50));
-      this.showTip(p.tip, e.clientX, e.clientY);
+      if (p.axis) {
+        const v = leverValue(e.clientY - this.grab.y0);
+        this.app.input.mouseAxis[p.axis] = v;
+        this.showTip(leverTip(p.axis, v), e.clientX, e.clientY);
+      } else this.showTip(p.tip, e.clientX, e.clientY);
       return;
     }
     const now = performance.now();

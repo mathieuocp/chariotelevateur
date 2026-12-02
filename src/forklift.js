@@ -428,9 +428,10 @@ export class Forklift {
     for (let k = -1; k <= 1; k++) body.add(T('alarme', bx(0.08, 0.006, 0.012, m(0x999999), 0, 1.2 + k * 0.017, -2.208)));
     // Toit protecteur ajouré (cadre + lattes) : on voit au travers vers le haut
     for (const x of [-0.53, 0.53]) body.add(T('protege', rbx(0.06, 0.07, 1.55, 0.012, guardMat, x, 2.2, -0.65)));
-    for (const z of [0.1, -1.4]) body.add(T('protege', rbx(1.12, 0.07, 0.06, 0.012, guardMat, 0, 2.2, z)));
+    // traverse avant en retrait : le haut du mât, incliné vers l'arrière au maximum (10°), passe devant sans la toucher
+    for (const z of [-0.12, -1.4]) body.add(T('protege', rbx(1.12, 0.07, 0.06, 0.012, guardMat, 0, 2.2, z)));
     const slatMat = m(0x4a5159, { roughness: 0.6, metalness: 0.3 });
-    for (let i = 0; i < 7; i++) body.add(T('protege', rbx(1.0, 0.05, 0.035, 0.008, slatMat, 0, 2.22, -1.25 + i * 0.2)));
+    for (let i = 0; i < 7; i++) body.add(T('protege', rbx(1.0, 0.05, 0.035, 0.008, slatMat, 0, 2.22, -1.25 + i * 0.18)));
     // Lampe de cabine (douce, sans ombre) : éclaire l'intérieur du toit, les montants, le tableau de bord
     // et l'arrière du mât, qui restaient dans l'ombre du soleil vu depuis le siège
     const cabLight = new THREE.PointLight(0xfff4e0, 2.2, 3.2, 1.6);
