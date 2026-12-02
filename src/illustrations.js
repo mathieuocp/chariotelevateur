@@ -195,6 +195,6 @@ export const THEORY_ILLUS = {
       <rect x="8" y="86" width="58" height="8" fill="none" stroke="${Y}" stroke-width="2"/>
       <rect x="8" y="40" width="3" height="54" fill="${Y}"/><rect x="63" y="40" width="3" height="54" fill="${Y}"/>
       <rect x="8" y="40" width="58" height="3" fill="${Y}"/><rect x="8" y="63" width="58" height="2.5" fill="${Y}"/>
-      <text x="34" y="118" fill="${LT}" font-size="9" text-anchor="middle">Plateforme</text><text x="34" y="129" fill="${LT}" font-size="9" text-anchor="middle">+ harnais</text>
+      <text x="34" y="116" fill="${LT}" font-size="8.5" text-anchor="middle">Plateforme</text><text x="34" y="126" fill="${LT}" font-size="8.5" text-anchor="middle">verrouillée</text><text x="34" y="138" fill="${RD}" font-size="8.5" font-weight="700" text-anchor="middle">harnais attaché</text><text x="34" y="148" fill="${RD}" font-size="8.5" font-weight="700" text-anchor="middle">à l'ancrage</text>
     </g>`, 'Chariot qui circule charge basse en klaxonnant, et personne levée dans une plateforme avec harnais'),
 };

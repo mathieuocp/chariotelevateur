@@ -2054,7 +2054,7 @@ class App {
     if (!t || t.offsetParent === null || this.theorySlides[this.theoryIdx].kind === 'calc') return;
     let size = 1.25;
     t.style.fontSize = size + 'em';
-    while (t.scrollHeight > t.clientHeight + 1 && size > 0.8) { size -= 0.03; t.style.fontSize = size.toFixed(2) + 'em'; }
+    while (t.scrollHeight > t.clientHeight + 1 && size > 0.68) { size -= 0.03; t.style.fontSize = size.toFixed(2) + 'em'; }
   }
 
   // une vignette vue se coche (mémorisé sur ce poste)

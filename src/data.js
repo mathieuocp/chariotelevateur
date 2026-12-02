@@ -192,11 +192,11 @@ export const THEORY = [
   { t: 'Circulation et sécurité des personnes', w: 'Circulation',
     d: 'Un piéton heurté ou une personne qui tombe de haut subit des blessures très graves. Le chariot est lourd et la charge peut cacher la vue.',
     p: [
-      'En déplacement, gardez la charge basse (10 à 15 cm du sol) et le mât incliné vers l\'arrière.',
-      'Respectez la limite de vitesse de votre milieu de travail (8 km/h dans le simulateur).',
+      'En déplacement, gardez la charge basse (10 à 15 cm du sol) et le mât incliné vers l\'arrière. Respectez la limite de vitesse (8 km/h dans le simulateur).',
       'Klaxonnez à chaque intersection et cédez toujours le passage aux piétons. Si la charge vous cache la vue, roulez en marche arrière.',
       'Ne levez et ne descendez jamais la charge pendant que le chariot roule.',
-      'Pour lever une personne, utilisez seulement une plateforme approuvée, avec un harnais attaché. Ne laissez jamais quelqu\'un monter sur les fourches ou sur une palette.',
+      'Pour lever une personne, utilisez seulement une plateforme de travail approuvée, entourée de garde-corps et verrouillée aux fourches. La personne porte un harnais attaché au point d\'ancrage de la plateforme : si elle perd l\'équilibre, le harnais la retient.',
+      'Pendant ce temps, restez aux commandes et ne déplacez pas le chariot. Ne laissez jamais quelqu\'un monter sur les fourches ou sur une palette.',
     ],
-    img: 'À gauche, le chariot circule charge basse et klaxonne. À droite, la personne levée est dans une plateforme, son harnais attaché au point d\'ancrage.' },
+    img: 'À gauche, le chariot circule charge basse et klaxonne. À droite, la personne est dans une plateforme verrouillée aux fourches, avec garde-corps. La sangle rouge relie son harnais au point d\'ancrage : si elle tombe, le harnais la retient.' },
 ];
