@@ -96,7 +96,15 @@ export const lessonVoice = (d) => `À retenir : ${d.lesson[1] || d.lesson[0]}`;
 
 // Phrases fixes des démonstrations
 export const DEMO_VOICE = {
-  bad: 'Mauvaise pratique.', good: 'Bonne pratique.', replay: 'Reprise au ralenti.',
-  toReplay: 'Revoyons la scène AU RALENTI, sous un autre angle, pour bien observer l\'erreur…',
-  toGood: 'Voyons maintenant la BONNE PRATIQUE…', end: 'Fin de la démonstration.',
+  // le bandeau du haut dit déjà « Mauvaise pratique », « Ralenti », « Bonne pratique » : la voix ne le répète pas
+  toReplay: 'Revoyons-la au ralenti : observez le moment où tout bascule.',
+  toGood: 'Voici ce qui devrait plutôt être fait.',
 };
+
+// Ouverture d'une démonstration : « Première démonstration : … Voici une mauvaise pratique. » + la situation
+const ORDINAUX = ['Première', 'Deuxième', 'Troisième', 'Quatrième', 'Cinquième', 'Sixième', 'Septième', 'Huitième'];
+export function demoOpenVoice(d, i) {
+  const first = d.phases[0] && d.phases[0].segments[0];
+  const sit = first && first.intro && first.cap ? ' ' + first.cap : '';
+  return `${ORDINAUX[i] || `Démonstration ${i + 1}`} démonstration : ${d.title}. Voici une mauvaise pratique.${sit}`;
+}

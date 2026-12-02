@@ -17,7 +17,7 @@ Elle se présente en classe sur un téléviseur interactif, avec narration vocal
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.47.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.47.1**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Animer la formation (guide de l'animateur)
 
@@ -205,6 +205,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.47.1** : démonstrations narrées comme une présentation : « Première démonstration : … Voici une mauvaise pratique », la situation, « Selon vous, que va-t-il se passer ? », le film, le ralenti sans relire les légendes (« observez le moment où tout bascule »), « Voici ce qui devrait plutôt être fait », la bonne pratique, puis « À retenir » ; répétitions retirées (« Mauvaise pratique », « Reprise au ralenti », « Bonne pratique », « Fin de la démonstration », légendes en double) ; cartes et bandeau numérotés (« Démonstration 1 · … »).
 - **1.47.0** : **narration préenregistrée** : chaque phrase dite par la voix (présentation des étapes, diapositives, pièces, démonstrations, visite guidée, règles d'or) est un MP3 généré avec une voix neuronale gratuite du Québec (Microsoft fr-CA Sylvie, vitesse 1,1), mono 48 kbit/s ; GitHub Actions refait automatiquement les enregistrements quand le contenu change ; la voix de l'ordinateur ne sert plus que de secours ; voix Piper retirée.
 - **1.46.0** : **mode enseignant** (par défaut : toutes les étapes ouvertes) et **mode étudiant** (progression étape par étape : une étape s'ouvre quand la précédente est terminée ; critères affichés dans chaque en-tête ; étapes verrouillées 🔒 dans le menu ; progression remise à zéro dans Outils) ; deux réglages de narration séparés : diapositives et pages (désactivée par défaut, activée en mode étudiant) et démonstrations ; Outils : mode et narration en tête de page.
 - **1.45.2** : navigation simplifiée : boutons « Étape suivante » retirés (en-têtes, Le chariot, fin de quiz) ; on change d'étape par le menu de gauche seulement ; la fin d'un quiz ramène à son étape.

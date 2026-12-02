@@ -71,7 +71,7 @@ export const DEMOS = [
         replayCam: { mode: 'fixed', pos: [-12.5, 3.2, -5.5], look: [-17.5, 1.0, -12.5] },
         segments: [
           { d: 4, intro: true, in: {}, cap: 'Situation : le cariste n\'a PAS attaché sa ceinture et circule avec une charge de 800 kg levée à 2 m.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
-          { d: 2.8, in: { throttle: 1 }, cap: 'Charge levée à 2 m, vitesse ≈ 11 km/h, ceinture NON attachée…' },
+          { d: 2.8, in: { throttle: 1 }, cap: 'Il accélère jusqu\'à ≈ 11 km/h, charge toujours haute…' },
           { d: 3.0, slow: 0.3, in: { throttle: 0.6, steer: 1 }, cap: 'Virage serré sans ralentir : le centre de gravité sort du triangle de stabilité.',
             every(ctx) {
               if (ctx.fl.tipping && !ctx.state.ejected) {
@@ -92,7 +92,7 @@ export const DEMOS = [
         },
         cam: { mode: 'follow', offset: [-4.5, 4, -6] },
         segments: [
-          { d: 3, intro: true, in: {}, cap: 'Même situation, bonnes pratiques : ceinture attachée, charge basse (≈ 15 cm) inclinée vers l\'arrière.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
+          { d: 3, intro: true, in: {}, cap: 'Même trajet, même charge.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
           { d: 2.8, in: { speed: 1.6 }, cap: 'Ceinture attachée, charge basse (≈ 15 cm) inclinée vers l\'arrière.', cam: { mode: 'follow', offset: [-4.5, 4, -6] } },
           { d: 1.2, in: { speed: 0.6 }, cap: 'On ralentit AVANT le virage…' },
           { d: 4.5, in: { speed: 0.7, steer: 1 }, cap: '… puis on tourne lentement : le chariot reste stable.' },
@@ -213,7 +213,7 @@ export const DEMOS = [
         },
         cam: { mode: 'fixed', pos: [-15, 4, -7.5], look: [-19.5, 1.2, -14.5] },
         segments: [
-          { d: 3, intro: true, in: {}, cap: 'Même charge, bonnes pratiques : charge basse (≈ 15 cm) et mât incliné vers l\'arrière.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
+          { d: 3, intro: true, in: {}, cap: 'Même charge, même trajet.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
           { d: 3.0, in: { speed: 2.0 }, cam: { mode: 'fixed', pos: [-15, 4, -7.5], look: [-19.5, 1.2, -14.5] }, cap: 'Charge basse, mât incliné vers l\'arrière : centre de gravité bas.' },
           { d: 3.0, in: { brake: 0.5 }, cap: 'Freinage progressif et anticipé : la charge reste en place.' },
         ],
@@ -243,7 +243,7 @@ export const DEMOS = [
         replayCam: { mode: 'fixed', pos: [-12.5, 2.2, -18], look: [-13, 1, -12] },
         segments: [
           { d: 4, intro: true, in: {}, cap: 'Situation : palette de 2900 kg sur les fourches ; capacité du chariot : 2000 kg.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
-          { d: 2.0, in: {}, cap: 'Palette de 2900 kg ; capacité du chariot : 2000 kg.' },
+          { d: 2.0, in: {}, cap: 'Il s\'approche du palettier sans vérifier la plaque de capacité.' },
           { d: 4.0, in: { lift: 1 }, cap: 'Le cariste lève quand même : le moment de la charge dépasse celui du contrepoids…', slowIf: (ctx) => ctx.fl.pitch > 0.01 },
           { d: 3.0, slow: 0.35, in: {}, cap: 'Les roues arrière décollent et le chariot bascule vers l\'avant ; la charge glisse des fourches et le chariot retombe lourdement : perte de contrôle totale.' },
         ],
@@ -257,7 +257,7 @@ export const DEMOS = [
         },
         cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] },
         segments: [
-          { d: 3, intro: true, in: {}, cap: 'Bonne pratique : on choisit une charge dans la capacité du chariot.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
+          { d: 3, intro: true, in: {}, cap: 'Même tâche : cette fois, on choisit une charge dans la capacité du chariot.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
           { d: 2.0, in: {}, cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] }, cap: 'On vérifie la masse de la charge et la plaque de capacité : 900 kg ≤ 2000 kg.' },
           { d: 3.5, in: { lift: 0.6 }, cap: 'Levée progressive, chariot immobile : aucun problème de stabilité.' },
         ],

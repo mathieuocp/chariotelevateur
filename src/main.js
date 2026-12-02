@@ -19,7 +19,7 @@ import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator } from './narrator.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
-import { STEPS, WELCOME_VOICE, stepOf, slideVoice, TOUR, TOUR_PARTS, partVoice, lessonVoice, DEMO_VOICE, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
+import { STEPS, WELCOME_VOICE, stepOf, slideVoice, TOUR, TOUR_PARTS, partVoice, lessonVoice, DEMO_VOICE, demoOpenVoice, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
 // la clé et les leviers (cliquables à la souris)
@@ -909,10 +909,10 @@ class App {
     const banner = $('#demo-phase');
     banner.className = ph.kind + (replay ? ' replay' : '');
     // le titre de la démonstration reste affiché au-dessus de la phase : on sait toujours ce qu'on regarde
-    banner.innerHTML = `<span class="dp-title">${this.demo.icon} ${esc(this.demo.title)}</span>`
+    banner.innerHTML = `<span class="dp-title">Démonstration ${DEMOS.indexOf(this.demo) + 1} · ${esc(this.demo.title)}</span>`
       + (replay ? '🔁 Reprise au ralenti <small>mauvaise pratique</small>' : ph.kind === 'bad' ? '✖ Mauvaise pratique' : '✔ Bonne pratique');
     banner.classList.remove('hidden');
-    this.demoSay(replay ? DEMO_VOICE.replay : ph.kind === 'bad' ? DEMO_VOICE.bad : DEMO_VOICE.good, true);
+    if (replay) this.narrator.stop();
     this.enterSeg();
     this.updateCamera(0.016, false); // caméra en place AVANT tout mouvement
   }
@@ -934,7 +934,11 @@ class App {
     }
     if (cam !== this.demoCam) { this.demoCam = cam; this.camSnap = true; this.orbitBase = undefined; }
     $('#demo-text').textContent = seg.cap || '';
-    if (seg.cap) this.demoSay(seg.cap);
+    if (seg.cap && !this.demoReplay) {
+      // tout début du film : numéro et titre de la démonstration, « Voici une mauvaise pratique », puis la situation
+      const opening = this.demoPhase === this.demo.phases[0] && this.segIdx === 0 && seg.intro;
+      this.demoSay(opening ? demoOpenVoice(this.demo, DEMOS.indexOf(this.demo)) : seg.cap);
+    }
     if (seg.at) seg.at(this.demoCtx);
   }
 
@@ -974,7 +978,7 @@ class App {
       this.segT += dt;
       if (!this.demoWaitText) {
         const next = this.demoRuns[this.runIdx + 1];
-        this.demoWaitText = !next ? DEMO_VOICE.end : next.replay ? DEMO_VOICE.toReplay : DEMO_VOICE.toGood;
+        this.demoWaitText = !next ? lessonVoice(this.demo) : next.replay ? DEMO_VOICE.toReplay : DEMO_VOICE.toGood;
         $('#demo-text').textContent = this.demoWaitText;
         this.demoSay(this.demoWaitText);
       }
@@ -1774,7 +1778,6 @@ class App {
       label(`Étape 3 / ${STEPS.length} · Film`);
       await playFilm(DEMOS[1], false);
       if (!tour.stop && this.mode === 'demo') { this.tourDriving = true; this.endDemo(); this.tourDriving = false; }
-      if (!tour.stop && this.mode === 'demo-end') await say(lessonVoice(DEMOS[1]), 3000);
       go('demo');
       await say(TOUR.afterFilm, 4000);
     }
@@ -1981,7 +1984,7 @@ class App {
     // cartes illustrées : une image tirée du simulateur, un titre, une phrase (lisible de loin)
     $('#demo-list').innerHTML = DEMOS.map((d, i) => `<button class="card vcard" data-demo="${i}" title="${esc(d.summary)}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i></span>
-      <h3>${esc(d.title)}</h3></button>`).join('');
+      <h3>${i + 1}. ${esc(d.title)}</h3></button>`).join('');
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => this.startDemo(DEMOS[+b.dataset.demo])));
     this.buildStabilityCalc();
     this.buildTheoryDeck();
