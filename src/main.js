@@ -1881,7 +1881,26 @@ class App {
     }
   }
 
+  // Commande de la narration : visible tant qu'une phrase est dite ou en pause (hors démonstrations,
+  // qui ont leur propre lecture / pause dans la ligne du temps)
+  syncNarrCtl() {
+    const el = $('#narr-ctl');
+    if (!el) return;
+    const n = this.narrator, on = !!n.current && this.mode !== 'demo' && this.mode !== 'demo-end';
+    el.classList.toggle('hidden', !on);
+    el.classList.toggle('paused', !!n.paused);
+    const b = $('#nc-toggle');
+    b.title = n.paused ? 'Reprendre la voix' : 'Mettre la voix en pause';
+    b.setAttribute('aria-label', n.paused ? 'Reprendre' : 'Pause');
+    $('#narr-ctl .nc-label').textContent = n.paused ? 'Narration en pause' : 'Narration';
+    document.body.classList.toggle('narr-explore', this.mode === 'explore');
+  }
+
   bindUI() {
+    // narration : commande flottante pause / reprise / arrêt
+    this.narrator.onchange = () => this.syncNarrCtl();
+    $('#nc-toggle').addEventListener('click', () => { if (this.narrator.paused) this.narrator.resume(); else this.narrator.pause(); });
+    $('#nc-stop').addEventListener('click', () => this.narrator.stop());
     $$('.tabs button').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.tab)));
     $$('[data-goto]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.goto)));
     document.body.addEventListener('click', (e) => {

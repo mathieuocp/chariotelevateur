@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.54.4">
+<link rel="stylesheet" href="app/style.css?v=1.55.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -439,9 +439,17 @@
   <div id="xp-help">Cliquer sur une pièce · glisser = tourner · molette = zoom · ← → = précédente / suivante · <span class="app-version"></span></div>
 </div>
 
+<!-- narration en cours : pause / reprise / arrêt, à tout moment (l'enseignant peut compléter de vive voix) -->
+<div id="narr-ctl" class="hidden" role="group" aria-label="Narration en cours">
+  <span class="nc-wave" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span class="nc-label">Narration</span>
+  <button id="nc-toggle" type="button" title="Mettre la voix en pause" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button>
+  <button id="nc-stop" type="button" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button>
+</div>
+
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/simulateur.js?v=1.54.4"></script>
+<script src="app/simulateur.js?v=1.55.0"></script>
 </body>
 </html>

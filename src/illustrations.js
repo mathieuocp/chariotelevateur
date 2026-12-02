@@ -81,7 +81,9 @@ export const THEORY_ILLUS = {
     <circle cx="120" cy="126.5" r="4.5" fill="${GN}" stroke="${DK}" stroke-width="1.5"/>
     <text x="120" y="152" fill="${LT}" font-size="8" text-anchor="middle">pivot de l'essieu arrière (1 seul appui)</text>
     <g class="th-cg"><circle cx="0" cy="0" r="7" fill="${Y}" stroke="${DK}" stroke-width="2"/><path d="M-7 0 H7 M0 -7 V7" stroke="${DK}" stroke-width="2"/></g>
-    <text x="184" y="90" fill="${Y}" font-size="8">centre de</text><text x="184" y="100" fill="${Y}" font-size="8">gravité</text>`, 'Triangle de stabilité et centre de gravité'),
+    <text x="184" y="90" fill="${Y}" font-size="8">centre de</text><text x="184" y="100" fill="${Y}" font-size="8">gravité</text>
+    <g class="th-soft"><text x="184" y="118" fill="${GN}" font-size="8" font-weight="700">Conduite</text><text x="184" y="128" fill="${GN}" font-size="8" font-weight="700">douce en S :</text><text x="184" y="138" fill="${GN}" font-size="8" font-weight="700">stable</text></g>
+    <g class="th-hard"><text x="184" y="118" fill="${RD}" font-size="8" font-weight="700">Virage</text><text x="184" y="128" fill="${RD}" font-size="8" font-weight="700">brusque :</text><text x="184" y="138" fill="${RD}" font-size="8" font-weight="700">il bascule</text></g>`, 'Triangle de stabilité et centre de gravité : petits mouvements en S, puis virage brusque'),
 
   'Centre de gravité et renversement': svg(`
     <line x1="0" y1="140" x2="240" y2="140" stroke="${GR}" stroke-width="2"/>

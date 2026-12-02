@@ -491,16 +491,21 @@ body.with-nav #hud { left: calc(var(--nav-w) * var(--ui-scale)); }
 @keyframes th-draw { 0%, 15% { stroke-dashoffset: 40; } 55%, 100% { stroke-dashoffset: 0; } }
 .th-svg .th-buckle { animation: th-buckle 3s ease-in-out infinite; }
 @keyframes th-buckle { 0%, 20% { transform: translateX(-12px); } 50%, 100% { transform: translateX(0); } }
-.th-svg .th-cg { animation: th-cg 6s ease-in-out infinite; }
+.th-svg .th-cg { animation: th-cg 12s ease-in-out infinite; }
 /* roues : les pneus avant roulent, la roue arrière braque en même temps que le centre de gravité se déplace */.th-svg .th-tread { animation: th-tread .5s linear infinite; }
 @keyframes th-tread { to { stroke-dashoffset: -5; } }
-.th-svg .th-steer { transform-box: fill-box; transform-origin: 50% 50%; animation: th-steer 6s ease-in-out infinite; }
-@keyframes th-steer { 0%, 16%, 100% { transform: rotate(0); } 30%, 70% { transform: rotate(28deg); } 84% { transform: rotate(0); } }
-.th-svg .th-turn { animation: th-turn 6s ease-in-out infinite; }
-@keyframes th-turn { 0%, 26% { opacity: 0; } 34%, 70% { opacity: 1; } 80%, 100% { opacity: 0; } }
-.th-svg .th-cg circle { animation: th-cgc 6s ease-in-out infinite; }
-@keyframes th-cg { 0%, 38%, 100% { transform: translate(120px, 72px); } 58%, 80% { transform: translate(152px, 98px); } 96% { transform: translate(120px, 72px); } }
-@keyframes th-cgc { 0%, 52% { fill: #f5b800; } 60%, 82% { fill: #e74c3c; } 90%, 100% { fill: #f5b800; } }
+.th-svg .th-steer { transform-box: fill-box; transform-origin: 50% 50%; animation: th-steer 12s ease-in-out infinite; }
+/* 0-45 % : petits coups de volant en S (le centre de gravité bouge un peu, reste dans le triangle) ; 50-85 % : virage brusque */
+@keyframes th-steer { 0%, 100% { transform: rotate(0); } 8% { transform: rotate(-10deg); } 17% { transform: rotate(10deg); } 26% { transform: rotate(-10deg); } 35% { transform: rotate(10deg); } 42%, 50% { transform: rotate(0); } 58%, 80% { transform: rotate(28deg); } 90% { transform: rotate(0); } }
+.th-svg .th-turn { animation: th-turn 12s ease-in-out infinite; }
+@keyframes th-turn { 0%, 52% { opacity: 0; } 58%, 82% { opacity: 1; } 88%, 100% { opacity: 0; } }
+.th-svg .th-cg circle { animation: th-cgc 12s ease-in-out infinite; }
+@keyframes th-cg { 0%, 100% { transform: translate(120px, 72px); } 9% { transform: translate(113px, 74px); } 18% { transform: translate(127px, 74px); } 27% { transform: translate(113px, 74px); } 36% { transform: translate(127px, 74px); } 43%, 52% { transform: translate(120px, 72px); } 68%, 82% { transform: translate(152px, 98px); } 94% { transform: translate(120px, 72px); } }
+@keyframes th-cgc { 0%, 60% { fill: #f5b800; } 66%, 84% { fill: #e74c3c; } 92%, 100% { fill: #f5b800; } }
+.th-svg .th-soft { animation: th-soft 12s ease-in-out infinite; }
+.th-svg .th-hard { opacity: 0; animation: th-hard 12s ease-in-out infinite; }
+@keyframes th-soft { 0%, 44% { opacity: 1; } 50%, 96% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes th-hard { 0%, 54% { opacity: 0; } 62%, 86% { opacity: 1; } 92%, 100% { opacity: 0; } }
 .th-svg .th-lift { animation: th-lift 6s ease-in-out infinite; }
 .th-svg .th-cgup { animation: th-cgup 6s ease-in-out infinite; }
 /* la charge monte et s'avance un peu (mât incliné vers l'avant, comme pour déposer sur une étagère) ;
@@ -1480,3 +1485,23 @@ body.theme-cahier #demo-list .demo-quiz-card { border-top-color: var(--safety); 
 .sec-head .sec-reset:hover, body.theme-cahier .sec-head .sec-reset:hover { border-color: var(--accent); background: var(--sel-bg); }
 .sec-head .sec-reset svg { width: 17px; height: 17px; }
 body.theme-cahier .sec-head .sec-reset { background: #fff; color: #16191c; }
+
+/* ---------------- Narration en cours : pause / reprise / arrêt ---------------- */
+#narr-ctl { position: fixed; z-index: 60; bottom: 18px; left: calc(var(--nav-w) * var(--ui-scale) + (100% - var(--nav-w) * var(--ui-scale)) / 2); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border-radius: 999px; background: rgba(16, 22, 30, .9); color: #fff; box-shadow: 0 8px 26px rgba(0, 0, 0, .3); backdrop-filter: blur(10px); zoom: var(--ui-scale); animation: nc-in .25s ease-out; }
+#narr-ctl.hidden { display: none; }
+body.narr-explore #narr-ctl { bottom: 70px; left: calc(var(--nav-w) * var(--ui-scale) + (100% - var(--nav-w) * var(--ui-scale) - 392px * var(--ui-scale)) / 2); }
+#narr-ctl .nc-label { font-size: 14px; font-weight: 600; white-space: nowrap; }
+#narr-ctl button { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border-radius: 50%; line-height: 0; border: 0; background: rgba(255, 255, 255, .12); color: #fff; }
+#narr-ctl button:hover { background: rgba(255, 255, 255, .22); }
+#narr-ctl #nc-toggle { background: #f5b800; color: #14171a; }
+#narr-ctl button svg { width: 16px; height: 16px; }
+#narr-ctl .i-play { display: none; }
+#narr-ctl.paused .i-play { display: block; }
+#narr-ctl.paused .i-pause { display: none; }
+#narr-ctl .nc-wave { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+#narr-ctl .nc-wave i { width: 3px; border-radius: 2px; background: #38bdf8; animation: nc-bar .9s ease-in-out infinite; }
+#narr-ctl .nc-wave i:nth-child(2) { animation-delay: .15s; } #narr-ctl .nc-wave i:nth-child(3) { animation-delay: .3s; }
+#narr-ctl.paused .nc-wave i { animation: none; height: 4px; background: #9aa7b4; }
+@keyframes nc-bar { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+@keyframes nc-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+@media (max-width: 800px) { #narr-ctl { left: 50%; } }

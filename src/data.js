@@ -15,7 +15,7 @@ export const CHECKLIST = [
     ok: 'Chaînes lubrifiées, tension égale des deux côtés, maillons non étirés ni tordus.',
     bad: 'Une chaîne est nettement plus lâche que l\'autre et un maillon est tordu.' },
   { id: 'pneus', cat: 'Tour visuel', label: 'Roues et pneus',
-    ok: 'Pneus en bon état, écrous de roue en place, aucun corps étranger.',
+    ok: 'Pneus sans usure excessive ni coupure, écrous de roue en place, aucun corps étranger.',
     bad: 'Entaille profonde et morceau de caoutchouc manquant sur le pneu arrière droit.' },
   { id: 'protege', cat: 'Tour visuel', label: 'Protège-conducteur, dosseret et siège',
     ok: 'Toit protecteur et dosseret d\'appui de charge intacts ; siège bien fixé.',
@@ -144,7 +144,7 @@ export const THEORY = [
       'Un sol inégal, un trou ou une pente déplace le centre de gravité vers le bord du triangle : ralentissez.',
       'Le chariot tourne par les roues arrière et l\'arrière balaie large : avant de tourner, assurez-vous qu\'aucun piéton ne se trouve à côté.',
     ],
-    img: 'Vue de dessus, cette image montre pourquoi un virage trop rapide renverse le chariot : dans le virage, le centre de gravité (en jaune) glisse vers l\'extérieur du triangle de stabilité ; s\'il en sort, le chariot bascule.' },
+    img: 'Vue de dessus : avec une conduite douce en S, le centre de gravité (en jaune) bouge un peu mais reste dans le triangle de stabilité. Dans un virage brusque, il glisse vers l\'extérieur ; s\'il sort du triangle, le chariot bascule.' },
   { t: 'Centre de gravité et renversement', w: 'Équilibre',
     d: 'Plus votre charge est haute, lourde ou avancée sur les fourches, plus le chariot se renverse facilement.',
     p: [
@@ -159,7 +159,7 @@ export const THEORY = [
     d: 'Si la remorque n\'est pas retenue, elle peut s\'éloigner du quai pendant que vous êtes dedans, et votre chariot tombe dans le vide.',
     p: [
       'Avant d\'entrer dans une remorque, assurez-vous qu\'elle est retenue ou calée, et que le voyant du quai est vert.',
-      'Vérifiez que le niveleur est bien appuyé sur le plancher de la remorque, et que ce plancher est en bon état.',
+      'Vérifiez que le niveleur est bien appuyé sur le plancher de la remorque, et que ce plancher n\'est pas endommagé.',
       'Pour éviter que la remorque ne bouge, roulez lentement à l\'intérieur et évitez les freinages brusques.',
       'Gardez vos distances avec le bord d\'un quai sans remorque : une chute de cette hauteur est souvent mortelle.',
     ],
