@@ -1693,12 +1693,13 @@ class App {
     for (const st of STEPS) {
       const head = document.querySelector(`#tab-${st.tab} .sec-head`);
       if (!head) continue;
-      const extra = st.tab === 'theory' ? ' <button class="sec-reset" id="sec-reset" title="Décocher toutes les vignettes">↺ tout décocher</button>' : '';
+      // Sécurité : vrai bouton « Tout décocher », à droite de l'en-tête (pour recommencer avec un nouveau groupe)
+      const extra = st.tab === 'theory' ? `<div class="sec-tools"><button class="sec-reset" id="sec-reset" title="Remettre toutes les vignettes à « non consultée » (nouveau groupe)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
       head.classList.toggle('teal', !!st.n && st.n % 2 === 0);
       // la conduite est à part : c'est la pratique, après les étapes de théorie
       const num = st.practice ? '' : `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span>`;
       const kicker = st.practice ? 'Pratique au simulateur' : `Étape ${st.n} sur ${THEORY_STEPS}`;
-      head.innerHTML = `${ico(st.icon)}${num}<div><span class="kicker">${kicker}</span><h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}${extra}</p><p class="req" data-req="${st.tab}" hidden></p></div>`;
+      head.innerHTML = `${ico(st.icon)}${num}<div><span class="kicker">${kicker}</span><h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}</p><p class="req" data-req="${st.tab}" hidden></p></div>${extra}`;
       const rs = head.querySelector('#sec-reset');
       if (rs) rs.addEventListener('click', () => this.resetTheory());
     }
