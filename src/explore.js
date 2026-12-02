@@ -55,6 +55,21 @@ function stepFade(o, target, dt) {
   return false;
 }
 
+// Cycle de levée pour les animations : monte jusqu'en haut, pause, redescend par paliers (pause à chaque
+// palier), pause au sol, puis recommence. dir : +1 en montée, -1 en descente, 0 à l'arrêt (position du levier).
+const LIFT_KEYS = [[0, 0], [3.2, 1], [5.2, 1], [6.4, 0.66], [7.4, 0.66], [8.6, 0.33], [9.6, 0.33], [10.8, 0], [12.4, 0]];
+function liftCycle(t, top) {
+  const T = LIFT_KEYS[LIFT_KEYS.length - 1][0], u = t % T;
+  for (let k = 1; k < LIFT_KEYS.length; k++) {
+    const [t0, a] = LIFT_KEYS[k - 1], [t1, b] = LIFT_KEYS[k];
+    if (u <= t1) {
+      const x = (u - t0) / (t1 - t0), e = x * x * (3 - 2 * x);
+      return { y: top * (a + (b - a) * e), dir: Math.sign(b - a) };
+    }
+  }
+  return { y: 0, dir: 0 };
+}
+
 export class Explorer {
   constructor(app) {
     this.app = app;
@@ -72,18 +87,70 @@ export class Explorer {
     this.ray.params.Line.threshold = 0.01;
   }
 
+  // Liste des pièces : mode d'emploi en 3 étapes, filtre « ★ Essentielles / Toutes » (on commence par
+  // les essentielles), une section par catégorie avec son compte, une coche sur chaque pièce vue.
   buildList() {
-    let html = `<p class="xp-intro">Choisissez une pièce dans la liste ou cliquez dessus sur le chariot.</p>`;
+    const nKey = PARTS.filter((p) => p.key).length;
+    this.filter = this.filter || (this.app.store && this.app.store.get('partsFilter', 'key')) || 'key';
+    let html = `<div class="xp-guide">
+      <p class="xp-goal"></p>
+      <ol class="xp-steps"><li>Commencez par les pièces <span class="star">★</span> <b>essentielles</b>.</li><li>Choisissez une pièce : elle <b>s'allume</b> sur le chariot.</li><li>Lisez <b>à quoi elle sert</b> et sa <b>règle de sécurité</b>.</li></ol>
+      <span class="req" data-req="discover" hidden></span></div>
+      <div class="xp-filter" role="group" aria-label="Pièces affichées"><button data-filter="key"><span class="star">★</span> Essentielles <small>${nKey}</small></button><button data-filter="all">Toutes <small>${PARTS.length}</small></button></div>`;
     for (const cat of PART_CATS) {
-      html += `<div class="xp-cat">${esc(cat)}</div>`;
+      const items = PARTS.map((p, i) => [p, i]).filter(([p]) => p.cat === cat);
+      html += `<section class="xp-sec${items.some(([p]) => p.key) ? ' has-key' : ''}" data-cat="${esc(cat)}"><div class="xp-cat"><span>${esc(cat)}</span><span class="xp-cat-n"></span></div>`;
       // ★ : pièce essentielle (à connaître absolument ; le quiz des pièces porte sur elles)
-      PARTS.forEach((p, i) => { if (p.cat === cat) html += `<button class="xp-item${p.key ? ' key' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}">${p.key ? '<span class="star" title="Pièce essentielle">★</span> ' : ''}${esc(p.name)}</button>`; });
+      for (const [p, i] of items) html += `<button class="xp-item${p.key ? ' key' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}"><span class="xp-star">${p.key ? '<span class="star" title="Pièce essentielle">★</span>' : ''}</span><span class="xp-nm">${esc(p.name)}</span><span class="xp-ck" aria-label="vue">✔</span></button>`;
+      html += '</section>';
     }
     $('#xp-list').innerHTML = html;
     $('#xp-list').addEventListener('click', (e) => {
+      const f = e.target.closest('[data-filter]');
+      if (f) { this.setFilter(f.dataset.filter); return; }
       const b = e.target.closest('[data-part]');
       if (b) { this.select(+b.dataset.part); this.say(); }
     });
+    this.setFilter(this.filter, true);
+  }
+
+  setFilter(f, silent = false) {
+    this.filter = f;
+    if (!silent && this.app.store) this.app.store.set('partsFilter', f);
+    $('#xp-list').classList.toggle('only-key', f === 'key');
+    document.querySelectorAll('.xp-filter [data-filter]').forEach((b) => { const on = b.dataset.filter === f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    // pièce affichée masquée par le filtre : on passe à la première pièce visible
+    if (!silent && this.order().indexOf(this.idx) < 0) this.select(this.order()[0]);
+    this.syncProgress();
+  }
+
+  // ordre de parcours (Précédente / Suivante) : celui de la liste, selon le filtre
+  order() {
+    const out = [];
+    for (const cat of PART_CATS) PARTS.forEach((p, i) => { if (p.cat === cat && (this.filter !== 'key' || p.key)) out.push(i); });
+    return out;
+  }
+
+  step(d) {
+    const o = this.order(), k = o.indexOf(this.idx);
+    this.select(o[((k < 0 ? 0 : k + d) % o.length + o.length) % o.length]);
+    this.say();
+  }
+
+  syncProgress() {
+    const key = PARTS.filter((p) => p.key), seenKey = key.filter((p) => this.seen.has(p.id)).length;
+    const t = $('#xp-prog-txt'), bar = $('#xp-bar');
+    if (t) t.innerHTML = `<span class="star">★</span> <b>${seenKey} / ${key.length}</b> essentielles vues · ${this.seen.size} / ${PARTS.length} en tout`;
+    if (bar) bar.style.width = `${(seenKey / key.length) * 100}%`;
+    document.querySelectorAll('.xp-sec').forEach((sec) => {
+      const items = PARTS.filter((p) => p.cat === sec.dataset.cat && (this.filter !== 'key' || p.key));
+      const n = items.filter((p) => this.seen.has(p.id)).length;
+      const el = sec.querySelector('.xp-cat-n');
+      if (el) { el.textContent = `${n} / ${items.length}`; el.classList.toggle('done', n === items.length && n > 0); }
+    });
+    const o = this.order(), k = o.indexOf(this.idx);
+    const c = $('#xp-count');
+    if (c) c.textContent = k >= 0 ? `${k + 1} / ${o.length}` : `– / ${o.length}`;
   }
 
   start(partId, quiz = false) {
@@ -121,7 +188,9 @@ export class Explorer {
     }
     this.stage.position.set(POSE.x, 0.001, POSE.z);
     this.stage.visible = true;
-    const i = Math.max(0, PARTS.findIndex((p) => p.id === partId));
+    let i = Math.max(0, PARTS.findIndex((p) => p.id === partId));
+    // filtre « essentielles » : on commence par la première pièce essentielle
+    if (!quiz && this.filter === 'key' && !PARTS[i].key) i = this.order()[0];
     this.snap = true;
     this.select(i);
   }
@@ -282,7 +351,6 @@ export class Explorer {
     this.app.orbit.yaw = fl.h + p.view[0] * deg;
     this.app.orbit.pitch = p.view[1] * deg;
     this.app.orbit.dist = p.view[2];
-    $('#xp-count').textContent = `${this.idx + 1} / ${n}`;
     $('#xp-label').textContent = p.name;
     // fiche de la pièce : sous son nom, dans la liste (à quoi elle sert + sécurité, même taille de texte)
     document.querySelectorAll('.xp-detail').forEach((d) => d.remove());
@@ -292,11 +360,12 @@ export class Explorer {
     if (act) {
       const d = document.createElement('div');
       d.className = 'xp-detail';
-      d.innerHTML = `<p>${esc(p.desc)}</p><p class="xp-safe"><b>⚠ Sécurité :</b> ${esc(p.safety)}</p>`
+      d.innerHTML = `<h4>À quoi ça sert</h4><p>${esc(p.desc)}</p><div class="xp-safe"><h4>⚠ Sécurité</h4><p>${esc(p.safety)}</p></div>`
         + (p.anim ? `<button data-act="xp-anim" id="xp-anim">⏸ Arrêter l'animation</button>` : '');
       act.after(d);
       requestAnimationFrame(() => { act.scrollIntoView({ block: 'nearest' }); d.scrollIntoView({ block: 'nearest' }); });
     }
+    this.syncProgress();
   }
 
   // Pièce consultée : cochée dans la liste ; quand toutes les pièces ont été vues, le quiz est proposé
@@ -306,13 +375,15 @@ export class Explorer {
     if (this.app.store) this.app.store.set('partsSeen', [...this.seen]);
     const b = document.querySelector(`.xp-item[data-part="${PARTS.indexOf(p)}"]`);
     if (b) b.classList.add('seen');
-    if (this.seen.size >= PARTS.length) setTimeout(() => { if (this.app.mode === 'explore' && !this.quiz) this.app.inviteQuiz(document.querySelector('#explore'), 'xq-start', 'discover'); }, 1200);
+    this.syncProgress();
+    if (p.key && PARTS.every((x) => !x.key || this.seen.has(x.id))) setTimeout(() => { if (this.app.mode === 'explore' && !this.quiz) this.app.inviteQuiz(document.querySelector('#explore'), 'xq-start', 'discover'); }, 1200);
   }
 
   resetSeen() {
     this.seen.clear();
     if (this.app.store) this.app.store.set('partsSeen', []);
     document.querySelectorAll('.xp-item.seen').forEach((b) => b.classList.remove('seen'));
+    this.syncProgress();
   }
 
   // Narration de la pièce choisie (nom, rôle, règle de sécurité), si la narration est active
@@ -423,7 +494,7 @@ export class Explorer {
     }
     const wave = 0.5 - 0.5 * Math.cos(t * 2);
     switch (p.anim) {
-      case 'lift': fl.forkY = 1.25 * (1 - Math.cos(t * 0.8)); break;
+      case 'lift': fl.forkY = liftCycle(t, 2.5).y; break;
       case 'tilt': fl.forkY = 0.3; fl.tilt = Math.sin(t * 1.1) > 0 ? Math.sin(t * 1.1) * SPEC.tiltMax : Math.sin(t * 1.1) * -SPEC.tiltMin; break;
       case 'steer': fl.steer = Math.sin(t * 1.0) * SPEC.maxSteer; break;
       case 'horn': fl.horn = (t % 1.8) < 0.5; break;
@@ -434,7 +505,7 @@ export class Explorer {
       case 'pedal-inch': fl.pedals['pedale-approche'].rotation.x = 0.3 * wave; break;
       case 'dir': fl.dirLever.rotation.y = [-0.35, 0, 0.35, 0][Math.floor(t / 1.2) % 4]; break;
       case 'park': fl.parkLever.rotation.x = (t % 3) < 1.5 ? -0.5 : 0.3; break;
-      case 'lever-lift': fl.levers[0].rotation.x = LEVER_REST - LEVER_TRAVEL * Math.sin(t * 0.8); fl.forkY = 1.0 * (1 - Math.cos(t * 0.8)); break;
+      case 'lever-lift': { const c = liftCycle(t, 2.0); fl.forkY = c.y; fl.levers[0].rotation.x = LEVER_REST - LEVER_TRAVEL * c.dir; break; }
       case 'lever-tilt': fl.forkY = 0.3; fl.levers[1].rotation.x = LEVER_REST - LEVER_TRAVEL * Math.cos(t * 1.1); fl.tilt = Math.sin(t * 1.1) * 6 * deg; break;
       case 'lever-aux': fl.levers[2].rotation.x = LEVER_REST - 0.3 * Math.sin(t * 1.5); break;
       case 'beacon': fl.engineOn = true; break;

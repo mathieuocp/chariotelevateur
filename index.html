@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.51.0">
+<link rel="stylesheet" href="app/style.css?v=1.52.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -218,7 +218,7 @@
         <div>
           <p class="home-kicker">Formation</p>
           <h2 class="tab-title home-title">Conduite sécuritaire du chariot élévateur</h2>
-          <p class="lead">Bienvenue&nbsp;! En cinq étapes, apprenez à conduire un chariot élévateur de façon <b>sécuritaire</b>, pour vous et pour les personnes autour de vous. Le simulateur permet de <b>voir les accidents sans danger</b>, puis de <b>pratiquer la conduite</b> avant le vrai chariot.</p>
+          <p class="lead">Bienvenue dans cette formation. Étape par étape, vous verrez les <b>règles de sécurité et la loi</b>, les <b>pièces du chariot</b> et des <b>accidents rejoués</b>, puis vous <b>pratiquerez la conduite</b> dans le simulateur. Objectif : vous préparer à conduire un vrai chariot, avec votre instructeur.</p>
           <div class="home-actions">
             <button class="primary big" data-goto="theory">Commencer l'étape 1</button>
           </div>
@@ -423,13 +423,16 @@
     </div>
     <!-- une seule colonne : la fiche de la pièce s'ouvre directement sous son nom, dans la liste -->
     <div id="xp-side" class="panel">
-      <div class="ptitle"><span>2. Le chariot · les pièces</span></div>
-      <div class="xp-nav">
-        <button data-act="xp-prev">◀ Précédente</button>
-        <span id="xp-count"></span>
-        <button data-act="xp-next" class="primary">Suivante ▶</button>
+      <div class="xp-head">
+        <h3>Les pièces du chariot</h3>
+        <div class="xp-prog"><span id="xp-prog-txt"></span><div class="xp-bar-t"><i id="xp-bar"></i></div></div>
       </div>
       <div id="xp-list"></div>
+      <div class="xp-nav">
+        <button data-act="xp-prev" aria-label="Pièce précédente">◀ Précédente</button>
+        <span id="xp-count"></span>
+        <button data-act="xp-next" class="primary" aria-label="Pièce suivante">Suivante ▶</button>
+      </div>
     </div>
   </div>
   <div id="xp-label"></div>
@@ -439,6 +442,6 @@
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/simulateur.js?v=1.51.0"></script>
+<script src="app/simulateur.js?v=1.52.0"></script>
 </body>
 </html>

@@ -170,8 +170,8 @@ class App {
     window.addEventListener('keydown', (e) => {
       if (this.mode === 'demo' && e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); this.endPrediction(); this.setDemoPaused(!this.demoPaused); return; }
       if (this.mode !== 'explore') return;
-      if (e.code === 'ArrowRight' || e.code === 'KeyD') this.explorer.select(this.explorer.idx + 1);
-      if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.explorer.select(this.explorer.idx - 1);
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') this.explorer.step(1);
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.explorer.step(-1);
       if (e.code === 'Escape') this.explorer.exit();
       if (e.code === 'Space') { e.preventDefault(); this.explorer.toggleAnim(); }
     });
@@ -1700,8 +1700,8 @@ class App {
       const rs = head.querySelector('#sec-reset');
       if (rs) rs.addEventListener('click', () => this.resetTheory());
     }
-    const xpIntro = document.querySelector('#xp-list .xp-intro');
-    if (xpIntro) xpIntro.innerHTML = `${stepOf('discover').lead} <span class="star">★</span> = pièce essentielle.<span class="req" data-req="discover" hidden></span>`;
+    const xpGoal = document.querySelector('#xp-list .xp-goal');
+    if (xpGoal) xpGoal.innerHTML = esc(stepOf('discover').lead).replace(/^Objectif :/, '<b>Objectif :</b>');
     this.buildSynth();
     this.syncSteps();
     this.syncVoiceBtn();
@@ -1895,8 +1895,8 @@ class App {
         case 'engine-sound': this.setEngineVol(this.settings.engineVol > 0 ? 0 : (this.engVolBefore || 0.6)); break;
         case 'voice': this.setNarrSlides(!this.settings.narrSlides); break;
         case 'reset-progress': this.resetProgress(); break;
-        case 'xp-prev': this.explorer.select(this.explorer.idx - 1); break;
-        case 'xp-next': this.explorer.select(this.explorer.idx + 1); break;
+        case 'xp-prev': this.explorer.step(-1); break;
+        case 'xp-next': this.explorer.step(1); break;
         case 'xp-anim': this.explorer.toggleAnim(); break;
         case 'demo-replay': this.startDemo(this.demo); break;
         case 'demo-menu': this.quitDemo(); break;
