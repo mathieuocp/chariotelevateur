@@ -7,8 +7,8 @@
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, accidents rejoués, quiz, parcours de conduite notés et synthèse. Narration vocale, en français.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.44.0">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app/style.css?v=1.45.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -180,14 +180,14 @@
     <div class="brand-title">Formation<br>Chariot élévateur</div>
   </div>
   <nav class="tabs">
-    <button data-tab="home" class="active"><span class="ico">🏠</span>Accueil</button>
+    <button data-tab="home" class="active"><span class="ico"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></span>Accueil</button>
     <button data-tab="theory"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg></span><span class="step-n">1</span>Sécurité</button>
     <button data-tab="discover"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-chariot"/></svg></span><span class="step-n">2</span>Le chariot</button>
     <button data-tab="demo"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg></span><span class="step-n">3</span>Démonstrations</button>
     <button data-tab="quiz"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="step-n">4</span>Quiz</button>
     <button data-tab="ex"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg></span><span class="step-n">5</span>Conduite</button>
     <button data-tab="synth"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-synthese"/></svg></span><span class="step-n">6</span>Synthèse</button>
-    <button data-tab="help"><span class="ico">🧰</span>Outils</button>
+    <button data-tab="help"><span class="ico"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>Outils</button>
   </nav>
   <!-- visite guidée en cours : visible aussi dans la vue 3D -->
   <div id="tour-bar" class="tour-bar hidden" role="status">
@@ -420,6 +420,6 @@
 </div>
 
 <div id="loading">Chargement de la formation…</div>
-<script src="app/simulateur.js?v=1.44.0"></script>
+<script src="app/simulateur.js?v=1.45.0"></script>
 </body>
 </html>

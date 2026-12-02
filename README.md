@@ -17,7 +17,7 @@ Elle se présente en classe sur un téléviseur interactif, avec narration vocal
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.44.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.45.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Animer la formation (guide de l'animateur)
 
@@ -195,6 +195,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.45.0** : mise en page « manuel technique » pour les 16–19 ans : fond neutre, texte presque noir, couleur réservée aux repères, coins peu arrondis, police IBM Plex Sans, en-têtes numérotés « 01 » avec filet au lieu des bandeaux colorés, boutons principaux sombres, encadrés à filet gauche, icônes du menu en traits.
 - **1.44.0** : nouvelle mise en page « cahier », inspirée des fiches pédagogiques du CSS : fond clair et aéré, cartes blanches arrondies à bordure fine, bandeau d'étape coloré (orange ou sarcelle en alternance) avec pastille, surtitre « Étape n sur 6 », encadrés nommés (danger, à revoir, « Suis-je prêt ? » en pointillé vert), schémas sur fond clair, police Poppins ; contrastes vérifiés (WCAG AA).
 - **1.43.0** : feuille de style réorganisée (révision proposée par Gemini : règles en double regroupées, barres de défilement discrètes, boutons d'en-tête de même largeur) ; 56 règles inutilisées retirées ; numéro de version gardé visible ; navigation à la manette dans l'inspection corrigée (cartes).
 - **1.42.1** : cartes de Conduite plus distinctes : manutention au sol (la palette au sol), gerbage (l'allée du palettier), plaque de capacité (charge lourde au palettier).

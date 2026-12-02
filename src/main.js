@@ -1531,7 +1531,7 @@ class App {
       const extra = st.tab === 'theory' ? ' <button class="sec-reset" id="sec-reset" title="Décocher toutes les vignettes">↺ tout décocher</button>' : '';
       const quiz = st.quiz ? `<button class="step-quiz" data-act="${st.quiz}" data-from="${st.tab}">✔ Quiz de l'étape</button>` : '';
       head.classList.toggle('teal', st.n % 2 === 0);
-      head.innerHTML = `${ico(st.icon)}<div><span class="kicker">Étape ${st.n} sur ${STEPS.length}</span><h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}${extra}</p></div>`
+      head.innerHTML = `${ico(st.icon)}<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span><div><span class="kicker">Étape ${st.n} sur ${STEPS.length}</span><h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}${extra}</p></div>`
         + `<div class="sec-actions">${quiz}${nx ? `<button class="primary next-step" data-goto="${nx.tab}">Étape suivante : ${nx.n}. ${nx.title} ▶</button>` : '<button class="next-step" data-goto="home">Retour à l\'accueil</button>'}</div>`;
       head.querySelector('.next-step').addEventListener('click', (e) => this.selectTab(e.currentTarget.dataset.goto));
       const rs = head.querySelector('#sec-reset');
