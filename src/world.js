@@ -1,5 +1,6 @@
 import { addFace } from './face.js';
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { aabbOBB, makeOBB, pointInOBB, distPointOBB, worldToLocal } from './geom.js';
 import { concreteTexture, textTexture, hatchTexture, cardboardTexture, woodTexture } from './textures.js';
 
@@ -819,6 +820,10 @@ export class World {
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.7, 12), mat('vest' + vest, { color: vest, roughness: 0.6, emissive: vest, emissiveIntensity: 0.15 }));
     body.position.y = 1.15;
     g.add(body);
+    const shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), body.material);
+    shoulders.scale.y = 0.45;
+    shoulders.position.y = 1.5;
+    g.add(shoulders);
     const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.19, 0.06, 12), mat('refl', { color: 0xeeeeee, emissive: 0x777777 }));
     stripe.position.y = 1.05;
     g.add(stripe);
@@ -836,7 +841,7 @@ export class World {
     const legMat = mat('pants', { color: 0x223355 });
     const legs = [];
     for (const lx of [-0.09, 0.09]) {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.8, 0.14), legMat);
+      const leg = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.8, 0.14, 3, 0.05), legMat);
       leg.geometry.translate(0, -0.4, 0);
       leg.position.set(lx, 0.8, 0);
       leg.castShadow = true;
@@ -850,11 +855,11 @@ export class World {
     for (const ax of [-0.25, 0.25]) {
       const arm = new THREE.Group();
       arm.position.set(ax, 1.46, 0);
-      const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.3, 0.1), sleeveMat);
+      const sleeve = new THREE.Mesh(new RoundedBoxGeometry(0.09, 0.3, 0.1, 3, 0.04), sleeveMat);
       sleeve.position.y = -0.14;
-      const forearm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.09), mat('shirt', { color: 0x34495e }));
+      const forearm = new THREE.Mesh(new RoundedBoxGeometry(0.08, 0.28, 0.09, 3, 0.035), mat('shirt', { color: 0x34495e }));
       forearm.position.y = -0.42;
-      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 0.08), skinMat);
+      const hand = new THREE.Mesh(new RoundedBoxGeometry(0.07, 0.09, 0.08, 3, 0.03), skinMat);
       hand.position.y = -0.6;
       sleeve.castShadow = forearm.castShadow = true;
       arm.add(sleeve, forearm, hand);

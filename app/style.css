@@ -503,8 +503,10 @@ body.with-nav #hud { left: calc(var(--nav-w) * var(--ui-scale)); }
 @keyframes th-cgc { 0%, 52% { fill: #f5b800; } 60%, 82% { fill: #e74c3c; } 90%, 100% { fill: #f5b800; } }
 .th-svg .th-lift { animation: th-lift 6s ease-in-out infinite; }
 .th-svg .th-cgup { animation: th-cgup 6s ease-in-out infinite; }
-@keyframes th-lift { 0%, 12%, 100% { transform: translateY(0); } 50%, 62% { transform: translateY(-46px); } }
-@keyframes th-cgup { 0%, 12%, 100% { transform: translateY(0); } 50%, 62% { transform: translateY(-16px); } }
+/* la charge monte et s'avance un peu (mât incliné vers l'avant, comme pour déposer sur une étagère) ;
+   le centre de gravité monte et s'avance vers l'essieu avant */
+@keyframes th-lift { 0%, 12%, 100% { transform: translate(0, 0); } 50%, 62% { transform: translate(5px, -46px); } }
+@keyframes th-cgup { 0%, 12%, 100% { transform: translate(0, 0); } 50%, 62% { transform: translate(9px, -18px); } }
 /* quai : le niveleur se dépose sur la remorque, puis le feu passe du rouge au vert et reste vert un bon moment avant de recommencer */
 .th-svg .th-leveler { transform-box: fill-box; transform-origin: left center; animation: th-lev 12s ease-in-out infinite; }
 @keyframes th-lev { 0%, 8% { transform: rotate(-35deg); } 28%, 92% { transform: rotate(0); } 100% { transform: rotate(-35deg); } }
@@ -1448,3 +1450,26 @@ body.still-illus .ic-grid.hint .ic-in, body.still-illus .ic-grid.hint .ic-turn .
 .xp-detail .xp-safe p { margin: 0; }
 #xp-side .xp-nav { flex: none; margin: 8px 0 0; padding: 8px 0 0; border-top: 1px solid var(--line); border-bottom: 0; }
 #xp-side .xp-nav button { padding: 7px 10px; font-size: 13px; }
+
+/* ---------------- Pages du menu : même largeur, même habillage des cartes ---------------- */
+/* Démonstrations : 4 cartes par rangée (6 films + le quiz = 2 rangées) : la page tient sans être réduite */
+#demo-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { #demo-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { #demo-list { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } }
+#demo-list button.vcard h3 { font-size: 1.05em; }
+/* habillage commun : bordure supérieure jaune plus épaisse, comme les cartes du parcours de l'accueil */
+.card, .gold, .next-path li { border-top: 4px solid var(--accent); }
+body.theme-cahier .card, body.theme-cahier .gold, body.theme-cahier .next-path li { border-top: 4px solid var(--safety); }
+body.theme-cahier #demo-list .demo-quiz-card, body.theme-cahier .card.vcard[data-act^="quiz"], body.theme-cahier #quiz-list .card { border-top-style: solid; }
+#demo-list .demo-quiz-card { border-style: dashed; border-top-style: solid; }
+
+/* Synthèse plus compacte (tient mieux sans défiler, à pleine largeur) */
+.gold-pic { aspect-ratio: 2 / 1; }
+.gold { padding-bottom: 8px; }
+.next-path li { padding: 6px 12px; }
+.ready { padding: 6px 12px; }
+
+/* Accueil : illustration un peu plus petite, la page tient à pleine largeur */
+.home-fig img { max-height: 32vh; }
+.home-intro { grid-template-columns: minmax(0, 1fr) minmax(200px, 26%); }
+body.theme-cahier #demo-list .demo-quiz-card { border-top-color: var(--safety); }

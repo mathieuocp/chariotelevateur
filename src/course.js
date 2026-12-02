@@ -45,7 +45,8 @@ export function slideVoice(sl) {
   if (sl.kind === 'rules') return 'Pendant les parcours, le simulateur surveille ces règles. Une faute retire des points ; une faute grave, comme un renversement ou un piéton heurté, fait échouer le parcours.';
   if (sl.kind === 'calc') return 'Pour aller plus loin : le calculateur montre comment la hauteur de la charge et la vitesse changent la stabilité. Changez une seule valeur à la fois, et regardez les deux résultats.';
   const s = sl.s;
-  return `${s.t}. ${s.d ? s.d + ' ' : ''}${s.img || ''}`;
+  // le titre, le danger, puis les règles à retenir (le texte sous l'image, qui explique ce qu'elle montre, reste affiché)
+  return `${s.t}. ${s.d ? s.d + ' ' : ''}${(s.p || []).join(' ')}`;
 }
 
 // Étape 5 : les règles d'or (chacune illustrée par une image déjà vue pendant la formation),
