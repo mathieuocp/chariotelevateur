@@ -133,7 +133,7 @@ export class Explorer {
 
   step(d) {
     const o = this.order(), k = o.indexOf(this.idx);
-    this.select(o[((k < 0 ? 0 : k + d) % o.length + o.length) % o.length]);
+    this.select(k < 0 ? (d > 0 ? o[0] : o[o.length - 1]) : o[((k + d) % o.length + o.length) % o.length]);
     this.say();
   }
 
@@ -188,10 +188,12 @@ export class Explorer {
     }
     this.stage.position.set(POSE.x, 0.001, POSE.z);
     this.stage.visible = true;
+    this.snap = true;
+    // sans pièce demandée : vue d'ensemble du chariot, de face, aucune pièce choisie
+    if (!partId && !quiz) { this.overview(); return; }
     let i = Math.max(0, PARTS.findIndex((p) => p.id === partId));
     // filtre « essentielles » : on commence par la première pièce essentielle
     if (!quiz && this.filter === 'key' && !PARTS[i].key) i = this.order()[0];
-    this.snap = true;
     this.select(i);
   }
 
@@ -273,6 +275,7 @@ export class Explorer {
   // l'animation seule (fourches qui montent…) ne la fait pas clignoter.
   updateOcclusion(dt = 0.016) {
     const fl = this.app.fl, cam = this.app.camera, o = this.app.orbit;
+    if (this.idx < 0) { for (const f of this.faded) if (stepFade(f, 0, dt)) this.faded.delete(f); return; }
     const id = PARTS[this.idx].id;
     const now = performance.now() / 1000;
     const viewKey = `${this.idx}|${o.yaw.toFixed(2)}|${o.pitch.toFixed(2)}|${o.dist.toFixed(2)}`;
@@ -338,6 +341,23 @@ export class Explorer {
     fl.key.rotation.y = 0;
   }
 
+  // Vue d'ensemble : aucune pièce choisie, tout le chariot vu de face (un peu de trois quarts)
+  overview() {
+    this.idx = -1;
+    this.restPose();
+    this.t = 0;
+    this.animOn = false;
+    this.setHighlight(null);
+    const fl = this.app.fl;
+    this.app.orbit.yaw = fl.h + 22 * deg;
+    this.app.orbit.pitch = 14 * deg;
+    this.app.orbit.dist = 7.2;
+    $('#xp-label').style.display = 'none';
+    document.querySelectorAll('.xp-detail').forEach((d) => d.remove());
+    document.querySelectorAll('.xp-item').forEach((b) => b.classList.remove('active'));
+    this.syncProgress();
+  }
+
   select(i) {
     const n = PARTS.length;
     this.idx = (i + n) % n;
@@ -390,6 +410,7 @@ export class Explorer {
   say() {
     if (this.quiz) return;
     const p = PARTS[this.idx];
+    if (!p) return;   // vue d'ensemble : aucune pièce choisie
     this.app.speakPage(partVoice(p));
   }
 
@@ -484,7 +505,7 @@ export class Explorer {
 
   animate(dt) {
     const fl = this.app.fl, p = PARTS[this.idx];
-    if (!this.animOn || !p.anim) return;
+    if (!p || !this.animOn || !p.anim) return;
     const t = (this.t += dt);
     if (t >= (ANIM_DUR[p.anim] || 6)) {
       this.animOn = false;
@@ -524,17 +545,18 @@ export class Explorer {
     fl.driver.visible = false;
     this.updateHighlight();
     // boîte englobante de la pièce (cadrage de la caméra, étiquette, transparence des pièces devant)
-    const objs = fl.partObjs[PARTS[this.idx].id] || [];
+    const objs = this.idx < 0 ? [fl.bodyGroup || fl.root] : (fl.partObjs[PARTS[this.idx].id] || []);
     const b = new THREE.Box3();
     fl.root.updateMatrixWorld(true);
     for (const o of objs) b.expandByObject(o);
+    if (this.idx < 0 && !b.isEmpty()) { b.min.y = Math.max(0, b.min.y); b.max.y = Math.min(2.4, b.max.y); }
     if (b.isEmpty()) return;
     this.lastBox = b.clone();
     const c = b.getCenter(new THREE.Vector3());
     if (this.snap) { this.cam.target.copy(c); this.snap = false; this.cam.yaw = this.app.orbit.yaw; this.cam.pitch = this.app.orbit.pitch; this.cam.dist = this.app.orbit.dist; }
     else this.cam.target.lerp(c, Math.min(1, dt * 4));
     // étiquette flottante au-dessus de la pièce
-    if (!this.hlVisible) { $('#xp-label').style.display = 'none'; return; }
+    if (!this.hlVisible || this.idx < 0) { $('#xp-label').style.display = 'none'; return; }
     const top = new THREE.Vector3(c.x, b.max.y + 0.05, c.z).project(this.app.camera);
     const lab = $('#xp-label');
     lab.style.left = `${(top.x * 0.5 + 0.5) * window.innerWidth}px`;
@@ -587,6 +609,8 @@ export class Explorer {
       const id = o.userData.part;
       if (id) { const i = PARTS.findIndex((p) => p.id === id); if (i >= 0) { if (touchQ) { this.answer(i, null); return; } this.select(i); this.say(); return; } }
     }
+    // clic à côté du chariot : on désélectionne et on revient à la vue d'ensemble
+    if (!touchQ && !this.quiz && this.idx >= 0) { this.app.narrator.stop(); this.overview(); }
   }
 }
 
