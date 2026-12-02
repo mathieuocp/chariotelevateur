@@ -988,3 +988,12 @@ body.theme-cahier .gold.on { background: #fff; border-color: var(--text); }
 body.theme-cahier .th-fig, body.theme-cahier .sec-thumb .th-mini, body.theme-cahier .gold-pic, body.theme-cahier .ic-svg { background: #f1f3f5; }
 body.theme-cahier .modal h2 { color: var(--text); }
 body.theme-cahier #xp-label, body.theme-cahier .xp-item.active { border-radius: 4px; }
+
+/* icônes en traits : elles prennent la couleur du texte (plus de filtre gris) */
+body.theme-cahier .sec-ico { color: var(--text-2); }
+body.theme-cahier .tabs .ico { filter: none; opacity: 1; color: var(--muted); }
+body.theme-cahier .tabs button.active .ico { color: var(--accent); }
+body.theme-cahier .path .sec-ico { filter: none; opacity: 1; color: var(--text); width: 2.4em; height: 2.4em; }
+body.theme-cahier .path li.visited .sec-ico { color: var(--teal); }
+body.theme-cahier .vcard-ico { background: var(--surface); }
+body.theme-cahier .vcard-ico .sec-ico.big { color: var(--text-2); width: 30%; }
