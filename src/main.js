@@ -1519,6 +1519,17 @@ class App {
     this.syncSettingsUI();
     this.syncVoiceBtn();
     if (!on && this.mode !== 'demo') this.narrator.stop();
+    if (on) this.speakCurrent();
+  }
+
+  // Narration activée : lire tout de suite ce qui est affiché (sans attendre un changement de page)
+  speakCurrent() {
+    if (this.mode === 'explore') { if (!this.explorer.quiz) this.explorer.say(); return; }
+    if (this.mode !== 'menu') return;
+    const t = this.currentTab;
+    if (t === 'theory' && this.theorySlides) { this.speakPage(slideVoice(this.theorySlides[this.theoryIdx || 0])); return; }
+    const st = stepOf(t);
+    if (st) this.speakPage(st.voice);
   }
 
   // Mode enseignant : toutes les étapes ouvertes. Mode étudiant : progression étape par étape,
