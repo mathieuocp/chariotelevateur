@@ -148,17 +148,18 @@ class App {
       drag = { x: e.clientX, y: e.clientY };
       const cam = CAMS[this.camIdx].id;
       if (this.mode === 'explore') {
-        this.orbit.yaw -= dx * 0.006;
-        this.orbit.pitch += dy * 0.004;
+        this.orbit.yaw -= dx * 0.004;
+        this.orbit.pitch += dy * 0.003;
         clampExplore(this.orbit);
       } else if (cam === 'top' || cam === 'chase') {
-        this.orbit.yaw -= dx * 0.006;
-        this.orbit.pitch = clamp(this.orbit.pitch + dy * 0.004, 0.15, 1.45);
+        this.orbit.yaw -= dx * 0.003;
+        this.orbit.pitch = clamp(this.orbit.pitch + dy * 0.002, 0.15, 1.45);
       } else {
         // on « attrape » la scène, dans les deux axes : glisser à gauche = regarder à droite,
         // glisser vers le bas = regarder vers le haut (comme la vue 3D du chariot)
-        this.camYaw = clamp(this.camYaw + dx * 0.005, -2.6, 2.6);
-        this.camPitch = clamp(this.camPitch + dy * 0.004, -1.0, 0.8);
+        // sensibilité réduite : un grand geste de la souris pour un quart de tour environ
+        this.camYaw = clamp(this.camYaw + dx * 0.0022, -2.6, 2.6);
+        this.camPitch = clamp(this.camPitch + dy * 0.0018, -1.0, 0.8);
       }
     });
     el.addEventListener('dblclick', () => { this.camYaw = 0; this.camPitch = CAB_PITCH; });
