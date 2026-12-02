@@ -1674,3 +1674,44 @@ body.narr-explore #narr-ctl { bottom: 70px; left: calc(var(--nav-w) * var(--ui-s
   .menu-main:has(#tab-theory.active) > #tab-theory { flex: none; }
   #tab-theory > #theory { flex: none; }
 }
+
+/* fiches Sécurité : glissement tactile ; plein écran inutile sur téléphone */
+#sec-slide { touch-action: pan-y; }
+#sec-slide.swipe-l { animation: sw-l .25s ease-out; }
+#sec-slide.swipe-r { animation: sw-r .25s ease-out; }
+@keyframes sw-l { from { opacity: .3; transform: translateX(40px); } }
+@keyframes sw-r { from { opacity: .3; transform: translateX(-40px); } }
+@media (max-width: 800px), (max-height: 500px) {
+  #menu .top-tools .fs-btn { display: none !important; }
+}
+
+/* =====================================================================
+   Navigateur de téléphone détecté (body.mobile) : vue 3D du chariot
+   - portrait : panneau des pièces en bas (moins de la moitié de l'écran), chariot au-dessus
+   - paysage : panneau à droite sur toute la hauteur, chariot à gauche
+   ===================================================================== */
+body.mobile #xp-help { display: none; }
+@media (orientation: portrait) {
+  body.mobile #xp-right { top: auto; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: auto; height: 44dvh; max-height: none; zoom: 1; gap: 6px; }
+  body.mobile #xp-side { max-height: none; flex: 1 1 auto; min-height: 0; padding: 8px 10px; }
+  body.mobile #xp-side .xp-head { padding-bottom: 6px; margin-bottom: 4px; }
+  body.mobile #xp-side .xp-head h3 { font-size: 16px; margin-bottom: 4px; }
+}
+@media (orientation: landscape) {
+  body.mobile #xp-right { top: 58px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); left: auto; right: max(8px, env(safe-area-inset-right, 0px)); width: min(330px, 45vw); height: auto; max-height: none; zoom: 1; gap: 6px; }
+  body.mobile #xp-side { max-height: none; flex: 1 1 auto; min-height: 0; padding: 8px 10px; }
+  body.mobile #xp-side .xp-head { padding-bottom: 6px; margin-bottom: 4px; }
+  body.mobile #xp-side .xp-head h3 { font-size: 15px; margin-bottom: 4px; }
+  body.mobile #xp-side .xp-nav { margin-top: 4px; padding-top: 6px; }
+}
+
+/* téléphone à l'horizontale : démonstration (tableau de bord compact en haut à gauche, barre plus basse)
+   et procédures (panneau entier visible, défile au besoin) */
+@media (orientation: landscape) and (max-height: 500px) {
+  body.mobile.demo #hud #hud-tl { display: none !important; }
+  body.mobile.demo #hud #hud-bl { top: 58px; bottom: auto; left: 8px; width: 250px; zoom: .5; padding: 8px 10px; }
+  body.mobile.demo #hud #hud-bl .stab, body.mobile.demo #hud #hud-bl .thr-row { display: none; }
+  body.mobile.demo #demo-cap { zoom: .82; }
+  body.mobile #proc { padding: 58px 8px calc(8px + env(safe-area-inset-bottom, 0px)) !important; }
+  body.mobile #proc .proc-panel { max-height: calc(100dvh - 66px - env(safe-area-inset-bottom, 0px)) !important; overflow-y: auto; width: min(440px, 60vw); }
+}

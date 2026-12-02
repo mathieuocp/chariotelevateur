@@ -586,29 +586,48 @@ export class Explorer {
     while (dy < -Math.PI) dy += 2 * Math.PI;
     c.yaw += dy * k; c.pitch = lerp(c.pitch, o.pitch, k); c.dist = lerp(c.dist, o.dist, k);
     const t = c.target;
+    const fr = this.freeArea();
+    const dist = c.dist * fr.zoom;
     cam.position.set(
-      t.x + Math.sin(c.yaw) * Math.cos(c.pitch) * c.dist,
-      Math.max(0.15, t.y + Math.sin(c.pitch) * c.dist),
-      t.z + Math.cos(c.yaw) * Math.cos(c.pitch) * c.dist,
+      t.x + Math.sin(c.yaw) * Math.cos(c.pitch) * dist,
+      Math.max(0.15, t.y + Math.sin(c.pitch) * dist),
+      t.z + Math.cos(c.yaw) * Math.cos(c.pitch) * dist,
     );
     cam.lookAt(t);
     cam.fov = 50;
     // le brouillard sombre suit le zoom : le chariot reste net, l'entrepôt s'estompe derrière
     const fog = this.app.scene.fog;
     if (fog && this.savedBg) { fog.near = c.dist + 2.5; fog.far = c.dist + 14; }
-    // décale l'image pour centrer la pièce dans la zone libre entre la liste et la fiche
+    // décale l'image pour centrer le chariot dans l'espace libre (hors navigation et panneau des pièces)
     const W = window.innerWidth, H = window.innerHeight;
-    // centre le chariot dans l'espace libre entre la barre de navigation (gauche) et la colonne de droite
-    const nav = document.querySelector('#side-nav');
-    const left = nav && nav.offsetParent !== null && W > 800 ? nav.getBoundingClientRect().right : 0;
-    const right = document.querySelector('#xp-right').getBoundingClientRect().left;
-    if (W > 800 && right > left) {
-      const cx = (left + right) / 2;
-      cam.setViewOffset(W, H, W / 2 - cx, 0, W, H);
-    } else cam.clearViewOffset();
+    if (fr.cx !== W / 2 || fr.cy !== H / 2) cam.setViewOffset(W, H, W / 2 - fr.cx, H / 2 - fr.cy, W, H);
+    else cam.clearViewOffset();
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
     this.updateOcclusion(dt);
+  }
+
+  // Zone de l'écran laissée libre par la navigation et le panneau des pièces :
+  // centre (cx, cy) et recul de la caméra (zoom) pour que le chariot y tienne en entier.
+  freeArea() {
+    const W = window.innerWidth, H = window.innerHeight;
+    let left = 0, right = W, top = 0, bottom = H;
+    const nav = document.querySelector('#side-nav');
+    if (nav && nav.offsetParent !== null) {
+      const r = nav.getBoundingClientRect();
+      if (W > 800) left = r.right; else top = r.bottom;
+    }
+    const pane = document.querySelector('#xp-right');
+    const p = pane && pane.offsetParent !== null ? pane.getBoundingClientRect() : null;
+    if (p && p.width > 0) {
+      if (p.top > H * 0.35 && p.left < W * 0.3) bottom = Math.min(bottom, p.top);   // panneau en bas
+      else right = Math.min(right, p.left);                                       // panneau à droite
+    }
+    if (W <= 800 && right === W && bottom === H && top === 0) return { cx: W / 2, cy: H / 2, zoom: 1 };
+    const fw = Math.max(80, right - left), fh = Math.max(80, bottom - top);
+    // sur grand écran, la zone libre a toute la hauteur : aucun recul ; sur téléphone, on recule
+    const need = H / Math.min(fh, fw * 1.25);
+    return { cx: (left + right) / 2, cy: (top + bottom) / 2, zoom: Math.min(1.9, Math.max(1, Math.pow(need, 0.75))) };
   }
 
   pick(clientX, clientY) {

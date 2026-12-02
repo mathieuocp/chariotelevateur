@@ -2129,6 +2129,11 @@ class App {
   applyTouch() {
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     document.body.classList.toggle('touch', this.settings.touch || coarse);
+    // navigateur de téléphone : mise en page dédiée (vue 3D du chariot, menus)
+    const ua = navigator.userAgent || '';
+    const phone = /Android.+Mobile|iPhone|iPod|Windows Phone|Mobile Safari|Opera Mini/i.test(ua)
+      || (coarse && Math.min(screen.width, screen.height) <= 600);
+    document.body.classList.toggle('mobile', phone);
   }
 
   applyQuality() {
@@ -2187,6 +2192,22 @@ class App {
       <div class="sec-slide" id="sec-slide"></div>
     </div>`;
     $$('#theory .sec-thumb[data-slide]').forEach((b) => b.addEventListener('click', () => { this.theoryUser = true; this.showTheorySlide(+b.dataset.slide); }));
+    // écran tactile : glisser la fiche vers la gauche / la droite = fiche suivante / précédente
+    const slide = $('#sec-slide');
+    let t0 = null;
+    slide.addEventListener('touchstart', (e) => {
+      t0 = e.touches.length === 1 && !e.target.closest('button, a, input, select') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    }, { passive: true });
+    slide.addEventListener('touchend', (e) => {
+      if (!t0 || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - t0.x, dy = e.changedTouches[0].clientY - t0.y;
+      t0 = null;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+      this.theoryUser = true;
+      this.showTheorySlide(this.theoryIdx + (dx < 0 ? 1 : -1));
+      slide.classList.remove('swipe-l', 'swipe-r'); void slide.offsetWidth;
+      slide.classList.add(dx < 0 ? 'swipe-l' : 'swipe-r');
+    }, { passive: true });
     this.resetTheory = () => {
       this.theoryRead = {};
       try { store.set('theoryRead', {}); } catch (e) { /* stockage indisponible */ }
