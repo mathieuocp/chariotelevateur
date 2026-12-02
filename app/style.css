@@ -1000,3 +1000,22 @@ body.theme-cahier .vcard-ico .sec-ico.big { color: var(--text-2); width: 30%; }
 
 .xp-acts { grid-template-columns: 1fr; }
 body.theme-cahier .sec-actions { min-width: 0; }
+
+/* ---------------- Modes enseignant / étudiant ---------------- */
+.mode-badge { font-size: 12px; padding: 4px 8px; border-radius: 4px; color: var(--muted); border: 1px solid var(--line); background: #fff; }
+.mode-badge.student { color: #fff; background: var(--teal); border-color: var(--teal); }
+.tabs button.locked, #course-path li.locked button { opacity: .5; }
+.tabs button.locked::after { content: '🔒'; margin-left: auto; font-size: .8em; filter: grayscale(1); }
+#course-path li.locked .p-step::after { content: ' 🔒'; filter: grayscale(1); }
+.req { margin: 6px 0 0 !important; font-size: .9em; color: var(--text-2); }
+.req b { color: var(--accent-ink); }
+.xp-intro .req { display: block; }
+.mode-set { border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px 12px; margin: 8px 0 12px; }
+.mode-set legend { font-weight: 600; padding: 0 4px; }
+#flash { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); z-index: 80; max-width: min(720px, 90vw); padding: 12px 18px; border-radius: 6px; background: #1b2733; color: #fff; font-size: 15px; box-shadow: 0 10px 30px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+#flash.on { opacity: 1; transform: translate(-50%, 0); }
+
+.tools-top { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-bottom: 10px; }
+.tools-top .mode-set { margin: 0; background: #fff; }
+@media (max-width: 900px) { .tools-top { grid-template-columns: 1fr; } }
+.top-tools .voice-btn.off { opacity: 1; color: var(--muted); }

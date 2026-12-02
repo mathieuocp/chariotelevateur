@@ -46,7 +46,7 @@ const CAMS = [
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, student: false }, store.get('settings', {}));
     this.mode = 'menu';
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = CAB_PITCH;
@@ -60,7 +60,8 @@ class App {
     this.sfx = new Sfx();
     this.sfx.setMuted(!this.settings.sound);
     this.narrator = new Narrator();
-    this.narrator.setEnabled(this.settings.narration);
+    this.narrator.setEnabled(true); // chaque narration est réglée à part : pages (narrSlides) et démonstrations (narration)
+    try { this.progress = store.get('progress', {}) || {}; } catch (e) { this.progress = {}; }
     this.narrator.piper.onstate = () => this.syncVoiceInfo();
     this.input = new Input();
     this.input.vehicle = () => this.fl;
@@ -780,6 +781,7 @@ class App {
     const score = this.safety.score;
     const failed = !!this.safety.failed;
     const passed = !failed && (allDone || ex.free) && score >= this.settings.pass;
+    if (passed && !ex.free) this.progressSet('drive');
     this.mode = 'report';
     this.fl.engineOn = false;
     this.safety.active = false;
@@ -840,7 +842,7 @@ class App {
       if (ph.kind === 'bad') this.demoRuns.push({ i, replay: true });
     });
     // voix : charge la voix neuronale au besoin et prépare d'avance l'audio de toutes les phrases
-    this.narrator.prepare(['Mauvaise pratique.', 'Bonne pratique.', 'Reprise au ralenti.',
+    if (this.settings.narration || this.tour) this.narrator.prepare(['Mauvaise pratique.', 'Bonne pratique.', 'Reprise au ralenti.',
       'Revoyons la scène AU RALENTI, sous un autre angle, pour bien observer l\'erreur…', 'Voyons maintenant la BONNE PRATIQUE…', 'Fin de la démonstration.',
       ...demo.phases.flatMap((ph) => ph.segments.map((sg) => sg.cap).filter(Boolean))]);
     this.runIdx = 0;
@@ -855,7 +857,7 @@ class App {
     if (!box) return;
     this.demoHoldUntil = performance.now() + 10000;
     box.classList.remove('hidden');
-    this.narrator.say('Selon vous, que va-t-il se passer ?');
+    this.demoSay('Selon vous, que va-t-il se passer ?');
     const tick = () => {
       if (!this.demoHoldUntil || this.mode !== 'demo') { box.classList.add('hidden'); return; }
       const left = Math.ceil((this.demoHoldUntil - performance.now()) / 1000);
@@ -912,7 +914,7 @@ class App {
     banner.innerHTML = `<span class="dp-title">${this.demo.icon} ${esc(this.demo.title)}</span>`
       + (replay ? '🔁 Reprise au ralenti <small>mauvaise pratique</small>' : ph.kind === 'bad' ? '✖ Mauvaise pratique' : '✔ Bonne pratique');
     banner.classList.remove('hidden');
-    this.narrator.say(replay ? 'Reprise au ralenti.' : ph.kind === 'bad' ? 'Mauvaise pratique.' : 'Bonne pratique.', true);
+    this.demoSay(replay ? 'Reprise au ralenti.' : ph.kind === 'bad' ? 'Mauvaise pratique.' : 'Bonne pratique.', true);
     this.enterSeg();
     this.updateCamera(0.016, false); // caméra en place AVANT tout mouvement
   }
@@ -934,7 +936,7 @@ class App {
     }
     if (cam !== this.demoCam) { this.demoCam = cam; this.camSnap = true; this.orbitBase = undefined; }
     $('#demo-text').textContent = seg.cap || '';
-    if (seg.cap) this.narrator.say(seg.cap);
+    if (seg.cap) this.demoSay(seg.cap);
     if (seg.at) seg.at(this.demoCtx);
   }
 
@@ -976,7 +978,7 @@ class App {
         const next = this.demoRuns[this.runIdx + 1];
         this.demoWaitText = !next ? 'Fin de la démonstration.' : next.replay ? 'Revoyons la scène AU RALENTI, sous un autre angle, pour bien observer l\'erreur…' : 'Voyons maintenant la BONNE PRATIQUE…';
         $('#demo-text').textContent = this.demoWaitText;
-        this.narrator.say(this.demoWaitText);
+        this.demoSay(this.demoWaitText);
       }
       if (this.segT > 2.2 && (!this.narrator.speaking || this.segT > 8)) this.nextRun();
     }
@@ -987,6 +989,7 @@ class App {
 
   endDemo() {
     this.endPrediction();
+    if (this.demo && this.demo.id) this.progressSet('demos', this.demo.id);
     this.mode = 'demo-end';
     $('#demo-phase').classList.add('hidden'); $('#demo-slowmo').classList.add('hidden');
     this.fl.engineOn = false;
@@ -1130,6 +1133,8 @@ class App {
       const pct = Math.round((Q.good / Q.qs.length) * 100);
       const ok = pct >= 80;
       const from = this.quizFrom;
+      if (ok && this.quizKind === 'rules') this.progressSet('theoryQuiz');
+      if (ok && this.quizKind === 'review') this.progressSet('review');
       // rétroaction liée à l'objectif de l'étape (seuil : 80 %)
       body.innerHTML = `<h2>Résultat de la classe</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
@@ -1333,13 +1338,36 @@ class App {
   }
 
   // Voix de narration (démonstrations), indépendante du son de la scène
+  // Narration des démonstrations (situations dangereuses)
   setNarration(on) {
     this.settings.narration = on;
-    this.narrator.setEnabled(on);
+    this.saveSettings();
+    this.syncSettingsUI();
+    if (this.mode === 'demo') { if (on) this.narrator.say($('#demo-text').textContent, true); else this.narrator.stop(); }
+  }
+
+  demoSay(text, interrupt = false) {
+    if (this.settings.narration || this.tour) this.narrator.say(text, interrupt);
+  }
+
+  // Narration des diapositives et des pages (présentation des étapes, diapositives Sécurité, pièces)
+  setNarrSlides(on) {
+    this.settings.narrSlides = on;
     this.saveSettings();
     this.syncSettingsUI();
     this.syncVoiceBtn();
-    if (on && this.mode === 'demo') this.narrator.say($('#demo-text').textContent, true);
+    if (!on && this.mode !== 'demo' && !this.tour) this.narrator.stop();
+  }
+
+  // Mode enseignant : toutes les étapes ouvertes. Mode étudiant : progression étape par étape,
+  // la voix accompagne l'élève (narration des pages activée au passage en mode étudiant).
+  setStudent(on) {
+    this.settings.student = on;
+    if (on) this.settings.narrSlides = true;
+    this.saveSettings();
+    this.syncSettingsUI();
+    this.syncVoiceBtn();
+    this.syncSteps();
   }
 
   // Réglages : quelle voix sera utilisée
@@ -1493,6 +1521,12 @@ class App {
 
 
   selectTab(t) {
+    if (!this.unlocked(t)) {
+      const i = STEPS.findIndex((s) => s.tab === t);
+      const prev = STEPS.slice(0, i).find((s) => !this.stepReq(s.tab).done);
+      this.flash(`Étape verrouillée. Terminez d'abord l'étape ${prev.n} (${prev.title}) : ${this.stepReq(prev.tab).text}.`);
+      return;
+    }
     // « Le chariot » ouvre directement le chariot en 3D (liste des pièces à gauche) : pas de page intermédiaire
     if (t === 'discover') {
       $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
@@ -1530,13 +1564,13 @@ class App {
       const extra = st.tab === 'theory' ? ' <button class="sec-reset" id="sec-reset" title="Décocher toutes les vignettes">↺ tout décocher</button>' : '';
       const quiz = st.quiz ? `<button class="step-quiz" data-act="${st.quiz}" data-from="${st.tab}">✔ Quiz de l'étape</button>` : '';
       head.classList.toggle('teal', st.n % 2 === 0);
-      head.innerHTML = `${ico(st.icon)}<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span><div><span class="kicker">Étape ${st.n} sur ${STEPS.length}</span><h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}${extra}</p></div>`
+      head.innerHTML = `${ico(st.icon)}<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span><div><span class="kicker">Étape ${st.n} sur ${STEPS.length}</span><h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}${extra}</p><p class="req" data-req="${st.tab}" hidden></p></div>`
         + (quiz ? `<div class="sec-actions">${quiz}</div>` : '');
       const rs = head.querySelector('#sec-reset');
       if (rs) rs.addEventListener('click', () => this.resetTheory());
     }
     const xpIntro = document.querySelector('#xp-list .xp-intro');
-    if (xpIntro) xpIntro.innerHTML = `${stepOf('discover').lead} <span class="star">★</span> = pièce essentielle.<span class="xp-acts"><button class="step-quiz" data-act="xq-start">✔ Quiz de l'étape</button></span>`;
+    if (xpIntro) xpIntro.innerHTML = `${stepOf('discover').lead} <span class="star">★</span> = pièce essentielle.<span class="req" data-req="discover" hidden></span><span class="xp-acts"><button class="step-quiz" data-act="xq-start">✔ Quiz de l'étape</button></span>`;
     this.buildSynth();
     this.syncSteps();
     this.syncVoiceBtn();
@@ -1564,9 +1598,70 @@ class App {
     $('#next-path').innerHTML = NEXT_PATH.map((n) => `<li><b>${esc(n.t)}</b><span>${esc(n.d)}</span></li>`).join('');
   }
 
+  // Ce qu'il faut faire pour terminer chaque étape (mode étudiant)
+  stepReq(tab) {
+    const P = this.progress || {};
+    const read = this.theorySlides ? this.theorySlides.filter((sl) => this.theoryRead && this.theoryRead[sl.t]).length : 0;
+    const nSl = this.theorySlides ? this.theorySlides.length : 8;
+    const seen = Object.keys(P.demos || {}).length;
+    switch (tab) {
+      case 'theory': return { done: read >= nSl && !!P.theoryQuiz, text: `voir les ${nSl} vignettes (${read}/${nSl}) et réussir le quiz de l'étape${P.theoryQuiz ? ' ✔' : ''}` };
+      case 'discover': return { done: !!P.partsQuiz, text: `réussir le quiz des pièces (80 %)${P.partsQuiz ? ' ✔' : ''}` };
+      case 'demo': return { done: seen >= DEMOS.length, text: `regarder les ${DEMOS.length} films jusqu'au bout (${seen}/${DEMOS.length})` };
+      case 'quiz': return { done: !!P.review, text: `réussir la révision générale (80 %)${P.review ? ' ✔' : ''}` };
+      case 'ex': return { done: !!P.drive, text: `réussir un parcours de conduite${P.drive ? ' ✔' : ''}` };
+      default: return { done: true, text: '' };
+    }
+  }
+
+  unlocked(tab) {
+    if (!this.settings.student || this.tourDriving) return true;
+    const i = STEPS.findIndex((s) => s.tab === tab);
+    if (i <= 0) return true;
+    return STEPS.slice(0, i).every((s) => this.stepReq(s.tab).done);
+  }
+
+  progressSet(key, sub) {
+    if (sub) { this.progress[key] = this.progress[key] || {}; this.progress[key][sub] = true; } else this.progress[key] = true;
+    try { store.set('progress', this.progress); } catch (e) { /* stockage indisponible */ }
+    this.syncSteps();
+  }
+
+  resetProgress() {
+    this.progress = {};
+    this.theoryRead = {};
+    this.stepsSeen = {};
+    try { store.set('progress', {}); store.set('theoryRead', {}); store.set('stepsSeen', {}); } catch (e) { /* stockage indisponible */ }
+    $$('#theory .sec-thumb').forEach((t) => t.classList.remove('read'));
+    this.syncSteps();
+    this.flash('Progression remise à zéro.');
+  }
+
+  // petit message temporaire (étape verrouillée, etc.)
+  flash(msg) {
+    let el = $('#flash');
+    if (!el) { el = document.createElement('div'); el.id = 'flash'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(this.flashT);
+    this.flashT = setTimeout(() => el.classList.remove('on'), 4000);
+  }
+
   syncSteps() {
+    const student = !!this.settings.student;
+    document.body.classList.toggle('student', student);
     for (const st of STEPS) {
-      const on = !!this.stepsSeen[st.tab];
+      const lock = !this.unlocked(st.tab);
+      $$(`.tabs button[data-tab="${st.tab}"], #course-path li[data-step="${st.tab}"]`).forEach((e) => { e.classList.toggle('locked', lock); });
+      const req = document.querySelector(`[data-req="${st.tab}"]`);
+      if (req) {
+        const r = this.stepReq(st.tab);
+        req.hidden = !student || !r.text;
+        req.innerHTML = r.done ? `<b>✔ Étape terminée.</b> L'étape suivante est ouverte dans le menu de gauche.` : `<b>Pour terminer cette étape :</b> ${esc(r.text)}.`;
+      }
+    }
+    for (const st of STEPS) {
+      const on = student ? this.stepReq(st.tab).done && st.tab !== 'synth' : !!this.stepsSeen[st.tab];
       const nb = document.querySelector(`.tabs button[data-tab="${st.tab}"]`);
       if (nb) { nb.classList.toggle('visited', on); const n = nb.querySelector('.step-n'); if (n) n.textContent = on ? '✔' : String(st.n); }
       const li = document.querySelector(`#course-path li[data-step="${st.tab}"]`);
@@ -1590,7 +1685,7 @@ class App {
 
   // La voix ne démarre qu'après une première action de l'utilisateur (règle des navigateurs)
   speakPage(text) {
-    if (!this.settings.narration || !text) return;
+    if ((!this.settings.narrSlides && !this.tour) || !text) return;
     const active = !navigator.userActivation || navigator.userActivation.hasBeenActive;
     if (!active) return;
     this.narrator.prepare([text]);
@@ -1599,7 +1694,9 @@ class App {
 
   syncVoiceBtn() {
     const b = $('#voice-btn');
-    if (b) { b.textContent = this.settings.narration ? '🔊 Narration' : '🔇 Narration'; b.classList.toggle('off', !this.settings.narration); }
+    if (b) { b.textContent = this.settings.narrSlides ? '🔊 Narration' : '🔇 Narration'; b.classList.toggle('off', !this.settings.narrSlides); b.title = 'Narration des diapositives et des pages'; }
+    const m = $('#mode-badge');
+    if (m) { m.textContent = this.settings.student ? 'Mode étudiant' : 'Mode enseignant'; m.classList.toggle('student', this.settings.student); }
   }
 
   // ------------------------------------------------------------- Visite guidée
@@ -1607,7 +1704,6 @@ class App {
   // les diapositives Sécurité, quelques pièces clés du chariot, un film de démonstration, les quiz,
   // le premier parcours. Bouton « Passer » (segment suivant) et « Arrêter » dans le menu de gauche.
   async startTour() {
-    if (!this.settings.narration) this.setNarration(true);
     this.stopTour();
     const tour = this.tour = { stop: false, skip: false };
     const bar = $('#tour-bar');
@@ -1783,7 +1879,8 @@ class App {
         case 'xp-back': this.explorer.exit(); break;
         case 'map-mode': this.setMapMode(b.dataset.mode); break;
         case 'narration': this.setNarration(!this.settings.narration); break;
-        case 'voice': this.setNarration(!this.settings.narration); if (!this.settings.narration) this.stopTour(); break;
+        case 'voice': this.setNarrSlides(!this.settings.narrSlides); if (!this.settings.narrSlides) this.stopTour(); break;
+        case 'reset-progress': this.resetProgress(); break;
         case 'tour': this.startTour(); break;
         case 'tour-stop': this.stopTour(); break;
         case 'tour-skip': this.skipTour(); break;
@@ -1802,6 +1899,8 @@ class App {
     $('#brief-back').addEventListener('click', () => { this.mode = 'menu'; this.showScreen('#menu'); });
     $('#opt-inspection').addEventListener('change', (e) => { this.settings.inspection = e.target.checked; this.saveSettings(); });
     $('#opt-narration').addEventListener('change', (e) => this.setNarration(e.target.checked));
+    $('#opt-narr-slides').addEventListener('change', (e) => this.setNarrSlides(e.target.checked));
+    $$('input[name="opt-mode"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) this.setStudent(r.value === 'student'); }));
     $('#opt-sound').addEventListener('change', (e) => { this.settings.sound = e.target.checked; this.sfx.setMuted(!e.target.checked); this.saveSettings(); this.syncSettingsUI(); });
     $('#opt-touch').addEventListener('change', (e) => { this.settings.touch = e.target.checked; this.saveSettings(); this.applyTouch(); });
     $('#opt-scale').addEventListener('change', (e) => { this.settings.scale = e.target.value; this.saveSettings(); this.applyLook(); this.fitHome(); });
@@ -1812,6 +1911,8 @@ class App {
 
   syncSettingsUI() {
     $('#opt-narration').checked = this.settings.narration;
+    $('#opt-narr-slides').checked = this.settings.narrSlides;
+    $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!this.settings.student; });
     this.syncVoiceInfo();
     const nb = $('#narr-btn');
     if (nb) { nb.textContent = this.settings.narration ? '🗣️ Voix' : '🔇 Voix'; nb.classList.toggle('off', !this.settings.narration); }
@@ -1960,6 +2061,7 @@ class App {
     try { store.set('theoryRead', this.theoryRead); } catch (e) { /* stockage indisponible */ }
     const th = $(`#theory .sec-thumb[data-slide="${this.theorySlides.indexOf(sl)}"]`);
     if (th) th.classList.add('read');
+    if (this.settings.student) this.syncSteps();
   }
 
   // Conduite : « Ce qui est évalué » (critères connus avant de pratiquer) : fautes graves, puis fautes à points

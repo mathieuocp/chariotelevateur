@@ -17,7 +17,7 @@ Elle se présente en classe sur un téléviseur interactif, avec narration vocal
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.45.2**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.46.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Animer la formation (guide de l'animateur)
 
@@ -195,6 +195,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.46.0** : **mode enseignant** (par défaut : toutes les étapes ouvertes) et **mode étudiant** (progression étape par étape : une étape s'ouvre quand la précédente est terminée ; critères affichés dans chaque en-tête ; étapes verrouillées 🔒 dans le menu ; progression remise à zéro dans Outils) ; deux réglages de narration séparés : diapositives et pages (désactivée par défaut, activée en mode étudiant) et démonstrations ; Outils : mode et narration en tête de page.
 - **1.45.2** : navigation simplifiée : boutons « Étape suivante » retirés (en-têtes, Le chariot, fin de quiz) ; on change d'étape par le menu de gauche seulement ; la fin d'un quiz ramène à son étape.
 - **1.45.1** : icônes des 6 étapes redessinées en traits fins, d'une seule couleur, style manuel technique (casque, chariot avec repère, pellicule, planchette, chariot en mouvement, mortier).
 - **1.45.0** : mise en page « manuel technique » pour les 16–19 ans : fond neutre, texte presque noir, couleur réservée aux repères, coins peu arrondis, police IBM Plex Sans, en-têtes numérotés « 01 » avec filet au lieu des bandeaux colorés, boutons principaux sombres, encadrés à filet gauche, icônes du menu en traits.

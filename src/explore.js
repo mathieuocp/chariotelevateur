@@ -371,6 +371,7 @@ export class Explorer {
 
   finishQuiz() {
     const Q = this.quiz;
+    if (Q.good / Q.pool.length >= 0.8) this.app.progressSet('partsQuiz');
     this.hlVisible = false;
     this.setHighlight(null);
     $('#xq-body').innerHTML = `<div class="xq-head">Quiz en classe · Identification des pièces</div>

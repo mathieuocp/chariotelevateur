@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.45.2">
+<link rel="stylesheet" href="app/style.css?v=1.46.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -214,7 +214,7 @@
 <div id="menu" class="screen">
   <div class="menu-shell">
     <!-- coin supérieur droit : version et plein écran -->
-    <div class="top-tools"><button class="voice-btn" data-act="voice" id="voice-btn" title="Narration : la voix présente chaque page">🔊 Narration</button><span class="app-version top-ver" title="Version"></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)">⛶ Plein écran</button></div>
+    <div class="top-tools"><span id="mode-badge" class="mode-badge">Mode enseignant</span><button class="voice-btn" data-act="voice" id="voice-btn" title="Narration : la voix présente chaque page">🔊 Narration</button><span class="app-version top-ver" title="Version"></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)">⛶ Plein écran</button></div>
     <main class="menu-main">
     <div class="pad-hint">🎮 Manette détectée : croix ou stick = se déplacer · <b>A</b> = valider · <b>B</b> = retour · <b>LB</b> / <b>RB</b> = changer de section</div>
     <section id="tab-home" class="tab active">
@@ -266,6 +266,18 @@
     </section>
     <section id="tab-help" class="tab">
       <h2 class="tab-title">Outils de l'animateur</h2>
+      <div class="tools-top">
+        <fieldset class="mode-set"><legend>Mode d'utilisation</legend>
+            <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <b>Enseignant</b> : toutes les étapes ouvertes, dans n'importe quel ordre</label>
+            <label class="chk"><input type="radio" name="opt-mode" value="student"> <b>Étudiant</b> : progression étape par étape ; une étape s'ouvre quand la précédente est terminée</label>
+            <button data-act="reset-progress">Remettre la progression à zéro</button>
+          </fieldset>
+        <fieldset class="mode-set"><legend>Narration</legend>
+          <label class="chk"><input type="checkbox" id="opt-narr-slides"> Activer la narration des diapositives et des pages</label>
+          <label class="chk"><input type="checkbox" id="opt-narration" checked> Activer la narration des démonstrations (situations dangereuses)</label>
+          <p class="note" id="voice-info"></p>
+        </fieldset>
+      </div>
       <details class="fold" open><summary>Guide de séance</summary>
         <table class="rules-table guide-table">
           <tr><th>Étape</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
@@ -312,8 +324,6 @@
           <h3>Réglages</h3>
           <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque exercice</label>
           <label class="chk"><input type="checkbox" id="opt-sound" checked> Son</label>
-          <label class="chk"><input type="checkbox" id="opt-narration" checked> Narration (la voix présente les pages et les démonstrations)</label>
-          <p class="note" id="voice-info"></p>
           <label class="chk"><input type="checkbox" id="opt-touch"> Forcer les commandes tactiles</label>
           <label class="chk">Taille de l'interface
             <select id="opt-scale"><option value="auto">Automatique (selon l'écran)</option><option value="1">Normale (poste de travail)</option><option value="1.25">Grande (téléviseur interactif)</option><option value="1.5">Très grande (téléviseur vu de loin)</option></select>
@@ -430,6 +440,6 @@
 </div>
 
 <div id="loading">Chargement de la formation…</div>
-<script src="app/simulateur.js?v=1.45.2"></script>
+<script src="app/simulateur.js?v=1.46.0"></script>
 </body>
 </html>
