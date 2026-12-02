@@ -19,7 +19,7 @@ import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator } from './narrator.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
-import { STEPS, THEORY_STEPS, QUIZ_INVITE, WELCOME_VOICE, stepOf, slideVoice, TOUR, TOUR_PARTS, partVoice, lessonVoice, DEMO_VOICE, demoOpenVoice, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
+import { STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, DEMO_VOICE, demoOpenVoice, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
 // la clé et les leviers (cliquables à la souris)
@@ -844,7 +844,7 @@ class App {
       if (ph.kind === 'bad') this.demoRuns.push({ i, replay: true });
     });
     // voix : précharge les enregistrements des phrases du film
-    if (this.settings.narration || this.tour) this.narrator.prepare([...Object.values(DEMO_VOICE), TOUR.predict,
+    if (this.settings.narration) this.narrator.prepare([...Object.values(DEMO_VOICE), VOICE_LINES.predict,
       ...demo.phases.flatMap((ph) => ph.segments.map((sg) => sg.cap).filter(Boolean))]);
     this.runIdx = 0;
     this.startRun(0);
@@ -858,7 +858,7 @@ class App {
     if (!box) return;
     this.demoHoldUntil = performance.now() + 10000;
     box.classList.remove('hidden');
-    this.demoSay(TOUR.predict);
+    this.demoSay(VOICE_LINES.predict);
     const tick = () => {
       if (!this.demoHoldUntil || this.mode !== 'demo') { box.classList.add('hidden'); return; }
       const left = Math.ceil((this.demoHoldUntil - performance.now()) / 1000);
@@ -1355,7 +1355,7 @@ class App {
   }
 
   demoSay(text, interrupt = false) {
-    if (this.settings.narration || this.tour) this.narrator.say(text, interrupt);
+    if (this.settings.narration) this.narrator.say(text, interrupt);
   }
 
   // Narration des diapositives et des pages (présentation des étapes, diapositives Sécurité, pièces)
@@ -1364,7 +1364,7 @@ class App {
     this.saveSettings();
     this.syncSettingsUI();
     this.syncVoiceBtn();
-    if (!on && this.mode !== 'demo' && !this.tour) this.narrator.stop();
+    if (!on && this.mode !== 'demo') this.narrator.stop();
   }
 
   // Mode enseignant : toutes les étapes ouvertes. Mode étudiant : progression étape par étape,
@@ -1620,7 +1620,7 @@ class App {
   }
 
   unlocked(tab) {
-    if (!this.settings.student || this.tourDriving) return true;
+    if (!this.settings.student) return true;
     const i = STEPS.findIndex((s) => s.tab === tab);
     if (i <= 0) return true;
     return STEPS.slice(0, i).every((s) => this.stepReq(s.tab).done);
@@ -1683,15 +1683,13 @@ class App {
       try { store.set('stepsSeen', this.stepsSeen); } catch (e) { /* stockage indisponible */ }
       this.syncSteps();
     }
-    if (this.tour && !this.tourDriving) this.stopTour();
-    if (this.tourDriving) return; // la visite guidée gère elle-même la narration
     if (t === 'home') { this.narrator.stop(); return; }
     if (st) this.speakPage(st.voice);
   }
 
   // La voix ne démarre qu'après une première action de l'utilisateur (règle des navigateurs)
   speakPage(text) {
-    if ((!this.settings.narrSlides && !this.tour) || !text) return;
+    if (!this.settings.narrSlides || !text) return;
     const active = !navigator.userActivation || navigator.userActivation.hasBeenActive;
     if (!active) return;
     this.narrator.prepare([text]);
@@ -1708,132 +1706,6 @@ class App {
     }
     const m = $('#mode-badge');
     if (m) { m.textContent = this.settings.student ? 'Mode étudiant' : 'Mode enseignant'; m.classList.toggle('student', this.settings.student); }
-  }
-
-  // ------------------------------------------------------------- Visite guidée
-  // Parcourt toute la formation avec la voix : accueil, puis chaque étape (objectif, puis contenu) :
-  // les diapositives Sécurité, quelques pièces clés du chariot, un film de démonstration, les quiz,
-  // le premier parcours. Bouton « Passer » (segment suivant) et « Arrêter » dans le menu de gauche.
-  async startTour() {
-    this.stopTour();
-    const tour = this.tour = { stop: false, skip: false };
-    const bar = $('#tour-bar');
-    bar.classList.remove('hidden');
-    const label = (txt) => { $('#tour-step').textContent = txt; };
-    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-    const say = async (text, minMs = 2500) => {
-      if (tour.stop) return;
-      tour.skip = false;
-      this.narrator.prepare([text]);
-      this.narrator.say(text, true);
-      const t0 = performance.now();
-      // attend la fin de la phrase (voix neuronale : le temps de la générer) ou une durée de lecture estimée
-      const est = Math.max(minMs, text.split(/\s+/).length * 330);
-      await new Promise((res) => {
-        const tick = () => {
-          if (tour.stop || tour.skip) { tour.skip = false; this.narrator.stop(); return res(); }
-          const el = performance.now() - t0;
-          const ended = !this.narrator.speaking && el > 1200;
-          if ((ended && el > minMs) || el > est * 2.5 + 8000) return res();
-          setTimeout(tick, 200);
-        };
-        tick();
-      });
-      if (!tour.stop) await sleep(700);
-    };
-    const go = (tab) => { if (tour.stop) return; this.tourDriving = true; this.selectTab(tab); this.tourDriving = false; };
-    const focus = (el) => { $$('.tour-focus').forEach((x) => x.classList.remove('tour-focus')); if (el) { el.classList.add('tour-focus'); el.scrollIntoView({ block: 'nearest' }); } };
-    const intro = async (tab) => { const st = stepOf(tab); label(st.practice ? `Pratique · ${st.title}` : `Étape ${st.n} / ${THEORY_STEPS} · ${st.title}`); go(tab); await say(st.voice, 5000); };
-
-    // Ouverture : un accident réel d'abord (capter l'attention), puis la bienvenue
-    const playFilm = async (demo, onlyBad) => {
-      this.tourDriving = true; this.startDemo(demo); this.tourDriving = false;
-      const t0 = performance.now();
-      while (!tour.stop && !tour.skip && this.mode === 'demo' && (!onlyBad || this.runIdx < 1) && performance.now() - t0 < 240000) await sleep(300);
-      tour.skip = false;
-    };
-    label('Ouverture');
-    go('home');
-    await say(TOUR.open, 1500);
-    if (!tour.stop) await playFilm(DEMOS[0], true);
-    label('Accueil');
-    go('home');
-    await say(TOUR.welcome, 8000);
-
-    // 1. Sécurité : chaque diapositive
-    await intro('theory');
-    for (let i = 0; i < this.theorySlides.length && !tour.stop; i++) {
-      this.showTheorySlide(i, true);
-      await say(slideVoice(this.theorySlides[i]), 4000);
-    }
-    await say(TOUR.afterTheory, 2500);
-
-    // 2. Le chariot : quelques pièces clés
-    await intro('discover');
-    for (const id of TOUR_PARTS) {
-      if (tour.stop) break;
-      const i = PARTS.findIndex((x) => x.id === id);
-      if (i < 0 || this.mode !== 'explore') continue;
-      this.explorer.select(i);
-      const pt = PARTS[i];
-      await say(partVoice(pt), 4000);
-    }
-    await say(TOUR.afterParts, 3000);
-
-    // 3. Démonstrations : un film complet
-    await intro('demo');
-    if (!tour.stop) {
-      focus(document.querySelector('#demo-list [data-demo="1"]'));
-      await say(TOUR.film, 3000);
-      focus(null);
-    }
-    if (!tour.stop) {
-      label(`Étape 3 / ${THEORY_STEPS} · Film`);
-      await playFilm(DEMOS[1], false);
-      if (!tour.stop && this.mode === 'demo') { this.tourDriving = true; this.endDemo(); this.tourDriving = false; }
-      go('demo');
-      await say(TOUR.afterFilm, 4000);
-    }
-
-    // 4. Quiz
-    await intro('quiz');
-    if (!tour.stop) {
-      focus(document.querySelector('#quiz-list .vcard'));
-      await say(TOUR.quiz, 3000);
-      focus(null);
-      await say(TOUR.toDrive, 2000);
-    }
-
-    // 5. Conduite
-    await intro('ex');
-    if (!tour.stop) {
-      focus(document.querySelector('#ex-list [data-ex="0"]'));
-      await say(TOUR.drive, 4000);
-      focus(null);
-      await say(TOUR.toSynth, 2000);
-    }
-
-    // 6. Synthèse : les règles d'or, une à une
-    await intro('synth');
-    for (let i = 0; i < GOLDEN_RULES.length && !tour.stop; i++) {
-      const g = document.querySelector(`#gold-grid [data-gold="${i}"]`);
-      $$('#gold-grid .gold').forEach((x) => x.classList.toggle('on', x === g));
-      await say(GOLDEN_RULES[i].v, 2500);
-    }
-    $$('#gold-grid .gold').forEach((x) => x.classList.remove('on'));
-    await say(TOUR.end, 2500);
-    if (this.tour === tour) this.stopTour(false);
-  }
-
-  skipTour() { if (this.tour) this.tour.skip = true; }
-
-  stopTour(silence = true) {
-    if (this.tour) this.tour.stop = true;
-    this.tour = null;
-    const bar = $('#tour-bar');
-    if (bar) bar.classList.add('hidden');
-    $$('.tour-focus').forEach((x) => x.classList.remove('tour-focus'));
-    if (silence) this.narrator.stop();
   }
 
   // Accueil : tient dans la fenêtre sans ascenseur (téléviseur 16:9, barres du navigateur visibles ou non).
@@ -1879,7 +1751,7 @@ class App {
         case 'quiz-rules': this.startQuiz('rules', b.dataset.from || null); break;
         case 'quiz-demos': this.startQuiz('demos', b.dataset.from || null); break;
         case 'demo-quiz': this.quitDemo(); this.startQuiz('demos', 'demo'); break;
-        case 'show-rules': this.showScreen('#rules-modal'); this.speakPage(TOUR.rules); break;
+        case 'show-rules': this.showScreen('#rules-modal'); this.speakPage(VOICE_LINES.rules); break;
         case 'close-rules': this.showScreen('#menu'); break;
         case 'remedy':
           this.mode = 'menu'; this.showScreen('#menu'); this.selectTab('theory');
@@ -1890,11 +1762,8 @@ class App {
         case 'xp-back': this.explorer.exit(); break;
         case 'map-mode': this.setMapMode(b.dataset.mode); break;
         case 'narration': this.setNarration(!this.settings.narration); break;
-        case 'voice': this.setNarrSlides(!this.settings.narrSlides); if (!this.settings.narrSlides) this.stopTour(); break;
+        case 'voice': this.setNarrSlides(!this.settings.narrSlides); break;
         case 'reset-progress': this.resetProgress(); break;
-        case 'tour': this.startTour(); break;
-        case 'tour-stop': this.stopTour(); break;
-        case 'tour-skip': this.skipTour(); break;
         case 'xp-prev': this.explorer.select(this.explorer.idx - 1); break;
         case 'xp-next': this.explorer.select(this.explorer.idx + 1); break;
         case 'xp-anim': this.explorer.toggleAnim(); break;
@@ -2033,7 +1902,7 @@ class App {
     this.showTheorySlide(0);
   }
 
-  showTheorySlide(i, fromTour = false) {
+  showTheorySlide(i) {
     const n = this.theorySlides.length;
     i = (i + n) % n;
     this.theoryIdx = i;
@@ -2057,7 +1926,7 @@ class App {
     if (th) th.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     this.markTheoryRead(sl);
     requestAnimationFrame(() => this.fitSlideText());
-    if (!fromTour && this.theoryUser) { if (this.tour) this.stopTour(); this.speakPage(slideVoice(sl)); }
+    if (this.theoryUser) this.speakPage(slideVoice(sl));
   }
 
   // Texte de la diapositive aussi gros que possible sans défiler (lisible du fond de la classe)
@@ -2077,7 +1946,7 @@ class App {
     const th = $(`#theory .sec-thumb[data-slide="${this.theorySlides.indexOf(sl)}"]`);
     if (th) th.classList.add('read');
     if (this.settings.student) this.syncSteps();
-    if (!allBefore && this.allTheoryRead() && !this.tour) this.inviteQuiz($('#sec-slide .th-fig') || $('#sec-slide'), 'quiz-rules', 'theory');
+    if (!allBefore && this.allTheoryRead()) this.inviteQuiz($('#sec-slide .th-fig') || $('#sec-slide'), 'quiz-rules', 'theory');
   }
 
   allTheoryRead() {

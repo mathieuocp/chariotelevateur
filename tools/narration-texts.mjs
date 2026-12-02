@@ -4,7 +4,7 @@
 import { THEORY } from '../src/data.js';
 import { DEMOS } from '../src/demos.js';
 import { PARTS } from '../src/parts.js';
-import { STEPS, slideVoice, GOLDEN_RULES, TOUR, DEMO_VOICE, partVoice, touchVoice, lessonVoice, demoOpenVoice } from '../src/course.js';
+import { STEPS, slideVoice, GOLDEN_RULES, VOICE_LINES, QUIZ_INVITE, DEMO_VOICE, partVoice, touchVoice, lessonVoice, demoOpenVoice } from '../src/course.js';
 import { clean, forVoice, voiceKey } from '../src/voice-text.js';
 
 const texts = [
@@ -13,7 +13,8 @@ const texts = [
   ...PARTS.map(partVoice),
   ...PARTS.filter((p) => p.key).map(touchVoice),
   ...GOLDEN_RULES.map((g) => g.v),
-  ...Object.values(TOUR),
+  ...Object.values(VOICE_LINES),
+  QUIZ_INVITE,
   ...Object.values(DEMO_VOICE),
   ...DEMOS.flatMap((d) => d.phases.flatMap((ph) => ph.segments.map((sg) => sg.cap).filter(Boolean))),
   ...DEMOS.map(lessonVoice),

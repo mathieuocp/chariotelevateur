@@ -589,10 +589,8 @@ body.compact #demo-slowmo b { font-size: 16px; }
 /* ---------------- Coin supérieur droit du menu : narration et plein écran ---------------- */.top-tools { position: absolute; top: 10px; right: max(48px, calc((100% - var(--nav-w) - 1180px) / 2)); z-index: 5; display: flex; align-items: center; gap: 10px; }
 .top-ver { font-size: 12px; color: var(--muted); }
 .top-tools .fs-btn,
-.top-tools .voice-btn,
-.top-tools .tour-stop { font-size: 13px; padding: 6px 12px; background: var(--surface-2); }
+.top-tools .voice-btn { font-size: 13px; padding: 6px 12px; background: var(--surface-2); }
 .top-tools .voice-btn.off { opacity: .6; text-decoration: line-through; }
-.top-tools .tour-stop { background: var(--btn-bad); color: #fff; }
 @media (max-width: 900px) { .top-tools { top: 66px; } }
 @media (max-width: 800px) { .top-tools { right: 16px; } }
 
@@ -674,13 +672,6 @@ button.vcard:hover .vcard-play, button.vcard:focus-visible .vcard-play { transfo
 .xp-next { display: block; margin: 6px 0 2px; width: 100%; }
 @media (max-width: 1000px) { .path { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .path li + li::before { display: none; } }
 
-/* Visite guidée : barre dans le menu de gauche, carte mise en évidence */.tour-bar { margin: 10px 6px 0; padding: 10px; border: 2px solid var(--accent); border-radius: 12px; background: var(--sel-bg); display: grid; gap: 6px; font-size: 14px; }
-.tour-bar .tour-title { font-weight: 800; color: var(--accent); }
-.tour-bar .tour-step { color: var(--text); }
-.tour-bar .tour-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.tour-bar button { padding: 6px 4px; font-size: 13px; }
-.tour-bar button.stop { background: var(--btn-bad); color: #fff; }
-.tour-focus { outline: 4px solid var(--accent); outline-offset: 4px; box-shadow: 0 0 0 10px rgba(245,184,0,.18); transition: outline-color .3s; }
 
 .xp-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
 .xp-acts button { margin: 0; width: 100%; font-size: 13px; padding: 6px; }
@@ -806,8 +797,6 @@ body.theme-cahier .tabs .step-n { background: var(--surface-2); color: var(--tex
 body.theme-cahier .tabs button.active .step-n { background: var(--accent); color: #fff; }
 body.theme-cahier .tabs button.visited .step-n { background: var(--teal); color: #fff; }
 body.theme-cahier .nav-foot .logo-css-wrap { border: 1px solid var(--line); }
-body.theme-cahier .tour-bar { background: var(--sel-bg); border-color: var(--accent); }
-body.theme-cahier .tour-bar .tour-title { color: var(--accent-ink); }
 
 /* ---------- texte courant ---------- */
 body.theme-cahier .lead { color: var(--text-2); }
@@ -1089,8 +1078,6 @@ body.theme-cahier .tabs button.visited .step-n { color: #7fd1a0; }
 body.theme-cahier .tabs button.active.visited .step-n { color: #16191c; }
 body.theme-cahier .tabs button.locked { opacity: .45; }
 body.theme-cahier .nav-foot .logo-css-wrap { border: 0; }
-body.theme-cahier .tour-bar { background: #2a2f34; border-color: var(--safety); color: #fff; }
-body.theme-cahier .tour-bar .tour-title, body.theme-cahier .tour-bar .tour-step { color: #fff; }
 
 /* en-tête de section : étiquette jaune « 01 », titre condensé, bande de danger */
 body.theme-cahier .sec-head, body.theme-cahier .sec-head.teal { border-bottom: 0; padding-bottom: 18px; position: relative; }
