@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.57.0">
+<link rel="stylesheet" href="app/style.css?v=1.57.1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -190,7 +190,8 @@
     <img class="logo-pavillon on-dark" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle"><img class="logo-pavillon on-light" src="assets/logo-pavillon-avenir-fonce.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle">
     <div class="brand-title">Formation<br>Chariot élévateur <small class="app-version brand-ver" title="Version"></small></div>
   </div>
-  <nav class="tabs">
+  <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-tabs" title="Choisir une section"><span class="nt-cur"></span><svg class="nt-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <nav class="tabs" id="nav-tabs">
     <button data-tab="home" class="active"><span class="ico"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></span>Accueil</button>
     <button data-tab="theory"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg></span><span class="step-n">1</span>Sécurité</button>
     <button data-tab="discover"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-chariot"/></svg></span><span class="step-n">2</span>Le chariot</button>
@@ -451,6 +452,6 @@
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/simulateur.js?v=1.57.0"></script>
+<script src="app/simulateur.js?v=1.57.1"></script>
 </body>
 </html>
