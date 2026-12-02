@@ -331,7 +331,7 @@ export class Forklift {
       this.pedals[id] = piv;
     }
     // Tableau de bord + volant
-    body.add(T('tableau', rbx(0.85, 0.28, 0.25, 0.06, dark, 0, 1.23, -0.12)));
+    body.add(T('tableau', rbx(0.85, 0.28, 0.25, 0.018, dark, 0, 1.23, -0.12)));   // coins à peine arrondis : la plaque de capacité y reste à plat
     // Logo du Pavillon de l'Avenir sur la face du tableau de bord tournée vers le cariste
     body.add(T('tableau', decal(decalBlanc, 0.18, -0.31, 1.29, -0.246, Math.PI)));
     const screen = bx(0.16, 0.08, 0.01, new THREE.MeshStandardMaterial({ color: 0x0a2a12, emissive: 0x1e7a3a, emissiveIntensity: 0.6 }), -0.02, 1.36, -0.25);
@@ -397,23 +397,23 @@ export class Forklift {
     wheel.add(T('klaxon', horn));
     // Plaque de capacité : rivetée à plat sur le dessus du tableau de bord (dessus à y = 1,37),
     // texte lisible depuis le siège ; une mince tôle d'aluminium lui donne de l'épaisseur
-    const plateBack = bx(0.31, 0.004, 0.2, m(0xb8bec5), 0.255, 1.372, -0.12);
+    const plateBack = bx(0.31, 0.004, 0.2, m(0xb8bec5), 0.245, 1.372, -0.12);
     body.add(T('plaque', plateBack));
     const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.19), new THREE.MeshBasicMaterial({ map: capacityPlateTexture() }));
-    plate.position.set(0.255, 1.3765, -0.12);
+    plate.position.set(0.245, 1.3765, -0.12);
     plate.rotation.order = 'YXZ';
     plate.rotation.x = -Math.PI / 2;
     plate.rotation.y = Math.PI;
     body.add(T('plaque', plate));
     for (const [rx, rz] of [[-0.14, -0.085], [0.14, -0.085], [-0.14, 0.085], [0.14, 0.085]]) {
       const rivet = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.003, 8), m(0x8a9099));
-      rivet.position.set(0.255 + rx, 1.3775, -0.12 + rz);
+      rivet.position.set(0.245 + rx, 1.3775, -0.12 + rz);
       body.add(T('plaque', rivet));
     }
     // Leviers hydrauliques
     this.levers = [];
     // bloc de distribution hydraulique (console à droite du volant, accolée au tableau de bord)
-    body.add(T('tableau', rbx(0.2, 0.14, 0.13, 0.035, dark, -0.37, 1.30, -0.29)));   // boîtier des trois leviers (console)
+    body.add(T('tableau', rbx(0.2, 0.14, 0.13, 0.012, dark, -0.37, 1.30, -0.29)));   // boîtier des trois leviers (console)
     ['levier-levee', 'levier-incl', 'levier-aux'].forEach((id, i) => {
       const boot = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.05, 10), black);
       boot.position.set(-(0.31 + i * 0.06), 1.395, -0.29);
