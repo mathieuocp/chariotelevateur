@@ -500,7 +500,9 @@ body.with-nav #hud { left: calc(var(--nav-w) * var(--ui-scale)); }
 .th-svg .th-turn { animation: th-turn 12s ease-in-out infinite; }
 @keyframes th-turn { 0%, 52% { opacity: 0; } 58%, 82% { opacity: 1; } 88%, 100% { opacity: 0; } }
 .th-svg .th-cg circle { animation: th-cgc 12s ease-in-out infinite; }
-@keyframes th-cg { 0%, 100% { transform: translate(120px, 72px); } 9% { transform: translate(113px, 74px); } 18% { transform: translate(127px, 74px); } 27% { transform: translate(113px, 74px); } 36% { transform: translate(127px, 74px); } 43%, 52% { transform: translate(120px, 72px); } 68%, 82% { transform: translate(152px, 98px); } 94% { transform: translate(120px, 72px); } }
+/* vue de dessus liée au chariot : la force centrifuge pousse toujours de côté, perpendiculairement au chariot ;
+   le point d'appui du poids se déplace donc en ligne droite vers l'extérieur du virage (pas en arc) */
+@keyframes th-cg { 0%, 100% { transform: translate(120px, 72px); } 9% { transform: translate(113px, 72px); } 18% { transform: translate(127px, 72px); } 27% { transform: translate(113px, 72px); } 36% { transform: translate(127px, 72px); } 43%, 52% { transform: translate(120px, 72px); } 68%, 82% { transform: translate(163px, 72px); } 94% { transform: translate(120px, 72px); } }
 @keyframes th-cgc { 0%, 60% { fill: #f5b800; } 66%, 84% { fill: #e74c3c; } 92%, 100% { fill: #f5b800; } }
 .th-svg .th-soft { animation: th-soft 12s ease-in-out infinite; }
 .th-svg .th-hard { opacity: 0; animation: th-hard 12s ease-in-out infinite; }
