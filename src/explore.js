@@ -17,9 +17,9 @@ const XP_BG = 0x1d242d;
 const HL_COLOR = 0xffb000;
 // Durée de l'animation de chaque pièce : 2 cycles, puis arrêt (bouton « Revoir l'animation »)
 const ANIM_DUR = {
-  lift: 4 * Math.PI / 0.8, tilt: 4 * Math.PI / 1.1, steer: 4 * Math.PI, horn: 3.6, belt: 6, key: 6,
+  lift: 12.4, tilt: 4 * Math.PI / 1.1, steer: 4 * Math.PI, horn: 3.6, belt: 6, key: 6,
   'pedal-acc': 2 * Math.PI, 'pedal-brake': 2 * Math.PI, 'pedal-inch': 2 * Math.PI, dir: 9.6, park: 6,
-  'lever-lift': 4 * Math.PI / 0.8, 'lever-tilt': 4 * Math.PI / 1.1, 'lever-aux': 4 * Math.PI / 1.5,
+  'lever-lift': 12.4, 'lever-tilt': 4 * Math.PI / 1.1, 'lever-aux': 4 * Math.PI / 1.5,
   beacon: 5, spot: 5, alarm: 3.6,
 };
 
@@ -344,6 +344,7 @@ export class Explorer {
   // Vue d'ensemble : aucune pièce choisie, tout le chariot vu de face (un peu de trois quarts)
   overview() {
     this.idx = -1;
+    this.settle = null;
     this.restPose();
     this.t = 0;
     this.animOn = false;
@@ -359,6 +360,7 @@ export class Explorer {
   }
 
   select(i) {
+    this.settle = null;
     const n = PARTS.length;
     this.idx = (i + n) % n;
     const p = PARTS[this.idx];
@@ -497,6 +499,7 @@ export class Explorer {
   }
 
   toggleAnim() {
+    this.settle = null;
     this.animOn = !this.animOn;
     if (!this.animOn) this.restPose();
     this.t = 0;
@@ -505,11 +508,22 @@ export class Explorer {
 
   animate(dt) {
     const fl = this.app.fl, p = PARTS[this.idx];
+    // retour en douceur après la fin d'une animation (fourches, mât, roues)
+    if (this.settle && !this.animOn) {
+      const k = this.settle;
+      k.t = Math.min(1, k.t + dt / 0.9);
+      const e = 1 - (1 - k.t) * (1 - k.t) * (1 - k.t);
+      fl.forkY = k.forkY * (1 - e); fl.tilt = k.tilt * (1 - e); fl.steer = k.steer * (1 - e);
+      if (k.t >= 1) this.settle = null;
+      return;
+    }
     if (!p || !this.animOn || !p.anim) return;
     const t = (this.t += dt);
     if (t >= (ANIM_DUR[p.anim] || 6)) {
       this.animOn = false;
+      this.settle = { t: 0, forkY: fl.forkY, tilt: fl.tilt, steer: fl.steer };
       this.restPose();
+      Object.assign(fl, { forkY: this.settle.forkY, tilt: this.settle.tilt, steer: this.settle.steer });
       if ($('#xp-anim')) $('#xp-anim').textContent = '▶ Revoir l\'animation';
       return;
     }
