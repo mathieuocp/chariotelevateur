@@ -281,7 +281,7 @@ export class Forklift {
       this.pedals[id] = piv;
     }
     // Tableau de bord + volant
-    body.add(T('tableau', bx(0.85, 0.28, 0.25, dark, 0, 1.23, -0.12)));
+    body.add(T('tableau', rbx(0.85, 0.28, 0.25, 0.06, dark, 0, 1.23, -0.12)));
     // Logo du Pavillon de l'Avenir sur la face du tableau de bord tournée vers le cariste
     body.add(T('tableau', decal(decalBlanc, 0.18, -0.31, 1.29, -0.246, Math.PI)));
     const screen = bx(0.16, 0.08, 0.01, new THREE.MeshStandardMaterial({ color: 0x0a2a12, emissive: 0x1e7a3a, emissiveIntensity: 0.6 }), -0.02, 1.36, -0.25);
@@ -363,7 +363,7 @@ export class Forklift {
     // Leviers hydrauliques
     this.levers = [];
     // bloc de distribution hydraulique (console à droite du volant, accolée au tableau de bord)
-    body.add(T('tableau', bx(0.2, 0.14, 0.13, dark, -0.37, 1.30, -0.29)));   // boîtier des trois leviers (console)
+    body.add(T('tableau', rbx(0.2, 0.14, 0.13, 0.035, dark, -0.37, 1.30, -0.29)));   // boîtier des trois leviers (console)
     ['levier-levee', 'levier-incl', 'levier-aux'].forEach((id, i) => {
       const boot = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.05, 10), black);
       boot.position.set(-(0.31 + i * 0.06), 1.395, -0.29);
@@ -634,7 +634,7 @@ export class Forklift {
     upperBody.position.set(0, HIP_Y, 0);
     upperBody.rotation.x = LEAN;
     driver.add(upperBody);
-    upperBody.add(bx(0.4, 0.5, 0.26, vest, 0, 0.52 - HIP_Y, 0));   // buste (casque sous les lattes du toit)
+    upperBody.add(rbx(0.4, 0.5, 0.26, 0.1, vest, 0, 0.52 - HIP_Y, 0));   // buste (casque sous les lattes du toit)
     // tête sur un pivot de cou : elle se tourne pour regarder derrière en marche arrière
     const headPivot = new THREE.Group();
     headPivot.position.set(0, 0.89 - HIP_Y, 0.02);
@@ -650,19 +650,19 @@ export class Forklift {
     // Bassin + jambes : cuisses vers l'avant, tibias jusqu'au plancher, pieds posés
     // juste derrière les charnières des pédales (z local 0.56) pour ne pas les masquer.
     const boot = m(0x2a1d12, { roughness: 0.8 });
-    driver.add(bx(0.38, 0.14, 0.22, pants, 0, 0.12, 0.05));
+    driver.add(rbx(0.38, 0.14, 0.22, 0.06, pants, 0, 0.12, 0.05));
     for (const x of [-0.1, 0.1]) {
-      driver.add(bx(0.14, 0.13, 0.4, pants, x, 0.13, 0.24));        // cuisse
-      driver.add(bx(0.12, 0.17, 0.12, pants, x, 0.1, 0.42));        // tibia
-      driver.add(bx(0.11, 0.06, 0.17, boot, x, 0.045, 0.455));      // botte de sécurité
+      driver.add(rbx(0.14, 0.13, 0.4, 0.06, pants, x, 0.13, 0.24));        // cuisse
+      driver.add(rbx(0.12, 0.17, 0.12, 0.05, pants, x, 0.1, 0.42));        // tibia
+      driver.add(rbx(0.11, 0.06, 0.17, 0.025, boot, x, 0.045, 0.455));     // botte de sécurité
     }
     // Bras articulés (épaule → coude → main), orientés à chaque image vers leur prise :
     // main gauche sur la molette du volant, main droite sur le levier de levée (+x = gauche)
     this.arms = [];
     for (const sx of [1, -1]) {
-      const upper = bx(0.085, ARM_L1, 0.085, shirt, 0, 0, 0);
-      const fore = bx(0.075, ARM_L2, 0.075, shirt, 0, 0, 0);
-      const hand = bx(0.07, 0.09, 0.075, skin, 0, 0, 0);
+      const upper = rbx(0.085, ARM_L1, 0.085, 0.04, shirt, 0, 0, 0);
+      const fore = rbx(0.075, ARM_L2, 0.075, 0.035, shirt, 0, 0, 0);
+      const hand = rbx(0.07, 0.09, 0.075, 0.03, skin, 0, 0, 0);
       driver.add(upper, fore, hand);
       const shoulder = new THREE.Vector3(sx * 0.25, 0.71 - HIP_Y, 0).applyAxisAngle(new THREE.Vector3(1, 0, 0), LEAN);
       shoulder.y += HIP_Y;

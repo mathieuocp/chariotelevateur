@@ -1675,6 +1675,8 @@ class App {
     const main = $('.menu-main');
     if (main) main.scrollTop = 0;
     this.fitHome();
+    this.alignTopTools();
+    requestAnimationFrame(() => this.alignTopTools());
     this.enterStep(t);
     if (t === 'theory') requestAnimationFrame(() => this.fitSlideText());
   }
@@ -1842,7 +1844,8 @@ class App {
   // Si le contenu dépasse la hauteur disponible, on réduit tout l'accueil (zoom) juste assez.
   fitHome() {
     const main = $('.menu-main');
-    const home = $('#tab-home.active, #tab-demo.active, #tab-quiz.active, #tab-synth.active');
+    // seul l'accueil (et le quiz) est réduit pour tenir dans la fenêtre ; les autres pages gardent toute leur largeur
+    const home = $('#tab-home.active, #tab-quiz.active');
     $$('#tab-home, #tab-demo, #tab-quiz, #tab-synth').forEach((t) => { if (t !== home) t.style.zoom = ''; });
     if (!home || !main || main.offsetParent === null) return;
     home.style.zoom = '';
@@ -1854,6 +1857,25 @@ class App {
     for (let k = 0; k < 3 && main.scrollHeight > main.clientHeight + 1; k++) {
       const z = parseFloat(home.style.zoom || '1');
       home.style.zoom = String(Math.max(0.6, z * (main.clientHeight - 4) / main.scrollHeight));
+    }
+    this.alignTopTools();
+  }
+
+  // Barre d'outils (coin supérieur droit) alignée sur le bord droit du contenu de la page affichée,
+  // même quand une page est réduite pour tenir dans la fenêtre
+  alignTopTools() {
+    const tt = $('#menu .top-tools'), tab = $('.menu-main > .tab.active'), shell = $('.menu-shell');
+    if (!tt || !tab || !shell || tab.offsetParent === null) return;
+    let right = 0;
+    for (const c of tab.children) { const b = c.getBoundingClientRect(); if (b.width && b.height) right = Math.max(right, b.right); }
+    if (!right) return;
+    // on mesure où la barre se trouve réellement et on corrige l'écart (zoom et marges des conteneurs compris)
+    for (let k = 0; k < 2; k++) {
+      const z = parseFloat(getComputedStyle(tt).zoom) || 1;
+      const cur = parseFloat(getComputedStyle(tt).right) || 0;
+      const d = tt.getBoundingClientRect().right - right;
+      if (Math.abs(d) < 0.5) break;
+      tt.style.right = `${Math.max(4, cur + d / z)}px`;
     }
   }
 
