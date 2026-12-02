@@ -735,3 +735,169 @@ body.theme-dark ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
 /* le libellé « Étape suivante : … » ne doit jamais dépasser de son bouton */
 .sec-actions { display: grid; grid-template-columns: max-content; }
 .sec-actions button, .sec-actions .next-step { width: 100%; }
+
+/* =====================================================================
+   Thème « cahier » : mise en page inspirée des fiches pédagogiques du CSS
+   (fond clair et aéré, cartes arrondies à bordure fine, bandeaux d'étape
+   numérotés, petit surtitre en capitales, encadrés nommés, deux couleurs).
+   ===================================================================== */
+body.theme-cahier {
+  --bg: #f7f4ee;
+  --menu-bg: #f7f4ee;
+  --nav-bg: #ffffff;
+  --card-bg: #ffffff;
+  --panel: rgba(255, 255, 255, .95);
+  --panel-solid: #ffffff;
+  --surface: #f6f1ea;
+  --surface-2: #efe8de;
+  --surface-3: #e2d8ca;
+  --track: #e8e0d4;
+  --line: #e2d9cc;
+  --text: #1f2a33;
+  --text-2: #3e4b57;
+  --muted: #5a6570;
+  --accent: #b5520f;          /* orange (contraste ≥ 4,5:1 avec le blanc) */
+  --accent-soft: #f6dcc4;
+  --accent-ink: #a64b0d;
+  --teal: #1b6f6c;            /* seconde couleur */
+  --teal-soft: #dcefed;
+  --good: #176b3b;
+  --bad: #b8322a;
+  --info: #1b6f6c;
+  --good-ink: #155f35;
+  --bad-ink: #92271f;
+  --good-bg: #e5f3ea;
+  --bad-bg: #fbe8e5;
+  --warn-bg: #fff4dc;
+  --warn-line: #e9c46a;
+  --info-bg: #e7f3f2;
+  --info-line: #a8d2ce;
+  --sel-bg: #fbe5d0;
+  --input-bg: #ffffff;
+  --btn-good: #176b3b;
+  --btn-bad: #b8322a;
+  --shadow: rgba(80, 55, 30, .10);
+  --screen-dim: rgba(40, 30, 20, .35);
+  --radius: 14px;
+  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+body.theme-cahier, body.theme-cahier #menu { background: var(--bg); color: var(--text); }
+
+/* boutons : principal orange plein, secondaire blanc bordé */
+body.theme-cahier button { background: #fff; border-color: var(--line); color: var(--text); }
+body.theme-cahier button:hover { background: var(--surface); }
+body.theme-cahier button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+body.theme-cahier button.primary:hover { filter: brightness(1.06); }
+
+/* ---------- barre latérale ---------- */
+body.theme-cahier .menu-nav { background: #fff; border-right: 1px solid var(--line); }
+body.theme-cahier .brand-title { color: var(--muted); }
+body.theme-cahier .tabs button { color: var(--text-2); border-radius: 12px; }
+body.theme-cahier .tabs button:hover { background: var(--surface); color: var(--text); }
+body.theme-cahier .tabs button.active { background: var(--sel-bg); border-color: transparent; color: var(--accent-ink); box-shadow: inset 4px 0 0 var(--accent); }
+body.theme-cahier .tabs .step-n { background: var(--surface-2); color: var(--text-2); }
+body.theme-cahier .tabs button.active .step-n { background: var(--accent); color: #fff; }
+body.theme-cahier .tabs button.visited .step-n { background: var(--teal); color: #fff; }
+body.theme-cahier .nav-foot .logo-css-wrap { border: 1px solid var(--line); }
+body.theme-cahier .tour-bar { background: var(--sel-bg); border-color: var(--accent); }
+body.theme-cahier .tour-bar .tour-title { color: var(--accent-ink); }
+
+/* ---------- texte courant ---------- */
+body.theme-cahier .lead { color: var(--text-2); }
+body.theme-cahier .tab-title { color: var(--text); font-weight: 800; letter-spacing: -.01em; }
+body.theme-cahier .card ul { color: var(--text-2); }
+body.theme-cahier .note, body.theme-cahier .disclaimer { color: var(--muted); }
+
+/* ---------- cartes : blanches, arrondies, bordure fine ---------- */
+body.theme-cahier .card, body.theme-cahier details.fold, body.theme-cahier .path button,
+body.theme-cahier .gold, body.theme-cahier .ready, body.theme-cahier .next-path li, body.theme-cahier .sec-thumb {
+  background: #fff; border: 1.5px solid var(--line); border-radius: 16px; box-shadow: 0 1px 0 rgba(80, 55, 30, .04);
+}
+body.theme-cahier .card:hover, body.theme-cahier .path button:hover, body.theme-cahier .gold:hover, body.theme-cahier .sec-thumb:hover { border-color: var(--accent); }
+body.theme-cahier .tag { background: var(--surface-2); color: var(--text-2); }
+body.theme-cahier .vcard-play { background: var(--accent); color: #fff; }
+body.theme-cahier .vcard-ico { background: radial-gradient(circle at 50% 45%, #fff, var(--surface)); border-bottom-color: var(--line); }
+body.theme-cahier .vcard-img { border-bottom-color: var(--line); }
+
+/* ---------- bandeau d'étape (comme « 1  Mesurez les gobelets ») ---------- */
+body.theme-cahier .sec-head { background: var(--accent); color: #fff; border-radius: 18px; padding: 16px 20px; gap: 18px; margin-bottom: 16px; }
+body.theme-cahier .sec-head.teal { background: var(--teal); }
+body.theme-cahier .sec-head > .sec-ico { width: 2.6em; height: 2.6em; padding: .45em; background: #fff; border-radius: 50%; box-sizing: content-box; }
+body.theme-cahier .sec-head .kicker { display: block; font-size: .72em; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .9; margin-bottom: 2px; }
+body.theme-cahier .sec-head .tab-title { color: #fff; margin: 0 0 2px; font-size: 1.7em; }
+body.theme-cahier .sec-head .lead { color: #fff; opacity: .95; font-size: 1em; }
+body.theme-cahier .sec-head .sec-reset { color: #fff; opacity: .85; }
+body.theme-cahier .sec-head button { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .5); color: #fff; }
+body.theme-cahier .sec-head button.primary { background: #fff; color: var(--accent-ink); border-color: #fff; }
+body.theme-cahier .sec-head.teal button.primary { color: var(--teal); }
+body.theme-cahier .sec-actions .step-quiz { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .6); }
+
+/* ---------- accueil ---------- */
+body.theme-cahier .home-kicker { color: var(--teal); }
+body.theme-cahier .home-title { color: var(--accent); font-size: 2.4em; font-weight: 800; }
+body.theme-cahier .path-title, body.theme-cahier .synth-h { color: var(--teal); font-weight: 700; }
+body.theme-cahier .path li + li::before { color: var(--accent); }
+body.theme-cahier .path .p-step { color: var(--accent); }
+body.theme-cahier .path li.visited button { border-color: var(--teal); }
+body.theme-cahier .path li.visited .p-step::after { color: var(--teal); }
+body.theme-cahier .home-fig img { filter: drop-shadow(0 14px 18px rgba(80, 55, 30, .18)); }
+
+/* ---------- encadrés nommés ---------- */
+body.theme-cahier .th-danger { background: var(--bad-bg); border: 1.5px solid #efc3bd; border-left: 6px solid var(--bad); border-radius: 12px; color: var(--text); }
+body.theme-cahier .remedy, body.theme-cahier .insp-how { background: var(--teal-soft); border: 1.5px solid var(--info-line); border-left: 6px solid var(--teal); border-radius: 12px; }
+body.theme-cahier .ready-list { padding: 12px; border: 2px dashed #8cc4a2; border-radius: 16px; background: #f3faf5; }
+body.theme-cahier .ready .box { border-color: var(--good); border-radius: 6px; }
+body.theme-cahier .ready-back { background: #fff; }
+body.theme-cahier .next-path li::before { background: var(--teal); color: #fff; }
+
+/* ---------- Sécurité : vignettes et diapositive ---------- */
+body.theme-cahier .sec-thumb.on { background: var(--sel-bg); border-color: var(--accent); box-shadow: none; transform: none; }
+body.theme-cahier .sec-thumb .seen { background: #fff; border-color: var(--line); }
+body.theme-cahier .sec-thumb.read .seen { background: var(--teal); color: #fff; }
+body.theme-cahier .sec-slide { background: #fff; border: 1.5px solid var(--line); border-radius: 18px; }
+body.theme-cahier .sec-text h3 { color: var(--accent); }
+body.theme-cahier .sec-slide .th-fig, body.theme-cahier .th-fig, body.theme-cahier .gold-pic, body.theme-cahier .sec-thumb .th-mini, body.theme-cahier .ic-svg { border-radius: 12px; }
+body.theme-cahier .sec-slide .th-fig figcaption { color: #dfe6ee; padding: 0 6px 6px; }
+
+/* ---------- synthèse ---------- */
+body.theme-cahier .gold.on { background: var(--sel-bg); border-color: var(--accent); }
+body.theme-cahier .gold-n { background: var(--accent); color: #fff; }
+
+/* ---------- fenêtres (quiz, bilans, inspection) ---------- */
+body.theme-cahier .modal { background: #fff; border: 1.5px solid var(--line); border-radius: 20px; box-shadow: 0 24px 60px rgba(40, 30, 20, .25); }
+body.theme-cahier .modal h2 { color: var(--accent); }
+body.theme-cahier .quiz-big > div > .note:first-child { color: var(--teal); }
+body.theme-cahier .quiz-e { background: var(--teal-soft); border-radius: 12px; }
+body.theme-cahier .ic-face { background: #fff; }
+body.theme-cahier .ic-back { background: var(--teal-soft); border-color: var(--info-line); }
+body.theme-cahier .insp-steps li { background: #fff; border: 1px solid var(--line); }
+body.theme-cahier .insp-steps li.on { background: var(--sel-bg); color: var(--accent-ink); }
+body.theme-cahier .insp-steps li.on span { background: var(--accent); color: #fff; }
+body.theme-cahier .rules-list li { background: var(--surface); }
+
+/* ---------- 3D : panneaux clairs par-dessus la scène ---------- */
+body.theme-cahier #xp-card { background: #fff; color: var(--text); box-shadow: 0 10px 30px rgba(40, 30, 20, .2); }
+body.theme-cahier #xp-label { background: var(--accent); color: #fff; }
+body.theme-cahier #xp-label::after { border-top-color: var(--accent); }
+body.theme-cahier .xp-item.active { background: var(--sel-bg); border-color: var(--accent); color: var(--accent-ink); }
+body.theme-cahier .xp-detail { background: var(--surface); border-left-color: var(--accent); }
+body.theme-cahier .xp-detail .xp-safe { background: var(--bad-bg); }
+body.theme-cahier .xp-cat, body.theme-cahier .xq-head { color: var(--teal); }
+body.theme-cahier .star, body.theme-cahier .xq-target { color: var(--accent); }
+
+/* ---------- boutons du coin supérieur droit ---------- */
+body.theme-cahier .top-tools .fs-btn, body.theme-cahier .top-tools .voice-btn { background: #fff; }
+
+/* focus clavier visible sur fond clair */
+body.theme-cahier button:focus-visible, body.theme-cahier [tabindex]:focus-visible { outline-color: var(--teal); }
+body.theme-cahier .tabs button { background: none; border-color: transparent; }
+body.theme-cahier .tabs button:hover { background: var(--surface); }
+body.theme-cahier .tabs button.active { background: var(--sel-bg); }
+body.theme-cahier .brand .logo-pavillon.on-light { display: block; }
+/* illustrations : cadre clair comme les schémas des fiches ; le texte clair des dessins devient foncé */
+body.theme-cahier .th-fig, body.theme-cahier .sec-thumb .th-mini, body.theme-cahier .gold-pic, body.theme-cahier .ic-svg { background: #f3eee6; }
+body.theme-cahier .th-svg [fill="#c9d3dd"], body.theme-cahier .ic-svg [fill="#c9d3dd"] { fill: #3e4b57; }
+body.theme-cahier .th-svg [stroke="#c9d3dd"], body.theme-cahier .ic-svg [stroke="#c9d3dd"] { stroke: #64707b; }
+body.theme-cahier .th-svg [fill="#26313e"], body.theme-cahier .ic-svg [fill="#26313e"] { fill: #e8e1d6; }
+body.theme-cahier .sec-slide .th-fig figcaption { color: var(--text-2); }
+body.theme-cahier .sec-head button:not(.primary), body.theme-cahier .sec-actions .step-quiz { background: rgba(0, 0, 0, .16); border-color: rgba(255, 255, 255, .7); color: #fff; }

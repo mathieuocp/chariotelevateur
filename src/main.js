@@ -1530,7 +1530,8 @@ class App {
       const nx = nextStep(st.tab);
       const extra = st.tab === 'theory' ? ' <button class="sec-reset" id="sec-reset" title="Décocher toutes les vignettes">↺ tout décocher</button>' : '';
       const quiz = st.quiz ? `<button class="step-quiz" data-act="${st.quiz}" data-from="${st.tab}">✔ Quiz de l'étape</button>` : '';
-      head.innerHTML = `${ico(st.icon)}<div><h2 class="tab-title">${st.n}. ${st.title}</h2><p class="lead">${st.lead}${extra}</p></div>`
+      head.classList.toggle('teal', st.n % 2 === 0);
+      head.innerHTML = `${ico(st.icon)}<div><span class="kicker">Étape ${st.n} sur ${STEPS.length}</span><h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}${extra}</p></div>`
         + `<div class="sec-actions">${quiz}${nx ? `<button class="primary next-step" data-goto="${nx.tab}">Étape suivante : ${nx.n}. ${nx.title} ▶</button>` : '<button class="next-step" data-goto="home">Retour à l\'accueil</button>'}</div>`;
       head.querySelector('.next-step').addEventListener('click', (e) => this.selectTab(e.currentTarget.dataset.goto));
       const rs = head.querySelector('#sec-reset');
@@ -1831,9 +1832,10 @@ class App {
   saveSettings() { store.set('settings', this.settings); }
 
   // Taille de l'interface. En automatique, l'interface grossit sur les grands écrans 16:9
-  // (téléviseur interactif) pour rester lisible de loin. Thème sombre uniquement.
+  // (téléviseur interactif) pour rester lisible de loin. Thème « cahier » (clair, aéré).
   applyLook() {
-    document.body.classList.add('theme-dark');
+    document.body.classList.remove('theme-dark');
+    document.body.classList.add('theme-cahier');
     let k = parseFloat(this.settings.scale);
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     if (!(k > 0)) k = window.innerWidth >= 2400 ? 1.5 : window.innerWidth >= 1800 ? 1.15 : (window.innerWidth < 1300 || coarse) ? 0.85 : 1;
