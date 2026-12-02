@@ -6,7 +6,7 @@
 // Une phrase à la fois ; si une nouvelle légende arrive pendant qu'on parle, elle attend la fin de la
 // phrase en cours (seule la plus récente est gardée en attente).
 
-import { clean, voiceKey } from './voice-text.js';
+import { clean, forVoice, voiceKey } from './voice-text.js';
 
 export const VOICE_RATE = 1.1;
 const DIR = 'assets/voix/';
@@ -29,6 +29,8 @@ export class Narrator {
     this.voice = null;
     this.current = null;
     this.pending = null;
+    this.paused = false;
+    this.onchange = null; // appelé quand la voix commence, s'arrête, est mise en pause ou reprend
     this.audio = typeof Audio !== 'undefined' ? new Audio() : null;
     if (this.audio) this.audio.preload = 'auto';
     if (this.synth) {
@@ -69,13 +71,17 @@ export class Narrator {
     this.start(t);
   }
 
+  changed() { if (this.onchange) this.onchange(); }
+
   start(t) {
     const token = {};
     this.current = token;
+    this.paused = false;
+    this.changed();
     const done = () => {
       if (this.current !== token) return;
       this.current = null;
-      if (this.pending) { const n = this.pending; this.pending = null; this.start(n); }
+      if (this.pending) { const n = this.pending; this.pending = null; this.start(n); } else this.changed();
     };
     const k = voiceKey(t);
     if (this.audio && this.recordings[k]) {
@@ -91,7 +97,7 @@ export class Narrator {
 
   speakWeb(t, done) {
     if (!this.synth) { done(); return; }
-    const u = new SpeechSynthesisUtterance(t);
+    const u = new SpeechSynthesisUtterance(forVoice(t));
     u.lang = this.voice ? this.voice.lang : 'fr-CA';
     if (this.voice) u.voice = this.voice;
     u.rate = VOICE_RATE;
@@ -101,10 +107,30 @@ export class Narrator {
   }
 
   stop() {
+    const was = !!this.current;
     this.pending = null;
     this.current = null;
+    this.paused = false;
     if (this.synth) this.synth.cancel();
     if (this.audio) { this.audio.onended = null; this.audio.onerror = null; this.audio.pause(); }
+    if (was) this.changed();
+  }
+
+  // Pause : la phrase en cours s'arrête là où elle est et reprend au même endroit
+  pause() {
+    if (!this.current || this.paused) return;
+    this.paused = true;
+    if (this.audio && !this.audio.paused) this.audio.pause();
+    if (this.synth && this.synth.speaking) this.synth.pause();
+    this.changed();
+  }
+
+  resume() {
+    if (!this.paused) return;
+    this.paused = false;
+    if (this.audio && this.audio.src && this.audio.paused && this.current) this.audio.play().catch(() => {});
+    if (this.synth) this.synth.resume();
+    this.changed();
   }
 
   setEnabled(on) {

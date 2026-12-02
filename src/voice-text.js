@@ -11,6 +11,8 @@ export function clean(t) {
 // Pour la synthèse : unités en toutes lettres, MAJUSCULES d'insistance en minuscules
 export function forVoice(t) {
   return t
+    // références de loi entre parenthèses : affichées à l'écran, pas dites par la voix
+    .replace(/\s*\((?:RSST|CSA|art\.|article)[^)]*\)/gi, '')
     .replace(/(\d)\s*km\/h/g, '$1 kilomètres-heure')
     .replace(/(\d)\s*m\/s²/g, '$1 mètres par seconde carrée')
     .replace(/(\d)\s*(kg|cm|mm|m)(?![\wÀ-ÿ])/g, (x, d, u) => `${d} ${{ kg: 'kilos', cm: 'centimètres', mm: 'millimètres', m: 'mètres' }[u]}`)
@@ -18,9 +20,10 @@ export function forVoice(t) {
     .replace(/…/g, '.');
 }
 
-// Clé stable (FNV-1a 32 bits) du texte nettoyé
+// Clé stable (FNV-1a 32 bits) de la phrase telle qu'elle est DITE (texte nettoyé puis adapté à la voix) :
+// si la façon de dire une phrase change, sa clé change et son enregistrement est refait.
 export function voiceKey(t) {
-  const s = clean(t);
+  const s = forVoice(clean(t));
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16).padStart(8, '0');
