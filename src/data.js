@@ -165,7 +165,7 @@ export const THEORY = [
     ],
     img: 'La retenue rouge est accrochée, la cale jaune bloque les roues, le niveleur est en place et le voyant est vert : vous pouvez entrer.' },
   { t: 'Pentes et rampes', w: 'Pentes',
-    d: 'Si vous transportez une charge du côté du bas de la pente, elle risque de glisser des fourches ou de faire basculer le chariot. Soyez prudent.',
+    d: 'Si vous descendez une pente en marche avant avec une charge, celle-ci se retrouve du côté du bas de la pente : elle peut glisser des fourches ou faire basculer le chariot vers l\'avant. Soyez prudent.',
     p: [
       'Avec une charge, gardez toujours la charge du côté du haut de la pente (en amont).',
       'Concrètement : montez en marche avant et redescendez en marche arrière.',

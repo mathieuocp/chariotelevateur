@@ -118,12 +118,12 @@ export const THEORY_ILLUS = {
          qui le pousse vers le bas) ; seule la flèche et la ligne de la phase en cours sont visibles -->
     <g class="th-climb">
       <g transform="translate(46 141) rotate(-17.6) scale(.72)">${forklift({ forkY: 4 })}</g>
-      <path class="th-up" d="M8 136 l24 -8" stroke="${GN}" stroke-width="3" marker-end="url(#th-upm)"/>
-      <path class="th-down" d="M176 88 l-24 8" stroke="${CY}" stroke-width="3" marker-end="url(#th-dnm)"/>
+      <path class="th-up" d="M4 140 l18 -6" stroke="${GN}" stroke-width="2.5" marker-end="url(#th-upm)"/>
+      <path class="th-down" d="M178 80 l-18 6" stroke="${CY}" stroke-width="2.5" marker-end="url(#th-dnm)"/>
     </g>
     <defs>
-      <marker id="th-upm" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${GN}"/></marker>
-      <marker id="th-dnm" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${CY}"/></marker>
+      <marker id="th-upm" viewBox="0 0 8 8" markerWidth="5" markerHeight="5" refX="2" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${GN}"/></marker>
+      <marker id="th-dnm" viewBox="0 0 8 8" markerWidth="5" markerHeight="5" refX="2" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${CY}"/></marker>
     </defs>
     <text x="4" y="16" fill="${Y}" font-size="10" font-weight="700">Charge toujours EN AMONT</text>
     <text class="th-up" x="4" y="30" fill="${GN}" font-size="9" font-weight="700">▲ Montée : marche avant</text>
