@@ -1772,6 +1772,7 @@ class App {
         case 'demo-quit': this.quitDemo(); break;
         case 'xp-start': this.explorer.start(b.dataset.part); break;
         case 'xq-start': this.explorer.startQuiz(10); break;
+        case 'xq-touch': this.explorer.startQuiz(10, true); break;
         case 'quiz-rules': this.startQuiz('rules', b.dataset.from || null); break;
         case 'quiz-demos': this.startQuiz('demos', b.dataset.from || null); break;
         case 'show-rules': this.showScreen('#rules-modal'); this.speakPage('Avant de conduire, voici ce qui est évalué. Les fautes graves font échouer le parcours ; les autres retirent des points.'); break;
@@ -1871,6 +1872,7 @@ class App {
     const quizzes = [
       { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg>', title: 'Révision générale', sub: 'Toutes les étapes, questions mêlées', n: '10 questions', act: 'quiz-review' },
       { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg>', title: '1. Sécurité', sub: 'Les règles de sécurité', n: `${Math.min(10, QUIZ.length)} questions`, act: 'quiz-rules' },
+      { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-chariot"/></svg>', title: '2. Le chariot : toucher la pièce', sub: 'Au tableau interactif : la pièce est nommée, on la touche sur le chariot', n: '10 pièces', act: 'xq-touch' },
       { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-chariot"/></svg>', title: '2. Le chariot', sub: 'Identifier les pièces sur le chariot en 3D', n: '10 pièces', act: 'xq-start' },
       { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg>', title: '3. Démonstrations', sub: 'Quelle mauvaise pratique a causé l\'accident ?', n: `${DEMOS.length} questions`, act: 'quiz-demos' },
     ];

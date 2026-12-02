@@ -867,3 +867,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 #demo-predict button { font-size: 18px; padding: 10px 22px; }
 #demo-predict { top: 112px; transform: translateX(-50%); max-width: 760px; padding: 12px 22px; }
 #demo-predict .dp-q { font-size: 28px; }
+
+.xq-target { color: var(--accent); }
+#quiz-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 1300px) { #quiz-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

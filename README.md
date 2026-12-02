@@ -17,7 +17,7 @@ Elle se présente en classe sur un téléviseur interactif, avec narration vocal
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.41.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.42.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Animer la formation (guide de l'animateur)
 
@@ -195,6 +195,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.42.0** : nouveau quiz « Le chariot : toucher la pièce », pensé pour le tableau interactif : la pièce est nommée (et dite par la voix), l'élève la touche sur le chariot en 3D ; en cas d'erreur, la bonne pièce s'allume avec son rôle.
 - **1.41.0** : la visite guidée s'ouvre sur un accident réel (le renversement latéral, avec la pause de prédiction) avant la bienvenue, pour capter l'attention ; à l'étape 3, elle montre un autre film en entier (le piéton dans un angle mort).
 - **1.40.0** : démonstrations : pause de prédiction avant chaque film (« Que va-t-il se passer ? », scène figée sur la situation de départ, décompte de 10 s ou « Lancer le film »).
 - **1.39.0** : rétroaction → remédiation : le bilan d'un parcours propose « À revoir » avec les diapositives Sécurité liées aux fautes commises (Loi, Stabilité, Équilibre, Quai, Pentes, Charges, Circulation) ; explications des fautes de stabilité en langage simple (sans formules) ; description de la page et écran de chargement au nom de la formation.

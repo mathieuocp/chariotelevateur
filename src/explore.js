@@ -302,10 +302,11 @@ export class Explorer {
   }
 
   // ------------------------------------------------------------ Activité notée
-  startQuiz(n = 10) {
+  // touch : « Touchez la pièce » (au tableau interactif) au lieu de choisir le nom de la pièce allumée
+  startQuiz(n = 10, touch = false) {
     const pool = PARTS.map((p, i) => (p.key ? i : -1)).filter((i) => i >= 0).sort(() => Math.random() - 0.5).slice(0, n);
     this.start(PARTS[pool[0]].id, true);
-    this.quiz = { pool, k: 0, good: 0, errors: [], t0: performance.now() };
+    this.quiz = { pool, k: 0, good: 0, errors: [], t0: performance.now(), touch };
     this.showQuestion();
   }
 
@@ -313,6 +314,22 @@ export class Explorer {
     const Q = this.quiz;
     const i = Q.pool[Q.k];
     this.snap = true;
+    if (Q.touch) {
+      // vue d'ensemble, rien d'allumé : c'est à l'élève de trouver la pièce sur le chariot
+      const ov = PARTS.findIndex((x) => x.id === 'chassis');
+      this.select(ov >= 0 ? ov : 0);
+      this.setHighlight(null);
+      $('#xp-label').textContent = '';
+      Q.answered = false;
+      $('#xq-body').innerHTML = `<div class="xq-head">Quiz en classe · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
+        <h2>Touchez la pièce&nbsp;: <span class="xq-target">${esc(PARTS[i].name)}</span></h2>
+        <p class="note">Touchez-la directement sur le chariot. Glisser = tourner autour, molette = zoom.</p>
+        <div class="xp-nav"><button id="xq-skip">Je ne sais pas</button></div>
+        <div id="xq-fb"></div>`;
+      $('#xq-skip').addEventListener('click', () => this.answer(-1, null));
+      this.app.speakPage(`Touchez la pièce : ${PARTS[i].name}.`);
+      return;
+    }
     this.select(i);
     $('#xp-label').textContent = '?';
     const p = PARTS[i];
@@ -336,15 +353,17 @@ export class Explorer {
     const i = Q.pool[Q.k];
     const p = PARTS[i];
     const ok = j === i;
-    if (ok) Q.good++; else Q.errors.push({ label: `« ${PARTS[j].name} » au lieu de « ${p.name} »`, pts: Math.round(100 / Q.pool.length), t: 0, detail: '' });
+    if (ok) Q.good++; else Q.errors.push({ label: j >= 0 ? `« ${PARTS[j].name} » au lieu de « ${p.name} »` : `« ${p.name} » non trouvée`, pts: Math.round(100 / Q.pool.length), t: 0, detail: '' });
+    if (Q.touch) { this.select(i); const sk = $('#xq-skip'); if (sk) sk.remove(); } // on montre la bonne pièce
     $('#xq-body').querySelectorAll('[data-xq]').forEach((b) => {
       if (+b.dataset.xq === i) b.classList.add('right');
       b.disabled = true;
     });
-    if (!ok) btn.classList.add('wrong');
+    if (!ok && btn) btn.classList.add('wrong');
     $('#xp-label').textContent = p.name;
     const last = Q.k + 1 >= Q.pool.length;
-    $('#xq-fb').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse !</b>' : `<b class="bad">C'était : ${esc(p.name)}.</b>`} ${esc(p.desc)}</div>
+    const miss = Q.touch && !ok ? (j >= 0 ? `Vous avez touché : ${esc(PARTS[j].name)}. ` : '') + `La voici, allumée sur le chariot.` : `C'était : ${esc(p.name)}.`;
+    $('#xq-fb').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse !</b>' : `<b class="bad">${miss}</b>`} ${esc(p.desc)}</div>
       <div class="xp-nav"><button class="primary" id="xq-next">${last ? 'Voir mon résultat' : 'Question suivante ▶'}</button></div>`;
     $('#xq-next').addEventListener('click', () => { Q.k++; if (Q.k >= Q.pool.length) this.finishQuiz(); else this.showQuestion(); });
     $('#xq-next').focus();
@@ -464,7 +483,8 @@ export class Explorer {
   }
 
   pick(clientX, clientY) {
-    if (document.body.classList.contains('xp-quiz')) return;
+    const touchQ = this.quiz && this.quiz.touch && !this.quiz.answered;
+    if (document.body.classList.contains('xp-quiz') && !touchQ) return;
     const v = new THREE.Vector2((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
     this.ray.setFromCamera(v, this.app.camera);
     const hits = this.ray.intersectObject(this.app.fl.root, true);
@@ -472,7 +492,7 @@ export class Explorer {
       let o = h.object;
       if (!o.visible || (this.faded && this.faded.has(o))) continue;
       const id = o.userData.part;
-      if (id) { const i = PARTS.findIndex((p) => p.id === id); if (i >= 0) { this.select(i); this.say(); return; } }
+      if (id) { const i = PARTS.findIndex((p) => p.id === id); if (i >= 0) { if (touchQ) { this.answer(i, null); return; } this.select(i); this.say(); return; } }
     }
   }
 }
