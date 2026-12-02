@@ -2026,7 +2026,7 @@ class App {
     if (sl.kind === 'theory') {
       const s = sl.s;
       box.innerHTML = `${THEORY_ILLUS[s.t] ? `<figure class="th-fig">${THEORY_ILLUS[s.t]}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>` : '<div></div>'}
-        <div class="sec-text"><h3>${esc(s.t)}</h3>${s.d ? `<p class="th-danger"><b>⚠ Danger :</b> ${esc(s.d)}</p>` : ''}<ul>${s.p.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${nav}</div>`;
+        <div class="sec-text"><h3>${esc(s.t)}</h3>${s.d ? `<p class="th-danger"><span class="th-warn" aria-label="Danger">⚠</span> ${esc(s.d)}</p>` : ''}<ul>${s.p.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${nav}</div>`;
     } else if (sl.kind === 'rules') {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3>
         <p class="note">Ce que le simulateur vérifie pendant les parcours de la section Conduite (notés sur 100). Chaque règle correspond à un geste sécuritaire attendu en entreprise ; la colonne de droite indique les points retirés. Une faute « Échec » (renversement, piéton heurté…) fait échouer le parcours, comme lors d'une évaluation réelle.</p>
