@@ -2227,6 +2227,8 @@ class App {
   fitSlideText() {
     const t = $('#sec-slide .sec-text');
     if (!t || t.offsetParent === null || this.theorySlides[this.theoryIdx].kind === 'calc') return;
+    // écran étroit : la diapositive s'empile et la page défile ; taille de texte normale
+    if (window.innerWidth <= 1000) { t.style.fontSize = ''; return; }
     let size = 1.25;
     t.style.fontSize = size + 'em';
     while (t.scrollHeight > t.clientHeight + 1 && size > 0.68) { size -= 0.03; t.style.fontSize = size.toFixed(2) + 'em'; }

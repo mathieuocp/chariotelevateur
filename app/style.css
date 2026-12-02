@@ -1644,3 +1644,13 @@ body.narr-explore #narr-ctl { bottom: 70px; left: calc(var(--nav-w) * var(--ui-s
 /* téléphone : numéro de version au bout de la barre du haut (la zone du logo est masquée) */
 .nav-ver { display: none; }
 @media (max-width: 800px) { .menu-nav .nav-ver { display: block; margin-left: auto; font-size: 12px; color: #9aa7b4; white-space: nowrap; } }
+
+/* Sécurité sur écran étroit (téléphone, tablette à la verticale) : illustration, légende puis texte empilés
+   à leur hauteur naturelle, la page défile (l'illustration se réduisait à une barre grise, le texte était coupé) */
+@media (max-width: 1000px) {
+  #tab-theory .sec-deck { flex: none; }
+  .sec-slide { flex: none; grid-template-rows: auto; height: auto; max-height: none; overflow: visible; }
+  .sec-slide .th-fig { height: auto; max-height: none; max-width: none; overflow: visible; }
+  .sec-slide .th-fig .th-svg { height: auto; aspect-ratio: 240 / 160; max-height: 52vh; }
+  .sec-slide .sec-text { max-height: none; overflow: visible; font-size: 1em; }
+}
