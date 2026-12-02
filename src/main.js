@@ -1052,11 +1052,19 @@ class App {
   }
 
   // ------------------------------------------------------------- Quiz
-  startQuiz(kind = 'rules') {
+  startQuiz(kind = 'rules', from = null) {
+    this.quizFrom = from;
     this.mode = 'quiz';
     const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((u, v) => u[0] - v[0]).map((x) => x[1]);
     let base;
-    if (kind === 'demos') {
+    const demoQ = () => DEMOS.map((d) => {
+      const others = shuffle(DEMOS.filter((x) => x !== d)).slice(0, 3).map((x) => x.summary);
+      return { q: `Démonstration « ${d.title} » : quelle mauvaise pratique a causé l'accident ?`, a: [d.summary, ...others], c: 0, e: d.lesson[0] };
+    });
+    if (kind === 'review') {
+      // révision générale : questions de sécurité et de démonstrations mêlées
+      base = [...shuffle(QUIZ).slice(0, 7), ...shuffle(demoQ()).slice(0, 3)];
+    } else if (kind === 'demos') {
       // Pour chaque démonstration : retrouver la mauvaise pratique parmi celles des autres scénarios
       base = DEMOS.map((d) => {
         const others = shuffle(DEMOS.filter((x) => x !== d)).slice(0, 3).map((x) => x.summary);
@@ -1075,11 +1083,17 @@ class App {
     const body = $('#quiz-body');
     if (Q.i >= Q.qs.length) {
       const pct = Math.round((Q.good / Q.qs.length) * 100);
+      const ok = pct >= 80;
+      const from = this.quizFrom, nx = from ? nextStep(from) : null;
+      // rétroaction liée à l'objectif de l'étape (seuil : 80 %)
       body.innerHTML = `<h2>Résultat de la classe</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
-        <p>${Q.good} bonne(s) réponse(s) sur ${Q.qs.length} (${pct} %).</p>
-        <div class="modal-actions"><button id="qz-again">Recommencer</button><button id="qz-close" class="primary">Menu</button></div>`;
-      $('#qz-again').onclick = () => this.startQuiz(this.quizKind);
-      $('#qz-close').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab('quiz'); };
+        <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
+        <p>${ok ? 'Bravo ! Vous pouvez passer à la suite.' : 'Revoyez les points manqués ensemble, puis refaites le quiz.'}</p>
+        <div class="modal-actions"><button id="qz-again">Recommencer</button>${from ? `<button id="qz-back">Revoir l'étape</button>` : ''}<button id="qz-close" class="primary">${nx ? `Étape suivante : ${nx.n}. ${nx.title} ▶` : 'Terminer'}</button></div>`;
+      $('#qz-again').onclick = () => this.startQuiz(this.quizKind, from);
+      const back = (tab) => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(tab); };
+      if (from) $('#qz-back').onclick = () => back(from);
+      $('#qz-close').onclick = () => back(nx ? nx.tab : (from || 'quiz'));
       return;
     }
     const q = Q.qs[Q.i];
@@ -1087,7 +1101,7 @@ class App {
       <div class="quiz-a">${q.order.map((k) => `<button data-k="${k}">${esc(q.a[k])}</button>`).join('')}</div>
       <div id="qz-e"></div>
       <div class="modal-actions"><button id="qz-quit">Quitter</button><button id="qz-next" class="primary hidden">Suivante ▶</button></div>`;
-    $('#qz-quit').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab('quiz'); };
+    $('#qz-quit').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(this.quizFrom || 'quiz'); };
     body.querySelectorAll('.quiz-a button').forEach((b) => b.addEventListener('click', () => {
       if (Q.answered === Q.i) return;
       Q.answered = Q.i;
@@ -1470,14 +1484,15 @@ class App {
       if (!head) continue;
       const nx = nextStep(st.tab);
       const extra = st.tab === 'theory' ? ' <button class="sec-reset" id="sec-reset" title="Décocher toutes les vignettes">↺ tout décocher</button>' : '';
+      const quiz = st.quiz ? `<button class="step-quiz" data-act="${st.quiz}" data-from="${st.tab}">✔ Quiz de l'étape</button>` : '';
       head.innerHTML = `${ico(st.icon)}<div><h2 class="tab-title">${st.n}. ${st.title}</h2><p class="lead">${st.lead}${extra}</p></div>`
-        + (nx ? `<button class="primary next-step" data-goto="${nx.tab}">Étape suivante : ${nx.n}. ${nx.title} ▶</button>` : '<button class="next-step" data-goto="home">Retour à l\'accueil</button>');
+        + `<div class="sec-actions">${quiz}${nx ? `<button class="primary next-step" data-goto="${nx.tab}">Étape suivante : ${nx.n}. ${nx.title} ▶</button>` : '<button class="next-step" data-goto="home">Retour à l\'accueil</button>'}</div>`;
       head.querySelector('.next-step').addEventListener('click', (e) => this.selectTab(e.currentTarget.dataset.goto));
       const rs = head.querySelector('#sec-reset');
       if (rs) rs.addEventListener('click', () => this.resetTheory());
     }
     const xpIntro = document.querySelector('#xp-list .xp-intro');
-    if (xpIntro) xpIntro.innerHTML = `${stepOf('discover').lead}<button class="primary xp-next" data-goto-xp="demo">Étape suivante : 3. Démonstrations ▶</button>`;
+    if (xpIntro) xpIntro.innerHTML = `${stepOf('discover').lead}<span class="xp-acts"><button class="step-quiz" data-act="xq-start">✔ Quiz de l'étape</button><button class="primary xp-next" data-goto-xp="demo">Étape suivante ▶</button></span>`;
     const xn = document.querySelector('[data-goto-xp]');
     if (xn) xn.addEventListener('click', () => this.selectTab('demo'));
     this.syncSteps();
@@ -1647,6 +1662,11 @@ class App {
     const avail = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     const need = home.getBoundingClientRect().height;
     if (need > avail + 1) home.style.zoom = String(Math.max(0.6, (avail - 2) / need));
+    // vérification : s'il reste un débordement (arrondis), on réduit encore un peu
+    for (let k = 0; k < 3 && main.scrollHeight > main.clientHeight + 1; k++) {
+      const z = parseFloat(home.style.zoom || '1');
+      home.style.zoom = String(Math.max(0.6, z * (main.clientHeight - 4) / main.scrollHeight));
+    }
   }
 
   bindUI() {
@@ -1669,8 +1689,9 @@ class App {
         case 'demo-quit': this.quitDemo(); break;
         case 'xp-start': this.explorer.start(b.dataset.part); break;
         case 'xq-start': this.explorer.startQuiz(10); break;
-        case 'quiz-rules': this.startQuiz('rules'); break;
-        case 'quiz-demos': this.startQuiz('demos'); break;
+        case 'quiz-rules': this.startQuiz('rules', b.dataset.from || null); break;
+        case 'quiz-demos': this.startQuiz('demos', b.dataset.from || null); break;
+        case 'quiz-review': this.startQuiz('review', b.dataset.from || null); break;
         case 'xp-back': this.explorer.exit(); break;
         case 'map-mode': this.setMapMode(b.dataset.mode); break;
         case 'narration': this.setNarration(!this.settings.narration); break;
@@ -1758,6 +1779,7 @@ class App {
   // Section Quiz : un quiz par section, dans l'ordre d'apprentissage
   buildQuizList() {
     const quizzes = [
+      { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg>', title: 'Révision générale', sub: 'Toutes les étapes, questions mêlées', n: '10 questions', act: 'quiz-review' },
       { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg>', title: '1. Sécurité', sub: 'Les règles de sécurité', n: `${Math.min(10, QUIZ.length)} questions`, act: 'quiz-rules' },
       { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-chariot"/></svg>', title: '2. Le chariot', sub: 'Identifier les pièces sur le chariot en 3D', n: '10 pièces', act: 'xq-start' },
       { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg>', title: '3. Démonstrations', sub: 'Quelle mauvaise pratique a causé l\'accident ?', n: `${DEMOS.length} questions`, act: 'quiz-demos' },

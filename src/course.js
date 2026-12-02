@@ -9,18 +9,18 @@
 export const COURSE_TITLE = 'Conduite sécuritaire du chariot élévateur';
 
 export const STEPS = [
-  { tab: 'theory', n: 1, icon: 'securite', title: 'Sécurité', goal: 'Reconnaître les dangers',
+  { tab: 'theory', n: 1, icon: 'securite', title: 'Sécurité', goal: 'Reconnaître les dangers', quiz: 'quiz-rules',
     lead: 'Objectif : reconnaître les principaux dangers et les règles qui les préviennent.',
     voice: 'Étape 1 : la sécurité. Objectif : reconnaître les principaux dangers du chariot élévateur, et les règles qui les préviennent. Chaque vignette présente un danger, avec une image. Regardez bien l\'image : elle montre ce qui se passe.' },
   { tab: 'discover', n: 2, icon: 'chariot', title: 'Le chariot', goal: 'Connaître ses pièces',
     lead: 'Objectif : nommer les pièces du chariot et savoir à quoi elles servent.',
     voice: 'Étape 2 : le chariot. Objectif : nommer les pièces du chariot, et savoir à quoi elles servent. Choisissez une pièce dans la liste : elle s\'allume sur le chariot. Pour chacune, retenez son rôle, et la règle de sécurité qui va avec.' },
-  { tab: 'demo', n: 3, icon: 'demos', title: 'Démonstrations', goal: 'Comprendre les accidents',
+  { tab: 'demo', n: 3, icon: 'demos', title: 'Démonstrations', goal: 'Comprendre les accidents', quiz: 'quiz-demos',
     lead: 'Objectif : comprendre comment un accident arrive, et quel geste l\'aurait évité.',
     voice: 'Étape 3 : les démonstrations. Vous allez voir des accidents réels, rejoués. D\'abord la mauvaise pratique, puis la même scène au ralenti, puis la bonne pratique. À chaque film, demandez-vous : quel geste aurait évité l\'accident ?' },
-  { tab: 'quiz', n: 4, icon: 'quiz', title: 'Quiz', goal: 'Vérifier ses acquis',
-    lead: 'Objectif : vérifier ensemble ce qui a été retenu, avant de prendre les commandes.',
-    voice: 'Étape 4 : le quiz. Vérifions ensemble ce que vous avez retenu. Pour chaque question, réfléchissez d\'abord seul, discutez ensuite en groupe, puis regardez la réponse et son explication.' },
+  { tab: 'quiz', n: 4, icon: 'quiz', title: 'Quiz', goal: 'Réviser l\'ensemble',
+    lead: 'Objectif : réviser l\'ensemble avant de prendre les commandes. Seuil de réussite : 80 %.',
+    voice: 'Étape 4 : le quiz. Avant de prendre les commandes, révisons l\'ensemble. Pour chaque question, réfléchissez d\'abord seul, discutez ensuite en groupe, puis regardez la réponse et son explication. L\'objectif est atteint à quatre-vingts pour cent.' },
   { tab: 'ex', n: 5, icon: 'conduite', title: 'Conduite', goal: 'Appliquer les règles',
     lead: 'Objectif : appliquer les règles aux commandes, de l\'inspection jusqu\'au stationnement.',
     voice: 'Étape 5 : la conduite. C\'est le moment de mettre les règles en pratique. Chaque parcours commence par l\'inspection avant utilisation. Pendant la conduite, le simulateur surveille les règles de sécurité, et un bilan vous attend à la fin. Commencez par le premier parcours, puis progressez.' },

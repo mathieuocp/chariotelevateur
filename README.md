@@ -17,7 +17,7 @@ Elle se présente en classe sur un téléviseur interactif, avec narration vocal
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.34.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.35.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Animer la formation (guide de l'animateur)
 
@@ -194,6 +194,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.35.0** : évaluation formative : bouton « ✔ Quiz de l'étape » dans Sécurité, Le chariot et Démonstrations ; résultat lié à l'objectif (atteint à 80 %), avec « Revoir l'étape » et « Étape suivante » ; nouveau quiz « Révision générale » (questions mêlées) ; banque de questions révisée : doublons fusionnés (quai, pente), question du passager recentrée, 5 nouvelles mises en situation (charge longue, marche arrière, vitesse en virage, priorité du piéton, moment de l'inspection).
 - **1.34.0** : la visite guidée parcourt toute la formation : Sécurité (chaque diapositive), Le chariot (6 pièces clés), Démonstrations (un film complet et ce qu'il faut retenir), Quiz, Conduite (premier parcours) ; barre « Visite guidée » dans le menu de gauche, visible aussi en 3D, avec ⏭ Passer et ⏹ Arrêter ; carte présentée mise en évidence.
 - **1.33.0** : l'outil devient une **formation** : accueil repensé (titre de la formation, bienvenue, « Votre parcours » en 5 étapes avec leur objectif), **visite guidée narrée** (bienvenue, parcours, puis l'étape 1 et chacune de ses diapositives), narration de chaque page à l'arrivée, de chaque diapositive Sécurité (le danger et ce que montre l'image) et de chaque pièce du chariot ; objectif et bouton « Étape suivante » dans chaque section ; étapes vues cochées ✔ dans le menu et le parcours ; bouton 🔊 Narration en haut à droite ; guide de l'animateur dans ce README.
 - **1.32.1** : accessibilité (WCAG 2.2 AA, vérifié avec axe-core sur les menus, l'inspection, la fiche d'exercice, la conduite et la pause) : rouge plus clair pour un contraste d'au moins 4,5:1, contour de focus clavier bien visible.

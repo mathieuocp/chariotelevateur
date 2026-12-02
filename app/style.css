@@ -801,3 +801,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .tour-bar button { padding: 6px 4px; font-size: 13px; }
 .tour-bar button.stop { background: var(--btn-bad); color: #fff; }
 .tour-focus { outline: 4px solid var(--accent); outline-offset: 4px; box-shadow: 0 0 0 10px rgba(245,184,0,.18); transition: outline-color .3s; }
+
+.sec-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; flex: none; }
+.sec-actions .step-quiz { background: var(--surface-2); border-color: var(--good); }
+.xp-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.xp-acts button { margin: 0; width: 100%; font-size: 13px; padding: 6px; }
+.quiz-verdict { font-size: 1.3em; font-weight: 800; margin: 6px 0; }
+.menu-main { padding-top: 56px; }
+#quiz-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1000px) { #quiz-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
