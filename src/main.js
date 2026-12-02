@@ -1492,7 +1492,7 @@ class App {
       if (rs) rs.addEventListener('click', () => this.resetTheory());
     }
     const xpIntro = document.querySelector('#xp-list .xp-intro');
-    if (xpIntro) xpIntro.innerHTML = `${stepOf('discover').lead}<span class="xp-acts"><button class="step-quiz" data-act="xq-start">✔ Quiz de l'étape</button><button class="primary xp-next" data-goto-xp="demo">Étape suivante ▶</button></span>`;
+    if (xpIntro) xpIntro.innerHTML = `${stepOf('discover').lead} <span class="star">★</span> = pièce essentielle.<span class="xp-acts"><button class="step-quiz" data-act="xq-start">✔ Quiz de l'étape</button><button class="primary xp-next" data-goto-xp="demo">Étape suivante ▶</button></span>`;
     const xn = document.querySelector('[data-goto-xp]');
     if (xn) xn.addEventListener('click', () => this.selectTab('demo'));
     this.syncSteps();

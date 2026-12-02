@@ -823,3 +823,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .rules-cols { grid-template-columns: 1fr 2fr; }
 .rules-list.pts { display: block; columns: 2; column-gap: 10px; }
 .rules-list.pts li { break-inside: avoid; margin-bottom: 4px; }
+
+.star { color: var(--accent); }
+.xp-item.key { font-weight: 600; }

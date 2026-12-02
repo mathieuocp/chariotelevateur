@@ -73,7 +73,8 @@ export class Explorer {
     let html = `<p class="xp-intro">Choisissez une pièce dans la liste ou cliquez dessus sur le chariot.</p>`;
     for (const cat of PART_CATS) {
       html += `<div class="xp-cat">${esc(cat)}</div>`;
-      PARTS.forEach((p, i) => { if (p.cat === cat) html += `<button class="xp-item" data-part="${i}">${esc(p.name)}</button>`; });
+      // ★ : pièce essentielle (à connaître absolument ; le quiz des pièces porte sur elles)
+      PARTS.forEach((p, i) => { if (p.cat === cat) html += `<button class="xp-item${p.key ? ' key' : ''}" data-part="${i}">${p.key ? '<span class="star" title="Pièce essentielle">★</span> ' : ''}${esc(p.name)}</button>`; });
     }
     $('#xp-list').innerHTML = html;
     $('#xp-list').addEventListener('click', (e) => {
@@ -302,7 +303,7 @@ export class Explorer {
 
   // ------------------------------------------------------------ Activité notée
   startQuiz(n = 10) {
-    const pool = PARTS.map((p, i) => i).sort(() => Math.random() - 0.5).slice(0, n);
+    const pool = PARTS.map((p, i) => (p.key ? i : -1)).filter((i) => i >= 0).sort(() => Math.random() - 0.5).slice(0, n);
     this.start(PARTS[pool[0]].id, true);
     this.quiz = { pool, k: 0, good: 0, errors: [], t0: performance.now() };
     this.showQuestion();

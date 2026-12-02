@@ -137,8 +137,9 @@ export const THEORY = [
   { t: 'Stabilité', w: 'Stabilité',
     d: 'Le renversement latéral, souvent dans un virage trop rapide, est l\'accident le plus mortel.',
     p: [
-      'Le chariot repose sur 3 points : le triangle de stabilité.',
-      'Moins stable avec : charge haute, vitesse en virage, mât vers l\'avant, sol en pente.',
+      'Le chariot repose sur 3 points : les 2 roues avant et le pivot de l\'essieu arrière.',
+      'Centre de gravité dans ce triangle : le chariot est stable.',
+      'Sol inégal, trou ou pente : le centre de gravité se rapproche du bord.',
       'L\'arrière balaie large en virage : attention aux piétons.',
     ],
     img: 'Centre de gravité (jaune) dans le triangle vert : stable. S\'il en sort : renversement.' },
