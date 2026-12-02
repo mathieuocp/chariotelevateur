@@ -165,7 +165,7 @@ export const THEORY = [
     ],
     img: 'La retenue rouge est accrochée, la cale jaune bloque les roues, le niveleur est en place et le voyant est vert : vous pouvez entrer.' },
   { t: 'Pentes et rampes', w: 'Pentes',
-    d: 'Si vous transportez une charge du côté du bas de la pente, elle risque de glisser des fourches ou de faire basculer le chariot. Soyez prudent.',
+    d: 'Si vous descendez une pente en marche avant avec une charge, celle-ci se retrouve du côté du bas de la pente : elle peut glisser des fourches ou faire basculer le chariot vers l\'avant. Soyez prudent.',
     p: [
       'Avec une charge, gardez toujours la charge du côté du haut de la pente (en amont).',
       'Concrètement : montez en marche avant et redescendez en marche arrière.',
@@ -177,10 +177,10 @@ export const THEORY = [
     d: 'Une charge longue peut frapper une personne ou un obstacle dans les virages. Une charge instable peut tomber sur quelqu\'un.',
     p: [
       'Avec une charge longue, surveillez ses deux bouts dans les virages et passez bien au centre des portes. Faites-vous guider au besoin.',
-      'Si une charge est instable (mal empilée, non filmée), refaites-la ou attachez-la avant de la déplacer.',
+      'Si une charge est instable (mal empilée, pas emballée dans une pellicule plastique), refaites-la ou attachez-la avant de la déplacer.',
       'Utilisez seulement un accessoire approuvé par le fabricant : avec un accessoire, la capacité du chariot diminue toujours.',
     ],
-    img: 'À gauche, les bouts de la poutre balaient large : il faut passer au centre de la porte. À droite, la pile non filmée oscille et risque de tomber.' },
+    img: 'À gauche, les bouts de la poutre balaient large : il faut passer au centre de la porte. À droite, la pile de boîtes n\'est pas emballée dans une pellicule plastique : elle oscille et risque de tomber.' },
   { t: 'Propane et batteries', w: 'Énergie',
     d: 'Le propane peut prendre feu, et une batterie en recharge dégage de l\'hydrogène, un gaz explosif.',
     p: [
@@ -192,11 +192,11 @@ export const THEORY = [
   { t: 'Circulation et sécurité des personnes', w: 'Circulation',
     d: 'Un piéton heurté ou une personne qui tombe de haut subit des blessures très graves. Le chariot est lourd et la charge peut cacher la vue.',
     p: [
-      'En déplacement, gardez la charge basse (10 à 15 cm du sol) et le mât incliné vers l\'arrière.',
-      'Respectez la limite de vitesse de votre milieu de travail (8 km/h dans le simulateur).',
+      'En déplacement, gardez la charge basse (10 à 15 cm du sol) et le mât incliné vers l\'arrière. Respectez la limite de vitesse (8 km/h dans le simulateur).',
       'Klaxonnez à chaque intersection et cédez toujours le passage aux piétons. Si la charge vous cache la vue, roulez en marche arrière.',
       'Ne levez et ne descendez jamais la charge pendant que le chariot roule.',
-      'Pour lever une personne, utilisez seulement une plateforme approuvée, avec un harnais attaché. Ne laissez jamais quelqu\'un monter sur les fourches ou sur une palette.',
+      'Pour lever une personne, utilisez seulement une plateforme de travail approuvée, entourée de garde-corps et verrouillée aux fourches. La personne porte un harnais attaché au point d\'ancrage de la plateforme : si elle perd l\'équilibre, le harnais la retient.',
+      'Pendant ce temps, restez aux commandes et ne déplacez pas le chariot. Ne laissez jamais quelqu\'un monter sur les fourches ou sur une palette.',
     ],
-    img: 'À gauche, le chariot circule charge basse et klaxonne. À droite, la personne levée est dans une plateforme, son harnais attaché au point d\'ancrage.' },
+    img: 'À gauche, le chariot circule charge basse et klaxonne. À droite, la personne est dans une plateforme verrouillée aux fourches, avec garde-corps. La sangle rouge relie son harnais au point d\'ancrage : si elle tombe, le harnais la retient.' },
 ];

@@ -1,4 +1,4 @@
-// Fil conducteur de la formation : les 5 étapes, leur objectif, et ce que dit la narration.
+// Fil conducteur de la formation : les 5 étapes de théorie, puis la pratique (conduite), leur objectif, et ce que dit la narration.
 // Principes suivis :
 //   - Gagné (9 événements d'apprentissage) : capter l'attention, annoncer l'objectif, rappeler les acquis,
 //     présenter, guider, faire pratiquer, rétroaction, évaluer, favoriser le transfert ;
@@ -21,15 +21,20 @@ export const STEPS = [
   { tab: 'quiz', n: 4, icon: 'quiz', title: 'Quiz', goal: 'Réviser l\'ensemble',
     lead: 'Objectif : réviser l\'ensemble avant de prendre les commandes. Seuil de réussite : 80 %.',
     voice: 'Étape 4 : le quiz. Avant de prendre les commandes, révisons l\'ensemble. Pour chaque question, réfléchissez d\'abord seul, discutez ensuite en groupe, puis regardez la réponse et son explication. L\'objectif est atteint à quatre-vingts pour cent.' },
-  { tab: 'ex', n: 5, icon: 'conduite', title: 'Conduite', goal: 'Appliquer les règles',
-    lead: 'Objectif : appliquer les règles aux commandes, de l\'inspection jusqu\'au stationnement.',
-    voice: 'Étape 5 : la conduite. C\'est le moment de mettre les règles en pratique. Chaque parcours commence par l\'inspection avant utilisation. Pendant la conduite, le simulateur surveille les règles de sécurité, et un bilan vous attend à la fin. Commencez par le premier parcours, puis progressez.' },
-  { tab: 'synth', n: 6, icon: 'synthese', title: 'Synthèse', goal: 'Se préparer au vrai chariot',
+  { tab: 'synth', n: 5, icon: 'synthese', title: 'Synthèse', goal: 'Se préparer au vrai chariot',
     lead: 'Objectif : retenir l\'essentiel et savoir ce qui vient ensuite, sur un vrai chariot.',
-    voice: 'Étape 6 : la synthèse. Voici les dix règles d\'or à retenir : vous les avez toutes vues pendant la formation. Ensuite, vérifiez si vous êtes prêt, et voyez la suite : la pratique sur un vrai chariot, avec votre instructeur.' },
+    voice: 'Étape 5 : la synthèse. Voici les dix règles d\'or à retenir : vous les avez toutes vues pendant la formation. Ensuite, vérifiez si vous êtes prêt, et voyez la suite : la pratique, d\'abord dans le simulateur, puis sur un vrai chariot avec votre instructeur.' },
+  { tab: 'ex', practice: true, icon: 'conduite', title: 'Conduite', goal: 'Appliquer les règles',
+    lead: 'Objectif : appliquer les règles aux commandes, de l\'inspection jusqu\'au stationnement.',
+    voice: 'Place à la pratique : la conduite. Après la théorie, c\'est le moment de mettre les règles en pratique. Chaque parcours commence par l\'inspection avant utilisation. Pendant la conduite, le simulateur surveille les règles de sécurité, et un bilan vous attend à la fin. Commencez par le premier parcours, puis progressez.' },
 ];
 
-export const WELCOME_VOICE = 'Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur. Le chariot est un outil précieux, mais il ne pardonne pas l\'imprudence. Ensemble, en six étapes, nous allons apprendre à le conduire de façon sécuritaire, pour vous et pour les personnes autour de vous. D\'abord la sécurité, puis le chariot et ses pièces, des accidents rejoués, un quiz, la conduite dans le simulateur, et une synthèse. Commençons par la première étape.';
+// nombre d'étapes de théorie (la conduite, à part, est la pratique)
+export const THEORY_STEPS = STEPS.filter((s) => !s.practice).length;
+
+// Proposé quand toutes les vignettes, pièces ou démonstrations d'une étape ont été vues
+export const QUIZ_INVITE = 'Vous êtes prêts pour un quiz pour réviser ce que vous venez d\'apprendre ?';
+
 
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab) || null;
 export const nextStep = (tab) => { const i = STEPS.findIndex((s) => s.tab === tab); return i >= 0 && i < STEPS.length - 1 ? STEPS[i + 1] : null; };
@@ -43,7 +48,7 @@ export function slideVoice(sl) {
   return `${s.t}. ${s.d ? s.d + ' ' : ''}${s.img || ''}`;
 }
 
-// Étape 6 : les règles d'or (chacune illustrée par une image déjà vue pendant la formation),
+// Étape 5 : les règles d'or (chacune illustrée par une image déjà vue pendant la formation),
 // l'auto-évaluation « Suis-je prêt ? » et la suite de la formation, sur un vrai chariot.
 export const GOLDEN_RULES = [
   { r: 'Inspecter avant chaque quart', art: { insp: 'fourches' }, v: 'Règle 1 : inspecter le chariot avant chaque quart de travail. Un chariot défectueux est retiré du service.' },
@@ -67,29 +72,18 @@ export const READY = [
 ];
 
 export const NEXT_PATH = [
+  { t: 'Conduite au simulateur', d: 'Les parcours notés de la section Pratique.' },
   { t: 'Pratique supervisée', d: 'Sur un vrai chariot, avec l\'instructeur.' },
   { t: 'Évaluation', d: 'Théorie et pratique, par l\'instructeur.' },
   { t: 'Autorisation', d: 'L\'employeur autorise à conduire ses chariots.' },
   { t: 'Recyclage', d: 'Environ aux 3 ans, ou après un incident.' },
 ];
 
-// Phrases de la visite guidée et autres phrases dites par la voix (toutes ici pour être préenregistrées)
-export const TOUR = {
-  open: 'Avant de commencer, regardez ceci.',
-  welcome: 'Ce que vous venez de voir arrive vraiment, en moins d\'une seconde. Cette formation est là pour que ça ne vous arrive jamais. ' + WELCOME_VOICE,
-  afterTheory: 'Voilà pour la sécurité. Passons à l\'étape 2 : le chariot.',
-  afterParts: 'Les autres pièces se présentent de la même façon, dans la liste. Passons à l\'étape 3 : les démonstrations.',
-  film: 'Regardons un film en entier : le piéton dans un angle mort. Observez la vitesse à la sortie de l\'allée, et le klaxon.',
-  afterFilm: 'Les autres films se lancent de la même façon. Après chacun, demandez au groupe : quel geste aurait évité l\'accident ? Passons à l\'étape 4 : le quiz.',
-  quiz: 'Il y a un quiz par étape : la sécurité, les pièces du chariot, et les démonstrations. Faites-les après chaque étape, ou tous à la fin.',
-  toDrive: 'Passons à la dernière étape : la conduite.',
-  drive: 'Commencez par le premier parcours : prise en main et circulation. Puis progressez, du niveau débutant au niveau avancé. Plus bas, les procédures guidées se font devant le poste correspondant : propane, batterie, levage de personnes.',
-  toSynth: 'Passons à la dernière étape : la synthèse.',
-  end: 'C\'est la fin de la visite guidée. Bonne formation, et prudence !',
+// Autres phrases dites par la voix (toutes ici pour être préenregistrées)
+export const VOICE_LINES = {
   rules: 'Avant de conduire, voici ce qui est évalué. Les fautes graves font échouer le parcours ; les autres retirent des points.',
   predict: 'Selon vous, que va-t-il se passer ?',
 };
-export const TOUR_PARTS = ['fourches', 'mat', 'contrepoids', 'protege', 'ceinture', 'plaque'];
 export const partVoice = (p) => `${p.name}. ${p.desc} Sécurité : ${p.safety}`;
 export const touchVoice = (p) => `Touchez la pièce : ${p.name}.`;
 export const lessonVoice = (d) => `À retenir : ${d.lesson[1] || d.lesson[0]}`;

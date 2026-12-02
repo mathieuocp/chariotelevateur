@@ -108,7 +108,7 @@ export const THEORY_ILLUS = {
     <rect x="128" y="108" width="8" height="18" fill="${GR}"/><path d="M128 112 h-10 v8 h10" stroke="${RD}" stroke-width="4" fill="none"/>
     <g class="th-leveler"><rect x="88" y="94" width="44" height="5" rx="1" fill="${GR}"/></g>
     <rect x="54" y="40" width="26" height="40" rx="3" fill="${DK}" stroke="${GR}"/>
-    <circle cx="67" cy="52" r="6" fill="#5a1e1e"/><circle class="th-blink" cx="67" cy="68" r="6" fill="${GN}"/>
+    <circle class="th-dock-red" cx="67" cy="52" r="6" fill="${RD}"/><circle class="th-dock-green" cx="67" cy="68" r="6" fill="${GN}"/>
     <text x="4" y="22" fill="${LT}" font-size="9">Retenue engagée + voyant VERT,</text><text x="4" y="33" fill="${LT}" font-size="9">niveleur appuyé, puis entrer</text>`, 'Remorque retenue au quai, voyant vert et niveleur'),
 
   'Pentes et rampes': svg(`
@@ -118,12 +118,12 @@ export const THEORY_ILLUS = {
          qui le pousse vers le bas) ; seule la flèche et la ligne de la phase en cours sont visibles -->
     <g class="th-climb">
       <g transform="translate(46 141) rotate(-17.6) scale(.72)">${forklift({ forkY: 4 })}</g>
-      <path class="th-up" d="M8 136 l24 -8" stroke="${GN}" stroke-width="3" marker-end="url(#th-upm)"/>
-      <path class="th-down" d="M176 88 l-24 8" stroke="${CY}" stroke-width="3" marker-end="url(#th-dnm)"/>
+      <path class="th-up" d="M4 140 l18 -6" stroke="${GN}" stroke-width="2.5" marker-end="url(#th-upm)"/>
+      <path class="th-down" d="M178 80 l-18 6" stroke="${CY}" stroke-width="2.5" marker-end="url(#th-dnm)"/>
     </g>
     <defs>
-      <marker id="th-upm" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${GN}"/></marker>
-      <marker id="th-dnm" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${CY}"/></marker>
+      <marker id="th-upm" viewBox="0 0 8 8" markerWidth="5" markerHeight="5" refX="2" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${GN}"/></marker>
+      <marker id="th-dnm" viewBox="0 0 8 8" markerWidth="5" markerHeight="5" refX="2" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${CY}"/></marker>
     </defs>
     <text x="4" y="16" fill="${Y}" font-size="10" font-weight="700">Charge toujours EN AMONT</text>
     <text class="th-up" x="4" y="30" fill="${GN}" font-size="9" font-weight="700">▲ Montée : marche avant</text>
@@ -153,7 +153,7 @@ export const THEORY_ILLUS = {
       <rect x="160" y="90" width="28" height="22" fill="#c49a63" stroke="#7a5630"/><rect x="186" y="90" width="26" height="22" fill="#c49a63" stroke="#7a5630"/>
       <rect x="168" y="68" width="30" height="22" fill="#c49a63" stroke="#7a5630"/>
     </g>
-    <text x="140" y="56" fill="${RD}" font-size="8" font-weight="700">non filmée : à refaire</text>`, 'Charge longue qui frappe les montants d\'une porte, et charge instable qui oscille'),
+    <text x="140" y="56" fill="${RD}" font-size="8" font-weight="700">pas emballée : à refaire</text>`, 'Charge longue qui frappe les montants d\'une porte, et charge instable qui oscille'),
 
   'Propane et batteries': svg(`
     <g transform="translate(34 30)">
@@ -195,6 +195,6 @@ export const THEORY_ILLUS = {
       <rect x="8" y="86" width="58" height="8" fill="none" stroke="${Y}" stroke-width="2"/>
       <rect x="8" y="40" width="3" height="54" fill="${Y}"/><rect x="63" y="40" width="3" height="54" fill="${Y}"/>
       <rect x="8" y="40" width="58" height="3" fill="${Y}"/><rect x="8" y="63" width="58" height="2.5" fill="${Y}"/>
-      <text x="34" y="118" fill="${LT}" font-size="9" text-anchor="middle">Plateforme</text><text x="34" y="129" fill="${LT}" font-size="9" text-anchor="middle">+ harnais</text>
+      <text x="34" y="116" fill="${LT}" font-size="8.5" text-anchor="middle">Plateforme</text><text x="34" y="126" fill="${LT}" font-size="8.5" text-anchor="middle">verrouillée</text><text x="34" y="138" fill="${RD}" font-size="8.5" font-weight="700" text-anchor="middle">harnais attaché</text><text x="34" y="148" fill="${RD}" font-size="8.5" font-weight="700" text-anchor="middle">à l'ancrage</text>
     </g>`, 'Chariot qui circule charge basse en klaxonnant, et personne levée dans une plateforme avec harnais'),
 };

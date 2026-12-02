@@ -73,6 +73,9 @@ function box(w, h, d, material, x = 0, y = 0, z = 0, cast = true) {
   return m;
 }
 
+// bras projetés vers l'avant ou l'arrière selon le sens de la chute
+const facingSign = (facing) => (facing ? 1 : -1);
+
 export class World {
   constructor(scene, quality = 'high') {
     this.scene = scene;
@@ -1046,6 +1049,7 @@ export class World {
   }
 
   updatePedestrian(p, dt, fl) {
+    if (p.ko) { this.updateKnock(p, dt); return; }
     if (p.stopped) { p.mesh.position.set(p.x, 0, p.z); return; }
     const target = p.path[p.idx];
     const dx = target[0] - p.x, dz = target[1] - p.z;
@@ -1080,10 +1084,73 @@ export class World {
     p.mesh.rotation.y = p.h;
   }
 
-  knockPedestrian(p) {
+  // Piéton heurté : légère projection dans le sens de l'impact, puis chute molle, comme une poupée de chiffon
+  // (bascule sous l'effet de la gravité, petit rebond au sol, bras et jambes qui ballottent). Volontairement
+  // modeste : faire réagir le groupe sur la responsabilité du cariste, sans spectaculaire.
+  // hit : { x, z } = d'où vient le coup (centre du chariot), speed = vitesse du chariot (m/s)
+  knockPedestrian(p, hit = {}) {
+    if (p.ko) return;
     p.stopped = true;
-    p.mesh.rotation.x = -Math.PI / 2 + 0.1;
-    p.mesh.position.y = 0.2;
+    let dx = p.x - (hit.x != null ? hit.x : p.x - Math.sin(p.h)), dz = p.z - (hit.z != null ? hit.z : p.z - Math.cos(p.h));
+    const d = Math.hypot(dx, dz) || 1;
+    dx /= d; dz /= d;
+    const push = Math.atan2(dx, dz);
+    // le corps pivote vers l'axe du coup ; il tombe vers l'avant ou vers l'arrière selon son orientation
+    const facing = Math.cos(push - p.h) >= 0;
+    const yaw = facing ? push : push + Math.PI;
+    let dy = ((yaw - p.h) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI;
+    const v = Math.min(2.2, Math.max(0.9, (hit.speed || 0) * 0.8 + 0.6));
+    const r = (a, b) => a + Math.random() * (b - a);
+    const side = Math.random() < 0.5 ? -1 : 1;
+    p.ko = {
+      t: 0, sign: facing ? 1 : -1, ang: 0, angV: 1.2 + v * 0.9, bounces: 0, landed: false,
+      vx: dx * v, vz: dz * v, yaw0: p.h, dyaw: dy + side * r(0.15, 0.4), roll: 0, rollT: side * r(0.15, 0.35),
+      // membres : ressorts amortis vers une pose « désarticulée », relâchée une fois au sol
+      limbs: [...p.arms, ...p.legs].map((m, i) => ({
+        m, x: m.rotation.x, z: m.rotation.z, vx: 0, vz: 0,
+        tx: i < 2 ? -facingSign(facing) * r(1.4, 2.5) : r(-0.5, 0.7), tz: i < 2 ? (i ? 1 : -1) * r(0.4, 1.1) : (i === 2 ? -1 : 1) * r(0.05, 0.3),
+        rx: i < 2 ? -facingSign(facing) * r(2.3, 2.9) : r(-0.25, 0.35), rz: i < 2 ? (i ? 1 : -1) * r(0.2, 0.6) : (i === 2 ? -1 : 1) * r(0.05, 0.25),
+      })),
+    };
+    p.mesh.rotation.order = 'YXZ';
+  }
+
+  updateKnock(p, dt) {
+    const k = p.ko;
+    dt = Math.min(dt, 0.05);
+    k.t += dt;
+    const LIE = Math.PI / 2 - 0.06;
+    if (!k.landed) {
+      // bascule : pendule inversé (pivot aux pieds), qui accélère en tombant
+      k.angV += (9.81 / 0.9) * Math.sin(Math.max(0.05, k.ang)) * dt;
+      k.ang += k.angV * dt;
+      if (k.ang >= LIE) {
+        k.ang = LIE;
+        k.bounces++;
+        k.angV = -k.angV * 0.22;
+        if (k.bounces >= 3 || Math.abs(k.angV) < 0.35) { k.landed = true; k.angV = 0; }
+      }
+    }
+    // glissade : peu de freinage en l'air, beaucoup au sol
+    const sp = Math.hypot(k.vx, k.vz);
+    if (sp > 0) {
+      const dec = (k.ang > 1.2 ? 7 : 1.2) * dt;
+      const f = Math.max(0, sp - dec) / sp;
+      k.vx *= f; k.vz *= f;
+      p.x += k.vx * dt; p.z += k.vz * dt;
+    }
+    const e = Math.min(1, k.t / 0.45);
+    p.h = k.yaw0 + k.dyaw * (1 - (1 - e) * (1 - e));
+    k.roll += (k.rollT * Math.min(1, k.ang / LIE) - k.roll) * Math.min(1, dt * 6);
+    // membres : ressorts peu amortis (ballottement), cible relâchée une fois au sol
+    for (const l of k.limbs) {
+      const tx = k.ang > 1.3 ? l.rx : l.tx, tz = k.ang > 1.3 ? l.rz : l.tz;
+      l.vx += ((tx - l.x) * 60 - l.vx * 7) * dt; l.x += l.vx * dt;
+      l.vz += ((tz - l.z) * 60 - l.vz * 7) * dt; l.z += l.vz * dt;
+      l.m.rotation.x = l.x; l.m.rotation.z = l.z;
+    }
+    p.mesh.rotation.set(k.sign * k.ang, p.h, k.roll, 'YXZ');
+    p.mesh.position.set(p.x, Math.sin(k.ang) * 0.13, p.z);
   }
 
   inRect(r, x, z) {

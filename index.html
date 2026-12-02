@@ -77,9 +77,9 @@
   <div id="hud-tl" class="panel">
     <div class="ptitle">État du chariot</div>
     <div class="status">
-      <span id="st-belt" class="ind" title="Ceinture (B)">🔗 Ceinture</span>
-      <span id="st-engine" class="ind" title="Moteur (E)">⚙️ Moteur</span>
-      <span id="st-park" class="ind" title="Frein de stationnement (P)">🅿️ Frein</span>
+      <span id="st-belt" class="ind" title="Ceinture (B)">Ceinture</span>
+      <span id="st-engine" class="ind" title="Moteur (E)">Moteur</span>
+      <span id="st-park" class="ind" title="Frein de stationnement (P)">Frein</span>
     </div>
     <div class="plate" title="Plaque de capacité">
       <b>Plaque de capacité</b>
@@ -114,7 +114,7 @@
 
   <div id="hud-bl" class="panel">
     <div class="ptitle">Tableau de bord<img class="hud-logo on-dark" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir"><img class="hud-logo on-light" src="assets/logo-pavillon-avenir-fonce.png" alt="Pavillon de l'Avenir"></div>
-    <div class="gauge-big"><b id="g-speed">0.0</b><small>km/h</small><span id="g-dir" class="dir">N</span></div>
+    <div class="gauge-big"><svg class="spd-arc" viewBox="0 0 120 104" aria-hidden="true"><path class="arc-bg" d="M18.43 84 A48 48 0 1 1 101.57 84" pathLength="100"/><path class="arc-limit" d="M18.43 84 A48 48 0 1 1 101.57 84" pathLength="100" stroke-dasharray="0 66.7 33.3 100"/><path id="g-spd-arc" class="arc-val" d="M18.43 84 A48 48 0 1 1 101.57 84" pathLength="100" stroke-dasharray="0 100"/><line class="arc-tick" x1="86.4" y1="28.6" x2="95.4" y2="17.9"/><text class="arc-lim" x="100.5" y="13">8</text></svg><div class="spd-read"><b id="g-speed">0.0</b><small>km/h</small></div><span id="g-dir" class="dir">N</span></div>
     <div class="thr-row kb-only" title="Accélérateur au clavier : chaque appui sur ↑ ou W ajoute un cran qui reste en position ; ↓ ou S freine"><small>Accélérateur</small><div class="thr-bar"><i id="g-thr"></i></div><b id="g-thr-txt">0 %</b></div>
     <div class="gauges">
       <div><small>Fourches</small><b id="g-fork">0.00 m</b></div>
@@ -195,16 +195,10 @@
     <button data-tab="discover"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-chariot"/></svg></span><span class="step-n">2</span>Le chariot</button>
     <button data-tab="demo"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg></span><span class="step-n">3</span>Démonstrations</button>
     <button data-tab="quiz"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="step-n">4</span>Quiz</button>
-    <button data-tab="ex"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg></span><span class="step-n">5</span>Conduite</button>
-    <button data-tab="synth"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-synthese"/></svg></span><span class="step-n">6</span>Synthèse</button>
-    <button data-tab="help"><span class="ico"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>Outils</button>
+    <button data-tab="synth"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-synthese"/></svg></span><span class="step-n">5</span>Synthèse</button>
+    <div class="nav-sep" aria-hidden="true">Pratique</div>
+    <button data-tab="ex"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg></span><span class="step-n">▶</span>Conduite</button>
   </nav>
-  <!-- visite guidée en cours : visible aussi dans la vue 3D -->
-  <div id="tour-bar" class="tour-bar hidden" role="status">
-    <span class="tour-title">🎙 Visite guidée</span>
-    <span id="tour-step" class="tour-step"></span>
-    <span class="tour-btns"><button data-act="tour-skip" title="Passer à la suite">⏭ Passer</button><button data-act="tour-stop" class="stop" title="Arrêter la visite guidée">⏹ Arrêter</button></span>
-  </div>
   <div class="nav-foot">
     <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.png" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup — Québec"></span>
   </div>
@@ -214,7 +208,7 @@
 <div id="menu" class="screen">
   <div class="menu-shell">
     <!-- coin supérieur droit : version et plein écran -->
-    <div class="top-tools"><div class="top-row"><button class="voice-btn" data-act="voice" id="voice-btn" title="Narration des diapositives et des pages">🔊 Narration</button><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button></div><span id="mode-badge" class="mode-badge">Mode enseignant</span></div>
+    <div class="top-tools"><div class="top-row"><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico" viewBox="0 0 44 40" aria-hidden="true"><path d="M7 17a11 11 0 0 1 22 0z" fill="#f5b800"/><rect x="4.5" y="15.5" width="27" height="3.2" rx="1.6" fill="#d99f00"/><rect x="16.5" y="6" width="3" height="6" rx="1.2" fill="#d99f00"/><circle cx="18" cy="27" r="9" fill="#e0b98f"/><circle cx="14.6" cy="24.6" r="1.2" fill="#2b2f35"/><circle cx="21.4" cy="24.6" r="1.2" fill="#2b2f35"/><ellipse class="talk-mouth" cx="18" cy="30.6" rx="2.8" ry="2" fill="#7a2a1a"/><path class="talk-w1" d="M31 23.5q2.6 3.5 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="talk-w2" d="M35 20q4.6 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button></div><div class="top-row"><span id="mode-badge" class="mode-badge">Mode enseignant</span><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></div>
     <main class="menu-main">
     <div class="pad-hint">🎮 Manette détectée : croix ou stick = se déplacer · <b>A</b> = valider · <b>B</b> = retour · <b>LB</b> / <b>RB</b> = changer de section</div>
     <section id="tab-home" class="tab active">
@@ -222,10 +216,9 @@
         <div>
           <p class="home-kicker">Formation</p>
           <h2 class="tab-title home-title">Conduite sécuritaire du chariot élévateur</h2>
-          <p class="lead">Bienvenue&nbsp;! En six étapes, apprenez à conduire un chariot élévateur de façon <b>sécuritaire</b>, pour vous et pour les personnes autour de vous. Le simulateur permet de <b>voir les accidents sans danger</b> et de <b>pratiquer</b> avant le vrai chariot.</p>
+          <p class="lead">Bienvenue&nbsp;! En cinq étapes, apprenez à conduire un chariot élévateur de façon <b>sécuritaire</b>, pour vous et pour les personnes autour de vous. Le simulateur permet de <b>voir les accidents sans danger</b>, puis de <b>pratiquer la conduite</b> avant le vrai chariot.</p>
           <div class="home-actions">
-            <button class="primary big" data-act="tour">▶ Visite guidée</button>
-            <button class="big" data-goto="theory">Commencer l'étape 1</button>
+            <button class="primary big" data-goto="theory">Commencer l'étape 1</button>
           </div>
         </div>
         <figure class="home-fig">
@@ -234,7 +227,7 @@
       </div>
       <h3 class="path-title">Votre parcours</h3>
       <ol class="path" id="course-path"></ol>
-      <p class="disclaimer">Outil d'apprentissage complémentaire : il ne remplace pas la formation théorique et la pratique supervisée exigées par l'article 256.3 du RSST. Contenu inspiré du RSST, de la norme CSA B335 et des publications de la CNESST, à valider avec la politique de l'établissement. Code source : github.com/mathieuocp/simulateur-chariot-elevateur</p>
+      <p class="disclaimer">Outil d'apprentissage complémentaire : il ne remplace pas la formation théorique et la pratique supervisée exigées par l'article 256.3 du RSST. Contenu inspiré du RSST, de la norme CSA B335 et des publications de la CNESST, à valider avec la politique de l'établissement. Ce document de formation a été élaboré à l'aide de l'intelligence artificielle. Code source : github.com/mathieuocp/simulateur-chariot-elevateur</p>
     </section>
     <section id="tab-theory" class="tab">
       <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg><div><h2 class="tab-title">1. Sécurité</h2><p class="lead">Les dangers et les règles à connaître avant de s'approcher du chariot. <button class="sec-reset" id="sec-reset" title="Décocher toutes les vignettes">↺ tout décocher</button></p></div></header>
@@ -281,13 +274,12 @@
       <details class="fold" open><summary>Guide de séance</summary>
         <table class="rules-table guide-table">
           <tr><th>Étape</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
-          <tr><td>Accueil</td><td>Situer la formation</td><td>5 min</td><td>▶ Visite guidée : la voix présente toute la formation.</td></tr>
-          <tr><td>1. Sécurité</td><td>Reconnaître les dangers</td><td>30–45 min</td><td>Une vignette à la fois ; faire décrire l'image avant d'écouter. Quiz de l'étape.</td></tr>
-          <tr><td>2. Le chariot</td><td>Connaître ses pièces</td><td>20–30 min</td><td>Faire nommer la pièce allumée ; insister sur les pièces ★. Quiz de l'étape.</td></tr>
-          <tr><td>3. Démonstrations</td><td>Comprendre les accidents</td><td>30 min</td><td>Avant : « que va-t-il se passer ? » ; après : « quel geste l'aurait évité ? ». Quiz de l'étape.</td></tr>
+          <tr><td>1. Sécurité</td><td>Reconnaître les dangers</td><td>30–45 min</td><td>Une vignette à la fois ; faire décrire l'image avant d'écouter. Le quiz est proposé quand toutes les vignettes sont vues.</td></tr>
+          <tr><td>2. Le chariot</td><td>Connaître ses pièces</td><td>20–30 min</td><td>Faire nommer la pièce allumée ; insister sur les pièces ★. Le quiz est proposé quand toutes les pièces sont vues.</td></tr>
+          <tr><td>3. Démonstrations</td><td>Comprendre les accidents</td><td>30 min</td><td>Avant : « que va-t-il se passer ? » ; après : « quel geste l'aurait évité ? ». Le quiz est proposé après la dernière démonstration.</td></tr>
           <tr><td>4. Quiz</td><td>Réviser l'ensemble</td><td>15–20 min</td><td>Réponse seul, discussion en groupe, puis la réponse. Objectif : 80 %.</td></tr>
-          <tr><td>5. Conduite</td><td>Appliquer les règles</td><td>selon le groupe</td><td>« Ce qui est évalué » d'abord ; du parcours 1 au plus avancé ; commenter le bilan.</td></tr>
-          <tr><td>6. Synthèse</td><td>Se préparer au vrai chariot</td><td>10–15 min</td><td>Règles d'or, « Suis-je prêt ? », la suite de la formation.</td></tr>
+          <tr><td>5. Synthèse</td><td>Se préparer au vrai chariot</td><td>10–15 min</td><td>Règles d'or, « Suis-je prêt ? », la suite de la formation.</td></tr>
+          <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>selon le groupe</td><td>« Ce qui est évalué » d'abord ; du parcours 1 au plus avancé ; commenter le bilan.</td></tr>
         </table>
       </details>
       <details class="fold"><summary>Calculateur de stabilité (pour démontrer en classe)</summary><div id="calc-slot-tools"></div></details>
