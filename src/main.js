@@ -19,7 +19,7 @@ import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator } from './narrator.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
-import { STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, DEMO_VOICE, demoOpenVoice, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
+import { STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, predictVoice, DEMO_VOICE, demoOpenVoice, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
 // la clé et les leviers (cliquables à la souris)
@@ -858,7 +858,7 @@ class App {
       if (ph.kind === 'bad') this.demoRuns.push({ i, replay: true });
     });
     // voix : précharge les enregistrements des phrases du film
-    if (this.settings.narration) this.narrator.prepare([...Object.values(DEMO_VOICE), VOICE_LINES.predict,
+    if (this.settings.narration) this.narrator.prepare([...Object.values(DEMO_VOICE), predictVoice(demo),
       ...demo.phases.flatMap((ph) => ph.segments.map((sg) => sg.cap).filter(Boolean))]);
     this.runIdx = 0;
     this.demoPaused = false;
@@ -874,15 +874,29 @@ class App {
     if (!box) return;
     this.demoHoldUntil = performance.now() + 10000;
     box.classList.remove('hidden');
-    this.demoSay(VOICE_LINES.predict);
+    this.demoSay(predictVoice(this.demo));
+    requestAnimationFrame(() => this.placePredict());
+    const sub = $('#demo-predict .dp-sub');
+    if (sub) sub.innerHTML = `${esc(predictVoice(this.demo).replace(/^Observez bien la situation\. /, ''))} Le film commence dans <b id="demo-predict-n">10</b>&nbsp;s.`;
     const tick = () => {
       if (!this.demoHoldUntil || this.mode !== 'demo') { box.classList.add('hidden'); return; }
       const left = Math.ceil((this.demoHoldUntil - performance.now()) / 1000);
       if (left <= 0) { this.endPrediction(); return; }
       $('#demo-predict-n').textContent = String(left);
+      this.placePredict();
       setTimeout(tick, 250);
     };
     tick();
+  }
+
+  // juste au-dessus de la barre de légende et de lecture (en bas), centrée sur elle
+  placePredict() {
+    const box = $('#demo-predict'), cap = $('#demo-cap'), hud = $('#hud');
+    if (!box || !cap || box.classList.contains('hidden') || cap.classList.contains('hidden')) return;
+    const z = parseFloat(getComputedStyle(box).zoom) || 1;
+    const c = cap.getBoundingClientRect(), h = hud.getBoundingClientRect(), bh = box.getBoundingClientRect().height;
+    box.style.top = `${Math.max(8, (c.top - h.top - bh - 12)) / z}px`;
+    box.style.left = `${(c.left + c.width / 2 - h.left) / z}px`;
   }
 
   endPrediction() {
@@ -1043,10 +1057,14 @@ class App {
       <button class="dtl-btn" data-tl="restart" title="Revenir au début du passage" aria-label="Revenir au début du passage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z" fill="currentColor"/></svg></button>
       <button class="dtl-btn dtl-play" data-tl="play" title="Pause (Espace)" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button>
       <input type="range" id="dtl-range" min="0" max="100" step="0.05" value="0" aria-label="Position dans le passage">
-      <span id="dtl-time" class="dtl-time">0,0 s</span>`;
+      <span id="dtl-time" class="dtl-time">0,0 s</span>
+      <span class="dtl-demos" role="group" aria-label="Changer de démonstration"><button class="dtl-btn" data-tl="prev-demo" title="Démonstration précédente" aria-label="Démonstration précédente"${DEMOS.indexOf(this.demo) <= 0 ? ' disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z" fill="currentColor"/></svg></button><span class="dtl-dn">Démo ${DEMOS.indexOf(this.demo) + 1} / ${DEMOS.length}</span><button class="dtl-btn" data-tl="next-demo" title="Démonstration suivante" aria-label="Démonstration suivante"${DEMOS.indexOf(this.demo) >= DEMOS.length - 1 ? ' disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor"/></svg></button></span>`;
     el.querySelectorAll('[data-run]').forEach((b) => b.addEventListener('click', () => { this.endPrediction(); this.startRun(+b.dataset.run); this.setDemoPaused(false); }));
     el.querySelector('[data-tl="restart"]').addEventListener('click', () => { this.endPrediction(); this.seekDemo(0); });
     el.querySelector('[data-tl="play"]').addEventListener('click', () => { this.endPrediction(); this.setDemoPaused(!this.demoPaused); });
+    const go = (d) => { const k = DEMOS.indexOf(this.demo) + d; if (k >= 0 && k < DEMOS.length) { this.narrator.stop(); this.startDemo(DEMOS[k]); } };
+    el.querySelector('[data-tl="prev-demo"]').addEventListener('click', () => go(-1));
+    el.querySelector('[data-tl="next-demo"]').addEventListener('click', () => go(1));
     const r = $('#dtl-range');
     let wasPaused = false, pending = null;
     r.addEventListener('pointerdown', () => { wasPaused = this.demoPaused; this.tlDrag = true; this.setDemoPaused(true); });
@@ -1108,9 +1126,15 @@ class App {
     $('#demo-cap').classList.add('hidden');
     $('#hud').classList.add('hidden');
     const d = this.demo;
-    $('#demo-end-body').innerHTML = `<h2>${d.icon} ${esc(d.title)}</h2><h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+    const di = DEMOS.indexOf(d), next = DEMOS[di + 1];
+    // numéro de la démonstration et la suivante : l'élève sait où il en est
+    $('#demo-end-body').innerHTML = `<p class="de-num">Démonstration ${di + 1} sur ${DEMOS.length}</p><h2>${d.icon} ${esc(d.title)}</h2>${next ? `<p class="de-next">Prochaine : ${di + 2}. ${esc(next.title)}</p>` : '<p class="de-next">C\'était la dernière démonstration.</p>'}<h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
       <p class="note">Discutez de ce scénario en groupe : quels gestes auraient évité l'accident ? Quelles mesures l'employeur peut-il prendre (aménagement, signalisation, politique) ?</p>`;
     this.showScreen('#demo-end');
+    // dernière démonstration : pas de « suivante », le retour à la liste devient le bouton principal
+    const last = !DEMOS[DEMOS.indexOf(d) + 1];
+    $('#demo-next-btn').hidden = last;
+    $('#demo-menu-btn').classList.toggle('primary', last);
     if (allDemos) this.inviteQuiz($('#demo-end .modal'), 'demo-quiz', 'demo');
   }
 
@@ -1124,7 +1148,10 @@ class App {
     $('#hud').classList.add('hidden');
     this.resetIdle();
     this.showScreen('#menu');
+    // retour à la liste après une démonstration : la présentation de l'étape a déjà été entendue
+    this.quietIntro = true;
     this.selectTab('demo');
+    this.quietIntro = false;
   }
 
   resetIdle() {
@@ -1818,6 +1845,7 @@ class App {
       this.syncSteps();
     }
     if (t === 'home') { this.narrator.stop(); return; }
+    if (this.quietIntro) return;
     if (st) this.speakPage(st.voice);
   }
 
@@ -1943,6 +1971,7 @@ class App {
         case 'xp-anim': this.explorer.toggleAnim(); break;
         case 'demo-replay': this.startDemo(this.demo); break;
         case 'demo-menu': this.quitDemo(); break;
+        case 'demo-next': { const k = DEMOS.indexOf(this.demo) + 1; if (DEMOS[k]) this.startDemo(DEMOS[k]); else this.quitDemo(); break; }
         case 'fullscreen': this.toggleFullscreen(); break;
         case 'goto-tab': this.selectTab(b.dataset.tab); break;
       }
@@ -2006,9 +2035,18 @@ class App {
   syncFullscreenBtn() {
     const on = !!document.fullscreenElement;
     // icône seule : coins vers l'extérieur = passer en plein écran ; coins vers l'intérieur = quitter
-    const ENTER = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
-    const EXIT = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
-    $$('.fs-btn').forEach((b) => { b.innerHTML = on ? EXIT : ENTER; b.title = on ? 'Quitter le plein écran' : 'Plein écran (F11)'; b.setAttribute('aria-label', b.title); });
+    // chaque coin est un tracé séparé : il peut s'animer vers l'extérieur (entrer) ou vers l'intérieur (quitter)
+    const svg = (paths) => `<svg class="fs-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">${paths.map((d, i) => `<path class="c${i}" d="${d}"/>`).join('')}</svg>`;
+    const ENTER = svg(['M4 9V4h5', 'M15 4h5v5', 'M20 15v5h-5', 'M9 20H4v-5']);
+    const EXIT = svg(['M9 4v5H4', 'M20 9h-5V4', 'M15 20v-5h5', 'M4 15h5v5']);
+    $$('.fs-btn').forEach((b) => {
+      b.innerHTML = on ? EXIT : ENTER;
+      b.classList.toggle('is-full', on);
+      b.title = on ? 'Quitter le plein écran' : 'Plein écran (F11)';
+      b.setAttribute('aria-label', b.title);
+      // petite impulsion au changement d'état (on relance l'animation)
+      b.classList.toggle('fs-pop', false); void b.offsetWidth; b.classList.toggle('fs-pop', true);
+    });
   }
 
   toggleFullscreen() {

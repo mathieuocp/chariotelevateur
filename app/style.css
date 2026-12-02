@@ -500,7 +500,9 @@ body.with-nav #hud { left: calc(var(--nav-w) * var(--ui-scale)); }
 .th-svg .th-turn { animation: th-turn 12s ease-in-out infinite; }
 @keyframes th-turn { 0%, 52% { opacity: 0; } 58%, 82% { opacity: 1; } 88%, 100% { opacity: 0; } }
 .th-svg .th-cg circle { animation: th-cgc 12s ease-in-out infinite; }
-@keyframes th-cg { 0%, 100% { transform: translate(120px, 72px); } 9% { transform: translate(113px, 74px); } 18% { transform: translate(127px, 74px); } 27% { transform: translate(113px, 74px); } 36% { transform: translate(127px, 74px); } 43%, 52% { transform: translate(120px, 72px); } 68%, 82% { transform: translate(152px, 98px); } 94% { transform: translate(120px, 72px); } }
+/* vue de dessus liée au chariot : la force centrifuge pousse toujours de côté, perpendiculairement au chariot ;
+   le point d'appui du poids se déplace donc en ligne droite vers l'extérieur du virage (pas en arc) */
+@keyframes th-cg { 0%, 100% { transform: translate(120px, 72px); } 9% { transform: translate(113px, 72px); } 18% { transform: translate(127px, 72px); } 27% { transform: translate(113px, 72px); } 36% { transform: translate(127px, 72px); } 43%, 52% { transform: translate(120px, 72px); } 68%, 82% { transform: translate(163px, 72px); } 94% { transform: translate(120px, 72px); } }
 @keyframes th-cgc { 0%, 60% { fill: #f5b800; } 66%, 84% { fill: #e74c3c; } 92%, 100% { fill: #f5b800; } }
 .th-svg .th-soft { animation: th-soft 12s ease-in-out infinite; }
 .th-svg .th-hard { opacity: 0; animation: th-hard 12s ease-in-out infinite; }
@@ -1505,3 +1507,45 @@ body.narr-explore #narr-ctl { bottom: 70px; left: calc(var(--nav-w) * var(--ui-s
 @keyframes nc-bar { 0%, 100% { height: 4px; } 50% { height: 14px; } }
 @keyframes nc-in { from { opacity: 0; transform: translate(-50%, 8px); } }
 @media (max-width: 800px) { #narr-ctl { left: 50%; } }
+
+/* Démonstrations : changer de démonstration depuis la ligne du temps */
+#demo-cap .dtl-demos { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; padding-left: 10px; border-left: 1px solid rgba(255, 255, 255, .12); }
+#demo-cap .dtl-dn { font-size: 12.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#demo-cap .dtl-btn:disabled { opacity: .35; cursor: default; }
+
+/* Tableau de bord : jauge de hauteur des fourches intégrée au compteur, équilibre plus compact */
+#hud #hud-bl .gauge-big { grid-template-columns: 132px 1fr 46px; }
+#hud #hud-bl .forkbar { position: relative; right: auto; bottom: auto; justify-self: center; align-self: end; width: 14px; height: 92px; margin: 18px 0 6px; border-radius: 999px; }
+#hud #hud-bl .forkbar .fb-label { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); width: auto; padding: 0; border: 0; background: none; font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+#hud #hud-bl .forkbar .mark { left: 17px; font-size: 9px; transform: translateY(50%); }
+#hud #cg-view { display: block; width: 78%; height: auto; margin: 4px auto 0; }
+#hud #hud-bl .gauge-big { grid-template-columns: 132px 1fr 52px; }
+#hud #hud-bl .forkbar { justify-self: end; margin-right: 22px; }
+#hud #hud-bl .forkbar .fb-label { left: auto; right: -20px; transform: none; }
+
+/* Fin de démonstration : numéro et démonstration suivante */
+#demo-end .de-num { margin: 0 0 2px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#demo-end .de-next { margin: 4px 0 10px; font-size: 14px; color: var(--text-2); }
+
+/* Bouton plein écran : les coins s'écartent au survol (se resserrent une fois en plein écran), petite
+   impulsion à chaque changement, et un rappel discret toutes les 5 s tant qu'on n'est pas en plein écran */
+.fs-btn .fs-ico path { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.fs-btn:hover .fs-ico .c0 { transform: translate(-1.5px, -1.5px); }
+.fs-btn:hover .fs-ico .c1 { transform: translate(1.5px, -1.5px); }
+.fs-btn:hover .fs-ico .c2 { transform: translate(1.5px, 1.5px); }
+.fs-btn:hover .fs-ico .c3 { transform: translate(-1.5px, 1.5px); }
+.fs-btn.is-full:hover .fs-ico .c0 { transform: translate(1.5px, 1.5px); }
+.fs-btn.is-full:hover .fs-ico .c1 { transform: translate(-1.5px, 1.5px); }
+.fs-btn.is-full:hover .fs-ico .c2 { transform: translate(-1.5px, -1.5px); }
+.fs-btn.is-full:hover .fs-ico .c3 { transform: translate(1.5px, -1.5px); }
+.fs-btn:not(.is-full):not(:hover) .fs-ico .c0 { animation: fs-c0 5s ease-in-out infinite; }
+.fs-btn:not(.is-full):not(:hover) .fs-ico .c1 { animation: fs-c1 5s ease-in-out infinite; }
+.fs-btn:not(.is-full):not(:hover) .fs-ico .c2 { animation: fs-c2 5s ease-in-out infinite; }
+.fs-btn:not(.is-full):not(:hover) .fs-ico .c3 { animation: fs-c3 5s ease-in-out infinite; }
+@keyframes fs-c0 { 0%, 84%, 100% { transform: none; } 90% { transform: translate(-1.5px, -1.5px); } }
+@keyframes fs-c1 { 0%, 84%, 100% { transform: none; } 90% { transform: translate(1.5px, -1.5px); } }
+@keyframes fs-c2 { 0%, 84%, 100% { transform: none; } 90% { transform: translate(1.5px, 1.5px); } }
+@keyframes fs-c3 { 0%, 84%, 100% { transform: none; } 90% { transform: translate(-1.5px, 1.5px); } }
+.fs-btn.fs-pop .fs-ico { animation: fs-pop .35s ease-out; }
+@keyframes fs-pop { 0% { transform: scale(.75); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .fs-btn .fs-ico, .fs-btn .fs-ico path { animation: none !important; transition: none; } }

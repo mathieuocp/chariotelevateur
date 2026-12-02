@@ -248,15 +248,65 @@ export class Forklift {
     body.add(T('siege', rbx(0.05, 0.035, 0.035, 0.012, m(0x111111), -0.2, 1.135, -0.655)));
     // Ceinture ventrale orange haute visibilité (on voit de loin qu'elle est bouclée)
     // fixée au siège (visible quand le cariste n'est pas affiché)
-    const beltMat = m(0xff6a00, { roughness: 0.7, emissive: 0x401800 });
+    // Ceinture ventrale : sangle orange plate (comme une vraie sangle) fixée de chaque côté du siège.
+    // Bouclée : les deux brins passent sur les cuisses et se rejoignent à la boucle (boîtier noir, bouton
+    // rouge, languette métallique). Débouclée : les brins pendent le long du coussin, languette et boucle au bout.
+    const beltMat = m(0xff6a00, { roughness: 0.75, emissive: 0x401800 });
+    const metal = m(0xc9ced4, { metalness: 0.85, roughness: 0.3 });
+    const blackMat = m(0x1b1d20, { roughness: 0.5 });
+    const redMat = m(0xd62d20, { roughness: 0.4, emissive: 0x300000 });
+    const up = new THREE.Vector3(0, 1, 0);
+    // une sangle qui passe par une suite de points : un segment plat par tronçon
+    // normal : orientation de la face de la sangle (vers le haut si elle repose sur les cuisses, vers le côté si elle pend)
+    const strap = (pts, normal = up, w = 0.05) => {
+      const g = new THREE.Group();
+      for (let k = 1; k < pts.length; k++) {
+        const a = new THREE.Vector3(...pts[k - 1]), b = new THREE.Vector3(...pts[k]);
+        const d = b.clone().sub(a), len = d.length();
+        const seg = new THREE.Mesh(new THREE.BoxGeometry(w, 0.008, len + 0.006), beltMat);
+        seg.position.copy(a.clone().add(b).multiplyScalar(0.5));
+        // axe z le long de la sangle, la largeur reste à l'horizontale
+        const zAx = d.clone().normalize();
+        let xAx = new THREE.Vector3().crossVectors(normal, zAx);
+        if (xAx.lengthSq() < 1e-6) xAx = new THREE.Vector3(1, 0, 0);
+        xAx.normalize();
+        const yAx = new THREE.Vector3().crossVectors(zAx, xAx);
+        seg.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAx, yAx, zAx));
+        seg.castShadow = true;
+        g.add(seg);
+      }
+      return g;
+    };
+    const buckle = () => {            // boîtier de la boucle avec son bouton rouge
+      const g = new THREE.Group();
+      g.add(rbx(0.075, 0.03, 0.05, 0.008, blackMat, 0, 0, 0));
+      g.add(rbx(0.035, 0.012, 0.026, 0.004, redMat, 0, 0.018, 0));
+      return g;
+    };
+    const tongue = () => {            // languette métallique avec sa fente
+      const g = new THREE.Group();
+      g.add(rbx(0.05, 0.008, 0.06, 0.004, metal, 0, 0, 0));
+      g.add(bx(0.026, 0.01, 0.012, blackMat, 0, 0, 0.008));
+      return g;
+    };
     this.seatBelt = new THREE.Group();
-    this.seatBelt.add(bx(0.03, 0.03, 0.3, beltMat, -0.265, 1.255, -0.95));
-    this.seatBelt.add(bx(0.03, 0.03, 0.3, beltMat, 0.265, 1.255, -0.95));
-    // ancrages de la ceinture sur le siège
-    for (const sx of [-1, 1]) this.seatBelt.add(bx(0.03, 0.08, 0.05, m(0x888888, { metalness: 0.7 }), sx * 0.265, 1.22, -1.1));
-    this.beltBuckleL = bx(0.25, 0.03, 0.04, beltMat, -0.14, 1.255, -0.78);
-    this.beltBuckleR = bx(0.25, 0.03, 0.04, beltMat, 0.14, 1.255, -0.78);
-    this.seatBelt.add(this.beltBuckleL, this.beltBuckleR, bx(0.06, 0.04, 0.05, m(0xb0b0b0, { metalness: 0.8 }), 0, 1.255, -0.78));
+    // ancrages (pattes métalliques boulonnées sur les côtés du siège)
+    for (const sx of [-1, 1]) this.seatBelt.add(rbx(0.02, 0.07, 0.05, 0.006, metal, sx * 0.27, 1.23, -1.09));
+    // bouclée : sur les cuisses, boucle au centre
+    this.beltOn = new THREE.Group();
+    this.beltOn.add(strap([[0.265, 1.25, -1.08], [0.25, 1.33, -0.97], [0.17, 1.365, -0.88], [0.04, 1.37, -0.85]]));
+    this.beltOn.add(strap([[-0.265, 1.25, -1.08], [-0.25, 1.33, -0.97], [-0.17, 1.365, -0.88], [-0.06, 1.37, -0.85]]));
+    const bOn = buckle(); bOn.position.set(0.03, 1.38, -0.85); bOn.rotation.y = 0.15; this.beltOn.add(bOn);
+    const tOn = tongue(); tOn.position.set(-0.03, 1.375, -0.85); tOn.rotation.set(0, Math.PI / 2, 0); this.beltOn.add(tOn);
+    // débouclée : les brins pendent le long du coussin
+    this.beltOff = new THREE.Group();
+    const side = (sx) => new THREE.Vector3(sx, 0, 0);
+    this.beltOff.add(strap([[0.275, 1.25, -1.08], [0.278, 1.21, -0.99], [0.278, 1.15, -0.95]], side(1)));
+    this.beltOff.add(strap([[-0.275, 1.25, -1.08], [-0.278, 1.21, -0.99], [-0.278, 1.15, -0.95]], side(-1)));
+    // boucle et languette au bout des brins, à plat contre le côté du coussin
+    const bOff = buckle(); bOff.position.set(0.292, 1.13, -0.945); bOff.rotation.set(0, 0, Math.PI / 2); this.beltOff.add(bOff);
+    const tOff = tongue(); tOff.position.set(-0.284, 1.13, -0.945); tOff.rotation.set(0, 0, Math.PI / 2); this.beltOff.add(tOff);
+    this.seatBelt.add(this.beltOn, this.beltOff);
     body.add(T('ceinture', this.seatBelt));
     // Plancher du poste et pédales
     body.add(bx(0.7, 0.03, 0.45, m(0x1c1c1c, { roughness: 1 }), 0, 1.12, -0.42));
@@ -662,15 +712,16 @@ export class Forklift {
     for (const sx of [1, -1]) {
       const upper = rbx(0.085, ARM_L1, 0.085, 0.04, shirt, 0, 0, 0);
       const fore = rbx(0.075, ARM_L2, 0.075, 0.035, shirt, 0, 0, 0);
-      const hand = rbx(0.07, 0.09, 0.075, 0.03, skin, 0, 0, 0);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 9), skin);
+      hand.scale.set(1, 1.2, 1);
+      hand.castShadow = true;
       driver.add(upper, fore, hand);
       const shoulder = new THREE.Vector3(sx * 0.25, 0.71 - HIP_Y, 0).applyAxisAngle(new THREE.Vector3(1, 0, 0), LEAN);
       shoulder.y += HIP_Y;
       this.arms.push({ sx, upper, fore, hand, shoulder });
     }
     // ceinture ventrale (orange haute visibilité) en travers des hanches
-    this.beltStrap = bx(0.42, 0.03, 0.07, m(0xff6a00, { roughness: 0.7, emissive: 0x401800 }), 0, 0.205, 0.13);
-    driver.add(this.beltStrap);
+
     driver.position.set(0, 1.12, -0.98);
     body.add(driver);
     this.driver = driver;
@@ -769,7 +820,17 @@ export class Forklift {
     const pose = { side: [0, -s * Math.PI / 2], front: [Math.PI / 2, 0], back: [-Math.PI / 2, 0] }[kind];
     const qEnd = (h) => new THREE.Quaternion().setFromEuler(new THREE.Euler(pose[0], h, pose[1], 'YXZ'));
     d.position.set(0, 0, 0); d.quaternion.copy(qEnd(0)); d.updateMatrixWorld(true);
-    const lowY = new THREE.Box3().setFromObject(d).min.y;
+    // point le plus bas du tronc, du bassin et des jambes (pas des bras : le bras du dessous se glisse sous
+    // le corps) : c'est le corps qui repose sur le sol, sans rester surélevé sur un bras
+    const armMeshes = new Set(this.arms.flatMap((a) => [a.upper, a.fore, a.hand]));
+    let lowY = Infinity;
+    const v = new THREE.Vector3();
+    d.traverse((o) => {
+      if (!o.isMesh || armMeshes.has(o)) return;
+      const pos = o.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) lowY = Math.min(lowY, v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).y);
+    });
+    if (!isFinite(lowY)) lowY = new THREE.Box3().setFromObject(d).min.y;
     d.position.copy(start); d.quaternion.copy(q0); d.updateMatrixWorld(true);
     this.ejectState = { t: 0, T: 0.8, start, q0, qEnd, s, lx: T[0], lz: T[1], y: -lowY + 0.005 };
     this.emit('ejected', { kind });
@@ -876,9 +937,8 @@ export class Forklift {
     this.beacon.material.emissiveIntensity = this.engineOn ? (Math.sin(t * 12) > 0 ? 1.6 : 0.1) : 0;
     this.blueSpotRear.visible = this.showSpots || (this.engineOn && this.v < -0.05);
     this.blueSpotFront.visible = this.showSpots || (this.engineOn && this.v > 0.05);
-    this.beltStrap.visible = this.belt;
-    this.beltBuckleL.position.x = this.belt ? -0.14 : -0.2;
-    this.beltBuckleR.position.x = this.belt ? 0.14 : 0.2;
+    this.beltOn.visible = !!this.belt;
+    this.beltOff.visible = !this.belt;
     if (this.controlsOverride) return;
     const inp = this.lastInput || {};
     const thr = Math.abs(inp.throttle || 0) * (this.engineOn ? 1 : 0);
@@ -902,12 +962,14 @@ export class Forklift {
   }
 
   // Place directement une palette sur les fourches (démonstrations / mise en place)
-  attach(p, forkY) {
+  attach(p, forkY, resting = false) {
     this.forkY = forkY;
     this.carried = p;
     p.carried = true;
     this.carriedLocal = { lx: 0, lz: SPEC.forkHeelZ + LOAD_MIN_REL, dh: 0 };
     this.updateCarried();
+    // charge encore posée sur son appui : son poids passe sur le chariot seulement quand les fourches la soulèvent
+    this.liftRef = resting ? p.baseY : null;
   }
 
   detachFall() {
@@ -1175,6 +1237,7 @@ export class Forklift {
           this.carried = p;
           p.carried = true;
           this.carriedLocal = { lx: l.x, lz: l.z, dh: angleDiffMod180(p.h, this.h) };
+          this.liftRef = p.baseY;   // hauteur de repos de la palette (sol ou tablette)
           this.emit('picked', { pallet: p, insertion: ins });
           break;
         }
@@ -1552,7 +1615,10 @@ export class Forklift {
     const cp = this.carriagePose();
     const rel = Math.max(LOAD_MIN_REL, L.lz + this.loadSlide - 0.5);   // distance talon des fourches → centre de la palette
     const Y = LOAD_Y + comY, c = Math.cos(cp.tilt), s = Math.sin(cp.tilt);
-    return { m: p.mass, h: cp.y + Y * c + rel * s, z: cp.z - Y * s + rel * c, x: L.lx || 0 };
+    // transfert de masse : tant que la palette repose sur son appui, son poids reste sur l'appui ; il passe
+    // progressivement sur le chariot pendant les 3 premiers centimètres de levée (on le voit au tableau de bord)
+    const lifted = this.liftRef == null ? 1 : clamp(((p.baseY || 0) - this.liftRef) / 0.03, 0, 1);
+    return { m: p.mass * lifted, h: cp.y + Y * c + rel * s, z: cp.z - Y * s + rel * c, x: L.lx || 0 };
   }
 
   // Géométrie du renversement latéral, à partir des sommets réels du modèle (cariste exclu) :

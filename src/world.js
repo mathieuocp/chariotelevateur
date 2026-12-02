@@ -717,6 +717,7 @@ export class World {
       g.add(box(PALLET.W, 0.03, 0.12, woodMat, 0, 0.135, z0));
     }
     let height = PALLET.DECK;
+    let loadGroup = null;   // charge séparée de la palette (bloc de béton) : elle peut glisser à l'impact
     if (load === 'boxes') {
       const cb = new THREE.MeshStandardMaterial({ map: cardboardTexture(id), roughness: 0.9 });
       g.add(box(0.95, loadH, 1.1, cb, 0, PALLET.DECK + loadH / 2, 0));
@@ -737,7 +738,9 @@ export class World {
       height += loadH;
     } else if (load === 'blocks') {
       const bm = mat('blocks', { color: 0x8e8e8e, roughness: 0.95 });
-      g.add(box(0.95, loadH, 1.15, bm, 0, PALLET.DECK + loadH / 2, 0));
+      loadGroup = new THREE.Group();
+      loadGroup.add(box(0.95, loadH, 1.15, bm, 0, PALLET.DECK + loadH / 2, 0));
+      g.add(loadGroup);
       height += loadH;
     } else if (load === 'long') {
       // botte de profilés / madriers, perpendiculaire aux fourches, cerclée, drapeaux rouges aux bouts
@@ -769,12 +772,19 @@ export class World {
     }
     // étiquette
     const tag = textTexture(id, { w: 256, h: 128, bg: '#ffffff', color: '#111', font: 'bold 54px sans-serif', sub: `${mass} kg`, subFont: 'bold 40px sans-serif', border: '#c0392b' });
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tag, depthTest: true }));
-    sprite.scale.set(0.7, 0.35, 1);
-    sprite.position.set(0, height + 0.3, 0);
-    g.add(sprite);
+    const tagMat = new THREE.MeshBasicMaterial({ map: tag, side: THREE.FrontSide });
+    const sprite = new THREE.Group();
+    const faceZ = load === 'long' ? 0.47 : load === 'drums' ? 0.53 : load === 'blocks' ? 0.585 : load ? 0.565 : PALLET.D / 2 + 0.005;
+    const tagY = load ? PALLET.DECK + Math.min(loadH, 1.2) * 0.5 : PALLET.DECK - 0.05;
+    for (const sz of [1, -1]) {
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.22), tagMat);
+      plate.position.set(0, tagY, sz * faceZ);
+      if (sz < 0) plate.rotation.y = Math.PI;
+      sprite.add(plate);
+    }
+    (loadGroup || g).add(sprite);
     this.scene.add(g);
-    const p = { id, x, z, h, baseY, mass, height, mesh: g, carried: false, tilt: 0, sprite, load };
+    const p = { id, x, z, h, baseY, mass, height, mesh: g, carried: false, tilt: 0, sprite, load, loadGroup };
     if (load === 'long') p.w = len;
     if (unstable) p.unstable = Object.assign({ lat: 1.0, lon: 2.0, over: 0 }, unstable);
     p.obb = () => makeOBB(p.x, p.z, (p.w || PALLET.W) / 2, PALLET.D / 2, p.h);
@@ -859,7 +869,8 @@ export class World {
       sleeve.position.y = -0.14;
       const forearm = new THREE.Mesh(new RoundedBoxGeometry(0.08, 0.28, 0.09, 3, 0.035), mat('shirt', { color: 0x34495e }));
       forearm.position.y = -0.42;
-      const hand = new THREE.Mesh(new RoundedBoxGeometry(0.07, 0.09, 0.08, 3, 0.03), skinMat);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 9), skinMat);
+      hand.scale.set(1, 1.2, 1);
       hand.position.y = -0.6;
       sleeve.castShadow = forearm.castShadow = true;
       arm.add(sleeve, forearm, hand);
@@ -1099,6 +1110,19 @@ export class World {
       body.step(dt);
       body.originWorld(p.mesh.position);
       p.mesh.quaternion.copy(body.q);
+      if (p.loadGroup && body.impacts.length && !p.loadShift) {
+        // sens du glissement : vitesse de la palette exprimée dans son propre repère
+        const lv = body.v.clone().applyQuaternion(body.q.clone().invert());
+        const dz = Math.sign(lv.z || 1) * Math.min(0.28, 0.12 + Math.abs(lv.z) * 0.08), dx = Math.max(-0.12, Math.min(0.12, lv.x * 0.06));
+        p.loadShift = { t: 0, dx, dz, ry: (Math.random() - 0.5) * 0.35, rx: Math.sign(dz) * 0.06 };
+      }
+      if (p.loadShift && p.loadShift.t < 1) {
+        const k = p.loadShift;
+        k.t = Math.min(1, k.t + dt / 0.45);
+        const e = 1 - (1 - k.t) * (1 - k.t);
+        p.loadGroup.position.set(k.dx * e, 0, k.dz * e);
+        p.loadGroup.rotation.set(k.rx * e, k.ry * e, 0);
+      }
       for (const s of body.impacts) this.onImpact && this.onImpact(s);
       body.impacts.length = 0;
       if (body.asleep) {
@@ -1193,7 +1217,8 @@ export class World {
       limbs: [...p.arms, ...p.legs].map((m, i) => ({
         m, x: m.rotation.x, z: m.rotation.z, vx: 0, vz: 0,
         tx: i < 2 ? -facingSign(facing) * r(1.4, 2.5) : r(-0.5, 0.7), tz: i < 2 ? (i ? 1 : -1) * r(0.4, 1.1) : (i === 2 ? -1 : 1) * r(0.05, 0.3),
-        rx: i < 2 ? -facingSign(facing) * r(2.3, 2.9) : r(-0.25, 0.35), rz: i < 2 ? (i ? 1 : -1) * r(0.2, 0.6) : (i === 2 ? -1 : 1) * r(0.05, 0.25),
+        // au sol : bras et jambes à plat (dans le plan du sol), bras écartés le long du corps ; le tronc repose sur le sol
+        rx: i < 2 ? r(-0.12, 0.12) : r(-0.05, 0.05), rz: i < 2 ? (i ? 1 : -1) * r(0.35, 0.8) : (i === 2 ? -1 : 1) * r(0.05, 0.25),
       })),
     };
     p.mesh.rotation.order = 'YXZ';
@@ -1237,7 +1262,7 @@ export class World {
     p.mesh.position.set(p.x, 0, p.z);
     // jamais sous le sol : on mesure le point le plus bas du corps (tronc, tête, bras, jambes) et on remonte d'autant
     p.mesh.updateMatrixWorld(true);
-    const box = (this._koBox || (this._koBox = new THREE.Box3())).setFromObject(p.mesh);
+    const box = (this._koBox || (this._koBox = new THREE.Box3())).setFromObject(p.mesh, true);
     if (box.min.y < 0.004) p.mesh.position.y = 0.004 - box.min.y;
   }
 
