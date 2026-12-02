@@ -1194,7 +1194,8 @@ export class World {
       limbs: [...p.arms, ...p.legs].map((m, i) => ({
         m, x: m.rotation.x, z: m.rotation.z, vx: 0, vz: 0,
         tx: i < 2 ? -facingSign(facing) * r(1.4, 2.5) : r(-0.5, 0.7), tz: i < 2 ? (i ? 1 : -1) * r(0.4, 1.1) : (i === 2 ? -1 : 1) * r(0.05, 0.3),
-        rx: i < 2 ? -facingSign(facing) * r(2.3, 2.9) : r(-0.25, 0.35), rz: i < 2 ? (i ? 1 : -1) * r(0.2, 0.6) : (i === 2 ? -1 : 1) * r(0.05, 0.25),
+        // au sol : bras et jambes à plat (dans le plan du sol), bras écartés le long du corps ; le tronc repose sur le sol
+        rx: i < 2 ? r(-0.12, 0.12) : r(-0.05, 0.05), rz: i < 2 ? (i ? 1 : -1) * r(0.35, 0.8) : (i === 2 ? -1 : 1) * r(0.05, 0.25),
       })),
     };
     p.mesh.rotation.order = 'YXZ';
@@ -1238,7 +1239,7 @@ export class World {
     p.mesh.position.set(p.x, 0, p.z);
     // jamais sous le sol : on mesure le point le plus bas du corps (tronc, tête, bras, jambes) et on remonte d'autant
     p.mesh.updateMatrixWorld(true);
-    const box = (this._koBox || (this._koBox = new THREE.Box3())).setFromObject(p.mesh);
+    const box = (this._koBox || (this._koBox = new THREE.Box3())).setFromObject(p.mesh, true);
     if (box.min.y < 0.004) p.mesh.position.y = 0.004 - box.min.y;
   }
 

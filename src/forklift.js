@@ -820,7 +820,17 @@ export class Forklift {
     const pose = { side: [0, -s * Math.PI / 2], front: [Math.PI / 2, 0], back: [-Math.PI / 2, 0] }[kind];
     const qEnd = (h) => new THREE.Quaternion().setFromEuler(new THREE.Euler(pose[0], h, pose[1], 'YXZ'));
     d.position.set(0, 0, 0); d.quaternion.copy(qEnd(0)); d.updateMatrixWorld(true);
-    const lowY = new THREE.Box3().setFromObject(d).min.y;
+    // point le plus bas du tronc, du bassin et des jambes (pas des bras : le bras du dessous se glisse sous
+    // le corps) : c'est le corps qui repose sur le sol, sans rester surélevé sur un bras
+    const armMeshes = new Set(this.arms.flatMap((a) => [a.upper, a.fore, a.hand]));
+    let lowY = Infinity;
+    const v = new THREE.Vector3();
+    d.traverse((o) => {
+      if (!o.isMesh || armMeshes.has(o)) return;
+      const pos = o.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) lowY = Math.min(lowY, v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).y);
+    });
+    if (!isFinite(lowY)) lowY = new THREE.Box3().setFromObject(d).min.y;
     d.position.copy(start); d.quaternion.copy(q0); d.updateMatrixWorld(true);
     this.ejectState = { t: 0, T: 0.8, start, q0, qEnd, s, lx: T[0], lz: T[1], y: -lowY + 0.005 };
     this.emit('ejected', { kind });

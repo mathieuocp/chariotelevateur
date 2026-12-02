@@ -1505,3 +1505,8 @@ body.narr-explore #narr-ctl { bottom: 70px; left: calc(var(--nav-w) * var(--ui-s
 @keyframes nc-bar { 0%, 100% { height: 4px; } 50% { height: 14px; } }
 @keyframes nc-in { from { opacity: 0; transform: translate(-50%, 8px); } }
 @media (max-width: 800px) { #narr-ctl { left: 50%; } }
+
+/* Démonstrations : changer de démonstration depuis la ligne du temps */
+#demo-cap .dtl-demos { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; padding-left: 10px; border-left: 1px solid rgba(255, 255, 255, .12); }
+#demo-cap .dtl-dn { font-size: 12.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#demo-cap .dtl-btn:disabled { opacity: .35; cursor: default; }

@@ -875,6 +875,7 @@ class App {
     this.demoHoldUntil = performance.now() + 10000;
     box.classList.remove('hidden');
     this.demoSay(predictVoice(this.demo));
+    requestAnimationFrame(() => this.placePredict());
     const sub = $('#demo-predict .dp-sub');
     if (sub) sub.innerHTML = `${esc(predictVoice(this.demo).replace(/^Observez bien la situation\. /, ''))} Le film commence dans <b id="demo-predict-n">10</b>&nbsp;s.`;
     const tick = () => {
@@ -882,9 +883,20 @@ class App {
       const left = Math.ceil((this.demoHoldUntil - performance.now()) / 1000);
       if (left <= 0) { this.endPrediction(); return; }
       $('#demo-predict-n').textContent = String(left);
+      this.placePredict();
       setTimeout(tick, 250);
     };
     tick();
+  }
+
+  // juste au-dessus de la barre de légende et de lecture (en bas), centrée sur elle
+  placePredict() {
+    const box = $('#demo-predict'), cap = $('#demo-cap'), hud = $('#hud');
+    if (!box || !cap || box.classList.contains('hidden') || cap.classList.contains('hidden')) return;
+    const z = parseFloat(getComputedStyle(box).zoom) || 1;
+    const c = cap.getBoundingClientRect(), h = hud.getBoundingClientRect(), bh = box.getBoundingClientRect().height;
+    box.style.top = `${Math.max(8, (c.top - h.top - bh - 12)) / z}px`;
+    box.style.left = `${(c.left + c.width / 2 - h.left) / z}px`;
   }
 
   endPrediction() {
@@ -1045,10 +1057,14 @@ class App {
       <button class="dtl-btn" data-tl="restart" title="Revenir au début du passage" aria-label="Revenir au début du passage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z" fill="currentColor"/></svg></button>
       <button class="dtl-btn dtl-play" data-tl="play" title="Pause (Espace)" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button>
       <input type="range" id="dtl-range" min="0" max="100" step="0.05" value="0" aria-label="Position dans le passage">
-      <span id="dtl-time" class="dtl-time">0,0 s</span>`;
+      <span id="dtl-time" class="dtl-time">0,0 s</span>
+      <span class="dtl-demos" role="group" aria-label="Changer de démonstration"><button class="dtl-btn" data-tl="prev-demo" title="Démonstration précédente" aria-label="Démonstration précédente"${DEMOS.indexOf(this.demo) <= 0 ? ' disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z" fill="currentColor"/></svg></button><span class="dtl-dn">Démo ${DEMOS.indexOf(this.demo) + 1} / ${DEMOS.length}</span><button class="dtl-btn" data-tl="next-demo" title="Démonstration suivante" aria-label="Démonstration suivante"${DEMOS.indexOf(this.demo) >= DEMOS.length - 1 ? ' disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor"/></svg></button></span>`;
     el.querySelectorAll('[data-run]').forEach((b) => b.addEventListener('click', () => { this.endPrediction(); this.startRun(+b.dataset.run); this.setDemoPaused(false); }));
     el.querySelector('[data-tl="restart"]').addEventListener('click', () => { this.endPrediction(); this.seekDemo(0); });
     el.querySelector('[data-tl="play"]').addEventListener('click', () => { this.endPrediction(); this.setDemoPaused(!this.demoPaused); });
+    const go = (d) => { const k = DEMOS.indexOf(this.demo) + d; if (k >= 0 && k < DEMOS.length) { this.narrator.stop(); this.startDemo(DEMOS[k]); } };
+    el.querySelector('[data-tl="prev-demo"]').addEventListener('click', () => go(-1));
+    el.querySelector('[data-tl="next-demo"]').addEventListener('click', () => go(1));
     const r = $('#dtl-range');
     let wasPaused = false, pending = null;
     r.addEventListener('pointerdown', () => { wasPaused = this.demoPaused; this.tlDrag = true; this.setDemoPaused(true); });
