@@ -4,6 +4,8 @@ Formation complète pour les caristes en centre de formation professionnelle, co
 Elle se présente en classe sur un téléviseur interactif, avec narration vocale, et fonctionne dans un navigateur, sans installation ni serveur. Entièrement en français.
 
 > ⚠️ **Outil d'apprentissage complémentaire.** Il ne remplace pas la formation théorique et la pratique supervisée exigées par l'article 256.3 du RSST, ni l'évaluation de l'instructeur. Le contenu s'inspire du RSST (art. 256 à 256.3), de la norme CSA B335-15 et des publications de la CNESST. **L'instructeur doit le valider** avec la politique de son établissement et les textes officiels.
+>
+> Ce document de formation a été élaboré à l'aide de l'intelligence artificielle.
 
 ## Lancer le simulateur
 
