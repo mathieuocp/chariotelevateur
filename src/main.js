@@ -1189,6 +1189,10 @@ class App {
     if (now - this.lastHud < 90) { this.drawMinimap(); return; }
     this.lastHud = now;
     $('#g-speed').textContent = fl.speedKmh.toFixed(1);
+    // compteur en arc : 0 à 12 km/h, zone rouge au-delà de la limite de 8 km/h
+    const spdPct = Math.min(100, (Math.abs(fl.speedKmh) / 12) * 100);
+    $('#g-spd-arc').setAttribute('stroke-dasharray', `${spdPct.toFixed(1)} 100`);
+    $('#hud-bl').classList.toggle('over', Math.abs(fl.speedKmh) > 8);
     this.fitControls();
     this.placeToasts();
     // accélérateur à crans du clavier
@@ -1211,7 +1215,7 @@ class App {
     $('#st-belt').classList.toggle('on', fl.belt);
     $('#st-engine').classList.toggle('on', fl.engineOn);
     $('#st-park').classList.toggle('on', !fl.parkBrake);
-    $('#st-park').textContent = fl.parkBrake ? '🅿️ Frein serré' : '🅿️ Frein libre';
+    $('#st-park').textContent = fl.parkBrake ? 'Frein P serré' : 'Frein P libre';
     if (this.mode === 'play') {
       $('#score').textContent = this.safety.score;
       $('#timer').textContent = fmtTime(this.elapsed);
