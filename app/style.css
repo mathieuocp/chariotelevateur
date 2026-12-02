@@ -1566,3 +1566,27 @@ body.narr-explore #narr-ctl { bottom: 70px; left: calc(var(--nav-w) * var(--ui-s
 .proc-opts button { height: auto; min-height: 0; display: block; }
 .quiz-a, .xq-opts { grid-auto-rows: max-content; align-content: start; }
 .quiz-a button, .xq-opts button { height: auto; min-height: 0; }
+
+/* ---------------- Téléphone : menu déroulant des sections, barre d'outils dans le flux ---------------- */
+.nav-toggle { display: none; }
+@media (max-width: 800px) {
+  .menu-nav { overflow: visible; justify-content: flex-start; }
+  .nav-toggle { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #f5b800; color: #16191c; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 1.1em; letter-spacing: .04em; text-transform: uppercase; }
+  .nav-toggle .nt-cur { display: inline-flex; align-items: center; gap: 8px; }
+  .nav-toggle .nt-cur .ico, .nav-toggle .nt-cur .step-n { color: inherit; background: transparent; }
+  .nav-toggle .nt-caret { width: 14px; height: 14px; transition: transform .2s; }
+  body.nav-open .nav-toggle .nt-caret { transform: rotate(180deg); }
+  .menu-nav > .tabs { display: none; position: fixed; top: 58px; left: 0; right: 0; max-height: calc(100vh - 58px); overflow-y: auto; flex-direction: column; gap: 2px; padding: 8px 10px 14px; background: var(--nav-bg, #121820); border-bottom: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 14px 30px rgba(0, 0, 0, .35); z-index: 80; animation: nav-drop .18s ease-out; }
+  body.nav-open .menu-nav > .tabs { display: flex; }
+  .menu-nav > .tabs button { width: 100%; padding: 12px 12px; }
+  .tabs .nav-sep { display: block; }
+  @keyframes nav-drop { from { opacity: 0; transform: translateY(-6px); } }
+  /* barre d'outils : au-dessus du titre, à droite, sans le recouvrir */
+  #menu .top-tools { position: relative; top: auto; right: auto !important; margin: 0 0 14px auto; width: max-content; max-width: 100%; }
+}
+@media (max-width: 800px) {
+  .menu-shell { grid-template-rows: auto minmax(0, 1fr); }
+  #menu .top-tools { align-self: start; justify-self: end; height: auto; margin: 10px 12px 4px auto; }
+  body #nav-toggle, body.theme-cahier #nav-toggle { background: #f5b800; color: #16191c; border: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+  body #nav-toggle .sec-ico, body #nav-toggle svg { color: #16191c; }
+}

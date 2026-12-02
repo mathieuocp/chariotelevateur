@@ -1722,6 +1722,7 @@ class App {
     // « Le chariot » ouvre directement le chariot en 3D (liste des pièces à gauche) : pas de page intermédiaire
     if (t === 'discover') {
       $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+    this.syncNavToggle();
       if (this.mode !== 'explore' || document.body.classList.contains('xp-quiz')) this.explorer.start(null);
       this.enterStep(t);
       return;
@@ -1733,6 +1734,7 @@ class App {
     else if (this.mode === 'quiz') { this.mode = 'menu'; this.showScreen('#menu'); }
     this.currentTab = t;
     $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+    this.syncNavToggle();
     $$('.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + t));
     const main = $('.menu-main');
     if (main) main.scrollTop = 0;
@@ -1930,6 +1932,7 @@ class App {
   alignTopTools() {
     const tt = $('#menu .top-tools'), tab = $('.menu-main > .tab.active'), shell = $('.menu-shell');
     if (!tt || !tab || !shell || tab.offsetParent === null) return;
+    if (window.innerWidth <= 800) { tt.style.right = ''; return; }
     let right = 0;
     for (const c of tab.children) { const b = c.getBoundingClientRect(); if (b.width && b.height) right = Math.max(right, b.right); }
     if (!right) return;
@@ -1969,6 +1972,18 @@ class App {
     document.body.classList.toggle('narr-explore', this.mode === 'explore');
   }
 
+  setNavOpen(on) {
+    document.body.classList.toggle('nav-open', on);
+    const t = $('#nav-toggle');
+    if (t) t.setAttribute('aria-expanded', String(on));
+  }
+
+  // libellé du bouton du menu déroulant : la section affichée (icône, numéro, nom)
+  syncNavToggle() {
+    const cur = $('#nav-toggle .nt-cur'), act = $('.tabs button.active');
+    if (cur && act) cur.innerHTML = act.innerHTML;
+  }
+
   bindUI() {
     // narration : commande flottante pause / reprise / arrêt
     this.narrator.onchange = () => this.syncNarrCtl();
@@ -1977,7 +1992,12 @@ class App {
     $('#nc-stop').addEventListener('click', () => this.narrator.stop());
     $('#nc-inline .nci-toggle').addEventListener('click', ncToggle);
     $('#nc-inline .nci-stop').addEventListener('click', () => this.narrator.stop());
-    $$('.tabs button').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.tab)));
+    $$('.tabs button').forEach((b) => b.addEventListener('click', () => { this.setNavOpen(false); this.selectTab(b.dataset.tab); }));
+    // téléphone : menu déroulant des sections (bouton jaune en haut)
+    $('#nav-toggle').addEventListener('click', (e) => { e.stopPropagation(); this.setNavOpen(!document.body.classList.contains('nav-open')); });
+    document.addEventListener('click', (e) => { if (document.body.classList.contains('nav-open') && !e.target.closest('#nav-tabs, #nav-toggle')) this.setNavOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.setNavOpen(false); });
+    this.syncNavToggle();
     $$('[data-goto]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.goto)));
     document.body.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
