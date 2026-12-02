@@ -1704,6 +1704,7 @@ class App {
   syncNav() {
     const driving = ['inspection', 'brief', 'play', 'pause', 'report'].includes(this.mode);
     document.body.classList.toggle('with-nav', !driving);
+    document.body.classList.toggle('in-play', this.mode === 'play' || this.mode === 'pause');
   }
 
   navWidth() {

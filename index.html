@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.57.1">
+<link rel="stylesheet" href="app/style.css?v=1.57.2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -449,9 +449,12 @@
   <button id="nc-stop" type="button" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button>
 </div>
 
+<!-- téléphone en portrait pendant la conduite : inviter à tourner l'appareil -->
+<div id="rotate-hint" role="status"><div class="rh-ico" aria-hidden="true">📱</div><b>Tournez votre appareil à l'horizontale</b><span>La conduite se fait en mode paysage, avec les commandes tactiles de chaque côté de l'écran.</span></div>
+
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/simulateur.js?v=1.57.1"></script>
+<script src="app/simulateur.js?v=1.57.2"></script>
 </body>
 </html>
