@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Formation — Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, accidents rejoués, quiz, parcours de conduite notés et synthèse. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.39.0">
+<link rel="stylesheet" href="app/style.css?v=1.40.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -131,6 +131,11 @@
 
   <!-- Démonstrations : bandeau de phase (haut, centre) et voyant de ralenti (haut, droite) -->
   <div id="demo-phase" class="hidden"></div>
+  <div id="demo-predict" class="hidden" role="status">
+    <div class="dp-q">🤔 Que va-t-il se passer&nbsp;?</div>
+    <div class="dp-sub">Observez la situation et faites votre prédiction. Le film commence dans <b id="demo-predict-n">10</b>&nbsp;s.</div>
+    <button class="primary" data-act="predict-go">▶ Lancer le film</button>
+  </div>
   <div id="demo-slowmo" class="hidden"><div class="sm-arrows">▶▶</div><div><b>RALENTI</b><span id="demo-slowmo-x">×0,4</span></div></div>
   <div id="demo-cap" class="hidden">
     <span id="demo-text"></span>
@@ -412,6 +417,6 @@
 </div>
 
 <div id="loading">Chargement de la formation…</div>
-<script src="app/simulateur.js?v=1.39.0"></script>
+<script src="app/simulateur.js?v=1.40.0"></script>
 </body>
 </html>

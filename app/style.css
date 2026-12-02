@@ -859,3 +859,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 .remedy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; padding: 10px 12px; border: 1px solid var(--info-line); background: var(--info-bg); border-radius: 10px; }
 .remedy button { padding: 6px 12px; }
+
+/* Démonstrations : pause de prédiction avant le film */
+#demo-predict { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 6; zoom: var(--ui-scale); display: grid; justify-items: center; gap: 10px; padding: 18px 26px; border-radius: 16px; background: rgba(15, 20, 26, .9); border: 3px solid var(--accent); color: #fff; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.5); max-width: 640px; }
+#demo-predict .dp-q { font-size: 32px; font-weight: 900; }
+#demo-predict .dp-sub { font-size: 17px; color: #dfe6ee; }
+#demo-predict button { font-size: 18px; padding: 10px 22px; }
+#demo-predict { top: 112px; transform: translateX(-50%); max-width: 760px; padding: 12px 22px; }
+#demo-predict .dp-q { font-size: 28px; }

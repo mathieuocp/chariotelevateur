@@ -17,7 +17,7 @@ Elle se présente en classe sur un téléviseur interactif, avec narration vocal
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.39.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.40.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Animer la formation (guide de l'animateur)
 
@@ -195,6 +195,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.40.0** : démonstrations : pause de prédiction avant chaque film (« Que va-t-il se passer ? », scène figée sur la situation de départ, décompte de 10 s ou « Lancer le film »).
 - **1.39.0** : rétroaction → remédiation : le bilan d'un parcours propose « À revoir » avec les diapositives Sécurité liées aux fautes commises (Loi, Stabilité, Équilibre, Quai, Pentes, Charges, Circulation) ; explications des fautes de stabilité en langage simple (sans formules) ; description de la page et écran de chargement au nom de la formation.
 - **1.38.0** : nouvelle étape **6. Synthèse** : les 10 règles d'or (chacune illustrée par une image déjà vue, narrée au clic), « Suis-je prêt ? » (auto-évaluation par étape, avec « Revoir »), « Et après ? » (pratique supervisée, évaluation, autorisation de l'employeur, recyclage) ; accueil, parcours et visite guidée sur 6 étapes (la visite se termine par les règles d'or) ; menu de gauche resserré sur les fenêtres basses. Plan pédagogique : voir `docs/plan-pedagogique.md`.
 - **1.37.0** : Sécurité : Stabilité (le triangle) et Équilibre (ce qui déplace le centre de gravité) ne se répètent plus ; Le chariot : 15 **pièces essentielles** marquées ★, sur lesquelles porte le quiz des pièces.

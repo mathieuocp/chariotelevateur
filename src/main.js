@@ -845,6 +845,31 @@ class App {
       ...demo.phases.flatMap((ph) => ph.segments.map((sg) => sg.cap).filter(Boolean))]);
     this.runIdx = 0;
     this.startRun(0);
+    this.startPrediction();
+  }
+
+  // « Que va-t-il se passer ? » : la scène reste figée sur la situation de départ quelques secondes,
+  // le temps que le groupe fasse sa prédiction ; « Lancer le film » ou la fin du décompte la lance.
+  startPrediction() {
+    const box = $('#demo-predict');
+    if (!box) return;
+    this.demoHoldUntil = performance.now() + 10000;
+    box.classList.remove('hidden');
+    this.narrator.say('Selon vous, que va-t-il se passer ?');
+    const tick = () => {
+      if (!this.demoHoldUntil || this.mode !== 'demo') { box.classList.add('hidden'); return; }
+      const left = Math.ceil((this.demoHoldUntil - performance.now()) / 1000);
+      if (left <= 0) { this.endPrediction(); return; }
+      $('#demo-predict-n').textContent = String(left);
+      setTimeout(tick, 250);
+    };
+    tick();
+  }
+
+  endPrediction() {
+    this.demoHoldUntil = 0;
+    const box = $('#demo-predict');
+    if (box) box.classList.add('hidden');
   }
 
   startRun(r) {
@@ -916,6 +941,7 @@ class App {
   updateDemo(dtReal) {
     const ph = this.demoPhase;
     if (!ph) return;
+    if (this.demoHoldUntil && performance.now() < this.demoHoldUntil) return; // pause de prédiction
     const seg = ph.segments[this.segIdx];
     let scale = this.demoScale;
     // Premier passage à vitesse réelle (on voit la chute brutale, gravité réelle) ; ralenti seulement à la reprise
@@ -960,6 +986,7 @@ class App {
 
 
   endDemo() {
+    this.endPrediction();
     this.mode = 'demo-end';
     $('#demo-phase').classList.add('hidden'); $('#demo-slowmo').classList.add('hidden');
     this.fl.engineOn = false;
@@ -973,6 +1000,7 @@ class App {
   }
 
   quitDemo() {
+    this.endPrediction();
     this.narrator.stop();
     $('#demo-phase').classList.add('hidden'); $('#demo-slowmo').classList.add('hidden');
     this.mode = 'menu';
@@ -1747,6 +1775,7 @@ class App {
           this.mode = 'menu'; this.showScreen('#menu'); this.selectTab('theory');
           this.theoryUser = true; this.showTheorySlide(+b.dataset.slide);
           break;
+        case 'predict-go': this.endPrediction(); break;
         case 'quiz-review': this.startQuiz('review', b.dataset.from || null); break;
         case 'xp-back': this.explorer.exit(); break;
         case 'map-mode': this.setMapMode(b.dataset.mode); break;
