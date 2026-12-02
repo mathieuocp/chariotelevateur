@@ -95,12 +95,13 @@ export const THEORY_ILLUS = {
 
   'Pentes et rampes': svg(`
     <path d="M0 150 L240 150 L240 74 Z" fill="#4a525c"/>
-    <!-- le chariot reste tourné vers le haut de la pente (charge en amont) : il monte en avançant,
-         puis redescend en reculant -->
+    <!-- le chariot reste tourné vers le haut de la pente (charge en amont) : il monte en avançant
+         (flèche derrière lui, qui le pousse vers le haut), puis redescend en reculant (flèche devant,
+         qui le pousse vers le bas) ; seule la flèche et la ligne de la phase en cours sont visibles -->
     <g class="th-climb">
       <g transform="translate(46 141) rotate(-17.6) scale(.72)">${forklift({ forkY: 4 })}</g>
-      <path class="th-up" d="M140 102 l24 -8" stroke="${GN}" stroke-width="3" marker-end="url(#th-upm)"/>
-      <path class="th-down" d="M40 124 l-24 8" stroke="${CY}" stroke-width="3" marker-end="url(#th-dnm)"/>
+      <path class="th-up" d="M8 136 l24 -8" stroke="${GN}" stroke-width="3" marker-end="url(#th-upm)"/>
+      <path class="th-down" d="M176 88 l-24 8" stroke="${CY}" stroke-width="3" marker-end="url(#th-dnm)"/>
     </g>
     <defs>
       <marker id="th-upm" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${GN}"/></marker>

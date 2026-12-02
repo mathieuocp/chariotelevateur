@@ -511,8 +511,8 @@ body.with-nav #hud { left: calc(var(--nav-w) * var(--ui-scale)); }
 @keyframes th-climb { 0%, 6% { transform: translate(0, 0); } 44%, 56% { transform: translate(60px, -19px); } 94%, 100% { transform: translate(0, 0); } }
 /* montée (marche avant) puis descente (marche arrière) : flèche et ligne de texte de la phase en cours */.th-svg .th-up { animation: th-phase-up 9s linear infinite; }
 .th-svg .th-down { animation: th-phase-down 9s linear infinite; }
-@keyframes th-phase-up { 0%, 46% { opacity: 1; } 50%, 96% { opacity: .2; } 100% { opacity: 1; } }
-@keyframes th-phase-down { 0%, 46% { opacity: .2; } 50%, 96% { opacity: 1; } 100% { opacity: .2; } }
+@keyframes th-phase-up { 0%, 46% { opacity: 1; } 50%, 96% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes th-phase-down { 0%, 46% { opacity: 0; } 50%, 96% { opacity: 1; } 100% { opacity: 0; } }
 .th-svg .th-swing { animation: th-swing 4s ease-in-out infinite; }
 @keyframes th-swing { 0%, 100% { transform: translateX(0); } 60%, 75% { transform: translateX(16px); } }
 .th-svg .th-wobble { transform-box: fill-box; transform-origin: 50% 100%; animation: th-wobble 2.2s ease-in-out infinite; }
@@ -1115,3 +1115,10 @@ body.theme-cahier .mode-badge.student { background: var(--safety); color: #16191
 body.theme-cahier .req b { color: var(--text); }
 .th-danger { display: flex; gap: 10px; align-items: flex-start; }
 .th-warn { flex: none; color: var(--bad); font-size: 1.2em; line-height: 1.2; }
+
+/* illustrations sur fond clair : textes jaune et cyan assombris pour rester lisibles */
+body.theme-cahier .th-svg text[fill="#f5b800"] { fill: #8a6500; }
+body.theme-cahier .th-svg text[fill="#00e5ff"], body.theme-cahier .th-svg text[fill="#2ecc71"] { fill: #0b6f7f; }
+body.theme-cahier .th-svg text[fill="#2ecc71"] { fill: #1c7c45; }
+body.theme-cahier .th-svg [stroke="#00e5ff"] { stroke: #0b8aa0; }
+body.theme-cahier .th-svg marker path[fill="#00e5ff"] { fill: #0b8aa0; }

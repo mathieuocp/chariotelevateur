@@ -124,7 +124,7 @@ export const DEMOS = [
         cam: { mode: 'fixed', pos: [-15, 8, -3.5], look: [-5, 0, 4.5] },
         replayCam: { mode: 'fixed', pos: [-15.5, 3.5, 9.5], look: [-8, 0.8, 4] },
         segments: [
-          { d: 4.5, intro: true, in: {}, cap: 'Situation : le chariot (à droite) va sortir de l\'allée. Un piéton (à gauche, en orange) arrive derrière le palettier chargé.' },
+          { d: 4.5, intro: true, in: {}, cap: 'Situation : le chariot va sortir de l\'allée. Un piéton (en orange) arrive de côté, caché par le palettier chargé.' },
           { d: 2.0, in: { throttle: 1 }, cap: 'Vue du cariste : il sort de l\'allée à ≈ 11 km/h sans klaxonner…', cam: { mode: 'cab' } },
           { d: 4.0, in: { throttle: 1 }, cap: 'Le palettier chargé cache le piéton qui arrive de côté.', slowIf: (ctx) => ctx.fl.x < -3.5,
             every(ctx, dt) {
@@ -286,7 +286,7 @@ export const DEMOS = [
         cam: { mode: 'fixed', pos: [7, 7, -5], look: [0, 0, -11] },
         replayCam: { mode: 'fixed', pos: [7, 3, -16], look: [0, 0.6, -11.5] },
         segments: [
-          { d: 4, intro: true, in: {}, cap: 'Situation : le chariot va reculer. Un travailleur (en orange, à gauche) va passer derrière lui.', cam: { mode: 'fixed', pos: [6, 5.5, -4], look: [-2.5, 0.6, -11.5] } },
+          { d: 4, intro: true, in: {}, cap: 'Situation : le chariot va reculer. Un travailleur (en orange) va passer derrière lui.', cam: { mode: 'fixed', pos: [6, 5.5, -4], look: [-2.5, 0.6, -11.5] } },
           { d: 1.5, in: {}, cap: 'Vue du cariste : il recule… en regardant vers l\'avant.', cam: { mode: 'cab' } },
           { d: 4.0, in: { throttle: -1 }, cap: 'Il ne voit pas le travailleur qui passe derrière le chariot.', slowIf: (ctx) => ctx.fl.z < -9.3, cam: { mode: 'fixed', pos: [7, 7, -5], look: [0, 0, -11] },
             every(ctx, dt) {
