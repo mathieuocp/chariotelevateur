@@ -1100,7 +1100,7 @@ body.theme-cahier .home-title { text-transform: uppercase; font-size: 2.6em; let
 body.theme-cahier .path-title { border-bottom: 0; padding-bottom: 12px; position: relative; }
 body.theme-cahier .path-title::after { content: ''; position: absolute; left: 0; width: 120px; bottom: 0; height: 6px; background: var(--hazard); }
 body.theme-cahier .path button { border-top: 4px solid var(--safety); }
-body.theme-cahier .path .p-step { text-transform: uppercase; font-size: 1.15em; }
+body.theme-cahier .path .p-step { text-transform: uppercase; font-size: min(1.15em, calc((100cqi - 4px) / 9.6)); }
 body.theme-cahier .path li.visited button { border-top-color: #2f8f5b; }
 
 /* vignettes, diapositives, cartes */
