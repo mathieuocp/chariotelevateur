@@ -64,9 +64,13 @@ export const THEORY_ILLUS = {
     <rect x="60" y="38" width="14" height="24" rx="3" fill="#3a3f45" stroke="${LT}"/><rect x="166" y="38" width="14" height="24" rx="3" fill="#3a3f45" stroke="${LT}"/>
     <!-- sculptures des pneus avant qui défilent : le chariot roule -->
     <path class="th-tread" d="M67 40 V60 M173 40 V60" stroke="#9aa3ad" stroke-width="9" stroke-dasharray="2 3"/>
-    <!-- roue arrière directrice qui braque : c'est le virage qui déplace le centre de gravité -->
-    <g class="th-steer"><rect x="113" y="116" width="14" height="20" rx="3" fill="#3a3f45" stroke="${LT}"/>
-      <path class="th-tread" d="M120 118 V134" stroke="#9aa3ad" stroke-width="9" stroke-dasharray="2 3"/></g>
+    <!-- essieu arrière : deux roues directrices sur un essieu qui pivote en son centre ; pour la stabilité,
+         ce pivot est un seul point d'appui (3e sommet du triangle). Les deux roues braquent ensemble. -->
+    <rect x="98" y="124" width="44" height="5" rx="2" fill="${GR}"/>
+    <g class="th-steer"><rect x="88" y="116" width="12" height="20" rx="3" fill="#3a3f45" stroke="${LT}"/>
+      <path class="th-tread" d="M94 118 V134" stroke="#9aa3ad" stroke-width="7" stroke-dasharray="2 3"/></g>
+    <g class="th-steer"><rect x="140" y="116" width="12" height="20" rx="3" fill="#3a3f45" stroke="${LT}"/>
+      <path class="th-tread" d="M146 118 V134" stroke="#9aa3ad" stroke-width="7" stroke-dasharray="2 3"/></g>
     <g class="th-turn">
       <path d="M44 134 Q42 108 24 96" stroke="${CY}" stroke-width="2.5" fill="none" marker-end="url(#th-turnarr)"/>
       <text x="4" y="144" fill="${CY}" font-size="8" font-weight="700">virage à</text><text x="4" y="153" fill="${CY}" font-size="8" font-weight="700">gauche</text>
@@ -74,7 +78,8 @@ export const THEORY_ILLUS = {
     <defs><marker id="th-turnarr" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${CY}"/></marker></defs>
     <path d="M67 50 L173 50 L120 126 Z" fill="rgba(46,204,113,.16)" stroke="${GN}" stroke-width="2"/>
     <text x="40" y="76" fill="${LT}" font-size="7" text-anchor="middle">roue</text><text x="40" y="84" fill="${LT}" font-size="7" text-anchor="middle">avant</text>
-    <text x="120" y="152" fill="${LT}" font-size="8" text-anchor="middle">pivot de l'essieu arrière</text>
+    <circle cx="120" cy="126.5" r="4.5" fill="${GN}" stroke="${DK}" stroke-width="1.5"/>
+    <text x="120" y="152" fill="${LT}" font-size="8" text-anchor="middle">pivot de l'essieu arrière (1 seul appui)</text>
     <g class="th-cg"><circle cx="0" cy="0" r="7" fill="${Y}" stroke="${DK}" stroke-width="2"/><path d="M-7 0 H7 M0 -7 V7" stroke="${DK}" stroke-width="2"/></g>
     <text x="184" y="90" fill="${Y}" font-size="8">centre de</text><text x="184" y="100" fill="${Y}" font-size="8">gravité</text>`, 'Triangle de stabilité et centre de gravité'),
 

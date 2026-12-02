@@ -139,11 +139,12 @@ export const THEORY = [
     d: 'Le renversement sur le côté est l\'accident de chariot le plus souvent mortel. Il arrive surtout dans un virage pris trop vite.',
     p: [
       'Votre chariot repose sur trois points : les deux roues avant et le pivot de l\'essieu arrière. Ils forment le triangle de stabilité.',
+      'Les deux roues arrière sont montées sur un essieu qui pivote en son centre : pour la stabilité, elles ne comptent que pour un seul point d\'appui, le pivot.',
       'Tant que le centre de gravité reste dans ce triangle, le chariot est stable.',
       'Un sol inégal, un trou ou une pente pousse le centre de gravité vers le bord du triangle. Ralentissez.',
       'Le chariot tourne par les roues arrière : l\'arrière balaie large. Vérifiez qu\'aucun piéton n\'est à côté avant de tourner.',
     ],
-    img: 'Dans le virage, le centre de gravité (en jaune) glisse vers l\'extérieur. S\'il sort du triangle vert, le chariot se renverse.' },
+    img: 'Vue de dessus : les deux roues avant et le pivot de l\'essieu arrière (point vert) forment le triangle. Dans le virage, le centre de gravité (en jaune) glisse vers l\'extérieur ; s\'il sort du triangle, le chariot se renverse.' },
   { t: 'Centre de gravité et renversement', w: 'Équilibre',
     d: 'Plus votre charge est haute, lourde ou avancée sur les fourches, plus le chariot se renverse facilement.',
     p: [
