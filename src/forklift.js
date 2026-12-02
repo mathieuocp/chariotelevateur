@@ -40,6 +40,11 @@ function placeLimb(mesh, a, b) {
   mesh.quaternion.setFromUnitVectors(_Y, b.clone().sub(a).normalize());
 }
 
+// Leviers hydrauliques : au repos, légèrement penchés vers l'avant. Tirer (lever les fourches, incliner
+// le mât vers l'arrière) ramène la poignée vers le cariste et la redresse ; pousser (descendre, incliner
+// vers l'avant) l'éloigne et l'abaisse vers l'avant. Vu du siège, le geste se lit dans le bon sens.
+export const LEVER_REST = 0.25, LEVER_TRAVEL = 0.35;
+
 export const SPEC = {
   wheelbase: 1.6,
   maxSteer: 1.15,           // ~66° aux roues arrière
@@ -367,7 +372,7 @@ export class Forklift {
       knob.position.set(0, 0.18, 0);
       piv.add(lev, knob);
       if (i === 0) this.liftKnob = knob;
-      piv.rotation.x = -0.3;
+      piv.rotation.x = LEVER_REST;
       body.add(T(id, piv));
       this.levers.push(piv);
     });
@@ -428,9 +433,10 @@ export class Forklift {
     for (let k = -1; k <= 1; k++) body.add(T('alarme', bx(0.08, 0.006, 0.012, m(0x999999), 0, 1.2 + k * 0.017, -2.208)));
     // Toit protecteur ajouré (cadre + lattes) : on voit au travers vers le haut
     for (const x of [-0.53, 0.53]) body.add(T('protege', rbx(0.06, 0.07, 1.55, 0.012, guardMat, x, 2.2, -0.65)));
-    for (const z of [0.1, -1.4]) body.add(T('protege', rbx(1.12, 0.07, 0.06, 0.012, guardMat, 0, 2.2, z)));
+    // traverse avant en retrait : le haut du mât, incliné vers l'arrière au maximum (10°), passe devant sans la toucher
+    for (const z of [-0.12, -1.4]) body.add(T('protege', rbx(1.12, 0.07, 0.06, 0.012, guardMat, 0, 2.2, z)));
     const slatMat = m(0x4a5159, { roughness: 0.6, metalness: 0.3 });
-    for (let i = 0; i < 7; i++) body.add(T('protege', rbx(1.0, 0.05, 0.035, 0.008, slatMat, 0, 2.22, -1.25 + i * 0.2)));
+    for (let i = 0; i < 7; i++) body.add(T('protege', rbx(1.0, 0.05, 0.035, 0.008, slatMat, 0, 2.22, -1.25 + i * 0.18)));
     // Lampe de cabine (douce, sans ombre) : éclaire l'intérieur du toit, les montants, le tableau de bord
     // et l'arrière du mât, qui restaient dans l'ombre du soleil vu depuis le siège
     const cabLight = new THREE.PointLight(0xfff4e0, 2.2, 3.2, 1.6);
@@ -870,8 +876,8 @@ export class Forklift {
     this.pedals['pedale-acc'].rotation.x = 0.3 * thr;
     this.pedals['pedale-frein'].rotation.x = 0.3 * Math.min(1, inp.brake || 0);
     this.pedals['pedale-approche'].rotation.x = 0;
-    this.levers[0].rotation.x = -0.3 - 0.35 * (this.lifting || 0);
-    this.levers[1].rotation.x = -0.3 - 0.35 * Math.sign(inp.tilt || 0);
+    this.levers[0].rotation.x = LEVER_REST - LEVER_TRAVEL * (this.lifting || 0);
+    this.levers[1].rotation.x = LEVER_REST - LEVER_TRAVEL * Math.sign(inp.tilt || 0);
     this.dirLever.rotation.y = this.v > 0.05 ? -0.35 : this.v < -0.05 ? 0.35 : 0;
     this.parkLever.rotation.x = this.parkBrake ? -0.5 : 0.3;
     this.key.rotation.y = this.engineOn ? -1.2 : 0;

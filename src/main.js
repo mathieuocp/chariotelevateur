@@ -46,7 +46,7 @@ const CAMS = [
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, student: false }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, invertY: false, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, student: false }, store.get('settings', {}));
     this.mode = 'menu';
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = CAB_PITCH;
@@ -142,7 +142,9 @@ class App {
     el.addEventListener('pointermove', (e) => {
       this.cabMouse.move(e);
       if (!drag) return;
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      const dx = e.clientX - drag.x;
+      // option « Inverser le haut et le bas » (réglages) : inverse l'axe vertical dans toutes les vues
+      const dy = (e.clientY - drag.y) * (this.settings.invertY ? -1 : 1);
       drag = { x: e.clientX, y: e.clientY };
       const cam = CAMS[this.camIdx].id;
       if (this.mode === 'explore') {
@@ -153,9 +155,10 @@ class App {
         this.orbit.yaw -= dx * 0.006;
         this.orbit.pitch = clamp(this.orbit.pitch + dy * 0.004, 0.15, 1.45);
       } else {
-        // même sens que la vue 3D du chariot : on « attrape » la scène (glisser à gauche = regarder à droite)
+        // on « attrape » la scène, dans les deux axes : glisser à gauche = regarder à droite,
+        // glisser vers le bas = regarder vers le haut (comme la vue 3D du chariot)
         this.camYaw = clamp(this.camYaw + dx * 0.005, -2.6, 2.6);
-        this.camPitch = clamp(this.camPitch - dy * 0.004, -1.0, 0.8);
+        this.camPitch = clamp(this.camPitch + dy * 0.004, -1.0, 0.8);
       }
     });
     el.addEventListener('dblclick', () => { this.camYaw = 0; this.camPitch = CAB_PITCH; });
@@ -286,6 +289,7 @@ class App {
     if (this.navMode !== this.mode) { this.navMode = this.mode; this.syncNav(); }
     let lookBack = false;
     this.padnav.poll(dt);
+    if (this.mode !== 'play' && this.world.guide) this.world.guide.visible = false;
     if (this.mode === 'play') {
       this.cabMouse.update();
       const inp = this.input.get();
@@ -297,6 +301,7 @@ class App {
         if (inp.horn) this.fl.lastHorn = this.fl.time;
         this.fl.update(dt / steps, inp, this.world);
       }
+      this.world.updateGuide(this.fl, this.nextDest());
       this.world.update(dt, this.fl);
       this.safety.update(dt);
       this.elapsed += dt;
@@ -452,14 +457,15 @@ class App {
       </div>`;
     } else if (I.page < last) {
       const cat = I.cats[I.page - 1];
-      html = `<p class="insp-lead">${I.page === 1 ? 'Faites le tour du chariot, moteur arrêté.' : 'Assis au poste de conduite, ceinture bouclée, essayez chaque commande.'} Observez chaque dessin, puis choisissez <b>Conforme</b> ou <b>Non conforme</b>. <span class="muted">Cliquez sur une carte pour la retourner et lire sa description.</span></p><div class="ic-grid">`;
+      html = `<p class="insp-lead">${I.page === 1 ? 'Faites le tour du chariot, moteur arrêté.' : 'Assis au poste de conduite, ceinture bouclée, essayez chaque commande.'} Observez chaque dessin, puis choisissez <b>Conforme</b> ou <b>Non conforme</b>.</p>
+        <p class="flip-hint"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Cliquez sur une carte pour la retourner</b> : la description de chaque point à vérifier est écrite au verso.</span></p><div class="ic-grid${this.inspFlipped ? '' : ' hint'}">`;
       // cartes : dessin au recto (défectuosité dessinée, non nommée), description au verso
       for (const it of CHECKLIST.filter((c) => c.cat === cat)) {
         const a = I.answers[it.id], bad = it.id === I.defect;
         html += `<div class="ic${a ? ' answered' : ''}" data-id="${it.id}">
           <div class="ic-flip" role="button" tabindex="0" title="Cliquer pour retourner la carte"><div class="ic-in">
-            <div class="ic-face ic-front">${inspectionArt(it.id, bad)}<b>${esc(it.label)}</b><span class="ic-turn">↻</span></div>
-            <div class="ic-face ic-back"><b>${esc(it.label)}</b><p>${esc(bad ? it.bad : it.ok)}</p><span class="ic-turn">↻ dessin</span></div>
+            <div class="ic-face ic-front">${inspectionArt(it.id, bad)}<b>${esc(it.label)}</b><span class="ic-turn"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Retourner</span></div>
+            <div class="ic-face ic-back"><b>${esc(it.label)}</b><p>${esc(bad ? it.bad : it.ok)}</p><span class="ic-turn"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Voir le dessin</span></div>
           </div></div>
           <div class="choice"><button data-v="ok" class="${a === 'ok' ? 'sel-ok' : ''}">✔ Conforme</button><button data-v="bad" class="${a === 'bad' ? 'sel-bad' : ''}">✖ Non conforme</button></div></div>`;
       }
@@ -477,7 +483,7 @@ class App {
         b.classList.add(b.dataset.v === 'ok' ? 'sel-ok' : 'sel-bad');
       }));
       const flip = row.querySelector('.ic-flip');
-      const turn = () => row.classList.toggle('flipped');
+      const turn = () => { row.classList.toggle('flipped'); this.inspFlipped = true; $$('#insp-list .ic-grid.hint').forEach((g) => g.classList.remove('hint')); };
       flip.addEventListener('click', turn);
       flip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } });
     });
@@ -679,15 +685,16 @@ class App {
       if (!title) continue;
       const btn = document.createElement('button');
       btn.className = 'drawer-btn';
-      btn.title = 'Replier / déplier ce panneau';
-      const sync = () => { const c = panel.classList.contains('collapsed'); btn.textContent = c ? '▸' : '▾'; btn.setAttribute('aria-expanded', String(!c)); };
+      // chevron : vers le bas = déplié, vers la droite = replié (même bouton, même place, au bout du titre de chaque panneau)
+      btn.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const sync = () => { const c = panel.classList.contains('collapsed'); btn.setAttribute('aria-expanded', String(!c)); btn.title = c ? 'Déplier ce panneau' : 'Replier ce panneau'; btn.setAttribute('aria-label', btn.title); };
       const toggle = () => {
         panel.classList.toggle('collapsed');
         const st = store.get('drawers', {}) || {};
         st[id] = panel.classList.contains('collapsed');
         store.set('drawers', st);
         sync();
-        if (id === 'ctrl-card') requestAnimationFrame(() => this.fitControls());
+        requestAnimationFrame(() => { this.fitControls(); this.placeToasts(); });
       };
       this.drawerSync[id] = toggle;
       btn.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
@@ -720,6 +727,11 @@ class App {
     const card = $('#ctrl-card'), bl = $('#hud-bl');
     if (!card || !bl || card.offsetParent === null) return;
     const z = parseFloat(getComputedStyle(card).zoom) || 1;
+    const tl = $('#hud-tl');
+    if (tl && tl.offsetParent !== null && getComputedStyle(tl).display !== 'none') {
+      const hud = $('#hud').getBoundingClientRect();
+      card.style.top = `${(tl.getBoundingClientRect().bottom - hud.top + 10) / z}px`;
+    } else card.style.top = '';
     const top = card.getBoundingClientRect().top;
     const limit = bl.offsetParent !== null ? bl.getBoundingClientRect().top - 10 : window.innerHeight - 12;
     card.style.maxHeight = `${Math.max(120, (limit - top) / z)}px`;
@@ -1143,6 +1155,7 @@ class App {
       const from = this.quizFrom;
       if (ok && this.quizKind === 'rules') this.progressSet('theoryQuiz');
       if (ok && this.quizKind === 'review') this.progressSet('review');
+      if (ok && this.quizKind === 'demos') this.progressSet('demosQuiz');
       // rétroaction liée à l'objectif de l'étape (seuil : 80 %)
       body.innerHTML = `<h2>Résultat de la classe</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
@@ -1642,7 +1655,7 @@ class App {
     this.stepsSeen = {};
     this.explorer.resetSeen();
     try { store.set('progress', {}); store.set('theoryRead', {}); store.set('stepsSeen', {}); } catch (e) { /* stockage indisponible */ }
-    $$('#theory .sec-thumb').forEach((t) => t.classList.remove('read'));
+    $$('#theory .sec-thumb[data-slide]').forEach((t) => t.classList.remove('read'));
     this.syncSteps();
     this.flash('Progression remise à zéro.');
   }
@@ -1658,6 +1671,10 @@ class App {
   }
 
   syncSteps() {
+    const P = this.progress || {};
+    $$('#demo-list [data-demo-id]').forEach((c) => c.classList.toggle('read', !!(P.demos && P.demos[c.dataset.demoId])));
+    $$('.demo-quiz-card').forEach((c) => c.classList.toggle('read', !!P.demosQuiz));
+    $$('#theory .sec-quiz').forEach((c) => c.classList.toggle('read', !!P.theoryQuiz));
     const student = !!this.settings.student;
     document.body.classList.toggle('student', student);
     for (const st of STEPS) {
@@ -1782,6 +1799,7 @@ class App {
     $('#brief-go').addEventListener('click', () => this.startExercise());
     $('#brief-back').addEventListener('click', () => { this.mode = 'menu'; this.showScreen('#menu'); });
     $('#opt-inspection').addEventListener('change', (e) => { this.settings.inspection = e.target.checked; this.saveSettings(); });
+    $('#opt-invert-y').addEventListener('change', (e) => { this.settings.invertY = e.target.checked; this.saveSettings(); });
     $('#opt-narration').addEventListener('change', (e) => this.setNarration(e.target.checked));
     $('#opt-narr-slides').addEventListener('change', (e) => this.setNarrSlides(e.target.checked));
     $$('input[name="opt-mode"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) this.setStudent(r.value === 'student'); }));
@@ -1802,6 +1820,7 @@ class App {
     if (nb) { nb.textContent = this.settings.narration ? '🗣️ Voix' : '🔇 Voix'; nb.classList.toggle('off', !this.settings.narration); }
     this.syncMapMode();
     $('#opt-inspection').checked = this.settings.inspection;
+    $('#opt-invert-y').checked = !!this.settings.invertY;
     $('#opt-sound').checked = this.settings.sound;
     $('#opt-touch').checked = this.settings.touch;
     $('#opt-quality').value = this.settings.quality;
@@ -1872,9 +1891,12 @@ class App {
     $$('.app-version').forEach((e) => { e.textContent = `v${VERSION}`; });
     this.buildExerciseCards();
     // cartes illustrées : une image tirée du simulateur, un titre, une phrase (lisible de loin)
-    $('#demo-list').innerHTML = DEMOS.map((d, i) => `<button class="card vcard" data-demo="${i}" title="${esc(d.summary)}">
-      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i></span>
-      <h3>${i + 1}. ${esc(d.title)}</h3></button>`).join('');
+    $('#demo-list').innerHTML = DEMOS.map((d, i) => `<button class="card vcard" data-demo="${i}" data-demo-id="${d.id}" title="${esc(d.summary)}">
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i><i class="seen" aria-hidden="true">✔</i></span>
+      <h3>${i + 1}. ${esc(d.title)}</h3></button>`).join('')
+      + `<button class="card vcard demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz des démonstrations">
+      <span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="vcard-play">▶</i><i class="seen" aria-hidden="true">✔</i></span>
+      <h3>Quiz des démonstrations</h3></button>`;
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => this.startDemo(DEMOS[+b.dataset.demo])));
     this.buildStabilityCalc();
     this.buildTheoryDeck();
@@ -1893,14 +1915,15 @@ class App {
     this.theoryRead = read;
     $('#theory').innerHTML = `<div class="sec-deck">
       <div class="sec-strip" role="tablist">${this.theorySlides.map((sl, i) => `<button class="sec-thumb${read[sl.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(sl.t)}">
-        <span class="th-mini">${sl.kind === 'theory' ? (THEORY_ILLUS[sl.t] || '') : sl.art}</span><span class="th-word">${esc(sl.w)}</span><i class="seen">✔</i></button>`).join('')}</div>
+        <span class="th-mini">${sl.kind === 'theory' ? (THEORY_ILLUS[sl.t] || '') : sl.art}</span><span class="th-word">${esc(sl.w)}</span><i class="seen">✔</i></button>`).join('')}
+        <button class="sec-thumb sec-quiz" data-act="quiz-rules" data-from="theory" title="Quiz de l'étape : réviser les règles de sécurité"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen">✔</i></button></div>
       <div class="sec-slide" id="sec-slide"></div>
     </div>`;
-    $$('#theory .sec-thumb').forEach((b) => b.addEventListener('click', () => { this.theoryUser = true; this.showTheorySlide(+b.dataset.slide); }));
+    $$('#theory .sec-thumb[data-slide]').forEach((b) => b.addEventListener('click', () => { this.theoryUser = true; this.showTheorySlide(+b.dataset.slide); }));
     this.resetTheory = () => {
       this.theoryRead = {};
       try { store.set('theoryRead', {}); } catch (e) { /* stockage indisponible */ }
-      $$('#theory .sec-thumb').forEach((t) => t.classList.remove('read'));
+      $$('#theory .sec-thumb[data-slide]').forEach((t) => t.classList.remove('read'));
       this.markTheoryRead(this.theorySlides[this.theoryIdx]);
     };
     this.showTheorySlide(0);
@@ -1925,7 +1948,7 @@ class App {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3><div id="calc-slot"></div>${nav}</div>`;
       $('#calc-slot').appendChild(this.calcBox);
     }
-    $$('#theory .sec-thumb').forEach((t) => { const on = +t.dataset.slide === i; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); });
+    $$('#theory .sec-thumb[data-slide]').forEach((t) => { const on = +t.dataset.slide === i; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); });
     const th = $(`#theory .sec-thumb[data-slide="${i}"]`);
     if (th) th.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     this.markTheoryRead(sl);

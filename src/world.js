@@ -701,6 +701,8 @@ export class World {
     this.pedestrians = [];
     this.falling = [];
     this.pulsers = [];
+    this.activeCp = null;
+    if (this.guide) this.guide.visible = false;
     while (this.exGroup.children.length) this.exGroup.remove(this.exGroup.children[0]);
   }
 
@@ -916,16 +918,85 @@ export class World {
     sp.scale.set(0.6, 0.6, 1);
     sp.position.y = 2.8;
     g.add(sp);
+    // onde qui s'élargit autour du point actif (attire l'œil de loin)
+    const wave = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.4, 40), new THREE.MeshBasicMaterial({ color: 0xf1c40f, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+    wave.rotation.x = -Math.PI / 2;
+    wave.position.y = 0.02;
+    wave.visible = false;
+    g.add(wave);
+    // disque lumineux au sol (point actif seulement)
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(1.15, 40), new THREE.MeshBasicMaterial({ color: 0xf1c40f, transparent: true, opacity: 0, depthWrite: false }));
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.y = 0.012;
+    disc.visible = false;
+    g.add(disc);
     g.position.set(x, 0, z);
     this.exGroup.add(g);
-    return { x, z, n, group: g, ring, beacon, done: false };
+    return { x, z, n, group: g, ring, beacon, sprite: sp, wave, disc, done: false };
   }
 
+  // idle : bleu discret ; active : jaune, pulse et onde (c'est là qu'il faut aller) ; done : vert, discret
   setCheckpointState(cp, state) {
     const color = state === 'done' ? 0x2ecc71 : state === 'active' ? 0xf1c40f : 0x3498db;
     cp.ring.material.color.setHex(color);
     cp.beacon.material.color.setHex(color);
     cp.group.visible = state !== 'hidden';
+    cp.state = state;
+    const active = state === 'active';
+    cp.wave.visible = cp.disc.visible = active;
+    cp.ring.material.opacity = active ? 0.95 : state === 'done' ? 0.35 : 0.45;
+    cp.beacon.material.opacity = active ? 0.75 : 0.3;
+    cp.beacon.scale.set(active ? 2.2 : 1, active ? 2.4 : 1, active ? 2.2 : 1);
+    cp.beacon.position.y = active ? 3.0 : 1.25;
+    cp.sprite.scale.set(active ? 0.9 : 0.5, active ? 0.9 : 0.5, 1);
+    cp.sprite.material.opacity = active ? 1 : 0.6;
+    if (!active) { cp.sprite.position.y = 2.8; cp.ring.scale.set(1, 1, 1); }
+    if (active) this.activeCp = cp; else if (this.activeCp === cp) this.activeCp = null;
+  }
+
+  // Animation du point actif : l'anneau respire, une onde s'élargit, le numéro flotte au-dessus de la colonne
+  updateCheckpoints() {
+    const cp = this.activeCp;
+    if (!cp || !cp.group.parent) return;
+    const t = this.time;
+    const s = 1 + 0.1 * Math.sin(t * 5);
+    cp.ring.scale.set(s, s, 1);
+    const k = (t % 1.3) / 1.3;
+    cp.wave.scale.set(1 + k * 1.4, 1 + k * 1.4, 1);
+    cp.wave.material.opacity = 0.75 * (1 - k);
+    cp.disc.material.opacity = 0.12 + 0.1 * Math.sin(t * 5);
+    cp.beacon.material.opacity = 0.5 + 0.3 * Math.sin(t * 5);
+    cp.sprite.position.y = 6.6 + 0.2 * Math.sin(t * 3);
+  }
+
+  // Flèche au sol devant le chariot, tournée vers la prochaine destination (masquée tout près du but)
+  updateGuide(fl, dest) {
+    if (!this.guide) {
+      const shape = new THREE.Shape();
+      // chevron : pointe vers +z
+      shape.moveTo(0, 0.55); shape.lineTo(0.5, -0.05); shape.lineTo(0.25, -0.05); shape.lineTo(0, 0.25);
+      shape.lineTo(-0.25, -0.05); shape.lineTo(-0.5, -0.05); shape.closePath();
+      const geo = new THREE.ShapeGeometry(shape);
+      geo.rotateX(-Math.PI / 2);
+      geo.scale(1, 1, -1);
+      const mat = new THREE.MeshBasicMaterial({ color: 0xf5b800, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
+      const g = new THREE.Group();
+      for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(geo, mat.clone()); m.position.z = i * 0.55; g.add(m); }
+      g.renderOrder = 2;
+      this.scene.add(g);
+      this.guide = g;
+    }
+    const g = this.guide;
+    if (!fl || !dest) { g.visible = false; return; }
+    const dx = dest.x - fl.x, dz = dest.z - fl.z, d = Math.hypot(dx, dz);
+    if (d < 3.2) { g.visible = false; return; }
+    g.visible = true;
+    const a = Math.atan2(dx, dz);
+    // à 2,6 m du centre du chariot, dans la direction du but
+    g.position.set(fl.x + Math.sin(a) * 2.6, 0.03, fl.z + Math.cos(a) * 2.6);
+    g.rotation.y = a;
+    // les trois chevrons s'allument l'un après l'autre (effet « par ici »)
+    g.children.forEach((m, i) => { const ph = (this.time * 2.2 - i * 0.33) % 1; m.material.opacity = (dest.later ? 0.35 : 0.9) * (0.25 + 0.75 * Math.max(0, Math.sin(ph * Math.PI))); });
   }
 
   // ------------------------------------------------------------ Requêtes
@@ -1034,6 +1105,7 @@ export class World {
     this.time += dt;
     this.updateFalling(dt);
     if (this.dock) this.updateDock(dt, forklift);
+    this.updateCheckpoints();
     const pulse = 0.18 + 0.12 * Math.sin(this.time * 4);
     for (const m of this.pulsers) m.opacity = pulse;
     for (const c of this.cones) {
