@@ -503,8 +503,13 @@ body.with-nav #hud { left: calc(var(--nav-w) * var(--ui-scale)); }
 .th-svg .th-cgup { animation: th-cgup 6s ease-in-out infinite; }
 @keyframes th-lift { 0%, 12%, 100% { transform: translateY(0); } 50%, 62% { transform: translateY(-46px); } }
 @keyframes th-cgup { 0%, 12%, 100% { transform: translateY(0); } 50%, 62% { transform: translateY(-16px); } }
-.th-svg .th-leveler { transform-box: fill-box; transform-origin: left center; animation: th-lev 5s ease-in-out infinite; }
-@keyframes th-lev { 0%, 15% { transform: rotate(-35deg); } 45%, 100% { transform: rotate(0); } }
+/* quai : le niveleur se dépose sur la remorque, puis le feu passe du rouge au vert et reste vert un bon moment avant de recommencer */
+.th-svg .th-leveler { transform-box: fill-box; transform-origin: left center; animation: th-lev 12s ease-in-out infinite; }
+@keyframes th-lev { 0%, 8% { transform: rotate(-35deg); } 28%, 92% { transform: rotate(0); } 100% { transform: rotate(-35deg); } }
+.th-svg .th-dock-red { animation: th-dock-red 12s linear infinite; }
+.th-svg .th-dock-green { animation: th-dock-green 12s linear infinite; }
+@keyframes th-dock-red { 0%, 30% { opacity: 1; } 32%, 90% { opacity: .18; } 92%, 100% { opacity: 1; } }
+@keyframes th-dock-green { 0%, 30% { opacity: .18; } 32%, 90% { opacity: 1; } 92%, 100% { opacity: .18; } }
 .th-svg .th-blink { animation: th-blink 1.4s ease-in-out infinite; }
 @keyframes th-blink { 50% { opacity: .35; } }
 .th-svg .th-climb { animation: th-climb 9s ease-in-out infinite; }

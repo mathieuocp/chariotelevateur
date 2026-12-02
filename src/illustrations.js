@@ -108,7 +108,7 @@ export const THEORY_ILLUS = {
     <rect x="128" y="108" width="8" height="18" fill="${GR}"/><path d="M128 112 h-10 v8 h10" stroke="${RD}" stroke-width="4" fill="none"/>
     <g class="th-leveler"><rect x="88" y="94" width="44" height="5" rx="1" fill="${GR}"/></g>
     <rect x="54" y="40" width="26" height="40" rx="3" fill="${DK}" stroke="${GR}"/>
-    <circle cx="67" cy="52" r="6" fill="#5a1e1e"/><circle class="th-blink" cx="67" cy="68" r="6" fill="${GN}"/>
+    <circle class="th-dock-red" cx="67" cy="52" r="6" fill="${RD}"/><circle class="th-dock-green" cx="67" cy="68" r="6" fill="${GN}"/>
     <text x="4" y="22" fill="${LT}" font-size="9">Retenue engagée + voyant VERT,</text><text x="4" y="33" fill="${LT}" font-size="9">niveleur appuyé, puis entrer</text>`, 'Remorque retenue au quai, voyant vert et niveleur'),
 
   'Pentes et rampes': svg(`
