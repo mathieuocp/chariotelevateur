@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Formation — Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Simulateur 3D de chariot élévateur pour la formation professionnelle : exercices, règles de sécurité, inspection, quiz et démonstrations de situations dangereuses.">
-<link rel="stylesheet" href="app/style.css?v=1.37.0">
+<link rel="stylesheet" href="app/style.css?v=1.38.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -41,6 +41,12 @@
     <path d="M17.5 13.5 h6 M17.5 21.5 h6" stroke="#5c636b" stroke-width="2" stroke-linecap="round"/>
   </symbol>
   <!-- 5. Conduite : chariot élévateur miniature en mouvement -->
+  <!-- 6. Synthèse : mortier de fin de formation -->
+  <symbol id="ic-synthese" viewBox="0 0 32 32">
+    <path d="M2 12 L16 6 L30 12 L16 18 Z" fill="#f5b800" stroke="#8a6500" stroke-width="1.2"/>
+    <path d="M8 15 V22 Q16 27 24 22 V15 L16 18.5 Z" fill="#3b4652" stroke="#c9d3dd" stroke-width="1"/>
+    <path d="M27 13 V21" stroke="#f5b800" stroke-width="1.6"/><circle cx="27" cy="22.5" r="1.8" fill="#f5b800"/>
+  </symbol>
   <symbol id="ic-conduite" viewBox="0 0 32 32">
     <path d="M0.5 13 h4 M1.5 17 h3 M0.5 21 h4" stroke="#00b8d4" stroke-width="1.6" stroke-linecap="round"/>
     <rect x="6" y="15" width="14" height="8" rx="1.5" fill="#f5b800"/>
@@ -172,6 +178,7 @@
     <button data-tab="demo"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg></span><span class="step-n">3</span>Démonstrations</button>
     <button data-tab="quiz"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="step-n">4</span>Quiz</button>
     <button data-tab="ex"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg></span><span class="step-n">5</span>Conduite</button>
+    <button data-tab="synth"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-synthese"/></svg></span><span class="step-n">6</span>Synthèse</button>
     <button data-tab="help"><span class="ico">🧰</span>Outils</button>
   </nav>
   <!-- visite guidée en cours : visible aussi dans la vue 3D -->
@@ -197,7 +204,7 @@
         <div>
           <p class="home-kicker">Formation</p>
           <h2 class="tab-title home-title">Conduite sécuritaire du chariot élévateur</h2>
-          <p class="lead">Bienvenue&nbsp;! En cinq étapes, apprenez à conduire un chariot élévateur de façon <b>sécuritaire</b>, pour vous et pour les personnes autour de vous. Le simulateur permet de <b>voir les accidents sans danger</b> et de <b>pratiquer</b> avant le vrai chariot.</p>
+          <p class="lead">Bienvenue&nbsp;! En six étapes, apprenez à conduire un chariot élévateur de façon <b>sécuritaire</b>, pour vous et pour les personnes autour de vous. Le simulateur permet de <b>voir les accidents sans danger</b> et de <b>pratiquer</b> avant le vrai chariot.</p>
           <div class="home-actions">
             <button class="primary big" data-act="tour">▶ Visite guidée</button>
             <button class="big" data-goto="theory">Commencer l'étape 1</button>
@@ -229,6 +236,15 @@
       <h3 class="sec-title">Procédures guidées</h3>
       <p class="note">Remettre les étapes dans le bon ordre en évitant les gestes dangereux, devant le poste correspondant dans l'entrepôt.</p>
       <div id="proc-list" class="cards"></div>
+    </section>
+    <section id="tab-synth" class="tab">
+      <header class="sec-head"></header>
+      <h3 class="synth-h">Les 10 règles d'or</h3>
+      <div class="gold-grid" id="gold-grid"></div>
+      <div class="synth-cols">
+        <div><h3 class="synth-h">Suis-je prêt&nbsp;?</h3><ul class="ready-list" id="ready-list"></ul></div>
+        <div><h3 class="synth-h">Et après&nbsp;?</h3><ol class="next-path" id="next-path"></ol></div>
+      </div>
     </section>
     <section id="tab-help" class="tab">
       <h2 class="tab-title">Outils de l'animateur</h2>
@@ -396,6 +412,6 @@
 </div>
 
 <div id="loading">Chargement du simulateur…</div>
-<script src="app/simulateur.js?v=1.37.0"></script>
+<script src="app/simulateur.js?v=1.38.0"></script>
 </body>
 </html>

@@ -826,3 +826,33 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 .star { color: var(--accent); }
 .xp-item.key { font-weight: 600; }
+
+/* ---------------- Étape 6 : synthèse ---------------- */
+.synth-h { margin: 6px 0 8px; font-size: 1.05em; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.gold-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.gold { position: relative; display: grid; gap: 6px; padding: 6px 6px 10px; background: var(--card-bg); border: 1px solid var(--line); border-radius: 12px; color: var(--text); font: inherit; text-align: center; container-type: inline-size; }
+.gold:hover, .gold.on { border-color: var(--accent); }
+.gold.on { background: var(--sel-bg); }
+.gold-pic { display: block; aspect-ratio: 3 / 2; border-radius: 8px; overflow: hidden; background: #1b222b; }
+.gold-pic svg, .gold-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gold-n { position: absolute; top: 2px; left: 2px; width: 1.7em; height: 1.7em; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #111; font-weight: 800; font-size: .95em; }
+.gold-r { font-weight: 700; line-height: 1.25; font-size: min(1em, calc(100cqi / 11)); }
+.synth-cols { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; }
+.ready-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ready-list li { display: flex; gap: 6px; }
+.ready { flex: 1; display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px 12px; background: var(--card-bg); border: 1px solid var(--line); border-radius: 10px; color: var(--text); font: inherit; }
+.ready .box { flex: none; width: 1.2em; height: 1.2em; border: 2px solid var(--muted); border-radius: 4px; display: grid; place-items: center; }
+.ready.yes { border-color: var(--good); }
+.ready.yes .box { background: var(--btn-good); border-color: var(--btn-good); }
+.ready.yes .box::after { content: '✔'; color: #fff; font-size: .8em; }
+.ready-back { flex: none; padding: 6px 10px; font-size: .85em; background: var(--surface-2); }
+.next-path { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; counter-reset: np; }
+.next-path li { counter-increment: np; display: grid; grid-template-columns: 2em 1fr; column-gap: 10px; padding: 8px 12px; background: var(--card-bg); border: 1px solid var(--line); border-radius: 10px; }
+.next-path li::before { content: counter(np); grid-row: span 2; align-self: center; width: 1.7em; height: 1.7em; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); font-weight: 800; }
+.next-path b { line-height: 1.2; }
+.next-path span { color: var(--text-2); font-size: .9em; }
+.path { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px; }
+@media (max-width: 1000px) { .gold-grid { grid-template-columns: repeat(2, 1fr); } .synth-cols { grid-template-columns: 1fr; } }
+/* menu de gauche : 7 entrées + logo tiennent même dans une fenêtre basse */
+@media (max-height: 800px) { .tabs button { padding: 7px 10px; } .brand { margin-bottom: 4px; } .nav-foot .logo-css { max-width: 140px; } }
+@media (max-height: 660px) { .tabs button { padding: 5px 10px; font-size: .98em; } .brand-title { display: none; } }

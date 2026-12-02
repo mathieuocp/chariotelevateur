@@ -17,22 +17,23 @@ Elle se présente en classe sur un téléviseur interactif, avec narration vocal
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.37.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.38.0**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Animer la formation (guide de l'animateur)
 
-La formation suit **5 étapes**, toujours dans le même ordre. Chaque page annonce son **objectif**, la voix la présente, et le bouton **Étape suivante** mène à la suite.
+La formation suit **6 étapes**, toujours dans le même ordre. Chaque page annonce son **objectif**, la voix la présente, et le bouton **Étape suivante** mène à la suite.
 
 | Étape | Objectif | Durée suggérée | Comment l'animer |
 |---|---|---|---|
 | Accueil | Situer la formation | 5 min | **▶ Visite guidée** : la voix présente toute la formation, étape par étape (⏭ Passer, ⏹ Arrêter dans le menu de gauche). |
-| 1. Sécurité | Reconnaître les dangers | 30–45 min | Une vignette à la fois ; laisser décrire l'image avant de lire. Les vignettes vues se cochent ✔. |
-| 2. Le chariot | Connaître ses pièces | 20–30 min | Faire nommer la pièce allumée avant de la choisir ; la voix donne son rôle et sa règle de sécurité. |
-| 3. Démonstrations | Comprendre les accidents | 30 min | Avant chaque film : « que va-t-il se passer ? ». Après : « quel geste l'aurait évité ? ». |
-| 4. Quiz | Vérifier ses acquis | 15–20 min | Réponse individuelle, discussion en groupe, puis la bonne réponse. Rien n'est enregistré. |
-| 5. Conduite | Appliquer les règles | selon le groupe | Inspection avant utilisation, puis parcours du plus simple au plus avancé ; commenter le bilan ensemble. |
+| 1. Sécurité | Reconnaître les dangers | 30–45 min | Une vignette à la fois ; laisser décrire l'image avant d'écouter. Les vignettes vues se cochent ✔. **Quiz de l'étape** à la fin. |
+| 2. Le chariot | Connaître ses pièces | 20–30 min | Faire nommer la pièce allumée ; insister sur les 15 pièces essentielles ★. **Quiz de l'étape**. |
+| 3. Démonstrations | Comprendre les accidents | 30 min | Avant chaque film : « que va-t-il se passer ? ». Après : « quel geste l'aurait évité ? ». **Quiz de l'étape**. |
+| 4. Quiz | Réviser l'ensemble | 15–20 min | **Révision générale** : réponse individuelle, discussion en groupe, puis la bonne réponse. Objectif atteint à 80 %. Rien n'est enregistré. |
+| 5. Conduite | Appliquer les règles | selon le groupe | Montrer d'abord **Ce qui est évalué** ; inspection avant utilisation, puis parcours du plus simple au plus avancé ; commenter le bilan ensemble. |
+| 6. Synthèse | Se préparer au vrai chariot | 10–15 min | Les 10 règles d'or (images déjà vues), « Suis-je prêt ? » (revoir au besoin), puis la suite : pratique supervisée, évaluation, autorisation de l'employeur, recyclage. |
 
-Conseils : passer en plein écran (bouton en haut à droite) ; le bouton **🔊 Narration** coupe ou rétablit la voix partout ; la voix ne démarre qu'après un premier clic (règle des navigateurs).
+Le guide de séance est aussi dans la page **Outils** de la formation. Conseils : passer en plein écran (bouton en haut à droite) ; le bouton **🔊 Narration** coupe ou rétablit la voix partout ; la voix ne démarre qu'après un premier clic (règle des navigateurs).
 
 Principes pédagogiques appliqués : les 9 événements d'apprentissage de Gagné (attention, objectif, rappel, présentation, guidage, pratique, rétroaction, évaluation, transfert), les principes de Merrill (partir de situations réelles, démontrer, appliquer, intégrer) et ceux de Mayer pour le multimédia (image et voix plutôt que texte à lire, segments courts, ton direct). Texte lisible du fond de la classe, typographie de l'OQLF, accessibilité WCAG 2.2 AA.
 
@@ -194,6 +195,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.38.0** : nouvelle étape **6. Synthèse** : les 10 règles d'or (chacune illustrée par une image déjà vue, narrée au clic), « Suis-je prêt ? » (auto-évaluation par étape, avec « Revoir »), « Et après ? » (pratique supervisée, évaluation, autorisation de l'employeur, recyclage) ; accueil, parcours et visite guidée sur 6 étapes (la visite se termine par les règles d'or) ; menu de gauche resserré sur les fenêtres basses. Plan pédagogique : voir `docs/plan-pedagogique.md`.
 - **1.37.0** : Sécurité : Stabilité (le triangle) et Équilibre (ce qui déplace le centre de gravité) ne se répètent plus ; Le chariot : 15 **pièces essentielles** marquées ★, sur lesquelles porte le quiz des pièces.
 - **1.36.0** : Sécurité ne garde que les dangers (8 vignettes) ; « Ce qui est évalué » déplacé dans Conduite (carte en tête des parcours : fautes graves et fautes à points, sur une page) ; Réglages devient **Outils de l'animateur** : guide de séance (objectif, durée, comment animer chaque étape), calculateur de stabilité, commandes, réglages.
 - **1.35.0** : évaluation formative : bouton « ✔ Quiz de l'étape » dans Sécurité, Le chariot et Démonstrations ; résultat lié à l'objectif (atteint à 80 %), avec « Revoir l'étape » et « Étape suivante » ; nouveau quiz « Révision générale » (questions mêlées) ; banque de questions révisée : doublons fusionnés (quai, pente), question du passager recentrée, 5 nouvelles mises en situation (charge longue, marche arrière, vitesse en virage, priorité du piéton, moment de l'inspection).

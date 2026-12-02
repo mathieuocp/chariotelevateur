@@ -52,4 +52,12 @@ Analyse de la formation (version 1.34.0) et plan d'action. Cadre de référence 
 
 ## 6. Suivi
 
-Chaque point est publié dans une version à part (voir l'historique des versions du README).
+| Point | État | Version |
+|---|---|---|
+| 1. Quiz par étape, révision générale, banque de questions révisée | Fait | 1.35.0 |
+| 2. « Ce qui est évalué » dans Conduite | Fait | 1.36.0 |
+| 3. Outils de l'animateur (guide de séance, calculateur) | Fait | 1.36.0 |
+| 4. Stabilité / Équilibre sans doublon | Fait | 1.37.0 |
+| 5. Pièces essentielles ★ | Fait | 1.37.0 |
+| 6. Étape 6 — Synthèse | Fait | 1.38.0 |
+| 7. Accueil, visite guidée, guide de l'animateur sur 6 étapes | Fait | 1.38.0 |

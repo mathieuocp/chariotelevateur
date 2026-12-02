@@ -24,9 +24,12 @@ export const STEPS = [
   { tab: 'ex', n: 5, icon: 'conduite', title: 'Conduite', goal: 'Appliquer les règles',
     lead: 'Objectif : appliquer les règles aux commandes, de l\'inspection jusqu\'au stationnement.',
     voice: 'Étape 5 : la conduite. C\'est le moment de mettre les règles en pratique. Chaque parcours commence par l\'inspection avant utilisation. Pendant la conduite, le simulateur surveille les règles de sécurité, et un bilan vous attend à la fin. Commencez par le premier parcours, puis progressez.' },
+  { tab: 'synth', n: 6, icon: 'synthese', title: 'Synthèse', goal: 'Se préparer au vrai chariot',
+    lead: 'Objectif : retenir l\'essentiel et savoir ce qui vient ensuite, sur un vrai chariot.',
+    voice: 'Étape 6 : la synthèse. Voici les dix règles d\'or à retenir : vous les avez toutes vues pendant la formation. Ensuite, vérifiez si vous êtes prêt, et voyez la suite : la pratique sur un vrai chariot, avec votre instructeur.' },
 ];
 
-export const WELCOME_VOICE = 'Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur. Le chariot est un outil précieux, mais il ne pardonne pas l\'imprudence. Ensemble, en cinq étapes, nous allons apprendre à le conduire de façon sécuritaire, pour vous et pour les personnes autour de vous. D\'abord la sécurité, puis le chariot et ses pièces, des accidents rejoués, un quiz, et enfin la conduite dans le simulateur. Commençons par la première étape.';
+export const WELCOME_VOICE = 'Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur. Le chariot est un outil précieux, mais il ne pardonne pas l\'imprudence. Ensemble, en six étapes, nous allons apprendre à le conduire de façon sécuritaire, pour vous et pour les personnes autour de vous. D\'abord la sécurité, puis le chariot et ses pièces, des accidents rejoués, un quiz, la conduite dans le simulateur, et une synthèse. Commençons par la première étape.';
 
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab) || null;
 export const nextStep = (tab) => { const i = STEPS.findIndex((s) => s.tab === tab); return i >= 0 && i < STEPS.length - 1 ? STEPS[i + 1] : null; };
@@ -39,3 +42,33 @@ export function slideVoice(sl) {
   const s = sl.s;
   return `${s.t}. ${s.d ? 'Danger : ' + s.d + ' ' : ''}${s.img || ''}`;
 }
+
+// Étape 6 : les règles d'or (chacune illustrée par une image déjà vue pendant la formation),
+// l'auto-évaluation « Suis-je prêt ? » et la suite de la formation, sur un vrai chariot.
+export const GOLDEN_RULES = [
+  { r: 'Inspecter avant chaque quart', art: { insp: 'fourches' }, v: 'Règle 1 : inspecter le chariot avant chaque quart de travail. Un chariot défectueux est retiré du service.' },
+  { r: 'Ceinture toujours bouclée', art: { insp: 'ceinture' }, v: 'Règle 2 : la ceinture, toujours bouclée. Si le chariot se renverse, on reste dans la cabine.' },
+  { r: 'Charge basse, mât vers l\'arrière', art: { th: 'Circulation' }, v: 'Règle 3 : en déplacement, la charge basse, à dix ou quinze centimètres, et le mât incliné vers l\'arrière.' },
+  { r: 'Ralentir avant les virages', art: { th: 'Stabilité' }, v: 'Règle 4 : ralentir avant les virages. Deux fois plus vite, c\'est quatre fois plus de force vers l\'extérieur.' },
+  { r: 'Klaxonner aux intersections', art: { insp: 'klaxon' }, v: 'Règle 5 : ralentir et klaxonner à chaque intersection et à chaque angle mort.' },
+  { r: 'Le piéton a la priorité', art: { img: 'demo-1' }, v: 'Règle 6 : le piéton a toujours la priorité. On s\'arrête et on établit un contact visuel.' },
+  { r: 'Regarder où l\'on va', art: { img: 'demo-4' }, v: 'Règle 7 : regarder dans le sens du déplacement, aussi en marche arrière : tourner la tête et le torse.' },
+  { r: 'Respecter la plaque de capacité', art: { insp: 'plaque' }, v: 'Règle 8 : respecter la plaque de capacité. Plus on lève haut, moins on peut lever lourd.' },
+  { r: 'Charge en amont dans les pentes', art: { th: 'Pentes et rampes' }, v: 'Règle 9 : dans une pente, la charge toujours en amont, et jamais de virage.' },
+  { r: 'Remorque retenue avant d\'entrer', art: { th: 'Quai de chargement et remorque' }, v: 'Règle 10 : au quai, la remorque retenue et le voyant vert avant d\'entrer.' },
+];
+
+export const READY = [
+  { s: 'Je reconnais les principaux dangers du chariot.', tab: 'theory' },
+  { s: 'Je nomme les pièces essentielles et leur rôle.', tab: 'discover' },
+  { s: 'J\'explique comment un accident arrive, et quel geste l\'évite.', tab: 'demo' },
+  { s: 'J\'ai atteint 80 % au quiz de révision.', tab: 'quiz' },
+  { s: 'J\'ai réussi les parcours de conduite.', tab: 'ex' },
+];
+
+export const NEXT_PATH = [
+  { t: 'Pratique supervisée', d: 'Sur un vrai chariot, avec l\'instructeur.' },
+  { t: 'Évaluation', d: 'Théorie et pratique, par l\'instructeur.' },
+  { t: 'Autorisation', d: 'L\'employeur autorise à conduire ses chariots.' },
+  { t: 'Recyclage', d: 'Environ aux 3 ans, ou après un incident.' },
+];

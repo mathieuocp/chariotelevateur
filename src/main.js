@@ -19,7 +19,7 @@ import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator } from './narrator.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
-import { STEPS, WELCOME_VOICE, stepOf, nextStep, slideVoice } from './course.js';
+import { STEPS, WELCOME_VOICE, stepOf, nextStep, slideVoice, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
 // la clé et les leviers (cliquables à la souris)
@@ -1495,8 +1495,31 @@ class App {
     if (xpIntro) xpIntro.innerHTML = `${stepOf('discover').lead} <span class="star">★</span> = pièce essentielle.<span class="xp-acts"><button class="step-quiz" data-act="xq-start">✔ Quiz de l'étape</button><button class="primary xp-next" data-goto-xp="demo">Étape suivante ▶</button></span>`;
     const xn = document.querySelector('[data-goto-xp]');
     if (xn) xn.addEventListener('click', () => this.selectTab('demo'));
+    this.buildSynth();
     this.syncSteps();
     this.syncVoiceBtn();
+  }
+
+  // Étape 6 : règles d'or (images déjà vues : rappel), « Suis-je prêt ? », et la suite sur un vrai chariot
+  buildSynth() {
+    const art = (a) => (a.insp ? inspectionArt(a.insp, false) : a.th ? (THEORY_ILLUS[a.th] || '') : `<img src="assets/cartes/${a.img}.jpg" alt="" loading="lazy">`);
+    $('#gold-grid').innerHTML = GOLDEN_RULES.map((g, i) => `<button class="gold" data-gold="${i}"><span class="gold-pic">${art(g.art)}</span><span class="gold-n">${i + 1}</span><span class="gold-r">${esc(g.r)}</span></button>`).join('');
+    $$('#gold-grid .gold').forEach((b) => b.addEventListener('click', () => {
+      $$('#gold-grid .gold').forEach((x) => x.classList.toggle('on', x === b));
+      this.speakPage(GOLDEN_RULES[+b.dataset.gold].v);
+    }));
+    let ready = {};
+    try { ready = store.get('ready', {}) || {}; } catch (e) { ready = {}; }
+    $('#ready-list').innerHTML = READY.map((r, i) => `<li><button class="ready${ready[i] ? ' yes' : ''}" data-ready="${i}" aria-pressed="${!!ready[i]}"><span class="box"></span>${esc(r.s)}</button><button class="ready-back" data-goto-step="${r.tab}">Revoir</button></li>`).join('');
+    $$('#ready-list .ready').forEach((b) => b.addEventListener('click', () => {
+      const i = +b.dataset.ready;
+      ready[i] = !ready[i];
+      b.classList.toggle('yes', ready[i]);
+      b.setAttribute('aria-pressed', String(ready[i]));
+      try { store.set('ready', ready); } catch (e) { /* stockage indisponible */ }
+    }));
+    $$('#ready-list [data-goto-step]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.gotoStep)));
+    $('#next-path').innerHTML = NEXT_PATH.map((n) => `<li><b>${esc(n.t)}</b><span>${esc(n.d)}</span></li>`).join('');
   }
 
   syncSteps() {
@@ -1571,7 +1594,7 @@ class App {
     };
     const go = (tab) => { if (tour.stop) return; this.tourDriving = true; this.selectTab(tab); this.tourDriving = false; };
     const focus = (el) => { $$('.tour-focus').forEach((x) => x.classList.remove('tour-focus')); if (el) { el.classList.add('tour-focus'); el.scrollIntoView({ block: 'nearest' }); } };
-    const intro = async (tab) => { const st = stepOf(tab); label(`Étape ${st.n} / 5 · ${st.title}`); go(tab); await say(st.voice, 5000); };
+    const intro = async (tab) => { const st = stepOf(tab); label(`Étape ${st.n} / ${STEPS.length} · ${st.title}`); go(tab); await say(st.voice, 5000); };
 
     // Accueil
     label('Accueil');
@@ -1609,7 +1632,7 @@ class App {
       this.tourDriving = true;
       this.startDemo(DEMOS[0]);
       this.tourDriving = false;
-      label('Étape 3 / 5 · Film');
+      label(`Étape 3 / ${STEPS.length} · Film`);
       const t0 = performance.now();
       while (!tour.stop && !tour.skip && this.mode === 'demo' && performance.now() - t0 < 240000) await sleep(300);
       tour.skip = false;
@@ -1634,8 +1657,18 @@ class App {
       focus(document.querySelector('#ex-list [data-ex="0"]'));
       await say('Commencez par le premier parcours : prise en main et circulation. Puis progressez, du niveau débutant au niveau avancé. Plus bas, les procédures guidées se font devant le poste correspondant : propane, batterie, levage de personnes.', 4000);
       focus(null);
-      await say('C\'est la fin de la visite guidée. Bonne formation, et prudence !', 2500);
+      await say('Passons à la dernière étape : la synthèse.', 2000);
     }
+
+    // 6. Synthèse : les règles d'or, une à une
+    await intro('synth');
+    for (let i = 0; i < GOLDEN_RULES.length && !tour.stop; i++) {
+      const g = document.querySelector(`#gold-grid [data-gold="${i}"]`);
+      $$('#gold-grid .gold').forEach((x) => x.classList.toggle('on', x === g));
+      await say(GOLDEN_RULES[i].v, 2500);
+    }
+    $$('#gold-grid .gold').forEach((x) => x.classList.remove('on'));
+    await say('C\'est la fin de la visite guidée. Bonne formation, et prudence !', 2500);
     if (this.tour === tour) this.stopTour(false);
   }
 
@@ -1654,8 +1687,8 @@ class App {
   // Si le contenu dépasse la hauteur disponible, on réduit tout l'accueil (zoom) juste assez.
   fitHome() {
     const main = $('.menu-main');
-    const home = $('#tab-home.active, #tab-demo.active, #tab-quiz.active');
-    $$('#tab-home, #tab-demo, #tab-quiz').forEach((t) => { if (t !== home) t.style.zoom = ''; });
+    const home = $('#tab-home.active, #tab-demo.active, #tab-quiz.active, #tab-synth.active');
+    $$('#tab-home, #tab-demo, #tab-quiz, #tab-synth').forEach((t) => { if (t !== home) t.style.zoom = ''; });
     if (!home || !main || main.offsetParent === null) return;
     home.style.zoom = '';
     const cs = getComputedStyle(main);
