@@ -44,6 +44,9 @@ const CAMS = [
   { id: 'top', label: 'Dessus' },
 ];
 
+// texte des diapositives : **passage important** → en gras (le reste est échappé)
+const strong = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+
 class App {
   constructor() {
     this.settings = Object.assign({ inspection: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, student: false }, store.get('settings', {}));
@@ -1926,8 +1929,19 @@ class App {
     const el = $('#narr-ctl');
     if (!el) return;
     const n = this.narrator, on = !!n.current && this.mode !== 'demo' && this.mode !== 'demo-end';
-    el.classList.toggle('hidden', !on);
+    // dans le menu : commande dans la barre d'outils, à côté du bouton de narration (elle ne cache pas le texte) ;
+    // dans la vue 3D du chariot (barre d'outils absente) : commande flottante en bas
+    const inMenu = this.mode === 'menu';
+    el.classList.toggle('hidden', !on || inMenu);
     el.classList.toggle('paused', !!n.paused);
+    const inl = $('#nc-inline');
+    if (inl) {
+      inl.classList.toggle('hidden', !on || !inMenu);
+      inl.classList.toggle('paused', !!n.paused);
+      const t = inl.querySelector('.nci-toggle');
+      t.title = n.paused ? 'Reprendre la voix' : 'Mettre la voix en pause';
+      t.setAttribute('aria-label', n.paused ? 'Reprendre' : 'Pause');
+    }
     const b = $('#nc-toggle');
     b.title = n.paused ? 'Reprendre la voix' : 'Mettre la voix en pause';
     b.setAttribute('aria-label', n.paused ? 'Reprendre' : 'Pause');
@@ -1938,8 +1952,11 @@ class App {
   bindUI() {
     // narration : commande flottante pause / reprise / arrêt
     this.narrator.onchange = () => this.syncNarrCtl();
-    $('#nc-toggle').addEventListener('click', () => { if (this.narrator.paused) this.narrator.resume(); else this.narrator.pause(); });
+    const ncToggle = () => { if (this.narrator.paused) this.narrator.resume(); else this.narrator.pause(); };
+    $('#nc-toggle').addEventListener('click', ncToggle);
     $('#nc-stop').addEventListener('click', () => this.narrator.stop());
+    $('#nc-inline .nci-toggle').addEventListener('click', ncToggle);
+    $('#nc-inline .nci-stop').addEventListener('click', () => this.narrator.stop());
     $$('.tabs button').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.tab)));
     $$('[data-goto]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.goto)));
     document.body.addEventListener('click', (e) => {
@@ -2146,7 +2163,7 @@ class App {
     if (sl.kind === 'theory') {
       const s = sl.s;
       box.innerHTML = `${THEORY_ILLUS[s.t] ? `<figure class="th-fig">${THEORY_ILLUS[s.t]}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>` : '<div></div>'}
-        <div class="sec-text"><h3>${esc(s.t)}</h3>${s.d ? `<p class="th-danger"><span class="th-warn" aria-label="Danger">⚠</span> ${esc(s.d)}</p>` : ''}<ul>${s.p.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${nav}</div>`;
+        <div class="sec-text"><h3>${esc(s.t)}</h3>${s.d ? `<p class="th-danger"><span class="th-warn" aria-label="Danger">⚠</span> <span>${strong(s.d)}</span></p>` : ''}<ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>${nav}</div>`;
     } else if (sl.kind === 'rules') {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3>
         <p class="note">Ce que le simulateur vérifie pendant les parcours de la section Conduite (notés sur 100). Chaque règle correspond à un geste sécuritaire attendu en entreprise ; la colonne de droite indique les points retirés. Une faute « Échec » (renversement, piéton heurté…) fait échouer le parcours, comme lors d'une évaluation réelle.</p>
