@@ -801,8 +801,25 @@ class App {
       </div>
       <h3>Infractions et erreurs (${this.safety.items.length})</h3>
       ${rows ? `<table class="rep-table"><tr><th>Temps</th><th>Description</th><th>Points</th></tr>${rows}</table>` : '<p class="good">Aucune infraction. Excellent travail !</p>'}
+      ${this.remediationHtml()}
       ${failed && this.safety.failed.code === 'tip' ? '<p class="note"><b>Rappel :</b> en cas de renversement, ne sautez pas. Restez attaché, tenez fermement le volant et penchez-vous du côté opposé à la chute.</p>' : ''}
 `;
+  }
+
+  // Rétroaction -> remédiation : chaque faute renvoie à la diapositive Sécurité qui l'explique
+  remediationHtml() {
+    const MAP = {
+      no_belt: 'Loi', ejected: 'Loi',
+      tip: 'Stabilité', stability: 'Stabilité',
+      forward_tip: 'Équilibre', load_fall: 'Équilibre', forks_high: 'Équilibre', tilt: 'Équilibre', overload: 'Équilibre', bad_engage: 'Équilibre',
+      dock_fall: 'Quai', dock_unsecured: 'Quai', trailer_moved: 'Quai', trailer_speed: 'Quai',
+      slope_load: 'Pentes', slope_empty: 'Pentes', slope_turn: 'Pentes', slope_speed: 'Pentes',
+      load_wobble: 'Charges',
+    };
+    const words = [...new Set(this.safety.items.map((i) => MAP[i.code] || (/inspection/.test(i.code) ? null : 'Circulation')).filter(Boolean))];
+    if (!words.length) return '';
+    this.remedy = words.map((w) => this.theorySlides.findIndex((sl) => sl.w === w)).filter((i) => i >= 0);
+    return `<div class="remedy"><b>À revoir avant de recommencer :</b> ${this.remedy.map((i) => `<button data-act="remedy" data-slide="${i}">↺ ${esc(this.theorySlides[i].w)}</button>`).join('')}</div>`;
   }
 
   // ------------------------------------------------------------- Démos
@@ -1726,6 +1743,10 @@ class App {
         case 'quiz-demos': this.startQuiz('demos', b.dataset.from || null); break;
         case 'show-rules': this.showScreen('#rules-modal'); this.speakPage('Avant de conduire, voici ce qui est évalué. Les fautes graves font échouer le parcours ; les autres retirent des points.'); break;
         case 'close-rules': this.showScreen('#menu'); break;
+        case 'remedy':
+          this.mode = 'menu'; this.showScreen('#menu'); this.selectTab('theory');
+          this.theoryUser = true; this.showTheorySlide(+b.dataset.slide);
+          break;
         case 'quiz-review': this.startQuiz('review', b.dataset.from || null); break;
         case 'xp-back': this.explorer.exit(); break;
         case 'map-mode': this.setMapMode(b.dataset.mode); break;

@@ -856,3 +856,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 /* menu de gauche : 7 entrées + logo tiennent même dans une fenêtre basse */
 @media (max-height: 800px) { .tabs button { padding: 7px 10px; } .brand { margin-bottom: 4px; } .nav-foot .logo-css { max-width: 140px; } }
 @media (max-height: 660px) { .tabs button { padding: 5px 10px; font-size: .98em; } .brand-title { display: none; } }
+
+.remedy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; padding: 10px 12px; border: 1px solid var(--info-line); background: var(--info-bg); border-radius: 10px; }
+.remedy button { padding: 6px 12px; }
