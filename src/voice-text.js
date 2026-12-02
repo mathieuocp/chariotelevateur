@@ -13,6 +13,8 @@ export function forVoice(t) {
   return t
     // références de loi entre parenthèses : affichées à l'écran, pas dites par la voix
     .replace(/\s*\((?:RSST|CSA|art\.|article)[^)]*\)/gi, '')
+    // « plus » de comparaison (plus votre charge…, plus le chariot…, plus haut) se dit « plu » : la voix disait « pluss »
+    .replace(/\b([Pp])lus (?=(?:votre|vos|le|la|les|l'|on|vous|il|elle|ils|elles|haut|bas|lourd|lourde|vite|loin|longue|long|grande|grand|forte|fort|stable|instable)\b)/g, '$1lu ')
     .replace(/(\d)\s*km\/h/g, '$1 kilomètres-heure')
     .replace(/(\d)\s*m\/s²/g, '$1 mètres par seconde carrée')
     .replace(/(\d)\s*(kg|cm|mm|m)(?![\wÀ-ÿ])/g, (x, d, u) => `${d} ${{ kg: 'kilos', cm: 'centimètres', mm: 'millimètres', m: 'mètres' }[u]}`)
