@@ -2138,11 +2138,11 @@ class App {
     $$('.quiz-invite').forEach((e) => e.parentNode.removeChild(e));
   }
 
-  // Conduite : « Ce qui est évalué » (critères connus avant de pratiquer) : fautes graves, puis fautes à points
+  // Conduite : « Ce qui sera évalué durant la conduite » (critères connus avant de pratiquer) : fautes graves, puis fautes à points
   buildRulesModal() {
     const all = Object.values(RULES);
     const crit = all.filter((r) => r.critical), pts = all.filter((r) => !r.critical).sort((a, b) => b.pts - a.pts);
-    $('#rules-body').innerHTML = `<h2>Ce qui est évalué pendant les parcours</h2>
+    $('#rules-body').innerHTML = `<h2>Ce qui sera évalué durant la conduite</h2>
       <p class="lead">Chaque parcours est noté sur 100. Le simulateur surveille les règles de sécurité : une faute retire des points ; une <b class="bad">faute grave</b> fait échouer le parcours, comme lors d'une vraie évaluation. Seuil de réussite : ${this.settings.pass} / 100.</p>
       <div class="rules-cols">
         <div><h3 class="bad">✖ Fautes graves : échec</h3><ul class="rules-list">${crit.map((r) => `<li><b>${esc(r.label)}</b></li>`).join('')}</ul></div>
@@ -2214,7 +2214,7 @@ class App {
   buildExerciseCards() {
     const rulesCard = `<button class="card vcard" data-act="show-rules">
       <span class="vcard-pic vcard-ico"><svg class="sec-ico big" viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="vcard-play">▶</i></span>
-      <h3>Ce qui est évalué</h3><span class="meta"><span class="tag">à voir avant de conduire</span></span></button>`;
+      <h3>Ce qui sera évalué durant la conduite</h3><span class="meta"><span class="tag">à voir avant de conduire</span></span></button>`;
     $('#ex-list').innerHTML = rulesCard + EXERCISES.map((ex, i) => `<button class="card vcard" data-ex="${i}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i></span>
       <h3>${esc(ex.title)}</h3>
