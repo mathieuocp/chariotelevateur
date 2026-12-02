@@ -5,7 +5,7 @@ import { SPEC } from './forklift.js';
 import { clamp, lerp } from './geom.js';
 
 // ---------------------------------------------------------------------------
-// Mode « Découvrir le chariot » : visite guidée 3D pièce par pièce.
+// Mode « Découvrir le chariot » : présentation 3D pièce par pièce.
 // ---------------------------------------------------------------------------
 
 const $ = (s) => document.querySelector(s);
