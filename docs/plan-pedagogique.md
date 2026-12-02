@@ -61,3 +61,19 @@ Analyse de la formation (version 1.34.0) et plan d'action. Cadre de référence 
 | 5. Pièces essentielles ★ | Fait | 1.37.0 |
 | 6. Étape 6 — Synthèse | Fait | 1.38.0 |
 | 7. Accueil, visite guidée, guide de l'animateur sur 6 étapes | Fait | 1.38.0 |
+
+## 7. Deuxième passe
+
+| Point | État | Version |
+|---|---|---|
+| Rétroaction → remédiation : le bilan d'un parcours renvoie aux diapositives Sécurité liées aux fautes | Fait | 1.39.0 |
+| Explications des fautes en langage simple (plus de formules) | Fait | 1.39.0 |
+| Nom de la formation dans la description de la page et le chargement | Fait | 1.39.0 |
+
+## 8. Pistes pour la suite
+
+- **Prédiction avant chaque film** (Merrill, activation) : la voix demande « que va-t-il se passer ? », pause de quelques secondes, puis le film.
+- **Mise en situation d'ouverture** : un court film (le renversement) dès l'accueil, pour capter l'attention avant les règles (Gagné 1).
+- **Images de parcours plus parlantes** pour les cartes de Conduite qui se ressemblent (manutention au sol, gerbage).
+- **Quiz du chariot** : version « montrer la pièce » utilisable au tableau interactif (toucher la pièce nommée).
+- **Validation du contenu** par l'instructeur, avec le RSST, la norme CSA B335 et la politique de l'établissement.
