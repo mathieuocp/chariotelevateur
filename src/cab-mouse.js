@@ -13,6 +13,7 @@ const PARTS = {
   'frein-park': { tip: 'Frein de stationnement : cliquer pour serrer / desserrer', tap: 'park' },
   klaxon: { tip: 'Klaxon : maintenir le clic', hold: 'horn' },
   'levier-levee': { tip: 'Levier de levée : glisser vers soi = lever, vers l\'avant = descendre (ou molette)', axis: 'lift' },
+  'levier-aux': { tip: 'Levier auxiliaire : sert aux accessoires (non utilisé sur ce chariot)' },
   'levier-incl': { tip: 'Levier d\'inclinaison : glisser vers soi = mât vers l\'arrière, vers l\'avant = mât vers l\'avant (ou molette)', axis: 'tilt' },
 };
 
@@ -42,7 +43,9 @@ export class CabMouse {
       if (!h.object.visible) continue;
       const id = h.object.userData.part;
       if (id && PARTS[id]) return id;
-      if (h.distance > 0.2) return null; // une autre pièce cache celle de derrière
+      // le cariste (mains sur les leviers) et les objets sans nom ne bloquent pas le clic ;
+      // une autre pièce du chariot, elle, cache ce qui est derrière
+      if (id && h.distance > 0.2) return null;
     }
     return null;
   }
