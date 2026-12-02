@@ -86,6 +86,7 @@ class App {
     if (homeImg && !homeImg.complete) homeImg.addEventListener("load", () => this.fitHome());
     this.initDrawers();
     document.addEventListener('fullscreenchange', () => { this.syncFullscreenBtn(); this.fitHome(); });
+    this.syncFullscreenBtn();
     window.addEventListener('resize', () => { if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); });
     this.buildMenu();
     this.clock = new THREE.Clock();
@@ -1942,7 +1943,10 @@ class App {
   // libellé du bouton selon l'état du plein écran
   syncFullscreenBtn() {
     const on = !!document.fullscreenElement;
-    $$('.fs-btn').forEach((b) => { b.textContent = on ? '⛶ Quitter le plein écran' : '⛶ Plein écran'; });
+    // icône seule : coins vers l'extérieur = passer en plein écran ; coins vers l'intérieur = quitter
+    const ENTER = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+    const EXIT = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
+    $$('.fs-btn').forEach((b) => { b.innerHTML = on ? EXIT : ENTER; b.title = on ? 'Quitter le plein écran' : 'Plein écran (F11)'; b.setAttribute('aria-label', b.title); });
   }
 
   toggleFullscreen() {

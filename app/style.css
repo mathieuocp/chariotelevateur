@@ -1124,3 +1124,14 @@ body.theme-cahier .th-svg text[fill="#00e5ff"], body.theme-cahier .th-svg text[f
 body.theme-cahier .th-svg text[fill="#2ecc71"] { fill: #1c7c45; }
 body.theme-cahier .th-svg [stroke="#00e5ff"] { stroke: #0b8aa0; }
 body.theme-cahier .th-svg marker path[fill="#00e5ff"] { fill: #0b8aa0; }
+
+/* coin supérieur droit : narration et plein écran sur une ligne, mode en dessous ; version sous le titre du menu */
+.top-tools { flex-direction: column; align-items: flex-end; gap: 6px; }
+.top-tools .top-row { display: flex; gap: 6px; align-items: stretch; }
+.top-tools .fs-btn { display: grid; place-items: center; padding: 6px 9px; }
+.top-tools .mode-badge { font-size: 11px; padding: 2px 8px; }
+.brand-ver { display: block; margin-top: 2px; font-size: 10px; font-weight: 500; letter-spacing: .04em; opacity: .75; text-transform: none; }
+/* contenu centré verticalement quand il reste de la place (plein écran, grand téléviseur) ;
+   s'il dépasse, les marges automatiques tombent à zéro et la page défile normalement */
+.menu-main { display: flex; flex-direction: column; }
+.menu-main > .tab.active { margin-top: auto; margin-bottom: auto; width: 100%; }

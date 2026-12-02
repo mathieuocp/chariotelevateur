@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.49.3">
+<link rel="stylesheet" href="app/style.css?v=1.49.4">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -187,7 +187,7 @@
 <aside id="side-nav" class="menu-nav">
   <div class="brand">
     <img class="logo-pavillon on-dark" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle"><img class="logo-pavillon on-light" src="assets/logo-pavillon-avenir-fonce.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle">
-    <div class="brand-title">Formation<br>Chariot élévateur</div>
+    <div class="brand-title">Formation<br>Chariot élévateur <small class="app-version brand-ver" title="Version"></small></div>
   </div>
   <nav class="tabs">
     <button data-tab="home" class="active"><span class="ico"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></span>Accueil</button>
@@ -214,7 +214,7 @@
 <div id="menu" class="screen">
   <div class="menu-shell">
     <!-- coin supérieur droit : version et plein écran -->
-    <div class="top-tools"><span id="mode-badge" class="mode-badge">Mode enseignant</span><button class="voice-btn" data-act="voice" id="voice-btn" title="Narration : la voix présente chaque page">🔊 Narration</button><span class="app-version top-ver" title="Version"></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)">⛶ Plein écran</button></div>
+    <div class="top-tools"><div class="top-row"><button class="voice-btn" data-act="voice" id="voice-btn" title="Narration des diapositives et des pages">🔊 Narration</button><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button></div><span id="mode-badge" class="mode-badge">Mode enseignant</span></div>
     <main class="menu-main">
     <div class="pad-hint">🎮 Manette détectée : croix ou stick = se déplacer · <b>A</b> = valider · <b>B</b> = retour · <b>LB</b> / <b>RB</b> = changer de section</div>
     <section id="tab-home" class="tab active">
@@ -442,6 +442,6 @@
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/simulateur.js?v=1.49.3"></script>
+<script src="app/simulateur.js?v=1.49.4"></script>
 </body>
 </html>
