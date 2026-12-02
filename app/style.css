@@ -1641,3 +1641,6 @@ body.narr-explore #narr-ctl { bottom: 70px; left: calc(var(--nav-w) * var(--ui-s
 }
 @media (max-width: 800px) and (orientation: portrait) { #xp-right { height: 50vh; } }
 @media (max-height: 500px) and (orientation: landscape) { body.in-play #hud #hud-tr { width: 190px; } body.in-play #hud #hud-tr .icon-btn { padding: 4px 8px; } }
+/* téléphone : numéro de version au bout de la barre du haut (la zone du logo est masquée) */
+.nav-ver { display: none; }
+@media (max-width: 800px) { .menu-nav .nav-ver { display: block; margin-left: auto; font-size: 12px; color: #9aa7b4; white-space: nowrap; } }
