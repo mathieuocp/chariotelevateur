@@ -73,7 +73,7 @@ export class PadNav {
   }
 
   defaultFocus(root, list) {
-    if (root.id === 'inspection') { const f = root.querySelector('.insp-row button'); if (f && !root.querySelector('#insp-result:not(.hidden)')) return f; }
+    if (root.id === 'inspection') { const f = root.querySelector('.ic .choice button, .insp-row button'); if (f && !root.querySelector('#insp-result:not(.hidden)')) return f; }
     return list.find((el) => el.classList.contains('primary')) || list[0];
   }
 
