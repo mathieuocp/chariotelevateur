@@ -46,7 +46,7 @@ const CAMS = [
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, invertY: false, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, student: false }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, invertY: false, stillIllus: false, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, student: false }, store.get('settings', {}));
     this.mode = 'menu';
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = CAB_PITCH;
@@ -1800,6 +1800,7 @@ class App {
     $('#brief-back').addEventListener('click', () => { this.mode = 'menu'; this.showScreen('#menu'); });
     $('#opt-inspection').addEventListener('change', (e) => { this.settings.inspection = e.target.checked; this.saveSettings(); });
     $('#opt-invert-y').addEventListener('change', (e) => { this.settings.invertY = e.target.checked; this.saveSettings(); });
+    $('#opt-still').addEventListener('change', (e) => { this.settings.stillIllus = e.target.checked; document.body.classList.toggle('still-illus', e.target.checked); this.saveSettings(); });
     $('#opt-narration').addEventListener('change', (e) => this.setNarration(e.target.checked));
     $('#opt-narr-slides').addEventListener('change', (e) => this.setNarrSlides(e.target.checked));
     $$('input[name="opt-mode"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) this.setStudent(r.value === 'student'); }));
@@ -1821,6 +1822,8 @@ class App {
     this.syncMapMode();
     $('#opt-inspection').checked = this.settings.inspection;
     $('#opt-invert-y').checked = !!this.settings.invertY;
+    $('#opt-still').checked = !!this.settings.stillIllus;
+    document.body.classList.toggle('still-illus', !!this.settings.stillIllus);
     $('#opt-sound').checked = this.settings.sound;
     $('#opt-touch').checked = this.settings.touch;
     $('#opt-quality').value = this.settings.quality;

@@ -362,7 +362,9 @@ h3 { margin: 6px 0; }
 @keyframes ic-pulse { 50% { opacity: .25; } }
 .ic-svg .ic-sink { animation: ic-sink 3s ease-in infinite; }
 @keyframes ic-sink { from { transform: translateY(0); } to { transform: translateY(14px); } }
-@media (prefers-reduced-motion: reduce) { .ic-in { transition: none; } .ic-svg * { animation: none !important; } }
+/* les animations des illustrations font partie de l'explication : elles jouent même si l'ordinateur demande
+   de réduire les animations ; on peut les figer dans les réglages (option « Figer les animations ») */
+body.still-illus .ic-in { transition: none; } body.still-illus .ic-svg * { animation: none !important; }
 #insp-result { margin-top: 12px; padding: 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); }
 
 .quiz-q { font-size: 18px; font-weight: 700; margin: 8px 0 14px; }
@@ -530,7 +532,7 @@ body.with-nav #hud { left: calc(var(--nav-w) * var(--ui-scale)); }
 .th-svg .th-horn { animation: th-blink 1s ease-in-out infinite; }
 .th-svg .th-road { animation: th-road 1.2s linear infinite; }
 @keyframes th-road { to { stroke-dashoffset: 24; } }
-@media (prefers-reduced-motion: reduce) { .th-svg * { animation: none !important; } }
+body.still-illus .th-svg * { animation: none !important; }
 
 /* Schéma « Équilibre » du tableau de bord */#cg-view { display: block; width: 100%; height: auto; aspect-ratio: 480 / 176; margin-top: 6px; border-radius: 6px; background: #1a2029; border: 1px solid var(--line); }
 
@@ -1362,7 +1364,7 @@ body.theme-cahier .flip-hint .flip-ico { color: #16191c; }
 @keyframes flip-spin { 0%, 55% { transform: rotate(0); } 75%, 100% { transform: rotate(360deg); } }
 @keyframes flip-tease { 0%, 80%, 100% { transform: rotateY(0); } 88% { transform: rotateY(-18deg); } }
 .ic.flipped .ic-in { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { .ic-grid.hint .ic-in, .ic-grid.hint .ic-turn .flip-ico { animation: none; } }
+body.still-illus .ic-grid.hint .ic-in, body.still-illus .ic-grid.hint .ic-turn .flip-ico { animation: none; }
 
 /* ---------------- HUD : panneaux repliables, même bouton au même endroit partout ---------------- */
 #hud .panel { border-radius: 18px; }
