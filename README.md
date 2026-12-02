@@ -17,11 +17,11 @@ Elle se présente en classe sur un téléviseur interactif, avec narration vocal
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.45.1**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.45.2**. Elle s'affiche en bas de la barre de navigation du menu, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Animer la formation (guide de l'animateur)
 
-La formation suit **6 étapes**, toujours dans le même ordre. Chaque page annonce son **objectif**, la voix la présente, et le bouton **Étape suivante** mène à la suite.
+La formation suit **6 étapes**, toujours dans le même ordre. Chaque page annonce son **objectif** et la voix la présente ; on passe d'une étape à l'autre par le **menu de gauche** (numéros 1 à 6, cochés une fois vus).
 
 | Étape | Objectif | Durée suggérée | Comment l'animer |
 |---|---|---|---|
@@ -195,6 +195,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.45.2** : navigation simplifiée : boutons « Étape suivante » retirés (en-têtes, Le chariot, fin de quiz) ; on change d'étape par le menu de gauche seulement ; la fin d'un quiz ramène à son étape.
 - **1.45.1** : icônes des 6 étapes redessinées en traits fins, d'une seule couleur, style manuel technique (casque, chariot avec repère, pellicule, planchette, chariot en mouvement, mortier).
 - **1.45.0** : mise en page « manuel technique » pour les 16–19 ans : fond neutre, texte presque noir, couleur réservée aux repères, coins peu arrondis, police IBM Plex Sans, en-têtes numérotés « 01 » avec filet au lieu des bandeaux colorés, boutons principaux sombres, encadrés à filet gauche, icônes du menu en traits.
 - **1.44.0** : nouvelle mise en page « cahier », inspirée des fiches pédagogiques du CSS : fond clair et aéré, cartes blanches arrondies à bordure fine, bandeau d'étape coloré (orange ou sarcelle en alternance) avec pastille, surtitre « Étape n sur 6 », encadrés nommés (danger, à revoir, « Suis-je prêt ? » en pointillé vert), schémas sur fond clair, police Poppins ; contrastes vérifiés (WCAG AA).

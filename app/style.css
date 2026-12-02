@@ -997,3 +997,6 @@ body.theme-cahier .path .sec-ico { filter: none; opacity: 1; color: var(--text);
 body.theme-cahier .path li.visited .sec-ico { color: var(--teal); }
 body.theme-cahier .vcard-ico { background: var(--surface); }
 body.theme-cahier .vcard-ico .sec-ico.big { color: var(--text-2); width: 30%; }
+
+.xp-acts { grid-template-columns: 1fr; }
+body.theme-cahier .sec-actions { min-width: 0; }

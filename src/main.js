@@ -19,7 +19,7 @@ import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator } from './narrator.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
-import { STEPS, WELCOME_VOICE, stepOf, nextStep, slideVoice, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
+import { STEPS, WELCOME_VOICE, stepOf, slideVoice, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
 // la clé et les leviers (cliquables à la souris)
@@ -1129,16 +1129,16 @@ class App {
     if (Q.i >= Q.qs.length) {
       const pct = Math.round((Q.good / Q.qs.length) * 100);
       const ok = pct >= 80;
-      const from = this.quizFrom, nx = from ? nextStep(from) : null;
+      const from = this.quizFrom;
       // rétroaction liée à l'objectif de l'étape (seuil : 80 %)
       body.innerHTML = `<h2>Résultat de la classe</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
-        <p>${ok ? 'Bravo ! Vous pouvez passer à la suite.' : 'Revoyez les points manqués ensemble, puis refaites le quiz.'}</p>
-        <div class="modal-actions"><button id="qz-again">Recommencer</button>${from ? `<button id="qz-back">Revoir l'étape</button>` : ''}<button id="qz-close" class="primary">${nx ? `Étape suivante : ${nx.n}. ${nx.title} ▶` : 'Terminer'}</button></div>`;
+        <p>${ok ? 'Objectif atteint : passez à l\'étape suivante dans le menu de gauche.' : 'Revoyez les points manqués ensemble, puis refaites le quiz.'}</p>
+        <div class="modal-actions"><button id="qz-again">Recommencer</button>${from ? `<button id="qz-back">Revoir l'étape</button>` : ''}<button id="qz-close" class="primary">Terminer</button></div>`;
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, from);
       const back = (tab) => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(tab); };
       if (from) $('#qz-back').onclick = () => back(from);
-      $('#qz-close').onclick = () => back(nx ? nx.tab : (from || 'quiz'));
+      $('#qz-close').onclick = () => back(from || 'quiz');
       return;
     }
     const q = Q.qs[Q.i];
@@ -1527,20 +1527,16 @@ class App {
     for (const st of STEPS) {
       const head = document.querySelector(`#tab-${st.tab} .sec-head`);
       if (!head) continue;
-      const nx = nextStep(st.tab);
       const extra = st.tab === 'theory' ? ' <button class="sec-reset" id="sec-reset" title="Décocher toutes les vignettes">↺ tout décocher</button>' : '';
       const quiz = st.quiz ? `<button class="step-quiz" data-act="${st.quiz}" data-from="${st.tab}">✔ Quiz de l'étape</button>` : '';
       head.classList.toggle('teal', st.n % 2 === 0);
       head.innerHTML = `${ico(st.icon)}<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span><div><span class="kicker">Étape ${st.n} sur ${STEPS.length}</span><h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}${extra}</p></div>`
-        + `<div class="sec-actions">${quiz}${nx ? `<button class="primary next-step" data-goto="${nx.tab}">Étape suivante : ${nx.n}. ${nx.title} ▶</button>` : '<button class="next-step" data-goto="home">Retour à l\'accueil</button>'}</div>`;
-      head.querySelector('.next-step').addEventListener('click', (e) => this.selectTab(e.currentTarget.dataset.goto));
+        + (quiz ? `<div class="sec-actions">${quiz}</div>` : '');
       const rs = head.querySelector('#sec-reset');
       if (rs) rs.addEventListener('click', () => this.resetTheory());
     }
     const xpIntro = document.querySelector('#xp-list .xp-intro');
-    if (xpIntro) xpIntro.innerHTML = `${stepOf('discover').lead} <span class="star">★</span> = pièce essentielle.<span class="xp-acts"><button class="step-quiz" data-act="xq-start">✔ Quiz de l'étape</button><button class="primary xp-next" data-goto-xp="demo">Étape suivante ▶</button></span>`;
-    const xn = document.querySelector('[data-goto-xp]');
-    if (xn) xn.addEventListener('click', () => this.selectTab('demo'));
+    if (xpIntro) xpIntro.innerHTML = `${stepOf('discover').lead} <span class="star">★</span> = pièce essentielle.<span class="xp-acts"><button class="step-quiz" data-act="xq-start">✔ Quiz de l'étape</button></span>`;
     this.buildSynth();
     this.syncSteps();
     this.syncVoiceBtn();
