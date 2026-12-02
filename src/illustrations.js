@@ -153,7 +153,7 @@ export const THEORY_ILLUS = {
       <rect x="160" y="90" width="28" height="22" fill="#c49a63" stroke="#7a5630"/><rect x="186" y="90" width="26" height="22" fill="#c49a63" stroke="#7a5630"/>
       <rect x="168" y="68" width="30" height="22" fill="#c49a63" stroke="#7a5630"/>
     </g>
-    <text x="140" y="56" fill="${RD}" font-size="8" font-weight="700">non filmée : à refaire</text>`, 'Charge longue qui frappe les montants d\'une porte, et charge instable qui oscille'),
+    <text x="140" y="56" fill="${RD}" font-size="8" font-weight="700">pas emballée : à refaire</text>`, 'Charge longue qui frappe les montants d\'une porte, et charge instable qui oscille'),
 
   'Propane et batteries': svg(`
     <g transform="translate(34 30)">

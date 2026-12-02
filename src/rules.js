@@ -44,7 +44,7 @@ export const RULES = {
   walkway: { label: 'Circulation dans l\'allée piétonne', pts: 5, cd: 10,
     why: 'Les allées piétonnes ne se traversent qu\'aux endroits prévus, perpendiculairement et lentement.' },
   load_wobble: { label: 'Charge instable : manœuvre trop brusque', pts: 4, cd: 4,
-    why: 'Une charge haute, non filmée ou mal arrimée tolère peu d\'accélération. Virer lentement, accélérer et freiner progressivement, fourches basses et mât incliné vers l\'arrière.' },
+    why: 'Une charge haute, pas emballée dans une pellicule plastique ou mal attachée tolère peu d\'accélération. Virer lentement, accélérer et freiner progressivement, fourches basses et mât incliné vers l\'arrière.' },
   dock_fall: { label: 'Chute du chariot au quai', pts: 100, critical: true,
     why: 'Faute critique. Le chariot est tombé dans l\'espace entre le quai et la remorque, ou du bord du quai. Avant d\'entrer : remorque immobilisée (retenue ou cales, voyant vert) et niveleur déployé ; ne jamais circuler près du bord sans remorque.' },
   dock_unsecured: { label: 'Entrée dans une remorque non immobilisée', pts: 20, once: true,

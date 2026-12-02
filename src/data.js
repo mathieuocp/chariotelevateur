@@ -177,10 +177,10 @@ export const THEORY = [
     d: 'Une charge longue peut frapper une personne ou un obstacle dans les virages. Une charge instable peut tomber sur quelqu\'un.',
     p: [
       'Avec une charge longue, surveillez ses deux bouts dans les virages et passez bien au centre des portes. Faites-vous guider au besoin.',
-      'Si une charge est instable (mal empilée, non filmée), refaites-la ou attachez-la avant de la déplacer.',
+      'Si une charge est instable (mal empilée, pas emballée dans une pellicule plastique), refaites-la ou attachez-la avant de la déplacer.',
       'Utilisez seulement un accessoire approuvé par le fabricant : avec un accessoire, la capacité du chariot diminue toujours.',
     ],
-    img: 'À gauche, les bouts de la poutre balaient large : il faut passer au centre de la porte. À droite, la pile non filmée oscille et risque de tomber.' },
+    img: 'À gauche, les bouts de la poutre balaient large : il faut passer au centre de la porte. À droite, la pile de boîtes n\'est pas emballée dans une pellicule plastique : elle oscille et risque de tomber.' },
   { t: 'Propane et batteries', w: 'Énergie',
     d: 'Le propane peut prendre feu, et une batterie en recharge dégage de l\'hydrogène, un gaz explosif.',
     p: [
