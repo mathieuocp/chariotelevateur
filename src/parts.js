@@ -63,7 +63,7 @@ export const PARTS = [
   // ------------------------------------------------------------------ Poste de conduite
   { id: 'protege', key: true, cat: 'Poste de conduite', name: 'Protège-conducteur (toit)', view: [45, 35, 4.5],
     desc: 'Le toit en grille et ses 4 montants au-dessus du cariste. Il le protège des objets qui pourraient tomber d\'en haut (boîtes, palettes).',
-    safety: 'Le protège-conducteur ne vous protège que si votre ceinture est attachée : en cas de renversement, il peut sinon vous écraser. C\'est pourquoi la ceinture est obligatoire.' },
+    safety: 'Le protège-conducteur vous protège seulement si votre ceinture est attachée. Si vous ne l\'êtes pas et que le chariot se renverse, vous risquez d\'être éjecté de la cabine, puis écrasé par le protège-conducteur ou par le chariot lui-même. Attachez toujours votre ceinture, même pour un court trajet : en cas de renversement, restez dans la cabine, tenez fermement le volant et penchez-vous du côté opposé à la chute.' },
   { id: 'marchepied', cat: 'Poste de conduite', name: 'Marchepied et poignée', view: [128, 40, 2.3],
     desc: 'La marche sur le côté gauche et la poignée sur le montant avant servent à monter et descendre du chariot.',
     safety: 'Pour monter et descendre, gardez toujours trois points d\'appui (deux mains et un pied, ou deux pieds et une main), faites face au chariot et ne sautez jamais.' },
