@@ -1524,3 +1524,26 @@ body.narr-explore #narr-ctl { bottom: 70px; left: calc(var(--nav-w) * var(--ui-s
 /* Fin de démonstration : numéro et démonstration suivante */
 #demo-end .de-num { margin: 0 0 2px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 #demo-end .de-next { margin: 4px 0 10px; font-size: 14px; color: var(--text-2); }
+
+/* Bouton plein écran : les coins s'écartent au survol (se resserrent une fois en plein écran), petite
+   impulsion à chaque changement, et un rappel discret toutes les 5 s tant qu'on n'est pas en plein écran */
+.fs-btn .fs-ico path { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.fs-btn:hover .fs-ico .c0 { transform: translate(-1.5px, -1.5px); }
+.fs-btn:hover .fs-ico .c1 { transform: translate(1.5px, -1.5px); }
+.fs-btn:hover .fs-ico .c2 { transform: translate(1.5px, 1.5px); }
+.fs-btn:hover .fs-ico .c3 { transform: translate(-1.5px, 1.5px); }
+.fs-btn.is-full:hover .fs-ico .c0 { transform: translate(1.5px, 1.5px); }
+.fs-btn.is-full:hover .fs-ico .c1 { transform: translate(-1.5px, 1.5px); }
+.fs-btn.is-full:hover .fs-ico .c2 { transform: translate(-1.5px, -1.5px); }
+.fs-btn.is-full:hover .fs-ico .c3 { transform: translate(1.5px, -1.5px); }
+.fs-btn:not(.is-full):not(:hover) .fs-ico .c0 { animation: fs-c0 5s ease-in-out infinite; }
+.fs-btn:not(.is-full):not(:hover) .fs-ico .c1 { animation: fs-c1 5s ease-in-out infinite; }
+.fs-btn:not(.is-full):not(:hover) .fs-ico .c2 { animation: fs-c2 5s ease-in-out infinite; }
+.fs-btn:not(.is-full):not(:hover) .fs-ico .c3 { animation: fs-c3 5s ease-in-out infinite; }
+@keyframes fs-c0 { 0%, 84%, 100% { transform: none; } 90% { transform: translate(-1.5px, -1.5px); } }
+@keyframes fs-c1 { 0%, 84%, 100% { transform: none; } 90% { transform: translate(1.5px, -1.5px); } }
+@keyframes fs-c2 { 0%, 84%, 100% { transform: none; } 90% { transform: translate(1.5px, 1.5px); } }
+@keyframes fs-c3 { 0%, 84%, 100% { transform: none; } 90% { transform: translate(-1.5px, 1.5px); } }
+.fs-btn.fs-pop .fs-ico { animation: fs-pop .35s ease-out; }
+@keyframes fs-pop { 0% { transform: scale(.75); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .fs-btn .fs-ico, .fs-btn .fs-ico path { animation: none !important; transition: none; } }

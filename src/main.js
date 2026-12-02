@@ -2035,9 +2035,18 @@ class App {
   syncFullscreenBtn() {
     const on = !!document.fullscreenElement;
     // icône seule : coins vers l'extérieur = passer en plein écran ; coins vers l'intérieur = quitter
-    const ENTER = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
-    const EXIT = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>';
-    $$('.fs-btn').forEach((b) => { b.innerHTML = on ? EXIT : ENTER; b.title = on ? 'Quitter le plein écran' : 'Plein écran (F11)'; b.setAttribute('aria-label', b.title); });
+    // chaque coin est un tracé séparé : il peut s'animer vers l'extérieur (entrer) ou vers l'intérieur (quitter)
+    const svg = (paths) => `<svg class="fs-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">${paths.map((d, i) => `<path class="c${i}" d="${d}"/>`).join('')}</svg>`;
+    const ENTER = svg(['M4 9V4h5', 'M15 4h5v5', 'M20 15v5h-5', 'M9 20H4v-5']);
+    const EXIT = svg(['M9 4v5H4', 'M20 9h-5V4', 'M15 20v-5h5', 'M4 15h5v5']);
+    $$('.fs-btn').forEach((b) => {
+      b.innerHTML = on ? EXIT : ENTER;
+      b.classList.toggle('is-full', on);
+      b.title = on ? 'Quitter le plein écran' : 'Plein écran (F11)';
+      b.setAttribute('aria-label', b.title);
+      // petite impulsion au changement d'état (on relance l'animation)
+      b.classList.toggle('fs-pop', false); void b.offsetWidth; b.classList.toggle('fs-pop', true);
+    });
   }
 
   toggleFullscreen() {
