@@ -151,7 +151,8 @@ class App {
         this.orbit.yaw -= dx * 0.006;
         this.orbit.pitch = clamp(this.orbit.pitch + dy * 0.004, 0.15, 1.45);
       } else {
-        this.camYaw = clamp(this.camYaw - dx * 0.005, -2.6, 2.6);
+        // même sens que la vue 3D du chariot : on « attrape » la scène (glisser à gauche = regarder à droite)
+        this.camYaw = clamp(this.camYaw + dx * 0.005, -2.6, 2.6);
         this.camPitch = clamp(this.camPitch - dy * 0.004, -1.0, 0.8);
       }
     });

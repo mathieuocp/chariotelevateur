@@ -1377,17 +1377,19 @@ export class Forklift {
     if (!dt) return;
     const aF = clamp(-(this.accLong || 0), -8, 8);             // > 0 : inertie vers l'avant (freinage, départ en marche arrière)
     const mp = this.mp, M = mp ? mp.m : SPEC.emptyMass + PHYS.carriage.m, hc = mp ? mp.hc : PHYS.truck.h;
-    const Kc = 1.0e6, Jc = M * (0.36 + hc * hc), Cc = 2 * 0.35 * Math.sqrt(Kc * Jc);
+    // pas de suspension : pneus pleins très rigides, amortissement critique (aucune oscillation visible)
+    const Kc = 8.0e6, Jc = M * (0.36 + hc * hc), Cc = 2 * 1.0 * Math.sqrt(Kc * Jc);
     this.rockVel += (M * aF * hc - Kc * this.rock - Cc * this.rockVel) / Jc * dt;
-    this.rock = clamp(this.rock + this.rockVel * dt, -0.03, 0.03);
+    this.rock = clamp(this.rock + this.rockVel * dt, -0.006, 0.006);
     const li = this.carried;
     const mL = (li ? li.mass : 0) + PHYS.carriage.m;
     const hM = Math.max(0.3, this.forkY + (li ? (li.height > 0.25 ? 0.15 + (li.height - 0.15) * 0.5 : 0.075) : PHYS.carriage.dh));
-    const Km = 2.5e5, Jm = mL * hM * hM + 60, Cm = 2 * 0.12 * Math.sqrt(Km * Jm);
+    // flexion du mât : rigide et bien amortie (léger mouvement de la charge, sans rebond)
+    const Km = 1.2e6, Jm = mL * hM * hM + 60, Cm = 2 * 0.7 * Math.sqrt(Km * Jm);
     const acc = (mL * aF * hM - Km * this.sway - Cm * this.swayVel) / Jm;
     this.swayAcc = acc;
     this.swayVel += acc * dt;
-    this.sway = clamp(this.sway + this.swayVel * dt, -0.08, 0.08);
+    this.sway = clamp(this.sway + this.swayVel * dt, -0.025, 0.025);
   }
 
   // Basculement de la charge sur l'arête des pointes des fourches. Retourne l'angle (rad, nez vers le bas).
