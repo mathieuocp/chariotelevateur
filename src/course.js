@@ -1,4 +1,4 @@
-// Fil conducteur de la formation : les 5 étapes, leur objectif, et ce que dit la narration.
+// Fil conducteur de la formation : les 5 étapes de théorie, puis la pratique (conduite), leur objectif, et ce que dit la narration.
 // Principes suivis :
 //   - Gagné (9 événements d'apprentissage) : capter l'attention, annoncer l'objectif, rappeler les acquis,
 //     présenter, guider, faire pratiquer, rétroaction, évaluer, favoriser le transfert ;
@@ -21,15 +21,21 @@ export const STEPS = [
   { tab: 'quiz', n: 4, icon: 'quiz', title: 'Quiz', goal: 'Réviser l\'ensemble',
     lead: 'Objectif : réviser l\'ensemble avant de prendre les commandes. Seuil de réussite : 80 %.',
     voice: 'Étape 4 : le quiz. Avant de prendre les commandes, révisons l\'ensemble. Pour chaque question, réfléchissez d\'abord seul, discutez ensuite en groupe, puis regardez la réponse et son explication. L\'objectif est atteint à quatre-vingts pour cent.' },
-  { tab: 'ex', n: 5, icon: 'conduite', title: 'Conduite', goal: 'Appliquer les règles',
-    lead: 'Objectif : appliquer les règles aux commandes, de l\'inspection jusqu\'au stationnement.',
-    voice: 'Étape 5 : la conduite. C\'est le moment de mettre les règles en pratique. Chaque parcours commence par l\'inspection avant utilisation. Pendant la conduite, le simulateur surveille les règles de sécurité, et un bilan vous attend à la fin. Commencez par le premier parcours, puis progressez.' },
-  { tab: 'synth', n: 6, icon: 'synthese', title: 'Synthèse', goal: 'Se préparer au vrai chariot',
+  { tab: 'synth', n: 5, icon: 'synthese', title: 'Synthèse', goal: 'Se préparer au vrai chariot',
     lead: 'Objectif : retenir l\'essentiel et savoir ce qui vient ensuite, sur un vrai chariot.',
-    voice: 'Étape 6 : la synthèse. Voici les dix règles d\'or à retenir : vous les avez toutes vues pendant la formation. Ensuite, vérifiez si vous êtes prêt, et voyez la suite : la pratique sur un vrai chariot, avec votre instructeur.' },
+    voice: 'Étape 5 : la synthèse. Voici les dix règles d\'or à retenir : vous les avez toutes vues pendant la formation. Ensuite, vérifiez si vous êtes prêt, et voyez la suite : la pratique, d\'abord dans le simulateur, puis sur un vrai chariot avec votre instructeur.' },
+  { tab: 'ex', practice: true, icon: 'conduite', title: 'Conduite', goal: 'Appliquer les règles',
+    lead: 'Objectif : appliquer les règles aux commandes, de l\'inspection jusqu\'au stationnement.',
+    voice: 'Place à la pratique : la conduite. Après la théorie, c\'est le moment de mettre les règles en pratique. Chaque parcours commence par l\'inspection avant utilisation. Pendant la conduite, le simulateur surveille les règles de sécurité, et un bilan vous attend à la fin. Commencez par le premier parcours, puis progressez.' },
 ];
 
-export const WELCOME_VOICE = 'Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur. Le chariot est un outil précieux, mais il ne pardonne pas l\'imprudence. Ensemble, en six étapes, nous allons apprendre à le conduire de façon sécuritaire, pour vous et pour les personnes autour de vous. D\'abord la sécurité, puis le chariot et ses pièces, des accidents rejoués, un quiz, la conduite dans le simulateur, et une synthèse. Commençons par la première étape.';
+// nombre d'étapes de théorie (la conduite, à part, est la pratique)
+export const THEORY_STEPS = STEPS.filter((s) => !s.practice).length;
+
+// Proposé quand toutes les vignettes, pièces ou démonstrations d'une étape ont été vues
+export const QUIZ_INVITE = 'Vous êtes prêts pour un quiz pour réviser ce que vous venez d\'apprendre ?';
+
+export const WELCOME_VOICE = 'Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur. Le chariot est un outil précieux, mais il ne pardonne pas l\'imprudence. Ensemble, en cinq étapes, nous allons apprendre à le conduire de façon sécuritaire, pour vous et pour les personnes autour de vous. D\'abord la sécurité, puis le chariot et ses pièces, des accidents rejoués, un quiz et une synthèse. Ensuite, vous passerez à la pratique : la conduite dans le simulateur. Commençons par la première étape.';
 
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab) || null;
 export const nextStep = (tab) => { const i = STEPS.findIndex((s) => s.tab === tab); return i >= 0 && i < STEPS.length - 1 ? STEPS[i + 1] : null; };
@@ -43,7 +49,7 @@ export function slideVoice(sl) {
   return `${s.t}. ${s.d ? s.d + ' ' : ''}${s.img || ''}`;
 }
 
-// Étape 6 : les règles d'or (chacune illustrée par une image déjà vue pendant la formation),
+// Étape 5 : les règles d'or (chacune illustrée par une image déjà vue pendant la formation),
 // l'auto-évaluation « Suis-je prêt ? » et la suite de la formation, sur un vrai chariot.
 export const GOLDEN_RULES = [
   { r: 'Inspecter avant chaque quart', art: { insp: 'fourches' }, v: 'Règle 1 : inspecter le chariot avant chaque quart de travail. Un chariot défectueux est retiré du service.' },
@@ -67,6 +73,7 @@ export const READY = [
 ];
 
 export const NEXT_PATH = [
+  { t: 'Conduite au simulateur', d: 'Les parcours notés de la section Pratique.' },
   { t: 'Pratique supervisée', d: 'Sur un vrai chariot, avec l\'instructeur.' },
   { t: 'Évaluation', d: 'Théorie et pratique, par l\'instructeur.' },
   { t: 'Autorisation', d: 'L\'employeur autorise à conduire ses chariots.' },

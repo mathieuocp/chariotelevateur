@@ -65,6 +65,8 @@ export class Explorer {
     this.lineMat = new THREE.LineBasicMaterial({ color: HL_COLOR, depthTest: false, transparent: true, opacity: 0.9 });
     this.hl = null;
     this.hlVisible = false;
+    // pièces déjà consultées (cochées dans la liste, mémorisé sur ce poste)
+    this.seen = new Set((app.store && app.store.get('partsSeen', [])) || []);
     this.buildList();
     this.ray = new THREE.Raycaster();
     this.ray.params.Line.threshold = 0.01;
@@ -75,7 +77,7 @@ export class Explorer {
     for (const cat of PART_CATS) {
       html += `<div class="xp-cat">${esc(cat)}</div>`;
       // ★ : pièce essentielle (à connaître absolument ; le quiz des pièces porte sur elles)
-      PARTS.forEach((p, i) => { if (p.cat === cat) html += `<button class="xp-item${p.key ? ' key' : ''}" data-part="${i}">${p.key ? '<span class="star" title="Pièce essentielle">★</span> ' : ''}${esc(p.name)}</button>`; });
+      PARTS.forEach((p, i) => { if (p.cat === cat) html += `<button class="xp-item${p.key ? ' key' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}">${p.key ? '<span class="star" title="Pièce essentielle">★</span> ' : ''}${esc(p.name)}</button>`; });
     }
     $('#xp-list').innerHTML = html;
     $('#xp-list').addEventListener('click', (e) => {
@@ -126,6 +128,7 @@ export class Explorer {
 
   exit(tab = null) {
     const app = this.app;
+    app.closeQuizInvite();
     document.body.classList.remove('xp-quiz');
     this.quiz = null;
     $('#xp-label').style.display = '';
@@ -284,6 +287,7 @@ export class Explorer {
     // fiche de la pièce : sous son nom, dans la liste (à quoi elle sert + sécurité, même taille de texte)
     document.querySelectorAll('.xp-detail').forEach((d) => d.remove());
     document.querySelectorAll('.xp-item').forEach((b) => b.classList.toggle('active', +b.dataset.part === this.idx));
+    if (!this.quiz && !document.body.classList.contains('xp-quiz')) this.markSeen(p);
     const act = document.querySelector('.xp-item.active');
     if (act) {
       const d = document.createElement('div');
@@ -293,6 +297,22 @@ export class Explorer {
       act.after(d);
       requestAnimationFrame(() => { act.scrollIntoView({ block: 'nearest' }); d.scrollIntoView({ block: 'nearest' }); });
     }
+  }
+
+  // Pièce consultée : cochée dans la liste ; quand toutes les pièces ont été vues, le quiz est proposé
+  markSeen(p) {
+    if (this.seen.has(p.id)) return;
+    this.seen.add(p.id);
+    if (this.app.store) this.app.store.set('partsSeen', [...this.seen]);
+    const b = document.querySelector(`.xp-item[data-part="${PARTS.indexOf(p)}"]`);
+    if (b) b.classList.add('seen');
+    if (this.seen.size >= PARTS.length) setTimeout(() => { if (this.app.mode === 'explore' && !this.quiz) this.app.inviteQuiz(document.querySelector('#explore'), 'xq-start', 'discover'); }, 1200);
+  }
+
+  resetSeen() {
+    this.seen.clear();
+    if (this.app.store) this.app.store.set('partsSeen', []);
+    document.querySelectorAll('.xp-item.seen').forEach((b) => b.classList.remove('seen'));
   }
 
   // Narration de la pièce choisie (nom, rôle, règle de sécurité), si la narration est active

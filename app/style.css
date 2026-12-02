@@ -1140,3 +1140,41 @@ body.theme-cahier .th-svg marker path[fill="#00e5ff"] { fill: #0b8aa0; }
    s'il dépasse, les marges automatiques tombent à zéro et la page défile normalement */
 .menu-main { display: flex; flex-direction: column; }
 .menu-main > .tab.active { margin-top: auto; margin-bottom: auto; width: 100%; }
+
+/* ---------------- Menu : la conduite (pratique) à part, sous les étapes de théorie ---------------- */
+.tabs .nav-sep { margin: 10px 10px 2px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.14); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8d97a2; }
+@media (max-width: 800px) { .tabs .nav-sep { display: none; } }
+.path li.practice { margin-left: 14px; }
+.path li.practice::before { content: ''; left: -24px; top: 8%; bottom: 8%; transform: none; border-left: 2px dashed var(--line); }
+.path li.practice button { border-style: dashed; }
+.path .p-tag { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: -4px; }
+
+/* ---------------- Coin supérieur droit : narration (cariste qui parle) et engrenage des outils ---------------- */
+.top-tools .voice-btn { display: grid; place-items: center; padding: 3px 7px; line-height: 0; color: #0b8aa0; }
+.top-tools .voice-btn .talk-ico { width: 42px; height: 38px; display: block; }
+.top-tools .voice-btn.off { opacity: 1; text-decoration: none; color: var(--muted); }
+.top-tools .voice-btn.off .talk-mouth { transform-box: fill-box; transform-origin: center; transform: scaleY(.35); }
+.top-tools .voice-btn:not(.off) .talk-mouth { transform-box: fill-box; transform-origin: center; animation: talk-mouth .5s ease-in-out infinite alternate; }
+/* narration coupée : les ondes s'allument de temps en temps, comme un rappel amical */
+.top-tools .voice-btn.off .talk-w1, .top-tools .voice-btn.off .talk-w2 { opacity: .2; animation: talk-hint 6s ease-in-out infinite; }
+.top-tools .voice-btn.off .talk-w2 { animation-delay: .15s; }
+@keyframes talk-mouth { from { transform: scaleY(.5); } to { transform: scaleY(1.1); } }
+@keyframes talk-hint { 0%, 70%, 100% { opacity: .2; } 78%, 90% { opacity: 1; color: #0b8aa0; } }
+.top-tools .gear-btn { display: grid; place-items: center; padding: 2px 6px; font-size: 16px; line-height: 1; background: var(--surface-2); color: var(--muted); }
+.top-tools .gear-btn:hover { color: var(--text); }
+body.theme-cahier .top-tools .gear-btn { background: #fff; }
+@media (prefers-reduced-motion: reduce) { .top-tools .voice-btn * { animation: none !important; } }
+
+/* ---------------- Fin d'étape : invitation au quiz, par-dessus l'image ---------------- */
+.sec-slide .th-fig, #demo-end .modal { position: relative; }
+.quiz-invite { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: 16px; background: rgba(12, 16, 22, .62); border-radius: inherit; animation: qi-in .35s ease-out; }
+#explore > .quiz-invite { position: fixed; left: var(--nav-w, 0px); right: calc(392px * var(--ui-scale, 1)); border-radius: 0; background: rgba(12, 16, 22, .45); }
+@media (max-width: 800px) { #explore > .quiz-invite { right: 0; } }
+.quiz-invite .qi-card { max-width: 460px; padding: 22px 24px; background: var(--card-bg, #fff); color: var(--text); border: 2px solid var(--accent); border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.35); text-align: center; }
+.quiz-invite .qi-t { margin: 0 0 6px; font-weight: 700; color: var(--good); }
+.quiz-invite .qi-q { margin: 0 0 16px; font-size: 1.25em; font-weight: 700; line-height: 1.3; }
+.quiz-invite .qi-acts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+@keyframes qi-in { from { opacity: 0; transform: scale(.97); } }
+
+/* pièce déjà consultée : cochée dans la liste */
+.xp-item.seen::after { content: ' ✔'; color: var(--good); font-weight: 700; }
