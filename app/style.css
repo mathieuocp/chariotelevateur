@@ -1560,3 +1560,9 @@ body.narr-explore #narr-ctl { bottom: 70px; left: calc(var(--nav-w) * var(--ui-s
 #menu .top-tools .nc-inline.paused .i-play { display: block; }
 #menu .top-tools .nc-inline.paused .i-pause { display: none; }
 @keyframes nc-in2 { from { opacity: 0; transform: translateX(-6px); } }
+
+/* Procédures : chaque choix prend la hauteur de son texte (les choix sur deux lignes débordaient vers le bas) */
+.proc-opts { grid-auto-rows: max-content; align-content: start; }
+.proc-opts button { height: auto; min-height: 0; display: block; }
+.quiz-a, .xq-opts { grid-auto-rows: max-content; align-content: start; }
+.quiz-a button, .xq-opts button { height: auto; min-height: 0; }
