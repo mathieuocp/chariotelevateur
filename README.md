@@ -17,7 +17,7 @@ Elle se présente en classe sur un téléviseur interactif, avec narration vocal
 
 Le navigateur doit prendre en charge WebGL.
 
-Version actuelle : **1.49.4**. Elle s'affiche en petit sous « Formation Chariot élévateur », en haut de la barre de navigation, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
+Version actuelle : **1.49.5**. Elle s'affiche en petit sous « Formation Chariot élévateur », en haut de la barre de navigation, dans la fenêtre de pause et dans le mode « Découvrir le chariot ». Elle est définie dans `src/version.js` (à garder identique à `package.json` et au paramètre `?v=` des liens vers `app/style.css` et `app/simulateur.js` dans `index.html`, qui force les navigateurs à recharger les fichiers à chaque nouvelle version).
 
 ## Animer la formation (guide de l'animateur)
 
@@ -205,6 +205,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.49.5** : narration de l'étape Sécurité : « Cliquez sur les vignettes en haut de l'écran pour consulter les informations de sécurité de chaque thème. »
 - **1.49.4** : coin supérieur droit simplifié : « Narration » et icône de plein écran (entrer / quitter) sur une ligne, mode enseignant / étudiant en dessous ; numéro de version en petit sous « Formation Chariot élévateur » ; contenu centré verticalement quand il reste de la place (plein écran, téléviseur).
 - **1.49.3** : physique : plus d'effet de suspension (pneus pleins rigides, sans oscillation ; mât plus rigide et bien amorti) ; démonstrations inchangées ; vue cabine : glisser la souris tourne la vue dans le même sens que la vue 3D du chariot (glisser à gauche = regarder à droite).
 - **1.49.2** : commandes à la souris : les boules et les tiges des leviers de levée et d'inclinaison répondent (le bras du cariste ne bloque plus le clic) ; levier auxiliaire expliqué par une bulle.

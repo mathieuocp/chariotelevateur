@@ -11,7 +11,7 @@ export const COURSE_TITLE = 'Conduite sécuritaire du chariot élévateur';
 export const STEPS = [
   { tab: 'theory', n: 1, icon: 'securite', title: 'Sécurité', goal: 'Reconnaître les dangers', quiz: 'quiz-rules',
     lead: 'Objectif : reconnaître les principaux dangers et les règles qui les préviennent.',
-    voice: 'Étape 1 : la sécurité. Objectif : reconnaître les principaux dangers du chariot élévateur, et les règles qui les préviennent. Chaque vignette présente un danger, avec une image. Regardez bien l\'image : elle montre ce qui se passe.' },
+    voice: 'Étape 1 : la sécurité. Objectif : reconnaître les principaux dangers du chariot élévateur, et les règles qui les préviennent. Cliquez sur les vignettes en haut de l\'écran pour consulter les informations de sécurité de chaque thème. Une vignette consultée se coche.' },
   { tab: 'discover', n: 2, icon: 'chariot', title: 'Le chariot', goal: 'Connaître ses pièces',
     lead: 'Objectif : nommer les pièces essentielles du chariot et savoir à quoi elles servent.',
     voice: 'Étape 2 : le chariot. Objectif : nommer les pièces du chariot, et savoir à quoi elles servent. Choisissez une pièce dans la liste : elle s\'allume sur le chariot. Les pièces marquées d\'une étoile sont essentielles : pour chacune, retenez son rôle, et la règle de sécurité qui va avec.' },
