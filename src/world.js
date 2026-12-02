@@ -927,7 +927,7 @@ export class World {
     const t = textTexture(String(n), { w: 128, h: 128, color: '#ffffff', bg: '#3498db', font: 'bold 90px sans-serif' });
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t }));
     sp.scale.set(0.6, 0.6, 1);
-    sp.position.y = 2.8;
+    sp.position.y = 1.75;
     g.add(sp);
     // onde qui s'élargit autour du point actif (attire l'œil de loin)
     const wave = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.4, 40), new THREE.MeshBasicMaterial({ color: 0xf1c40f, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
@@ -957,11 +957,12 @@ export class World {
     cp.wave.visible = cp.disc.visible = active;
     cp.ring.material.opacity = active ? 0.95 : state === 'done' ? 0.35 : 0.45;
     cp.beacon.material.opacity = active ? 0.75 : 0.3;
-    cp.beacon.scale.set(active ? 2.2 : 1, active ? 2.4 : 1, active ? 2.2 : 1);
-    cp.beacon.position.y = active ? 3.0 : 1.25;
+    // colonne et numéro restent bas (sous la ligne du toit vue du siège) : visibles depuis la cabine
+    cp.beacon.scale.set(active ? 2.2 : 1, active ? 0.72 : 0.6, active ? 2.2 : 1);
+    cp.beacon.position.y = active ? 0.9 : 0.75;
     cp.sprite.scale.set(active ? 0.9 : 0.5, active ? 0.9 : 0.5, 1);
     cp.sprite.material.opacity = active ? 1 : 0.6;
-    if (!active) { cp.sprite.position.y = 2.8; cp.ring.scale.set(1, 1, 1); }
+    if (!active) { cp.sprite.position.y = 1.75; cp.ring.scale.set(1, 1, 1); }
     if (active) this.activeCp = cp; else if (this.activeCp === cp) this.activeCp = null;
   }
 
@@ -977,7 +978,7 @@ export class World {
     cp.wave.material.opacity = 0.75 * (1 - k);
     cp.disc.material.opacity = 0.12 + 0.1 * Math.sin(t * 5);
     cp.beacon.material.opacity = 0.5 + 0.3 * Math.sin(t * 5);
-    cp.sprite.position.y = 6.6 + 0.2 * Math.sin(t * 3);
+    cp.sprite.position.y = 2.0 + 0.08 * Math.sin(t * 3);
   }
 
   // Flèche au sol devant le chariot, tournée vers la prochaine destination (masquée tout près du but)
