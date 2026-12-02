@@ -121,7 +121,7 @@ export class Safety {
         break;
       }
       case 'cone': this.penalty('cone'); break;
-      case 'pedestrian_hit': this.world.knockPedestrian(d.ped); this.penalty('ped_hit'); break;
+      case 'pedestrian_hit': this.world.knockPedestrian(d.ped, { x: this.fl.x, z: this.fl.z, speed: d.speed }); this.penalty('ped_hit'); break;
       case 'ejected': this.penalty('ejected', d.kind === 'side' ? 'projeté lors du renversement' : 'projeté par le choc'); break;
       case 'tip': this.penalty('tip', `${fl.belt ? 'ceinture attachée' : 'SANS ceinture : blessures graves probables'} — ${d.aLat.toFixed(1)} m/s² pour une limite de ${d.aLim.toFixed(1)} m/s²`); break;
       case 'wheel_lift': this.penalty('stability', 'les roues se sont soulevées'); break;

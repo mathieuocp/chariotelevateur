@@ -141,7 +141,7 @@ export const DEMOS = [
         onEvent(ctx, type, d) {
           if (type === 'pedestrian_hit' && !ctx.state.hit) {
             ctx.state.hit = true;
-            ctx.world.knockPedestrian(d.ped);
+            ctx.world.knockPedestrian(d.ped, { x: ctx.fl.x, z: ctx.fl.z, speed: d.speed });
             ctx.fl.frozen = true;
             ctx.sfx && ctx.sfx.thud(1);
             ctx.jump('impact');
@@ -302,7 +302,7 @@ export const DEMOS = [
         onEvent(ctx, type, d) {
           if (type === 'pedestrian_hit' && !ctx.state.hit) {
             ctx.state.hit = true;
-            ctx.world.knockPedestrian(d.ped);
+            ctx.world.knockPedestrian(d.ped, { x: ctx.fl.x, z: ctx.fl.z, speed: d.speed });
             ctx.fl.frozen = true;
             ctx.sfx && ctx.sfx.thud(1);
             ctx.jump('impact');
