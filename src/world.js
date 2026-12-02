@@ -859,7 +859,8 @@ export class World {
       sleeve.position.y = -0.14;
       const forearm = new THREE.Mesh(new RoundedBoxGeometry(0.08, 0.28, 0.09, 3, 0.035), mat('shirt', { color: 0x34495e }));
       forearm.position.y = -0.42;
-      const hand = new THREE.Mesh(new RoundedBoxGeometry(0.07, 0.09, 0.08, 3, 0.03), skinMat);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 9), skinMat);
+      hand.scale.set(1, 1.2, 1);
       hand.position.y = -0.6;
       sleeve.castShadow = forearm.castShadow = true;
       arm.add(sleeve, forearm, hand);

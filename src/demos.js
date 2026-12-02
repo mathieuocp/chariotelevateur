@@ -50,12 +50,14 @@ function occluders(world) {
 export const DEMOS = [
   {
     id: 'renversement',
+    focus: 'Portez attention à la vitesse du chariot et à la façon dont il tourne.',
     title: 'Renversement latéral en virage',
     icon: '⚠️',
     summary: 'Virage rapide avec une charge levée, cariste sans ceinture.',
     lesson: [
-      'La vitesse en virage et la hauteur de la charge réduisent fortement la stabilité latérale.',
-      'Le centre de gravité sort du triangle de stabilité : le chariot bascule en moins d\'une seconde.',
+      'Le cariste roulait trop vite et a tourné trop brusquement : c\'est la cause du renversement.',
+      'Plus le chariot va vite, plus il devient instable en virage, même à une vitesse qui paraît modérée. Ralentissez avant de tourner, et tournez doucement.',
+      'Une charge levée élève le centre de gravité et aggrave le risque : le chariot bascule en moins d\'une seconde.',
       'Sans ceinture, le cariste est projeté et peut être écrasé par le protège-conducteur — c\'est la cause de nombreux décès.',
       'En cas de renversement : NE PAS SAUTER. Rester attaché, tenir le volant, se pencher du côté opposé à la chute.',
     ],
@@ -105,6 +107,7 @@ export const DEMOS = [
   },
   {
     id: 'pieton',
+    focus: 'Portez attention à ce que le cariste peut voir en sortant de l\'allée.',
     title: 'Piéton dans un angle mort à l\'intersection',
     icon: '🚶',
     summary: 'Sortie d\'allée rapide sans klaxonner : un piéton surgit derrière le palettier.',
@@ -177,6 +180,7 @@ export const DEMOS = [
   },
   {
     id: 'charge-haute',
+    focus: 'Portez attention à la hauteur de la charge et au freinage.',
     title: 'Freinage brusque avec charge haute',
     icon: '📦',
     summary: 'Déplacement avec la charge levée et non inclinée, puis freinage d\'urgence.',
@@ -225,6 +229,7 @@ export const DEMOS = [
   },
   {
     id: 'surcharge',
+    focus: 'Portez attention au poids de la charge et à la plaque de capacité.',
     title: 'Surcharge : basculement vers l\'avant',
     icon: '🏋️',
     summary: 'Levage d\'une charge qui dépasse la capacité nominale.',
@@ -269,6 +274,7 @@ export const DEMOS = [
   },
   {
     id: 'recul',
+    focus: 'Portez attention à l\'endroit où le cariste regarde quand il recule.',
     title: 'Marche arrière sans regarder',
     icon: '↩️',
     summary: 'Recul rapide en regardant vers l\'avant : un travailleur passe derrière.',
@@ -336,6 +342,7 @@ export const DEMOS = [
   },
   {
     id: 'remorque',
+    focus: 'Portez attention à la remorque et au voyant du quai.',
     title: 'Remorque qui part du quai',
     icon: '🚚',
     summary: 'Remorque non immobilisée : le camion démarre pendant que le chariot entre.',

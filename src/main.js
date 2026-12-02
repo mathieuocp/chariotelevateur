@@ -19,7 +19,7 @@ import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator } from './narrator.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
-import { STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, DEMO_VOICE, demoOpenVoice, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
+import { STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, predictVoice, DEMO_VOICE, demoOpenVoice, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
 // la clé et les leviers (cliquables à la souris)
@@ -858,7 +858,7 @@ class App {
       if (ph.kind === 'bad') this.demoRuns.push({ i, replay: true });
     });
     // voix : précharge les enregistrements des phrases du film
-    if (this.settings.narration) this.narrator.prepare([...Object.values(DEMO_VOICE), VOICE_LINES.predict,
+    if (this.settings.narration) this.narrator.prepare([...Object.values(DEMO_VOICE), predictVoice(demo),
       ...demo.phases.flatMap((ph) => ph.segments.map((sg) => sg.cap).filter(Boolean))]);
     this.runIdx = 0;
     this.demoPaused = false;
@@ -874,7 +874,9 @@ class App {
     if (!box) return;
     this.demoHoldUntil = performance.now() + 10000;
     box.classList.remove('hidden');
-    this.demoSay(VOICE_LINES.predict);
+    this.demoSay(predictVoice(this.demo));
+    const sub = $('#demo-predict .dp-sub');
+    if (sub) sub.innerHTML = `${esc(predictVoice(this.demo).replace(/^Observez bien la situation\. /, ''))} Le film commence dans <b id="demo-predict-n">10</b>&nbsp;s.`;
     const tick = () => {
       if (!this.demoHoldUntil || this.mode !== 'demo') { box.classList.add('hidden'); return; }
       const left = Math.ceil((this.demoHoldUntil - performance.now()) / 1000);
@@ -1124,7 +1126,10 @@ class App {
     $('#hud').classList.add('hidden');
     this.resetIdle();
     this.showScreen('#menu');
+    // retour à la liste après une démonstration : la présentation de l'étape a déjà été entendue
+    this.quietIntro = true;
     this.selectTab('demo');
+    this.quietIntro = false;
   }
 
   resetIdle() {
@@ -1818,6 +1823,7 @@ class App {
       this.syncSteps();
     }
     if (t === 'home') { this.narrator.stop(); return; }
+    if (this.quietIntro) return;
     if (st) this.speakPage(st.voice);
   }
 
