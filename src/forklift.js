@@ -333,7 +333,8 @@ export class Forklift {
     // Tableau de bord + volant
     body.add(T('tableau', rbx(0.85, 0.28, 0.25, 0.018, dark, 0, 1.23, -0.12)));   // coins à peine arrondis : la plaque de capacité y reste à plat
     // Logo du Pavillon de l'Avenir sur la face du tableau de bord tournée vers le cariste
-    body.add(T('tableau', decal(decalBlanc, 0.18, -0.31, 1.29, -0.246, Math.PI)));
+    // (à gauche de la colonne de direction : à droite, la console des leviers le cachait)
+    body.add(T('tableau', decal(decalBlanc, 0.18, 0.24, 1.29, -0.246, Math.PI)));
     const screen = bx(0.16, 0.08, 0.01, new THREE.MeshStandardMaterial({ color: 0x0a2a12, emissive: 0x1e7a3a, emissiveIntensity: 0.6 }), -0.02, 1.36, -0.25);
     screen.rotation.x = -0.6;
     body.add(T('tableau', screen));
