@@ -2,8 +2,8 @@
 // Pupitre de commande physique (fabriqué à l'école) : microcontrôleur USB vu
 // par l'ordinateur comme une manette générique (HID). Le simulateur le lit
 // avec l'API Gamepad du navigateur, sans pilote.
-// Le pupitre est reconnu parce que sa disposition n'est PAS « standard »
-// (contrairement aux manettes Xbox / PlayStation).
+// Le pupitre est reconnu parce que sa disposition n'est PAS « standard » et que ce n'est pas une
+// manette de jeu connue (une manette Xbox peut être « non standard » dans Firefox : voir gamepad.js).
 // Chaque fonction est associée à un axe ou à un bouton (configurable et
 // calibrable dans « Commandes et réglages »).
 // ---------------------------------------------------------------------------
@@ -47,6 +47,8 @@ export function defaultConfig() {
   return { enabled: true, match: '', axes, buttons };
 }
 
+import { isGameController } from './gamepad.js';
+
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export class Pupitre {
@@ -64,7 +66,8 @@ export class Pupitre {
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     for (const gp of pads) {
       if (!gp || !gp.connected) continue;
-      if (this.cfg.match ? gp.id.toLowerCase().includes(this.cfg.match.toLowerCase()) : gp.mapping !== 'standard') return gp;
+      // sans nom précisé : appareil non standard qui n'est pas une manette de jeu connue (Xbox dans Firefox, etc.)
+      if (this.cfg.match ? gp.id.toLowerCase().includes(this.cfg.match.toLowerCase()) : gp.mapping !== 'standard' && !isGameController(gp)) return gp;
     }
     return null;
   }

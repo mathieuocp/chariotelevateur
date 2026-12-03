@@ -1,5 +1,6 @@
 import { P_AXES, P_BUTTONS, defaultConfig } from './pupitre.js';
 import { download, readFiles } from './records.js';
+import { isGameController, findGamePad } from './gamepad.js';
 
 // Écran « Pupitre de commande » : détection, moniteur en direct, assignation
 // des commandes, calibration des axes, export / import de la configuration.
@@ -25,6 +26,9 @@ export class PupitreUI {
         <td><button class="mini" data-pup="assign">Assigner</button></td></tr>`),
     ].join('');
     root.innerHTML = `
+      <h3>Manette de jeu</h3>
+      <p class="note">Manette Xbox, PlayStation ou compatible, branchée en USB ou en Bluetooth. Le navigateur ne la signale qu'après <b>un premier appui sur un de ses boutons</b>, une fois la page ouverte.</p>
+      <p id="pad-status" class="pup-status"></p>
       <h3>Pupitre de commande physique</h3>
       <p class="note">Pour un pupitre fabriqué à l'école (volant, pédales, leviers…) branché en USB. Microcontrôleur prévu : <b>ESP32-S3</b> (vu comme une manette USB, sans pilote). Voir le dossier <code>pupitre/</code> du projet sur GitHub : cahier des charges, liste des pièces et micrologiciel. Le pupitre est reconnu automatiquement (manette « non standard ») ; une manette Xbox reste utilisable en parallèle.</p>
       <label class="chk"><input type="checkbox" id="pup-enabled"> Utiliser le pupitre de commande</label>
@@ -73,7 +77,7 @@ export class PupitreUI {
   gp() {
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     // pour l'assignation on accepte la manette trouvée par le pupitre, sinon la première non standard
-    return this.p.find() || [...pads].find((g) => g && g.connected && g.mapping !== 'standard') || null;
+    return this.p.find() || [...pads].find((g) => g && g.connected && g.mapping !== 'standard' && !isGameController(g)) || null;
   }
 
   startAssign(kind, id) {
@@ -117,6 +121,15 @@ export class PupitreUI {
   }
 
   update() {
+    // manette de jeu : nom, disposition, gâchettes en direct (pour vérifier qu'elle répond)
+    const pad = findGamePad(this.p.find());
+    const ps = $('#pad-status');
+    if (ps) {
+      const pct = (i) => Math.round((pad && pad.buttons[i] ? pad.buttons[i].value : 0) * 100);
+      ps.innerHTML = pad ? `✔ Manette détectée : <b>${esc(pad.id)}</b>${pad.original ? ' (disposition non standard, adaptée automatiquement)' : ''} · gâchette D ${pct(7)} % · gâchette G ${pct(6)} % · manche gauche ${(pad.axes[0] || 0).toFixed(2)}`
+        : '✖ Aucune manette détectée. Branchez-la, puis appuyez sur un de ses boutons.';
+      ps.className = 'pup-status ' + (pad ? 'good' : 'bad');
+    }
     const gp = this.gp();
     const st = $('#pup-status');
     st.innerHTML = gp ? `✔ Pupitre détecté : <b>${esc(gp.id)}</b> (${gp.axes.length} axes, ${gp.buttons.length} boutons)` : '✖ Aucun pupitre détecté. Branchez-le en USB puis appuyez sur un de ses boutons (exigence du navigateur).';

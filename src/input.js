@@ -1,4 +1,5 @@
 // Entrées : clavier, manette (Gamepad API), pupitre physique et commandes tactiles
+import { findGamePad } from './gamepad.js';
 import { Pupitre } from './pupitre.js';
 
 const lsStore = {
@@ -104,9 +105,7 @@ export class Input {
   navPad() {
     const pg = this.pupitre.find();
     if (pg) return this.pupitre.virtualPad(pg);
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-    for (const gp of pads) if (gp && gp.connected) return gp;
-    return null;
+    return findGamePad();
   }
 
   pollPupitre(gp) {
@@ -136,9 +135,9 @@ export class Input {
   pollPad() {
     const pg = this.pupitre.find();
     if (pg) return this.pollPupitre(pg);
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-    for (const gp of pads) {
-      if (!gp || !gp.connected) continue;
+    const gp = findGamePad();
+    if (!gp) return null;
+    {
       const b = gp.buttons.map(x => x.pressed);
       const edge = (i, a) => { if (b[i] && !this.padPrev[i]) this.fire(a); };
       edge(2, 'belt'); edge(3, 'camera'); edge(5, 'park'); edge(8, 'engine'); edge(9, 'pause'); edge(12, 'dock-level'); edge(13, 'dock-lock');

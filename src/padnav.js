@@ -14,8 +14,8 @@ export class PadNav {
     this.current = null;
     this.active = false;
     window.addEventListener('mousedown', () => this.clearFocus(), true);
-    window.addEventListener('gamepadconnected', () => this.app.onPadChange && this.app.onPadChange());
-    window.addEventListener('gamepaddisconnected', () => this.app.onPadChange && this.app.onPadChange());
+    window.addEventListener('gamepadconnected', (e) => this.app.onPadChange && this.app.onPadChange(e));
+    window.addEventListener('gamepaddisconnected', (e) => this.app.onPadChange && this.app.onPadChange(e));
   }
 
   container() {
