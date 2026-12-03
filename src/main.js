@@ -758,7 +758,11 @@ class App {
     card.style.maxHeight = `${Math.max(120, (limit - top) / z)}px`;
   }
 
-  onPadChange() {
+  onPadChange(e) {
+    if (e && e.gamepad && !/pupitre/i.test(e.gamepad.id)) {
+      const name = e.gamepad.id.replace(/\s*\(.*\)\s*$/, '').trim() || 'Manette';
+      this.flash(e.type === 'gamepadconnected' ? `🎮 Manette détectée : ${name}` : `🎮 Manette débranchée : ${name}`);
+    }
     const pad = this.padConnected();
     document.body.classList.toggle('pad', pad);
     if (this.mode === 'play') this.renderControls();
