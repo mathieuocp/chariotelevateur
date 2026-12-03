@@ -1,0 +1,67 @@
+# Tests automatiques : à chaque pull request vers main (et à chaque envoi sur une branche de travail).
+# 1. Le paquet app/simulateur.js doit être à jour (npm run build ne doit rien changer).
+# 2. Le numéro de version doit être le même partout (package.json, src/version.js, index.html).
+# 3. Les panneaux de l'interface ne se chevauchent pas (poste de travail, téléviseur, iPad).
+# 4. Audit mobile (iPhone, portrait et paysage) : rien ne dépasse de l'écran, aucune erreur JavaScript.
+# Les captures d'écran de l'audit mobile sont jointes à l'exécution (onglet « Summary », section Artifacts).
+name: Tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Playwright et Chromium
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Paquet à jour
+        run: |
+          npm run build
+          if ! git diff --quiet -- app/simulateur.js; then
+            echo "::error file=app/simulateur.js::app/simulateur.js n'est pas à jour : lancez npm run build et ajoutez le fichier."
+            exit 1
+          fi
+
+      - name: Numéro de version cohérent
+        run: |
+          v=$(node -p "require('./package.json').version")
+          grep -q "VERSION = '$v'" src/version.js || { echo "::error file=src/version.js::src/version.js ne contient pas la version $v"; exit 1; }
+          [ "$(grep -c "?v=$v\"" index.html)" = 2 ] || { echo "::error file=index.html::index.html doit charger style.css et simulateur.js avec ?v=$v"; exit 1; }
+          echo "Version $v"
+
+      - name: Chevauchement des panneaux
+        run: npm run test:interface
+
+      - name: Audit mobile
+        run: npm run test:mobile -- "$RUNNER_TEMP/captures"
+
+      - name: Captures d'écran (mobile)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-mobile
+          path: ${{ runner.temp }}/captures
+          retention-days: 14
+          if-no-files-found: ignore

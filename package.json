@@ -1,13 +1,16 @@
 {
   "name": "simulateur-chariot-elevateur",
-  "version": "1.57.6",
+  "version": "1.57.7",
   "description": "Simulateur 3D de chariot élévateur pour la formation professionnelle",
   "private": true,
   "scripts": {
     "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --loader:.png=dataurl --outfile=app/simulateur.js",
     "watch": "esbuild src/main.js --bundle --format=iife --target=es2019 --loader:.png=dataurl --outfile=app/simulateur.js --watch",
     "serve": "npx --yes http-server -p 8080 -c-1 .",
-    "test:interface": "node tests/interface-chevauchements.js"
+    "test:interface": "node tests/interface-chevauchements.js",
+    "test:mobile": "node tests/audit-mobile.js",
+    "test": "npm run build && npm run test:interface && npm run test:mobile",
+    "version:bump": "node tools/version.js"
   },
   "dependencies": {
     "three": "0.170.0"
