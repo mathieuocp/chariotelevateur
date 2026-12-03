@@ -120,6 +120,8 @@ Chaque scénario montre la **mauvaise pratique**, puis la **bonne pratique**, et
 
 Ces scénarios s'inspirent de types d'accidents décrits dans des rapports d'enquête de la CNESST.
 
+Lecteur de démonstration (comme un lecteur vidéo) : ⏮ retour au début (deux fois : démonstration précédente), ⏪ / ⏩ reculer / avancer de 5 s (flèches gauche / droite), ⏯ lecture / pause (Espace), ⏭ démonstration suivante. La barre de temps est divisée en passages colorés (mauvaise pratique, ralenti, bonne pratique) et la mention du passage en cours s'affiche à côté de la légende. Narration, son du moteur et volume sont regroupés à droite. Pendant le film, un grand compteur de vitesse s'allume en rouge quand le chariot tourne trop vite (plus de 5 km/h), et le panneau « Point clé » montre en direct ce qui rend la conduite sécuritaire (vitesse en virage, hauteur de la charge, ceinture, klaxon, masse et capacité, regard en reculant, retenue de remorque).
+
 ### Sécurité (théorie et quiz)
 
 - Notions en sections repliables : cadre légal québécois, stabilité, circulation, quai, pentes, charges particulières, règles surveillées, calculateur de stabilité.
@@ -225,6 +227,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.62.0** : démonstrations : lecteur comme un lecteur vidéo (⏮ ⏪ ⏯ ⏩ ⏭, barre de temps divisée par passage, mention mauvaise pratique / ralenti / bonne pratique), sons regroupés, carte de description centrée avec le point à observer (sans doublon dans la barre), compteur de vitesse avec alerte en virage et panneau « Point clé » en direct.
 - **1.61.2** : vérins d'inclinaison placés à l'intérieur des poteaux du protège-conducteur (ils les traversaient), chape fixée à l'arrière du montant du mât.
 - **1.61.1** : retrait de l'outil de remarques (bouton 💬 Remarque, dictée, envoi des remarques).
 - **1.61.0** : rayon de braquage réaliste (≈ 2,3 m, comme un chariot de 2,5 t : braquage des roues arrière ≈ 82° intérieur / 62° extérieur, contrepoids plus court aux coins arrondis) ; volant à ≈ 2,25 tours du centre à la butée. Entrepôt à deux largeurs d'allée (large 5,8 m, étroite 4,4 m, largeur peinte au sol) et nouvel exercice « Allée étroite ». Palettes hors standard (large à quatre longerons, étroite) qui obligent à régler l'écartement avec le positionneur de fourches ; conseil affiché quand une fourche bute sur un longeron ; nouvel exercice « Palettes hors standard ».

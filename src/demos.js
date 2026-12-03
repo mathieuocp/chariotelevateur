@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { bayInfo } from './world.js';
 import { localToWorld } from './geom.js';
+import { capacityAt } from './forklift.js';
 
 // ---------------------------------------------------------------------------
 // Démonstrations automatisées de situations dangereuses.
@@ -10,6 +11,19 @@ import { localToWorld } from './geom.js';
 // ---------------------------------------------------------------------------
 
 const deg = Math.PI / 180;
+const kmh = (v) => Math.abs(v) * 3.6;
+const fmtKmh = (v) => `${kmh(v).toFixed(kmh(v) < 10 ? 1 : 0).replace('.', ',')} km/h`;
+const cm = (y) => `${Math.round(y * 100)} cm`;
+// Indicateurs du « point clé » (affichés pendant le film) : ce qui rend la conduite sécuritaire.
+// ok : true = bonne pratique, false = danger, null = sans objet pour l'instant.
+const W = {
+  turnSpeed: (fl) => {
+    const turning = Math.abs(fl.steer) > 0.25 && Math.abs(fl.v) > 0.15;
+    return { label: 'Vitesse dans le virage', value: turning ? fmtKmh(fl.v) : 'pas de virage', ok: turning ? kmh(fl.v) <= 5 : null };
+  },
+  loadHeight: (fl) => ({ label: 'Hauteur de la charge', value: cm(fl.forkY), ok: fl.forkY <= 0.3 }),
+  belt: (fl) => ({ label: 'Ceinture', value: fl.belt ? 'attachée' : 'non attachée', ok: !!fl.belt }),
+}
 
 function base(ctx, pose, opts = {}) {
   const { world, fl } = ctx;
@@ -53,6 +67,7 @@ export const DEMOS = [
     // carte de présentation : description courte de la situation (lue aussi par la narration)
     presente: 'Un cariste sans ceinture prend un virage trop vite avec une charge levée : le chariot se renverse.',
     focus: 'Portez attention à la vitesse du chariot et à la façon dont il tourne.',
+    watch: (fl) => [W.turnSpeed(fl), W.loadHeight(fl), W.belt(fl)],
     title: 'Renversement latéral en virage',
     icon: '⚠️',
     summary: 'Virage rapide avec une charge levée, cariste sans ceinture.',
@@ -112,6 +127,10 @@ export const DEMOS = [
     // carte de présentation : description courte de la situation (lue aussi par la narration)
     presente: 'Un cariste sort d\'une allée sans ralentir ni klaxonner. Un piéton arrive, caché par le palettier.',
     focus: 'Portez attention à ce que le cariste peut voir en sortant de l\'allée.',
+    watch: (fl, world, st) => [
+      { label: 'Klaxon avant l\'intersection', value: st.horned ? 'utilisé' : 'pas encore', ok: st.horned ? true : (Math.abs(fl.v) > 1.5 ? false : null) },
+      { label: 'Vitesse', value: fmtKmh(fl.v), ok: Math.abs(fl.v) < 0.2 ? null : kmh(fl.v) <= 7 },
+    ],
     title: 'Piéton dans un angle mort à l\'intersection',
     icon: '🚶',
     summary: 'Sortie d\'allée rapide sans klaxonner : un piéton surgit derrière le palettier.',
@@ -187,6 +206,10 @@ export const DEMOS = [
     // carte de présentation : description courte de la situation (lue aussi par la narration)
     presente: 'Un cariste circule charge levée, mât à la verticale, puis freine d\'urgence : la charge bascule.',
     focus: 'Portez attention à la hauteur de la charge et au freinage.',
+    watch: (fl) => [W.loadHeight(fl),
+      { label: 'Mât', value: fl.tilt > 0.02 ? 'incliné vers l\'arrière' : fl.tilt < -0.02 ? 'incliné vers l\'avant' : 'vertical', ok: fl.tilt > 0.02 },
+      { label: 'Vitesse', value: fmtKmh(fl.v), ok: Math.abs(fl.v) < 0.2 ? null : kmh(fl.v) <= 7 },
+    ],
     title: 'Freinage brusque avec charge haute',
     icon: '📦',
     summary: 'Déplacement avec la charge levée et non inclinée, puis freinage d\'urgence.',
@@ -238,6 +261,10 @@ export const DEMOS = [
     // carte de présentation : description courte de la situation (lue aussi par la narration)
     presente: 'Un cariste lève une charge plus lourde que la capacité de la plaque : le chariot bascule vers l\'avant.',
     focus: 'Portez attention au poids de la charge et à la plaque de capacité.',
+    watch: (fl) => { const p = fl.carried, cap = capacityAt(fl.forkY); return [
+      { label: 'Masse de la charge / capacité', value: p ? `${p.mass} kg / ${cap} kg` : '—', ok: p ? p.mass <= cap : null },
+      { label: 'Roues arrière', value: fl.pitch > 0.01 ? 'décollées' : 'au sol', ok: !(fl.pitch > 0.01) },
+    ]; },
     title: 'Surcharge : basculement vers l\'avant',
     icon: '🏋️',
     summary: 'Levage d\'une charge qui dépasse la capacité nominale.',
@@ -286,6 +313,10 @@ export const DEMOS = [
     // carte de présentation : description courte de la situation (lue aussi par la narration)
     presente: 'Un cariste recule vite en regardant vers l\'avant. Un travailleur passe derrière.',
     focus: 'Portez attention à l\'endroit où le cariste regarde quand il recule.',
+    watch: (fl) => [
+      { label: 'Regard du cariste en reculant', value: fl.v < -0.1 ? (fl.driverLook ? 'vers l\'arrière' : 'vers l\'avant') : 'à l\'arrêt', ok: fl.v < -0.1 ? !!fl.driverLook : null },
+      { label: 'Vitesse en marche arrière', value: fmtKmh(fl.v), ok: fl.v < -0.1 ? kmh(fl.v) <= 5 : null },
+    ],
     title: 'Marche arrière sans regarder',
     icon: '↩️',
     summary: 'Recul rapide en regardant vers l\'avant : un travailleur passe derrière.',
@@ -356,6 +387,10 @@ export const DEMOS = [
     // carte de présentation : description courte de la situation (lue aussi par la narration)
     presente: 'Un cariste entre dans une remorque non retenue, au moment où le camion démarre.',
     focus: 'Portez attention à la remorque et au voyant du quai.',
+    watch: (fl, world) => [
+      { label: 'Retenue de la remorque', value: world.dock.locked ? 'engagée · voyant vert' : 'non engagée · voyant rouge', ok: !!world.dock.locked },
+      { label: 'Vitesse', value: fmtKmh(fl.v), ok: Math.abs(fl.v) < 0.2 ? null : kmh(fl.v) <= 5 },
+    ],
     title: 'Remorque qui part du quai',
     icon: '🚚',
     summary: 'Remorque non immobilisée : le camion démarre pendant que le chariot entre.',
