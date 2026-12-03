@@ -1341,7 +1341,7 @@ class App {
     const now = performance.now();
     $('#g-stab').style.width = `${Math.min(100, fl.stability * 100)}%`;
     $('#g-stab').style.background = fl.stability > 0.85 ? 'var(--bad)' : fl.stability > 0.6 ? 'var(--accent)' : 'var(--good)';
-    $('#g-stab-txt').textContent = `· lat. ${fl.latAcc.toFixed(1)}/${fl.aLatLimit.toFixed(1)} m/s² · avant ${Math.round((fl.fwdRatio || 0) * 100)} %`;
+    $('#g-stab-txt').textContent = `· lat. ${fl.latAcc.toFixed(1)}/${(fl.aTipLimit || fl.aLatLimit).toFixed(1)} m/s² · avant ${Math.round((fl.fwdRatio || 0) * 100)} %`;
     this.drawBalance();
     const warn = $('#warn');
     const w = this.mode === 'play' ? this.safety.warn : null;
@@ -1605,7 +1605,7 @@ class App {
     if (!c || !mp || c.offsetParent === null) return;
     const g = c.getContext('2d'), W = c.width, H = c.height, k = W / 240;
     g.clearRect(0, 0, W, H);
-    const risk = Math.max(fl.fwdRatio || 0, (fl.latAcc || 0) / (fl.aLatLimit || 1));
+    const risk = Math.max(fl.fwdRatio || 0, (fl.latAcc || 0) / (fl.aTipLimit || fl.aLatLimit || 1));
     const col = risk > 0.85 ? '#e74c3c' : risk > 0.6 ? '#f5b800' : '#2ecc71';
     // Animation du déplacement : position lissée (le point glisse), trace des 3 dernières secondes,
     // et repère du centre de gravité « à vide » relié à la position actuelle par une flèche
@@ -2344,14 +2344,16 @@ class App {
       const cpY = 0.22 + (h - 0.22) * Math.cos(T) + 0.14 * Math.sin(T), cpZ = 0.36 - (h - 0.22) * Math.sin(T) + 0.14 * Math.cos(T), Y = 0.53;
       const load = m > 0 ? { m, h: cpY + Y * Math.cos(T) + lc * Math.sin(T), z: cpZ - Y * Math.sin(T) + lc * Math.cos(T), x: lx } : null;
       const mp = massProps(h, load, { tilt: T, cwZ: -cw });
-      const v = kmh / 3.6, aLat = v * v / R, ratio = aLat / mp.aLatLimit;
-      const vmax = Math.sqrt(mp.aLatLimit * R) * 3.6;
+      // deux seuils : une roue avant se soulève (triangle de stabilité), puis renversement (essieu arrière en butée)
+      const aTip = PHYS.g * Math.max(0.02, Math.min(mp.qPlus, mp.qMinus) - mp.hc * Math.sin(PHYS.axleStop)) / mp.hc;
+      const v = kmh / 3.6, aLat = v * v / R, ratio = aLat / aTip, liftRatio = aLat / mp.aLatLimit;
+      const vmax = Math.sqrt(aTip * R) * 3.6, vlift = Math.sqrt(mp.aLatLimit * R) * 3.6;
       const fwd0 = forwardTipRatio(mp, 0), fwd = forwardTipRatio(mp, a);
       const pct = (x) => `${Math.round(x * 100)} %`;
       const verdict = (x) => (x >= 1 ? '<b class="bad">BASCULEMENT</b>' : x > 0.8 ? '<b class="warn">Limite</b>' : '<b class="good">Stable</b>');
       const rows = mp.parts.map((p) => `<tr><td>${p.name}</td><td>${Math.round(p.m)} kg</td><td>${p.h.toFixed(2)} m</td><td>${p.z >= 0 ? p.z.toFixed(2) + ' m devant' : (-p.z).toFixed(2) + ' m derrière'}</td><td>${Math.round(p.m * Math.abs(p.z))} kg·m ${p.z > 0 ? '↘ bascule' : '↙ retient'}</td></tr>`).join('');
       $('#c-out').innerHTML = `<div class="calc-key">
-        <div><span>Vitesse maximale dans ce virage</span><b>${vmax.toFixed(1)} km/h</b><em>à ${kmh} km/h : ${verdict(ratio)}</em></div>
+        <div><span>Vitesse de renversement dans ce virage</span><b>${vmax.toFixed(1)} km/h</b><em>une roue avant se soulève dès ${vlift.toFixed(1)} km/h · à ${kmh} km/h : ${liftRatio >= 1 && ratio < 1 ? '<b class="warn">Roue soulevée</b>' : verdict(ratio)}</em></div>
         <div><span>Basculement vers l'avant</span><b>${pct(fwd)}</b><em>en freinant à ${a} m/s² (100 % = l'arrière se soulève) : ${verdict(fwd)}</em></div>
       </div>
       <details class="calc-detail"><summary>Détail du calcul (pour l'enseignant)</summary>
@@ -2361,8 +2363,10 @@ class App {
       </table>
       <table class="rules-table">
         <tr><td>Distance du centre de gravité aux côtés du triangle de stabilité (gauche · droite)</td><td>${(mp.dPlus * 100).toFixed(0)} cm · ${(mp.dMinus * 100).toFixed(0)} cm</td></tr>
-        <tr><td><b>Latéral</b> — accélération limite a = g × d ÷ h (côté le plus faible)</td><td>${mp.aLatLimit.toFixed(2)} m/s²</td></tr>
-        <tr><td>Accélération centrifuge dans ce virage a = v² ÷ R</td><td>${aLat.toFixed(2)} m/s² (${pct(ratio)}) ${verdict(ratio)}</td></tr>
+        <tr><td><b>Latéral</b> — une roue avant se soulève (le châssis penche jusqu'à la butée de l'essieu arrière) : a = g × d ÷ h</td><td>${mp.aLatLimit.toFixed(2)} m/s² (dès ${vlift.toFixed(1)} km/h)</td></tr>
+        <tr><td>Distance du centre de gravité aux côtés roue avant – roue arrière (essieu en butée)</td><td>${(mp.qPlus * 100).toFixed(0)} cm · ${(mp.qMinus * 100).toFixed(0)} cm</td></tr>
+        <tr><td><b>Renversement</b> — essieu en butée : a = g × d ÷ h</td><td>${aTip.toFixed(2)} m/s²</td></tr>
+        <tr><td>Accélération centrifuge dans ce virage a = v² ÷ R</td><td>${aLat.toFixed(2)} m/s² (${pct(ratio)} du renversement) ${verdict(ratio)}</td></tr>
         <tr><td>Vitesse maximale dans ce virage avant renversement</td><td><b>${vmax.toFixed(1)} km/h</b></td></tr>
         <tr><td><b>Vers l'avant</b> — moments qui font basculer ÷ moments qui retiennent, à l'arrêt</td><td>${pct(fwd0)} ${verdict(fwd0)}</td></tr>
         <tr><td>Même rapport pendant un freinage de ${a} m/s²</td><td>${pct(fwd)} ${verdict(fwd)}</td></tr>

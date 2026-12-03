@@ -223,6 +223,8 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.59.0** : stabilité latérale plus réaliste : l'essieu arrière oscillant arrive en butée (≈ 3,5°) et la roue arrière extérieure reprend la charge ; le chariot penche (une roue avant se soulève, faute « perte de stabilité ») avant de se renverser, qui demande alors une accélération latérale nettement plus forte. Volant au clavier plus progressif (≈ 0,9 s jusqu'à la butée). Calculateur de stabilité : vitesse où une roue se soulève et vitesse de renversement.
+- **1.58.0** : positionneur de fourches sur le 3e levier (Y / U, pavé directionnel → / ←) ; faute « écartement réglé sous charge » ; noms de touches et de commandes en français (loi 101) ; manette Xbox reconnue dans tous les navigateurs ; outils de développement (CLAUDE.md, commande /publier, tests automatiques sur chaque pull request).
 - **1.49.6** : titres du parcours de l'accueil (« 3. DÉMONSTRATIONS ») qui ne débordent plus de leur carte ; aucun texte ne dépasse de son bouton ou de sa carte (vérifié de 1280×600 à 3840×1960).
 - **1.49.5** : narration de l'étape Sécurité : « Cliquez sur les vignettes en haut de l'écran pour consulter les informations de sécurité de chaque thème. »
 - **1.49.4** : coin supérieur droit simplifié : « Narration » et icône de plein écran (entrer / quitter) sur une ligne, mode enseignant / étudiant en dessous ; numéro de version en petit sous « Formation Chariot élévateur » ; contenu centré verticalement quand il reste de la place (plein écran, téléviseur).

@@ -12,6 +12,10 @@ import * as THREE from 'three';
 // - tablier + fourches : 300 kg, 0,4 m au-dessus des fourches, 0,5 m devant ;
 // - essieu arrière articulé (pivot central) : la base d'appui latérale est le
 //   TRIANGLE DE STABILITÉ formé par les deux roues avant et le pivot arrière ;
+// - l'oscillation de l'essieu arrière est limitée par des butées (≈ 3,5°) : quand le châssis
+//   penche jusqu'à la butée, la roue arrière extérieure reprend la charge et la base d'appui
+//   devient le QUADRILATÈRE roues avant – roues arrière. Le chariot penche (une roue avant se
+//   soulève) avant de se renverser : il faut alors une accélération latérale nettement plus forte ;
 // - frottement statique palette bois / fourches acier : μ ≈ 0,30.
 // ---------------------------------------------------------------------------
 
@@ -29,6 +33,8 @@ export const PHYS = {
   truck: { m: 3600, h: 0.79, z: -0.85 },          // ensemble sans tablier (somme des pièces ci-dessus)
   halfTrack: 0.47,       // demi-voie avant (m)
   rearPivot: 1.6,        // distance essieu avant -> pivot arrière (m)
+  rearHalfTrack: 0.45,   // demi-voie arrière (m)
+  axleStop: 0.06,        // butée d'oscillation de l'essieu arrière (rad, ≈ 3,5°)
   gyration: 0.6,         // rayon de giration du chariot (m)
   muLoad: 0.30,          // frottement palette / fourches
   muGround: 0.55,        // frottement charge / béton
@@ -68,10 +74,16 @@ export function massProps(forkY, load, opts = {}) {
   // accélération latérale (centrifuge) qui fait décoller les roues : a = g · d / h
   const aLatLimit = P.g * dLat / hc;
   const aLatFor = (side) => P.g * Math.max(0.02, side > 0 ? dMinus : dPlus) / hc;   // side > 0 : chute vers −x
+  // essieu en butée : distance du centre de gravité aux côtés roue avant – roue arrière (quadrilatère)
+  const tr = P.rearHalfTrack, k2 = Math.hypot(tr - t, L);
+  const qPlus = (L * (t - xc) - (tr - t) * zc) / k2;
+  const qMinus = (L * (t + xc) - (tr - t) * zc) / k2;
+  // accélération latérale qui renverse vraiment le chariot (essieu en butée), par côté de chute
+  const aTipFor = (side) => P.g * Math.max(0.02, side > 0 ? qMinus : qPlus) / hc;
   // moments autour de l'essieu avant (basculement vers l'avant)
   let mFront = 0, mRear = 0;
   for (const p of parts) { if (p.z > 0) mFront += p.m * p.z; else mRear += p.m * -p.z; }
-  return { m, hc, zc, xc, dLat, dPlus, dMinus, aLatLimit, aLatFor, mFront, mRear, parts };
+  return { m, hc, zc, xc, dLat, dPlus, dMinus, aLatLimit, aLatFor, qPlus, qMinus, aTipFor, mFront, mRear, parts };
 }
 
 // Rapport de basculement avant (> 1 = le chariot bascule) pour une
