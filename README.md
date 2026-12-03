@@ -225,6 +225,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.61.2** : vérins d'inclinaison placés à l'intérieur des poteaux du protège-conducteur (ils les traversaient), chape fixée à l'arrière du montant du mât.
 - **1.61.1** : retrait de l'outil de remarques (bouton 💬 Remarque, dictée, envoi des remarques).
 - **1.61.0** : rayon de braquage réaliste (≈ 2,3 m, comme un chariot de 2,5 t : braquage des roues arrière ≈ 82° intérieur / 62° extérieur, contrepoids plus court aux coins arrondis) ; volant à ≈ 2,25 tours du centre à la butée. Entrepôt à deux largeurs d'allée (large 5,8 m, étroite 4,4 m, largeur peinte au sol) et nouvel exercice « Allée étroite ». Palettes hors standard (large à quatre longerons, étroite) qui obligent à régler l'écartement avec le positionneur de fourches ; conseil affiché quand une fourche bute sur un longeron ; nouvel exercice « Palettes hors standard ».
 - **1.60.1** : démonstrations : une seule carte de présentation de la situation (numéro, titre, type de pratique, courte description propre à chaque démonstration, bouton « Continuer » qui lance le film, sans décompte ni lancement automatique), au style de la section Sécurité ; le bandeau de phase apparaît au lancement du film. Avertissement de conduite placé sous le panneau des étapes sur téléviseur.

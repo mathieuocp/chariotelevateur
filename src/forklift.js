@@ -483,7 +483,7 @@ export class Forklift {
     const bracketMat = m(0x2b2b2b, { roughness: 0.7 });
     this.tiltCyls = [];
     for (const sx of [-1, 1]) {
-      const x = sx * 0.47;
+      const x = sx * 0.38;   // à l'intérieur des poteaux du protège-conducteur (x ±0,5) : aucun contact
       const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1, 12), steel);
       const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 10), chrome);
       const eyeA = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.1, 10), bracketMat);
@@ -493,7 +493,7 @@ export class Forklift {
       const lugA = bx(0.1, 0.1, 0.09, bracketMat, x, 1.15, -0.22);
       eyeA.position.set(x, 1.18, -0.22);
       body.add(T('verins-incl', barrel), T('verins-incl', rod), T('verins-incl', lugA), T('verins-incl', eyeA));
-      this.tiltCyls.push({ barrel, rod, a: new THREE.Vector3(x, 1.18, -0.22), mastPt: new THREE.Vector3(x, 0.96, -0.02) });
+      this.tiltCyls.push({ barrel, rod, a: new THREE.Vector3(x, 1.18, -0.22), mastPt: new THREE.Vector3(x, 0.96, -0.12) });
     }
     // Alarme de recul
     body.add(T('alarme', bx(0.14, 0.09, 0.06, m(0xe0a000), 0, 1.2, -2.07)));
@@ -642,12 +642,12 @@ export class Forklift {
     mast.add(T('verin-levee', cyl));
     // chapes de fixation des vérins d'inclinaison sur le mât
     for (const sx of [-1, 1]) {
-      // chape soudée sur le montant extérieur : elle l'enveloppe (x 0,35 → 0,52) pour que la tige s'y fixe visiblement
-      const lug = bx(0.17, 0.12, 0.13, m(0x2b2b2b, { roughness: 0.7 }), sx * 0.435, 0.96, -0.01);
+      // chape soudée à l'arrière du montant extérieur (x ±0,38), dans l'axe du vérin
+      const lug = bx(0.1, 0.12, 0.1, m(0x2b2b2b, { roughness: 0.7 }), sx * 0.38, 0.96, -0.1);
       mast.add(T('verins-incl', lug));
       const eye = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.1, 10), m(0x2b2b2b));
       eye.rotation.z = Math.PI / 2;
-      eye.position.set(sx * 0.47, 0.96, -0.02);
+      eye.position.set(sx * 0.38, 0.96, -0.12);
       mast.add(T('verins-incl', eye));
     }
     // Chaînes (étirées dynamiquement)
