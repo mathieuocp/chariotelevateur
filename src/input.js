@@ -15,7 +15,7 @@ export class Input {
   constructor() {
     this.keys = new Set();
     this.hold = {};
-    this.mouseAxis = { lift: 0, tilt: 0 }; // leviers actionnés à la souris (cabine)
+    this.mouseAxis = { lift: 0, tilt: 0, spread: 0 }; // leviers actionnés à la souris (cabine)
     this.joy = { x: 0, y: 0, active: false };
     this.handlers = [];
     this.padPrev = [];
@@ -125,6 +125,7 @@ export class Input {
       brake: Math.max(s.brake, inchBrake),
       lift: s.lift,
       tilt: s.tilt,
+      spread: s.spread || 0,
       horn: s.horn,
       lookBack: s.look,
       fine: s.fine,
@@ -148,7 +149,8 @@ export class Input {
         steer: -dz(gp.axes[0] || 0),
         throttle: (gp.buttons[7]?.value || 0) - (gp.buttons[6]?.value || 0),
         lift: -dz(gp.axes[3] || 0),
-        tilt: -dz(gp.axes[2] || 0) ,
+        tilt: -dz(gp.axes[2] || 0),
+        spread: (b[15] ? 1 : 0) - (b[14] ? 1 : 0),   // croix : droite = écarter, gauche = rapprocher
         horn: b[0] && !this.swallowA, brake: b[1] ? 1 : 0, lookBack: b[4],
       };
     }
@@ -167,6 +169,9 @@ export class Input {
     let tilt = (any('KeyT') || h['tilt+'] ? 1 : 0) - (any('KeyG') || h['tilt-'] ? 1 : 0);
     if (!lift && this.mouseAxis.lift) lift = this.mouseAxis.lift;
     if (!tilt && this.mouseAxis.tilt) tilt = this.mouseAxis.tilt;
+    // positionneur de fourches : Y = écarter, U = rapprocher (souris : levier tiré = rapprocher)
+    let spread = (any('KeyY') || h['spread+'] ? 1 : 0) - (any('KeyU') || h['spread-'] ? 1 : 0);
+    if (!spread && this.mouseAxis.spread) spread = -this.mouseAxis.spread;
     let brake = any('Space') || h.brake || this.kbBrakeKey ? 1 : 0;
     let horn = any('KeyH') || !!h.horn;
     let lookBack = any('KeyV') || !!h.look;
@@ -186,6 +191,7 @@ export class Input {
       if (Math.abs(throttle) < 0.01 || Math.abs(pad.throttle) > 0.01) throttle = pad.throttle;
       if (!lift && pad.lift) { lift = pad.lift; analogLift = true; }
       if (!tilt) tilt = pad.tilt;
+      if (!spread && pad.spread) spread = pad.spread;
       horn = horn || pad.horn;
       brake = Math.max(brake, pad.brake);
       lookBack = lookBack || pad.lookBack;
@@ -195,12 +201,13 @@ export class Input {
       if (Math.abs(pad.throttle) > 0.05) throttle = pad.throttle;
       if (pad.lift) { lift = pad.lift; analogLift = true; }
       if (pad.tilt) tilt = pad.tilt;
+      if (pad.spread) spread = pad.spread;
       horn = horn || pad.horn;
       brake = Math.max(brake, pad.brake);
       lookBack = lookBack || pad.lookBack;
     }
     if (!this.enabled) { this.kbThr = 0; this.kbBrakeKey = null; }
-    if (!this.enabled) return { throttle: 0, steer: 0, lift: 0, tilt: 0, brake: 0, horn: false, lookBack: false, fine: false };
-    return { throttle, steer, lift, tilt, brake, horn, lookBack, fine: fine || !!(pad && pad.fine), analogSteer, analogLift, abs, gear, accelPedal };
+    if (!this.enabled) return { throttle: 0, steer: 0, lift: 0, tilt: 0, spread: 0, brake: 0, horn: false, lookBack: false, fine: false };
+    return { throttle, steer, lift, tilt, spread, brake, horn, lookBack, fine: fine || !!(pad && pad.fine), analogSteer, analogLift, abs, gear, accelPedal };
   }
 }

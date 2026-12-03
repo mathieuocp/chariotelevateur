@@ -44,12 +44,18 @@ numéro sert aussi à forcer les navigateurs à recharger le CSS et le JavaScrip
 - Expliquer le **pourquoi** puis l'**action**. Mettre en gras (`**…**`) les mots clés des fiches.
 - Pas de ton publicitaire, pas de « étape par étape ». La formation prépare à la conduite d'un vrai chariot.
 - Les légendes d'images expliquent ce que l'image montre.
+- **Loi 101** : noms de touches et de commandes en français (Maj, Échap, Entrée, tabulation ; manche,
+  pavé directionnel, gâchette, bouton Affichage ⧉ / Menu ☰, bouton supérieur gauche / droit). Le marquage
+  imprimé sur la manette (LB, RB, L1…) seulement entre parenthèses, après le nom français.
 
 ## Interface
 
 - Téléphone (≤ 800 px ou `body.mobile`) : menu déroulant des sections (bouton jaune), pas de plein écran,
   zone sûre iPhone (`env(safe-area-inset-bottom)`), conduite seulement à l'horizontale.
 - Après un changement de mise en page, vérifier portrait **et** paysage (`npm run test:mobile`).
+- Commandes hydrauliques : levier rouge = levée (R/F), bleu = inclinaison (T/G), vert = positionneur de
+  fourches (Y/U, pavé directionnel → / ←). Toute nouvelle commande : clavier, manette, pupitre, souris en
+  cabine, tactile, RV (`src/vr.js`), aide-mémoire (`renderControls`), Outils et README.
 - Démos : pas fixe 1/120 s (`demoStep`), le ralenti s'applique aussi à la physique des charges.
 
 ## Contraintes de l'environnement cloud

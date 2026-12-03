@@ -141,6 +141,9 @@ class App {
       if (this.cabMouse.down(e)) { el.setPointerCapture?.(e.pointerId); return; }
       drag = { x: e.clientX, y: e.clientY }; downAt = { x: e.clientX, y: e.clientY };
     });
+    // levier tenu à la souris : relâché aussi si le pointeur est perdu (fenêtre quittée, geste annulé)
+    for (const ev of ['pointercancel', 'blur']) window.addEventListener(ev, () => this.cabMouse.up());
+    el.addEventListener('lostpointercapture', () => this.cabMouse.up());
     window.addEventListener('pointerup', (e) => {
       this.cabMouse.up();
       if (downAt && this.mode === 'explore' && e.target === el && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 6) this.explorer.pick(e.clientX, e.clientY);
@@ -657,20 +660,22 @@ class App {
         ['Caméra · Précis · Pause', 'Boutons du tableau'],
       ].map(([l, k]) => `<div class="crow"><span>${l}</span><span class="pad">${k}</span></div>`).join('');
     } else if (pad) {
-      html = '<div class="ctrl-start">Pour démarrer : X ceinture → Back moteur → A klaxon → RB frein → gâchette D</div>' + [
-        ['Avancer · Reculer', 'Gâchette D · G'],
-        ['Diriger', 'Stick gauche'],
-        ['Frein', 'B (Rond)'],
-        ['Lever · Descendre', 'Stick droit ↕'],
-        ['Incliner arr. · av.', 'Stick droit ↔'],
-        ['Klaxon', 'A (Croix)'],
-        ['Regarder derrière', 'LB (L1)'],
-        ['Ceinture', 'X (Carré)'],
-        ['Moteur', 'Back (Share)'],
-        ['Frein de stationnement', 'RB (R1)'],
-        ['Caméra', 'Y (Triangle)'],
-        ['Quai : niveleur · retenue', 'Croix ↑ · ↓'],
-        ['Pause', 'Start (Options)'],
+      // noms des boutons en français ; le marquage imprimé sur la manette (Xbox / PlayStation) entre parenthèses
+      html = '<div class="ctrl-start">Pour démarrer : bouton X ceinture → bouton Affichage moteur → bouton A klaxon → bouton supérieur droit frein → gâchette droite</div>' + [
+        ['Avancer · Reculer', 'Gâchette droite · gauche'],
+        ['Diriger', 'Manche gauche'],
+        ['Frein', 'Bouton B (rond)'],
+        ['Lever · Descendre', 'Manche droit ↕'],
+        ['Incliner arr. · av.', 'Manche droit ↔'],
+        ['Écarter · Rapprocher les fourches', 'Pavé directionnel → · ←'],
+        ['Klaxon', 'Bouton A (croix)'],
+        ['Regarder derrière', 'Bouton supérieur gauche (LB · L1)'],
+        ['Ceinture', 'Bouton X (carré)'],
+        ['Moteur', 'Bouton Affichage ⧉ (Partager)'],
+        ['Frein de stationnement', 'Bouton supérieur droit (RB · R1)'],
+        ['Caméra', 'Bouton Y (triangle)'],
+        ['Quai : niveleur · retenue', 'Pavé directionnel ↑ · ↓'],
+        ['Pause', 'Bouton Menu ☰ (Options)'],
       ].map(([l, k]) => `<div class="crow"><span>${l}</span><span class="pad">${k}</span></div>`).join('');
     } else {
       html = `<div class="ctrl-start">Pour démarrer : ${K('B')} ceinture → ${K('E')} moteur → ${K('H')} klaxon → ${K('P')} frein → ${K('W')}</div>` + [
@@ -679,6 +684,7 @@ class App {
         ['Diriger', K('A', 'D') + ' ' + K('←', '→'), 'KeyA KeyD ArrowLeft ArrowRight'],
         ['Frein', K('Espace'), 'Space'],
         ['Lever · Incliner', K('R', 'F') + ' ' + K('T', 'G'), 'KeyR KeyF PageUp PageDown KeyT KeyG'],
+        ['Écarter · Rapprocher fourches', K('Y', 'U'), 'KeyY KeyU'],
         ['Ceinture · Moteur · Frein P', K('B', 'E', 'P'), 'KeyB KeyE KeyP'],
         ['Klaxon · Regarder derr.', K('H', 'V'), 'KeyH KeyV'],
         ['Précis · Caméra', K('Maj', 'C'), 'ShiftLeft ShiftRight KeyC'],
@@ -852,7 +858,7 @@ class App {
     const MAP = {
       no_belt: 'Loi', ejected: 'Loi',
       tip: 'Stabilité', stability: 'Stabilité',
-      forward_tip: 'Équilibre', load_fall: 'Équilibre', forks_high: 'Équilibre', tilt: 'Équilibre', overload: 'Équilibre', bad_engage: 'Équilibre',
+      forward_tip: 'Équilibre', load_fall: 'Équilibre', forks_high: 'Équilibre', tilt: 'Équilibre', overload: 'Équilibre', bad_engage: 'Équilibre', spread_load: 'Charges',
       dock_fall: 'Quai', dock_unsecured: 'Quai', trailer_moved: 'Quai', trailer_speed: 'Quai',
       slope_load: 'Pentes', slope_empty: 'Pentes', slope_turn: 'Pentes', slope_speed: 'Pentes',
       load_wobble: 'Charges',

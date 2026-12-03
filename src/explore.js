@@ -4,6 +4,9 @@ import { partVoice, touchVoice } from './course.js';
 import { SPEC, LEVER_REST, LEVER_TRAVEL } from './forklift.js';
 import { clamp, lerp } from './geom.js';
 
+// texte d'une fiche : échappé, **mots clés** en gras
+const md = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+
 // ---------------------------------------------------------------------------
 // Mode « Découvrir le chariot » : présentation 3D pièce par pièce.
 // ---------------------------------------------------------------------------
@@ -19,7 +22,7 @@ const HL_COLOR = 0xffb000;
 const ANIM_DUR = {
   lift: 12.4, tilt: 4 * Math.PI / 1.1, steer: 4 * Math.PI, horn: 3.6, belt: 6, key: 6,
   'pedal-acc': 2 * Math.PI, 'pedal-brake': 2 * Math.PI, 'pedal-inch': 2 * Math.PI, dir: 9.6, park: 6,
-  'lever-lift': 12.4, 'lever-tilt': 4 * Math.PI / 1.1, 'lever-aux': 4 * Math.PI / 1.5,
+  'lever-lift': 12.4, 'lever-tilt': 4 * Math.PI / 1.1, 'lever-aux': 4 * Math.PI / 0.9, spread: 4 * Math.PI / 0.9,
   beacon: 5, spot: 5, alarm: 3.6,
 };
 
@@ -382,7 +385,7 @@ export class Explorer {
     if (act) {
       const d = document.createElement('div');
       d.className = 'xp-detail';
-      d.innerHTML = `<h4>À quoi ça sert</h4><p>${esc(p.desc)}</p><div class="xp-safe"><h4>⚠ Sécurité</h4><p>${esc(p.safety)}</p></div>`
+      d.innerHTML = `<h4>À quoi ça sert</h4><p>${md(p.desc)}</p><div class="xp-safe"><h4>⚠ Sécurité</h4><p>${md(p.safety)}</p></div>`
         + (p.anim ? `<button data-act="xp-anim" id="xp-anim">⏸ Arrêter l'animation</button>` : '');
       act.after(d);
       requestAnimationFrame(() => { act.scrollIntoView({ block: 'nearest' }); d.scrollIntoView({ block: 'nearest' }); });
@@ -478,7 +481,7 @@ export class Explorer {
     $('#xp-label').textContent = p.name;
     const last = Q.k + 1 >= Q.pool.length;
     const miss = Q.touch && !ok ? (j >= 0 ? `Vous avez touché : ${esc(PARTS[j].name)}. ` : '') + `La voici, allumée sur le chariot.` : `C'était : ${esc(p.name)}.`;
-    $('#xq-fb').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse !</b>' : `<b class="bad">${miss}</b>`} ${esc(p.desc)}</div>
+    $('#xq-fb').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse !</b>' : `<b class="bad">${miss}</b>`} ${md(p.desc)}</div>
       <div class="xp-nav"><button class="primary" id="xq-next">${last ? 'Voir mon résultat' : 'Question suivante ▶'}</button></div>`;
     $('#xq-next').addEventListener('click', () => { Q.k++; if (Q.k >= Q.pool.length) this.finishQuiz(); else this.showQuestion(); });
     $('#xq-next').focus();
@@ -514,6 +517,7 @@ export class Explorer {
       k.t = Math.min(1, k.t + dt / 0.9);
       const e = 1 - (1 - k.t) * (1 - k.t) * (1 - k.t);
       fl.forkY = k.forkY * (1 - e); fl.tilt = k.tilt * (1 - e); fl.steer = k.steer * (1 - e);
+      fl.forkX = SPEC.forkX + ((k.forkX ?? SPEC.forkX) - SPEC.forkX) * (1 - e); fl.syncForkSpread();
       if (k.t >= 1) this.settle = null;
       return;
     }
@@ -521,7 +525,7 @@ export class Explorer {
     const t = (this.t += dt);
     if (t >= (ANIM_DUR[p.anim] || 6)) {
       this.animOn = false;
-      this.settle = { t: 0, forkY: fl.forkY, tilt: fl.tilt, steer: fl.steer };
+      this.settle = { t: 0, forkY: fl.forkY, tilt: fl.tilt, steer: fl.steer, forkX: fl.forkX };
       this.restPose();
       Object.assign(fl, { forkY: this.settle.forkY, tilt: this.settle.tilt, steer: this.settle.steer });
       if ($('#xp-anim')) $('#xp-anim').textContent = '▶ Revoir l\'animation';
@@ -542,7 +546,14 @@ export class Explorer {
       case 'park': fl.parkLever.rotation.x = (t % 3) < 1.5 ? -0.5 : 0.3; break;
       case 'lever-lift': { const c = liftCycle(t, 2.0); fl.forkY = c.y; fl.levers[0].rotation.x = LEVER_REST - LEVER_TRAVEL * c.dir; break; }
       case 'lever-tilt': fl.forkY = 0.3; fl.levers[1].rotation.x = LEVER_REST - LEVER_TRAVEL * Math.cos(t * 1.1); fl.tilt = Math.sin(t * 1.1) * 6 * deg; break;
-      case 'lever-aux': fl.levers[2].rotation.x = LEVER_REST - 0.3 * Math.sin(t * 1.5); break;
+      case 'lever-aux': case 'spread': {
+        // positionneur : les fourches s'écartent (levier poussé) puis se rapprochent (levier tiré)
+        const s = Math.sin(t * 0.9);
+        fl.forkX = SPEC.forkX + (s > 0 ? s * (SPEC.forkXMax - SPEC.forkX) : s * (SPEC.forkX - SPEC.forkXMin));
+        fl.levers[2].rotation.x = LEVER_REST + LEVER_TRAVEL * Math.sign(Math.cos(t * 0.9)) * (Math.abs(Math.cos(t * 0.9)) > 0.15 ? 1 : 0);
+        fl.syncForkSpread();
+        break;
+      }
       case 'beacon': fl.engineOn = true; break;
       case 'spot': fl.showSpots = true; break;
       case 'alarm':

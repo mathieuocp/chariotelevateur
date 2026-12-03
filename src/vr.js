@@ -88,7 +88,8 @@ export class VR {
   //  gauche : manche = avancer / reculer et diriger, gâchette = freiner, poignée = frein de stationnement,
   //           X = ceinture, Y = moteur, clic du manche = retenue de remorque
   //  droite : manche haut / bas = lever / descendre (vers soi = lever), gauche / droite = incliner,
-  //           gâchette ou A = klaxon, poignée = mode précis, clic du manche = niveleur de quai
+  //           gâchette ou A = klaxon, poignée = mode précis, clic du manche = niveleur de quai,
+  //           B maintenu + manche à gauche / à droite = rapprocher / écarter les fourches
   readPad() {
     const s = this.session;
     if (!s) return null;
@@ -111,7 +112,9 @@ export class VR {
       throttle: -dz(ax(L, 3)),
       brake: val(L, 0),
       lift: dz(ax(R, 3)),
-      tilt: -dz(ax(R, 2)),
+      // bouton B maintenu : le manche droit à gauche / à droite commande le positionneur de fourches
+      tilt: btn(R, 5) ? 0 : -dz(ax(R, 2)),
+      spread: btn(R, 5) ? dz(ax(R, 2)) : 0,
       horn: btn(R, 0) || btn(R, 4),
       fine: btn(R, 1),
       lookBack: false,     // en RV, on tourne simplement la tête
@@ -160,8 +163,9 @@ const VR_KEYS = {
   B: 'bouton X', E: 'bouton Y', P: 'poignée gauche', H: 'gâchette droite', V: 'tournez la tête',
   R: 'manche droit vers vous', F: 'manche droit vers l\'avant', T: 'manche droit à gauche', G: 'manche droit à droite',
   Espace: 'gâchette gauche', C: 'caméra', Q: 'clic du manche gauche', N: 'clic du manche droit',
+  Y: 'B + manche droit à droite', U: 'B + manche droit à gauche',
 };
-function vrKeys(t) { return String(t).replace(/\((B|E|P|H|V|R|F|T|G|C|Q|N|Espace)\)/g, (m, k) => `(${VR_KEYS[k]})`); }
+function vrKeys(t) { return String(t).replace(/\((B|E|P|H|V|R|F|T|G|C|Q|N|Y|U|Espace)\)/g, (m, k) => `(${VR_KEYS[k]})`); }
 
 function fmt(t) { const m = Math.floor(t / 60), s = Math.floor(t % 60); return `${m}:${String(s).padStart(2, '0')}`; }
 
