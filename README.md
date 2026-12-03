@@ -162,6 +162,14 @@ Les phrases dites par la voix sont des fichiers MP3 dans `assets/voix/` (un fich
 - **Nouvelle phrase dite par la voix :** l'ajouter dans `src/course.js` (ou dans le contenu existant) et dans la liste de `tools/narration-texts.mjs` si elle vient d'ailleurs.
 - **Réglages :** dans **Outils**, narration des diapositives et des pages (désactivée par défaut) et narration des démonstrations.
 
+## Remarques du spécialiste de contenu
+
+Le bouton **💬 Remarque** est toujours offert : dans les outils du coin supérieur droit sur les pages du menu, et en languette au bord droit pendant les démonstrations, la conduite, les quiz et les procédures (il met la conduite ou la démonstration en pause). La section et l'endroit précis (fiche, démonstration, question, pièce, exercice) sont notés automatiquement. Le réviseur appuie sur **Dicter**, parle, puis **Envoyer**, et recommence.
+
+- Dictée : reconnaissance vocale du navigateur (Chrome, Edge, Safari) en français du Québec ; ailleurs, le micro du clavier du téléphone ou Windows + H.
+- Enregistrement : feuille Google Sheets via le service `tools/remarques-apps-script.gs` (installation décrite en tête du fichier), dont l'adresse va dans `REMARQUES_ENDPOINT` (`src/remarque.js`). Sans connexion, la remarque attend dans le navigateur et repart toute seule.
+- Chaque soir, une tâche planifiée lit les nouvelles remarques, prépare les corrections dans une pull request (sans la fusionner) et répond à chaque remarque.
+
 ## Projets pour plus tard
 
 Idées notées pour des versions futures (rien n'est commencé) :
@@ -223,6 +231,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.60.0** : outil de remarques pour la révision du contenu : bouton 💬 Remarque toujours offert, dictée, endroit noté automatiquement, enregistrement direct ; poignée du frein à main arrondie ; chapeau du narrateur bien posé sur sa tête.
 - **1.59.0** : stabilité latérale plus réaliste : l'essieu arrière oscillant arrive en butée (≈ 3,5°) et la roue arrière extérieure reprend la charge ; le chariot penche (une roue avant se soulève, faute « perte de stabilité ») avant de se renverser, qui demande alors une accélération latérale nettement plus forte. Volant au clavier plus progressif (≈ 0,9 s jusqu'à la butée). Calculateur de stabilité : vitesse où une roue se soulève et vitesse de renversement.
 - **1.58.0** : positionneur de fourches sur le 3e levier (Y / U, pavé directionnel → / ←) ; faute « écartement réglé sous charge » ; noms de touches et de commandes en français (loi 101) ; manette Xbox reconnue dans tous les navigateurs ; outils de développement (CLAUDE.md, commande /publier, tests automatiques sur chaque pull request).
 - **1.49.6** : titres du parcours de l'accueil (« 3. DÉMONSTRATIONS ») qui ne débordent plus de leur carte ; aucun texte ne dépasse de son bouton ou de sa carte (vérifié de 1280×600 à 3840×1960).
