@@ -20,6 +20,7 @@ import { Narrator } from './narrator.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
+import { Remarque } from './remarque.js';
 import { STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, predictVoice, DEMO_VOICE, demoOpenVoice, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
@@ -1905,6 +1906,35 @@ class App {
     this.narrator.say(text, true);
   }
 
+  // Outil de remarques : section et endroit précis où se trouve le réviseur
+  remarkContext() {
+    const tabName = (t) => {
+      const b = document.querySelector(`#nav-tabs button[data-tab="${t}"]`);
+      return b ? b.textContent.replace(/^[^A-Za-zÀ-ÿ]+/, '').trim() : t;
+    };
+    const m = this.mode;
+    if (m === 'demo' && this.demo) return { section: 'Démonstrations', lieu: this.demo.title || '' };
+    if (m === 'quiz' && this.quiz) {
+      const q = this.quiz.qs[this.quiz.i];
+      return { section: 'Quiz', lieu: `Question ${this.quiz.i + 1}${q && q.q ? ' : ' + q.q : ''}` };
+    }
+    if (m === 'explore' && this.explorer) {
+      const p = PARTS[this.explorer.idx];
+      return { section: 'Le chariot (vue 3D)', lieu: p ? p.name : '' };
+    }
+    if (m === 'proc' && this.proc) return { section: 'Procédures guidées', lieu: this.proc.pr.title || '' };
+    if (['play', 'pause', 'brief', 'inspection', 'report'].includes(m)) {
+      const sec = m === 'inspection' ? 'Conduite — inspection avant utilisation' : 'Conduite (simulateur)';
+      return { section: sec, lieu: this.ex ? this.ex.title || '' : '' };
+    }
+    const t = this.currentTab || 'home';
+    if (t === 'theory' && this.theorySlides) {
+      const s = this.theorySlides[this.theoryIdx || 0];
+      return { section: tabName(t), lieu: s ? `Fiche « ${s.t || s.w || ''} »` : '' };
+    }
+    return { section: t === 'help' ? 'Outils' : tabName(t), lieu: '' };
+  }
+
   syncVoiceBtn() {
     const b = $('#voice-btn');
     if (b) {
@@ -2088,6 +2118,11 @@ class App {
     $('#opt-inspection').checked = this.settings.inspection;
     $('#opt-invert-y').checked = !!this.settings.invertY;
     $('#opt-still').checked = !!this.settings.stillIllus;
+    // ouvrir une remarque met la conduite ou la démonstration en pause
+    this.remarque = new Remarque(() => this.remarkContext(), VERSION, () => {
+      if (this.mode === 'play') this.pause();
+      else if (this.mode === 'demo' && !this.demoPaused) this.setDemoPaused(true);
+    });
     document.body.classList.toggle('still-illus', !!this.settings.stillIllus);
     $('#opt-sound').checked = this.settings.sound;
     $('#opt-touch').checked = this.settings.touch;

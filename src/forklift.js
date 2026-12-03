@@ -377,7 +377,12 @@ export class Forklift {
     pivotPin.position.set(0.38, 1.18, -0.4);
     body.add(T('frein-park', pivotPin));
     this.parkLever.position.set(0.38, 1.18, -0.4);
-    this.parkLever.add(bx(0.03, 0.28, 0.03, black, 0, 0.14, 0), bx(0.045, 0.09, 0.045, m(0xc0392b), 0, 0.3, 0));
+    // tige ronde et poignée arrondie (capsule), comme une vraie poignée de frein à main
+    const parkRod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.28, 12), black);
+    parkRod.position.y = 0.14;
+    const parkGrip = new THREE.Mesh(new THREE.CapsuleGeometry(0.026, 0.06, 6, 14), m(0xc0392b, { roughness: 0.55 }));
+    parkGrip.position.y = 0.3;
+    this.parkLever.add(parkRod, parkGrip);
     body.add(T('frein-park', this.parkLever));
     const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.02, 8, 24), black);
     wheel.position.set(0, 1.55, -0.42);
