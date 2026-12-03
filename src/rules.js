@@ -63,6 +63,8 @@ export const RULES = {
     why: 'Circuler lentement dans une pente et garder le contrôle avec le frein.' },
   overload: { label: 'Levage au-delà de la capacité', pts: 10, cd: 8,
     why: 'Consulter la plaque de capacité : la capacité diminue avec la hauteur de levée.' },
+  spread_load: { label: 'Écartement des fourches réglé sous charge', pts: 5, cd: 6,
+    why: 'Le positionneur de fourches ne sert pas à serrer la charge. Réglez l\'écartement à vide, fourches dégagées, en fonction des ouvertures de la palette (fourches le plus écartées possible, centrées sous la charge).' },
   bad_engage: { label: 'Palette mal engagée', pts: 5, cd: 6,
     why: 'Engager les fourches à fond (jusqu\'au dosseret) avant de lever, pour garder le centre de charge prévu.' },
   inspection_missed: { label: 'Défectuosité non détectée à l\'inspection', pts: 15,
@@ -139,6 +141,7 @@ export class Safety {
       case 'dock_fall': this.penalty('dock_fall', d.dir > 0 ? 'les roues avant ont perdu appui' : 'les roues arrière ont perdu appui'); break;
       case 'overload': this.penalty('overload'); this.notify(d.text, 'info'); break;
       case 'bad_engage': this.penalty('bad_engage'); this.notify(d.text, 'info'); break;
+      case 'spread_load': this.penalty('spread_load'); this.notify(d.text, 'info'); break;
       case 'mast_blocked':
       case 'hint': this.notify(d.text, 'info'); break;
       case 'picked': this.notify(`Palette ${d.pallet.id} soulevée (${d.pallet.mass} kg)`, 'good'); break;

@@ -178,6 +178,7 @@ export const THEORY = [
       'Avec une charge longue, **surveillez ses deux extrémités** dans les virages et **passez bien au centre des portes**. Au besoin, faites-vous guider.',
       'Si une charge est instable (mal empilée, pas emballée dans une pellicule plastique), **refaites-la ou attachez-la** avant de la déplacer.',
       'Utilisez seulement un accessoire approuvé par le fabricant : **un accessoire réduit toujours la capacité** du chariot.',
+      'Positionneur de fourches (3e levier) : **réglez l\'écartement à vide**, avant de vous engager, selon les ouvertures de la palette, fourches **centrées sous la charge**. Il ne sert **jamais à serrer** une charge.',
     ],
     img: 'À gauche, l\'image montre qu\'une charge longue balaie large dans un virage : il faut passer au centre de la porte. À droite, la pile de boîtes n\'est pas emballée dans une pellicule plastique : elle oscille et risque de tomber sur quelqu\'un.' },
   { t: 'Propane et batteries', w: 'Énergie',

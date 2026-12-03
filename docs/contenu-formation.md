@@ -162,13 +162,13 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 
 - Rôle : Les roues arrière servent à DIRIGER le chariot. Quand on tourne le volant, ce sont elles qui pivotent (regardez l'animation) : l'arrière du chariot se déplace de côté, l'avant reste presque sur place.
 - Sécurité : Le chariot tourne très court et l'arrière balaie large : vérifier qu'il n'y a personne sur les côtés avant de tourner.
-- Dans le simulateur (non affiché) : Diriger : A / D ou ← / → (manette : stick gauche).
+- Dans le simulateur (non affiché) : Diriger : A / D ou ← / → (manette : manche gauche).
 
 ### ★ Mât (Mât et levage)
 
 - Rôle : La « tour » verticale à l'avant, formée de rails qui coulissent les uns dans les autres (ici 3 sections : mât triplex). Il guide la montée des fourches jusqu'à 4,5 m.
 - Sécurité : Le mât crée un ANGLE MORT devant le cariste : se pencher pour regarder autour, ou circuler en marche arrière si la charge cache la vue. Ne jamais passer la tête, les bras ou les mains dans le mât.
-- Dans le simulateur (non affiché) : Lever / descendre : R / F (manette : stick droit ↕).
+- Dans le simulateur (non affiché) : Lever / descendre : R / F (manette : manche droit ↕).
 
 ### Vérin de levée (Mât et levage)
 
@@ -184,7 +184,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 
 - Rôle : Deux vérins hydrauliques, un de chaque côté, fixés par une chape sur le châssis et par une autre chape sur le mât. Quand leur tige chromée sort ou rentre, ils inclinent le mât vers l'arrière (pour retenir la charge contre le dosseret) ou vers l'avant (pour déposer).
 - Sécurité : Transporter la charge inclinée vers l'ARRIÈRE. Incliner vers l'avant seulement au-dessus du lieu de dépose, jamais avec une charge haute.
-- Dans le simulateur (non affiché) : Incliner arrière / avant : T / G (manette : stick droit ↔).
+- Dans le simulateur (non affiché) : Incliner arrière / avant : T / G (manette : manche droit ↔).
 
 ### Tablier (porte-fourches) (Mât et levage)
 
@@ -227,7 +227,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 
 - Rôle : Le volant dirige les roues ARRIÈRE. Il a un pommeau (bouton tournant) pour tourner d'une seule main, l'autre main restant libre pour les leviers.
 - Sécurité : Ne jamais lâcher le volant en roulant. Tourner lentement à basse vitesse.
-- Dans le simulateur (non affiché) : A / D ou ← / → (manette : stick gauche).
+- Dans le simulateur (non affiché) : A / D ou ← / → (manette : manche gauche).
 
 ### ★ Klaxon (Poste de conduite)
 
@@ -250,7 +250,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 
 - Rôle : Démarre et arrête le moteur. Tourner la clé : contact, puis démarrage.
 - Sécurité : En quittant le chariot : moteur arrêté et clé retirée pour empêcher l'utilisation par une personne non formée.
-- Dans le simulateur (non affiché) : Démarrer / arrêter le moteur : E (manette : Back).
+- Dans le simulateur (non affiché) : Démarrer / arrêter le moteur : E (manette : bouton Affichage ⧉).
 
 ### Pédale d'accélérateur (Pédales et commandes)
 
@@ -280,19 +280,19 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 
 - Rôle : Levier à main qui bloque le chariot à l'arrêt (comme le frein à main d'une voiture).
 - Sécurité : Toujours serré avant de quitter le siège, même pour un instant.
-- Dans le simulateur (non affiché) : Serrer / desserrer : P (manette : RB).
+- Dans le simulateur (non affiché) : Serrer / desserrer : P (manette : bouton supérieur droit).
 
 ### ★ Levier de levée (Pédales et commandes)
 
 - Rôle : Premier levier hydraulique (à droite du cariste). Tiré vers soi = les fourches MONTENT ; poussé = elles DESCENDENT. Plus on le bouge, plus ça va vite.
 - Sécurité : Lever et descendre seulement chariot IMMOBILISÉ. Gestes doux pour ne pas secouer la charge.
-- Dans le simulateur (non affiché) : R = lever, F = descendre ; Maj pour aller plus doucement (manette : stick droit ↕).
+- Dans le simulateur (non affiché) : R = lever, F = descendre ; Maj pour aller plus doucement (manette : manche droit ↕).
 
 ### ★ Levier d'inclinaison (Pédales et commandes)
 
 - Rôle : Deuxième levier hydraulique. Tiré = mât incliné vers l'ARRIÈRE ; poussé = vers l'AVANT.
 - Sécurité : Ne pas incliner vers l'avant une charge levée haut : risque de basculement.
-- Dans le simulateur (non affiché) : T = vers l'arrière, G = vers l'avant (manette : stick droit ↔).
+- Dans le simulateur (non affiché) : T = vers l'arrière, G = vers l'avant (manette : manche droit ↔).
 
 ### Levier auxiliaire (Pédales et commandes)
 

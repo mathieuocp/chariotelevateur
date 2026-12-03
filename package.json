@@ -1,6 +1,6 @@
 {
   "name": "simulateur-chariot-elevateur",
-  "version": "1.57.9",
+  "version": "1.58.0",
   "description": "Simulateur 3D de chariot élévateur pour la formation professionnelle",
   "private": true,
   "scripts": {

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.57.9">
+<link rel="stylesheet" href="app/style.css?v=1.58.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -169,6 +169,8 @@
         <button data-hold="tilt+">↶ Incl. arr.</button>
         <button data-hold="lift-">⬇ Descendre</button>
         <button data-hold="tilt-">↷ Incl. av.</button>
+        <button data-hold="spread-">→← Rapprocher</button>
+        <button data-hold="spread+">←→ Écarter</button>
         <button data-hold="horn" class="horn">📯 Klaxon</button>
         <button data-hold="brake" class="brake">■ Frein</button>
         <button data-hold="look">👀 Arrière</button>
@@ -213,7 +215,7 @@
     <!-- coin supérieur droit : version et plein écran -->
     <div class="top-tools" role="toolbar" aria-label="Outils de présentation"><span id="mode-badge" class="mode-badge">Mode enseignant</span><span class="tt-sep" aria-hidden="true"></span><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico" viewBox="0 0 44 40" aria-hidden="true"><path d="M7 17a11 11 0 0 1 22 0z" fill="#f5b800"/><rect x="4.5" y="15.5" width="27" height="3.2" rx="1.6" fill="#d99f00"/><rect x="16.5" y="6" width="3" height="6" rx="1.2" fill="#d99f00"/><circle cx="18" cy="27" r="9" fill="#e0b98f"/><circle cx="14.6" cy="24.6" r="1.2" fill="#2b2f35"/><circle cx="21.4" cy="24.6" r="1.2" fill="#2b2f35"/><ellipse class="talk-mouth" cx="18" cy="30.6" rx="2.8" ry="2" fill="#7a2a1a"/><path class="talk-w1" d="M31 23.5q2.6 3.5 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="talk-w2" d="M35 20q4.6 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Narration en cours"><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button><button type="button" class="nci-stop" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     <main class="menu-main">
-    <div class="pad-hint">🎮 Manette détectée : croix ou stick = se déplacer · <b>A</b> = valider · <b>B</b> = retour · <b>LB</b> / <b>RB</b> = changer de section</div>
+    <div class="pad-hint">🎮 Manette détectée : pavé directionnel ou manche = se déplacer · bouton <b>A</b> = valider · bouton <b>B</b> = retour · boutons supérieurs gauche / droit = changer de section</div>
     <section id="tab-home" class="tab active">
       <div class="home-intro">
         <div>
@@ -296,6 +298,7 @@
             <tr><td><kbd>Espace</kbd></td><td>Frein de service</td></tr>
             <tr><td><kbd>R</kbd> · <kbd>F</kbd></td><td>Lever · Descendre les fourches</td></tr>
             <tr><td><kbd>T</kbd> · <kbd>G</kbd></td><td>Incliner le mât vers l'arrière · l'avant</td></tr>
+            <tr><td><kbd>Y</kbd> · <kbd>U</kbd></td><td>Écarter · Rapprocher les fourches (positionneur, 3<sup>e</sup> levier)</td></tr>
             <tr><td><kbd>Maj</kbd> (maintenir)</td><td>Commandes hydrauliques précises</td></tr>
             <tr><td><kbd>H</kbd></td><td>Klaxon</td></tr>
             <tr><td><kbd>V</kbd> (maintenir)</td><td>Regarder derrière</td></tr>
@@ -306,15 +309,20 @@
           </table></details>
         </div>
         <div>
-          <details class="fold keys-fold"><summary>Commandes à la manette (Xbox / standard)</summary>
+          <details class="fold keys-fold"><summary>Commandes à la manette (Xbox, PlayStation ou compatible)</summary>
+          <p class="note">Entre parenthèses : le marquage imprimé sur la manette (Xbox · PlayStation).</p>
           <table class="keys">
             <tr><td>Gâchette droite · gauche</td><td>Avancer · Reculer</td></tr>
-            <tr><td>Stick gauche</td><td>Direction</td></tr>
-            <tr><td>Stick droit ↕ · ↔</td><td>Levée · Inclinaison</td></tr>
-            <tr><td>A · B</td><td>Klaxon · Frein</td></tr>
-            <tr><td>X · Y · RB</td><td>Ceinture · Caméra · Frein P</td></tr>
-            <tr><td>LB · Back · Start</td><td>Regarder derrière · Moteur · Pause</td></tr>
-            <tr><td>Dans les menus</td><td>Croix ou stick = se déplacer · A = valider · B = retour · LB/RB = onglets</td></tr>
+            <tr><td>Manche gauche</td><td>Direction</td></tr>
+            <tr><td>Manche droit ↕ · ↔</td><td>Levée · Inclinaison</td></tr>
+            <tr><td>Pavé directionnel → · ←</td><td>Écarter · Rapprocher les fourches</td></tr>
+            <tr><td>Bouton A (croix) · bouton B (rond)</td><td>Klaxon · Frein</td></tr>
+            <tr><td>Bouton X (carré) · bouton Y (triangle)</td><td>Ceinture · Caméra</td></tr>
+            <tr><td>Bouton supérieur droit (RB · R1)</td><td>Frein de stationnement</td></tr>
+            <tr><td>Bouton supérieur gauche (LB · L1)</td><td>Regarder derrière</td></tr>
+            <tr><td>Bouton Affichage ⧉ (Partager) · bouton Menu ☰ (Options)</td><td>Moteur · Pause</td></tr>
+            <tr><td>Pavé directionnel ↑ · ↓</td><td>Quai : niveleur · retenue</td></tr>
+            <tr><td>Dans les menus</td><td>Pavé directionnel ou manche = se déplacer · bouton A = valider · bouton B = retour · boutons supérieurs = changer de section</td></tr>
           </table></details>
           <h3>Réglages</h3>
           <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque exercice</label>
@@ -377,7 +385,7 @@
       <button data-act="finish">Terminer et voir le bilan</button>
       <button data-act="menu">Menu principal</button>
     </div>
-    <p class="pad-hint">🎮 <b>A</b> valider · <b>B</b> ou <b>Start</b> reprendre</p>
+    <p class="pad-hint">🎮 Bouton <b>A</b> valider · bouton <b>B</b> ou bouton <b>Menu ☰</b> reprendre</p>
   </div>
 </div>
 
@@ -456,6 +464,6 @@
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/simulateur.js?v=1.57.9"></script>
+<script src="app/simulateur.js?v=1.58.0"></script>
 </body>
 </html>

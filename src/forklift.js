@@ -62,7 +62,12 @@ export const SPEC = {
   tiltMax: 10 * Math.PI / 180, // inclinaison arrière
   tiltRate: 4 * Math.PI / 180,
   forkLen: 1.1,
-  forkX: 0.24,
+  forkX: 0.24,              // demi-écartement des fourches par défaut (axe → axe : 48 cm)
+  // positionneur de fourches (3e levier) : demi-écartement réglable de 0,14 à 0,42 m (28 à 84 cm
+  // d'axe en axe), à 7 cm/s par fourche
+  forkXMin: 0.14,
+  forkXMax: 0.42,
+  spreadRate: 0.07,
   forkThick: 0.045,
   forkHeelZ: 0.5,
   bodyHalfW: 0.58,
@@ -129,6 +134,7 @@ export class Forklift {
     this.x = pose.x; this.z = pose.z; this.h = pose.h;
     this.v = 0; this.steer = 0; this.yawRate = 0; this.thrEff = 0; this.brakeEff = 0;
     this.forkY = 0; this.tilt = 0; this.liftVel = 0; this.liftHold = 0;
+    this.forkX = SPEC.forkX; this.spreading = 0;
     this.engineOn = false; this.belt = false; this.parkBrake = true;
     this.carried = null; this.carriedLocal = null;
     this.engaged = new Set();
@@ -652,17 +658,38 @@ export class Forklift {
     // dosseret d'appui de charge
     for (let i = 0; i < 4; i++) carriage.add(T('dosseret', bx(0.03, 0.7, 0.03, dark, -0.45 + i * 0.3, 0.85, -0.04)));
     carriage.add(T('dosseret', bx(1.0, 0.05, 0.05, dark, 0, 1.2, -0.04)));
-    for (const x of [-SPEC.forkX, SPEC.forkX]) {
-      carriage.add(T('fourches', bx(0.12, 0.62, 0.045, black, x, 0.31, 0.0)));
-      carriage.add(T('fourches', bx(0.12, SPEC.forkThick, SPEC.forkLen, black, x, SPEC.forkThick / 2, SPEC.forkLen / 2)));
-      const tip = bx(0.12, 0.02, 0.08, black, x, 0.012, SPEC.forkLen + 0.03);
-      carriage.add(T('fourches', tip));
+    // fourches : chacune dans son groupe, déplacé latéralement par le positionneur (3e levier)
+    this.forkGroups = [];
+    for (const sx of [-1, 1]) {
+      const g = new THREE.Group();
+      g.position.x = sx * SPEC.forkX;
+      g.add(T('fourches', bx(0.12, 0.62, 0.045, black, 0, 0.31, 0.0)));
+      g.add(T('fourches', bx(0.12, SPEC.forkThick, SPEC.forkLen, black, 0, SPEC.forkThick / 2, SPEC.forkLen / 2)));
+      g.add(T('fourches', bx(0.12, 0.02, 0.08, black, 0, 0.012, SPEC.forkLen + 0.03)));
       // crochet supérieur de la fourche et goupille de blocage (rouge)
-      carriage.add(T('fourches', bx(0.13, 0.06, 0.08, black, x, 0.52, -0.06)));
+      g.add(T('fourches', bx(0.13, 0.06, 0.08, black, 0, 0.52, -0.06)));
       const lockPin = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.07, 8), m(0xc0392b));
-      lockPin.position.set(x, 0.58, -0.06);
-      carriage.add(T('fourches', lockPin));
+      lockPin.position.set(0, 0.58, -0.06);
+      g.add(T('fourches', lockPin));
+      carriage.add(g);
+      this.forkGroups.push(g);
     }
+    // positionneur : corps de vérin au centre du tablier, une tige chromée vers chaque fourche
+    const cylMat = m(0x2a2f36, { metalness: 0.5, roughness: 0.4 });
+    const rodMat = m(0xd8dde3, { metalness: 0.9, roughness: 0.2 });
+    const posCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.24, 14), cylMat);
+    posCyl.rotation.z = Math.PI / 2;
+    posCyl.position.set(0, 0.42, -0.1);
+    carriage.add(T("positionneur", posCyl));
+    this.spreadRods = [-1, 1].map((sx) => {
+      const r = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 1, 10), rodMat);
+      r.rotation.z = Math.PI / 2;
+      r.position.set(0, 0.42, -0.1);
+      r.userData.sx = sx;
+      carriage.add(T('positionneur', r));
+      return r;
+    });
+    this.syncForkSpread();
 
     // Point bleu de sécurité (« blue spot ») projeté au sol
     const spotMat = new THREE.MeshBasicMaterial({ color: 0x2f7dff, transparent: true, opacity: 0.85, depthWrite: false });
@@ -736,6 +763,19 @@ export class Forklift {
     carriage.add(this.forkCamAnchor);
 
     this.scene.add(root);
+  }
+
+  // Fourches et tiges du positionneur à l'écartement courant
+  syncForkSpread() {
+    const x = this.forkX ?? SPEC.forkX;
+    if (!this.forkGroups) return;
+    this.forkGroups[0].position.x = -x;
+    this.forkGroups[1].position.x = x;
+    for (const r of this.spreadRods) {
+      const a = 0.12, b = x - 0.03;              // du bout du corps de vérin au crochet de la fourche
+      r.scale.y = Math.max(0.01, b - a);
+      r.position.x = r.userData.sx * (a + b) / 2;
+    }
   }
 
   // Pose du tablier dans le repère du châssis (le tablier porte les fourches et la charge).
@@ -957,6 +997,9 @@ export class Forklift {
     }
     this.levers[0].rotation.x = LEVER_REST - LEVER_TRAVEL * (this.lifting || 0);
     this.levers[1].rotation.x = LEVER_REST - LEVER_TRAVEL * Math.sign(inp.tilt || 0);
+    // positionneur : pousser = écarter les fourches, tirer = les rapprocher
+    this.levers[2].rotation.x = LEVER_REST + LEVER_TRAVEL * (this.spreading || 0);
+    this.syncForkSpread();
     this.dirLever.rotation.y = this.v > 0.05 ? -0.35 : this.v < -0.05 ? 0.35 : 0;
     this.parkLever.rotation.x = this.parkBrake ? -0.5 : 0.3;
     this.key.rotation.y = this.engineOn ? -1.2 : 0;
@@ -991,7 +1034,7 @@ export class Forklift {
       { name: 'chassis', obb: obbFromPose(pose, 0, (SPEC.rearZ + SPEC.frontZ) / 2, SPEC.bodyHalfW, (SPEC.frontZ - SPEC.rearZ) / 2), y0: gy + 0.05, y1: gy + 2.25 },
       { name: 'mast', obb: obbFromPose(pose, 0, 0.42, 0.48, 0.1), y0: gy + 0.05, y1: gy + Math.max(2.3, forkY + 1.25) },
     ];
-    for (const sx of [-SPEC.forkX, SPEC.forkX]) {
+    for (const sx of [-this.forkX, this.forkX]) {
       res.push({ name: 'fork', lx: sx, obb: obbFromPose(pose, sx, SPEC.forkHeelZ + SPEC.forkLen / 2, 0.06, SPEC.forkLen / 2), y0: forkBot, y1: forkTop, rise });
     }
     if (includeLoad && this.carried) {
@@ -1025,7 +1068,7 @@ export class Forklift {
 
   insertion(pose, p) {
     let total = 0;
-    for (const sx of [-SPEC.forkX, SPEC.forkX]) {
+    for (const sx of [-this.forkX, this.forkX]) {
       const heel = localToWorld(pose.x, pose.z, pose.h, sx, SPEC.forkHeelZ);
       const tip = localToWorld(pose.x, pose.z, pose.h, sx, SPEC.forkHeelZ + SPEC.forkLen);
       const a = worldToLocal(p.x, p.z, p.h, heel.x, heel.z).z;
@@ -1198,6 +1241,32 @@ export class Forklift {
     this.syncMesh();
   }
 
+  // Positionneur de fourches (3e levier) : écarte ou rapproche les deux fourches.
+  // Les fourches ne traversent pas les blocs d'une palette ; régler l'écartement avec une charge
+  // engagée ou portée est une faute (le positionneur ne sert pas à serrer la charge).
+  updateSpread(dt, input, world) {
+    const s = this.engineOn ? clamp(input.spread || 0, -1, 1) : 0;
+    this.spreading = 0;
+    if (Math.abs(s) < 0.05) return;
+    const nX = clamp(this.forkX + s * SPEC.spreadRate * (input.fine ? 0.4 : 1) * dt, SPEC.forkXMin, SPEC.forkXMax);
+    if (nX === this.forkX) return;
+    const old = this.forkX;
+    this.forkX = nX;
+    if (world && !this.carried) {
+      const res = this.collide({ x: this.x, z: this.z, h: this.h }, this.forkY, this.tilt, world);
+      if (res.hits.some((h) => h.part.name === 'fork')) {
+        this.forkX = old;
+        this.emitBlocked('hint', 'Les fourches touchent un bloc de la palette : reculez pour les dégager avant de régler l\'écartement.');
+        return;
+      }
+    }
+    this.spreading = Math.sign(s);
+    if (this.carried || (this.engaged && this.engaged.size)) {
+      this.emitBlocked('spread_load', 'Écartement réglé sous charge : réglez les fourches à vide, avant de vous engager dans la palette.');
+      this.spreading = Math.sign(s);
+    }
+  }
+
   updateMast(dt, input, world) {
     const lift = this.engineOn ? clamp(input.lift, -1, 1) : 0;
     const tiltIn = this.engineOn ? clamp(input.tilt, -1, 1) : 0;
@@ -1209,6 +1278,7 @@ export class Forklift {
     if (lift > 0.05) dy = SPEC.liftUp * lift * ramp * fine * heavy * dt;
     else if (lift < -0.05) dy = SPEC.liftDown * lift * ramp * fine * dt;
     let dTilt = tiltIn * SPEC.tiltRate * (input.fine ? 0.4 : 1) * dt;
+    this.updateSpread(dt, input, world);
     this.lifting = dy !== 0 ? Math.sign(dy) : 0;
     if (dy === 0 && dTilt === 0) return;
 
@@ -1446,7 +1516,7 @@ export class Forklift {
     const M = new THREE.Matrix4().multiplyMatrices(this.bodyGroup.matrixWorld, new THREE.Matrix4().compose(
       new THREE.Vector3(0, cp.y, cp.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(-cp.tilt, 0, 0)), new THREE.Vector3(1, 1, 1)));
     const pts = [];
-    for (const sx of [-SPEC.forkX, SPEC.forkX]) {
+    for (const sx of [-this.forkX, this.forkX]) {
       for (let d = 0; d <= SPEC.forkLen + 1e-6; d += 0.1) {
         const pt = new THREE.Vector3(sx, SPEC.forkThick, d).applyMatrix4(M);
         pt.pocket = PALLET.POCKET_TOP;   // la fourche touche le dessous du plateau, dans l'ouverture de la palette

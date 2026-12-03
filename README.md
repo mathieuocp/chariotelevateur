@@ -175,22 +175,23 @@ Idées notées pour des versions futures (rien n'est commencé) :
 | Action | Clavier | Manette |
 |--------|---------|---------|
 | Avancer / reculer | W / S (ou flèches) | Gâchettes droite / gauche |
-| Diriger | A / D | Stick gauche |
-| Frein | Espace | B |
-| Lever / descendre | R / F (Maj : mode précis) | Stick droit ↕ |
-| Incliner arrière / avant | T / G | Stick droit ↔ |
-| Klaxon | H | A |
-| Regarder derrière | V (maintenir) | LB |
-| Ceinture / moteur / frein de stationnement | B / E / P | X / Back / RB |
-| Caméra (cabine, extérieure, fourches, dessus) | C | Y |
-| Pause | Échap | Start |
-| Menus (naviguer · valider · retour · onglets) | Souris | Croix ou stick · A · B · LB/RB |
+| Diriger | A / D | Manche gauche |
+| Frein | Espace | Bouton B (rond) |
+| Lever / descendre | R / F (Maj : mode précis) | Manche droit ↕ |
+| Incliner arrière / avant | T / G | Manche droit ↔ |
+| Écarter / rapprocher les fourches (positionneur) | Y / U | Pavé directionnel → / ← |
+| Klaxon | H | Bouton A (croix) |
+| Regarder derrière | V (maintenir) | Bouton supérieur gauche (LB · L1) |
+| Ceinture / moteur / frein de stationnement | B / E / P | Bouton X (carré) / bouton Affichage ⧉ / bouton supérieur droit (RB · R1) |
+| Caméra (cabine, extérieure, fourches, dessus) | C | Bouton Y (triangle) |
+| Pause | Échap | Bouton Menu ☰ (Options) |
+| Menus (naviguer · valider · retour · sections) | Souris | Pavé directionnel ou manche · bouton A · bouton B · boutons supérieurs |
 | Clé, klaxon, frein de stationnement, ceinture | Clic sur la pièce, en cabine | — |
-| Leviers de levée et d'inclinaison | Glisser le levier (vers soi = tirer) ou molette dessus | — |
+| Leviers de levée, d'inclinaison et du positionneur | Glisser le levier (vers soi = tirer) ou molette dessus | — |
 
-Pendant la conduite, le panneau « Commandes » rappelle toutes les touches et s’illumine quand on appuie dessus ; il s’adapte automatiquement à la manette si elle est branchée. Comme tous les panneaux de conduite, il se replie ou se déplie par son titre (▾ / ▸) ou avec la touche **Tab**.
+Pendant la conduite, le panneau « Commandes » rappelle toutes les touches et s’illumine quand on appuie dessus ; il s’adapte automatiquement à la manette si elle est branchée. Comme tous les panneaux de conduite, il se replie ou se déplie par son titre (▾ / ▸) ou avec la touche de **tabulation** (Tab ↹).
 
-Sur tablette et téléphone, un joystick et des boutons à l'écran s'affichent automatiquement.
+Sur tablette et téléphone, un manche virtuel et des boutons à l'écran s'affichent automatiquement.
 
 ## Développement
 

@@ -16,6 +16,7 @@ export const P_AXES = [
   { id: 'inch', label: 'Pédale d\'approche lente' },
   { id: 'lift', label: 'Levier de levée', centered: true },
   { id: 'tilt', label: 'Levier d\'inclinaison', centered: true },
+  { id: 'spread', label: 'Levier du positionneur de fourches (facultatif)', centered: true },
 ];
 
 export const P_BUTTONS = [
@@ -43,6 +44,7 @@ export function defaultConfig() {
   P_AXES.forEach((a, i) => { axes[a.id] = { i, min: -1, max: 1, center: 0, inv: false }; });
   // Sens par défaut : volant tourné à gauche = valeur basse -> on inverse pour « gauche = positif »
   axes.steer.inv = true;
+  axes.spread.i = null;   // positionneur : pas d'axe dans le micrologiciel fourni (à assigner au besoin)
   const buttons = {};
   P_BUTTONS.forEach((b, i) => { buttons[b.id] = i; });
   return { enabled: true, match: '', axes, buttons };

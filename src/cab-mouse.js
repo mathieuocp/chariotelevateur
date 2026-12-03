@@ -1,7 +1,8 @@
 // Commandes à la souris dans la cabine (mode conduite) : on clique directement sur les pièces du chariot.
 //   - clé de contact, ceinture, frein de stationnement : un clic ;
 //   - klaxon : maintenir le clic ;
-//   - leviers de levée et d'inclinaison : glisser (vers soi = tirer le levier) ou molette par-dessus.
+//   - leviers de levée, d'inclinaison et du positionneur de fourches : glisser (vers soi = tirer le levier)
+//     ou molette par-dessus ; positionneur : pousser = écarter les fourches, tirer = les rapprocher.
 //     Comme sur un vrai chariot : tirer le levier vers soi lève les fourches / incline le mât vers l'arrière,
 //     le pousser vers l'avant les descend / incline le mât vers l'avant.
 // Une infobulle nomme la pièce survolée et indique quoi faire.
@@ -13,7 +14,7 @@ const PARTS = {
   'frein-park': { tip: 'Frein de stationnement : cliquer pour serrer / desserrer', tap: 'park' },
   klaxon: { tip: 'Klaxon : maintenir le clic', hold: 'horn' },
   'levier-levee': { tip: 'Levier de levée : glisser vers soi = lever, vers l\'avant = descendre (ou molette)', axis: 'lift' },
-  'levier-aux': { tip: 'Levier auxiliaire : sert aux accessoires (non utilisé sur ce chariot)' },
+  'levier-aux': { tip: 'Levier du positionneur de fourches : glisser vers l\'avant = écarter les fourches, vers soi = les rapprocher (ou molette)', axis: 'spread' },
   'levier-incl': { tip: 'Levier d\'inclinaison : glisser vers soi = mât vers l\'arrière, vers l\'avant = mât vers l\'avant (ou molette)', axis: 'tilt' },
 };
 
@@ -28,9 +29,12 @@ function leverValue(dy) {
   return Math.sign(dy) * (0.15 + 0.85 * t * t);
 }
 function leverTip(axis, v) {
-  if (!v) return axis === 'lift' ? 'Levier de levée : point mort (glisser vers soi = lever, vers l\'avant = descendre)' : 'Levier d\'inclinaison : point mort (glisser vers soi = vers l\'arrière, vers l\'avant = vers l\'avant)';
+  if (!v) return axis === 'lift' ? 'Levier de levée : point mort (glisser vers soi = lever, vers l\'avant = descendre)'
+    : axis === 'spread' ? 'Positionneur de fourches : point mort (glisser vers l\'avant = écarter, vers soi = rapprocher)'
+    : 'Levier d\'inclinaison : point mort (glisser vers soi = vers l\'arrière, vers l\'avant = vers l\'avant)';
   const pct = `${Math.round(Math.abs(v) * 100)} %`;
   if (axis === 'lift') return v > 0 ? `▲ Lever les fourches · ${pct}` : `▼ Descendre les fourches · ${pct}`;
+  if (axis === 'spread') return v > 0 ? `→← Rapprocher les fourches · ${pct}` : `←→ Écarter les fourches · ${pct}`;
   return v > 0 ? `↶ Mât vers l'arrière · ${pct}` : `↷ Mât vers l'avant · ${pct}`;
 }
 
@@ -40,8 +44,8 @@ export class CabMouse {
     this.ray = new THREE.Raycaster();
     this.v = new THREE.Vector2();
     this.grab = null; // { id, y0 } pendant qu'on tient une pièce
-    this.wheelUntil = { lift: 0, tilt: 0 };
-    this.wheelDir = { lift: 0, tilt: 0 };
+    this.wheelUntil = { lift: 0, tilt: 0, spread: 0 };
+    this.wheelDir = { lift: 0, tilt: 0, spread: 0 };
     this.lastHover = 0;
     this.tipEl = document.createElement('div');
     this.tipEl.id = 'cab-tip';
@@ -119,7 +123,7 @@ export class CabMouse {
   // appelé à chaque image : applique l'effet de la molette
   update() {
     const now = performance.now(), m = this.app.input.mouseAxis;
-    for (const ax of ['lift', 'tilt']) {
+    for (const ax of ['lift', 'tilt', 'spread']) {
       if (this.grab && PARTS[this.grab.id].axis === ax) continue;
       m[ax] = now < this.wheelUntil[ax] ? this.wheelDir[ax] : 0;
     }
