@@ -897,22 +897,28 @@ class App {
     this.startPrediction();
   }
 
-  // « Observez bien la situation » : la scène reste figée sur la situation de départ quelques secondes,
-  // le temps que le groupe fasse sa prédiction ; « Lancer le film » ou la fin du décompte la lance.
+  // Carte de description : la scène reste figée sur la situation de départ le temps de lire
+  // ce que le film va montrer ; seul le bouton « Continuer » lance le film (pas de décompte).
   startPrediction() {
     const box = $('#demo-predict');
     if (!box) return;
-    this.demoHoldUntil = performance.now() + 10000;
+    this.demoHoldUntil = Infinity;
+    // une seule carte : présentation de la démonstration + consigne d'observation (le bandeau de phase
+    // n'apparaît qu'au lancement du film)
+    const k = DEMOS.indexOf(this.demo) + 1, ph0 = this.demo.phases[0];
+    $('#sc-num').textContent = String(k).padStart(2, '0');
+    $('#sc-of').textContent = `Démonstration ${k} sur ${DEMOS.length}`;
+    $('#sc-kind').textContent = ph0 && ph0.kind === 'good' ? '✔ Bonne pratique' : '✖ Mauvaise pratique';
+    $('#sc-kind').className = 'sc-kind ' + (ph0 && ph0.kind === 'good' ? 'good' : 'bad');
+    $('#sc-title').textContent = this.demo.title;
+    $('#demo-phase').classList.add('hidden');
     box.classList.remove('hidden');
     this.demoSay(predictVoice(this.demo));
     requestAnimationFrame(() => this.placePredict());
     const sub = $('#demo-predict .dp-sub');
-    if (sub) sub.innerHTML = `${esc(predictVoice(this.demo).replace(/^Observez bien la situation\. /, ''))} Le film commence dans <b id="demo-predict-n">10</b>&nbsp;s.`;
+    if (sub) sub.textContent = this.demo.presente || this.demo.focus || '';
     const tick = () => {
       if (!this.demoHoldUntil || this.mode !== 'demo') { box.classList.add('hidden'); return; }
-      const left = Math.ceil((this.demoHoldUntil - performance.now()) / 1000);
-      if (left <= 0) { this.endPrediction(); return; }
-      $('#demo-predict-n').textContent = String(left);
       this.placePredict();
       setTimeout(tick, 250);
     };
@@ -930,9 +936,11 @@ class App {
   }
 
   endPrediction() {
+    const was = !!this.demoHoldUntil;
     this.demoHoldUntil = 0;
     const box = $('#demo-predict');
     if (box) box.classList.add('hidden');
+    if (was && this.mode === 'demo') $('#demo-phase').classList.remove('hidden');
   }
 
   startRun(r) {
@@ -979,7 +987,7 @@ class App {
     // le titre de la démonstration reste affiché au-dessus de la phase : on sait toujours ce qu'on regarde
     banner.innerHTML = `<span class="dp-title">Démonstration ${DEMOS.indexOf(this.demo) + 1} · ${esc(this.demo.title)}</span>`
       + (replay ? '🔁 Reprise au ralenti <small>mauvaise pratique</small>' : ph.kind === 'bad' ? '✖ Mauvaise pratique' : '✔ Bonne pratique');
-    banner.classList.remove('hidden');
+    if (!this.demoHoldUntil) banner.classList.remove('hidden');   // pendant la carte de situation : masqué
     if (replay && !this.demoSilent) this.narrator.stop();
     this.enterSeg();
     this.updateCamera(0.016, false); // caméra en place AVANT tout mouvement

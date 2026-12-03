@@ -231,6 +231,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.60.1** : démonstrations : une seule carte de présentation de la situation (numéro, titre, type de pratique, courte description propre à chaque démonstration, bouton « Continuer » qui lance le film, sans décompte ni lancement automatique), au style de la section Sécurité ; le bandeau de phase apparaît au lancement du film. Avertissement de conduite placé sous le panneau des étapes sur téléviseur.
 - **1.60.0** : outil de remarques pour la révision du contenu : bouton 💬 Remarque toujours offert, dictée, endroit noté automatiquement, enregistrement direct ; poignée du frein à main arrondie ; chapeau du narrateur bien posé sur sa tête.
 - **1.59.0** : stabilité latérale plus réaliste : l'essieu arrière oscillant arrive en butée (≈ 3,5°) et la roue arrière extérieure reprend la charge ; le chariot penche (une roue avant se soulève, faute « perte de stabilité ») avant de se renverser, qui demande alors une accélération latérale nettement plus forte. Volant au clavier plus progressif (≈ 0,9 s jusqu'à la butée). Calculateur de stabilité : vitesse où une roue se soulève et vitesse de renversement.
 - **1.58.0** : positionneur de fourches sur le 3e levier (Y / U, pavé directionnel → / ←) ; faute « écartement réglé sous charge » ; noms de touches et de commandes en français (loi 101) ; manette Xbox reconnue dans tous les navigateurs ; outils de développement (CLAUDE.md, commande /publier, tests automatiques sur chaque pull request).

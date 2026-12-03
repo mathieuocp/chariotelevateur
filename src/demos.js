@@ -50,6 +50,8 @@ function occluders(world) {
 export const DEMOS = [
   {
     id: 'renversement',
+    // carte de présentation : description courte de la situation (lue aussi par la narration)
+    presente: 'Un cariste sans ceinture prend un virage trop vite avec une charge levée : le chariot se renverse.',
     focus: 'Portez attention à la vitesse du chariot et à la façon dont il tourne.',
     title: 'Renversement latéral en virage',
     icon: '⚠️',
@@ -107,6 +109,8 @@ export const DEMOS = [
   },
   {
     id: 'pieton',
+    // carte de présentation : description courte de la situation (lue aussi par la narration)
+    presente: 'Un cariste sort d\'une allée sans ralentir ni klaxonner. Un piéton arrive, caché par le palettier.',
     focus: 'Portez attention à ce que le cariste peut voir en sortant de l\'allée.',
     title: 'Piéton dans un angle mort à l\'intersection',
     icon: '🚶',
@@ -180,6 +184,8 @@ export const DEMOS = [
   },
   {
     id: 'charge-haute',
+    // carte de présentation : description courte de la situation (lue aussi par la narration)
+    presente: 'Un cariste circule charge levée, mât à la verticale, puis freine d\'urgence : la charge bascule.',
     focus: 'Portez attention à la hauteur de la charge et au freinage.',
     title: 'Freinage brusque avec charge haute',
     icon: '📦',
@@ -229,6 +235,8 @@ export const DEMOS = [
   },
   {
     id: 'surcharge',
+    // carte de présentation : description courte de la situation (lue aussi par la narration)
+    presente: 'Un cariste lève une charge plus lourde que la capacité de la plaque : le chariot bascule vers l\'avant.',
     focus: 'Portez attention au poids de la charge et à la plaque de capacité.',
     title: 'Surcharge : basculement vers l\'avant',
     icon: '🏋️',
@@ -275,6 +283,8 @@ export const DEMOS = [
   },
   {
     id: 'recul',
+    // carte de présentation : description courte de la situation (lue aussi par la narration)
+    presente: 'Un cariste recule vite en regardant vers l\'avant. Un travailleur passe derrière.',
     focus: 'Portez attention à l\'endroit où le cariste regarde quand il recule.',
     title: 'Marche arrière sans regarder',
     icon: '↩️',
@@ -343,6 +353,8 @@ export const DEMOS = [
   },
   {
     id: 'remorque',
+    // carte de présentation : description courte de la situation (lue aussi par la narration)
+    presente: 'Un cariste entre dans une remorque non retenue, au moment où le camion démarre.',
     focus: 'Portez attention à la remorque et au voyant du quai.',
     title: 'Remorque qui part du quai',
     icon: '🚚',
