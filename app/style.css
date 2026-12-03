@@ -1753,3 +1753,38 @@ body.mobile .rq-btn.rq-float{top:38%;padding:6px 8px 6px 10px}
 /* languette discrète : icône seule (le libellé est dans l'infobulle) */
 .rq-btn.rq-float .rq-l{display:none}
 .rq-btn.rq-float{padding:7px 8px 7px 10px}
+
+/* ---------- Démonstrations : carte de situation (même esprit que la section Sécurité) ---------- */
+#demo-predict { background: #fbfaf6; color: #16191c; border: 2px solid #16191c; border-radius: 4px; padding: 0 0 16px; gap: 8px;
+  box-shadow: 0 14px 40px rgba(0,0,0,.45); width: min(620px, calc(100vw - 24px)); overflow: hidden; font-family: 'Barlow', system-ui, sans-serif; }
+#demo-predict .sc-head { position: relative; justify-self: stretch; display: flex; align-items: center; gap: 14px; text-align: left; padding: 14px 18px 20px; background: #fff; }
+#demo-predict .sc-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 8px;
+  background: repeating-linear-gradient(-45deg, #f5b800 0 14px, #16191c 14px 28px); }
+#demo-predict .sc-num { flex: 0 0 auto; background: #f5b800; color: #16191c; border: 2px solid #16191c; font: 700 34px/1 'Barlow Condensed', 'Barlow', sans-serif; padding: 6px 9px 4px; }
+#demo-predict .sc-kicker { font: 600 13px/1.2 'Barlow', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #5b6168; }
+#demo-predict .sc-kind.bad { color: #c0281e; }
+#demo-predict .sc-kind.good { color: #1a8040; }
+#demo-predict .sc-title { font: 700 26px/1.1 'Barlow Condensed', 'Barlow', sans-serif; text-transform: uppercase; letter-spacing: .01em; margin-top: 3px; }
+#demo-predict .dp-q { font: 700 22px/1.2 'Barlow Condensed', 'Barlow', sans-serif; text-transform: uppercase; letter-spacing: .02em; padding: 4px 18px 0; }
+#demo-predict .dp-sub { color: #33383e; font-size: 16px; padding: 0 22px; }
+#demo-predict .dp-sub b { color: #16191c; }
+#demo-predict button { margin-top: 4px; }
+@media (max-width: 800px), (max-height: 500px) {
+  #demo-predict { padding-bottom: 10px; gap: 5px; }
+  #demo-predict .sc-head { padding: 8px 12px 14px; gap: 10px; }
+  #demo-predict .sc-num { font-size: 24px; padding: 4px 6px 2px; }
+  #demo-predict .sc-kicker { font-size: 11px; }
+  #demo-predict .sc-title { font-size: 18px; }
+  #demo-predict .dp-q { font-size: 17px; padding-top: 0; }
+  #demo-predict .dp-sub { font-size: 13.5px; padding: 0 12px; }
+}
+@media (max-height: 500px) {
+  #demo-predict { gap: 3px; padding-bottom: 8px; }
+  #demo-predict .sc-head { padding: 5px 10px 11px; }
+  #demo-predict .sc-num { font-size: 19px; }
+  #demo-predict .sc-kicker { font-size: 10px; }
+  #demo-predict .sc-title { font-size: 16px; margin-top: 1px; }
+  #demo-predict .dp-q { font-size: 15px; }
+  #demo-predict .dp-sub { font-size: 12.5px; line-height: 1.3; }
+  #demo-predict button { font-size: 13px; padding: 5px 14px; margin-top: 2px; }
+}

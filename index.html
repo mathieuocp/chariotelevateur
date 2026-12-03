@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.60.0">
+<link rel="stylesheet" href="app/style.css?v=1.60.1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -144,6 +144,7 @@
   <!-- Démonstrations : bandeau de phase (haut, centre) et voyant de ralenti (haut, droite) -->
   <div id="demo-phase" class="hidden"></div>
   <div id="demo-predict" class="hidden" role="status">
+    <div class="sc-head"><span class="sc-num" id="sc-num">01</span><div class="sc-hd"><div class="sc-kicker"><span id="sc-of">Démonstration 1 sur 6</span> · <span class="sc-kind" id="sc-kind">✖ Mauvaise pratique</span></div><div class="sc-title" id="sc-title"></div></div></div>
     <div class="dp-q">👀 Observez bien la situation</div>
     <div class="dp-sub">Elle paraît simple, mais elle peut cacher un danger important. Ne négligez jamais de regarder là où vous allez. Le film commence dans <b id="demo-predict-n">10</b>&nbsp;s.</div>
     <button class="primary" data-act="predict-go">▶ Lancer le film</button>
@@ -464,6 +465,6 @@
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/simulateur.js?v=1.60.0"></script>
+<script src="app/simulateur.js?v=1.60.1"></script>
 </body>
 </html>

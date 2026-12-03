@@ -903,6 +903,15 @@ class App {
     const box = $('#demo-predict');
     if (!box) return;
     this.demoHoldUntil = performance.now() + 10000;
+    // une seule carte : présentation de la démonstration + consigne d'observation (le bandeau de phase
+    // n'apparaît qu'au lancement du film)
+    const k = DEMOS.indexOf(this.demo) + 1, ph0 = this.demo.phases[0];
+    $('#sc-num').textContent = String(k).padStart(2, '0');
+    $('#sc-of').textContent = `Démonstration ${k} sur ${DEMOS.length}`;
+    $('#sc-kind').textContent = ph0 && ph0.kind === 'good' ? '✔ Bonne pratique' : '✖ Mauvaise pratique';
+    $('#sc-kind').className = 'sc-kind ' + (ph0 && ph0.kind === 'good' ? 'good' : 'bad');
+    $('#sc-title').textContent = this.demo.title;
+    $('#demo-phase').classList.add('hidden');
     box.classList.remove('hidden');
     this.demoSay(predictVoice(this.demo));
     requestAnimationFrame(() => this.placePredict());
@@ -930,9 +939,11 @@ class App {
   }
 
   endPrediction() {
+    const was = !!this.demoHoldUntil;
     this.demoHoldUntil = 0;
     const box = $('#demo-predict');
     if (box) box.classList.add('hidden');
+    if (was && this.mode === 'demo') $('#demo-phase').classList.remove('hidden');
   }
 
   startRun(r) {
@@ -979,7 +990,7 @@ class App {
     // le titre de la démonstration reste affiché au-dessus de la phase : on sait toujours ce qu'on regarde
     banner.innerHTML = `<span class="dp-title">Démonstration ${DEMOS.indexOf(this.demo) + 1} · ${esc(this.demo.title)}</span>`
       + (replay ? '🔁 Reprise au ralenti <small>mauvaise pratique</small>' : ph.kind === 'bad' ? '✖ Mauvaise pratique' : '✔ Bonne pratique');
-    banner.classList.remove('hidden');
+    if (!this.demoHoldUntil) banner.classList.remove('hidden');   // pendant la carte de situation : masqué
     if (replay && !this.demoSilent) this.narrator.stop();
     this.enterSeg();
     this.updateCamera(0.016, false); // caméra en place AVANT tout mouvement
