@@ -87,7 +87,7 @@ export const VOICE_LINES = {
 export const partVoice = (p) => `${p.name}. ${p.desc} Sécurité : ${p.safety}`;
 export const touchVoice = (p) => `Touchez la pièce : ${p.name}.`;
 // Pause avant le film : invitation à observer, avec ce qu'il faut regarder dans CETTE démonstration
-export const predictVoice = (d) => `Ce qui sera démontré. ${d.presente || d.focus || ''}`.trim();
+export const predictVoice = (d) => (d.presente || d.focus || '').trim();
 export const lessonVoice = (d) => `À retenir : ${d.lesson[1] || d.lesson[0]}`;
 
 // Phrases fixes des démonstrations

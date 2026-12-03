@@ -897,12 +897,12 @@ class App {
     this.startPrediction();
   }
 
-  // Carte « Ce qui sera démontré » : la scène reste figée sur la situation de départ le temps de lire
-  // ce que le film va montrer ; « Continuer » ou la fin du décompte lance le film.
+  // Carte de description : la scène reste figée sur la situation de départ le temps de lire
+  // ce que le film va montrer ; seul le bouton « Continuer » lance le film (pas de décompte).
   startPrediction() {
     const box = $('#demo-predict');
     if (!box) return;
-    this.demoHoldUntil = performance.now() + 15000;
+    this.demoHoldUntil = Infinity;
     // une seule carte : présentation de la démonstration + consigne d'observation (le bandeau de phase
     // n'apparaît qu'au lancement du film)
     const k = DEMOS.indexOf(this.demo) + 1, ph0 = this.demo.phases[0];
@@ -916,12 +916,9 @@ class App {
     this.demoSay(predictVoice(this.demo));
     requestAnimationFrame(() => this.placePredict());
     const sub = $('#demo-predict .dp-sub');
-    if (sub) sub.innerHTML = `${esc(this.demo.presente || this.demo.focus || '')} <span class="dp-count">Le film commence dans <b id="demo-predict-n">15</b>&nbsp;s.</span>`;
+    if (sub) sub.textContent = this.demo.presente || this.demo.focus || '';
     const tick = () => {
       if (!this.demoHoldUntil || this.mode !== 'demo') { box.classList.add('hidden'); return; }
-      const left = Math.ceil((this.demoHoldUntil - performance.now()) / 1000);
-      if (left <= 0) { this.endPrediction(); return; }
-      $('#demo-predict-n').textContent = String(left);
       this.placePredict();
       setTimeout(tick, 250);
     };
