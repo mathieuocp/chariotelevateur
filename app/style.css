@@ -1715,3 +1715,10 @@ body.mobile #xp-help { display: none; }
   body.mobile #proc { padding: 58px 8px calc(8px + env(safe-area-inset-bottom, 0px)) !important; }
   body.mobile #proc .proc-panel { max-height: calc(100dvh - 66px - env(safe-area-inset-bottom, 0px)) !important; overflow-y: auto; width: min(440px, 60vw); }
 }
+
+/* tablette ou téléphone à la verticale : le bandeau de phase de la démonstration passe sous la rangée
+   du haut (« État du chariot ») au lieu de la frôler — selon la police, ils pouvaient se toucher */
+@media (orientation: portrait) and (max-width: 1000px) {
+  body.demo #demo-phase { top: 74px; }
+  body.demo #demo-slowmo { top: 150px; }
+}

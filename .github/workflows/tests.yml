@@ -1,4 +1,4 @@
-# Tests automatiques : à chaque pull request vers main (et à chaque envoi sur une branche de travail).
+# Tests automatiques : à chaque pull request vers main (et à la demande, onglet Actions).
 # 1. Le paquet app/simulateur.js doit être à jour (npm run build ne doit rien changer).
 # 2. Le numéro de version doit être le même partout (package.json, src/version.js, index.html).
 # 3. Les panneaux de l'interface ne se chevauchent pas (poste de travail, téléviseur, iPad).
@@ -9,8 +9,6 @@ name: Tests
 on:
   pull_request:
     branches: [main]
-  push:
-    branches-ignore: [main]
   workflow_dispatch:
 
 permissions:
@@ -55,6 +53,7 @@ jobs:
         run: npm run test:interface
 
       - name: Audit mobile
+        if: success() || failure()
         run: npm run test:mobile -- "$RUNNER_TEMP/captures"
 
       - name: Captures d'écran (mobile)
