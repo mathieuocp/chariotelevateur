@@ -49,7 +49,7 @@ export const LEVER_REST = 0.25, LEVER_TRAVEL = 0.35;
 export const SPEC = {
   wheelbase: 1.6,
   maxSteer: 1.15,           // ~66° aux roues arrière
-  steerRate: 2.0,           // rad/s
+  steerRate: 1.3,           // rad/s au clavier (≈ 0,9 s du centre à la butée, comme un volant tourné vite)
   vMaxFwd: 3.4,             // m/s (≈ 12 km/h)
   vMaxRev: 2.6,
   accel: 1.3,
@@ -1729,13 +1729,20 @@ export class Forklift {
     // limite du côté vers lequel le chariot pencherait (une charge décalée rend ce côté moins stable)
     const sideNow = aLat >= 0 ? 1 : -1;
     const dSide = (sd) => Math.max(0.02, sd > 0 ? mp.dMinus : mp.dPlus);
-    this.aLatLimit = mp.aLatFor(this.roll > 0 ? this.tipSide : sideNow);
+    // essieu arrière en butée : distance au côté roue avant – roue arrière, diminuée du déplacement
+    // du centre de gravité pendant la première inclinaison (jusqu'à la butée)
+    const stop = PHYS.axleStop;
+    const dQuad = (sd) => Math.max(0.02, (sd > 0 ? mp.qMinus : mp.qPlus) - mp.hc * Math.sin(stop));
+    this.aLatLimit = mp.aLatFor(this.roll > 0 ? this.tipSide : sideNow);          // une roue avant se soulève
+    this.aTipLimit = PHYS.g * dQuad(this.roll > 0 ? this.tipSide : sideNow) / mp.hc;   // renversement
     this.latAcc = Math.abs(aLat);
     this.latAccSigned = aLat;
     const aFwd = clamp(-this.accLong * Math.sign(this.v || 1) * Math.sign(this.v || 1), -15, 15);
     const aF = -this.accLong - PHYS.g * Math.sin(this.slope || 0); // inertie + pente (nez vers le bas)
     this.fwdRatio = forwardTipRatio(mp, aF);
-    this.stability = Math.max(this.latAcc / this.aLatLimit, this.fwdRatio);
+    // jauge : 100 % = renversement ; une roue avant se soulève déjà vers aLatLimit / aTipLimit
+    this.liftRatio = this.latAcc / this.aLatLimit;
+    this.stability = Math.max(this.latAcc / this.aTipLimit, this.fwdRatio);
 
     // --- basculement latéral (autour d'un côté du triangle de stabilité)
     if (this.pitch <= 0 && !this.noTip) {
@@ -1753,9 +1760,28 @@ export class Forklift {
       }
       if (this.roll > 0) {
         const a = aLat * this.tipSide;
-        const acc = pivotAccel(this.roll, dSide(this.tipSide), mp.hc, a);
+        // 1) inclinaison sur le triangle (essieu libre), jusqu'à la butée de l'essieu arrière ;
+        // 2) au-delà : bascule autour du côté roue avant – roue arrière (quadrilatère)
+        const acc1 = pivotAccel(Math.min(this.roll, stop), dSide(this.tipSide), mp.hc, a);
+        let acc;
+        if (this.roll < stop) acc = acc1;
+        else {
+          const acc2 = pivotAccel(this.roll - stop, dQuad(this.tipSide), mp.hc, a);
+          if (this.roll <= stop + 1e-4 && acc2 <= 0 && this.rollVel <= 0) {
+            // appuyé sur la butée : il y reste tant que la force centrifuge le tient penché, sinon il revient
+            acc = acc1 > 0 ? 0 : acc1;
+            if (acc1 > 0) this.rollVel = 0;
+          } else acc = acc2;
+        }
+        const before = this.roll;
         this.rollVel += acc * dt;
         this.roll += this.rollVel * dt;
+        // arrivée sur la butée : la roue arrière extérieure et les pneus amortissent le choc
+        if (before < stop && this.roll >= stop && this.rollVel > 0) {
+          const acc2 = pivotAccel(0, dQuad(this.tipSide), mp.hc, a);
+          this.rollVel *= 0.35;
+          if (acc2 <= 0 && this.rollVel < 0.25) { this.roll = stop; this.rollVel = 0; }
+        }
         const ground = this.groundRoll ?? 1.42;   // angle où une pièce touche le sol
         if (this.roll >= ground) {
           this.roll = ground;
@@ -1768,7 +1794,7 @@ export class Forklift {
           this.rollGroup.position.set(0, 0, 0); this.bodyGroup.position.set(0, 0, 0);
         }
         if (this.roll > 0.025 && !this.liftWarned) { this.liftWarned = true; this.emit('wheel_lift', { roll: this.roll }); }
-        const noReturn = Math.atan2(dSide(this.tipSide), mp.hc);
+        const noReturn = stop + Math.atan2(dQuad(this.tipSide), mp.hc);
         if (!this.tipping && this.roll > noReturn) {
           this.tipping = true;
           this.emit('tip', { side: this.tipSide, speed: Math.abs(this.v), aLat: this.latAcc, aLim: this.aLatLimit });
