@@ -30,7 +30,7 @@ export class PupitreUI {
       <p class="note">Manette Xbox, PlayStation ou compatible, branchée en USB ou en Bluetooth. Le navigateur ne la signale qu'après <b>un premier appui sur un de ses boutons</b>, une fois la page ouverte.</p>
       <p id="pad-status" class="pup-status"></p>
       <h3>Pupitre de commande physique</h3>
-      <p class="note">Pour un pupitre fabriqué à l'école (volant, pédales, leviers…) branché en USB. Microcontrôleur prévu : <b>ESP32-S3</b> (vu comme une manette USB, sans pilote). Voir le dossier <code>pupitre/</code> du projet sur GitHub : cahier des charges, liste des pièces et micrologiciel. Le pupitre est reconnu automatiquement (manette « non standard ») ; une manette Xbox reste utilisable en parallèle.</p>
+      <p class="note">Pour un pupitre fabriqué à l'école (volant, pédales, leviers…) branché en USB. Microcontrôleur prévu : <b>ESP32-S3</b> (vu comme une manette USB, sans pilote). Voir le dossier <code>pupitre/</code> du projet sur GitHub : cahier des charges, liste des pièces et micrologiciel. Le pupitre est reconnu par son nom (« Pupitre chariot CFP » pour le micrologiciel fourni) ; pour un autre appareil, inscrivez une partie de son nom ci-dessous. Une manette Xbox reste utilisable en parallèle.</p>
       <label class="chk"><input type="checkbox" id="pup-enabled"> Utiliser le pupitre de commande</label>
       <label class="chk">Nom de l'appareil contient (facultatif) <input type="text" id="pup-match" placeholder="ex. : Leonardo" style="width:14em"></label>
       <p id="pup-status" class="pup-status"></p>
@@ -132,8 +132,11 @@ export class PupitreUI {
     }
     const gp = this.gp();
     const st = $('#pup-status');
-    st.innerHTML = gp ? `✔ Pupitre détecté : <b>${esc(gp.id)}</b> (${gp.axes.length} axes, ${gp.buttons.length} boutons)` : '✖ Aucun pupitre détecté. Branchez-le en USB puis appuyez sur un de ses boutons (exigence du navigateur).';
-    st.className = 'pup-status ' + (gp ? 'good' : 'bad');
+    const isPup = !!this.p.find();
+    st.innerHTML = isPup ? `✔ Pupitre détecté : <b>${esc(gp.id)}</b> (${gp.axes.length} axes, ${gp.buttons.length} boutons)`
+      : gp ? `Appareil non standard : <b>${esc(gp.id)}</b>, utilisé comme manette de jeu. Pour l'utiliser comme pupitre, inscrivez une partie de son nom ci-dessus.`
+      : '✖ Aucun pupitre détecté. Branchez-le en USB puis appuyez sur un de ses boutons (exigence du navigateur).';
+    st.className = 'pup-status ' + (isPup ? 'good' : gp ? '' : 'bad');
     if (!gp) return;
     // assignation automatique : première entrée qui change franchement
     const as = this.assigning;
