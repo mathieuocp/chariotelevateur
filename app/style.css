@@ -1759,3 +1759,97 @@ body.mobile #xp-help { display: none; }
 }
 #demo-predict .dp-sub { text-align: center; }
 #demo-predict .dp-count { display: block; text-align: center; margin-top: 4px; color: #5b6168; font-size: .92em; }
+
+/* ---------- Démonstrations : lecteur (comme un lecteur vidéo) ---------- */
+/* la mention du passage est dans la barre : le grand bandeau du haut n'est plus nécessaire */
+body.demo #demo-phase { display: none !important; }
+#hud #demo-cap { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; padding: 12px 14px; }
+#demo-cap .dc-row { grid-column: 1 / -1; }
+#demo-cap .dc-row { display: flex; align-items: flex-start; gap: 10px; }
+#demo-cap #demo-text { flex: 1 1 auto; min-width: 0; line-height: 1.35; }
+body.demo-card #demo-cap .dc-row { display: none; }        /* la description est dans la carte */
+#demo-cap .dtl-kind { flex: 0 0 auto; padding: 3px 10px; border-radius: 6px; font: 800 14px/1.4 'Barlow', system-ui, sans-serif;
+  text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; margin-top: 2px; }
+#demo-cap .dtl-kind.bad { background: #c0281e; color: #fff; }
+#demo-cap .dtl-kind.replay { background: #0e7490; color: #fff; }
+#demo-cap .dtl-kind.good { background: #1a8040; color: #fff; }
+#demo-cap .dtl { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; padding: 0; margin: 0; border: 0; }
+#demo-cap .dtl-trans { display: inline-flex; align-items: center; gap: 4px; }
+#demo-cap .dtl-btn { width: 36px; height: 36px; }
+#demo-cap .dtl-btn svg { width: 18px; height: 18px; }
+#demo-cap .dtl-play { width: 44px; height: 44px; }
+#demo-cap .dtl-play svg { width: 22px; height: 22px; }
+#demo-cap .dtl-track { flex: 1 1 200px; min-width: 140px; display: flex; flex-direction: column; gap: 3px; }
+#demo-cap .dtl-segs { display: flex; gap: 3px; }
+#demo-cap .dtl-seg { min-width: 0; padding: 0; border: 0; background: none; display: flex; flex-direction: column; gap: 2px; cursor: pointer; text-align: left; }
+#demo-cap .dtl-seg i { display: block; height: 5px; border-radius: 3px; opacity: .45; }
+#demo-cap .dtl-seg span { font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#demo-cap .dtl-seg.bad i { background: #ff5a4e; }
+#demo-cap .dtl-seg.replay i { background: #38bdf8; }
+#demo-cap .dtl-seg.good i { background: #34d07a; }
+#demo-cap .dtl-seg.on i { opacity: 1; }
+#demo-cap .dtl-seg.on span { color: #fff; }
+#demo-cap #dtl-range { flex: 0 0 auto; width: 100%; min-width: 0; margin: 0; }
+#demo-cap .dtl-time { min-width: 78px; }
+#demo-cap .dtl.paused .dtl-time::before { content: 'PAUSE · '; }
+#demo-cap .dtl-dn { font-size: 12.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+#demo-cap .demo-btns { display: flex; gap: 6px; align-items: center; }
+#demo-cap .dc-audio { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 12px; background: rgba(255, 255, 255, .06); }
+#demo-cap .dc-audio .dc-eng { background: none; padding: 0 6px 0 0; }
+#demo-cap .dc-quit { font-size: 18px; }
+@media (max-width: 1100px) {
+  #demo-cap .dtl-dn { display: none; }
+}
+@media (max-width: 800px), (max-height: 500px) {
+  #demo-cap .dtl { flex-wrap: wrap; gap: 6px; }
+  #demo-cap .dtl-track { flex-basis: 100%; order: -1; }
+  #demo-cap .dtl-btn { width: 32px; height: 32px; }
+  #demo-cap .dtl-play { width: 38px; height: 38px; }
+  #demo-cap .dtl-kind { font-size: 12px; }
+  #demo-cap .dtl-seg span { display: none; }
+}
+
+/* Carte de description : point à observer */
+#demo-predict .dp-focus { margin: 2px 18px 0; padding: 8px 12px; border-left: 5px solid #f5b800; background: #fff7d6; text-align: left; font-size: 15.5px; color: #33383e; }
+#demo-predict .dp-focus b { display: block; font: 700 13px/1.3 'Barlow', sans-serif; text-transform: uppercase; letter-spacing: .08em; color: #16191c; }
+@media (max-width: 800px), (max-height: 500px) { #demo-predict .dp-focus { font-size: 13px; padding: 5px 9px; margin: 0 10px; } }
+
+/* ---------- Démonstrations : vitesse et point clé en direct ---------- */
+#demo-watch { position: absolute; top: 14px; right: 18px; z-index: 5; zoom: var(--ui-scale); display: flex; flex-direction: column; gap: 8px; width: 300px; pointer-events: none;
+  font-family: 'Barlow', system-ui, sans-serif; }
+#demo-watch .dw-speed { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; column-gap: 6px; padding: 8px 14px; border-radius: 12px;
+  background: rgba(10, 14, 20, .82); color: #fff; border: 3px solid rgba(255, 255, 255, .15); transition: border-color .2s, background .2s; }
+#demo-watch .dw-lab { grid-column: 1 / -1; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #aab3bd; }
+#demo-watch #dw-v { font: 800 52px/1 'Barlow Condensed', 'Barlow', sans-serif; font-variant-numeric: tabular-nums; }
+#demo-watch .dw-u { font-size: 18px; font-weight: 700; color: #cfd6de; }
+#demo-watch .dw-turn { justify-self: end; align-self: center; padding: 3px 9px; border-radius: 6px; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; visibility: hidden; }
+#demo-watch .dw-speed.turn .dw-turn { visibility: visible; }
+#demo-watch .dw-speed.turn.bad { border-color: #ff5a4e; background: rgba(120, 18, 12, .88); animation: dw-pulse .6s ease-in-out infinite alternate; }
+#demo-watch .dw-speed.turn.bad .dw-turn { background: #ff5a4e; color: #fff; }
+#demo-watch .dw-speed.turn.good { border-color: #34d07a; }
+#demo-watch .dw-speed.turn.good .dw-turn { background: #34d07a; color: #08210f; }
+@keyframes dw-pulse { from { box-shadow: 0 0 0 0 rgba(255, 90, 78, .0); } to { box-shadow: 0 0 22px 4px rgba(255, 90, 78, .75); } }
+#demo-watch .dw-key { padding: 8px 12px 10px; border-radius: 12px; background: rgba(10, 14, 20, .82); color: #fff; }
+#demo-watch .dw-kt { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #f5b800; margin-bottom: 4px; }
+#demo-watch ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+#demo-watch li { display: grid; grid-template-columns: 18px 1fr; column-gap: 6px; font-size: 13.5px; line-height: 1.25; }
+#demo-watch li::before { content: '•'; grid-row: 1 / 3; text-align: center; font-weight: 900; color: #8a939d; }
+#demo-watch li.ok::before { content: '✔'; color: #34d07a; }
+#demo-watch li.ko::before { content: '✖'; color: #ff5a4e; }
+#demo-watch .dw-l { color: #cfd6de; }
+#demo-watch li b { font-size: 15px; }
+#demo-watch li.ok b { color: #7ff0ad; }
+#demo-watch li.ko b { color: #ff8a80; }
+#demo-watch li.main { padding: 4px 6px; margin: 0 -6px; border-radius: 8px; background: rgba(245, 184, 0, .14); }
+#demo-watch li.main b { font-size: 17px; }
+@media (max-width: 800px), (max-height: 500px) {
+  #demo-watch { top: 8px; right: 8px; width: 210px; gap: 5px; }
+  #demo-watch #dw-v { font-size: 34px; }
+  #demo-watch .dw-speed { padding: 5px 10px; }
+  #demo-watch li { font-size: 11.5px; }
+  #demo-watch li b, #demo-watch li.main b { font-size: 13px; }
+}
+/* voyant de ralenti : en haut au centre (le panneau de vitesse occupe le coin droit) */
+body.demo #demo-slowmo { right: auto; left: 50%; transform: translateX(-50%); }
+@media (max-width: 900px), (max-height: 500px) { body.demo #demo-slowmo { top: 8px; } }
+@media (max-width: 800px), (max-height: 500px) { #demo-cap .demo-btns { align-self: end; } #demo-cap .dc-audio #eng-vol { width: 60px; } }

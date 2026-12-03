@@ -180,6 +180,7 @@ class App {
     }, { passive: true });
     window.addEventListener('keydown', (e) => {
       if (this.mode === 'demo' && e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); this.endPrediction(); this.setDemoPaused(!this.demoPaused); return; }
+      if (this.mode === 'demo' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); this.endPrediction(); this.seekGlobal(this.demoPos() + (e.code === 'ArrowLeft' ? -5 : 5)); return; }
       if (this.mode !== 'explore') return;
       if (e.code === 'ArrowRight' || e.code === 'KeyD') this.explorer.step(1);
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.explorer.step(-1);
@@ -915,7 +916,11 @@ class App {
     this.demoSay(predictVoice(this.demo));
     requestAnimationFrame(() => this.placePredict());
     const sub = $('#demo-predict .dp-sub');
-    if (sub) sub.textContent = this.demo.presente || this.demo.focus || '';
+    if (sub) sub.textContent = this.demo.presente || '';
+    $('#dp-focus').textContent = this.demo.focus || '';
+    // la description est dans la carte : la barre du bas ne la répète pas
+    document.body.classList.add('demo-card');
+    $('#demo-watch').classList.add('hidden');
     const tick = () => {
       if (!this.demoHoldUntil || this.mode !== 'demo') { box.classList.add('hidden'); return; }
       this.placePredict();
@@ -924,14 +929,16 @@ class App {
     tick();
   }
 
-  // juste au-dessus de la barre de légende et de lecture (en bas), centrée sur elle
+  // centrée verticalement à l'écran (sans jamais recouvrir la barre de lecture), centrée sur la barre
   placePredict() {
     const box = $('#demo-predict'), cap = $('#demo-cap'), hud = $('#hud');
     if (!box || !cap || box.classList.contains('hidden') || cap.classList.contains('hidden')) return;
     const z = parseFloat(getComputedStyle(box).zoom) || 1;
     const c = cap.getBoundingClientRect(), h = hud.getBoundingClientRect(), bh = box.getBoundingClientRect().height;
-    box.style.top = `${Math.max(8, (c.top - h.top - bh - 12)) / z}px`;
-    box.style.left = `${(c.left + c.width / 2 - h.left) / z}px`;
+    const mid = (h.height - bh) / 2, maxTop = c.top - h.top - bh - 12;
+    box.style.top = `${Math.max(8, Math.min(mid, maxTop)) / z}px`;
+    const bw = box.getBoundingClientRect().width, cx = c.left + c.width / 2 - h.left;
+    box.style.left = `${Math.min(Math.max(cx, bw / 2 + 8), h.width - bw / 2 - 8) / z}px`;
   }
 
   endPrediction() {
@@ -939,7 +946,8 @@ class App {
     this.demoHoldUntil = 0;
     const box = $('#demo-predict');
     if (box) box.classList.add('hidden');
-    if (was && this.mode === 'demo') $('#demo-phase').classList.remove('hidden');
+    document.body.classList.remove('demo-card');
+    if (was && this.mode === 'demo') { $('#demo-phase').classList.remove('hidden'); $('#demo-watch').classList.remove('hidden'); }
   }
 
   startRun(r) {
@@ -1022,6 +1030,7 @@ class App {
     if (!ph) return;
     if (this.demoHoldUntil && performance.now() < this.demoHoldUntil) return; // pause de prédiction
     this.syncTimeline();
+    this.syncWatch();
     if (this.demoPaused) return;                                              // pause de l'enseignant
     const seg = ph.segments[this.segIdx];
     let scale = this.demoScale;
@@ -1050,7 +1059,7 @@ class App {
       if (I.speed !== undefined) throttle = clamp((I.speed - fl.v) * 1.5, -1, 1);
       const inp = { throttle, steer: I.steer || 0, brake: I.brake || 0, lift: I.lift || 0, tilt: I.tilt || 0, analogSteer: false, analogLift: true };
       fl.horn = this.demoT < this.hornUntil;
-      if (fl.horn) fl.lastHorn = fl.time;
+      if (fl.horn) { fl.lastHorn = fl.time; this.demoCtx.state.horned = true; }
       // pas de physique fixe (1/120 s), quelle que soit la vitesse de lecture : le ralenti montre exactement
       // la même physique que la vitesse réelle (la charge glisse et tombe de la même façon), seulement plus lentement
       const H = 1 / 120;
@@ -1086,29 +1095,74 @@ class App {
     return ph.segments.filter((sg) => !(run.replay && sg.intro)).reduce((t, sg) => t + sg.d, 0);
   }
 
+  // Durée de chaque passage et instant de début de chaque passage dans la démonstration entière
+  demoTimes() {
+    const durs = this.demoRuns.map((_, r) => this.runDuration(r));
+    const starts = []; let t = 0;
+    for (const d of durs) { starts.push(t); t += d; }
+    return { durs, starts, total: t };
+  }
+
+  demoPos() {
+    const { durs, starts } = this.demoTimes();
+    return starts[this.runIdx] + Math.min(durs[this.runIdx], this.runTime || 0);
+  }
+
+  // Aller à l'instant T de la démonstration entière (tous passages confondus)
+  seekGlobal(T) {
+    const { durs, starts, total } = this.demoTimes();
+    T = clamp(T, 0, Math.max(0, total - 0.05));
+    let r = 0;
+    while (r + 1 < starts.length && T >= starts[r + 1]) r++;
+    this.runIdx = r;
+    this.seekDemo(Math.min(durs[r], T - starts[r]));
+  }
+
+  // Lecteur de la démonstration, comme un lecteur vidéo :
+  //  ⏮ retour au début ; appuyé de nouveau aussitôt (ou déjà au début) : démonstration précédente
+  //  ⏪ / ⏩ reculer / avancer de 5 s ; ⏯ lecture / pause (Espace) ; ⏭ démonstration suivante.
+  //  La barre est divisée en passages colorés : mauvaise pratique, ralenti, bonne pratique.
   buildTimeline() {
     const el = $('#demo-tl');
     if (!el) return;
-    const label = (run) => (run.replay ? 'Ralenti' : this.demo.phases[run.i].kind === 'bad' ? 'Mauvaise pratique' : 'Bonne pratique');
-    el.innerHTML = `<div class="dtl-runs" role="group" aria-label="Passages">${this.demoRuns.map((run, k) => `<button class="dtl-run ${this.demo.phases[run.i].kind}${run.replay ? ' replay' : ''}" data-run="${k}">${k + 1}. ${label(run)}</button>`).join('')}</div>
-      <button class="dtl-btn" data-tl="restart" title="Revenir au début du passage" aria-label="Revenir au début du passage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z" fill="currentColor"/></svg></button>
-      <button class="dtl-btn dtl-play" data-tl="play" title="Pause (Espace)" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button>
-      <input type="range" id="dtl-range" min="0" max="100" step="0.05" value="0" aria-label="Position dans le passage">
-      <span id="dtl-time" class="dtl-time">0,0 s</span>
-      <span class="dtl-demos" role="group" aria-label="Changer de démonstration"><button class="dtl-btn" data-tl="prev-demo" title="Démonstration précédente" aria-label="Démonstration précédente"${DEMOS.indexOf(this.demo) <= 0 ? ' disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z" fill="currentColor"/></svg></button><span class="dtl-dn">Démo ${DEMOS.indexOf(this.demo) + 1} / ${DEMOS.length}</span><button class="dtl-btn" data-tl="next-demo" title="Démonstration suivante" aria-label="Démonstration suivante"${DEMOS.indexOf(this.demo) >= DEMOS.length - 1 ? ' disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z" fill="currentColor"/></svg></button></span>`;
+    const k = DEMOS.indexOf(this.demo), n = DEMOS.length;
+    const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
+    const kindOf = (run) => (run.replay ? 'replay' : this.demo.phases[run.i].kind);
+    const label = { bad: 'Mauvaise pratique', replay: 'Ralenti', good: 'Bonne pratique' };
+    const { durs } = this.demoTimes();
+    el.innerHTML = `<div class="dtl-trans" role="group" aria-label="Lecture">
+        <button class="dtl-btn" data-tl="prev" title="Début de la démonstration (deux fois : démonstration précédente)" aria-label="Début, ou démonstration précédente">${svg('M6 5h2v14H6zM20 5v14L9 12z')}</button>
+        <button class="dtl-btn" data-tl="back" title="Reculer de 5 s (flèche gauche)" aria-label="Reculer de 5 secondes">${svg('M11 6v12L3 12zM21 6v12l-8-6z')}</button>
+        <button class="dtl-btn dtl-play" data-tl="play" title="Pause (Espace)" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button>
+        <button class="dtl-btn" data-tl="fwd" title="Avancer de 5 s (flèche droite)" aria-label="Avancer de 5 secondes">${svg('M13 6v12l8-6zM3 6v12l8-6z')}</button>
+        <button class="dtl-btn" data-tl="next" title="${k + 1 < n ? 'Démonstration suivante' : 'Terminer'}" aria-label="Démonstration suivante">${svg('M16 5h2v14h-2zM4 5v14l11-7z')}</button>
+      </div>
+      <div class="dtl-track">
+        <div class="dtl-segs">${this.demoRuns.map((run, r) => `<button class="dtl-seg ${kindOf(run)}" data-run="${r}" style="flex:${durs[r].toFixed(2)}" title="${r + 1}. ${label[kindOf(run)]}"><i></i><span>${label[kindOf(run)]}</span></button>`).join('')}</div>
+        <input type="range" id="dtl-range" min="0" max="100" step="0.05" value="0" aria-label="Position dans la démonstration">
+      </div>
+      <span id="dtl-time" class="dtl-time">0:00</span>
+      <span class="dtl-dn" title="${esc(this.demo.title)}">Démo ${k + 1} / ${n}</span>`;
+    const at = (sel, f) => el.querySelector(sel).addEventListener('click', () => { this.endPrediction(); f(); });
+    const go = (d) => { const i = k + d; if (i >= 0 && i < n) { this.narrator.stop(); this.startDemo(DEMOS[i]); return true; } return false; };
+    at('[data-tl="prev"]', () => {
+      const now = performance.now(), again = now - (this.prevTapAt || 0) < 1500;
+      this.prevTapAt = now;
+      if ((again || this.demoPos() < 1) && go(-1)) { this.prevTapAt = 0; return; }
+      this.seekGlobal(0); this.setDemoPaused(false);
+    });
+    at('[data-tl="back"]', () => this.seekGlobal(this.demoPos() - 5));
+    at('[data-tl="fwd"]', () => this.seekGlobal(this.demoPos() + 5));
+    at('[data-tl="play"]', () => this.setDemoPaused(!this.demoPaused));
+    at('[data-tl="next"]', () => { if (!go(1)) this.endDemo(); });
     el.querySelectorAll('[data-run]').forEach((b) => b.addEventListener('click', () => { this.endPrediction(); this.startRun(+b.dataset.run); this.setDemoPaused(false); }));
-    el.querySelector('[data-tl="restart"]').addEventListener('click', () => { this.endPrediction(); this.seekDemo(0); });
-    el.querySelector('[data-tl="play"]').addEventListener('click', () => { this.endPrediction(); this.setDemoPaused(!this.demoPaused); });
-    const go = (d) => { const k = DEMOS.indexOf(this.demo) + d; if (k >= 0 && k < DEMOS.length) { this.narrator.stop(); this.startDemo(DEMOS[k]); } };
-    el.querySelector('[data-tl="prev-demo"]').addEventListener('click', () => go(-1));
-    el.querySelector('[data-tl="next-demo"]').addEventListener('click', () => go(1));
     const r = $('#dtl-range');
     let wasPaused = false, pending = null;
     r.addEventListener('pointerdown', () => { wasPaused = this.demoPaused; this.tlDrag = true; this.setDemoPaused(true); });
     r.addEventListener('input', () => {
       this.endPrediction();
       pending = +r.value;
-      requestAnimationFrame(() => { if (pending !== null) { this.seekDemo(pending); pending = null; } });
+      requestAnimationFrame(() => { if (pending !== null) { this.seekGlobal(pending); pending = null; } });
     });
     const release = () => { if (!this.tlDrag) return; this.tlDrag = false; this.setDemoPaused(wasPaused); };
     r.addEventListener('pointerup', release);
@@ -1118,12 +1172,32 @@ class App {
   syncTimeline() {
     const r = $('#dtl-range');
     if (!r || !this.demoRuns) return;
-    const dur = Math.max(this.runDuration(), this.runTime || 0);
-    r.max = dur.toFixed(2);
-    if (!this.tlDrag) r.value = String(Math.min(dur, this.runTime || 0));
-    $('#dtl-time').textContent = `${(this.runTime || 0).toFixed(1).replace('.', ',')} s / ${dur.toFixed(0)} s`;
-    $$('#demo-tl .dtl-run').forEach((b) => b.classList.toggle('on', +b.dataset.run === this.runIdx));
+    const { total } = this.demoTimes(), pos = this.demoPos();
+    r.max = total.toFixed(2);
+    if (!this.tlDrag) r.value = String(Math.min(total, pos));
+    const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+    $('#dtl-time').textContent = `${mmss(pos)} / ${mmss(total)}`;
+    $$('#demo-tl .dtl-seg').forEach((b) => b.classList.toggle('on', +b.dataset.run === this.runIdx));
     $('#demo-tl').classList.toggle('paused', !!this.demoPaused);
+    // mention du passage en cours : mauvaise pratique, ralenti ou bonne pratique
+    const run = this.demoRuns[this.runIdx], kind = run.replay ? 'replay' : this.demo.phases[run.i].kind;
+    const kEl = $('#dtl-kind');
+    const txt = { bad: '✖ Mauvaise pratique', replay: '🔁 Ralenti', good: '✔ Bonne pratique' }[kind];
+    if (kEl.textContent !== txt) { kEl.textContent = txt; kEl.className = 'dtl-kind ' + kind; }
+  }
+
+  // Vitesse (grand compteur, alerte en virage) et point clé de la démonstration, en direct
+  syncWatch() {
+    const box = $('#demo-watch');
+    if (!box || box.classList.contains('hidden') || !this.demo) return;
+    const fl = this.fl, kmh = Math.abs(fl.v) * 3.6;
+    const turning = Math.abs(fl.steer) > 0.25 && Math.abs(fl.v) > 0.15;
+    $('#dw-v').textContent = kmh < 10 ? kmh.toFixed(1).replace('.', ',') : kmh.toFixed(0);
+    $('#dw-speed').className = 'dw-speed' + (turning ? (kmh > 5 ? ' turn bad' : ' turn good') : '');
+    const items = this.demo.watch ? this.demo.watch(fl, this.world, (this.demoCtx && this.demoCtx.state) || {}) : [];
+    const html = items.map((it, i) => `<li class="${it.ok === true ? 'ok' : it.ok === false ? 'ko' : 'na'}${i === 0 ? ' main' : ''}"><span class="dw-l">${esc(it.label)}</span><b>${esc(it.value)}</b></li>`).join('');
+    const ul = $('#dw-items');
+    if (ul.dataset.h !== html) { ul.innerHTML = html; ul.dataset.h = html; }
   }
 
   setDemoPaused(p) {
@@ -1149,6 +1223,7 @@ class App {
     this.camSnap = true;
     this.updateCamera(0.016, false);
     this.syncTimeline();
+    this.syncWatch();
   }
 
   endDemo() {
@@ -1157,7 +1232,7 @@ class App {
     if (this.demo && this.demo.id) this.progressSet('demos', this.demo.id);
     const allDemos = seenBefore < DEMOS.length && Object.keys(this.progress.demos || {}).length >= DEMOS.length;
     this.mode = 'demo-end';
-    $('#demo-phase').classList.add('hidden'); $('#demo-slowmo').classList.add('hidden');
+    $('#demo-phase').classList.add('hidden'); $('#demo-slowmo').classList.add('hidden'); $('#demo-watch').classList.add('hidden');
     this.fl.engineOn = false;
     this.fl.horn = false;
     $('#demo-cap').classList.add('hidden');
@@ -1178,7 +1253,7 @@ class App {
   quitDemo() {
     this.endPrediction();
     this.narrator.stop();
-    $('#demo-phase').classList.add('hidden'); $('#demo-slowmo').classList.add('hidden');
+    $('#demo-phase').classList.add('hidden'); $('#demo-slowmo').classList.add('hidden'); $('#demo-watch').classList.add('hidden');
     this.mode = 'menu';
     document.body.classList.remove('demo');
     $('#demo-cap').classList.add('hidden');
@@ -2029,9 +2104,6 @@ class App {
         case 'restart': this.startExercise(); break;
         case 'finish': this.finish(); break;
         case 'menu': this.mode = 'menu'; this.resetIdle(); this.showScreen('#menu'); break;
-        case 'demo-skip':
-          this.nextRun();
-          break;
         case 'demo-quit': this.quitDemo(); break;
         case 'xp-start': this.explorer.start(b.dataset.part); break;
         case 'xq-start': this.explorer.startQuiz(10); break;
