@@ -312,7 +312,7 @@ export const DEMOS = [
             every(ctx, dt) {
               const { fl, state } = ctx;
               if (state.hit) return;
-              const rearZ = fl.z - 2.15;
+              const rearZ = fl.z - 2.05;
               const t = Math.max(0.15, (rearZ - (-12.5)) / Math.max(0.5, Math.abs(fl.v)));
               const speed = Math.min(3, Math.max(0.9, (0 - state.ped.x) / t));
               walkTo(state.ped, 6, -12.4, speed, dt);

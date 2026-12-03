@@ -57,13 +57,15 @@ Le simulateur est pensé comme un **outil de présentation pour l'enseignant**, 
 | 1 | Prise en main et circulation | Démarrage, direction par les roues arrière, klaxon aux intersections, stationnement |
 | 2 | Slalom avant et arrière | Gabarit, marche arrière en regardant derrière |
 | 3 | Manutention au sol | Approche, engagement des fourches, transport charge basse, dépose |
-| 4 | Gerbage en palettier (1,5 m) | Levée à l'arrêt, dépose sur les lisses |
+| 4 | Gerbage en palettier (1,5 m) | Levée à l'arrêt, dépose sur les lisses (allée large, 5,8 m) |
 | 5 | Dégerbage et chargement du camion | Retrait d'une palette du palettier, chargement d'un plateau |
 | 6 | Plaque de capacité et charge lourde | Lecture de la plaque, choix de la charge admissible à 3,0 m |
 | 7 | Quai de chargement et remorque *(optionnel)* | Retenue de remorque et voyants, niveleur de quai, chargement d'une remorque, ordre de libération du quai |
 | 8 | Pente et rampe *(optionnel)* | Charge en amont, montée en marche avant et descente en marche arrière avec charge, aucun virage dans la pente |
 | 9 | Charges longues et instables *(optionnel)* | Gabarit d'une charge de 4,2 m, conduite douce avec une charge haute non filmée |
-| 10 | Pratique libre | Toutes les règles sont surveillées ; panneau « Situation » : remorque retenue, non retenue ou absente, charges longue ou instable, piétons |
+| 10 | Allée étroite (4,4 m) | Virage à 90° dans une allée de 4,4 m, dépose au niveau 2, sortie en marche arrière |
+| 11 | Palettes hors standard | Positionneur de fourches (3e levier) : écarter pour une palette large de 1,4 m, rapprocher pour une palette étroite de 0,7 m, réglage à vide |
+| 12 | Pratique libre | Toutes les règles sont surveillées ; panneau « Situation » : remorque retenue, non retenue ou absente, charges longue ou instable, piétons |
 
 ### Procédures guidées (optionnelles, notées sur 100)
 
@@ -231,6 +233,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.61.0** : rayon de braquage réaliste (≈ 2,3 m, comme un chariot de 2,5 t : braquage des roues arrière ≈ 82° intérieur / 62° extérieur, contrepoids plus court aux coins arrondis) ; volant à ≈ 2,25 tours du centre à la butée. Entrepôt à deux largeurs d'allée (large 5,8 m, étroite 4,4 m, largeur peinte au sol) et nouvel exercice « Allée étroite ». Palettes hors standard (large à quatre longerons, étroite) qui obligent à régler l'écartement avec le positionneur de fourches ; conseil affiché quand une fourche bute sur un longeron ; nouvel exercice « Palettes hors standard ».
 - **1.60.1** : démonstrations : une seule carte de présentation de la situation (numéro, titre, type de pratique, courte description propre à chaque démonstration, bouton « Continuer » qui lance le film, sans décompte ni lancement automatique), au style de la section Sécurité ; le bandeau de phase apparaît au lancement du film. Avertissement de conduite placé sous le panneau des étapes sur téléviseur.
 - **1.60.0** : outil de remarques pour la révision du contenu : bouton 💬 Remarque toujours offert, dictée, endroit noté automatiquement, enregistrement direct ; poignée du frein à main arrondie ; chapeau du narrateur bien posé sur sa tête.
 - **1.59.0** : stabilité latérale plus réaliste : l'essieu arrière oscillant arrive en butée (≈ 3,5°) et la roue arrière extérieure reprend la charge ; le chariot penche (une roue avant se soulève, faute « perte de stabilité ») avant de se renverser, qui demande alors une accélération latérale nettement plus forte. Volant au clavier plus progressif (≈ 0,9 s jusqu'à la butée). Calculateur de stabilité : vitesse où une roue se soulève et vitesse de renversement.

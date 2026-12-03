@@ -17,9 +17,13 @@ export const RACK = {
   bays: 6,
   levels: [1.5, 3.0], // dessus des lisses
   height: 4.4,
+  // Deux largeurs d'allée : allée LARGE (5,8 m) entre B et A, allée ÉTROITE (4,4 m) entre A et C.
+  // Gerber à angle droit une palette de 1 200 mm, en un seul virage braqué à fond, demande ≈ 4,35 m
+  // avec ce chariot (vérifié par simulation du virage) : l'allée étroite laisse à peine 5 cm de jeu.
   rows: {
-    A: { zFront: 8.0, zBack: 9.1, face: 0 },        // chariot orienté +z pour entrer
-    B: { zFront: 2.0, zBack: 0.9, face: Math.PI },  // chariot orienté -z pour entrer
+    A: { zFront: 7.4, zBack: 8.5, face: 0 },        // chariot orienté +z pour entrer
+    B: { zFront: 1.6, zBack: 0.5, face: Math.PI },  // chariot orienté -z pour entrer
+    C: { zFront: 12.9, zBack: 14.0, face: 0 },      // contre le mur nord, servi par l'allée étroite
   },
 };
 
@@ -30,8 +34,10 @@ export const ZONES = {
   // (là où les palettiers cachent encore la vue) et couvrent l'entrée de l'intersection : on klaxonne
   // en approchant, avant d'arriver au croisement (klaxon accepté jusqu'à 5 s avant d'y entrer).
   horn: [
-    { minX: -11.2, maxX: -6.1, minZ: 2.3, maxZ: 7.7 },
-    { minX: 6.1, maxX: 11.2, minZ: 2.3, maxZ: 7.7 },
+    { minX: -11.2, maxX: -6.1, minZ: 1.9, maxZ: 7.1 },
+    { minX: 6.1, maxX: 11.2, minZ: 1.9, maxZ: 7.1 },
+    { minX: -11.2, maxX: -6.1, minZ: 8.8, maxZ: 12.6 },
+    { minX: 6.1, maxX: 11.2, minZ: 8.8, maxZ: 12.6 },
   ],
   truckBed: { minX: 18, maxX: 20.5, minZ: -16, maxZ: -6.5, y: 1.3 },
   inclineRamp: null,
@@ -298,8 +304,21 @@ export class World {
     this.floorDecal(p.minX + 0.4, p.maxX - 0.4, p.minZ + 0.3, p.minZ + 2.1, new THREE.MeshStandardMaterial({ map: pt, transparent: true }), 0.007).rotation.z = Math.PI;
     // Bandes de délimitation devant les palettiers
     const L = RACK.x0, R = RACK.x0 + RACK.bays * RACK.bayW;
-    this.line(L, 7.85, R, 7.85, 0xf2c200, 0.08);
-    this.line(L, 2.15, R, 2.15, 0xf2c200, 0.08);
+    this.line(L, RACK.rows.A.zFront - 0.15, R, RACK.rows.A.zFront - 0.15, 0xf2c200, 0.08);
+    this.line(L, RACK.rows.B.zFront + 0.15, R, RACK.rows.B.zFront + 0.15, 0xf2c200, 0.08);
+    this.line(L, RACK.rows.C.zFront - 0.15, R, RACK.rows.C.zFront - 0.15, 0xf2c200, 0.08);
+    // largeur de chaque allée, peinte au sol aux deux entrées
+    const aisleTag = (txt, z0, z1) => {
+      // texte en travers de l'allée, lisible par le cariste qui y entre (bas du texte vers lui)
+      const t = textTexture(txt, { w: 1024, h: 192, color: '#f2c200', font: 'bold 130px sans-serif' });
+      const zc = (z0 + z1) / 2;
+      for (const [xc, rz] of [[L + 2.5, -Math.PI / 2], [R - 2.5, Math.PI / 2]]) {
+        const m = this.floorDecal(xc - 1.4, xc + 1.4, zc - 0.27, zc + 0.27, new THREE.MeshStandardMaterial({ map: t, transparent: true }), 0.007);
+        m.rotation.z = rz;
+      }
+    };
+    aisleTag('ALLÉE 5,8 m', RACK.rows.B.zFront, RACK.rows.A.zFront);
+    aisleTag('ALLÉE 4,4 m', RACK.rows.A.zBack, RACK.rows.C.zFront);
     // Voie principale
     this.line(-28, -2.6, 16, -2.6, 0xf2c200, 0.12);
     this.line(-28, -5.4, 16, -5.4, 0xf2c200, 0.12);
@@ -708,21 +727,24 @@ export class World {
     while (this.exGroup.children.length) this.exGroup.remove(this.exGroup.children[0]);
   }
 
-  addPallet({ id, x, z, h = 0, baseY = 0, mass = 600, load = 'boxes', loadH = 0.9, color = null, len = 4.2, unstable = null }) {
+  // width / stringers : palette hors standard (largeur et position des longerons). Les fourches doivent
+  // entrer entre deux longerons : avec une palette large ou étroite, il faut régler le positionneur.
+  addPallet({ id, x, z, h = 0, baseY = 0, mass = 600, load = 'boxes', loadH = 0.9, color = null, len = 4.2, unstable = null, width = null, stringers = null }) {
     const g = new THREE.Group();
     const woodMat = mat('wood', { map: woodTexture(), roughness: 0.9 });
-    for (const sx of PALLET.STRINGERS) g.add(box(0.06, 0.12, PALLET.D, woodMat, sx, 0.06, 0));
+    const PW = width || PALLET.W, ks = PW / PALLET.W;
+    for (const sx of stringers || PALLET.STRINGERS) g.add(box(0.06, 0.12, PALLET.D, woodMat, sx, 0.06, 0));
     for (let i = 0; i < 7; i++) {
       const z0 = -PALLET.D / 2 + 0.06 + i * ((PALLET.D - 0.12) / 6);
-      g.add(box(PALLET.W, 0.03, 0.12, woodMat, 0, 0.135, z0));
+      g.add(box(PW, 0.03, 0.12, woodMat, 0, 0.135, z0));
     }
     let height = PALLET.DECK;
     let loadGroup = null;   // charge séparée de la palette (bloc de béton) : elle peut glisser à l'impact
     if (load === 'boxes') {
       const cb = new THREE.MeshStandardMaterial({ map: cardboardTexture(id), roughness: 0.9 });
-      g.add(box(0.95, loadH, 1.1, cb, 0, PALLET.DECK + loadH / 2, 0));
+      g.add(box(0.95 * ks, loadH, 1.1, cb, 0, PALLET.DECK + loadH / 2, 0));
       // film étirable
-      const film = new THREE.Mesh(new THREE.BoxGeometry(0.97, loadH * 0.9, 1.12),
+      const film = new THREE.Mesh(new THREE.BoxGeometry(0.95 * ks + 0.02, loadH * 0.9, 1.12),
         new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, roughness: 0.2 }));
       film.position.y = PALLET.DECK + loadH * 0.5;
       g.add(film);
@@ -786,6 +808,8 @@ export class World {
     this.scene.add(g);
     const p = { id, x, z, h, baseY, mass, height, mesh: g, carried: false, tilt: 0, sprite, load, loadGroup };
     if (load === 'long') p.w = len;
+    else if (width) p.w = width;
+    if (stringers) p.stringers = stringers;
     if (unstable) p.unstable = Object.assign({ lat: 1.0, lon: 2.0, over: 0 }, unstable);
     p.obb = () => makeOBB(p.x, p.z, (p.w || PALLET.W) / 2, PALLET.D / 2, p.h);
     this.pallets.push(p);

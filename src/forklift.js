@@ -48,7 +48,7 @@ export const LEVER_REST = 0.25, LEVER_TRAVEL = 0.35;
 
 export const SPEC = {
   wheelbase: 1.6,
-  maxSteer: 1.15,           // ~66° aux roues arrière
+  maxSteer: 1.25,           // ≈ 72° (direction équivalente) : roue intérieure ≈ 82°, extérieure ≈ 62° ; rayon de braquage ≈ 2,3 m
   steerRate: 1.3,           // rad/s au clavier (≈ 0,9 s du centre à la butée, comme un volant tourné vite)
   vMaxFwd: 3.4,             // m/s (≈ 12 km/h)
   vMaxRev: 2.6,
@@ -71,7 +71,7 @@ export const SPEC = {
   forkThick: 0.045,
   forkHeelZ: 0.5,
   bodyHalfW: 0.58,
-  rearZ: -2.15,
+  rearZ: -2.05,             // arrière du contrepoids : porte-à-faux ≈ 0,45 m derrière l'essieu arrière
   frontZ: 0.3,
   emptyMass: 3900,
 };
@@ -193,8 +193,11 @@ export class Forklift {
     // Logo du Pavillon de l'Avenir sur les deux flancs (version foncée, lisible sur le jaune)
     body.add(T('chassis', decal(decalFonce, 0.6, 0.562, 0.86, -0.9, Math.PI / 2)));
     body.add(T('chassis', decal(decalFonce, 0.6, -0.562, 0.86, -0.9, -Math.PI / 2)));
-    body.add(T('contrepoids', bx(1.16, 0.62, 0.6, dark, 0, 0.84, -1.85)));
-    body.add(T('contrepoids', bx(0.56, 0.36, 0.28, dark, 0, 0.35, -2.01)));
+    // contrepoids : arêtes arrondies (coins arrière), comme une pièce de fonte moulée
+    const cw = new THREE.Mesh(new RoundedBoxGeometry(1.16, 0.62, 0.5, 3, 0.15), dark);
+    cw.position.set(0, 0.84, -1.80); cw.castShadow = true; cw.receiveShadow = true;
+    body.add(T('contrepoids', cw));
+    body.add(T('contrepoids', bx(0.56, 0.36, 0.28, dark, 0, 0.35, -1.91)));
     // capot derrière le siège (de z −1,75 à −1,30) : le dossier du siège s'appuie devant, sans le traverser
     body.add(T('capot', bx(0.95, 0.28, 0.45, yellow, 0, 1.24, -1.525)));
     // grille d'aération du capot
@@ -203,26 +206,26 @@ export class Forklift {
     // Bonbonne de propane
     const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.8, 20), m(0xe8e8e8, { metalness: 0.6 }));
     tank.rotation.z = Math.PI / 2;
-    tank.position.set(0, 1.37, -1.95);
+    tank.position.set(0, 1.37, -1.90);
     body.add(T('propane', tank));
     for (const sx of [-1, 1]) {
       // calottes arrondies
       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), m(0xe8e8e8, { metalness: 0.6 }));
       cap.rotation.z = -sx * Math.PI / 2;
-      cap.position.set(sx * 0.4, 1.37, -1.95);
+      cap.position.set(sx * 0.4, 1.37, -1.90);
       body.add(T('propane', cap));
       // berceau (2 selles) posé sur le contrepoids + sangle de retenue
-      body.add(T('propane', bx(0.07, 0.06, 0.3, dark, sx * 0.25, 1.18, -1.95)));
+      body.add(T('propane', bx(0.07, 0.06, 0.3, dark, sx * 0.25, 1.18, -1.90)));
       const strap = new THREE.Mesh(new THREE.TorusGeometry(0.178, 0.012, 6, 24, Math.PI), m(0x222222));
       strap.rotation.y = Math.PI / 2;
-      strap.position.set(sx * 0.25, 1.37, -1.95);
+      strap.position.set(sx * 0.25, 1.37, -1.90);
       body.add(T('propane', strap));
-      body.add(T('propane', bx(0.05, 0.04, 0.05, m(0x888888, { metalness: 0.7 }), sx * 0.25, 1.37, -2.13)));
+      body.add(T('propane', bx(0.05, 0.04, 0.05, m(0x888888, { metalness: 0.7 }), sx * 0.25, 1.37, -2.05)));
     }
     // robinet / raccord rapide
     const valve = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.08, 10), m(0xc9a227, { metalness: 0.8 }));
     valve.rotation.z = Math.PI / 2;
-    valve.position.set(0.53, 1.37, -1.95);
+    valve.position.set(0.53, 1.37, -1.90);
     body.add(T('propane', valve));
     // Siège : sellerie vinyle anthracite, inserts en tissu, passepoil jaune (couleur du châssis),
     // coque arrière en plastique, ailes latérales de maintien des hanches
@@ -493,7 +496,7 @@ export class Forklift {
       this.tiltCyls.push({ barrel, rod, a: new THREE.Vector3(x, 1.18, -0.22), mastPt: new THREE.Vector3(x, 0.96, -0.02) });
     }
     // Alarme de recul
-    body.add(T('alarme', bx(0.14, 0.09, 0.06, m(0xe0a000), 0, 1.2, -2.17)));
+    body.add(T('alarme', bx(0.14, 0.09, 0.06, m(0xe0a000), 0, 1.2, -2.07)));
     body.add(T('alarme', bx(0.1, 0.06, 0.01, m(0x222222), 0, 1.2, -2.203)));
     for (let k = -1; k <= 1; k++) body.add(T('alarme', bx(0.08, 0.006, 0.012, m(0x999999), 0, 1.2 + k * 0.017, -2.208)));
     // Toit protecteur ajouré (cadre + lattes) : on voit au travers vers le haut
@@ -520,7 +523,7 @@ export class Forklift {
       body.add(T('feux', l));
       body.add(T('feux', bx(0.04, 0.04, 0.04, black, x, 2.17, 0.1)));
       const r = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.03), new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xaa0000, emissiveIntensity: 0.6 }));
-      r.position.set(x, 1.0, -2.16);
+      r.position.set(x * 0.85, 1.0, -2.06);
       body.add(T('feux', r));
     }
     // Projecteurs du point bleu (avant et arrière, sous le toit)
@@ -543,9 +546,9 @@ export class Forklift {
       body.add(T('mat', pin));
     }
     // Goupille d'attelage et anneau de levage du contrepoids
-    body.add(T('contrepoids', bx(0.12, 0.08, 0.06, m(0x888888, { metalness: 0.6 }), 0, 0.5, -2.17)));
+    body.add(T('contrepoids', bx(0.12, 0.08, 0.06, m(0x888888, { metalness: 0.6 }), 0, 0.5, -2.07)));
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 8, 16), m(0x888888, { metalness: 0.6 }));
-    ring.position.set(0, 1.17, -1.7);
+    ring.position.set(0, 1.17, -1.65);
     ring.rotation.x = Math.PI / 2;
     body.add(T('contrepoids', ring));
     // Roues
@@ -944,7 +947,8 @@ export class Forklift {
       placeLimb(t.tie, a, b);
       t.tie.scale.y = a.distanceTo(b);
     }
-    this.steeringWheel.rotation.z = this.steer * 3;
+    // direction hydrostatique : ≈ 2,25 tours de volant du centre à la butée (≈ 4,5 tours d'une butée à l'autre)
+    this.steeringWheel.rotation.z = this.steer * (2.25 * 2 * Math.PI / SPEC.maxSteer);
     this.poseArms();
     const mastTilt = this.carriagePose().tilt;              // inclinaison réelle (flexion comprise, limitée au sol)
     this.mast.rotation.x = -mastTilt;
@@ -1062,9 +1066,19 @@ export class Forklift {
     if (Math.abs(d) > 0.14) return false;
     const c = part.obb;
     const l = worldToLocal(p.x, p.z, p.h, c.cx, c.cz);
-    if (Math.abs(Math.abs(l.x) - 0.235) > 0.145) return false;
     const rel0 = part.y0 - p.baseY;
     if (rel0 < -0.02) return false;
+    // la fourche (12 cm) doit passer entre deux longerons (6 cm) de la palette
+    const st = p.stringers || PALLET.STRINGERS;
+    let inOpening = false;
+    for (let i = 0; i < st.length - 1; i++) {
+      if (l.x >= st[i] + 0.085 && l.x <= st[i + 1] - 0.085) { inOpening = true; break; }
+    }
+    if (!inOpening) {
+      // hauteur et angle bons, mais fourche contre un longeron : écartement à régler
+      if (p.stringers && part.y1 - p.baseY <= PALLET.POCKET_TOP + 0.01 && Math.abs(l.x) < (p.w || PALLET.W) / 2) this.spreadMiss = p;
+      return false;
+    }
     if (this.engaged.has(p)) {
       return part.y1 - p.baseY <= PALLET.POCKET_TOP + 0.01;   // pointes comprises : pas à travers le plancher
     }
@@ -1099,11 +1113,12 @@ export class Forklift {
         if (!obbOverlap(part.obb, o.obb)) continue;
         // charge qui pivote en appui sur une lisse (fourches inclinées) : elle repose dessus, pas de choc
         if (part.name === 'load' && this.carried && o.y1 <= this.carried.baseY + 0.01) continue;
+        this.spreadMiss = null;
         if (part.name === 'fork' && o.kind === 'pallet' && this.forkInPocket(part, pose, o.ref)) {
           pockets.set(o.ref, (pockets.get(o.ref) || 0) + 1);
           continue;
         }
-        hits.push({ part, obs: o });
+        hits.push({ part, obs: o, spread: this.spreadMiss === o.ref });
       }
     }
     return { hits, pockets };
@@ -1221,6 +1236,12 @@ export class Forklift {
           continue;
         }
         blocked = true;
+        if (hit.spread && Math.abs(this.v) < 0.8) {
+          // contact lent d'une fourche contre un longeron : conseil, pas de collision notée
+          const st = hit.obs.ref.stringers, ctr = (st[st.length - 1] + st[st.length - 2]) / 2;
+          this.emitBlocked('hint', `Les fourches butent sur un longeron de la palette : reculez, puis ${ctr > this.forkX ? 'écartez' : 'rapprochez'} les fourches avec le 3e levier (positionneur).`);
+          continue;
+        }
         if (this.time - this.lastCollisionT > 1.0) {
           this.lastCollisionT = this.time;
           this.emit('collision', { obs: o, part: hit.part.name, speed: Math.abs(this.v) });
@@ -1337,7 +1358,7 @@ export class Forklift {
       const p = this.carried;
       const L = this.carriedLocal;
       const c = localToWorld(this.x, this.z, this.h, L.lx, L.lz);
-      const obb = makeOBB(c.x, c.z, PALLET.W / 2, PALLET.D / 2, this.h + L.dh);
+      const obb = makeOBB(c.x, c.z, (p.w || PALLET.W) / 2, PALLET.D / 2, this.h + L.dh);
       const support = world.supportHeight(obb, p.baseY + 0.02, p);
       // la palette est posée quand le point le plus haut des fourches sous elle est descendu
       // au niveau du plancher d'une palette à plat sur l'appui (sinon elle pivote sur un bord)
@@ -1596,7 +1617,7 @@ export class Forklift {
     const v = cp.tilt;
     if (!world || Math.abs(v) < 1e-4) return null;
     const c = localToWorld(this.x, this.z, this.h, L.lx, L.lz);
-    const support = world.supportHeight(makeOBB(c.x, c.z, PALLET.W / 2, PALLET.D / 2, this.h + L.dh), p.baseY + 0.02, p);
+    const support = world.supportHeight(makeOBB(c.x, c.z, (p.w || PALLET.W) / 2, PALLET.D / 2, this.h + L.dh), p.baseY + 0.02, p);
     const gy = this.y || 0;
     const half = PALLET.D / 2;
     const low = v > 0 ? -1 : 1;                       // bord le plus bas : côté mât (-1) ou côté pointes (+1)

@@ -138,7 +138,7 @@ export const EXERCISES = [
       return [
         ...START_STEPS,
         { text: 'Prenez la palette P2', dest: toPallet('p2'), check: ({ fl, data }) => fl.carried === data.p2 },
-        { text: 'Rendez-vous devant l\'emplacement A3 (allée entre les palettiers)', dest: ({ data }) => ({ x: data.bay.x, z: 4.7, label: 'A3' }), check: ({ fl, data }) => Math.abs(fl.x - data.bay.x) < 1.2 && fl.z > 2.5 && fl.z < 7.0 },
+        { text: 'Rendez-vous devant l\'emplacement A3 (allée large, 5,8 m)', dest: ({ data }) => ({ x: data.bay.x, z: 4.7, label: 'A3' }), check: ({ fl, data }) => Math.abs(fl.x - data.bay.x) < 1.2 && fl.z > 2.5 && fl.z < 7.0 },
         { text: 'Déposez P2 sur les lisses de l\'emplacement A3 niveau 2', dest: toBay('bay', 'A3'), check: ({ data }) => palletInBay(data.p2, data.bay) },
         { text: 'Reculez, puis redescendez les fourches près du sol', check: ({ fl, data }) => forksClear(fl, data.p2) && fl.forkY < 0.3 },
         ...PARK_STEPS,
@@ -266,8 +266,8 @@ export const EXERCISES = [
     level: 'Avancé',
     optional: true,
     duration: '10–15 min',
-    goals: ['Évaluer la charge avant de la soulever', 'Gérer le gabarit d\'une charge longue (4,2 m)', 'Manœuvrer en douceur avec une charge instable', 'Freinage et virages progressifs'],
-    brief: 'Deux charges particulières. LG : une botte de madriers de 4,2 m, beaucoup plus large que le chariot. Surveillez les extrémités (drapeaux rouges) dans les virages et passez au centre de la porte de cônes. IN : des cartons empilés haut, sans film étirable. Cette charge tombe si vous tournez trop vite ou freinez brusquement : roulez lentement, freinez progressivement, fourches basses et mât incliné vers l\'arrière. En situation réelle, une charge instable doit être refaite ou arrimée avant d\'être déplacée.',
+    goals: ['Évaluer la charge avant de la soulever', 'Gérer le gabarit d\'une charge longue (4,4 m)', 'Manœuvrer en douceur avec une charge instable', 'Freinage et virages progressifs'],
+    brief: 'Deux charges particulières. LG : une botte de madriers de 4,4 m, beaucoup plus large que le chariot. Surveillez les extrémités (drapeaux rouges) dans les virages et passez au centre de la porte de cônes. IN : des cartons empilés haut, sans film étirable. Cette charge tombe si vous tournez trop vite ou freinez brusquement : roulez lentement, freinez progressivement, fourches basses et mât incliné vers l\'arrière. En situation réelle, une charge instable doit être refaite ou arrimée avant d\'être déplacée.',
     pedestrians: false,
     setup({ world, data }) {
       data.lg = world.addPallet({ id: 'LG', x: -11, z: -10.5, h: 0, mass: 480, load: 'long', loadH: 0.45, len: 4.2 });
@@ -291,8 +291,60 @@ export const EXERCISES = [
     },
   },
   {
+    id: 'allee-etroite',
+    title: '10. Allée étroite (4,4 m)',
+    level: 'Avancé',
+    duration: '8–12 min',
+    goals: ['Entrer droit dans une allée de 4,4 m', 'Virage à 90° sans toucher le palettier d\'en face', 'Dépose précise au niveau 2', 'Ressortir en marche arrière en regardant derrière'],
+    brief: 'Rangez la palette P6 à l\'emplacement C3, niveau 2 (lisses à 1,5 m), dans l\'allée étroite au nord (4,4 m entre les palettiers A et C). Le chariot a juste assez de place pour tourner à 90° : entrez lentement au centre de l\'allée, braquez à fond au bon moment, puis alignez-vous droit devant l\'emplacement. L\'arrière du chariot balaie large : surveillez le palettier A derrière vous.',
+    pedestrians: true,
+    setup({ world, data }) {
+      data.p6 = world.addPallet({ id: 'P6', x: -4, z: -10.5, h: 0, mass: 650 });
+      data.bay = world.addBayHighlight('C', 2, 1, 'C3 – niv. 2');
+    },
+    steps() {
+      return [
+        ...START_STEPS,
+        { text: 'Prenez la palette P6', dest: toPallet('p6'), check: ({ fl, data }) => fl.carried === data.p6 },
+        { text: 'Entrez dans l\'allée étroite (4,4 m) et placez-vous devant l\'emplacement C3', dest: ({ data }) => ({ x: data.bay.x, z: 10.7, label: 'C3' }), check: ({ fl, data }) => Math.abs(fl.x - data.bay.x) < 1.2 && fl.z > 8.8 && fl.z < 12.7 },
+        { text: 'Déposez P6 sur les lisses de l\'emplacement C3 niveau 2', dest: toBay('bay', 'C3'), check: ({ data }) => palletInBay(data.p6, data.bay) },
+        { text: 'Reculez, puis redescendez les fourches près du sol', check: ({ fl, data }) => forksClear(fl, data.p6) && fl.forkY < 0.3 },
+        ...PARK_STEPS,
+      ];
+    },
+  },
+  {
+    id: 'positionneur',
+    title: '11. Palettes hors standard',
+    level: 'Intermédiaire',
+    duration: '8–12 min',
+    goals: ['Repérer la position des longerons avant d\'engager', 'Écarter et rapprocher les fourches avec le positionneur (3e levier)', 'Régler l\'écartement à vide, jamais sous charge', 'Fourches centrées dans les ouvertures pour une charge stable'],
+    brief: 'Deux palettes que l\'écartement habituel des fourches (48 cm) ne permet pas de prendre. PL : palette large de 1,4 m à quatre longerons ; ses ouvertures sont loin de l\'axe : écartez les fourches. PE : palette étroite de 0,7 m ; ses ouvertures sont près de l\'axe : rapprochez les fourches. Arrêtez-vous avant la palette, regardez où sont les longerons, réglez l\'écartement avec le 3e levier (vert), puis engagez lentement. Réglez toujours à vide : jamais avec une charge sur les fourches.',
+    pedestrians: false,
+    setup({ world, data }) {
+      data.pl = world.addPallet({ id: 'PL', x: -10, z: -10.5, h: 0, mass: 700, width: 1.4, stringers: [-0.67, -0.2, 0.2, 0.67], loadH: 0.8 });
+      data.pe = world.addPallet({ id: 'PE', x: -4.5, z: -10.5, h: 0, mass: 300, width: 0.7, stringers: [-0.32, 0, 0.32], loadH: 0.8 });
+      data.zl = world.addTargetZone(6.0, 8.6, -12.9, -8.1, 'PL');
+      data.ze = world.addTargetZone(11.5, 13.7, -12.0, -9.3, 'PE');
+    },
+    steps() {
+      return [
+        ...START_STEPS,
+        { text: 'Devant la palette large PL, écartez les fourches avec le 3e levier', dest: toPallet('pl'), check: ({ fl }) => fl.forkX >= 0.3 },
+        { text: 'Prenez la palette PL, fourches bien engagées', dest: toPallet('pl'), check: ({ fl, data }) => fl.carried === data.pl },
+        { text: 'Déposez PL dans la zone « PL »', dest: toZone('zl', 'PL'), onStart: ({ data }) => { data.zone = data.zl; }, check: ({ data }) => palletIn(data.pl, data.zl) && data.pl.baseY < 0.02 },
+        { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.pl) },
+        { text: 'Devant la palette étroite PE, rapprochez les fourches avec le 3e levier', dest: toPallet('pe'), check: ({ fl }) => fl.forkX <= 0.21 },
+        { text: 'Prenez la palette PE, fourches bien engagées', dest: toPallet('pe'), check: ({ fl, data }) => fl.carried === data.pe },
+        { text: 'Déposez PE dans la zone « PE »', dest: toZone('ze', 'PE'), onStart: ({ data }) => { data.zone = data.ze; }, check: ({ data }) => palletIn(data.pe, data.ze) && data.pe.baseY < 0.02 },
+        { text: 'Reculez, puis remettez les fourches à l\'écartement habituel', check: ({ fl, data }) => forksClear(fl, data.pe) && Math.abs(fl.forkX - 0.24) < 0.04 },
+        ...PARK_STEPS,
+      ];
+    },
+  },
+  {
     id: 'libre',
-    title: '10. Pratique libre',
+    title: '12. Pratique libre',
     level: 'Tous',
     duration: 'Libre',
     goals: ['Pratique sans consigne', 'Toutes les règles sont surveillées'],
