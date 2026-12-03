@@ -164,14 +164,6 @@ Les phrases dites par la voix sont des fichiers MP3 dans `assets/voix/` (un fich
 - **Nouvelle phrase dite par la voix :** l'ajouter dans `src/course.js` (ou dans le contenu existant) et dans la liste de `tools/narration-texts.mjs` si elle vient d'ailleurs.
 - **Réglages :** dans **Outils**, narration des diapositives et des pages (désactivée par défaut) et narration des démonstrations.
 
-## Remarques du spécialiste de contenu
-
-Le bouton **💬 Remarque** est toujours offert : dans les outils du coin supérieur droit sur les pages du menu, et en languette au bord droit pendant les démonstrations, la conduite, les quiz et les procédures (il met la conduite ou la démonstration en pause). La section et l'endroit précis (fiche, démonstration, question, pièce, exercice) sont notés automatiquement. Le réviseur appuie sur **Dicter**, parle, puis **Envoyer**, et recommence.
-
-- Dictée : reconnaissance vocale du navigateur (Chrome, Edge, Safari) en français du Québec ; ailleurs, le micro du clavier du téléphone ou Windows + H.
-- Enregistrement : feuille Google Sheets via le service `tools/remarques-apps-script.gs` (installation décrite en tête du fichier), dont l'adresse va dans `REMARQUES_ENDPOINT` (`src/remarque.js`). Sans connexion, la remarque attend dans le navigateur et repart toute seule.
-- Chaque soir, une tâche planifiée lit les nouvelles remarques, prépare les corrections dans une pull request (sans la fusionner) et répond à chaque remarque.
-
 ## Projets pour plus tard
 
 Idées notées pour des versions futures (rien n'est commencé) :
@@ -233,6 +225,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.61.1** : retrait de l'outil de remarques (bouton 💬 Remarque, dictée, envoi des remarques).
 - **1.61.0** : rayon de braquage réaliste (≈ 2,3 m, comme un chariot de 2,5 t : braquage des roues arrière ≈ 82° intérieur / 62° extérieur, contrepoids plus court aux coins arrondis) ; volant à ≈ 2,25 tours du centre à la butée. Entrepôt à deux largeurs d'allée (large 5,8 m, étroite 4,4 m, largeur peinte au sol) et nouvel exercice « Allée étroite ». Palettes hors standard (large à quatre longerons, étroite) qui obligent à régler l'écartement avec le positionneur de fourches ; conseil affiché quand une fourche bute sur un longeron ; nouvel exercice « Palettes hors standard ».
 - **1.60.1** : démonstrations : une seule carte de présentation de la situation (numéro, titre, type de pratique, courte description propre à chaque démonstration, bouton « Continuer » qui lance le film, sans décompte ni lancement automatique), au style de la section Sécurité ; le bandeau de phase apparaît au lancement du film. Avertissement de conduite placé sous le panneau des étapes sur téléviseur.
 - **1.60.0** : outil de remarques pour la révision du contenu : bouton 💬 Remarque toujours offert, dictée, endroit noté automatiquement, enregistrement direct ; poignée du frein à main arrondie ; chapeau du narrateur bien posé sur sa tête.
