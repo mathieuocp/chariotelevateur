@@ -138,7 +138,7 @@ b.bad, .bad { color: var(--bad); }
 .steps-title { justify-content: space-between; }
 #step-count { color: var(--accent-ink); }
 .fb-label { position: absolute; top: -34px; left: -10px; width: 38px; text-align: center; font-size: 10px; line-height: 1.15; color: var(--text); background: var(--panel-solid); border: 1px solid var(--line); border-radius: 4px; padding: 2px 0; }
-#warn { position: absolute; top: 120px; left: 50%; transform: translateX(-50%); background: rgba(192, 57, 43, .92); color: #fff; padding: 8px 18px; border-radius: 8px; font-weight: 800; font-size: 18px; animation: blink .6s infinite alternate; }
+#warn { position: absolute; top: 134px; left: 50%; transform: translateX(-50%); background: rgba(192, 57, 43, .92); color: #fff; padding: 8px 18px; border-radius: 8px; font-weight: 800; font-size: 18px; animation: blink .6s infinite alternate; }
 @keyframes blink { from { opacity: 1 } to { opacity: .55 } }
 #toasts { position: absolute; top: 140px; right: 12px; width: 340px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
 .toast { background: var(--panel-solid); border-left: 4px solid var(--info); border-radius: 6px; padding: 8px 10px; font-size: 13px; animation: tin .25s; box-shadow: 0 4px 14px var(--shadow); }
@@ -1788,3 +1788,5 @@ body.mobile .rq-btn.rq-float{top:38%;padding:6px 8px 6px 10px}
   #demo-predict .dp-sub { font-size: 12.5px; line-height: 1.3; }
   #demo-predict button { font-size: 13px; padding: 5px 14px; margin-top: 2px; }
 }
+#demo-predict .dp-sub { text-align: left; }
+#demo-predict .dp-count { display: block; text-align: center; margin-top: 4px; color: #5b6168; font-size: .92em; }

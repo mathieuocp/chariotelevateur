@@ -50,6 +50,8 @@ function occluders(world) {
 export const DEMOS = [
   {
     id: 'renversement',
+    // carte de présentation : ce qui sera démontré (lu aussi par la narration)
+    presente: 'Vous verrez un cariste sans ceinture prendre un virage trop vite avec une charge levée : le chariot se renverse sur le côté. La reprise au ralenti montre le moment où il bascule, puis la bonne pratique montre comment tourner en sécurité.',
     focus: 'Portez attention à la vitesse du chariot et à la façon dont il tourne.',
     title: 'Renversement latéral en virage',
     icon: '⚠️',
@@ -107,6 +109,8 @@ export const DEMOS = [
   },
   {
     id: 'pieton',
+    // carte de présentation : ce qui sera démontré (lu aussi par la narration)
+    presente: 'Vous verrez un cariste sortir d\'une allée sans ralentir ni klaxonner, alors qu\'un piéton arrive, caché par le palettier. La reprise au ralenti montre l\'angle mort, puis la bonne pratique montre comment franchir une intersection.',
     focus: 'Portez attention à ce que le cariste peut voir en sortant de l\'allée.',
     title: 'Piéton dans un angle mort à l\'intersection',
     icon: '🚶',
@@ -180,6 +184,8 @@ export const DEMOS = [
   },
   {
     id: 'charge-haute',
+    // carte de présentation : ce qui sera démontré (lu aussi par la narration)
+    presente: 'Vous verrez un cariste circuler avec la charge levée et le mât à la verticale, puis freiner d\'urgence : la charge bascule vers l\'avant. La reprise au ralenti montre sa chute, puis la bonne pratique montre la bonne position de transport.',
     focus: 'Portez attention à la hauteur de la charge et au freinage.',
     title: 'Freinage brusque avec charge haute',
     icon: '📦',
@@ -229,6 +235,8 @@ export const DEMOS = [
   },
   {
     id: 'surcharge',
+    // carte de présentation : ce qui sera démontré (lu aussi par la narration)
+    presente: 'Vous verrez un cariste lever une charge plus lourde que la capacité inscrite sur la plaque : le chariot bascule vers l\'avant. La reprise au ralenti montre les roues arrière qui décollent, puis la bonne pratique montre comment vérifier la capacité avant de lever.',
     focus: 'Portez attention au poids de la charge et à la plaque de capacité.',
     title: 'Surcharge : basculement vers l\'avant',
     icon: '🏋️',
@@ -275,6 +283,8 @@ export const DEMOS = [
   },
   {
     id: 'recul',
+    // carte de présentation : ce qui sera démontré (lu aussi par la narration)
+    presente: 'Vous verrez un cariste reculer rapidement en regardant vers l\'avant, alors qu\'un travailleur passe derrière le chariot. La reprise au ralenti montre ce que le cariste ne voit pas, puis la bonne pratique montre comment reculer en regardant dans le sens du déplacement.',
     focus: 'Portez attention à l\'endroit où le cariste regarde quand il recule.',
     title: 'Marche arrière sans regarder',
     icon: '↩️',
@@ -343,6 +353,8 @@ export const DEMOS = [
   },
   {
     id: 'remorque',
+    // carte de présentation : ce qui sera démontré (lu aussi par la narration)
+    presente: 'Vous verrez un cariste entrer dans une remorque qui n\'est pas retenue au quai, au moment où le camion démarre : le chariot tombe entre le quai et la remorque. La reprise au ralenti montre l\'écart qui s\'ouvre, puis la bonne pratique montre les vérifications à faire avant d\'entrer.',
     focus: 'Portez attention à la remorque et au voyant du quai.',
     title: 'Remorque qui part du quai',
     icon: '🚚',
