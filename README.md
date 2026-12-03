@@ -139,6 +139,14 @@ Le dossier [`pupitre/`](pupitre/) contient tout ce qu'il faut pour fabriquer un 
 
 Dans le simulateur : **Commandes et réglages → Pupitre de commande physique** (détection, moniteur en direct, assignation et calibration).
 
+### Contrôleur de table imprimé en 3D (version compacte du pupitre)
+
+Le dossier [`controleur/`](controleur/) contient l'avant-projet d'un contrôleur de table imprimé en 3D (volant, 3 leviers, pédalier séparé), avec la même carte ESP32-S3 et le même micrologiciel que le pupitre :
+- [`controleur/README.md`](controleur/README.md) : **cahier des charges** (commandes, mécanismes, vérification des fixations, plan de réalisation, essais) ;
+- [`controleur/plans/plan-controleur.svg`](controleur/plans/plan-controleur.svg) : **plan d'ensemble coté** (A3, 1:2) ;
+- [`controleur/nomenclature.csv`](controleur/nomenclature.csv) : **liste du matériel** (environ 500 $) ;
+- [`controleur/cao/`](controleur/cao/) : modèle 3D paramétrique OpenSCAD et vérification automatique des collisions.
+
 ## Conduite en réalité virtuelle (Meta Quest 3)
 
 Dans le navigateur du casque (Meta Quest Browser), ouvrez l'adresse du simulateur, choisissez un parcours de la section Conduite, puis **« 🥽 Conduire en réalité virtuelle »** sur la fiche du parcours (le bouton n'apparaît que sur un appareil compatible WebXR). Restez **assis** : la vue démarre à la place du cariste ; recentrez-la au besoin avec le bouton Meta (appui long).
