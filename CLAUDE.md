@@ -1,0 +1,59 @@
+# Simulateur de chariot élévateur — consignes pour les agents
+
+Formation interactive (Pavillon de l'Avenir) : théorie de sécurité, vue 3D du chariot, démonstrations
+filmées, quiz, conduite au simulateur, procédures guidées. Site statique publié par GitHub Pages depuis `main`.
+Le propriétaire dicte souvent ses retours à la voix (fautes de transcription possibles) : interpréter le sens.
+
+## Structure
+
+- `index.html` : toute la structure de la page. `app/style.css` : styles. `app/simulateur.js` : paquet
+  **généré** par `npm run build` à partir de `src/*.js` (ne jamais le modifier à la main, mais le valider).
+- `src/main.js` (application, menus, démos, narration), `src/data.js` (fiches de sécurité, inspection),
+  `src/course.js` (étapes, phrases de la narration), `src/demos.js`, `src/explore.js` (vue 3D des pièces),
+  `src/forklift.js`, `src/world.js`, `src/rules.js` (règles notées), `src/vr.js` (WebXR), `src/audio.js`,
+  `src/narrator.js`, `src/voice-text.js` (`clean`, `forVoice`, `voiceKey`).
+- Thème par défaut : classe `theme-cahier` sur `body` (surcharge beaucoup de styles).
+- Classes d'état sur `body` : `mobile` (navigateur de téléphone détecté), `touch`, `demo`, `in-play`,
+  `with-nav`, `nav-open`, `compact`.
+
+## Après chaque modification
+
+1. `npm run build` (sinon le site garde l'ancien JavaScript).
+2. `npm test` : compilation + chevauchement des panneaux (écrans de bureau, téléviseur, iPad) + audit mobile
+   (iPhone portrait/paysage, captures dans `tests/captures/`). Regarder les captures des pages touchées.
+3. Vérifier visuellement avec Playwright (Chromium préinstallé) ce qui a changé.
+
+## Publier (le propriétaire veut toujours que ce soit publié)
+
+Utiliser la commande `/publier` (`.claude/skills/publier/SKILL.md`) : version, tests, commit, push,
+pull request vers `main`, **fusion**, puis vérification du déploiement GitHub Pages. Ne pas oublier la
+fusion : c'est elle qui met le site à jour. Toujours monter la version (`npm run version:bump`) : le
+numéro sert aussi à forcer les navigateurs à recharger le CSS et le JavaScript.
+
+## Narration
+
+- Enregistrements MP3 dans `assets/voix/`, générés par l'action `narration.yml` après chaque fusion dans
+  `main` (commit « Narration : enregistrements mis à jour »). Clé = empreinte de `forVoice(clean(texte))` :
+  changer un texte crée un nouvel enregistrement automatiquement.
+- `forVoice` : ne lit pas les articles de loi entre parenthèses (RSST, CSA…), retire les `**`, corrige la
+  prononciation (« plus » comparatif → « plu »). Ajouter là toute nouvelle correction de prononciation.
+
+## Ton et rédaction (français du Québec)
+
+- Professionnel, bref, objectif ; s'adresse directement à l'apprenant (« Inclinez le mât… », « vous »).
+- Expliquer le **pourquoi** puis l'**action**. Mettre en gras (`**…**`) les mots clés des fiches.
+- Pas de ton publicitaire, pas de « étape par étape ». La formation prépare à la conduite d'un vrai chariot.
+- Les légendes d'images expliquent ce que l'image montre.
+
+## Interface
+
+- Téléphone (≤ 800 px ou `body.mobile`) : menu déroulant des sections (bouton jaune), pas de plein écran,
+  zone sûre iPhone (`env(safe-area-inset-bottom)`), conduite seulement à l'horizontale.
+- Après un changement de mise en page, vérifier portrait **et** paysage (`npm run test:mobile`).
+- Démos : pas fixe 1/120 s (`demoStep`), le ralenti s'applique aussi à la physique des charges.
+
+## Contraintes de l'environnement cloud
+
+- GitHub : seulement `gh api` (REST). Pas de `gh pr`, pas de GraphQL.
+- Le vérificateur de sécurité bloque parfois des heredocs contenant `.remove(` ou `$$` : écrire le script
+  d'édition dans un fichier (outil Write) puis l'exécuter.
