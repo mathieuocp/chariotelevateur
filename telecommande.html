@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#16191c">
+<meta name="robots" content="noindex">
+<title>Télécommande — chariot élévateur</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="app/telecommande.css?v=1.81.5">
+</head>
+<body>
+<header class="rc-top">
+  <div class="rc-title">Télécommande <small id="rc-where"></small></div>
+  <div class="rc-state" id="rc-state"><i></i><span>Connexion…</span></div>
+</header>
+
+<!-- appairage : code à comparer avec celui du téléviseur -->
+<section id="rc-pair" class="rc-pair">
+  <p id="rc-pair-msg">Connexion au téléviseur…</p>
+  <div class="rc-code" id="rc-code" hidden></div>
+  <p class="rc-note" id="rc-pair-note" hidden>Sur le téléviseur, vérifiez que le code est le même, puis touchez <b>Accepter</b>.</p>
+</section>
+
+<main id="rc-main" hidden>
+  <section class="rc-card rc-steps" aria-label="Diapositives">
+    <button type="button" data-step="-1" class="rc-big"><span aria-hidden="true">◀</span> Précédente</button>
+    <button type="button" data-step="1" class="rc-big primary">Suivante <span aria-hidden="true">▶</span></button>
+  </section>
+
+  <section class="rc-card" aria-label="Narration">
+    <h2>Narration <span id="rc-narr-st"></span></h2>
+    <div class="rc-narr">
+      <button type="button" data-narr="prev" aria-label="Partie précédente"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM19 5v14L9 12z" fill="currentColor"/></svg></button>
+      <button type="button" data-narr="toggle" class="rc-play" id="rc-play" aria-label="Lecture ou pause"><svg class="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg></button>
+      <button type="button" data-narr="next" aria-label="Partie suivante"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5v14l10-7z" fill="currentColor"/></svg></button>
+      <button type="button" data-narr="off" aria-label="Couper la narration"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button>
+    </div>
+    <label class="rc-vol"><span>Volume</span>
+      <button type="button" data-vol="-10" aria-label="Baisser le volume">−</button>
+      <input type="range" id="rc-vol" min="0" max="100" step="5" value="100" aria-label="Volume de la narration">
+      <button type="button" data-vol="10" aria-label="Monter le volume">+</button>
+      <output id="rc-vol-v">100 %</output>
+    </label>
+  </section>
+
+  <section class="rc-card" aria-label="Pointeur">
+    <h2>Pointeur <small>glisser = déplacer · toucher = cliquer · 2 doigts = défiler</small></h2>
+    <div id="rc-pad" class="rc-pad" aria-label="Pavé tactile"></div>
+    <div class="rc-pad-btns"><button type="button" id="rc-click">Clic</button><button type="button" data-scroll="-1">Monter ▲</button><button type="button" data-scroll="1">Descendre ▼</button></div>
+  </section>
+
+  <section class="rc-card" aria-label="Taille du texte">
+    <h2>Taille du texte <span id="rc-scale"></span></h2>
+    <div class="rc-row3"><button type="button" data-font="-1">A−</button><button type="button" data-font="0">Auto</button><button type="button" data-font="1">A+</button></div>
+  </section>
+
+  <section class="rc-card" aria-label="Sections">
+    <h2>Sections</h2>
+    <div class="rc-tabs" id="rc-tabs"></div>
+  </section>
+</main>
+<script src="app/telecommande.js?v=1.81.5"></script>
+</body>
+</html>

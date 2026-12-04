@@ -3059,6 +3059,8 @@ class App {
         case 'engine-sound': this.setEngineVol(this.settings.engineVol > 0 ? 0 : (this.engVolBefore || 0.6)); break;
         case 'voice': this.setNarrSlides(!this.settings.narrSlides); break;
         case 'narr-text': this.openNarrSheet(); break;
+        case 'remote-open': this.openRemote(); break;
+        case 'remote-off': if (window.remoteHost) window.remoteHost.disconnect(); break;
         case 'font-up': this.stepScale(1); break;
         case 'font-down': this.stepScale(-1); break;
         case 'font-reset': this.stepScale(0); break;
@@ -3144,6 +3146,34 @@ class App {
       $('#menu .tt-a-down').disabled = k <= UI_STEPS[0] + 0.001;
       $('#menu .tt-a-up').disabled = i === UI_STEPS.length - 1 && k >= UI_STEPS[i] - 0.001;
     }
+  }
+
+  // Télécommande : module chargé seulement à la demande (liaison avec le téléphone, code QR)
+  openRemote() {
+    const go = () => window.startRemoteHost(this).open();
+    if (window.startRemoteHost) { go(); return; }
+    const st = $('#remote-status');
+    if (st) st.textContent = 'Chargement de la télécommande…';
+    const s = document.createElement('script');
+    s.src = `app/telecommande-tv.js?v=${VERSION}`;
+    s.onload = go;
+    s.onerror = () => { if (st) st.textContent = 'Chargement impossible. Vérifiez la connexion Internet.'; };
+    document.head.appendChild(s);
+  }
+
+  // Télécommande : diapositive (ou élément) précédente / suivante selon ce qui est affiché
+  remoteStep(d) {
+    if (this.mode === 'explore') { this.explorer.step(d); return; }
+    if (this.mode === 'demo') { this.endPrediction(); this.seekGlobal(this.demoPos() + d * 5); return; }
+    if (this.mode !== 'menu') return;
+    if (this.currentTab === 'theory' && this.theorySlides) {
+      const i = (this.theoryIdx || 0) + d;
+      if (i >= 0 && i < this.theorySlides.length) { this.theoryUser = true; this.showTheorySlide(i); return; }
+    }
+    // autres pages : section précédente / suivante
+    const tabs = [...document.querySelectorAll('.tabs button[data-tab]')].map((b) => b.dataset.tab);
+    const j = tabs.indexOf(this.currentTab) + d;
+    if (j >= 0 && j < tabs.length) this.selectTab(tabs[j]);
   }
 
   // Boutons A− / A+ de la barre du haut : taille du texte de toute l'interface, par paliers.

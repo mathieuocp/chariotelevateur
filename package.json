@@ -1,10 +1,10 @@
 {
   "name": "simulateur-chariot-elevateur",
-  "version": "1.81.4",
+  "version": "1.81.5",
   "description": "Simulateur 3D de chariot élévateur pour la formation professionnelle",
   "private": true,
   "scripts": {
-    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --loader:.png=dataurl --outfile=app/simulateur.js && esbuild src/tactile.js --bundle --minify --format=iife --target=es2019 --outfile=app/tactile.js",
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --loader:.png=dataurl --outfile=app/simulateur.js && esbuild src/tactile.js --bundle --minify --format=iife --target=es2019 --outfile=app/tactile.js && esbuild src/remote-host.js --bundle --minify --format=iife --target=es2019 --outfile=app/telecommande-tv.js && esbuild src/remote-phone.js --bundle --minify --format=iife --target=es2019 --outfile=app/telecommande.js",
     "watch": "esbuild src/main.js --bundle --format=iife --target=es2019 --loader:.png=dataurl --outfile=app/simulateur.js --watch",
     "serve": "npx --yes http-server -p 8080 -c-1 .",
     "test:interface": "node tests/interface-chevauchements.js",
@@ -15,6 +15,8 @@
     "test:cadrage": "node tests/cadrage-pieces.js"
   },
   "dependencies": {
+    "peerjs": "^1.5.5",
+    "qrcode-generator": "^1.5.2",
     "three": "0.170.0"
   },
   "devDependencies": {
