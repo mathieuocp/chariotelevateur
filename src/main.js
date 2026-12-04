@@ -292,8 +292,12 @@ class App {
       }
       if (c.mode === 'fixed') {
         cam.position.lerp(new THREE.Vector3(...c.pos), k);
+        // écran vertical : le cadre est étroit ; viser entre le point prévu et le chariot pour le garder visible
+        const want = new THREE.Vector3(...c.look);
+        if (cam.aspect < 1) want.lerp(new THREE.Vector3(fl.x, 1, fl.z), 0.5);
+        if (!this.fixedLook || k === 1) this.fixedLook = want.clone(); else this.fixedLook.lerp(want, Math.min(1, dt * 3));
         this.camSnap = false;
-        cam.lookAt(...c.look);
+        cam.lookAt(this.fixedLook);
         cam.fov = 55; cam.updateProjectionMatrix();
         fl.driver.visible = true;
         return;
@@ -563,7 +567,14 @@ class App {
       this.camera.updateProjectionMatrix();
     }
     if (this.mode === 'explore' && document.body.classList.contains('xp-catalog')) this.renderFramed($('#xp-view'));
-    else if (this.useAO()) this.composer.render(dt); else this.renderer.render(this.scene, this.camera);
+    else {
+      // écran en hauteur (téléphone à la verticale) : élargir le champ vertical pour garder le champ horizontal
+      // d'un écran carré, sinon le chariot sort du cadre sur les côtés
+      const cam = this.camera, base = cam.fov, narrow = this.mode !== 'explore' && cam.aspect < 0.8;
+      if (narrow) { cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(base) / 2) * 0.8 / cam.aspect)); cam.updateProjectionMatrix(); }
+      if (this.useAO()) this.composer.render(dt); else this.renderer.render(this.scene, this.camera);
+      if (narrow) { cam.fov = base; cam.updateProjectionMatrix(); }
+    }
     if (this.mode === 'play') this.watchFps(dt);
     if (!this.shadowsPruned && this.fl) this.pruneShadows();
   }

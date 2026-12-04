@@ -2487,3 +2487,13 @@ body.theme-cahier #side-nav .tabs button.active.visited::after { color: #f6f5f1;
 body.theme-cahier .sec-head .sec-reset { border-radius: 0; }
 @media (max-width: 800px) { body.theme-cahier .sec-head .step-num { align-self: flex-start; } }
 body.theme-cahier #demo-list .demo-quiz-card, body.theme-cahier .card.vcard[data-act^="quiz"] { border-color: var(--ink); }
+
+/* téléphone à la verticale, démonstration : rangée du haut dégagée (ralenti à gauche, vitesse et point clé
+   à droite, plus petits), tableau d'équilibre réduit dessous, « État du chariot » masqué comme à l'horizontale */
+@media (orientation: portrait) and (max-width: 800px) {
+  body.mobile.demo #hud #hud-tl { display: none !important; }
+  body.mobile.demo #demo-slowmo { top: 8px; left: 8px; right: auto; transform: none; zoom: .8; }
+  body.mobile.demo #demo-watch { top: 8px; right: 8px; width: 230px; zoom: .78; }
+  body.mobile.demo #hud #hud-bl { top: 104px; bottom: auto; left: 8px; zoom: .62; }
+  body.mobile.demo #hud #hud-bl .thr-row { display: none; }
+}
