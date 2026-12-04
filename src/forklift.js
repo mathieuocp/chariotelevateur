@@ -50,7 +50,7 @@ export const LEVER_REST = 0.25, LEVER_TRAVEL = 0.35;
 export const SPEC = {
   wheelbase: 1.6,
   maxSteer: 1.25,           // ≈ 72° (direction équivalente) : roue intérieure ≈ 82°, extérieure ≈ 62° ; rayon de braquage ≈ 2,3 m
-  steerRate: 0.75,          // rad/s au clavier : volant ≈ 1,35 tour/s (≈ 1,7 s du centre à la butée), comme une main sur un vrai volant
+  steerRate: 0.825,         // rad/s au clavier : volant ≈ 1,5 tour/s (≈ 1,5 s du centre à la butée), comme une main sur un vrai volant
   vMaxFwd: 3.4,             // m/s (≈ 12 km/h)
   vMaxRev: 2.6,
   accel: 1.3,
@@ -106,6 +106,31 @@ const LOAD_MIN_REL = PALLET.D / 2 + 0.0225 + 0.003;
 
 import { capacityAt } from './capacity.js';
 import { industrialize, treadPlateMaterial } from './materials.js';
+
+// Bande de roulement d'un pneu plein : crampons en chevron. Les rainures foncées sur le caoutchouc
+// rendent la rotation des roues visible en roulant (une seule petite texture partagée).
+let treadTex = null;
+function tireTreadTexture() {
+  if (treadTex) return treadTex;
+  const cv = document.createElement('canvas');
+  cv.width = 256; cv.height = 64;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#2a2a2a'; g.fillRect(0, 0, 256, 64);
+  g.fillStyle = '#0a0a0a';
+  const n = 16, w = 256 / n;
+  for (let i = 0; i < n; i++) {
+    const x = i * w;
+    // rainure en V (chevron) d'un bord à l'autre, puis petit cran au centre
+    g.beginPath();
+    g.moveTo(x, 0); g.lineTo(x + w * 0.35, 0); g.lineTo(x + w * 0.65, 32); g.lineTo(x + w * 0.35, 64); g.lineTo(x, 64); g.lineTo(x + w * 0.3, 32);
+    g.closePath(); g.fill();
+  }
+  g.fillStyle = '#151515'; g.fillRect(0, 30, 256, 4);
+  treadTex = new THREE.CanvasTexture(cv);
+  treadTex.colorSpace = THREE.SRGBColorSpace;
+  treadTex.anisotropy = 4;
+  return treadTex;
+}
 export { capacityAt };
 
 // Matériaux du chariot : aspect d'un chariot en service, pas d'un objet neuf et lustré. Peinture
@@ -676,25 +701,45 @@ export class Forklift {
     ring.rotation.x = Math.PI / 2;
     body.add(T('contrepoids', ring));
     // Roues
-    const tireGeoF = new THREE.CylinderGeometry(0.33, 0.33, 0.26, 22);
-    const tireGeoR = new THREE.CylinderGeometry(0.27, 0.27, 0.2, 20);
+    // Roues : chaque roue est un groupe qui tourne sur son axe (x) selon la distance parcourue.
+    const treadMat = m(0xffffff, { map: tireTreadTexture(), roughness: 0.92 });
+    const rimMat = m(0xd8b400, { metalness: 0.4, roughness: 0.5 });
+    const hubMat = m(0x555555, { metalness: 0.7 });
+    const roadWheel = (r, wd, rimR) => {
+      const g = new THREE.Group();
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(r, r, wd, 32, 1, true), treadMat);
+      tire.rotation.z = Math.PI / 2; tire.castShadow = true;
+      g.add(tire);
+      for (const sx of [-1, 1]) {
+        const side = new THREE.Mesh(new THREE.RingGeometry(rimR * 0.98, r, 32), black);
+        side.rotation.y = sx * Math.PI / 2; side.position.x = sx * wd / 2;
+        g.add(side);
+      }
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(rimR, rimR, wd + 0.01, 18), rimMat);
+      rim.rotation.z = Math.PI / 2;
+      g.add(rim);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(rimR * 0.37, rimR * 0.37, wd + 0.03, 12), hubMat);
+      hub.rotation.z = Math.PI / 2;
+      g.add(hub);
+      // écrous de roue (côté extérieur et intérieur) : repères de rotation vus de côté
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2;
+        for (const sx of [-1, 1]) {
+          const nut = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.028, 0.028), hubMat);
+          nut.position.set(sx * (wd / 2 + 0.012), Math.cos(a) * rimR * 0.62, Math.sin(a) * rimR * 0.62);
+          g.add(nut);
+        }
+      }
+      return g;
+    };
     this.frontWheels = [];
     for (const x of [-0.47, 0.47]) {
-      const w = new THREE.Mesh(tireGeoF, black);
-      w.rotation.z = Math.PI / 2;
+      const w = roadWheel(0.33, 0.26, 0.19);
       w.position.set(x, 0.33, 0);
-      w.castShadow = true;
       body.add(T('roues-av', w));
-      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.27, 18), m(0xd8b400, { metalness: 0.4, roughness: 0.5 }));
-      rim.rotation.z = Math.PI / 2;
-      rim.position.set(x, 0.33, 0);
-      body.add(T('roues-av', rim));
-      const hubF = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.29, 12), m(0x555555, { metalness: 0.7 }));
-      hubF.rotation.z = Math.PI / 2;
-      hubF.position.set(x, 0.33, 0);
-      body.add(T('roues-av', hubF));
       this.frontWheels.push(w);
     }
+    this.rearWheels = [];
     this.rearPivots = [];
     // Essieu directeur arrière : poutre articulée au centre sous le châssis (oscillation),
     // pivot de fusée à chaque bout ; chaque roue tourne autour de son pivot (géométrie d'Ackermann).
@@ -729,13 +774,10 @@ export class Forklift {
       spindle.rotation.z = Math.PI / 2; spindle.position.set(sx * KNUCKLE_E / 2, 0, 0);
       piv.add(spindle);
       piv.add(bx(0.03, 0.03, 0.13, axleMat, -sx * 0.01, -0.07, 0.065));
-      const w = new THREE.Mesh(tireGeoR, black);
-      w.rotation.z = Math.PI / 2; w.position.x = sx * KNUCKLE_E;
-      w.castShadow = true;
+      const w = roadWheel(0.27, 0.2, 0.15);
+      w.position.x = sx * KNUCKLE_E;
       piv.add(w);
-      const rimR = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.21, 16), m(0xd8b400, { metalness: 0.4, roughness: 0.5 }));
-      rimR.rotation.z = Math.PI / 2; rimR.position.x = sx * KNUCKLE_E;
-      piv.add(rimR);
+      this.rearWheels.push(w);
       body.add(T('roues-ar', piv));
       this.rearPivots.push(piv);
       const tie = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 1, 8), axleMat);
@@ -1165,7 +1207,10 @@ export class Forklift {
       h.down.scale.y = downLen; h.down.position.y = reelY - downLen / 2;
     }
     this.hoseReel.rotation.x = -this.forkY / 0.15;
-    for (const w of this.frontWheels) w.rotation.x += 0; // roues : pas de rotation visible nécessaire
+    // roues : rotation selon la distance parcourue (avant r = 0,33 m, arrière r = 0,27 m)
+    const odo = this.odo || 0;
+    for (const w of this.frontWheels) w.rotation.x = odo / 0.33;
+    for (const w of this.rearWheels) w.rotation.x = odo / 0.27;
     const t = this.time;
     this.beacon.material.emissiveIntensity = this.engineOn ? (Math.sin(t * 12) > 0 ? 1.6 : 0.1) : 0;
     this.blueSpotRear.visible = this.showSpots || (this.engineOn && this.v < -0.05);
@@ -1313,7 +1358,7 @@ export class Forklift {
   steerReturn(dt) {
     const acc = dt > 0 && this.vLast !== undefined ? Math.abs(this.v - this.vLast) / dt : 0;
     const turn = Math.abs(this.steer) / SPEC.maxSteer;
-    return (0.15 + 0.6 * Math.abs(this.v) + 0.25 * Math.min(acc, 3)) * (0.6 + 0.8 * turn);
+    return 1.15 * (0.15 + 0.6 * Math.abs(this.v) + 0.25 * Math.min(acc, 3)) * (0.6 + 0.8 * turn);
   }
 
   update(dt, input, world) {
@@ -1322,6 +1367,7 @@ export class Forklift {
     this.updateEject(dt);
     this.lastInput = input;
     if (this.frozen) { this.v = 0; this.syncMesh(); return; }
+    this.odo = (this.odo || 0) + this.v * dt;   // distance parcourue : rotation visible des roues
     if (this.fall) { this.updateFall(dt, world); return; }
     if (this.tipping || this.pitch > 0.03) {
       // roues soulevées : plus de direction ni de traction, le chariot glisse et ralentit
