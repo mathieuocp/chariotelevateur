@@ -2508,7 +2508,7 @@ body.theme-cahier .sec-text ul > li b, body.theme-cahier .sec-text ul > li stron
 body.theme-cahier .sec-text .th-danger { margin-bottom: 8px; padding: 10px 12px; line-height: 1.5; }
 @media (max-width: 1400px) { body.theme-cahier .sec-text ul > li { padding: 6px 0 6px 1.8em; } body.theme-cahier .sec-text ul > li::before { top: 6px; } }
 /* le chariot sur la page : cadre d'encre autour de la vue 3D, aide en encre */
-body.theme-cahier.xp-catalog #xp-view { border: 1px solid var(--ink); }
+body.theme-cahier.xp-catalog #xp-view { border: 0; }
 
 /* Reprise au ralenti : le panneau à observer est encadré et clignote doucement */
 @keyframes replay-look { 0%, 100% { box-shadow: 0 0 0 3px rgba(245, 184, 0, .95); } 50% { box-shadow: 0 0 0 7px rgba(245, 184, 0, .35); } }
@@ -2522,3 +2522,7 @@ body.replay-eq #hud #hud-bl, body.replay-watch #demo-watch .dw-speed { animation
   #inspection .ic .choice, body:not(.mobile) #inspection .ic .choice { grid-template-columns: 1fr; }
 }
 #inspection .ic .choice button { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* Le chariot : illustration sur la page, sans cadre ni coins de visée */
+body.theme-cahier #xp-view::before, body.theme-cahier #xp-view::after { display: none; }
+body.theme-cahier #xp-view .xv-hint { color: #6b6a66; }

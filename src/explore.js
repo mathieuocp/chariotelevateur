@@ -178,19 +178,16 @@ export class Explorer {
     const sc = app.scene;
     if (!this.savedBg) this.savedBg = { bg: sc.background, fog: sc.fog };
     sc.background = new THREE.Color(XP_BG);
-    sc.fog = new THREE.Fog(XP_BG, 6, 20);
-    // Chariot seul, sans l'entrepôt : on cache le décor et on pose le chariot sur la page (sol papier, filet d'encre)
+    sc.fog = null;
+    // Chariot seul, comme une illustration de manuel : ni décor, ni plateau ; seulement une ombre légère au sol
     this.hiddenWorld = [app.world.root, app.world.exGroup].filter((g) => g && g.visible);
     for (const g of this.hiddenWorld) g.visible = false;
     if (!this.stage) {
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(4.2, 64), new THREE.MeshStandardMaterial({ color: 0xe9e6df, roughness: 0.95 }));
-      disc.rotation.x = -Math.PI / 2;
-      disc.receiveShadow = true;
-      const ring = new THREE.Mesh(new THREE.RingGeometry(4.17, 4.2, 96), new THREE.MeshBasicMaterial({ color: 0x161718 }));
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.y = 0.002;
+      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.14 }));
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.receiveShadow = true;
       this.stage = new THREE.Group();
-      this.stage.add(disc, ring);
+      this.stage.add(shadow);
       app.scene.add(this.stage);
     }
     this.stage.position.set(POSE.x, 0.001, POSE.z);
