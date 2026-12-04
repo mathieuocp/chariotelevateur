@@ -19,7 +19,7 @@ export const PARTS = [
     safety: 'Le tour du chariot est la première partie de l\'inspection avant utilisation. Avant chaque quart de travail, faites le tour du chariot. Cherchez les dommages et les fuites.' },
   { id: 'contrepoids', key: true, cat: 'Vue d\'ensemble', name: 'Contrepoids', view: [200, 20, 4],
     desc: 'Le contrepoids est une masse de fonte très lourde, à l\'arrière du chariot. Sa masse est souvent de 2 à 3 tonnes. Il équilibre la charge à l\'avant, comme une balançoire à bascule.',
-    safety: 'Si une charge est trop lourde, n\'ajoutez jamais de poids. Ne faites jamais monter une personne à l\'arrière pour compenser. En virage, le contrepoids balaie le côté. Avant de tourner, vérifiez que personne n\'est à côté du chariot.' },
+    safety: 'Si une charge est trop lourde, n\'ajoutez jamais de poids. Ne faites jamais monter une personne à l\'arrière pour compenser. En virage, le contrepoids se déporte vers l\'extérieur. Avant de tourner, vérifiez que personne n\'est à côté du chariot.' },
   { id: 'capot', cat: 'Vue d\'ensemble', name: 'Capot moteur', view: [160, 35, 3],
     desc: 'Le capot couvre le moteur au propane, sous le siège et derrière le siège. Ouvrez le capot pour vérifier les niveaux : huile moteur, liquide de refroidissement et huile hydraulique.',
     safety: 'Avant d\'ouvrir le capot, arrêtez le moteur. Laissez refroidir le moteur. Ne faites jamais le plein pendant que le moteur tourne. Ne remplacez jamais la bouteille pendant que le moteur tourne.' },
@@ -32,7 +32,7 @@ export const PARTS = [
   { id: 'roues-ar', key: true, cat: 'Vue d\'ensemble', name: 'Roues arrière (directrices)', view: [125, 4, 3.0], anim: 'steer',
     desc: 'Les roues arrière **dirigent** le chariot. Si vous tournez le volant, les roues arrière pivotent. L\'animation montre ce mouvement. L\'arrière du chariot se déplace sur le côté, et l\'avant reste presque sur place.',
     sim: 'Diriger : A / D ou ← / → (manette : manche gauche).',
-    safety: 'Le chariot tourne très court, et l\'arrière balaie large. Avant de tourner, vérifiez que personne n\'est sur les côtés du chariot.' },
+    safety: 'Le chariot tourne très court, et l\'arrière se déporte vers l\'extérieur du virage. Avant de tourner, vérifiez que personne n\'est sur les côtés du chariot.' },
 
   // ------------------------------------------------------------------ Mât et levage
   { id: 'mat', key: true, cat: 'Mât et levage', name: 'Mât', view: [25, 15, 5], anim: 'lift',

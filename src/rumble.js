@@ -2,7 +2,8 @@
 // - petit coup sec quand une roue franchit un joint de dalle du béton (dalles de 5 m × 4,25 m) ;
 // - vibration continue sur un plancher à relief (joints de carrelage, béton usé) ;
 // - choc fort lors d'une collision.
-// L'intensité augmente avec la vitesse. Sans manette compatible (vibrationActuator), rien ne se passe.
+// L'intensité augmente avec la vitesse. Sans manette compatible (vibrationActuator), le vibreur du téléphone
+// (Android) donne les coups brefs en conduite tactile ; sinon, rien ne se passe.
 import { localToWorld } from './geom.js';
 
 const SLAB = { x0: -30, dx: 5, z0: -20, dz: 4.25 };    // joints peints dans la texture du béton
@@ -17,9 +18,16 @@ export class Rumble {
     return null;
   }
 
-  pulse(strong, weak, ms) {
+  // téléphone ou tablette Android en conduite tactile : vibreur de l'appareil (Safari sur iPhone ne le permet pas)
+  buzz() { return document.body.classList.contains('touch') && typeof navigator.vibrate === 'function'; }
+
+  pulse(strong, weak, ms, cont) {
     const a = this.actuator();
-    if (!a) return;
+    if (!a) {
+      // le vibreur est tout ou rien : seulement les coups brefs (joints, contacts, chocs), pas la vibration continue
+      if (!cont && this.buzz() && performance.now() > this.busy) { this.busy = performance.now() + ms; navigator.vibrate(Math.round(ms * Math.min(1, 0.4 + strong))); }
+      return;
+    }
     const now = performance.now();
     if (now < this.busy && strong < this.level) return;   // un effet plus fort est déjà en cours
     this.busy = now + ms; this.level = strong;
@@ -29,7 +37,7 @@ export class Rumble {
   reset() { this.cells = []; this.bumps = []; this.lastImpact = 0; }
 
   update(dt, fl, world) {
-    if (!this.actuator()) return;
+    if (!this.actuator() && !this.buzz()) return;
     const speed = Math.abs(fl.v);
     // collision
     if (fl.impact > this.lastImpact + 0.15) this.pulse(0.4 + fl.impact * 0.6, 0.8, 260);
@@ -53,7 +61,7 @@ export class Rumble {
     this.contT -= dt;
     if (rough > 0.01 && this.contT <= 0) {
       const k = Math.min(0.7, rough * 4);
-      if (k > 0.04) this.pulse(k * 0.6, k, 120);
+      if (k > 0.04) this.pulse(k * 0.6, k, 120, true);
       this.contT = 0.1;
     }
   }

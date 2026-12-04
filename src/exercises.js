@@ -61,7 +61,7 @@ export const EXERCISES = [
     level: 'Débutant',
     duration: '5–8 min',
     goals: ['Appliquer la procédure de démarrage', 'Maîtriser la direction par les roues arrière', 'Klaxonner à l\'approche des intersections', 'Traverser l\'allée piétonne avec prudence', 'Appliquer la procédure de stationnement'],
-    brief: 'Suivez le parcours balisé. Les points sont bleus et le point à atteindre est jaune. Les roues arrière dirigent le chariot. Dans un virage, l\'arrière du chariot balaie donc large. Les zones jaunes « KLAXON » marquent la sortie des allées. Avant l\'intersection, ralentissez et klaxonnez.',
+    brief: 'Suivez le parcours balisé. Les points sont bleus et le point à atteindre est jaune. Les roues arrière dirigent le chariot. Dans un virage, l\'arrière du chariot se déporte donc vers l\'extérieur. Les zones jaunes « KLAXON » marquent la sortie des allées. Avant l\'intersection, ralentissez et klaxonnez.',
     pedestrians: false,
     setup({ world, data }) {
       const pts = [[-16, -7], [-4, -11], [8, -8], [13, -1], [13, 5], [0, 5], [-13, 5], [-14, -1], [-22, -6]];
@@ -296,7 +296,7 @@ export const EXERCISES = [
     level: 'Avancé',
     duration: '8–12 min',
     goals: ['Entrer droit dans une allée de 4,4 m', 'Tourner à 90° sans toucher le palettier opposé', 'Déposer la charge avec précision au niveau 2', 'Ressortir en marche arrière et regarder derrière'],
-    brief: 'Rangez la palette P6 à l\'emplacement C3, niveau 2, dans l\'allée étroite au nord. Les lisses de ce niveau sont à 1,5 m. L\'allée a 4,4 m entre les palettiers A et C. Le chariot a juste assez de place pour tourner à 90°. Entrez lentement au centre de l\'allée. Braquez à fond au bon moment. Ensuite, alignez le chariot droit devant l\'emplacement. Dans le virage, l\'arrière du chariot balaie large. Surveillez le palettier A derrière vous.',
+    brief: 'Rangez la palette P6 à l\'emplacement C3, niveau 2, dans l\'allée étroite au nord. Les lisses de ce niveau sont à 1,5 m. L\'allée a 4,4 m entre les palettiers A et C. Le chariot a juste assez de place pour tourner à 90°. Entrez lentement au centre de l\'allée. Braquez à fond au bon moment. Ensuite, alignez le chariot droit devant l\'emplacement. Dans le virage, l\'arrière du chariot se déporte vers l\'extérieur. Surveillez le palettier A derrière vous.',
     pedestrians: true,
     setup({ world, data }) {
       data.p6 = world.addPallet({ id: 'P6', x: -4, z: -10.5, h: 0, mass: 650 });

@@ -53,7 +53,7 @@ export class CabMouse {
     document.body.appendChild(this.tipEl);
   }
 
-  active() { return this.app.mode === 'play' && !this.app.input.joy.active; }
+  active() { return this.app.mode === 'play' && !document.body.classList.contains('touch'); }
 
   // pièce interactive sous le pointeur (la plus proche), ou null
   pick(x, y) {

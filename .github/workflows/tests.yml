@@ -37,7 +37,7 @@ jobs:
       - name: Paquet à jour
         run: |
           npm run build
-          if ! git diff --quiet -- app/simulateur.js; then
+          if ! git diff --quiet -- app/simulateur.js app/tactile.js; then
             echo "::error file=app/simulateur.js::app/simulateur.js n'est pas à jour : lancez npm run build et ajoutez le fichier."
             exit 1
           fi
