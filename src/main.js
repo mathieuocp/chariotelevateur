@@ -114,7 +114,7 @@ class App {
   // ------------------------------------------------------------- Rendu 3D
   initRenderer() {
     const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    r.setPixelRatio(Math.min(window.devicePixelRatio, this.settings.quality === 'low' ? 1 : 2));
+    r.setPixelRatio(this.pixelRatio());
     r.setSize(window.innerWidth, window.innerHeight);
     r.shadowMap.enabled = this.settings.quality !== 'low';
     r.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -127,7 +127,7 @@ class App {
     s.fog = new THREE.Fog(0xc9d3dd, 50, 120);
     addEnvironment(r, s, 0.8);   // reflets : peinture et acier crédibles, surtout vus de la cabine
     s.add(new THREE.HemisphereLight(0xffffff, 0x7a8088, 1.0));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.7);
+    const sun = this.sun = new THREE.DirectionalLight(0xffffff, 1.7);
     sun.position.set(14, 30, 8);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -140,8 +140,9 @@ class App {
     window.addEventListener('resize', () => {
       this.camera.aspect = window.innerWidth / window.innerHeight;
       this.camera.updateProjectionMatrix();
+      r.setPixelRatio(this.pixelRatio());
       r.setSize(window.innerWidth, window.innerHeight);
-      if (this.composer) this.composer.setSize(window.innerWidth, window.innerHeight);
+      if (this.composer) { this.composer.setPixelRatio(r.getPixelRatio()); this.composer.setSize(window.innerWidth, window.innerHeight); }
     });
     // Regard à la souris
     const el = r.domElement;
@@ -486,7 +487,9 @@ class App {
       this.camera.updateProjectionMatrix();
     }
     if (this.mode === 'explore' && document.body.classList.contains('xp-catalog')) this.renderFramed($('#xp-view'));
-    else if (this.useAO()) { this.composer.render(dt); this.watchFps(dt); } else this.renderer.render(this.scene, this.camera);
+    else if (this.useAO()) this.composer.render(dt); else this.renderer.render(this.scene, this.camera);
+    if (this.mode === 'play') this.watchFps(dt);
+    if (!this.shadowsPruned && this.fl) this.pruneShadows();
   }
 
   // Rendu limité à un cadre de la page (catalogue des pièces) : le reste de l'image est effacé
@@ -537,13 +540,44 @@ class App {
     return true;
   }
 
+  // Résolution du rendu 3D : au plus ≈ 2,8 millions de pixels (un téléviseur 4K ou un iPad ne dessinent pas
+  // 8 millions de pixels par image), réduite encore par le régulateur de qualité si l'image saccade
+  pixelRatio() {
+    const dpr = window.devicePixelRatio || 1, W = window.innerWidth, H = window.innerHeight;
+    const budget = Math.sqrt(2.8e6 / Math.max(1, W * H));
+    return Math.max(0.6, Math.min(dpr, this.settings.quality === 'low' ? 1 : 2, budget) * (this.prScale || 1));
+  }
+
+  // Régulateur de qualité : si l'image tombe sous 40 images/s pendant 4 s de conduite, on réduit d'un cran
+  // (occlusion ambiante, résolution, ombres plus grossières, plus d'ombres). Jamais de retour en arrière
+  // pendant la séance : pas d'effet de pompage.
   watchFps(dt) {
-    const w = this.fpsWatch ||= { t: 0, n: 0 };
+    const w = this.fpsWatch ||= { t: 0, n: 0, lvl: 0 };
     w.t += dt; w.n++;
-    if (w.t >= 4) {
-      if (w.n / w.t < 35 && this.mode === 'play') { this.aoOff = true; console.info('Occlusion ambiante désactivée (image saccadée)'); }
-      w.t = 0; w.n = 0;
-    }
+    if (w.t < 4) return;
+    const fps = w.n / w.t;
+    w.t = 0; w.n = 0;
+    if (fps >= 40 || w.lvl >= 4) return;
+    const r = this.renderer;
+    w.lvl++;
+    if (w.lvl === 1 && !this.aoOff && this.useAO()) { this.aoOff = true; }
+    else if (w.lvl <= 2) { w.lvl = 2; this.prScale = 0.75; r.setPixelRatio(this.pixelRatio()); r.setSize(innerWidth, innerHeight); }
+    else if (w.lvl === 3 && this.sun) { this.sun.shadow.mapSize.set(1024, 1024); if (this.sun.shadow.map) { this.sun.shadow.map.dispose(); this.sun.shadow.map = null; } }
+    else if (w.lvl === 4) { r.shadowMap.enabled = false; this.scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); }
+    console.info(`Qualité réduite (niveau ${w.lvl}) : ${fps.toFixed(0)} images/s`);
+  }
+
+  // Les très petites pièces (boulons, sangles, feux, capuchons…) ne projettent pas d'ombre visible :
+  // les retirer de la passe d'ombre économise une centaine d'appels de dessin par image
+  pruneShadows() {
+    this.shadowsPruned = true;
+    const b = new THREE.Box3(), s = new THREE.Vector3();
+    this.scene.updateMatrixWorld(true);
+    this.scene.traverse((o) => {
+      if (!o.isMesh || !o.castShadow) return;
+      b.setFromObject(o); b.getSize(s);
+      if (Math.max(s.x, s.y, s.z) < 0.15) o.castShadow = false;
+    });
   }
 
   // ------------------------------------------------------------- Actions
@@ -2600,7 +2634,7 @@ class App {
 
   applyQuality() {
     const low = this.settings.quality === 'low';
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, low ? 1 : 2));
+    this.renderer.setPixelRatio(this.pixelRatio());
     this.renderer.shadowMap.enabled = !low;
     if (this.composer) this.composer.setPixelRatio(this.renderer.getPixelRatio());
     this.scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; });

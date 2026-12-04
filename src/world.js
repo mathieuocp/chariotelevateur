@@ -781,9 +781,15 @@ export class World {
 
   // ---------------------------------------------------------------- Exercice
   clearExercise() {
-    for (const p of this.pallets) this.scene.remove(p.mesh);
-    for (const c of this.cones) this.exGroup.remove(c.mesh);
-    for (const p of this.pedestrians) this.scene.remove(p.mesh);
+    // libère la mémoire vidéo des objets de l'exercice précédent (géométries et textures)
+    const free = (o) => o && o.traverse((m) => {
+      if (m.geometry) m.geometry.dispose();
+      for (const mt of [].concat(m.material || [])) if (mt.map) mt.map.dispose();
+    });
+    for (const p of this.pallets) { this.scene.remove(p.mesh); free(p.mesh); }
+    for (const c of this.cones) { this.exGroup.remove(c.mesh); free(c.mesh); }
+    for (const p of this.pedestrians) { this.scene.remove(p.mesh); free(p.mesh); }
+    this.exGroup.children.forEach(free);
     this.pallets = [];
     this.cones = [];
     this.pedestrians = [];
