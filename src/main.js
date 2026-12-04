@@ -58,7 +58,7 @@ const strong = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, student: false }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, autoLook: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, student: false }, store.get('settings', {}));
     this.mode = 'menu';
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = CAB_PITCH;
@@ -344,7 +344,7 @@ class App {
       // des fourches, et cadre leurs pointes (prise de palette, dépôt) ; elle revient derrière au départ.
       const slow = Math.abs(fl.v) < 0.45 && !back && this.mode === 'play';
       this.slowT = slow ? (this.slowT || 0) + dt : 0;
-      const prec = this.slowT > 1;
+      const prec = this.slowT > 1 && this.settings.autoLook !== false;
       this.precK = lerp(this.precK ?? 0, prec ? 1 : 0, Math.min(1, dt * (prec ? 0.9 : 1.6)));
       if (this.precK < 0.02 || this.precSide == null) this.precSide = Math.sin((this.chaseYaw ?? fl.h + Math.PI + 0.38) - fl.h) >= 0 ? 1 : -1;
       const wantN = fl.h + Math.PI + 0.38 + this.chaseRev * (Math.PI - 0.76) + (back ? Math.PI : 0) + (this.orbit.yaw - 0.6) * 0.5;
@@ -409,7 +409,7 @@ class App {
     const manual = this.camYaw !== this.gzYaw || this.camPitch !== this.gzPitch;
     this.gzYaw = this.camYaw; this.gzPitch = this.camPitch;
     this.gzHold = manual ? 3 : Math.max(0, (this.gzHold || 0) - dt);
-    const on = !back && !fl.tipping && !this.intro && this.mode === 'play' && !this.gzHold && !(this.vr && this.vr.active);
+    const on = this.settings.autoLook !== false && !back && !fl.tipping && !this.intro && this.mode === 'play' && !this.gzHold && !(this.vr && this.vr.active);
     this.gzK = lerp(this.gzK ?? 0, on ? 1 : 0, Math.min(1, dt * (on ? 1.2 : 6)));
     const spd = Math.abs(fl.v);
     // coup d'œil : 0,5 s pour tourner la tête, 0,8 s de regard, 0,7 s pour revenir
@@ -2630,6 +2630,7 @@ class App {
     $('#brief-vr').addEventListener('click', () => { this.vr.start(); this.startExercise(); });
     $('#brief-back').addEventListener('click', () => { this.mode = 'menu'; this.showScreen('#menu'); });
     $('#opt-inspection').addEventListener('change', (e) => { this.settings.inspection = e.target.checked; this.saveSettings(); });
+    $('#opt-autolook').addEventListener('change', (e) => { this.settings.autoLook = e.target.checked; this.saveSettings(); });
     $('#opt-invert-y').addEventListener('change', (e) => { this.settings.invertY = e.target.checked; this.saveSettings(); });
     $('#opt-still').addEventListener('change', (e) => { this.settings.stillIllus = e.target.checked; document.body.classList.toggle('still-illus', e.target.checked); this.saveSettings(); });
     $('#opt-narration').addEventListener('change', (e) => this.setNarration(e.target.checked));
@@ -2655,6 +2656,7 @@ class App {
     this.syncMapMode();
     $('#opt-inspection').checked = this.settings.inspection;
     $('#opt-invert-y').checked = !!this.settings.invertY;
+    $('#opt-autolook').checked = this.settings.autoLook !== false;
     $('#opt-still').checked = !!this.settings.stillIllus;
     document.body.classList.toggle('still-illus', !!this.settings.stillIllus);
     $('#opt-sound').checked = this.settings.sound;
