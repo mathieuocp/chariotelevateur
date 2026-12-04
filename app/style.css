@@ -2779,3 +2779,17 @@ body.mobile #menu .top-tools { position: relative; top: auto; right: auto !impor
   body:not(.mobile) #side-nav .tabs .step-n { font-weight: 800; }
   body:not(.mobile) #side-nav .tabs .nav-sep { font-size: 16px; font-weight: 700; }
 }
+
+/* Menu de gauche : chaque libellé tient sur une ligne (crochet ✔ compris) */
+@media (min-width: 801px) {
+  body:not(.mobile) #side-nav .tabs button { white-space: nowrap; }
+  body:not(.mobile) #side-nav .tabs button.visited::after { flex: none; margin-left: auto; padding-left: 4px; }
+}
+/* Barre d'outils du haut : taille fixe, même quand on agrandit le texte (A+) : le contenu ne descend pas */
+#menu .top-tools { zoom: calc(1 / var(--ui-scale, 1)); }
+/* Barre de narration flottante : poignée pour la déplacer */
+#narr-ctl .nc-grip { display: grid; grid-template-columns: repeat(2, 4px); gap: 3px; padding: 6px 4px; margin-left: -6px; cursor: grab; touch-action: none; }
+#narr-ctl .nc-grip i { width: 4px; height: 4px; border-radius: 50%; background: rgba(255, 255, 255, .55); }
+#narr-ctl .nc-grip:hover i { background: #fff; }
+#narr-ctl.dragging { animation: none; cursor: grabbing; box-shadow: 0 14px 36px rgba(0, 0, 0, .45); }
+#narr-ctl.dragging .nc-grip { cursor: grabbing; }
