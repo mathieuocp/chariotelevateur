@@ -96,7 +96,10 @@ class RemoteHost {
 
   incoming(conn) {
     const m = conn.metadata || {};
-    const refuse = (why) => { conn.on('open', () => { conn.send({ t: 'no', why }); setTimeout(() => conn.close(), 300); }); };
+    const refuse = (why) => {
+      const say = () => { try { conn.send({ t: 'no', why }); } catch (e) { /* fermé */ } setTimeout(() => conn.close(), 400); };
+      if (conn.open) say(); else { conn.on('open', say); setTimeout(() => { if (!conn.open) conn.close(); }, 20000); }
+    };
     // reconnexion du téléphone déjà accepté (même clé de session)
     if (this.session && m.s === this.session) {
       if (this.conn && this.conn !== conn) { try { this.conn.close(); } catch (e) { /* fermé */ } }
@@ -114,8 +117,8 @@ class RemoteHost {
       $('#remote-ask').classList.add('hidden');
       $('#ra-yes').onclick = $('#ra-no').onclick = null;
       this.asking = null;
-      if (ok && conn.open !== false) this.accept(conn, true);
-      else { try { conn.send({ t: 'no', why: 'refused' }); } catch (e) { /* fermé */ } setTimeout(() => conn.close(), 300); }
+      if (ok) this.accept(conn, true);
+      else refuse('refused');
     };
     $('#ra-yes').onclick = () => done(true);
     $('#ra-no').onclick = () => done(false);
@@ -124,8 +127,26 @@ class RemoteHost {
 
   accept(conn, first) {
     this.conn = conn;
+    const oldKey = this.key;
     if (first) { this.key = null; this.session = rnd(24); }
+    let opened = false;
+    // liaison directe pas encore ouverte : on l'attend ; si elle échoue, le même code QR resservira
+    const fail = (why) => {
+      if (opened || this.conn !== conn) return;
+      this.conn = null;
+      if (first) { this.key = oldKey; this.session = null; }
+      try { conn.close(); } catch (e) { /* fermé */ }
+      this.status(why || 'La liaison avec le téléphone n\'a pas pu s\'ouvrir. Le réseau bloque peut-être les liaisons directes. Essayez de nouveau : rechargez la page du téléphone ou touchez « Nouveau code ».', true);
+      this.sync();
+    };
+    if (!conn.open) {
+      this.status('Téléphone accepté. Ouverture de la liaison…');
+      setTimeout(() => fail(), 25000);
+      const pc = conn.peerConnection;
+      if (pc) pc.addEventListener('iceconnectionstatechange', () => { if (pc.iceConnectionState === 'failed') fail(); });
+    }
     const go = () => {
+      opened = true;
       conn.send({ t: 'ok', s: this.session });
       this.pushState();
       $('#remote-qr').classList.add('hidden');
@@ -138,6 +159,7 @@ class RemoteHost {
     conn.on('data', (d) => { if (this.conn === conn) this.command(d); });
     conn.on('close', () => {
       if (this.conn !== conn) return;
+      if (!opened) { fail(); return; }
       this.conn = null;
       document.body.classList.remove('remote-on');
       this.hideCursor();
