@@ -61,7 +61,7 @@ export const QUIZ = [
     e: 'On arrête toujours le chargeur avant de brancher ou de débrancher.' },
   { q: 'Un collègue doit être soulevé pour changer un luminaire. Quelle est la seule façon acceptable avec un chariot élévateur ?',
     a: ['Debout sur une palette bien centrée', 'Dans une plateforme de travail conçue pour le chariot, approuvée, verrouillée au tablier, avec harnais, le cariste restant aux commandes', 'Debout sur les fourches en se tenant au mât', 'Dans un bac à rebuts'], c: 1,
-    e: 'Lever une personne sur les fourches ou sur une palette est interdit et cause des accidents mortels.' },
+    e: 'La plateforme approuvée, verrouillée et munie de garde-corps est le seul moyen sûr de lever une personne ; les fourches et les palettes ne sont pas conçues pour cela.' },
   { q: 'Vous installez des rallonges de fourches. Quelle capacité utilisez-vous ?',
     a: ['Celle de la plaque d\'origine', 'La capacité résiduelle indiquée sur la plaque modifiée pour cet accessoire', 'Le double, puisque les fourches sont plus longues', 'Aucune limite si la charge est légère'], c: 1,
     e: 'Un accessoire ajoute du poids et éloigne le centre de charge : la capacité diminue.' },
@@ -70,7 +70,7 @@ export const QUIZ = [
     e: 'L\'article 256.3 du RSST exige une formation théorique et pratique (pratique supervisée, d\'abord hors des opérations courantes, puis dans la zone habituelle de travail).' },
   { q: 'Quel est le principal dispositif qui protège le cariste en cas de renversement latéral ?',
     a: ['Le klaxon', 'La ceinture de sécurité (dispositif de retenue)', 'Le gyrophare', 'Le dosseret d\'appui de charge'], c: 1,
-    e: 'Le RSST (art. 256.1) exige un dispositif de retenue sur les chariots en porte-à-faux à cariste assis. Dans de nombreux renversements mortels, le cariste ne portait pas sa ceinture.' },
+    e: 'Le RSST (art. 256.1) exige un dispositif de retenue sur les chariots en porte-à-faux à cariste assis. Elle garde le cariste dans le poste de conduite, à l\'abri sous le protège-conducteur.' },
   { q: 'Le chariot commence à se renverser sur le côté. Que devez-vous faire ?',
     a: ['Sauter du côté opposé au renversement', 'Rester dans le poste, ceinture attachée, tenir fermement le volant et se pencher du côté opposé à la chute', 'Freiner puis sauter vers l\'arrière', 'Lever la charge pour rééquilibrer'], c: 1,
     e: 'Ne jamais sauter : le cariste risque d\'être écrasé par le protège-conducteur. On reste attaché, on s\'agrippe et on s\'appuie du côté opposé.' },
@@ -127,7 +127,7 @@ export const QUIZ = [
 // img : ce que montre l'illustration.
 export const THEORY = [
   { t: 'Cadre légal (Québec)', w: 'Loi',
-    d: 'Sans formation, un cariste ne reconnaît pas les situations dangereuses. C\'est pourquoi la loi l\'exige.',
+    d: 'Un cariste formé **reconnaît les situations à risque** et sait comment y réagir. C\'est pourquoi la loi exige une formation avant de conduire.',
     p: [
       'Pour conduire un chariot élévateur, vous devez avoir reçu une **formation théorique et pratique** (RSST, art. 256.3).',
       'Le **port de la ceinture est obligatoire** sur ce type de chariot (RSST, art. 256.1) : elle vous garde dans la cabine si le chariot se renverse.',
@@ -136,7 +136,7 @@ export const THEORY = [
     ],
     img: 'Ces trois images résument ce que la loi exige de vous : une formation reconnue (la carte de cariste que vous obtiendrez au terme de votre formation), le port de la ceinture, et le respect de la norme CSA B335 pour la formation et l\'inspection.' },
   { t: 'Stabilité', w: 'Stabilité',
-    d: 'Le renversement sur le côté est l\'accident de chariot **le plus souvent mortel**. Il arrive surtout dans un **virage pris trop vite**.',
+    d: 'Le renversement sur le côté est l\'accident de chariot **le plus grave**. Il se prévient d\'abord en **ralentissant avant chaque virage**.',
     p: [
       'Votre chariot repose sur trois points d\'appui : les deux roues avant et le pivot de l\'essieu arrière. Ensemble, ils forment le **triangle de stabilité**.',
       'Les deux roues arrière sont montées sur un essieu qui pivote en son centre : pour la stabilité, elles ne comptent que pour **un seul point d\'appui, le pivot**.',
@@ -146,7 +146,7 @@ export const THEORY = [
     ],
     img: 'Vue de dessus : avec une conduite douce en S, le centre de gravité (en jaune) bouge un peu mais reste dans le triangle de stabilité. Dans un virage brusque, il glisse vers l\'extérieur ; s\'il sort du triangle, le chariot bascule.' },
   { t: 'Centre de gravité', w: 'Équilibre',
-    d: 'Plus votre charge est **haute, lourde ou avancée** sur les fourches, plus le chariot se renverse facilement.',
+    d: 'Une charge **basse, bien appuyée et dans la capacité** du chariot le garde stable. Plus elle est haute, lourde ou avancée sur les fourches, plus la marge de stabilité diminue.',
     p: [
       'Lorsque vous levez une charge, **le centre de gravité monte avec elle** : le chariot devient **moins stable**. Si le mât est incliné vers l\'avant, il **s\'avance aussi vers l\'essieu avant**, et le chariot peut basculer vers l\'avant.',
       'Si vous circulez **deux fois plus vite** dans un virage, la force qui pousse le chariot vers l\'extérieur est **quatre fois plus grande**. C\'est pourquoi il est important de **ralentir avant les virages**.',
@@ -156,16 +156,16 @@ export const THEORY = [
     ],
     img: 'Cette image montre que plus les fourches montent, plus le centre de gravité du chariot s\'élève ; mât incliné vers l\'avant, il s\'avance aussi vers l\'essieu avant (ligne rouge), la limite de basculement. C\'est pourquoi on circule toujours avec la charge basse et le mât incliné vers l\'arrière.' },
   { t: 'Quai et remorque', w: 'Quai',
-    d: 'Si la remorque n\'est pas retenue, elle peut s\'éloigner du quai pendant que vous êtes dedans, et votre chariot tombe dans le vide.',
+    d: 'Une remorque **retenue au quai** reste en place pendant que vous travaillez à l\'intérieur. Sans retenue, elle peut s\'éloigner et le chariot tomberait entre le quai et la remorque.',
     p: [
       'Avant d\'entrer dans une remorque, assurez-vous qu\'elle est **retenue ou calée**, et que **le voyant du quai est vert**.',
       'Vérifiez que **le niveleur est bien appuyé** sur le plancher de la remorque, et que ce plancher n\'est pas endommagé.',
       'Pour éviter que la remorque ne bouge, **roulez lentement** à l\'intérieur et **évitez les freinages brusques**.',
       '**Gardez vos distances avec le bord d\'un quai** sans remorque : une chute de cette hauteur est souvent mortelle.',
     ],
-    img: 'Cette image montre les conditions à vérifier avant d\'entrer : la remorque est retenue au quai (crochet rouge) et calée (cale jaune), le niveleur est appuyé sur le plancher, et le voyant est passé au vert. Tant qu\'une de ces conditions manque, on n\'entre pas.' },
+    img: 'Cette image montre les conditions à vérifier avant d\'entrer : la remorque est retenue au quai (crochet rouge) et calée (cale jaune), le niveleur est appuyé sur le plancher, et le voyant est passé au vert. Lorsque ces conditions sont réunies, vous pouvez entrer.' },
   { t: 'Pentes et rampes', w: 'Pentes',
-    d: 'Dans une pente, une charge placée du côté du bas peut **glisser des fourches** ou faire **basculer le chariot vers l\'avant**. C\'est ce qui arrive si vous descendez une pente en marche avant avec une charge.',
+    d: 'Dans une pente, une charge gardée **du côté du haut** reste appuyée contre le dosseret. Placée du côté du bas, elle peut glisser des fourches ou faire basculer le chariot vers l\'avant.',
     p: [
       'Avec une charge, **gardez toujours la charge du côté du haut de la pente** (en amont) : **montez en marche avant et redescendez en marche arrière**.',
       'Sans charge, **faites l\'inverse** : gardez les fourches du côté du bas de la pente, en montant en marche arrière et en descendant en marche avant.',
@@ -173,7 +173,7 @@ export const THEORY = [
     ],
     img: 'Cette image montre la bonne façon de franchir une pente avec une charge : les fourches restent du côté du haut de la pente. Le chariot monte donc en avançant et redescend en reculant, et la charge reste appuyée contre le dosseret.' },
   { t: 'Charges spéciales', w: 'Charges',
-    d: 'Une charge longue peut frapper une personne ou un obstacle dans les virages. Une charge instable peut tomber sur quelqu\'un.',
+    d: 'Une charge longue ou instable demande une **attention particulière** : ses extrémités balaient large dans les virages, et une pile mal retenue peut tomber.',
     p: [
       'Avec une charge longue, **surveillez ses deux extrémités** dans les virages et **passez bien au centre des portes**. Au besoin, faites-vous guider.',
       'Si une charge est instable (mal empilée, pas emballée dans une pellicule plastique), **refaites-la ou attachez-la** avant de la déplacer.',
@@ -182,7 +182,7 @@ export const THEORY = [
     ],
     img: 'À gauche, l\'image montre qu\'une charge longue balaie large dans un virage : il faut passer au centre de la porte. À droite, la pile de boîtes n\'est pas emballée dans une pellicule plastique : elle oscille et risque de tomber sur quelqu\'un.' },
   { t: 'Propane et batteries', w: 'Énergie',
-    d: 'Le propane peut prendre feu, et une batterie en recharge dégage de l\'hydrogène, un **gaz explosif**.',
+    d: 'Le propane et l\'hydrogène dégagé par une batterie en recharge sont des **gaz inflammables**. Quelques gestes simples suffisent pour les manipuler en sécurité.',
     p: [
       'Changez la bouteille de propane dans l\'aire prévue, avec des gants et des lunettes. Pour détecter une fuite, utilisez de l\'eau savonneuse, **jamais une flamme**.',
       'Rechargez la batterie au poste prévu, **bien ventilé**, en portant l\'équipement de protection contre l\'acide.',
@@ -190,7 +190,7 @@ export const THEORY = [
     ],
     img: 'Ces images montrent les deux sources d\'énergie du chariot et leurs dangers : la bouteille de propane, qui se change dans l\'aire prévue, et la batterie, qui se recharge dans un poste ventilé parce qu\'elle dégage de l\'hydrogène (les bulles), un gaz explosif.' },
   { t: 'Circulation et piétons', w: 'Circulation',
-    d: 'Un piéton heurté ou une personne qui tombe de haut subit des blessures très graves. Le chariot est lourd et la charge peut cacher la vue.',
+    d: 'Le chariot est lourd et la charge peut cacher la vue : une conduite attentive **protège les piétons** qui partagent l\'espace avec vous.',
     p: [
       'En déplacement, gardez la **charge basse (10 à 15 cm du sol)** et le mât incliné vers l\'arrière. **Respectez la limite de vitesse** (8 km/h dans le simulateur).',
       '**Klaxonnez à chaque intersection** et **cédez toujours le passage aux piétons**. Si la charge vous cache la vue, roulez en marche arrière.',

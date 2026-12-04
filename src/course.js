@@ -1,4 +1,4 @@
-// Fil conducteur de la formation : les 5 étapes de théorie, puis la pratique (conduite), leur objectif, et ce que dit la narration.
+// Fil conducteur de la formation : les 4 étapes de théorie, puis la pratique (conduite), leur objectif, et ce que dit la narration.
 // Principes suivis :
 //   - Gagné (9 événements d'apprentissage) : capter l'attention, annoncer l'objectif, rappeler les acquis,
 //     présenter, guider, faire pratiquer, rétroaction, évaluer, favoriser le transfert ;
@@ -10,27 +10,27 @@ export const COURSE_TITLE = 'Conduite sécuritaire du chariot élévateur';
 
 // Page d'accueil : présentation lue par la narration (bouton de narration activé sur l'accueil)
 export const HOME_VOICE = 'Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur. '
-  + 'La conduite d\'un chariot élévateur comporte des risques importants, pour le cariste comme pour les personnes autour. '
-  + 'Cette formation présente ces risques, les lois et règlements qui encadrent le travail, les principes de stabilité et les pièces du chariot, à l\'aide d\'accidents réels rejoués. '
-  + 'Votre parcours compte cinq étapes : la sécurité, le chariot, les démonstrations, le quiz et la synthèse, puis la pratique de la conduite au simulateur. '
+  + 'Conduire un chariot élévateur est une responsabilité : votre sécurité et celle des personnes qui travaillent autour de vous en dépendent. '
+  + 'Vous commencerez par la sécurité : les situations à risque, les règles qui les préviennent et les principes de stabilité. '
+  + 'Vous découvrirez ensuite le chariot et le rôle de ses principales pièces. '
+  + 'Puis vous verrez des accidents rejoués, pour comprendre comment ils arrivent et retenir le geste qui les prévient. '
+  + 'À la fin de chacune de ces sections, un court quiz vous permet de vérifier ce que vous avez retenu. '
+  + 'Une révision rassemble ensuite l\'essentiel avant de passer à la conduite, au simulateur. '
   + 'Cliquez sur « Commencer l\'étape 1 » pour débuter.';
 
 export const STEPS = [
-  { tab: 'theory', n: 1, icon: 'securite', title: 'Sécurité', goal: 'Reconnaître les dangers', quiz: 'quiz-rules',
-    lead: 'Objectif : reconnaître les principaux dangers et les règles qui les préviennent.',
-    voice: 'Étape 1 : la sécurité. Objectif : reconnaître les principaux dangers du chariot élévateur, et les règles qui les préviennent. Cliquez sur les vignettes en haut de l\'écran pour consulter les informations de sécurité de chaque thème. Une vignette consultée se cochera.' },
+  { tab: 'theory', n: 1, icon: 'securite', title: 'Sécurité', goal: 'Reconnaître les risques', quiz: 'quiz-rules',
+    lead: 'Objectif : reconnaître les situations à risque et appliquer les règles qui les préviennent.',
+    voice: 'Étape 1 : la sécurité. Objectif : reconnaître les situations à risque, et appliquer les règles qui les préviennent. Cliquez sur les vignettes en haut de l\'écran pour consulter les informations de sécurité de chaque thème. Une vignette consultée se cochera.' },
   { tab: 'discover', n: 2, icon: 'chariot', title: 'Le chariot', goal: 'Connaître ses pièces',
     lead: 'Objectif : nommer les pièces essentielles du chariot et savoir à quoi elles servent.',
     voice: 'Étape 2 : le chariot. Objectif : nommer les pièces du chariot, et savoir à quoi elles servent. Choisissez une pièce dans la liste : elle s\'allume sur le chariot. Les pièces marquées d\'une étoile sont essentielles : pour chacune, retenez son rôle, et la règle de sécurité qui va avec.' },
-  { tab: 'demo', n: 3, icon: 'demos', title: 'Démonstrations', goal: 'Comprendre les accidents', quiz: 'quiz-demos',
-    lead: 'Objectif : comprendre comment un accident arrive, et quel geste l\'aurait évité.',
-    voice: 'Étape 3 : les démonstrations. Vous allez voir des accidents réels, rejoués. D\'abord la mauvaise pratique, puis la même scène au ralenti, puis la bonne pratique. À chaque film, demandez-vous : quel geste aurait évité l\'accident ?' },
-  { tab: 'quiz', n: 4, icon: 'quiz', title: 'Quiz', goal: 'Réviser l\'ensemble',
-    lead: 'Objectif : réviser l\'ensemble avant de prendre les commandes. Seuil de réussite : 80 %.',
-    voice: 'Étape 4 : le quiz. Avant de prendre les commandes, révisons l\'ensemble. Pour chaque question, réfléchissez d\'abord seul, discutez ensuite en groupe, puis regardez la réponse et son explication. L\'objectif est atteint à quatre-vingts pour cent.' },
-  { tab: 'synth', n: 5, icon: 'synthese', title: 'Synthèse', goal: 'Se préparer au vrai chariot',
-    lead: 'Objectif : retenir l\'essentiel et savoir ce qui vient ensuite, sur un vrai chariot.',
-    voice: 'Étape 5 : la synthèse. Voici les dix règles d\'or à retenir : vous les avez toutes vues pendant la formation. Ensuite, vérifiez si vous êtes prêt, et voyez la suite : la pratique, d\'abord dans le simulateur, puis sur un vrai chariot avec votre instructeur.' },
+  { tab: 'demo', n: 3, icon: 'demos', title: 'Accidents', goal: 'Comprendre les accidents', quiz: 'quiz-demos',
+    lead: 'Objectif : comprendre comment un accident arrive, et retenir le geste qui le prévient.',
+    voice: 'Étape 3 : les accidents. Vous allez voir des accidents réels, rejoués. D\'abord la mauvaise pratique, puis la même scène au ralenti, puis la bonne pratique. À chaque film, cherchez le geste qui aurait prévenu l\'accident.' },
+  { tab: 'synth', n: 4, icon: 'synthese', title: 'Révision', goal: 'Réviser et se préparer',
+    lead: 'Objectif : réviser l\'ensemble (seuil de réussite : 80 %) et retenir les règles d\'or avant de prendre les commandes.',
+    voice: 'Étape 4 : la révision. Le quiz de révision mêle les questions de toutes les sections : réfléchissez d\'abord seul, discutez en groupe, puis regardez la réponse. L\'objectif est atteint à quatre-vingts pour cent. Retenez ensuite les dix règles d\'or, vérifiez si vous êtes prêt, et voyez la suite : le simulateur, puis un vrai chariot avec votre instructeur.' },
   { tab: 'ex', practice: true, icon: 'conduite', title: 'Conduite', goal: 'Appliquer les règles',
     lead: 'Objectif : appliquer les règles aux commandes, de l\'inspection jusqu\'au stationnement.',
     voice: 'Place à la pratique : la conduite. Après la théorie, c\'est le moment de mettre les règles en pratique. Chaque parcours commence par l\'inspection avant utilisation. Pendant la conduite, le simulateur surveille les règles de sécurité, et un bilan vous attend à la fin. Commencez par le premier parcours, puis progressez.' },
@@ -49,7 +49,7 @@ export const nextStep = (tab) => { const i = STEPS.findIndex((s) => s.tab === ta
 // Narration d'une diapositive de la section Sécurité : le danger, puis ce que montre l'image
 // (la voix complète l'écran ; elle ne relit pas la liste de règles).
 export function slideVoice(sl) {
-  if (sl.kind === 'rules') return 'Pendant les parcours, le simulateur surveille ces règles. Une faute retire des points ; une faute grave, comme un renversement ou un piéton heurté, fait échouer le parcours.';
+  if (sl.kind === 'rules') return 'Pendant les parcours, le simulateur surveille ces règles. Chaque règle respectée compte. Une faute retire des points ; une faute grave, comme un renversement ou un piéton heurté, demande de reprendre le parcours.';
   if (sl.kind === 'calc') return 'Pour aller plus loin : le calculateur montre comment la hauteur de la charge et la vitesse changent la stabilité. Changez une seule valeur à la fois, et regardez les deux résultats.';
   const s = sl.s;
   // le titre, le danger, puis les règles à retenir (le texte sous l'image, qui explique ce qu'elle montre, reste affiché)
@@ -59,8 +59,8 @@ export function slideVoice(sl) {
 // Étape 5 : les règles d'or (chacune illustrée par une image déjà vue pendant la formation),
 // l'auto-évaluation « Suis-je prêt ? » et la suite de la formation, sur un vrai chariot.
 export const GOLDEN_RULES = [
-  { r: 'Inspecter avant chaque quart', art: { insp: 'fourches' }, v: 'Règle 1 : inspecter le chariot avant chaque quart de travail. Un chariot défectueux est retiré du service.' },
-  { r: 'Ceinture toujours bouclée', art: { insp: 'ceinture' }, v: 'Règle 2 : la ceinture, toujours bouclée. Si le chariot se renverse, on reste dans la cabine.' },
+  { r: 'Inspecter avant chaque quart', art: { insp: 'fourches' }, v: 'Règle 1 : inspecter le chariot avant chaque quart de travail. Toute défectuosité est signalée, et le chariot attend sa réparation.' },
+  { r: 'Ceinture toujours bouclée', art: { insp: 'ceinture' }, v: 'Règle 2 : la ceinture, toujours bouclée. Elle vous garde dans la cabine, à l\'abri sous le protège-conducteur.' },
   { r: 'Charge basse, mât vers l\'arrière', art: { th: 'Circulation et piétons' }, v: 'Règle 3 : en déplacement, la charge basse, à dix ou quinze centimètres, et le mât incliné vers l\'arrière.' },
   { r: 'Ralentir avant les virages', art: { th: 'Stabilité' }, v: 'Règle 4 : ralentir avant les virages. Deux fois plus vite, c\'est quatre fois plus de force vers l\'extérieur.' },
   { r: 'Klaxonner aux intersections', art: { insp: 'klaxon' }, v: 'Règle 5 : ralentir et klaxonner à chaque intersection et à chaque angle mort.' },
@@ -72,10 +72,10 @@ export const GOLDEN_RULES = [
 ];
 
 export const READY = [
-  { s: 'Je reconnais les principaux dangers du chariot.', tab: 'theory' },
+  { s: 'Je reconnais les situations à risque et les règles qui les préviennent.', tab: 'theory' },
   { s: 'Je nomme les pièces essentielles et leur rôle.', tab: 'discover' },
-  { s: 'J\'explique comment un accident arrive, et quel geste l\'évite.', tab: 'demo' },
-  { s: 'J\'ai atteint 80 % au quiz de révision.', tab: 'quiz' },
+  { s: 'J\'explique comment un accident arrive, et quel geste le prévient.', tab: 'demo' },
+  { s: 'J\'ai atteint 80 % au quiz de révision.', tab: 'synth' },
   { s: 'J\'ai réussi les parcours de conduite.', tab: 'ex' },
 ];
 

@@ -1379,7 +1379,7 @@ class App {
       return { q: `Démonstration « ${d.title} » : quelle mauvaise pratique a causé l'accident ?`, a: [d.summary, ...others], c: 0, e: d.lesson[0] };
     });
     if (kind === 'review') {
-      // révision générale : questions de sécurité et de démonstrations mêlées
+      // quiz de révision : questions de sécurité et des accidents mêlées
       base = [...shuffle(QUIZ).slice(0, 7), ...shuffle(demoQ()).slice(0, 3)];
     } else if (kind === 'demos') {
       // Pour chaque démonstration : retrouver la mauvaise pratique parmi celles des autres scénarios
@@ -1413,7 +1413,7 @@ class App {
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, from);
       const back = (tab) => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(tab); };
       if (from) $('#qz-back').onclick = () => back(from);
-      $('#qz-close').onclick = () => back(from || 'quiz');
+      $('#qz-close').onclick = () => back(from || this.quizHome());
       return;
     }
     const q = Q.qs[Q.i];
@@ -1421,7 +1421,7 @@ class App {
       <div class="quiz-a">${q.order.map((k) => `<button data-k="${k}">${esc(q.a[k])}</button>`).join('')}</div>
       <div id="qz-e"></div>
       <div class="modal-actions"><button id="qz-quit">Quitter</button><button id="qz-next" class="primary hidden">Suivante ▶</button></div>`;
-    $('#qz-quit').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(this.quizFrom || 'quiz'); };
+    $('#qz-quit').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(this.quizFrom || this.quizHome()); };
     body.querySelectorAll('.quiz-a button').forEach((b) => b.addEventListener('click', () => {
       if (Q.answered === Q.i) return;
       Q.answered = Q.i;
@@ -1915,6 +1915,9 @@ class App {
   }
 
   // Ce qu'il faut faire pour terminer chaque étape (mode individuel)
+  // section d'où vient chaque quiz (retour après le quiz)
+  quizHome() { return { rules: 'theory', demos: 'demo', review: 'synth' }[this.quizKind] || 'home'; }
+
   stepReq(tab) {
     const P = this.progress || {};
     const read = this.theorySlides ? this.theorySlides.filter((sl) => this.theoryRead && this.theoryRead[sl.t]).length : 0;
@@ -1924,7 +1927,7 @@ class App {
       case 'theory': return { done: read >= nSl && !!P.theoryQuiz, text: `voir les ${nSl} vignettes (${read}/${nSl}) et réussir le quiz de l'étape${P.theoryQuiz ? ' ✔' : ''}` };
       case 'discover': return { done: !!P.partsQuiz, text: `réussir le quiz des pièces (80 %)${P.partsQuiz ? ' ✔' : ''}` };
       case 'demo': return { done: seen >= DEMOS.length, text: `regarder les ${DEMOS.length} films jusqu'au bout (${seen}/${DEMOS.length})` };
-      case 'quiz': return { done: !!P.review, text: `réussir la révision générale (80 %)${P.review ? ' ✔' : ''}` };
+      case 'synth': return { done: !!P.review, text: `réussir le quiz de révision (80 %)${P.review ? ' ✔' : ''}` };
       case 'ex': return { done: !!P.drive, text: `réussir un parcours de conduite${P.drive ? ' ✔' : ''}` };
       default: return { done: true, text: '' };
     }
@@ -2045,8 +2048,8 @@ class App {
   fitHome() {
     const main = $('.menu-main');
     // seul l'accueil (et le quiz) est réduit pour tenir dans la fenêtre ; les autres pages gardent toute leur largeur
-    const home = $('#tab-home.active, #tab-quiz.active');
-    $$('#tab-home, #tab-demo, #tab-quiz, #tab-synth').forEach((t) => { if (t !== home) t.style.zoom = ''; });
+    const home = $('#tab-home.active');
+    $$('#tab-home, #tab-demo, #tab-synth').forEach((t) => { if (t !== home) t.style.zoom = ''; });
     if (!home || !main || main.offsetParent === null) return;
     home.style.zoom = '';
     const cs = getComputedStyle(main);
@@ -2296,31 +2299,16 @@ class App {
   }
 
 
-  // Section Quiz : un quiz par section, dans l'ordre d'apprentissage
-  buildQuizList() {
-    const quizzes = [
-      { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg>', title: '1. Sécurité', sub: 'Les règles de sécurité', n: `${Math.min(10, QUIZ.length)} questions`, act: 'quiz-rules' },
-      { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-chariot"/></svg>', title: '2. Le chariot : nommer la pièce', sub: 'Une pièce est allumée : on choisit son nom parmi quatre', n: '10 pièces', act: 'xq-start' },
-      { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-chariot"/></svg>', title: '2. Le chariot : trouver la pièce', sub: 'Le nom est donné : on touche la pièce sur le chariot (tableau interactif)', n: '10 pièces', act: 'xq-touch' },
-      { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg>', title: '3. Démonstrations', sub: 'Quelle mauvaise pratique a causé l\'accident ?', n: `${DEMOS.length} questions`, act: 'quiz-demos' },
-      { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg>', title: '4. Révision générale', sub: 'Toutes les étapes, questions mêlées', n: '10 questions', act: 'quiz-review' },
-    ];
-    $('#quiz-list').innerHTML = quizzes.map((q) => `<button class="card vcard" data-act="${q.act}" title="${esc(q.sub)}">
-      <span class="vcard-pic vcard-ico">${q.icon.replace('class="sec-ico"', 'class="sec-ico big"')}</span>
-      <h3>${q.title}</h3><span class="meta"><span class="tag">${q.n}</span></span></button>`).join('');
-  }
-
   buildMenu() {
-    this.buildQuizList();
     $$('.app-version').forEach((e) => { e.textContent = `v${VERSION}`; });
     this.buildExerciseCards();
     // cartes illustrées : une image tirée du simulateur, un titre, une phrase (lisible de loin)
     $('#demo-list').innerHTML = DEMOS.map((d, i) => `<button class="card vcard" data-demo="${i}" data-demo-id="${d.id}" title="${esc(d.summary)}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i><i class="seen" aria-hidden="true">✔</i></span>
       <h3>${i + 1}. ${esc(d.title)}</h3></button>`).join('')
-      + `<button class="card vcard demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz des démonstrations">
+      + `<button class="card vcard demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz des accidents">
       <span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="seen" aria-hidden="true">✔</i></span>
-      <h3>Quiz des démonstrations</h3></button>`;
+      <h3>Quiz des accidents</h3></button>`;
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => this.startDemo(DEMOS[+b.dataset.demo])));
     this.buildStabilityCalc();
     this.buildTheoryDeck();

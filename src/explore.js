@@ -159,7 +159,7 @@ export class Explorer {
     const app = this.app, fl = app.fl;
     this.quiz = null;
     document.body.classList.toggle('xp-quiz', quiz);
-    this.returnTab = quiz ? 'quiz' : (this.app.currentTab || 'home');
+    this.returnTab = quiz ? 'discover' : (this.app.currentTab || 'home');
     app.mode = 'explore';
     app.world.clearExercise();
     fl.reset(POSE);
