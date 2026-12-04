@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.73.0">
+<link rel="stylesheet" href="app/style.css?v=1.74.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -358,6 +358,7 @@
           </table></details>
           <h3>Réglages</h3>
           <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque exercice</label>
+          <label class="chk"><input type="checkbox" id="opt-autolook" checked> Regard automatique en conduite (coups d'œil en cabine, vue des fourches à l'arrêt)</label>
           <label class="chk"><input type="checkbox" id="opt-invert-y"> Inverser le haut et le bas pour regarder autour avec la souris</label>
           <label class="chk"><input type="checkbox" id="opt-still"> Figer les animations des illustrations de Sécurité et d'inspection</label>
           <label class="chk eng-vol-row">Volume du moteur <input type="range" id="opt-eng-vol" min="0" max="100" step="5"> <span id="opt-eng-vol-txt"></span></label>
@@ -519,6 +520,6 @@
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/simulateur.js?v=1.73.0"></script>
+<script src="app/simulateur.js?v=1.74.0"></script>
 </body>
 </html>
