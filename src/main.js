@@ -1083,6 +1083,11 @@ class App {
       const r = st.getBoundingClientRect(), tl = tr.getBoundingClientRect();
       if (r.right > tl.left - 310) bottom = Math.max(bottom, r.bottom);
     }
+    // les messages passent aussi sous l'avertissement s'il est dans leur colonne (iPad)
+    if (w && !w.classList.contains('hidden') && w.offsetParent !== null) {
+      const c = w.getBoundingClientRect(), tt = t.getBoundingClientRect();
+      if (c.left < tt.right && c.right > tt.left) bottom = Math.max(bottom, c.bottom);
+    }
     t.style.top = `${(bottom - hud.top + 10) / z}px`;
   }
 
