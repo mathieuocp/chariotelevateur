@@ -7,13 +7,15 @@
 //     la voix explique l'image au lieu de relire le texte affiché.
 
 export const COURSE_TITLE = 'Conduite sécuritaire du chariot élévateur';
+// Code du cours (ministère), affiché au-dessus du titre à l'accueil et sous le titre du menu ; vide = rien d'affiché
+export const COURSE_CODE = '';
 
 // Page d'accueil : présentation lue par la narration (bouton de narration activé sur l'accueil)
 export const HOME_VOICE = 'Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur. '
   + 'Conduire un chariot élévateur est une responsabilité : votre sécurité et celle des personnes qui travaillent autour de vous en dépendent. '
   + 'Vous commencerez par la sécurité : les situations à risque, les règles qui les préviennent et les principes de stabilité. '
   + 'Vous découvrirez ensuite le chariot et le rôle de ses principales pièces. '
-  + 'Puis vous verrez des accidents rejoués, pour comprendre comment ils arrivent et retenir le geste qui les prévient. '
+  + 'Puis vous verrez des situations réelles rejouées, pour reconnaître une situation à risque et retenir le bon geste. '
   + 'À la fin de chacune de ces sections, un court quiz vous permet de vérifier ce que vous avez retenu. '
   + 'Une révision rassemble ensuite l\'essentiel avant de passer à la conduite, au simulateur. '
   + 'Cliquez sur « Commencer l\'étape 1 » pour débuter.';
@@ -25,9 +27,9 @@ export const STEPS = [
   { tab: 'discover', n: 2, icon: 'chariot', title: 'Le chariot', goal: 'Connaître ses pièces',
     lead: 'Objectif : nommer les pièces essentielles du chariot et savoir à quoi elles servent.',
     voice: 'Étape 2 : le chariot. Objectif : nommer les pièces du chariot, et savoir à quoi elles servent. Choisissez une pièce dans la liste : elle s\'allume sur le chariot. Les pièces marquées d\'une étoile sont essentielles : pour chacune, retenez son rôle, et la règle de sécurité qui va avec.' },
-  { tab: 'demo', n: 3, icon: 'demos', title: 'Accidents', goal: 'Comprendre les accidents', quiz: 'quiz-demos',
-    lead: 'Objectif : comprendre comment un accident arrive, et retenir le geste qui le prévient.',
-    voice: 'Étape 3 : les accidents. Vous allez voir des accidents réels, rejoués. D\'abord la mauvaise pratique, puis la même scène au ralenti, puis la bonne pratique. À chaque film, cherchez le geste qui aurait prévenu l\'accident.' },
+  { tab: 'demo', n: 3, icon: 'demos', title: 'Prévention', goal: 'Retenir les bons gestes', quiz: 'quiz-demos',
+    lead: 'Objectif : reconnaître une situation à risque dans des scènes réelles, et retenir le geste qui assure la sécurité.',
+    voice: 'Étape 3 : la prévention. Vous allez voir des situations réelles, rejouées. D\'abord la pratique à risque, puis la même scène au ralenti, puis la bonne pratique. À chaque scène, repérez le geste qui assure la sécurité.' },
   { tab: 'synth', n: 4, icon: 'synthese', title: 'Révision', goal: 'Réviser et se préparer',
     lead: 'Objectif : réviser l\'ensemble (seuil de réussite : 80 %) et retenir les règles d\'or avant de prendre les commandes.',
     voice: 'Étape 4 : la révision. Le quiz de révision mêle les questions de toutes les sections : réfléchissez d\'abord seul, discutez en groupe, puis regardez la réponse. L\'objectif est atteint à quatre-vingts pour cent. Retenez ensuite les dix règles d\'or, vérifiez si vous êtes prêt, et voyez la suite : le simulateur, puis un vrai chariot avec votre instructeur.' },
@@ -74,7 +76,7 @@ export const GOLDEN_RULES = [
 export const READY = [
   { s: 'Je reconnais les situations à risque et les règles qui les préviennent.', tab: 'theory' },
   { s: 'Je nomme les pièces essentielles et leur rôle.', tab: 'discover' },
-  { s: 'J\'explique comment un accident arrive, et quel geste le prévient.', tab: 'demo' },
+  { s: 'Je reconnais une situation à risque, et le geste qui assure la sécurité.', tab: 'demo' },
   { s: 'J\'ai atteint 80 % au quiz de révision.', tab: 'synth' },
   { s: 'J\'ai réussi les parcours de conduite.', tab: 'ex' },
 ];
@@ -99,15 +101,15 @@ export const lessonVoice = (d) => `À retenir : ${d.lesson[1] || d.lesson[0]}`;
 
 // Phrases fixes des démonstrations
 export const DEMO_VOICE = {
-  // le bandeau du haut dit déjà « Mauvaise pratique », « Ralenti », « Bonne pratique » : la voix ne le répète pas
-  toReplay: 'Revoyons-la au ralenti : observez le moment où tout bascule.',
-  toGood: 'Voici ce qui devrait plutôt être fait.',
+  // le bandeau du haut dit déjà « Pratique à risque », « Ralenti », « Bonne pratique » : la voix ne le répète pas
+  toReplay: 'Revoyons-la au ralenti : observez le moment où la situation change.',
+  toGood: 'Voici la bonne pratique.',
 };
 
-// Ouverture d'une démonstration : « Première démonstration : … Voici une mauvaise pratique. » + la situation
+// Ouverture d'une démonstration : « Première démonstration : … Voici d'abord une pratique à risque. » + la situation
 const ORDINAUX = ['Première', 'Deuxième', 'Troisième', 'Quatrième', 'Cinquième', 'Sixième', 'Septième', 'Huitième'];
 export function demoOpenVoice(d, i) {
   const first = d.phases[0] && d.phases[0].segments[0];
   const sit = first && first.intro && first.cap ? ' ' + first.cap : '';
-  return `${ORDINAUX[i] || `Démonstration ${i + 1}`} démonstration : ${d.title}. Voici une mauvaise pratique.${sit}`;
+  return `${ORDINAUX[i] || `Démonstration ${i + 1}`} démonstration : ${d.title}. Voici d\'abord une pratique à risque.${sit}`;
 }
