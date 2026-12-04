@@ -2147,6 +2147,13 @@ body #hud .panel.collapsed .ptitle::after { display: none; }
 #hud-dash .dd-sbar i { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; background: #f5b800; }
 #hud-dash .dd-sbar i.max { background: #ff5a4e; }
 #hud-dash .dd-sbar em { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; margin-left: -.5px; background: #dce2e8; }
+#hud-dash .dd-rear { display: grid; justify-items: center; gap: 1px; min-width: 64px; }
+#hud-dash .dd-rear svg { width: 30px; height: 44px; }
+#hud-dash .dd-rear .r-body { fill: rgba(245, 184, 0, .25); stroke: #dce2e8; stroke-width: 1.4; }
+#hud-dash .dd-rear .r-fork { stroke: #dce2e8; stroke-width: 1.6; stroke-linecap: round; }
+#hud-dash .dd-rear .r-fw { fill: #5b636b; }
+#hud-dash .dd-rear .rw { fill: #f5b800; stroke: #23272b; stroke-width: .8; }
+#hud-dash .dd-rear small { color: var(--muted); font-size: 10px; letter-spacing: .04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* manette en icônes */
 .pad-icons { display: block; width: 100%; height: auto; margin: 2px 0 0; }

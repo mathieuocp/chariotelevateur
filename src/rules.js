@@ -27,6 +27,8 @@ export const RULES = {
     why: 'En virage, l\'arrière du chariot et le contrepoids se déportent vers l\'extérieur. Gardez une distance suffisante avec les structures.' },
   collision_truck: { label: 'Choc contre le camion', pts: 8, cd: 2,
     why: 'Approchez le camion lentement, avec les fourches à la bonne hauteur.' },
+  pallet_pushed: { label: 'Palette poussée au sol', pts: 3, cd: 4,
+    why: 'Une palette poussée sur le sol s\'abîme, et la charge peut basculer. Elle peut aussi heurter une personne ou une structure. Arrêtez-vous, reculez, alignez le chariot, puis engagez les fourches dans les ouvertures.' },
   collision_pallet: { label: 'Choc contre une palette', pts: 5, cd: 2,
     why: 'Alignez le chariot avec la palette. Réglez la hauteur des fourches avant de les engager dans la palette.' },
   cone: { label: 'Cône renversé', pts: 3,
@@ -125,6 +127,16 @@ export class Safety {
         if (d.speed < tol && !d.mast) { this.notify(`Contact : ${d.obs.label}. Approchez plus lentement.`, 'info'); return; }
         const code = k === 'rack' ? 'collision_rack' : k === 'pallet' ? 'collision_pallet' : k === 'truck' ? 'collision_truck' : 'collision_struct';
         this.penalty(code, `${d.obs.label} à ${(d.speed * 3.6).toFixed(1).replace('.', ',')} km/h`);
+        break;
+      }
+      case 'pallet_push': {
+        // contact lent pour engager la palette : aucun point retiré (au plus un conseil) ;
+        // choc rapide (> 5 km/h) ou palette poussée sur plus de 1 m : faute
+        const lbl = `palette ${d.pallet.id}`;
+        if (d.start) {
+          if (d.speed > 1.4) this.penalty('collision_pallet', `${lbl} à ${(d.speed * 3.6).toFixed(1).replace('.', ',')} km/h`);
+          else if (d.speed > 0.5) this.notify(`Contact : ${lbl}. Approchez plus lentement.`, 'info');
+        } else this.penalty('pallet_pushed', lbl);
         break;
       }
       case 'cone': this.penalty('cone'); break;
