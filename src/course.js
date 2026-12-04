@@ -61,16 +61,16 @@ export function slideVoice(sl) {
 // Étape 5 : les règles d'or (chacune illustrée par une image déjà vue pendant la formation),
 // l'auto-évaluation « Suis-je prêt ? » et la suite de la formation, sur un vrai chariot.
 export const GOLDEN_RULES = [
-  { r: 'Inspecter avant chaque quart', art: { insp: 'fourches' }, v: 'Règle 1 : inspecter le chariot avant chaque quart de travail. Toute défectuosité est signalée, et le chariot attend sa réparation.' },
-  { r: 'Ceinture toujours bouclée', art: { insp: 'ceinture' }, v: 'Règle 2 : la ceinture, toujours bouclée. Elle vous garde dans la cabine, à l\'abri sous le protège-conducteur.' },
-  { r: 'Charge basse, mât vers l\'arrière', art: { th: 'Circulation et piétons' }, v: 'Règle 3 : en déplacement, la charge basse, à dix ou quinze centimètres, et le mât incliné vers l\'arrière.' },
-  { r: 'Ralentir avant les virages', art: { th: 'Stabilité' }, v: 'Règle 4 : ralentir avant les virages. Deux fois plus vite, c\'est quatre fois plus de force vers l\'extérieur.' },
-  { r: 'Klaxonner aux intersections', art: { insp: 'klaxon' }, v: 'Règle 5 : ralentir et klaxonner à chaque intersection et à chaque angle mort.' },
-  { r: 'Le piéton a la priorité', art: { img: 'demo-1' }, v: 'Règle 6 : le piéton a toujours la priorité. On s\'arrête et on établit un contact visuel.' },
-  { r: 'Regarder où l\'on va', art: { img: 'demo-4' }, v: 'Règle 7 : regarder dans le sens du déplacement, aussi en marche arrière : tourner la tête et le torse.' },
-  { r: 'Respecter la plaque de capacité', art: { insp: 'plaque' }, v: 'Règle 8 : respecter la plaque de capacité. Plus on lève haut, moins on peut lever lourd.' },
-  { r: 'Charge en amont dans les pentes', art: { th: 'Pentes et rampes' }, v: 'Règle 9 : dans une pente, la charge toujours en amont, et jamais de virage.' },
-  { r: 'Remorque retenue avant d\'entrer', art: { th: 'Quai et remorque' }, v: 'Règle 10 : au quai, assurez-vous que la remorque est retenue et que le voyant est vert avant d\'entrer.' },
+  { r: 'Inspectez le chariot avant chaque quart de travail', art: { insp: 'fourches' }, v: 'Règle 1 : inspectez le chariot avant chaque quart de travail. Toute défectuosité est signalée, et le chariot attend sa réparation avant d\'être utilisé.' },
+  { r: 'Bouclez votre ceinture avant de démarrer', art: { insp: 'ceinture' }, v: 'Règle 2 : bouclez votre ceinture avant de démarrer. Elle vous garde dans la cabine, à l\'abri sous le protège-conducteur.' },
+  { r: 'Circulez avec la charge basse, le mât incliné vers l\'arrière', art: { th: 'Circulation et piétons' }, v: 'Règle 3 : en déplacement, gardez la charge basse, à dix ou quinze centimètres du sol, et le mât incliné vers l\'arrière.' },
+  { r: 'Ralentissez avant d\'aborder un virage', art: { th: 'Stabilité' }, v: 'Règle 4 : ralentissez avant d\'aborder un virage. En allant deux fois plus vite, la force qui pousse le chariot vers l\'extérieur devient quatre fois plus grande.' },
+  { r: 'Klaxonnez aux intersections et aux angles morts', art: { insp: 'klaxon' }, v: 'Règle 5 : à chaque intersection et à chaque angle mort, ralentissez et klaxonnez.' },
+  { r: 'Cédez toujours le passage aux piétons', art: { img: 'demo-1' }, v: 'Règle 6 : cédez toujours le passage aux piétons. Arrêtez-vous et établissez un contact visuel avant de repartir.' },
+  { r: 'Regardez dans le sens du déplacement', art: { img: 'demo-4' }, v: 'Règle 7 : regardez dans le sens du déplacement, aussi en marche arrière, en tournant la tête et le torse.' },
+  { r: 'Respectez la capacité indiquée sur la plaque', art: { insp: 'plaque' }, v: 'Règle 8 : respectez la capacité indiquée sur la plaque. Plus la charge est levée haut, plus la capacité diminue.' },
+  { r: 'Dans une pente, gardez la charge du côté du haut', art: { th: 'Pentes et rampes' }, v: 'Règle 9 : dans une pente, gardez la charge du côté du haut, et attendez d\'être sur un sol plat pour tourner.' },
+  { r: 'Vérifiez que la remorque est retenue avant d\'y entrer', art: { th: 'Quai et remorque' }, v: 'Règle 10 : au quai, assurez-vous que la remorque est retenue et que le voyant est vert avant d\'entrer.' },
 ];
 
 export const READY = [
@@ -78,7 +78,7 @@ export const READY = [
   { s: 'Je nomme les pièces essentielles et leur rôle.', tab: 'discover' },
   { s: 'Je reconnais une situation à risque, et le geste qui assure la sécurité.', tab: 'demo' },
   { s: 'J\'ai atteint 80 % au quiz de révision.', tab: 'synth' },
-  { s: 'J\'ai réussi les parcours de conduite.', tab: 'ex' },
+  { s: 'J\'ai réussi les défis de conduite.', tab: 'ex' },
 ];
 
 export const NEXT_PATH = [

@@ -17,7 +17,7 @@ import { CHECKLIST, QUIZ, THEORY } from './data.js';
 import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
-import { padCardHTML } from './manette.js';
+import { padCardHTML, padIconsSVG } from './manette.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
@@ -672,7 +672,7 @@ class App {
     } else if (pad) {
       // manette : fonctions regroupées par tâche, chaque bouton dessiné comme sur la manette
       // (le nom français au survol ; le marquage imprimé sur la manette dans la pastille)
-      html = padCardHTML();
+      html = padIconsSVG() + '<div class="pad-cap">Chaque bouton montre sa fonction · survolez pour son nom</div>';
     } else {
       html = `<div class="ctrl-start">Pour démarrer : ${K('B')} ceinture → ${K('E')} moteur → ${K('H')} klaxon → ${K('P')} frein → ${K('W')}</div>` + [
         ['Accélérer (crans)', K('W', '↑'), 'KeyW ArrowUp'],
@@ -736,6 +736,18 @@ class App {
     if (!t || !tr || tr.offsetParent === null) return;
     const z = parseFloat(getComputedStyle(t).zoom) || 1;
     const hud = $('#hud').getBoundingClientRect();
+    const bc = document.body.classList, desk = !bc.contains('mobile') && !bc.contains('touch') && !bc.contains('demo');
+    t.classList.toggle('center', desk);
+    if (desk) {
+      // bureau : messages au centre, sous la consigne d'étape (la colonne de droite porte les commandes)
+      const st = $('#hud-steps');
+      let b = st && st.offsetParent !== null ? st.getBoundingClientRect().bottom : hud.top + 12;
+      // l'avertissement (au centre) passe avant les messages
+      const w = $('#warn');
+      if (w && !w.classList.contains('hidden') && w.offsetParent !== null) b = Math.max(b, w.getBoundingClientRect().bottom);
+      t.style.top = `${(b - hud.top + 10) / z}px`;
+      return;
+    }
     // sous le panneau Évaluation, et sous la consigne d'étape si elle est dans la même colonne (écran étroit)
     let bottom = tr.getBoundingClientRect().bottom;
     const st = $('#hud-steps');
@@ -750,6 +762,15 @@ class App {
     const card = $('#ctrl-card'), bl = $('#hud-bl');
     if (!card || !bl || card.offsetParent === null) return;
     const z = parseFloat(getComputedStyle(card).zoom) || 1;
+    const bc = document.body.classList;
+    if (!bc.contains('mobile') && !bc.contains('touch') && !bc.contains('demo')) {
+      // disposition de bureau : panneau à droite, sous l'évaluation, au-dessus du plan
+      const tr = $('#hud-tr'), map = $('#map-panel'), hud = $('#hud').getBoundingClientRect();
+      card.style.top = `${((tr && tr.offsetParent !== null ? tr.getBoundingClientRect().bottom : hud.top + 12) - hud.top + 10) / z}px`;
+      const lim = map && map.offsetParent !== null ? map.getBoundingClientRect().top - 10 : window.innerHeight - 12;
+      card.style.maxHeight = `${Math.max(120, (lim - card.getBoundingClientRect().top) / z)}px`;
+      return;
+    }
     const tl = $('#hud-tl');
     if (tl && tl.offsetParent !== null && getComputedStyle(tl).display !== 'none') {
       const hud = $('#hud').getBoundingClientRect();
@@ -792,7 +813,7 @@ class App {
       this.stepIdx++;
       this.sfx.ding();
       if (this.stepIdx >= this.steps.length) {
-        if (this.ex.free) { this.data.hint = 'Pratique libre : Échap → Terminer pour le rapport.'; return; }
+        if (this.ex.free) { this.data.hint = 'Conduite libre : Échap → Terminer pour le bilan.'; return; }
         this.completed = true;
         setTimeout(() => this.mode === 'play' && this.finish(), 900);
         return;
@@ -812,7 +833,7 @@ class App {
   showPadHelp() {
     if (this.mode === 'play') this.pause();
     const box = $('#pad-svg');
-    if (!box.firstChild) box.innerHTML = padCardHTML(true);
+    if (!box.firstChild) box.innerHTML = '<div class="pad-big">' + padIconsSVG() + padCardHTML(true) + '</div>';
     $('#pad-help').classList.remove('hidden');
   }
 
@@ -1433,7 +1454,7 @@ class App {
     this.drawGMeter();
     const warn = $('#warn');
     const w = this.mode === 'play' ? this.safety.warn : null;
-    warn.classList.toggle('hidden', !w);
+    if (warn.classList.contains('hidden') === !!w) { warn.classList.toggle('hidden', !w); this.placeToasts(); }
     if (w) warn.textContent = '⚠ ' + w;
     if (now - this.lastHud < 90) { this.drawMinimap(); return; }
     this.lastHud = now;
@@ -1465,13 +1486,29 @@ class App {
     $('#st-engine').classList.toggle('on', fl.engineOn);
     $('#st-park').classList.toggle('on', !fl.parkBrake);
     $('#st-park').textContent = fl.parkBrake ? 'Frein P serré' : 'Frein P libre';
+    // bande du bas : voyants (vert = prêt, rouge = à corriger, ambre = frein serré / gyrophare)
+    const dv = (id, cls) => { const e = $('#' + id); if (e) e.className = 'dv ' + cls; };
+    dv('dv-belt', fl.belt ? 'ok' : 'bad');
+    dv('dv-engine', fl.engineOn ? 'ok' : '');
+    dv('dv-beacon', fl.engineOn ? 'amber blink' : '');
+    dv('dv-park', fl.parkBrake ? 'amber' : '');
+    if ($('#dd-v')) {
+      $('#dd-v').textContent = Math.abs(fl.speedKmh).toFixed(1);
+      $('#hud-dash').classList.toggle('over', Math.abs(fl.speedKmh) > 8);
+      const dd = $('#dd-dir'); dd.textContent = d; dd.className = 'dd-dir ' + (d === 'AV' ? 'f' : d === 'AR' ? 'r' : '');
+      $('#dd-fork').textContent = `${fl.forkY.toFixed(2)} m`;
+      $('#dd-fbar').style.height = `${Math.max(3, (fl.forkY / 4.5) * 100)}%`;
+      $('#dd-tilt').textContent = $('#g-tilt').textContent;
+      $('#dd-load').innerHTML = $('#g-load').innerHTML;
+      const th = $('#dd-thr'); if (th) { th.style.width = `${Math.abs(this.input.kbThr) * 100}%`; th.className = this.input.kbThr < 0 ? 'r' : ''; }
+    }
     if (this.mode === 'play') {
       $('#score').textContent = this.safety.score;
       $('#timer').textContent = fmtTime(this.elapsed);
       const s = this.steps[this.stepIdx];
       $('#ex-title').textContent = this.ex.title;
       $('#step-count').textContent = this.ex.free ? '' : `Étape ${Math.min(this.stepIdx + 1, this.steps.length)} / ${this.steps.length}`;
-      $('#step-text').textContent = s ? s.text : (this.ex.free ? 'Pratique libre' : 'Exercice terminé !');
+      $('#step-text').textContent = s ? s.text : (this.ex.free ? 'Conduite libre' : 'Défi terminé !');
       $('#step-hint').textContent = this.data.hint || '';
       $('#step-bar').style.width = `${(this.stepIdx / this.steps.length) * 100}%`;
     }
@@ -2512,9 +2549,9 @@ class App {
     // Accueil de la section Conduite : ce qui attend l'apprenant, les répercussions de ses gestes, un mot d'encouragement
     const w = $('#ex-welcome');
     if (w) w.innerHTML = `<h3>Bienvenue dans l'entrepôt</h3>
-      <p>Les parcours qui suivent reproduisent des situations de travail courantes. Chaque geste que vous posez dans l'entrepôt a des <b>répercussions</b> : le simulateur observe votre conduite, et un bilan vous attend à la fin de chaque parcours. Chaque parcours est noté sur 100 ; la réussite est à ${this.settings.pass}.</p>
+      <p>La conduite libre et les défis reproduisent des situations de travail courantes. Chaque geste que vous posez dans l'entrepôt a des <b>répercussions</b> : le simulateur observe votre conduite, et un bilan vous attend à la fin. Chaque défi est noté sur 100 ; la réussite est à ${this.settings.pass}.</p>
       <details class="fold ex-pts"><summary>Les fautes qui retirent des points (${pts.length})</summary><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></details>
-      <p class="ex-grave"><b>⚠ Fautes graves :</b> ${crit.map((r) => esc(r.label).replace(/^./, (c) => c.toLowerCase())).join(' · ')}. Une faute grave met fin au parcours, comme lors d'une vraie évaluation.</p>
+      <p class="ex-grave"><b>⚠ Fautes graves :</b> ${crit.map((r) => esc(r.label).replace(/^./, (c) => c.toLowerCase())).join(' · ')}. Une faute grave met fin au défi, comme lors d'une vraie évaluation.</p>
       <p class="ex-luck">Bonne route, et conduisez prudemment !</p>`;
   }
 
@@ -2583,10 +2620,24 @@ class App {
   }
 
   buildExerciseCards() {
-    $('#ex-list').innerHTML = EXERCISES.map((ex, i) => `<button class="card vcard" data-ex="${i}">
+    // Conduite libre : le choix par défaut, en grand ; les défis ensuite, regroupés par niveau
+    const card = (ex, i) => `<button class="card vcard" data-ex="${i}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"></span>
       <h3>${esc(ex.title)}</h3>
-      <span class="meta"><span class="tag">${esc(ex.level)}</span><span class="tag">${esc(ex.duration)}</span>${ex.optional ? '<span class="tag">optionnel</span>' : ''}</span></button>`).join('');
+      <span class="meta"><span class="tag">${esc(ex.duration)}</span>${ex.optional ? '<span class="tag">optionnel</span>' : ''}</span></button>`;
+    const fi = EXERCISES.findIndex((e) => e.free);
+    if (fi >= 0) {
+      $('#ex-free').innerHTML = `<button class="card vcard free-card" data-ex="${fi}">
+        <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${fi}.jpg" alt="" loading="lazy"></span>
+        <span class="free-txt"><span class="free-kick">Recommandé pour commencer</span><h3>${esc(EXERCISES[fi].title)}</h3>
+        <span class="free-d">Circulez librement dans l'entrepôt : palettes, palettier, quai et piétons. Toutes les règles sont observées ; le bilan s'affiche quand vous terminez (Échap → Terminer).</span>
+        <span class="free-go">Prendre les commandes ▶</span></span></button>`;
+    }
+    $('#ex-list').innerHTML = ['Débutant', 'Intermédiaire', 'Avancé'].map((lv) => {
+      const items = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => !ex.free && ex.level === lv);
+      return items.length ? `<div class="lvl-group"><h4 class="lvl-t lvl-${lv === 'Débutant' ? 1 : lv === 'Intermédiaire' ? 2 : 3}">${lv}<span>${items.length} défi${items.length > 1 ? 's' : ''}</span></h4>
+        <div class="cards">${items.map(([ex, i]) => card(ex, i)).join('')}</div></div>` : '';
+    }).join('');
     this.buildRulesModal();
     $$('[data-ex]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.prepareExercise(EXERCISES[+b.dataset.ex]); }));
     $('#proc-list').innerHTML = PROCEDURES.map((pr, i) => `<button class="card vcard" data-proc="${i}">

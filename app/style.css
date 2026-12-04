@@ -2058,3 +2058,117 @@ svg.sec-ico:has(use[href="#ic-conduite"]) { aspect-ratio: 46 / 32; width: auto !
 @media (max-width: 800px) { .ex-welcome .ex-pts .rules-list { columns: 1; } }
 .ex-welcome .ex-grave { padding: 8px 12px; background: rgba(217,52,43,.08); border-left: 3px solid #d9342b; }
 .ex-welcome .ex-luck { font-weight: 700; margin-top: 10px; }
+/* Interface de conduite façon affichage tête haute : panneaux plus transparents, contour fin lumineux,
+   coins marqués ; la vue de l'entrepôt reste dégagée */
+body #hud .panel {
+  background: linear-gradient(180deg, rgba(10, 16, 24, .52), rgba(6, 10, 16, .40));
+  border: 1.5px solid rgba(245, 184, 0, .5);
+  border-radius: 6px;
+  box-shadow: 0 0 14px rgba(245, 184, 0, .16), inset 0 0 22px rgba(245, 184, 0, .05);
+  backdrop-filter: blur(5px) saturate(1.15);
+  -webkit-backdrop-filter: blur(5px) saturate(1.15);
+}
+body #hud .panel::after {
+  content: ''; position: absolute; inset: -1.5px; pointer-events: none; border-radius: 6px;
+  background:
+    linear-gradient(#f5b800, #f5b800) top left / 16px 3px, linear-gradient(#f5b800, #f5b800) top left / 3px 16px,
+    linear-gradient(#f5b800, #f5b800) top right / 16px 3px, linear-gradient(#f5b800, #f5b800) top right / 3px 16px,
+    linear-gradient(#f5b800, #f5b800) bottom left / 16px 3px, linear-gradient(#f5b800, #f5b800) bottom left / 3px 16px,
+    linear-gradient(#f5b800, #f5b800) bottom right / 16px 3px, linear-gradient(#f5b800, #f5b800) bottom right / 3px 16px;
+  background-repeat: no-repeat; filter: drop-shadow(0 0 4px rgba(245, 184, 0, .8));
+}
+body #hud .panel, body #hud .panel b, body #hud .panel span { text-shadow: 0 1px 3px rgba(0, 0, 0, .7); }
+body #hud .ptitle { color: #ffd35c; }
+
+/* ================= Interface de conduite, écrans de bureau et téléviseurs =================
+   Style industriel (acier, jaune sécurité, bandes de danger), panneaux légèrement inclinés vers
+   le centre pour donner de la profondeur. Disposition : équilibre en haut à gauche, étape au centre,
+   évaluation en haut à droite, commandes (manette en icônes) à droite, plan en bas à droite,
+   voyants et vitesse en bas au centre, plaque de capacité en bas à gauche. */
+.hud-d { display: none; }
+#hud-dash { display: none; }
+body:not(.mobile):not(.touch):not(.demo) .hud-d { display: inline; }
+body:not(.mobile):not(.touch):not(.demo) .hud-m { display: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl { top: 12px; bottom: auto; left: 12px; width: 300px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gauge-big,
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .thr-row,
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gauges { display: none !important; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tl { top: auto; bottom: 12px; left: 12px; width: 200px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tl .status,
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tl .plate > b:first-child { display: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card { left: auto; right: 12px; width: 300px; overflow: auto; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash { display: flex; }
+/* profondeur : les panneaux des côtés sont tournés vers le centre de l'écran */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl, body:not(.mobile):not(.touch):not(.demo) #hud #hud-tl { transform: perspective(1100px) rotateY(9deg); transform-origin: left center; }
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card, body:not(.mobile):not(.touch):not(.demo) #hud #map-panel, body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr { transform: perspective(1100px) rotateY(-9deg); transform-origin: right center; }
+/* style industriel : acier sombre, bande de danger sous le titre */
+body #hud .panel { background: linear-gradient(180deg, rgba(28, 33, 40, .62), rgba(12, 15, 20, .5)); }
+body #hud .ptitle { position: relative; }
+body #hud .ptitle::after { content: ''; position: absolute; left: 0; bottom: -4px; width: 46px; height: 3px; background: repeating-linear-gradient(-45deg, #f5b800 0 4px, #16191c 4px 8px); opacity: .9; }
+body #hud .panel.collapsed .ptitle::after { display: none; }
+
+/* bande du bas */
+#hud-dash { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%) perspective(1100px) rotateX(10deg); transform-origin: center bottom; align-items: center; gap: 12px; padding: 8px 16px; zoom: var(--ui-scale); }
+#hud-dash .dv { display: grid; justify-items: center; gap: 2px; color: rgba(220, 226, 232, .35); min-width: 56px; }
+#hud-dash .dv svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#hud-dash .dv span { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+#hud-dash .dv.ok { color: #34d07a; filter: drop-shadow(0 0 6px rgba(52, 208, 122, .7)); }
+#hud-dash .dv.bad { color: #ff5a4e; filter: drop-shadow(0 0 6px rgba(255, 90, 78, .8)); }
+#hud-dash .dv.amber { color: #ffb300; filter: drop-shadow(0 0 6px rgba(255, 179, 0, .8)); }
+#hud-dash .dv.blink svg { animation: beacon 1s steps(2, start) infinite; }
+@keyframes beacon { 50% { opacity: .35; } }
+#hud-dash .dd-sep { width: 1px; align-self: stretch; background: rgba(245, 184, 0, .35); }
+#hud-dash .dd-speed { display: grid; gap: 3px; min-width: 88px; }
+#hud-dash .dd-v { display: flex; align-items: baseline; gap: 4px; }
+#hud-dash .dd-v b { font-family: var(--hud-num, inherit); font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
+#hud-dash .dd-v small { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+#hud-dash.over .dd-v b { color: #ff6b5e; text-shadow: 0 0 12px rgba(255, 90, 78, .7); }
+#hud-dash .dd-thr { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+#hud-dash .dd-thr i { display: block; height: 100%; width: 0; background: #34d07a; } #hud-dash .dd-thr i.r { background: #ffb300; }
+#hud-dash .dd-dir { font-family: var(--hud-num, inherit); font-weight: 700; font-size: 18px; padding: 3px 10px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .15); color: var(--text-2); }
+#hud-dash .dd-dir.f { color: #8df0b5; border-color: rgba(52, 208, 122, .6); background: rgba(52, 208, 122, .15); }
+#hud-dash .dd-dir.r { color: #ffd35c; border-color: rgba(245, 184, 0, .6); background: rgba(245, 184, 0, .15); }
+#hud-dash .dd-fork { display: flex; align-items: center; gap: 8px; }
+#hud-dash .dd-fbar { position: relative; width: 8px; height: 38px; border-radius: 4px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+#hud-dash .dd-fbar i { position: absolute; left: 0; right: 0; bottom: 0; background: #f5b800; }
+#hud-dash .dd-fbar em { position: absolute; left: 0; right: 0; height: 1px; background: #ff5a4e; }
+#hud-dash .dd-g { display: grid; gap: 1px; min-width: 64px; }
+#hud-dash .dd-g small { color: var(--muted); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+#hud-dash .dd-g b { font-family: var(--hud-num, inherit); font-size: 17px; font-variant-numeric: tabular-nums; }
+
+/* manette en icônes */
+.pad-icons { display: block; width: 100%; height: auto; margin: 2px 0 0; }
+.pad-icons .pd-body { fill: #2b3038; stroke: rgba(245, 184, 0, .55); stroke-width: 3; }
+.pad-icons .pd-trig, .pad-icons .pd-bump { fill: #1d2127; stroke: rgba(255, 255, 255, .25); stroke-width: 2; }
+.pad-icons .pd-well { fill: #16191d; }
+.pad-icons .pd-stick { fill: #3a414b; stroke: rgba(255, 255, 255, .2); stroke-width: 2; }
+.pad-icons .pd-dpad { fill: #1d2127; stroke: rgba(255, 255, 255, .25); stroke-width: 2; }
+.pad-icons .pd-face { stroke: rgba(0, 0, 0, .5); stroke-width: 2; }
+.pad-icons .pi { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pad-icons .pi .f { fill: #fff; stroke: none; }
+.pad-icons .pi.dark { stroke: #16191c; } .pad-icons .pi.dark .f { fill: #16191c; }
+.pad-icons .pbtn { cursor: help; }
+.pad-icons .pbtn:hover .pi { stroke: #ffd35c; } .pad-icons .pbtn:hover .pi .f { fill: #ffd35c; }
+.pad-cap { text-align: center; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.pad-big { display: grid; gap: 10px; }
+.pad-big .pad-icons { max-width: 560px; margin: 0 auto; }
+#pad-help .pad-icons .pd-body { fill: #3a414b; }
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card { width: 360px; }
+#toasts.center { right: auto; left: 50%; transform: translateX(-50%); width: min(520px, 40vw); align-items: stretch; }
+
+/* Conduite : conduite libre en grand (choix par défaut) à côté de l'accueil ; défis par niveau */
+.ex-top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; align-items: stretch; margin-bottom: 8px; }
+.ex-top .ex-welcome { margin: 0; }
+.free-card { display: flex; flex-direction: column; height: 100%; width: 100%; text-align: left; }
+.free-card .vcard-pic { aspect-ratio: 16 / 8; }
+.free-card .free-txt { display: grid; gap: 6px; padding: 12px 16px 16px; }
+.free-card h3 { font-size: 1.9em; margin: 0; }
+.free-kick { font-size: .8em; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-ink, #8a6400); }
+.free-d { line-height: 1.45; color: var(--text-2); }
+.free-go { justify-self: start; margin-top: 4px; padding: 8px 16px; background: var(--safety, #f5b800); color: #16191c; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.lvl-group { margin: 10px 0 18px; }
+.lvl-t { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; font-size: 1.15em; text-transform: uppercase; letter-spacing: .06em; }
+.lvl-t::before { content: ''; width: 14px; height: 14px; border-radius: 3px; align-self: center; }
+.lvl-t.lvl-1::before { background: #2e9e4f; } .lvl-t.lvl-2::before { background: #f5b800; } .lvl-t.lvl-3::before { background: #d9342b; }
+.lvl-t span { font-size: .75em; font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; }
+@media (max-width: 1000px) { .ex-top { grid-template-columns: 1fr; } }
