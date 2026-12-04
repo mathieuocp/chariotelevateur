@@ -23,7 +23,7 @@ import { CHECKLIST, QUIZ, THEORY } from './data.js';
 import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
-import { padCardHTML, padIconsSVG } from './manette.js';
+import { padCardHTML, padIconsSVG, guideStep, padStartHTML } from './manette.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
@@ -1021,7 +1021,7 @@ class App {
     } else if (pad) {
       // manette : fonctions regroupées par tâche, chaque bouton dessiné comme sur la manette
       // (le nom français au survol ; le marquage imprimé sur la manette dans la pastille)
-      html = padIconsSVG() + '<div class="pad-cap">Chaque bouton montre sa fonction · survolez-le pour lire son nom</div>';
+      html = padStartHTML() + padIconsSVG() + '<div class="pad-cap">Le bouton à utiliser clignote · survolez un bouton pour lire son nom</div>';
     } else {
       html = `<div class="ctrl-start">Pour démarrer : ${K('B')} ceinture → ${K('E')} moteur → ${K('H')} klaxon → ${K('P')} frein → ${K('W')}</div>` + [
         ['Accélérer (crans)', K('W', '↑'), 'KeyW ArrowUp'],
@@ -1041,6 +1041,7 @@ class App {
     $('#ctrl-body').innerHTML = html;
     $('#ctrl-mode').textContent = pad === 'pupitre' ? 'Pupitre' : pad ? 'Manette' : 'Clavier';
     this.ctrlRows = $$('#ctrl-body .crow[data-codes]').map((el) => ({ el, codes: el.dataset.codes.split(' ') }));
+    this.guideKey = null;   // la consigne et la mise en évidence sont recalculées pour le nouveau périphérique
     requestAnimationFrame(() => this.fitControls());
   }
 
@@ -1928,17 +1929,42 @@ class App {
       const s = this.steps[this.stepIdx];
       $('#ex-title').textContent = this.ex.title;
       $('#step-count').textContent = this.ex.free ? '' : `Étape ${Math.min(this.stepIdx + 1, this.steps.length)} / ${this.steps.length}`;
-      // écran tactile : sans la touche du clavier entre parenthèses (« Klaxonnez avant de démarrer (H) »)
+      // consigne adaptée au périphérique actif : touche du clavier, bouton de la manette (nom français,
+      // pastille de couleur), commande du pupitre ; sans touche sur l'écran tactile
       const st = s ? s.text : (this.ex.free ? 'Conduite libre' : 'Défi terminé');
-      $('#step-text').textContent = document.body.classList.contains('touch') ? st.replace(/\s*\([A-Z]\)\s*$/, '') : st;
+      if (this.padConnected() !== this.ctrlPad) this.renderControls();
+      this.showGuide(st);
       $('#step-hint').textContent = this.data.hint || '';
       $('#step-bar').style.width = `${(this.stepIdx / this.steps.length) * 100}%`;
     }
     this.drawMinimap();
     if (this.ctrlVisible && this.mode === 'play') {
-      if (this.padConnected() !== this.ctrlPad) this.renderControls();
       for (const r of this.ctrlRows || []) r.el.classList.toggle('on', r.codes.some((c) => this.input.keys.has(c)));
     }
+  }
+
+  // Consigne de l'étape selon le périphérique, et mise en évidence de la commande à utiliser
+  // (bouton qui clignote sur le schéma de la manette, ligne et touche surlignées au clavier)
+  showGuide(text) {
+    const pad = this.ctrlPad;
+    const dev = pad === 'pupitre' ? 'pupitre' : pad ? 'pad' : document.body.classList.contains('touch') ? 'touch' : 'kb';
+    const key = dev + '|' + text;
+    if (key === this.guideKey) return;
+    this.guideKey = key;
+    const g = guideStep(text, dev);
+    $('#step-text').innerHTML = g.html;
+    const hl = new Set(g.pad);
+    $$('.pad-icons').forEach((svg) => {
+      svg.classList.toggle('guiding', hl.size > 0);
+      svg.querySelectorAll('.pbtn[data-b]').forEach((b) => b.classList.toggle('hl', hl.has(b.dataset.b)));
+    });
+    const codes = g.keys.map((k) => 'Key' + k);
+    for (const r of this.ctrlRows || []) {
+      r.el.classList.toggle('hl', dev === 'kb' && r.codes.some((c) => codes.includes(c)));
+      r.el.querySelectorAll('kbd').forEach((k) => k.classList.toggle('hl', dev === 'kb' && g.keys.includes(k.textContent)));
+    }
+    $$('#ctrl-body .ctrl-start kbd').forEach((k) => k.classList.toggle('hl', dev === 'kb' && g.keys.includes(k.textContent)));
+    $$('#ctrl-body .ctrl-start .pb').forEach((c) => c.classList.toggle('hl', dev === 'pad' && hl.size > 0 && $$('.step-chip').some((x) => x.textContent === c.textContent)));
   }
 
   // Prochaine destination : celle de l'étape en cours, sinon celle de la première étape suivante qui en a une
