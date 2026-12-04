@@ -2559,3 +2559,9 @@ body.theme-cahier .level-btn.on { background: #fff6d6; border-color: #c99600; bo
 .quiz-todo p { margin: 4px 0 8px; font-size: .9em; }
 .qt-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .qt-item { font-size: .9em; padding: 5px 10px; }
+
+/* Guidage au sol : consigne d'alignement devant une palette (panneau des étapes) */
+#hud .guide-hint { margin-top: 6px; padding: 4px 8px; border-left: 4px solid #f5c400; background: rgba(245, 196, 0, .14); font-weight: 700; font-size: 1.02em; }
+#hud .guide-hint.ok { border-color: #2ecc71; background: rgba(46, 204, 113, .16); }
+#hud .guide-hint.bad { border-color: #ff7a1a; background: rgba(255, 122, 26, .16); }
+#hud .guide-hint[hidden] { display: none; }

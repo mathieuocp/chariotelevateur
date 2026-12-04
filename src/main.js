@@ -6,6 +6,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { World, ZONES, RACK, START_POSE, DOCK, RAMP, PLATFORM } from './world.js';
+import { FloorGuide } from './guide.js';
 import { PROCEDURES } from './procedures.js';
 import { Forklift, capacityAt, SPEC } from './forklift.js';
 import { Safety, RULES } from './rules.js';
@@ -58,7 +59,7 @@ const strong = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, autoLook: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, voix: 'femme', student: false, level: null }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, autoLook: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, voix: 'femme', student: false, level: null, floorGuide: true }, store.get('settings', {}));
     this.mode = 'menu';
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = CAB_PITCH;
@@ -67,6 +68,7 @@ class App {
     this.lastHud = 0;
     this.initRenderer();
     this.world = new World(this.scene);
+    this.floorGuide = new FloorGuide(this.scene);   // trajectoire au sol vers la prochaine destination
     this.fl = new Forklift(this.scene);
     this.fl.reset(START_POSE);
     this.sfx = new Sfx();
@@ -518,6 +520,7 @@ class App {
     let lookBack = false;
     this.padnav.poll(dt);
     if (this.mode !== 'play' && this.world.guide) this.world.guide.visible = false;
+    if (this.mode !== 'play') this.floorGuide.hide();
     if (this.mode === 'play' && this.intro) {
       // présentation : le chariot est immobile, la scène vit (piétons) ; toute commande abrège l'animation
       this.intro.t += dt;
@@ -538,7 +541,9 @@ class App {
         if (inp.horn) this.fl.lastHorn = this.fl.time;
         this.fl.update(dt / steps, inp, this.world);
       }
-      this.world.updateGuide(this.fl, this.nextDest());
+      // guidage au sol (bande vers la destination) ; s'il est coupé, ou en RV, seuls les chevrons devant le chariot restent
+      if (this.settings.floorGuide !== false && !inVR) { this.world.updateGuide(this.fl, null); this.floorGuide.update(dt, this.fl, this.nextDest(), this.world); }
+      else { this.floorGuide.hide(); this.world.updateGuide(this.fl, this.nextDest()); }
       this.world.update(dt, this.fl);
       (this.rumble || (this.rumble = new Rumble())).update(dt, this.fl, this.world);
       this.safety.update(dt);
@@ -1932,6 +1937,8 @@ class App {
       const st = s ? s.text : (this.ex.free ? 'Conduite libre' : 'Défi terminé');
       $('#step-text').textContent = document.body.classList.contains('touch') ? st.replace(/\s*\([A-Z]\)\s*$/, '') : st;
       $('#step-hint').textContent = this.data.hint || '';
+      const gh = $('#guide-hint'), ght = this.floorGuide.hint || '';
+      if (gh && gh.textContent !== ght) { gh.textContent = ght; gh.className = 'guide-hint ' + this.floorGuide.state; gh.hidden = !ght; }
       $('#step-bar').style.width = `${(this.stepIdx / this.steps.length) * 100}%`;
     }
     this.drawMinimap();
@@ -2833,6 +2840,7 @@ class App {
     $('#brief-vr').addEventListener('click', () => { this.vr.start(); this.startExercise(); });
     $('#brief-back').addEventListener('click', () => { this.mode = 'menu'; this.showScreen('#menu'); });
     $('#opt-inspection').addEventListener('change', (e) => { this.settings.inspection = e.target.checked; this.saveSettings(); });
+    $('#opt-floor-guide').addEventListener('change', (e) => { this.settings.floorGuide = e.target.checked; this.saveSettings(); });
     $('#opt-autolook').addEventListener('change', (e) => { this.settings.autoLook = e.target.checked; this.saveSettings(); });
     $('#opt-invert-y').addEventListener('change', (e) => { this.settings.invertY = e.target.checked; this.saveSettings(); });
     $('#opt-still').addEventListener('change', (e) => { this.settings.stillIllus = e.target.checked; document.body.classList.toggle('still-illus', e.target.checked); this.saveSettings(); });
@@ -2859,6 +2867,7 @@ class App {
     this.syncEngineUI();
     this.syncMapMode();
     $('#opt-inspection').checked = this.settings.inspection;
+    $('#opt-floor-guide').checked = this.settings.floorGuide !== false;
     $('#opt-invert-y').checked = !!this.settings.invertY;
     $('#opt-autolook').checked = this.settings.autoLook !== false;
     $('#opt-still').checked = !!this.settings.stillIllus;
