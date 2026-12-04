@@ -151,8 +151,10 @@ export class Input {
         steer: -prog(gp.axes[0] || 0),
         // gâchettes : courbe progressive (le début de la course donne un départ doux)
         throttle: ((gp.buttons[7]?.value || 0) ** 1.6) - ((gp.buttons[6]?.value || 0) ** 1.6),
-        lift: -prog(gp.axes[3] || 0),
-        tilt: -prog(gp.axes[2] || 0) * 0.8,
+        // manche droit, comme le levier d'un vrai chariot : tirer vers soi = lever, pousser = descendre ;
+        // à droite = incliner vers l'arrière (fourches qui remontent), à gauche = vers l'avant
+        lift: prog(gp.axes[3] || 0),
+        tilt: prog(gp.axes[2] || 0) * 0.8,
         spread: (b[15] ? 1 : 0) - (b[14] ? 1 : 0),   // croix : droite = écarter, gauche = rapprocher
         // bouton de frein (tout ou rien) : l'effort monte en ≈ 0,7 s, comme un pied qui appuie progressivement
         horn: b[0] && !this.swallowA, brake: (this.padBrake = b[1] ? Math.min(1, (this.padBrake || 0.3) + 0.02) : 0), lookBack: b[4],

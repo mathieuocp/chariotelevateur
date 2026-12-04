@@ -182,8 +182,8 @@ Idées notées pour des versions futures (rien n'est commencé) :
 | Avancer / reculer | W / S (ou flèches) | Gâchettes droite / gauche |
 | Diriger | A / D | Manche gauche |
 | Frein | Espace | Bouton B (rond) |
-| Lever / descendre | R / F (Maj : mode précis) | Manche droit ↕ |
-| Incliner arrière / avant | T / G | Manche droit ↔ |
+| Lever / descendre | R / F (Maj : mode précis) | Manche droit : tirer vers soi = lever, pousser = descendre |
+| Incliner arrière / avant | T / G | Manche droit : à droite = arrière, à gauche = avant |
 | Écarter / rapprocher les fourches (positionneur) | Y / U | Pavé directionnel → / ← |
 | Klaxon | H | Bouton A (croix) |
 | Regarder derrière | V (maintenir) | Bouton supérieur gauche (LB · L1) |
@@ -228,6 +228,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.70.0** : illustrations redessinées comme les planches d'un manuel d'utilisation (Sécurité, règles d'or, inspection) : dessin au trait, angles droits, sol hachuré, cotes, repères numérotés, symbole normalisé du centre de gravité, cadres sur fond papier. Inspection avant utilisation : cartes compactes, le tour visuel tient à l'écran sans défilement. Manette de jeu : manche droit tiré vers soi = lever, poussé = descendre ; à droite = incliner vers l'arrière, à gauche = vers l'avant (comme le levier d'un vrai chariot). Volant moins rapide : environ 1,3 tour par seconde au clavier et à la manette.
 - **1.69.0** : catalogue des pièces (section Le chariot, sur ordinateur et téléviseur) : index numéroté des pièces, fiche technique (référence, catégorie, fonction, commande au simulateur), chariot encadré avec la pièce éclairée et cinq angles de vue (gros plan, isométrique, côté, face, arrière), consigne de sécurité sur toute la largeur en bas. L'occlusion ambiante est désactivée en rendu logiciel (poste sans carte graphique).
 - **1.68.0** : présentation du chariot au départ de chaque activité de conduite : la caméra en fait le tour comme un drone, puis entre dans la cabine et s'immobilise à la place du cariste (une touche ou un clic l'abrège). Planchers : béton lissé, époxy lustré et poussiéreux, carrelage à joints, béton usé et inégal, chacun avec son adhérence, sa résistance au roulement (pneus pleins) et son relief ; le freinage et le virage sont limités par l'adhérence (les roues bloquées glissent), le relief fait tanguer et pencher le chariot, et le dévers entre dans le calcul de la stabilité (jauge d'équilibre). Choix du plancher dans la conduite libre et nouveau défi « Types de plancher » (Intermédiaire). Rendu industriel : reflets d'environnement, peinture émaillée légèrement usée, acier brossé, caoutchouc granuleux, plancher et marchepied en tôle larmée, occlusion ambiante (qualité élevée, sur ordinateur ; désactivée seule si l'image devient saccadée). Rédaction : commande `/ste100-writer` (règles ASD-STE100 de rédaction technique simplifiée, transposées au français du Québec) et révision de l'ensemble des textes de la formation selon ces règles.
 - **1.67.0** : nouvelle interface de conduite (écrans de bureau et téléviseurs), style industriel avec profondeur : jauge d'équilibre en haut à gauche ; commandes à droite, dessinées comme une petite manette dont chaque bouton porte l'icône de sa fonction ; bande du bas avec voyants (ceinture, moteur, gyrophare, frein P), vitesse, sens de marche, hauteur des fourches, inclinaison et charge ; plaque de capacité en bas à gauche ; messages au centre. Section Conduite : la conduite libre en grand (choix par défaut) et les défis regroupés par niveau (Débutant, Intermédiaire, Avancé). Les 10 règles d'or reformulées en phrases complètes et naturelles.

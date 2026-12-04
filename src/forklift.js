@@ -49,7 +49,7 @@ export const LEVER_REST = 0.25, LEVER_TRAVEL = 0.35;
 export const SPEC = {
   wheelbase: 1.6,
   maxSteer: 1.25,           // ≈ 72° (direction équivalente) : roue intérieure ≈ 82°, extérieure ≈ 62° ; rayon de braquage ≈ 2,3 m
-  steerRate: 1.1,           // rad/s au clavier (≈ 1,1 s du centre à la butée)
+  steerRate: 0.75,          // rad/s au clavier : volant ≈ 1,35 tour/s (≈ 1,7 s du centre à la butée), comme une main sur un vrai volant
   vMaxFwd: 3.4,             // m/s (≈ 12 km/h)
   vMaxRev: 2.6,
   accel: 1.3,
@@ -1202,7 +1202,7 @@ export class Forklift {
     const ds = target - this.steer;
     // manette : le manche passe d'une butée à l'autre en un instant ; la direction suit plus lentement,
     // et encore plus lentement en vitesse (un braquage brusque en roulant renverse le chariot)
-    const rate = SPEC.steerRate * (input.padSteer ? 0.75 / (1 + Math.abs(this.v) / 2.5) : input.analogSteer ? 1.5 : 1) * dt;
+    const rate = SPEC.steerRate * (input.padSteer ? 0.9 / (1 + Math.abs(this.v) / 2.5) : input.analogSteer ? 2.2 : 1) * dt;
     this.steer += clamp(ds, -rate, rate);
     if (!input.analogSteer && Math.abs(input.steer) < 0.01) {
       // retour lent au centre au clavier pour faciliter la conduite

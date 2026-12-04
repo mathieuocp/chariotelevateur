@@ -504,7 +504,7 @@ body.with-nav #hud { left: calc(var(--nav-w) * var(--ui-scale)); }
 /* vue de dessus liée au chariot : la force centrifuge pousse toujours de côté, perpendiculairement au chariot ;
    le point d'appui du poids se déplace donc en ligne droite vers l'extérieur du virage (pas en arc) */
 @keyframes th-cg { 0%, 100% { transform: translate(120px, 72px); } 9% { transform: translate(113px, 72px); } 18% { transform: translate(127px, 72px); } 27% { transform: translate(113px, 72px); } 36% { transform: translate(127px, 72px); } 43%, 52% { transform: translate(120px, 72px); } 68%, 82% { transform: translate(163px, 72px); } 94% { transform: translate(120px, 72px); } }
-@keyframes th-cgc { 0%, 60% { fill: #f5b800; } 66%, 84% { fill: #e74c3c; } 92%, 100% { fill: #f5b800; } }
+@keyframes th-cgc { 0%, 60% { fill: #f5b800; } 66%, 84% { fill: #c62828; } 92%, 100% { fill: #f5b800; } }
 .th-svg .th-soft { animation: th-soft 12s ease-in-out infinite; }
 .th-svg .th-hard { opacity: 0; animation: th-hard 12s ease-in-out infinite; }
 @keyframes th-soft { 0%, 44% { opacity: 1; } 50%, 96% { opacity: 0; } 100% { opacity: 1; } }
@@ -2227,3 +2227,22 @@ body.theme-cahier .th-fig, body.theme-cahier .sec-slide .th-fig, body.theme-cahi
 .sec-thumb, .gold, body.theme-cahier .sec-thumb, body.theme-cahier .gold { border-radius: 3px; }
 body.theme-cahier .sec-slide { border-radius: 4px; }
 .sec-slide .th-fig figcaption, body.theme-cahier .sec-slide .th-fig figcaption { color: #4a4f55; border-top: 1px solid rgba(35, 39, 43, .35); padding-top: 6px; font-size: .92em; }
+
+/* ---------------- Inspection : cartes compactes (tout le tour visuel tient à l'écran, sans défilement) ---------------- */
+body:not(.mobile) #inspection .ic-grid { grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 10px; }
+body:not(.mobile) #inspection .ic-front { padding: 6px; gap: 5px; }
+body:not(.mobile) #inspection .ic-front .ic-svg { height: auto; max-height: clamp(84px, 16vh, 150px); width: 100%; }
+body:not(.mobile) #inspection .ic-face > b { font-size: clamp(13px, 0.55vw + 6px, 16px); line-height: 1.25; }
+body:not(.mobile) #inspection .ic-back p { font-size: clamp(13px, 0.55vw + 6px, 16px); }
+/* « Retourner » : petite icône dans le coin du dessin (la consigne au-dessus des cartes l'explique) */
+body:not(.mobile) #inspection .ic-front .ic-turn { position: absolute; top: 10px; right: 10px; margin: 0; padding: 4px; gap: 0; font-size: 0; border-radius: 2px; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
+body:not(.mobile) #inspection .ic-front .ic-turn .flip-ico { width: 16px; height: 16px; }
+body:not(.mobile) #inspection .ic .choice { gap: 4px; margin-top: 4px; grid-template-columns: auto 1fr; }
+body:not(.mobile) #inspection .ic .choice button { padding: 6px 4px; font-size: clamp(13px, 0.5vw + 6px, 15px); min-height: 0; white-space: nowrap; }
+/* écran bas (portable 1366 × 768) : texte et marges réduits pour éviter le défilement */
+@media (max-height: 860px) {
+  body:not(.mobile) .modal.insp-modal { font-size: 14px; padding-top: 14px; padding-bottom: 14px; }
+  body:not(.mobile) .insp-modal h2 { font-size: 24px; margin-bottom: 6px; }
+  body:not(.mobile) .insp-modal p, body:not(.mobile) .insp-modal li { line-height: 1.4; margin-top: 4px; margin-bottom: 4px; }
+  body:not(.mobile) #inspection .flip-hint { padding: 5px 10px; margin: 4px 0; }
+}

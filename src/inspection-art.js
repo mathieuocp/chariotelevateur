@@ -1,148 +1,261 @@
 // Dessins de l'inspection avant utilisation : un par point de vérification, en version conforme
 // ou défectueuse. La défectuosité est dessinée sans être nommée : c'est à l'élève de la repérer.
+// Style : dessin technique de manuel d'utilisation (traits d'encre, angles droits, hachures du sol).
 // Repère : viewBox 200 × 130, sol à y = 118.
 
-const Y = '#f5b800', DK = '#2b2f35', GR = '#7d848c', LT = '#c9d3dd', ST = '#9aa3ad', TI = '#1d1f22', OIL = '#141414', RD = '#e74c3c';
+const INK = '#23272b', MUTE = '#4a4f55', Y = '#f5b800', STEEL = '#d6d6d0', PAPER = '#fbfaf7', TYRE = '#3a3d40',
+  DARK = '#4a4f55', BG = '#f3eee6';
 
-const svg = (body) => `<svg class="ic-svg" viewBox="0 0 200 130" aria-hidden="true">${body}</svg>`;
-const floor = `<rect x="0" y="118" width="200" height="12" fill="#4a525c"/>`;
+const svg = (body) => `<svg class="ic-svg" viewBox="0 0 200 130" aria-hidden="true" stroke-linejoin="miter" stroke-linecap="butt">${body}</svg>`;
 
-// silhouette de chariot vu de côté, avant vers la droite (x0 = arrière)
-const truck = (x0 = 28) => `
-  <rect x="${x0}" y="64" width="22" height="34" rx="3" fill="#3a3f45"/>
-  <rect x="${x0 + 18}" y="70" width="70" height="30" rx="3" fill="${Y}"/>
-  <path d="M${x0 + 30} 70 V28 M${x0 + 82} 70 L${x0 + 78} 28 M${x0 + 26} 28 H${x0 + 84}" stroke="${Y}" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <circle cx="${x0 + 20}" cy="106" r="12" fill="${TI}"/><circle cx="${x0 + 20}" cy="106" r="5" fill="${GR}"/>
-  <circle cx="${x0 + 76}" cy="104" r="14" fill="${TI}"/><circle cx="${x0 + 76}" cy="104" r="6" fill="${GR}"/>
-  <rect x="${x0 + 92}" y="18" width="7" height="98" fill="${GR}"/>
-  <rect x="${x0 + 98}" y="80" width="5" height="34" fill="${DK}"/><rect x="${x0 + 98}" y="112" width="44" height="5" fill="${LT}"/>`;
+// Sol : trait d'encre et hachures à 45° (identifiant unique par dessin et par variante).
+const ground = (u, y = 118) => `<defs><pattern id="ic-h-${u}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="${INK}" stroke-width=".6"/></pattern></defs>
+  <rect x="0" y="${y}" width="200" height="${130 - y}" fill="url(#ic-h-${u})"/><line x1="0" y1="${y}" x2="200" y2="${y}" stroke="${INK}" stroke-width="1.4"/>`;
+
+// Étiquette technique : texte en capitales, ligne de rappel et point sur la pièce.
+const tag = (t, x, y, anchor = 'start') => `<text x="${x}" y="${y}" fill="${INK}" font-size="7.5" font-weight="600" letter-spacing=".04em" text-anchor="${anchor}">${t}</text>`;
+const lead = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${INK}" stroke-width=".75" fill="none"/><circle cx="${x2}" cy="${y2}" r="1.5" fill="${INK}"/>`;
+const note = (t, x, y, anchor = 'start') => `<text x="${x}" y="${y}" fill="${MUTE}" font-size="8.5" font-weight="600" text-anchor="${anchor}">${t}</text>`;
+
+// Pointe de flèche pleine, orientée en degrés (0 = vers la droite).
+const head = (x, y, deg, s = 1) => `<path d="M0 0 L${-6 * s} ${-2.6 * s} L${-6 * s} ${2.6 * s} Z" fill="${INK}" transform="translate(${x} ${y}) rotate(${deg})"/>`;
+
+// Roue vue de côté : pneu, jante, moyeu.
+const wheel = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${TYRE}" stroke="${INK}" stroke-width="1.4"/>
+  <circle cx="${cx}" cy="${cy}" r="${(r * 0.45).toFixed(1)}" fill="${STEEL}" stroke="${INK}" stroke-width="1.1"/><circle cx="${cx}" cy="${cy}" r="1.6" fill="${INK}"/>`;
+
+// Chariot vu de côté (élévation), avant vers la droite (x0 = arrière).
+const truck = (x0 = 28) => {
+  const x = (d) => x0 + d;
+  return `
+  <rect x="${x(28)}" y="29" width="4" height="43" fill="${Y}" stroke="${INK}" stroke-width="1.1"/>
+  <path d="M${x(76)} 29 H${x(80)} L${x(86)} 72 H${x(82)} Z" fill="${Y}" stroke="${INK}" stroke-width="1.1"/>
+  <rect x="${x(22)}" y="24" width="66" height="5" fill="${Y}" stroke="${INK}" stroke-width="1.2"/>
+  <path d="M${x(36)} 72 V66 H${x(52)} V72 Z M${x(37)} 66 L${x(39)} 50 H${x(44)} L${x(43)} 66 Z" fill="${DARK}" stroke="${INK}" stroke-width="1"/>
+  <path d="M${x(70)} 72 L${x(64)} 53 M${x(58)} 50 L${x(70)} 55" stroke="${INK}" stroke-width="1.6" fill="none"/>
+  <path d="M${x(0)} 100 V70 L${x(6)} 62 H${x(24)} V72 H${x(90)} V100 H${x(92)} A16 16 0 0 0 ${x(60)} 100 H${x(34)} A14 14 0 0 0 ${x(6)} 100 Z" fill="${Y}" stroke="${INK}" stroke-width="1.5"/>
+  <path d="M${x(24)} 72 V86.5 M${x(4)} 75 H${x(20)}" stroke="${INK}" stroke-width=".75" fill="none"/>
+  <path d="M${x(84)} 84 L${x(92)} 80" stroke="${INK}" stroke-width="2.4" fill="none"/>
+  ${wheel(x(20), 106, 12)}${wheel(x(76), 104, 14)}
+  <rect x="${x(92)}" y="18" width="7" height="98" fill="${STEEL}" stroke="${INK}" stroke-width="1.3"/>
+  <path d="M${x(94.5)} 18 V116" stroke="${INK}" stroke-width=".7"/>
+  <rect x="${x(99)}" y="76" width="4" height="40" fill="${STEEL}" stroke="${INK}" stroke-width="1.1"/>
+  <path d="M${x(103)} 76 H${x(107)} V112 H${x(144)} L${x(147)} 114.5 V116 H${x(103)} Z" fill="${STEEL}" stroke="${INK}" stroke-width="1.2"/>`;
+};
+
+// Volant vu de face (jante et branches tracées en double trait).
+const steering = (cx, cy) => `
+  <path d="M${cx} ${cy} L${cx - 38} ${cy - 12} M${cx} ${cy} L${cx + 38} ${cy - 12} M${cx} ${cy} V${cy + 42}" stroke="${INK}" stroke-width="9" fill="none"/>
+  <path d="M${cx} ${cy} L${cx - 38} ${cy - 12} M${cx} ${cy} L${cx + 38} ${cy - 12} M${cx} ${cy} V${cy + 42}" stroke="${TYRE}" stroke-width="6.4" fill="none"/>
+  <circle cx="${cx}" cy="${cy}" r="44" fill="none" stroke="${INK}" stroke-width="13"/>
+  <circle cx="${cx}" cy="${cy}" r="44" fill="none" stroke="${TYRE}" stroke-width="10.4"/>`;
 
 const ART = {
-  fuites: (bad) => svg(`${floor}${truck()}
-    <path d="M128 40 q10 14 4 30 q-4 10 4 26" stroke="#5c636b" stroke-width="3.5" fill="none"/>
-    ${bad ? `<ellipse cx="130" cy="121" rx="34" ry="5" fill="#2a1d0e" stroke="#6b4a1e" stroke-width="1.2"/><ellipse cx="122" cy="120" rx="10" ry="1.6" fill="#8a6a3a" opacity=".7"/>
-      <circle cx="136" cy="72" r="3" fill="#6b4a1e"/><path class="ic-drip" d="M136 96 q-3 6 0 9 q3 -3 0 -9" fill="#6b4a1e"/>` : ''}`),
+  fuites: (bad, u) => svg(`${ground(u)}
+    ${bad ? `<ellipse cx="140" cy="118.5" rx="27" ry="3.2" fill="#2b2a27" stroke="${INK}" stroke-width="1"/>
+      <path d="M120 119.5 l4 -2.4 M128 120.6 l6 -3.6 M138 121 l6 -3.6 M148 120.6 l6 -3.6 M157 119.6 l3 -1.8" stroke="#8a8f94" stroke-width=".6"/>` : ''}
+    ${truck()}
+    <path d="M128 40 q10 14 4 30 q-4 10 4 26" stroke="${INK}" stroke-width="3.4" fill="none"/>
+    <path d="M128 40 q10 14 4 30 q-4 10 4 26" stroke="${MUTE}" stroke-width="1.6" fill="none"/>
+    <rect x="125" y="37" width="6" height="4" fill="${STEEL}" stroke="${INK}" stroke-width=".9"/>
+    ${bad ? `<ellipse cx="133.5" cy="73" rx="3.2" ry="4.2" fill="#2b2a27" stroke="${INK}" stroke-width=".8"/>
+      <path class="ic-drip" d="M136 96 q-3 6 0 9 q3 -3 0 -9 Z" fill="#2b2a27" stroke="${INK}" stroke-width=".6"/>` : ''}`),
 
-  fourches: (bad) => svg(`${floor}
-    <path d="M58 14 H74 V96 Q74 102 80 102 H186 L190 112 H70 Q58 112 58 100 Z" fill="${LT}" stroke="${ST}" stroke-width="1.5"/>
-    <rect x="52" y="20" width="28" height="12" rx="2" fill="${DK}"/><circle cx="66" cy="26" r="3" fill="${Y}"/>
-    <text x="96" y="30" fill="${LT}" font-size="10">Fourche, vue de côté</text>
-    <text x="88" y="70" fill="${LT}" font-size="9">talon</text><path d="M86 72 L77 96" stroke="${LT}" stroke-width="1" stroke-dasharray="2 2"/>
-    ${bad ? `<path d="M74 88 L68 92 L73 96 L66 100 L71 104 L63 108" stroke="${OIL}" stroke-width="2.6" fill="none" stroke-linejoin="bevel"/>` : ''}`),
+  fourches: (bad, u) => svg(`${ground(u)}
+    <path d="M58 14 H74 V96 Q74 102 80 102 H186 L190 112 H70 Q58 112 58 100 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1.5"/>
+    <path d="M63 20 V96" stroke="${INK}" stroke-width=".6" stroke-dasharray="6 2 1.5 2"/>
+    <rect x="52" y="20" width="28" height="12" fill="${DARK}" stroke="${INK}" stroke-width="1.2"/><circle cx="66" cy="26" r="2.6" fill="${STEEL}" stroke="${INK}" stroke-width=".8"/>
+    ${tag('FOURCHE, VUE DE CÔTÉ', 92, 24)}
+    ${tag('TIGE', 30, 62, 'end')}${lead(32, 59.5, 58, 59.5)}
+    ${tag('TALON', 30, 108, 'end')}${lead(32, 105.5, 59.5, 105.5)}
+    ${tag('LAME', 140, 92, 'middle')}${lead(140, 94.5, 140, 102)}
+    ${bad ? `<path d="M74 88 L68.5 92 L72.5 96 L66 100 L70.5 104 L63.5 108.5" stroke="${INK}" stroke-width="2.2" fill="none"/>
+      <path d="M68.5 92 L65 93.5 M66 100 L62.5 99.5" stroke="${INK}" stroke-width=".9" fill="none"/>` : ''}`),
 
-  chaines: (bad) => {
-    const chain = (x, sag) => {
-      let d = '', y = 14;
+  chaines: (bad, u) => {
+    const chain = (cx, sag) => {
+      let d = `<circle cx="${cx}" cy="11" r="5" fill="${PAPER}" stroke="${INK}" stroke-width="1.1"/><circle cx="${cx}" cy="11" r="1.2" fill="${INK}"/>`;
       for (let i = 0; i < 12; i++) {
-        const dx = sag ? Math.sin((i / 11) * Math.PI) * 14 : 0;
-        d += `<rect x="${x - 4 + dx}" y="${y}" width="8" height="8" rx="3" fill="none" stroke="${ST}" stroke-width="2.4"/>`;
-        y += 7.5;
+        const t = (i / 11) * Math.PI;
+        const dx = sag ? Math.sin(t) * 14 : 0;
+        let ang = sag ? (-Math.atan2(14 * Math.cos(t) * (Math.PI / 11), 7.5) * 180) / Math.PI : 0;
+        const twisted = sag && i === 6;
+        if (twisted) ang += 38;
+        const w = i % 2 ? 6 : 8;
+        d += `<g transform="translate(${(cx + dx).toFixed(2)} ${18 + i * 7.5}) rotate(${ang.toFixed(1)})"><rect x="${-w / 2}" y="-4.3" width="${w}" height="8.6" fill="${PAPER}" stroke="${INK}" stroke-width="${twisted ? 1.6 : 1}"/><circle cy="-2.4" r="1.1" fill="${INK}"/><circle cy="2.4" r="1.1" fill="${INK}"/></g>`;
       }
       return d;
     };
-    return svg(`${floor}
-      <rect x="30" y="6" width="12" height="112" fill="${GR}"/><rect x="158" y="6" width="12" height="112" fill="${GR}"/>
-      <rect x="30" y="6" width="140" height="8" fill="${GR}"/><rect x="38" y="100" width="124" height="14" rx="2" fill="${DK}"/>
+    return svg(`${ground(u)}
+      <rect x="30" y="6" width="12" height="112" fill="${STEEL}" stroke="${INK}" stroke-width="1.3"/><rect x="158" y="6" width="12" height="112" fill="${STEEL}" stroke="${INK}" stroke-width="1.3"/>
+      <path d="M36 14 V118 M164 14 V118" stroke="${INK}" stroke-width=".6"/>
+      <rect x="30" y="6" width="140" height="8" fill="${STEEL}" stroke="${INK}" stroke-width="1.3"/>
+      <rect x="38" y="100" width="124" height="14" fill="${DARK}" stroke="${INK}" stroke-width="1.3"/>
+      <path d="M38 105 H162" stroke="${INK}" stroke-width=".7"/>
+      <rect x="54" y="114" width="9" height="4" fill="${STEEL}" stroke="${INK}" stroke-width="1"/><rect x="137" y="114" width="9" height="4" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
       ${chain(70, false)}${chain(130, bad)}
-      ${bad ? `<rect x="140" y="58" width="8" height="8" rx="3" fill="none" stroke="${RD}" stroke-width="2.6" transform="rotate(38 144 62)"/>` : ''}`);
+      ${tag('CHAÎNES', 100, 56, 'middle')}${tag('DE LEVÉE', 100, 65, 'middle')}`);
   },
 
-  pneus: (bad) => svg(`${floor}
-    <circle cx="100" cy="66" r="50" fill="${TI}"/>
-    ${[...Array(16)].map((_, i) => { const a = (i / 16) * Math.PI * 2; return `<rect x="96" y="14" width="8" height="10" rx="1" fill="#33373c" transform="rotate(${(a * 180) / Math.PI} 100 66)"/>`; }).join('')}
-    <circle cx="100" cy="66" r="26" fill="${GR}"/><circle cx="100" cy="66" r="9" fill="${DK}"/>
-    ${[0, 72, 144, 216, 288].map((a) => `<circle cx="100" cy="50" r="3" fill="${LT}" transform="rotate(${a} 100 66)"/>`).join('')}
-    ${bad ? `<path d="M137 32 L126 46 L141 50 L146 40 Z" fill="#4a525c"/><path d="M128 46 L134 41 L141 49" stroke="#5c636b" stroke-width="1.5" fill="none"/>` : ''}`),
+  pneus: (bad, u) => {
+    const P = (a, r) => { const t = (a * Math.PI) / 180; return `${(100 + r * Math.cos(t)).toFixed(1)} ${(66 + r * Math.sin(t)).toFixed(1)}`; };
+    const grooves = [...Array(24)].map((_, i) => `M${P(i * 15, 42)} L${P(i * 15, 49.5)}`).join(' ');
+    return svg(`${ground(u)}
+    <circle cx="100" cy="66" r="50" fill="${TYRE}" stroke="${INK}" stroke-width="1.6"/>
+    <path d="${grooves}" stroke="#8a8f94" stroke-width="1.3" fill="none"/>
+    <circle cx="100" cy="66" r="42" fill="none" stroke="#8a8f94" stroke-width=".7"/>
+    <circle cx="100" cy="66" r="28" fill="${STEEL}" stroke="${INK}" stroke-width="1.4"/>
+    <circle cx="100" cy="66" r="22" fill="none" stroke="${INK}" stroke-width=".7"/>
+    <circle cx="100" cy="66" r="9" fill="${PAPER}" stroke="${INK}" stroke-width="1.1"/><circle cx="100" cy="66" r="2.4" fill="${INK}"/>
+    ${[0, 72, 144, 216, 288].map((a) => `<circle cx="100" cy="50" r="2.6" fill="${PAPER}" stroke="${INK}" stroke-width=".8" transform="rotate(${a} 100 66)"/>`).join('')}
+    ${bad ? `<path d="M${P(-60, 50.5)} L${P(-57, 41)} L${P(-51, 37)} L${P(-45, 40)} L${P(-39, 35.5)} L${P(-33, 42)} L${P(-29, 50.5)} Z" fill="${BG}" stroke="${INK}" stroke-width="1.3"/>
+      <path d="M${P(-51, 37)} L${P(-52, 33)} M${P(-39, 35.5)} L${P(-38, 31.5)}" stroke="${PAPER}" stroke-width=".9"/>` : ''}
+    ${tag('BANDE DE', 4, 14)}${tag('ROULEMENT', 4, 23)}${lead(24, 25, 66, 31)}
+    ${tag('JANTE', 196, 110, 'end')}${lead(166, 106, 117, 84)}`);
+  },
 
-  protege: (bad) => svg(`${floor}
-    <path d="M40 116 V30 H160 V116" stroke="${Y}" stroke-width="8" fill="none" stroke-linejoin="round"/>
-    ${[56, 76, 96, 116, 136].map((x) => `<rect x="${x}" y="26" width="8" height="8" fill="${DK}"/>`).join('')}
-    <rect x="84" y="76" width="36" height="12" rx="3" fill="${DK}"/><rect x="88" y="52" width="28" height="26" rx="4" fill="${DK}"/>
-    <circle cx="40" cy="104" r="4" fill="${GR}"/><circle cx="160" cy="104" r="4" fill="${GR}"/>
-    ${bad ? `<path d="M155 50 L162 55 L156 60 L163 65 L157 70" stroke="${OIL}" stroke-width="2.8" fill="none"/>` : ''}`),
+  protege: (bad, u) => svg(`${ground(u)}
+    <rect x="36" y="32" width="8" height="84" fill="${Y}" stroke="${INK}" stroke-width="1.3"/>
+    ${bad ? `<path d="M156 32 H164 V54 L159 62 L164 70 V116 H156 V70 L151 62 L156 54 Z" fill="${Y}" stroke="${INK}" stroke-width="1.3"/>
+      <path d="M156 84 L159.5 87 L157.5 89.5 L161 92 L164 94.5" stroke="${INK}" stroke-width="1.6" fill="none"/>`
+    : `<rect x="156" y="32" width="8" height="84" fill="${Y}" stroke="${INK}" stroke-width="1.3"/>`}
+    <rect x="32" y="24" width="136" height="8" fill="${Y}" stroke="${INK}" stroke-width="1.4"/>
+    ${[56, 76, 96, 116, 136].map((x) => `<rect x="${x}" y="18" width="8" height="6" fill="${PAPER}" stroke="${INK}" stroke-width="1"/>`).join('')}
+    <rect x="94" y="88" width="16" height="30" fill="${STEEL}" stroke="${INK}" stroke-width="1.1"/>
+    <rect x="80" y="78" width="44" height="10" fill="${DARK}" stroke="${INK}" stroke-width="1.2"/>
+    <rect x="86" y="50" width="32" height="28" fill="${DARK}" stroke="${INK}" stroke-width="1.2"/>
+    <rect x="30" y="112" width="20" height="4" fill="${STEEL}" stroke="${INK}" stroke-width="1"/><rect x="150" y="112" width="20" height="4" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
+    <circle cx="40" cy="104" r="2.6" fill="${PAPER}" stroke="${INK}" stroke-width=".8"/><circle cx="160" cy="104" r="2.6" fill="${PAPER}" stroke="${INK}" stroke-width=".8"/>
+    ${tag('PROTÈGE-CONDUCTEUR', 100, 12, 'middle')}`),
 
-  propane: (bad) => svg(`${floor}
-    <!-- support, bouteille couchée (contour foncé pour ressortir sur fond clair), robinet et raccord, boyau -->
-    <rect x="20" y="58" width="160" height="10" rx="3" fill="#3a3f45"/>
-    <rect x="36" y="18" width="114" height="40" rx="20" fill="#c3c9d0" stroke="#3a3f45" stroke-width="2.5"/>
-    <path d="M56 20 v36 M130 20 v36" stroke="#8a929b" stroke-width="2"/>
-    <text x="102" y="43" fill="#2b2f35" font-size="10" font-weight="800" text-anchor="middle" letter-spacing="1">PROPANE</text>
-    <rect x="148" y="30" width="14" height="16" rx="2" fill="#4a525c" stroke="#2b2f35" stroke-width="1.5"/>
-    <circle cx="168" cy="38" r="6" fill="${Y}" stroke="#2b2f35" stroke-width="1.5"/>
-    <text x="160" y="14" fill="#2b2f35" font-size="8" text-anchor="middle">raccord</text><path d="M162 16 L167 31" stroke="#2b2f35" stroke-width="1"/>
-    <path d="M174 38 q8 0 10 14" stroke="#111" stroke-width="3" fill="none"/>
-    ${bad ? `<path d="M64 10 v12 q0 14 -10 24" stroke="#e05a00" stroke-width="5" fill="none"/>
-      <path class="ic-smell" d="M186 34 q4 -5 0 -10 q-4 -5 0 -10 M195 36 q4 -5 0 -10 q-4 -5 0 -10" stroke="#1c7c45" stroke-width="2.2" fill="none"/>`
-    : `<path d="M64 10 v48" stroke="#e05a00" stroke-width="5"/><rect x="58" y="34" width="12" height="8" rx="2" fill="#4a525c"/>`}`),
+  propane: (bad, u) => {
+    const strap = (d) => `<path d="${d}" stroke="${INK}" stroke-width="6.4" fill="none"/><path d="${d}" stroke="#8a8f94" stroke-width="4" fill="none"/>`;
+    return svg(`${ground(u)}
+    <path d="M10 118 V76 L18 68 H182 L190 76 V118" fill="${Y}" stroke="${INK}" stroke-width="1.5"/>
+    <rect x="20" y="58" width="160" height="10" fill="${STEEL}" stroke="${INK}" stroke-width="1.3"/>
+    <path d="M48 18 H138 A12 20 0 0 1 138 58 H48 A12 20 0 0 1 48 18 Z" fill="${PAPER}" stroke="${INK}" stroke-width="1.5"/>
+    <path d="M48 18 V58 M138 18 V58" stroke="${INK}" stroke-width=".7"/>
+    <text x="102" y="42" fill="${INK}" font-size="10" font-weight="800" text-anchor="middle" letter-spacing="1">PROPANE</text>
+    <rect x="149" y="30" width="13" height="16" fill="${STEEL}" stroke="${INK}" stroke-width="1.2"/>
+    <circle cx="167" cy="38" r="6" fill="${Y}" stroke="${INK}" stroke-width="1.2"/><path d="M161 38 H173 M167 32 V44" stroke="${INK}" stroke-width=".7"/>
+    <rect x="173" y="35" width="5" height="6" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
+    <path d="M178 38 q8 0 9 14 V68" stroke="${INK}" stroke-width="3" fill="none"/>
+    ${tag('RACCORD', 160, 11, 'middle')}${lead(162, 13.5, 175.5, 35)}
+    ${bad ? `${strap('M64 6 V22 Q64 36 54 46')}${strap('M64 58 V66')}<rect x="59.5" y="59" width="9" height="5" fill="none" stroke="${INK}" stroke-width="1"/>
+      <path class="ic-smell" d="M186 30 q4 -5 0 -10 q-4 -5 0 -10 M195 32 q4 -5 0 -10 q-4 -5 0 -10" stroke="${MUTE}" stroke-width="1.4" fill="none"/>`
+    : `${strap('M64 15 V66')}<rect x="58" y="34" width="12" height="8" fill="${STEEL}" stroke="${INK}" stroke-width="1.1"/>`}`);
+  },
 
   plaque: (bad) => svg(`
-    <rect x="20" y="10" width="160" height="110" rx="6" fill="${Y}"/>
-    ${bad ? `<path d="M46 26 L160 26 L160 100 L46 100 Z" fill="#c99700"/><circle cx="50" cy="30" r="3" fill="${DK}"/><circle cx="156" cy="30" r="3" fill="${DK}"/>
-      <circle cx="50" cy="96" r="3" fill="${DK}"/><path d="M152 92 L160 100 L146 100 Z" fill="#ddd"/><path d="M146 100 L152 92" stroke="#999"/>`
-    : `<rect x="46" y="26" width="114" height="74" rx="3" fill="#eef1f4" stroke="${GR}"/>
-      <text x="103" y="42" fill="${DK}" font-size="9" font-weight="800" text-anchor="middle">PLAQUE DE CAPACITÉ</text>
-      <text x="54" y="60" fill="${DK}" font-size="8">≤ 3,0 m : 2000 kg</text><text x="54" y="74" fill="${DK}" font-size="8">&gt; 3,0 m : 1200 kg</text>
-      <text x="54" y="88" fill="${DK}" font-size="8">Centre de charge : 600 mm</text>`}`),
+    <rect x="20" y="10" width="160" height="110" fill="${Y}" stroke="${INK}" stroke-width="1.5"/>
+    <path d="M24 14 H176 V116 H24 Z" fill="none" stroke="${INK}" stroke-width=".6"/>
+    ${[[28, 18], [172, 18], [28, 112], [172, 112]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="${PAPER}" stroke="${INK}" stroke-width=".8"/>`).join('')}
+    ${bad ? `<rect x="46" y="26" width="114" height="74" fill="#dfa600" stroke="#8a6a00" stroke-width=".8"/>
+      <circle cx="50.5" cy="30.5" r="2" fill="${INK}"/><circle cx="155.5" cy="30.5" r="2" fill="${INK}"/><circle cx="50.5" cy="95.5" r="2" fill="${INK}"/>
+      <path d="M160 100 V85 L153 90 L149 95 L144 100 Z" fill="${PAPER}" stroke="${INK}" stroke-width="1.1"/>
+      <circle cx="155.5" cy="95.5" r="2" fill="${STEEL}" stroke="${INK}" stroke-width=".8"/>`
+    : `<rect x="46" y="26" width="114" height="74" fill="${PAPER}" stroke="${INK}" stroke-width="1.4"/>
+      <rect x="46" y="26" width="114" height="20" fill="${INK}"/>
+      <text x="103" y="39.5" fill="${PAPER}" font-size="8.5" font-weight="800" text-anchor="middle" letter-spacing=".04em">PLAQUE DE CAPACITÉ</text>
+      <path d="M50 65 H156 M50 79 H156" stroke="${INK}" stroke-width=".5"/>
+      <text x="52" y="60" fill="${INK}" font-size="7.6">≤ 3,0 m : 2000 kg</text><text x="52" y="74" fill="${INK}" font-size="7.6">&gt; 3,0 m : 1200 kg</text>
+      <text x="52" y="88" fill="${INK}" font-size="7.6">Centre de charge : 600 mm</text>
+      ${[[50.5, 95.5], [155.5, 95.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2" fill="${STEEL}" stroke="${INK}" stroke-width=".8"/>`).join('')}`}`),
 
-  ceinture: (bad) => svg(`
-    <rect x="0" y="0" width="200" height="130" fill="#26313e"/>
-    <rect x="10" y="56" width="70" height="16" rx="3" fill="#ff7a00"/>
-    <rect x="128" y="56" width="62" height="16" rx="3" fill="#ff7a00"/>
-    <rect x="106" y="48" width="30" height="32" rx="5" fill="${GR}" stroke="${LT}"/><rect x="113" y="58" width="16" height="10" rx="2" fill="${RD}"/>
-    ${bad ? `<g transform="translate(-14 0)"><rect x="80" y="58" width="26" height="12" fill="${LT}"/></g>
-      <path d="M86 46 l-8 -6 M86 82 l-8 6" stroke="${LT}" stroke-width="2"/><text x="40" y="104" fill="${LT}" font-size="9">la languette ressort</text>`
-    : `<rect x="80" y="58" width="32" height="12" fill="${LT}"/><text x="76" y="104" fill="${LT}" font-size="9">clic !</text>`}`),
+  ceinture: (bad) => {
+    const web = (x, w) => `<rect x="${x}" y="58" width="${w}" height="12" fill="#e8822a" stroke="${INK}" stroke-width="1.2"/>
+      <path d="M${x + 2} 60.6 H${x + w - 2} M${x + 2} 67.4 H${x + w - 2}" stroke="${INK}" stroke-width=".5" stroke-dasharray="2 1.5"/>`;
+    const dx = bad ? -16 : 0;
+    return svg(`
+    <g transform="translate(${dx} 0)">
+      ${web(6, 74)}
+      <path d="M76 55 H96 L100 59 H112 V69 H100 L96 73 H76 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1.3"/>
+      <rect x="80" y="60" width="4" height="8" fill="${INK}"/><rect x="102" y="62" width="6" height="4" fill="none" stroke="${INK}" stroke-width=".8"/>
+    </g>
+    <rect x="106" y="48" width="32" height="32" fill="${DARK}" stroke="${INK}" stroke-width="1.4"/>
+    <path d="M106 59 H110 V69 H106" fill="none" stroke="${INK}" stroke-width=".8"/>
+    <rect x="113" y="57" width="18" height="14" fill="#c0392b" stroke="${INK}" stroke-width="1.1"/>
+    ${web(138, 56)}
+    ${tag('BOUCLE', 122, 34, 'middle')}${lead(122, 36.5, 122, 48)}
+    ${tag('LANGUETTE', 62, 34, 'middle')}${lead(62, 36.5, 86 + dx, 55)}
+    ${bad ? `<path d="M104 50 L97 45 M104 78 L97 83 M104 64 H99" stroke="${INK}" stroke-width="1.2" fill="none"/>
+      ${note('la languette ressort', 40, 104)}`
+    : note('clic !', 108, 104, 'middle')}`);
+  },
 
   klaxon: (bad) => svg(`
-    <rect x="0" y="0" width="200" height="130" fill="#26313e"/>
-    <circle cx="70" cy="70" r="44" fill="none" stroke="${TI}" stroke-width="12"/><circle cx="70" cy="70" r="18" fill="${DK}" stroke="${GR}" stroke-width="2"/>
-    <path d="M62 66 h6 l8 -6 v20 l-8 -6 h-6 Z" fill="${Y}"/>
-    <path d="M70 70 L32 58 M70 70 L108 58 M70 70 V114" stroke="${TI}" stroke-width="8"/>
-    <path d="M56 30 l8 12" stroke="${LT}" stroke-width="3" stroke-linecap="round"/><text x="40" y="22" fill="${LT}" font-size="9">appui</text>
-    ${bad ? `<text x="140" y="74" fill="${GR}" font-size="22" font-weight="800">…</text>`
-    : `<path class="ic-wave" d="M128 52 q12 18 0 36 M142 42 q20 28 0 56 M156 32 q28 38 0 76" stroke="${Y}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`}`),
+    ${steering(70, 70)}
+    <circle cx="70" cy="70" r="18" fill="${DARK}" stroke="${INK}" stroke-width="1.4"/>
+    <path d="M62 66 h6 l8 -6 v20 l-8 -6 h-6 Z" fill="${Y}" stroke="${INK}" stroke-width=".8"/>
+    ${tag('APPUI', 10, 20)}
+    <path d="M34 24 L53.9 51.4" stroke="${INK}" stroke-width="1.2" fill="none"/>${head(58, 57, 53.7)}
+    ${bad ? `<text x="140" y="74" fill="${MUTE}" font-size="22" font-weight="800">…</text>`
+    : `<path class="ic-wave" d="M128 52 q12 18 0 36 M142 42 q20 28 0 56 M156 32 q28 38 0 76" stroke="${INK}" stroke-width="1.8" fill="none"/>`}`),
 
-  freins: (bad) => svg(`${floor}
-    <rect x="0" y="0" width="200" height="118" fill="#26313e"/>
-    <path d="M40 108 H172" stroke="${GR}" stroke-width="5"/><text x="140" y="102" fill="${LT}" font-size="8">plancher</text>
-    <path d="M150 18 L60 ${bad ? 98 : 58}" stroke="${GR}" stroke-width="6" stroke-linecap="round"/>
-    <rect x="44" y="${bad ? 90 : 48}" width="34" height="14" rx="3" fill="${DK}" stroke="${LT}" transform="rotate(${bad ? -6 : -24} 61 ${bad ? 97 : 55})"/>
-    <path d="M30 ${bad ? 62 : 28} v${bad ? 26 : 14}" stroke="${Y}" stroke-width="3" marker-end="url(#ic-a)"/>
-    <defs><marker id="ic-a" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${Y}"/></marker></defs>
-    <text x="8" y="16" fill="${LT}" font-size="9">pédale de frein enfoncée</text>`),
+  freins: (bad, u) => {
+    const py = bad ? 98 : 58;
+    return svg(`${ground(u, 108)}
+    <rect x="40" y="104" width="132" height="4" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
+    ${tag('PLANCHER', 172, 100, 'end')}
+    <path d="M150 18 L60 32" stroke="${INK}" stroke-width=".8" stroke-dasharray="6 2 1.5 2" fill="none"/>
+    <rect x="44" y="25" width="34" height="14" fill="none" stroke="${INK}" stroke-width=".8" stroke-dasharray="3 2" transform="rotate(-30 61 32)"/>
+    <path d="M150 18 L60 ${py}" stroke="${INK}" stroke-width="6" fill="none"/>
+    <path d="M150 18 L60 ${py}" stroke="${STEEL}" stroke-width="3.6" fill="none"/>
+    <rect x="44" y="${py - 7}" width="34" height="14" fill="${DARK}" stroke="${INK}" stroke-width="1.3" transform="rotate(${bad ? -6 : -24} 61 ${py})"/>
+    <circle cx="150" cy="18" r="5" fill="${PAPER}" stroke="${INK}" stroke-width="1.2"/><circle cx="150" cy="18" r="1.4" fill="${INK}"/>
+    <path d="M24 32 H36 M24 ${py} H36" stroke="${INK}" stroke-width=".7"/>
+    <path d="M30 32 V${py - 5}" stroke="${INK}" stroke-width="1.1"/>${head(30, py, 90, 0.9)}
+    ${tag('PÉDALE DE FREIN ENFONCÉE', 8, 12)}`);
+  },
 
-  direction: (bad) => svg(`
-    <rect x="0" y="0" width="200" height="130" fill="#26313e"/>
-    <circle cx="80" cy="68" r="44" fill="none" stroke="${TI}" stroke-width="12"/><circle cx="80" cy="68" r="12" fill="${DK}"/>
-    <path d="M80 68 L42 56 M80 68 L118 56 M80 68 V110" stroke="${TI}" stroke-width="8"/>
-    <circle cx="80" cy="24" r="6" fill="${Y}"/>
-    <path d="M${bad ? '44 30 A54 54 0 0 1 116 30' : '72 18 A50 50 0 0 1 88 18'}" stroke="${bad ? RD : '#2ecc71'}" stroke-width="4" fill="none"/>
-    <text x="134" y="40" fill="${LT}" font-size="9">jeu du volant</text><text x="134" y="52" fill="${LT}" font-size="9">avant que les</text><text x="134" y="64" fill="${LT}" font-size="9">roues tournent</text>
-    <g transform="translate(150 92)"><rect x="-10" y="-14" width="20" height="28" rx="4" fill="${TI}"/></g>`),
+  direction: (bad) => {
+    const a = bad ? 42 : 12, r = 54, cx = 80, cy = 68;
+    const pt = (deg, rr) => { const t = (deg * Math.PI) / 180; return [(cx + rr * Math.cos(t)).toFixed(1), (cy + rr * Math.sin(t)).toFixed(1)]; };
+    const [x1, y1] = pt(-90 - a, r), [x2, y2] = pt(-90 + a, r);
+    const ext = (deg) => { const [ax, ay] = pt(deg, 50); const [bx, by] = pt(deg, 59); return `M${ax} ${ay} L${bx} ${by}`; };
+    return svg(`
+    ${steering(cx, cy)}
+    <circle cx="${cx}" cy="${cy}" r="12" fill="${DARK}" stroke="${INK}" stroke-width="1.3"/>
+    <circle cx="${cx}" cy="24" r="5.5" fill="${Y}" stroke="${INK}" stroke-width="1.2"/>
+    <path d="${ext(-90 - a)} ${ext(-90 + a)}" stroke="${INK}" stroke-width=".7" fill="none"/>
+    <path d="M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}" stroke="${INK}" stroke-width="1.1" fill="none"/>
+    ${head(x2, y2, a, 0.85)}${head(x1, y1, -180 - a, 0.85)}
+    ${note('jeu du volant', 134, 40)}${note('avant que les', 134, 52)}${note('roues tournent', 134, 64)}
+    <rect x="142" y="80" width="18" height="30" fill="${TYRE}" stroke="${INK}" stroke-width="1.3"/>
+    <path d="M142 86 H160 M142 92 H160 M142 98 H160 M142 104 H160" stroke="#8a8f94" stroke-width=".9"/>
+    <path d="M160 95 H174" stroke="${INK}" stroke-width="2"/><rect x="174" y="91" width="6" height="8" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>`);
+  },
 
-  hydraulique: (bad) => svg(`${floor}
-    <rect x="30" y="6" width="10" height="112" fill="${GR}"/>
-    <g ${bad ? 'class="ic-sink"' : ''}><rect x="40" y="44" width="6" height="30" fill="${DK}"/><rect x="40" y="70" width="70" height="5" fill="${LT}"/>
-      <rect x="54" y="46" width="44" height="24" fill="#c49a63" stroke="#7a5630"/></g>
-    <path d="M114 70 H128" stroke="${Y}" stroke-width="2" stroke-dasharray="3 2"/><text x="118" y="64" fill="${LT}" font-size="8">repère</text>
-    <g transform="translate(150 56)"><rect x="-14" y="30" width="40" height="10" rx="2" fill="${DK}"/>
-      <rect x="-2" y="-8" width="5" height="40" rx="2" fill="${GR}"/><circle cx="0.5" cy="-10" r="6" fill="${RD}"/>
-      <text x="-18" y="56" fill="${LT}" font-size="8">levier au neutre</text></g>
-    ${bad ? `<path d="M80 86 v14" stroke="${Y}" stroke-width="3" marker-end="url(#ic-d)"/>
-      <defs><marker id="ic-d" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${Y}"/></marker></defs>` : ''}`),
+  hydraulique: (bad, u) => svg(`${ground(u)}
+    <rect x="30" y="6" width="10" height="112" fill="${STEEL}" stroke="${INK}" stroke-width="1.3"/>
+    <path d="M33.5 6 V118" stroke="${INK}" stroke-width=".6"/>
+    <g ${bad ? 'class="ic-sink"' : ''}><rect x="40" y="42" width="6" height="34" fill="${STEEL}" stroke="${INK}" stroke-width="1.1"/>
+      <rect x="46" y="70" width="64" height="5" fill="${STEEL}" stroke="${INK}" stroke-width="1.1"/>
+      <rect x="54" y="44" width="44" height="26" fill="${PAPER}" stroke="${INK}" stroke-width="1.3"/>
+      <path d="M54 52.7 H98 M54 61.3 H98 M54 70 L98 44" stroke="${INK}" stroke-width=".6"/></g>
+    <path d="M100 70 H134" stroke="${INK}" stroke-width=".8" stroke-dasharray="6 2 1.5 2"/>
+    ${tag('REPÈRE', 104, 64)}
+    <g transform="translate(150 56)"><rect x="-14" y="30" width="40" height="10" fill="${STEEL}" stroke="${INK}" stroke-width="1.2"/>
+      <path d="M-8 30 V27 M8 30 V25 M20 30 V27" stroke="${INK}" stroke-width=".8"/>
+      <rect x="-2" y="-8" width="5" height="38" fill="${STEEL}" stroke="${INK}" stroke-width="1.1"/><circle cx="0.5" cy="-10" r="6" fill="#c0392b" stroke="${INK}" stroke-width="1.2"/>
+      ${note('levier au neutre', -18, 56)}</g>
+    ${bad ? `<path d="M80 86 V94" stroke="${INK}" stroke-width="2"/>${head(80, 101, 90, 1.1)}` : ''}`),
 
-  feux: (bad) => svg(`${floor}${truck(52)}
-    <rect x="102" y="18" width="10" height="10" rx="3" fill="#ff8c00"/>
-    <path class="ic-beam" d="M104 20 l-12 -10 M110 20 l12 -10" stroke="#ff8c00" stroke-width="2"/>
-    <ellipse cx="34" cy="122" rx="14" ry="3" fill="#2e86ff" opacity=".9"/>
-    <rect x="44" y="72" width="10" height="12" rx="2" fill="${DK}" stroke="${GR}"/>
-    <text x="4" y="62" fill="${LT}" font-size="9">alarme de recul</text>
-    ${bad ? `<text x="24" y="84" fill="${GR}" font-size="16" font-weight="800">…</text>`
-    : `<path class="ic-wave" d="M38 72 q-6 6 0 12 M30 68 q-10 10 0 20 M22 64 q-14 14 0 28" stroke="${Y}" stroke-width="2.5" fill="none"/>`}
-    <rect x="160" y="6" width="36" height="18" rx="3" fill="${DK}"/><text x="178" y="19" fill="${Y}" font-size="11" font-weight="800" text-anchor="middle">R</text>`),
+  feux: (bad, u) => svg(`${ground(u)}
+    <ellipse cx="34" cy="121" rx="14" ry="3" fill="#2e86ff" stroke="${INK}" stroke-width=".7"/>
+    ${truck(52)}
+    <rect x="102" y="21" width="10" height="3" fill="${INK}"/>
+    <rect x="103" y="13" width="8" height="8" fill="#ff8c00" stroke="${INK}" stroke-width="1.1"/>
+    <path class="ic-beam" d="M102 14 l-10 -8 M112 14 l10 -8 M107 11 v-8" stroke="${INK}" stroke-width="1.2"/>
+    <rect x="42" y="72" width="10" height="12" fill="${DARK}" stroke="${INK}" stroke-width="1.1"/>
+    <path d="M44 76 H50 M44 79 H50" stroke="${PAPER}" stroke-width=".7"/>
+    ${tag('ALARME DE RECUL', 4, 54)}${lead(34, 56.5, 46, 72)}
+    ${bad ? `<text x="20" y="84" fill="${MUTE}" font-size="16" font-weight="800">…</text>`
+    : `<path class="ic-wave" d="M38 72 q-6 6 0 12 M30 68 q-10 10 0 20 M22 64 q-14 14 0 28" stroke="${INK}" stroke-width="1.6" fill="none"/>`}
+    <rect x="160" y="6" width="36" height="18" fill="${INK}"/><text x="178" y="19" fill="${Y}" font-size="11" font-weight="800" text-anchor="middle">R</text>`),
 };
 
 export function inspectionArt(id, bad) {
   const f = ART[id];
-  return f ? f(!!bad) : '';
+  return f ? f(!!bad, `${id}-${bad ? 'd' : 'c'}`) : '';
 }
