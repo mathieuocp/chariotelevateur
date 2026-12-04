@@ -2610,3 +2610,8 @@ body.theme-cahier .level-btn.on { background: #fff6d6; border-color: #c99600; bo
 #hud #hud-bl .gm-bar small { font-size: 13px; }
 #hud #hud-bl .gm-bar b { font-size: 19px; }
 body.mobile #hud #hud-bl .gm-legend, body.in-play.mobile #hud #hud-bl .gm-legend { display: none; }
+/* Guidage au sol : consigne d'alignement devant une palette (panneau des étapes) */
+#hud .guide-hint { margin-top: 6px; padding: 4px 8px; border-left: 4px solid #f5c400; background: rgba(245, 196, 0, .14); font-weight: 700; font-size: 1.02em; }
+#hud .guide-hint.ok { border-color: #2ecc71; background: rgba(46, 204, 113, .16); }
+#hud .guide-hint.bad { border-color: #ff7a1a; background: rgba(255, 122, 26, .16); }
+#hud .guide-hint[hidden] { display: none; }
