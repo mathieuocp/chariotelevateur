@@ -1666,8 +1666,8 @@ class App {
     if (st) this.speakPage(st.voice, ...this.pageMore(t));
   }
 
-  // Mode enseignant : toutes les étapes ouvertes. Mode étudiant : progression étape par étape,
-  // la voix accompagne l'élève (narration des pages activée au passage en mode étudiant).
+  // Mode en classe : toutes les étapes ouvertes. Mode individuel : progression étape par étape,
+  // la voix accompagne l'élève (narration des pages activée au passage en mode individuel).
   setStudent(on) {
     this.settings.student = on;
     if (on) this.settings.narrSlides = true;
@@ -1908,7 +1908,7 @@ class App {
     $('#next-path').innerHTML = NEXT_PATH.map((n) => `<li><b>${esc(n.t)}</b><span>${esc(n.d)}</span></li>`).join('');
   }
 
-  // Ce qu'il faut faire pour terminer chaque étape (mode étudiant)
+  // Ce qu'il faut faire pour terminer chaque étape (mode individuel)
   stepReq(tab) {
     const P = this.progress || {};
     const read = this.theorySlides ? this.theorySlides.filter((sl) => this.theoryRead && this.theoryRead[sl.t]).length : 0;
@@ -2023,7 +2023,15 @@ class App {
       b.title = on ? 'Narration activée : cliquez pour couper la voix' : 'Écouter la narration : une voix lit les diapositives et les pages';
     }
     const m = $('#mode-badge');
-    if (m) { m.textContent = this.settings.student ? 'Mode étudiant' : 'Mode enseignant'; m.classList.toggle('student', this.settings.student); }
+    if (m) {
+      // En classe (enseignant qui présente) · Individuel (élève seul, étape par étape)
+      const ico = this.settings.student
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3"/><circle cx="5" cy="10" r="2.3"/><circle cx="19" cy="10" r="2.3"/><path d="M7 20c0-3.3 2.2-5.6 5-5.6s5 2.3 5 5.6M1.5 19c0-2.6 1.5-4.4 3.5-4.4 1 0 1.8.3 2.5.9M22.5 19c0-2.6-1.5-4.4-3.5-4.4-1 0-1.8.3-2.5.9"/></svg>';
+      m.innerHTML = `${ico}<span>${this.settings.student ? 'Individuel' : 'En classe'}</span>`;
+      m.title = this.settings.student ? 'Mode individuel : l\'élève avance étape par étape (cliquer pour passer en classe)' : 'Mode en classe : toutes les étapes ouvertes (cliquer pour passer en mode individuel)';
+      m.classList.toggle('student', !!this.settings.student);
+    }
   }
 
   // Accueil : tient dans la fenêtre sans ascenseur (téléviseur 16:9, barres du navigateur visibles ou non).
@@ -2147,6 +2155,7 @@ class App {
         case 'camera': case 'mute': case 'pause': case 'controls': this.action(a); break;
         case 'resume': this.resume(); break;
         case 'pad-help': this.showPadHelp(); break;
+        case 'mode-toggle': this.setStudent(!this.settings.student); break;
         case 'pad-close': $('#pad-help').classList.add('hidden'); break;
         case 'restart': this.startExercise(); break;
         case 'finish': this.finish(); break;
@@ -2291,7 +2300,7 @@ class App {
       { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg>', title: '4. Révision générale', sub: 'Toutes les étapes, questions mêlées', n: '10 questions', act: 'quiz-review' },
     ];
     $('#quiz-list').innerHTML = quizzes.map((q) => `<button class="card vcard" data-act="${q.act}" title="${esc(q.sub)}">
-      <span class="vcard-pic vcard-ico">${q.icon.replace('class="sec-ico"', 'class="sec-ico big"')}<i class="vcard-play">▶</i></span>
+      <span class="vcard-pic vcard-ico">${q.icon.replace('class="sec-ico"', 'class="sec-ico big"')}</span>
       <h3>${q.title}</h3><span class="meta"><span class="tag">${q.n}</span></span></button>`).join('');
   }
 
@@ -2304,7 +2313,7 @@ class App {
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i><i class="seen" aria-hidden="true">✔</i></span>
       <h3>${i + 1}. ${esc(d.title)}</h3></button>`).join('')
       + `<button class="card vcard demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz des démonstrations">
-      <span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="vcard-play">▶</i><i class="seen" aria-hidden="true">✔</i></span>
+      <span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="seen" aria-hidden="true">✔</i></span>
       <h3>Quiz des démonstrations</h3></button>`;
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => this.startDemo(DEMOS[+b.dataset.demo])));
     this.buildStabilityCalc();
@@ -2427,11 +2436,11 @@ class App {
     $$('.quiz-invite').forEach((e) => e.parentNode.removeChild(e));
   }
 
-  // Conduite : « Ce qui sera évalué durant la conduite » (critères connus avant de pratiquer) : fautes graves, puis fautes à points
+  // Conduite : « Évaluation » (critères connus avant de pratiquer) : fautes graves, puis fautes à points
   buildRulesModal() {
     const all = Object.values(RULES);
     const crit = all.filter((r) => r.critical), pts = all.filter((r) => !r.critical).sort((a, b) => b.pts - a.pts);
-    $('#rules-body').innerHTML = `<h2>Ce qui sera évalué durant la conduite</h2>
+    $('#rules-body').innerHTML = `<h2>Évaluation</h2>
       <p class="lead">Chaque parcours est noté sur 100. Le simulateur surveille les règles de sécurité : une faute retire des points ; une <b class="bad">faute grave</b> fait échouer le parcours, comme lors d'une vraie évaluation. Seuil de réussite : ${this.settings.pass} / 100.</p>
       <div class="rules-cols">
         <div><h3 class="bad">✖ Fautes graves : échec</h3><ul class="rules-list">${crit.map((r) => `<li><b>${esc(r.label)}</b></li>`).join('')}</ul></div>
@@ -2506,8 +2515,8 @@ class App {
 
   buildExerciseCards() {
     const rulesCard = `<button class="card vcard" data-act="show-rules">
-      <span class="vcard-pic vcard-ico"><svg class="sec-ico big" viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="vcard-play">▶</i></span>
-      <h3>Ce qui sera évalué durant la conduite</h3><span class="meta"><span class="tag">à voir avant de conduire</span></span></button>`;
+      <span class="vcard-pic vcard-ico"><svg class="sec-ico big" viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
+      <h3>Évaluation</h3><span class="meta"><span class="tag">à voir avant de conduire</span></span></button>`;
     $('#ex-list').innerHTML = rulesCard + EXERCISES.map((ex, i) => `<button class="card vcard" data-ex="${i}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i></span>
       <h3>${esc(ex.title)}</h3>

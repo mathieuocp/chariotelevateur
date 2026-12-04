@@ -127,7 +127,7 @@ export const PARTS = [
     desc: 'Deuxième levier hydraulique. Tiré = mât incliné vers l\'ARRIÈRE ; poussé = vers l\'AVANT.',
     sim: 'T = vers l\'arrière, G = vers l\'avant (manette : manche droit ↔).',
     safety: 'N\'inclinez jamais vers l\'avant une charge levée haut : le chariot pourrait basculer.' },
-  { id: 'levier-aux', key: true, cat: 'Pédales et commandes', name: 'Levier du positionneur de fourches', view: [200, 35, 1.2], anim: 'lever-aux',
+  { id: 'levier-aux', key: true, cat: 'Pédales et commandes', name: 'Levier du positionneur', view: [200, 35, 1.2], anim: 'lever-aux',
     desc: 'Troisième levier (vert), réservé aux accessoires hydrauliques. Sur ce chariot, il commande le **positionneur de fourches** : poussé = fourches **écartées** ; tiré = fourches **rapprochées**. Vous réglez ainsi l\'écartement depuis le siège, sans manipuler les fourches à la main.',
     sim: 'Y = écarter, U = rapprocher (manette : pavé directionnel → et ←).',
     safety: 'Réglez l\'écartement **à vide**, avant de vous engager dans la palette. Le positionneur ne sert **jamais à serrer** une charge.' },
@@ -142,7 +142,7 @@ export const PARTS = [
   { id: 'alarme', key: true, cat: 'Signalisation et sécurité', name: 'Alarme de recul', view: [180, 18, 1.8], anim: 'alarm',
     desc: 'Le « bip-bip » qui se déclenche en marche arrière pour avertir les personnes derrière le chariot.',
     safety: 'En reculant, regardez toujours dans le sens du déplacement : l\'alarme de recul avertit les piétons, mais elle n\'empêche pas les accidents.' },
-  { id: 'point-bleu', cat: 'Signalisation et sécurité', name: 'Point bleu (« blue spot »)', view: [95, 38, 9], anim: 'spot',
+  { id: 'point-bleu', cat: 'Signalisation et sécurité', name: 'Point bleu', view: [95, 38, 9], anim: 'spot',
     desc: 'Une lumière projette un point bleu au sol à quelques mètres derrière (et parfois devant) le chariot. Les piétons le voient arriver avant même de le voir ou de l\'entendre.',
     safety: 'Le point bleu au sol avertit les piétons qu\'un chariot approche. Ne comptez jamais sur lui pour remplacer votre regard.' },
 ];

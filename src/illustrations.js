@@ -85,7 +85,7 @@ export const THEORY_ILLUS = {
     <g class="th-soft"><text x="184" y="118" fill="${GN}" font-size="8" font-weight="700">Conduite</text><text x="184" y="128" fill="${GN}" font-size="8" font-weight="700">douce en S :</text><text x="184" y="138" fill="${GN}" font-size="8" font-weight="700">stable</text></g>
     <g class="th-hard"><text x="184" y="118" fill="${RD}" font-size="8" font-weight="700">Virage</text><text x="184" y="128" fill="${RD}" font-size="8" font-weight="700">brusque :</text><text x="184" y="138" fill="${RD}" font-size="8" font-weight="700">il bascule</text></g>`, 'Triangle de stabilité et centre de gravité : petits mouvements en S, puis virage brusque'),
 
-  'Centre de gravité et renversement': svg(`
+  'Centre de gravité': svg(`
     <line x1="0" y1="140" x2="240" y2="140" stroke="${GR}" stroke-width="2"/>
     <g transform="translate(40 140)">${forklift({ forkY: 6, forkCls: 'th-lift' })}
       <!-- position de départ du centre de gravité (estompée) et son déplacement : vers le haut ET vers l'avant -->
@@ -101,7 +101,7 @@ export const THEORY_ILLUS = {
     <text x="6" y="30" fill="${CY}" font-size="9">h ↑</text>
     <text x="150" y="14" fill="${LT}" font-size="8.5">Lever la charge :</text><text x="150" y="25" fill="${LT}" font-size="8.5">le centre de gravité</text><text x="150" y="36" fill="${LT}" font-size="8.5">monte et s'avance :</text><text x="150" y="48" fill="${RD}" font-size="8.5" font-weight="700">moins stable</text>`, 'Centre de gravité qui monte et avance vers l\'essieu avant quand on lève la charge'),
 
-  'Quai de chargement et remorque': svg(`
+  'Quai et remorque': svg(`
     <rect x="0" y="96" width="92" height="64" fill="#4a525c"/>
     <text x="8" y="152" fill="${LT}" font-size="8">QUAI</text>
     <rect x="128" y="52" width="112" height="56" fill="#cfd4da" stroke="#9aa3ad"/>
@@ -137,7 +137,7 @@ export const THEORY_ILLUS = {
     <text class="th-up" x="4" y="30" fill="${GN}" font-size="9" font-weight="700">▲ Montée : marche avant</text>
     <text class="th-down" x="4" y="42" fill="${CY}" font-size="9" font-weight="700">▼ Descente : marche arrière</text>`, 'Chariot chargé qui monte une rampe, charge en amont'),
 
-  'Charges longues, instables et accessoires': svg(`
+  'Charges spéciales': svg(`
     <text x="4" y="12" fill="${LT}" font-size="9" font-weight="700">Charge longue</text>
     <text x="4" y="23" fill="${LT}" font-size="7">vue de dessus</text>
     <rect x="112" y="24" width="10" height="30" fill="${GR}"/><rect x="112" y="112" width="10" height="30" fill="${GR}"/>
@@ -176,7 +176,7 @@ export const THEORY_ILLUS = {
       <text x="32" y="78" fill="${LT}" font-size="8" text-anchor="middle">Batterie : poste</text><text x="32" y="88" fill="${LT}" font-size="8" text-anchor="middle">ventilé (hydrogène)</text>
     </g>`, 'Bouteille de propane dans l\'aire prévue et batterie qui dégage de l\'hydrogène'),
 
-  'Circulation et sécurité des personnes': svg(`
+  'Circulation et piétons': svg(`
     <line x1="0" y1="140" x2="160" y2="140" stroke="${GR}" stroke-width="2"/>
     <path class="th-road" d="M0 146 H160" stroke="${Y}" stroke-width="3" stroke-dasharray="14 10"/>
     <g transform="translate(6 140) scale(.85)">${forklift({ forkY: 8, tilt: 6 })}

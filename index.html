@@ -218,7 +218,7 @@
 <div id="menu" class="screen">
   <div class="menu-shell">
     <!-- coin supérieur droit : version et plein écran -->
-    <div class="top-tools" role="toolbar" aria-label="Outils de présentation"><span id="mode-badge" class="mode-badge">Mode enseignant</span><span class="tt-sep" aria-hidden="true"></span><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico" viewBox="0 0 44 40" aria-hidden="true"><path d="M7.5 21a10.5 10.5 0 0 1 21 0z" fill="#f5b800"/><rect x="5" y="19.6" width="26" height="3" rx="1.5" fill="#d99f00"/><rect x="16.5" y="10.5" width="3" height="5.5" rx="1.2" fill="#d99f00"/><circle cx="18" cy="27" r="9" fill="#e0b98f"/><circle cx="14.6" cy="24.6" r="1.2" fill="#2b2f35"/><circle cx="21.4" cy="24.6" r="1.2" fill="#2b2f35"/><ellipse class="talk-mouth" cx="18" cy="30.6" rx="2.8" ry="2" fill="#7a2a1a"/><path class="talk-w1" d="M31 23.5q2.6 3.5 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="talk-w2" d="M35 20q4.6 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Narration en cours"><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration (cliquer pour changer)" aria-label="Vitesse de la narration">1×</button><button type="button" class="nci-stop" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <div class="top-tools" role="toolbar" aria-label="Outils de présentation"><button type="button" id="mode-badge" class="mode-badge" data-act="mode-toggle" title="Mode d'utilisation : cliquer pour changer">En classe</button><span class="tt-sep" aria-hidden="true"></span><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico" viewBox="0 0 44 40" aria-hidden="true"><path d="M7.5 21a10.5 10.5 0 0 1 21 0z" fill="#f5b800"/><rect x="5" y="19.6" width="26" height="3" rx="1.5" fill="#d99f00"/><rect x="16.5" y="10.5" width="3" height="5.5" rx="1.2" fill="#d99f00"/><circle cx="18" cy="27" r="9" fill="#e0b98f"/><circle cx="14.6" cy="24.6" r="1.2" fill="#2b2f35"/><circle cx="21.4" cy="24.6" r="1.2" fill="#2b2f35"/><ellipse class="talk-mouth" cx="18" cy="30.6" rx="2.8" ry="2" fill="#7a2a1a"/><path class="talk-w1" d="M31 23.5q2.6 3.5 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="talk-w2" d="M35 20q4.6 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Narration en cours"><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration (cliquer pour changer)" aria-label="Vitesse de la narration">1×</button><button type="button" class="nci-stop" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     <main class="menu-main">
     <div class="pad-hint">🎮 Manette détectée : pavé directionnel ou manche = se déplacer · bouton <b>A</b> = valider · bouton <b>B</b> = retour · boutons supérieurs gauche / droit = changer de section</div>
     <section id="tab-home" class="tab active">
@@ -271,9 +271,9 @@
       <h2 class="tab-title">Outils de l'animateur</h2>
       <div class="tools-top">
         <fieldset class="mode-set"><legend>Mode d'utilisation</legend>
-            <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <b>Enseignant</b> : toutes les étapes ouvertes, dans n'importe quel ordre</label>
-            <label class="chk"><input type="radio" name="opt-mode" value="student"> <b>Étudiant</b> : progression étape par étape ; une étape s'ouvre quand la précédente est terminée</label>
-            <button data-act="reset-progress">Remettre la progression à zéro</button>
+            <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <b>En classe</b> : l'enseignant présente ; toutes les étapes ouvertes, dans n'importe quel ordre</label>
+            <label class="chk"><input type="radio" name="opt-mode" value="student"> <b>Individuel</b> : l'élève avance seul, étape par étape ; une étape s'ouvre quand la précédente est terminée</label>
+            <button data-act="reset-progress">Effacer la progression</button>
           </fieldset>
         <fieldset class="mode-set"><legend>Narration</legend>
           <label class="chk"><input type="checkbox" id="opt-narr-slides"> Activer la narration des diapositives et des pages</label>
@@ -290,10 +290,10 @@
           <tr><td>3. Démonstrations</td><td>Comprendre les accidents</td><td>30 min</td><td>Avant : faire repérer le danger caché dans une situation qui paraît simple ; après : « quel geste l'aurait évité ? ». Le quiz est proposé après la dernière démonstration.</td></tr>
           <tr><td>4. Quiz</td><td>Réviser l'ensemble</td><td>15–20 min</td><td>Réponse seul, discussion en groupe, puis la réponse. Objectif : 80 %.</td></tr>
           <tr><td>5. Synthèse</td><td>Se préparer au vrai chariot</td><td>10–15 min</td><td>Règles d'or, « Suis-je prêt ? », la suite de la formation.</td></tr>
-          <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>selon le groupe</td><td>« Ce qui sera évalué durant la conduite » d'abord ; du parcours 1 au plus avancé ; commenter le bilan.</td></tr>
+          <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>selon le groupe</td><td>« Évaluation » d'abord ; du parcours 1 au plus avancé ; commenter le bilan.</td></tr>
         </table>
       </details>
-      <details class="fold"><summary>Calculateur de stabilité (pour démontrer en classe)</summary><div id="calc-slot-tools"></div></details>
+      <details class="fold"><summary>Calculateur de stabilité</summary><div id="calc-slot-tools"></div></details>
       <div class="help-grid">
         <div>
           <details class="fold keys-fold"><summary>Commandes au clavier</summary>
@@ -315,7 +315,7 @@
           </table></details>
         </div>
         <div>
-          <details class="fold keys-fold"><summary>Commandes à la manette (Xbox, PlayStation ou compatible)</summary>
+          <details class="fold keys-fold"><summary>Manette</summary>
           <p class="note">Entre parenthèses : le marquage imprimé sur la manette (Xbox · PlayStation).</p>
           <p><button type="button" data-act="pad-help">🎮 Voir le schéma de la manette</button></p>
           <table class="keys">
@@ -398,7 +398,7 @@
     <div class="stack">
       <button data-act="resume" class="primary">Reprendre</button>
       <button data-act="restart">Recommencer l'exercice</button>
-      <button data-act="finish">Terminer et voir le bilan</button>
+      <button data-act="finish">Voir le bilan</button>
       <button data-act="menu">Menu principal</button>
     </div>
     <p class="pad-hint">🎮 Bouton <b>A</b> valider · bouton <b>B</b> ou bouton <b>Menu ☰</b> reprendre</p>

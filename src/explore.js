@@ -497,7 +497,7 @@ export class Explorer {
     const opts = [p, ...[...same, ...other].slice(0, 3)].sort(() => Math.random() - 0.5);
     Q.answered = false;
     $('#xq-body').innerHTML = `<div class="xq-head">Quiz en classe · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
-      <h2>Quelle est la pièce mise en évidence ?</h2>
+      <h2>Quelle est cette pièce ?</h2>
       <p class="note">Tournez autour du chariot (glisser) et zoomez (molette) pour bien l'observer.</p>
       <div class="xq-opts">${opts.map((o) => `<button data-xq="${PARTS.indexOf(o)}">${esc(o.name)}</button>`).join('')}</div>
       <div id="xq-fb"></div>`;

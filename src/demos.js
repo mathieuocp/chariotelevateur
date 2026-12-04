@@ -131,7 +131,7 @@ export const DEMOS = [
       { label: 'Klaxon avant l\'intersection', value: st.horned ? 'utilisé' : 'pas encore', ok: st.horned ? true : (Math.abs(fl.v) > 1.5 ? false : null) },
       { label: 'Vitesse', value: fmtKmh(fl.v), ok: Math.abs(fl.v) < 0.2 ? null : kmh(fl.v) <= 7 },
     ],
-    title: 'Piéton dans un angle mort à l\'intersection',
+    title: 'Piéton dans l\'angle mort',
     icon: '🚶',
     summary: 'Sortie d\'allée rapide sans klaxonner : un piéton surgit derrière le palettier.',
     lesson: [
@@ -210,7 +210,7 @@ export const DEMOS = [
       { label: 'Mât', value: fl.tilt > 0.02 ? 'incliné vers l\'arrière' : fl.tilt < -0.02 ? 'incliné vers l\'avant' : 'vertical', ok: fl.tilt > 0.02 },
       { label: 'Vitesse', value: fmtKmh(fl.v), ok: Math.abs(fl.v) < 0.2 ? null : kmh(fl.v) <= 7 },
     ],
-    title: 'Freinage brusque avec charge haute',
+    title: 'Freinage, charge haute',
     icon: '📦',
     summary: 'Déplacement avec la charge levée et non inclinée, puis freinage d\'urgence.',
     lesson: [
@@ -265,7 +265,7 @@ export const DEMOS = [
       { label: 'Masse de la charge / capacité', value: p ? `${p.mass} kg / ${cap} kg` : '—', ok: p ? p.mass <= cap : null },
       { label: 'Roues arrière', value: fl.pitch > 0.01 ? 'décollées' : 'au sol', ok: !(fl.pitch > 0.01) },
     ]; },
-    title: 'Surcharge : basculement vers l\'avant',
+    title: 'Surcharge',
     icon: '🏋️',
     summary: 'Levage d\'une charge qui dépasse la capacité nominale.',
     lesson: [
@@ -391,7 +391,7 @@ export const DEMOS = [
       { label: 'Retenue de la remorque', value: world.dock.locked ? 'engagée · voyant vert' : 'non engagée · voyant rouge', ok: !!world.dock.locked },
       { label: 'Vitesse', value: fmtKmh(fl.v), ok: Math.abs(fl.v) < 0.2 ? null : kmh(fl.v) <= 5 },
     ],
-    title: 'Remorque qui part du quai',
+    title: 'Remorque non retenue',
     icon: '🚚',
     summary: 'Remorque non immobilisée : le camion démarre pendant que le chariot entre.',
     lesson: [
