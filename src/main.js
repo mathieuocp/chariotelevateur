@@ -6,6 +6,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { World, ZONES, RACK, START_POSE, DOCK, RAMP, PLATFORM } from './world.js';
+import { FloorGuide } from './guide.js';
 import { PROCEDURES } from './procedures.js';
 import { Forklift, capacityAt, SPEC } from './forklift.js';
 import { Safety, RULES } from './rules.js';
@@ -23,7 +24,7 @@ import { CHECKLIST, QUIZ, THEORY } from './data.js';
 import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
-import { padCardHTML, padIconsSVG } from './manette.js';
+import { padCardHTML, padIconsSVG, guideStep, padStartHTML } from './manette.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
@@ -56,9 +57,12 @@ const CAMS = [
 // texte des diapositives : **passage important** → en gras (le reste est échappé)
 const strong = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 
+// paliers de taille de l'interface (boutons A− / A+)
+const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75];
+
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, autoLook: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, voix: 'femme', student: false, level: null }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, autoLook: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, floorGuide: true }, store.get('settings', {}));
     this.mode = 'menu';
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = CAB_PITCH;
@@ -67,6 +71,7 @@ class App {
     this.lastHud = 0;
     this.initRenderer();
     this.world = new World(this.scene);
+    this.floorGuide = new FloorGuide(this.scene);   // trajectoire au sol vers la prochaine destination
     this.fl = new Forklift(this.scene);
     this.fl.reset(START_POSE);
     this.sfx = new Sfx();
@@ -74,6 +79,7 @@ class App {
     this.narrator = new Narrator();
     this.narrator.setEnabled(true); // chaque narration est réglée à part : pages (narrSlides) et démonstrations (narration)
     this.narrator.setRate(this.settings.narrRate || 1);
+    this.narrator.setVolume(this.settings.narrVol ?? 1);
     this.narrator.setVoice(this.settings.voix);
     try { this.progress = store.get('progress', {}) || {}; } catch (e) { this.progress = {}; }
     this.input = new Input();
@@ -348,11 +354,20 @@ class App {
       // passe progressivement devant pour montrer où va le chariot. Elle reste dans le bâtiment.
       const rev = fl.v < -0.3;
       this.chaseRev = lerp(this.chaseRev ?? 0, rev ? 1 : 0, Math.min(1, dt * 0.8));
-      // À l'arrêt ou presque (plus de 1 s sous 1,6 km/h) : la caméra passe de trois quarts avant, à côté
-      // des fourches, et cadre leurs pointes (prise de palette, dépôt) ; elle revient derrière au départ.
+      // En déplacement : cadrage du chariot entier. Lent ou à l'arrêt ET manipulation de charge (fourches
+      // ou mât qui bougent, palette engagée ou toute proche des fourches) : la caméra passe de trois quarts
+      // avant, à côté des fourches, et cadre leurs pointes ; elle revient derrière au départ.
       const slow = Math.abs(fl.v) < 0.45 && !back && this.mode === 'play';
       this.slowT = slow ? (this.slowT || 0) + dt : 0;
-      const prec = this.slowT > 1 && this.settings.autoLook !== false;
+      const inp = fl.lastInput || {};
+      let handling = Math.abs(inp.lift || 0) > 0.05 || Math.abs(inp.tilt || 0) > 0.05 || Math.abs(inp.spread || 0) > 0.05 || (fl.engaged && fl.engaged.size > 0);
+      if (!handling && this.slowT > 0.3) {
+        const tip = this.forkTipWorld(fl, 0);
+        handling = this.world.pallets.some((q) => !q.carried && !q.fallen && Math.hypot(q.x - tip.x, q.z - tip.z) < 2.2);
+      }
+      // la manipulation « dure » 2,5 s après le dernier geste : pas d'aller-retour entre deux coups de levier
+      this.handT = handling ? 2.5 : Math.max(0, (this.handT || 0) - dt);
+      const prec = this.slowT > 0.6 && this.handT > 0 && this.settings.autoLook !== false;
       this.precK = lerp(this.precK ?? 0, prec ? 1 : 0, Math.min(1, dt * (prec ? 0.9 : 1.6)));
       if (this.precK < 0.02 || this.precSide == null) this.precSide = Math.sin((this.chaseYaw ?? fl.h + Math.PI + 0.38) - fl.h) >= 0 ? 1 : -1;
       const wantN = fl.h + Math.PI + 0.38 + this.chaseRev * (Math.PI - 0.76) + (back ? Math.PI : 0) + (this.orbit.yaw - 0.6) * 0.5;
@@ -376,10 +391,11 @@ class App {
       if (this.camSnap || cam.position.distanceTo(target) > 25) cam.position.copy(target);
       else cam.position.lerp(target, Math.min(1, dt * 3));
       this.camSnap = false;
-      // regarde un peu devant le chariot (dans le sens de la marche), à hauteur de la charge
-      const ahead = fl.v < -0.3 ? -1.6 : 1.4;
-      const look = localToWorld(fl.x, fl.z, fl.h, 0, ahead);
-      const lk = new THREE.Vector3(look.x, 0.9 + fl.forkY * 0.4, look.z);
+      // cadre le chariot entier : centre du chariot (entre les essieux), un peu devant dans le sens
+      // de la marche (progressif avec la vitesse) ; à hauteur de la charge quand elle est levée
+      this.chaseLead = lerp(this.chaseLead ?? 0, clamp(fl.v * 0.55, -1.3, 1.3), Math.min(1, dt * 1.5));
+      const look = localToWorld(fl.x, fl.z, fl.h, 0, -0.55 + this.chaseLead);
+      const lk = new THREE.Vector3(look.x, 0.95 + fl.forkY * 0.35, look.z);
       if (this.precK > 0.01) lk.lerp(this.forkTipWorld(fl, 0), this.precK);
       cam.lookAt(lk);
       cam.fov = 58 - 8 * (this.precK || 0);
@@ -518,6 +534,7 @@ class App {
     let lookBack = false;
     this.padnav.poll(dt);
     if (this.mode !== 'play' && this.world.guide) this.world.guide.visible = false;
+    if (this.mode !== 'play') this.floorGuide.hide();
     if (this.mode === 'play' && this.intro) {
       // présentation : le chariot est immobile, la scène vit (piétons) ; toute commande abrège l'animation
       this.intro.t += dt;
@@ -538,7 +555,9 @@ class App {
         if (inp.horn) this.fl.lastHorn = this.fl.time;
         this.fl.update(dt / steps, inp, this.world);
       }
-      this.world.updateGuide(this.fl, this.nextDest());
+      // guidage au sol (bande vers la destination) ; s'il est coupé, ou en RV, seuls les chevrons devant le chariot restent
+      if (this.settings.floorGuide !== false && !inVR) { this.world.updateGuide(this.fl, null); this.floorGuide.update(dt, this.fl, this.nextDest(), this.world); }
+      else { this.floorGuide.hide(); this.world.updateGuide(this.fl, this.nextDest()); }
       this.world.update(dt, this.fl);
       (this.rumble || (this.rumble = new Rumble())).update(dt, this.fl, this.world);
       this.safety.update(dt);
@@ -962,6 +981,8 @@ class App {
     const ex = this.ex;
     this.sfx.init();
     this.world.clearExercise();
+    // filet de sécurité : le décor de l'entrepôt est toujours visible en conduite
+    this.world.root.visible = true; this.world.exGroup.visible = true;
     this.fl.reset(START_POSE);
     this.data = { hint: '' };
     this.fx = { state: {}, sfx: this.sfx };
@@ -1021,7 +1042,7 @@ class App {
     } else if (pad) {
       // manette : fonctions regroupées par tâche, chaque bouton dessiné comme sur la manette
       // (le nom français au survol ; le marquage imprimé sur la manette dans la pastille)
-      html = padIconsSVG() + '<div class="pad-cap">Chaque bouton montre sa fonction · survolez-le pour lire son nom</div>';
+      html = padStartHTML() + padIconsSVG() + '<div class="pad-cap">Le bouton à utiliser clignote · survolez un bouton pour lire son nom</div>';
     } else {
       html = `<div class="ctrl-start">Pour démarrer : ${K('B')} ceinture → ${K('E')} moteur → ${K('H')} klaxon → ${K('P')} frein → ${K('W')}</div>` + [
         ['Accélérer (crans)', K('W', '↑'), 'KeyW ArrowUp'],
@@ -1041,6 +1062,7 @@ class App {
     $('#ctrl-body').innerHTML = html;
     $('#ctrl-mode').textContent = pad === 'pupitre' ? 'Pupitre' : pad ? 'Manette' : 'Clavier';
     this.ctrlRows = $$('#ctrl-body .crow[data-codes]').map((el) => ({ el, codes: el.dataset.codes.split(' ') }));
+    this.guideKey = null;   // la consigne et la mise en évidence sont recalculées pour le nouveau périphérique
     requestAnimationFrame(() => this.fitControls());
   }
 
@@ -1280,6 +1302,7 @@ class App {
     this.sfx.init();
     this.demo = demo;
     this.demoPhaseIdx = 0;
+    this.world.root.visible = true; this.world.exGroup.visible = true;
     this.mode = 'demo';
     document.body.classList.add('demo');
     this.showScreen(null);
@@ -1293,11 +1316,12 @@ class App {
       if (ph.kind === 'bad') this.demoRuns.push({ i, replay: true });
     });
     // voix : précharge les enregistrements des phrases du film
-    if (this.settings.narration) this.narrator.prepare([...Object.values(DEMO_VOICE), predictVoice(demo),
+    if (this.settings.narration) this.narrator.prepare([...Object.values(DEMO_VOICE), predictVoice(demo), demoOpenVoice(demo, DEMOS.indexOf(demo)), lessonVoice(demo),
       ...demo.phases.flatMap((ph) => ph.segments.flatMap((sg) => [sg.cap, sg.replay]).filter(Boolean))]);
     this.runIdx = 0;
     this.demoPaused = false;
     this.buildTimeline();
+    this.demoHoldUntil = Infinity;   // carte de situation : l'ouverture du film est dite après « Continuer »
     this.startRun(0);
     this.startPrediction();
   }
@@ -1355,6 +1379,11 @@ class App {
     if (box) box.classList.add('hidden');
     document.body.classList.remove('demo-card');
     if (was && this.mode === 'demo') { $('#demo-phase').classList.remove('hidden'); $('#demo-watch').classList.remove('hidden'); }
+    // ouverture du film (numéro et titre) : dite au lancement, après la lecture de la carte
+    if (this.demoOpenPending) {
+      this.demoOpenPending = false;
+      if (this.mode === 'demo' && this.runIdx === 0 && !this.demoSilent) this.demoSay(demoOpenVoice(this.demo, DEMOS.indexOf(this.demo)), true);
+    }
   }
 
   startRun(r) {
@@ -1429,10 +1458,14 @@ class App {
     $('#demo-text').textContent = (this.demoReplay && seg.replay) || seg.cap || '';
     // reprise au ralenti : le narrateur attire l'attention sur ce qui change (triangle, barres, vitesse)
     if (this.demoReplay && seg.replay && !this.demoSilent) this.demoSay(seg.replay);
-    if (seg.cap && !this.demoReplay && !this.demoSilent) {
-      // tout début du film : numéro et titre de la démonstration, « Voici une mauvaise pratique », puis la situation
-      const opening = this.demoPhase === this.demo.phases[0] && this.segIdx === 0 && seg.intro;
-      this.demoSay(opening ? demoOpenVoice(this.demo, DEMOS.indexOf(this.demo)) : seg.cap);
+    if (!this.demoReplay && !this.demoSilent) {
+      // tout début du film : numéro et titre seulement (la carte a déjà décrit la situation).
+      // Pratique à risque à vitesse réelle : pas de commentaire (la légende reste affichée) ;
+      // l'explication détaillée vient pendant la reprise au ralenti. Bonne pratique : légendes dites.
+      const opening = this.demoPhase === this.demo.phases[0] && this.segIdx === 0;
+      if (opening && this.demoHoldUntil) this.demoOpenPending = true;
+      else if (opening) this.demoSay(demoOpenVoice(this.demo, DEMOS.indexOf(this.demo)));
+      else if (seg.cap && ph.kind !== 'bad') this.demoSay(seg.cap);
     }
     if (seg.at) seg.at(this.demoCtx);
   }
@@ -1490,8 +1523,9 @@ class App {
         const next = this.demoRuns[this.runIdx + 1];
         this.demoWaitText = !next ? lessonVoice(this.demo) : next.replay ? DEMO_VOICE.toReplay : DEMO_VOICE.toGood;
         $('#demo-text').textContent = this.demoWaitText;
-        // la phrase de transition passe devant les légendes restées en attente, et on la laisse finir
-        this.demoSay(this.demoWaitText, true);
+        // la phrase de transition passe devant les légendes restées en attente, et on la laisse finir ;
+        // après la reprise au ralenti, l'explication en cours se termine d'abord (pas d'interruption)
+        this.demoSay(this.demoWaitText, !this.demoReplay);
         this.demoWaitAt = performance.now();
       }
       const spoken = !this.settings.narration || (!this.narrator.speaking && performance.now() - this.demoWaitAt > 600);
@@ -1850,6 +1884,21 @@ class App {
   }
 
   // ------------------------------------------------------------- HUD
+  // Volant miniature et roues arrière vues de dessus : à chaque image (rotation fluide), seulement
+  // l'attribut transform (pas de mise en page)
+  updateSteerGauge() {
+    const g = this.ddWheel || (this.ddWheel = $('#dd-wheel-g'));
+    if (!g) return;
+    const st = this.fl.steer;
+    if (st === this.ddSteerLast) return;
+    this.ddSteerLast = st;
+    const turns = Math.max(-1, Math.min(1, st / SPEC.maxSteer)) * 2.25;
+    g.setAttribute('transform', `rotate(${(-turns * 360).toFixed(1)})`);
+    // roues arrière directrices : pour tourner à gauche en marche avant, elles pointent vers la droite
+    const a = (st * 180 / Math.PI).toFixed(1);
+    for (const w of this.ddRear || (this.ddRear = [...document.querySelectorAll('#dd-rear .rw')])) w.setAttribute('transform', `translate(${w.dataset.x} 11) rotate(${a})`);
+  }
+
   updateHud() {
     const fl = this.fl;
     const now = performance.now();
@@ -1866,6 +1915,7 @@ class App {
       warn.classList.toggle('hidden', !w);
       this.placeToasts();
     }
+    this.updateSteerGauge();
     if (now - this.lastHud < 90) { this.drawMinimap(); return; }
     this.lastHud = now;
     $('#g-speed').textContent = fl.speedKmh.toFixed(1);
@@ -1912,9 +1962,10 @@ class App {
       $('#dd-fbar').style.height = `${Math.max(3, (fl.forkY / 4.5) * 100)}%`;
       $('#dd-tilt').textContent = $('#g-tilt').textContent;
       $('#dd-load').innerHTML = $('#g-load').innerHTML;
-      // volant miniature : même rotation que le volant du chariot (2 ¼ tours du centre à la butée)
+      // volant miniature (texte et barre ; la rotation est mise à jour à chaque image, plus haut)
       const sr = Math.max(-1, Math.min(1, fl.steer / SPEC.maxSteer)), turns = sr * 2.25;
-      $('#dd-wheel-g').setAttribute('transform', `rotate(${(-turns * 360).toFixed(1)})`);
+      const deg = Math.round(Math.abs(fl.steer) * 180 / Math.PI);
+      const rw = $('#dd-rw'); if (rw) rw.textContent = deg < 2 ? 'Roues droites' : `Roues ${deg}° ${fl.steer > 0 ? '←' : '→'}`;
       const tt = Math.round(Math.abs(turns) * 10) / 10;
       $('#dd-steer').textContent = tt < 0.1 ? 'Centré' : `${turns > 0 ? '← ' : ''}${tt.toFixed(1).replace('.', ',')} tour${tt >= 2 ? 's' : ''}${turns < 0 ? ' →' : ''}`;
       const sb = $('#dd-sbar').style;
@@ -1928,17 +1979,44 @@ class App {
       const s = this.steps[this.stepIdx];
       $('#ex-title').textContent = this.ex.title;
       $('#step-count').textContent = this.ex.free ? '' : `Étape ${Math.min(this.stepIdx + 1, this.steps.length)} / ${this.steps.length}`;
-      // écran tactile : sans la touche du clavier entre parenthèses (« Klaxonnez avant de démarrer (H) »)
+      // consigne adaptée au périphérique actif : touche du clavier, bouton de la manette (nom français,
+      // pastille de couleur), commande du pupitre ; sans touche sur l'écran tactile
       const st = s ? s.text : (this.ex.free ? 'Conduite libre' : 'Défi terminé');
-      $('#step-text').textContent = document.body.classList.contains('touch') ? st.replace(/\s*\([A-Z]\)\s*$/, '') : st;
+      if (this.padConnected() !== this.ctrlPad) this.renderControls();
+      this.showGuide(st);
       $('#step-hint').textContent = this.data.hint || '';
+      const gh = $('#guide-hint'), ght = this.floorGuide.hint || '';
+      if (gh && gh.textContent !== ght) { gh.textContent = ght; gh.className = 'guide-hint ' + this.floorGuide.state; gh.hidden = !ght; }
       $('#step-bar').style.width = `${(this.stepIdx / this.steps.length) * 100}%`;
     }
     this.drawMinimap();
     if (this.ctrlVisible && this.mode === 'play') {
-      if (this.padConnected() !== this.ctrlPad) this.renderControls();
       for (const r of this.ctrlRows || []) r.el.classList.toggle('on', r.codes.some((c) => this.input.keys.has(c)));
     }
+  }
+
+  // Consigne de l'étape selon le périphérique, et mise en évidence de la commande à utiliser
+  // (bouton qui clignote sur le schéma de la manette, ligne et touche surlignées au clavier)
+  showGuide(text) {
+    const pad = this.ctrlPad;
+    const dev = pad === 'pupitre' ? 'pupitre' : pad ? 'pad' : document.body.classList.contains('touch') ? 'touch' : 'kb';
+    const key = dev + '|' + text;
+    if (key === this.guideKey) return;
+    this.guideKey = key;
+    const g = guideStep(text, dev);
+    $('#step-text').innerHTML = g.html;
+    const hl = new Set(g.pad);
+    $$('.pad-icons').forEach((svg) => {
+      svg.classList.toggle('guiding', hl.size > 0);
+      svg.querySelectorAll('.pbtn[data-b]').forEach((b) => b.classList.toggle('hl', hl.has(b.dataset.b)));
+    });
+    const codes = g.keys.map((k) => 'Key' + k);
+    for (const r of this.ctrlRows || []) {
+      r.el.classList.toggle('hl', dev === 'kb' && r.codes.some((c) => codes.includes(c)));
+      r.el.querySelectorAll('kbd').forEach((k) => k.classList.toggle('hl', dev === 'kb' && g.keys.includes(k.textContent)));
+    }
+    $$('#ctrl-body .ctrl-start kbd').forEach((k) => k.classList.toggle('hl', dev === 'kb' && g.keys.includes(k.textContent)));
+    $$('#ctrl-body .ctrl-start .pb').forEach((c) => c.classList.toggle('hl', dev === 'pad' && hl.size > 0 && $$('.step-chip').some((x) => x.textContent === c.textContent)));
   }
 
   // Prochaine destination : celle de l'étape en cours, sinon celle de la première étape suivante qui en a une
@@ -2117,14 +2195,108 @@ class App {
     if (st) this.speakPage(st.voice, ...this.pageMore(t));
   }
 
-  // Mode en classe : toutes les étapes ouvertes. Mode individuel : progression étape par étape,
-  // la voix accompagne l'élève (narration des pages activée au passage en mode individuel).
+  // Texte de la narration de ce qui est affiché : sections { h, p: [paragraphes] } (fenêtre « Texte de la narration »)
+  narrSheet() {
+    const step = (t) => stepOf(t);
+    const demoSec = (d) => {
+      const p = [];
+      if (d.presente) p.push(d.presente);
+      for (const ph of d.phases || []) {
+        const caps = (ph.segments || []).map((g) => g.cap).filter(Boolean);
+        if (caps.length) p.push({ sub: ph.label || '' }, ...caps);
+        const rep = (ph.segments || []).map((g) => g.replay).filter(Boolean);
+        if (rep.length) p.push({ sub: 'Au ralenti' }, ...rep);
+      }
+      if (d.lesson && d.lesson.length) p.push({ sub: 'À retenir' }, ...d.lesson);
+      return { h: d.title, p };
+    };
+    if (this.mode === 'demo' || this.mode === 'demo-end') return { title: this.demo ? this.demo.title : 'Démonstration', sections: this.demo ? [demoSec(this.demo)] : [] };
+    if (this.mode === 'explore') {
+      const sec = [{ h: step('discover').title, p: [step('discover').voice] }];
+      const part = this.explorer.narrText && this.explorer.narrText();
+      if (part) sec.push(part);
+      return { title: '2. Le chariot', sections: sec };
+    }
+    const t = this.currentTab || 'home';
+    if (t === 'home') return { title: 'Accueil', sections: [{ h: 'Présentation', p: [HOME_VOICE] }] };
+    const st = step(t);
+    if (!st) return { title: 'Outils', sections: [] };
+    const sec = [{ h: st.practice ? st.title : `${st.n}. ${st.title}`, p: [st.voice] }];
+    if (t === 'theory' && this.theorySlides) {
+      const sl = this.theorySlides[this.theoryIdx || 0];
+      sec.push({ h: sl.t, p: sl.kind === 'theory' ? [sl.s.d, ...(sl.s.p || []), sl.s.img].filter(Boolean) : [slideVoice(sl)] });
+    }
+    if (t === 'demo') DEMOS.forEach((d) => sec.push(demoSec(d)));
+    if (t === 'synth') sec.push({ h: 'Les 10 règles d\'or', p: GOLDEN_RULES.map((g) => g.v) });
+    return { title: st.practice ? st.title : `${st.n}. ${st.title}`, sections: sec };
+  }
+
+  openNarrSheet() {
+    const { title, sections } = this.narrSheet();
+    const fmt = (x) => esc(String(x)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    $('#ns-sub').textContent = title;
+    const html = sections.length ? sections.map((sc) => `<section class="ns-sec"><h3>${esc(sc.h)}</h3>${sc.p.map((x) => (typeof x === 'object' ? `<h4>${esc(x.sub)}</h4>` : `<p>${fmt(x)}</p>`)).join('')}</section>`).join('')
+      : '<p>Cette page n\'a pas de narration.</p>';
+    const body = $('#ns-body');
+    // plusieurs sections (films de prévention) : une grille de colonnes, une section par case ;
+    // sinon le texte coule en 1 à 3 colonnes selon sa longueur. L'ascenseur sert seulement si le texte dépasse l'écran.
+    const len = html.replace(/<[^>]+>/g, '').length, wide = window.innerWidth > 800;
+    const grid = wide && sections.length > 2;
+    body.className = 'ns-body' + (grid ? ' ns-grid' : '');
+    body.innerHTML = grid ? html : `<div class="ns-flow">${html}</div>`;
+    const flow = body.querySelector('.ns-flow');
+    if (flow) flow.style.columnCount = !wide ? '1' : len > 2600 ? '3' : len > 900 ? '2' : '1';
+    $('#narr-sheet').classList.remove('hidden');
+    body.scrollTop = 0;
+    $('#narr-sheet .ns-close').focus();
+  }
+
+  closeNarrSheet() { $('#narr-sheet').classList.add('hidden'); }
+
+  // Commandes de la narration : lecture / pause, partie précédente / suivante, arrêt (= narration coupée)
+  narrToggle() {
+    const n = this.narrator;
+    if (n.current) { if (n.paused) n.resume(); else n.pause(); return; }
+    if (!this.settings.narrSlides && this.mode !== 'demo') { this.setNarrSlides(true); return; }
+    this.speakCurrent();
+  }
+
+  narrStep(d) {
+    const n = this.narrator;
+    if (d < 0) { if (!n.go(-1)) n.go(0); return; }
+    if (n.go(1)) return;
+    // fin du texte de la page : fiche suivante de la section Sécurité
+    if (this.mode === 'menu' && this.currentTab === 'theory' && this.theorySlides) {
+      const i = (this.theoryIdx || 0) + 1;
+      if (i < this.theorySlides.length) { this.theoryUser = true; this.showTheorySlide(i); }
+    }
+  }
+
+  narrOff() {
+    if (this.mode === 'demo') { this.setNarration(false); return; }
+    this.setNarrSlides(false);
+  }
+
+  setNarrVol(v) {
+    this.settings.narrVol = Math.max(0, Math.min(1, v));
+    this.narrator.setVolume(this.settings.narrVol);
+    this.saveSettings();
+    this.syncNarrVol();
+  }
+
+  syncNarrVol() {
+    const pct = Math.round((this.settings.narrVol ?? 1) * 100);
+    $$('.nci-vol-in').forEach((r) => { if (document.activeElement !== r) r.value = String(pct); });
+    $$('.nci-vol').forEach((l) => { l.title = `Volume de la narration : ${pct} %`; l.classList.toggle('mute', pct === 0); });
+  }
+
+  // Mode en classe : toutes les étapes ouvertes. Mode individuel : progression étape par étape.
   setStudent(on) {
     this.settings.student = on;
     if (!on) this.settings.level = 'enseignant';
     else if (this.settings.level === 'enseignant') this.settings.level = 'decouvre';
     this.syncLevel();
-    if (on) this.settings.narrSlides = true;
+    // la narration garde le réglage choisi par l'utilisateur (elle ne se rallume jamais toute seule)
     this.saveSettings();
     this.syncSettingsUI();
     this.syncVoiceBtn();
@@ -2174,22 +2346,71 @@ class App {
     const lq = this.gmTrail[this.gmTrail.length - 1];
     if (!lq || now - lq.t > 60) this.gmTrail.push({ x: sm.x, z: sm.z, t: now });
     g.clearRect(0, 0, W, H);
-    const ts = 165, ox = W / 2, oy = 62;
+    // vue de dessus, avant en haut ; +x = gauche du cariste = gauche de l'écran
+    const ts = 120, ox = W / 2, oy = 92;
     const P = (x, z) => [ox - x * ts, oy - z * ts];
     const cl = (v, a, b) => Math.min(b, Math.max(a, v));
+    // --- charge sur chaque roue (appuis du triangle : 2 roues avant + pivot de l'essieu arrière).
+    // Point d'appui effectif (centre de gravité déplacé par l'inertie) : l'essieu arrière oscillant
+    // porte sa part au pivot central, partagée également entre ses 2 roues.
+    const t = PHYS.halfTrack, Lr = PHYS.rearPivot, W8 = mp.m * G;
+    const fF = cl(1 + sm.z / Lr, 0, 1);                       // part de l'essieu avant
+    const fL = cl(fF / 2 + sm.x / (2 * t), 0, 1), fR = cl(fF / 2 - sm.x / (2 * t), 0, 1);
+    const fRear = (1 - fF) / 2;
+    // référence : roue avant à la charge nominale (2 000 kg au centre de charge, fourches basses)
+    const ref = this.gmRef || (this.gmRef = (() => { const r = massProps(0.15, { m: 2000, h: 0.7, z: 1.1 }); return r.m * G * (1 + r.zc / Lr) / 2; })());
+    const rearRef = this.gmRearRef || (this.gmRearRef = (() => { const r = massProps(0.15, null); return r.m * G * (-r.zc / Lr) / 2; })());
+    const wheels = [
+      { x: t, z: 0, f: fL, n: fL * W8 / ref, rear: false },
+      { x: -t, z: 0, f: fR, n: fR * W8 / ref, rear: false },
+      { x: PHYS.rearHalfTrack, z: -Lr, f: fRear, n: fRear * W8 / rearRef, rear: true },
+      { x: -PHYS.rearHalfTrack, z: -Lr, f: fRear, n: fRear * W8 / rearRef, rear: true },
+    ];
+    // couleur du pneu : vert = charge normale, jaune = élevée, rouge = très élevée ;
+    // roue arrière presque délestée : gris, contour clignotant
+    const isLight = (w) => (w.rear ? w.n < 0.25 : w.f < 0.03);
+    const tireCol = (w) => {
+      if (isLight(w)) return '#6b7480';
+      const v = w.rear ? 0 : w.n;
+      return v > 0.95 ? '#ff5a4e' : v > 0.7 ? '#f5b800' : '#34d07a';
+    };
+    const blink = Math.floor(now / 250) % 2 === 0;
     // silhouette du chariot (repère)
     g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 2;
-    g.beginPath(); g.roundRect(...P(0.6, 0.35), 1.2 * ts, 1.75 * ts, 18); g.stroke();
-    g.fillStyle = 'rgba(255,255,255,.18)';
-    for (const [x, z] of [[0.47, 0], [-0.47, 0], [0.45, -1.6], [-0.45, -1.6]]) { const [px, pz] = P(x, z); g.beginPath(); g.roundRect(px - 9, pz - 18, 18, 36, 5); g.fill(); }
+    g.beginPath(); g.roundRect(...P(0.6, 0.35), 1.2 * ts, 1.75 * ts, 14); g.stroke();
     // fourches (vers l'avant)
-    g.fillStyle = 'rgba(255,255,255,.1)';
-    for (const x of [0.28, -0.28]) { const [px, pz] = P(x, 0.35); g.fillRect(px - 5, pz - 48, 10, 48); }
+    g.fillStyle = 'rgba(255,255,255,.12)';
+    for (const x of [0.28, -0.28]) { const [px, pz] = P(x, 0.35); g.fillRect(px - 5, pz - 40, 10, 40); }
     // triangle de stabilité
-    const tri = [P(0.47, 0), P(-0.47, 0), P(0, -1.6)];
-    g.fillStyle = risk > 0.85 ? 'rgba(255,90,78,.16)' : 'rgba(52,208,122,.12)';
+    const tri = [P(t, 0), P(-t, 0), P(0, -Lr)];
+    g.fillStyle = risk > 0.85 ? 'rgba(255,90,78,.16)' : 'rgba(52,208,122,.10)';
     g.strokeStyle = risk > 0.85 ? '#ff5a4e' : 'rgba(52,208,122,.95)'; g.lineWidth = 3;
     g.beginPath(); g.moveTo(...tri[0]); g.lineTo(...tri[1]); g.lineTo(...tri[2]); g.closePath(); g.fill(); g.stroke();
+    // roues : les roues arrière pivotent avec la direction (Ackermann, comme le modèle 3D)
+    const tS = Math.tan(fl.steer || 0);
+    g.font = '700 24px system-ui, sans-serif'; g.textBaseline = 'middle';
+    for (const w of wheels) {
+      const [px, pz] = P(w.x, w.z);
+      const ang = w.rear && Math.abs(tS) > 1e-4 ? Math.atan(SPEC.wheelbase / (w.x - SPEC.wheelbase / tS)) : 0;
+      const c0 = tireCol(w), light = isLight(w);
+      g.save(); g.translate(px, pz); g.rotate(-ang);
+      const hw = w.rear ? 10 : 12, hh = w.rear ? 20 : 24;
+      g.fillStyle = c0; g.globalAlpha = light ? 0.55 : 1;
+      g.beginPath(); g.roundRect(-hw, -hh, 2 * hw, 2 * hh, 5); g.fill(); g.globalAlpha = 1;
+      // crampons (repère de rotation)
+      g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2;
+      for (let k = -hh + 7; k < hh - 3; k += 8) { g.beginPath(); g.moveTo(-hw + 2, k); g.lineTo(hw - 2, k); g.stroke(); }
+      g.strokeStyle = light ? (blink ? '#ffffff' : 'rgba(255,255,255,.2)') : '#0d1116'; g.lineWidth = light ? 3 : 2;
+      if (light) g.setLineDash([5, 4]);
+      g.beginPath(); g.roundRect(-hw, -hh, 2 * hw, 2 * hh, 5); g.stroke(); g.setLineDash([]);
+      g.restore();
+      // part du poids total sur cette roue
+      const side = w.x > 0 ? -1 : 1;
+      g.textAlign = side < 0 ? 'right' : 'left';
+      g.fillStyle = light ? '#c9d3dd' : c0;
+      g.fillText(`${Math.round(w.f * 100)} %`, px + side * (hw + 8), pz);
+    }
+    g.textBaseline = 'alphabetic';
     // centre de gravité au repos (cercle pointillé) et flèche de l'inertie vers le point effectif
     const [sx, sz] = P(mp.xc, mp.zc);
     const [ex, ez] = P(cl(sm.x, -1.1, 1.1), cl(sm.z, -2.0, 0.4));
@@ -2211,16 +2432,19 @@ class App {
     g.globalAlpha = 1;
     // point effectif (halo qui grossit avec le risque)
     g.fillStyle = col; g.globalAlpha = 0.25 + 0.25 * Math.min(1, risk);
-    g.beginPath(); g.arc(ex, ez, 16 + 14 * Math.min(1, risk), 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+    g.beginPath(); g.arc(ex, ez, 14 + 12 * Math.min(1, risk), 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
     g.strokeStyle = '#111'; g.lineWidth = 2.5;
-    g.beginPath(); g.arc(ex, ez, 11, 0, Math.PI * 2); g.fill(); g.stroke();
-    // légendes
-    g.font = '700 20px system-ui, sans-serif'; g.fillStyle = '#9aa7b4'; g.textAlign = 'center';
-    g.fillText('AVANT', ox, 18);
-    g.textAlign = 'left'; g.font = '600 19px system-ui, sans-serif';
-    g.fillText('◌ au repos', 12, H - 38); g.fillStyle = col; g.fillText('● avec l\'inertie', 12, H - 12);
-    g.textAlign = 'right'; g.fillStyle = '#9aa7b4'; g.fillText(fl.carried ? `charge ${fl.carried.mass} kg` : 'à vide', W - 12, H - 12);
-    g.fillText(`CG à ${mp.hc.toFixed(2)} m`, W - 12, H - 38);
+    g.beginPath(); g.arc(ex, ez, 10, 0, Math.PI * 2); g.fill(); g.stroke();
+    // légendes (gros caractères : lisibles de loin)
+    g.font = '700 24px system-ui, sans-serif'; g.fillStyle = '#9aa7b4'; g.textAlign = 'left';
+    g.fillText('▲ AVANT', 10, 28);
+    g.textAlign = 'right'; g.font = '700 26px system-ui, sans-serif'; g.fillStyle = '#e4e1d8';
+    g.fillText(fl.carried ? `${fl.carried.mass} kg` : 'À vide', W - 10, 28);
+    g.font = '600 24px system-ui, sans-serif'; g.fillStyle = '#9aa7b4';
+    g.fillText(`CG à ${mp.hc.toFixed(2).replace('.', ',')} m`, W - 10, 58);
+    g.textAlign = 'left'; g.font = '600 24px system-ui, sans-serif';
+    g.fillStyle = '#c9d3dd'; g.fillText('◌ au repos', 10, H - 14);
+    g.fillStyle = col; g.textAlign = 'right'; g.fillText('● avec l\'inertie', W - 10, H - 14);
     g.textAlign = 'left';
     // barres
     const bar = (id, v) => {
@@ -2461,7 +2685,6 @@ class App {
     if (!l) return;
     this.settings.level = id;
     this.settings.student = id !== 'enseignant';
-    if (this.settings.student) this.settings.narrSlides = id === 'decouvre' ? true : this.settings.narrSlides;
     this.saveSettings();
     this.syncSettingsUI();
     this.syncVoiceBtn();
@@ -2647,8 +2870,9 @@ class App {
       const on = !!this.settings.narrSlides;
       b.classList.toggle('off', !on);
       b.setAttribute('aria-pressed', String(on));
-      b.title = on ? 'Narration activée : cliquez pour couper la voix' : 'Écouter la narration : une voix lit les diapositives et les pages';
+      b.title = on ? 'Narration activée : cliquez pour couper la voix. Elle reste coupée jusqu\'à ce que vous la réactiviez.' : 'Narration coupée : cliquez pour écouter la voix qui lit les pages';
     }
+    this.syncNarrCtl();
     const m = $('#mode-badge');
     if (m) {
       // En classe (enseignant qui présente) · Individuel (élève seul, étape par étape)
@@ -2670,6 +2894,8 @@ class App {
     $$('#tab-home, #tab-demo, #tab-synth').forEach((t) => { if (t !== home) t.style.zoom = ''; });
     if (!home || !main || main.offsetParent === null) return;
     home.style.zoom = '';
+    // texte agrandi par l'animateur (A+) : on garde la grande taille et la page défile
+    if (parseFloat(this.settings.scale) > 1) { this.alignTopTools(); return; }
     const cs = getComputedStyle(main);
     const avail = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     const need = home.getBoundingClientRect().height;
@@ -2720,24 +2946,26 @@ class App {
   syncNarrCtl() {
     const el = $('#narr-ctl');
     if (!el) return;
-    const n = this.narrator, on = !!n.current && this.mode !== 'demo' && this.mode !== 'demo-end';
+    const n = this.narrator, demo = this.mode === 'demo' || this.mode === 'demo-end';
+    const on = !demo && (!!n.current || (this.mode === 'menu' && !!this.settings.narrSlides));
+    const playing = !!n.current && !n.paused;
     // dans le menu : commande dans la barre d'outils, à côté du bouton de narration (elle ne cache pas le texte) ;
     // dans la vue 3D du chariot (barre d'outils absente) : commande flottante en bas
     const inMenu = this.mode === 'menu';
     el.classList.toggle('hidden', !on || inMenu);
-    el.classList.toggle('paused', !!n.paused);
+    el.classList.toggle('paused', !playing);
+    const tip = n.paused ? 'Reprendre la voix' : n.current ? 'Mettre la voix en pause' : 'Lire la page';
+    const lab = n.paused ? 'Reprendre' : n.current ? 'Pause' : 'Lire';
     const inl = $('#nc-inline');
     if (inl) {
       inl.classList.toggle('hidden', !on || !inMenu);
-      inl.classList.toggle('paused', !!n.paused);
-      const t = inl.querySelector('.nci-toggle');
-      t.title = n.paused ? 'Reprendre la voix' : 'Mettre la voix en pause';
-      t.setAttribute('aria-label', n.paused ? 'Reprendre' : 'Pause');
+      inl.classList.toggle('paused', !playing);
     }
-    const b = $('#nc-toggle');
-    b.title = n.paused ? 'Reprendre la voix' : 'Mettre la voix en pause';
-    b.setAttribute('aria-label', n.paused ? 'Reprendre' : 'Pause');
-    $('#narr-ctl .nc-label').textContent = n.paused ? 'Narration en pause' : 'Narration';
+    $$('.nci-toggle, #nc-toggle').forEach((t) => { t.title = tip; t.setAttribute('aria-label', lab); });
+    $$('.nci-prev').forEach((x) => { x.disabled = !n.list.length; });
+    const more = n.hasNext || (this.mode === 'menu' && this.currentTab === 'theory' && this.theorySlides && (this.theoryIdx || 0) < this.theorySlides.length - 1);
+    $$('.nci-next').forEach((x) => { x.disabled = !more; });
+    $('#narr-ctl .nc-label').textContent = n.paused ? 'Narration en pause' : n.current ? 'Narration' : 'Narration arrêtée';
     document.body.classList.toggle('narr-explore', this.mode === 'explore');
   }
 
@@ -2756,11 +2984,18 @@ class App {
   bindUI() {
     // narration : commande flottante pause / reprise / arrêt
     this.narrator.onchange = () => this.syncNarrCtl();
-    const ncToggle = () => { if (this.narrator.paused) this.narrator.resume(); else this.narrator.pause(); };
+    const ncToggle = () => this.narrToggle();
     $('#nc-toggle').addEventListener('click', ncToggle);
-    $('#nc-stop').addEventListener('click', () => this.narrator.stop());
+    $('#nc-stop').addEventListener('click', () => this.narrOff());
     $('#nc-inline .nci-toggle').addEventListener('click', ncToggle);
-    $('#nc-inline .nci-stop').addEventListener('click', () => this.narrator.stop());
+    $('#nc-inline .nci-stop').addEventListener('click', () => this.narrOff());
+    $$('.nci-prev').forEach((b) => b.addEventListener('click', () => this.narrStep(-1)));
+    $$('.nci-next').forEach((b) => b.addEventListener('click', () => this.narrStep(1)));
+    $$('.nci-vol-in').forEach((r) => r.addEventListener('input', () => this.setNarrVol(+r.value / 100)));
+    this.syncNarrVol();
+    // fenêtre « Texte de la narration » : clic sur le fond ou Échap pour fermer
+    $('#narr-sheet').addEventListener('click', (e) => { if (e.target.id === 'narr-sheet') this.closeNarrSheet(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#narr-sheet').classList.contains('hidden')) { e.stopPropagation(); this.closeNarrSheet(); } }, true);
     // vitesse de la narration : chaque clic passe à la vitesse suivante (0,8× → 1,5×, puis retour)
     const nextRate = () => { const i = NARR_RATES.indexOf(this.settings.narrRate || 1); this.setNarrRate(NARR_RATES[(i + 1) % NARR_RATES.length]); };
     $$('.nci-rate').forEach((b) => b.addEventListener('click', nextRate));
@@ -2815,6 +3050,11 @@ class App {
         case 'narration': this.setNarration(!this.settings.narration); break;
         case 'engine-sound': this.setEngineVol(this.settings.engineVol > 0 ? 0 : (this.engVolBefore || 0.6)); break;
         case 'voice': this.setNarrSlides(!this.settings.narrSlides); break;
+        case 'narr-text': this.openNarrSheet(); break;
+        case 'font-up': this.stepScale(1); break;
+        case 'font-down': this.stepScale(-1); break;
+        case 'font-reset': this.stepScale(0); break;
+        case 'narr-text-close': this.closeNarrSheet(); break;
         case 'reset-progress': this.resetProgress(); break;
         case 'xp-prev': this.explorer.step(-1); break;
         case 'xp-next': this.explorer.step(1); break;
@@ -2833,6 +3073,7 @@ class App {
     $('#brief-vr').addEventListener('click', () => { this.vr.start(); this.startExercise(); });
     $('#brief-back').addEventListener('click', () => { this.mode = 'menu'; this.showScreen('#menu'); });
     $('#opt-inspection').addEventListener('change', (e) => { this.settings.inspection = e.target.checked; this.saveSettings(); });
+    $('#opt-floor-guide').addEventListener('change', (e) => { this.settings.floorGuide = e.target.checked; this.saveSettings(); });
     $('#opt-autolook').addEventListener('change', (e) => { this.settings.autoLook = e.target.checked; this.saveSettings(); });
     $('#opt-invert-y').addEventListener('change', (e) => { this.settings.invertY = e.target.checked; this.saveSettings(); });
     $('#opt-still').addEventListener('change', (e) => { this.settings.stillIllus = e.target.checked; document.body.classList.toggle('still-illus', e.target.checked); this.saveSettings(); });
@@ -2859,6 +3100,7 @@ class App {
     this.syncEngineUI();
     this.syncMapMode();
     $('#opt-inspection').checked = this.settings.inspection;
+    $('#opt-floor-guide').checked = this.settings.floorGuide !== false;
     $('#opt-invert-y').checked = !!this.settings.invertY;
     $('#opt-autolook').checked = this.settings.autoLook !== false;
     $('#opt-still').checked = !!this.settings.stillIllus;
@@ -2885,6 +3127,33 @@ class App {
     document.body.classList.toggle('compact', window.innerWidth < 1300 || coarse);
     document.documentElement.style.setProperty('--ui-scale', k);
     document.body.classList.toggle('big-ui', k > 1.01);
+    this.uiScale = k;
+    const pct = $('#menu .tt-pct');
+    if (pct) {
+      pct.innerHTML = `${Math.round(k * 100)}&nbsp;%`;
+      pct.classList.toggle('manual', parseFloat(this.settings.scale) > 0);
+      const i = UI_STEPS.findIndex((s) => s >= k - 0.001);
+      $('#menu .tt-a-down').disabled = k <= UI_STEPS[0] + 0.001;
+      $('#menu .tt-a-up').disabled = i === UI_STEPS.length - 1 && k >= UI_STEPS[i] - 0.001;
+    }
+  }
+
+  // Boutons A− / A+ de la barre du haut : taille du texte de toute l'interface, par paliers.
+  // dir = 0 : retour à la taille automatique (selon l'écran)
+  stepScale(dir) {
+    const k = this.uiScale || 1;
+    let v = 'auto';
+    if (dir > 0) v = String(UI_STEPS.find((s) => s > k + 0.001) ?? UI_STEPS[UI_STEPS.length - 1]);
+    else if (dir < 0) v = String([...UI_STEPS].reverse().find((s) => s < k - 0.001) ?? UI_STEPS[0]);
+    this.settings.scale = v;
+    this.saveSettings();
+    const sel = $('#opt-scale');
+    if (sel) {
+      if (![...sel.options].some((o) => o.value === v)) sel.add(new Option(`${Math.round(parseFloat(v) * 100)} %`, v));
+      sel.value = v;
+    }
+    this.applyLook();
+    this.fitHome();
   }
 
   // libellé du bouton selon l'état du plein écran

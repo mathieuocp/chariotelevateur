@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.81.1">
+<link rel="stylesheet" href="app/style.css?v=1.81.2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -104,6 +104,10 @@
     <div class="dd-wheel" title="Position du volant : la boule jaune (pommeau) est en haut quand les roues sont droites. Le volant fait 2 ¼ tours du centre à la butée.">
       <svg viewBox="-20 -20 40 40" aria-hidden="true"><g id="dd-wheel-g"><circle class="w-rim" r="15.5"/><path class="w-spoke" d="M-15 0H-4M4 0H15M0 4V15"/><circle class="w-hub" r="4"/><circle class="w-knob" cy="-15.5" r="3.6"/></g></svg>
       <div class="dd-g"><small>Volant</small><b id="dd-steer">Centré</b><div class="dd-sbar"><i id="dd-sbar"></i><em></em></div></div>
+      <div class="dd-rear" title="Roues arrière directrices, vues de dessus (l'avant du chariot est en haut). Pour tourner à gauche en marche avant, les roues arrière pointent vers la droite : l'arrière du chariot balaie vers l'extérieur du virage.">
+        <svg id="dd-rear" viewBox="-15 -22 30 44" aria-hidden="true"><path class="r-fork" d="M-4.5 -15V-21M4.5 -15V-21"/><rect class="r-body" x="-6.5" y="-16" width="13" height="32" rx="3"/><rect class="r-fw" x="-11.5" y="-13" width="4.5" height="9" rx="1.2"/><rect class="r-fw" x="7" y="-13" width="4.5" height="9" rx="1.2"/><rect class="rw" data-x="-9.5" x="-2.4" y="-4.5" width="4.8" height="9" rx="1.2" transform="translate(-9.5 11)"/><rect class="rw" data-x="9.5" x="-2.4" y="-4.5" width="4.8" height="9" rx="1.2" transform="translate(9.5 11)"/></svg>
+        <small id="dd-rw">Roues droites</small>
+      </div>
     </div>
     <div class="dd-sep"></div>
     <div class="dd-fork" title="Hauteur des fourches (0 à 4,5 m)"><div class="dd-fbar"><i id="dd-fbar"></i><em style="bottom:66.6%"></em></div><div class="dd-g"><small>Fourches</small><b id="dd-fork">0.00 m</b></div></div>
@@ -120,6 +124,7 @@
     <div class="ptitle steps-title"><span id="ex-title"></span><span id="step-count"></span></div>
     <div id="step-text"></div>
     <div id="step-hint"></div>
+    <div id="guide-hint" class="guide-hint" hidden aria-live="polite"></div>
     <div class="progress"><div id="step-bar"></div></div>
   </div>
 
@@ -137,7 +142,8 @@
   <div id="hud-bl" class="panel">
     <div class="ptitle">Équilibre · transfert de masse</div>
     <div class="gm" title="Vue de dessus. Le point montre le centre de gravité du chariot et de sa charge, déplacé par l'inertie. Le freinage, l'accélération, un virage et une charge haute déplacent ce point. Si le point sort du triangle de stabilité, le chariot bascule.">
-      <canvas id="g-meter" width="440" height="340"></canvas>
+      <canvas id="g-meter" width="440" height="360"></canvas>
+      <p class="gm-legend"><span class="gl-dot g"></span><span class="gl-dot y"></span><span class="gl-dot r"></span> Couleur du pneu : poids sur la roue (vert = normal, rouge = très élevé). <span class="gl-dot off"></span> Pneu gris : la roue est presque soulevée.</p>
       <div class="gm-bars">
         <div class="gm-bar"><small>Côté</small><div class="gm-track"><i id="gm-lat"></i></div><b id="gm-lat-t">0 %</b></div>
         <div class="gm-bar"><small>Avant</small><div class="gm-track"><i id="gm-fwd"></i></div><b id="gm-fwd-t">0 %</b></div>
@@ -189,7 +195,7 @@
     <div class="dc-row"><span id="dtl-kind" class="dtl-kind"></span><span id="demo-text"></span></div>
     <div id="demo-tl" class="dtl"></div>
     <div class="demo-btns">
-      <span class="dc-audio" role="group" aria-label="Son"><button data-act="narration" id="narr-btn" class="dc-ico" title="Narration : activer ou couper la voix" aria-label="Narration"><svg class="talk-ico" viewBox="0 0 44 40" aria-hidden="true"><path d="M7.5 21a10.5 10.5 0 0 1 21 0z" fill="#f5b800"/><rect x="5" y="19.6" width="26" height="3" rx="1.5" fill="#d99f00"/><rect x="16.5" y="10.5" width="3" height="5.5" rx="1.2" fill="#d99f00"/><circle cx="18" cy="27" r="9" fill="#e0b98f"/><circle cx="14.6" cy="24.6" r="1.2" fill="#2b2f35"/><circle cx="21.4" cy="24.6" r="1.2" fill="#2b2f35"/><ellipse class="talk-mouth" cx="18" cy="30.6" rx="2.8" ry="2" fill="#7a2a1a"/><path class="talk-w1" d="M31 23.5q2.6 3.5 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="talk-w2" d="M35 20q4.6 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><span class="dc-eng" role="group" aria-label="Son du moteur"><button data-act="engine-sound" id="eng-btn" class="dc-ico" title="Son du moteur : activer ou couper" aria-label="Son du moteur"><svg class="eng-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10h2V8h3V6h5v2h2l2 2h2v6h-2l-2 2H9l-2-2H4z"/><path d="M1 11v4M11 6V4M9 4h4"/></svg></button><input type="range" id="eng-vol" min="0" max="100" step="5" aria-label="Volume du moteur" title="Volume du moteur"></span></span>
+      <span class="dc-audio" role="group" aria-label="Son"><button data-act="narration" id="narr-btn" class="dc-ico" title="Narration : activer ou couper la voix" aria-label="Narration"><svg class="talk-ico" viewBox="3.25 5.25 36 36" aria-hidden="true"><path d="M7.5 21a10.5 10.5 0 0 1 21 0z" fill="#f5b800"/><rect x="5" y="19.6" width="26" height="3" rx="1.5" fill="#d99f00"/><rect x="16.5" y="10.5" width="3" height="5.5" rx="1.2" fill="#d99f00"/><circle cx="18" cy="27" r="9" fill="#e0b98f"/><circle cx="14.6" cy="24.6" r="1.2" fill="#2b2f35"/><circle cx="21.4" cy="24.6" r="1.2" fill="#2b2f35"/><ellipse class="talk-mouth" cx="18" cy="30.6" rx="2.8" ry="2" fill="#7a2a1a"/><path class="talk-w1" d="M31 23.5q2.6 3.5 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="talk-w2" d="M35 20q4.6 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><span class="dc-eng" role="group" aria-label="Son du moteur"><button data-act="engine-sound" id="eng-btn" class="dc-ico" title="Son du moteur : activer ou couper" aria-label="Son du moteur"><svg class="eng-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10h2V8h3V6h5v2h2l2 2h2v6h-2l-2 2H9l-2-2H4z"/><path d="M1 11v4M11 6V4M9 4h4"/></svg></button><input type="range" id="eng-vol" min="0" max="100" step="5" aria-label="Volume du moteur" title="Volume du moteur"></span></span>
       <button data-act="demo-quit" class="dc-ico dc-quit" title="Quitter la démonstration" aria-label="Quitter la démonstration">✕</button>
     </div>
   </div>
@@ -224,7 +230,7 @@
 <div id="menu" class="screen">
   <div class="menu-shell">
     <!-- coin supérieur droit : version et plein écran -->
-    <div class="top-tools" role="toolbar" aria-label="Outils de présentation"><button type="button" id="mode-badge" class="mode-badge" data-act="mode-toggle" title="Mode d'utilisation : cliquez pour changer">En classe</button><span class="tt-sep" aria-hidden="true"></span><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico" viewBox="0 0 44 40" aria-hidden="true"><path d="M7.5 21a10.5 10.5 0 0 1 21 0z" fill="#f5b800"/><rect x="5" y="19.6" width="26" height="3" rx="1.5" fill="#d99f00"/><rect x="16.5" y="10.5" width="3" height="5.5" rx="1.2" fill="#d99f00"/><circle cx="18" cy="27" r="9" fill="#e0b98f"/><circle cx="14.6" cy="24.6" r="1.2" fill="#2b2f35"/><circle cx="21.4" cy="24.6" r="1.2" fill="#2b2f35"/><ellipse class="talk-mouth" cx="18" cy="30.6" rx="2.8" ry="2" fill="#7a2a1a"/><path class="talk-w1" d="M31 23.5q2.6 3.5 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="talk-w2" d="M35 20q4.6 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Narration en cours"><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration : cliquez pour changer la vitesse" aria-label="Vitesse de la narration">1×</button><button type="button" class="nci-stop" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <div class="top-tools" role="toolbar" aria-label="Outils de présentation"><button type="button" id="mode-badge" class="mode-badge" data-act="mode-toggle" title="Mode d'utilisation : cliquez pour changer">En classe</button><span class="tt-sep" aria-hidden="true"></span><span class="tt-font" role="group" aria-label="Taille du texte"><button type="button" class="tt-a tt-a-down" data-act="font-down" title="Texte plus petit" aria-label="Texte plus petit"><span aria-hidden="true">A</span><i aria-hidden="true">−</i></button><button type="button" class="tt-pct" data-act="font-reset" title="Taille du texte : cliquez pour revenir à la taille automatique" aria-label="Taille du texte">100&nbsp;%</button><button type="button" class="tt-a tt-a-up" data-act="font-up" title="Texte plus gros" aria-label="Texte plus gros"><span aria-hidden="true">A</span><i aria-hidden="true">+</i></button></span><span class="tt-sep" aria-hidden="true"></span><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico" viewBox="3.25 5.25 36 36" aria-hidden="true"><path d="M7.5 21a10.5 10.5 0 0 1 21 0z" fill="#f5b800"/><rect x="5" y="19.6" width="26" height="3" rx="1.5" fill="#d99f00"/><rect x="16.5" y="10.5" width="3" height="5.5" rx="1.2" fill="#d99f00"/><circle cx="18" cy="27" r="9" fill="#e0b98f"/><circle cx="14.6" cy="24.6" r="1.2" fill="#2b2f35"/><circle cx="21.4" cy="24.6" r="1.2" fill="#2b2f35"/><ellipse class="talk-mouth" cx="18" cy="30.6" rx="2.8" ry="2" fill="#7a2a1a"/><path class="talk-w1" d="M31 23.5q2.6 3.5 0 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="talk-w2" d="M35 20q4.6 7 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button type="button" class="narr-text-btn" data-act="narr-text" title="Texte de la narration : lire à votre rythme" aria-label="Texte de la narration"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 12.5h7M8.5 16h7M8.5 9h3"/></svg></button><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Commandes de la narration"><button type="button" class="nci-prev" title="Partie précédente" aria-label="Partie précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM19 5v14L9 12z" fill="currentColor"/></svg></button><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button><button type="button" class="nci-next" title="Partie suivante" aria-label="Partie suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM5 5v14l10-7z" fill="currentColor"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration : cliquez pour changer la vitesse" aria-label="Vitesse de la narration">1×</button><label class="nci-vol" title="Volume de la narration"><svg class="nci-vol-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="range" class="nci-vol-in" min="0" max="100" step="5" value="100" aria-label="Volume de la narration"></label><button type="button" class="nci-stop" title="Couper la narration : elle reste coupée jusqu'à ce que vous la réactiviez" aria-label="Couper la narration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button></span><span class="tt-sep" aria-hidden="true"></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     <main class="menu-main">
     <div class="pad-hint">🎮 Manette détectée : pavé directionnel ou manche = se déplacer · bouton <b>A</b> = valider · bouton <b>B</b> = retour · boutons supérieurs gauche et droit = changer de section</div>
     <section id="tab-home" class="tab active">
@@ -347,6 +353,7 @@
           </table></details>
           <h3>Réglages</h3>
           <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque exercice</label>
+          <label class="chk"><input type="checkbox" id="opt-floor-guide" checked> Guidage au sol : trajectoire vers la prochaine destination et alignement devant les palettes</label>
           <label class="chk"><input type="checkbox" id="opt-autolook" checked> Regard automatique en conduite (coups d'œil en cabine, vue des fourches à l'arrêt)</label>
           <label class="chk"><input type="checkbox" id="opt-invert-y"> Inverser le haut et le bas pour regarder autour avec la souris</label>
           <label class="chk"><input type="checkbox" id="opt-still"> Figer les animations des illustrations de Sécurité et d'inspection</label>
@@ -354,7 +361,7 @@
           <label class="chk"><input type="checkbox" id="opt-sound" checked> Son</label>
           <label class="chk"><input type="checkbox" id="opt-touch"> Forcer les commandes tactiles</label>
           <label class="chk">Taille de l'interface
-            <select id="opt-scale"><option value="auto">Automatique (selon l'écran)</option><option value="1">Normale (poste de travail)</option><option value="1.25">Grande (téléviseur interactif)</option><option value="1.5">Très grande (téléviseur vu de loin)</option></select>
+            <select id="opt-scale"><option value="auto">Automatique (selon l'écran)</option><option value="1">Normale (poste de travail)</option><option value="1.25">Grande (téléviseur interactif)</option><option value="1.5">Très grande (téléviseur vu de loin)</option><option value="1.75">Immense (fond d'une grande classe)</option></select>
           </label>
           <label class="chk">Qualité graphique
             <select id="opt-quality"><option value="high">Élevée (ombres)</option><option value="low">Basse (postes moins puissants)</option></select>
@@ -498,9 +505,24 @@
 <div id="narr-ctl" class="hidden" role="group" aria-label="Narration en cours">
   <span class="nc-wave" aria-hidden="true"><i></i><i></i><i></i></span>
   <span class="nc-label">Narration</span>
+  <button id="nc-prev" class="nci-prev" type="button" title="Partie précédente" aria-label="Partie précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM19 5v14L9 12z" fill="currentColor"/></svg></button>
   <button id="nc-toggle" type="button" title="Mettre la voix en pause" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button>
+  <button id="nc-next" class="nci-next" type="button" title="Partie suivante" aria-label="Partie suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM5 5v14l10-7z" fill="currentColor"/></svg></button>
   <button id="nc-rate" class="nci-rate" type="button" title="Vitesse de la narration : cliquez pour changer la vitesse" aria-label="Vitesse de la narration">1×</button>
-  <button id="nc-stop" type="button" title="Arrêter la voix" aria-label="Arrêter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button>
+  <button id="nc-text" class="narr-text-btn" type="button" data-act="narr-text" title="Texte de la narration : lire à votre rythme" aria-label="Texte de la narration"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 12.5h7M8.5 16h7M8.5 9h3"/></svg></button>
+  <button id="nc-stop" type="button" title="Couper la narration" aria-label="Couper la narration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button>
+</div>
+
+<!-- texte de la narration : tout ce que dit la voix pour la page affichée, à lire à son rythme -->
+<div id="narr-sheet" class="narr-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="ns-title">
+  <div class="ns-box">
+    <header class="ns-head">
+      <div><h2 id="ns-title">Texte de la narration</h2><p class="ns-sub" id="ns-sub"></p></div>
+      <button type="button" class="ns-close primary" data-act="narr-text-close">Fermer</button>
+    </header>
+    <p class="ns-note">Cette page affiche tout le texte du narrateur pour la page à l'écran. Lisez ce texte à votre rythme si vous préférez la lecture à la narration.</p>
+    <div class="ns-body" id="ns-body"></div>
+  </div>
 </div>
 
 <!-- téléphone en portrait pendant la conduite : inviter à tourner l'appareil -->
@@ -511,6 +533,6 @@
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.81.1"></script>
+<script src="app/simulateur.js?v=1.81.2"></script>
 </body>
 </html>

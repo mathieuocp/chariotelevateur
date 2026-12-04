@@ -180,7 +180,9 @@ export class Explorer {
     sc.background = new THREE.Color(XP_BG);
     sc.fog = null;
     // Chariot seul, comme une illustration de manuel : ni décor, ni plateau ; seulement une ombre légère au sol
-    this.hiddenWorld = [app.world.root, app.world.exGroup].filter((g) => g && g.visible);
+    // Déjà ouvert (quiz des pièces lancé depuis la vue 3D, retour de section) : garder la liste d'origine,
+    // sinon le décor déjà caché ne serait jamais réaffiché à la sortie (entrepôt vide en conduite).
+    if (!this.hiddenWorld) this.hiddenWorld = [app.world.root, app.world.exGroup].filter((g) => g && g.visible);
     for (const g of this.hiddenWorld) g.visible = false;
     if (!this.stage) {
       const shadow = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.14 }));
@@ -521,6 +523,12 @@ export class Explorer {
     if (this.app.store) this.app.store.set('partsSeen', []);
     document.querySelectorAll('.xp-item.seen').forEach((b) => b.classList.remove('seen'));
     this.syncProgress();
+  }
+
+  // Texte de la narration de la pièce choisie (fenêtre « Texte de la narration »)
+  narrText() {
+    const p = PARTS[this.idx];
+    return p ? { h: p.name || p.t || 'Pièce', p: [partVoice(p)] } : null;
   }
 
   // Narration de la pièce choisie (nom, rôle, règle de sécurité), si la narration est active
