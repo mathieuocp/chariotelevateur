@@ -1,0 +1,99 @@
+---
+name: formation-ecran
+description: Démarrer et mener un projet de formation interactive ou de documentation pédagogique affichée à l'écran (TVI, téléviseur de classe, iPad, iPhone) pour la formation professionnelle au Québec. À utiliser au début de tout nouveau projet de ce type (cours, simulateur, fiches, diaporama, livre en ligne) et chaque fois qu'on rédige ou met en page un texte destiné à l'apprenant. Donne les règles de rédaction, de mise en page, la méthode de travail et les vérifications apprises sur le simulateur de chariot élévateur du Pavillon-de-l'Avenir.
+---
+
+# Formation à l'écran — règles de création
+
+Leçons tirées du simulateur de chariot élévateur (CFP Pavillon-de-l'Avenir, 75 versions en 4 jours).
+Appliquer ces règles **dès le premier jet** : elles évitent la plupart des allers-retours.
+
+## 1. Avant d'écrire une ligne : fixer le cadre (poser ces questions une seule fois)
+
+1. **Public et contexte** : qui lit (élèves de FP, adultes, langue seconde ?), où (TVI en classe à 3–4 m,
+   iPad, téléphone), en groupe ou seul.
+2. **Compétence visée** : le numéro et l'énoncé de la compétence du programme (MEQ), les critères de
+   performance. Si aucun code officiel n'existe, le dire, ne pas en inventer.
+3. **Sources de référence** : lois et normes (ex. RSST, CSA, CNESST, code du bâtiment, code de
+   l'électricité), documents de l'établissement. Les citer entre parenthèses ; marquer « à confirmer »
+   ce qui n'a pas pu être vérifié dans le texte officiel.
+4. **Identité visuelle** : logos, couleurs de l'établissement, style choisi (voir § 3).
+5. **Publication** : où le site est publié, qui fusionne, qui valide le contenu.
+
+Écrire les réponses dans le `CLAUDE.md` du projet, section « Règles de création », avant de commencer.
+
+## 2. Rédaction : style informatif, pédagogique, explicite
+
+Appliquer aussi `/ste100-writer` (ASD-STE100 transposé au français du Québec) quand il est disponible.
+
+- **Une idée par phrase.** Phrases courtes (≤ 20 mots pour une consigne, ≤ 25 pour une explication).
+- **Le pourquoi, puis l'action.** « Le chariot peut basculer vers l'avant. Avant d'entrer, vérifiez… »
+- **S'adresser à l'apprenant** : « vous », impératif pour les consignes (« Inclinez le mât… »).
+- **Un exemple concret par règle** : chiffre, situation de travail, cas réel (« une charge de 800 kg
+  levée à 2 m »). L'exemple vient tout de suite après la règle.
+- **Termes techniques définis à la première occurrence**, puis toujours le même mot (pas de synonymes :
+  si c'est « remorque », ne pas écrire « semi-remorque » ailleurs).
+- **Mots clés en gras**, une à trois par paragraphe, pas plus.
+- **Références légales entre parenthèses** à la fin de la phrase (RSST, art. 256.3). La narration ne les lit pas.
+- **Français du Québec et loi 101** : noms de touches et de commandes en français ; vérifier les
+  expressions (ex. pas « balaie large » : « se déporte vers l'extérieur »).
+- **Ton** : professionnel, neutre, sans publicité, sans « étape par étape », sans infantiliser.
+- **Légendes** : elles expliquent ce que l'image montre et pourquoi c'est important, pas seulement son titre.
+
+## 3. Principes d'apprentissage (reconnus en formation professionnelle au Québec)
+
+- **Approche par compétences** : chaque section part de l'objectif observable (« Objectif : nommer les
+  pièces essentielles… ») et finit par une vérification.
+- **Enseignement explicite** : modelage (je montre) → pratique guidée (on fait ensemble) → pratique
+  autonome (tu fais). Ex. fiche de sécurité → démonstration filmée → conduite notée.
+- **Activer les connaissances antérieures et faire prédire** : arrêter la démonstration avant l'accident,
+  « Que va-t-il se passer ? ».
+- **Rétroaction immédiate et évaluation formative** : quiz court à la fin de chaque étape, explication
+  de la bonne réponse, aucune donnée nominative enregistrée.
+- **Charge cognitive** : un concept par écran ; texte et image côte à côte (double codage) ; pas plus de
+  5 à 7 alinéas par fiche.
+- **Conception universelle de l'apprentissage (CUA)** : texte + image + narration ; contraste suffisant ;
+  plusieurs moyens d'interagir (souris, tactile, clavier, manette).
+- **Transfert** : finir par la pratique la plus proche du réel et rappeler le rôle du formateur.
+
+## 4. Mise en page pour l'écran (TVI, iPad, téléphone)
+
+Style par défaut : **manuel technique / code** (norme CSA, code du bâtiment, code de l'électricité).
+
+- Papier `#f6f5f1`, encre `#161718`, **un seul** accent (rouge `#a3201a`) pour les numéros et les repères.
+- Titres condensés en capitales (Barlow Condensed), texte courant en Barlow ; coins carrés ; pas d'ombre.
+- Numéros d'article (1.1, 2.3) en gros et en rouge ; filet épais sous le titre, filet mince ensuite.
+- Alinéas a), b), c) séparés par un filet mince ; interligne 1,5 ; texte courant un peu plus pâle que
+  les mots en gras.
+- Figures encadrées d'un filet, avec « Figure 2.1 a) » et une légende explicative.
+- **Taille de lecture sur TVI à 3–4 m** (écran 1920×1080) : titre ≥ 48 px, texte ≥ 24 px, légende ≥ 20 px.
+- **Téléphone** : menu déroulant des sections, zone sûre de l'iPhone, portrait **et** paysage vérifiés.
+- Éviter les bandes jaunes et noires, les grands aplats de couleur, les icônes ludiques : ça fait enfantin.
+
+## 5. Méthode de travail (remarques dictées → version publiée)
+
+1. Le formateur essaie et **dicte** ses remarques (fautes de transcription possibles : interpréter le sens).
+2. Modifier, puis **tests automatiques** : panneaux qui se chevauchent sur bureau, téléviseur, iPad, iPhone
+   portrait et paysage ; captures d'écran à regarder.
+3. **Publier à chaque série de modifications** (numéro de version qui force le rechargement du cache,
+   pull request, fusion, vérification du déploiement).
+4. Garder un historique des versions dans le README (ce que l'apprenant voit de nouveau).
+
+## 6. Vérifications du modèle 3D (erreurs typiques de l'IA)
+
+L'assistant place les pièces par coordonnées et **ne voit pas le résultat**. Après toute modification
+d'un modèle 3D, faire une capture rapprochée de la zone et vérifier :
+
+- **Pièces qui se traversent** : siège dans le capot, mât dans le toit, vérin dans un montant.
+  Vérifier aussi aux positions extrêmes (mât incliné au maximum, fourches en haut).
+- **Pièces qui flottent** : chaque pièce a un point d'attache visible (chape, soudure, boulon).
+- **Orientation** : volant perpendiculaire à sa colonne, pédales et leviers qui pivotent dans le bon sens.
+- **Correction qui en crée une autre** : revérifier les pièces voisines après chaque déplacement.
+- **Rendu** : éviter l'aspect trop lustré (rugosité ≥ 0,5, métal discret) ; couleurs réalistes.
+
+## 7. Démarrer un nouveau projet plus vite
+
+- Copier ce dossier de compétence, `ste100-writer` et `publier` dans `.claude/skills/` du nouveau dépôt.
+- Créer le `CLAUDE.md` avec : structure, commandes de build et de test, règles de création (§ 1), ton (§ 2).
+- Reprendre le thème « manuel technique » (variables CSS du § 4) et les tests de chevauchement multi-écrans.
+- Prévoir dès le départ : narration (texte → voix), version téléphone, mode enseignant, quiz par étape.

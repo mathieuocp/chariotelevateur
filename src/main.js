@@ -585,7 +585,7 @@ class App {
     r.setScissorTest(false);
     r.setViewport(0, 0, innerWidth, H);
     const cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha();
-    r.setClearColor(0x2a2f36, 1);
+    r.setClearColor(0xe6e3dc, 1);   // marges du catalogue : papier, comme une page de manuel
     r.clear();
     r.setClearColor(cc, ca);
     const x = Math.round(b.left), y = Math.round(H - b.bottom), w = Math.round(b.width), h = Math.round(b.height);

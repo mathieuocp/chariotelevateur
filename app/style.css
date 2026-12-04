@@ -2497,3 +2497,15 @@ body.theme-cahier #demo-list .demo-quiz-card, body.theme-cahier .card.vcard[data
   body.mobile.demo #hud #hud-bl { top: 104px; bottom: auto; left: 8px; zoom: .62; }
   body.mobile.demo #hud #hud-bl .thr-row { display: none; }
 }
+
+/* Lecture à l'écran (fiches de Sécurité) : alinéas a), b), c) séparés par un filet mince, interligne plus grand,
+   texte courant un peu plus pâle que les mots clés en gras, comme dans un code ou une norme */
+body.theme-cahier .sec-text ul { list-style: none; padding-left: 0; gap: 0; counter-reset: al; line-height: 1.55; margin-top: 4px; }
+body.theme-cahier .sec-text ul > li { counter-increment: al; position: relative; padding: 9px 0 9px 2em; border-top: 1px solid var(--surface-3); color: var(--text-2); }
+body.theme-cahier .sec-text ul > li:first-child { border-top: 0; }
+body.theme-cahier .sec-text ul > li::before { content: counter(al, lower-alpha) ")"; position: absolute; left: 2px; top: 9px; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; color: var(--manual-red); }
+body.theme-cahier .sec-text ul > li b, body.theme-cahier .sec-text ul > li strong { color: var(--text); }
+body.theme-cahier .sec-text .th-danger { margin-bottom: 8px; padding: 10px 12px; line-height: 1.5; }
+@media (max-width: 1400px) { body.theme-cahier .sec-text ul > li { padding: 6px 0 6px 1.8em; } body.theme-cahier .sec-text ul > li::before { top: 6px; } }
+/* le chariot sur la page : cadre d'encre autour de la vue 3D, aide en encre */
+body.theme-cahier.xp-catalog #xp-view { border: 1px solid var(--ink); }

@@ -42,6 +42,9 @@ numéro sert aussi à forcer les navigateurs à recharger le CSS et le JavaScrip
 
 ## Ton et rédaction (français du Québec)
 
+Règles générales de création (rédaction pédagogique, principes d'apprentissage, mise en page « manuel technique »,
+vérifications du modèle 3D) : `/formation-ecran` (`.claude/skills/formation-ecran/SKILL.md`).
+
 Pour tout texte destiné à l'apprenant, appliquer la commande `/ste100-writer` (`.claude/skills/ste100-writer/`,
 ASD-STE100 transposé au français : `references/francais-quebec.md`).
 
