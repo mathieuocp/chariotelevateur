@@ -165,6 +165,44 @@ function counterweightMesh(mat) {
   return m;
 }
 
+// Chaîne de levage à mailles (vue de face) : plaques alternées et axes, fond transparent.
+// Une tuile = 2 pas de chaîne ; la répétition verticale suit la longueur du brin (voir syncMesh).
+const CHAIN_PITCH = 0.032;   // pas d'un maillon (m)
+let chainTex = null;
+function chainTexture() {
+  if (chainTex) return chainTex;
+  const c = document.createElement('canvas'); c.width = 32; c.height = 64;
+  const g = c.getContext('2d');
+  for (let k = 0; k < 2; k++) {
+    const y0 = k * 32;
+    g.fillStyle = k ? '#3a3d42' : '#55595f';               // plaques extérieures / intérieures
+    g.beginPath(); g.roundRect(k ? 4 : 2, y0 + 2, k ? 24 : 28, 28, 9); g.fill();
+    g.fillStyle = '#9aa0a8';                                // axes
+    for (const yy of [y0 + 9, y0 + 23]) { g.beginPath(); g.arc(16, yy, 3.4, 0, Math.PI * 2); g.fill(); }
+  }
+  chainTex = new THREE.CanvasTexture(c);
+  chainTex.wrapS = chainTex.wrapT = THREE.RepeatWrapping;
+  chainTex.colorSpace = THREE.SRGBColorSpace;
+  return chainTex;
+}
+// Tôle perforée antidérapante (marchepied) : trous ronds réguliers sur acier galvanisé
+let perfTex = null;
+function perforatedTexture() {
+  if (perfTex) return perfTex;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#a7adb3'; g.fillRect(0, 0, 64, 64);
+  for (const [x, y] of [[16, 16], [48, 16], [32, 48], [0, 48], [64, 48]]) {
+    g.fillStyle = '#c9ced3'; g.beginPath(); g.arc(x, y - 1, 9, 0, Math.PI * 2); g.fill();   // collet embouti
+    g.fillStyle = '#1a1a1a'; g.beginPath(); g.arc(x, y, 6, 0, Math.PI * 2); g.fill();       // trou
+  }
+  perfTex = new THREE.CanvasTexture(c);
+  perfTex.wrapS = perfTex.wrapT = THREE.RepeatWrapping;
+  perfTex.repeat.set(3, 9);
+  perfTex.colorSpace = THREE.SRGBColorSpace;
+  return perfTex;
+}
+
 function bx(w, h, d, mat, x, y, z) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   mesh.position.set(x, y, z);
@@ -371,28 +409,39 @@ export class Forklift {
     this.seatBelt.add(this.beltOn, this.beltOff);
     body.add(T('ceinture', this.seatBelt));
     // Plancher du poste et pédales
-    // plancher en tôle larmée (losanges antidérapants)
-    const tread = treadPlateMaterial();
-    body.add(bx(0.7, 0.03, 0.45, tread, 0, 1.12, -0.42));
+    // plancher : tapis de caoutchouc noir strié (antidérapant)
+    const matBlack = m(0x161616, { roughness: 0.95 });
+    body.add(bx(0.7, 0.03, 0.45, matBlack, 0, 1.12, -0.42));
+    for (let k = 0; k < 6; k++) body.add(bx(0.66, 0.006, 0.012, m(0x262626), 0, 1.137, -0.6 + k * 0.06));
     this.pedals = {};
-    for (const [id, x, w] of [['pedale-approche', 0.17, 0.09], ['pedale-frein', 0.04, 0.11], ['pedale-acc', -0.13, 0.08]]) { // +x = gauche du cariste
+    const padMat = m(0x1c1c1c, { roughness: 0.9 });          // patins en caoutchouc
+    const armMat = m(0x2b2b2b, { roughness: 0.6, metalness: 0.4 });
+    // Frein et approche lente : patins carrés au bout d'un bras qui sort du bas du tableau de bord
+    // (pivot à l'avant, sous le tableau) ; appuyer pousse le patin vers l'avant et vers le bas.
+    for (const [id, x] of [['pedale-approche', 0.16], ['pedale-frein', 0.03]]) { // +x = gauche du cariste
       const piv = new THREE.Group();
-      // Pédale « à plancher » : charnière au talon (côté cariste, au ras du plancher),
-      // plaque inclinée vers l'avant et vers le haut ; appuyer fait basculer le haut vers l'avant.
-      piv.position.set(x, 1.14, -0.42);
-      const pad = bx(w + 0.015, 0.022, 0.2, m(0xc3c8ce, { metalness: 0.6, roughness: 0.35, emissive: 0x202020 }), 0, 0.06, 0.08);
-      pad.rotation.x = -0.65;
-      // stries antidérapantes en caoutchouc
-      for (let k = -2; k <= 2; k++) {
-        const rib = bx(w, 0.006, 0.012, m(0x1a1a1a), 0, 0.014, k * 0.035);
-        pad.add(rib);
-      }
-      const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, w + 0.02, 8), m(0x333333));
-      hinge.rotation.z = Math.PI / 2;
-      piv.add(hinge);
-      piv.add(pad);
+      piv.position.set(x, 1.15, -0.27);
+      const arm = bx(0.025, 0.02, 0.15, armMat, 0, 0.06, -0.06);
+      arm.rotation.x = 0.75;
+      const pad = bx(0.1, 0.1, 0.025, padMat, 0, 0.13, -0.11);
+      pad.rotation.x = -0.35;
+      for (let k = -1; k <= 1; k++) pad.add(bx(0.09, 0.008, 0.008, m(0x0c0c0c), 0, k * 0.03, -0.014));   // stries
+      piv.add(arm, pad);
       body.add(T(id, piv));
       this.pedals[id] = piv;
+    }
+    // Accélérateur : large plaque inclinée à droite, charnière au talon (au ras du plancher)
+    {
+      const piv = new THREE.Group();
+      piv.position.set(-0.15, 1.14, -0.44);
+      const pad = bx(0.11, 0.022, 0.24, padMat, 0, 0.07, 0.09);
+      pad.rotation.x = -0.6;
+      for (let k = -3; k <= 3; k++) pad.add(bx(0.1, 0.006, 0.01, m(0x0c0c0c), 0, 0.014, k * 0.03));
+      const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.12, 8), armMat);
+      hinge.rotation.z = Math.PI / 2;
+      piv.add(hinge, pad);
+      body.add(T('pedale-acc', piv));
+      this.pedals['pedale-acc'] = piv;
     }
     // Tableau de bord + volant
     body.add(T('tableau', rbx(0.85, 0.28, 0.25, 0.018, dark, 0, 1.23, -0.12)));   // coins à peine arrondis : la plaque de capacité y reste à plat
@@ -525,12 +574,17 @@ export class Forklift {
       body.add(T('protege', g));
     }
     // Marchepied et poignée (côté gauche)
-    body.add(T('marchepied', bx(0.12, 0.03, 0.32, treadPlateMaterial(), 0.6, 0.55, -0.55)));
-    const grab = bx(0.03, 0.4, 0.03, m(0x222222), 0.57, 1.72, -0.06);
+    // marchepied : tôle perforée antidérapante en saillie sous la porte de la cabine, juste derrière la roue
+    // avant, avec un rebord relevé ; dessous, une console en équerre. On monte face au chariot (3 points d'appui).
+    const perfMat = new THREE.MeshStandardMaterial({ map: perforatedTexture(), metalness: 0.6, roughness: 0.5 });
+    body.add(T('marchepied', bx(0.16, 0.012, 0.36, perfMat, 0.62, 0.53, -0.56)));
+    body.add(T('marchepied', bx(0.012, 0.04, 0.36, yellow, 0.7, 0.545, -0.56)));          // rebord extérieur
+    for (const z of [-0.745, -0.375]) body.add(T('marchepied', bx(0.16, 0.06, 0.01, yellow, 0.62, 0.5, z)));   // joues
+    body.add(T('marchepied', bx(0.012, 0.1, 0.36, m(0x151515), 0.565, 0.6, -0.56)));       // creux sombre au-dessus
+    // poignée d'appui sur le montant avant gauche du protège-conducteur
+    const grab = bx(0.03, 0.44, 0.03, m(0x222222), 0.585, 1.72, -0.06);
     body.add(T('marchepied', grab));
-    for (const y of [1.56, 1.88]) body.add(T('marchepied', bx(0.07, 0.03, 0.03, m(0x222222), 0.54, y, -0.06)));
-    // supports du marchepied
-    for (const z of [-0.68, -0.42]) body.add(T('marchepied', bx(0.05, 0.05, 0.03, m(0x555555, { metalness: 0.6 }), 0.575, 0.52, z)));
+    for (const y of [1.52, 1.92]) body.add(T('marchepied', bx(0.07, 0.03, 0.03, m(0x222222), 0.55, y, -0.06)));
     // Vérins d'inclinaison (entre châssis et mât)
     // Chaque vérin : corps (fixé par une chape sur le châssis) + tige chromée (fixée par une chape sur le mât).
     // Orientation recalculée à chaque image dans syncMesh() pour suivre l'inclinaison du mât.
@@ -539,7 +593,7 @@ export class Forklift {
     this.tiltCyls = [];
     for (const sx of [-1, 1]) {
       const x = sx * 0.38;   // à l'intérieur des poteaux du protège-conducteur (x ±0,5) : aucun contact
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1, 12), steel);
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 1, 14), yellow);   // corps peint comme le châssis
       const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 10), chrome);
       const eyeA = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.1, 10), bracketMat);
       eyeA.rotation.z = Math.PI / 2;
@@ -547,8 +601,15 @@ export class Forklift {
       // chape côté châssis, posée sur le dessus de la caisse
       const lugA = bx(0.1, 0.1, 0.09, bracketMat, x, 1.15, -0.22);
       eyeA.position.set(x, 1.18, -0.22);
-      body.add(T('verins-incl', barrel), T('verins-incl', rod), T('verins-incl', lugA), T('verins-incl', eyeA));
-      this.tiltCyls.push({ barrel, rod, a: new THREE.Vector3(x, 1.18, -0.22), mastPt: new THREE.Vector3(x, 0.96, -0.12) });
+      // presse-étoupe (bague noire) au bout du corps, d'où sort la tige
+      const gland = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.03, 14), m(0x151515));
+      body.add(T('verins-incl', barrel), T('verins-incl', rod), T('verins-incl', lugA), T('verins-incl', eyeA), T('verins-incl', gland));
+      this.tiltCyls.push({ barrel, rod, gland, a: new THREE.Vector3(x, 1.18, -0.22), mastPt: new THREE.Vector3(x, 0.96, -0.12) });
+    }
+    // garde-boue : tôle plate au-dessus de chaque roue avant, devant la caisse
+    for (const sx of [-1, 1]) {
+      body.add(T('chassis', bx(0.2, 0.012, 0.34, yellow, sx * 0.52, 0.705, 0.12)));
+      body.add(T('chassis', bx(0.2, 0.06, 0.012, yellow, sx * 0.52, 0.68, 0.29)));
     }
     // Alarme de recul
     body.add(T('alarme', pbx(0.14, 0.08, 0.07, m(0x2b2b2b, { roughness: 0.7 }), 0, 1.185, -1.99, 0.008)));
@@ -700,9 +761,37 @@ export class Forklift {
     for (const x of [-0.32, 0.32]) this.innerMast.add(bx(0.05, 2.2, 0.08, grey, x, 1.15, 0.06));
     this.innerMast.add(bx(0.58, 0.06, 0.07, grey, 0, 2.24, 0.06));
     mast.add(T('mat', this.innerMast));
-    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.1, 10), steel);
-    cyl.position.set(0, 1.1, -0.04);
+    // vérin de levée central : corps fixe sur la traverse du bas, tige chromée qui pousse la tête du mât intérieur
+    const liftChrome = m(0xd7dde3, { metalness: 0.9, roughness: 0.15 });
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 1.42, 14), dark);
+    cyl.position.set(0, 0.86, -0.04);
     mast.add(T('verin-levee', cyl));
+    const cylHead = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.066, 0.05, 14), m(0x151515));
+    cylHead.position.set(0, 1.57, -0.04);
+    mast.add(T('verin-levee', cylHead));
+    this.liftRod = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 1, 12), liftChrome);
+    this.liftRod.position.set(0, 0, -0.04);
+    mast.add(T('verin-levee', this.liftRod));
+    // ancrage fixe des chaînes : traverse sur la tête du corps du vérin
+    mast.add(T('chaines', bx(0.36, 0.04, 0.04, dark, 0, 1.6, -0.02)));
+    // poulies de chaîne en tête du mât intérieur (montent avec lui)
+    this.chainSheaves = [];
+    for (const x of [-0.15, 0.15]) {
+      const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.045, 16), m(0x3a3d42, { metalness: 0.5 }));
+      sh.rotation.z = Math.PI / 2;
+      sh.position.set(x, 2.17, 0.035);
+      this.innerMast.add(T('chaines', sh));
+      this.chainSheaves.push(sh);
+    }
+    this.innerMast.add(T('chaines', bx(0.42, 0.03, 0.03, dark, 0, 2.17, 0.035)));   // axe des poulies
+    // enrouleur des flexibles hydrauliques (alimente le positionneur) : grande poulie noire sur le côté gauche du mât
+    this.hoseReel = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.06, 22), m(0x1b1d20, { roughness: 0.6 }));
+    this.hoseReel.rotation.z = Math.PI / 2;
+    this.hoseReel.position.set(0.44, 2.02, -0.01);
+    this.midMast.add(T('positionneur', this.hoseReel));
+    const reelHub = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.08, 10), m(0x888888, { metalness: 0.7 }));
+    reelHub.rotation.z = Math.PI / 2; reelHub.position.copy(this.hoseReel.position);
+    this.midMast.add(T('positionneur', reelHub));
     // chapes de fixation des vérins d'inclinaison sur le mât
     for (const sx of [-1, 1]) {
       // chape soudée à l'arrière du montant extérieur (x ±0,38), dans l'axe du vérin
@@ -713,12 +802,26 @@ export class Forklift {
       eye.position.set(sx * 0.38, 0.96, -0.12);
       mast.add(T('verins-incl', eye));
     }
-    // Chaînes (étirées dynamiquement)
-    this.chains = [];
+    // Chaînes à mailles (étirées dynamiquement) : brin avant (poulie → tablier) et brin arrière (poulie → ancrage)
+    // un matériau par brin (la texture partage la même image) : la répétition suit la longueur de chaque brin
+    const chainMat = () => { const t = chainTexture().clone(); t.needsUpdate = true; return new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, metalness: 0.6, roughness: 0.45, side: THREE.DoubleSide }); };
+    this.chains = []; this.chainsBack = [];
     for (const x of [-0.15, 0.15]) {
-      const c = bx(0.03, 1, 0.02, black, x, 0, 0.09);
+      const c = bx(0.034, 1, 0.016, chainMat(), x, 0, 0.09);
       mast.add(T('chaines', c));
       this.chains.push(c);
+      const cb = bx(0.034, 1, 0.016, chainMat(), x, 0, -0.02);
+      mast.add(T('chaines', cb));
+      this.chainsBack.push(cb);
+    }
+    // flexibles hydrauliques (2 tuyaux noirs) : montent derrière le mât jusqu'à l'enrouleur, redescendent devant vers le tablier
+    const hoseMat = m(0x0e0e0e, { roughness: 0.8 });
+    this.hoses = [];
+    for (const dx of [-0.018, 0.018]) {
+      const up = bx(0.018, 1, 0.018, hoseMat, 0.44 + dx, 0, -0.16);
+      const down = bx(0.018, 1, 0.018, hoseMat, 0.44 + dx, 0, 0.14);
+      mast.add(T('positionneur', up), T('positionneur', down));
+      this.hoses.push({ up, down });
     }
 
     // Tablier + fourches
@@ -1032,6 +1135,8 @@ export class Forklift {
       c.rod.quaternion.copy(q);
       c.rod.scale.set(1, lr, 1);
       c.rod.position.copy(b).addScaledVector(dir, -lr / 2);
+      c.gland.quaternion.copy(q);
+      c.gland.position.copy(c.a).addScaledVector(dir, lb);
     }
     const extra = Math.max(0, this.forkY - 1.6);
     this.midMast.position.y = extra * 0.5;
@@ -1040,12 +1145,26 @@ export class Forklift {
     const cp = this.carriagePose();
     this.carriage.position.set(0, cp.y, cp.z);
     this.carriage.rotation.x = -cp.tilt;
-    const topY = 2.25 + extra;
-    for (const c of this.chains) {
-      const len = Math.max(0.3, topY - (this.forkY + 0.5));
-      c.scale.y = len;
-      c.position.y = this.forkY + 0.5 - 0.22 + len / 2;
+    const topY = 2.225 + extra;                    // dessus des poulies (repère du mât)
+    const lowY = this.forkY + 0.5 - 0.22;          // attache de la chaîne sur le tablier
+    const len = Math.max(0.05, topY - lowY);
+    for (const c of this.chains) { c.scale.y = len; c.position.y = lowY + len / 2; }
+    const backLow = 1.62, lenB = Math.max(0.05, 2.17 + extra - backLow);
+    for (const c of this.chainsBack) { c.scale.y = lenB; c.position.y = backLow + lenB / 2; }
+    // mailles à pas constant : chaque brin répète la texture selon sa longueur (1 tuile = 2 pas)
+    for (const c of [...this.chains, ...this.chainsBack]) c.material.map.repeat.set(1, c.scale.y / (2 * CHAIN_PITCH));
+    for (const sh of this.chainSheaves) sh.rotation.x = -this.forkY / 0.055;
+    // tige du vérin de levée : de la tête du corps (1,57) à la tête du mât intérieur
+    const rodTop = 2.2 + extra, rodLen = Math.max(0.05, rodTop - 1.57);
+    this.liftRod.scale.y = rodLen; this.liftRod.position.y = 1.57 + rodLen / 2;
+    // flexibles : enrouleur sur le mât intermédiaire (monte de extra / 2)
+    const reelY = 2.02 + extra * 0.5;
+    const upLen = Math.max(0.05, reelY - 0.3), downLen = Math.max(0.05, reelY - (lowY + 0.15));
+    for (const h of this.hoses) {
+      h.up.scale.y = upLen; h.up.position.y = 0.3 + upLen / 2;
+      h.down.scale.y = downLen; h.down.position.y = reelY - downLen / 2;
     }
+    this.hoseReel.rotation.x = -this.forkY / 0.15;
     for (const w of this.frontWheels) w.rotation.x += 0; // roues : pas de rotation visible nécessaire
     const t = this.time;
     this.beacon.material.emissiveIntensity = this.engineOn ? (Math.sin(t * 12) > 0 ? 1.6 : 0.1) : 0;
