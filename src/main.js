@@ -1853,6 +1853,21 @@ class App {
   }
 
   // ------------------------------------------------------------- HUD
+  // Volant miniature et roues arrière vues de dessus : à chaque image (rotation fluide), seulement
+  // l'attribut transform (pas de mise en page)
+  updateSteerGauge() {
+    const g = this.ddWheel || (this.ddWheel = $('#dd-wheel-g'));
+    if (!g) return;
+    const st = this.fl.steer;
+    if (st === this.ddSteerLast) return;
+    this.ddSteerLast = st;
+    const turns = Math.max(-1, Math.min(1, st / SPEC.maxSteer)) * 2.25;
+    g.setAttribute('transform', `rotate(${(-turns * 360).toFixed(1)})`);
+    // roues arrière directrices : pour tourner à gauche en marche avant, elles pointent vers la droite
+    const a = (st * 180 / Math.PI).toFixed(1);
+    for (const w of this.ddRear || (this.ddRear = [...document.querySelectorAll('#dd-rear .rw')])) w.setAttribute('transform', `translate(${w.dataset.x} 11) rotate(${a})`);
+  }
+
   updateHud() {
     const fl = this.fl;
     const now = performance.now();
@@ -1869,6 +1884,7 @@ class App {
       warn.classList.toggle('hidden', !w);
       this.placeToasts();
     }
+    this.updateSteerGauge();
     if (now - this.lastHud < 90) { this.drawMinimap(); return; }
     this.lastHud = now;
     $('#g-speed').textContent = fl.speedKmh.toFixed(1);
@@ -1915,9 +1931,10 @@ class App {
       $('#dd-fbar').style.height = `${Math.max(3, (fl.forkY / 4.5) * 100)}%`;
       $('#dd-tilt').textContent = $('#g-tilt').textContent;
       $('#dd-load').innerHTML = $('#g-load').innerHTML;
-      // volant miniature : même rotation que le volant du chariot (2 ¼ tours du centre à la butée)
+      // volant miniature (texte et barre ; la rotation est mise à jour à chaque image, plus haut)
       const sr = Math.max(-1, Math.min(1, fl.steer / SPEC.maxSteer)), turns = sr * 2.25;
-      $('#dd-wheel-g').setAttribute('transform', `rotate(${(-turns * 360).toFixed(1)})`);
+      const deg = Math.round(Math.abs(fl.steer) * 180 / Math.PI);
+      const rw = $('#dd-rw'); if (rw) rw.textContent = deg < 2 ? 'Roues droites' : `Roues ${deg}° ${fl.steer > 0 ? '←' : '→'}`;
       const tt = Math.round(Math.abs(turns) * 10) / 10;
       $('#dd-steer').textContent = tt < 0.1 ? 'Centré' : `${turns > 0 ? '← ' : ''}${tt.toFixed(1).replace('.', ',')} tour${tt >= 2 ? 's' : ''}${turns < 0 ? ' →' : ''}`;
       const sb = $('#dd-sbar').style;
