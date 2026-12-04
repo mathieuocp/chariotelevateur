@@ -2832,7 +2832,7 @@ class App {
     }
   }
 
-  // Arrivée sur une page : l'étape est notée comme vue, et la voix la présente (si la narration est active)
+  // Arrivée sur une page : l'étape est notée comme vue (la voix ne la lit que sur demande)
   enterStep(t) {
     const st = stepOf(t);
     if (st && !this.stepsSeen[t]) {
@@ -2840,9 +2840,9 @@ class App {
       try { store.set('stepsSeen', this.stepsSeen); } catch (e) { /* stockage indisponible */ }
       this.syncSteps();
     }
-    if (t === 'home') { if (this.quietIntro) this.narrator.stop(); else this.speakPage(HOME_VOICE); return; }
-    if (this.quietIntro) return;
-    if (st) this.speakPage(st.voice, ...this.pageMore(t));
+    // Changement de page : la voix ne démarre jamais seule. Ce qui se disait (page précédente) s'arrête ;
+    // l'apprenant ou le formateur lance la lecture de la nouvelle page avec le bouton de narration.
+    if (this.mode !== 'demo') this.narrator.stop();
   }
 
   // La voix ne démarre qu'après une première action de l'utilisateur (règle des navigateurs)
@@ -2865,10 +2865,10 @@ class App {
   syncVoiceBtn() {
     const b = $('#voice-btn');
     if (b) {
-      const on = !!this.settings.narrSlides;
+      const on = !!this.narrator.current;
       b.classList.toggle('off', !on);
       b.setAttribute('aria-pressed', String(on));
-      b.title = on ? 'Narration activée : cliquez pour couper la voix. Elle reste coupée jusqu\'à ce que vous la réactiviez.' : 'Narration coupée : cliquez pour écouter la voix qui lit les pages';
+      b.title = this.narrator.current ? 'La voix lit la page : cliquez pour l\'arrêter.' : 'Cliquez pour écouter la voix qui lit cette page. Au changement de page, la voix ne démarre pas seule.';
     }
     this.syncNarrCtl();
     const m = $('#mode-badge');
@@ -2983,7 +2983,7 @@ class App {
 
   bindUI() {
     // narration : commande flottante pause / reprise / arrêt
-    this.narrator.onchange = () => this.syncNarrCtl();
+    this.narrator.onchange = () => this.syncVoiceBtn();   // le bouton de narration est allumé pendant que la voix parle
     const ncToggle = () => this.narrToggle();
     $('#nc-toggle').addEventListener('click', ncToggle);
     // barre de narration flottante : on la déplace en la tirant par sa poignée (position gardée)
@@ -3085,7 +3085,8 @@ class App {
         case 'map-mode': this.setMapMode(b.dataset.mode); break;
         case 'narration': this.setNarration(!this.settings.narration); break;
         case 'engine-sound': this.setEngineVol(this.settings.engineVol > 0 ? 0 : (this.engVolBefore || 0.6)); break;
-        case 'voice': this.setNarrSlides(!this.settings.narrSlides); break;
+        // bouton de narration : arrête la voix si elle parle ; sinon lit la page affichée (jamais de lecture seule au changement de page)
+        case 'voice': if (this.narrator.current) this.setNarrSlides(false); else if (this.settings.narrSlides) this.speakCurrent(); else this.setNarrSlides(true); break;
         case 'narr-text': this.openNarrSheet(); break;
         case 'remote-open': this.openRemote(); break;
         case 'remote-off': if (window.remoteHost) window.remoteHost.disconnect(); break;
