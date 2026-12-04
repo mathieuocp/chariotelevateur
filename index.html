@@ -137,7 +137,8 @@
   <div id="hud-bl" class="panel">
     <div class="ptitle">Équilibre · transfert de masse</div>
     <div class="gm" title="Vue de dessus. Le point montre le centre de gravité du chariot et de sa charge, déplacé par l'inertie. Le freinage, l'accélération, un virage et une charge haute déplacent ce point. Si le point sort du triangle de stabilité, le chariot bascule.">
-      <canvas id="g-meter" width="440" height="340"></canvas>
+      <canvas id="g-meter" width="440" height="360"></canvas>
+      <p class="gm-legend"><span class="gl-dot g"></span><span class="gl-dot y"></span><span class="gl-dot r"></span> Couleur du pneu : poids sur la roue (vert = normal, rouge = très élevé). <span class="gl-dot off"></span> Pneu gris : la roue est presque soulevée.</p>
       <div class="gm-bars">
         <div class="gm-bar"><small>Côté</small><div class="gm-track"><i id="gm-lat"></i></div><b id="gm-lat-t">0 %</b></div>
         <div class="gm-bar"><small>Avant</small><div class="gm-track"><i id="gm-fwd"></i></div><b id="gm-fwd-t">0 %</b></div>
