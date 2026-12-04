@@ -1,4 +1,5 @@
 import { addFace } from './face.js';
+import { makeHardHat } from './hardhat.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -1003,8 +1004,8 @@ export class World {
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10), mat('skin', { color: 0xd9a37a }));
     head.position.y = 1.65;
     g.add(head);
-    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat('helmet', { color: 0xffffff }));
-    helmet.position.y = 1.68;
+    const helmet = makeHardHat(0.13, 0xffffff);
+    helmet.position.y = 1.65;
     g.add(helmet);
     // visage tourné vers l'avant (sens de la marche)
     const face = new THREE.Group();
