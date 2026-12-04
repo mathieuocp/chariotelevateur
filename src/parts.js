@@ -23,7 +23,7 @@ export const PARTS = [
   { id: 'capot', cat: 'Vue d\'ensemble', name: 'Capot moteur', view: [160, 35, 3],
     desc: 'Le capot couvre le moteur au propane, sous le siège et derrière le siège. Ouvrez le capot pour vérifier les niveaux : huile moteur, liquide de refroidissement et huile hydraulique.',
     safety: 'Avant d\'ouvrir le capot, arrêtez le moteur. Laissez refroidir le moteur. Ne faites jamais le plein pendant que le moteur tourne. Ne remplacez jamais la bouteille pendant que le moteur tourne.' },
-  { id: 'propane', cat: 'Vue d\'ensemble', name: 'Bonbonne de propane', view: [200, 28, 2.4],
+  { id: 'propane', cat: 'Vue d\'ensemble', name: 'Bouteille de propane', view: [200, 28, 2.4],
     desc: 'La bouteille de propane est le réservoir de carburant du moteur. Elle est couchée à l\'arrière, retenue par une sangle et branchée par un raccord rapide.',
     safety: 'Remplacez la bouteille dans un endroit ventilé, avec le moteur arrêté. Portez des gants et des lunettes. Une odeur de gaz indique une fuite. Si vous sentez du gaz, ne démarrez pas. Signalez la fuite.' },
   { id: 'roues-av', cat: 'Vue d\'ensemble', name: 'Roues avant (motrices)', view: [70, 10, 3],
@@ -67,7 +67,7 @@ export const PARTS = [
   // ------------------------------------------------------------------ Poste de conduite
   { id: 'protege', key: true, cat: 'Poste de conduite', name: 'Protège-conducteur (toit)', view: [45, 35, 4.5],
     desc: 'Le protège-conducteur est un toit en grille sur 4 montants, au-dessus du cariste. Il protège le cariste contre les objets qui tombent, par exemple des boîtes ou des palettes.',
-    safety: 'Le protège-conducteur vous protège seulement si votre ceinture est attachée. Sans ceinture, un renversement peut vous projeter hors du poste de conduite. Le protège-conducteur ou le chariot peut alors vous écraser. Attachez toujours votre ceinture, même pour un court trajet. Si le chariot se renverse, restez dans le poste de conduite, tenez fermement le volant et penchez-vous du côté opposé à la chute.' },
+    safety: 'Le protège-conducteur vous protège seulement si votre ceinture est attachée. Sans ceinture, un renversement peut vous projeter hors du poste de conduite. Le protège-conducteur ou le chariot peut alors vous écraser. Attachez toujours votre ceinture, même pour un court trajet. Si le chariot se renverse, restez dans le poste de conduite. Tenez fermement le volant et penchez-vous du côté opposé à la chute.' },
   { id: 'marchepied', cat: 'Poste de conduite', name: 'Marchepied et poignée', view: [128, 40, 2.3],
     desc: 'La marche du côté gauche et la poignée du montant avant servent à monter dans le chariot et à descendre du chariot.',
     safety: 'Pour monter et descendre, gardez toujours 3 points d\'appui : 2 mains et un pied, ou 2 pieds et une main. Faites face au chariot. Ne sautez jamais.' },

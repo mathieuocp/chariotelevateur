@@ -240,7 +240,7 @@ export class Forklift {
     // grille d'aération du capot
     for (let i = 0; i < 5; i++) body.add(T('capot', bx(0.6, 0.012, 0.03, dark, 0, 1.383, -1.6 + i * 0.07)));
     body.add(T('chassis', bx(1.14, 0.1, 0.5, black, 0, 0.3, 0.05)));
-    // Bonbonne de propane
+    // Bouteille de propane
     const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.8, 20), m(0xe8e8e8, { metalness: 0.6 }));
     tank.rotation.z = Math.PI / 2;
     tank.position.set(0, 1.37, -1.90);
