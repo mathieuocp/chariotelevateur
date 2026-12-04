@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.80.2">
+<link rel="stylesheet" href="app/style.css?v=1.81.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -233,8 +233,13 @@
           <p class="home-kicker" id="course-code" hidden></p>
           <h2 class="tab-title home-title">Conduite sécuritaire du chariot élévateur</h2>
           <p class="lead">La conduite d'un chariot élévateur est une <b>responsabilité</b>. Votre sécurité et celle des personnes autour de vous en dépendent. Cette formation présente les <b>lois et règlements</b>, les <b>principes de stabilité</b> et les <b>pièces du chariot</b>. Des situations réelles reconstituées montrent les bons gestes. La formation vous prépare à conduire un vrai chariot, sous la supervision de votre instructeur.</p>
+          <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
+            <p class="level-h" id="level-h">Votre expérience</p>
+            <div class="level-row" id="level-row"></div>
+            <p class="level-path" id="level-path" aria-live="polite"></p>
+          </div>
           <div class="home-actions">
-            <button class="primary big" data-goto="theory">Commencer l'étape 1</button>
+            <button class="primary big" id="level-go" data-act="level-go">Commencer l'étape 1</button>
           </div>
         </div>
         <figure class="home-fig">
@@ -506,6 +511,6 @@
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.80.2"></script>
+<script src="app/simulateur.js?v=1.81.0"></script>
 </body>
 </html>

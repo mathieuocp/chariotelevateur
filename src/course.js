@@ -18,7 +18,25 @@ export const HOME_VOICE = 'Conduite sécuritaire du chariot élévateur. '
   + 'L\'étape 3 montre des situations de travail réelles. Chaque situation compare la pratique à risque et la bonne pratique. '
   + 'Les étapes 1 à 3 se terminent par un court questionnaire. '
   + 'L\'étape 4 révise l\'essentiel avant la conduite au simulateur. '
-  + 'Pour commencer, sélectionnez « Commencer l\'étape 1 ».';
+  + 'Pour commencer, choisissez votre niveau d\'expérience. Le parcours s\'adapte à votre choix. Le contenu reste le même pour tous.';
+
+// Niveaux d'expérience (choix à l'accueil). Le contenu est le même pour tous : seuls le chemin
+// et l'accompagnement changent. « À revoir » : fiches liées aux questions manquées.
+export const LEVELS = [
+  { id: 'decouvre', t: 'Je découvre', d: 'Je n\'ai jamais conduit de chariot élévateur.',
+    path: 'Faites les étapes dans l\'ordre. Chaque étape s\'ouvre quand la précédente est terminée. La narration vous accompagne.',
+    start: 'Commencer l\'étape 1' },
+  { id: 'connais', t: 'Je connais déjà', d: 'J\'ai déjà conduit un chariot élévateur.',
+    path: 'Chaque étape commence par son questionnaire. Si vous manquez une question, la fiche liée est marquée « À revoir ». Lisez ces fiches pour terminer l\'étape.',
+    start: 'Faire le questionnaire de l\'étape 1' },
+  { id: 'experimente', t: 'Je suis expérimenté', d: 'Je conduis un chariot depuis plusieurs années.',
+    path: 'Faites d\'abord le test de positionnement sur toute la matière. Ensuite, lisez les fiches marquées « À revoir ». La conduite s\'ouvre après le test réussi et les fiches lues.',
+    start: 'Faire le test de positionnement' },
+  { id: 'enseignant', t: 'Je suis enseignant', d: 'J\'anime la formation en classe.',
+    path: 'Toutes les étapes sont ouvertes. Les outils de l\'animateur sont dans le menu ⚙.',
+    start: 'Ouvrir l\'étape 1' },
+];
+export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 
 export const STEPS = [
   { tab: 'theory', n: 1, icon: 'securite', title: 'Sécurité', goal: 'Reconnaître les risques', quiz: 'quiz-rules',
