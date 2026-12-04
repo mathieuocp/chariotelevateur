@@ -165,7 +165,7 @@ Les phrases dites par la voix sont des fichiers MP3 dans `assets/voix/` (un fich
 - **Mise à jour automatique :** à chaque modification du contenu (`src/`) envoyée sur `main`, le flux GitHub Actions `.github/workflows/narration.yml` extrait toutes les phrases (`tools/narration-texts.mjs`), génère les enregistrements nouveaux ou modifiés, supprime ceux qui ne servent plus (`tools/gen-voices.py`) et les ajoute au dépôt. On peut aussi le lancer à la main : onglet **Actions → Narration (enregistrements) → Run workflow**.
 - **Secours :** une phrase pas encore enregistrée est lue par la voix de l'ordinateur.
 - **Nouvelle phrase dite par la voix :** l'ajouter dans `src/course.js` (ou dans le contenu existant) et dans la liste de `tools/narration-texts.mjs` si elle vient d'ailleurs.
-- **Réglages :** dans **Outils**, narration des diapositives et des pages (désactivée par défaut) et narration des démonstrations.
+- **Réglages :** dans **Outils**, narration des diapositives et des pages (désactivée par défaut) et narration des démonstrations, vitesse et **voix du narrateur** : femme (Sylvie, `assets/voix/`), homme (Antoine, `assets/voix/homme/`), neutre (Sylvie plus grave, `assets/voix/neutre/`) ou voix de l'ordinateur.
 
 ## Projets pour plus tard
 
@@ -228,6 +228,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.80** : choix de la voix du narrateur dans Outils (femme, homme, neutre ou voix de l'ordinateur, bouton Écouter) ; les commentaires du ralenti des démonstrations sont maintenant enregistrés avec la même voix que le reste (avant, la voix de l'ordinateur les lisait).
 - **1.79** : optimisation graphique pour les portables de travail — décor fixe de l'entrepôt fusionné (≈ 780 → 380 appels de dessin par image, 87 → 34 textures), aucune image 3D dessinée derrière les pages du menu, carte graphique intégrée détectée au démarrage (pas d'occlusion ambiante, résolution plafonnée, ombres plus légères), régulateur de qualité plus rapide et actif aussi dans les démonstrations et Le chariot.
 - **1.78** : démonstrations — la carte de départ présente seulement la situation ; pendant la reprise au ralenti, le narrateur fait observer le triangle de stabilité, les barres Avant / Côté ou la vitesse (panneau encadré) ; inspection avant utilisation : cartes qui ne se chevauchent plus et correcteur automatique de mise en page (`npm run test:debordements`) ; volant qui revient doucement au centre quand on le lâche (plus vite en roulant, en accélérant ou roues très braquées) ; pavé directionnel de la manette : ← élargit les fourches, → les rapproche ; boules des leviers en caoutchouc mat ; Le chariot : plus de plateau rond, le chariot seul sur la page comme une illustration de manuel (glisser pour le tourner).
 - **1.77** : lecture à l'écran plus aérée dans Sécurité (alinéas a), b), c) séparés par un filet, interligne plus grand) ; le chariot est présenté sur une page de manuel (fond papier, filet d'encre) au lieu d'un plateau sombre ; compétence `formation-ecran` (règles de création réutilisables pour les prochains projets).

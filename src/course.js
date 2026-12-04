@@ -91,6 +91,7 @@ export const NEXT_PATH = [
 
 // Autres phrases dites par la voix (toutes ici pour être préenregistrées)
 export const VOICE_LINES = {
+  essai: 'Bonjour. Je suis le narrateur de la formation sur la conduite sécuritaire du chariot élévateur.',
   rules: 'Le tableau suivant présente les règles évaluées pendant la conduite. Un écart grave cause l\'échec de l\'activité. Les autres écarts retirent des points.',
 };
 export const partVoice = (p) => `${p.name}. ${p.desc} Sécurité : ${p.safety}`;

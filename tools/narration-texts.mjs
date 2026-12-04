@@ -17,7 +17,7 @@ const texts = [
   ...Object.values(VOICE_LINES),
   QUIZ_INVITE,
   ...Object.values(DEMO_VOICE),
-  ...DEMOS.flatMap((d) => d.phases.flatMap((ph) => ph.segments.map((sg) => sg.cap).filter(Boolean))),
+  ...DEMOS.flatMap((d) => d.phases.flatMap((ph) => ph.segments.flatMap((sg) => [sg.cap, sg.replay]).filter(Boolean))),
   ...DEMOS.map(lessonVoice),
   ...DEMOS.map(predictVoice),
   ...DEMOS.map(demoOpenVoice),
