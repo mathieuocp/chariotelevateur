@@ -116,7 +116,7 @@ export class Explorer {
       const f = e.target.closest('[data-filter]');
       if (f) { this.setFilter(f.dataset.filter); return; }
       const b = e.target.closest('[data-part]');
-      if (b) { this.select(+b.dataset.part); this.say(); }
+      if (b) { this.select(+b.dataset.part); this.hush(); }
     });
     this.setFilter(this.filter, true);
   }
@@ -141,7 +141,7 @@ export class Explorer {
   step(d) {
     const o = this.order(), k = o.indexOf(this.idx);
     this.select(k < 0 ? (d > 0 ? o[0] : o[o.length - 1]) : o[((k + d) % o.length + o.length) % o.length]);
-    this.say();
+    this.hush();
   }
 
   syncProgress() {
@@ -535,6 +535,13 @@ export class Explorer {
     return p ? { h: p.name || p.t || 'Pièce', p: [partVoice(p)] } : null;
   }
 
+  // Nouvelle pièce choisie : la voix ne démarre pas toute seule (on clique souvent juste pour voir le nom).
+  // Si la voix lisait la pièce précédente, elle se tait. Le bouton lecture de la narration lit la pièce affichée.
+  hush() {
+    if (this.quiz) return;
+    if (this.app.narrator.current) this.app.narrator.stop();
+  }
+
   // Narration de la pièce choisie (nom, rôle, règle de sécurité), si la narration est active
   say() {
     if (this.quiz) return;
@@ -802,7 +809,7 @@ export class Explorer {
       let o = h.object;
       if (!o.visible || (this.faded && this.faded.has(o))) continue;
       const id = o.userData.part;
-      if (id) { const i = PARTS.findIndex((p) => p.id === id); if (i >= 0) { if (touchQ) { this.answer(i, null); return; } this.select(i); this.say(); return; } }
+      if (id) { const i = PARTS.findIndex((p) => p.id === id); if (i >= 0) { if (touchQ) { this.answer(i, null); return; } this.select(i); this.hush(); return; } }
     }
     // clic à côté du chariot : on désélectionne et on revient à la vue d'ensemble
     if (!touchQ && !this.quiz && this.idx >= 0) { this.app.narrator.stop(); this.overview(); }

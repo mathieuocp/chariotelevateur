@@ -2988,6 +2988,36 @@ class App {
     this.narrator.onchange = () => this.syncNarrCtl();
     const ncToggle = () => this.narrToggle();
     $('#nc-toggle').addEventListener('click', ncToggle);
+    // barre de narration flottante : on la déplace en la tirant par sa poignée (position gardée)
+    {
+      const el = $('#narr-ctl'), grip = el.querySelector('.nc-grip');
+      let off = this.settings.narrOff || { x: 0, y: 0 }, drag = null;
+      const apply = () => {
+        const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')) || 1;
+        el.style.translate = `${off.x / k}px ${off.y / k}px`;
+      };
+      this.placeNarrCtl = apply;
+      apply();
+      grip.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        grip.setPointerCapture(e.pointerId);
+        drag = { x: e.clientX, y: e.clientY, ox: off.x, oy: off.y, r: el.getBoundingClientRect() };
+        el.classList.add('dragging');
+      });
+      grip.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const r = drag.r;
+        // la barre reste entièrement dans la fenêtre
+        const dx = Math.max(-r.left, Math.min(innerWidth - r.right, e.clientX - drag.x));
+        const dy = Math.max(-r.top, Math.min(innerHeight - r.bottom, e.clientY - drag.y));
+        off = { x: drag.ox + dx, y: drag.oy + dy };
+        apply();
+      });
+      const end = () => { if (!drag) return; drag = null; el.classList.remove('dragging'); this.settings.narrOff = off; this.saveSettings(); };
+      grip.addEventListener('pointerup', end);
+      grip.addEventListener('pointercancel', end);
+      grip.addEventListener('dblclick', () => { off = { x: 0, y: 0 }; apply(); this.settings.narrOff = off; this.saveSettings(); });
+    }
     $('#nc-stop').addEventListener('click', () => this.narrOff());
     $('#nc-inline .nci-toggle').addEventListener('click', ncToggle);
     $('#nc-inline .nci-stop').addEventListener('click', () => this.narrOff());
@@ -3137,6 +3167,7 @@ class App {
     document.body.classList.toggle('compact', window.innerWidth < 1300 || coarse);
     document.documentElement.style.setProperty('--ui-scale', k);
     document.body.classList.toggle('big-ui', k > 1.01);
+    if (this.placeNarrCtl) this.placeNarrCtl();
     this.uiScale = k;
     const pct = $('#menu .tt-pct');
     if (pct) {

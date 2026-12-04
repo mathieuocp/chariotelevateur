@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.81.6">
+<link rel="stylesheet" href="app/style.css?v=1.81.7">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -510,6 +510,7 @@
 
 <!-- narration en cours : pause / reprise / arrêt, à tout moment (l'enseignant peut compléter de vive voix) -->
 <div id="narr-ctl" class="hidden" role="group" aria-label="Narration en cours">
+  <span class="nc-grip" title="Glisser pour déplacer la barre de narration (double-clic : position de départ)" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
   <span class="nc-wave" aria-hidden="true"><i></i><i></i><i></i></span>
   <span class="nc-label">Narration</span>
   <button id="nc-prev" class="nci-prev" type="button" title="Partie précédente" aria-label="Partie précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM19 5v14L9 12z" fill="currentColor"/></svg></button>
@@ -540,6 +541,6 @@
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.81.6"></script>
+<script src="app/simulateur.js?v=1.81.7"></script>
 </body>
 </html>
