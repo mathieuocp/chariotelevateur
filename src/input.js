@@ -151,8 +151,10 @@ export class Input {
         steer: -prog(gp.axes[0] || 0),
         // gâchettes : courbe progressive (le début de la course donne un départ doux)
         throttle: ((gp.buttons[7]?.value || 0) ** 1.6) - ((gp.buttons[6]?.value || 0) ** 1.6),
-        lift: -prog(gp.axes[3] || 0),
-        tilt: -prog(gp.axes[2] || 0) * 0.8,
+        // manche droit, comme le levier d'un vrai chariot : tirer vers soi = lever, pousser = descendre ;
+        // à droite = incliner vers l'arrière (fourches qui remontent), à gauche = vers l'avant
+        lift: prog(gp.axes[3] || 0),
+        tilt: prog(gp.axes[2] || 0) * 0.8,
         spread: (b[15] ? 1 : 0) - (b[14] ? 1 : 0),   // croix : droite = écarter, gauche = rapprocher
         // bouton de frein (tout ou rien) : l'effort monte en ≈ 0,7 s, comme un pied qui appuie progressivement
         horn: b[0] && !this.swallowA, brake: (this.padBrake = b[1] ? Math.min(1, (this.padBrake || 0.3) + 0.02) : 0), lookBack: b[4],
@@ -212,6 +214,9 @@ export class Input {
     }
     if (!this.enabled) { this.kbThr = 0; this.kbBrakeKey = null; }
     if (!this.enabled) return { throttle: 0, steer: 0, lift: 0, tilt: 0, spread: 0, brake: 0, horn: false, lookBack: false, fine: false };
-    return { throttle, steer, lift, tilt, spread, brake, horn, lookBack, fine: fine || !!(pad && pad.fine), analogSteer, padSteer, analogLift, abs, gear, accelPedal };
+    // clavier et manche de manette : la commande fait TOURNER le volant (vitesse de rotation) ; relâchée, le volant
+    // reste où il est, comme sur un vrai chariot. Volant du pupitre et manche tactile : position du volant.
+    const rateSteer = !analogSteer || padSteer;
+    return { throttle, steer, lift, tilt, spread, brake, horn, lookBack, fine: fine || !!(pad && pad.fine), analogSteer, padSteer, rateSteer, analogLift, abs, gear, accelPedal };
   }
 }

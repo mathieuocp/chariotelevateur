@@ -1,208 +1,335 @@
 // Illustrations (SVG intégré, animé en CSS) des rubriques de la section Sécurité.
 // Une illustration par rubrique de THEORY, dans le même ordre (clé = titre de la rubrique).
+// Style : dessin technique (manuel d'utilisation, fiche CNESST / CSA) : traits noirs, angles vifs,
+// aplats rares, sol hachuré, cotes, lignes d'axe en trait mixte, signalisation normalisée.
+// Les pointes de flèche et les hachures sont tracées en clair (pas de <marker> ni de <pattern>) :
+// le même dessin paraît plusieurs fois dans la page (vignette + diapositive) et un identifiant
+// dupliqué pourrait renvoyer vers un exemplaire masqué.
 
-const Y = '#f5b800', DK = '#2b2f35', GR = '#7d848c', LT = '#c9d3dd', CY = '#00e5ff', RD = '#e74c3c', GN = '#2ecc71', WD = '#b0814f';
+const INK = '#23272b', GRY = '#4a4f55', YEL = '#f5b800', STEEL = '#d6d6d0', WHT = '#fbfaf7', TYRE = '#3a3d40',
+  KRAFT = '#e2cfa8', CONC = '#e4dfd5', RED = '#c62828', GRN = '#2e7d32', BLU = '#1f4e79', CLOTH = '#b9bec3';
 
-// Chariot vu de côté, tourné vers la droite ; origine = sol, arrière du chariot.
-// forkY : hauteur des fourches (px) ; load : boîte sur les fourches ; cls : classe du groupe des fourches.
-function forklift({ forkY = 4, load = true, loadH = 22, tilt = 0, forkCls = '', loadColor = WD } = {}) {
+const r2 = (n) => Math.round(n * 100) / 100;
+const AXIS = 'stroke-dasharray="6 2 1 2"';
+
+// Texte : petites capitales techniques par défaut ; upper:false pour les phrases.
+function txt(x, y, t, { size = 7.5, fill = INK, anchor = 'start', weight = 600, upper = true, cls = '', ls = 0.04 } = {}) {
+  return `<text${cls ? ` class="${cls}"` : ''} x="${x}" y="${y}" fill="${fill}" font-size="${size}" font-weight="${weight}" letter-spacing="${ls}em" text-anchor="${anchor}">${upper ? t.toUpperCase() : t}</text>`;
+}
+const lines = (x, y, arr, o = {}, lh = 9) => arr.map((t, i) => txt(x, y + i * lh, t, o)).join('');
+
+// Pointe de flèche triangulaire, pointe en (x, y), dirigée selon (dx, dy).
+function head(x, y, dx, dy, c = INK, s = 4.5) {
+  const L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, bx = x - ux * s, by = y - uy * s, px = -uy * s * 0.36, py = ux * s * 0.36;
+  return `<path d="M${r2(x)} ${r2(y)} L${r2(bx + px)} ${r2(by + py)} L${r2(bx - px)} ${r2(by - py)} Z" fill="${c}"/>`;
+}
+// Flèche droite (mouvement) ; both : flèche de cote à deux pointes.
+function arrow(x1, y1, x2, y2, { c = BLU, w = 1.2, s = 4.5, both = false } = {}) {
+  const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, k = s * 0.8;
+  const ax = both ? x1 + ux * k : x1, ay = both ? y1 + uy * k : y1;
+  return `<path d="M${r2(ax)} ${r2(ay)} L${r2(x2 - ux * k)} ${r2(y2 - uy * k)}" stroke="${c}" stroke-width="${w}"/>`
+    + head(x2, y2, x2 - x1, y2 - y1, c, s) + (both ? head(x1, y1, x1 - x2, y1 - y2, c, s) : '');
+}
+const dim = (x1, y1, x2, y2) => arrow(x1, y1, x2, y2, { c: INK, w: 0.7, s: 3.6, both: true });
+// Ligne de rappel : point plein sur la pièce, trait fin vers l'étiquette.
+const leader = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${INK}" stroke-width=".7"/><circle cx="${x1}" cy="${y1}" r="1.3" fill="${INK}"/>`;
+// Repère numéroté dans un carré.
+const num = (x, y, n) => `<rect x="${x}" y="${y}" width="9" height="9" fill="${WHT}" stroke="${INK}" stroke-width=".8"/>${txt(x + 4.5, y + 7, String(n), { size: 7, anchor: 'middle', weight: 700, ls: 0 })}`;
+
+// Sol : trait plein et hachures à 45° dessous (dessin technique).
+function ground(x1, x2, y, { d = 5, step = 4 } = {}) {
+  let h = '';
+  for (let x = x1 + d; x <= x2; x += step) h += `M${r2(x)} ${y} l${-d} ${d}`;
+  return `<path d="${h}" stroke="${INK}" stroke-width=".55"/><path d="M${x1} ${y} H${x2}" stroke="${INK}" stroke-width="1.5"/>`;
+}
+// Hachures sous une ligne inclinée (rampe).
+function hatchUnder(x1, y1, x2, y2, { d = 5, step = 4 } = {}) {
+  const L = Math.hypot(x2 - x1, y2 - y1), n = Math.floor(L / step);
+  let h = '';
+  for (let i = 1; i <= n; i++) {
+    const x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n;
+    h += `M${r2(x)} ${r2(y)} l${-d} ${d}`;
+  }
+  return `<path d="${h}" stroke="${INK}" stroke-width=".55"/>`;
+}
+// Hachures dans un rectangle (mur coupé, vue en plan).
+function hatchRect(x, y, w, h, step = 3.5) {
+  let p = '';
+  for (let k = step; k < w + h; k += step) {
+    const xa = x + Math.min(k, w), ya = y + Math.max(0, k - w), xb = x + Math.max(0, k - h), yb = y + Math.min(k, h);
+    p += `M${r2(xa)} ${r2(ya)} L${r2(xb)} ${r2(yb)}`;
+  }
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${WHT}" stroke="${INK}" stroke-width="1.2"/><path d="${p}" stroke="${INK}" stroke-width=".55"/>`;
+}
+// Symbole normalisé du centre de gravité, centré en (0, 0) : cercle en 4 quadrants, 2 opposés pleins.
+const cgSym = (r, fill = WHT) => `<circle cx="0" cy="0" r="${r}" fill="${fill}" stroke="${INK}" stroke-width="1.2"/>`
+  + `<path d="M0 0 H${r} A${r} ${r} 0 0 0 0 ${-r} Z M0 0 H${-r} A${r} ${r} 0 0 0 0 ${r} Z" fill="${INK}"/>`;
+// Pictogrammes de conformité : ✓ dans un carré (correct), ✕ dans un carré (incorrect), triangle d'avertissement.
+const okBox = (x, y, s = 10, cls = '') => `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${WHT}" stroke="${GRN}" stroke-width="1.2"/>`
+  + `<path${cls ? ` class="${cls}"` : ''} d="M${r2(x + s * 0.2)} ${r2(y + s * 0.52)} L${r2(x + s * 0.42)} ${r2(y + s * 0.74)} L${r2(x + s * 0.82)} ${r2(y + s * 0.26)}" stroke="${GRN}" stroke-width="${r2(Math.max(1.4, s * 0.13))}" fill="none"/>`;
+const noBox = (x, y, s = 10) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${WHT}" stroke="${RED}" stroke-width="1.2"/>`
+  + `<path d="M${r2(x + s * 0.25)} ${r2(y + s * 0.25)} L${r2(x + s * 0.75)} ${r2(y + s * 0.75)} M${r2(x + s * 0.75)} ${r2(y + s * 0.25)} L${r2(x + s * 0.25)} ${r2(y + s * 0.75)}" stroke="${RED}" stroke-width="1.5"/>`;
+const warnTri = (x, y, s = 11) => `<path d="M${x} ${y + s} L${r2(x + s / 2)} ${y} L${x + s} ${y + s} Z" fill="${YEL}" stroke="${INK}" stroke-width="1"/>`
+  + `<path d="M${r2(x + s / 2)} ${r2(y + s * 0.34)} V${r2(y + s * 0.72)}" stroke="${INK}" stroke-width="1.3"/><rect x="${r2(x + s / 2 - 0.65)}" y="${r2(y + s * 0.8)}" width="1.3" height="1.3" fill="${INK}"/>`;
+// Pièce tubulaire (deux traits parallèles) : trait noir épais, puis trait clair plus fin dessus.
+const tube = (d, w = 3.4, fill = STEEL) => `<path d="${d}" stroke="${INK}" stroke-width="${w}" fill="none" stroke-linejoin="miter" stroke-linecap="square"/><path d="${d}" stroke="${fill}" stroke-width="${r2(w - 1.6)}" fill="none" stroke-linejoin="miter" stroke-linecap="square"/>`;
+const wheel = (cx, cy, r, hub) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${TYRE}" stroke="${INK}" stroke-width="1.2"/>`
+  + `<circle cx="${cx}" cy="${cy}" r="${hub}" fill="${STEEL}" stroke="${INK}" stroke-width=".8"/><circle cx="${cx}" cy="${cy}" r="1" fill="${INK}"/>`;
+
+// Chariot vu de côté, tourné vers la droite ; origine = sol, arrière du chariot (x ≈ 0..130, y ≈ -100..0).
+// forkY : hauteur des fourches (px) ; load : charge sur palette ; forkCls : classe du groupe des fourches.
+function forklift({ forkY = 4, load = true, loadH = 22, tilt = 0, forkCls = '', loadColor = KRAFT } = {}) {
+  const pallet = `<path d="M96 -8.5 H127 V-6 H96 Z M96 -2 H127 V-0.5 H96 Z" fill="${KRAFT}" stroke="${INK}" stroke-width=".8"/>
+      <path d="M96 -6 H100 V-2 H96 Z M109.5 -6 H113.5 V-2 H109.5 Z M123 -6 H127 V-2 H123 Z" fill="${KRAFT}" stroke="${INK}" stroke-width=".8"/>
+      <rect x="97" y="${-8.5 - loadH}" width="29" height="${loadH}" fill="${loadColor}" stroke="${INK}" stroke-width="1.1"/>
+      <path d="M97 ${r2(-8.5 - loadH / 2)} H126 M111.5 ${-8.5 - loadH} V${r2(-8.5 - loadH / 2)}" stroke="${INK}" stroke-width=".6"/>`;
   return `
-    <circle cx="18" cy="-12" r="11" fill="#1d1f22"/><circle cx="18" cy="-12" r="4.5" fill="${Y}"/>
-    <rect x="0" y="-46" width="22" height="32" rx="3" fill="#3a3f45"/>
-    <rect x="18" y="-42" width="64" height="28" rx="3" fill="${Y}"/>
-    <rect x="34" y="-58" width="13" height="16" rx="2" fill="${DK}"/>
-    <path d="M30 -42 L30 -88 M76 -42 L72 -88 M26 -88 L78 -88" stroke="${Y}" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <circle cx="70" cy="-14" r="14" fill="#1d1f22"/><circle cx="70" cy="-14" r="6" fill="${Y}"/>
-    <rect x="84" y="-96" width="7" height="92" fill="${GR}"/>
+    <path d="M0 -16 V-38 L7 -46 H26 V-42 H84 V-23.6 A17 17 0 0 0 53 -16 H29 A12.5 12.5 0 0 0 7 -16 Z" fill="${YEL}" stroke="${INK}" stroke-width="1.3" stroke-linejoin="miter"/>
+    <path d="M26 -42 V-22 M3 -37 L9 -43 H23" stroke="${INK}" stroke-width=".7" fill="none"/>
+    <path d="M34 -42 V-60 L37 -63 H41 V-48 H51 V-42 Z" fill="${GRY}" stroke="${INK}" stroke-width="1"/>
+    <path d="M66 -42 L60 -55" stroke="${INK}" stroke-width="2"/><path d="M55 -57.5 L65 -53" stroke="${INK}" stroke-width="2.2"/>
+    ${tube('M28 -42 V-88 H75 L79 -42')}
+    ${tube('M77 -30 L85 -38', 3)}
+    <path d="M84 -96 H91 V-4 H84 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1.2"/>
+    <path d="M87.5 -94 V-6" stroke="${INK}" stroke-width=".6"/><path d="M83 -98.5 H92 V-96 H83 Z" fill="${STEEL}" stroke="${INK}" stroke-width=".9"/>
+    ${wheel(18, -10, 10, 3.5)}${wheel(70, -14, 14, 5)}
     <g class="${forkCls}"><g transform="translate(0 ${-forkY}) rotate(${-tilt} 91 -4)">
-      <rect x="90" y="-34" width="4" height="30" fill="${DK}"/>
-      <rect x="90" y="-6" width="38" height="4" fill="${LT}"/>
-      ${load ? `<rect x="96" y="${-6 - loadH}" width="30" height="${loadH}" rx="1.5" fill="${loadColor}" stroke="#7a5630"/>
-` : ''}
+      <path d="M91 -50 V-34 M94 -50 V-34 M90.5 -50 H94.5 M90.5 -42 H94.5" stroke="${INK}" stroke-width=".8"/>
+      <path d="M90 -34 H95 V-4 H90 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
+      <path d="M92 -30 H95 V-6 H126 L129.5 -3.4 V-2 H92 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1" stroke-linejoin="miter"/>
+      ${load ? pallet : ''}
     </g></g>`;
 }
 
 const svg = (body, label) => `<svg class="th-svg" viewBox="0 0 240 160" role="img" aria-label="${label}">${body}</svg>`;
 
+// Panneau technique à coins vifs, avec repère numéroté, désignation et référence dessous.
+const panel = (x, n, name, ref, inner) => `<g transform="translate(${x} 24)">
+      <rect x="0" y="0" width="70" height="94" fill="${WHT}" stroke="${INK}" stroke-width="1.2"/>
+      ${num(0, 0, n)}${inner}
+      ${txt(35, 108, name, { size: 8.5, anchor: 'middle', weight: 700 })}
+      ${txt(35, 119, ref, { size: 7.5, anchor: 'middle', fill: GRY })}
+    </g>`;
+
 export const THEORY_ILLUS = {
   'Cadre légal (Québec)': svg(`
-    <text x="120" y="16" fill="${LT}" font-size="10" font-weight="700" text-anchor="middle">Ce que la loi exige</text>
-    <!-- 1. formation : carte de cariste -->
-    <g transform="translate(6 28)">
-      <rect x="0" y="0" width="70" height="92" rx="6" fill="#26313e" stroke="${Y}" stroke-width="2"/>
-      <rect x="10" y="14" width="50" height="34" rx="3" fill="#3b4652"/>
-      <circle cx="24" cy="26" r="6" fill="${LT}"/><path d="M15 44 Q24 32 33 44" fill="${LT}"/>
-      <path d="M38 24 h16 M38 31 h16 M38 38 h10" stroke="${LT}" stroke-width="2"/>
-      <path class="th-draw" d="M22 66 l7 7 l16 -16" stroke="${GN}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="35" y="108" fill="${LT}" font-size="9" font-weight="700" text-anchor="middle">Formation</text>
-      <text x="35" y="120" fill="${Y}" font-size="8" text-anchor="middle">RSST 256.3</text>
-    </g>
-    <!-- 2. ceinture : boucle qui se ferme -->
-    <g transform="translate(85 28)">
-      <rect x="0" y="0" width="70" height="92" rx="6" fill="#26313e" stroke="${Y}" stroke-width="2"/>
-      <rect x="4" y="40" width="26" height="12" rx="2" fill="#ff7a00"/>
-      <rect class="th-buckle" x="30" y="37" width="14" height="18" rx="3" fill="${GR}" stroke="${LT}"/>
-      <rect x="44" y="40" width="22" height="12" rx="2" fill="#ff7a00"/>
-      <text x="35" y="108" fill="${LT}" font-size="9" font-weight="700" text-anchor="middle">Ceinture</text>
-      <text x="35" y="120" fill="${Y}" font-size="8" text-anchor="middle">RSST 256.1</text>
-    </g>
-    <!-- 3. norme : document CSA -->
-    <g transform="translate(164 28)">
-      <rect x="0" y="0" width="70" height="92" rx="6" fill="#26313e" stroke="${Y}" stroke-width="2"/>
-      <path d="M20 14 h22 l10 10 v48 h-32 Z" fill="#e8e8e8"/><path d="M42 14 v10 h10" fill="#c9d3dd"/>
-      <path d="M26 34 h20 M26 42 h20 M26 50 h20 M26 58 h14" stroke="#7d848c" stroke-width="2"/>
-      <text x="35" y="108" fill="${LT}" font-size="9" font-weight="700" text-anchor="middle">Norme</text>
-      <text x="35" y="120" fill="${Y}" font-size="8" text-anchor="middle">CSA B335</text>
-    </g>`, 'Les trois exigences : formation du cariste, ceinture bouclée, norme CSA B335'),
+    ${txt(120, 13, 'Ce que la loi exige', { size: 9, anchor: 'middle', weight: 700, ls: 0.08 })}
+    <path d="M40 17.5 H200" stroke="${INK}" stroke-width=".7"/>
+    ${panel(6, 1, 'Formation', 'RSST 256.3', `
+      <rect x="9" y="16" width="52" height="34" fill="${WHT}" stroke="${INK}" stroke-width="1.2"/>
+      <path d="M9 22 H61" stroke="${INK}" stroke-width=".7"/>
+      <rect x="13" y="26" width="14" height="19" fill="${STEEL}" stroke="${INK}" stroke-width=".8"/>
+      <path d="M17.5 31 H22.5 V36 H17.5 Z M15 45 V41 L17.5 38 H22.5 L25 41 V45" fill="${WHT}" stroke="${INK}" stroke-width=".7"/>
+      <path d="M31 28 H56 M31 33 H56 M31 38 H50 M31 43 H45" stroke="${INK}" stroke-width=".8"/>
+      ${okBox(26, 60, 18, 'th-draw')}`)}
+    ${panel(85, 2, 'Ceinture', 'RSST 256.1', `
+      <path d="M44 38 H58 V56 H44 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1.2"/>
+      <path d="M47 43 H55 V51 H47 Z" fill="${RED}" stroke="${INK}" stroke-width=".8"/>
+      <path d="M58 41 H66 V53 H58 Z" fill="${GRY}" stroke="${INK}" stroke-width="1"/>
+      <path d="M60 44 H66 M60 50 H66" stroke="${STEEL}" stroke-width=".6" stroke-dasharray="1.5 1.5"/>
+      <g class="th-buckle">
+        <path d="M16 41 L14 43.5 L17 46 L14 48.5 L16 51 H30 V41 Z" fill="${GRY}" stroke="${INK}" stroke-width="1"/>
+        <path d="M30 39 H36 L38 42 H46 V50 H38 L36 53 H30 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
+        <path d="M32 43 H35 V49 H32 Z" fill="${WHT}" stroke="${INK}" stroke-width=".7"/>
+      </g>
+      ${txt(35, 74, 'Toujours', { size: 7, anchor: 'middle', fill: GRY })}
+      ${txt(35, 83, 'bouclée', { size: 7, anchor: 'middle', fill: GRY })}`)}
+    ${panel(164, 3, 'Norme', 'CSA B335', `
+      <path d="M15 13 H45 L55 23 V84 H15 Z" fill="${WHT}" stroke="${INK}" stroke-width="1.2" stroke-linejoin="miter"/>
+      <path d="M45 13 V23 H55" fill="none" stroke="${INK}" stroke-width=".8"/>
+      ${txt(19, 29, 'CSA B335', { size: 7, weight: 700, ls: 0 })}
+      <path d="M19 35 H51 M19 40 H51 M19 45 H51 M19 50 H44 M19 55 H51 M19 60 H40" stroke="${INK}" stroke-width=".6"/>
+      <path d="M15 66 H55 M15 75 H55 M35 66 V84 M45 75 V84" stroke="${INK}" stroke-width=".7"/>
+      <path d="M18 70.5 H31 M38 70.5 H52 M18 79.5 H31 M38 79.5 H42 M48 79.5 H52" stroke="${GRY}" stroke-width=".6"/>`)}`, 'Les trois exigences : formation du cariste, ceinture bouclée, norme CSA B335'),
 
   'Stabilité': svg(`
-    <text x="4" y="12" fill="${LT}" font-size="8">Vue de dessus</text>
-    <text x="4" y="24" fill="${GN}" font-size="9" font-weight="700">Triangle de</text><text x="4" y="35" fill="${GN}" font-size="9" font-weight="700">stabilité</text>
-    <rect x="101" y="6" width="8" height="26" fill="${LT}"/><rect x="131" y="6" width="8" height="26" fill="${LT}"/>
-    <text x="146" y="16" fill="${LT}" font-size="8">AVANT</text>
-    <rect x="70" y="32" width="100" height="106" rx="10" fill="rgba(245,184,0,.08)" stroke="${Y}" stroke-width="2" stroke-dasharray="4 3"/>
-    <rect x="60" y="38" width="14" height="24" rx="3" fill="#3a3f45" stroke="${LT}"/><rect x="166" y="38" width="14" height="24" rx="3" fill="#3a3f45" stroke="${LT}"/>
-    <!-- sculptures des pneus avant qui défilent : le chariot roule -->
-    <path class="th-tread" d="M67 40 V60 M173 40 V60" stroke="#9aa3ad" stroke-width="9" stroke-dasharray="2 3"/>
-    <!-- essieu arrière : deux roues directrices sur un essieu qui pivote en son centre ; pour la stabilité,
-         ce pivot est un seul point d'appui (3e sommet du triangle). Les deux roues braquent ensemble. -->
-    <rect x="98" y="124" width="44" height="5" rx="2" fill="${GR}"/>
-    <g class="th-steer"><rect x="88" y="116" width="12" height="20" rx="3" fill="#3a3f45" stroke="${LT}"/>
-      <path class="th-tread" d="M94 118 V134" stroke="#9aa3ad" stroke-width="7" stroke-dasharray="2 3"/></g>
-    <g class="th-steer"><rect x="140" y="116" width="12" height="20" rx="3" fill="#3a3f45" stroke="${LT}"/>
-      <path class="th-tread" d="M146 118 V134" stroke="#9aa3ad" stroke-width="7" stroke-dasharray="2 3"/></g>
+    ${txt(4, 12, 'Vue de dessus', { size: 7, fill: GRY })}
+    ${lines(4, 25, ['Triangle de', 'stabilité'], { size: 8.5, weight: 700 }, 10)}
+    <path d="M120 2 V146" stroke="${GRY}" stroke-width=".6" ${AXIS}/>
+    <path d="M101 6 H109 V30 H101 Z M131 6 H139 V30 H131 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
+    <path d="M92 28 H148 V34 H92 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
+    ${arrow(160, 28, 160, 6, { c: INK, w: 0.9, s: 4 })}${txt(165, 16, 'Avant', { size: 7 })}
+    <path d="M70 34 H170 V128 L160 138 H80 L70 128 Z" fill="${YEL}" fill-opacity=".28" stroke="${INK}" stroke-width="1.3" stroke-linejoin="miter"/>
+    <path d="M70 116 H170" stroke="${INK}" stroke-width=".7"/>
+    <path d="M60 38 H74 V62 H60 Z M166 38 H180 V62 H166 Z" fill="${TYRE}" stroke="${INK}" stroke-width="1.1"/>
+    <path class="th-tread" d="M67 40 V60 M173 40 V60" stroke="#80868c" stroke-width="9" stroke-dasharray="1.5 3.5"/>
+    <path d="M98 124 H142 V129 H98 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
+    <g class="th-steer"><path d="M88 116 H100 V136 H88 Z" fill="${TYRE}" stroke="${INK}" stroke-width="1.1"/>
+      <path class="th-tread" d="M94 118 V134" stroke="#80868c" stroke-width="7" stroke-dasharray="1.5 3.5"/></g>
+    <g class="th-steer"><path d="M140 116 H152 V136 H140 Z" fill="${TYRE}" stroke="${INK}" stroke-width="1.1"/>
+      <path class="th-tread" d="M146 118 V134" stroke="#80868c" stroke-width="7" stroke-dasharray="1.5 3.5"/></g>
     <g class="th-turn">
-      <path d="M44 134 Q42 108 24 96" stroke="${CY}" stroke-width="2.5" fill="none" marker-end="url(#th-turnarr)"/>
-      <text x="4" y="144" fill="${CY}" font-size="8" font-weight="700">virage à</text><text x="4" y="153" fill="${CY}" font-size="8" font-weight="700">gauche</text>
+      <path d="M44 134 Q42 108 26.5 97.7" stroke="${BLU}" stroke-width="1.3" fill="none"/>${head(24, 96, -18, -12, BLU, 5)}
+      ${lines(4, 145, ['Virage à', 'gauche'], { size: 7.5, fill: BLU, weight: 700, upper: false }, 9)}
     </g>
-    <defs><marker id="th-turnarr" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${CY}"/></marker></defs>
-    <path d="M67 50 L173 50 L120 126 Z" fill="rgba(46,204,113,.16)" stroke="${GN}" stroke-width="2"/>
-    <text x="40" y="76" fill="${LT}" font-size="7" text-anchor="middle">roue</text><text x="40" y="84" fill="${LT}" font-size="7" text-anchor="middle">avant</text>
-    <circle cx="120" cy="126.5" r="4.5" fill="${GN}" stroke="${DK}" stroke-width="1.5"/>
-    <text x="120" y="152" fill="${LT}" font-size="8" text-anchor="middle">pivot de l'essieu arrière (1 seul appui)</text>
-    <g class="th-cg"><circle cx="0" cy="0" r="7" fill="${Y}" stroke="${DK}" stroke-width="2"/><path d="M-7 0 H7 M0 -7 V7" stroke="${DK}" stroke-width="2"/></g>
-    <text x="184" y="90" fill="${Y}" font-size="8">centre de</text><text x="184" y="100" fill="${Y}" font-size="8">gravité</text>
-    <g class="th-soft"><text x="184" y="118" fill="${GN}" font-size="8" font-weight="700">Conduite</text><text x="184" y="128" fill="${GN}" font-size="8" font-weight="700">douce en S :</text><text x="184" y="138" fill="${GN}" font-size="8" font-weight="700">stable</text></g>
-    <g class="th-hard"><text x="184" y="118" fill="${RD}" font-size="8" font-weight="700">Virage</text><text x="184" y="128" fill="${RD}" font-size="8" font-weight="700">brusque :</text><text x="184" y="138" fill="${RD}" font-size="8" font-weight="700">il bascule</text></g>`, 'Triangle de stabilité et centre de gravité : petits mouvements en S, puis virage brusque'),
+    <path d="M67 50 L173 50 L120 126.5 Z" fill="${GRN}" fill-opacity=".1" stroke="${INK}" stroke-width="1.4" stroke-linejoin="miter"/>
+    <path d="M65.5 48.5 h3 v3 h-3 Z M171.5 48.5 h3 v3 h-3 Z" fill="${INK}"/>
+    ${leader(60, 57, 50, 66)}${txt(8, 72, 'Roue avant', { size: 7 })}
+    <circle cx="120" cy="126.5" r="3.6" fill="${WHT}" stroke="${INK}" stroke-width="1.1"/><path d="M115 126.5 H125 M120 121.5 V131.5" stroke="${INK}" stroke-width=".7"/>
+    ${txt(120, 148, 'Pivot de l\'essieu arrière', { size: 7, anchor: 'middle' })}
+    ${txt(120, 157, '(1 seul appui)', { size: 7, anchor: 'middle', fill: GRY })}
+    <g class="th-cg" transform="translate(120 72)">${cgSym(6, YEL)}</g>
+    <g transform="translate(185 83)">${cgSym(4)}</g>
+    ${lines(192, 82, ['Centre de', 'gravité'], { size: 7 }, 8)}
+    <g class="th-soft">${okBox(180, 101, 9)}${lines(180, 120, ['Conduite', 'douce en S :', 'stable'], { size: 7.5, fill: GRN, weight: 700, upper: false }, 9)}</g>
+    <g class="th-hard">${noBox(180, 101, 9)}${lines(180, 120, ['Virage', 'brusque :', 'il bascule'], { size: 7.5, fill: RED, weight: 700, upper: false }, 9)}</g>`, 'Triangle de stabilité et centre de gravité : petits mouvements en S, puis virage brusque'),
 
   'Centre de gravité': svg(`
-    <line x1="0" y1="140" x2="240" y2="140" stroke="${GR}" stroke-width="2"/>
+    ${ground(0, 240, 140)}
     <g transform="translate(40 140)">${forklift({ forkY: 6, forkCls: 'th-lift' })}
-      <!-- position de départ du centre de gravité (estompée) et son déplacement : vers le haut ET vers l'avant -->
-      <circle cx="60" cy="-46" r="5" fill="none" stroke="${Y}" stroke-width="1.5" stroke-dasharray="2 2" opacity=".7"/>
-      <path d="M61 -50 L68 -61" stroke="${CY}" stroke-width="1.6" marker-end="url(#th-arr)"/>
-      <g class="th-cgup"><circle cx="60" cy="-46" r="6" fill="${Y}" stroke="${DK}" stroke-width="2"/><path d="M54 -46 H66 M60 -52 V-40" stroke="${DK}" stroke-width="2"/></g>
+      <!-- position de départ du centre de gravité (tiretée) et son déplacement : vers le haut ET vers l'avant -->
+      <circle cx="60" cy="-50" r="5" fill="none" stroke="${INK}" stroke-width=".8" stroke-dasharray="2 1.5"/>
+      ${arrow(64, -55, 71, -68, { c: BLU, w: 1.2, s: 4.5 })}
+      <g class="th-cgup"><g transform="translate(60 -50)">${cgSym(5)}</g></g>
     </g>
-    <!-- essieu avant : limite de basculement vers l'avant (pointillé au-dessus de la roue avant) -->
-    <path d="M110 150 V58" stroke="${RD}" stroke-width="1.5" stroke-dasharray="4 3" opacity=".85"/>
-    <text x="110" y="157" fill="${RD}" font-size="7" text-anchor="middle">essieu avant</text>
-    <path d="M18 128 V40" stroke="${CY}" stroke-width="2" marker-end="url(#th-arr)"/>
-    <defs><marker id="th-arr" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${CY}"/></marker></defs>
-    <text x="6" y="30" fill="${CY}" font-size="9">h ↑</text>
-    <text x="150" y="14" fill="${LT}" font-size="8.5">Lever la charge :</text><text x="150" y="25" fill="${LT}" font-size="8.5">le centre de gravité</text><text x="150" y="36" fill="${LT}" font-size="8.5">monte et s'avance :</text><text x="150" y="48" fill="${RD}" font-size="8.5" font-weight="700">moins stable</text>`, 'Centre de gravité qui monte et avance vers l\'essieu avant quand on lève la charge'),
+    <!-- cote h : hauteur du centre de gravité au-dessus du sol -->
+    <path d="M18 90 H95" stroke="${INK}" stroke-width=".5" stroke-dasharray="2 1.5"/>
+    ${dim(22, 140, 22, 90)}${txt(26, 119, 'h', { size: 9, weight: 700, upper: false, ls: 0 })}
+    <!-- essieu avant : axe de basculement vers l'avant -->
+    <path d="M110 150 V52" stroke="${RED}" stroke-width=".9" ${AXIS}/>
+    ${txt(110, 157, 'Essieu avant = axe de basculement', { size: 7, anchor: 'middle', fill: RED })}
+    ${lines(150, 14, ['Lever la charge :', 'le centre de gravité', 'monte et s\'avance :'], { size: 8, weight: 500, upper: false, ls: 0 }, 10.5)}
+    ${warnTri(150, 39, 10)}${txt(163, 48, 'moins stable', { size: 8, fill: RED, weight: 700, upper: false, ls: 0 })}`, 'Centre de gravité qui monte et avance vers l\'essieu avant quand on lève la charge'),
 
   'Quai et remorque': svg(`
-    <rect x="0" y="96" width="92" height="64" fill="#4a525c"/>
-    <text x="8" y="152" fill="${LT}" font-size="8">QUAI</text>
-    <rect x="128" y="52" width="112" height="56" fill="#cfd4da" stroke="#9aa3ad"/>
-    <text x="150" y="80" fill="${DK}" font-size="9" font-weight="700">REMORQUE</text>
-    <line x1="92" y1="132" x2="240" y2="132" stroke="${GR}" stroke-width="2"/>
-    <!-- remorque réelle : essieux tandem près de l'arrière (porte à ~1,5 m du premier essieu), cale du côté opposé au quai -->
-    <rect x="146" y="108" width="50" height="6" fill="#5b6672"/>
-    <circle cx="159" cy="120" r="11" fill="#2b2f35" stroke="${LT}" stroke-width="1.5"/><circle cx="159" cy="120" r="4" fill="${GR}"/>
-    <circle cx="184" cy="120" r="11" fill="#2b2f35" stroke="${LT}" stroke-width="1.5"/><circle cx="184" cy="120" r="4" fill="${GR}"/>
-    <path d="M195 131 L207 131 L195 121 Z" fill="${Y}" stroke="${DK}"/>
-    <text x="203" y="146" fill="${Y}" font-size="7">cale</text>
-    <rect x="128" y="108" width="8" height="18" fill="${GR}"/><path d="M128 112 h-10 v8 h10" stroke="${RD}" stroke-width="4" fill="none"/>
-    <g class="th-leveler"><rect x="88" y="94" width="44" height="5" rx="1" fill="${GR}"/></g>
-    <rect x="54" y="40" width="26" height="40" rx="3" fill="${DK}" stroke="${GR}"/>
-    <circle class="th-dock-red" cx="67" cy="52" r="6" fill="${RD}"/><circle class="th-dock-green" cx="67" cy="68" r="6" fill="${GN}"/>
-    <text x="4" y="22" fill="${LT}" font-size="9">Retenue engagée + voyant VERT,</text><text x="4" y="33" fill="${LT}" font-size="9">niveleur appuyé, puis entrer</text>`, 'Remorque retenue au quai, voyant vert et niveleur'),
+    ${lines(4, 13, ['Retenue engagée + voyant VERT,', 'niveleur appuyé, puis entrer'], { size: 8.5, weight: 500, upper: false, ls: 0 }, 11)}
+    <path d="M0 96 H92 V132 H0" fill="${CONC}" stroke="${INK}" stroke-width="1.3"/>
+    ${txt(6, 126, 'Quai', { size: 7.5, weight: 700 })}
+    ${ground(0, 240, 132)}
+    <!-- remorque : caisse, plancher, essieux tandem près de l'arrière, cale du côté opposé au quai -->
+    <path d="M128 52 H240 V99 H128 Z" fill="${WHT}" stroke="${INK}" stroke-width="1.3"/>
+    <path d="M150 52 V99 M172 52 V99 M194 52 V99 M216 52 V99" stroke="${INK}" stroke-width=".5"/>
+    <path d="M128 99 H240 V106 H128 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1.1"/>
+    ${txt(184, 70, 'Remorque', { size: 8, weight: 700, anchor: 'middle' })}
+    <path d="M146 106 H196 V112 H146 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
+    ${wheel(159, 120, 11.5, 4.5)}${wheel(184, 120, 11.5, 4.5)}
+    <path d="M196 131 H208 L196 120 Z" fill="${YEL}" stroke="${INK}" stroke-width="1"/>
+    ${leader(203, 128, 214, 145)}${txt(206, 152, 'Cale', { size: 7 })}
+    <!-- pare-chocs arrière de la remorque et retenue du quai accrochée dessus -->
+    <path d="M130 106 H135 V125 H130 Z M126 121 H139 V125 H126 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
+    <path d="M92 114 H124 V127 H119 V119 H92 Z" fill="${YEL}" stroke="${INK}" stroke-width="1"/>
+    ${leader(105, 116.5, 100, 145)}${num(84, 144, 1)}${txt(96, 152, 'Retenue', { size: 7 })}
+    <!-- niveleur : charnière au bord du quai, lèvre posée sur le plancher de la remorque -->
+    <g class="th-leveler"><rect x="88" y="94" width="44" height="5" fill="${STEEL}" stroke="${INK}" stroke-width="1"/></g>
+    <circle cx="90" cy="96.5" r="1.4" fill="${INK}"/>
+    ${leader(97, 96.5, 58, 107)}${num(4, 102, 3)}${txt(16, 110, 'Niveleur', { size: 7 })}
+    <!-- feu de quai -->
+    <path d="M67 80 V96" stroke="${INK}" stroke-width="1.6"/>
+    <path d="M55 40 H79 V80 H55 Z" fill="${WHT}" stroke="${INK}" stroke-width="1.3"/>
+    <path d="M55 60 H79" stroke="${INK}" stroke-width=".6"/>
+    <circle class="th-dock-red" cx="67" cy="50" r="6" fill="${RED}" stroke="${INK}" stroke-width="1"/>
+    <circle class="th-dock-green" cx="67" cy="70" r="6" fill="${GRN}" stroke="${INK}" stroke-width="1"/>
+    ${leader(55, 70, 46, 70)}${num(3, 66, 2)}${txt(14, 73, 'Voyant', { size: 7 })}`, 'Remorque retenue au quai, voyant vert et niveleur'),
 
   'Pentes et rampes': svg(`
-    <path d="M0 150 L240 150 L240 74 Z" fill="#4a525c"/>
+    <path d="M0 150 L240 74 V150 Z" fill="${CONC}"/>
+    ${hatchUnder(0, 150, 240, 74, { d: 5, step: 4.2 })}
+    <path d="M0 150 L240 74" stroke="${INK}" stroke-width="1.5"/>
+    ${ground(0, 240, 150, { d: 4, step: 4 })}
     <!-- le chariot reste tourné vers le haut de la pente (charge en amont) : il monte en avançant
          (flèche derrière lui, qui le pousse vers le haut), puis redescend en reculant (flèche devant,
          qui le pousse vers le bas) ; seule la flèche et la ligne de la phase en cours sont visibles -->
     <g class="th-climb">
       <g transform="translate(46 141) rotate(-17.6) scale(.72)">${forklift({ forkY: 4 })}</g>
-      <path class="th-up" d="M4 140 l18 -6" stroke="${GN}" stroke-width="2.5" marker-end="url(#th-upm)"/>
-      <path class="th-down" d="M178 80 l-18 6" stroke="${CY}" stroke-width="2.5" marker-end="url(#th-dnm)"/>
+      <g class="th-up">${arrow(4, 141, 26, 134, { c: BLU, w: 1.6, s: 6 })}</g>
+      <g class="th-down">${arrow(180, 79, 158, 86, { c: BLU, w: 1.6, s: 6 })}</g>
     </g>
-    <defs>
-      <marker id="th-upm" viewBox="0 0 8 8" markerWidth="5" markerHeight="5" refX="2" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${GN}"/></marker>
-      <marker id="th-dnm" viewBox="0 0 8 8" markerWidth="5" markerHeight="5" refX="2" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${CY}"/></marker>
-    </defs>
-    <text x="4" y="16" fill="${Y}" font-size="10" font-weight="700">Charge toujours EN AMONT</text>
-    <text class="th-up" x="4" y="30" fill="${GN}" font-size="9" font-weight="700">▲ Montée : marche avant</text>
-    <text class="th-down" x="4" y="42" fill="${CY}" font-size="9" font-weight="700">▼ Descente : marche arrière</text>`, 'Chariot chargé qui monte une rampe, charge en amont'),
+    ${txt(4, 15, 'Charge toujours en amont', { size: 8.5, weight: 700, ls: 0.06 })}
+    <path d="M4 19 H140" stroke="${INK}" stroke-width=".7"/>
+    ${txt(4, 31, '▲ Montée : marche avant', { size: 8.5, fill: BLU, weight: 700, upper: false, ls: 0, cls: 'th-up' })}
+    ${txt(4, 42, '▼ Descente : marche arrière', { size: 8.5, fill: BLU, weight: 700, upper: false, ls: 0, cls: 'th-down' })}`, 'Chariot chargé qui monte une rampe, charge en amont'),
 
   'Charges spéciales': svg(`
-    <text x="4" y="12" fill="${LT}" font-size="9" font-weight="700">Charge longue</text>
-    <text x="4" y="23" fill="${LT}" font-size="7">vue de dessus</text>
-    <rect x="112" y="24" width="10" height="30" fill="${GR}"/><rect x="112" y="112" width="10" height="30" fill="${GR}"/>
-    <text x="117" y="152" fill="${LT}" font-size="7" text-anchor="middle">porte</text>
+    ${txt(4, 12, 'Charge longue', { size: 8, weight: 700 })}
+    ${txt(4, 21, 'Vue de dessus', { size: 7, fill: GRY })}
+    ${hatchRect(112, 24, 10, 30)}${hatchRect(112, 112, 10, 30)}
+    <path d="M117 56 V110" stroke="${GRY}" stroke-width=".6" ${AXIS}/>
+    ${txt(117, 152, 'Porte', { size: 7, anchor: 'middle' })}
     <g class="th-swing">
-      <rect x="20" y="66" width="44" height="34" rx="5" fill="${Y}"/>
-      <rect x="64" y="70" width="22" height="5" fill="${LT}"/><rect x="64" y="91" width="22" height="5" fill="${LT}"/>
-      <rect x="78" y="32" width="10" height="102" rx="2" fill="${WD}" stroke="#7a5630"/>
+      <path d="M20 66 H58 V100 H20 Z" fill="${YEL}" stroke="${INK}" stroke-width="1.2"/>
+      <path d="M24 70 H52 V96 H24 Z" fill="none" stroke="${INK}" stroke-width=".6"/>
+      <path d="M58 64 H64 V102 H58 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
+      <path d="M64 70 H86 V75 H64 Z M64 91 H86 V96 H64 Z" fill="${STEEL}" stroke="${INK}" stroke-width=".9"/>
+      <path d="M78 32 H88 V134 H78 Z" fill="${KRAFT}" stroke="${INK}" stroke-width="1.1"/>
+      <path d="M81 36 V130 M85 34 V132" stroke="${INK}" stroke-width=".45"/>
     </g>
     <!-- choc : les deux bouts de la poutre frappent les montants -->
     <g class="th-hit">
-      <path d="M112 42 l-7 -8 l2 6 l-8 -1 l7 4 l-6 5 l8 -3 z M112 124 l-7 -8 l2 6 l-8 -1 l7 4 l-6 5 l8 -3 z" fill="${RD}"/>
-      <text x="96" y="86" fill="${RD}" font-size="10" font-weight="800" text-anchor="end">CHOC</text>
+      <path d="M110 36 l-6 -5 M110 42 h-8 M110 48 l-6 5 M110 118 l-6 -5 M110 124 h-8 M110 130 l-6 5" stroke="${RED}" stroke-width="1.4"/>
+      ${txt(110, 18, 'Choc', { size: 8.5, fill: RED, weight: 800, anchor: 'end' })}
     </g>
-    <line x1="130" y1="4" x2="130" y2="156" stroke="${GR}" stroke-width="1" opacity=".4"/>
-    <text x="140" y="12" fill="${LT}" font-size="9" font-weight="700">Charge instable</text>
-    <line x1="132" y1="140" x2="236" y2="140" stroke="${GR}" stroke-width="2"/>
-    <rect x="150" y="134" width="70" height="6" fill="${WD}"/>
+    <path d="M130 4 V156" stroke="${INK}" stroke-width=".6"/>
+    ${txt(138, 12, 'Charge instable', { size: 8, weight: 700 })}
+    ${noBox(138, 22, 10)}${lines(152, 29, ['Pas emballée :', 'à refaire'], { size: 7.5, fill: RED, weight: 700, upper: false }, 9)}
+    ${ground(132, 240, 140)}
+    <path d="M150 133 H220 V135 H150 Z M150 138.5 H220 V140 H150 Z" fill="${KRAFT}" stroke="${INK}" stroke-width=".8"/>
+    <path d="M150 135 H156 V138.5 H150 Z M182 135 H188 V138.5 H182 Z M214 135 H220 V138.5 H214 Z" fill="${KRAFT}" stroke="${INK}" stroke-width=".8"/>
     <g class="th-wobble">
-      <rect x="154" y="112" width="28" height="22" fill="#c49a63" stroke="#7a5630"/><rect x="184" y="112" width="28" height="22" fill="#c49a63" stroke="#7a5630"/>
-      <rect x="160" y="90" width="28" height="22" fill="#c49a63" stroke="#7a5630"/><rect x="186" y="90" width="26" height="22" fill="#c49a63" stroke="#7a5630"/>
-      <rect x="168" y="68" width="30" height="22" fill="#c49a63" stroke="#7a5630"/>
-    </g>
-    <text x="140" y="56" fill="${RD}" font-size="8" font-weight="700">pas emballée : à refaire</text>`, 'Charge longue qui frappe les montants d\'une porte, et charge instable qui oscille'),
+      <path d="M154 111 H182 V133 H154 Z M184 111 H212 V133 H184 Z M160 89 H188 V111 H160 Z M186 89 H212 V111 H186 Z M168 67 H198 V89 H168 Z" fill="${KRAFT}" stroke="${INK}" stroke-width="1"/>
+      <path d="M154 122 H182 M184 122 H212 M160 100 H188 M186 100 H212 M168 78 H198" stroke="${INK}" stroke-width=".45"/>
+    </g>`, 'Charge longue qui frappe les montants d\'une porte, et charge instable qui oscille'),
 
   'Propane et batteries': svg(`
-    <g transform="translate(34 30)">
-      <rect x="6" y="14" width="44" height="74" rx="18" fill="#c3c9d0" stroke="#3a3f45" stroke-width="2.5"/><path d="M8 34 h40 M8 70 h40" stroke="#8a929b" stroke-width="2"/><rect x="20" y="4" width="16" height="12" rx="2" fill="${GR}"/>
-      <circle cx="28" cy="2" r="5" fill="${RD}"/>
-      <text x="28" y="104" fill="${LT}" font-size="8" text-anchor="middle">Propane : aire</text><text x="28" y="114" fill="${LT}" font-size="8" text-anchor="middle">désignée, gants</text>
+    <path d="M120 4 V156" stroke="${INK}" stroke-width=".6"/>
+    ${ground(0, 118, 120)}${ground(122, 240, 120)}
+    <!-- bouteille de propane : collet de protection, robinet, corps, pied -->
+    <g transform="translate(38 0)">
+      <path d="M6 116 V112 H40 V116 H46 V120 H0 V116 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
+      <path d="M2 40 A21 9 0 0 1 44 40 V104 A21 9 0 0 1 2 104 Z" fill="${WHT}" stroke="${INK}" stroke-width="1.3"/>
+      <path d="M2 52 H44 M2 92 H44" stroke="${INK}" stroke-width=".6"/>
+      <path d="M8 34 V18 H16 V24 H30 V18 H38 V34" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
+      <path d="M20 31 V25 H26 V31 Z" fill="${STEEL}" stroke="${INK}" stroke-width=".9"/><path d="M17 23 H29" stroke="${INK}" stroke-width="1.8"/>
+      ${warnTri(16, 62, 14)}
+      ${leader(23, 23, 0, 14)}${txt(-34, 17, 'Robinet', { size: 7 })}
     </g>
-    <g transform="translate(130 46)">
-      <rect x="0" y="16" width="64" height="44" rx="4" fill="#2e86c1"/><rect x="10" y="8" width="10" height="8" fill="${GR}"/><rect x="44" y="8" width="10" height="8" fill="${GR}"/>
-      <text x="16" y="44" fill="#fff" font-size="12" font-weight="700">+ −</text>
-      <circle class="th-bubble" cx="22" cy="0" r="4" fill="none" stroke="${CY}"/><circle class="th-bubble b2" cx="44" cy="0" r="3" fill="none" stroke="${CY}"/>
-      <text x="32" y="78" fill="${LT}" font-size="8" text-anchor="middle">Batterie : poste</text><text x="32" y="88" fill="${LT}" font-size="8" text-anchor="middle">ventilé (hydrogène)</text>
-    </g>`, 'Bouteille de propane dans l\'aire prévue et batterie qui dégage de l\'hydrogène'),
+    ${txt(61, 134, 'Propane :', { size: 8, weight: 700, anchor: 'middle' })}
+    ${txt(61, 144, 'aire désignée, gants', { size: 7.5, weight: 500, anchor: 'middle', upper: false, ls: 0 })}
+    <!-- batterie de traction : bac, éléments, bornes ; bulles d'hydrogène qui montent -->
+    <g transform="translate(150 60)">
+      <path d="M0 16 H64 V60 H0 Z" fill="${WHT}" stroke="${INK}" stroke-width="1.3"/>
+      <path d="M0 22 H64 M16 22 V60 M32 22 V60 M48 22 V60" stroke="${INK}" stroke-width=".6"/>
+      <path d="M10 8 H20 V16 H10 Z M44 8 H54 V16 H44 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
+      <path d="M12 42 H20 M16 38 V46 M44 42 H52" stroke="${INK}" stroke-width="1.4"/>
+      <circle class="th-bubble" cx="22" cy="0" r="3.5" fill="${WHT}" stroke="${BLU}" stroke-width="1"/><circle class="th-bubble b2" cx="44" cy="0" r="2.8" fill="${WHT}" stroke="${BLU}" stroke-width="1"/>
+      ${txt(66, -8, 'H₂', { size: 8, fill: BLU, weight: 700, upper: false })}
+    </g>
+    ${txt(182, 134, 'Batterie :', { size: 8, weight: 700, anchor: 'middle' })}
+    ${txt(182, 144, 'poste ventilé (hydrogène)', { size: 7.5, weight: 500, anchor: 'middle', upper: false, ls: 0 })}`, 'Bouteille de propane dans l\'aire prévue et batterie qui dégage de l\'hydrogène'),
 
   'Circulation et piétons': svg(`
-    <line x1="0" y1="140" x2="160" y2="140" stroke="${GR}" stroke-width="2"/>
-    <path class="th-road" d="M0 146 H160" stroke="${Y}" stroke-width="3" stroke-dasharray="14 10"/>
+    <path d="M0 140 H158" stroke="${INK}" stroke-width="1.5"/><path d="M0 149 H158" stroke="${INK}" stroke-width=".7"/>
+    <path class="th-road" d="M0 144.5 H158" stroke="${YEL}" stroke-width="3" stroke-dasharray="14 10"/>
     <g transform="translate(6 140) scale(.85)">${forklift({ forkY: 8, tilt: 6 })}
-      <g class="th-horn"><path d="M84 -70 q8 8 0 16 M90 -74 q12 12 0 24" stroke="${CY}" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
-      <path d="M140 -2 V-14" stroke="${CY}" stroke-width="1.5"/><text x="120" y="-20" fill="${CY}" font-size="9">10–15 cm</text>
+      <g class="th-horn"><path d="M97 -86 l9 -5 M98 -80 h11 M97 -74 l9 5" stroke="${BLU}" stroke-width="1.6"/></g>
     </g>
-    <text x="4" y="16" fill="${LT}" font-size="9">Charge basse, inclinée</text><text x="4" y="27" fill="${LT}" font-size="9">vers l'arrière ; klaxon</text><text x="4" y="38" fill="${LT}" font-size="9">aux intersections</text>
-    <line x1="160" y1="4" x2="160" y2="156" stroke="${GR}" stroke-width="1" opacity=".4"/>
+    <!-- cote : hauteur des fourches au-dessus du sol -->
+    <path d="M117 128.5 H127" stroke="${INK}" stroke-width=".5"/>
+    ${dim(124, 140, 124, 128.5)}${txt(126, 125, '10–15 cm', { size: 7, weight: 700, upper: false, ls: 0 })}
+    ${lines(4, 14, ['Charge basse, inclinée', 'vers l\'arrière ; klaxon', 'aux intersections'], { size: 8.5, weight: 500, upper: false, ls: 0 }, 11)}
+    <path d="M160 4 V156" stroke="${INK}" stroke-width=".6"/>
     <!-- plateforme de travail posée sur les fourches, personne debout, harnais attaché au point d'ancrage -->
     <g transform="translate(170 22) scale(.9)">
-      <rect x="0" y="0" width="5" height="104" fill="${GR}"/>
-      <rect x="5" y="100" width="62" height="3" fill="${LT}"/>
-      <!-- personne : jambes et bottes sur le plancher, corps avec harnais, bras au garde-corps, tête et casque -->
-      <rect x="31" y="52" width="5" height="40" rx="1.5" fill="#2c4a7a"/><rect x="37" y="52" width="5" height="40" rx="1.5" fill="#2c4a7a"/>
-      <rect x="30" y="90" width="7" height="4" rx="1" fill="#1d1f22"/><rect x="36" y="90" width="7" height="4" rx="1" fill="#1d1f22"/>
-      <rect x="30" y="28" width="13" height="25" rx="3" fill="#ff7a00"/>
-      <path d="M31 30 L42 50 M42 30 L31 50" stroke="#1d1f22" stroke-width="1.6"/>
-      <path d="M31 31 L22 42 M42 31 L51 42" stroke="#ff7a00" stroke-width="3.5" stroke-linecap="round"/>
-      <circle cx="36.5" cy="20" r="6" fill="#e0b98f"/><path d="M30 18 Q36.5 9 43 18 Z" fill="${Y}" stroke="#b08000"/>
+      <path d="M0 0 H5 V106 H0 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1.1"/>
+      <path d="M5 101 H67 V104 H5 Z" fill="${STEEL}" stroke="${INK}" stroke-width=".9"/>
+      <path d="M5 84 H9 V90 H5 Z" fill="${RED}" stroke="${INK}" stroke-width=".8"/>
+      <!-- personne : jambes, bottes, tronc avec harnais, bras au garde-corps, tête et casque -->
+      <path d="M31 52 H36 V91 H31 Z M37 52 H42 V91 H37 Z" fill="${CLOTH}" stroke="${INK}" stroke-width=".9"/>
+      <path d="M30 90 H37 V94 H30 Z M36 90 H44 V94 H36 Z" fill="${TYRE}" stroke="${INK}" stroke-width=".8"/>
+      ${tube('M31 32 L23 42', 4.2, CLOTH)}${tube('M42 32 L50 42', 4.2, CLOTH)}
+      <path d="M30 28 H43 V53 H30 Z" fill="${CLOTH}" stroke="${INK}" stroke-width="1"/>
+      <path d="M31 29 L42 50 M42 29 L31 50 M30 50 H43 M31 53 L33 58 M42 53 L40 58" stroke="${INK}" stroke-width="1.5"/>
+      <circle cx="36.5" cy="21" r="5.5" fill="${WHT}" stroke="${INK}" stroke-width="1"/>
+      <path d="M30 18 L31.5 12.5 L36.5 10.5 L41.5 12.5 L43 18 Z" fill="${YEL}" stroke="${INK}" stroke-width=".9"/><path d="M28.5 18 H44.5" stroke="${INK}" stroke-width="1.3"/>
       <!-- longe : du dos du harnais au point d'ancrage de la plateforme -->
-      <path d="M42 30 Q56 26 60 38" stroke="${RD}" stroke-width="2" fill="none"/><circle cx="60" cy="40" r="2.5" fill="none" stroke="${RD}" stroke-width="1.5"/>
+      <path d="M42 30 L52 28 L60 37" stroke="${INK}" stroke-width="1.3" fill="none" stroke-dasharray="3 1"/>
+      <circle cx="60" cy="40" r="2.6" fill="${WHT}" stroke="${INK}" stroke-width="1.3"/>
       <!-- plateforme : plancher, plinthe, montants, garde-corps et lisse intermédiaire -->
-      <rect x="8" y="94" width="58" height="6" fill="${Y}"/>
-      <rect x="8" y="86" width="58" height="8" fill="none" stroke="${Y}" stroke-width="2"/>
-      <rect x="8" y="40" width="3" height="54" fill="${Y}"/><rect x="63" y="40" width="3" height="54" fill="${Y}"/>
-      <rect x="8" y="40" width="58" height="3" fill="${Y}"/><rect x="8" y="63" width="58" height="2.5" fill="${Y}"/>
-      <text x="34" y="116" fill="${LT}" font-size="8.5" text-anchor="middle">Plateforme</text><text x="34" y="126" fill="${LT}" font-size="8.5" text-anchor="middle">verrouillée</text><text x="34" y="138" fill="${RD}" font-size="8.5" font-weight="700" text-anchor="middle">harnais attaché</text><text x="34" y="148" fill="${RD}" font-size="8.5" font-weight="700" text-anchor="middle">à l'ancrage</text>
-    </g>`, 'Chariot qui circule charge basse en klaxonnant, et personne levée dans une plateforme avec harnais'),
+      <path d="M8 94 H66 V101 H8 Z" fill="${YEL}" stroke="${INK}" stroke-width="1"/>
+      <path d="M8 87 H66 V94 H8 Z" fill="none" stroke="${INK}" stroke-width="1"/>
+      ${tube('M9.5 94 V41.5 H64.5 V94', 3.2, YEL)}${tube('M9.5 64.5 H64.5', 2.8, YEL)}
+    </g>
+    ${txt(200, 126, 'Plateforme', { size: 7.5, anchor: 'middle', weight: 700 })}
+    ${txt(200, 135, 'verrouillée', { size: 7.5, anchor: 'middle', weight: 700 })}
+    ${txt(200, 146, 'Harnais attaché', { size: 7.5, anchor: 'middle', weight: 700, fill: RED, upper: false, ls: 0 })}
+    ${txt(200, 155, 'à l\'ancrage', { size: 7.5, anchor: 'middle', weight: 700, fill: RED, upper: false, ls: 0 })}`, 'Chariot qui circule charge basse en klaxonnant, et personne levée dans une plateforme avec harnais'),
 };

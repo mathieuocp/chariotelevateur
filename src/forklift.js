@@ -49,7 +49,7 @@ export const LEVER_REST = 0.25, LEVER_TRAVEL = 0.35;
 export const SPEC = {
   wheelbase: 1.6,
   maxSteer: 1.25,           // ≈ 72° (direction équivalente) : roue intérieure ≈ 82°, extérieure ≈ 62° ; rayon de braquage ≈ 2,3 m
-  steerRate: 1.1,           // rad/s au clavier (≈ 1,1 s du centre à la butée)
+  steerRate: 0.75,          // rad/s au clavier : volant ≈ 1,35 tour/s (≈ 1,7 s du centre à la butée), comme une main sur un vrai volant
   vMaxFwd: 3.4,             // m/s (≈ 12 km/h)
   vMaxRev: 2.6,
   accel: 1.3,
@@ -81,7 +81,14 @@ export const DRIVE = {
   force: 5200,      // N  : effort de traction maximal (départ arrêté)
   power: 14000,     // W  : puissance disponible à la roue (l'effort diminue quand la vitesse augmente)
   roll: 0.015,      //    : coefficient de résistance au roulement (pneus pleins sur béton)
-  drag: 700,        // N/(m/s) : frein moteur / convertisseur quand on relâche l'accélérateur
+  // Pertes quand on relâche l'accélérateur (le chariot ne roule pas en roue libre : la transmission reste
+  // en prise). Effort résistant = roulement (proportionnel au poids) + frottements fixes + frein moteur
+  // proportionnel à la vitesse. À 11 km/h, à vide : arrêt en ≈ 4,5 m et 3,4 s (≈ 1,3 m/s² au début,
+  // ≈ 0,6 m/s² à la fin) ; avec 1 500 kg : ≈ 5,6 m (plus de masse, plus d'inertie).
+  drag: 950,        // N/(m/s) : frein moteur (convertisseur de couple, pompe, ventilateur), croît avec la vitesse
+  engineBrake: 1400,// N  : frein moteur de base, accélérateur relâché (transmission tenue en charge)
+  driveline: 250,   // N  : frottement fixe des engrenages, du différentiel et des roulements (toujours présent)
+  rollLoad: 0.35,   //    : hausse de la résistance au roulement des pneus pleins par 2 000 kg de charge (écrasement)
   brake: 17000,     // N  : effort de freinage maximal (pédale à fond) — plus la charge est lourde, plus on freine long
   park: 24000,      // N  : frein de stationnement
   plug: 9000,       // N  : freinage par inversion du sens de marche
@@ -170,7 +177,7 @@ export class Forklift {
 
   reset(pose) {
     this.x = pose.x; this.z = pose.z; this.h = pose.h;
-    this.v = 0; this.steer = 0; this.yawRate = 0; this.thrEff = 0; this.brakeEff = 0;
+    this.v = 0; this.steer = 0; this.steerVel = 0; this.recoil = 0; this.recoilV = 0; this.yawRate = 0; this.thrEff = 0; this.brakeEff = 0;
     this.forkY = 0; this.tilt = 0; this.liftVel = 0; this.liftHold = 0;
     this.forkX = SPEC.forkX; this.spreading = 0;
     this.engineOn = false; this.belt = false; this.parkBrake = true;
@@ -964,7 +971,8 @@ export class Forklift {
   }
 
   syncMesh() {
-    this.root.position.set(this.x, this.y || 0, this.z);
+    const rc = this.recoil || 0;
+    this.root.position.set(this.x + Math.sin(this.h) * rc, this.y || 0, this.z + Math.cos(this.h) * rc);
     this.root.rotation.order = 'YXZ';
     this.root.rotation.y = this.h;
     this.root.rotation.x = -(this.slope || 0);
@@ -976,7 +984,7 @@ export class Forklift {
     } else if (this.roll > 0) {
       this.rollGroup.rotation.set(0, 0, this.tipSide > 0 ? this.roll : -this.roll);
     } else {
-      this.rollGroup.rotation.set(this.rock || 0, 0, 0);   // tangage du châssis sur ses pneus
+      this.rollGroup.rotation.set((this.rock || 0) - rc * 0.5, 0, 0);   // tangage du châssis sur ses pneus (+ contact amorti)
     }
     // Ackermann : chaque roue est perpendiculaire au rayon issu du centre de virage
     // (situé sur l'axe de l'essieu avant) → la roue intérieure braque davantage
@@ -1198,15 +1206,26 @@ export class Forklift {
     }
 
     // Direction (roues arrière)
+    if (input.rateSteer) {
+      // Commande en vitesse : le manche (ou la touche) fait tourner le volant. La main accélère le volant
+      // progressivement (≈ 0,3 s) et l'arrête vite ; relâché, le volant reste en place : un chariot élévateur
+      // n'a pas de retour au centre, les roues arrière restent braquées jusqu'à ce que le cariste redresse.
+      const cmd = clamp(input.steer, -1, 1) * (input.fine ? 0.5 : 1);
+      const vmax = SPEC.steerRate * (input.padSteer ? 1 / (1 + Math.abs(this.v) / 4) : 1);
+      const want = cmd * vmax;
+      const acc = (Math.abs(want) > Math.abs(this.steerVel || 0) && Math.sign(want) === Math.sign(this.steerVel || want) ? 2.6 : 7) * dt;
+      this.steerVel = (this.steerVel || 0) + clamp(want - (this.steerVel || 0), -acc, acc);
+      const next = clamp(this.steer + this.steerVel * dt, -SPEC.maxSteer, SPEC.maxSteer);
+      if (next === this.steer) this.steerVel = 0;   // en butée
+      this.steer = next;
+    } else {
+    this.steerVel = 0;
     const target = clamp(input.steer, -1, 1) * SPEC.maxSteer;
     const ds = target - this.steer;
     // manette : le manche passe d'une butée à l'autre en un instant ; la direction suit plus lentement,
     // et encore plus lentement en vitesse (un braquage brusque en roulant renverse le chariot)
-    const rate = SPEC.steerRate * (input.padSteer ? 0.75 / (1 + Math.abs(this.v) / 2.5) : input.analogSteer ? 1.5 : 1) * dt;
+    const rate = SPEC.steerRate * (input.padSteer ? 0.9 / (1 + Math.abs(this.v) / 2.5) : input.analogSteer ? 2.2 : 1) * dt;
     this.steer += clamp(ds, -rate, rate);
-    if (!input.analogSteer && Math.abs(input.steer) < 0.01) {
-      // retour lent au centre au clavier pour faciliter la conduite
-      this.steer -= clamp(this.steer, -dt * 0.9, dt * 0.9);
     }
 
     // Plancher sous le chariot : adhérence et résistance au roulement des pneus pleins
@@ -1253,10 +1272,15 @@ export class Forklift {
     // la motricité est limitée par l'adhérence des roues motrices (avant), qui portent la majeure partie du poids
     const aTrac = mu * PHYS.g * 0.75;
     if (Math.abs(F / M) > aTrac) { a = Math.sign(F) * aTrac + gSlope; this.wheelSpin = true; } else this.wheelSpin = false;
-    const aRes = (rollC * M * PHYS.g + DRIVE.drag * Math.abs(v0)) / M;
+    // pneus pleins : plus la charge est lourde, plus le caoutchouc s'écrase et plus il résiste au roulement
+    const crr = rollC * (1 + DRIVE.rollLoad * loadMass / 2000);
+    // frein moteur : seulement moteur en marche et accélérateur relâché ; il croît avec la vitesse
+    const offThr = Math.abs(te) < 0.05 && this.engineOn;
+    const Fres = crr * M * PHYS.g + DRIVE.driveline + (offThr ? DRIVE.engineBrake + DRIVE.drag * Math.abs(v0) : DRIVE.drag * 0.25 * Math.abs(v0));
+    const aRes = Fres / M;
     if (Math.abs(v0) > 0.01) a -= Math.sign(v0) * Math.min(aRes, Math.abs(v0) / dt + Math.abs(a));
-    else if (Math.abs(a) <= rollC * PHYS.g) a = -v0 / dt;              // à l'arrêt : le roulement retient
-    else a -= Math.sign(a) * rollC * PHYS.g;
+    else if (Math.abs(a) <= crr * PHYS.g + DRIVE.driveline / M) a = -v0 / dt;   // à l'arrêt : roulement et frottements retiennent
+    else a -= Math.sign(a) * (crr * PHYS.g + DRIVE.driveline / M);
     // l'effort de freinage monte en ≈ 0,15 s (circuit hydraulique, pied du cariste) : pas de choc instantané
     const bIn = clamp(input.brake || 0, 0, 1);
     this.brakeEff = (this.brakeEff || 0) + (bIn - (this.brakeEff || 0)) * (1 - Math.exp(-dt / (bIn > (this.brakeEff || 0) ? 0.15 : 0.05)));
@@ -1323,6 +1347,12 @@ export class Forklift {
         // choc : les pneus et le châssis renvoient un peu le chariot (léger rebond) ; la charge, elle,
         // continue sur sa lancée et glisse sur les fourches si le choc est franc
         const vHit = this.v;
+        // contact amorti : les pneus pleins et le mât se compriment, puis le chariot recule de quelques
+        // centimètres et se stabilise (ressort amorti, ≈ 0,4 s) au lieu de s'arrêter net
+        if (Math.abs(vHit) > 0.03 && this.time - (this.contactT || -9) > 0.25) {
+          this.recoilV = (this.recoilV || 0) - clamp(vHit, -2.5, 2.5) * 0.22;
+          this.contactT = this.time; this.contactV = Math.abs(vHit);
+        }
         this.v = Math.abs(vHit) > 0.4 ? -Math.sign(vHit) * Math.min(0.35, 0.15 * Math.abs(vHit)) : 0;
         this.thrEff = 0;
         if (this.carried && vHit > 0.6) this.slideVel = (this.slideVel || 0) + (vHit - 0.6) * 0.5;
@@ -1333,6 +1363,13 @@ export class Forklift {
       }
     }
 
+    // ressort amorti du contact (déplacement visuel le long de l'axe du chariot, en mètres)
+    if (this.recoil || this.recoilV) {
+      this.recoil = this.recoil || 0; this.recoilV = this.recoilV || 0;
+      this.recoilV += (-130 * this.recoil - 15 * this.recoilV) * dt;
+      this.recoil += this.recoilV * dt;
+      if (Math.abs(this.recoil) < 1e-4 && Math.abs(this.recoilV) < 1e-3) { this.recoil = 0; this.recoilV = 0; }
+    }
     this.followGround(world);
     if (this.fall) { this.syncMesh(); return; }
     // accélération longitudinale réelle (limitée : un choc est amorti par les pneus et le châssis)

@@ -27,11 +27,12 @@ import { padCardHTML, padIconsSVG } from './manette.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
+import { Rumble } from './rumble.js';
 import { HOME_VOICE, STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, predictVoice, DEMO_VOICE, demoOpenVoice, GOLDEN_RULES, READY, NEXT_PATH, COURSE_CODE } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
 // la clé et les leviers (cliquables à la souris)
-const CAB_PITCH = -0.3;
+const CAB_PITCH = -0.18;   // regard vers l'avant, légèrement vers le bas (≈ 10°), comme un cariste assis
 import { localToWorld, clamp, lerp } from './geom.js';
 
 const $ = (s) => document.querySelector(s);
@@ -101,6 +102,8 @@ class App {
     document.addEventListener('fullscreenchange', () => { this.syncFullscreenBtn(); this.fitHome(); });
     this.syncFullscreenBtn();
     window.addEventListener('resize', () => { if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); });
+    // avertissement affiché, masqué ou changé : il se place aussitôt sous la consigne, les messages dessous
+    if (window.MutationObserver && $('#warn')) new MutationObserver(() => this.placeToasts()).observe($('#warn'), { attributes: true, attributeFilter: ['class'], childList: true, characterData: true, subtree: true });
     this.buildMenu();
     this.clock = new THREE.Clock();
     $('#loading').classList.add('hidden');
@@ -113,7 +116,7 @@ class App {
   // ------------------------------------------------------------- Rendu 3D
   initRenderer() {
     const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    r.setPixelRatio(Math.min(window.devicePixelRatio, this.settings.quality === 'low' ? 1 : 2));
+    r.setPixelRatio(this.pixelRatio());
     r.setSize(window.innerWidth, window.innerHeight);
     r.shadowMap.enabled = this.settings.quality !== 'low';
     r.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -126,7 +129,7 @@ class App {
     s.fog = new THREE.Fog(0xc9d3dd, 50, 120);
     addEnvironment(r, s, 0.8);   // reflets : peinture et acier crédibles, surtout vus de la cabine
     s.add(new THREE.HemisphereLight(0xffffff, 0x7a8088, 1.0));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.7);
+    const sun = this.sun = new THREE.DirectionalLight(0xffffff, 1.7);
     sun.position.set(14, 30, 8);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -139,8 +142,9 @@ class App {
     window.addEventListener('resize', () => {
       this.camera.aspect = window.innerWidth / window.innerHeight;
       this.camera.updateProjectionMatrix();
+      r.setPixelRatio(this.pixelRatio());
       r.setSize(window.innerWidth, window.innerHeight);
-      if (this.composer) this.composer.setSize(window.innerWidth, window.innerHeight);
+      if (this.composer) { this.composer.setPixelRatio(r.getPixelRatio()); this.composer.setSize(window.innerWidth, window.innerHeight); }
     });
     // Regard à la souris
     const el = r.domElement;
@@ -325,16 +329,36 @@ class App {
       const d = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
       if (fl.tipping) cam.position.y = Math.max(0.6, p.y);
       cam.lookAt(p.clone().add(d));
-      cam.fov = 75;
+      cam.fov = 70;
       if (this.intro && this.mode === 'play') this.introCamera(p, p.clone().add(d));
     } else if (mode === 'chase') {
-      const yaw = fl.h + Math.PI + (back ? Math.PI : 0) + (this.orbit.yaw - 0.6) * 0.5;
-      const dist = 7.5, hgt = 3.6;
-      const target = new THREE.Vector3(fl.x + Math.sin(yaw) * dist, hgt, fl.z + Math.cos(yaw) * dist);
-      cam.position.lerp(target, Math.min(1, dt * 4));
-      const look = localToWorld(fl.x, fl.z, fl.h, 0, 1.0);
-      cam.lookAt(look.x, 1.2 + fl.forkY * 0.3, look.z);
-      cam.fov = 60;
+      // Poursuite : caméra derrière le chariot, un peu de côté (trois quarts arrière), qui suit le cap
+      // avec un léger retard (pas de balancement brusque dans les virages) ; en marche arrière, elle
+      // passe progressivement devant pour montrer où va le chariot. Elle reste dans le bâtiment.
+      const rev = fl.v < -0.3;
+      this.chaseRev = lerp(this.chaseRev ?? 0, rev ? 1 : 0, Math.min(1, dt * 0.8));
+      const want = fl.h + Math.PI + 0.38 + this.chaseRev * (Math.PI - 0.76) + (back ? Math.PI : 0) + (this.orbit.yaw - 0.6) * 0.5;
+      let dy = want - (this.chaseYaw ?? want);
+      dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+      this.chaseYaw = (this.chaseYaw ?? want) + dy * Math.min(1, dt * 1.8);
+      // Règle : aucun obstacle (palettier, mur, colonne, palettes) entre la caméra et le chariot.
+      // On cherche d'abord un angle dégagé de chaque côté, sinon la caméra se rapproche et monte.
+      // recherche d'un angle dégagé ≈ 5 fois par seconde (lancers de rayons), entre-temps le cap suit
+      this.chaseT = (this.chaseT || 0) - dt;
+      if (this.chaseT <= 0 || this.camSnap || !this.chaseOff) {
+        this.chaseT = 0.2;
+        const p0 = this.chaseClear(fl, this.chaseYaw, 6.2, 3.0 + fl.forkY * 0.25);
+        this.chaseOff = { dx: p0.x - fl.x, dz: p0.z - fl.z, y: p0.y };
+      }
+      const target = new THREE.Vector3(clamp(fl.x + this.chaseOff.dx, -29, 29), this.chaseOff.y, clamp(fl.z + this.chaseOff.dz, -19.3, 13.3));
+      if (this.camSnap || cam.position.distanceTo(target) > 25) cam.position.copy(target);
+      else cam.position.lerp(target, Math.min(1, dt * 3));
+      this.camSnap = false;
+      // regarde un peu devant le chariot (dans le sens de la marche), à hauteur de la charge
+      const ahead = fl.v < -0.3 ? -1.6 : 1.4;
+      const look = localToWorld(fl.x, fl.z, fl.h, 0, ahead);
+      cam.lookAt(look.x, 0.9 + fl.forkY * 0.4, look.z);
+      cam.fov = 58;
     } else if (mode === 'fork') {
       const p = new THREE.Vector3();
       fl.forkCamAnchor.getWorldPosition(p);
@@ -350,6 +374,50 @@ class App {
       cam.fov = 55;
     }
     cam.updateProjectionMatrix();
+  }
+
+  // Position de la caméra de poursuite sans obstacle entre elle et le chariot
+  chaseClear(fl, yaw, dist, hgt) {
+    if (!this.occluders || this.occludersWorld !== this.world.root.children.length) {
+      // décor qui peut cacher le chariot : objets de plus de 1 m de haut (palettiers, murs, colonnes,
+      // palettes empilées, camion) ; le sol, les marquages et les petits objets sont ignorés
+      this.occludersWorld = this.world.root.children.length;
+      this.occluders = [];
+      const box = new THREE.Box3(), size = new THREE.Vector3();
+      this.world.root.updateMatrixWorld(true);
+      this.world.root.traverse((o) => {
+        if (!o.isMesh || !o.visible || (o.material && o.material.transparent && o.material.opacity < 0.5)) return;
+        box.setFromObject(o); box.getSize(size);
+        if (size.y > 1.0 && Math.min(size.x, size.z) < 30) this.occluders.push(o);
+      });
+      this.ray = new THREE.Raycaster();
+    }
+    const from = new THREE.Vector3(fl.x, 1.3 + fl.forkY * 0.3, fl.z);
+    const at = (yw, d, h) => new THREE.Vector3(clamp(fl.x + Math.sin(yw) * d, -29, 29), h, clamp(fl.z + Math.cos(yw) * d, -19.3, 13.3));
+    // rangées de palettier : volumes pleins (structure ouverte, mais lisses et montants hachurent la vue)
+    const racks = Object.values(RACK.rows).map((r) => ({ x0: RACK.x0 - 0.3, x1: RACK.x0 + RACK.bays * RACK.bayW + 0.3, z0: Math.min(r.zFront, r.zBack) - 0.3, z1: Math.max(r.zFront, r.zBack) + 0.3 }));
+    const inRack = (x, z, y) => y < RACK.height + 0.3 && racks.some((r) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
+    const blocked = (p) => {
+      for (let k = 1; k <= 12; k++) {
+        const t = k / 12;
+        if (inRack(from.x + (p.x - from.x) * t, from.z + (p.z - from.z) * t, from.y + (p.y - from.y) * t)) return true;
+      }
+      const dir = p.clone().sub(from), len = dir.length();
+      this.ray.set(from, dir.normalize()); this.ray.far = len + 0.4;
+      return this.ray.intersectObjects(this.occluders, false).length > 0;
+    };
+    const keep = this.chaseSide || 0;   // garder le côté déjà choisi (pas d'aller-retour)
+    const offs = [keep, 0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35].filter((v, i, a) => a.indexOf(v) === i);
+    for (const o of offs) {
+      const p = at(yaw + o, dist, hgt);
+      if (!blocked(p)) { this.chaseSide = o; return p; }
+    }
+    // aucun angle dégagé : plus près et plus haut, au-dessus des obstacles bas
+    for (const d of [4.5, 3.2, 2.4]) {
+      const p = at(yaw, d, hgt + (6.2 - d) * 0.45);
+      if (!blocked(p)) return p;
+    }
+    return at(yaw, 2.2, hgt + 2.2);
   }
 
   // ------------------------------------------------------------- Boucle
@@ -388,6 +456,7 @@ class App {
       }
       this.world.updateGuide(this.fl, this.nextDest());
       this.world.update(dt, this.fl);
+      (this.rumble || (this.rumble = new Rumble())).update(dt, this.fl, this.world);
       this.safety.update(dt);
       this.elapsed += dt;
       this.updateSteps();
@@ -420,7 +489,9 @@ class App {
       this.camera.updateProjectionMatrix();
     }
     if (this.mode === 'explore' && document.body.classList.contains('xp-catalog')) this.renderFramed($('#xp-view'));
-    else if (this.useAO()) { this.composer.render(dt); this.watchFps(dt); } else this.renderer.render(this.scene, this.camera);
+    else if (this.useAO()) this.composer.render(dt); else this.renderer.render(this.scene, this.camera);
+    if (this.mode === 'play') this.watchFps(dt);
+    if (!this.shadowsPruned && this.fl) this.pruneShadows();
   }
 
   // Rendu limité à un cadre de la page (catalogue des pièces) : le reste de l'image est effacé
@@ -471,13 +542,44 @@ class App {
     return true;
   }
 
+  // Résolution du rendu 3D : au plus ≈ 2,8 millions de pixels (un téléviseur 4K ou un iPad ne dessinent pas
+  // 8 millions de pixels par image), réduite encore par le régulateur de qualité si l'image saccade
+  pixelRatio() {
+    const dpr = window.devicePixelRatio || 1, W = window.innerWidth, H = window.innerHeight;
+    const budget = Math.sqrt(2.8e6 / Math.max(1, W * H));
+    return Math.max(0.6, Math.min(dpr, this.settings.quality === 'low' ? 1 : 2, budget) * (this.prScale || 1));
+  }
+
+  // Régulateur de qualité : si l'image tombe sous 40 images/s pendant 4 s de conduite, on réduit d'un cran
+  // (occlusion ambiante, résolution, ombres plus grossières, plus d'ombres). Jamais de retour en arrière
+  // pendant la séance : pas d'effet de pompage.
   watchFps(dt) {
-    const w = this.fpsWatch ||= { t: 0, n: 0 };
+    const w = this.fpsWatch ||= { t: 0, n: 0, lvl: 0 };
     w.t += dt; w.n++;
-    if (w.t >= 4) {
-      if (w.n / w.t < 35 && this.mode === 'play') { this.aoOff = true; console.info('Occlusion ambiante désactivée (image saccadée)'); }
-      w.t = 0; w.n = 0;
-    }
+    if (w.t < 4) return;
+    const fps = w.n / w.t;
+    w.t = 0; w.n = 0;
+    if (fps >= 40 || w.lvl >= 4) return;
+    const r = this.renderer;
+    w.lvl++;
+    if (w.lvl === 1 && !this.aoOff && this.useAO()) { this.aoOff = true; }
+    else if (w.lvl <= 2) { w.lvl = 2; this.prScale = 0.75; r.setPixelRatio(this.pixelRatio()); r.setSize(innerWidth, innerHeight); }
+    else if (w.lvl === 3 && this.sun) { this.sun.shadow.mapSize.set(1024, 1024); if (this.sun.shadow.map) { this.sun.shadow.map.dispose(); this.sun.shadow.map = null; } }
+    else if (w.lvl === 4) { r.shadowMap.enabled = false; this.scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); }
+    console.info(`Qualité réduite (niveau ${w.lvl}) : ${fps.toFixed(0)} images/s`);
+  }
+
+  // Les très petites pièces (boulons, sangles, feux, capuchons…) ne projettent pas d'ombre visible :
+  // les retirer de la passe d'ombre économise une centaine d'appels de dessin par image
+  pruneShadows() {
+    this.shadowsPruned = true;
+    const b = new THREE.Box3(), s = new THREE.Vector3();
+    this.scene.updateMatrixWorld(true);
+    this.scene.traverse((o) => {
+      if (!o.isMesh || !o.castShadow) return;
+      b.setFromObject(o); b.getSize(s);
+      if (Math.max(s.x, s.y, s.z) < 0.15) o.castShadow = false;
+    });
   }
 
   // ------------------------------------------------------------- Actions
@@ -866,9 +968,13 @@ class App {
       // bureau : messages au centre, sous la consigne d'étape (la colonne de droite porte les commandes)
       const st = $('#hud-steps');
       let b = st && st.offsetParent !== null ? st.getBoundingClientRect().bottom : hud.top + 12;
-      // l'avertissement (au centre) passe avant les messages
+      // l'avertissement (au centre) passe sous la consigne d'étape, puis les messages sous l'avertissement
       const w = $('#warn');
-      if (w && !w.classList.contains('hidden') && w.offsetParent !== null) b = Math.max(b, w.getBoundingClientRect().bottom);
+      if (w && !w.classList.contains('hidden') && w.offsetParent !== null) {
+        const wz = parseFloat(getComputedStyle(w).zoom) || 1;
+        w.style.top = `${(b - hud.top + 10) / wz}px`;
+        b = Math.max(b, w.getBoundingClientRect().bottom);
+      }
       t.style.top = `${(b - hud.top + 10) / z}px`;
       return;
     }
@@ -892,7 +998,18 @@ class App {
       const tr = $('#hud-tr'), map = $('#map-panel'), hud = $('#hud').getBoundingClientRect();
       card.style.top = `${((tr && tr.offsetParent !== null ? tr.getBoundingClientRect().bottom : hud.top + 12) - hud.top + 10) / z}px`;
       const lim = map && map.offsetParent !== null ? map.getBoundingClientRect().top - 10 : window.innerHeight - 12;
-      card.style.maxHeight = `${Math.max(120, (lim - card.getBoundingClientRect().top) / z)}px`;
+      const avail = Math.max(120, (lim - card.getBoundingClientRect().top) / z);
+      card.style.maxHeight = `${avail}px`;
+      // le contenu se réduit pour tenir dans la place libre : jamais de barre de défilement
+      const body = $('#ctrl-body'), title = card.querySelector('.ptitle');
+      const room = avail - (title ? title.offsetHeight + 12 : 30) - 16;
+      const key = `${Math.round(room)}|${this.ctrlPad}|${body.innerHTML.length}`;
+      if (key !== this.ctrlFitKey) {
+        this.ctrlFitKey = key;
+        body.style.zoom = 1;
+        const nat = body.scrollHeight;
+        body.style.zoom = nat > room ? Math.max(0.5, room / nat).toFixed(3) : 1;
+      }
       return;
     }
     const tl = $('#hud-tl');
@@ -1578,8 +1695,12 @@ class App {
     this.drawGMeter();
     const warn = $('#warn');
     const w = this.mode === 'play' ? this.safety.warn : null;
-    if (warn.classList.contains('hidden') === !!w) { warn.classList.toggle('hidden', !w); this.placeToasts(); }
-    if (w) warn.textContent = '⚠ ' + w;
+    const wt = w ? '⚠ ' + w : '';
+    if (warn.classList.contains('hidden') === !!w || (w && warn.textContent !== wt)) {
+      if (w) warn.textContent = wt;
+      warn.classList.toggle('hidden', !w);
+      this.placeToasts();
+    }
     if (now - this.lastHud < 90) { this.drawMinimap(); return; }
     this.lastHud = now;
     $('#g-speed').textContent = fl.speedKmh.toFixed(1);
@@ -1673,13 +1794,13 @@ class App {
     if (headingUp) {
       // « Chariot en haut » : la carte tourne autour du chariot, zoomée, avant du chariot vers le haut
       g.translate(W / 2, H * 0.56);
-      g.scale(2.2, 2.2);
+      g.scale(3.4, 3.4);
       g.rotate(fl.h);
       g.translate(-X(fl.x), -Z(fl.z));
     } else {
       // « Nord en haut » : plan agrandi autour du chariot (il suit le chariot)
       g.translate(W / 2, H / 2);
-      g.scale(1.9, 1.9);
+      g.scale(3.0, 3.0);
       g.translate(-X(fl.x), -Z(fl.z));
     }
     g.fillStyle = '#2a333d';
@@ -2480,7 +2601,8 @@ class App {
     document.body.classList.add('theme-cahier');
     let k = parseFloat(this.settings.scale);
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    if (!(k > 0)) k = window.innerWidth >= 2400 ? 1.5 : window.innerWidth >= 1800 ? 1.15 : (window.innerWidth < 1300 || coarse) ? 0.85 : 1;
+    // conduite : interface plus discrète (la vue de l'entrepôt reste dégagée)
+    if (!(k > 0)) k = window.innerWidth >= 2400 ? 1.3 : window.innerWidth >= 1800 ? 1 : (window.innerWidth < 1300 || coarse) ? 0.85 : 0.9;
     document.body.classList.toggle('compact', window.innerWidth < 1300 || coarse);
     document.documentElement.style.setProperty('--ui-scale', k);
     document.body.classList.toggle('big-ui', k > 1.01);
@@ -2522,7 +2644,7 @@ class App {
 
   applyQuality() {
     const low = this.settings.quality === 'low';
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, low ? 1 : 2));
+    this.renderer.setPixelRatio(this.pixelRatio());
     this.renderer.shadowMap.enabled = !low;
     if (this.composer) this.composer.setPixelRatio(this.renderer.getPixelRatio());
     this.scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; });
