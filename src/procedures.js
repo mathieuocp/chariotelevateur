@@ -9,7 +9,7 @@
 export const PROCEDURES = [
   {
     id: 'propane',
-    title: 'Changement de la bouteille de propane',
+    title: 'Bouteille de propane',
     icon: '🔥',
     station: 'propane',
     duration: '5–10 min',
@@ -38,7 +38,7 @@ export const PROCEDURES = [
   },
   {
     id: 'batterie',
-    title: 'Recharge de la batterie d\'un chariot électrique',
+    title: 'Recharge de batterie',
     icon: '🔋',
     station: 'battery',
     duration: '5–10 min',
@@ -66,7 +66,7 @@ export const PROCEDURES = [
   },
   {
     id: 'levage',
-    title: 'Levage de personnes avec une plateforme de travail',
+    title: 'Levage de personnes',
     icon: '🧍',
     station: 'lift',
     duration: '5–10 min',
@@ -91,7 +91,7 @@ export const PROCEDURES = [
   },
   {
     id: 'accessoires',
-    title: 'Utilisation d\'un accessoire (rallonges de fourches)',
+    title: 'Rallonges de fourches',
     icon: '🔧',
     station: 'accessory',
     duration: '5 min',

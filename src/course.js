@@ -8,6 +8,13 @@
 
 export const COURSE_TITLE = 'Conduite sécuritaire du chariot élévateur';
 
+// Page d'accueil : présentation lue par la narration (bouton de narration activé sur l'accueil)
+export const HOME_VOICE = 'Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur. '
+  + 'La conduite d\'un chariot élévateur comporte des risques importants, pour le cariste comme pour les personnes autour. '
+  + 'Cette formation présente ces risques, les lois et règlements qui encadrent le travail, les principes de stabilité et les pièces du chariot, à l\'aide d\'accidents réels rejoués. '
+  + 'Votre parcours compte cinq étapes : la sécurité, le chariot, les démonstrations, le quiz et la synthèse, puis la pratique de la conduite au simulateur. '
+  + 'Cliquez sur « Commencer l\'étape 1 » pour débuter.';
+
 export const STEPS = [
   { tab: 'theory', n: 1, icon: 'securite', title: 'Sécurité', goal: 'Reconnaître les dangers', quiz: 'quiz-rules',
     lead: 'Objectif : reconnaître les principaux dangers et les règles qui les préviennent.',
@@ -54,14 +61,14 @@ export function slideVoice(sl) {
 export const GOLDEN_RULES = [
   { r: 'Inspecter avant chaque quart', art: { insp: 'fourches' }, v: 'Règle 1 : inspecter le chariot avant chaque quart de travail. Un chariot défectueux est retiré du service.' },
   { r: 'Ceinture toujours bouclée', art: { insp: 'ceinture' }, v: 'Règle 2 : la ceinture, toujours bouclée. Si le chariot se renverse, on reste dans la cabine.' },
-  { r: 'Charge basse, mât vers l\'arrière', art: { th: 'Circulation et sécurité des personnes' }, v: 'Règle 3 : en déplacement, la charge basse, à dix ou quinze centimètres, et le mât incliné vers l\'arrière.' },
+  { r: 'Charge basse, mât vers l\'arrière', art: { th: 'Circulation et piétons' }, v: 'Règle 3 : en déplacement, la charge basse, à dix ou quinze centimètres, et le mât incliné vers l\'arrière.' },
   { r: 'Ralentir avant les virages', art: { th: 'Stabilité' }, v: 'Règle 4 : ralentir avant les virages. Deux fois plus vite, c\'est quatre fois plus de force vers l\'extérieur.' },
   { r: 'Klaxonner aux intersections', art: { insp: 'klaxon' }, v: 'Règle 5 : ralentir et klaxonner à chaque intersection et à chaque angle mort.' },
   { r: 'Le piéton a la priorité', art: { img: 'demo-1' }, v: 'Règle 6 : le piéton a toujours la priorité. On s\'arrête et on établit un contact visuel.' },
   { r: 'Regarder où l\'on va', art: { img: 'demo-4' }, v: 'Règle 7 : regarder dans le sens du déplacement, aussi en marche arrière : tourner la tête et le torse.' },
   { r: 'Respecter la plaque de capacité', art: { insp: 'plaque' }, v: 'Règle 8 : respecter la plaque de capacité. Plus on lève haut, moins on peut lever lourd.' },
   { r: 'Charge en amont dans les pentes', art: { th: 'Pentes et rampes' }, v: 'Règle 9 : dans une pente, la charge toujours en amont, et jamais de virage.' },
-  { r: 'Remorque retenue avant d\'entrer', art: { th: 'Quai de chargement et remorque' }, v: 'Règle 10 : au quai, la remorque retenue et le voyant vert avant d\'entrer.' },
+  { r: 'Remorque retenue avant d\'entrer', art: { th: 'Quai et remorque' }, v: 'Règle 10 : au quai, assurez-vous que la remorque est retenue et que le voyant est vert avant d\'entrer.' },
 ];
 
 export const READY = [

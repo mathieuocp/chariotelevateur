@@ -57,7 +57,7 @@ function forksClear(fl, p) { return !fl.carried && !fl.engaged.has(p) && Math.ab
 export const EXERCISES = [
   {
     id: 'prise-en-main',
-    title: '1. Prise en main et circulation',
+    title: '1. Prise en main',
     level: 'Débutant',
     duration: '5–8 min',
     goals: ['Procédure de démarrage', 'Direction par les roues arrière', 'Klaxon aux intersections', 'Traverser l\'allée piétonne', 'Procédure de stationnement'],
@@ -75,7 +75,7 @@ export const EXERCISES = [
   },
   {
     id: 'slalom',
-    title: '2. Slalom avant et arrière',
+    title: '2. Slalom',
     level: 'Débutant',
     duration: '5–8 min',
     goals: ['Maîtriser le gabarit', 'Marche arrière en regardant dans le sens du déplacement (V)', 'Ne renverser aucun cône'],
@@ -124,7 +124,7 @@ export const EXERCISES = [
   },
   {
     id: 'gerbage',
-    title: '4. Gerbage en palettier (1,5 m)',
+    title: '4. Gerbage',
     level: 'Intermédiaire',
     duration: '8–12 min',
     goals: ['Approche perpendiculaire au palettier', 'Lever seulement à l\'arrêt', 'Dépose sur les lisses sans choc', 'Redescendre avant de circuler'],
@@ -147,7 +147,7 @@ export const EXERCISES = [
   },
   {
     id: 'camion',
-    title: '5. Dégerbage et chargement du camion',
+    title: '5. Chargement du camion',
     level: 'Intermédiaire',
     duration: '10–14 min',
     goals: ['Retirer une palette d\'un palettier', 'Redescendre la charge avant de circuler', 'Chargement latéral d\'un plateau'],
@@ -174,7 +174,7 @@ export const EXERCISES = [
   },
   {
     id: 'capacite',
-    title: '6. Plaque de capacité et charge lourde',
+    title: '6. Charge lourde',
     level: 'Avancé',
     duration: '8–12 min',
     goals: ['Lire la plaque de capacité', 'Choisir la bonne charge', 'Gerbage à 3,0 m'],
@@ -197,7 +197,7 @@ export const EXERCISES = [
   },
   {
     id: 'quai',
-    title: '7. Quai de chargement et remorque',
+    title: '7. Quai et remorque',
     level: 'Avancé',
     optional: true,
     duration: '10–15 min',
@@ -262,7 +262,7 @@ export const EXERCISES = [
   },
   {
     id: 'charges',
-    title: '9. Charges longues et instables',
+    title: '9. Charges longues',
     level: 'Avancé',
     optional: true,
     duration: '10–15 min',

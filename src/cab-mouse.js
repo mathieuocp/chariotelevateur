@@ -14,7 +14,7 @@ const PARTS = {
   'frein-park': { tip: 'Frein de stationnement : cliquer pour serrer / desserrer', tap: 'park' },
   klaxon: { tip: 'Klaxon : maintenir le clic', hold: 'horn' },
   'levier-levee': { tip: 'Levier de levée : glisser vers soi = lever, vers l\'avant = descendre (ou molette)', axis: 'lift' },
-  'levier-aux': { tip: 'Levier du positionneur de fourches : glisser vers l\'avant = écarter les fourches, vers soi = les rapprocher (ou molette)', axis: 'spread' },
+  'levier-aux': { tip: 'Levier du positionneur : glisser vers l\'avant = écarter les fourches, vers soi = les rapprocher (ou molette)', axis: 'spread' },
   'levier-incl': { tip: 'Levier d\'inclinaison : glisser vers soi = mât vers l\'arrière, vers l\'avant = mât vers l\'avant (ou molette)', axis: 'tilt' },
 };
 

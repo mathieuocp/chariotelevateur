@@ -16,7 +16,7 @@ export const P_AXES = [
   { id: 'inch', label: 'Pédale d\'approche lente' },
   { id: 'lift', label: 'Levier de levée', centered: true },
   { id: 'tilt', label: 'Levier d\'inclinaison', centered: true },
-  { id: 'spread', label: 'Levier du positionneur de fourches (facultatif)', centered: true },
+  { id: 'spread', label: 'Levier du positionneur (facultatif)', centered: true },
 ];
 
 export const P_BUTTONS = [

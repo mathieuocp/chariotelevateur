@@ -9,6 +9,7 @@
 import { clean, forVoice, voiceKey } from './voice-text.js';
 
 export const VOICE_RATE = 1.1;
+export const NARR_RATES = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // vitesses offertes (1 = vitesse normale)
 const DIR = 'assets/voix/';
 
 // Note d'une voix du navigateur : français du Québec, puis voix neuronale / en ligne, puis voix locale
@@ -29,6 +30,8 @@ export class Narrator {
     this.voice = null;
     this.current = null;
     this.pending = null;
+    this.queue = [];      // suite du texte de la page, lue phrase après phrase
+    this.rate = 1;        // vitesse choisie par l'utilisateur
     this.paused = false;
     this.onchange = null; // appelé quand la voix commence, s'arrête, est mise en pause ou reprend
     this.audio = typeof Audio !== 'undefined' ? new Audio() : null;
@@ -48,7 +51,7 @@ export class Narrator {
   hasRecording(t) { return !!this.recordings[voiceKey(t)]; }
 
   get available() { return !!this.audio || !!this.synth; }
-  get speaking() { return !!(this.current || this.pending); }
+  get speaking() { return !!(this.current || this.pending || this.queue.length); }
 
   clean(t) { return clean(t); }
 
@@ -71,6 +74,22 @@ export class Narrator {
     this.start(t);
   }
 
+  // Lit plusieurs textes à la suite (intro de la page, puis son contenu) ; coupe ce qui se disait
+  sayAll(texts) {
+    if (!this.enabled) return;
+    const list = texts.map((x) => clean(x)).filter(Boolean);
+    if (!list.length) return;
+    this.stop();
+    this.queue = list.slice(1);
+    this.start(list[0]);
+  }
+
+  // Vitesse de lecture (enregistrements et voix de l'ordinateur), appliquée aussi à la phrase en cours
+  setRate(r) {
+    this.rate = r;
+    if (this.audio) this.audio.playbackRate = r;
+  }
+
   changed() { if (this.onchange) this.onchange(); }
 
   start(t) {
@@ -81,7 +100,7 @@ export class Narrator {
     const done = () => {
       if (this.current !== token) return;
       this.current = null;
-      if (this.pending) { const n = this.pending; this.pending = null; this.start(n); } else this.changed();
+      if (this.pending) { const n = this.pending; this.pending = null; this.start(n); } else if (this.queue.length) this.start(this.queue.shift()); else this.changed();
     };
     const k = voiceKey(t);
     if (this.audio && this.recordings[k]) {
@@ -89,26 +108,39 @@ export class Narrator {
       this.audio.onended = done;
       this.audio.onerror = fallback;
       this.audio.src = DIR + k + '.mp3';
+      this.audio.playbackRate = this.rate;
+      this.audio.defaultPlaybackRate = this.rate;
       this.audio.play().catch(fallback);
       return;
     }
     this.speakWeb(t, done);
   }
 
+  // Voix de l'ordinateur : une phrase par énoncé (Chrome interrompt les énoncés de plus de ≈ 15 s,
+  // ce qui coupait la lecture au milieu du texte d'une page)
   speakWeb(t, done) {
     if (!this.synth) { done(); return; }
-    const u = new SpeechSynthesisUtterance(forVoice(t));
-    u.lang = this.voice ? this.voice.lang : 'fr-CA';
-    if (this.voice) u.voice = this.voice;
-    u.rate = VOICE_RATE;
-    u.onend = done;
-    u.onerror = done;
-    this.synth.speak(u);
+    const token = this.current;
+    const parts = forVoice(t).match(/[^.!?…:;]+[.!?…:;]*\s*/g) || [forVoice(t)];
+    const next = () => {
+      if (this.current !== token) return;
+      const p = parts.shift();
+      if (!p || !p.trim()) { if (!parts.length) done(); else next(); return; }
+      const u = new SpeechSynthesisUtterance(p.trim());
+      u.lang = this.voice ? this.voice.lang : 'fr-CA';
+      if (this.voice) u.voice = this.voice;
+      u.rate = VOICE_RATE * this.rate;
+      u.onend = () => (parts.length ? next() : done());
+      u.onerror = done;
+      this.synth.speak(u);
+    };
+    next();
   }
 
   stop() {
     const was = !!this.current;
     this.pending = null;
+    this.queue = [];
     this.current = null;
     this.paused = false;
     if (this.synth) this.synth.cancel();

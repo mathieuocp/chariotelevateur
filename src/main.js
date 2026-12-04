@@ -16,11 +16,12 @@ import { PupitreUI } from './pupitre-ui.js';
 import { CHECKLIST, QUIZ, THEORY } from './data.js';
 import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
-import { Narrator } from './narrator.js';
+import { Narrator, NARR_RATES } from './narrator.js';
+import { padDiagramSVG } from './manette.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
-import { STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, predictVoice, DEMO_VOICE, demoOpenVoice, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
+import { HOME_VOICE, STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, predictVoice, DEMO_VOICE, demoOpenVoice, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
 // la clé et les leviers (cliquables à la souris)
@@ -50,7 +51,7 @@ const strong = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, student: false }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, student: false }, store.get('settings', {}));
     this.mode = 'menu';
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = CAB_PITCH;
@@ -65,6 +66,7 @@ class App {
     this.sfx.setMuted(!this.settings.sound);
     this.narrator = new Narrator();
     this.narrator.setEnabled(true); // chaque narration est réglée à part : pages (narrSlides) et démonstrations (narration)
+    this.narrator.setRate(this.settings.narrRate || 1);
     try { this.progress = store.get('progress', {}) || {}; } catch (e) { this.progress = {}; }
     this.input = new Input();
     this.input.vehicle = () => this.fl;
@@ -512,6 +514,7 @@ class App {
       flip.addEventListener('click', turn);
       flip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } });
     });
+    $('#inspection .insp-modal').classList.toggle('insp-intro', I.page === 0 || I.page === last);   // pages de lecture : moins larges
     $('#insp-submit').textContent = I.page === 0 ? 'Commencer l\'inspection ▶' : I.page === last ? 'Continuer vers l\'exercice ▶' : I.page === last - 1 ? 'Voir le résultat ▶' : 'Suivant ▶';
     $('#insp-cancel').textContent = I.page === 0 || I.page === last ? 'Menu' : '◀ Retour';
     const list = $('#insp-list');
@@ -678,6 +681,7 @@ class App {
         ['Quai : niveleur · retenue', 'Pavé directionnel ↑ · ↓'],
         ['Pause', 'Bouton Menu ☰ (Options)'],
       ].map(([l, k]) => `<div class="crow"><span>${l}</span><span class="pad">${k}</span></div>`).join('');
+      html = '<button type="button" class="ctrl-padbtn" data-act="pad-help">🎮 Voir le schéma de la manette</button>' + html;
     } else {
       html = `<div class="ctrl-start">Pour démarrer : ${K('B')} ceinture → ${K('E')} moteur → ${K('H')} klaxon → ${K('P')} frein → ${K('W')}</div>` + [
         ['Accélérer (crans)', K('W', '↑'), 'KeyW ArrowUp'],
@@ -811,6 +815,14 @@ class App {
     if (this.mode !== 'play') return;
     this.mode = 'pause';
     this.showScreen('#pause');
+  }
+
+  // Schéma de la manette (en conduite, le jeu se met d'abord en pause)
+  showPadHelp() {
+    if (this.mode === 'play') this.pause();
+    const box = $('#pad-svg');
+    if (!box.firstChild) box.innerHTML = padDiagramSVG();
+    $('#pad-help').classList.remove('hidden');
   }
 
   resume() {
@@ -1412,6 +1424,7 @@ class App {
       if (ok) Q.good++;
       body.querySelectorAll('.quiz-a button').forEach((x) => { if (+x.dataset.k === q.c) x.classList.add('right'); });
       if (!ok) b.classList.add('wrong');
+      body.querySelector('.quiz-a').classList.add('answered');
       $('#qz-e').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse.</b> ' : '<b class="bad">Mauvaise réponse.</b> '}${esc(q.e)}</div>`;
       $('#qz-next').classList.remove('hidden');
     }));
@@ -1506,9 +1519,14 @@ class App {
     g.save();
     if (headingUp) {
       // « Chariot en haut » : la carte tourne autour du chariot, zoomée, avant du chariot vers le haut
-      g.translate(W / 2, H * 0.62);
-      g.scale(1.7, 1.7);
+      g.translate(W / 2, H * 0.56);
+      g.scale(2.2, 2.2);
       g.rotate(fl.h);
+      g.translate(-X(fl.x), -Z(fl.z));
+    } else {
+      // « Nord en haut » : plan agrandi autour du chariot (il suit le chariot)
+      g.translate(W / 2, H / 2);
+      g.scale(1.9, 1.9);
       g.translate(-X(fl.x), -Z(fl.z));
     }
     g.fillStyle = '#2a333d';
@@ -1575,10 +1593,10 @@ class App {
     if (dest && labelAt && dest.label) {
       g.save();
       g.globalAlpha = dest.later ? 0.7 : 1;
-      g.font = `bold ${11 * k}px system-ui, sans-serif`;
+      g.font = `bold ${15 * k}px system-ui, sans-serif`;
       g.textAlign = 'center'; g.textBaseline = 'bottom';
       g.lineWidth = 3 * k; g.strokeStyle = 'rgba(0,0,0,.8)'; g.fillStyle = '#00e5ff';
-      const ly = Math.max(14 * k, labelAt.y - 11 * k);
+      const ly = Math.max(18 * k, labelAt.y - 13 * k);
       g.strokeText(dest.label, labelAt.x, ly);
       g.fillText(dest.label, labelAt.x, ly);
       g.restore();
@@ -1642,14 +1660,14 @@ class App {
       return;
     }
     if (this.mode !== 'menu') return;
-    const t = this.currentTab;
-    if (t === 'theory' && this.theorySlides) { this.speakPage(slideVoice(this.theorySlides[this.theoryIdx || 0])); return; }
+    const t = this.currentTab || 'home';
+    if (t === 'home') { this.speakPage(HOME_VOICE); return; }
     const st = stepOf(t);
-    if (st) this.speakPage(st.voice);
+    if (st) this.speakPage(st.voice, ...this.pageMore(t));
   }
 
-  // Mode enseignant : toutes les étapes ouvertes. Mode étudiant : progression étape par étape,
-  // la voix accompagne l'élève (narration des pages activée au passage en mode étudiant).
+  // Mode en classe : toutes les étapes ouvertes. Mode individuel : progression étape par étape,
+  // la voix accompagne l'élève (narration des pages activée au passage en mode individuel).
   setStudent(on) {
     this.settings.student = on;
     if (on) this.settings.narrSlides = true;
@@ -1890,7 +1908,7 @@ class App {
     $('#next-path').innerHTML = NEXT_PATH.map((n) => `<li><b>${esc(n.t)}</b><span>${esc(n.d)}</span></li>`).join('');
   }
 
-  // Ce qu'il faut faire pour terminer chaque étape (mode étudiant)
+  // Ce qu'il faut faire pour terminer chaque étape (mode individuel)
   stepReq(tab) {
     const P = this.progress || {};
     const read = this.theorySlides ? this.theorySlides.filter((sl) => this.theoryRead && this.theoryRead[sl.t]).length : 0;
@@ -1960,7 +1978,7 @@ class App {
     for (const st of STEPS) {
       const on = student ? this.stepReq(st.tab).done && st.tab !== 'synth' : !!this.stepsSeen[st.tab];
       const nb = document.querySelector(`.tabs button[data-tab="${st.tab}"]`);
-      if (nb) { nb.classList.toggle('visited', on); const n = nb.querySelector('.step-n'); if (n) n.textContent = on ? '✔' : (st.practice ? '▶' : String(st.n)); }
+      if (nb) { nb.classList.toggle('visited', on); const n = nb.querySelector('.step-n'); if (n) n.textContent = st.practice ? '' : String(st.n); }
       const li = document.querySelector(`#course-path li[data-step="${st.tab}"]`);
       if (li) li.classList.toggle('visited', on);
     }
@@ -1974,18 +1992,26 @@ class App {
       try { store.set('stepsSeen', this.stepsSeen); } catch (e) { /* stockage indisponible */ }
       this.syncSteps();
     }
-    if (t === 'home') { this.narrator.stop(); return; }
+    if (t === 'home') { if (this.quietIntro) this.narrator.stop(); else this.speakPage(HOME_VOICE); return; }
     if (this.quietIntro) return;
-    if (st) this.speakPage(st.voice);
+    if (st) this.speakPage(st.voice, ...this.pageMore(t));
   }
 
   // La voix ne démarre qu'après une première action de l'utilisateur (règle des navigateurs)
-  speakPage(text) {
+  speakPage(text, ...more) {
     if (!this.settings.narrSlides || !text) return;
     const active = !navigator.userActivation || navigator.userActivation.hasBeenActive;
     if (!active) return;
-    this.narrator.prepare([text]);
-    this.narrator.say(text, true);
+    const list = [text, ...more].filter(Boolean);
+    this.narrator.prepare(list);
+    this.narrator.sayAll(list);
+  }
+
+  // Ce qui suit l'intro d'une étape : le contenu de la page (diapositive affichée, règles d'or…)
+  pageMore(t) {
+    if (t === 'theory' && this.theorySlides) return [slideVoice(this.theorySlides[this.theoryIdx || 0])];
+    if (t === 'synth') return GOLDEN_RULES.map((g) => g.v);
+    return [];
   }
 
   syncVoiceBtn() {
@@ -1997,7 +2023,15 @@ class App {
       b.title = on ? 'Narration activée : cliquez pour couper la voix' : 'Écouter la narration : une voix lit les diapositives et les pages';
     }
     const m = $('#mode-badge');
-    if (m) { m.textContent = this.settings.student ? 'Mode étudiant' : 'Mode enseignant'; m.classList.toggle('student', this.settings.student); }
+    if (m) {
+      // En classe (enseignant qui présente) · Individuel (élève seul, étape par étape)
+      const ico = this.settings.student
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3"/><circle cx="5" cy="10" r="2.3"/><circle cx="19" cy="10" r="2.3"/><path d="M7 20c0-3.3 2.2-5.6 5-5.6s5 2.3 5 5.6M1.5 19c0-2.6 1.5-4.4 3.5-4.4 1 0 1.8.3 2.5.9M22.5 19c0-2.6-1.5-4.4-3.5-4.4-1 0-1.8.3-2.5.9"/></svg>';
+      m.innerHTML = `${ico}<span>${this.settings.student ? 'Individuel' : 'En classe'}</span>`;
+      m.title = this.settings.student ? 'Mode individuel : l\'élève avance étape par étape (cliquer pour passer en classe)' : 'Mode en classe : toutes les étapes ouvertes (cliquer pour passer en mode individuel)';
+      m.classList.toggle('student', !!this.settings.student);
+    }
   }
 
   // Accueil : tient dans la fenêtre sans ascenseur (téléviseur 16:9, barres du navigateur visibles ou non).
@@ -2042,6 +2076,20 @@ class App {
 
   // Commande de la narration : visible tant qu'une phrase est dite ou en pause (hors démonstrations,
   // qui ont leur propre lecture / pause dans la ligne du temps)
+  setNarrRate(r) {
+    this.settings.narrRate = r;
+    this.saveSettings();
+    this.narrator.setRate(r);
+    this.syncNarrRate();
+  }
+
+  syncNarrRate() {
+    const r = this.settings.narrRate || 1, txt = `${String(r).replace('.', ',')}×`;
+    $$('.nci-rate').forEach((b) => { b.textContent = txt; b.title = `Vitesse de la narration : ${txt} (cliquer pour changer)`; });
+    const sel = $('#opt-narr-rate');
+    if (sel) sel.value = String(r);
+  }
+
   syncNarrCtl() {
     const el = $('#narr-ctl');
     if (!el) return;
@@ -2086,6 +2134,11 @@ class App {
     $('#nc-stop').addEventListener('click', () => this.narrator.stop());
     $('#nc-inline .nci-toggle').addEventListener('click', ncToggle);
     $('#nc-inline .nci-stop').addEventListener('click', () => this.narrator.stop());
+    // vitesse de la narration : chaque clic passe à la vitesse suivante (0,8× → 1,5×, puis retour)
+    const nextRate = () => { const i = NARR_RATES.indexOf(this.settings.narrRate || 1); this.setNarrRate(NARR_RATES[(i + 1) % NARR_RATES.length]); };
+    $$('.nci-rate').forEach((b) => b.addEventListener('click', nextRate));
+    $('#opt-narr-rate').addEventListener('change', (e) => this.setNarrRate(+e.target.value));
+    this.syncNarrRate();
     $$('.tabs button').forEach((b) => b.addEventListener('click', () => { this.setNavOpen(false); this.selectTab(b.dataset.tab); }));
     // téléphone : menu déroulant des sections (bouton jaune en haut)
     $('#nav-toggle').addEventListener('click', (e) => { e.stopPropagation(); this.setNavOpen(!document.body.classList.contains('nav-open')); });
@@ -2101,6 +2154,9 @@ class App {
       switch (a) {
         case 'camera': case 'mute': case 'pause': case 'controls': this.action(a); break;
         case 'resume': this.resume(); break;
+        case 'pad-help': this.showPadHelp(); break;
+        case 'mode-toggle': this.setStudent(!this.settings.student); break;
+        case 'pad-close': $('#pad-help').classList.add('hidden'); break;
         case 'restart': this.startExercise(); break;
         case 'finish': this.finish(); break;
         case 'menu': this.mode = 'menu'; this.resetIdle(); this.showScreen('#menu'); break;
@@ -2244,7 +2300,7 @@ class App {
       { icon: '<svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg>', title: '4. Révision générale', sub: 'Toutes les étapes, questions mêlées', n: '10 questions', act: 'quiz-review' },
     ];
     $('#quiz-list').innerHTML = quizzes.map((q) => `<button class="card vcard" data-act="${q.act}" title="${esc(q.sub)}">
-      <span class="vcard-pic vcard-ico">${q.icon.replace('class="sec-ico"', 'class="sec-ico big"')}<i class="vcard-play">▶</i></span>
+      <span class="vcard-pic vcard-ico">${q.icon.replace('class="sec-ico"', 'class="sec-ico big"')}</span>
       <h3>${q.title}</h3><span class="meta"><span class="tag">${q.n}</span></span></button>`).join('');
   }
 
@@ -2257,7 +2313,7 @@ class App {
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i><i class="seen" aria-hidden="true">✔</i></span>
       <h3>${i + 1}. ${esc(d.title)}</h3></button>`).join('')
       + `<button class="card vcard demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz des démonstrations">
-      <span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="vcard-play">▶</i><i class="seen" aria-hidden="true">✔</i></span>
+      <span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="seen" aria-hidden="true">✔</i></span>
       <h3>Quiz des démonstrations</h3></button>`;
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => this.startDemo(DEMOS[+b.dataset.demo])));
     this.buildStabilityCalc();
@@ -2380,11 +2436,11 @@ class App {
     $$('.quiz-invite').forEach((e) => e.parentNode.removeChild(e));
   }
 
-  // Conduite : « Ce qui sera évalué durant la conduite » (critères connus avant de pratiquer) : fautes graves, puis fautes à points
+  // Conduite : « Évaluation » (critères connus avant de pratiquer) : fautes graves, puis fautes à points
   buildRulesModal() {
     const all = Object.values(RULES);
     const crit = all.filter((r) => r.critical), pts = all.filter((r) => !r.critical).sort((a, b) => b.pts - a.pts);
-    $('#rules-body').innerHTML = `<h2>Ce qui sera évalué durant la conduite</h2>
+    $('#rules-body').innerHTML = `<h2>Évaluation</h2>
       <p class="lead">Chaque parcours est noté sur 100. Le simulateur surveille les règles de sécurité : une faute retire des points ; une <b class="bad">faute grave</b> fait échouer le parcours, comme lors d'une vraie évaluation. Seuil de réussite : ${this.settings.pass} / 100.</p>
       <div class="rules-cols">
         <div><h3 class="bad">✖ Fautes graves : échec</h3><ul class="rules-list">${crit.map((r) => `<li><b>${esc(r.label)}</b></li>`).join('')}</ul></div>
@@ -2459,8 +2515,8 @@ class App {
 
   buildExerciseCards() {
     const rulesCard = `<button class="card vcard" data-act="show-rules">
-      <span class="vcard-pic vcard-ico"><svg class="sec-ico big" viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="vcard-play">▶</i></span>
-      <h3>Ce qui sera évalué durant la conduite</h3><span class="meta"><span class="tag">à voir avant de conduire</span></span></button>`;
+      <span class="vcard-pic vcard-ico"><svg class="sec-ico big" viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
+      <h3>Évaluation</h3><span class="meta"><span class="tag">à voir avant de conduire</span></span></button>`;
     $('#ex-list').innerHTML = rulesCard + EXERCISES.map((ex, i) => `<button class="card vcard" data-ex="${i}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i></span>
       <h3>${esc(ex.title)}</h3>

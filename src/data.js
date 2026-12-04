@@ -145,7 +145,7 @@ export const THEORY = [
       'Le chariot tourne par les roues arrière et **l\'arrière balaie large** : avant de tourner, assurez-vous qu\'**aucun piéton** ne se trouve à côté.',
     ],
     img: 'Vue de dessus : avec une conduite douce en S, le centre de gravité (en jaune) bouge un peu mais reste dans le triangle de stabilité. Dans un virage brusque, il glisse vers l\'extérieur ; s\'il sort du triangle, le chariot bascule.' },
-  { t: 'Centre de gravité et renversement', w: 'Équilibre',
+  { t: 'Centre de gravité', w: 'Équilibre',
     d: 'Plus votre charge est **haute, lourde ou avancée** sur les fourches, plus le chariot se renverse facilement.',
     p: [
       'Lorsque vous levez une charge, **le centre de gravité monte avec elle** : le chariot devient **moins stable**. Si le mât est incliné vers l\'avant, il **s\'avance aussi vers l\'essieu avant**, et le chariot peut basculer vers l\'avant.',
@@ -155,7 +155,7 @@ export const THEORY = [
       'Sécurisez la zone de travail : assurez-vous que **personne ne passe ni ne demeure sous une charge levée**.',
     ],
     img: 'Cette image montre que plus les fourches montent, plus le centre de gravité du chariot s\'élève ; mât incliné vers l\'avant, il s\'avance aussi vers l\'essieu avant (ligne rouge), la limite de basculement. C\'est pourquoi on circule toujours avec la charge basse et le mât incliné vers l\'arrière.' },
-  { t: 'Quai de chargement et remorque', w: 'Quai',
+  { t: 'Quai et remorque', w: 'Quai',
     d: 'Si la remorque n\'est pas retenue, elle peut s\'éloigner du quai pendant que vous êtes dedans, et votre chariot tombe dans le vide.',
     p: [
       'Avant d\'entrer dans une remorque, assurez-vous qu\'elle est **retenue ou calée**, et que **le voyant du quai est vert**.',
@@ -165,14 +165,14 @@ export const THEORY = [
     ],
     img: 'Cette image montre les conditions à vérifier avant d\'entrer : la remorque est retenue au quai (crochet rouge) et calée (cale jaune), le niveleur est appuyé sur le plancher, et le voyant est passé au vert. Tant qu\'une de ces conditions manque, on n\'entre pas.' },
   { t: 'Pentes et rampes', w: 'Pentes',
-    d: 'Si vous descendez une pente en marche avant avec une charge, celle-ci se retrouve du côté du bas de la pente : elle peut glisser des fourches ou faire basculer le chariot vers l\'avant. Soyez prudent.',
+    d: 'Dans une pente, une charge placée du côté du bas peut **glisser des fourches** ou faire **basculer le chariot vers l\'avant**. C\'est ce qui arrive si vous descendez une pente en marche avant avec une charge.',
     p: [
       'Avec une charge, **gardez toujours la charge du côté du haut de la pente** (en amont) : **montez en marche avant et redescendez en marche arrière**.',
       'Sans charge, **faites l\'inverse** : gardez les fourches du côté du bas de la pente, en montant en marche arrière et en descendant en marche avant.',
       '**Ne tournez jamais dans une pente** et ne la traversez pas en diagonale : le chariot pourrait se renverser sur le côté.',
     ],
     img: 'Cette image montre la bonne façon de franchir une pente avec une charge : les fourches restent du côté du haut de la pente. Le chariot monte donc en avançant et redescend en reculant, et la charge reste appuyée contre le dosseret.' },
-  { t: 'Charges longues, instables et accessoires', w: 'Charges',
+  { t: 'Charges spéciales', w: 'Charges',
     d: 'Une charge longue peut frapper une personne ou un obstacle dans les virages. Une charge instable peut tomber sur quelqu\'un.',
     p: [
       'Avec une charge longue, **surveillez ses deux extrémités** dans les virages et **passez bien au centre des portes**. Au besoin, faites-vous guider.',
@@ -189,7 +189,7 @@ export const THEORY = [
       'Pour éviter qu\'une étincelle n\'enflamme l\'hydrogène, **arrêtez le chargeur avant de brancher ou de débrancher** la batterie.',
     ],
     img: 'Ces images montrent les deux sources d\'énergie du chariot et leurs dangers : la bouteille de propane, qui se change dans l\'aire prévue, et la batterie, qui se recharge dans un poste ventilé parce qu\'elle dégage de l\'hydrogène (les bulles), un gaz explosif.' },
-  { t: 'Circulation et sécurité des personnes', w: 'Circulation',
+  { t: 'Circulation et piétons', w: 'Circulation',
     d: 'Un piéton heurté ou une personne qui tombe de haut subit des blessures très graves. Le chariot est lourd et la charge peut cacher la vue.',
     p: [
       'En déplacement, gardez la **charge basse (10 à 15 cm du sol)** et le mât incliné vers l\'arrière. **Respectez la limite de vitesse** (8 km/h dans le simulateur).',

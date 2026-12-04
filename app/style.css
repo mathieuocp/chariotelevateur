@@ -1853,3 +1853,119 @@ body.demo-card #demo-cap .dc-row { display: none; }        /* la description est
 body.demo #demo-slowmo { right: auto; left: 50%; transform: translateX(-50%); }
 @media (max-width: 900px), (max-height: 500px) { body.demo #demo-slowmo { top: 8px; } }
 @media (max-width: 800px), (max-height: 500px) { #demo-cap .demo-btns { align-self: end; } #demo-cap .dc-audio #eng-vol { width: 60px; } }
+
+/* ---------- Barre d'outils du haut : boutons réguliers (même taille, mêmes coins, icônes de même taille) ---------- */
+#menu .top-tools { --tt: 42px; gap: 2px; }
+#menu .top-tools > button, #menu .top-tools .nc-inline button {
+  box-sizing: border-box !important; flex: 0 0 auto; width: var(--tt) !important; height: var(--tt) !important; min-width: 0 !important; min-height: 0 !important;
+  padding: 0 !important; margin: 0; border: 0 !important; border-radius: 10px !important; display: grid; place-items: center; line-height: 0;
+  background: transparent; color: var(--muted); }
+#menu .top-tools > button:hover, #menu .top-tools .nc-inline button:hover { background: var(--surface-2); color: var(--text); }
+#menu .top-tools > button svg, #menu .top-tools .nc-inline button svg { width: 20px !important; height: 20px !important; }
+#menu .top-tools > .voice-btn svg.talk-ico { width: 34px !important; height: 31px !important; }
+#menu .top-tools .nc-inline { gap: 2px; padding: 0; }
+#menu .top-tools .nc-inline .nci-toggle { background: #f5b800; color: #16191c; }
+#menu .top-tools .nc-inline .nci-toggle:hover { background: #ffc61a; color: #16191c; }
+#menu .top-tools .nc-inline .nci-stop { color: var(--text); }
+#menu .top-tools .nc-inline .nci-rate, #narr-ctl .nci-rate { font: 700 13px/1 'Barlow', system-ui, sans-serif !important; letter-spacing: 0; text-transform: none; color: var(--text); font-variant-numeric: tabular-nums; }
+/* pastille flottante de narration : mêmes boutons arrondis carrés que la barre du haut */
+#narr-ctl button { border-radius: 10px; width: 36px; height: 36px; }
+#narr-ctl button svg { width: 18px; height: 18px; }
+#narr-ctl .nci-rate { color: #fff; width: 44px; }
+
+/* Quiz : une fois la question répondue, les choix sont des indications (bonne / mauvaise réponse) :
+   plus de survol ni de clic */
+.quiz-a.answered button, .xq-opts.answered button { pointer-events: none; cursor: default; }
+.xq-opts.answered button:disabled { opacity: 1; }
+
+/* Résultat du quiz des pièces : Recommencer et Retour au menu de même forme (seule la couleur change) */
+#xq-body .xp-nav { display: flex; gap: 10px; flex-wrap: wrap; }
+#xq-body .xp-nav button { width: auto; flex: 1 1 0; min-height: 46px; padding: 10px 16px; font: 700 16px/1.1 'Barlow Condensed', 'Barlow', sans-serif; text-transform: uppercase; letter-spacing: .04em; border-radius: var(--radius, 4px); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* Salle de classe (téléviseur de 75 po vu de loin) : texte des fenêtres nettement plus gros, lignes moins
+   longues. Pas sur téléphone ni petit écran (body.compact / body.mobile). */
+body:not(.compact):not(.mobile) .screen .modal { font-size: 21px; line-height: 1.45; }
+body:not(.compact):not(.mobile) .screen .modal h2 { font-size: 34px; }
+body:not(.compact):not(.mobile) .screen .modal h4 { font-size: 22px; }
+body:not(.compact):not(.mobile) .screen .modal .meta,
+body:not(.compact):not(.mobile) .screen .modal .note { font-size: 18px; }
+body:not(.compact):not(.mobile) .screen .modal-actions button { font-size: 20px; padding: 12px 22px; }
+/* Inspection */
+body:not(.compact):not(.mobile) .modal.insp-modal { width: min(1240px, 100%); }
+body:not(.compact):not(.mobile) .modal.insp-modal.insp-intro { width: min(1060px, 100%); }
+body:not(.compact):not(.mobile) .insp-steps li { font-size: 17px; padding: 7px 14px 7px 7px; }
+body:not(.compact):not(.mobile) .insp-steps li span { width: 28px; height: 28px; font-size: 15px; }
+body:not(.compact):not(.mobile) .insp-lead,
+body:not(.compact):not(.mobile) .insp-why ul,
+body:not(.compact):not(.mobile) .insp-how { font-size: 22px; }
+body:not(.compact):not(.mobile) .insp-why ul { gap: 14px; }
+body:not(.compact):not(.mobile) .insp-cat { font-size: 17px; }
+body:not(.compact):not(.mobile) .ic-grid { grid-template-columns: repeat(auto-fill, minmax(226px, 1fr)); gap: 14px; }
+body:not(.compact):not(.mobile) .ic-face > b { font-size: 18px; }
+body:not(.compact):not(.mobile) .ic-back p { font-size: 18px; }
+body:not(.compact):not(.mobile) .ic .choice button { font-size: 16px; padding: 9px 4px; }
+body:not(.compact):not(.mobile) .insp-recap li { font-size: 19px; }
+body:not(.compact):not(.mobile) .insp-recap li em { font-size: 16px; }
+body:not(.compact):not(.mobile) #insp-result { font-size: 21px; }
+
+/* Conduite : plan plus grand et plus lisible de loin (salle de classe) */
+body:not(.compact):not(.mobile) #map-panel { width: 420px; padding: 10px 12px; }
+body:not(.compact):not(.mobile) #minimap { width: 396px; height: 230px; }
+body:not(.compact):not(.mobile) #map-panel .ptitle { font-size: 15px; }
+body:not(.compact):not(.mobile) #map-panel .legend { font-size: 15px; gap: 4px 12px; }
+body:not(.compact):not(.mobile) #map-panel .legend i { width: 14px; height: 14px; }
+
+/* Schéma de la manette */
+#pad-help { z-index: 40; }
+.modal.pad-modal { width: min(1180px, 100%); }
+.pad-diagram { display: block; width: 100%; height: auto; }
+.pad-diagram .pd-body { fill: #2b3036; stroke: #14171a; stroke-width: 3; }
+.pad-diagram .pd-trig, .pad-diagram .pd-bump { fill: #3d434a; stroke: #14171a; stroke-width: 2; }
+.pad-diagram .pd-well { fill: #1d2125; }
+.pad-diagram .pd-stick { fill: #4a5058; stroke: #111; stroke-width: 2; }
+.pad-diagram .pd-dpad { fill: #4a5058; stroke: #111; stroke-width: 2; }
+.pad-diagram .pd-small { fill: #4a5058; stroke: #111; stroke-width: 1.5; }
+.pad-diagram .pd-sym { fill: #fff; font-size: 13px; }
+.pad-diagram .pd-key { fill: #fff; font: 800 16px 'Barlow', sans-serif; }
+.pad-diagram .pd-mark { fill: #d6dbe0; font: 700 14px 'Barlow', sans-serif; }
+.pad-diagram .pd-lead { fill: none; stroke: var(--accent, #c98a00); stroke-width: 2; }
+.pad-diagram .pd-dot { fill: var(--accent, #c98a00); stroke: #fff; stroke-width: 1.5; }
+.pad-diagram .pd-fn { fill: var(--text, #1b1f23); font: 700 24px 'Barlow', sans-serif; }
+.pad-diagram .pd-btn { fill: var(--muted, #5b6570); font: 500 18px 'Barlow', sans-serif; }
+.ctrl-padbtn { width: 100%; margin: 2px 0 8px; font-weight: 700; }
+
+/* Mode d'utilisation (En classe · Individuel) : bouton de la barre du haut, même forme que les autres */
+#menu .top-tools > button.mode-badge, body.theme-cahier #menu .top-tools > button.mode-badge {
+  width: auto !important; padding: 0 12px 0 10px !important; display: inline-flex; align-items: center; gap: 8px; margin: 0;
+  border: 0; border-radius: 10px; background: transparent; color: var(--text-2, #3b4148);
+  font: 600 15px/1 'Barlow', sans-serif; letter-spacing: 0; text-transform: none; white-space: nowrap; line-height: 1; }
+#menu .top-tools > button.mode-badge::before { content: none; }
+#menu .top-tools > button.mode-badge:hover { background: var(--surface-2, #f1f3f5); color: var(--text); }
+#menu .top-tools > button.mode-badge svg { width: 22px !important; height: 22px !important; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+#menu .top-tools > button.mode-badge.student, body.theme-cahier #menu .top-tools > button.mode-badge.student { background: transparent; color: var(--text-2, #3b4148); border: 0; }
+body.theme-cahier #menu .top-tools > button.mode-badge:hover { background: #f1f3f5; color: var(--text); }
+
+/* Vignettes vidéo / exercice : bouton ▶ au centre de l'image, comme un lecteur vidéo (sobre, jaune au survol) */
+.vcard-play, body.theme-cahier .vcard-play { left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -50%); width: 3.4em; height: 3.4em;
+  font-size: 1em; background: rgba(16, 19, 23, .62); color: #fff; border: 2px solid rgba(255, 255, 255, .85); box-shadow: 0 4px 16px rgba(0,0,0,.35);
+  padding-left: .2em; box-sizing: border-box; transition: transform .15s ease, background .15s ease, color .15s ease; }
+button.vcard:hover .vcard-play, button.vcard:focus-visible .vcard-play,
+body.theme-cahier button.vcard:hover .vcard-play { transform: translate(-50%, -50%) scale(1.1); background: var(--accent); color: #111; border-color: var(--accent); }
+
+/* Menu de navigation : lisible de loin, icônes de même taille et même trait, colonnes alignées
+   (icône · numéro d'étape · nom), version lisible */
+:root { --nav-w: 264px; }
+@media (max-width: 800px) { :root { --nav-w: 220px; } }
+#side-nav .tabs button, body.theme-cahier #side-nav .tabs button { gap: 10px; padding: 12px 12px; font-size: 1.3em; letter-spacing: .04em; }
+#side-nav .tabs .ico { flex: none; width: 30px; height: 30px; display: grid; place-items: center; font-size: 1em; }
+#side-nav .tabs .ico .sec-ico { width: 30px; height: 30px; vertical-align: 0; }
+#side-nav .tabs .step-n, body.theme-cahier #side-nav .tabs .step-n { flex: none; width: 1.1em; height: auto; font-size: 1em; text-align: center; display: inline-block; }
+#side-nav .tabs .step-n:empty { visibility: hidden; }
+#side-nav .tabs .nav-sep { font-size: 14px; margin: 12px 12px 4px; }
+body.theme-cahier #side-nav .brand-title { font-size: 15px; line-height: 1.35; color: #c3c9cf; }
+#side-nav .brand-ver { margin-top: 4px; font-size: 14px; font-weight: 600; letter-spacing: .03em; opacity: .9; }
+/* étape terminée : le numéro reste, un ✔ s'affiche au bout de la ligne */
+#side-nav .tabs button.visited::after { content: '✔'; margin-left: auto; font-size: .8em; color: #7fd1a0; }
+#side-nav .tabs button.active.visited::after { color: #16191c; }
+body.theme-cahier #side-nav .tabs button.visited .step-n { color: #aeb4ba; }
+body.theme-cahier #side-nav .tabs button.active.visited .step-n { color: #16191c; }
