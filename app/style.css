@@ -1853,3 +1853,31 @@ body.demo-card #demo-cap .dc-row { display: none; }        /* la description est
 body.demo #demo-slowmo { right: auto; left: 50%; transform: translateX(-50%); }
 @media (max-width: 900px), (max-height: 500px) { body.demo #demo-slowmo { top: 8px; } }
 @media (max-width: 800px), (max-height: 500px) { #demo-cap .demo-btns { align-self: end; } #demo-cap .dc-audio #eng-vol { width: 60px; } }
+
+/* ---------- Barre d'outils du haut : boutons réguliers (même taille, mêmes coins, icônes de même taille) ---------- */
+#menu .top-tools { --tt: 42px; gap: 2px; }
+#menu .top-tools > button, #menu .top-tools .nc-inline button {
+  box-sizing: border-box !important; flex: 0 0 auto; width: var(--tt) !important; height: var(--tt) !important; min-width: 0 !important; min-height: 0 !important;
+  padding: 0 !important; margin: 0; border: 0 !important; border-radius: 10px !important; display: grid; place-items: center; line-height: 0;
+  background: transparent; color: var(--muted); }
+#menu .top-tools > button:hover, #menu .top-tools .nc-inline button:hover { background: var(--surface-2); color: var(--text); }
+#menu .top-tools > button svg, #menu .top-tools .nc-inline button svg { width: 20px !important; height: 20px !important; }
+#menu .top-tools > .voice-btn svg.talk-ico { width: 34px !important; height: 31px !important; }
+#menu .top-tools .nc-inline { gap: 2px; padding: 0; }
+#menu .top-tools .nc-inline .nci-toggle { background: #f5b800; color: #16191c; }
+#menu .top-tools .nc-inline .nci-toggle:hover { background: #ffc61a; color: #16191c; }
+#menu .top-tools .nc-inline .nci-stop { color: var(--text); }
+#menu .top-tools .nc-inline .nci-rate, #narr-ctl .nci-rate { font: 700 13px/1 'Barlow', system-ui, sans-serif !important; letter-spacing: 0; text-transform: none; color: var(--text); font-variant-numeric: tabular-nums; }
+/* pastille flottante de narration : mêmes boutons arrondis carrés que la barre du haut */
+#narr-ctl button { border-radius: 10px; width: 36px; height: 36px; }
+#narr-ctl button svg { width: 18px; height: 18px; }
+#narr-ctl .nci-rate { color: #fff; width: 44px; }
+
+/* Quiz : une fois la question répondue, les choix sont des indications (bonne / mauvaise réponse) :
+   plus de survol ni de clic */
+.quiz-a.answered button, .xq-opts.answered button { pointer-events: none; cursor: default; }
+.xq-opts.answered button:disabled { opacity: 1; }
+
+/* Résultat du quiz des pièces : Recommencer et Retour au menu de même forme (seule la couleur change) */
+#xq-body .xp-nav { display: flex; gap: 10px; flex-wrap: wrap; }
+#xq-body .xp-nav button { width: auto; flex: 1 1 0; min-height: 46px; padding: 10px 16px; font: 700 16px/1.1 'Barlow Condensed', 'Barlow', sans-serif; text-transform: uppercase; letter-spacing: .04em; border-radius: var(--radius, 4px); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }

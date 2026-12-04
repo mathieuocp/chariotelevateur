@@ -165,7 +165,7 @@ export const THEORY = [
     ],
     img: 'Cette image montre les conditions à vérifier avant d\'entrer : la remorque est retenue au quai (crochet rouge) et calée (cale jaune), le niveleur est appuyé sur le plancher, et le voyant est passé au vert. Tant qu\'une de ces conditions manque, on n\'entre pas.' },
   { t: 'Pentes et rampes', w: 'Pentes',
-    d: 'Si vous descendez une pente en marche avant avec une charge, celle-ci se retrouve du côté du bas de la pente : elle peut glisser des fourches ou faire basculer le chariot vers l\'avant. Soyez prudent.',
+    d: 'Dans une pente, une charge placée du côté du bas peut **glisser des fourches** ou faire **basculer le chariot vers l\'avant**. C\'est ce qui arrive si vous descendez une pente en marche avant avec une charge.',
     p: [
       'Avec une charge, **gardez toujours la charge du côté du haut de la pente** (en amont) : **montez en marche avant et redescendez en marche arrière**.',
       'Sans charge, **faites l\'inverse** : gardez les fourches du côté du bas de la pente, en montant en marche arrière et en descendant en marche avant.',

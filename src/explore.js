@@ -79,8 +79,7 @@ export class Explorer {
     this.idx = 0;
     this.t = 0;
     this.cam = { target: new THREE.Vector3(), yaw: 0, pitch: 0.4, dist: 5 };
-    // Mise en évidence de la pièce : contour (visible à travers les autres pièces) + teinte lumineuse
-    this.lineMat = new THREE.LineBasicMaterial({ color: HL_COLOR, depthTest: false, transparent: true, opacity: 0.9 });
+    // Mise en évidence de la pièce : contour lumineux autour de sa silhouette + teinte qui brille
     this.hl = null;
     this.hlVisible = false;
     // pièces déjà consultées (cochées dans la liste, mémorisé sur ce poste)
@@ -241,36 +240,77 @@ export class Explorer {
   setHighlight(id) {
     if (this.hl) {
       for (const { mesh, emissive, intensity } of this.hl.meshes) { mesh.material.emissive.copy(emissive); mesh.material.emissiveIntensity = intensity; }
-      for (const l of this.hl.lines) { l.parent.remove(l); l.geometry.dispose(); }
+      for (const l of this.hl.lines) { l.parent.remove(l); l.material.dispose(); }
       this.hl = null;
     }
+    if (this.arrow) { this.arrow.parent.remove(this.arrow); this.arrow = null; }
     if (!id) return;
     const hl = { id, meshes: [], lines: [] };
-    for (const obj of this.app.fl.partObjs[id] || []) {
-      obj.traverse((o) => {
-        if (!o.isMesh) return;
-        if (o.material.emissive) hl.meshes.push({ mesh: o, emissive: o.material.emissive.clone(), intensity: o.material.emissiveIntensity });
-        // pièces très arrondies (volant, tores…) : un contour d'arêtes ferait une toile d'araignée, la teinte suffit
+    const meshes = [];
+    for (const obj of this.app.fl.partObjs[id] || []) obj.traverse((o) => { if (o.isMesh) meshes.push(o); });
+    for (const o of meshes) {
+      if (o.material.emissive) hl.meshes.push({ mesh: o, emissive: o.material.emissive.clone(), intensity: o.material.emissiveIntensity });
+        // contour : copie de la pièce, un peu gonflée, dont on ne voit que le bord (faces arrière)
         const g = o.geometry;
-        const tris = (g.index ? g.index.count : g.attributes.position.count) / 3;
-        if (tris > 200) return;
-        const line = new THREE.LineSegments(new THREE.EdgesGeometry(g, 30), this.lineMat);
-        line.renderOrder = 999;
-        line.raycast = () => {};
-        o.add(line);
-        hl.lines.push(line);
-      });
+        if (!g.boundingBox) g.computeBoundingBox();
+        const shell = new THREE.Mesh(g, outlineMaterial(g.boundingBox.getCenter(new THREE.Vector3())));
+        shell.raycast = () => {};
+        o.add(shell);
+        hl.lines.push(shell);
     }
     this.hl = hl;
+    if (this.quiz && !this.quiz.touch) this.addArrow(id);
+  }
+
+  // Flèche jaune au-dessus de la pièce à identifier (quiz) : toujours visible, elle monte et descend
+  addArrow(id) {
+    const box = new THREE.Box3();
+    for (const obj of this.app.fl.partObjs[id] || []) box.expandByObject(obj);
+    if (box.isEmpty()) return;
+    const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+    const mat = new THREE.MeshBasicMaterial({ color: HL_COLOR, depthTest: false, transparent: true, opacity: 0.95 });
+    const edge = new THREE.MeshBasicMaterial({ color: 0x16191c, depthTest: false, transparent: true, opacity: 0.9 });
+    const g = new THREE.Group();
+    const s = 1;   // taille réelle réglée à chaque image selon la distance de la caméra
+    const head = new THREE.Mesh(new THREE.ConeGeometry(s * 0.55, s * 0.9, 20), mat);
+    head.rotation.x = Math.PI; head.position.y = s * 0.45;
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.18, s * 0.18, s * 1.1, 14), mat);
+    shaft.position.y = s * 0.9 + s * 0.55;
+    const ring = new THREE.Mesh(new THREE.ConeGeometry(s * 0.62, s * 1.0, 20), edge);
+    ring.rotation.x = Math.PI; ring.position.y = s * 0.45; ring.scale.set(1, 1, 1);
+    for (const m of [ring, head, shaft]) { m.renderOrder = 1000; m.raycast = () => {}; g.add(m); }
+    ring.renderOrder = 999;
+    g.position.set(c.x, box.max.y + 0.03, c.z);
+    g.userData.y0 = g.position.y;
+    this.app.scene.add(g);
+    this.arrow = g;
   }
 
   // Teinte : 2 pulsations à la sélection, puis une lueur fixe et discrète
   updateHighlight() {
     if (!this.hl) return;
     const t = (performance.now() - this.hlT0) / 1000;
-    const k = t < 1.6 ? 0.12 + 0.5 * (0.5 - 0.5 * Math.cos(t * Math.PI * 2 / 0.8)) : 0.22;
+    // quiz : la pièce à identifier pulse tant que la question n'est pas répondue (bien visible de loin)
+    const quizPulse = this.quiz && !this.quiz.touch && !this.quiz.answered;
+    const k = quizPulse ? 0.35 + 0.5 * (0.5 - 0.5 * Math.cos(t * Math.PI * 2 / 1.1))
+      : t < 1.6 ? 0.12 + 0.5 * (0.5 - 0.5 * Math.cos(t * Math.PI * 2 / 0.8)) : 0.22;
+    if (this.arrow) {
+      // même taille apparente de près comme de loin (≈ 4 % de la distance), posée au-dessus de la pièce
+      const a = this.arrow, sc = THREE.MathUtils.clamp(this.app.camera.position.distanceTo(a.position) * 0.04, 0.04, 0.35);
+      a.scale.setScalar(sc);
+      a.position.y = a.userData.y0 + sc * 0.35 * (0.5 - 0.5 * Math.cos(t * Math.PI * 2 / 1.1));
+    }
     for (const { mesh } of this.hl.meshes) { mesh.material.emissive.setHex(HL_COLOR); mesh.material.emissiveIntensity = k; }
-    for (const l of this.hl.lines) l.visible = this.hlVisible;
+    // épaisseur du contour : à peu près constante à l'écran (≈ 0,5 % de la distance de la caméra)
+    const camPos = this.app.camera.position, wp = new THREE.Vector3(), ws = new THREE.Vector3();
+    for (const l of this.hl.lines) {
+      l.visible = this.hlVisible;
+      if (!l.visible) continue;
+      l.parent.getWorldPosition(wp); l.parent.getWorldScale(ws);
+      const u = l.material.uniforms;
+      u.w.value = camPos.distanceTo(wp) * 0.006 / Math.max(1e-3, Math.max(ws.x, ws.y, ws.z));
+      u.a.value = 0.65 + 0.35 * Math.min(1, k / 0.6);
+    }
   }
 
   // Rend semi-transparentes les pièces situées entre la caméra et la pièce étudiée.
@@ -478,6 +518,7 @@ export class Explorer {
       b.disabled = true;
     });
     if (!ok && btn) btn.classList.add('wrong');
+    const xo = $('#xq-body .xq-opts'); if (xo) xo.classList.add('answered');
     $('#xp-label').textContent = p.name;
     const last = Q.k + 1 >= Q.pool.length;
     const miss = Q.touch && !ok ? (j >= 0 ? `Vous avez touché : ${esc(PARTS[j].name)}. ` : '') + `La voici, allumée sur le chariot.` : `C'était : ${esc(p.name)}.`;
@@ -661,4 +702,16 @@ export class Explorer {
 export function clampExplore(orbit) {
   orbit.pitch = clamp(orbit.pitch, -0.2, 1.5);
   orbit.dist = clamp(orbit.dist, 0.8, 12);
+}
+
+// Contour lumineux d'une pièce : la géométrie est gonflée vers l'extérieur de sa boîte (w, en unités de
+// la pièce) et seules les faces arrière sont dessinées : la pièce elle-même cache l'intérieur, il ne reste
+// qu'un liseré autour de sa silhouette.
+function outlineMaterial(center) {
+  return new THREE.ShaderMaterial({
+    uniforms: { c: { value: center }, w: { value: 0.01 }, col: { value: new THREE.Color(HL_COLOR) }, a: { value: 1 } },
+    vertexShader: 'uniform vec3 c; uniform float w; void main() { vec3 p = position + sign(position - c) * w; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
+    fragmentShader: 'uniform vec3 col; uniform float a; void main() { gl_FragColor = vec4(col * a, 1.0); }',
+    side: THREE.BackSide,
+  });
 }

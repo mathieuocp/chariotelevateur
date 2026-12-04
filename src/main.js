@@ -16,7 +16,7 @@ import { PupitreUI } from './pupitre-ui.js';
 import { CHECKLIST, QUIZ, THEORY } from './data.js';
 import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
-import { Narrator } from './narrator.js';
+import { Narrator, NARR_RATES } from './narrator.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
@@ -50,7 +50,7 @@ const strong = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, student: false }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, student: false }, store.get('settings', {}));
     this.mode = 'menu';
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = CAB_PITCH;
@@ -65,6 +65,7 @@ class App {
     this.sfx.setMuted(!this.settings.sound);
     this.narrator = new Narrator();
     this.narrator.setEnabled(true); // chaque narration est réglée à part : pages (narrSlides) et démonstrations (narration)
+    this.narrator.setRate(this.settings.narrRate || 1);
     try { this.progress = store.get('progress', {}) || {}; } catch (e) { this.progress = {}; }
     this.input = new Input();
     this.input.vehicle = () => this.fl;
@@ -1412,6 +1413,7 @@ class App {
       if (ok) Q.good++;
       body.querySelectorAll('.quiz-a button').forEach((x) => { if (+x.dataset.k === q.c) x.classList.add('right'); });
       if (!ok) b.classList.add('wrong');
+      body.querySelector('.quiz-a').classList.add('answered');
       $('#qz-e').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse.</b> ' : '<b class="bad">Mauvaise réponse.</b> '}${esc(q.e)}</div>`;
       $('#qz-next').classList.remove('hidden');
     }));
@@ -1644,9 +1646,8 @@ class App {
     if (this.mode !== 'menu') return;
     const t = this.currentTab || 'home';
     if (t === 'home') { this.speakPage(HOME_VOICE); return; }
-    if (t === 'theory' && this.theorySlides) { this.speakPage(slideVoice(this.theorySlides[this.theoryIdx || 0])); return; }
     const st = stepOf(t);
-    if (st) this.speakPage(st.voice);
+    if (st) this.speakPage(st.voice, ...this.pageMore(t));
   }
 
   // Mode enseignant : toutes les étapes ouvertes. Mode étudiant : progression étape par étape,
@@ -1977,16 +1978,24 @@ class App {
     }
     if (t === 'home') { if (this.quietIntro) this.narrator.stop(); else this.speakPage(HOME_VOICE); return; }
     if (this.quietIntro) return;
-    if (st) this.speakPage(st.voice);
+    if (st) this.speakPage(st.voice, ...this.pageMore(t));
   }
 
   // La voix ne démarre qu'après une première action de l'utilisateur (règle des navigateurs)
-  speakPage(text) {
+  speakPage(text, ...more) {
     if (!this.settings.narrSlides || !text) return;
     const active = !navigator.userActivation || navigator.userActivation.hasBeenActive;
     if (!active) return;
-    this.narrator.prepare([text]);
-    this.narrator.say(text, true);
+    const list = [text, ...more].filter(Boolean);
+    this.narrator.prepare(list);
+    this.narrator.sayAll(list);
+  }
+
+  // Ce qui suit l'intro d'une étape : le contenu de la page (diapositive affichée, règles d'or…)
+  pageMore(t) {
+    if (t === 'theory' && this.theorySlides) return [slideVoice(this.theorySlides[this.theoryIdx || 0])];
+    if (t === 'synth') return GOLDEN_RULES.map((g) => g.v);
+    return [];
   }
 
   syncVoiceBtn() {
@@ -2043,6 +2052,20 @@ class App {
 
   // Commande de la narration : visible tant qu'une phrase est dite ou en pause (hors démonstrations,
   // qui ont leur propre lecture / pause dans la ligne du temps)
+  setNarrRate(r) {
+    this.settings.narrRate = r;
+    this.saveSettings();
+    this.narrator.setRate(r);
+    this.syncNarrRate();
+  }
+
+  syncNarrRate() {
+    const r = this.settings.narrRate || 1, txt = `${String(r).replace('.', ',')}×`;
+    $$('.nci-rate').forEach((b) => { b.textContent = txt; b.title = `Vitesse de la narration : ${txt} (cliquer pour changer)`; });
+    const sel = $('#opt-narr-rate');
+    if (sel) sel.value = String(r);
+  }
+
   syncNarrCtl() {
     const el = $('#narr-ctl');
     if (!el) return;
@@ -2087,6 +2110,11 @@ class App {
     $('#nc-stop').addEventListener('click', () => this.narrator.stop());
     $('#nc-inline .nci-toggle').addEventListener('click', ncToggle);
     $('#nc-inline .nci-stop').addEventListener('click', () => this.narrator.stop());
+    // vitesse de la narration : chaque clic passe à la vitesse suivante (0,8× → 1,5×, puis retour)
+    const nextRate = () => { const i = NARR_RATES.indexOf(this.settings.narrRate || 1); this.setNarrRate(NARR_RATES[(i + 1) % NARR_RATES.length]); };
+    $$('.nci-rate').forEach((b) => b.addEventListener('click', nextRate));
+    $('#opt-narr-rate').addEventListener('change', (e) => this.setNarrRate(+e.target.value));
+    this.syncNarrRate();
     $$('.tabs button').forEach((b) => b.addEventListener('click', () => { this.setNavOpen(false); this.selectTab(b.dataset.tab); }));
     // téléphone : menu déroulant des sections (bouton jaune en haut)
     $('#nav-toggle').addEventListener('click', (e) => { e.stopPropagation(); this.setNavOpen(!document.body.classList.contains('nav-open')); });

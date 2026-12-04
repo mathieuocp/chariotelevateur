@@ -68,7 +68,7 @@ export const GOLDEN_RULES = [
   { r: 'Regarder où l\'on va', art: { img: 'demo-4' }, v: 'Règle 7 : regarder dans le sens du déplacement, aussi en marche arrière : tourner la tête et le torse.' },
   { r: 'Respecter la plaque de capacité', art: { insp: 'plaque' }, v: 'Règle 8 : respecter la plaque de capacité. Plus on lève haut, moins on peut lever lourd.' },
   { r: 'Charge en amont dans les pentes', art: { th: 'Pentes et rampes' }, v: 'Règle 9 : dans une pente, la charge toujours en amont, et jamais de virage.' },
-  { r: 'Remorque retenue avant d\'entrer', art: { th: 'Quai de chargement et remorque' }, v: 'Règle 10 : au quai, la remorque retenue et le voyant vert avant d\'entrer.' },
+  { r: 'Remorque retenue avant d\'entrer', art: { th: 'Quai de chargement et remorque' }, v: 'Règle 10 : au quai, assurez-vous que la remorque est retenue et que le voyant est vert avant d\'entrer.' },
 ];
 
 export const READY = [
