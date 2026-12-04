@@ -348,11 +348,20 @@ class App {
       // passe progressivement devant pour montrer où va le chariot. Elle reste dans le bâtiment.
       const rev = fl.v < -0.3;
       this.chaseRev = lerp(this.chaseRev ?? 0, rev ? 1 : 0, Math.min(1, dt * 0.8));
-      // À l'arrêt ou presque (plus de 1 s sous 1,6 km/h) : la caméra passe de trois quarts avant, à côté
-      // des fourches, et cadre leurs pointes (prise de palette, dépôt) ; elle revient derrière au départ.
+      // En déplacement : cadrage du chariot entier. Lent ou à l'arrêt ET manipulation de charge (fourches
+      // ou mât qui bougent, palette engagée ou toute proche des fourches) : la caméra passe de trois quarts
+      // avant, à côté des fourches, et cadre leurs pointes ; elle revient derrière au départ.
       const slow = Math.abs(fl.v) < 0.45 && !back && this.mode === 'play';
       this.slowT = slow ? (this.slowT || 0) + dt : 0;
-      const prec = this.slowT > 1 && this.settings.autoLook !== false;
+      const inp = fl.lastInput || {};
+      let handling = Math.abs(inp.lift || 0) > 0.05 || Math.abs(inp.tilt || 0) > 0.05 || Math.abs(inp.spread || 0) > 0.05 || (fl.engaged && fl.engaged.size > 0);
+      if (!handling && this.slowT > 0.3) {
+        const tip = this.forkTipWorld(fl, 0);
+        handling = this.world.pallets.some((q) => !q.carried && !q.fallen && Math.hypot(q.x - tip.x, q.z - tip.z) < 2.2);
+      }
+      // la manipulation « dure » 2,5 s après le dernier geste : pas d'aller-retour entre deux coups de levier
+      this.handT = handling ? 2.5 : Math.max(0, (this.handT || 0) - dt);
+      const prec = this.slowT > 0.6 && this.handT > 0 && this.settings.autoLook !== false;
       this.precK = lerp(this.precK ?? 0, prec ? 1 : 0, Math.min(1, dt * (prec ? 0.9 : 1.6)));
       if (this.precK < 0.02 || this.precSide == null) this.precSide = Math.sin((this.chaseYaw ?? fl.h + Math.PI + 0.38) - fl.h) >= 0 ? 1 : -1;
       const wantN = fl.h + Math.PI + 0.38 + this.chaseRev * (Math.PI - 0.76) + (back ? Math.PI : 0) + (this.orbit.yaw - 0.6) * 0.5;
@@ -376,10 +385,11 @@ class App {
       if (this.camSnap || cam.position.distanceTo(target) > 25) cam.position.copy(target);
       else cam.position.lerp(target, Math.min(1, dt * 3));
       this.camSnap = false;
-      // regarde un peu devant le chariot (dans le sens de la marche), à hauteur de la charge
-      const ahead = fl.v < -0.3 ? -1.6 : 1.4;
-      const look = localToWorld(fl.x, fl.z, fl.h, 0, ahead);
-      const lk = new THREE.Vector3(look.x, 0.9 + fl.forkY * 0.4, look.z);
+      // cadre le chariot entier : centre du chariot (entre les essieux), un peu devant dans le sens
+      // de la marche (progressif avec la vitesse) ; à hauteur de la charge quand elle est levée
+      this.chaseLead = lerp(this.chaseLead ?? 0, clamp(fl.v * 0.55, -1.3, 1.3), Math.min(1, dt * 1.5));
+      const look = localToWorld(fl.x, fl.z, fl.h, 0, -0.55 + this.chaseLead);
+      const lk = new THREE.Vector3(look.x, 0.95 + fl.forkY * 0.35, look.z);
       if (this.precK > 0.01) lk.lerp(this.forkTipWorld(fl, 0), this.precK);
       cam.lookAt(lk);
       cam.fov = 58 - 8 * (this.precK || 0);
