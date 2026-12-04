@@ -16,7 +16,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const deg = Math.PI / 180;
 const POSE = { x: -4, z: -11, h: 0.5 };
 // Arrière-plan sombre pendant l'exploration : le chariot jaune ressort mieux que sur l'entrepôt clair
-const XP_BG = 0x1d242d;
+const XP_BG = 0xf6f5f1;   // papier : le chariot est présenté comme sur une page de manuel
 const HL_COLOR = 0xffb000;
 // Durée de l'animation de chaque pièce : 2 cycles, puis arrêt (bouton « Revoir l'animation »)
 const ANIM_DUR = {
@@ -178,19 +178,16 @@ export class Explorer {
     const sc = app.scene;
     if (!this.savedBg) this.savedBg = { bg: sc.background, fog: sc.fog };
     sc.background = new THREE.Color(XP_BG);
-    sc.fog = new THREE.Fog(XP_BG, 6, 20);
-    // Chariot seul, sans l'entrepôt : on cache le décor et on pose le chariot sur un plateau sombre
+    sc.fog = null;
+    // Chariot seul, comme une illustration de manuel : ni décor, ni plateau ; seulement une ombre légère au sol
     this.hiddenWorld = [app.world.root, app.world.exGroup].filter((g) => g && g.visible);
     for (const g of this.hiddenWorld) g.visible = false;
     if (!this.stage) {
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(4.2, 64), new THREE.MeshStandardMaterial({ color: 0x343e4b, roughness: 0.9 }));
-      disc.rotation.x = -Math.PI / 2;
-      disc.receiveShadow = true;
-      const ring = new THREE.Mesh(new THREE.RingGeometry(4.05, 4.2, 64), new THREE.MeshBasicMaterial({ color: 0xf5b800 }));
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.y = 0.002;
+      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.14 }));
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.receiveShadow = true;
       this.stage = new THREE.Group();
-      this.stage.add(disc, ring);
+      this.stage.add(shadow);
       app.scene.add(this.stage);
     }
     this.stage.position.set(POSE.x, 0.001, POSE.z);

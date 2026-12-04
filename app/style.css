@@ -2487,3 +2487,42 @@ body.theme-cahier #side-nav .tabs button.active.visited::after { color: #f6f5f1;
 body.theme-cahier .sec-head .sec-reset { border-radius: 0; }
 @media (max-width: 800px) { body.theme-cahier .sec-head .step-num { align-self: flex-start; } }
 body.theme-cahier #demo-list .demo-quiz-card, body.theme-cahier .card.vcard[data-act^="quiz"] { border-color: var(--ink); }
+
+/* téléphone à la verticale, démonstration : rangée du haut dégagée (ralenti à gauche, vitesse et point clé
+   à droite, plus petits), tableau d'équilibre réduit dessous, « État du chariot » masqué comme à l'horizontale */
+@media (orientation: portrait) and (max-width: 800px) {
+  body.mobile.demo #hud #hud-tl { display: none !important; }
+  body.mobile.demo #demo-slowmo { top: 8px; left: 8px; right: auto; transform: none; zoom: .8; }
+  body.mobile.demo #demo-watch { top: 8px; right: 8px; width: 230px; zoom: .78; }
+  body.mobile.demo #hud #hud-bl { top: 104px; bottom: auto; left: 8px; zoom: .62; }
+  body.mobile.demo #hud #hud-bl .thr-row { display: none; }
+}
+
+/* Lecture à l'écran (fiches de Sécurité) : alinéas a), b), c) séparés par un filet mince, interligne plus grand,
+   texte courant un peu plus pâle que les mots clés en gras, comme dans un code ou une norme */
+body.theme-cahier .sec-text ul { list-style: none; padding-left: 0; gap: 0; counter-reset: al; line-height: 1.55; margin-top: 4px; }
+body.theme-cahier .sec-text ul > li { counter-increment: al; position: relative; padding: 9px 0 9px 2em; border-top: 1px solid var(--surface-3); color: var(--text-2); }
+body.theme-cahier .sec-text ul > li:first-child { border-top: 0; }
+body.theme-cahier .sec-text ul > li::before { content: counter(al, lower-alpha) ")"; position: absolute; left: 2px; top: 9px; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; color: var(--manual-red); }
+body.theme-cahier .sec-text ul > li b, body.theme-cahier .sec-text ul > li strong { color: var(--text); }
+body.theme-cahier .sec-text .th-danger { margin-bottom: 8px; padding: 10px 12px; line-height: 1.5; }
+@media (max-width: 1400px) { body.theme-cahier .sec-text ul > li { padding: 6px 0 6px 1.8em; } body.theme-cahier .sec-text ul > li::before { top: 6px; } }
+/* le chariot sur la page : cadre d'encre autour de la vue 3D, aide en encre */
+body.theme-cahier.xp-catalog #xp-view { border: 0; }
+
+/* Reprise au ralenti : le panneau à observer est encadré et clignote doucement */
+@keyframes replay-look { 0%, 100% { box-shadow: 0 0 0 3px rgba(245, 184, 0, .95); } 50% { box-shadow: 0 0 0 7px rgba(245, 184, 0, .35); } }
+body.replay-eq #hud #hud-bl, body.replay-watch #demo-watch .dw-speed { animation: replay-look 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { body.replay-eq #hud #hud-bl, body.replay-watch #demo-watch .dw-speed { animation: none; box-shadow: 0 0 0 3px #f5b800; } }
+
+/* Inspection : quand la carte est étroite, « Conforme » et « Non conforme » passent l'un sous l'autre
+   (sinon « Non conforme » sortait de la carte et recouvrait la carte voisine) */
+#inspection .ic { container-type: inline-size; min-width: 0; }
+@container (max-width: 230px) {
+  #inspection .ic .choice, body:not(.mobile) #inspection .ic .choice { grid-template-columns: 1fr; }
+}
+#inspection .ic .choice button { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* Le chariot : illustration sur la page, sans cadre ni coins de visée */
+body.theme-cahier #xp-view::before, body.theme-cahier #xp-view::after { display: none; }
+body.theme-cahier #xp-view .xv-hint { color: #6b6a66; }

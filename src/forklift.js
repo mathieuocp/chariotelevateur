@@ -490,7 +490,7 @@ export class Forklift {
       const piv = new THREE.Group();
       piv.position.set(-(0.31 + i * 0.06), 1.37, -0.29); // à droite du cariste
       const lev = bx(0.02, 0.18, 0.02, black, 0, 0.09, 0);
-      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.025), m([0xc0392b, 0x2980b9, 0x27ae60][i]));
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.025), m([0xc0392b, 0x2980b9, 0x27ae60][i], { roughness: 1, metalness: 0, envMapIntensity: 0.25 }));   // caoutchouc mat
       knob.position.set(0, 0.18, 0);
       piv.add(lev, knob);
       if (i === 0) this.liftKnob = knob;
@@ -1190,6 +1190,14 @@ export class Forklift {
   }
 
   // --------------------------------------------------------------- Simulation
+  // Vitesse de retour du volant vers le centre (1/s) : lente à l'arrêt, plus rapide en roulant,
+  // en accélérant et quand les roues sont très braquées.
+  steerReturn(dt) {
+    const acc = dt > 0 && this.vLast !== undefined ? Math.abs(this.v - this.vLast) / dt : 0;
+    const turn = Math.abs(this.steer) / SPEC.maxSteer;
+    return (0.15 + 0.6 * Math.abs(this.v) + 0.25 * Math.min(acc, 3)) * (0.6 + 0.8 * turn);
+  }
+
   update(dt, input, world) {
     this.time += dt;
     if (world) this.lastWorld = world;
@@ -1217,7 +1225,8 @@ export class Forklift {
     if (input.rateSteer) {
       // Commande en vitesse : le manche (ou la touche) fait tourner le volant. La main accélère le volant
       // progressivement (≈ 0,3 s) et l'arrête vite ; relâché, le volant reste en place : un chariot élévateur
-      // n'a pas de retour au centre, les roues arrière restent braquées jusqu'à ce que le cariste redresse.
+      // relâché, le volant revient doucement au centre ; le retour est plus rapide quand le chariot roule
+      // vite, accélère fort ou quand les roues sont très braquées (aide à la conduite au simulateur).
       const cmd = clamp(input.steer, -1, 1) * (input.fine ? 0.5 : 1);
       const vmax = SPEC.steerRate * (input.padSteer ? 1 / (1 + Math.abs(this.v) / 4) : 1);
       const want = cmd * vmax;
@@ -1226,6 +1235,7 @@ export class Forklift {
       const next = clamp(this.steer + this.steerVel * dt, -SPEC.maxSteer, SPEC.maxSteer);
       if (next === this.steer) this.steerVel = 0;   // en butée
       this.steer = next;
+      if (Math.abs(cmd) < 0.05) this.steer = this.steer * Math.exp(-this.steerReturn(dt) * dt);
     } else {
     this.steerVel = 0;
     const target = clamp(input.steer, -1, 1) * SPEC.maxSteer;
@@ -1235,6 +1245,7 @@ export class Forklift {
     const rate = SPEC.steerRate * (input.padSteer ? 0.9 / (1 + Math.abs(this.v) / 2.5) : input.analogSteer ? 2.2 : 1) * dt;
     this.steer += clamp(ds, -rate, rate);
     }
+    this.vLast = this.v;
 
     // Plancher sous le chariot : adhérence et résistance au roulement des pneus pleins
     const floor = (world && world.floorAt) ? world.floorAt(this.x, this.z) : null;
