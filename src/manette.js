@@ -78,7 +78,7 @@ const PAD_GROUPS = [
     [B('D', 'Manche droit'), 'Lever ↕ · incliner ↔ (manche droit)'], [B('✛', 'Pavé directionnel'), 'Écarter → ←'],
   ]],
   ['Autres', [
-    [B('A', 'Bouton A'), 'Klaxon'], [B('LB', 'Bouton supérieur gauche'), 'Regarder derr.'], [B('Y', 'Bouton Y'), 'Caméra'], [B('☰', 'Bouton Menu'), 'Pause'],
+    [B('A', 'Bouton A'), 'Klaxon'], [B('LB', 'Bouton supérieur gauche'), 'Vue arrière'], [B('Y', 'Bouton Y'), 'Caméra'], [B('☰', 'Bouton Menu'), 'Pause'],
   ]],
 ];
 export function padCardHTML(big) {

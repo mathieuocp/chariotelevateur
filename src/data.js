@@ -131,7 +131,7 @@ export const THEORY = [
     p: [
       'Pour conduire un chariot élévateur, vous devez avoir reçu une **formation théorique et pratique** (RSST, art. 256.3).',
       'Le **port de la ceinture est obligatoire** sur ce type de chariot (RSST, art. 256.1) : elle vous retient dans le poste de conduite si le chariot se renverse.',
-      'La norme CSA B335 encadre la formation des caristes et l\'inspection des chariots. Elle recommande une mise à jour de la formation environ **tous les 3 ans**.',
+      'La norme CSA B335 encadre la formation des caristes et l\'inspection des chariots. Elle recommande de réévaluer les caristes au moins **tous les 3 ans**.',
       'Votre employeur fixe les règles propres à votre milieu de travail (vitesses, circulation, piétons). Vous devez **les connaître et les respecter**.',
     ],
     img: 'Les trois images résument les exigences de la loi : une formation reconnue (la carte de cariste remise au terme de la formation), le port de la ceinture, et le respect de la norme CSA B335 pour la formation et l\'inspection.' },
