@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { obbFromPose, obbOverlap, yOverlap, worldToLocal, localToWorld, angleDiffMod180, clamp, makeOBB, pointInOBB } from './geom.js';
 import { PALLET } from './world.js';
 import { addFace } from './face.js';
+import { makeHardHat } from './hardhat.js';
 import { capacityPlateTexture } from './textures.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 // Logos intégrés au bundle (data URL) : WebGL refuse les images chargées depuis file://
@@ -790,9 +791,7 @@ export class Forklift {
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), skin);
     headPivot.add(head);
     addFace(headPivot, 0.12);
-    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), m(0xffffff));
-    helmet.position.set(0, 0.03, 0);
-    headPivot.add(helmet);
+    headPivot.add(makeHardHat(0.12, 0xffffff));
     this.driverHead = headPivot;
     this.driverTorso = upperBody;
     // Bassin + jambes : cuisses vers l'avant, tibias jusqu'au plancher, pieds posés
