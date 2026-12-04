@@ -1881,3 +1881,55 @@ body.demo #demo-slowmo { right: auto; left: 50%; transform: translateX(-50%); }
 /* Résultat du quiz des pièces : Recommencer et Retour au menu de même forme (seule la couleur change) */
 #xq-body .xp-nav { display: flex; gap: 10px; flex-wrap: wrap; }
 #xq-body .xp-nav button { width: auto; flex: 1 1 0; min-height: 46px; padding: 10px 16px; font: 700 16px/1.1 'Barlow Condensed', 'Barlow', sans-serif; text-transform: uppercase; letter-spacing: .04em; border-radius: var(--radius, 4px); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* Salle de classe (téléviseur de 75 po vu de loin) : texte des fenêtres nettement plus gros, lignes moins
+   longues. Pas sur téléphone ni petit écran (body.compact / body.mobile). */
+body:not(.compact):not(.mobile) .screen .modal { font-size: 21px; line-height: 1.45; }
+body:not(.compact):not(.mobile) .screen .modal h2 { font-size: 34px; }
+body:not(.compact):not(.mobile) .screen .modal h4 { font-size: 22px; }
+body:not(.compact):not(.mobile) .screen .modal .meta,
+body:not(.compact):not(.mobile) .screen .modal .note { font-size: 18px; }
+body:not(.compact):not(.mobile) .screen .modal-actions button { font-size: 20px; padding: 12px 22px; }
+/* Inspection */
+body:not(.compact):not(.mobile) .modal.insp-modal { width: min(1240px, 100%); }
+body:not(.compact):not(.mobile) .modal.insp-modal.insp-intro { width: min(1060px, 100%); }
+body:not(.compact):not(.mobile) .insp-steps li { font-size: 17px; padding: 7px 14px 7px 7px; }
+body:not(.compact):not(.mobile) .insp-steps li span { width: 28px; height: 28px; font-size: 15px; }
+body:not(.compact):not(.mobile) .insp-lead,
+body:not(.compact):not(.mobile) .insp-why ul,
+body:not(.compact):not(.mobile) .insp-how { font-size: 22px; }
+body:not(.compact):not(.mobile) .insp-why ul { gap: 14px; }
+body:not(.compact):not(.mobile) .insp-cat { font-size: 17px; }
+body:not(.compact):not(.mobile) .ic-grid { grid-template-columns: repeat(auto-fill, minmax(226px, 1fr)); gap: 14px; }
+body:not(.compact):not(.mobile) .ic-face > b { font-size: 18px; }
+body:not(.compact):not(.mobile) .ic-back p { font-size: 18px; }
+body:not(.compact):not(.mobile) .ic .choice button { font-size: 16px; padding: 9px 4px; }
+body:not(.compact):not(.mobile) .insp-recap li { font-size: 19px; }
+body:not(.compact):not(.mobile) .insp-recap li em { font-size: 16px; }
+body:not(.compact):not(.mobile) #insp-result { font-size: 21px; }
+
+/* Conduite : plan plus grand et plus lisible de loin (salle de classe) */
+body:not(.compact):not(.mobile) #map-panel { width: 420px; padding: 10px 12px; }
+body:not(.compact):not(.mobile) #minimap { width: 396px; height: 230px; }
+body:not(.compact):not(.mobile) #map-panel .ptitle { font-size: 15px; }
+body:not(.compact):not(.mobile) #map-panel .legend { font-size: 15px; gap: 4px 12px; }
+body:not(.compact):not(.mobile) #map-panel .legend i { width: 14px; height: 14px; }
+
+/* Schéma de la manette */
+#pad-help { z-index: 40; }
+.modal.pad-modal { width: min(1180px, 100%); }
+.pad-diagram { display: block; width: 100%; height: auto; }
+.pad-diagram .pd-body { fill: #2b3036; stroke: #14171a; stroke-width: 3; }
+.pad-diagram .pd-trig, .pad-diagram .pd-bump { fill: #3d434a; stroke: #14171a; stroke-width: 2; }
+.pad-diagram .pd-well { fill: #1d2125; }
+.pad-diagram .pd-stick { fill: #4a5058; stroke: #111; stroke-width: 2; }
+.pad-diagram .pd-dpad { fill: #4a5058; stroke: #111; stroke-width: 2; }
+.pad-diagram .pd-small { fill: #4a5058; stroke: #111; stroke-width: 1.5; }
+.pad-diagram .pd-sym { fill: #fff; font-size: 13px; }
+.pad-diagram .pd-key { fill: #fff; font: 800 16px 'Barlow', sans-serif; }
+.pad-diagram .pd-mark { fill: #d6dbe0; font: 700 14px 'Barlow', sans-serif; }
+.pad-diagram .pd-lead { fill: none; stroke: var(--accent, #c98a00); stroke-width: 2; }
+.pad-diagram .pd-dot { fill: var(--accent, #c98a00); stroke: #fff; stroke-width: 1.5; }
+.pad-diagram .pd-fn { fill: var(--text, #1b1f23); font: 700 24px 'Barlow', sans-serif; }
+.pad-diagram .pd-btn { fill: var(--muted, #5b6570); font: 500 18px 'Barlow', sans-serif; }
+.ctrl-padbtn { width: 100%; margin: 2px 0 8px; font-weight: 700; }

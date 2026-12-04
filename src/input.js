@@ -145,8 +145,10 @@ export class Input {
       this.padPrev = b;
       if (!b[0]) this.swallowA = false;
       const dz = (v) => (Math.abs(v) < 0.15 ? 0 : v);
+      // direction : courbe progressive (petit mouvement du manche = petit braquage) pour viser sans à-coups
+      const prog = (v) => { const a = Math.abs(v); return a < 0.15 ? 0 : Math.sign(v) * ((a - 0.15) / 0.85) ** 1.8; };
       return {
-        steer: -dz(gp.axes[0] || 0),
+        steer: -prog(gp.axes[0] || 0),
         throttle: (gp.buttons[7]?.value || 0) - (gp.buttons[6]?.value || 0),
         lift: -dz(gp.axes[3] || 0),
         tilt: -dz(gp.axes[2] || 0),
@@ -184,7 +186,7 @@ export class Input {
     }
     // manettes du casque de RV (si une session est ouverte), sinon manette / pupitre
     const pad = this.xrPad || this.pollPad();
-    let abs = null, gear = null, accelPedal = 0;
+    let abs = null, gear = null, accelPedal = 0, padSteer = false;
     if (pad && pad.pupitre) {
       // Pupitre physique : commandes analogiques qui remplacent le clavier
       steer = pad.steer; analogSteer = true;
@@ -197,7 +199,7 @@ export class Input {
       lookBack = lookBack || pad.lookBack;
       abs = pad.abs; gear = pad.gear; accelPedal = pad.accel;
     } else if (pad) {
-      if (pad.steer) { steer = pad.steer; analogSteer = true; }
+      if (pad.steer) { steer = pad.steer; analogSteer = true; padSteer = true; }
       if (Math.abs(pad.throttle) > 0.05) throttle = pad.throttle;
       if (pad.lift) { lift = pad.lift; analogLift = true; }
       if (pad.tilt) tilt = pad.tilt;
@@ -208,6 +210,6 @@ export class Input {
     }
     if (!this.enabled) { this.kbThr = 0; this.kbBrakeKey = null; }
     if (!this.enabled) return { throttle: 0, steer: 0, lift: 0, tilt: 0, spread: 0, brake: 0, horn: false, lookBack: false, fine: false };
-    return { throttle, steer, lift, tilt, spread, brake, horn, lookBack, fine: fine || !!(pad && pad.fine), analogSteer, analogLift, abs, gear, accelPedal };
+    return { throttle, steer, lift, tilt, spread, brake, horn, lookBack, fine: fine || !!(pad && pad.fine), analogSteer, padSteer, analogLift, abs, gear, accelPedal };
   }
 }

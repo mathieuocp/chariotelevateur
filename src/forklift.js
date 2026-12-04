@@ -1150,7 +1150,9 @@ export class Forklift {
     // Direction (roues arrière)
     const target = clamp(input.steer, -1, 1) * SPEC.maxSteer;
     const ds = target - this.steer;
-    const rate = SPEC.steerRate * (input.analogSteer ? 1.5 : 1) * dt;
+    // manette : le manche passe d'une butée à l'autre en un instant ; la direction suit plus lentement,
+    // et encore plus lentement en vitesse (un braquage brusque en roulant renverse le chariot)
+    const rate = SPEC.steerRate * (input.padSteer ? 0.75 / (1 + Math.abs(this.v) / 2.5) : input.analogSteer ? 1.5 : 1) * dt;
     this.steer += clamp(ds, -rate, rate);
     if (!input.analogSteer && Math.abs(input.steer) < 0.01) {
       // retour lent au centre au clavier pour faciliter la conduite

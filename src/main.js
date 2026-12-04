@@ -17,6 +17,7 @@ import { CHECKLIST, QUIZ, THEORY } from './data.js';
 import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
+import { padDiagramSVG } from './manette.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
@@ -513,6 +514,7 @@ class App {
       flip.addEventListener('click', turn);
       flip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } });
     });
+    $('#inspection .insp-modal').classList.toggle('insp-intro', I.page === 0 || I.page === last);   // pages de lecture : moins larges
     $('#insp-submit').textContent = I.page === 0 ? 'Commencer l\'inspection ▶' : I.page === last ? 'Continuer vers l\'exercice ▶' : I.page === last - 1 ? 'Voir le résultat ▶' : 'Suivant ▶';
     $('#insp-cancel').textContent = I.page === 0 || I.page === last ? 'Menu' : '◀ Retour';
     const list = $('#insp-list');
@@ -679,6 +681,7 @@ class App {
         ['Quai : niveleur · retenue', 'Pavé directionnel ↑ · ↓'],
         ['Pause', 'Bouton Menu ☰ (Options)'],
       ].map(([l, k]) => `<div class="crow"><span>${l}</span><span class="pad">${k}</span></div>`).join('');
+      html = '<button type="button" class="ctrl-padbtn" data-act="pad-help">🎮 Voir le schéma de la manette</button>' + html;
     } else {
       html = `<div class="ctrl-start">Pour démarrer : ${K('B')} ceinture → ${K('E')} moteur → ${K('H')} klaxon → ${K('P')} frein → ${K('W')}</div>` + [
         ['Accélérer (crans)', K('W', '↑'), 'KeyW ArrowUp'],
@@ -812,6 +815,14 @@ class App {
     if (this.mode !== 'play') return;
     this.mode = 'pause';
     this.showScreen('#pause');
+  }
+
+  // Schéma de la manette (en conduite, le jeu se met d'abord en pause)
+  showPadHelp() {
+    if (this.mode === 'play') this.pause();
+    const box = $('#pad-svg');
+    if (!box.firstChild) box.innerHTML = padDiagramSVG();
+    $('#pad-help').classList.remove('hidden');
   }
 
   resume() {
@@ -1508,9 +1519,14 @@ class App {
     g.save();
     if (headingUp) {
       // « Chariot en haut » : la carte tourne autour du chariot, zoomée, avant du chariot vers le haut
-      g.translate(W / 2, H * 0.62);
-      g.scale(1.7, 1.7);
+      g.translate(W / 2, H * 0.56);
+      g.scale(2.2, 2.2);
       g.rotate(fl.h);
+      g.translate(-X(fl.x), -Z(fl.z));
+    } else {
+      // « Nord en haut » : plan agrandi autour du chariot (il suit le chariot)
+      g.translate(W / 2, H / 2);
+      g.scale(1.9, 1.9);
       g.translate(-X(fl.x), -Z(fl.z));
     }
     g.fillStyle = '#2a333d';
@@ -1577,10 +1593,10 @@ class App {
     if (dest && labelAt && dest.label) {
       g.save();
       g.globalAlpha = dest.later ? 0.7 : 1;
-      g.font = `bold ${11 * k}px system-ui, sans-serif`;
+      g.font = `bold ${15 * k}px system-ui, sans-serif`;
       g.textAlign = 'center'; g.textBaseline = 'bottom';
       g.lineWidth = 3 * k; g.strokeStyle = 'rgba(0,0,0,.8)'; g.fillStyle = '#00e5ff';
-      const ly = Math.max(14 * k, labelAt.y - 11 * k);
+      const ly = Math.max(18 * k, labelAt.y - 13 * k);
       g.strokeText(dest.label, labelAt.x, ly);
       g.fillText(dest.label, labelAt.x, ly);
       g.restore();
@@ -2130,6 +2146,8 @@ class App {
       switch (a) {
         case 'camera': case 'mute': case 'pause': case 'controls': this.action(a); break;
         case 'resume': this.resume(); break;
+        case 'pad-help': this.showPadHelp(); break;
+        case 'pad-close': $('#pad-help').classList.add('hidden'); break;
         case 'restart': this.startExercise(); break;
         case 'finish': this.finish(); break;
         case 'menu': this.mode = 'menu'; this.resetIdle(); this.showScreen('#menu'); break;

@@ -127,7 +127,7 @@
 
   <div id="map-panel" class="panel">
     <div class="ptitle"><span>Plan</span><span id="map-next" class="map-next"></span><span class="map-orient" role="group" aria-label="Orientation du plan"><button id="map-head" class="map-ori" data-act="map-mode" data-mode="heading" title="Le plan tourne avec le chariot : l'avant du chariot est toujours vers le haut (comme un GPS)"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M10 2 L17 17 L10 13 L3 17 Z" fill="#f5b800" stroke="#7a5a00"/></svg></button><button id="map-fix" class="map-ori" data-act="map-mode" data-mode="north" title="Plan fixe : le nord est toujours en haut (la flèche N montre le nord)"><svg id="map-north" viewBox="0 0 20 20" width="16" height="16"><path d="M10 1 L14 10 L10 8.5 L6 10 Z" fill="#e74c3c"/><path d="M10 19 L14 10 L10 11.5 L6 10 Z" fill="currentColor" opacity=".55"/><text x="10" y="7.2" font-size="5" font-weight="800" text-anchor="middle" fill="#fff">N</text></svg></button></span></div>
-    <canvas id="minimap" width="480" height="280"></canvas>
+    <canvas id="minimap" width="860" height="500"></canvas>
     <div class="legend">
       <span><i class="tri"></i>Votre chariot</span>
       <span><i style="background:#00e5ff;border-radius:50%"></i>Prochaine étape</span>
@@ -317,6 +317,7 @@
         <div>
           <details class="fold keys-fold"><summary>Commandes à la manette (Xbox, PlayStation ou compatible)</summary>
           <p class="note">Entre parenthèses : le marquage imprimé sur la manette (Xbox · PlayStation).</p>
+          <p><button type="button" data-act="pad-help">🎮 Voir le schéma de la manette</button></p>
           <table class="keys">
             <tr><td>Gâchette droite · gauche</td><td>Avancer · Reculer</td></tr>
             <tr><td>Manche gauche</td><td>Direction</td></tr>
@@ -363,6 +364,15 @@
       <button id="insp-cancel">Retour</button>
       <button id="insp-submit" class="primary">Suivant ▶</button>
     </div>
+  </div>
+</div>
+
+<div id="pad-help" class="screen hidden">
+  <div class="modal pad-modal">
+    <h2>🎮 Les boutons de la manette</h2>
+    <p class="meta">Chaque fonction du chariot est reliée à son bouton. Entre parenthèses : le marquage imprimé sur la manette.</p>
+    <div id="pad-svg"></div>
+    <div class="modal-actions"><button class="primary" data-act="pad-close">Fermer</button></div>
   </div>
 </div>
 
