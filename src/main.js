@@ -29,7 +29,7 @@ import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
 import { Rumble } from './rumble.js';
-import { HOME_VOICE, STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, predictVoice, DEMO_VOICE, demoOpenVoice, GOLDEN_RULES, READY, NEXT_PATH, COURSE_CODE, LEVELS, levelOf } from './course.js';
+import { HOME_VOICE, STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, DEMO_VOICE, GOLDEN_RULES, READY, NEXT_PATH, COURSE_CODE, LEVELS, levelOf } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
 // la clé et les leviers (cliquables à la souris)
@@ -1316,7 +1316,7 @@ class App {
       if (ph.kind === 'bad') this.demoRuns.push({ i, replay: true });
     });
     // voix : précharge les enregistrements des phrases du film
-    if (this.settings.narration) this.narrator.prepare([...Object.values(DEMO_VOICE), predictVoice(demo), demoOpenVoice(demo, DEMOS.indexOf(demo)), lessonVoice(demo),
+    if (this.settings.narration) this.narrator.prepare([...Object.values(DEMO_VOICE), lessonVoice(demo),
       ...demo.phases.flatMap((ph) => ph.segments.flatMap((sg) => [sg.cap, sg.replay]).filter(Boolean))]);
     this.runIdx = 0;
     this.demoPaused = false;
@@ -1342,10 +1342,9 @@ class App {
     $('#sc-title').textContent = this.demo.title;
     $('#demo-phase').classList.add('hidden');
     box.classList.remove('hidden');
-    this.demoSay(predictVoice(this.demo));
+    // carte de situation : numéro, type et titre seulement ; pas de voix (la voix commence au ralenti)
+    if (this.narrator.current) this.narrator.stop();
     requestAnimationFrame(() => this.placePredict());
-    const sub = $('#demo-predict .dp-sub');
-    if (sub) sub.textContent = this.demo.presente || '';
     $('#dp-focus').textContent = this.demo.focus || '';
     // carte réduite à la situation : l'attention est guidée pendant la reprise au ralenti
     $('#demo-predict .dp-focus').classList.add('hidden');
@@ -1379,11 +1378,6 @@ class App {
     if (box) box.classList.add('hidden');
     document.body.classList.remove('demo-card');
     if (was && this.mode === 'demo') { $('#demo-phase').classList.remove('hidden'); $('#demo-watch').classList.remove('hidden'); }
-    // ouverture du film (numéro et titre) : dite au lancement, après la lecture de la carte
-    if (this.demoOpenPending) {
-      this.demoOpenPending = false;
-      if (this.mode === 'demo' && this.runIdx === 0 && !this.demoSilent) this.demoSay(demoOpenVoice(this.demo, DEMOS.indexOf(this.demo)), true);
-    }
   }
 
   startRun(r) {
@@ -1431,7 +1425,6 @@ class App {
     banner.innerHTML = `<span class="dp-title">Démonstration ${DEMOS.indexOf(this.demo) + 1} · ${esc(this.demo.title)}</span>`
       + (replay ? '🔁 Reprise au ralenti <small>pratique à risque</small>' : ph.kind === 'bad' ? '⚠ Pratique à risque' : '✔ Bonne pratique');
     if (!this.demoHoldUntil) banner.classList.remove('hidden');   // pendant la carte de situation : masqué
-    if (replay && !this.demoSilent) this.narrator.stop();
     // reprise au ralenti : le panneau à observer est mis en évidence (triangle d'équilibre ou vitesse)
     document.body.classList.toggle('replay-eq', replay && this.demo.look === 'equilibre');
     document.body.classList.toggle('replay-watch', replay && this.demo.look === 'watch');
@@ -1459,13 +1452,9 @@ class App {
     // reprise au ralenti : le narrateur attire l'attention sur ce qui change (triangle, barres, vitesse)
     if (this.demoReplay && seg.replay && !this.demoSilent) this.demoSay(seg.replay);
     if (!this.demoReplay && !this.demoSilent) {
-      // tout début du film : numéro et titre seulement (la carte a déjà décrit la situation).
-      // Pratique à risque à vitesse réelle : pas de commentaire (la légende reste affichée) ;
+      // Pratique à risque à vitesse réelle : aucune voix (la légende reste affichée) ;
       // l'explication détaillée vient pendant la reprise au ralenti. Bonne pratique : légendes dites.
-      const opening = this.demoPhase === this.demo.phases[0] && this.segIdx === 0;
-      if (opening && this.demoHoldUntil) this.demoOpenPending = true;
-      else if (opening) this.demoSay(demoOpenVoice(this.demo, DEMOS.indexOf(this.demo)));
-      else if (seg.cap && ph.kind !== 'bad') this.demoSay(seg.cap);
+      if (seg.cap && ph.kind !== 'bad') this.demoSay(seg.cap);
     }
     if (seg.at) seg.at(this.demoCtx);
   }
@@ -1513,6 +1502,13 @@ class App {
       this.demoCtx.time += dt;
       if (seg.every) seg.every(this.demoCtx, dt);
       this.segT += dt;
+      // pratique à risque à vitesse réelle : la voix annonce le ralenti juste avant la fin du passage
+      if (!this.demoReplay && ph.kind === 'bad' && !this.demoSilent && !this.demoWaitText
+        && this.segIdx === ph.segments.length - 1 && this.segT >= seg.d - 1 && this.demoRuns[this.runIdx + 1]?.replay) {
+        this.demoWaitText = DEMO_VOICE.toReplay;
+        this.demoSay(this.demoWaitText, true);
+        this.demoWaitAt = performance.now();
+      }
       if (this.segT >= seg.d && this.demoPhase === ph && ph.segments[this.segIdx] === seg) {
         this.segIdx++; this.segT = 0;
         if (this.segIdx < ph.segments.length) this.enterSeg();
@@ -1529,7 +1525,9 @@ class App {
         this.demoWaitAt = performance.now();
       }
       const spoken = !this.settings.narration || (!this.narrator.speaking && performance.now() - this.demoWaitAt > 600);
-      if (this.segT > 1.5 && (spoken || this.segT > 12)) this.nextRun();
+      // vers la reprise au ralenti : on n'attend pas la fin de la phrase, elle continue pendant le ralenti
+      const toReplay = !this.demoReplay && this.demoRuns[this.runIdx + 1]?.replay;
+      if (toReplay ? this.segT > 0.6 : this.segT > 1.5 && (spoken || this.segT > 12)) this.nextRun();
     }
     this.world.update(dt, this.fl);
     updateDemoFx(this.demoCtx, dt);
