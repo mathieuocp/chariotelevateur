@@ -137,6 +137,8 @@ class App {
     const sc = sun.shadow.camera;
     sc.left = -34; sc.right = 34; sc.top = 24; sc.bottom = -24; sc.near = 1; sc.far = 80;
     sun.shadow.bias = -0.0005;
+    // carte graphique intégrée : ombres plus légères (carte d'ombre 1024, filtrage simple)
+    if (this.weakGPU()) { sun.shadow.mapSize.set(1024, 1024); r.shadowMap.type = THREE.PCFShadowMap; }
     s.add(sun);
     this.camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.05, 200);
     this.camera.position.set(-10, 14, -24);
@@ -463,11 +465,14 @@ class App {
       this.occluders = [];
       const box = new THREE.Box3(), size = new THREE.Vector3();
       this.world.root.updateMatrixWorld(true);
-      this.world.root.traverse((o) => {
-        if (!o.isMesh || !o.visible || (o.material && o.material.transparent && o.material.opacity < 0.5)) return;
+      const consider = (o) => {
+        if (!o.isMesh || !o.visible || o.userData.merged || (o.material && o.material.transparent && o.material.opacity < 0.5)) return;
         box.setFromObject(o); box.getSize(size);
         if (size.y > 1.0 && Math.min(size.x, size.z) < 30) this.occluders.push(o);
-      });
+      };
+      this.world.root.traverse(consider);
+      // décor fusionné (une seule grande pièce) : on teste les pièces d'origine, gardées hors scène
+      for (const o of this.world.occluderProxies || []) consider(o);
       this.ray = new THREE.Raycaster();
     }
     const from = new THREE.Vector3(fl.x, 1.3 + fl.forkY * 0.3, fl.z);
@@ -558,6 +563,9 @@ class App {
       this.renderer.render(this.scene, this.vr.cam);
       return;
     }
+    // page de menu opaque qui couvre tout l'écran : la 3D est cachée, on ne la dessine pas
+    // (le portable ne chauffe pas et garde ses ressources pour la conduite)
+    if (this.mode === 'menu' && this.menuCovers()) return;
     this.updateCamera(dt, lookBack);
     if (this.mode === 'play' || this.mode === 'demo') this.updateHud();
     if (this.mode !== 'explore' && this.mode !== 'proc') {
@@ -575,7 +583,7 @@ class App {
       if (this.useAO()) this.composer.render(dt); else this.renderer.render(this.scene, this.camera);
       if (narrow) { cam.fov = base; cam.updateProjectionMatrix(); }
     }
-    if (this.mode === 'play') this.watchFps(dt);
+    if (this.mode === 'play' || this.mode === 'demo' || this.mode === 'explore') this.watchFps(dt);
     if (!this.shadowsPruned && this.fl) this.pruneShadows();
   }
 
@@ -609,7 +617,7 @@ class App {
         this.softGL = /swiftshader|llvmpipe|software/i.test(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '');
       } catch { this.softGL = false; }
     }
-    if (this.softGL) return false;
+    if (this.softGL || this.weakGPU()) return false;
     if (!this.composer) {
       try {
         const r = this.renderer, W = innerWidth, H = innerHeight;
@@ -627,12 +635,40 @@ class App {
     return true;
   }
 
+  // La page de menu cache-t-elle toute la scène 3D ? (vérifié 4 fois par seconde)
+  menuCovers() {
+    const now = performance.now();
+    if (this.coverT && now - this.coverT < 250) return this.coverV;
+    this.coverT = now;
+    const m = $('#menu');
+    let v = false;
+    if (m && !m.classList.contains('hidden') && m.offsetParent !== null) {
+      const r = m.getBoundingClientRect(), bg = getComputedStyle(m).backgroundColor;
+      const opaque = /^rgb\(/.test(bg) || /,\s*1\)$/.test(bg);
+      v = opaque && r.left <= 1 && r.top <= 1 && r.right >= innerWidth - 1 && r.bottom >= innerHeight - 1;
+    }
+    this.coverV = v;
+    return v;
+  }
+
+  // Carte graphique intégrée (Intel, AMD APU…) ou rendu logiciel : portable de bureau aux ressources limitées
+  weakGPU() {
+    if (this.weak !== undefined) return this.weak;
+    let s = '';
+    try { const gl = this.renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info'); s = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : ''; } catch { /* */ }
+    const dedicated = /nvidia|geforce|quadro|rtx|radeon\s*(rx|pro)|apple m\d\s*(pro|max|ultra)/i.test(s);
+    const cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 8;
+    this.weak = !dedicated && (/intel|iris|uhd|hd graphics|radeon\(tm\) graphics|vega|mali|adreno|swiftshader|llvmpipe|software/i.test(s) || cores <= 4 || mem <= 4);
+    return this.weak;
+  }
+
   // Résolution du rendu 3D : au plus ≈ 2,8 millions de pixels (un téléviseur 4K ou un iPad ne dessinent pas
   // 8 millions de pixels par image), réduite encore par le régulateur de qualité si l'image saccade
   pixelRatio() {
     const dpr = window.devicePixelRatio || 1, W = window.innerWidth, H = window.innerHeight;
     const budget = Math.sqrt(2.8e6 / Math.max(1, W * H));
-    return Math.max(0.6, Math.min(dpr, this.settings.quality === 'low' ? 1 : 2, budget) * (this.prScale || 1));
+    const cap = this.settings.quality === 'low' ? 1 : this.renderer && this.weakGPU() ? 1.25 : 2;
+    return Math.max(0.6, Math.min(dpr, cap, budget) * (this.prScale || 1));
   }
 
   // Régulateur de qualité : si l'image tombe sous 40 images/s pendant 4 s de conduite, on réduit d'un cran
@@ -641,10 +677,10 @@ class App {
   watchFps(dt) {
     const w = this.fpsWatch ||= { t: 0, n: 0, lvl: 0 };
     w.t += dt; w.n++;
-    if (w.t < 4) return;
+    if (w.t < 2) return;
     const fps = w.n / w.t;
     w.t = 0; w.n = 0;
-    if (fps >= 40 || w.lvl >= 4) return;
+    if (fps >= 45 || w.lvl >= 4) return;
     const r = this.renderer;
     w.lvl++;
     if (w.lvl === 1 && !this.aoOff && this.useAO()) { this.aoOff = true; }

@@ -1,6 +1,7 @@
 import { addFace } from './face.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { aabbOBB, makeOBB, pointInOBB, distPointOBB, worldToLocal } from './geom.js';
 import { concreteTexture, textTexture, hatchTexture, cardboardTexture, woodTexture, epoxyTexture, tileTexture, wornConcreteTexture } from './textures.js';
 import { FLOORS } from './floors.js';
@@ -102,6 +103,53 @@ export class World {
     scene.add(this.exGroup);
     this.pulsers = [];
     this.build();
+    this.mergeStatic();
+  }
+
+  // Performance : le décor fixe (murs, palettiers, luminaires, marquages…) compte des centaines de pièces.
+  // Chaque pièce coûte un appel de dessin par image, puis encore un pour les ombres. On fusionne les pièces
+  // fixes qui ont le même matériau en un seul objet : l'image est identique, mais beaucoup moins coûteuse
+  // pour un ordinateur portable. Les objets qui bougent ou changent (quai, remorque, voyants…) sont gardés à part.
+  mergeStatic() {
+    const keep = new Set();
+    const mark = (v, depth) => {
+      if (!v || typeof v !== 'object' || depth > 3) return;
+      if (v.isObject3D) { if (v !== this.root && v !== this.exGroup && v !== this.scene) v.traverse((o) => keep.add(o)); return; }
+      if (v.isMaterial || v.isTexture || v.isBufferGeometry) return;
+      for (const x of Array.isArray(v) ? v : Object.values(v)) mark(x, depth + 1);
+    };
+    for (const [k, v] of Object.entries(this)) if (k !== 'root' && k !== 'exGroup' && k !== 'scene') mark(v, 0);
+    this.root.updateMatrixWorld(true);
+    const inv = this.root.matrixWorld.clone().invert();
+    const groups = new Map();
+    const take = [];
+    this.root.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || keep.has(o) || o.children.length || Array.isArray(o.material) || !o.visible) return;
+      for (let p = o.parent; p && p !== this.root; p = p.parent) if (keep.has(p) || !p.visible) return;
+      const g = o.geometry, a = g.attributes;
+      if (!a.position || !a.normal || g.morphAttributes.position) return;
+      const key = [o.material.uuid, o.castShadow, o.receiveShadow, !!g.index, Object.keys(a).sort().join(',')].join('|');
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(o);
+    });
+    const proxies = [];
+    const m4 = new THREE.Matrix4();
+    for (const list of groups.values()) {
+      if (list.length < 2) continue;
+      const geos = list.map((o) => { m4.multiplyMatrices(inv, o.matrixWorld); const c = o.geometry.clone(); c.applyMatrix4(m4); for (const n of Object.keys(c.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(n)) c.deleteAttribute(n); return c; });
+      let merged = null;
+      try { merged = mergeGeometries(geos, false); } catch { merged = null; }
+      for (const c of geos) c.dispose();
+      if (!merged) continue;
+      const mesh = new THREE.Mesh(merged, list[0].material);
+      mesh.castShadow = list[0].castShadow; mesh.receiveShadow = list[0].receiveShadow;
+      mesh.userData.merged = true;
+      this.root.add(mesh);
+      for (const o of list) { o.matrixWorld.decompose(o.position, o.quaternion, o.scale); o.parent.remove(o); o.updateMatrixWorld(true); proxies.push(o); take.push(o); }
+    }
+    // pièces d'origine gardées hors scène : la caméra de poursuite s'en sert pour détecter les obstacles
+    this.occluderProxies = proxies;
+    this.mergedCount = take.length;
   }
 
   addObstacle(minX, maxX, minZ, maxZ, y0, y1, kind, label) {
@@ -194,6 +242,7 @@ export class World {
     const uprightMat = mat('upright', { color: 0x1f4fa8, roughness: 0.5, metalness: 0.3 });
     const beamMat = mat('beam', { color: 0xf07c00, roughness: 0.5, metalness: 0.3 });
     const len = RACK.bays * RACK.bayW;
+    const labels = [];
     for (const [name, r] of Object.entries(RACK.rows)) {
       const zMin = Math.min(r.zFront, r.zBack), zMax = Math.max(r.zFront, r.zBack);
       const sign = r.zFront < r.zBack ? 1 : -1; // vers l'intérieur du palettier
@@ -223,20 +272,35 @@ export class World {
           this.surfaces.push({ obb: aabbOBB(bi.minX + 0.08, bi.maxX - 0.08, zMin + 0.02, zMax - 0.02), y: top, kind: 'rack' });
         }
       }
-      // étiquettes d'emplacement
+      // étiquettes d'emplacement (rassemblées plus bas dans une seule image : un seul appel de dessin)
       for (let b = 0; b < RACK.bays; b++) {
         for (let l = 0; l <= RACK.levels.length; l++) {
           const bi = bayInfo(name, b, l);
-          const t = textTexture(`${name}${b + 1}-${l + 1}`, { w: 256, h: 96, bg: '#ffffff', color: '#111', font: 'bold 64px sans-serif' });
-          const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.19), new THREE.MeshBasicMaterial({ map: t }));
           const y = l === 0 ? 0.6 : RACK.levels[l - 1] - 0.06;
           const zf = r.zFront + (sign > 0 ? -0.075 : 0.075);
-          m.position.set(bi.x, y, zf);
-          m.rotation.y = r.face === 0 ? Math.PI : 0;
-          this.root.add(m);
+          labels.push({ text: `${name}${b + 1}-${l + 1}`, x: bi.x, y, z: zf, ry: r.face === 0 ? Math.PI : 0 });
         }
       }
     }
+    // planche d'étiquettes : chaque étiquette occupe une case de 256 × 96 px
+    const cols = 8, rows = Math.ceil(labels.length / cols), cw = 256, ch = 96;
+    const cv = document.createElement('canvas');
+    cv.width = cols * cw; cv.height = rows * ch;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, cv.width, cv.height);
+    g.fillStyle = '#111'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 64px sans-serif';
+    const geos = labels.map((lb, i) => {
+      const cx = i % cols, cy = Math.floor(i / cols);
+      g.fillText(lb.text, cx * cw + cw / 2, cy * ch + ch / 2, cw - 24);
+      const pg = new THREE.PlaneGeometry(0.5, 0.19), uv = pg.attributes.uv;
+      for (let k = 0; k < uv.count; k++) uv.setXY(k, (cx + uv.getX(k)) / cols, 1 - (cy + 1 - uv.getY(k)) / rows);
+      pg.rotateY(lb.ry); pg.translate(lb.x, lb.y, lb.z);
+      return pg;
+    });
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    this.root.add(new THREE.Mesh(mergeGeometries(geos, false), new THREE.MeshBasicMaterial({ map: tex })));
+    for (const pg of geos) pg.dispose();
   }
 
   buildTruck() {
