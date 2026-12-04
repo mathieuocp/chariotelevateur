@@ -251,6 +251,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.83** : narration activée et coupée par l'enseignant avec le bouton du narrateur (petit x rouge quand elle est coupée) ; activée, la voix lit les pages et les diapositives ; coupée, aucune voix ; coupée à chaque ouverture du simulateur.
 - **1.82** : la narration ne démarre plus seule au changement de page ; le bouton de narration lit la page affichée et s'allume seulement pendant que la voix parle.
 - **1.80** : choix de la voix du narrateur dans Outils (femme, homme, neutre ou voix de l'ordinateur, bouton Écouter) ; les commentaires du ralenti des démonstrations sont maintenant enregistrés avec la même voix que le reste (avant, la voix de l'ordinateur les lisait).
 - **1.79** : optimisation graphique pour les portables de travail — décor fixe de l'entrepôt fusionné (≈ 780 → 380 appels de dessin par image, 87 → 34 textures), aucune image 3D dessinée derrière les pages du menu, carte graphique intégrée détectée au démarrage (pas d'occlusion ambiante, résolution plafonnée, ombres plus légères), régulateur de qualité plus rapide et actif aussi dans les démonstrations et Le chariot.
