@@ -190,10 +190,28 @@ function counterweightMesh(mat) {
   return m;
 }
 
-// Chaîne de levage à mailles (vue de face) : plaques alternées et axes, fond transparent.
-// Une tuile = 2 pas de chaîne ; la répétition verticale suit la longueur du brin (voir syncMesh).
+// Chaîne de levage à mailles (chaîne à plaques) : les axes sont parallèles à l'axe des poulies (gauche-droite).
+// Vue de côté du chariot : profil des plaques et têtes d'axes. Vue du cariste (de face) : tranches des plaques,
+// empilées et décalées d'un demi-pas (laçage). Une tuile = 2 pas ; la répétition suit la longueur du brin.
 const CHAIN_PITCH = 0.032;   // pas d'un maillon (m)
-let chainTex = null;
+let chainTex = null, chainEdgeTex = null;
+function chainEdgeTexture() {
+  if (chainEdgeTex) return chainEdgeTex;
+  const c = document.createElement('canvas'); c.width = 32; c.height = 64;
+  const g = c.getContext('2d');
+  // 4 rangées de plaques côte à côte ; les rangées impaires sont décalées d'un demi-pas
+  for (let j = 0; j < 4; j++) {
+    const x0 = 3 + j * 6.6, off = j % 2 ? 16 : 0;
+    g.fillStyle = j % 3 ? '#3a3d42' : '#55595f';
+    for (let k = -1; k < 2; k++) { g.beginPath(); g.roundRect(x0, off + k * 32 + 1.5, 5.4, 29, 2); g.fill(); }
+  }
+  g.fillStyle = '#9aa0a8';                                  // bouts des axes, de chaque côté
+  for (let y = 8; y < 64; y += 16) { g.fillRect(0, y - 2.5, 3, 5); g.fillRect(29, y - 2.5, 3, 5); }
+  chainEdgeTex = new THREE.CanvasTexture(c);
+  chainEdgeTex.wrapS = chainEdgeTex.wrapT = THREE.RepeatWrapping;
+  chainEdgeTex.colorSpace = THREE.SRGBColorSpace;
+  return chainEdgeTex;
+}
 function chainTexture() {
   if (chainTex) return chainTex;
   const c = document.createElement('canvas'); c.width = 32; c.height = 64;
@@ -441,16 +459,20 @@ export class Forklift {
     this.pedals = {};
     const padMat = m(0x1c1c1c, { roughness: 0.9 });          // patins en caoutchouc
     const armMat = m(0x2b2b2b, { roughness: 0.6, metalness: 0.4 });
-    // Frein et approche lente : patins carrés au bout d'un bras qui sort du bas du tableau de bord
-    // (pivot à l'avant, sous le tableau) ; appuyer pousse le patin vers l'avant et vers le bas.
+    // Frein (centre) et approche lente (gauche) : patins au bout d'un bras qui sort du bas du tableau de bord
+    // (pivot à l'avant, au ras du plancher) ; appuyer pousse le patin vers l'avant et vers le bas.
     for (const [id, x] of [['pedale-approche', 0.16], ['pedale-frein', 0.03]]) { // +x = gauche du cariste
       const piv = new THREE.Group();
       piv.position.set(x, 1.15, -0.27);
-      const arm = bx(0.025, 0.02, 0.15, armMat, 0, 0.06, -0.06);
-      arm.rotation.x = 0.75;
-      const pad = bx(0.1, 0.1, 0.025, padMat, 0, 0.13, -0.11);
-      pad.rotation.x = -0.35;
-      for (let k = -1; k <= 1; k++) pad.add(bx(0.09, 0.008, 0.008, m(0x0c0c0c), 0, k * 0.03, -0.014));   // stries
+      // bras : du pivot (bas, à l'avant) vers le dos du patin, en montant vers le cariste
+      const arm = bx(0.025, 0.02, 0.147, armMat, 0, 0.066, -0.033);
+      arm.rotation.x = 1.11;
+      // patin incliné d'environ 40° : le haut va vers l'avant, la face striée regarde le cariste et le haut
+      // (le pied pousse le patin vers l'avant et vers le bas, comme sur un vrai chariot)
+      const w = id === 'pedale-frein' ? 0.1 : 0.08;
+      const pad = bx(w, 0.1, 0.025, padMat, 0, 0.14, -0.075);
+      pad.rotation.x = 0.7;
+      for (let k = -1; k <= 1; k++) pad.add(bx(w - 0.01, 0.008, 0.008, m(0x0c0c0c), 0, k * 0.03, -0.014));   // stries
       piv.add(arm, pad);
       body.add(T(id, piv));
       this.pedals[id] = piv;
@@ -845,16 +867,29 @@ export class Forklift {
       mast.add(T('verins-incl', eye));
     }
     // Chaînes à mailles (étirées dynamiquement) : brin avant (poulie → tablier) et brin arrière (poulie → ancrage)
-    // un matériau par brin (la texture partage la même image) : la répétition suit la longueur de chaque brin
-    const chainMat = () => { const t = chainTexture().clone(); t.needsUpdate = true; return new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, metalness: 0.6, roughness: 0.45, side: THREE.DoubleSide }); };
+    // un matériau par face (la texture partage la même image) : la répétition suit la longueur de chaque brin.
+    // Chaque brin = 4 faces : tranches des plaques devant et derrière (vues du cariste), profil sur les côtés.
+    const chainMat = (tex) => { const t = tex().clone(); t.needsUpdate = true; return new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, metalness: 0.6, roughness: 0.45, side: THREE.DoubleSide }); };
+    const W = 0.034, D = 0.028;                                // largeur du laçage (gauche-droite), hauteur des plaques
+    const chain = (x, z) => {
+      const grp = new THREE.Group();
+      grp.position.set(x, 0, z);
+      grp.userData.mats = [];
+      for (const [px, pz, ry, w, tex] of [[0, D / 2, 0, W, chainEdgeTexture], [0, -D / 2, 0, W, chainEdgeTexture],
+        [W / 2, 0, Math.PI / 2, D, chainTexture], [-W / 2, 0, Math.PI / 2, D, chainTexture]]) {
+        const mat = chainMat(tex);
+        const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, 1), mat);
+        pl.position.set(px, 0, pz); pl.rotation.y = ry;
+        pl.castShadow = true;
+        grp.add(pl); grp.userData.mats.push(mat);
+      }
+      mast.add(T('chaines', grp));
+      return grp;
+    };
     this.chains = []; this.chainsBack = [];
     for (const x of [-0.15, 0.15]) {
-      const c = bx(0.034, 1, 0.016, chainMat(), x, 0, 0.09);
-      mast.add(T('chaines', c));
-      this.chains.push(c);
-      const cb = bx(0.034, 1, 0.016, chainMat(), x, 0, -0.02);
-      mast.add(T('chaines', cb));
-      this.chainsBack.push(cb);
+      this.chains.push(chain(x, 0.09));
+      this.chainsBack.push(chain(x, -0.02));
     }
     // flexibles hydrauliques (2 tuyaux noirs) : montent derrière le mât jusqu'à l'enrouleur, redescendent devant vers le tablier
     const hoseMat = m(0x0e0e0e, { roughness: 0.8 });
@@ -1214,7 +1249,7 @@ export class Forklift {
     const backLow = 1.62, lenB = Math.max(0.05, 2.17 + extra - backLow);
     for (const c of this.chainsBack) { c.scale.y = lenB; c.position.y = backLow + lenB / 2; }
     // mailles à pas constant : chaque brin répète la texture selon sa longueur (1 tuile = 2 pas)
-    for (const c of [...this.chains, ...this.chainsBack]) c.material.map.repeat.set(1, c.scale.y / (2 * CHAIN_PITCH));
+    for (const c of [...this.chains, ...this.chainsBack]) for (const mt of c.userData.mats) mt.map.repeat.set(1, c.scale.y / (2 * CHAIN_PITCH));
     for (const sh of this.chainSheaves) sh.rotation.x = -this.forkY / 0.055;
     // tige du vérin de levée : de la tête du corps (1,57) à la tête du mât intérieur
     const rodTop = 2.2 + extra, rodLen = Math.max(0.05, rodTop - 1.57);
