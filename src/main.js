@@ -3016,6 +3016,12 @@ class App {
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.setNavOpen(false); });
     this.syncNavToggle();
     $$('[data-goto]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.goto)));
+    // iPhone et iPad : au premier geste, la voix passe par Web Audio pour que son volume se règle
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios) {
+      const unlock = () => { this.sfx.init(); if (this.sfx.ctx) { this.narrator.useGain(this.sfx.ctx); document.removeEventListener('pointerdown', unlock, true); } };
+      document.addEventListener('pointerdown', unlock, true);
+    }
     document.body.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
       if (!b) return;
