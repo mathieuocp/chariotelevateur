@@ -268,6 +268,12 @@ class App {
       const yaw = fl.h + this.curYaw;
       const pitch = back ? -0.15 : this.camPitch;
       cam.position.copy(p);
+      // choc : courte secousse de la cabine, qui s'amortit en ≈ 0,4 s
+      if (fl.impact > 0.01) {
+        const k = fl.impact * 0.045;
+        cam.position.x += (Math.random() - 0.5) * k; cam.position.y += (Math.random() - 0.5) * k; cam.position.z += (Math.random() - 0.5) * k;
+        fl.impact *= Math.exp(-dt * 8);
+      }
       const d = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
       if (fl.tipping) cam.position.y = Math.max(0.6, p.y);
       cam.lookAt(p.clone().add(d));

@@ -149,11 +149,13 @@ export class Input {
       const prog = (v) => { const a = Math.abs(v); return a < 0.15 ? 0 : Math.sign(v) * ((a - 0.15) / 0.85) ** 1.8; };
       return {
         steer: -prog(gp.axes[0] || 0),
-        throttle: (gp.buttons[7]?.value || 0) - (gp.buttons[6]?.value || 0),
-        lift: -dz(gp.axes[3] || 0),
-        tilt: -dz(gp.axes[2] || 0),
+        // gâchettes : courbe progressive (le début de la course donne un départ doux)
+        throttle: ((gp.buttons[7]?.value || 0) ** 1.6) - ((gp.buttons[6]?.value || 0) ** 1.6),
+        lift: -prog(gp.axes[3] || 0),
+        tilt: -prog(gp.axes[2] || 0) * 0.8,
         spread: (b[15] ? 1 : 0) - (b[14] ? 1 : 0),   // croix : droite = écarter, gauche = rapprocher
-        horn: b[0] && !this.swallowA, brake: b[1] ? 1 : 0, lookBack: b[4],
+        // bouton de frein (tout ou rien) : l'effort monte en ≈ 0,7 s, comme un pied qui appuie progressivement
+        horn: b[0] && !this.swallowA, brake: (this.padBrake = b[1] ? Math.min(1, (this.padBrake || 0.3) + 0.02) : 0), lookBack: b[4],
       };
     }
     return null;

@@ -119,7 +119,10 @@ export class Safety {
     switch (type) {
       case 'collision': {
         const k = d.obs.kind;
-        if (d.speed < 0.25 && !d.mast) { this.notify(`Contact : ${d.obs.label}`, 'info'); return; }
+        // contact lent : simple avis. Toucher une palette en l'approchant fait partie de la manœuvre
+        // (tolérance jusqu'à ≈ 3 km/h) ; un palettier ou une structure, à peine plus qu'un effleurement
+        const tol = k === 'pallet' ? 0.85 : 0.3;
+        if (d.speed < tol && !d.mast) { this.notify(`Contact : ${d.obs.label} — approchez plus doucement`, 'info'); return; }
         const code = k === 'rack' ? 'collision_rack' : k === 'pallet' ? 'collision_pallet' : k === 'truck' ? 'collision_truck' : 'collision_struct';
         this.penalty(code, `${d.obs.label} (${(d.speed * 3.6).toFixed(1)} km/h)`);
         break;
