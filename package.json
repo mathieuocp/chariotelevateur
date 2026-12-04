@@ -11,7 +11,8 @@
     "test:mobile": "node tests/audit-mobile.js",
     "test:debordements": "node tests/debordements.js",
     "test": "npm run build && npm run test:interface && npm run test:mobile && npm run test:debordements",
-    "version:bump": "node tools/version.js"
+    "version:bump": "node tools/version.js",
+    "test:cadrage": "node tests/cadrage-pieces.js"
   },
   "dependencies": {
     "three": "0.170.0"

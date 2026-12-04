@@ -2896,6 +2896,8 @@ class App {
     home.style.zoom = '';
     // texte agrandi par l'animateur (A+) : on garde la grande taille et la page défile
     if (parseFloat(this.settings.scale) > 1) { this.alignTopTools(); return; }
+    // téléphone (étroit ou bas) : la page défile plutôt que de réduire le texte jusqu'à l'illisible
+    if (window.innerWidth <= 800 || window.innerHeight <= 500 || document.body.classList.contains('mobile')) { this.alignTopTools(); return; }
     const cs = getComputedStyle(main);
     const avail = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     const need = home.getBoundingClientRect().height;
