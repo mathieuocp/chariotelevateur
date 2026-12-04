@@ -111,6 +111,44 @@ function rbx(w, h, d, r, mat, x, y, z) {
   return mesh;
 }
 
+// tôle d'acier pliée : boîte dont les arêtes ont un très petit rayon de pliage (≈ 1 cm)
+function pbx(w, h, d, mat, x, y, z, r = 0.01) {
+  const mesh = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, r), mat);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+// Contrepoids en fonte d'une seule pièce : profil vu de côté (dessus, arrière légèrement chanfreinés,
+// passage de roue arrondi au-dessus des roues directrices), extrudé sur toute la largeur avec de petites
+// arêtes adoucies, comme une pièce moulée puis peinte.
+function counterweightMesh(mat) {
+  const r = 0.02;                       // biseau (s'ajoute tout autour du profil)
+  const s = new THREE.Shape();
+  const zc = -SPEC.wheelbase, yc = 0.27, R = 0.335;
+  s.moveTo(-1.55 + r, 0.6);
+  s.lineTo(-1.55 + r, 1.12 - r);
+  s.lineTo(-1.96, 1.12 - r);
+  s.lineTo(-2.06 + r, 1.04);           // chanfrein du haut
+  s.lineTo(-2.07 + r, 0.36);           // face arrière
+  s.lineTo(-2.03 + r, 0.2 + r);        // chanfrein du bas
+  s.lineTo(-1.91 - r, 0.2 + r);
+  s.lineTo(-1.91 - r, 0.33);
+  // passage de roue : arc concentrique à la roue arrière
+  const a0 = Math.atan2(0.33 - yc, -1.91 - r - zc), a1 = Math.acos((-1.55 + r - zc) / (R + r));
+  s.absarc(zc, yc, R + r, a0, a1, true);
+  s.lineTo(-1.55 + r, 0.6);
+  const W = 1.16;
+  const g = new THREE.ExtrudeGeometry(s, { depth: W - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: 2, curveSegments: 18 });
+  // profil dans le plan (x = z du chariot, y = y) ; extrusion le long de x
+  g.rotateY(-Math.PI / 2);
+  g.translate(W / 2 - r, 0, 0);
+  const m = new THREE.Mesh(g, mat);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
 function bx(w, h, d, mat, x, y, z) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   mesh.position.set(x, y, z);
@@ -187,19 +225,18 @@ export class Forklift {
 
     // Châssis
     // caisse principale surélevée + partie basse étroite : les roues arrière restent visibles
-    body.add(T('chassis', bx(1.12, 0.6, 2.15, yellow, 0, 0.805, -0.85)));
+    body.add(T('chassis', pbx(1.12, 0.6, 2.15, yellow, 0, 0.805, -0.85)));
     // partie basse étroite, interrompue au-dessus de l'essieu directeur (dégagement des roues braquées)
-    body.add(T('chassis', bx(0.56, 0.36, 1.555, yellow, 0, 0.33, -0.5525)));
+    body.add(T('chassis', pbx(0.56, 0.36, 1.555, yellow, 0, 0.33, -0.5525)));
     // Logo du Pavillon de l'Avenir sur les deux flancs (version foncée, lisible sur le jaune)
     body.add(T('chassis', decal(decalFonce, 0.6, 0.562, 0.86, -0.9, Math.PI / 2)));
     body.add(T('chassis', decal(decalFonce, 0.6, -0.562, 0.86, -0.9, -Math.PI / 2)));
-    // contrepoids : arêtes arrondies (coins arrière), comme une pièce de fonte moulée
-    const cw = new THREE.Mesh(new RoundedBoxGeometry(1.16, 0.62, 0.5, 3, 0.15), dark);
-    cw.position.set(0, 0.84, -1.80); cw.castShadow = true; cw.receiveShadow = true;
-    body.add(T('contrepoids', cw));
-    body.add(T('contrepoids', bx(0.56, 0.36, 0.28, dark, 0, 0.35, -1.91)));
+    // contrepoids : une seule pièce de fonte, du dessus du capot jusqu'à 20 cm du sol, derrière les roues
+    body.add(T('contrepoids', counterweightMesh(dark)));
+    // ligne de joint entre la caisse et le contrepoids (léger creux sombre sur les flancs)
+    for (const sx of [-1, 1]) body.add(T('contrepoids', bx(0.006, 0.5, 0.012, black, sx * 0.581, 0.86, -1.548)));
     // capot derrière le siège (de z −1,75 à −1,30) : le dossier du siège s'appuie devant, sans le traverser
-    body.add(T('capot', bx(0.95, 0.28, 0.45, yellow, 0, 1.24, -1.525)));
+    body.add(T('capot', pbx(0.95, 0.28, 0.45, yellow, 0, 1.24, -1.525)));
     // grille d'aération du capot
     for (let i = 0; i < 5; i++) body.add(T('capot', bx(0.6, 0.012, 0.03, dark, 0, 1.383, -1.6 + i * 0.07)));
     body.add(T('chassis', bx(1.14, 0.1, 0.5, black, 0, 0.3, 0.05)));
@@ -451,7 +488,7 @@ export class Forklift {
     // de l'entrepôt depuis le siège
     const guardMat = m(0xf5b800, { roughness: 0.5, metalness: 0.25 });
     for (const [x, z, h, rx] of [[0.5, -0.05, 1.12, 0.12], [-0.5, -0.05, 1.12, 0.12], [0.5, -1.35, 1.1, 0], [-0.5, -1.35, 1.1, 0]]) {
-      const p = rbx(0.07, h, 0.08, 0.014, guardMat, x, 1.1 + h / 2, z);
+      const p = rbx(0.06, h, 0.09, 0.004, guardMat, x, 1.1 + h / 2, z);
       p.rotation.x = rx;
       body.add(T('protege', p));
       const zb = z - Math.sin(rx) * h / 2;                 // pied du poteau
@@ -498,15 +535,15 @@ export class Forklift {
       this.tiltCyls.push({ barrel, rod, a: new THREE.Vector3(x, 1.18, -0.22), mastPt: new THREE.Vector3(x, 0.96, -0.12) });
     }
     // Alarme de recul
-    body.add(T('alarme', bx(0.14, 0.09, 0.06, m(0xe0a000), 0, 1.2, -2.07)));
-    body.add(T('alarme', bx(0.1, 0.06, 0.01, m(0x222222), 0, 1.2, -2.203)));
-    for (let k = -1; k <= 1; k++) body.add(T('alarme', bx(0.08, 0.006, 0.012, m(0x999999), 0, 1.2 + k * 0.017, -2.208)));
+    body.add(T('alarme', pbx(0.14, 0.08, 0.07, m(0x2b2b2b, { roughness: 0.7 }), 0, 1.185, -1.99, 0.008)));
+    body.add(T('alarme', bx(0.1, 0.05, 0.006, m(0x151515), 0, 1.185, -2.026)));
+    for (let k = -1; k <= 1; k++) body.add(T('alarme', bx(0.08, 0.005, 0.006, m(0x8a8a8a, { metalness: 0.6 }), 0, 1.185 + k * 0.015, -2.03)));
     // Toit protecteur ajouré (cadre + lattes) : on voit au travers vers le haut
-    for (const x of [-0.53, 0.53]) body.add(T('protege', rbx(0.06, 0.07, 1.55, 0.012, guardMat, x, 2.2, -0.65)));
+    for (const x of [-0.53, 0.53]) body.add(T('protege', rbx(0.06, 0.08, 1.55, 0.004, guardMat, x, 2.2, -0.65)));
     // traverse avant en retrait : le haut du mât, incliné vers l'arrière au maximum (10°), passe devant sans la toucher
-    for (const z of [-0.12, -1.4]) body.add(T('protege', rbx(1.12, 0.07, 0.06, 0.012, guardMat, 0, 2.2, z)));
+    for (const z of [-0.12, -1.4]) body.add(T('protege', rbx(1.12, 0.08, 0.06, 0.004, guardMat, 0, 2.2, z)));
     const slatMat = m(0x4a5159, { roughness: 0.6, metalness: 0.3 });
-    for (let i = 0; i < 7; i++) body.add(T('protege', rbx(1.0, 0.05, 0.035, 0.008, slatMat, 0, 2.22, -1.25 + i * 0.18)));
+    for (let i = 0; i < 7; i++) body.add(T('protege', rbx(1.0, 0.05, 0.035, 0.003, slatMat, 0, 2.22, -1.25 + i * 0.18)));
     // Lampe de cabine (douce, sans ombre) : éclaire l'intérieur du toit, les montants, le tableau de bord
     // et l'arrière du mât, qui restaient dans l'ombre du soleil vu depuis le siège
     const cabLight = new THREE.PointLight(0xfff4e0, 2.2, 3.2, 1.6);
@@ -525,8 +562,10 @@ export class Forklift {
       body.add(T('feux', l));
       body.add(T('feux', bx(0.04, 0.04, 0.04, black, x, 2.17, 0.1)));
       const r = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.03), new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xaa0000, emissiveIntensity: 0.6 }));
-      r.position.set(x * 0.85, 1.0, -2.06);
+      r.position.set(x * 0.85, 0.95, -2.088);
+      r.scale.set(1, 1, 0.5);
       body.add(T('feux', r));
+      body.add(T('feux', pbx(0.15, 0.11, 0.02, black, x * 0.85, 0.95, -2.08, 0.006)));
     }
     // Projecteurs du point bleu (avant et arrière, sous le toit)
     for (const z of [0.13, -1.43]) {
@@ -548,7 +587,13 @@ export class Forklift {
       body.add(T('mat', pin));
     }
     // Goupille d'attelage et anneau de levage du contrepoids
-    body.add(T('contrepoids', bx(0.12, 0.08, 0.06, m(0x888888, { metalness: 0.6 }), 0, 0.5, -2.07)));
+    body.add(T('contrepoids', bx(0.16, 0.07, 0.03, m(0x0d0d0d), 0, 0.42, -2.08)));        // fente d'attelage
+    const tpin = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.2, 10), m(0x888888, { metalness: 0.7 }));
+    tpin.position.set(0, 0.5, -2.06);
+    body.add(T('contrepoids', tpin));
+    const tring = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.007, 6, 14), m(0x888888, { metalness: 0.7 }));
+    tring.position.set(0, 0.63, -2.06);
+    body.add(T('contrepoids', tring));
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 8, 16), m(0x888888, { metalness: 0.6 }));
     ring.position.set(0, 1.17, -1.65);
     ring.rotation.x = Math.PI / 2;

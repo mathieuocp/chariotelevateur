@@ -11,31 +11,31 @@ export const COURSE_TITLE = 'Conduite sécuritaire du chariot élévateur';
 export const COURSE_CODE = '';
 
 // Page d'accueil : présentation lue par la narration (bouton de narration activé sur l'accueil)
-export const HOME_VOICE = 'Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur. '
-  + 'Conduire un chariot élévateur est une responsabilité : votre sécurité et celle des personnes qui travaillent autour de vous en dépendent. '
-  + 'Vous commencerez par la sécurité : les situations à risque, les règles qui les préviennent et les principes de stabilité. '
-  + 'Vous découvrirez ensuite le chariot et le rôle de ses principales pièces. '
-  + 'Vous observerez ensuite des situations réelles, rejouées, pour apprendre à reconnaître une pratique à risque et à retenir le bon geste. '
-  + 'Chacune de ces sections se termine par un court quiz qui vous permet de vérifier ce que vous avez retenu. '
-  + 'Une révision rassemble enfin l\'essentiel avant la conduite au simulateur. '
-  + 'Cliquez sur « Commencer l\'étape 1 » pour débuter.';
+export const HOME_VOICE = 'Conduite sécuritaire du chariot élévateur. '
+  + 'La conduite d\'un chariot élévateur engage la sécurité du cariste et celle des personnes qui travaillent à proximité. '
+  + 'Le cours comporte quatre étapes de théorie. La première traite des situations à risque, des règles qui les préviennent et des principes de stabilité. '
+  + 'La deuxième décrit le chariot et la fonction de ses principales pièces. '
+  + 'La troisième analyse des situations de travail réelles, reconstituées, afin de distinguer la pratique à risque de la bonne pratique. '
+  + 'Chacune de ces étapes se conclut par un court questionnaire de vérification. '
+  + 'La quatrième étape rassemble l\'essentiel avant la conduite au simulateur. '
+  + 'Pour débuter, sélectionnez « Commencer l\'étape 1 ».';
 
 export const STEPS = [
   { tab: 'theory', n: 1, icon: 'securite', title: 'Sécurité', goal: 'Reconnaître les risques', quiz: 'quiz-rules',
     lead: 'Objectif : reconnaître les situations à risque et appliquer les règles qui les préviennent.',
-    voice: 'Étape 1 : la sécurité. Objectif : reconnaître les situations à risque, et appliquer les règles qui les préviennent. Cliquez sur les vignettes en haut de l\'écran pour consulter les notions de sécurité de chaque thème. Chaque vignette consultée est ensuite cochée.' },
+    voice: 'Étape 1 : la sécurité. Cette étape vise à reconnaître les situations à risque et à appliquer les règles qui les préviennent. Chaque vignette, en haut de l\'écran, ouvre un thème : stabilité, circulation, charges, quai, entretien. Une coche indique les thèmes déjà consultés.' },
   { tab: 'discover', n: 2, icon: 'chariot', title: 'Le chariot', goal: 'Connaître ses pièces',
     lead: 'Objectif : nommer les pièces essentielles du chariot et savoir à quoi elles servent.',
-    voice: 'Étape 2 : le chariot. Objectif : nommer les pièces du chariot, et savoir à quoi elles servent. Choisissez une pièce dans la liste : elle s\'allume sur le chariot. Les pièces marquées d\'une étoile sont essentielles : pour chacune, retenez son rôle et la règle de sécurité qui s\'y rattache.' },
+    voice: 'Étape 2 : le chariot. Cette étape présente les pièces du chariot et leur fonction. La pièce sélectionnée dans la liste s\'éclaire sur le modèle en trois dimensions. Les pièces marquées d\'une étoile sont essentielles : pour chacune, retenez sa fonction et la règle de sécurité qui s\'y rattache.' },
   { tab: 'demo', n: 3, icon: 'demos', title: 'Prévention', goal: 'Retenir les bons gestes', quiz: 'quiz-demos',
     lead: 'Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste qui assure la sécurité.',
-    voice: 'Étape 3 : la prévention. Vous allez observer des situations réelles, rejouées. Chaque scène montre d\'abord la pratique à risque, puis la même scène au ralenti, et enfin la bonne pratique. Repérez chaque fois le geste qui assure la sécurité.' },
+    voice: 'Étape 3 : la prévention. Cette étape analyse des situations de travail réelles, reconstituées en trois temps : la pratique à risque à vitesse normale, la même séquence au ralenti, puis la bonne pratique. Pour chaque scène, relevez le geste qui maintient la sécurité.' },
   { tab: 'synth', n: 4, icon: 'synthese', title: 'Révision', goal: 'Réviser et se préparer',
     lead: 'Objectif : réviser l\'ensemble (seuil de réussite : 80 %) et retenir les règles d\'or avant de prendre les commandes.',
-    voice: 'Étape 4 : la révision. Le quiz de révision reprend des questions de toutes les sections : réfléchissez d\'abord seul, discutez-en en groupe, puis consultez la réponse. Le seuil de réussite est de quatre-vingts pour cent. Retenez ensuite les dix règles d\'or, vérifiez si vous êtes prêt et prenez connaissance de la suite : le simulateur, puis un vrai chariot avec votre instructeur.' },
+    voice: 'Étape 4 : la révision. Le questionnaire de révision reprend des questions de toutes les étapes ; le seuil de réussite est de quatre-vingts pour cent. En groupe, chaque question peut d\'abord faire l\'objet d\'une discussion avant l\'affichage de la réponse. Les dix règles d\'or résument ensuite l\'essentiel, et la liste « Suis-je prêt ? » permet de vérifier sa préparation avant le simulateur, puis la conduite d\'un vrai chariot avec l\'instructeur.' },
   { tab: 'ex', practice: true, icon: 'conduite', title: 'Conduite', goal: 'Appliquer les règles',
     lead: 'Objectif : conduire en respectant les règles, de l\'inspection au stationnement.',
-    voice: 'Vient maintenant la pratique : la conduite. Vous allez appliquer les règles étudiées dans la théorie. Chaque parcours commence par l\'inspection avant utilisation. Pendant la conduite, le simulateur observe le respect des règles de sécurité, puis présente un bilan à la fin. Commencez par le premier parcours, puis progressez vers les suivants.' },
+    voice: 'Pratique : la conduite. Les activités de conduite mettent en application les règles étudiées en théorie. Chacune débute par l\'inspection avant utilisation. Le simulateur relève le respect des règles de sécurité tout au long de la conduite et présente un bilan à la fin. La conduite libre permet de se familiariser avec les commandes ; les défis s\'abordent ensuite par ordre de difficulté.' },
 ];
 
 // nombre d'étapes de théorie (la conduite, à part, est la pratique)
@@ -82,16 +82,16 @@ export const READY = [
 ];
 
 export const NEXT_PATH = [
-  { t: 'Conduite au simulateur', d: 'Les parcours notés de la section Conduite.' },
+  { t: 'Conduite au simulateur', d: 'La conduite libre et les défis notés de la section Conduite.' },
   { t: 'Pratique supervisée', d: 'Sur un vrai chariot, sous la supervision de l\'instructeur.' },
   { t: 'Évaluation', d: 'L\'instructeur évalue vos connaissances et votre conduite.' },
   { t: 'Autorisation', d: 'L\'employeur vous autorise à conduire ses chariots.' },
-  { t: 'Recyclage', d: 'Environ tous les 3 ans, ou après un incident.' },
+  { t: 'Recyclage', d: 'Au moins tous les 3 ans, ou après un incident.' },
 ];
 
 // Autres phrases dites par la voix (toutes ici pour être préenregistrées)
 export const VOICE_LINES = {
-  rules: 'Avant de conduire, voici les règles évaluées. Un écart grave entraîne l\'échec du parcours ; les autres écarts retirent des points.',
+  rules: 'Le tableau suivant présente les règles évaluées pendant la conduite. Un écart grave entraîne l\'échec de l\'activité ; les autres écarts retirent des points.',
 };
 export const partVoice = (p) => `${p.name}. ${p.desc} Sécurité : ${p.safety}`;
 export const touchVoice = (p) => `Touchez la pièce : ${p.name}.`;
@@ -102,8 +102,8 @@ export const lessonVoice = (d) => `À retenir : ${d.lesson[1] || d.lesson[0]}`;
 // Phrases fixes des démonstrations
 export const DEMO_VOICE = {
   // le bandeau du haut dit déjà « Pratique à risque », « Ralenti », « Bonne pratique » : la voix ne le répète pas
-  toReplay: 'Revoyons-la au ralenti : observez le moment où la situation change.',
-  toGood: 'Voici la bonne pratique.',
+  toReplay: 'La même séquence, au ralenti : observez l\'instant où la situation bascule.',
+  toGood: 'La bonne pratique, dans la même situation.',
 };
 
 // Ouverture d'une démonstration : « Première démonstration : … Voici d'abord une pratique à risque. » + la situation
@@ -111,5 +111,5 @@ const ORDINAUX = ['Première', 'Deuxième', 'Troisième', 'Quatrième', 'Cinqui�
 export function demoOpenVoice(d, i) {
   const first = d.phases[0] && d.phases[0].segments[0];
   const sit = first && first.intro && first.cap ? ' ' + first.cap : '';
-  return `${ORDINAUX[i] || `Démonstration ${i + 1}`} démonstration : ${d.title}. Voici d\'abord une pratique à risque.${sit}`;
+  return `${ORDINAUX[i] || `Démonstration ${i + 1}`} situation : ${d.title}. D\'abord, la pratique à risque.${sit}`;
 }

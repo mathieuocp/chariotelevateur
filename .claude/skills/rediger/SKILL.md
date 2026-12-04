@@ -23,7 +23,30 @@ mêmes phrases).
   geste attendu, à l'impératif : « Une charge haute déplace le centre de gravité vers le haut et réduit
   la stabilité latérale. Circulez fourches basses, mât incliné vers l'arrière. »
 
-## 2. La langue
+## 2. Le registre écrit d'un manuel technique
+
+La narration lit le texte, mais le texte reste celui d'un **manuel technique** : on ne « parle » pas à
+l'apprenant comme un animateur. À proscrire, à l'écrit comme dans la narration :
+
+- les tournures de l'oral et d'animation : « vous allez voir », « vous allez apprendre », « on va »,
+  « voyons », « revoyons », « voici », « vient maintenant », « c'est parti », « allons-y », « petit »
+  (« un petit quiz »), « super », « bravo » ;
+- les annonces au futur de ce que l'apprenant fera : décrire plutôt ce que **contient** la section
+  (« Cette étape présente… », « Cette séquence montre… », « Le tableau résume… ») ;
+- les verbes d'interface vagues : « cliquez ici pour… » → « La vignette ouvre… », « Sélectionnez… » ;
+- « Objectif : … » lu à voix haute : préférer une phrase (« Cette étape vise à… »).
+
+Préférer les tournures du manuel : présent de description, sujets précis (« le cariste », « le
+chariot », « cette étape »), impératif seulement pour les consignes de sécurité et de manœuvre.
+
+Exemples :
+- « Vous allez observer des situations réelles, rejouées. » → « Cette étape analyse des situations de
+  travail réelles, reconstituées en trois temps. »
+- « Revoyons-la au ralenti. » → « La même séquence, au ralenti. »
+- « Vient maintenant la pratique. » → « Pratique : la conduite. Les activités de conduite mettent en
+  application les règles étudiées en théorie. »
+
+## 3. La langue
 
 - **Phrases complètes et naturelles**, avec sujet, verbe et articles. Jamais de style télégraphique
   (« Charge basse, mât arrière ») dans le contenu destiné à l'apprenant, sauf dans les libellés très
@@ -45,7 +68,7 @@ mêmes phrases).
 - **Loi 101** : noms de touches et de commandes en français (Maj, Échap, Entrée ; manche, gâchette,
   bouton supérieur gauche…). Le marquage imprimé (LB, RB, L1…) seulement entre parenthèses, après.
 
-## 3. Le fond
+## 4. Le fond
 
 - **Exactitude réglementaire.** S'appuyer sur le RSST (art. 256 et suivants), la norme CSA B335 et les
   publications de la CNESST. Ne pas inventer de chiffres : si une valeur n'est pas certaine, formuler sans
@@ -58,7 +81,7 @@ mêmes phrases).
 - **Mots clés en gras** (`**…**`) dans les fiches : le concept ou le geste à retenir, deux ou trois par
   paragraphe au plus.
 
-## 4. Les formats
+## 5. Les formats
 
 | Texte | Forme attendue |
 | --- | --- |
@@ -69,10 +92,11 @@ mêmes phrases).
 | Légende d'image | Ce que l'image montre, puis ce qu'il faut y remarquer. |
 | Message de conduite (alerte) | Bref, factuel, avec le geste correctif : « Vitesse élevée en virage : ralentissez avant de tourner. » |
 
-## 5. Relecture avant de livrer
+## 6. Relecture avant de livrer
 
 1. Lire le texte à voix haute (mentalement) : sonne-t-il comme un formateur expérimenté ?
-2. Chercher et remplacer : *accident* → *prévention / situation dangereuse* ; tournures négatives ou
+2. Chercher et remplacer les tournures orales de la section 2 (« vous allez », « voici », « on va »,
+   « maintenant »…) ; *accident* → *prévention / situation dangereuse* ; tournures négatives ou
    culpabilisantes → formulation de la bonne pratique ; style télégraphique → phrase complète.
 3. Vérifier les termes techniques, les unités, la typographie et la Loi 101.
 4. Après une modification de narration, rien d'autre à faire : l'enregistrement est régénéré
