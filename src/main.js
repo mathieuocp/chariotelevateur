@@ -1978,7 +1978,7 @@ class App {
     for (const st of STEPS) {
       const on = student ? this.stepReq(st.tab).done && st.tab !== 'synth' : !!this.stepsSeen[st.tab];
       const nb = document.querySelector(`.tabs button[data-tab="${st.tab}"]`);
-      if (nb) { nb.classList.toggle('visited', on); const n = nb.querySelector('.step-n'); if (n) n.textContent = on ? '✔' : (st.practice ? '▶' : String(st.n)); }
+      if (nb) { nb.classList.toggle('visited', on); const n = nb.querySelector('.step-n'); if (n) n.textContent = st.practice ? '' : String(st.n); }
       const li = document.querySelector(`#course-path li[data-step="${st.tab}"]`);
       if (li) li.classList.toggle('visited', on);
     }
