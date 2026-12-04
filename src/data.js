@@ -119,7 +119,16 @@ export const QUIZ = [
     e: "Chaque quart de travail commence par l'inspection. L'inspection comprend un tour visuel du chariot, puis des essais au poste de conduite." },
   { q: "Selon le RSST, quel est l'âge minimal pour conduire un chariot élévateur ?",
     a: ["14 ans", "16 ans", "21 ans", "Aucun âge minimal"], c: 1,
-    e: "L'article 256.2 du RSST fixe l'âge minimal à 16 ans. Des règles plus strictes peuvent s'appliquer, par exemple sur un chantier de construction. Vérifiez ces règles avec votre instructeur." },
+    e: "L'article 256.2 du RSST fixe l'âge minimal à 16 ans. Sur un chantier de construction, l'âge minimal est de 18 ans." },
+  { q: "Sur un chantier de construction, quel âge minimal le cariste doit-il avoir ?",
+    a: ["16 ans", "18 ans", "21 ans", "Aucun âge minimal"], c: 1,
+    e: "Sur un chantier de construction, le Code de sécurité pour les travaux de construction fixe l'âge minimal à 18 ans. Dans les autres milieux de travail, le RSST fixe l'âge minimal à 16 ans. Dans tous les cas, le cariste doit avoir une formation." },
+  { q: "Qui établit le plan de circulation de l'établissement, et que fait le cariste ?",
+    a: ["Chaque cariste choisit son trajet", "L'employeur établit le plan. Le cariste suit les allées prévues et ralentit aux passages pour piétons", "Les piétons établissent le plan", "Personne : le plan de circulation est facultatif"], c: 1,
+    e: "Le plan de circulation sépare les piétons et les chariots : allées distinctes, passages pour piétons marqués au sol, miroirs aux angles morts. Aucun piéton ne doit être dans la zone de travail d'un chariot." },
+  { q: "Une remorque est au quai, dételée du tracteur. Que vérifiez-vous à l'avant de la remorque avant d'entrer ?",
+    a: ["Rien, les béquilles suffisent", "Qu'une chandelle soutient l'avant de la remorque", "Que les béquilles sont relevées", "Que les feux de la remorque sont allumés"], c: 1,
+    e: "Sans tracteur, l'avant de la remorque repose seulement sur ses béquilles. Avec le poids du chariot, la remorque peut basculer vers l'avant. Une chandelle soutient l'avant de la remorque. Vérifiez aussi la retenue de remorque ou les cales." },
 ];
 
 // d : le danger à retenir ; p : les règles ; img : ce que montre l'illustration à côté.
@@ -131,6 +140,7 @@ export const THEORY = [
     d: "Un cariste formé **reconnaît les situations à risque** et sait comment réagir. Pour cette raison, la loi exige une **formation** avant la conduite d'un chariot élévateur.",
     p: [
       "Avant de conduire un chariot élévateur, suivez une **formation théorique et pratique** (RSST, art. 256.3).",
+      "Le cariste doit avoir **au moins 16 ans** (RSST, art. 256.2). Sur un **chantier de construction**, il doit avoir **au moins 18 ans** (CSTC).",
       "Le **port de la ceinture est obligatoire** sur ce type de chariot (RSST, art. 256.1). Si le chariot se renverse, la ceinture vous retient dans le **poste de conduite**.",
       "La norme CSA B335 encadre la formation des caristes et l'inspection des chariots. Elle recommande une **réévaluation des caristes** au moins **tous les 3 ans**.",
       "Votre employeur fixe les règles de votre milieu de travail : vitesses, circulation et piétons. **Apprenez ces règles** et **respectez-les**.",
@@ -162,6 +172,7 @@ export const THEORY = [
       "Avant d'entrer dans une remorque, vérifiez que la remorque est **retenue ou calée**. Vérifiez aussi que **le voyant du quai est vert**.",
       "Vérifiez que **le niveleur de quai est bien appuyé** sur le plancher de la remorque. Vérifiez aussi que ce **plancher est en bon état**.",
       "Chaque freinage pousse la remorque vers l'avant. Dans la remorque, **roulez lentement** et **freinez progressivement**.",
+      "Si la remorque est dételée du tracteur, l'avant de la remorque repose seulement sur ses **béquilles**. Avec le poids du chariot, la remorque peut **basculer vers l'avant**. Avant d'entrer, vérifiez qu'une **chandelle** soutient l'avant de la remorque.",
       "Une chute du quai peut causer des **blessures très graves**. Si aucune remorque n'est au quai, **restez loin du bord du quai**.",
     ],
     img: "L'image montre les conditions à vérifier avant d'entrer. Le crochet rouge de la retenue de remorque retient la remorque. La cale jaune bloque les roues. Le niveleur de quai repose sur le plancher de la remorque. Le voyant est vert : vous pouvez entrer." },
@@ -195,6 +206,7 @@ export const THEORY = [
     p: [
       "Pendant un déplacement, gardez la **charge basse**, entre 10 et 15 cm du sol, et le mât incliné vers l'arrière. **Respectez la limite de vitesse** : 8 km/h dans le simulateur.",
       "**Klaxonnez à chaque intersection**. **Cédez toujours le passage aux piétons**. Si la charge bloque votre vue, circulez en marche arrière.",
+      "Le **plan de circulation** de l'employeur sépare les piétons et les chariots : allées distinctes, passages pour piétons marqués au sol et miroirs aux angles morts. **Suivez ce plan**. Si un piéton entre dans la **zone de travail** du chariot, arrêtez le chariot.",
       "Une charge qui monte ou descend pendant le déplacement rend le chariot moins stable. **Immobilisez le chariot avant de lever ou d'abaisser la charge**.",
       "Pour lever une personne, utilisez seulement une **plateforme de travail approuvée**, avec des garde-corps et verrouillée au tablier. La personne attache son **harnais au point d'ancrage** de la plateforme. Le harnais retient la personne si elle perd l'équilibre.",
       "Pendant le levage d'une personne, **restez aux commandes**. Ne déplacez pas le chariot. **Ne laissez jamais personne monter sur les fourches** ou sur une palette.",
