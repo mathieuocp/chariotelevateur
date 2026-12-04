@@ -2770,3 +2770,12 @@ body.mobile #menu .top-tools { position: relative; top: auto; right: auto !impor
 #remote-ask .ra-code { display: inline-block; margin: 4px 0 16px; padding: 10px 18px; border: 3px solid #f5b800; border-radius: 12px; font: 700 56px/1 'Barlow Condensed', sans-serif; letter-spacing: .16em; }
 #remote-ask .ra-btns { display: flex; gap: 10px; justify-content: center; }
 #remote-ask .ra-btns button { min-width: 140px; min-height: 48px; font-size: 1.05em; }
+
+/* Menu de gauche (ordinateur, téléviseur) : libellés plus massifs, icônes plus grandes, cases mieux remplies */
+@media (min-width: 801px) {
+  body:not(.mobile) #side-nav .tabs button, body.theme-cahier:not(.mobile) #side-nav .tabs button { gap: 12px; padding: 14px 12px; font-size: 1.62em; font-weight: 700; letter-spacing: .03em; line-height: 1.05; }
+  body:not(.mobile) #side-nav .tabs .ico, body:not(.mobile) #side-nav .tabs .ico .sec-ico { width: 38px; height: 38px; }
+  body.theme-cahier:not(.mobile) #side-nav .tabs .ico .sec-ico { stroke-width: 2.2; }
+  body:not(.mobile) #side-nav .tabs .step-n { font-weight: 800; }
+  body:not(.mobile) #side-nav .tabs .nav-sep { font-size: 16px; font-weight: 700; }
+}

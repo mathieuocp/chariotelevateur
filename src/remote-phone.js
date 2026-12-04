@@ -49,8 +49,17 @@ function open() {
   // le code s'affiche tout de suite : c'est lui que le téléviseur montre à l'animateur
   if (!session) pairMsg('Votre code :', true);
   const meta = session ? { s: session } : { k: key, code };
-  const c = peer.connect(target, { metadata: meta, reliable: true });
+  const c = peer.connect(target, { metadata: meta, reliable: true, serialization: 'json' });
   conn = c;
+  // la liaison directe ne s'ouvre pas : message clair plutôt qu'une attente sans fin
+  const stuck = setTimeout(() => {
+    if (conn !== c || c.open) return;
+    state('Liaison impossible', 'bad');
+    if (!ok) pairMsg('La liaison directe avec le téléviseur ne s\'ouvre pas. Le réseau bloque peut-être ce type de liaison. Essayez avec le Wi-Fi de l\'école (ou les données cellulaires), puis rechargez cette page.');
+  }, 25000);
+  c.on('open', () => clearTimeout(stuck));
+  const pc = c.peerConnection;
+  if (pc) pc.addEventListener('iceconnectionstatechange', () => { if (pc.iceConnectionState === 'checking' && !session) state('Liaison en cours…'); });
   c.on('data', (d) => {
     if (!d || typeof d !== 'object') return;
     if (d.t === 'ok') {
