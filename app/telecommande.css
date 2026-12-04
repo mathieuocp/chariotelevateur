@@ -1,0 +1,47 @@
+/* Télécommande sur téléphone : style « cahier » du simulateur, gros boutons faciles à toucher */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: #f4f3ef; color: #16191c; font: 16px/1.35 'Barlow', system-ui, -apple-system, sans-serif; }
+body { padding: 0 12px calc(16px + env(safe-area-inset-bottom)); user-select: none; -webkit-user-select: none; }
+button { font: inherit; color: inherit; border: 2px solid #c9c6bd; background: #fff; border-radius: 10px; min-height: 48px; padding: 8px 12px; font-weight: 700; touch-action: manipulation; cursor: pointer; }
+button:active { transform: scale(.97); background: #fff6d6; }
+button.primary { background: #16191c; color: #fff; border-color: #16191c; }
+.rc-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 -12px 10px; padding: calc(10px + env(safe-area-inset-top)) 14px 10px; background: #16191c; color: #fff; }
+.rc-title { font: 700 20px/1.1 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .04em; }
+.rc-title small { font: 600 14px 'Barlow', sans-serif; text-transform: none; letter-spacing: 0; color: #f5b800; }
+.rc-state { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; color: #c9ced4; }
+.rc-state i { width: 10px; height: 10px; border-radius: 50%; background: #9aa3ad; }
+.rc-state.on i { background: #2e9e4f; box-shadow: 0 0 0 3px rgba(46, 158, 79, .3); }
+.rc-state.bad i { background: #d9342b; }
+.rc-pair { margin: 40px 6px; text-align: center; }
+.rc-pair p { font-size: 18px; }
+.rc-code { margin: 18px auto; font: 700 64px/1 'Barlow Condensed', sans-serif; letter-spacing: .16em; padding: 14px 18px; background: #fff; border: 3px solid #f5b800; border-radius: 14px; display: inline-block; }
+.rc-note { font-size: 16px !important; color: #3b4148; }
+.rc-card { background: #fff; border: 1px solid #dad7ce; border-radius: 14px; padding: 10px 12px 12px; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(0, 0, 0, .05); }
+.rc-card h2 { margin: 0 0 8px; font: 700 15px/1.2 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .06em; color: #3b4148; }
+.rc-card h2 span, .rc-card h2 small { font: 500 13px 'Barlow', sans-serif; text-transform: none; letter-spacing: 0; color: #6b7480; }
+.rc-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rc-big { min-height: 76px; font-size: 19px; }
+.rc-narr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.rc-narr button { display: grid; place-items: center; min-height: 56px; }
+.rc-narr svg { width: 24px; height: 24px; }
+.rc-play { background: #f5b800 !important; border-color: #d99f00 !important; }
+.rc-play .i-pause, .rc-play.playing .i-play { display: none; }
+.rc-play.playing .i-pause { display: block; }
+.rc-vol { display: grid; grid-template-columns: auto 48px 1fr 48px 52px; align-items: center; gap: 8px; margin-top: 10px; font-weight: 600; }
+.rc-vol button { min-height: 44px; padding: 0; font-size: 22px; }
+.rc-vol input { width: 100%; accent-color: #f5b800; height: 30px; }
+.rc-vol output { text-align: right; font-variant-numeric: tabular-nums; color: #3b4148; }
+.rc-pad { height: 42vh; min-height: 200px; border-radius: 12px; background: repeating-linear-gradient(0deg, #f1f3f5 0 1px, transparent 1px 28px), repeating-linear-gradient(90deg, #f1f3f5 0 1px, transparent 1px 28px), #fafbfc; border: 2px dashed #b9c0c8; touch-action: none; }
+.rc-pad.tap { animation: rc-tap .25s ease-out; }
+@keyframes rc-tap { from { background-color: #fff1bf; } }
+.rc-pad-btns { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; margin-top: 8px; }
+.rc-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rc-row3 button { font-size: 20px; }
+.rc-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rc-tabs button { text-align: left; font-size: 15px; }
+.rc-tabs button.on { background: #fff6d6; border-color: #f5b800; box-shadow: inset 4px 0 0 #f5b800; }
+@media (orientation: landscape) and (min-width: 600px) {
+  #rc-main { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  #rc-main[hidden] { display: none; }
+  .rc-pad { height: 46vh; }
+}

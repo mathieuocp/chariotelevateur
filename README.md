@@ -167,6 +167,29 @@ Les phrases dites par la voix sont des fichiers MP3 dans `assets/voix/` (un fich
 - **Nouvelle phrase dite par la voix :** l'ajouter dans `src/course.js` (ou dans le contenu existant) et dans la liste de `tools/narration-texts.mjs` si elle vient d'ailleurs.
 - **Réglages :** dans **Outils**, narration des diapositives et des pages (désactivée par défaut) et narration des démonstrations, vitesse et **voix du narrateur** : femme (Sylvie, `assets/voix/`), homme (Antoine, `assets/voix/homme/`), neutre (Sylvie plus grave, `assets/voix/neutre/`) ou voix de l'ordinateur.
 
+## Télécommande sur téléphone
+
+Dans **Outils de l'animateur**, section **Télécommande (téléphone)** :
+
+1. Touchez **Afficher le code QR**.
+2. Balayez le code QR avec l'appareil photo du téléphone.
+3. Le téléviseur affiche un code à 4 chiffres. Vérifiez que le téléphone affiche le même code, puis touchez **Accepter**.
+
+Le téléphone commande alors :
+- les diapositives (précédente, suivante);
+- la narration (lecture, pause, parties, volume, couper);
+- la taille du texte;
+- les sections;
+- un pointeur, avec un pavé tactile : glisser pour déplacer le pointeur, toucher pour cliquer, glisser à 2 doigts pour faire défiler.
+
+**Sécurité :**
+- Le code QR ne sert qu'une fois.
+- Une seule télécommande peut être connectée à la fois.
+- Chaque nouvelle connexion demande l'accord de l'animateur, sur le téléviseur.
+- **Déconnecter** oublie le téléphone. **Nouveau code** change l'identifiant et la clé.
+
+**Liaison :** le téléphone et le téléviseur communiquent en direct (WebRTC, bibliothèque PeerJS). Seul le premier contact passe par le serveur public de PeerJS, qui reçoit seulement des identifiants tirés au hasard. Il faut une connexion Internet. Un réseau qui bloque WebRTC peut empêcher la liaison.
+
 ## Projets pour plus tard
 
 Idées notées pour des versions futures (rien n'est commencé) :

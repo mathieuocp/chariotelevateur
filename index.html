@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.81.4">
+<link rel="stylesheet" href="app/style.css?v=1.81.5">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -303,6 +303,12 @@
           <label class="eng-vol-row">Voix du narrateur <select id="opt-voix"><option value="femme">Femme</option><option value="homme">Homme</option><option value="neutre">Neutre</option><option value="appareil">Voix de l'ordinateur</option></select> <button type="button" id="opt-voix-test">Écouter</button></label>
           <p class="note" id="voice-info"></p>
         </fieldset>
+        <fieldset class="mode-set remote-set"><legend>Télécommande (téléphone)</legend>
+          <p class="rs-help">Pilotez la présentation avec votre téléphone : diapositives, narration, volume, taille du texte, sections et pointeur. Le code QR ne sert qu'une fois. À la connexion, comparez le code du téléphone avec le code affiché ici, puis acceptez.</p>
+          <div class="rs-row"><button type="button" class="primary" data-act="remote-open">Afficher le code QR</button><button type="button" id="remote-off" data-act="remote-off" hidden>Déconnecter</button></div>
+          <div id="remote-qr" class="hidden" aria-label="Code QR de la télécommande"></div>
+          <p id="remote-status" class="rs-status" aria-live="polite"></p>
+        </fieldset>
       </div>
       <details class="fold" open><summary>Guide de séance</summary>
         <table class="rules-table guide-table">
@@ -534,6 +540,6 @@
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.81.4"></script>
+<script src="app/simulateur.js?v=1.81.5"></script>
 </body>
 </html>

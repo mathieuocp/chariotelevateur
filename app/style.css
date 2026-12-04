@@ -2747,3 +2747,26 @@ body.mobile #menu .top-tools .nc-inline .nci-vol { display: inline-flex !importa
 body.mobile #menu .top-tools { max-width: calc(100% - 24px); flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
 body.mobile #menu .top-tools .nc-inline:not(.hidden) { order: 10; flex: 1 0 100%; justify-content: center; border-top: 1px solid var(--line); padding-top: 4px; }
 body.mobile #menu .top-tools { position: relative; top: auto; right: auto !important; margin: 8px 12px 4px auto; align-self: start; justify-self: end; }
+
+/* ===== Télécommande (téléviseur) : section des outils, pointeur, demande d'acceptation ===== */
+.remote-set .rs-help { margin: 0 0 8px; font-size: .92em; line-height: 1.4; }
+.remote-set .rs-row { display: flex; gap: 8px; flex-wrap: wrap; }
+#remote-qr { margin: 10px 0 4px; width: 220px; max-width: 100%; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+#remote-qr svg { display: block; width: 100%; height: auto; }
+#remote-qr.hidden { display: none; }
+.rs-status { margin: 6px 0 0; font-size: .9em; min-height: 1.2em; }
+.rs-status.bad { color: #b3261e; font-weight: 600; }
+#remote-cursor { position: fixed; left: 0; top: 0; z-index: 2000; width: 34px; height: 34px; margin: -2px 0 0 -3px; pointer-events: none; opacity: 0; transition: opacity .3s; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+#remote-cursor.on { opacity: 1; transition: opacity .1s; }
+#remote-cursor svg { width: 100%; height: 100%; display: block; }
+#remote-cursor.tap::after { content: ''; position: absolute; left: -14px; top: -14px; width: 36px; height: 36px; border-radius: 50%; border: 3px solid #f5b800; animation: rc-ring .4s ease-out forwards; }
+@keyframes rc-ring { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+.remote-hover { outline: 3px solid #f5b800 !important; outline-offset: 2px; }
+#remote-ask { position: fixed; inset: 0; z-index: 2100; display: grid; place-items: center; background: rgba(10, 14, 20, .6); }
+#remote-ask.hidden { display: none; }
+#remote-ask .ra-box { zoom: var(--ui-scale, 1); width: min(520px, 92vw); padding: 22px 24px; border-radius: 12px; background: #fff; color: #16191c; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+#remote-ask h3 { margin: 0 0 8px; font-size: 1.25em; }
+#remote-ask p { margin: 0 0 12px; }
+#remote-ask .ra-code { display: inline-block; margin: 4px 0 16px; padding: 10px 18px; border: 3px solid #f5b800; border-radius: 12px; font: 700 56px/1 'Barlow Condensed', sans-serif; letter-spacing: .16em; }
+#remote-ask .ra-btns { display: flex; gap: 10px; justify-content: center; }
+#remote-ask .ra-btns button { min-width: 140px; min-height: 48px; font-size: 1.05em; }
