@@ -2058,3 +2058,24 @@ svg.sec-ico:has(use[href="#ic-conduite"]) { aspect-ratio: 46 / 32; width: auto !
 @media (max-width: 800px) { .ex-welcome .ex-pts .rules-list { columns: 1; } }
 .ex-welcome .ex-grave { padding: 8px 12px; background: rgba(217,52,43,.08); border-left: 3px solid #d9342b; }
 .ex-welcome .ex-luck { font-weight: 700; margin-top: 10px; }
+/* Interface de conduite façon affichage tête haute : panneaux plus transparents, contour fin lumineux,
+   coins marqués ; la vue de l'entrepôt reste dégagée */
+body #hud .panel {
+  background: linear-gradient(180deg, rgba(10, 16, 24, .52), rgba(6, 10, 16, .40));
+  border: 1.5px solid rgba(245, 184, 0, .5);
+  border-radius: 6px;
+  box-shadow: 0 0 14px rgba(245, 184, 0, .16), inset 0 0 22px rgba(245, 184, 0, .05);
+  backdrop-filter: blur(5px) saturate(1.15);
+  -webkit-backdrop-filter: blur(5px) saturate(1.15);
+}
+body #hud .panel::after {
+  content: ''; position: absolute; inset: -1.5px; pointer-events: none; border-radius: 6px;
+  background:
+    linear-gradient(#f5b800, #f5b800) top left / 16px 3px, linear-gradient(#f5b800, #f5b800) top left / 3px 16px,
+    linear-gradient(#f5b800, #f5b800) top right / 16px 3px, linear-gradient(#f5b800, #f5b800) top right / 3px 16px,
+    linear-gradient(#f5b800, #f5b800) bottom left / 16px 3px, linear-gradient(#f5b800, #f5b800) bottom left / 3px 16px,
+    linear-gradient(#f5b800, #f5b800) bottom right / 16px 3px, linear-gradient(#f5b800, #f5b800) bottom right / 3px 16px;
+  background-repeat: no-repeat; filter: drop-shadow(0 0 4px rgba(245, 184, 0, .8));
+}
+body #hud .panel, body #hud .panel b, body #hud .panel span { text-shadow: 0 1px 3px rgba(0, 0, 0, .7); }
+body #hud .ptitle { color: #ffd35c; }
