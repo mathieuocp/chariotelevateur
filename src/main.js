@@ -1295,11 +1295,12 @@ class App {
       if (ph.kind === 'bad') this.demoRuns.push({ i, replay: true });
     });
     // voix : précharge les enregistrements des phrases du film
-    if (this.settings.narration) this.narrator.prepare([...Object.values(DEMO_VOICE), predictVoice(demo),
+    if (this.settings.narration) this.narrator.prepare([...Object.values(DEMO_VOICE), predictVoice(demo), demoOpenVoice(demo, DEMOS.indexOf(demo)), lessonVoice(demo),
       ...demo.phases.flatMap((ph) => ph.segments.flatMap((sg) => [sg.cap, sg.replay]).filter(Boolean))]);
     this.runIdx = 0;
     this.demoPaused = false;
     this.buildTimeline();
+    this.demoHoldUntil = Infinity;   // carte de situation : l'ouverture du film est dite après « Continuer »
     this.startRun(0);
     this.startPrediction();
   }
@@ -1357,6 +1358,11 @@ class App {
     if (box) box.classList.add('hidden');
     document.body.classList.remove('demo-card');
     if (was && this.mode === 'demo') { $('#demo-phase').classList.remove('hidden'); $('#demo-watch').classList.remove('hidden'); }
+    // ouverture du film (numéro et titre) : dite au lancement, après la lecture de la carte
+    if (this.demoOpenPending) {
+      this.demoOpenPending = false;
+      if (this.mode === 'demo' && this.runIdx === 0 && !this.demoSilent) this.demoSay(demoOpenVoice(this.demo, DEMOS.indexOf(this.demo)), true);
+    }
   }
 
   startRun(r) {
@@ -1431,10 +1437,14 @@ class App {
     $('#demo-text').textContent = (this.demoReplay && seg.replay) || seg.cap || '';
     // reprise au ralenti : le narrateur attire l'attention sur ce qui change (triangle, barres, vitesse)
     if (this.demoReplay && seg.replay && !this.demoSilent) this.demoSay(seg.replay);
-    if (seg.cap && !this.demoReplay && !this.demoSilent) {
-      // tout début du film : numéro et titre de la démonstration, « Voici une mauvaise pratique », puis la situation
-      const opening = this.demoPhase === this.demo.phases[0] && this.segIdx === 0 && seg.intro;
-      this.demoSay(opening ? demoOpenVoice(this.demo, DEMOS.indexOf(this.demo)) : seg.cap);
+    if (!this.demoReplay && !this.demoSilent) {
+      // tout début du film : numéro et titre seulement (la carte a déjà décrit la situation).
+      // Pratique à risque à vitesse réelle : pas de commentaire (la légende reste affichée) ;
+      // l'explication détaillée vient pendant la reprise au ralenti. Bonne pratique : légendes dites.
+      const opening = this.demoPhase === this.demo.phases[0] && this.segIdx === 0;
+      if (opening && this.demoHoldUntil) this.demoOpenPending = true;
+      else if (opening) this.demoSay(demoOpenVoice(this.demo, DEMOS.indexOf(this.demo)));
+      else if (seg.cap && ph.kind !== 'bad') this.demoSay(seg.cap);
     }
     if (seg.at) seg.at(this.demoCtx);
   }
@@ -1492,8 +1502,9 @@ class App {
         const next = this.demoRuns[this.runIdx + 1];
         this.demoWaitText = !next ? lessonVoice(this.demo) : next.replay ? DEMO_VOICE.toReplay : DEMO_VOICE.toGood;
         $('#demo-text').textContent = this.demoWaitText;
-        // la phrase de transition passe devant les légendes restées en attente, et on la laisse finir
-        this.demoSay(this.demoWaitText, true);
+        // la phrase de transition passe devant les légendes restées en attente, et on la laisse finir ;
+        // après la reprise au ralenti, l'explication en cours se termine d'abord (pas d'interruption)
+        this.demoSay(this.demoWaitText, !this.demoReplay);
         this.demoWaitAt = performance.now();
       }
       const spoken = !this.settings.narration || (!this.narrator.speaking && performance.now() - this.demoWaitAt > 600);
