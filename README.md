@@ -227,6 +227,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.62.1** : la narration présente la page d'accueil (elle ne disait rien sur l'accueil) ; génération des enregistrements de narration rétablie.
 - **1.62.0** : démonstrations : lecteur comme un lecteur vidéo (⏮ ⏪ ⏯ ⏩ ⏭, barre de temps divisée par passage, mention mauvaise pratique / ralenti / bonne pratique), sons regroupés, carte de description centrée avec le point à observer (sans doublon dans la barre), compteur de vitesse avec alerte en virage et panneau « Point clé » en direct.
 - **1.61.2** : vérins d'inclinaison placés à l'intérieur des poteaux du protège-conducteur (ils les traversaient), chape fixée à l'arrière du montant du mât.
 - **1.61.1** : retrait de l'outil de remarques (bouton 💬 Remarque, dictée, envoi des remarques).

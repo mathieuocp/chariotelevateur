@@ -20,7 +20,7 @@ import { Narrator } from './narrator.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
-import { STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, predictVoice, DEMO_VOICE, demoOpenVoice, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
+import { HOME_VOICE, STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, predictVoice, DEMO_VOICE, demoOpenVoice, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
 // la clé et les leviers (cliquables à la souris)
@@ -1642,7 +1642,8 @@ class App {
       return;
     }
     if (this.mode !== 'menu') return;
-    const t = this.currentTab;
+    const t = this.currentTab || 'home';
+    if (t === 'home') { this.speakPage(HOME_VOICE); return; }
     if (t === 'theory' && this.theorySlides) { this.speakPage(slideVoice(this.theorySlides[this.theoryIdx || 0])); return; }
     const st = stepOf(t);
     if (st) this.speakPage(st.voice);
@@ -1974,7 +1975,7 @@ class App {
       try { store.set('stepsSeen', this.stepsSeen); } catch (e) { /* stockage indisponible */ }
       this.syncSteps();
     }
-    if (t === 'home') { this.narrator.stop(); return; }
+    if (t === 'home') { if (this.quietIntro) this.narrator.stop(); else this.speakPage(HOME_VOICE); return; }
     if (this.quietIntro) return;
     if (st) this.speakPage(st.voice);
   }

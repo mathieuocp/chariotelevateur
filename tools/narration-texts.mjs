@@ -4,10 +4,11 @@
 import { THEORY } from '../src/data.js';
 import { DEMOS } from '../src/demos.js';
 import { PARTS } from '../src/parts.js';
-import { STEPS, slideVoice, GOLDEN_RULES, VOICE_LINES, QUIZ_INVITE, DEMO_VOICE, partVoice, touchVoice, lessonVoice, predictVoice, demoOpenVoice } from '../src/course.js';
+import { HOME_VOICE, STEPS, slideVoice, GOLDEN_RULES, VOICE_LINES, QUIZ_INVITE, DEMO_VOICE, partVoice, touchVoice, lessonVoice, predictVoice, demoOpenVoice } from '../src/course.js';
 import { clean, forVoice, voiceKey } from '../src/voice-text.js';
 
 const texts = [
+  HOME_VOICE,
   ...STEPS.map((s) => s.voice),
   ...THEORY.map((s) => slideVoice({ kind: 'theory', s })),
   ...PARTS.map(partVoice),

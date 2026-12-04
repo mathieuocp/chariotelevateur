@@ -96,9 +96,8 @@ const LOAD_Y = SPEC.forkThick - PALLET.POCKET_TOP + 0.002;
 // profondeur + demi-épaisseur du montant vertical des fourches + jeu) : la palette ne traverse pas le montant.
 const LOAD_MIN_REL = PALLET.D / 2 + 0.0225 + 0.003;
 
-export function capacityAt(forkY) {
-  return forkY <= 3.0 ? 2000 : 1200;
-}
+import { capacityAt } from './capacity.js';
+export { capacityAt };
 
 const m = (c, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, metalness: 0.2, ...extra });
 

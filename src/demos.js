@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { bayInfo } from './world.js';
 import { localToWorld } from './geom.js';
-import { capacityAt } from './forklift.js';
+import { capacityAt } from './capacity.js';
 
 // ---------------------------------------------------------------------------
 // Démonstrations automatisées de situations dangereuses.

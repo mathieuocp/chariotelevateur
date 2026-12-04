@@ -8,6 +8,13 @@
 
 export const COURSE_TITLE = 'Conduite sécuritaire du chariot élévateur';
 
+// Page d'accueil : présentation lue par la narration (bouton de narration activé sur l'accueil)
+export const HOME_VOICE = 'Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur. '
+  + 'La conduite d\'un chariot élévateur comporte des risques importants, pour le cariste comme pour les personnes autour. '
+  + 'Cette formation présente ces risques, les lois et règlements qui encadrent le travail, les principes de stabilité et les pièces du chariot, à l\'aide d\'accidents réels rejoués. '
+  + 'Votre parcours compte cinq étapes : la sécurité, le chariot, les démonstrations, le quiz et la synthèse, puis la pratique de la conduite au simulateur. '
+  + 'Cliquez sur « Commencer l\'étape 1 » pour débuter.';
+
 export const STEPS = [
   { tab: 'theory', n: 1, icon: 'securite', title: 'Sécurité', goal: 'Reconnaître les dangers', quiz: 'quiz-rules',
     lead: 'Objectif : reconnaître les principaux dangers et les règles qui les préviennent.',
