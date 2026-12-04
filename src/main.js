@@ -63,6 +63,7 @@ const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75];
 class App {
   constructor() {
     this.settings = Object.assign({ inspection: true, autoLook: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, floorGuide: true }, store.get('settings', {}));
+    this.settings.narrSlides = false;   // narration des pages coupée à l'ouverture : l'enseignant l'active au besoin
     this.mode = 'menu';
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = CAB_PITCH;
@@ -2832,7 +2833,7 @@ class App {
     }
   }
 
-  // Arrivée sur une page : l'étape est notée comme vue (la voix ne la lit que sur demande)
+  // Arrivée sur une page : l'étape est notée comme vue (la voix la lit si la narration est activée)
   enterStep(t) {
     const st = stepOf(t);
     if (st && !this.stepsSeen[t]) {
@@ -2840,9 +2841,12 @@ class App {
       try { store.set('stepsSeen', this.stepsSeen); } catch (e) { /* stockage indisponible */ }
       this.syncSteps();
     }
-    // Changement de page : la voix ne démarre jamais seule. Ce qui se disait (page précédente) s'arrête ;
-    // l'apprenant ou le formateur lance la lecture de la nouvelle page avec le bouton de narration.
-    if (this.mode !== 'demo') this.narrator.stop();
+    // Changement de page : narration activée → la voix lit la nouvelle page ; coupée → aucune voix
+    if (this.mode === 'demo') return;
+    this.narrator.stop();
+    if (!this.settings.narrSlides || this.quietIntro) return;
+    if (t === 'home') this.speakPage(HOME_VOICE);
+    else if (st) this.speakPage(st.voice, ...this.pageMore(t));
   }
 
   // La voix ne démarre qu'après une première action de l'utilisateur (règle des navigateurs)
@@ -2865,10 +2869,10 @@ class App {
   syncVoiceBtn() {
     const b = $('#voice-btn');
     if (b) {
-      const on = !!this.narrator.current;
+      const on = !!this.settings.narrSlides;
       b.classList.toggle('off', !on);
       b.setAttribute('aria-pressed', String(on));
-      b.title = this.narrator.current ? 'La voix lit la page : cliquez pour l\'arrêter.' : 'Cliquez pour écouter la voix qui lit cette page. Au changement de page, la voix ne démarre pas seule.';
+      b.title = on ? 'Narration activée : la voix lit les pages et les diapositives. Cliquez pour la couper.' : 'Narration coupée : cliquez pour que la voix lise les pages et les diapositives.';
     }
     this.syncNarrCtl();
     const m = $('#mode-badge');
@@ -3085,8 +3089,8 @@ class App {
         case 'map-mode': this.setMapMode(b.dataset.mode); break;
         case 'narration': this.setNarration(!this.settings.narration); break;
         case 'engine-sound': this.setEngineVol(this.settings.engineVol > 0 ? 0 : (this.engVolBefore || 0.6)); break;
-        // bouton de narration : arrête la voix si elle parle ; sinon lit la page affichée (jamais de lecture seule au changement de page)
-        case 'voice': if (this.narrator.current) this.setNarrSlides(false); else if (this.settings.narrSlides) this.speakCurrent(); else this.setNarrSlides(true); break;
+        // bouton de narration : l'enseignant active ou coupe la lecture des pages et des diapositives
+        case 'voice': this.setNarrSlides(!this.settings.narrSlides); break;
         case 'narr-text': this.openNarrSheet(); break;
         case 'remote-open': this.openRemote(); break;
         case 'remote-off': if (window.remoteHost) window.remoteHost.disconnect(); break;
