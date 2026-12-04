@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Formation — Conduite sécuritaire du chariot élévateur</title>
-<meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, accidents rejoués, quiz, parcours de conduite notés et synthèse. Narration vocale, en français.">
+<title>Conduite sécuritaire du chariot élévateur</title>
+<meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, parcours de conduite notés et synthèse. Narration vocale, en français.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.66.0">
+<link rel="stylesheet" href="app/style.css?v=1.66.1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -18,20 +18,19 @@
   </symbol>
   <symbol id="ic-securite" viewBox="0 0 32 32">
     <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M6 21a10 10 0 0 1 20 0"/>
-      <path d="M13 11.5V8.5a3 3 0 0 1 6 0v3"/>
-      <path d="M3 21h26v2.5a1.5 1.5 0 0 1-1.5 1.5h-23A1.5 1.5 0 0 1 3 23.5z"/>
+      <path d="M5.5 21.5C5.5 13 10 7.5 16 7.5S26.5 13 26.5 21.5"/>
+      <path d="M13.5 8.2v13.3M18.5 8.2v13.3"/>
+      <path d="M2 21.5h28a.9.9 0 0 1 .5 1.6c-1.2.8-2.8 1.4-4.5 1.4H6c-1.7 0-3.3-.6-4.5-1.4A.9.9 0 0 1 2 21.5z"/>
     </g>
   </symbol>
   <!-- 2. Le chariot : chariot vu de côté, pièces repérées -->
-  <symbol id="ic-chariot" viewBox="0 0 32 32">
+  <symbol id="ic-chariot" viewBox="0 0 40 32">
     <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M4 22V14.5a1.5 1.5 0 0 1 1.5-1.5H8V8h8.5l1.5 5h1v9"/>
-      <path d="M8 8h1.5M8.5 13h9"/>
-      <path d="M21 4v21M21 25h8"/>
-      <circle cx="8" cy="24" r="2.5"/><circle cx="16.5" cy="24" r="2.5"/>
-      <path d="M10.5 24h3.5"/>
-      <circle cx="26" cy="11" r="3"/><path d="M23.6 12.8l-2.2 1.6"/>
+      <path d="M3 25.5V17.5a2.5 2.5 0 0 1 2.5-2.5H22a1.5 1.5 0 0 1 1.5 1.5v3"/>
+      <path d="M9.5 15V5.5h12l3 9.5"/>
+      <circle cx="8.5" cy="25" r="3.2"/><circle cx="23" cy="24.5" r="3.7"/>
+      <path d="M11.7 25.5h7.6M26.7 25.5h1.8"/>
+      <path d="M28.5 3v24.5M31 17v10.5H39"/>
     </g>
   </symbol>
   <!-- 3. Démonstrations : clap de cinéma -->
@@ -61,15 +60,14 @@
       <path d="M28 13v7"/>
     </g>
   </symbol>
-  <symbol id="ic-conduite" viewBox="0 0 32 32">
+  <symbol id="ic-conduite" viewBox="-6 0 46 32">
     <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M1 11h2.5M0.5 15h2.5M1 19h2.5"/>
-      <path d="M4 22V14.5a1.5 1.5 0 0 1 1.5-1.5H8V8h8.5l1.5 5h1v9"/>
-      <path d="M8 8h1.5M8.5 13h9"/>
-      <path d="M21 4v21M21 25h8"/>
-      <circle cx="8" cy="24" r="2.5"/><circle cx="16.5" cy="24" r="2.5"/>
-      <path d="M10.5 24h3.5"/>
-      <path d="M22.5 18.5h6v6"/>
+      <path d="M-5 11h4M-5.5 15.5h4M-5 20h4"/>
+      <path d="M3 25.5V17.5a2.5 2.5 0 0 1 2.5-2.5H22a1.5 1.5 0 0 1 1.5 1.5v3"/>
+      <path d="M9.5 15V5.5h12l3 9.5"/>
+      <circle cx="8.5" cy="25" r="3.2"/><circle cx="23" cy="24.5" r="3.7"/>
+      <path d="M11.7 25.5h7.6M26.7 25.5h1.8"/>
+      <path d="M28.5 3v24.5M31 17v10.5H39"/>
     </g>
   </symbol>
 </svg>
@@ -154,7 +152,7 @@
   <!-- Démonstrations : bandeau de phase (haut, centre) et voyant de ralenti (haut, droite) -->
   <div id="demo-phase" class="hidden"></div>
   <div id="demo-predict" class="hidden" role="status">
-    <div class="sc-head"><span class="sc-num" id="sc-num">01</span><div class="sc-hd"><div class="sc-kicker"><span id="sc-of">Démonstration 1 sur 6</span> · <span class="sc-kind" id="sc-kind">✖ Mauvaise pratique</span></div><div class="sc-title" id="sc-title"></div></div></div>
+    <div class="sc-head"><span class="sc-num" id="sc-num">01</span><div class="sc-hd"><div class="sc-kicker"><span id="sc-of">Démonstration 1 sur 6</span> · <span class="sc-kind" id="sc-kind">⚠ Pratique à risque</span></div><div class="sc-title" id="sc-title"></div></div></div>
     <div class="dp-q">Description</div>
     <div class="dp-sub"></div>
     <div class="dp-focus"><b>À observer</b><span id="dp-focus"></span></div>
@@ -205,7 +203,7 @@
 <aside id="side-nav" class="menu-nav">
   <div class="brand">
     <img class="logo-pavillon on-dark" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle"><img class="logo-pavillon on-light" src="assets/logo-pavillon-avenir-fonce.png" alt="Pavillon de l'Avenir — Centre de formation professionnelle">
-    <div class="brand-title">Formation<br>Chariot élévateur <small class="app-version brand-ver" title="Version"></small></div>
+    <div class="brand-title">Conduite sécuritaire du chariot élévateur <small class="app-version brand-ver" title="Version"></small></div>
   </div>
   <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-tabs" title="Choisir une section"><span class="nt-cur"></span><svg class="nt-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <span class="app-version nav-ver" title="Version"></span>
@@ -213,7 +211,7 @@
     <button data-tab="home" class="active"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-accueil"/></svg></span><span class="step-n" aria-hidden="true"></span>Accueil</button>
     <button data-tab="theory"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg></span><span class="step-n">1</span>Sécurité</button>
     <button data-tab="discover"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-chariot"/></svg></span><span class="step-n">2</span>Le chariot</button>
-    <button data-tab="demo"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg></span><span class="step-n">3</span>Accidents</button>
+    <button data-tab="demo"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg></span><span class="step-n">3</span>Prévention</button>
     <button data-tab="synth"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-synthese"/></svg></span><span class="step-n">4</span>Révision</button>
     <div class="nav-sep" aria-hidden="true">Pratique</div>
     <button data-tab="ex"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg></span><span class="step-n" aria-hidden="true"></span>Conduite</button>
@@ -233,9 +231,9 @@
     <section id="tab-home" class="tab active">
       <div class="home-intro">
         <div>
-          <p class="home-kicker">Formation</p>
+          <p class="home-kicker" id="course-code" hidden></p>
           <h2 class="tab-title home-title">Conduite sécuritaire du chariot élévateur</h2>
-          <p class="lead">Conduire un chariot élévateur est une <b>responsabilité</b> : votre sécurité et celle des personnes qui travaillent autour de vous en dépendent. Cette formation vous donne les repères pour conduire avec assurance : les <b>lois et règlements</b>, les <b>principes de stabilité</b>, les <b>pièces du chariot</b> et des accidents réels rejoués pour comprendre les bons gestes. Elle vous prépare à conduire un vrai chariot, sous la supervision de votre instructeur.</p>
+          <p class="lead">Conduire un chariot élévateur est une <b>responsabilité</b> : votre sécurité et celle des personnes qui travaillent autour de vous en dépendent. Cette formation vous donne les repères pour conduire avec assurance : les <b>lois et règlements</b>, les <b>principes de stabilité</b>, les <b>pièces du chariot</b> et des situations réelles rejouées pour retenir les bons gestes. Elle vous prépare à conduire un vrai chariot, sous la supervision de votre instructeur.</p>
           <div class="home-actions">
             <button class="primary big" data-goto="theory">Commencer l'étape 1</button>
           </div>
@@ -249,15 +247,16 @@
       <p class="disclaimer">Outil d'apprentissage complémentaire : il ne remplace pas la formation théorique et la pratique supervisée exigées par l'article 256.3 du RSST. Contenu inspiré du RSST, de la norme CSA B335 et des publications de la CNESST, à valider avec la politique de l'établissement. Ce document de formation a été élaboré à l'aide de l'intelligence artificielle. Code source : github.com/mathieuocp/simulateur-chariot-elevateur</p>
     </section>
     <section id="tab-theory" class="tab">
-      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg><div><h2 class="tab-title">1. Sécurité</h2><p class="lead">Les dangers et les règles à connaître avant de s'approcher du chariot. <button class="sec-reset" id="sec-reset" title="Décocher toutes les vignettes">↺ tout décocher</button></p></div></header>
+      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg><div><h2 class="tab-title">1. Sécurité</h2><p class="lead">Les risques et les règles à connaître avant de s'approcher du chariot. <button class="sec-reset" id="sec-reset" title="Décocher toutes les vignettes">↺ tout décocher</button></p></div></header>
       <div id="theory"></div>
     </section>
     <section id="tab-demo" class="tab">
-      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg><div><h2 class="tab-title">3. Accidents</h2><p class="lead">Des accidents réels rejoués comme de petits films : la <b class="bad">mauvaise pratique</b> à vitesse réelle, puis au ralenti, puis la <b class="good">bonne pratique</b>. Situations inspirées d'accidents décrits par la CNESST.</p></div></header>
+      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg><div><h2 class="tab-title">3. Prévention</h2><p class="lead">Des situations réelles rejouées comme de petits films : la <b class="bad">pratique à risque</b> à vitesse réelle, puis au ralenti, puis la <b class="good">bonne pratique</b>. Situations inspirées de cas documentés par la CNESST.</p></div></header>
       <div id="demo-list" class="cards"></div>
     </section>
     <section id="tab-ex" class="tab">
       <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg><div><h2 class="tab-title">5. Conduite</h2><p class="lead">Inspection avant utilisation, puis parcours notés au clavier, à la manette ou au pupitre : appliquer les règles aux commandes. Le plan indique la prochaine destination et un bilan s'affiche à la fin.</p></div></header>
+      <div id="ex-welcome" class="ex-welcome"></div>
       <div id="ex-list" class="cards"></div>
       <h3 class="sec-title">Procédures guidées</h3>
       <p class="note">Remettre les étapes dans le bon ordre en évitant les gestes dangereux, devant le poste correspondant dans l'entrepôt.</p>
@@ -297,7 +296,7 @@
           <tr><th>Étape</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
           <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td>30–45 min</td><td>Une vignette à la fois ; faire décrire l'image avant d'écouter. Le quiz de sécurité est proposé quand toutes les vignettes sont vues.</td></tr>
           <tr><td>2. Le chariot</td><td>Connaître ses pièces</td><td>20–30 min</td><td>Faire nommer la pièce allumée ; insister sur les pièces ★. Deux quiz : « nommer la pièce » et, au tableau interactif, « Quiz 3D : trouver la pièce ».</td></tr>
-          <tr><td>3. Accidents</td><td>Comprendre les accidents</td><td>30 min</td><td>Avant : faire repérer le risque dans une situation qui paraît simple ; après : « quel geste l'aurait prévenu ? ». Le quiz est proposé après le dernier accident.</td></tr>
+          <tr><td>3. Prévention</td><td>Retenir les bons gestes</td><td>30 min</td><td>Avant : faire repérer le risque dans une situation qui paraît simple ; après : « quel geste assure la sécurité ? ». Le quiz est proposé après la dernière scène.</td></tr>
           <tr><td>4. Révision</td><td>Réviser et se préparer</td><td>25–35 min</td><td>Quiz de révision (réponse seul, discussion en groupe, puis la réponse ; objectif 80 %), règles d'or, « Suis-je prêt ? », la suite de la formation.</td></tr>
           <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>selon le groupe</td><td>« Évaluation » d'abord ; du parcours 1 au plus avancé ; commenter le bilan.</td></tr>
         </table>
@@ -494,6 +493,6 @@
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/simulateur.js?v=1.66.0"></script>
+<script src="app/simulateur.js?v=1.66.1"></script>
 </body>
 </html>

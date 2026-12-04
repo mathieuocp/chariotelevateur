@@ -21,7 +21,7 @@ import { padCardHTML } from './manette.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
-import { HOME_VOICE, STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, predictVoice, DEMO_VOICE, demoOpenVoice, GOLDEN_RULES, READY, NEXT_PATH } from './course.js';
+import { HOME_VOICE, STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, predictVoice, DEMO_VOICE, demoOpenVoice, GOLDEN_RULES, READY, NEXT_PATH, COURSE_CODE } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
 // la clé et les leviers (cliquables à la souris)
@@ -475,7 +475,7 @@ class App {
       html = `<div class="insp-why">
         <p class="insp-lead">Avant chaque quart de travail, le cariste <b>inspecte le chariot avant de l'utiliser</b>. C'est la première étape de toute utilisation, prévue par la norme CSA B335-15.</p>
         <ul>
-          <li><b>Un chariot défectueux peut causer un accident grave</b> : freins qui ne retiennent pas, fourche fissurée qui casse sous la charge, fuite hydraulique, chaînes usées.</li>
+          <li><b>Un chariot en bon état est la base d'une conduite sécuritaire</b> : l'inspection vérifie notamment les freins, les fourches, le système hydraulique et les chaînes.</li>
           <li><b>Un point non conforme ?</b> Le chariot est <b>retiré du service</b>, étiqueté « HORS SERVICE » et la défectuosité est signalée au superviseur. On ne l'utilise pas tant qu'il n'est pas réparé.</li>
           <li><b>Comment faire ?</b> D'abord le <b>tour visuel</b> du chariot, moteur arrêté, puis les <b>essais au poste de conduite</b>.</li>
         </ul>
@@ -911,7 +911,7 @@ class App {
     const k = DEMOS.indexOf(this.demo) + 1, ph0 = this.demo.phases[0];
     $('#sc-num').textContent = String(k).padStart(2, '0');
     $('#sc-of').textContent = `Démonstration ${k} sur ${DEMOS.length}`;
-    $('#sc-kind').textContent = ph0 && ph0.kind === 'good' ? '✔ Bonne pratique' : '✖ Mauvaise pratique';
+    $('#sc-kind').textContent = ph0 && ph0.kind === 'good' ? '✔ Bonne pratique' : '⚠ Pratique à risque';
     $('#sc-kind').className = 'sc-kind ' + (ph0 && ph0.kind === 'good' ? 'good' : 'bad');
     $('#sc-title').textContent = this.demo.title;
     $('#demo-phase').classList.add('hidden');
@@ -996,7 +996,7 @@ class App {
     banner.className = ph.kind + (replay ? ' replay' : '');
     // le titre de la démonstration reste affiché au-dessus de la phase : on sait toujours ce qu'on regarde
     banner.innerHTML = `<span class="dp-title">Démonstration ${DEMOS.indexOf(this.demo) + 1} · ${esc(this.demo.title)}</span>`
-      + (replay ? '🔁 Reprise au ralenti <small>mauvaise pratique</small>' : ph.kind === 'bad' ? '✖ Mauvaise pratique' : '✔ Bonne pratique');
+      + (replay ? '🔁 Reprise au ralenti <small>pratique à risque</small>' : ph.kind === 'bad' ? '⚠ Pratique à risque' : '✔ Bonne pratique');
     if (!this.demoHoldUntil) banner.classList.remove('hidden');   // pendant la carte de situation : masqué
     if (replay && !this.demoSilent) this.narrator.stop();
     this.enterSeg();
@@ -1131,7 +1131,7 @@ class App {
     const k = DEMOS.indexOf(this.demo), n = DEMOS.length;
     const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
     const kindOf = (run) => (run.replay ? 'replay' : this.demo.phases[run.i].kind);
-    const label = { bad: 'Mauvaise pratique', replay: 'Ralenti', good: 'Bonne pratique' };
+    const label = { bad: 'Pratique à risque', replay: 'Ralenti', good: 'Bonne pratique' };
     const { durs } = this.demoTimes();
     el.innerHTML = `<div class="dtl-trans" role="group" aria-label="Lecture">
         <button class="dtl-btn" data-tl="prev" title="Début de la démonstration (deux fois : démonstration précédente)" aria-label="Début, ou démonstration précédente">${svg('M6 5h2v14H6zM20 5v14L9 12z')}</button>
@@ -1185,7 +1185,7 @@ class App {
     // mention du passage en cours : mauvaise pratique, ralenti ou bonne pratique
     const run = this.demoRuns[this.runIdx], kind = run.replay ? 'replay' : this.demo.phases[run.i].kind;
     const kEl = $('#dtl-kind');
-    const txt = { bad: '✖ Mauvaise pratique', replay: '🔁 Ralenti', good: '✔ Bonne pratique' }[kind];
+    const txt = { bad: '⚠ Pratique à risque', replay: '🔁 Ralenti', good: '✔ Bonne pratique' }[kind];
     if (kEl.textContent !== txt) { kEl.textContent = txt; kEl.className = 'dtl-kind ' + kind; }
   }
 
@@ -1244,7 +1244,7 @@ class App {
     const di = DEMOS.indexOf(d), next = DEMOS[di + 1];
     // numéro de la démonstration et la suivante : l'élève sait où il en est
     $('#demo-end-body').innerHTML = `<p class="de-num">Démonstration ${di + 1} sur ${DEMOS.length}</p><h2>${d.icon} ${esc(d.title)}</h2>${next ? `<p class="de-next">Prochaine : ${di + 2}. ${esc(next.title)}</p>` : '<p class="de-next">C\'était la dernière démonstration.</p>'}<h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
-      <p class="note">Discutez de ce scénario en groupe : quels gestes auraient évité l'accident ? Quelles mesures l'employeur peut-il prendre (aménagement, signalisation, politique) ?</p>`;
+      <p class="note">Discutez de ce scénario en groupe : quels gestes assurent la sécurité dans cette situation ? Quelles mesures l'employeur peut-il prendre (aménagement, signalisation, politique) ?</p>`;
     this.showScreen('#demo-end');
     // dernière démonstration : pas de « suivante », le retour à la liste devient le bouton principal
     const last = !DEMOS[DEMOS.indexOf(d) + 1];
@@ -1361,7 +1361,7 @@ class App {
     let base;
     const demoQ = () => DEMOS.map((d) => {
       const others = shuffle(DEMOS.filter((x) => x !== d)).slice(0, 3).map((x) => x.summary);
-      return { q: `Démonstration « ${d.title} » : quelle mauvaise pratique a causé l'accident ?`, a: [d.summary, ...others], c: 0, e: d.lesson[0] };
+      return { q: `Démonstration « ${d.title} » : quelle pratique à risque est en cause ?`, a: [d.summary, ...others], c: 0, e: d.lesson[0] };
     });
     if (kind === 'review') {
       // quiz de révision : questions de sécurité et des accidents mêlées
@@ -1370,7 +1370,7 @@ class App {
       // Pour chaque démonstration : retrouver la mauvaise pratique parmi celles des autres scénarios
       base = DEMOS.map((d) => {
         const others = shuffle(DEMOS.filter((x) => x !== d)).slice(0, 3).map((x) => x.summary);
-        return { q: `Démonstration « ${d.title} » : quelle mauvaise pratique a causé l'accident ?`, a: [d.summary, ...others], c: 0, e: d.lesson[0] };
+        return { q: `Démonstration « ${d.title} » : quelle pratique à risque est en cause ?`, a: [d.summary, ...others], c: 0, e: d.lesson[0] };
       });
     } else base = QUIZ;
     this.quizKind = kind;
@@ -1931,6 +1931,8 @@ class App {
   // ------------------------------------------------------------- Formation : fil conducteur
   // En-têtes des sections (objectif + étape suivante), parcours de l'accueil, étapes déjà vues
   buildCourse() {
+    const cc = $('#course-code');
+    if (cc && COURSE_CODE) { cc.textContent = COURSE_CODE; cc.hidden = false; }
     let seen = {};
     try { seen = store.get('stepsSeen', {}) || {}; } catch (e) { seen = {}; }
     this.stepsSeen = seen;
@@ -2372,9 +2374,9 @@ class App {
     $('#demo-list').innerHTML = DEMOS.map((d, i) => `<button class="card vcard" data-demo="${i}" data-demo-id="${d.id}" title="${esc(d.summary)}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i><i class="seen" aria-hidden="true">✔</i></span>
       <h3>${i + 1}. ${esc(d.title)}</h3></button>`).join('')
-      + `<button class="card vcard demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz des accidents">
+      + `<button class="card vcard demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz de prévention">
       <span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="seen" aria-hidden="true">✔</i></span>
-      <h3>Quiz des accidents</h3></button>`;
+      <h3>Quiz de prévention</h3></button>`;
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => this.startDemo(DEMOS[+b.dataset.demo])));
     this.buildStabilityCalc();
     this.buildTheoryDeck();
@@ -2433,7 +2435,7 @@ class App {
     if (sl.kind === 'theory') {
       const s = sl.s;
       box.innerHTML = `${THEORY_ILLUS[s.t] ? `<figure class="th-fig">${THEORY_ILLUS[s.t]}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>` : '<div></div>'}
-        <div class="sec-text"><h3>${esc(s.t)}</h3>${s.d ? `<p class="th-danger"><span class="th-warn" aria-label="Danger">⚠</span> <span>${strong(s.d)}</span></p>` : ''}<ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>${nav}</div>`;
+        <div class="sec-text"><h3>${esc(s.t)}</h3>${s.d ? `<p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p>` : ''}<ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>${nav}</div>`;
     } else if (sl.kind === 'rules') {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3>
         <p class="note">Ce que le simulateur vérifie pendant les parcours de la section Conduite (notés sur 100). Chaque règle correspond à un geste sécuritaire attendu en entreprise ; la colonne de droite indique les points retirés. Une faute « Échec » (renversement, piéton heurté…) fait échouer le parcours, comme lors d'une évaluation réelle.</p>
@@ -2507,6 +2509,13 @@ class App {
         <div><h3>− Fautes qui retirent des points</h3><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></div>
       </div>
       <div class="modal-actions"><button class="primary" data-act="close-rules">Compris : je commence</button></div>`;
+    // Accueil de la section Conduite : ce qui attend l'apprenant, les répercussions de ses gestes, un mot d'encouragement
+    const w = $('#ex-welcome');
+    if (w) w.innerHTML = `<h3>Bienvenue dans l'entrepôt</h3>
+      <p>Les parcours qui suivent reproduisent des situations de travail courantes. Chaque geste que vous posez dans l'entrepôt a des <b>répercussions</b> : le simulateur observe votre conduite, et un bilan vous attend à la fin de chaque parcours. Chaque parcours est noté sur 100 ; la réussite est à ${this.settings.pass}.</p>
+      <details class="fold ex-pts"><summary>Les fautes qui retirent des points (${pts.length})</summary><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></details>
+      <p class="ex-grave"><b>⚠ Fautes graves :</b> ${crit.map((r) => esc(r.label).replace(/^./, (c) => c.toLowerCase())).join(' · ')}. Une faute grave met fin au parcours, comme lors d'une vraie évaluation.</p>
+      <p class="ex-luck">Bonne route, et conduisez prudemment !</p>`;
   }
 
   // Calculateur de stabilité (Outils de l'animateur) : mêmes équations que le simulateur
@@ -2574,10 +2583,7 @@ class App {
   }
 
   buildExerciseCards() {
-    const rulesCard = `<button class="card vcard" data-act="show-rules">
-      <span class="vcard-pic vcard-ico"><svg class="sec-ico big" viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
-      <h3>Évaluation</h3><span class="meta"><span class="tag">à voir avant de conduire</span></span></button>`;
-    $('#ex-list').innerHTML = rulesCard + EXERCISES.map((ex, i) => `<button class="card vcard" data-ex="${i}">
+    $('#ex-list').innerHTML = EXERCISES.map((ex, i) => `<button class="card vcard" data-ex="${i}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"></span>
       <h3>${esc(ex.title)}</h3>
       <span class="meta"><span class="tag">${esc(ex.level)}</span><span class="tag">${esc(ex.duration)}</span>${ex.optional ? '<span class="tag">optionnel</span>' : ''}</span></button>`).join('');

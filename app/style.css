@@ -2043,3 +2043,18 @@ body.pad .pad-hint { display: none; }
 body.demo:not(.touch):not(.mobile) #demo-cap { left: 356px; }
 @media (max-height: 820px) { #hud #hud-bl { width: 250px; } #hud #hud-bl .gm-bars { grid-template-columns: 1fr; gap: 3px; } }
 body.mobile #hud #hud-bl { width: 190px !important; } body.mobile #hud #hud-bl .gauges, body.mobile #hud #hud-bl .thr-row { display: none; } body.mobile #hud #hud-bl .gm-bars { grid-template-columns: 1fr; gap: 2px; margin: 3px 0 0; }
+
+/* icônes du chariot : plus larges que hautes (proportions d'un vrai chariot) */
+svg.sec-ico:has(use[href="#ic-chariot"]) { aspect-ratio: 40 / 32; width: auto !important; }
+svg.sec-ico:has(use[href="#ic-conduite"]) { aspect-ratio: 46 / 32; width: auto !important; }
+
+/* Conduite : carte d'accueil (répercussions, fautes graves, encouragement) */
+.ex-welcome { background: var(--panel-solid, #fff); border: 1px solid var(--line); border-left: 6px solid var(--accent, #f5b800); padding: 16px 20px; margin: 0 0 18px; }
+.ex-welcome h3 { margin: 0 0 6px; }
+.ex-welcome p { margin: 6px 0; line-height: 1.5; }
+.ex-welcome .ex-pts { margin: 10px 0; }
+.ex-welcome .ex-pts .rules-list { columns: 2; column-gap: 28px; margin-top: 8px; }
+.ex-welcome .ex-pts .rules-list li { break-inside: avoid; }
+@media (max-width: 800px) { .ex-welcome .ex-pts .rules-list { columns: 1; } }
+.ex-welcome .ex-grave { padding: 8px 12px; background: rgba(217,52,43,.08); border-left: 3px solid #d9342b; }
+.ex-welcome .ex-luck { font-weight: 700; margin-top: 10px; }

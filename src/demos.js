@@ -80,7 +80,7 @@ export const DEMOS = [
     ],
     phases: [
       {
-        kind: 'bad', label: 'Mauvaise pratique',
+        kind: 'bad', label: 'Pratique à risque',
         setup(ctx) {
           base(ctx, { x: -24, z: -12, h: Math.PI / 2 }, { belt: false });
           const p = ctx.world.addPallet({ id: 'D1', x: 0, z: 0, mass: 800 });
@@ -142,7 +142,7 @@ export const DEMOS = [
     ],
     phases: [
       {
-        kind: 'bad', label: 'Mauvaise pratique',
+        kind: 'bad', label: 'Pratique à risque',
         setup(ctx) {
           base(ctx, { x: 4, z: 5, h: -Math.PI / 2 });
           occluders(ctx.world);
@@ -220,7 +220,7 @@ export const DEMOS = [
     ],
     phases: [
       {
-        kind: 'bad', label: 'Mauvaise pratique',
+        kind: 'bad', label: 'Pratique à risque',
         setup(ctx) {
           base(ctx, { x: -24, z: -14.5, h: Math.PI / 2 });
           const p = ctx.world.addPallet({ id: 'D3', x: 0, z: 0, mass: 600, loadH: 1.1 });
@@ -275,7 +275,7 @@ export const DEMOS = [
     ],
     phases: [
       {
-        kind: 'bad', label: 'Mauvaise pratique',
+        kind: 'bad', label: 'Pratique à risque',
         setup(ctx) {
           base(ctx, { x: -14, z: -12, h: Math.PI / 2 });
           const p = ctx.world.addPallet({ id: 'S1', x: 0, z: 0, mass: 2900, load: 'blocks', loadH: 0.9 });
@@ -327,7 +327,7 @@ export const DEMOS = [
     ],
     phases: [
       {
-        kind: 'bad', label: 'Mauvaise pratique',
+        kind: 'bad', label: 'Pratique à risque',
         setup(ctx) {
           base(ctx, { x: 0, z: -8, h: 0 });
           const p = ctx.world.addPedestrian([[-6, -14], [-6, -14]], 0);
@@ -402,7 +402,7 @@ export const DEMOS = [
     ],
     phases: [
       {
-        kind: 'bad', label: 'Mauvaise pratique',
+        kind: 'bad', label: 'Pratique à risque',
         setup(ctx) {
           base(ctx, { x: 21.5, z: -14.5, h: Math.PI }, { dock: { trailer: true, locked: false, leveler: 1, tractor: true } });
           const p = ctx.world.addPallet({ id: 'D7', x: 0, z: 0, mass: 700 });
