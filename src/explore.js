@@ -180,7 +180,9 @@ export class Explorer {
     sc.background = new THREE.Color(XP_BG);
     sc.fog = null;
     // Chariot seul, comme une illustration de manuel : ni décor, ni plateau ; seulement une ombre légère au sol
-    this.hiddenWorld = [app.world.root, app.world.exGroup].filter((g) => g && g.visible);
+    // Déjà ouvert (quiz des pièces lancé depuis la vue 3D, retour de section) : garder la liste d'origine,
+    // sinon le décor déjà caché ne serait jamais réaffiché à la sortie (entrepôt vide en conduite).
+    if (!this.hiddenWorld) this.hiddenWorld = [app.world.root, app.world.exGroup].filter((g) => g && g.visible);
     for (const g of this.hiddenWorld) g.visible = false;
     if (!this.stage) {
       const shadow = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.14 }));

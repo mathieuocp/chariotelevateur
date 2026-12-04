@@ -962,6 +962,8 @@ class App {
     const ex = this.ex;
     this.sfx.init();
     this.world.clearExercise();
+    // filet de sécurité : le décor de l'entrepôt est toujours visible en conduite
+    this.world.root.visible = true; this.world.exGroup.visible = true;
     this.fl.reset(START_POSE);
     this.data = { hint: '' };
     this.fx = { state: {}, sfx: this.sfx };
@@ -1280,6 +1282,7 @@ class App {
     this.sfx.init();
     this.demo = demo;
     this.demoPhaseIdx = 0;
+    this.world.root.visible = true; this.world.exGroup.visible = true;
     this.mode = 'demo';
     document.body.classList.add('demo');
     this.showScreen(null);
