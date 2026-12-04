@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.80.1">
+<link rel="stylesheet" href="app/style.css?v=1.80.2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -100,6 +100,11 @@
     <div class="dd-sep"></div>
     <div class="dd-speed"><div class="dd-v"><b id="dd-v">0.0</b><small>km/h</small></div><div class="dd-thr kb-only" title="Accélérateur au clavier (crans)"><i id="dd-thr"></i></div></div>
     <span id="dd-dir" class="dd-dir">N</span>
+    <div class="dd-sep"></div>
+    <div class="dd-wheel" title="Position du volant : la boule jaune (pommeau) est en haut quand les roues sont droites. Le volant fait 2 ¼ tours du centre à la butée.">
+      <svg viewBox="-20 -20 40 40" aria-hidden="true"><g id="dd-wheel-g"><circle class="w-rim" r="15.5"/><path class="w-spoke" d="M-15 0H-4M4 0H15M0 4V15"/><circle class="w-hub" r="4"/><circle class="w-knob" cy="-15.5" r="3.6"/></g></svg>
+      <div class="dd-g"><small>Volant</small><b id="dd-steer">Centré</b><div class="dd-sbar"><i id="dd-sbar"></i><em></em></div></div>
+    </div>
     <div class="dd-sep"></div>
     <div class="dd-fork" title="Hauteur des fourches (0 à 4,5 m)"><div class="dd-fbar"><i id="dd-fbar"></i><em style="bottom:66.6%"></em></div><div class="dd-g"><small>Fourches</small><b id="dd-fork">0.00 m</b></div></div>
     <div class="dd-g"><small>Inclinaison</small><b id="dd-tilt">0°</b></div>
@@ -501,6 +506,6 @@
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.80.1"></script>
+<script src="app/simulateur.js?v=1.80.2"></script>
 </body>
 </html>
