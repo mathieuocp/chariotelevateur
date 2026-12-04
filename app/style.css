@@ -2559,3 +2559,13 @@ body.theme-cahier .level-btn.on { background: #fff6d6; border-color: #c99600; bo
 .quiz-todo p { margin: 4px 0 8px; font-size: .9em; }
 .qt-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .qt-item { font-size: .9em; padding: 5px 10px; }
+
+/* ===== Équilibre : roues colorées selon le poids, textes agrandis ===== */
+#g-meter { aspect-ratio: 440 / 360; }
+.gm-legend { margin: 4px 0 2px; font-size: 12.5px; line-height: 1.35; color: var(--text-2, #c9d3dd); }
+.gm-legend .gl-dot { display: inline-block; width: 9px; height: 13px; border-radius: 3px; vertical-align: -2px; margin-right: 1px; }
+.gm-legend .gl-dot.g { background: #34d07a; } .gm-legend .gl-dot.y { background: #f5b800; } .gm-legend .gl-dot.r { background: #ff5a4e; }
+.gm-legend .gl-dot.off { background: #6b7480; outline: 2px dashed #fff; outline-offset: -2px; }
+#hud #hud-bl .gm-bar small { font-size: 13px; }
+#hud #hud-bl .gm-bar b { font-size: 19px; }
+body.mobile #hud #hud-bl .gm-legend, body.in-play.mobile #hud #hud-bl .gm-legend { display: none; }

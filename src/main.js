@@ -2174,22 +2174,71 @@ class App {
     const lq = this.gmTrail[this.gmTrail.length - 1];
     if (!lq || now - lq.t > 60) this.gmTrail.push({ x: sm.x, z: sm.z, t: now });
     g.clearRect(0, 0, W, H);
-    const ts = 165, ox = W / 2, oy = 62;
+    // vue de dessus, avant en haut ; +x = gauche du cariste = gauche de l'écran
+    const ts = 120, ox = W / 2, oy = 92;
     const P = (x, z) => [ox - x * ts, oy - z * ts];
     const cl = (v, a, b) => Math.min(b, Math.max(a, v));
+    // --- charge sur chaque roue (appuis du triangle : 2 roues avant + pivot de l'essieu arrière).
+    // Point d'appui effectif (centre de gravité déplacé par l'inertie) : l'essieu arrière oscillant
+    // porte sa part au pivot central, partagée également entre ses 2 roues.
+    const t = PHYS.halfTrack, Lr = PHYS.rearPivot, W8 = mp.m * G;
+    const fF = cl(1 + sm.z / Lr, 0, 1);                       // part de l'essieu avant
+    const fL = cl(fF / 2 + sm.x / (2 * t), 0, 1), fR = cl(fF / 2 - sm.x / (2 * t), 0, 1);
+    const fRear = (1 - fF) / 2;
+    // référence : roue avant à la charge nominale (2 000 kg au centre de charge, fourches basses)
+    const ref = this.gmRef || (this.gmRef = (() => { const r = massProps(0.15, { m: 2000, h: 0.7, z: 1.1 }); return r.m * G * (1 + r.zc / Lr) / 2; })());
+    const rearRef = this.gmRearRef || (this.gmRearRef = (() => { const r = massProps(0.15, null); return r.m * G * (-r.zc / Lr) / 2; })());
+    const wheels = [
+      { x: t, z: 0, f: fL, n: fL * W8 / ref, rear: false },
+      { x: -t, z: 0, f: fR, n: fR * W8 / ref, rear: false },
+      { x: PHYS.rearHalfTrack, z: -Lr, f: fRear, n: fRear * W8 / rearRef, rear: true },
+      { x: -PHYS.rearHalfTrack, z: -Lr, f: fRear, n: fRear * W8 / rearRef, rear: true },
+    ];
+    // couleur du pneu : vert = charge normale, jaune = élevée, rouge = très élevée ;
+    // roue arrière presque délestée : gris, contour clignotant
+    const isLight = (w) => (w.rear ? w.n < 0.25 : w.f < 0.03);
+    const tireCol = (w) => {
+      if (isLight(w)) return '#6b7480';
+      const v = w.rear ? 0 : w.n;
+      return v > 0.95 ? '#ff5a4e' : v > 0.7 ? '#f5b800' : '#34d07a';
+    };
+    const blink = Math.floor(now / 250) % 2 === 0;
     // silhouette du chariot (repère)
     g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 2;
-    g.beginPath(); g.roundRect(...P(0.6, 0.35), 1.2 * ts, 1.75 * ts, 18); g.stroke();
-    g.fillStyle = 'rgba(255,255,255,.18)';
-    for (const [x, z] of [[0.47, 0], [-0.47, 0], [0.45, -1.6], [-0.45, -1.6]]) { const [px, pz] = P(x, z); g.beginPath(); g.roundRect(px - 9, pz - 18, 18, 36, 5); g.fill(); }
+    g.beginPath(); g.roundRect(...P(0.6, 0.35), 1.2 * ts, 1.75 * ts, 14); g.stroke();
     // fourches (vers l'avant)
-    g.fillStyle = 'rgba(255,255,255,.1)';
-    for (const x of [0.28, -0.28]) { const [px, pz] = P(x, 0.35); g.fillRect(px - 5, pz - 48, 10, 48); }
+    g.fillStyle = 'rgba(255,255,255,.12)';
+    for (const x of [0.28, -0.28]) { const [px, pz] = P(x, 0.35); g.fillRect(px - 5, pz - 40, 10, 40); }
     // triangle de stabilité
-    const tri = [P(0.47, 0), P(-0.47, 0), P(0, -1.6)];
-    g.fillStyle = risk > 0.85 ? 'rgba(255,90,78,.16)' : 'rgba(52,208,122,.12)';
+    const tri = [P(t, 0), P(-t, 0), P(0, -Lr)];
+    g.fillStyle = risk > 0.85 ? 'rgba(255,90,78,.16)' : 'rgba(52,208,122,.10)';
     g.strokeStyle = risk > 0.85 ? '#ff5a4e' : 'rgba(52,208,122,.95)'; g.lineWidth = 3;
     g.beginPath(); g.moveTo(...tri[0]); g.lineTo(...tri[1]); g.lineTo(...tri[2]); g.closePath(); g.fill(); g.stroke();
+    // roues : les roues arrière pivotent avec la direction (Ackermann, comme le modèle 3D)
+    const tS = Math.tan(fl.steer || 0);
+    g.font = '700 24px system-ui, sans-serif'; g.textBaseline = 'middle';
+    for (const w of wheels) {
+      const [px, pz] = P(w.x, w.z);
+      const ang = w.rear && Math.abs(tS) > 1e-4 ? Math.atan(SPEC.wheelbase / (w.x - SPEC.wheelbase / tS)) : 0;
+      const c0 = tireCol(w), light = isLight(w);
+      g.save(); g.translate(px, pz); g.rotate(-ang);
+      const hw = w.rear ? 10 : 12, hh = w.rear ? 20 : 24;
+      g.fillStyle = c0; g.globalAlpha = light ? 0.55 : 1;
+      g.beginPath(); g.roundRect(-hw, -hh, 2 * hw, 2 * hh, 5); g.fill(); g.globalAlpha = 1;
+      // crampons (repère de rotation)
+      g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2;
+      for (let k = -hh + 7; k < hh - 3; k += 8) { g.beginPath(); g.moveTo(-hw + 2, k); g.lineTo(hw - 2, k); g.stroke(); }
+      g.strokeStyle = light ? (blink ? '#ffffff' : 'rgba(255,255,255,.2)') : '#0d1116'; g.lineWidth = light ? 3 : 2;
+      if (light) g.setLineDash([5, 4]);
+      g.beginPath(); g.roundRect(-hw, -hh, 2 * hw, 2 * hh, 5); g.stroke(); g.setLineDash([]);
+      g.restore();
+      // part du poids total sur cette roue
+      const side = w.x > 0 ? -1 : 1;
+      g.textAlign = side < 0 ? 'right' : 'left';
+      g.fillStyle = light ? '#c9d3dd' : c0;
+      g.fillText(`${Math.round(w.f * 100)} %`, px + side * (hw + 8), pz);
+    }
+    g.textBaseline = 'alphabetic';
     // centre de gravité au repos (cercle pointillé) et flèche de l'inertie vers le point effectif
     const [sx, sz] = P(mp.xc, mp.zc);
     const [ex, ez] = P(cl(sm.x, -1.1, 1.1), cl(sm.z, -2.0, 0.4));
@@ -2211,16 +2260,19 @@ class App {
     g.globalAlpha = 1;
     // point effectif (halo qui grossit avec le risque)
     g.fillStyle = col; g.globalAlpha = 0.25 + 0.25 * Math.min(1, risk);
-    g.beginPath(); g.arc(ex, ez, 16 + 14 * Math.min(1, risk), 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+    g.beginPath(); g.arc(ex, ez, 14 + 12 * Math.min(1, risk), 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
     g.strokeStyle = '#111'; g.lineWidth = 2.5;
-    g.beginPath(); g.arc(ex, ez, 11, 0, Math.PI * 2); g.fill(); g.stroke();
-    // légendes
-    g.font = '700 20px system-ui, sans-serif'; g.fillStyle = '#9aa7b4'; g.textAlign = 'center';
-    g.fillText('AVANT', ox, 18);
-    g.textAlign = 'left'; g.font = '600 19px system-ui, sans-serif';
-    g.fillText('◌ au repos', 12, H - 38); g.fillStyle = col; g.fillText('● avec l\'inertie', 12, H - 12);
-    g.textAlign = 'right'; g.fillStyle = '#9aa7b4'; g.fillText(fl.carried ? `charge ${fl.carried.mass} kg` : 'à vide', W - 12, H - 12);
-    g.fillText(`CG à ${mp.hc.toFixed(2)} m`, W - 12, H - 38);
+    g.beginPath(); g.arc(ex, ez, 10, 0, Math.PI * 2); g.fill(); g.stroke();
+    // légendes (gros caractères : lisibles de loin)
+    g.font = '700 24px system-ui, sans-serif'; g.fillStyle = '#9aa7b4'; g.textAlign = 'left';
+    g.fillText('▲ AVANT', 10, 28);
+    g.textAlign = 'right'; g.font = '700 26px system-ui, sans-serif'; g.fillStyle = '#e4e1d8';
+    g.fillText(fl.carried ? `${fl.carried.mass} kg` : 'À vide', W - 10, 28);
+    g.font = '600 24px system-ui, sans-serif'; g.fillStyle = '#9aa7b4';
+    g.fillText(`CG à ${mp.hc.toFixed(2).replace('.', ',')} m`, W - 10, 58);
+    g.textAlign = 'left'; g.font = '600 24px system-ui, sans-serif';
+    g.fillStyle = '#c9d3dd'; g.fillText('◌ au repos', 10, H - 14);
+    g.fillStyle = col; g.textAlign = 'right'; g.fillText('● avec l\'inertie', W - 10, H - 14);
     g.textAlign = 'left';
     // barres
     const bar = (id, v) => {
