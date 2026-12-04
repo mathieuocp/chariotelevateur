@@ -2172,3 +2172,47 @@ body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card { width: 360px; }
 .lvl-t.lvl-1::before { background: #2e9e4f; } .lvl-t.lvl-2::before { background: #f5b800; } .lvl-t.lvl-3::before { background: #d9342b; }
 .lvl-t span { font-size: .75em; font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; }
 @media (max-width: 1000px) { .ex-top { grid-template-columns: 1fr; } }
+
+/* Présentation du chariot au départ : l'interface de conduite apparaît une fois la caméra en cabine */
+body.intro #hud > *:not(#hud-intro) { opacity: 0; pointer-events: none; }
+body #hud > * { transition: opacity .6s ease; }
+#hud-intro { display: none; }
+body.intro #hud-intro { display: block; position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); padding: 8px 18px; background: rgba(16,19,22,.72); color: #f2f2f2; font-weight: 600; letter-spacing: .03em; border-left: 4px solid #f5b800; pointer-events: none; }
+
+/* ===================== Catalogue des pièces (ordinateur, téléviseur) =====================
+   Index des pièces à gauche, fiche technique, chariot encadré (angles de vue), sécurité en bas. */
+.xp-cat-only { display: none; }
+body.xp-catalog .xp-cat-only { display: block; position: absolute; box-sizing: border-box; }
+body.xp-catalog #xp-right { right: auto; bottom: auto; zoom: 1; }
+body.xp-catalog #xp-side { opacity: 1; }
+body.xp-catalog #xp-side .xp-nav, body.xp-catalog #xp-help, body.xp-catalog #xp-side .xp-guide { display: none; }
+body.xp-catalog #xp-sheet, body.xp-catalog #xp-foot { background: var(--panel-solid, #fff); color: var(--text); border: 1px solid var(--line); padding: 20px 24px; overflow: auto; font-size: clamp(15px, 0.45vw + 9px, 20px); line-height: 1.5; }
+body.xp-catalog #xp-sheet { border-top: 6px solid var(--safety, #f5b800); }
+#xp-sheet .xs-ref { font-size: .78em; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+#xp-sheet .xs-ref .star { color: var(--safety, #f5b800); }
+#xp-sheet h2 { margin: 4px 0 14px; font-size: 2em; line-height: 1.1; text-transform: uppercase; letter-spacing: .02em; }
+#xp-sheet h4, #xp-foot h4 { margin: 12px 0 4px; font-size: .78em; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+#xp-sheet p, #xp-foot p { margin: 0 0 8px; }
+#xp-sheet .xs-sim { font-family: inherit; padding: 6px 10px; background: var(--surface-2, #eef0f2); border-left: 3px solid var(--line); }
+#xp-sheet #xp-anim { margin-top: 10px; }
+#xp-foot .xs-row { display: flex; gap: 24px; align-items: stretch; height: 100%; }
+#xp-foot .xs-text { flex: 1 1 auto; overflow: auto; }
+#xp-foot .xs-safe { padding: 10px 16px; background: rgba(217, 52, 43, .07); border-left: 5px solid #d9342b; }
+#xp-foot .xs-safe h4 { color: #b3261e; margin-top: 0; }
+#xp-foot .xs-nav { flex: none; display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 190px; text-align: center; color: var(--muted); font-size: .85em; }
+#xp-foot .xs-nav button { padding: 10px 14px; font-size: 1em; }
+/* cadre du chariot : la scène 3D apparaît au travers, avec des repères de coin comme une planche technique */
+body.xp-catalog #xp-view { border: 1px solid rgba(255,255,255,.18); pointer-events: none; }
+#xp-view::before, #xp-view::after { content: ''; position: absolute; width: 22px; height: 22px; border: 3px solid var(--safety, #f5b800); }
+#xp-view::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
+#xp-view::after { bottom: -2px; right: -2px; border-left: 0; border-top: 0; }
+#xp-view .xv-views { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 3px; background: rgba(16,19,22,.78); pointer-events: auto; }
+#xp-view .xv-views button { background: transparent; color: #e8e8e8; border: 0; padding: 6px 12px; font-size: 13px; font-weight: 700; letter-spacing: .03em; cursor: pointer; }
+#xp-view .xv-views button.on { background: var(--safety, #f5b800); color: #16191c; }
+#xp-view .xv-hint { position: absolute; bottom: 8px; right: 12px; font-size: 12px; color: rgba(255,255,255,.55); }
+body.xp-catalog .xp-ref { display: inline-block; min-width: 2.1em; margin-right: 6px; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--muted); }
+.xp-ref { display: none; }
+#xp-foot .xs-row { align-items: center; }
+#xp-foot .xs-text { align-self: stretch; }
+#xp-foot .xs-safe { align-self: center; }
+#xp-view .xv-views button { white-space: nowrap; }

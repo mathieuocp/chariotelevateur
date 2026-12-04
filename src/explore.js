@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PARTS, PART_CATS } from './parts.js';
+import { PARTS, PART_CATS, INTRO } from './parts.js';
 import { partVoice, touchVoice } from './course.js';
 import { SPEC, LEVER_REST, LEVER_TRAVEL } from './forklift.js';
 import { clamp, lerp } from './geom.js';
@@ -93,6 +93,10 @@ export class Explorer {
   // les essentielles), une section par catégorie avec son compte, une coche sur chaque pièce vue.
   buildList() {
     const nKey = PARTS.filter((p) => p.key).length;
+    // numéro de référence de chaque pièce dans le catalogue (ordre des catégories, puis de la liste)
+    this.ref = new Map();
+    let rn = 0;
+    for (const cat of PART_CATS) PARTS.forEach((p, i) => { if (p.cat === cat) this.ref.set(i, String(++rn).padStart(2, '0')); });
     this.filter = this.filter || (this.app.store && this.app.store.get('partsFilter', 'key')) || 'key';
     let html = `<div class="xp-guide">
       <p class="xp-goal"></p>
@@ -103,10 +107,11 @@ export class Explorer {
       const items = PARTS.map((p, i) => [p, i]).filter(([p]) => p.cat === cat);
       html += `<section class="xp-sec${items.some(([p]) => p.key) ? ' has-key' : ''}" data-cat="${esc(cat)}"><div class="xp-cat"><span>${esc(cat)}</span><span class="xp-cat-n"></span></div>`;
       // ★ : pièce essentielle (à connaître absolument ; le quiz des pièces porte sur elles)
-      for (const [p, i] of items) html += `<button class="xp-item${p.key ? ' key' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}"><span class="xp-star">${p.key ? '<span class="star" title="Pièce essentielle">★</span>' : ''}</span><span class="xp-nm">${esc(p.name)}</span><span class="xp-ck" aria-label="vue">✔</span></button>`;
+      for (const [p, i] of items) html += `<button class="xp-item${p.key ? ' key' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}"><span class="xp-star">${p.key ? '<span class="star" title="Pièce essentielle">★</span>' : ''}</span><span class="xp-nm"><span class="xp-ref">${this.ref.get(i)}</span>${esc(p.name)}</span><span class="xp-ck" aria-label="vue">✔</span></button>`;
       html += '</section>';
     }
     $('#xp-list').innerHTML = html;
+    document.querySelectorAll('#xp-view [data-view]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); this.setView(b.dataset.view); }));
     $('#xp-list').addEventListener('click', (e) => {
       const f = e.target.closest('[data-filter]');
       if (f) { this.setFilter(f.dataset.filter); return; }
@@ -206,6 +211,8 @@ export class Explorer {
     this.quiz = null;
     $('#xp-label').style.display = '';
     $('#explore').classList.add('hidden');
+    document.body.classList.remove('xp-catalog');
+    this.layoutKey = null;
     this.hlVisible = false;
     this.setHighlight(null);
     this.isolateMaterials(false);
@@ -384,6 +391,60 @@ export class Explorer {
     fl.key.rotation.y = 0;
   }
 
+  // Catalogue (grand écran) : fiche technique à côté du chariot encadré, plutôt que la fiche dans la liste
+  catalog() {
+    return !document.body.classList.contains('xp-quiz') && !document.body.classList.contains('mobile') && window.innerWidth > 1000;
+  }
+
+  // Angle de vue du catalogue : gros plan sur la pièce (angle conseillé) ou chariot entier
+  setView(mode) {
+    const fl = this.app.fl, o = this.app.orbit, p = PARTS[this.idx];
+    if (mode === 'proche' && !p) mode = 'iso';
+    this.viewMode = mode;
+    const V = { iso: [40, 26, 5.4], cote: [90, 6, 5.6], face: [0, 8, 5.4], arriere: [180, 10, 5.4] };
+    if (mode === 'proche') { o.yaw = fl.h + p.view[0] * deg; o.pitch = p.view[1] * deg; o.dist = p.view[2]; }
+    else { const v = V[mode]; o.yaw = fl.h + v[0] * deg; o.pitch = v[1] * deg; o.dist = v[2]; }
+    document.querySelectorAll('#xp-view [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === mode));
+  }
+
+  // Disposition du catalogue : index des pièces | fiche + chariot encadré, sécurité en bas sur toute la largeur
+  layoutCatalog() {
+    const on = this.app.mode === 'explore' && this.catalog();
+    document.body.classList.toggle('xp-catalog', on);
+    if (!on) return;
+    const W = window.innerWidth, H = window.innerHeight, g = 12;
+    const navR = this.app.navWidth();
+    const key = `${W}x${H}x${navR}`;
+    if (key === this.layoutKey) return;
+    this.layoutKey = key;
+    const x0 = navR + g, listW = clamp(W * 0.19, 290, 380), x1 = x0 + listW + g, rest = W - x1 - g;
+    const viewW = Math.round(rest * 0.6), sheetW = rest - viewW - g, topH = Math.round((H - 3 * g) * 0.74);
+    const put = (sel, l, t, w, h) => { const e = $(sel); if (e) Object.assign(e.style, { left: `${l}px`, top: `${t}px`, width: `${w}px`, height: `${h}px` }); };
+    put('#xp-right', x0, g, listW, H - 2 * g);
+    put('#xp-sheet', x1, g, sheetW, topH);
+    put('#xp-view', x1 + sheetW + g, g, viewW, topH);
+    put('#xp-foot', x1, 2 * g + topH, rest, H - 3 * g - topH);
+  }
+
+  // Fiche technique de la pièce (ou présentation du chariot) et bandeau de sécurité
+  fillSheet() {
+    const sh = $('#xp-sheet'), ft = $('#xp-foot');
+    if (!sh || !ft) return;
+    const p = PARTS[this.idx];
+    const nav = `<div class="xs-nav"><button data-act="xp-prev">◀ Précédente</button><span>${esc($('#xp-count') ? $('#xp-count').textContent : '')}</span><button data-act="xp-next" class="primary">Suivante ▶</button></div>`;
+    if (!p) {
+      sh.innerHTML = `<div class="xs-ref">Catalogue des pièces</div><h2>Le chariot élévateur à contrepoids</h2>${INTRO.slice(0, 2).map((t) => `<p>${md(t)}</p>`).join('')}`;
+      ft.innerHTML = `<div class="xs-row"><div class="xs-text"><h4>Présentation</h4>${INTRO.slice(2).map((t) => `<p>${md(t)}</p>`).join('')}<p>Choisissez une pièce dans l'index. La pièce s'éclaire sur le chariot.</p></div>${nav}</div>`;
+      return;
+    }
+    sh.innerHTML = `<div class="xs-ref">Réf. ${this.ref.get(this.idx)} · ${esc(p.cat)}${p.key ? ' · <span class="star">★</span> Pièce essentielle' : ''}</div>
+      <h2>${esc(p.name)}</h2>
+      <h4>Fonction</h4><p>${md(p.desc)}</p>
+      ${p.sim ? `<h4>Commande au simulateur</h4><p class="xs-sim">${md(p.sim)}</p>` : ''}
+      ${p.anim ? `<button data-act="xp-anim" id="xp-anim">${this.animOn ? '⏸ Arrêter l\'animation' : '▶ Voir l\'animation'}</button>` : ''}`;
+    ft.innerHTML = `<div class="xs-row"><div class="xs-text xs-safe"><h4>⚠ Sécurité</h4><p>${md(p.safety)}</p></div>${nav}</div>`;
+  }
+
   // Vue d'ensemble : aucune pièce choisie, tout le chariot vu de face (un peu de trois quarts)
   overview() {
     this.idx = -1;
@@ -400,6 +461,7 @@ export class Explorer {
     document.querySelectorAll('.xp-detail').forEach((d) => d.remove());
     document.querySelectorAll('.xp-item').forEach((b) => b.classList.remove('active'));
     this.syncProgress();
+    if (this.catalog()) { this.setView('iso'); this.fillSheet(); }
   }
 
   select(i) {
@@ -422,6 +484,19 @@ export class Explorer {
     document.querySelectorAll('.xp-item').forEach((b) => b.classList.toggle('active', +b.dataset.part === this.idx));
     if (!this.quiz && !document.body.classList.contains('xp-quiz')) this.markSeen(p);
     const act = document.querySelector('.xp-item.active');
+    if (this.catalog()) {
+      // catalogue : chariot entier en isométrique, sauf pour les petites pièces (gros plan)
+      this.syncProgress();
+      let size = 1;
+      const b = new THREE.Box3();
+      fl.root.updateMatrixWorld(true);
+      for (const o of fl.partObjs[p.id] || []) b.expandByObject(o);
+      if (!b.isEmpty()) { const s = b.getSize(new THREE.Vector3()); size = Math.max(s.x, s.y, s.z); }
+      this.setView(size < 0.45 ? 'proche' : (this.viewMode && this.viewMode !== 'proche' ? this.viewMode : 'iso'));
+      this.fillSheet();
+      if (act) requestAnimationFrame(() => act.scrollIntoView({ block: 'nearest' }));
+      return;
+    }
     if (act) {
       const d = document.createElement('div');
       d.className = 'xp-detail';
@@ -611,11 +686,13 @@ export class Explorer {
     fl.driver.visible = false;
     this.updateHighlight();
     // boîte englobante de la pièce (cadrage de la caméra, étiquette, transparence des pièces devant)
-    const objs = this.idx < 0 ? [fl.bodyGroup || fl.root] : (fl.partObjs[PARTS[this.idx].id] || []);
+    const whole = this.idx < 0 || (this.catalog() && this.viewMode && this.viewMode !== 'proche');
+    this.layoutCatalog();
+    const objs = whole ? [fl.bodyGroup || fl.root] : (fl.partObjs[PARTS[this.idx].id] || []);
     const b = new THREE.Box3();
     fl.root.updateMatrixWorld(true);
     for (const o of objs) b.expandByObject(o);
-    if (this.idx < 0 && !b.isEmpty()) { b.min.y = Math.max(0, b.min.y); b.max.y = Math.min(2.4, b.max.y); }
+    if (whole && !b.isEmpty()) { b.min.y = Math.max(0, b.min.y); b.max.y = Math.min(2.4, b.max.y); }
     if (b.isEmpty()) return;
     this.lastBox = b.clone();
     const c = b.getCenter(new THREE.Vector3());
@@ -623,11 +700,16 @@ export class Explorer {
     else this.cam.target.lerp(c, Math.min(1, dt * 4));
     // étiquette flottante au-dessus de la pièce
     if (!this.hlVisible || this.idx < 0) { $('#xp-label').style.display = 'none'; return; }
-    const top = new THREE.Vector3(c.x, b.max.y + 0.05, c.z).project(this.app.camera);
+    let lb = b;
+    if (whole) { lb = new THREE.Box3(); for (const o of fl.partObjs[PARTS[this.idx].id] || []) lb.expandByObject(o); if (lb.isEmpty()) lb = b; }
+    const lc = lb.getCenter(new THREE.Vector3());
+    const top = new THREE.Vector3(lc.x, lb.max.y + 0.05, lc.z).project(this.app.camera);
     const lab = $('#xp-label');
-    lab.style.left = `${(top.x * 0.5 + 0.5) * window.innerWidth}px`;
-    lab.style.top = `${(-top.y * 0.5 + 0.5) * window.innerHeight}px`;
-    lab.style.display = top.z < 1 ? 'block' : 'none';
+    // catalogue : l'image n'occupe que le cadre du chariot
+    const fr = document.body.classList.contains('xp-catalog') ? $('#xp-view').getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    lab.style.left = `${fr.left + (top.x * 0.5 + 0.5) * fr.width}px`;
+    lab.style.top = `${fr.top + (-top.y * 0.5 + 0.5) * fr.height}px`;
+    lab.style.display = top.z < 1 && Math.abs(top.x) < 1 && Math.abs(top.y) < 1 ? 'block' : 'none';
   }
 
   updateCamera(dt) {
@@ -652,7 +734,11 @@ export class Explorer {
     if (fog && this.savedBg) { fog.near = c.dist + 2.5; fog.far = c.dist + 14; }
     // décale l'image pour centrer le chariot dans l'espace libre (hors navigation et panneau des pièces)
     const W = window.innerWidth, H = window.innerHeight;
-    if (fr.cx !== W / 2 || fr.cy !== H / 2) cam.setViewOffset(W, H, W / 2 - fr.cx, H / 2 - fr.cy, W, H);
+    if (fr.frame) {
+      const r = $('#xp-view').getBoundingClientRect();
+      cam.aspect = r.width / r.height;
+      cam.clearViewOffset();
+    } else if (fr.cx !== W / 2 || fr.cy !== H / 2) cam.setViewOffset(W, H, W / 2 - fr.cx, H / 2 - fr.cy, W, H);
     else cam.clearViewOffset();
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
@@ -663,6 +749,7 @@ export class Explorer {
   // centre (cx, cy) et recul de la caméra (zoom) pour que le chariot y tienne en entier.
   freeArea() {
     const W = window.innerWidth, H = window.innerHeight;
+    if (document.body.classList.contains('xp-catalog')) return { cx: W / 2, cy: H / 2, zoom: 1, frame: true };
     let left = 0, right = W, top = 0, bottom = H;
     const nav = document.querySelector('#side-nav');
     if (nav && nav.offsetParent !== null) {

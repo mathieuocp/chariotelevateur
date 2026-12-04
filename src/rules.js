@@ -4,75 +4,75 @@ import { distPointOBB } from './geom.js';
 // Règles de sécurité surveillées et barème de pénalités
 export const RULES = {
   no_belt: { label: 'Sans ceinture', pts: 15, once: true,
-    why: 'RSST art. 256.1 : le dispositif de retenue doit être utilisé. En cas de renversement, la ceinture empêche d\'être écrasé par le protège-conducteur.' },
+    why: 'Si le chariot se renverse, la ceinture retient le cariste sous le protège-conducteur. Bouclez la ceinture avant de démarrer (RSST, art. 256.1).' },
   speed: { label: 'Excès de vitesse (> 8 km/h)', pts: 5, cd: 6,
-    why: 'Respecter la vitesse prescrite par l\'établissement. La distance de freinage et le risque de renversement augmentent avec la vitesse.' },
+    why: 'La distance de freinage et le risque de renversement augmentent avec la vitesse. Respectez la limite de vitesse de l\'établissement.' },
   ped_speed: { label: 'Trop vite près d\'un piéton', pts: 8, cd: 6,
-    why: 'Près des piétons : rouler au pas (≈ 4 km/h max), garder ses distances et établir un contact visuel.' },
+    why: 'Un piéton peut changer de direction à tout moment. Près d\'un piéton, roulez au pas, à environ 4 km/h au plus. Gardez une distance sûre. Établissez un contact visuel.' },
   ped_hit: { label: 'Piéton heurté', pts: 100, critical: true,
-    why: 'Faute critique. Le mât et la charge créent des angles morts : ralentir, klaxonner, regarder dans le sens du déplacement.' },
+    why: 'Le mât et la charge créent des angles morts. Ralentissez, klaxonnez et regardez dans le sens du déplacement.' },
   tip: { label: 'Renversement du chariot', pts: 100, critical: true,
-    why: 'Faute critique. Virage trop rapide et/ou charge trop haute. Si le chariot bascule : ne pas sauter, rester attaché, tenir le volant, se pencher du côté opposé.' },
+    why: 'Un virage trop rapide ou une charge trop haute a fait sortir le centre de gravité du triangle de stabilité. Si le chariot bascule, ne sautez pas. Restez attaché, tenez le volant et penchez-vous du côté opposé.' },
   stability: { label: 'Roues soulevées en virage', pts: 8, cd: 6,
-    why: 'Virage trop rapide ou charge trop haute : le centre de gravité s\'est approché du bord du triangle de stabilité. Ralentir AVANT le virage, garder la charge basse.' },
+    why: 'Un virage trop rapide ou une charge trop haute a rapproché le centre de gravité du bord du triangle de stabilité. Ralentissez avant le virage. Gardez la charge basse.' },
   ejected: { label: 'Cariste éjecté', pts: 100, critical: true,
-    why: 'Faute critique. Lors d\'un choc ou d\'un renversement, un cariste sans ceinture continue sur sa lancée et est projeté hors du poste ; il peut être écrasé par le chariot ou le protège-conducteur. Toujours boucler la ceinture avant de démarrer.' },
+    why: 'Pendant un choc ou un renversement, un cariste sans ceinture est projeté hors du poste de conduite. Le chariot ou le protège-conducteur peut alors l\'écraser. Bouclez toujours la ceinture avant de démarrer.' },
   forward_tip: { label: 'Basculement avant', pts: 100, critical: true,
-    why: 'Faute critique. La charge, trop lourde, trop haute ou freinée trop brusquement, a fait basculer le chariot vers l\'avant. Respecter la plaque de capacité, garder la charge basse, freiner progressivement.' },
+    why: 'Une charge trop lourde ou trop haute, ou un freinage trop brusque, a fait basculer le chariot vers l\'avant. Respectez la plaque de capacité. Gardez la charge basse. Freinez progressivement.' },
   load_fall: { label: 'Chute de la charge', pts: 100, critical: true,
-    why: 'Faute critique. Au freinage, l\'inertie a dépassé le frottement palette-fourches (≈ 0,3·g) : la charge a glissé puis est tombée. Transporter la charge basse, inclinée vers l\'arrière, et freiner progressivement.' },
+    why: 'Au freinage, l\'inertie de la charge a dépassé le frottement entre la palette et les fourches. La charge a glissé, puis elle est tombée. Transportez la charge basse, avec le mât incliné vers l\'arrière. Freinez progressivement.' },
   collision_rack: { label: 'Choc contre le palettier', pts: 10, cd: 2,
-    why: 'Un montant ou une lisse endommagé peut provoquer l\'effondrement du palettier. Tout choc doit être signalé.' },
+    why: 'Un montant ou une lisse endommagé peut causer l\'effondrement du palettier. Signalez chaque choc, même léger.' },
   collision_struct: { label: 'Choc contre une structure', pts: 10, cd: 2,
-    why: 'Surveiller le balayage arrière (contrepoids) en virage et garder une distance avec les structures.' },
+    why: 'En virage, l\'arrière du chariot et le contrepoids balaient une grande zone. Gardez une distance suffisante avec les structures.' },
   collision_truck: { label: 'Choc contre le camion', pts: 8, cd: 2,
-    why: 'Approcher lentement, fourches à la bonne hauteur.' },
-  collision_pallet: { label: 'Choc contre une charge / palette', pts: 5, cd: 2,
-    why: 'Aligner le chariot et ajuster la hauteur des fourches AVANT d\'avancer dans la palette.' },
+    why: 'Approchez le camion lentement, avec les fourches à la bonne hauteur.' },
+  collision_pallet: { label: 'Choc contre une palette', pts: 5, cd: 2,
+    why: 'Alignez le chariot avec la palette. Réglez la hauteur des fourches avant de les engager dans la palette.' },
   cone: { label: 'Cône renversé', pts: 3,
-    why: 'Évaluer le gabarit du chariot, y compris le balayage du contrepoids.' },
+    why: 'Tenez compte de la largeur du chariot et de la zone balayée par le contrepoids en virage.' },
   forks_high: { label: 'Charge trop haute', pts: 4, cd: 8,
-    why: 'En déplacement, la charge doit être juste assez haute pour dégager le sol (≈ 10–15 cm).' },
+    why: 'Une charge haute élève le centre de gravité. Pendant un déplacement, levez la charge juste assez pour dégager le sol, environ 10 à 15 cm.' },
   lift_moving: { label: 'Levée ou descente en roulant', pts: 3, cd: 6,
-    why: 'Immobiliser le chariot avant de lever ou de descendre une charge.' },
+    why: 'Une charge qui monte ou descend pendant le déplacement change la stabilité. Immobilisez le chariot avant de lever ou d\'abaisser la charge.' },
   tilt: { label: 'Mât non incliné', pts: 2, cd: 12,
-    why: 'Incliner le mât vers l\'arrière stabilise la charge contre le dosseret.' },
+    why: 'Un mât incliné vers l\'arrière garde la charge appuyée contre le dosseret. Inclinez le mât vers l\'arrière avant de circuler.' },
   horn: { label: 'Intersection sans klaxonner', pts: 5, cd: 5,
-    why: 'Klaxonnez en approchant d\'une intersection ou en sortant d\'une allée, avant d\'y arriver : les palettiers cachent les piétons.' },
+    why: 'Les palettiers cachent les piétons. Klaxonnez avant une intersection et avant la sortie d\'une allée.' },
   intersection_speed: { label: 'Intersection : > 5 km/h', pts: 3, cd: 6,
-    why: 'Ralentir à l\'approche des intersections.' },
+    why: 'À une intersection, un piéton ou un autre chariot peut arriver soudainement. Ralentissez avant l\'intersection.' },
   walkway: { label: 'Circulation dans l\'allée piétonne', pts: 5, cd: 10,
-    why: 'Les allées piétonnes ne se traversent qu\'aux endroits prévus, perpendiculairement et lentement.' },
+    why: 'L\'allée piétonne est réservée aux piétons. Traversez l\'allée piétonne seulement aux endroits prévus, à angle droit et lentement.' },
   load_wobble: { label: 'Charge instable : manœuvre trop brusque', pts: 4, cd: 4,
-    why: 'Une charge haute, pas emballée dans une pellicule plastique ou mal attachée tolère peu d\'accélération. Virer lentement, accélérer et freiner progressivement, fourches basses et mât incliné vers l\'arrière.' },
+    why: 'Une charge haute, mal attachée ou sans pellicule plastique supporte mal les accélérations. Gardez les fourches basses et le mât incliné vers l\'arrière. Tournez lentement. Accélérez et freinez progressivement.' },
   dock_fall: { label: 'Chute du chariot au quai', pts: 100, critical: true,
-    why: 'Faute critique. Le chariot est tombé dans l\'espace entre le quai et la remorque, ou du bord du quai. Avant d\'entrer : remorque immobilisée (retenue ou cales, voyant vert) et niveleur déployé ; ne jamais circuler près du bord sans remorque.' },
+    why: 'Le chariot est tombé entre le quai et la remorque, ou du bord du quai. Avant d\'entrer, vérifiez que la retenue de remorque est engagée ou que les roues sont calées. Vérifiez que le voyant est vert et que le niveleur de quai est déployé. Si aucune remorque n\'est au quai, restez loin du bord.' },
   dock_unsecured: { label: 'Remorque non immobilisée', pts: 20, once: true,
-    why: 'Une remorque non retenue peut avancer sous l\'effet du freinage du chariot ou partir avec le camion. Engager la retenue (ou faire caler les roues) et attendre le voyant vert.' },
+    why: 'Une remorque non retenue peut avancer à chaque freinage du chariot ou partir avec le camion. Engagez la retenue de remorque ou faites caler les roues. Attendez le voyant vert.' },
   trailer_moved: { label: 'Remorque déplacée', pts: 10, cd: 3,
-    why: 'Chaque freinage du chariot dans une remorque non retenue la fait avancer : l\'espace entre le quai et la remorque s\'ouvre.' },
+    why: 'Dans une remorque non retenue, chaque freinage du chariot pousse la remorque vers l\'avant. L\'espace entre le quai et la remorque augmente.' },
   trailer_speed: { label: 'Remorque : > 5 km/h', pts: 3, cd: 6,
-    why: 'Circuler lentement dans une remorque : espace restreint, plancher et éclairage à vérifier.' },
-  slope_load: { label: 'Charge en aval dans la pente', pts: 8, cd: 8,
-    why: 'Avec une charge, la charge doit toujours être EN AMONT : monter en marche avant, descendre en marche arrière.' },
+    why: 'Une remorque est un espace étroit. Le plancher peut être fragile ou mal éclairé. Dans la remorque, circulez lentement.' },
+  slope_load: { label: 'Charge du côté du bas', pts: 8, cd: 8,
+    why: 'Du côté du bas, la charge peut glisser des fourches. Gardez toujours la charge du côté du haut. Montez en marche avant et descendez en marche arrière.' },
   slope_empty: { label: 'À vide : fourches vers le haut', pts: 3, cd: 8,
-    why: 'Sans charge, les fourches sont dirigées vers le bas de la pente : monter en marche arrière, descendre en marche avant.' },
+    why: 'Sans charge, gardez les fourches du côté du bas de la pente. Montez en marche arrière et descendez en marche avant.' },
   slope_turn: { label: 'Virage dans une pente', pts: 5, cd: 5,
-    why: 'Ne jamais tourner dans une pente : risque de renversement latéral. Monter et descendre en ligne droite.' },
+    why: 'Un virage dans une pente peut causer un renversement latéral. Montez et descendez en ligne droite.' },
   slope_speed: { label: 'Pente : > 5 km/h', pts: 3, cd: 6,
-    why: 'Circuler lentement dans une pente et garder le contrôle avec le frein.' },
+    why: 'Dans une pente, le chariot prend de la vitesse et freine moins bien. Circulez lentement. Utilisez le frein pour garder le contrôle.' },
   overload: { label: 'Levage au-delà de la capacité', pts: 10, cd: 8,
-    why: 'Consulter la plaque de capacité : la capacité diminue avec la hauteur de levée.' },
+    why: 'La capacité du chariot diminue avec la hauteur de levée. Consultez la plaque de capacité avant de lever.' },
   spread_load: { label: 'Écartement sous charge', pts: 5, cd: 6,
-    why: 'Le positionneur de fourches ne sert pas à serrer la charge. Réglez l\'écartement à vide, fourches dégagées, en fonction des ouvertures de la palette (fourches le plus écartées possible, centrées sous la charge).' },
+    why: 'Le positionneur de fourches ne sert pas à serrer la charge. Réglez l\'écartement à vide, avec les fourches dégagées. Placez les fourches selon les ouvertures de la palette : le plus écartées possible et centrées sous la charge.' },
   bad_engage: { label: 'Palette mal engagée', pts: 5, cd: 6,
-    why: 'Engager les fourches à fond (jusqu\'au dosseret) avant de lever, pour garder le centre de charge prévu.' },
+    why: 'Des fourches engagées à moitié éloignent le centre de charge. Avant de lever, engagez les fourches à fond, jusqu\'au dosseret.' },
   inspection_missed: { label: 'Défectuosité manquée', pts: 15,
-    why: 'Un chariot défectueux ne doit pas être utilisé : on le signale et on le retire du service.' },
+    why: 'N\'utilisez pas un chariot défectueux. Signalez la défectuosité. Le chariot reste hors service jusqu\'à sa réparation.' },
   inspection_false: { label: 'Fausse défectuosité', pts: 2,
-    why: 'Vérifier attentivement chaque point.' },
+    why: 'Examinez bien chaque point avant de déclarer ce point non conforme.' },
   parking: { label: 'Procédure de stationnement incomplète', pts: 5,
-    why: 'Fourches au sol, mât incliné vers l\'avant, frein de stationnement, moteur arrêté.' },
+    why: 'Un chariot bien stationné ne gêne personne et ne peut pas bouger. Posez les fourches au sol. Inclinez le mât vers l\'avant. Serrez le frein de stationnement. Arrêtez le moteur.' },
 };
 
 export class Safety {
@@ -110,7 +110,7 @@ export class Safety {
     this.lastT[code] = this.time;
     const item = { code, label: r.label, pts: r.pts, t: this.time, detail, why: r.why, critical: !!r.critical };
     this.items.push(item);
-    this.notify(`${r.label}${detail ? ' — ' + detail : ''}  (−${r.pts})`, r.critical ? 'critical' : 'bad', r.why);
+    this.notify(`${r.label}${detail ? ', ' + detail : ''}  (−${r.pts})`, r.critical ? 'critical' : 'bad', r.why);
     if (r.critical && !this.failed) this.failed = item;
   }
 
@@ -122,9 +122,9 @@ export class Safety {
         // contact lent : simple avis. Toucher une palette en l'approchant fait partie de la manœuvre
         // (tolérance jusqu'à ≈ 3 km/h) ; un palettier ou une structure, à peine plus qu'un effleurement
         const tol = k === 'pallet' ? 0.85 : 0.3;
-        if (d.speed < tol && !d.mast) { this.notify(`Contact : ${d.obs.label} — approchez plus doucement`, 'info'); return; }
+        if (d.speed < tol && !d.mast) { this.notify(`Contact : ${d.obs.label}. Approchez plus lentement.`, 'info'); return; }
         const code = k === 'rack' ? 'collision_rack' : k === 'pallet' ? 'collision_pallet' : k === 'truck' ? 'collision_truck' : 'collision_struct';
-        this.penalty(code, `${d.obs.label} (${(d.speed * 3.6).toFixed(1)} km/h)`);
+        this.penalty(code, `${d.obs.label} à ${(d.speed * 3.6).toFixed(1).replace('.', ',')} km/h`);
         break;
       }
       case 'cone': this.penalty('cone'); break;
@@ -134,12 +134,12 @@ export class Safety {
         this.world.knockPedestrian(d.ped, { x: this.fl.x, z: this.fl.z, speed: d.speed });
         this.penalty('ped_hit');
         break;
-      case 'ejected': this.penalty('ejected', d.kind === 'side' ? 'projeté lors du renversement' : 'projeté par le choc'); break;
-      case 'tip': this.penalty('tip', `${fl.belt ? 'ceinture attachée' : 'SANS ceinture : blessures graves probables'} — ${d.aLat.toFixed(1)} m/s² pour une limite de ${d.aLim.toFixed(1)} m/s²`); break;
+      case 'ejected': this.penalty('ejected', d.kind === 'side' ? 'projeté pendant le renversement' : 'projeté par le choc'); break;
+      case 'tip': this.penalty('tip', `${fl.belt ? 'ceinture attachée' : 'sans ceinture : risque de blessures graves'}, ${d.aLat.toFixed(1).replace('.', ',')} m/s² pour une limite de ${d.aLim.toFixed(1).replace('.', ',')} m/s²`); break;
       case 'wheel_lift': this.penalty('stability', 'les roues se sont soulevées'); break;
       case 'forward_tip': this.penalty('forward_tip'); break;
-      case 'load_fall': this.penalty('load_fall', `chute depuis ${Math.max(0, d.height).toFixed(2)} m`); break;
-      case 'load_slide': this.notify('La charge glisse sur les fourches !', 'bad'); break;
+      case 'load_fall': this.penalty('load_fall', `chute de ${Math.max(0, d.height).toFixed(2).replace('.', ',')} m`); break;
+      case 'load_slide': this.notify('La charge glisse sur les fourches. Freinez plus progressivement.', 'bad'); break;
       case 'load_wobble': this.penalty('load_wobble', 'la charge oscille'); break;
       case 'dock_fall': this.penalty('dock_fall', d.dir > 0 ? 'les roues avant ont perdu appui' : 'les roues arrière ont perdu appui'); break;
       case 'overload': this.penalty('overload'); this.notify(d.text, 'info'); break;
@@ -162,21 +162,21 @@ export class Safety {
 
     if (moving && !fl.belt) this.penalty('no_belt');
 
-    if (kmh > 8.5) { this.speedT += dt; if (this.speedT > 1) this.penalty('speed', `${kmh.toFixed(1)} km/h`); }
+    if (kmh > 8.5) { this.speedT += dt; if (this.speedT > 1) this.penalty('speed', `${kmh.toFixed(1).replace('.', ',')} km/h`); }
     else this.speedT = 0;
 
     const body = fl.chassisOBB();
     for (const p of w.pedestrians) {
       const d = distPointOBB(body, p.x, p.z);
-      if (d < 3 && kmh > 4.2) this.penalty('ped_speed', `${d.toFixed(1)} m`);
+      if (d < 3 && kmh > 4.2) this.penalty('ped_speed', `${d.toFixed(1).replace('.', ',')} m`);
       if (d < 4) this.warn = this.warn || 'Piéton à proximité';
     }
 
     if (fl.stability > 0.92) this.penalty('stability');
-    if (fl.stability > 0.6) this.warn = 'RISQUE DE RENVERSEMENT : ralentissez !';
+    if (fl.stability > 0.6) this.warn = 'RISQUE DE RENVERSEMENT : ralentissez';
 
     const h = fl.carried ? fl.carried.baseY : fl.forkY;
-    if (av > 0.8 && h > 0.35) this.penalty('forks_high', `${h.toFixed(2)} m`);
+    if (av > 0.8 && h > 0.35) this.penalty('forks_high', `${h.toFixed(2).replace('.', ',')} m`);
     if (fl.lifting !== 0 && av > 0.6) this.penalty('lift_moving');
     if (fl.carried && av > 0.8 && fl.tilt < 1.5 * Math.PI / 180) this.penalty('tilt');
 
@@ -186,21 +186,21 @@ export class Safety {
       if (inside && !this.inHorn[i] && av > 0.2) {
         if (fl.time - fl.lastHorn > 5) this.penalty('horn');
       }
-      if (inside && kmh > 5.5) this.penalty('intersection_speed', `${kmh.toFixed(1)} km/h`);
+      if (inside && kmh > 5.5) this.penalty('intersection_speed', `${kmh.toFixed(1).replace('.', ',')} km/h`);
       this.inHorn[i] = inside;
     });
 
     // quai et remorque
     if (fl.z < DOCK.wallZ && w.inTrailer(fl.x, fl.z) && moving) {
       if (!w.dock.locked) this.penalty('dock_unsecured');
-      if (kmh > 5.5) this.penalty('trailer_speed', `${kmh.toFixed(1)} km/h`);
+      if (kmh > 5.5) this.penalty('trailer_speed', `${kmh.toFixed(1).replace('.', ',')} km/h`);
     }
     // pente : charge en amont, pas de virage, vitesse réduite
     if (Math.abs(fl.slope || 0) > 0.03 && moving) {
       if (fl.carried && fl.slope < -0.03) this.penalty('slope_load');
       if (!fl.carried && fl.slope > 0.03) this.penalty('slope_empty');
       if (Math.abs(fl.steer) > 0.35) this.penalty('slope_turn');
-      if (kmh > 5) this.penalty('slope_speed', `${kmh.toFixed(1)} km/h`);
+      if (kmh > 5) this.penalty('slope_speed', `${kmh.toFixed(1).replace('.', ',')} km/h`);
     }
     const inWalk = w.inRect(ZONES.walkway, ref.x, ref.z);
     if (inWalk && Math.abs(Math.sin(fl.h)) > 0.8 && moving) {

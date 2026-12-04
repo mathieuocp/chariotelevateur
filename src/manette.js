@@ -5,7 +5,7 @@
 const LABELS = [
   // côté gauche
   { at: [335, 118], side: 'L', y: 70, fn: 'Reculer', btn: 'Gâchette gauche (LT)' },
-  { at: [320, 158], side: 'L', y: 150, fn: 'Regarder derrière', btn: 'Bouton supérieur gauche (LB)' },
+  { at: [320, 158], side: 'L', y: 150, fn: 'Vue arrière', btn: 'Bouton supérieur gauche (LB)' },
   { at: [330, 235], side: 'L', y: 228, fn: 'Diriger', btn: 'Manche gauche' },
   { at: [424, 232], side: 'L', y: 300, fn: 'Moteur (marche · arrêt)', btn: 'Bouton Affichage ⧉' },
   { at: [476, 232], side: 'L', y: 370, fn: 'Pause', btn: 'Bouton Menu ☰' },
@@ -78,7 +78,7 @@ const PAD_GROUPS = [
     [B('D', 'Manche droit'), 'Lever ↕ · incliner ↔ (manche droit)'], [B('✛', 'Pavé directionnel'), 'Écarter → ←'],
   ]],
   ['Autres', [
-    [B('A', 'Bouton A'), 'Klaxon'], [B('LB', 'Bouton supérieur gauche'), 'Regarder derr.'], [B('Y', 'Bouton Y'), 'Caméra'], [B('☰', 'Bouton Menu'), 'Pause'],
+    [B('A', 'Bouton A'), 'Klaxon'], [B('LB', 'Bouton supérieur gauche'), 'Vue arrière'], [B('Y', 'Bouton Y'), 'Caméra'], [B('☰', 'Bouton Menu'), 'Pause'],
   ]],
 ];
 export function padCardHTML(big) {

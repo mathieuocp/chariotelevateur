@@ -1,4 +1,10 @@
 import * as THREE from 'three';
+import { FLOORS, FLOOR_LIST } from './floors.js';
+import { addEnvironment } from './materials.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { World, ZONES, RACK, START_POSE, DOCK, RAMP, PLATFORM } from './world.js';
 import { PROCEDURES } from './procedures.js';
 import { Forklift, capacityAt } from './forklift.js';
@@ -113,12 +119,13 @@ class App {
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 1.3;   // entrepôt bien éclairé (lisible sur un téléviseur)
+    r.toneMappingExposure = 1.1;   // entrepôt bien éclairé, avec assez de contraste pour lire les volumes
     $('#app').appendChild(r.domElement);
     const s = this.scene = new THREE.Scene();
     s.background = new THREE.Color(0xc9d3dd);
     s.fog = new THREE.Fog(0xc9d3dd, 50, 120);
-    s.add(new THREE.HemisphereLight(0xffffff, 0x8a9098, 1.6));
+    addEnvironment(r, s, 0.8);   // reflets : peinture et acier crédibles, surtout vus de la cabine
+    s.add(new THREE.HemisphereLight(0xffffff, 0x7a8088, 1.0));
     const sun = new THREE.DirectionalLight(0xffffff, 1.7);
     sun.position.set(14, 30, 8);
     sun.castShadow = true;
@@ -133,6 +140,7 @@ class App {
       this.camera.aspect = window.innerWidth / window.innerHeight;
       this.camera.updateProjectionMatrix();
       r.setSize(window.innerWidth, window.innerHeight);
+      if (this.composer) this.composer.setSize(window.innerWidth, window.innerHeight);
     });
     // Regard à la souris
     const el = r.domElement;
@@ -180,7 +188,10 @@ class App {
       this.orbit.dist = this.orbit.dist * (e.deltaY > 0 ? 1.1 : 0.9);
       if (this.mode === 'explore') clampExplore(this.orbit); else this.orbit.dist = clamp(this.orbit.dist, 5, 45);
     }, { passive: true });
+    const skipIntro = () => { if (this.intro && this.intro.t > 0.4) this.intro.t = Math.max(this.intro.t, this.intro.dur - 0.6); };
+    window.addEventListener('pointerdown', skipIntro);
     window.addEventListener('keydown', (e) => {
+      if (this.intro && this.mode === 'play' && e.code !== 'Escape') { skipIntro(); return; }
       if (this.mode === 'demo' && e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); this.endPrediction(); this.setDemoPaused(!this.demoPaused); return; }
       if (this.mode === 'demo' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); this.endPrediction(); this.seekGlobal(this.demoPos() + (e.code === 'ArrowLeft' ? -5 : 5)); return; }
       if (this.mode !== 'explore') return;
@@ -189,6 +200,43 @@ class App {
       if (e.code === 'Escape') this.explorer.exit();
       if (e.code === 'Space') { e.preventDefault(); this.explorer.toggleAnim(); }
     });
+  }
+
+  // Présentation au départ d'une activité de conduite : la caméra tourne autour du chariot comme un drone
+  // (vue d'ensemble), passe derrière lui, puis plonge dans la cabine et s'immobilise à la place du cariste.
+  introCamera(cabPos, cabLook) {
+    const cam = this.camera, fl = this.fl, I = this.intro;
+    const s = clamp(I.t / I.dur, 0, 1);
+    const ease = (u) => u * u * (3 - 2 * u);
+    const inB = (x, z) => new THREE.Vector3(clamp(x, -29, 29), 0, clamp(z, -19.3, 13.3));
+    const truck = new THREE.Vector3(fl.x, 1.2, fl.z);
+    const orbitPt = (u) => {
+      // de l'avant-gauche à l'arrière du chariot en balayant 1,3 tour de cercle, en descendant doucement
+      const a = fl.h + Math.PI + (1 - ease(u)) * Math.PI * 1.3;
+      const r = 8 - 2 * ease(u), y = 5.5 - 2.3 * ease(u);
+      const q = inB(fl.x + Math.sin(a) * r, fl.z + Math.cos(a) * r);
+      q.y = y;
+      return q;
+    };
+    const k1 = 0.62;
+    let pos, look, fov;
+    if (s < k1) {
+      pos = orbitPt(s / k1);
+      look = truck;
+      fov = 55;
+    } else {
+      const u = ease((s - k1) / (1 - k1));
+      const from = orbitPt(1);
+      // trajectoire courbe : passe au-dessus du toit protecteur avant de descendre dans le siège
+      pos = from.clone().lerp(cabPos, u);
+      pos.y += Math.sin(u * Math.PI) * 0.6;
+      look = truck.clone().lerp(cabLook, Math.min(1, u * 1.15));
+      fov = 55 + 20 * u;
+    }
+    cam.position.copy(pos);
+    cam.lookAt(look);
+    cam.fov = fov;
+    fl.driver.visible = s < 0.9;
   }
 
   updateCamera(dt, lookBack) {
@@ -278,6 +326,7 @@ class App {
       if (fl.tipping) cam.position.y = Math.max(0.6, p.y);
       cam.lookAt(p.clone().add(d));
       cam.fov = 75;
+      if (this.intro && this.mode === 'play') this.introCamera(p, p.clone().add(d));
     } else if (mode === 'chase') {
       const yaw = fl.h + Math.PI + (back ? Math.PI : 0) + (this.orbit.yaw - 0.6) * 0.5;
       const dist = 7.5, hgt = 3.6;
@@ -317,7 +366,16 @@ class App {
     let lookBack = false;
     this.padnav.poll(dt);
     if (this.mode !== 'play' && this.world.guide) this.world.guide.visible = false;
-    if (this.mode === 'play') {
+    if (this.mode === 'play' && this.intro) {
+      // présentation : le chariot est immobile, la scène vit (piétons) ; toute commande abrège l'animation
+      this.intro.t += dt;
+      const inp = this.input.get();
+      const pads = navigator.getGamepads ? [...navigator.getGamepads()] : [];
+      const press = pads.some((p) => p && p.buttons.some((b) => b.pressed)) || Math.abs(inp.throttle) > 0.2 || Math.abs(inp.steer) > 0.3;
+      if (press && this.intro.t > 0.4) this.intro.t = Math.max(this.intro.t, this.intro.dur - 0.6);
+      this.world.update(dt, this.fl);
+      if (this.intro.t >= this.intro.dur) { this.intro = null; document.body.classList.remove('intro'); }
+    } else if (this.mode === 'play') {
       this.cabMouse.update();
       const inp = this.input.get();
       lookBack = inp.lookBack;
@@ -361,7 +419,65 @@ class App {
       else this.camera.clearViewOffset();
       this.camera.updateProjectionMatrix();
     }
-    this.renderer.render(this.scene, this.camera);
+    if (this.mode === 'explore' && document.body.classList.contains('xp-catalog')) this.renderFramed($('#xp-view'));
+    else if (this.useAO()) { this.composer.render(dt); this.watchFps(dt); } else this.renderer.render(this.scene, this.camera);
+  }
+
+  // Rendu limité à un cadre de la page (catalogue des pièces) : le reste de l'image est effacé
+  renderFramed(el) {
+    const r = this.renderer, b = el.getBoundingClientRect(), H = innerHeight;
+    r.setScissorTest(false);
+    r.setViewport(0, 0, innerWidth, H);
+    const cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha();
+    r.setClearColor(0x2a2f36, 1);
+    r.clear();
+    r.setClearColor(cc, ca);
+    const x = Math.round(b.left), y = Math.round(H - b.bottom), w = Math.round(b.width), h = Math.round(b.height);
+    r.setViewport(x, y, w, h); r.setScissor(x, y, w, h); r.setScissorTest(true);
+    r.render(this.scene, this.camera);
+    r.setScissorTest(false);
+    r.setViewport(0, 0, innerWidth, H);
+    this.camera.aspect = innerWidth / H;
+    this.camera.updateProjectionMatrix();
+  }
+
+  // Occlusion ambiante (GTAO) : assombrit les recoins, les jonctions et l'intérieur de la cabine, ce qui
+  // donne du volume aux pièces métalliques. Qualité élevée, sur ordinateur seulement ; désactivée
+  // automatiquement si l'image devient saccadée.
+  useAO() {
+    if (this.settings.quality !== 'high' || this.aoOff || document.body.classList.contains('mobile') || document.body.classList.contains('touch')) return false;
+    if (this.softGL === undefined) {
+      // rendu logiciel (SwiftShader, llvmpipe : machine sans carte graphique) : l'occlusion est trop lente
+      try {
+        const gl = this.renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+        this.softGL = /swiftshader|llvmpipe|software/i.test(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '');
+      } catch { this.softGL = false; }
+    }
+    if (this.softGL) return false;
+    if (!this.composer) {
+      try {
+        const r = this.renderer, W = innerWidth, H = innerHeight;
+        const c = this.composer = new EffectComposer(r);
+        c.addPass(new RenderPass(this.scene, this.camera));
+        const ao = this.aoPass = new GTAOPass(this.scene, this.camera, W, H);
+        ao.updateGtaoMaterial({ radius: 0.5, distanceExponent: 1, thickness: 1, scale: 1.2, samples: 12 });
+        ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 4, rings: 2, samples: 12 });
+        ao.blendIntensity = 1;
+        c.addPass(ao);
+        c.addPass(new OutputPass());
+        c.setSize(W, H);
+      } catch (e) { this.aoOff = true; return false; }
+    }
+    return true;
+  }
+
+  watchFps(dt) {
+    const w = this.fpsWatch ||= { t: 0, n: 0 };
+    w.t += dt; w.n++;
+    if (w.t >= 4) {
+      if (w.n / w.t < 35 && this.mode === 'play') { this.aoOff = true; console.info('Occlusion ambiante désactivée (image saccadée)'); }
+      w.t = 0; w.n = 0;
+    }
   }
 
   // ------------------------------------------------------------- Actions
@@ -375,12 +491,12 @@ class App {
     switch (a) {
       case 'belt': fl.belt = !fl.belt; this.toast(fl.belt ? 'Ceinture attachée' : 'Ceinture détachée', fl.belt ? 'good' : 'info'); break;
       case 'engine':
-        if (!fl.engineOn && !fl.parkBrake) this.toast('Conseil : serrez le frein de stationnement avant de démarrer.', 'info');
+        if (!fl.engineOn && !fl.parkBrake) this.toast('Avant de démarrer, serrez le frein de stationnement.', 'info');
         fl.engineOn = !fl.engineOn;
         if (!fl.engineOn) fl.v = Math.sign(fl.v) * Math.min(Math.abs(fl.v), 0.5);
         break;
       case 'park':
-        if (!fl.parkBrake && Math.abs(fl.v) > 0.5) { this.toast('Immobilisez le chariot avant de serrer le frein de stationnement.', 'info'); break; }
+        if (!fl.parkBrake && Math.abs(fl.v) > 0.5) { this.toast('Avant de serrer le frein de stationnement, arrêtez le chariot.', 'info'); break; }
         fl.parkBrake = !fl.parkBrake; break;
       case 'camera':
         this.camIdx = (this.camIdx + 1) % CAMS.length;
@@ -391,11 +507,11 @@ class App {
       case 'dock-lock':
       case 'dock-level': {
         const w = this.world, P = DOCK.panel;
-        if (Math.hypot(fl.x - P.x, fl.z - (P.z + 2)) > 6) { this.toast('Commande du quai : approchez-vous du poste de commande du quai 1.', 'info'); break; }
-        if (Math.abs(fl.v) > 0.1) { this.toast('Immobilisez d\'abord le chariot pour utiliser le poste de quai.', 'info'); break; }
-        if (a === 'dock-lock') this.toast(w.dockToggleLock() ? 'Retenue de remorque engagée : voyant VERT, entrée permise.' : 'Retenue de remorque libérée : voyant ROUGE.', 'good');
+        if (Math.hypot(fl.x - P.x, fl.z - (P.z + 2)) > 6) { this.toast('Approchez-vous du poste de commande du quai 1.', 'info'); break; }
+        if (Math.abs(fl.v) > 0.1) { this.toast('Avant d\'utiliser le poste de commande, arrêtez le chariot.', 'info'); break; }
+        if (a === 'dock-lock') this.toast(w.dockToggleLock() ? 'Retenue de remorque engagée : le voyant vert autorise l\'entrée.' : 'Retenue de remorque libérée : le voyant passe au rouge.', 'good');
         else if (!w.dock.trailer) this.toast('Aucune remorque à quai.', 'info');
-        else this.toast(w.dockToggleLeveler() ? 'Niveleur : la lèvre se déploie sur la remorque.' : 'Niveleur : la lèvre se replie.', 'good');
+        else this.toast(w.dockToggleLeveler() ? 'Niveleur de quai : la lèvre se déploie sur la remorque.' : 'Niveleur de quai : la lèvre se replie.', 'good');
         break;
       }
     }
@@ -409,13 +525,13 @@ class App {
     const p = this.pupAbs || {};
     const a = inp.abs;
     if (a.belt !== p.belt) { fl.belt = a.belt; if (p.belt !== undefined) this.toast(a.belt ? 'Ceinture attachée' : 'Ceinture détachée', a.belt ? 'good' : 'info'); }
-    if (a.engine !== p.engine) { if (a.engine && !fl.engineOn && !fl.parkBrake && p.engine !== undefined) this.toast('Conseil : serrez le frein de stationnement avant de démarrer.', 'info'); fl.engineOn = a.engine; }
+    if (a.engine !== p.engine) { if (a.engine && !fl.engineOn && !fl.parkBrake && p.engine !== undefined) this.toast('Avant de démarrer, serrez le frein de stationnement.', 'info'); fl.engineOn = a.engine; }
     if (a.park !== p.park) {
-      if (a.park && Math.abs(fl.v) > 0.5) this.toast('Frein de stationnement serré en roulant !', 'bad');
+      if (a.park && Math.abs(fl.v) > 0.5) this.toast('Ne serrez pas le frein de stationnement en mouvement. Arrêtez d\'abord le chariot.', 'bad');
       fl.parkBrake = a.park;
     }
     if (inp.gear === 'N' && inp.accelPedal > 0.3 && fl.engineOn && !this.gearHintT) {
-      this.toast('Inverseur au neutre : choisissez marche avant ou arrière.', 'info');
+      this.toast('Inverseur au neutre : choisissez la marche avant ou la marche arrière.', 'info');
       this.gearHintT = setTimeout(() => { this.gearHintT = null; }, 4000);
     }
     this.gear = inp.gear;
@@ -432,6 +548,8 @@ class App {
     if (this.mode !== 'play') return;
     if (type === 'collision' || type === 'cone' || type === 'pedestrian_hit') this.sfx.thud(Math.min(1, (d.speed || 0.4) / 2 + 0.3));
     if (type === 'tip' || type === 'ejected') this.sfx.thud(1);
+    if (type === 'floor') this.toast(`Sol : ${d.floor.label}. ${d.floor.note}`, 'info');
+    if (type === 'skid') this.toast('Les roues glissent. Relâchez un peu le frein. Sur ce sol, freinez plus tôt et plus progressivement.', 'warn');
   }
 
   toast(text, level = 'info', why) {
@@ -443,6 +561,7 @@ class App {
     el.innerHTML = esc(text) + (why ? `<small>${esc(why)}</small>` : '');
     box.prepend(el);
     while (box.children.length > 5) box.lastChild.remove();
+    this.placeToasts();
     setTimeout(() => el.remove(), level === 'info' ? 3500 : 7000);
   }
 
@@ -473,25 +592,25 @@ class App {
     let html = '';
     if (I.page === 0) {
       html = `<div class="insp-why">
-        <p class="insp-lead">Avant chaque quart de travail, le cariste <b>inspecte le chariot avant de l'utiliser</b>. C'est la première étape de toute utilisation, prévue par la norme CSA B335-15.</p>
+        <p class="insp-lead">Avant chaque quart de travail, le cariste <b>inspecte le chariot</b>. La norme CSA B335-15 prévoit cette inspection avant toute utilisation.</p>
         <ul>
-          <li><b>Un chariot en bon état est la base d'une conduite sécuritaire</b> : l'inspection vérifie notamment les freins, les fourches, le système hydraulique et les chaînes.</li>
-          <li><b>Un point non conforme ?</b> Le chariot est <b>retiré du service</b>, étiqueté « HORS SERVICE » et la défectuosité est signalée au superviseur. On ne l'utilise pas tant qu'il n'est pas réparé.</li>
-          <li><b>Comment faire ?</b> D'abord le <b>tour visuel</b> du chariot, moteur arrêté, puis les <b>essais au poste de conduite</b>.</li>
+          <li><b>Un chariot en bon état est la base d'une conduite sécuritaire.</b> L'inspection vérifie entre autres les freins, les fourches, le système hydraulique et les chaînes.</li>
+          <li><b>Si un point est non conforme</b>, <b>retirez le chariot du service</b>. Mettez l'étiquette « HORS SERVICE » sur le chariot et signalez la défectuosité au superviseur. Le chariot reste hors service jusqu'à sa réparation.</li>
+          <li><b>Ordre de l'inspection :</b> faites d'abord le <b>tour visuel</b> du chariot, moteur arrêté. Ensuite, faites les <b>essais au poste de conduite</b>.</li>
         </ul>
-        <div class="insp-how"><b>Comment fonctionnent les cartes</b>
+        <div class="insp-how"><b>Utilisation des cartes</b>
           <ol>
-            <li>Chaque carte montre <b>un dessin</b> de ce que vous voyez (ou entendez) en vérifiant ce point.</li>
-            <li>Observez bien : si quelque chose ne va pas, c'est <b>dessiné</b>. Choisissez <b class="good">✔ Conforme</b> ou <b class="bad">✖ Non conforme</b> sous la carte.</li>
-            <li>Vous ne comprenez pas le dessin ? <b>Cliquez sur la carte</b> pour la retourner et lire la description. Cliquez de nouveau pour revenir au dessin.</li>
+            <li>Chaque carte montre <b>un dessin</b> de ce que vous voyez ou entendez pendant la vérification du point.</li>
+            <li>Regardez attentivement : <b>le dessin montre chaque défectuosité</b>. Sous la carte, choisissez <b class="good">✔ Conforme</b> ou <b class="bad">✖ Non conforme</b>.</li>
+            <li>Si le dessin n'est pas clair, <b>cliquez sur la carte</b>. Le verso donne la description. Pour revenir au dessin, cliquez de nouveau.</li>
           </ol>
         </div>
-        <p class="note">Dans ce simulateur, une défectuosité est parfois cachée parmi les points : une défectuosité manquée ou un point conforme signalé à tort coûte des points.</p>
+        <p class="note">Dans ce simulateur, une défectuosité est parfois cachée parmi les points. Une défectuosité manquée retire des points. Un point conforme signalé à tort retire aussi des points.</p>
       </div>`;
     } else if (I.page < last) {
       const cat = I.cats[I.page - 1];
-      html = `<p class="insp-lead">${I.page === 1 ? 'Faites le tour du chariot, moteur arrêté.' : 'Assis au poste de conduite, ceinture bouclée, essayez chaque commande.'} Observez chaque dessin, puis choisissez <b>Conforme</b> ou <b>Non conforme</b>.</p>
-        <p class="flip-hint"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Cliquez sur une carte pour la retourner</b> : la description de chaque point à vérifier est écrite au verso.</span></p><div class="ic-grid${this.inspFlipped ? '' : ' hint'}">`;
+      html = `<p class="insp-lead">${I.page === 1 ? 'Faites le tour du chariot, moteur arrêté.' : 'Assis au poste de conduite, ceinture attachée, essayez chaque commande.'} Regardez chaque dessin. Ensuite, choisissez <b>Conforme</b> ou <b>Non conforme</b>.</p>
+        <p class="flip-hint"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Cliquez sur une carte pour la retourner.</b> Le verso donne la description du point à vérifier.</span></p><div class="ic-grid${this.inspFlipped ? '' : ' hint'}">`;
       // cartes : dessin au recto (défectuosité dessinée, non nommée), description au verso
       for (const it of CHECKLIST.filter((c) => c.cat === cat)) {
         const a = I.answers[it.id], bad = it.id === I.defect;
@@ -569,11 +688,11 @@ class App {
     const def = CHECKLIST.find((c) => c.id === I.defect);
     let msg;
     if (def && I.answers[def.id] === 'bad') {
-      msg = `<div class="insp-verdict good"><b>✔ Bonne détection :</b> « ${esc(def.bad)} »<br>Le chariot est <b>retiré du service</b>, étiqueté « HORS SERVICE » et la défectuosité est signalée au superviseur. Un autre chariot, conforme, vous est attribué pour l'exercice.</div>`;
+      msg = `<div class="insp-verdict good"><b>✔ Bonne détection :</b> « ${esc(def.bad)} »<br>Le cariste <b>retire le chariot du service</b>, met l'étiquette « HORS SERVICE » et signale la défectuosité au superviseur. Pour l'exercice, vous utilisez un autre chariot, conforme.</div>`;
     } else if (def) {
-      msg = `<div class="insp-verdict bad"><b>✖ Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Ce chariot n'aurait pas dû être utilisé. Pénalité de ${RULES.inspection_missed.pts} points. Pour l'exercice, un chariot conforme vous est attribué.</div>`;
+      msg = `<div class="insp-verdict bad"><b>✖ Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Il fallait retirer ce chariot du service. Pénalité : ${RULES.inspection_missed.pts} points. Pour l'exercice, vous utilisez un chariot conforme.</div>`;
     } else {
-      msg = '<div class="insp-verdict good"><b>✔ Aucune défectuosité ce jour.</b> Le chariot peut être utilisé.</div>';
+      msg = '<div class="insp-verdict good"><b>✔ Aucune défectuosité aujourd\'hui.</b> Vous pouvez utiliser le chariot.</div>';
     }
     const fp = I.penalties.filter((p) => p.code === 'inspection_false').length;
     if (fp) msg += `<p class="note">${fp} élément(s) conforme(s) signalé(s) à tort (−${fp * RULES.inspection_false.pts}).</p>`;
@@ -584,7 +703,7 @@ class App {
       for (const c of CHECKLIST.filter((x) => x.cat === cat)) {
         const isBad = c.id === I.defect, said = I.answers[c.id];
         const right = (isBad && said === 'bad') || (!isBad && said === 'ok');
-        recap += `<li class="${right ? 'ok' : 'ko'}"><span>${right ? '✔' : '✖'}</span>${esc(c.label)}<em>${said === 'bad' ? 'non conforme' : 'conforme'}${isBad ? ' — défectuosité' : ''}</em></li>`;
+        recap += `<li class="${right ? 'ok' : 'ko'}"><span>${right ? '✔' : '✖'}</span>${esc(c.label)}<em>${said === 'bad' ? 'non conforme' : 'conforme'}${isBad ? ' · défectuosité' : ''}</em></li>`;
       }
       recap += '</ul>';
     }
@@ -603,12 +722,13 @@ class App {
     const sit = $('#brief-sit');
     sit.classList.toggle('hidden', !ex.free);
     if (ex.free) {
-      const S = this.situation = Object.assign({ dock: 'locked', loads: 'std', peds: 'yes' }, this.situation || {});
+      const S = this.situation = Object.assign({ dock: 'locked', loads: 'std', peds: 'yes', floor: 'beton' }, this.situation || {});
       const sel = (id, label, opts) => `<label>${label}<select data-sit="${id}">${opts.map(([v, t]) => `<option value="${v}" ${S[id] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
       sit.innerHTML = `<h3>Situation</h3><div class="sit-grid">
-        ${sel('dock', 'Quai 1', [['locked', 'Remorque à quai, retenue engagée'], ['unlocked', 'Remorque à quai, NON retenue'], ['none', 'Aucune remorque (bord de quai)']])}
+        ${sel('dock', 'Quai 1', [['locked', 'Remorque à quai, retenue engagée'], ['unlocked', 'Remorque à quai, NON retenue'], ['none', 'Aucune remorque, bord de quai']])}
         ${sel('loads', 'Charges', [['std', 'Palettes standards'], ['long', '+ charge longue (4,2 m)'], ['unstable', '+ charge instable'], ['all', '+ longue et instable']])}
-        ${sel('peds', 'Piétons', [['yes', 'Oui'], ['no', 'Non']])}</div>`;
+        ${sel('peds', 'Piétons', [['yes', 'Oui'], ['no', 'Non']])}
+        ${sel('floor', 'Plancher', FLOOR_LIST.map((k) => [k, FLOORS[k].label]))}</div>`;
       sit.querySelectorAll('[data-sit]').forEach((s) => s.addEventListener('change', () => { S[s.dataset.sit] = s.value; }));
     }
   }
@@ -641,6 +761,10 @@ class App {
     document.body.classList.remove('demo');
     this.showScreen(null);
     $('#hud').classList.remove('hidden');
+    // présentation du chariot (≈ 5 s) : tour de drone puis entrée dans la cabine ; une touche ou un clic l'abrège
+    const skipIntro = (this.vr && this.vr.active) || navigator.webdriver || this.settings.reduceMotion;
+    this.intro = skipIntro ? null : { t: 0, dur: 5.2 };
+    document.body.classList.toggle('intro', !!this.intro);
     this.runStepStart();
     this.renderControls();
   }
@@ -658,7 +782,7 @@ class App {
     const K = (...k) => k.map((x) => `<kbd>${x}</kbd>`).join(' ');
     let html;
     if (pad === 'pupitre') {
-      html = '<div class="ctrl-start">Pour démarrer : boucler la ceinture → clé sur MARCHE → klaxon → desserrer le frein à main → inverseur sur AVANT → accélérateur</div>' + [
+      html = '<div class="ctrl-start">Pour démarrer : boucler la ceinture → clé sur MARCHE → klaxon → desserrer le frein P → inverseur sur AVANT → accélérateur</div>' + [
         ['Avancer · Reculer', 'Inverseur + accélérateur'],
         ['Diriger', 'Volant'],
         ['Freiner', 'Pédale de frein'],
@@ -666,13 +790,13 @@ class App {
         ['Lever · Descendre', 'Levier rouge'],
         ['Incliner', 'Levier bleu'],
         ['Klaxon', 'Bouton du volant'],
-        ['Regarder derrière', 'Bouton « Arrière »'],
+        ['Vue arrière', 'Bouton « Arrière »'],
         ['Caméra · Précis · Pause', 'Boutons du tableau'],
       ].map(([l, k]) => `<div class="crow"><span>${l}</span><span class="pad">${k}</span></div>`).join('');
     } else if (pad) {
       // manette : fonctions regroupées par tâche, chaque bouton dessiné comme sur la manette
       // (le nom français au survol ; le marquage imprimé sur la manette dans la pastille)
-      html = padIconsSVG() + '<div class="pad-cap">Chaque bouton montre sa fonction · survolez pour son nom</div>';
+      html = padIconsSVG() + '<div class="pad-cap">Chaque bouton montre sa fonction · survolez-le pour lire son nom</div>';
     } else {
       html = `<div class="ctrl-start">Pour démarrer : ${K('B')} ceinture → ${K('E')} moteur → ${K('H')} klaxon → ${K('P')} frein → ${K('W')}</div>` + [
         ['Accélérer (crans)', K('W', '↑'), 'KeyW ArrowUp'],
@@ -682,12 +806,12 @@ class App {
         ['Lever · Incliner', K('R', 'F') + ' ' + K('T', 'G'), 'KeyR KeyF PageUp PageDown KeyT KeyG'],
         ['Écarter · Rapprocher fourches', K('Y', 'U'), 'KeyY KeyU'],
         ['Ceinture · Moteur · Frein P', K('B', 'E', 'P'), 'KeyB KeyE KeyP'],
-        ['Klaxon · Regarder derr.', K('H', 'V'), 'KeyH KeyV'],
+        ['Klaxon · Vue arrière', K('H', 'V'), 'KeyH KeyV'],
         ['Précis · Caméra', K('Maj', 'C'), 'ShiftLeft ShiftRight KeyC'],
         ['Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN'],
         ['Pause', K('Échap'), 'Escape'],
       ].map(([l, k, codes]) => `<div class="crow" data-codes="${codes}"><span>${l}</span><span>${k}</span></div>`).join('');
-      html += '<div class="ctrl-mouse">🖱️ Souris : cliquez sur la clé, le klaxon, le frein P ; glissez les leviers.</div>';
+      html += '<div class="ctrl-mouse">🖱️ Souris : cliquez sur la clé, le klaxon ou le frein P. Glissez les leviers.</div>';
     }
     $('#ctrl-body').innerHTML = html;
     $('#ctrl-mode').textContent = pad === 'pupitre' ? 'Pupitre' : pad ? 'Manette' : 'Clavier';
@@ -813,7 +937,7 @@ class App {
       this.stepIdx++;
       this.sfx.ding();
       if (this.stepIdx >= this.steps.length) {
-        if (this.ex.free) { this.data.hint = 'Conduite libre : Échap → Terminer pour le bilan.'; return; }
+        if (this.ex.free) { this.data.hint = 'Conduite libre : Échap, puis « Voir le bilan ».'; return; }
         this.completed = true;
         setTimeout(() => this.mode === 'play' && this.finish(), 900);
         return;
@@ -856,8 +980,8 @@ class App {
     this.fl.engineOn = false;
     this.safety.active = false;
     this.showScreen('#report');
-    const rows = this.safety.items.map((i) => `<tr><td>${fmtTime(i.t)}</td><td><b>${esc(i.label)}</b>${i.detail ? ' — ' + esc(i.detail) : ''}<div class="rep-why">${esc(i.why)}</div></td><td>−${i.pts}</td></tr>`).join('');
-    const reason = failed ? `Faute critique : ${esc(this.safety.failed.label)}` : !allDone && !ex.free ? 'Exercice non complété' : score < this.settings.pass ? `Score inférieur au seuil (${this.settings.pass})` : '';
+    const rows = this.safety.items.map((i) => `<tr><td>${fmtTime(i.t)}</td><td><b>${esc(i.label)}</b>${i.detail ? ' : ' + esc(i.detail) : ''}<div class="rep-why">${esc(i.why)}</div></td><td>−${i.pts}</td></tr>`).join('');
+    const reason = failed ? `Faute grave : ${esc(this.safety.failed.label)}` : !allDone && !ex.free ? 'Parcours inachevé' : score < this.settings.pass ? `Score inférieur au seuil (${this.settings.pass})` : '';
     $('#report-body').innerHTML = `
       <div class="rep-head">
         <div>
@@ -871,10 +995,10 @@ class App {
           ${reason ? `<div class="note">${reason}</div>` : ''}
         </div>
       </div>
-      <h3>Infractions et erreurs (${this.safety.items.length})</h3>
-      ${rows ? `<table class="rep-table"><tr><th>Temps</th><th>Description</th><th>Points</th></tr>${rows}</table>` : '<p class="good">Aucune infraction. Excellent travail !</p>'}
+      <h3>Fautes relevées (${this.safety.items.length})</h3>
+      ${rows ? `<table class="rep-table"><tr><th>Temps</th><th>Description</th><th>Points</th></tr>${rows}</table>` : '<p class="good">Aucune faute relevée. La conduite respecte les règles de sécurité.</p>'}
       ${this.remediationHtml()}
-      ${failed && this.safety.failed.code === 'tip' ? '<p class="note"><b>Rappel :</b> en cas de renversement, ne sautez pas. Restez attaché, tenez fermement le volant et penchez-vous du côté opposé à la chute.</p>' : ''}
+      ${failed && this.safety.failed.code === 'tip' ? '<p class="note"><b>Rappel :</b> si le chariot se renverse, ne sautez pas. Restez attaché. Tenez fermement le volant. Penchez-vous du côté opposé à la chute.</p>' : ''}
 `;
   }
 
@@ -1264,8 +1388,8 @@ class App {
     const d = this.demo;
     const di = DEMOS.indexOf(d), next = DEMOS[di + 1];
     // numéro de la démonstration et la suivante : l'élève sait où il en est
-    $('#demo-end-body').innerHTML = `<p class="de-num">Démonstration ${di + 1} sur ${DEMOS.length}</p><h2>${d.icon} ${esc(d.title)}</h2>${next ? `<p class="de-next">Prochaine : ${di + 2}. ${esc(next.title)}</p>` : '<p class="de-next">C\'était la dernière démonstration.</p>'}<h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
-      <p class="note">Discutez de ce scénario en groupe : quels gestes assurent la sécurité dans cette situation ? Quelles mesures l'employeur peut-il prendre (aménagement, signalisation, politique) ?</p>`;
+    $('#demo-end-body').innerHTML = `<p class="de-num">Démonstration ${di + 1} sur ${DEMOS.length}</p><h2>${d.icon} ${esc(d.title)}</h2>${next ? `<p class="de-next">Prochaine : ${di + 2}. ${esc(next.title)}</p>` : '<p class="de-next">Cette démonstration est la dernière.</p>'}<h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+      <p class="note">Discutez de ce scénario en groupe. Quels gestes assurent la sécurité dans cette situation ? Quelles mesures d'aménagement, de signalisation ou de politique l'employeur peut-il prendre ?</p>`;
     this.showScreen('#demo-end');
     // dernière démonstration : pas de « suivante », le retour à la liste devient le bouton principal
     const last = !DEMOS[DEMOS.indexOf(d) + 1];
@@ -1328,7 +1452,7 @@ class App {
       const passed = score >= this.settings.pass && P.trapErr === 0;
       body.innerHTML = `<div class="proc-head"><h2>${pr.icon} ${esc(pr.title)}</h2><span class="proc-score">${score}/100</span></div>
         <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? 'RÉUSSI' : 'À REPRENDRE'}</div>
-        <p>${P.order} étape(s) choisie(s) hors séquence · ${P.trapErr} geste(s) dangereux choisi(s)${P.trapErr ? ' (un geste dangereux entraîne la reprise)' : ''}.</p>
+        <p>${P.order} étape(s) choisie(s) hors séquence · ${P.trapErr} geste(s) dangereux choisi(s).${P.trapErr ? ' Un geste dangereux oblige à reprendre la procédure.' : ''}</p>
         <div class="proc-sub">Procédure complète</div><ol class="proc-seq">${seq}</ol>
         <div class="modal-actions"><button id="pr-again">Recommencer</button><button id="pr-close" class="primary">Menu</button></div>`;
       $('#pr-again').onclick = () => this.startProcedure(pr);
@@ -1338,7 +1462,7 @@ class App {
     const left = P.opts.filter((o) => !(o.kind === 'step' && P.done.includes(o.i)));
     body.innerHTML = `<div class="proc-head"><h2>${pr.icon} ${esc(pr.title)}</h2><span class="proc-score">${score}/100</span></div>
       <div class="proc-fb ${P.fb.cls}">${P.fb.html}</div>
-      ${seq ? `<div class="proc-sub">Étapes réalisées (${P.done.length} / ${pr.steps.length})</div><ol class="proc-seq">${seq}</ol>` : ''}
+      ${seq ? `<div class="proc-sub">Étapes réalisées (${P.done.length} sur ${pr.steps.length})</div><ol class="proc-seq">${seq}</ol>` : ''}
       <div class="proc-sub">Choisissez la prochaine étape</div>
       <div class="proc-opts">${left.map((o) => `<button data-k="${o.kind}" data-i="${o.i}" class="${o.kind === 'trap' && P.traps.has(o.i) ? 'trap-hit' : ''}" ${o.kind === 'trap' && P.traps.has(o.i) ? 'disabled' : ''}>${esc(o.t)}</button>`).join('')}</div>
       <div class="modal-actions"><button id="pr-quit">Quitter</button></div>`;
@@ -1360,7 +1484,7 @@ class App {
         P.fb = { cls: 'good', html: `<b class="good">Bonne étape.</b> ${esc(s.why)}` };
       } else {
         P.order++;
-        P.fb = { cls: 'bad', html: '<b class="bad">Pas encore (−5).</b> Une autre étape doit être faite avant celle-ci. Relisez la situation : qu\'est-ce qui vient d\'abord ?' };
+        P.fb = { cls: 'bad', html: '<b class="bad">Étape prématurée (−5).</b> Une autre étape vient avant celle-ci. Relisez la situation et trouvez la première étape.' };
       }
     }
     this.renderProcedure();
@@ -1414,7 +1538,7 @@ class App {
       // rétroaction liée à l'objectif de l'étape (seuil : 80 %)
       body.innerHTML = `<h2>Résultat de la classe</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
-        <p>${ok ? 'Objectif atteint : passez à l\'étape suivante dans le menu de gauche.' : 'Revoyez les points manqués ensemble, puis refaites le quiz.'}</p>
+        <p>${ok ? 'Objectif atteint. Passez à l\'étape suivante dans le menu de gauche.' : 'Revoyez ensemble les points manqués. Ensuite, refaites le quiz.'}</p>
         <div class="modal-actions"><button id="qz-again">Recommencer</button>${from ? `<button id="qz-back">Revoir l'étape</button>` : ''}<button id="qz-close" class="primary">Terminer</button></div>`;
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, from);
       const back = (tab) => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(tab); };
@@ -1423,7 +1547,7 @@ class App {
       return;
     }
     const q = Q.qs[Q.i];
-    body.innerHTML = `<div class="note">Question ${Q.i + 1} / ${Q.qs.length}</div><div class="quiz-q">${esc(q.q)}</div>
+    body.innerHTML = `<div class="note">Question ${Q.i + 1} sur ${Q.qs.length}</div><div class="quiz-q">${esc(q.q)}</div>
       <div class="quiz-a">${q.order.map((k) => `<button data-k="${k}">${esc(q.a[k])}</button>`).join('')}</div>
       <div id="qz-e"></div>
       <div class="modal-actions"><button id="qz-quit">Quitter</button><button id="qz-next" class="primary hidden">Suivante ▶</button></div>`;
@@ -1437,7 +1561,7 @@ class App {
       body.querySelectorAll('.quiz-a button').forEach((x) => { if (+x.dataset.k === q.c) x.classList.add('right'); });
       if (!ok) b.classList.add('wrong');
       body.querySelector('.quiz-a').classList.add('answered');
-      $('#qz-e').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse.</b> ' : '<b class="bad">Mauvaise réponse.</b> '}${esc(q.e)}</div>`;
+      $('#qz-e').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse.</b> ' : '<b class="bad">Réponse inexacte.</b> '}${esc(q.e)}</div>`;
       $('#qz-next').classList.remove('hidden');
     }));
     $('#qz-next').onclick = () => { Q.i++; this.renderQuiz(); };
@@ -1508,7 +1632,7 @@ class App {
       const s = this.steps[this.stepIdx];
       $('#ex-title').textContent = this.ex.title;
       $('#step-count').textContent = this.ex.free ? '' : `Étape ${Math.min(this.stepIdx + 1, this.steps.length)} / ${this.steps.length}`;
-      $('#step-text').textContent = s ? s.text : (this.ex.free ? 'Conduite libre' : 'Défi terminé !');
+      $('#step-text').textContent = s ? s.text : (this.ex.free ? 'Conduite libre' : 'Défi terminé');
       $('#step-hint').textContent = this.data.hint || '';
       $('#step-bar').style.width = `${(this.stepIdx / this.steps.length) * 100}%`;
     }
@@ -1655,7 +1779,7 @@ class App {
     const v = this.settings.engineVol ?? 0.6, pct = Math.round(v * 100);
     this.sfx.engineVol = v;
     const b = $('#eng-btn');
-    if (b) { b.classList.toggle('off', v === 0); b.setAttribute('aria-pressed', String(v > 0)); b.title = v > 0 ? `Son du moteur : ${pct} % (cliquer pour couper)` : 'Son du moteur coupé (cliquer pour le rétablir)'; }
+    if (b) { b.classList.toggle('off', v === 0); b.setAttribute('aria-pressed', String(v > 0)); b.title = v > 0 ? `Son du moteur : ${pct} %. Cliquez pour couper le son.` : 'Son du moteur coupé. Cliquez pour rétablir le son.'; }
     for (const id of ['#eng-vol', '#opt-eng-vol']) { const r = $(id); if (r && document.activeElement !== r) r.value = String(pct); }
     const t = $('#opt-eng-vol-txt'); if (t) t.textContent = v > 0 ? `${pct} %` : 'coupé';
   }
@@ -1712,8 +1836,8 @@ class App {
     if (!el) return;
     const n = this.narrator.recordedCount;
     el.textContent = n
-      ? `Voix préenregistrée (voix neuronale du Québec, vitesse 1,1) : ${n} phrases enregistrées, refaites automatiquement quand le contenu change. Texte pas encore enregistré : voix de l'ordinateur.`
-      : 'Voix préenregistrée pas encore générée : la voix de l\'ordinateur est utilisée en attendant.';
+      ? `Voix préenregistrée : voix neuronale du Québec, vitesse 1,1. ${n} phrases sont enregistrées. Quand le contenu change, un nouvel enregistrement est fait automatiquement. Pour un texte pas encore enregistré, la voix de l'ordinateur lit le texte.`
+      : 'Voix préenregistrée pas encore générée. En attendant, la voix de l\'ordinateur lit le texte.';
   }
 
   // Orientation du plan : 'heading' (tourne avec le chariot) ou 'north' (fixe, nord en haut)
@@ -1936,7 +2060,7 @@ class App {
     if (!this.unlocked(t)) {
       const i = STEPS.findIndex((s) => s.tab === t);
       const prev = STEPS.slice(0, i).find((s) => !this.stepReq(s.tab).done);
-      this.flash(`${stepOf(t).practice ? 'Pratique verrouillée' : 'Étape verrouillée'}. Terminez d'abord l'étape ${prev.n} (${prev.title}) : ${this.stepReq(prev.tab).text}.`);
+      this.flash(`${stepOf(t).practice ? 'Pratique verrouillée' : 'Étape verrouillée'}. Terminez d'abord l'étape ${prev.n}, ${prev.title} : ${this.stepReq(prev.tab).text}.`);
       return;
     }
     // « Le chariot » ouvre directement le chariot en 3D (liste des pièces à gauche) : pas de page intermédiaire
@@ -1980,7 +2104,7 @@ class App {
       const head = document.querySelector(`#tab-${st.tab} .sec-head`);
       if (!head) continue;
       // Sécurité : vrai bouton « Tout décocher », à droite de l'en-tête (pour recommencer avec un nouveau groupe)
-      const extra = st.tab === 'theory' ? `<div class="sec-tools"><button class="sec-reset" id="sec-reset" title="Remettre toutes les vignettes à « non consultée » (nouveau groupe)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
+      const extra = st.tab === 'theory' ? `<div class="sec-tools"><button class="sec-reset" id="sec-reset" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
       head.classList.toggle('teal', !!st.n && st.n % 2 === 0);
       // la conduite est à part : c'est la pratique, après les étapes de théorie
       const num = st.practice ? '' : `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span>`;
@@ -2143,7 +2267,7 @@ class App {
         ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>'
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3"/><circle cx="5" cy="10" r="2.3"/><circle cx="19" cy="10" r="2.3"/><path d="M7 20c0-3.3 2.2-5.6 5-5.6s5 2.3 5 5.6M1.5 19c0-2.6 1.5-4.4 3.5-4.4 1 0 1.8.3 2.5.9M22.5 19c0-2.6-1.5-4.4-3.5-4.4-1 0-1.8.3-2.5.9"/></svg>';
       m.innerHTML = `${ico}<span>${this.settings.student ? 'Individuel' : 'En classe'}</span>`;
-      m.title = this.settings.student ? 'Mode individuel : l\'élève avance étape par étape (cliquer pour passer en classe)' : 'Mode en classe : toutes les étapes ouvertes (cliquer pour passer en mode individuel)';
+      m.title = this.settings.student ? 'Mode individuel : l\'élève ouvre les étapes dans l\'ordre. Cliquez pour passer en mode en classe.' : 'Mode en classe : toutes les étapes sont ouvertes. Cliquez pour passer en mode individuel.';
       m.classList.toggle('student', !!this.settings.student);
     }
   }
@@ -2199,7 +2323,7 @@ class App {
 
   syncNarrRate() {
     const r = this.settings.narrRate || 1, txt = `${String(r).replace('.', ',')}×`;
-    $$('.nci-rate').forEach((b) => { b.textContent = txt; b.title = `Vitesse de la narration : ${txt} (cliquer pour changer)`; });
+    $$('.nci-rate').forEach((b) => { b.textContent = txt; b.title = `Vitesse de la narration : ${txt}. Cliquez pour changer la vitesse.`; });
     const sel = $('#opt-narr-rate');
     if (sel) sel.value = String(r);
   }
@@ -2332,7 +2456,7 @@ class App {
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!this.settings.student; });
     this.syncVoiceInfo();
     const nb = $('#narr-btn');
-    if (nb) { nb.classList.toggle('off', !this.settings.narration); nb.setAttribute('aria-pressed', String(!!this.settings.narration)); nb.title = this.settings.narration ? 'Narration activée : cliquer pour couper la voix' : 'Narration coupée : cliquer pour l\'activer'; }
+    if (nb) { nb.classList.toggle('off', !this.settings.narration); nb.setAttribute('aria-pressed', String(!!this.settings.narration)); nb.title = this.settings.narration ? 'Narration activée : cliquez pour couper la voix' : 'Narration coupée : cliquez pour activer la voix'; }
     this.syncEngineUI();
     this.syncMapMode();
     $('#opt-inspection').checked = this.settings.inspection;
@@ -2400,6 +2524,7 @@ class App {
     const low = this.settings.quality === 'low';
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, low ? 1 : 2));
     this.renderer.shadowMap.enabled = !low;
+    if (this.composer) this.composer.setPixelRatio(this.renderer.getPixelRatio());
     this.scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; });
   }
 
@@ -2475,7 +2600,7 @@ class App {
         <div class="sec-text"><h3>${esc(s.t)}</h3>${s.d ? `<p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p>` : ''}<ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>${nav}</div>`;
     } else if (sl.kind === 'rules') {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3>
-        <p class="note">Ce que le simulateur vérifie pendant les parcours de la section Conduite (notés sur 100). Chaque règle correspond à un geste sécuritaire attendu en entreprise ; la colonne de droite indique les points retirés. Une faute « Échec » (renversement, piéton heurté…) fait échouer le parcours, comme lors d'une évaluation réelle.</p>
+        <p class="note">Le simulateur vérifie ces règles pendant les parcours de la section Conduite. Chaque parcours est noté sur 100. Chaque règle correspond à un geste sécuritaire attendu en entreprise. La colonne de droite montre les points retirés. Une faute « Échec », par exemple un renversement ou un piéton heurté, fait échouer le parcours.</p>
         <table class="rules-table rules-2col">${Object.values(RULES).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>${r.critical ? '<b class="bad">Échec</b>' : '−' + r.pts}</td></tr>`).join('')}</table>${nav}</div>`;
     } else {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3><div id="calc-slot"></div>${nav}</div>`;
@@ -2524,7 +2649,7 @@ class App {
     el.className = 'quiz-invite';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', 'Quiz de révision');
-    el.innerHTML = `<div class="qi-card"><p class="qi-t">✔ Bravo, vous avez tout vu&nbsp;!</p><p class="qi-q">${esc(QUIZ_INVITE)}</p>
+    el.innerHTML = `<div class="qi-card"><p class="qi-t">✔ Vous avez tout consulté.</p><p class="qi-q">${esc(QUIZ_INVITE)}</p>
       <div class="qi-acts"><button class="primary" data-act="${act}" data-from="${from}">Commencer le quiz</button><button class="qi-later">Plus tard</button></div></div>`;
     el.addEventListener('click', (e) => { if (e.target.closest('[data-act]') || e.target.closest('.qi-later')) this.closeQuizInvite(); });
     host.appendChild(el);
@@ -2540,7 +2665,7 @@ class App {
     const all = Object.values(RULES);
     const crit = all.filter((r) => r.critical), pts = all.filter((r) => !r.critical).sort((a, b) => b.pts - a.pts);
     $('#rules-body').innerHTML = `<h2>Évaluation</h2>
-      <p class="lead">Chaque parcours est noté sur 100. Le simulateur surveille les règles de sécurité : une faute retire des points ; une <b class="bad">faute grave</b> fait échouer le parcours, comme lors d'une vraie évaluation. Seuil de réussite : ${this.settings.pass} / 100.</p>
+      <p class="lead">Chaque parcours est noté sur 100. Le simulateur surveille les règles de sécurité. Une faute retire des points. Une <b class="bad">faute grave</b> fait échouer le parcours, comme lors d'une vraie évaluation. Seuil de réussite : ${this.settings.pass} sur 100.</p>
       <div class="rules-cols">
         <div><h3 class="bad">✖ Fautes graves : échec</h3><ul class="rules-list">${crit.map((r) => `<li><b>${esc(r.label)}</b></li>`).join('')}</ul></div>
         <div><h3>− Fautes qui retirent des points</h3><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></div>
@@ -2548,11 +2673,11 @@ class App {
       <div class="modal-actions"><button class="primary" data-act="close-rules">Compris : je commence</button></div>`;
     // Accueil de la section Conduite : ce qui attend l'apprenant, les répercussions de ses gestes, un mot d'encouragement
     const w = $('#ex-welcome');
-    if (w) w.innerHTML = `<h3>Bienvenue dans l'entrepôt</h3>
-      <p>La conduite libre et les défis reproduisent des situations de travail courantes. Chaque geste que vous posez dans l'entrepôt a des <b>répercussions</b> : le simulateur observe votre conduite, et un bilan vous attend à la fin. Chaque défi est noté sur 100 ; la réussite est à ${this.settings.pass}.</p>
+    if (w) w.innerHTML = `<h3>Conduite dans l'entrepôt</h3>
+      <p>La conduite libre et les défis reproduisent des situations de travail courantes. Dans l'entrepôt, chaque geste a des <b>répercussions</b>. Le simulateur observe votre conduite et présente un bilan à la fin. Chaque défi est noté sur 100. Le seuil de réussite est de ${this.settings.pass}.</p>
       <details class="fold ex-pts"><summary>Les fautes qui retirent des points (${pts.length})</summary><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></details>
       <p class="ex-grave"><b>⚠ Fautes graves :</b> ${crit.map((r) => esc(r.label).replace(/^./, (c) => c.toLowerCase())).join(' · ')}. Une faute grave met fin au défi, comme lors d'une vraie évaluation.</p>
-      <p class="ex-luck">Bonne route, et conduisez prudemment !</p>`;
+      <p class="ex-luck">Conduisez prudemment.</p>`;
   }
 
   // Calculateur de stabilité (Outils de l'animateur) : mêmes équations que le simulateur
@@ -2560,8 +2685,8 @@ class App {
     const box = this.calcBox = document.createElement('div');
     box.className = 'calc';
     box.innerHTML = `
-      <p class="note"><b>À quoi ça sert :</b> outil facultatif de démonstration en classe. Il répond à des questions comme « jusqu'à quelle vitesse puis-je prendre ce virage avec la charge à 3 m ? » ou « cette charge fait-elle lever l'arrière du chariot si je freine ? ». Il n'est pas nécessaire de comprendre les calculs : seuls les verdicts comptent.</p>
-      <p class="note"><b>Comment l'utiliser :</b> changez UNE valeur à la fois (par exemple la hauteur des fourches) et regardez les deux résultats encadrés : la <b>vitesse maximale dans le virage</b> et le <b>basculement vers l'avant</b> (Stable, Limite ou BASCULEMENT). Les autres champs peuvent rester à leur valeur par défaut.</p>
+      <p class="note"><b>Utilité :</b> cet outil facultatif sert aux démonstrations en classe. Il répond à des questions comme « jusqu'à quelle vitesse puis-je prendre ce virage avec la charge à 3 m ? ». Il répond aussi à « cette charge fait-elle lever l'arrière du chariot si je freine ? ». Seuls les verdicts comptent. Il n'est pas nécessaire de comprendre les calculs.</p>
+      <p class="note"><b>Utilisation :</b> changez une seule valeur à la fois, par exemple la hauteur des fourches. Ensuite, regardez les 2 résultats encadrés : la <b>vitesse maximale dans le virage</b> et le <b>basculement vers l'avant</b>. Chaque résultat affiche Stable, Limite ou BASCULEMENT. Les autres champs peuvent garder leur valeur par défaut.</p>
       <div class="calc-in">
         <label>Masse de la charge (kg)<input type="number" id="c-m" value="800" min="0" max="3500" step="50"></label>
         <label>Hauteur des fourches (m)<input type="number" id="c-h" value="0.15" min="0" max="4.5" step="0.05"></label>
@@ -2596,7 +2721,7 @@ class App {
       const rows = mp.parts.map((p) => `<tr><td>${p.name}</td><td>${Math.round(p.m)} kg</td><td>${p.h.toFixed(2)} m</td><td>${p.z >= 0 ? p.z.toFixed(2) + ' m devant' : (-p.z).toFixed(2) + ' m derrière'}</td><td>${Math.round(p.m * Math.abs(p.z))} kg·m ${p.z > 0 ? '↘ bascule' : '↙ retient'}</td></tr>`).join('');
       $('#c-out').innerHTML = `<div class="calc-key">
         <div><span>Vitesse de renversement dans ce virage</span><b>${vmax.toFixed(1)} km/h</b><em>une roue avant se soulève dès ${vlift.toFixed(1)} km/h · à ${kmh} km/h : ${liftRatio >= 1 && ratio < 1 ? '<b class="warn">Roue soulevée</b>' : verdict(ratio)}</em></div>
-        <div><span>Basculement vers l'avant</span><b>${pct(fwd)}</b><em>en freinant à ${a} m/s² (100 % = l'arrière se soulève) : ${verdict(fwd)}</em></div>
+        <div><span>Basculement vers l'avant</span><b>${pct(fwd)}</b><em>freinage de ${a} m/s². À 100 %, l'arrière se soulève : ${verdict(fwd)}</em></div>
       </div>
       <details class="calc-detail"><summary>Détail du calcul (pour l'enseignant)</summary>
       <table class="rules-table calc-parts">
@@ -2605,15 +2730,15 @@ class App {
       </table>
       <table class="rules-table">
         <tr><td>Distance du centre de gravité aux côtés du triangle de stabilité (gauche · droite)</td><td>${(mp.dPlus * 100).toFixed(0)} cm · ${(mp.dMinus * 100).toFixed(0)} cm</td></tr>
-        <tr><td><b>Latéral</b> — une roue avant se soulève (le châssis penche jusqu'à la butée de l'essieu arrière) : a = g × d ÷ h</td><td>${mp.aLatLimit.toFixed(2)} m/s² (dès ${vlift.toFixed(1)} km/h)</td></tr>
-        <tr><td>Distance du centre de gravité aux côtés roue avant – roue arrière (essieu en butée)</td><td>${(mp.qPlus * 100).toFixed(0)} cm · ${(mp.qMinus * 100).toFixed(0)} cm</td></tr>
-        <tr><td><b>Renversement</b> — essieu en butée : a = g × d ÷ h</td><td>${aTip.toFixed(2)} m/s²</td></tr>
+        <tr><td><b>Latéral</b> : une roue avant se soulève et le châssis penche jusqu'à la butée de l'essieu arrière. a = g × d ÷ h</td><td>${mp.aLatLimit.toFixed(2)} m/s² (dès ${vlift.toFixed(1)} km/h)</td></tr>
+        <tr><td>Distance du centre de gravité aux côtés entre roue avant et roue arrière, essieu en butée</td><td>${(mp.qPlus * 100).toFixed(0)} cm · ${(mp.qMinus * 100).toFixed(0)} cm</td></tr>
+        <tr><td><b>Renversement</b>, essieu en butée : a = g × d ÷ h</td><td>${aTip.toFixed(2)} m/s²</td></tr>
         <tr><td>Accélération centrifuge dans ce virage a = v² ÷ R</td><td>${aLat.toFixed(2)} m/s² (${pct(ratio)} du renversement) ${verdict(ratio)}</td></tr>
         <tr><td>Vitesse maximale dans ce virage avant renversement</td><td><b>${vmax.toFixed(1)} km/h</b></td></tr>
-        <tr><td><b>Vers l'avant</b> — moments qui font basculer ÷ moments qui retiennent, à l'arrêt</td><td>${pct(fwd0)} ${verdict(fwd0)}</td></tr>
+        <tr><td><b>Vers l'avant</b>, à l'arrêt : moments qui font basculer ÷ moments qui retiennent</td><td>${pct(fwd0)} ${verdict(fwd0)}</td></tr>
         <tr><td>Même rapport pendant un freinage de ${a} m/s²</td><td>${pct(fwd)} ${verdict(fwd)}</td></tr>
       </table></details>
-      <p class="note">Essayez : levez la charge à 3 m (la vitesse maximale en virage chute) ; inclinez le mât vers l'avant avec la charge haute (le centre de gravité avance) ; avancez la charge sur les fourches (centre de charge 900 mm) ; décalez-la sur le côté ; rapprochez le contrepoids (1,5 m) ; ou mettez 2 900 kg. Valeurs pédagogiques : la vraie stabilité dépend du modèle de chariot, des pneus et du sol.</p>`;
+      <p class="note">Essais suggérés :</p><ul class="note"><li>Levez la charge à 3 m : la vitesse maximale en virage diminue.</li><li>Avec la charge haute, inclinez le mât vers l'avant : le centre de gravité avance.</li><li>Avancez la charge sur les fourches, à un centre de charge de 900 mm.</li><li>Décalez la charge sur le côté.</li><li>Rapprochez le contrepoids à 1,5 m.</li><li>Mettez une charge de 2 900 kg.</li></ul><p class="note">Ces valeurs servent à l'apprentissage. La stabilité réelle dépend du modèle de chariot, des pneus et du sol.</p>`;
     };
     box.querySelectorAll('input').forEach((i) => i.addEventListener('input', calc));
     calc();
@@ -2624,13 +2749,13 @@ class App {
     const card = (ex, i) => `<button class="card vcard" data-ex="${i}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"></span>
       <h3>${esc(ex.title)}</h3>
-      <span class="meta"><span class="tag">${esc(ex.duration)}</span>${ex.optional ? '<span class="tag">optionnel</span>' : ''}</span></button>`;
+      <span class="meta"><span class="tag">${esc(ex.duration)}</span>${ex.optional ? '<span class="tag">facultatif</span>' : ''}</span></button>`;
     const fi = EXERCISES.findIndex((e) => e.free);
     if (fi >= 0) {
       $('#ex-free').innerHTML = `<button class="card vcard free-card" data-ex="${fi}">
         <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${fi}.jpg" alt="" loading="lazy"></span>
         <span class="free-txt"><span class="free-kick">Recommandé pour commencer</span><h3>${esc(EXERCISES[fi].title)}</h3>
-        <span class="free-d">Circulez librement dans l'entrepôt : palettes, palettier, quai et piétons. Toutes les règles sont observées ; le bilan s'affiche quand vous terminez (Échap → Terminer).</span>
+        <span class="free-d">Circulez librement dans l'entrepôt avec les palettes, le palettier, le quai et les piétons. Le simulateur vérifie toutes les règles. Pour voir le bilan, appuyez sur Échap.</span>
         <span class="free-go">Prendre les commandes ▶</span></span></button>`;
     }
     $('#ex-list').innerHTML = ['Débutant', 'Intermédiaire', 'Avancé'].map((lv) => {
@@ -2654,6 +2779,6 @@ window.addEventListener('DOMContentLoaded', () => {
     startTypo(); // typographie française (espaces insécables) sur tout le texte affiché
   } catch (e) {
     console.error(e);
-    document.getElementById('loading').textContent = 'Erreur : impossible de démarrer le simulateur (WebGL requis). ' + e.message;
+    document.getElementById('loading').textContent = 'Erreur : impossible de démarrer le simulateur. Le simulateur exige WebGL. ' + e.message;
   }
 });

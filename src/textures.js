@@ -137,3 +137,72 @@ export function capacityPlateTexture() {
     g.fillText('Mât : triplex  ·  Propane', 24, 298);
   });
 }
+
+// Époxy lustré : teinte uniforme gris-vert, quelques reflets et traces de poussière (période 4 m)
+export function epoxyTexture(repeat = [15, 8.5]) {
+  return canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#7f9188';
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 40; i++) {
+      const x = Math.random() * w, y = Math.random() * h, r = 20 + Math.random() * 70;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, `rgba(255,255,255,${0.05 + Math.random() * 0.06})`);
+      gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+    for (let i = 0; i < 2500; i++) {
+      g.fillStyle = `rgba(210,200,180,${Math.random() * 0.12})`;
+      g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5);
+    }
+  }, repeat);
+}
+
+// Carrelage : carreaux de 60 cm, joints de coulis plus sombres (4 × 4 carreaux = 2,4 m par motif)
+export function tileTexture(repeat = [25, 14.2]) {
+  return canvasTex(512, 512, (g, w, h) => {
+    const n = 4, s = w / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const v = 172 + Math.random() * 16;
+      g.fillStyle = `rgb(${v},${v - 6},${v - 16})`;
+      g.fillRect(i * s, j * s, s, s);
+      for (let k = 0; k < 300; k++) {
+        const c = v - 30 + Math.random() * 40;
+        g.fillStyle = `rgba(${c},${c - 6},${c - 14},0.25)`;
+        g.fillRect(i * s + Math.random() * s, j * s + Math.random() * s, 2, 2);
+      }
+    }
+    g.strokeStyle = '#5d5750';
+    g.lineWidth = 6;
+    for (let i = 0; i <= n; i++) {
+      g.beginPath(); g.moveTo(i * s, 0); g.lineTo(i * s, h); g.stroke();
+      g.beginPath(); g.moveTo(0, i * s); g.lineTo(w, i * s); g.stroke();
+    }
+  }, repeat);
+}
+
+// Béton usé : taches, réparations plus sombres, fissures (période 5 m)
+export function wornConcreteTexture(repeat = [12, 6.8]) {
+  return canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#86888b';
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 9000; i++) {
+      const v = 100 + Math.random() * 60;
+      g.fillStyle = `rgba(${v},${v},${v},${Math.random() * 0.3})`;
+      g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+    }
+    for (let i = 0; i < 7; i++) {
+      const v = 55 + Math.random() * 35;
+      g.fillStyle = `rgba(${v + 6},${v + 3},${v},0.35)`;
+      const x = Math.random() * w, y = Math.random() * h;
+      g.fillRect(x, y, 40 + Math.random() * 120, 30 + Math.random() * 90);
+    }
+    g.strokeStyle = 'rgba(35,35,38,0.6)';
+    for (let i = 0; i < 9; i++) {
+      g.lineWidth = 1 + Math.random() * 2;
+      let x = Math.random() * w, y = Math.random() * h;
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 8; k++) { x += (Math.random() - 0.5) * 60; y += (Math.random() - 0.5) * 60; g.lineTo(x, y); }
+      g.stroke();
+    }
+  }, repeat);
+}

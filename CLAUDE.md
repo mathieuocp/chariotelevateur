@@ -40,6 +40,10 @@ numéro sert aussi à forcer les navigateurs à recharger le CSS et le JavaScrip
 
 ## Ton et rédaction (français du Québec)
 
+Pour tout texte destiné à l'apprenant, appliquer la commande `/ste100-writer` (`.claude/skills/ste100-writer/`,
+ASD-STE100 transposé au français : `references/francais-quebec.md`).
+
+
 - Professionnel, bref, objectif ; s'adresse directement à l'apprenant (« Inclinez le mât… », « vous »).
 - Expliquer le **pourquoi** puis l'**action**. Mettre en gras (`**…**`) les mots clés des fiches.
 - Pas de ton publicitaire, pas de « étape par étape ». La formation prépare à la conduite d'un vrai chariot.
