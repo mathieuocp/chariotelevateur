@@ -2172,3 +2172,9 @@ body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card { width: 360px; }
 .lvl-t.lvl-1::before { background: #2e9e4f; } .lvl-t.lvl-2::before { background: #f5b800; } .lvl-t.lvl-3::before { background: #d9342b; }
 .lvl-t span { font-size: .75em; font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; }
 @media (max-width: 1000px) { .ex-top { grid-template-columns: 1fr; } }
+
+/* Présentation du chariot au départ : l'interface de conduite apparaît une fois la caméra en cabine */
+body.intro #hud > *:not(#hud-intro) { opacity: 0; pointer-events: none; }
+body #hud > * { transition: opacity .6s ease; }
+#hud-intro { display: none; }
+body.intro #hud-intro { display: block; position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); padding: 8px 18px; background: rgba(16,19,22,.72); color: #f2f2f2; font-weight: 600; letter-spacing: .03em; border-left: 4px solid #f5b800; pointer-events: none; }

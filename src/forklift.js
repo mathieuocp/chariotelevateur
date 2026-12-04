@@ -97,6 +97,7 @@ const LOAD_Y = SPEC.forkThick - PALLET.POCKET_TOP + 0.002;
 const LOAD_MIN_REL = PALLET.D / 2 + 0.0225 + 0.003;
 
 import { capacityAt } from './capacity.js';
+import { industrialize, treadPlateMaterial } from './materials.js';
 export { capacityAt };
 
 const m = (c, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, metalness: 0.2, ...extra });
@@ -146,7 +147,7 @@ export class Forklift {
     this.frozen = false; this.noTip = false; this.ignoreCapacity = false;
     this.showSpots = false; this.controlsOverride = false; this.lastInput = null;
     this.horn = false; this.lastHorn = -99;
-    this.y = 0; this.slope = 0; this.fall = null;
+    this.y = 0; this.slope = 0; this.bank = 0; this.vib = 0; this.skid = false; this.floor = null; this.fall = null;
     this.time = 0;
     this.lastCollisionT = -9;
     this.lifting = 0;
@@ -317,7 +318,9 @@ export class Forklift {
     this.seatBelt.add(this.beltOn, this.beltOff);
     body.add(T('ceinture', this.seatBelt));
     // Plancher du poste et pédales
-    body.add(bx(0.7, 0.03, 0.45, m(0x1c1c1c, { roughness: 1 }), 0, 1.12, -0.42));
+    // plancher en tôle larmée (losanges antidérapants)
+    const tread = treadPlateMaterial();
+    body.add(bx(0.7, 0.03, 0.45, tread, 0, 1.12, -0.42));
     this.pedals = {};
     for (const [id, x, w] of [['pedale-approche', 0.17, 0.09], ['pedale-frein', 0.04, 0.11], ['pedale-acc', -0.13, 0.08]]) { // +x = gauche du cariste
       const piv = new THREE.Group();
@@ -469,7 +472,7 @@ export class Forklift {
       body.add(T('protege', g));
     }
     // Marchepied et poignée (côté gauche)
-    body.add(T('marchepied', bx(0.12, 0.03, 0.32, m(0x555555, { metalness: 0.6 }), 0.6, 0.55, -0.55)));
+    body.add(T('marchepied', bx(0.12, 0.03, 0.32, treadPlateMaterial(), 0.6, 0.55, -0.55)));
     const grab = bx(0.03, 0.4, 0.03, m(0x222222), 0.57, 1.72, -0.06);
     body.add(T('marchepied', grab));
     for (const y of [1.56, 1.88]) body.add(T('marchepied', bx(0.07, 0.03, 0.03, m(0x222222), 0.54, y, -0.06)));
@@ -769,6 +772,8 @@ export class Forklift {
     this.forkCamAnchor.position.set(0, 0.25, 0.05);
     carriage.add(this.forkCamAnchor);
 
+    // rendu industriel : peinture émaillée, acier brossé, caoutchouc granuleux
+    industrialize(root);
     this.scene.add(root);
   }
 
@@ -918,7 +923,7 @@ export class Forklift {
     this.root.rotation.order = 'YXZ';
     this.root.rotation.y = this.h;
     this.root.rotation.x = -(this.slope || 0);
-    this.root.rotation.z = 0;
+    this.root.rotation.z = this.fall ? 0 : (this.bank || 0);
     // basculement : latéral autour de l'arête des roues, ou avant autour de l'essieu avant
     if (this.pitch > 0) {
       this.rollGroup.position.set(0, 0, 0); this.bodyGroup.position.set(0, 0, 0);
@@ -1159,6 +1164,15 @@ export class Forklift {
       this.steer -= clamp(this.steer, -dt * 0.9, dt * 0.9);
     }
 
+    // Plancher sous le chariot : adhérence et résistance au roulement des pneus pleins
+    const floor = (world && world.floorAt) ? world.floorAt(this.x, this.z) : null;
+    const mu = floor ? floor.mu : 0.8, rollC = floor ? floor.roll : DRIVE.roll;
+    if (floor && floor !== this.floor) {
+      const prevF = this.floor;
+      this.floor = floor;
+      if (prevF && this.time > 0.5) this.emit('floor', { floor });
+    }
+
     // Traction
     let throttle = this.engineOn ? clamp(input.throttle, -1, 1) : 0;
     if (this.parkBrake && Math.abs(input.throttle) > 0.1) {
@@ -1191,16 +1205,26 @@ export class Forklift {
     const gSlope = -PHYS.g * Math.sin(this.slope || 0) * 0.85;
     let a = F / M + gSlope;
     // résistances (roulement + frein moteur) : elles s'opposent au mouvement sans jamais l'inverser
-    const aRes = (DRIVE.roll * M * PHYS.g + DRIVE.drag * Math.abs(v0)) / M;
+    // la motricité est limitée par l'adhérence des roues motrices (avant), qui portent la majeure partie du poids
+    const aTrac = mu * PHYS.g * 0.75;
+    if (Math.abs(F / M) > aTrac) { a = Math.sign(F) * aTrac + gSlope; this.wheelSpin = true; } else this.wheelSpin = false;
+    const aRes = (rollC * M * PHYS.g + DRIVE.drag * Math.abs(v0)) / M;
     if (Math.abs(v0) > 0.01) a -= Math.sign(v0) * Math.min(aRes, Math.abs(v0) / dt + Math.abs(a));
-    else if (Math.abs(a) <= DRIVE.roll * PHYS.g) a = -v0 / dt;              // à l'arrêt : le roulement retient
-    else a -= Math.sign(a) * DRIVE.roll * PHYS.g;
+    else if (Math.abs(a) <= rollC * PHYS.g) a = -v0 / dt;              // à l'arrêt : le roulement retient
+    else a -= Math.sign(a) * rollC * PHYS.g;
     // l'effort de freinage monte en ≈ 0,15 s (circuit hydraulique, pied du cariste) : pas de choc instantané
     const bIn = clamp(input.brake || 0, 0, 1);
     this.brakeEff = (this.brakeEff || 0) + (bIn - (this.brakeEff || 0)) * (1 - Math.exp(-dt / (bIn > (this.brakeEff || 0) ? 0.15 : 0.05)));
     if (this.brakeEff < 0.005) this.brakeEff = 0;
     if (this.brakeEff > 0 || this.parkBrake) {
-      const ab = (this.parkBrake ? DRIVE.park : DRIVE.brake * this.brakeEff) / M;
+      let ab = (this.parkBrake ? DRIVE.park : DRIVE.brake * this.brakeEff) / M;
+      // au-delà de l'adhérence, les roues se bloquent et glissent : la décélération plafonne à ≈ mu × g
+      const aGrip = mu * PHYS.g * 0.9;
+      this.skid = ab > aGrip && Math.abs(v0) > 0.3;
+      if (this.skid) {
+        ab = aGrip * 0.85;   // une roue bloquée freine moins qu'une roue qui roule à la limite
+        if (this.time - (this.skidMsgT || -9) > 4) { this.skidMsgT = this.time; this.emit('skid', { speed: Math.abs(v0) }); }
+      }
       a = -Math.sign(v0) * Math.min(Math.abs(v0) / dt, ab);
       if (Math.abs(v0) < 0.02) a = 0;   // le frein retient le chariot immobile dans la pente
     }
@@ -1216,7 +1240,7 @@ export class Forklift {
     // Déplacement
     this.yawRate = this.v * Math.tan(this.steer) / SPEC.wheelbase;
     // adhérence des pneus : l'accélération latérale ne peut dépasser ≈ 0,8 g (au-delà, les roues dérapent)
-    const maxYaw = 0.8 * PHYS.g / Math.max(0.3, Math.abs(this.v));
+    const maxYaw = mu * PHYS.g / Math.max(0.3, Math.abs(this.v));
     if (Math.abs(this.yawRate) > maxYaw) this.yawRate = Math.sign(this.yawRate) * maxYaw;
     if (Math.abs(this.v) > 1e-4) {
       const nh = this.h + this.yawRate * dt;
@@ -1416,7 +1440,8 @@ export class Forklift {
     if (!world || !world.groundAt) return;
     const L = SPEC.wheelbase;
     const pts = [[-0.47, 0], [0.47, 0], [0, -L]].map(([lx, lz]) => localToWorld(this.x, this.z, this.h, lx, lz));
-    const g = pts.map((p) => world.groundAt(p.x, p.z));
+    // relief du plancher sous chaque roue (joints de carrelage, ondulations d'un sol usé)
+    const g = pts.map((p) => world.groundAt(p.x, p.z) + (world.bumpAt ? world.bumpAt(p.x, p.z) : 0));
     const cur = this.y || 0;
     const drop = g.map((v) => cur - v);
     if (drop[0] > 0.4 || drop[1] > 0.4 || drop[2] > 0.4) {
@@ -1425,8 +1450,14 @@ export class Forklift {
       return;
     }
     const gf = (g[0] + g[1]) / 2;
+    const dy = gf - (this.y || 0);
     this.y = gf;
     this.slope = Math.atan2(gf - g[2], L);
+    // dévers : une roue avant plus haute que l'autre fait pencher le chariot (le centre de gravité se
+    // déplace vers le côté bas, ce qui réduit la stabilité latérale de ce côté)
+    this.bank = Math.atan2(g[1] - g[0], 2 * 0.47);
+    // vibration ressentie (cabine, charge) : variation rapide du niveau sous l'essieu avant
+    this.vib = Math.min(1, (this.vib || 0) * 0.9 + Math.abs(dy) * 40);
   }
 
   startFall(dir, ground) {
@@ -1765,7 +1796,8 @@ export class Forklift {
   // Stabilité et basculements calculés à partir du centre de gravité combiné (voir physics.js)
   updateStability(dt, world) {
     const mp = this.mp = massProps(this.forkY, this.loadInfo(), { tilt: this.tilt - (this.sway || 0) });
-    const aLat = this.tipping ? this.v * this.yawRate : this.v * this.yawRate;   // centrifuge (≈ v²/R)
+    // centrifuge (≈ v²/R) + composante de la pesanteur due au dévers du sol
+    const aLat = this.v * this.yawRate + PHYS.g * Math.sin(this.bank || 0);
     // limite du côté vers lequel le chariot pencherait (une charge décalée rend ce côté moins stable)
     const sideNow = aLat >= 0 ? 1 : -1;
     const dSide = (sd) => Math.max(0.02, sd > 0 ? mp.dMinus : mp.dPlus);

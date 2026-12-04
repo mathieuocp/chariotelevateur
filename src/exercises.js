@@ -352,6 +352,7 @@ export const EXERCISES = [
     pedestrians: true,
     free: true,
     setup({ world, situation = {} }) {
+      world.setFloor(situation.floor || 'beton');
       if (situation.dock === 'none') world.dockReset({ trailer: false, locked: false, leveler: 0 });
       else world.dockReset({ trailer: true, locked: situation.dock !== 'unlocked', leveler: 0 });
       if (situation.loads === 'long' || situation.loads === 'all') world.addPallet({ id: 'LG', x: 6, z: -10.5, h: 0, mass: 480, load: 'long', loadH: 0.45, len: 4.2 });
@@ -366,6 +367,45 @@ export const EXERCISES = [
       [[-15, -15.5], [-10, -15.5], [-5, -15.5]].forEach(p => world.addCone(p[0], p[1]));
     },
     steps() { return [...START_STEPS]; },
+  },
+  {
+    id: 'planchers',
+    title: 'Types de plancher',
+    level: 'Intermédiaire',
+    duration: '8–12 min',
+    goals: ['Reconnaître un sol glissant, un carrelage et un sol inégal', 'Adapter le freinage à l\'adhérence', 'Traverser un sol inégal lentement, charge basse'],
+    brief: 'Trois planchers se succèdent : un époxy lustré et poussiéreux (adhérence faible), un carrelage à joints (vibrations) et un béton usé et inégal (le chariot penche). Arrêtez-vous sur le point 1 sans faire glisser les roues, franchissez le carrelage jusqu\'au point 2, puis prenez la palette P1 et transportez-la sur le sol inégal jusqu\'à la zone verte. Observez la jauge d\'équilibre : le dévers du sol déplace le centre de gravité.',
+    pedestrians: false,
+    floorZones: true,
+    setup({ world, data }) {
+      world.addFloorZone('epoxy', -19.5, -13, -16, -9.6, 'ÉPOXY LUSTRÉ');
+      world.addFloorZone('carrelage', -12.5, -5.5, -16, -9.6, 'CARRELAGE');
+      world.addFloorZone('inegal', -4, 3.6, -12.8, -5.2, 'SOL INÉGAL');
+      data.cps = [world.addCheckpoint(-14.6, -12.8, 1), world.addCheckpoint(-6.6, -12.8, 2)];
+      data.cpOffset = 0;
+      data.p1 = world.addPallet({ id: 'P1', x: -9, z: -7.6, h: 0, mass: 700 });
+      data.zone = world.addTargetZone(5.2, 7.4, -9.4, -6.6, 'ZONE DE DÉPÔT');
+    },
+    steps() {
+      const cp = (i) => ({ data }) => { const c = data.cps[i]; return c ? { x: c.x, z: c.z, label: String(i + 1) } : null; };
+      const at = (fl, c, r = 1.5) => Math.hypot(fl.refPoint.x - c.x, fl.refPoint.z - c.z) < r;
+      return [
+        ...START_STEPS,
+        { text: 'Époxy : arrêtez-vous sur le point 1 en freinant progressivement', dest: cp(0),
+          onStart: ({ data, world }) => world.setCheckpointState(data.cps[0], 'active'),
+          check: ({ fl, data }) => at(fl, data.cps[0]) && Math.abs(fl.v) < 0.05,
+          onDone: ({ data, world }) => world.setCheckpointState(data.cps[0], 'done') },
+        { text: 'Carrelage : roulez jusqu\'au point 2 à vitesse modérée', dest: cp(1),
+          onStart: ({ data, world }) => world.setCheckpointState(data.cps[1], 'active'),
+          check: ({ fl, data }) => at(fl, data.cps[1]),
+          onDone: ({ data, world }) => world.setCheckpointState(data.cps[1], 'done') },
+        { text: 'Engagez les fourches à fond sous la palette P1', dest: toPallet('p1'), check: ({ fl, data }) => fl.engaged.has(data.p1) && fl.insertion(fl, data.p1) > 0.9 },
+        { text: 'Levez P1 de 10 à 15 cm (R) et inclinez le mât vers l\'arrière (T)', check: ({ fl, data }) => fl.carried === data.p1 && data.p1.baseY > 0.06 && fl.tilt > 2 * deg },
+        { text: 'Sol inégal : transportez P1 lentement jusqu\'à la zone verte et déposez-la', dest: toZone('zone', 'Dépôt'), check: ({ data }) => palletIn(data.p1, data.zone) && data.p1.baseY < 0.01 },
+        { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.p1) },
+        ...PARK_STEPS,
+      ];
+    },
   },
 ];
 

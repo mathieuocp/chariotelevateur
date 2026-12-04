@@ -1,4 +1,10 @@
 import * as THREE from 'three';
+import { FLOORS, FLOOR_LIST } from './floors.js';
+import { addEnvironment } from './materials.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { World, ZONES, RACK, START_POSE, DOCK, RAMP, PLATFORM } from './world.js';
 import { PROCEDURES } from './procedures.js';
 import { Forklift, capacityAt } from './forklift.js';
@@ -113,12 +119,13 @@ class App {
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 1.3;   // entrepôt bien éclairé (lisible sur un téléviseur)
+    r.toneMappingExposure = 1.1;   // entrepôt bien éclairé, avec assez de contraste pour lire les volumes
     $('#app').appendChild(r.domElement);
     const s = this.scene = new THREE.Scene();
     s.background = new THREE.Color(0xc9d3dd);
     s.fog = new THREE.Fog(0xc9d3dd, 50, 120);
-    s.add(new THREE.HemisphereLight(0xffffff, 0x8a9098, 1.6));
+    addEnvironment(r, s, 0.8);   // reflets : peinture et acier crédibles, surtout vus de la cabine
+    s.add(new THREE.HemisphereLight(0xffffff, 0x7a8088, 1.0));
     const sun = new THREE.DirectionalLight(0xffffff, 1.7);
     sun.position.set(14, 30, 8);
     sun.castShadow = true;
@@ -133,6 +140,7 @@ class App {
       this.camera.aspect = window.innerWidth / window.innerHeight;
       this.camera.updateProjectionMatrix();
       r.setSize(window.innerWidth, window.innerHeight);
+      if (this.composer) this.composer.setSize(window.innerWidth, window.innerHeight);
     });
     // Regard à la souris
     const el = r.domElement;
@@ -180,7 +188,10 @@ class App {
       this.orbit.dist = this.orbit.dist * (e.deltaY > 0 ? 1.1 : 0.9);
       if (this.mode === 'explore') clampExplore(this.orbit); else this.orbit.dist = clamp(this.orbit.dist, 5, 45);
     }, { passive: true });
+    const skipIntro = () => { if (this.intro && this.intro.t > 0.4) this.intro.t = Math.max(this.intro.t, this.intro.dur - 0.6); };
+    window.addEventListener('pointerdown', skipIntro);
     window.addEventListener('keydown', (e) => {
+      if (this.intro && this.mode === 'play' && e.code !== 'Escape') { skipIntro(); return; }
       if (this.mode === 'demo' && e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); this.endPrediction(); this.setDemoPaused(!this.demoPaused); return; }
       if (this.mode === 'demo' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); this.endPrediction(); this.seekGlobal(this.demoPos() + (e.code === 'ArrowLeft' ? -5 : 5)); return; }
       if (this.mode !== 'explore') return;
@@ -189,6 +200,43 @@ class App {
       if (e.code === 'Escape') this.explorer.exit();
       if (e.code === 'Space') { e.preventDefault(); this.explorer.toggleAnim(); }
     });
+  }
+
+  // Présentation au départ d'une activité de conduite : la caméra tourne autour du chariot comme un drone
+  // (vue d'ensemble), passe derrière lui, puis plonge dans la cabine et s'immobilise à la place du cariste.
+  introCamera(cabPos, cabLook) {
+    const cam = this.camera, fl = this.fl, I = this.intro;
+    const s = clamp(I.t / I.dur, 0, 1);
+    const ease = (u) => u * u * (3 - 2 * u);
+    const inB = (x, z) => new THREE.Vector3(clamp(x, -29, 29), 0, clamp(z, -19.3, 13.3));
+    const truck = new THREE.Vector3(fl.x, 1.2, fl.z);
+    const orbitPt = (u) => {
+      // de l'avant-gauche à l'arrière du chariot en balayant 1,3 tour de cercle, en descendant doucement
+      const a = fl.h + Math.PI + (1 - ease(u)) * Math.PI * 1.3;
+      const r = 8 - 2 * ease(u), y = 5.5 - 2.3 * ease(u);
+      const q = inB(fl.x + Math.sin(a) * r, fl.z + Math.cos(a) * r);
+      q.y = y;
+      return q;
+    };
+    const k1 = 0.62;
+    let pos, look, fov;
+    if (s < k1) {
+      pos = orbitPt(s / k1);
+      look = truck;
+      fov = 55;
+    } else {
+      const u = ease((s - k1) / (1 - k1));
+      const from = orbitPt(1);
+      // trajectoire courbe : passe au-dessus du toit protecteur avant de descendre dans le siège
+      pos = from.clone().lerp(cabPos, u);
+      pos.y += Math.sin(u * Math.PI) * 0.6;
+      look = truck.clone().lerp(cabLook, Math.min(1, u * 1.15));
+      fov = 55 + 20 * u;
+    }
+    cam.position.copy(pos);
+    cam.lookAt(look);
+    cam.fov = fov;
+    fl.driver.visible = s < 0.9;
   }
 
   updateCamera(dt, lookBack) {
@@ -278,6 +326,7 @@ class App {
       if (fl.tipping) cam.position.y = Math.max(0.6, p.y);
       cam.lookAt(p.clone().add(d));
       cam.fov = 75;
+      if (this.intro && this.mode === 'play') this.introCamera(p, p.clone().add(d));
     } else if (mode === 'chase') {
       const yaw = fl.h + Math.PI + (back ? Math.PI : 0) + (this.orbit.yaw - 0.6) * 0.5;
       const dist = 7.5, hgt = 3.6;
@@ -317,7 +366,16 @@ class App {
     let lookBack = false;
     this.padnav.poll(dt);
     if (this.mode !== 'play' && this.world.guide) this.world.guide.visible = false;
-    if (this.mode === 'play') {
+    if (this.mode === 'play' && this.intro) {
+      // présentation : le chariot est immobile, la scène vit (piétons) ; toute commande abrège l'animation
+      this.intro.t += dt;
+      const inp = this.input.get();
+      const pads = navigator.getGamepads ? [...navigator.getGamepads()] : [];
+      const press = pads.some((p) => p && p.buttons.some((b) => b.pressed)) || Math.abs(inp.throttle) > 0.2 || Math.abs(inp.steer) > 0.3;
+      if (press && this.intro.t > 0.4) this.intro.t = Math.max(this.intro.t, this.intro.dur - 0.6);
+      this.world.update(dt, this.fl);
+      if (this.intro.t >= this.intro.dur) { this.intro = null; document.body.classList.remove('intro'); }
+    } else if (this.mode === 'play') {
       this.cabMouse.update();
       const inp = this.input.get();
       lookBack = inp.lookBack;
@@ -361,7 +419,38 @@ class App {
       else this.camera.clearViewOffset();
       this.camera.updateProjectionMatrix();
     }
-    this.renderer.render(this.scene, this.camera);
+    if (this.useAO()) { this.composer.render(dt); this.watchFps(dt); } else this.renderer.render(this.scene, this.camera);
+  }
+
+  // Occlusion ambiante (GTAO) : assombrit les recoins, les jonctions et l'intérieur de la cabine, ce qui
+  // donne du volume aux pièces métalliques. Qualité élevée, sur ordinateur seulement ; désactivée
+  // automatiquement si l'image devient saccadée.
+  useAO() {
+    if (this.settings.quality !== 'high' || this.aoOff || document.body.classList.contains('mobile') || document.body.classList.contains('touch')) return false;
+    if (!this.composer) {
+      try {
+        const r = this.renderer, W = innerWidth, H = innerHeight;
+        const c = this.composer = new EffectComposer(r);
+        c.addPass(new RenderPass(this.scene, this.camera));
+        const ao = this.aoPass = new GTAOPass(this.scene, this.camera, W, H);
+        ao.updateGtaoMaterial({ radius: 0.5, distanceExponent: 1, thickness: 1, scale: 1.2, samples: 12 });
+        ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 4, rings: 2, samples: 12 });
+        ao.blendIntensity = 1;
+        c.addPass(ao);
+        c.addPass(new OutputPass());
+        c.setSize(W, H);
+      } catch (e) { this.aoOff = true; return false; }
+    }
+    return true;
+  }
+
+  watchFps(dt) {
+    const w = this.fpsWatch ||= { t: 0, n: 0 };
+    w.t += dt; w.n++;
+    if (w.t >= 4) {
+      if (w.n / w.t < 35 && this.mode === 'play') { this.aoOff = true; console.info('Occlusion ambiante désactivée (image saccadée)'); }
+      w.t = 0; w.n = 0;
+    }
   }
 
   // ------------------------------------------------------------- Actions
@@ -432,6 +521,8 @@ class App {
     if (this.mode !== 'play') return;
     if (type === 'collision' || type === 'cone' || type === 'pedestrian_hit') this.sfx.thud(Math.min(1, (d.speed || 0.4) / 2 + 0.3));
     if (type === 'tip' || type === 'ejected') this.sfx.thud(1);
+    if (type === 'floor') this.toast(`Sol : ${d.floor.label}. ${d.floor.note}`, 'info');
+    if (type === 'skid') this.toast('Les roues glissent : relâchez un peu le frein. Sur ce sol, freinez plus tôt et plus progressivement.', 'warn');
   }
 
   toast(text, level = 'info', why) {
@@ -603,12 +694,13 @@ class App {
     const sit = $('#brief-sit');
     sit.classList.toggle('hidden', !ex.free);
     if (ex.free) {
-      const S = this.situation = Object.assign({ dock: 'locked', loads: 'std', peds: 'yes' }, this.situation || {});
+      const S = this.situation = Object.assign({ dock: 'locked', loads: 'std', peds: 'yes', floor: 'beton' }, this.situation || {});
       const sel = (id, label, opts) => `<label>${label}<select data-sit="${id}">${opts.map(([v, t]) => `<option value="${v}" ${S[id] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
       sit.innerHTML = `<h3>Situation</h3><div class="sit-grid">
         ${sel('dock', 'Quai 1', [['locked', 'Remorque à quai, retenue engagée'], ['unlocked', 'Remorque à quai, NON retenue'], ['none', 'Aucune remorque (bord de quai)']])}
         ${sel('loads', 'Charges', [['std', 'Palettes standards'], ['long', '+ charge longue (4,2 m)'], ['unstable', '+ charge instable'], ['all', '+ longue et instable']])}
-        ${sel('peds', 'Piétons', [['yes', 'Oui'], ['no', 'Non']])}</div>`;
+        ${sel('peds', 'Piétons', [['yes', 'Oui'], ['no', 'Non']])}
+        ${sel('floor', 'Plancher', FLOOR_LIST.map((k) => [k, FLOORS[k].label]))}</div>`;
       sit.querySelectorAll('[data-sit]').forEach((s) => s.addEventListener('change', () => { S[s.dataset.sit] = s.value; }));
     }
   }
@@ -641,6 +733,10 @@ class App {
     document.body.classList.remove('demo');
     this.showScreen(null);
     $('#hud').classList.remove('hidden');
+    // présentation du chariot (≈ 5 s) : tour de drone puis entrée dans la cabine ; une touche ou un clic l'abrège
+    const skipIntro = (this.vr && this.vr.active) || navigator.webdriver || this.settings.reduceMotion;
+    this.intro = skipIntro ? null : { t: 0, dur: 5.2 };
+    document.body.classList.toggle('intro', !!this.intro);
     this.runStepStart();
     this.renderControls();
   }
@@ -2400,6 +2496,7 @@ class App {
     const low = this.settings.quality === 'low';
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, low ? 1 : 2));
     this.renderer.shadowMap.enabled = !low;
+    if (this.composer) this.composer.setPixelRatio(this.renderer.getPixelRatio());
     this.scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; });
   }
 

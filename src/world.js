@@ -2,7 +2,8 @@ import { addFace } from './face.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { aabbOBB, makeOBB, pointInOBB, distPointOBB, worldToLocal } from './geom.js';
-import { concreteTexture, textTexture, hatchTexture, cardboardTexture, woodTexture } from './textures.js';
+import { concreteTexture, textTexture, hatchTexture, cardboardTexture, woodTexture, epoxyTexture, tileTexture, wornConcreteTexture } from './textures.js';
+import { FLOORS } from './floors.js';
 
 // ---------------------------------------------------------------------------
 // Entrepôt : bâtiment, palettiers, zones de circulation, palettes, cônes, piétons
@@ -129,7 +130,10 @@ export class World {
   build() {
     const s = this.root;
     // Sol
-    const floorMat = new THREE.MeshStandardMaterial({ map: concreteTexture(), roughness: 0.92, metalness: 0.0 });
+    const floorMat = this.floorMat = new THREE.MeshStandardMaterial({ map: concreteTexture(), roughness: 0.92, metalness: 0.0 });
+    this.floorTex = { beton: floorMat.map };
+    this.baseFloor = FLOORS.beton;
+    this.floorZones = [];
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 34), floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(0, 0, -3);
@@ -471,6 +475,69 @@ export class World {
     this.lightRed.material.emissiveIntensity = d.locked ? 0.05 : 1.4;
   }
 
+  // ------------------------------------------------------------- Types de plancher
+  // Aspect de chaque sol (texture, rugosité) : l'époxy est lustré, le carrelage et le béton usé sont mats
+  floorLook(type, repeat) {
+    if (type === 'epoxy') return { map: epoxyTexture(repeat), roughness: 0.28, metalness: 0.05 };
+    if (type === 'carrelage') return { map: tileTexture(repeat), roughness: 0.6, metalness: 0 };
+    if (type === 'inegal') return { map: wornConcreteTexture(repeat), roughness: 0.95, metalness: 0 };
+    return { map: concreteTexture(), roughness: 0.92, metalness: 0 };
+  }
+
+  // Sol de tout l'entrepôt (conduite libre)
+  setFloor(type = 'beton') {
+    const F = FLOORS[type] || FLOORS.beton;
+    this.baseFloor = F;
+    if (!this.floorTex[F.id]) this.floorTex[F.id] = this.floorLook(F.id).map;
+    const L = this.floorLook(F.id);
+    this.floorMat.map = this.floorTex[F.id];
+    this.floorMat.roughness = L.roughness; this.floorMat.metalness = L.metalness;
+    this.floorMat.needsUpdate = true;
+  }
+
+  // Bande de sol différente (défi des planchers). Le béton usé est réellement ondulé : le maillage suit
+  // le même relief que celui ressenti par le chariot.
+  addFloorZone(type, minX, maxX, minZ, maxZ, label) {
+    const F = FLOORS[type];
+    const w = maxX - minX, d = maxZ - minZ;
+    const per = type === 'carrelage' ? 2.4 : type === 'epoxy' ? 4 : 5;
+    const look = this.floorLook(type, [w / per, d / per]);
+    const segX = F.vib ? Math.ceil(w * 6) : 1, segZ = F.vib ? Math.ceil(d * 6) : 1;
+    const geo = new THREE.PlaneGeometry(w, d, segX, segZ);
+    geo.rotateX(-Math.PI / 2);
+    const cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) pos.setY(i, 0.003 + Math.max(-0.002, F.h(cx + pos.getX(i), cz + pos.getZ(i))));
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial(look));
+    m.position.set(cx, 0, cz);
+    m.receiveShadow = true;
+    this.exGroup.add(m);
+    if (label) {
+      const t = textTexture(label, { w: 1024, h: 128, color: '#f5b800', font: 'bold 64px sans-serif' });
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true }));
+      sp.scale.set(4, 0.5, 1);
+      sp.position.set(cx, 2.6, cz);
+      this.exGroup.add(sp);
+    }
+    const z = { type, F, minX, maxX, minZ, maxZ };
+    this.floorZones.push(z);
+    return z;
+  }
+
+  // Sol sous un point : bande du défi, sinon sol de l'entrepôt
+  floorAt(x, z) {
+    for (const f of this.floorZones) if (x >= f.minX && x <= f.maxX && z >= f.minZ && z <= f.maxZ) return f.F;
+    return this.baseFloor;
+  }
+
+  // Relief du plancher (s'ajoute au niveau du sol ; nul sur le quai, la rampe et la plateforme)
+  bumpAt(x, z) {
+    const F = this.floorAt(x, z);
+    if (!F.vib || this.groundAt(x, z) !== 0) return 0;
+    return Math.max(-0.002, F.h(x, z));
+  }
+
   // Hauteur du sol sous un point (quai, remorque, cour, rampe, plateforme)
   groundAt(x, z) {
     const D = DOCK, d = this.dock;
@@ -723,6 +790,8 @@ export class World {
     this.falling = [];
     this.pulsers = [];
     this.activeCp = null;
+    this.floorZones = [];
+    if (this.floorMat) this.setFloor('beton');
     if (this.guide) this.guide.visible = false;
     while (this.exGroup.children.length) this.exGroup.remove(this.exGroup.children[0]);
   }
