@@ -72,7 +72,8 @@ function install(app) {
   const drawWheel = () => { rot.setAttribute('transform', `rotate(${(wheelA * 180 / Math.PI).toFixed(1)})`); };
   let last = 0;
   const ang = (e) => { const r = tw.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)); };
-  capture(tw, (e) => { last = ang(e); tw.classList.add('on'); }, (e) => {
+  let held = false;
+  capture(tw, (e) => { last = ang(e); held = true; tw.classList.add('on'); }, (e) => {
     const a = ang(e);
     let d = a - last;
     d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -80,7 +81,22 @@ function install(app) {
     wheelA = clamp(wheelA + d, -WHEEL_MAX, WHEEL_MAX);
     T.steer = -wheelA / WHEEL_MAX;            // volant tourné à gauche = braquage à gauche (+)
     drawWheel();
-  }, () => tw.classList.remove('on'));
+  }, () => { held = false; tw.classList.remove('on'); });
+  // volant lâché : retour doux au centre, plus rapide en roulant, en accélérant ou roues très braquées
+  let tPrev = 0;
+  const settle = (t) => {
+    const dt = tPrev ? Math.min(0.1, (t - tPrev) / 1000) : 0;
+    tPrev = t;
+    const fl = app.fl;
+    if (!held && wheelA !== 0 && dt > 0 && fl) {
+      wheelA *= Math.exp(-fl.steerReturn(dt) * dt);
+      if (Math.abs(wheelA) < 0.01) wheelA = 0;
+      T.steer = -wheelA / WHEEL_MAX;
+      drawWheel();
+    }
+    requestAnimationFrame(settle);
+  };
+  requestAnimationFrame(settle);
 
   // ---- leviers (retour au neutre)
   root.querySelectorAll('[data-lever]').forEach((el) => {

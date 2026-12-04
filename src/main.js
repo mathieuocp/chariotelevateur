@@ -1252,7 +1252,7 @@ class App {
     });
     // voix : précharge les enregistrements des phrases du film
     if (this.settings.narration) this.narrator.prepare([...Object.values(DEMO_VOICE), predictVoice(demo),
-      ...demo.phases.flatMap((ph) => ph.segments.map((sg) => sg.cap).filter(Boolean))]);
+      ...demo.phases.flatMap((ph) => ph.segments.flatMap((sg) => [sg.cap, sg.replay]).filter(Boolean))]);
     this.runIdx = 0;
     this.demoPaused = false;
     this.buildTimeline();
@@ -1281,6 +1281,8 @@ class App {
     const sub = $('#demo-predict .dp-sub');
     if (sub) sub.textContent = this.demo.presente || '';
     $('#dp-focus').textContent = this.demo.focus || '';
+    // carte réduite à la situation : l'attention est guidée pendant la reprise au ralenti
+    $('#demo-predict .dp-focus').classList.add('hidden');
     // la description est dans la carte : la barre du bas ne la répète pas
     document.body.classList.add('demo-card');
     $('#demo-watch').classList.add('hidden');
@@ -1359,6 +1361,9 @@ class App {
       + (replay ? '🔁 Reprise au ralenti <small>pratique à risque</small>' : ph.kind === 'bad' ? '⚠ Pratique à risque' : '✔ Bonne pratique');
     if (!this.demoHoldUntil) banner.classList.remove('hidden');   // pendant la carte de situation : masqué
     if (replay && !this.demoSilent) this.narrator.stop();
+    // reprise au ralenti : le panneau à observer est mis en évidence (triangle d'équilibre ou vitesse)
+    document.body.classList.toggle('replay-eq', replay && this.demo.look === 'equilibre');
+    document.body.classList.toggle('replay-watch', replay && this.demo.look === 'watch');
     this.enterSeg();
     this.updateCamera(0.016, false); // caméra en place AVANT tout mouvement
   }
@@ -1379,7 +1384,9 @@ class App {
       cam = seg.cam || this.segCam || ph.cam;
     }
     if (cam !== this.demoCam) { this.demoCam = cam; this.camSnap = true; this.orbitBase = undefined; }
-    $('#demo-text').textContent = seg.cap || '';
+    $('#demo-text').textContent = (this.demoReplay && seg.replay) || seg.cap || '';
+    // reprise au ralenti : le narrateur attire l'attention sur ce qui change (triangle, barres, vitesse)
+    if (this.demoReplay && seg.replay && !this.demoSilent) this.demoSay(seg.replay);
     if (seg.cap && !this.demoReplay && !this.demoSilent) {
       // tout début du film : numéro et titre de la démonstration, « Voici une mauvaise pratique », puis la situation
       const opening = this.demoPhase === this.demo.phases[0] && this.segIdx === 0 && seg.intro;
@@ -1582,7 +1589,7 @@ class App {
     while ((this.runTime || 0) + 1e-6 < t && this.demoPhase.segments[this.segIdx] && guard++ < 6000) this.demoStep(Math.min(1 / 60, t - this.runTime));
     this.demoSilent = false;
     const seg = this.demoPhase.segments[this.segIdx];
-    $('#demo-text').textContent = seg ? (seg.cap || '') : '';
+    $('#demo-text').textContent = seg ? ((this.demoReplay && seg.replay) || seg.cap || '') : '';
     this.camSnap = true;
     this.updateCamera(0.016, false);
     this.syncTimeline();
@@ -1595,7 +1602,7 @@ class App {
     if (this.demo && this.demo.id) this.progressSet('demos', this.demo.id);
     const allDemos = seenBefore < DEMOS.length && Object.keys(this.progress.demos || {}).length >= DEMOS.length;
     this.mode = 'demo-end';
-    $('#demo-phase').classList.add('hidden'); $('#demo-slowmo').classList.add('hidden'); $('#demo-watch').classList.add('hidden');
+    $('#demo-phase').classList.add('hidden'); $('#demo-slowmo').classList.add('hidden'); document.body.classList.remove('replay-eq', 'replay-watch'); $('#demo-watch').classList.add('hidden');
     this.fl.engineOn = false;
     this.fl.horn = false;
     $('#demo-cap').classList.add('hidden');
@@ -1616,7 +1623,7 @@ class App {
   quitDemo() {
     this.endPrediction();
     this.narrator.stop();
-    $('#demo-phase').classList.add('hidden'); $('#demo-slowmo').classList.add('hidden'); $('#demo-watch').classList.add('hidden');
+    $('#demo-phase').classList.add('hidden'); $('#demo-slowmo').classList.add('hidden'); document.body.classList.remove('replay-eq', 'replay-watch'); $('#demo-watch').classList.add('hidden');
     this.mode = 'menu';
     document.body.classList.remove('demo');
     $('#demo-cap').classList.add('hidden');

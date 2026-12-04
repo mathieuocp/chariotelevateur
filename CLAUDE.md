@@ -63,7 +63,7 @@ ASD-STE100 transposé au français : `references/francais-quebec.md`).
   zone sûre iPhone (`env(safe-area-inset-bottom)`), conduite seulement à l'horizontale.
 - Après un changement de mise en page, vérifier portrait **et** paysage (`npm run test:mobile`).
 - Commandes hydrauliques : levier rouge = levée (R/F), bleu = inclinaison (T/G), vert = positionneur de
-  fourches (Y/U, pavé directionnel → / ←). Toute nouvelle commande : clavier, manette, pupitre, souris en
+  fourches (Y/U, pavé directionnel ← élargir / → rapprocher). Toute nouvelle commande : clavier, manette, pupitre, souris en
   cabine, tactile, RV (`src/vr.js`), aide-mémoire (`renderControls`), Outils et README.
 - Démos : pas fixe 1/120 s (`demoStep`), le ralenti s'applique aussi à la physique des charges.
 

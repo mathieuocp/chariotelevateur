@@ -2509,3 +2509,16 @@ body.theme-cahier .sec-text .th-danger { margin-bottom: 8px; padding: 10px 12px;
 @media (max-width: 1400px) { body.theme-cahier .sec-text ul > li { padding: 6px 0 6px 1.8em; } body.theme-cahier .sec-text ul > li::before { top: 6px; } }
 /* le chariot sur la page : cadre d'encre autour de la vue 3D, aide en encre */
 body.theme-cahier.xp-catalog #xp-view { border: 1px solid var(--ink); }
+
+/* Reprise au ralenti : le panneau à observer est encadré et clignote doucement */
+@keyframes replay-look { 0%, 100% { box-shadow: 0 0 0 3px rgba(245, 184, 0, .95); } 50% { box-shadow: 0 0 0 7px rgba(245, 184, 0, .35); } }
+body.replay-eq #hud #hud-bl, body.replay-watch #demo-watch .dw-speed { animation: replay-look 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { body.replay-eq #hud #hud-bl, body.replay-watch #demo-watch .dw-speed { animation: none; box-shadow: 0 0 0 3px #f5b800; } }
+
+/* Inspection : quand la carte est étroite, « Conforme » et « Non conforme » passent l'un sous l'autre
+   (sinon « Non conforme » sortait de la carte et recouvrait la carte voisine) */
+#inspection .ic { container-type: inline-size; min-width: 0; }
+@container (max-width: 230px) {
+  #inspection .ic .choice, body:not(.mobile) #inspection .ic .choice { grid-template-columns: 1fr; }
+}
+#inspection .ic .choice button { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

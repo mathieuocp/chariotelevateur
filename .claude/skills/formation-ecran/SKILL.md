@@ -74,7 +74,8 @@ Style par défaut : **manuel technique / code** (norme CSA, code du bâtiment, c
 
 1. Le formateur essaie et **dicte** ses remarques (fautes de transcription possibles : interpréter le sens).
 2. Modifier, puis **tests automatiques** : panneaux qui se chevauchent sur bureau, téléviseur, iPad, iPhone
-   portrait et paysage ; captures d'écran à regarder.
+   portrait et paysage ; correcteur de débordements (cartes, boutons, texte coupé) dans chaque page et
+   fenêtre ; captures d'écran à regarder.
 3. **Publier à chaque série de modifications** (numéro de version qui force le rechargement du cache,
    pull request, fusion, vérification du déploiement).
 4. Garder un historique des versions dans le README (ce que l'apprenant voit de nouveau).
