@@ -403,6 +403,7 @@ export class Explorer {
     const V = { iso: [40, 26, 5.4], cote: [90, 6, 5.6], face: [0, 8, 5.4], arriere: [180, 10, 5.4] };
     if (mode === 'proche') { o.yaw = fl.h + p.view[0] * deg; o.pitch = p.view[1] * deg; o.dist = p.view[2]; }
     else { const v = V[mode]; o.yaw = fl.h + v[0] * deg; o.pitch = v[1] * deg; o.dist = v[2]; }
+    this.presetDist = o.dist;
     document.querySelectorAll('#xp-view [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === mode));
   }
 
@@ -477,6 +478,7 @@ export class Explorer {
     this.app.orbit.yaw = fl.h + p.view[0] * deg;
     this.app.orbit.pitch = p.view[1] * deg;
     this.app.orbit.dist = p.view[2];
+    this.presetDist = p.view[2];
     $('#xp-label').textContent = p.name;
     // fiche de la pièce : sous son nom, dans la liste (à quoi elle sert + sécurité, même taille de texte)
     document.querySelectorAll('.xp-detail').forEach((d) => d.remove());
@@ -698,6 +700,8 @@ export class Explorer {
     fl.root.updateMatrixWorld(true);
     for (const o of objs) b.expandByObject(o);
     if (whole && !b.isEmpty()) { b.min.y = Math.max(0, b.min.y); b.max.y = Math.min(2.4, b.max.y); }
+    // chariot entier : la pièce choisie reste aussi dans le cadre (ex. point bleu projeté loin devant le chariot)
+    if (whole && this.idx >= 0) for (const o of fl.partObjs[PARTS[this.idx].id] || []) b.expandByObject(o);
     if (b.isEmpty()) return;
     this.lastBox = b.clone();
     const c = b.getCenter(new THREE.Vector3());
@@ -726,7 +730,19 @@ export class Explorer {
     c.yaw += dy * k; c.pitch = lerp(c.pitch, o.pitch, k); c.dist = lerp(c.dist, o.dist, k);
     const t = c.target;
     const fr = this.freeArea();
-    const dist = c.dist * fr.zoom;
+    let dist = c.dist * fr.zoom;
+    // Recul minimal pour que la boîte de la pièce (ou du chariot) tienne dans la zone libre de l'écran.
+    // Seulement tant que l'utilisateur n'a pas changé le zoom lui-même (molette, pincement).
+    if (this.lastBox && Math.abs(o.dist - (this.presetDist ?? o.dist)) < 1e-3) {
+      const R = this.lastBox.getSize(new THREE.Vector3()).length() / 2;
+      const tv = Math.tan(25 * deg), H = window.innerHeight;
+      let a, bH;
+      if (fr.frame) { const r = $('#xp-view').getBoundingClientRect(); a = tv * r.width / r.height; bH = tv; }
+      else { a = tv * fr.fw / H; bH = tv * fr.fh / H; }
+      const fit = (R / Math.min(a, bH)) * 1.05 + R * 0.3;
+      this.fitCur = this.fitCur == null ? fit : lerp(this.fitCur, fit, k);
+      dist = Math.max(dist, this.fitCur);
+    } else this.fitCur = null;
     cam.position.set(
       t.x + Math.sin(c.yaw) * Math.cos(c.pitch) * dist,
       Math.max(0.15, t.y + Math.sin(c.pitch) * dist),
@@ -767,11 +783,11 @@ export class Explorer {
       if (p.top > H * 0.35 && p.left < W * 0.3) bottom = Math.min(bottom, p.top);   // panneau en bas
       else right = Math.min(right, p.left);                                       // panneau à droite
     }
-    if (W <= 800 && right === W && bottom === H && top === 0) return { cx: W / 2, cy: H / 2, zoom: 1 };
+    if (W <= 800 && right === W && bottom === H && top === 0) return { cx: W / 2, cy: H / 2, zoom: 1, fw: W, fh: H };
     const fw = Math.max(80, right - left), fh = Math.max(80, bottom - top);
     // sur grand écran, la zone libre a toute la hauteur : aucun recul ; sur téléphone, on recule
     const need = H / Math.min(fh, fw * 1.25);
-    return { cx: (left + right) / 2, cy: (top + bottom) / 2, zoom: Math.min(1.9, Math.max(1, Math.pow(need, 0.75))) };
+    return { cx: (left + right) / 2, cy: (top + bottom) / 2, zoom: Math.min(1.9, Math.max(1, Math.pow(need, 0.75))), fw, fh };
   }
 
   pick(clientX, clientY) {
