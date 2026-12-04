@@ -17,7 +17,7 @@ import { CHECKLIST, QUIZ, THEORY } from './data.js';
 import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
-import { padDiagramSVG } from './manette.js';
+import { padCardHTML } from './manette.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
@@ -670,24 +670,9 @@ class App {
         ['Caméra · Précis · Pause', 'Boutons du tableau'],
       ].map(([l, k]) => `<div class="crow"><span>${l}</span><span class="pad">${k}</span></div>`).join('');
     } else if (pad) {
-      // noms des boutons en français ; le marquage imprimé sur la manette (Xbox / PlayStation) entre parenthèses
-      html = '<div class="ctrl-start">Pour démarrer : bouton X ceinture → bouton Affichage moteur → bouton A klaxon → bouton supérieur droit frein → gâchette droite</div>' + [
-        ['Avancer · Reculer', 'Gâchette droite · gauche'],
-        ['Diriger', 'Manche gauche'],
-        ['Frein', 'Bouton B (rond)'],
-        ['Lever · Descendre', 'Manche droit ↕'],
-        ['Incliner arr. · av.', 'Manche droit ↔'],
-        ['Écarter · Rapprocher les fourches', 'Pavé directionnel → · ←'],
-        ['Klaxon', 'Bouton A (croix)'],
-        ['Regarder derrière', 'Bouton supérieur gauche (LB · L1)'],
-        ['Ceinture', 'Bouton X (carré)'],
-        ['Moteur', 'Bouton Affichage ⧉ (Partager)'],
-        ['Frein de stationnement', 'Bouton supérieur droit (RB · R1)'],
-        ['Caméra', 'Bouton Y (triangle)'],
-        ['Quai : niveleur · retenue', 'Pavé directionnel ↑ · ↓'],
-        ['Pause', 'Bouton Menu ☰ (Options)'],
-      ].map(([l, k]) => `<div class="crow"><span>${l}</span><span class="pad">${k}</span></div>`).join('');
-      html = '<button type="button" class="ctrl-padbtn" data-act="pad-help">🎮 Voir le schéma de la manette</button>' + html;
+      // manette : fonctions regroupées par tâche, chaque bouton dessiné comme sur la manette
+      // (le nom français au survol ; le marquage imprimé sur la manette dans la pastille)
+      html = padCardHTML();
     } else {
       html = `<div class="ctrl-start">Pour démarrer : ${K('B')} ceinture → ${K('E')} moteur → ${K('H')} klaxon → ${K('P')} frein → ${K('W')}</div>` + [
         ['Accélérer (crans)', K('W', '↑'), 'KeyW ArrowUp'],
@@ -827,7 +812,7 @@ class App {
   showPadHelp() {
     if (this.mode === 'play') this.pause();
     const box = $('#pad-svg');
-    if (!box.firstChild) box.innerHTML = padDiagramSVG();
+    if (!box.firstChild) box.innerHTML = padCardHTML(true);
     $('#pad-help').classList.remove('hidden');
   }
 
@@ -1445,6 +1430,7 @@ class App {
     $('#g-stab').style.background = fl.stability > 0.85 ? 'var(--bad)' : fl.stability > 0.6 ? 'var(--accent)' : 'var(--good)';
     $('#g-stab-txt').textContent = `· lat. ${fl.latAcc.toFixed(1)}/${(fl.aTipLimit || fl.aLatLimit).toFixed(1)} m/s² · avant ${Math.round((fl.fwdRatio || 0) * 100)} %`;
     this.drawBalance();
+    this.drawGMeter();
     const warn = $('#warn');
     const w = this.mode === 'play' ? this.safety.warn : null;
     warn.classList.toggle('hidden', !w);
@@ -1705,6 +1691,85 @@ class App {
     $$('.map-ori').forEach((b) => { const on = b.dataset.mode === this.mapMode; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
   }
 
+  // Jauge « transfert de masse » (vue de dessus) : le triangle de stabilité et le point où pèse
+  // le chariot chargé — centre de gravité déplacé par l'inertie (h × a / g). Le point sort du
+  // triangle = renversement. Rend visible l'effet d'un freinage, d'un virage ou d'une charge haute.
+  drawGMeter() {
+    const c = $('#g-meter'), fl = this.fl, mp = fl.mp;
+    if (!c || !mp || c.offsetParent === null) return;
+    const g = c.getContext('2d'), W = c.width, H = c.height;
+    const G = 9.81, lat = fl.latAcc / (fl.aTipLimit || fl.aLatLimit || 1), fwd = Math.max(0, fl.fwdRatio || 0);
+    const risk = Math.max(lat, fwd);
+    const col = risk > 0.85 ? '#ff5a4e' : risk > 0.6 ? '#f5b800' : '#34d07a';
+    // point effectif lissé
+    const xe = mp.xc - mp.hc * (fl.latAccSigned || 0) / G, ze = mp.zc + mp.hc * (fl.aFwd || 0) / G;
+    const now = performance.now(), dt = Math.min(0.1, (now - (this.gmT || now)) / 1000); this.gmT = now;
+    const sm = this.gmSm || (this.gmSm = { x: xe, z: ze });
+    const al = 1 - Math.exp(-dt / 0.1); sm.x += (xe - sm.x) * al; sm.z += (ze - sm.z) * al;
+    this.gmTrail = (this.gmTrail || []).filter((q) => now - q.t < 2000);
+    const lq = this.gmTrail[this.gmTrail.length - 1];
+    if (!lq || now - lq.t > 60) this.gmTrail.push({ x: sm.x, z: sm.z, t: now });
+    g.clearRect(0, 0, W, H);
+    const ts = 165, ox = W / 2, oy = 62;
+    const P = (x, z) => [ox - x * ts, oy - z * ts];
+    const cl = (v, a, b) => Math.min(b, Math.max(a, v));
+    // silhouette du chariot (repère)
+    g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 2;
+    g.beginPath(); g.roundRect(...P(0.6, 0.35), 1.2 * ts, 1.75 * ts, 18); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.18)';
+    for (const [x, z] of [[0.47, 0], [-0.47, 0], [0.45, -1.6], [-0.45, -1.6]]) { const [px, pz] = P(x, z); g.beginPath(); g.roundRect(px - 9, pz - 18, 18, 36, 5); g.fill(); }
+    // fourches (vers l'avant)
+    g.fillStyle = 'rgba(255,255,255,.1)';
+    for (const x of [0.28, -0.28]) { const [px, pz] = P(x, 0.35); g.fillRect(px - 5, pz - 48, 10, 48); }
+    // triangle de stabilité
+    const tri = [P(0.47, 0), P(-0.47, 0), P(0, -1.6)];
+    g.fillStyle = risk > 0.85 ? 'rgba(255,90,78,.16)' : 'rgba(52,208,122,.12)';
+    g.strokeStyle = risk > 0.85 ? '#ff5a4e' : 'rgba(52,208,122,.95)'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(...tri[0]); g.lineTo(...tri[1]); g.lineTo(...tri[2]); g.closePath(); g.fill(); g.stroke();
+    // centre de gravité au repos (cercle pointillé) et flèche de l'inertie vers le point effectif
+    const [sx, sz] = P(mp.xc, mp.zc);
+    const [ex, ez] = P(cl(sm.x, -1.1, 1.1), cl(sm.z, -2.0, 0.4));
+    g.setLineDash([4, 4]); g.strokeStyle = 'rgba(220,228,236,.8)'; g.lineWidth = 2;
+    g.beginPath(); g.arc(sx, sz, 8, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+    const L = Math.hypot(ex - sx, ez - sz);
+    if (L > 12) {
+      const ux = (ex - sx) / L, uz = (ez - sz) / L;
+      g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(sx, sz); g.lineTo(ex - ux * 14, ez - uz * 14); g.stroke();
+      g.beginPath(); g.moveTo(ex - ux * 2, ez - uz * 2); g.lineTo(ex - ux * 16 - uz * 8, ez - uz * 16 + ux * 8); g.lineTo(ex - ux * 16 + uz * 8, ez - uz * 16 - ux * 8); g.closePath(); g.fill();
+    }
+    // trace
+    for (const q of this.gmTrail) {
+      const [tx, tz] = P(cl(q.x, -1.1, 1.1), cl(q.z, -2.0, 0.4));
+      g.globalAlpha = 0.45 * (1 - (now - q.t) / 2000); g.fillStyle = col;
+      g.beginPath(); g.arc(tx, tz, 4, 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 1;
+    // point effectif (halo qui grossit avec le risque)
+    g.fillStyle = col; g.globalAlpha = 0.25 + 0.25 * Math.min(1, risk);
+    g.beginPath(); g.arc(ex, ez, 16 + 14 * Math.min(1, risk), 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+    g.strokeStyle = '#111'; g.lineWidth = 2.5;
+    g.beginPath(); g.arc(ex, ez, 11, 0, Math.PI * 2); g.fill(); g.stroke();
+    // légendes
+    g.font = '700 20px system-ui, sans-serif'; g.fillStyle = '#9aa7b4'; g.textAlign = 'center';
+    g.fillText('AVANT', ox, 18);
+    g.textAlign = 'left'; g.font = '600 19px system-ui, sans-serif';
+    g.fillText('◌ au repos', 12, H - 38); g.fillStyle = col; g.fillText('● avec l\'inertie', 12, H - 12);
+    g.textAlign = 'right'; g.fillStyle = '#9aa7b4'; g.fillText(fl.carried ? `charge ${fl.carried.mass} kg` : 'à vide', W - 12, H - 12);
+    g.fillText(`CG à ${mp.hc.toFixed(2)} m`, W - 12, H - 38);
+    g.textAlign = 'left';
+    // barres
+    const bar = (id, v) => {
+      const el = $('#' + id); if (!el) return;
+      const p = Math.min(100, v * 100);
+      el.style.width = `${p}%`; el.style.background = v > 0.85 ? '#ff5a4e' : v > 0.6 ? '#f5b800' : '#34d07a';
+      $('#' + id + '-t').textContent = `${Math.round(p)} %`;
+    };
+    bar('gm-lat', lat); bar('gm-fwd', fwd);
+    $('#hud-bl').classList.toggle('gm-alert', risk > 0.6);
+    $('#hud-bl').classList.toggle('gm-danger', risk > 0.85);
+  }
+
   // Schéma « Équilibre » : vue de côté (centre de gravité de chaque pièce et combiné, essieu avant)
   // et vue de dessus (triangle de stabilité et projection du centre de gravité)
   drawBalance() {
@@ -1880,8 +1945,9 @@ class App {
       head.classList.toggle('teal', !!st.n && st.n % 2 === 0);
       // la conduite est à part : c'est la pratique, après les étapes de théorie
       const num = st.practice ? '' : `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span>`;
-      const kicker = st.practice ? 'Pratique au simulateur' : `Étape ${st.n} sur ${THEORY_STEPS}`;
-      head.innerHTML = `${ico(st.icon)}${num}<div><span class="kicker">${kicker}</span><h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}</p><p class="req" data-req="${st.tab}" hidden></p></div>${extra}`;
+      const kicker = st.practice ? '' : `Étape ${st.n} sur ${THEORY_STEPS}`;
+      head.classList.toggle('slim', !!st.practice);
+      head.innerHTML = `${ico(st.icon)}${num}<div>${kicker ? `<span class="kicker">${kicker}</span>` : ''}<h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}</p><p class="req" data-req="${st.tab}" hidden></p></div>${extra}`;
       const rs = head.querySelector('#sec-reset');
       if (rs) rs.addEventListener('click', () => this.resetTheory());
     }
@@ -2512,13 +2578,13 @@ class App {
       <span class="vcard-pic vcard-ico"><svg class="sec-ico big" viewBox="0 0 32 32" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
       <h3>Évaluation</h3><span class="meta"><span class="tag">à voir avant de conduire</span></span></button>`;
     $('#ex-list').innerHTML = rulesCard + EXERCISES.map((ex, i) => `<button class="card vcard" data-ex="${i}">
-      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i></span>
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"></span>
       <h3>${esc(ex.title)}</h3>
       <span class="meta"><span class="tag">${esc(ex.level)}</span><span class="tag">${esc(ex.duration)}</span>${ex.optional ? '<span class="tag">optionnel</span>' : ''}</span></button>`).join('');
     this.buildRulesModal();
     $$('[data-ex]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.prepareExercise(EXERCISES[+b.dataset.ex]); }));
     $('#proc-list').innerHTML = PROCEDURES.map((pr, i) => `<button class="card vcard" data-proc="${i}">
-      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/proc-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i></span>
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/proc-${i}.jpg" alt="" loading="lazy"></span>
       <h3>${esc(pr.title)}</h3>
       <span class="meta"><span class="tag">${esc(pr.duration)}</span><span class="tag">${pr.steps.length} étapes</span></span></button>`).join('');
     $$('[data-proc]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.startProcedure(PROCEDURES[+b.dataset.proc]); }));

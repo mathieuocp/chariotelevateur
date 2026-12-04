@@ -32,7 +32,7 @@ export const STEPS = [
     lead: 'Objectif : réviser l\'ensemble (seuil de réussite : 80 %) et retenir les règles d\'or avant de prendre les commandes.',
     voice: 'Étape 4 : la révision. Le quiz de révision mêle les questions de toutes les sections : réfléchissez d\'abord seul, discutez en groupe, puis regardez la réponse. L\'objectif est atteint à quatre-vingts pour cent. Retenez ensuite les dix règles d\'or, vérifiez si vous êtes prêt, et voyez la suite : le simulateur, puis un vrai chariot avec votre instructeur.' },
   { tab: 'ex', practice: true, icon: 'conduite', title: 'Conduite', goal: 'Appliquer les règles',
-    lead: 'Objectif : appliquer les règles aux commandes, de l\'inspection jusqu\'au stationnement.',
+    lead: 'Objectif : conduire en respectant les règles, de l\'inspection au stationnement.',
     voice: 'Place à la pratique : la conduite. Après la théorie, c\'est le moment de mettre les règles en pratique. Chaque parcours commence par l\'inspection avant utilisation. Pendant la conduite, le simulateur surveille les règles de sécurité, et un bilan vous attend à la fin. Commencez par le premier parcours, puis progressez.' },
 ];
 

@@ -1780,6 +1780,7 @@ export class Forklift {
     const aFwd = clamp(-this.accLong * Math.sign(this.v || 1) * Math.sign(this.v || 1), -15, 15);
     const aF = -this.accLong - PHYS.g * Math.sin(this.slope || 0); // inertie + pente (nez vers le bas)
     this.fwdRatio = forwardTipRatio(mp, aF);
+    this.aFwd = aF;
     // jauge : 100 % = renversement ; une roue avant se soulève déjà vers aLatLimit / aTipLimit
     this.liftRatio = this.latAcc / this.aLatLimit;
     this.stability = Math.max(this.latAcc / this.aTipLimit, this.fwdRatio);
