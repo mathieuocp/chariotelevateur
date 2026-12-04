@@ -419,7 +419,26 @@ class App {
       else this.camera.clearViewOffset();
       this.camera.updateProjectionMatrix();
     }
-    if (this.useAO()) { this.composer.render(dt); this.watchFps(dt); } else this.renderer.render(this.scene, this.camera);
+    if (this.mode === 'explore' && document.body.classList.contains('xp-catalog')) this.renderFramed($('#xp-view'));
+    else if (this.useAO()) { this.composer.render(dt); this.watchFps(dt); } else this.renderer.render(this.scene, this.camera);
+  }
+
+  // Rendu limité à un cadre de la page (catalogue des pièces) : le reste de l'image est effacé
+  renderFramed(el) {
+    const r = this.renderer, b = el.getBoundingClientRect(), H = innerHeight;
+    r.setScissorTest(false);
+    r.setViewport(0, 0, innerWidth, H);
+    const cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha();
+    r.setClearColor(0x2a2f36, 1);
+    r.clear();
+    r.setClearColor(cc, ca);
+    const x = Math.round(b.left), y = Math.round(H - b.bottom), w = Math.round(b.width), h = Math.round(b.height);
+    r.setViewport(x, y, w, h); r.setScissor(x, y, w, h); r.setScissorTest(true);
+    r.render(this.scene, this.camera);
+    r.setScissorTest(false);
+    r.setViewport(0, 0, innerWidth, H);
+    this.camera.aspect = innerWidth / H;
+    this.camera.updateProjectionMatrix();
   }
 
   // Occlusion ambiante (GTAO) : assombrit les recoins, les jonctions et l'intérieur de la cabine, ce qui
@@ -427,6 +446,14 @@ class App {
   // automatiquement si l'image devient saccadée.
   useAO() {
     if (this.settings.quality !== 'high' || this.aoOff || document.body.classList.contains('mobile') || document.body.classList.contains('touch')) return false;
+    if (this.softGL === undefined) {
+      // rendu logiciel (SwiftShader, llvmpipe : machine sans carte graphique) : l'occlusion est trop lente
+      try {
+        const gl = this.renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+        this.softGL = /swiftshader|llvmpipe|software/i.test(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '');
+      } catch { this.softGL = false; }
+    }
+    if (this.softGL) return false;
     if (!this.composer) {
       try {
         const r = this.renderer, W = innerWidth, H = innerHeight;
@@ -534,6 +561,7 @@ class App {
     el.innerHTML = esc(text) + (why ? `<small>${esc(why)}</small>` : '');
     box.prepend(el);
     while (box.children.length > 5) box.lastChild.remove();
+    this.placeToasts();
     setTimeout(() => el.remove(), level === 'info' ? 3500 : 7000);
   }
 

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.68.0">
+<link rel="stylesheet" href="app/style.css?v=1.69.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -491,6 +491,15 @@
       </div>
     </div>
   </div>
+  <!-- Catalogue des pièces (ordinateur, téléviseur) : fiche technique, chariot encadré, sécurité -->
+  <section id="xp-sheet" class="xp-cat-only" aria-live="polite"></section>
+  <div id="xp-view" class="xp-cat-only">
+    <div class="xv-views" role="group" aria-label="Angle de vue">
+      <button data-view="proche">Gros plan</button><button data-view="iso">Isométrique</button><button data-view="cote">Côté</button><button data-view="face">Face</button><button data-view="arriere">Arrière</button>
+    </div>
+    <div class="xv-hint">Glisser pour tourner · molette pour zoomer</div>
+  </div>
+  <section id="xp-foot" class="xp-cat-only"></section>
   <div id="xp-label"></div>
   <div id="xp-help">Cliquer sur une pièce · cliquer à côté = vue d'ensemble · glisser = tourner · molette = zoom · ← → = précédente · suivante · <span class="app-version"></span></div>
 </div>
@@ -510,6 +519,6 @@
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/simulateur.js?v=1.68.0"></script>
+<script src="app/simulateur.js?v=1.69.0"></script>
 </body>
 </html>
