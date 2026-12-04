@@ -58,7 +58,7 @@ const strong = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, autoLook: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, student: false }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, autoLook: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, voix: 'femme', student: false }, store.get('settings', {}));
     this.mode = 'menu';
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = CAB_PITCH;
@@ -74,6 +74,7 @@ class App {
     this.narrator = new Narrator();
     this.narrator.setEnabled(true); // chaque narration est réglée à part : pages (narrSlides) et démonstrations (narration)
     this.narrator.setRate(this.settings.narrRate || 1);
+    this.narrator.setVoice(this.settings.voix);
     try { this.progress = store.get('progress', {}) || {}; } catch (e) { this.progress = {}; }
     this.input = new Input();
     this.input.vehicle = () => this.fl;
@@ -2106,7 +2107,9 @@ class App {
     const el = $('#voice-info');
     if (!el) return;
     const n = this.narrator.recordedCount;
-    el.textContent = n
+    el.textContent = this.narrator.kind === 'appareil'
+      ? 'La voix de l\'ordinateur lit tous les textes. Elle change d\'un appareil à l\'autre.'
+      : n
       ? `Voix préenregistrée : voix neuronale du Québec, vitesse 1,1. ${n} phrases sont enregistrées. Quand le contenu change, un nouvel enregistrement est fait automatiquement. Pour un texte pas encore enregistré, la voix de l'ordinateur lit le texte.`
       : 'Voix préenregistrée pas encore générée. En attendant, la voix de l\'ordinateur lit le texte.';
   }
@@ -2647,6 +2650,12 @@ class App {
     const nextRate = () => { const i = NARR_RATES.indexOf(this.settings.narrRate || 1); this.setNarrRate(NARR_RATES[(i + 1) % NARR_RATES.length]); };
     $$('.nci-rate').forEach((b) => b.addEventListener('click', nextRate));
     $('#opt-narr-rate').addEventListener('change', (e) => this.setNarrRate(+e.target.value));
+    $('#opt-voix').addEventListener('change', (e) => {
+      this.settings.voix = e.target.value; this.saveSettings();
+      this.narrator.setVoice(e.target.value); this.syncVoiceInfo();
+      this.narrator.say(VOICE_LINES.essai, true);
+    });
+    $('#opt-voix-test').addEventListener('click', () => this.narrator.say(VOICE_LINES.essai, true));
     this.syncNarrRate();
     $$('.tabs button').forEach((b) => b.addEventListener('click', () => { this.setNavOpen(false); this.selectTab(b.dataset.tab); }));
     // téléphone : menu déroulant des sections (bouton jaune en haut)
@@ -2725,6 +2734,7 @@ class App {
   syncSettingsUI() {
     $('#opt-narration').checked = this.settings.narration;
     $('#opt-narr-slides').checked = this.settings.narrSlides;
+    $('#opt-voix').value = this.settings.voix || 'femme';
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!this.settings.student; });
     this.syncVoiceInfo();
     const nb = $('#narr-btn');
