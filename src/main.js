@@ -315,11 +315,14 @@ class App {
     if (mode === 'cab') {
       const p = new THREE.Vector3();
       fl.cabAnchor.getWorldPosition(p);
-      const yawTarget = back ? Math.PI * 0.92 : this.camYaw;
+      const g = this.cabGaze(fl, p, dt, back);
+      const yawTarget = back ? Math.PI * 0.92 : this.camYaw + g.yaw;
       this.curYaw = lerp(this.curYaw ?? 0, yawTarget, Math.min(1, dt * 8));
       const yaw = fl.h + this.curYaw;
-      const pitch = back ? -0.15 : this.camPitch;
+      const pitch = back ? -0.15 : clamp(this.camPitch + g.pitch, -1.1, 0.8);
       cam.position.copy(p);
+      // penché vers la fourche (regard entre le mât et le montant du protège-conducteur)
+      if (g.lean) { const s = localToWorld(0, 0, fl.h, g.lean, 0); cam.position.x += s.x; cam.position.z += s.z; }
       // choc : courte secousse de la cabine, qui s'amortit en ≈ 0,4 s
       if (fl.impact > 0.01) {
         const k = fl.impact * 0.045;
@@ -337,7 +340,17 @@ class App {
       // passe progressivement devant pour montrer où va le chariot. Elle reste dans le bâtiment.
       const rev = fl.v < -0.3;
       this.chaseRev = lerp(this.chaseRev ?? 0, rev ? 1 : 0, Math.min(1, dt * 0.8));
-      const want = fl.h + Math.PI + 0.38 + this.chaseRev * (Math.PI - 0.76) + (back ? Math.PI : 0) + (this.orbit.yaw - 0.6) * 0.5;
+      // À l'arrêt ou presque (plus de 1 s sous 1,6 km/h) : la caméra passe de trois quarts avant, à côté
+      // des fourches, et cadre leurs pointes (prise de palette, dépôt) ; elle revient derrière au départ.
+      const slow = Math.abs(fl.v) < 0.45 && !back && this.mode === 'play';
+      this.slowT = slow ? (this.slowT || 0) + dt : 0;
+      const prec = this.slowT > 1;
+      this.precK = lerp(this.precK ?? 0, prec ? 1 : 0, Math.min(1, dt * (prec ? 0.9 : 1.6)));
+      if (this.precK < 0.02 || this.precSide == null) this.precSide = Math.sin((this.chaseYaw ?? fl.h + Math.PI + 0.38) - fl.h) >= 0 ? 1 : -1;
+      const wantN = fl.h + Math.PI + 0.38 + this.chaseRev * (Math.PI - 0.76) + (back ? Math.PI : 0) + (this.orbit.yaw - 0.6) * 0.5;
+      const wantP = fl.h + this.precSide * 1.2 + (this.orbit.yaw - 0.6) * 0.5;
+      const dP = Math.atan2(Math.sin(wantP - wantN), Math.cos(wantP - wantN));
+      const want = wantN + dP * this.precK;
       let dy = want - (this.chaseYaw ?? want);
       dy = Math.atan2(Math.sin(dy), Math.cos(dy));
       this.chaseYaw = (this.chaseYaw ?? want) + dy * Math.min(1, dt * 1.8);
@@ -347,7 +360,8 @@ class App {
       this.chaseT = (this.chaseT || 0) - dt;
       if (this.chaseT <= 0 || this.camSnap || !this.chaseOff) {
         this.chaseT = 0.2;
-        const p0 = this.chaseClear(fl, this.chaseYaw, 6.2, 3.0 + fl.forkY * 0.25);
+        const k = this.precK || 0;
+        const p0 = this.chaseClear(fl, this.chaseYaw, lerp(6.2, 4.3, k), lerp(3.0 + fl.forkY * 0.25, clamp(fl.forkY + 1.5, 1.7, 5), k));
         this.chaseOff = { dx: p0.x - fl.x, dz: p0.z - fl.z, y: p0.y };
       }
       const target = new THREE.Vector3(clamp(fl.x + this.chaseOff.dx, -29, 29), this.chaseOff.y, clamp(fl.z + this.chaseOff.dz, -19.3, 13.3));
@@ -357,8 +371,10 @@ class App {
       // regarde un peu devant le chariot (dans le sens de la marche), à hauteur de la charge
       const ahead = fl.v < -0.3 ? -1.6 : 1.4;
       const look = localToWorld(fl.x, fl.z, fl.h, 0, ahead);
-      cam.lookAt(look.x, 0.9 + fl.forkY * 0.4, look.z);
-      cam.fov = 58;
+      const lk = new THREE.Vector3(look.x, 0.9 + fl.forkY * 0.4, look.z);
+      if (this.precK > 0.01) lk.lerp(this.forkTipWorld(fl, 0), this.precK);
+      cam.lookAt(lk);
+      cam.fov = 58 - 8 * (this.precK || 0);
     } else if (mode === 'fork') {
       const p = new THREE.Vector3();
       fl.forkCamAnchor.getWorldPosition(p);
@@ -374,6 +390,63 @@ class App {
       cam.fov = 55;
     }
     cam.updateProjectionMatrix();
+  }
+
+  // Pointe des fourches (milieu, ou fourche de gauche / droite : sx = ±1), en coordonnées du monde
+  forkTipWorld(fl, sx) {
+    const car = fl.forkCamAnchor.parent;
+    car.updateMatrixWorld(true);
+    return car.localToWorld(new THREE.Vector3(sx * (fl.forkX || 0.3), 0.05, 1.0));
+  }
+
+  // Regard du cariste en cabine (s'ajoute à l'orientation choisie à la souris) :
+  // - en roulant en ligne droite (plus de 5 km/h), un coup d'œil à gauche ou à droite de temps en temps,
+  //   puis retour vers l'avant ;
+  // - lentement ou à l'arrêt, les yeux suivent la pointe des fourches (hauteur et côté), la tête penchée
+  //   pour voir à côté du mât.
+  // Si l'apprenant oriente la vue lui-même, le regard automatique s'efface pendant 3 s.
+  cabGaze(fl, eye, dt, back) {
+    const manual = this.camYaw !== this.gzYaw || this.camPitch !== this.gzPitch;
+    this.gzYaw = this.camYaw; this.gzPitch = this.camPitch;
+    this.gzHold = manual ? 3 : Math.max(0, (this.gzHold || 0) - dt);
+    const on = !back && !fl.tipping && !this.intro && this.mode === 'play' && !this.gzHold && !(this.vr && this.vr.active);
+    this.gzK = lerp(this.gzK ?? 0, on ? 1 : 0, Math.min(1, dt * (on ? 1.2 : 6)));
+    const spd = Math.abs(fl.v);
+    // coup d'œil : 0,5 s pour tourner la tête, 0,8 s de regard, 0,7 s pour revenir
+    const straight = Math.abs(fl.steer) < 0.15 && Math.abs(fl.steerVel || 0) < 0.2;
+    this.gzNext = (this.gzNext ?? 4) - dt;
+    if (!this.gzGl && on && fl.v > 1.4 && straight && this.gzNext <= 0) {
+      this.gzSide = -(this.gzSide || 1);
+      this.gzGl = { t: 0, side: this.gzSide, amp: 0.6 + Math.random() * 0.25 };
+    }
+    let glance = 0;
+    if (this.gzGl) {
+      const G = this.gzGl;
+      G.t += dt;
+      if ((!straight || fl.v < 1 || !on) && G.t < 1.3) G.t = 1.3;            // virage ou ralentissement : retour vers l'avant
+      const e = (u) => u * u * (3 - 2 * u);
+      const k = G.t < 0.5 ? e(G.t / 0.5) : G.t < 1.3 ? 1 : G.t < 2 ? 1 - e((G.t - 1.3) / 0.7) : 0;
+      glance = G.side * G.amp * k;
+      if (G.t >= 2) { this.gzGl = null; this.gzNext = 5 + Math.random() * 4; }
+    }
+    // suivi des fourches à basse vitesse
+    const wf = 1 - clamp((spd - 0.5) / 1.0, 0, 1);
+    let fy = 0, fp = 0;
+    if (wf > 0.01) {
+      const side = this.gzFork || (this.gzFork = 1);
+      const tip = this.forkTipWorld(fl, side * 1.4);
+      const dx = tip.x - eye.x, dz = tip.z - eye.z, dy = tip.y - eye.y;
+      fy = Math.atan2(Math.sin(Math.atan2(dx, dz) - fl.h), Math.cos(Math.atan2(dx, dz) - fl.h));
+      fy = clamp(fy, -0.4, 0.4);
+      // pas plus bas que le bord du tableau de bord (sinon on ne voit que le volant)
+      fp = clamp(Math.atan2(dy, Math.hypot(dx, dz)), -0.4, 0.45) - CAB_PITCH;
+    }
+    const tYaw = (glance * (1 - wf) + fy * wf) * this.gzK;
+    const tPitch = (glance ? 0.04 * Math.abs(glance) : 0) * (1 - wf) * this.gzK + fp * wf * this.gzK;
+    // les yeux suivent avec un léger retard (pas de saccade)
+    this.gzY = lerp(this.gzY ?? 0, tYaw, Math.min(1, dt * 3));
+    this.gzP = lerp(this.gzP ?? 0, tPitch, Math.min(1, dt * 2.5));
+    return { yaw: this.gzY, pitch: this.gzP, lean: 0.16 * wf * this.gzK * (this.gzFork || 1) };
   }
 
   // Position de la caméra de poursuite sans obstacle entre elle et le chariot
