@@ -939,14 +939,34 @@ export class Forklift {
     headPivot.add(makeHardHat(0.12, 0xffffff));
     this.driverHead = headPivot;
     this.driverTorso = upperBody;
-    // Bassin + jambes : cuisses vers l'avant, tibias jusqu'au plancher, pieds posés
-    // juste derrière les charnières des pédales (z local 0.56) pour ne pas les masquer.
+    // Bassin + jambes (repère du cariste : origine au plancher sous le siège, +x = gauche, +z = avant).
+    // Pied droit à plat sur l'accélérateur (plaque inclinée, charnière au talon) ; pied gauche au plancher,
+    // juste derrière la pédale de frein. Chaque botte tourne avec sa pédale (voir syncMesh).
     const boot = m(0x2a1d12, { roughness: 0.8 });
     driver.add(rbx(0.38, 0.14, 0.22, 0.06, pants, 0, 0.12, 0.05));
-    for (const x of [-0.1, 0.1]) {
-      driver.add(rbx(0.14, 0.13, 0.4, 0.06, pants, x, 0.13, 0.24));        // cuisse
-      driver.add(rbx(0.12, 0.17, 0.12, 0.05, pants, x, 0.1, 0.42));        // tibia
-      driver.add(rbx(0.11, 0.06, 0.17, 0.025, boot, x, 0.045, 0.455));     // botte de sécurité
+    // membre entre deux points (a → b), section w × w
+    const seg = (a, b, w, mat) => {
+      const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b);
+      const mesh = rbx(w, w, A.distanceTo(B) + w * 0.6, w * 0.4, mat, 0, 0, 0);
+      mesh.position.copy(A).add(B).multiplyScalar(0.5);
+      mesh.lookAt(mesh.position.clone().add(B.clone().sub(A)));
+      driver.add(mesh);
+      return mesh;
+    };
+    // charnières des pédales dans le repère du cariste (châssis − position du cariste : 0, 1,12, −0,98)
+    const ACC_HINGE = [-0.15, 0.02, 0.54], BRK_HINGE = [0.06, 0.02, 0.5];
+    this.footPivots = {};
+    for (const [side, hip, knee, hinge] of [['acc', [-0.1, 0.13, 0.06], [-0.13, 0.27, 0.4], ACC_HINGE], ['brk', [0.1, 0.13, 0.06], [0.09, 0.27, 0.4], BRK_HINGE]]) {
+      seg(hip, knee, 0.135, pants);                                          // cuisse
+      seg(knee, [hinge[0], hinge[1] + 0.06, hinge[2] + 0.01], 0.115, pants);  // tibia jusqu'à la cheville
+      const fp = new THREE.Group();
+      fp.position.set(...hinge);
+      const b = rbx(0.11, 0.06, 0.17, 0.025, boot, 0, 0.032, 0.075);         // botte de sécurité, talon à la charnière
+      fp.add(b);
+      fp.userData.rest = side === 'acc' ? -0.6 : 0;   // accélérateur : semelle à plat sur la plaque inclinée
+      fp.rotation.x = fp.userData.rest;
+      driver.add(fp);
+      this.footPivots[side] = fp;
     }
     // Bras articulés (épaule → coude → main), orientés à chaque image vers leur prise :
     // main gauche sur la molette du volant, main droite sur le levier de levée (+x = gauche)
@@ -1223,6 +1243,11 @@ export class Forklift {
     this.pedals['pedale-acc'].rotation.x = 0.3 * thr;
     this.pedals['pedale-frein'].rotation.x = 0.3 * Math.min(1, inp.brake || 0);
     this.pedals['pedale-approche'].rotation.x = 0.3 * Math.min(1, inp.inch || 0);
+    // pieds du cariste : le droit suit l'accélérateur, le gauche se lève vers le frein quand il freine
+    if (this.footPivots) {
+      this.footPivots.acc.rotation.x = this.footPivots.acc.userData.rest + this.pedals['pedale-acc'].rotation.x;
+      this.footPivots.brk.rotation.x = -0.35 * Math.min(1, Math.max(inp.brake || 0, inp.inch || 0));
+    }
     // le cariste tourne la tête (et un peu le torse) vers l'arrière : V en conduite, ou imposé par une démonstration
     const lookWant = this.driverLook != null ? this.driverLook : (inp.lookBack ? 1 : 0);
     const lookDt = Math.min(0.1, Math.max(0, (this.time || 0) - (this.lookClock ?? (this.time || 0))));
