@@ -7,7 +7,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { World, ZONES, RACK, START_POSE, DOCK, RAMP, PLATFORM } from './world.js';
 import { PROCEDURES } from './procedures.js';
-import { Forklift, capacityAt } from './forklift.js';
+import { Forklift, capacityAt, SPEC } from './forklift.js';
 import { Safety, RULES } from './rules.js';
 import { EXERCISES, startPedestrians } from './exercises.js';
 import { DEMOS, updateDemoFx } from './demos.js';
@@ -1894,6 +1894,14 @@ class App {
       $('#dd-fbar').style.height = `${Math.max(3, (fl.forkY / 4.5) * 100)}%`;
       $('#dd-tilt').textContent = $('#g-tilt').textContent;
       $('#dd-load').innerHTML = $('#g-load').innerHTML;
+      // volant miniature : même rotation que le volant du chariot (2 ¼ tours du centre à la butée)
+      const sr = Math.max(-1, Math.min(1, fl.steer / SPEC.maxSteer)), turns = sr * 2.25;
+      $('#dd-wheel-g').setAttribute('transform', `rotate(${(-turns * 360).toFixed(1)})`);
+      const tt = Math.round(Math.abs(turns) * 10) / 10;
+      $('#dd-steer').textContent = tt < 0.1 ? 'Centré' : `${turns > 0 ? '← ' : ''}${tt.toFixed(1).replace('.', ',')} tour${tt >= 2 ? 's' : ''}${turns < 0 ? ' →' : ''}`;
+      const sb = $('#dd-sbar').style;
+      sb.left = `${50 - Math.max(0, sr) * 50}%`; sb.width = `${Math.abs(sr) * 50}%`;
+      $('#dd-sbar').className = Math.abs(sr) > 0.97 ? 'max' : '';
       const th = $('#dd-thr'); if (th) { th.style.width = `${Math.abs(this.input.kbThr) * 100}%`; th.className = this.input.kbThr < 0 ? 'r' : ''; }
     }
     if (this.mode === 'play') {

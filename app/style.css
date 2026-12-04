@@ -2135,6 +2135,18 @@ body #hud .panel.collapsed .ptitle::after { display: none; }
 #hud-dash .dd-g { display: grid; gap: 1px; min-width: 64px; }
 #hud-dash .dd-g small { color: var(--muted); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
 #hud-dash .dd-g b { font-family: var(--hud-num, inherit); font-size: 17px; font-variant-numeric: tabular-nums; }
+#hud-dash .dd-wheel { display: flex; align-items: center; gap: 8px; }
+#hud-dash .dd-wheel svg { width: 42px; height: 42px; overflow: visible; }
+#hud-dash .dd-wheel .w-rim { fill: none; stroke: #dce2e8; stroke-width: 3.5; }
+#hud-dash .dd-wheel .w-spoke { stroke: #dce2e8; stroke-width: 3; stroke-linecap: round; }
+#hud-dash .dd-wheel .w-hub { fill: #2b3036; stroke: #dce2e8; stroke-width: 2; }
+#hud-dash .dd-wheel .w-knob { fill: #f5b800; stroke: #23272b; stroke-width: 1; }
+#hud-dash .dd-wheel .dd-g { min-width: 86px; }
+#hud-dash .dd-wheel .dd-g b { font-size: 15px; white-space: nowrap; }
+#hud-dash .dd-sbar { position: relative; height: 4px; margin-top: 3px; border-radius: 2px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+#hud-dash .dd-sbar i { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; background: #f5b800; }
+#hud-dash .dd-sbar i.max { background: #ff5a4e; }
+#hud-dash .dd-sbar em { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; margin-left: -.5px; background: #dce2e8; }
 
 /* manette en icônes */
 .pad-icons { display: block; width: 100%; height: auto; margin: 2px 0 0; }
