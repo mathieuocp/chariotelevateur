@@ -741,7 +741,10 @@ class App {
     if (desk) {
       // bureau : messages au centre, sous la consigne d'étape (la colonne de droite porte les commandes)
       const st = $('#hud-steps');
-      const b = st && st.offsetParent !== null ? st.getBoundingClientRect().bottom : hud.top + 12;
+      let b = st && st.offsetParent !== null ? st.getBoundingClientRect().bottom : hud.top + 12;
+      // l'avertissement (au centre) passe avant les messages
+      const w = $('#warn');
+      if (w && !w.classList.contains('hidden') && w.offsetParent !== null) b = Math.max(b, w.getBoundingClientRect().bottom);
       t.style.top = `${(b - hud.top + 10) / z}px`;
       return;
     }
@@ -1451,7 +1454,7 @@ class App {
     this.drawGMeter();
     const warn = $('#warn');
     const w = this.mode === 'play' ? this.safety.warn : null;
-    warn.classList.toggle('hidden', !w);
+    if (warn.classList.contains('hidden') === !!w) { warn.classList.toggle('hidden', !w); this.placeToasts(); }
     if (w) warn.textContent = '⚠ ' + w;
     if (now - this.lastHud < 90) { this.drawMinimap(); return; }
     this.lastHud = now;
