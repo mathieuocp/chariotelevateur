@@ -80,14 +80,14 @@ export class Input {
     if (s.pause && !prev.pause) this.fire('pause');
     this.pupPrev = s;
     const dir = s.gear === 'AV' ? 1 : s.gear === 'AR' ? -1 : 0;
-    const inchBrake = s.inch > 0.85 ? (s.inch - 0.85) / 0.15 : 0;
     return {
       pupitre: true,
       gear: s.gear,
       accel: s.accel,
       steer: s.steer,
-      throttle: dir * s.accel * (1 - 0.85 * s.inch),
-      brake: Math.max(s.brake, inchBrake),
+      throttle: dir * s.accel,
+      brake: s.brake,
+      inch: s.inch,
       lift: s.lift,
       tilt: s.tilt,
       spread: s.spread || 0,
@@ -144,6 +144,8 @@ export class Input {
     let spread = (any('KeyY') || h['spread+'] ? 1 : 0) - (any('KeyU') || h['spread-'] ? 1 : 0);
     if (!spread && this.mouseAxis.spread) spread = -this.mouseAxis.spread;
     let brake = any('Space') || h.brake || this.kbBrakeKey ? 1 : 0;
+    // pédale d'approche lente : pupitre (pédale analogique) ou souris en cabine (clic maintenu sur la pédale)
+    let inch = h.inch ? 1 : 0;
     let horn = any('KeyH') || !!h.horn;
     let lookBack = any('KeyV') || !!h.look;
     const fine = any('ShiftLeft', 'ShiftRight') || !!h.fine;
@@ -172,6 +174,7 @@ export class Input {
       if (!spread && pad.spread) spread = pad.spread;
       horn = horn || pad.horn;
       brake = Math.max(brake, pad.brake);
+      inch = Math.max(inch, pad.inch || 0);
       lookBack = lookBack || pad.lookBack;
       abs = pad.abs; gear = pad.gear; accelPedal = pad.accel;
     } else if (pad) {
@@ -189,6 +192,6 @@ export class Input {
     // clavier et manche de manette : la commande fait TOURNER le volant (vitesse de rotation) ; relâchée, le volant
     // reste où il est, comme sur un vrai chariot. Volant du pupitre et manche tactile : position du volant.
     const rateSteer = !analogSteer || padSteer;
-    return { throttle, steer, lift, tilt, spread, brake, horn, lookBack, fine: fine || !!(pad && pad.fine), analogSteer, padSteer, rateSteer, analogLift, abs, gear, accelPedal };
+    return { throttle, steer, lift, tilt, spread, brake, inch, horn, lookBack, fine: fine || !!(pad && pad.fine), analogSteer, padSteer, rateSteer, analogLift, abs, gear, accelPedal };
   }
 }

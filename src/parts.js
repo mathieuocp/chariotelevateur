@@ -109,7 +109,7 @@ export const PARTS = [
     safety: 'Avec une charge haute, un freinage brusque peut faire tomber la charge ou faire basculer le chariot. Freinez progressivement.' },
   { id: 'pedale-approche', cat: 'Pédales et commandes', name: 'Pédale d\'approche lente', view: [172, 52, 1.05], anim: 'pedal-inch',
     desc: 'La pédale d\'approche lente est la pédale de **gauche**. Elle est présente sur les chariots à transmission automatique. Elle débraye en partie : le chariot avance très lentement, et le moteur garde un régime élevé pour lever vite. Elle sert à approcher un palettier avec précision.',
-    sim: 'Le simulateur n\'a pas d\'approche lente : avancez par petites touches et maintenez Maj pour des mouvements hydrauliques précis.',
+    sim: 'Dans le simulateur : avec le pupitre, utilisez la pédale de gauche. À la souris, en cabine, maintenez le clic sur la pédale. Le chariot avance très lentement, même avec l\'accélérateur enfoncé. Enfoncée à fond, la pédale freine. Au clavier et à la manette, avancez par petites touches.',
     safety: 'Si vous enfoncez la pédale d\'approche à fond, elle freine aussi. Avant de rouler, repérez bien chaque pédale.' },
   { id: 'inverseur', cat: 'Pédales et commandes', name: 'Inverseur de marche', view: [160, 30, 1.0], anim: 'dir',
     desc: 'L\'inverseur de marche est un petit levier sur la colonne de direction. Poussé vers l\'avant, il sélectionne la marche avant. Au centre, il sélectionne le neutre (N). Tiré vers l\'arrière, il sélectionne la marche arrière. Le cariste choisit le sens, puis appuie sur l\'accélérateur.',

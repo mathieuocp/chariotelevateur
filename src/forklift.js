@@ -1222,7 +1222,7 @@ export class Forklift {
     const thr = Math.abs(inp.throttle || 0) * (this.engineOn ? 1 : 0);
     this.pedals['pedale-acc'].rotation.x = 0.3 * thr;
     this.pedals['pedale-frein'].rotation.x = 0.3 * Math.min(1, inp.brake || 0);
-    this.pedals['pedale-approche'].rotation.x = 0;
+    this.pedals['pedale-approche'].rotation.x = 0.3 * Math.min(1, inp.inch || 0);
     // le cariste tourne la tête (et un peu le torse) vers l'arrière : V en conduite, ou imposé par une démonstration
     const lookWant = this.driverLook != null ? this.driverLook : (inp.lookBack ? 1 : 0);
     const lookDt = Math.min(0.1, Math.max(0, (this.time || 0) - (this.lookClock ?? (this.time || 0))));
@@ -1474,6 +1474,10 @@ export class Forklift {
 
     // Traction
     let throttle = this.engineOn ? clamp(input.throttle, -1, 1) : 0;
+    // pédale d'approche lente (inching) : elle débraye en partie. Le chariot avance très lentement
+    // même avec l'accélérateur enfoncé ; l'hydraulique garde toute sa vitesse. En fin de course, elle freine.
+    const inch = clamp(input.inch || 0, 0, 1);
+    throttle *= 1 - 0.85 * inch;
     if (this.parkBrake && Math.abs(input.throttle) > 0.1) {
       if (this.time - this.blockedMsgT > 3) { this.emit('hint', { text: 'Frein de stationnement serré : desserrez-le (P).' }); this.blockedMsgT = this.time; }
       throttle = 0;
@@ -1517,7 +1521,7 @@ export class Forklift {
     else if (Math.abs(a) <= crr * PHYS.g + DRIVE.driveline / M) a = -v0 / dt;   // à l'arrêt : roulement et frottements retiennent
     else a -= Math.sign(a) * (crr * PHYS.g + DRIVE.driveline / M);
     // l'effort de freinage monte en ≈ 0,15 s (circuit hydraulique, pied du cariste) : pas de choc instantané
-    const bIn = clamp(input.brake || 0, 0, 1);
+    const bIn = clamp(Math.max(input.brake || 0, inch > 0.85 ? (inch - 0.85) / 0.15 : 0), 0, 1);
     this.brakeEff = (this.brakeEff || 0) + (bIn - (this.brakeEff || 0)) * (1 - Math.exp(-dt / (bIn > (this.brakeEff || 0) ? 0.15 : 0.05)));
     if (this.brakeEff < 0.005) this.brakeEff = 0;
     if (this.brakeEff > 0 || this.parkBrake) {
