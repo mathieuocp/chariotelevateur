@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.74.0">
+<link rel="stylesheet" href="app/style.css?v=1.75.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -189,30 +189,8 @@
     </div>
   </div>
 
-  <!-- Commandes tactiles -->
-  <div id="touch">
-    <div id="joy"><div id="joy-knob"></div><span class="joy-l">Avancer / Reculer · Diriger</span></div>
-    <div id="touch-right">
-      <div class="tgrid">
-        <button data-hold="lift+">⬆ Lever</button>
-        <button data-hold="tilt+">↶ Incl. arr.</button>
-        <button data-hold="lift-">⬇ Descendre</button>
-        <button data-hold="tilt-">↷ Incl. av.</button>
-        <button data-hold="spread-">→← Rapprocher</button>
-        <button data-hold="spread+">←→ Écarter</button>
-        <button data-hold="horn" class="horn">📯 Klaxon</button>
-        <button data-hold="brake" class="brake">■ Frein</button>
-        <button data-hold="look">👀 Arrière</button>
-        <button data-hold="fine">🐢 Précis</button>
-      </div>
-      <div class="trow">
-        <button data-tap="belt">Ceinture</button>
-        <button data-tap="engine">Moteur</button>
-        <button data-tap="park">Frein P</button>
-        <button data-tap="camera">Caméra</button>
-      </div>
-    </div>
-  </div>
+  <!-- Commandes tactiles : volant, leviers, inverseur, pédales (app/tactile.js, chargé seulement sur écran tactile) -->
+  <div id="touch"></div>
 </div>
 
 <!-- ===================== NAVIGATION (menu et vue 3D du chariot) ===================== -->
@@ -520,6 +498,6 @@
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/simulateur.js?v=1.74.0"></script>
+<script src="app/simulateur.js?v=1.75.0"></script>
 </body>
 </html>

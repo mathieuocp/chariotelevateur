@@ -8,6 +8,8 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 
 - `index.html` : toute la structure de la page. `app/style.css` : styles. `app/simulateur.js` : paquet
   **généré** par `npm run build` à partir de `src/*.js` (ne jamais le modifier à la main, mais le valider).
+  `app/tactile.js` : second paquet généré (`src/tactile.js`, poste de conduite tactile), chargé seulement
+  sur écran tactile ; il écrit dans `app.input.touch`.
 - `src/main.js` (application, menus, démos, narration), `src/data.js` (fiches de sécurité, inspection),
   `src/course.js` (étapes, phrases de la narration), `src/demos.js`, `src/explore.js` (vue 3D des pièces),
   `src/forklift.js`, `src/world.js`, `src/rules.js` (règles notées), `src/vr.js` (WebXR), `src/audio.js`,

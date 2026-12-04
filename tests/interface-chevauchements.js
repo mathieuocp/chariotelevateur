@@ -26,7 +26,7 @@ const SIZES = [[1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1440]
     for (const [name, go] of Object.entries(scenarios)) {
       await go(); await p.waitForTimeout(900);
       const res = await p.evaluate(() => {
-        const sel = ['#side-nav', '#hud-tl', '#ctrl-card', '#hud-steps', '#hud-tr', '#hud-bl', '#hud-bl .forkbar', '#map-panel', '#demo-cap', '#demo-phase', '#demo-slowmo', '#warn', '#toasts > *', '#proc .proc-panel', '#touch #joy', '#touch-right', '#xp-right', '#xp-help', '#xp-label'];
+        const sel = ['#side-nav', '#hud-tl', '#ctrl-card', '#hud-steps', '#hud-tr', '#hud-bl', '#hud-bl .forkbar', '#map-panel', '#demo-cap', '#demo-phase', '#demo-slowmo', '#warn', '#toasts > *', '#proc .proc-panel', '#touch .tw', '#touch .tc', '#xp-right', '#xp-help', '#xp-label'];
         const boxes = [];
         for (const s of sel) document.querySelectorAll(s).forEach((e) => {
           const r = e.getBoundingClientRect(), cs = getComputedStyle(e);

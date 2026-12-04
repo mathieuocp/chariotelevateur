@@ -80,7 +80,6 @@ class App {
     this.safety = new Safety(this.world, this.fl, (t, lvl, why) => this.toast(t, lvl, why));
     this.fl.on((type, d) => this.onFlEvent(type, d));
     this.input.onAction((a) => this.action(a));
-    this.input.bindTouch($('#hud'));
     this.padnav = new PadNav(this);
     this.store = store;
     this.explorer = new Explorer(this);
@@ -931,6 +930,7 @@ class App {
     this.elapsed = 0;
     this.failT = 0;
     this.camIdx = 0; this.camYaw = 0; this.camPitch = CAB_PITCH; this.curYaw = 0;
+    if (this.input.touch) this.input.touch.reset();
     $('#cam-label').textContent = CAMS[0].label;
     this.mode = 'play';
     document.body.classList.remove('demo');
@@ -1792,7 +1792,9 @@ class App {
     }
     const dir = $('#g-dir');
     // avec le pupitre, on affiche la position de l'inverseur ; sinon le sens du déplacement
-    const d = this.pupAbs && this.gear ? this.gear : fl.v > 0.05 ? 'AV' : fl.v < -0.05 ? 'AR' : 'N';
+    const T = this.input.touch && document.body.classList.contains('touch') ? this.input.touch : null;
+    if (T) T.refresh();
+    const d = T ? T.gearName : this.pupAbs && this.gear ? this.gear : fl.v > 0.05 ? 'AV' : fl.v < -0.05 ? 'AR' : 'N';
     dir.textContent = d;
     dir.className = 'dir ' + (d === 'AV' ? 'f' : d === 'AR' ? 'r' : '');
     $('#g-fork').textContent = `${fl.forkY.toFixed(2)} m`;
@@ -1826,7 +1828,9 @@ class App {
       const s = this.steps[this.stepIdx];
       $('#ex-title').textContent = this.ex.title;
       $('#step-count').textContent = this.ex.free ? '' : `Étape ${Math.min(this.stepIdx + 1, this.steps.length)} / ${this.steps.length}`;
-      $('#step-text').textContent = s ? s.text : (this.ex.free ? 'Conduite libre' : 'Défi terminé');
+      // écran tactile : sans la touche du clavier entre parenthèses (« Klaxonnez avant de démarrer (H) »)
+      const st = s ? s.text : (this.ex.free ? 'Conduite libre' : 'Défi terminé');
+      $('#step-text').textContent = document.body.classList.contains('touch') ? st.replace(/\s*\([A-Z]\)\s*$/, '') : st;
       $('#step-hint').textContent = this.data.hint || '';
       $('#step-bar').style.width = `${(this.stepIdx / this.steps.length) * 100}%`;
     }
@@ -2715,6 +2719,14 @@ class App {
     const phone = /Android.+Mobile|iPhone|iPod|Windows Phone|Mobile Safari|Opera Mini/i.test(ua)
       || (coarse && Math.min(screen.width, screen.height) <= 600);
     document.body.classList.toggle('mobile', phone);
+    // commandes tactiles : paquet séparé, téléchargé seulement sur un écran tactile (rien sur l'ordinateur de la classe)
+    if (document.body.classList.contains('touch') && !this.tactileLoad) {
+      this.tactileLoad = true;
+      const s = document.createElement('script');
+      s.src = `app/tactile.js?v=${VERSION}`;
+      s.onload = () => { if (window.installTactile) window.installTactile(this); };
+      document.head.appendChild(s);
+    }
   }
 
   applyQuality() {

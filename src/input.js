@@ -16,7 +16,7 @@ export class Input {
     this.keys = new Set();
     this.hold = {};
     this.mouseAxis = { lift: 0, tilt: 0, spread: 0 }; // leviers actionnés à la souris (cabine)
-    this.joy = { x: 0, y: 0, active: false };
+    this.touch = null;          // commandes tactiles (app/tactile.js), si chargées
     this.handlers = [];
     this.padPrev = [];
     this.enabled = true;
@@ -65,41 +65,6 @@ export class Input {
 
   onAction(fn) { this.handlers.push(fn); }
   fire(a) { for (const h of this.handlers) h(a); }
-
-  bindTouch(root) {
-    root.querySelectorAll('[data-hold]').forEach((el) => {
-      const name = el.dataset.hold;
-      const on = (e) => { e.preventDefault(); this.hold[name] = true; el.classList.add('pressed'); };
-      const off = () => { this.hold[name] = false; el.classList.remove('pressed'); };
-      el.addEventListener('pointerdown', on);
-      el.addEventListener('pointerup', off);
-      el.addEventListener('pointercancel', off);
-      el.addEventListener('pointerleave', off);
-      el.addEventListener('contextmenu', (e) => e.preventDefault());
-    });
-    root.querySelectorAll('[data-tap]').forEach((el) => {
-      el.addEventListener('pointerdown', (e) => { e.preventDefault(); this.fire(el.dataset.tap); });
-    });
-    const joy = root.querySelector('#joy');
-    const knob = root.querySelector('#joy-knob');
-    if (joy) {
-      let id = null;
-      const move = (e) => {
-        const r = joy.getBoundingClientRect();
-        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-        let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2);
-        const l = Math.hypot(dx, dy);
-        if (l > 1) { dx /= l; dy /= l; }
-        this.joy.x = dx; this.joy.y = dy;
-        knob.style.transform = `translate(${dx * r.width * 0.32}px, ${dy * r.height * 0.32}px)`;
-      };
-      joy.addEventListener('pointerdown', (e) => { e.preventDefault(); id = e.pointerId; joy.setPointerCapture(id); this.joy.active = true; move(e); });
-      joy.addEventListener('pointermove', (e) => { if (e.pointerId === id) move(e); });
-      const end = (e) => { if (e.pointerId !== id) return; id = null; this.joy = { x: 0, y: 0, active: false }; knob.style.transform = ''; };
-      joy.addEventListener('pointerup', end);
-      joy.addEventListener('pointercancel', end);
-    }
-  }
 
   // Manette utilisée pour naviguer dans les menus (pupitre traduit au format standard)
   navPad() {
@@ -183,14 +148,21 @@ export class Input {
     let lookBack = any('KeyV') || !!h.look;
     const fine = any('ShiftLeft', 'ShiftRight') || !!h.fine;
     let analogSteer = false, analogLift = false;
-    if (this.joy.active) {
-      steer = -this.joy.x;
-      throttle = Math.abs(this.joy.y) > 0.12 ? -this.joy.y : 0;
-      analogSteer = true;
+    // commandes tactiles : volant en position, inverseur × accélérateur, pédale de frein, leviers analogiques
+    const T = this.touch;
+    let tGear = null, tAccel = 0;
+    if (T && T.on && document.body.classList.contains('touch')) {
+      steer = T.steer; analogSteer = true;
+      if (T.accel > 0) throttle = T.dir * T.accel ** 1.4;
+      brake = Math.max(brake, T.brake ** 1.2);
+      if (!lift && T.lift) { lift = T.lift; analogLift = true; }
+      if (!tilt && T.tilt) tilt = T.tilt;
+      if (!spread && T.spread) spread = T.spread;
+      tGear = T.gearName; tAccel = T.accel;
     }
     // manettes du casque de RV (si une session est ouverte), sinon manette / pupitre
     const pad = this.xrPad || this.pollPad();
-    let abs = null, gear = null, accelPedal = 0, padSteer = false;
+    let abs = null, gear = tGear, accelPedal = tAccel, padSteer = false;
     if (pad && pad.pupitre) {
       // Pupitre physique : commandes analogiques qui remplacent le clavier
       steer = pad.steer; analogSteer = true;

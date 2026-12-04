@@ -107,7 +107,15 @@ import { capacityAt } from './capacity.js';
 import { industrialize, treadPlateMaterial } from './materials.js';
 export { capacityAt };
 
-const m = (c, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, metalness: 0.2, ...extra });
+// Matériaux du chariot : aspect d'un chariot en service, pas d'un objet neuf et lustré. Peinture
+// industrielle semi-mate, acier patiné (rugosité relevée, moins métallique), reflets du décor atténués.
+// Les tiges chromées des vérins restent les pièces les plus brillantes.
+const m = (c, extra = {}) => {
+  const o = { color: c, roughness: 0.55, metalness: 0.2, ...extra };
+  o.roughness = Math.min(1, 0.25 + o.roughness * 0.85);
+  o.metalness *= 0.65;
+  return new THREE.MeshStandardMaterial({ envMapIntensity: 0.7, ...o });
+};
 
 // boîte à arêtes arrondies (sellerie, tubes du protège-conducteur)
 function rbx(w, h, d, r, mat, x, y, z) {
