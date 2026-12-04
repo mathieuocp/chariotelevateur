@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.66.1">
+<link rel="stylesheet" href="app/style.css?v=1.67.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -76,7 +76,7 @@
 <!-- ===================== HUD ===================== -->
 <div id="hud" class="hidden">
   <div id="hud-tl" class="panel">
-    <div class="ptitle">État du chariot</div>
+    <div class="ptitle"><span class="hud-m">État du chariot</span><span class="hud-d">Plaque de capacité</span></div>
     <div class="status">
       <span id="st-belt" class="ind" title="Ceinture (B)">Ceinture</span>
       <span id="st-engine" class="ind" title="Moteur (E)">Moteur</span>
@@ -88,6 +88,21 @@
       <span>&gt; 3,0 m : <b>1200 kg</b></span>
       <span>Centre de charge : 600 mm</span>
     </div>
+  </div>
+
+  <!-- Bande du bas (écrans de bureau et téléviseurs) : voyants, vitesse, fourches -->
+  <div id="hud-dash" class="panel">
+    <div class="dv" id="dv-belt" title="Ceinture de sécurité"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.6"/><path d="M7.5 21v-6.5a4.5 4.5 0 0 1 9 0V21"/><path d="M8 10.5 16.5 19"/></svg><span>Ceinture</span></div>
+    <div class="dv" id="dv-engine" title="Moteur"><svg viewBox="0 0 24 24"><circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21M18 12v3M21 12v2.5"/></svg><span>Moteur</span></div>
+    <div class="dv" id="dv-beacon" title="Gyrophare : allumé avec le moteur"><svg viewBox="0 0 24 24"><path d="M7 17v-5a5 5 0 0 1 10 0v5z"/><path d="M5 17h14v3H5z"/><path d="M12 2v2.2M4.2 5.2l1.6 1.6M19.8 5.2l-1.6 1.6"/></svg><span>Gyrophare</span></div>
+    <div class="dv" id="dv-park" title="Frein de stationnement"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 17V7h3.5a3 3 0 0 1 0 6H9.5"/></svg><span>Frein P</span></div>
+    <div class="dd-sep"></div>
+    <div class="dd-speed"><div class="dd-v"><b id="dd-v">0.0</b><small>km/h</small></div><div class="dd-thr kb-only" title="Accélérateur au clavier (crans)"><i id="dd-thr"></i></div></div>
+    <span id="dd-dir" class="dd-dir">N</span>
+    <div class="dd-sep"></div>
+    <div class="dd-fork" title="Hauteur des fourches (0 à 4,5 m)"><div class="dd-fbar"><i id="dd-fbar"></i><em style="bottom:66.6%"></em></div><div class="dd-g"><small>Fourches</small><b id="dd-fork">0.00 m</b></div></div>
+    <div class="dd-g"><small>Inclinaison</small><b id="dd-tilt">0°</b></div>
+    <div class="dd-g"><small>Charge</small><b id="dd-load">—</b></div>
   </div>
 
   <div id="ctrl-card" class="panel">
@@ -256,8 +271,9 @@
     </section>
     <section id="tab-ex" class="tab">
       <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg><div><h2 class="tab-title">5. Conduite</h2><p class="lead">Inspection avant utilisation, puis parcours notés au clavier, à la manette ou au pupitre : appliquer les règles aux commandes. Le plan indique la prochaine destination et un bilan s'affiche à la fin.</p></div></header>
-      <div id="ex-welcome" class="ex-welcome"></div>
-      <div id="ex-list" class="cards"></div>
+      <div class="ex-top"><div id="ex-free"></div><div id="ex-welcome" class="ex-welcome"></div></div>
+      <h3 class="sec-title">Défis</h3>
+      <div id="ex-list"></div>
       <h3 class="sec-title">Procédures guidées</h3>
       <p class="note">Remettre les étapes dans le bon ordre en évitant les gestes dangereux, devant le poste correspondant dans l'entrepôt.</p>
       <div id="proc-list" class="cards"></div>
@@ -298,7 +314,7 @@
           <tr><td>2. Le chariot</td><td>Connaître ses pièces</td><td>20–30 min</td><td>Faire nommer la pièce allumée ; insister sur les pièces ★. Deux quiz : « nommer la pièce » et, au tableau interactif, « Quiz 3D : trouver la pièce ».</td></tr>
           <tr><td>3. Prévention</td><td>Retenir les bons gestes</td><td>30 min</td><td>Avant : faire repérer le risque dans une situation qui paraît simple ; après : « quel geste assure la sécurité ? ». Le quiz est proposé après la dernière scène.</td></tr>
           <tr><td>4. Révision</td><td>Réviser et se préparer</td><td>25–35 min</td><td>Quiz de révision (réponse seul, discussion en groupe, puis la réponse ; objectif 80 %), règles d'or, « Suis-je prêt ? », la suite de la formation.</td></tr>
-          <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>selon le groupe</td><td>« Évaluation » d'abord ; du parcours 1 au plus avancé ; commenter le bilan.</td></tr>
+          <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>selon le groupe</td><td>Conduite libre pour se familiariser, puis les défis du niveau Débutant à Avancé ; commenter le bilan.</td></tr>
         </table>
       </details>
       <details class="fold"><summary>Calculateur de stabilité</summary><div id="calc-slot-tools"></div></details>
@@ -493,6 +509,6 @@
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
-<script src="app/simulateur.js?v=1.66.1"></script>
+<script src="app/simulateur.js?v=1.67.0"></script>
 </body>
 </html>

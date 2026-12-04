@@ -57,7 +57,7 @@ function forksClear(fl, p) { return !fl.carried && !fl.engaged.has(p) && Math.ab
 export const EXERCISES = [
   {
     id: 'prise-en-main',
-    title: '1. Prise en main',
+    title: 'Prise en main',
     level: 'Débutant',
     duration: '5–8 min',
     goals: ['Procédure de démarrage', 'Direction par les roues arrière', 'Klaxon aux intersections', 'Traverser l\'allée piétonne', 'Procédure de stationnement'],
@@ -75,7 +75,7 @@ export const EXERCISES = [
   },
   {
     id: 'slalom',
-    title: '2. Slalom',
+    title: 'Slalom',
     level: 'Débutant',
     duration: '5–8 min',
     goals: ['Maîtriser le gabarit', 'Marche arrière en regardant dans le sens du déplacement (V)', 'Ne renverser aucun cône'],
@@ -100,7 +100,7 @@ export const EXERCISES = [
   },
   {
     id: 'sol',
-    title: '3. Manutention au sol',
+    title: 'Manutention au sol',
     level: 'Débutant',
     duration: '6–10 min',
     goals: ['Approche alignée de la palette', 'Fourches à plat, engagées à fond', 'Transport charge basse inclinée vers l\'arrière', 'Dépose précise'],
@@ -124,7 +124,7 @@ export const EXERCISES = [
   },
   {
     id: 'gerbage',
-    title: '4. Gerbage',
+    title: 'Gerbage',
     level: 'Intermédiaire',
     duration: '8–12 min',
     goals: ['Approche perpendiculaire au palettier', 'Lever seulement à l\'arrêt', 'Dépose sur les lisses sans choc', 'Redescendre avant de circuler'],
@@ -147,7 +147,7 @@ export const EXERCISES = [
   },
   {
     id: 'camion',
-    title: '5. Chargement du camion',
+    title: 'Chargement du camion',
     level: 'Intermédiaire',
     duration: '10–14 min',
     goals: ['Retirer une palette d\'un palettier', 'Redescendre la charge avant de circuler', 'Chargement latéral d\'un plateau'],
@@ -174,7 +174,7 @@ export const EXERCISES = [
   },
   {
     id: 'capacite',
-    title: '6. Charge lourde',
+    title: 'Charge lourde',
     level: 'Avancé',
     duration: '8–12 min',
     goals: ['Lire la plaque de capacité', 'Choisir la bonne charge', 'Gerbage à 3,0 m'],
@@ -197,7 +197,7 @@ export const EXERCISES = [
   },
   {
     id: 'quai',
-    title: '7. Quai et remorque',
+    title: 'Quai et remorque',
     level: 'Avancé',
     optional: true,
     duration: '10–15 min',
@@ -231,7 +231,7 @@ export const EXERCISES = [
   },
   {
     id: 'rampe',
-    title: '8. Pente et rampe',
+    title: 'Pente et rampe',
     level: 'Avancé',
     optional: true,
     duration: '10–15 min',
@@ -262,7 +262,7 @@ export const EXERCISES = [
   },
   {
     id: 'charges',
-    title: '9. Charges longues',
+    title: 'Charges longues',
     level: 'Avancé',
     optional: true,
     duration: '10–15 min',
@@ -292,7 +292,7 @@ export const EXERCISES = [
   },
   {
     id: 'allee-etroite',
-    title: '10. Allée étroite (4,4 m)',
+    title: 'Allée étroite (4,4 m)',
     level: 'Avancé',
     duration: '8–12 min',
     goals: ['Entrer droit dans une allée de 4,4 m', 'Virage à 90° sans toucher le palettier d\'en face', 'Dépose précise au niveau 2', 'Ressortir en marche arrière en regardant derrière'],
@@ -315,7 +315,7 @@ export const EXERCISES = [
   },
   {
     id: 'positionneur',
-    title: '11. Palettes hors standard',
+    title: 'Palettes hors standard',
     level: 'Intermédiaire',
     duration: '8–12 min',
     goals: ['Repérer la position des longerons avant d\'engager', 'Écarter et rapprocher les fourches avec le positionneur (3e levier)', 'Régler l\'écartement à vide, jamais sous charge', 'Fourches centrées dans les ouvertures pour une charge stable'],
@@ -344,7 +344,7 @@ export const EXERCISES = [
   },
   {
     id: 'libre',
-    title: '12. Pratique libre',
+    title: 'Conduite libre',
     level: 'Tous',
     duration: 'Libre',
     goals: ['Pratique sans consigne', 'Toutes les règles sont surveillées'],
