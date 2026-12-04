@@ -2615,3 +2615,54 @@ body.mobile #hud #hud-bl .gm-legend, body.in-play.mobile #hud #hud-bl .gm-legend
 #hud .guide-hint.ok { border-color: #2ecc71; background: rgba(46, 204, 113, .16); }
 #hud .guide-hint.bad { border-color: #ff7a1a; background: rgba(255, 122, 26, .16); }
 #hud .guide-hint[hidden] { display: none; }
+
+/* ===== Barre d'outils du coin supérieur droit : une seule rangée régulière =====
+   Toutes les commandes ont la même hauteur (--tt), les icônes sont centrées,
+   des séparateurs fins regroupent : mode | taille du texte | narration | écran */
+#menu .top-tools { --tt: 44px; gap: 2px; padding: 5px; border-radius: 14px; align-items: center; }
+#menu .top-tools .tt-sep { width: 1px; height: 26px; margin: 0 5px; background: var(--line); flex: 0 0 auto; }
+#menu .top-tools > button svg, #menu .top-tools .nc-inline button svg { width: 22px !important; height: 22px !important; }
+#menu .top-tools > .voice-btn svg.talk-ico { width: 34px !important; height: 34px !important; display: block; margin: 0; }
+#menu .top-tools > .voice-btn:not(.off) { background: rgba(11, 138, 160, .14); color: #0b8aa0; }
+/* mode d'utilisation : pastille de la même hauteur que les boutons */
+#menu .top-tools .mode-badge { box-sizing: border-box; height: var(--tt); padding: 0 14px 0 12px; margin: 0; gap: 8px; border-radius: 10px;
+  font: 700 15px/1 'Barlow', system-ui, sans-serif; letter-spacing: .01em; }
+#menu .top-tools .mode-badge::before { width: 9px; height: 9px; }
+#menu .top-tools .mode-badge:hover { filter: brightness(.97); }
+/* taille du texte : A− | 100 % | A+ */
+#menu .top-tools .tt-font { display: inline-flex; align-items: center; gap: 2px; }
+#menu .top-tools .tt-font button { box-sizing: border-box; height: var(--tt); min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center; background: transparent; color: var(--text-2, #3b4148);
+  font-family: 'Barlow', system-ui, sans-serif; line-height: 1; letter-spacing: 0; text-transform: none; cursor: pointer; }
+#menu .top-tools .tt-font button:hover:not(:disabled) { background: #f1f3f5; color: var(--text); }
+#menu .top-tools .tt-font button:disabled { opacity: .35; cursor: default; }
+#menu .top-tools .tt-a { width: var(--tt); font-weight: 700; }
+#menu .top-tools .tt-a span { display: block; }
+#menu .top-tools .tt-a i { font-style: normal; font-weight: 800; margin-left: 1px; align-self: flex-start; margin-top: 11px; }
+#menu .top-tools .tt-a-down span { font-size: 15px; } #menu .top-tools .tt-a-down i { font-size: 13px; margin-top: 13px; }
+#menu .top-tools .tt-a-up span { font-size: 23px; } #menu .top-tools .tt-a-up i { font-size: 15px; margin-top: 8px; }
+#menu .top-tools .tt-pct { min-width: 54px; padding: 0 4px !important; font-size: 14px; font-weight: 600; color: var(--muted) !important; font-variant-numeric: tabular-nums; }
+#menu .top-tools .tt-pct.manual { color: #0b8aa0 !important; font-weight: 800; }
+/* commandes de narration en ligne : mêmes boutons que le reste */
+#menu .top-tools .nc-inline button { width: var(--tt) !important; height: var(--tt) !important; }
+#menu .top-tools .nc-inline .nci-vol { height: var(--tt); display: inline-flex; align-items: center; gap: 6px; padding: 0 6px; }
+@media (max-width: 800px) {
+  #menu .top-tools { --tt: 40px; flex-wrap: wrap; justify-content: flex-end; }
+  #menu .top-tools .tt-pct { display: none; }
+  #menu .top-tools .mode-badge { font-size: 13px; padding: 0 10px; }
+}
+
+/* Niveaux d'expérience : des cartes qui se lisent comme des boutons à cliquer */
+.level-btn { position: relative; padding: 11px 34px 11px 13px; border-width: 2px; box-shadow: 0 2px 0 rgba(0,0,0,.06), 0 3px 10px rgba(0,0,0,.05); transition: transform .12s, box-shadow .12s, border-color .12s, background .12s; }
+.level-btn::after { content: ''; position: absolute; right: 11px; top: 12px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #9aa3ad; background: #fff; box-sizing: border-box; }
+.level-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 0 rgba(0,0,0,.06), 0 8px 18px rgba(0,0,0,.08); }
+.level-btn.on::after { border: 5px solid #f5b800; }
+.level-btn:focus-visible { outline: 3px solid #0b8aa0; outline-offset: 2px; }
+body.theme-cahier .level-btn:hover:not(.on) { background: #fffbea; border-color: #f2b705; }
+/* aucun niveau choisi : les cartes s'allument doucement pour inviter au clic */
+.level-row:not(:has(.on)) .level-btn { border-color: #f2b705; animation: lvl-invite 2.4s ease-in-out infinite; }
+.level-row:not(:has(.on)) .level-btn:nth-child(2) { animation-delay: .2s; }
+.level-row:not(:has(.on)) .level-btn:nth-child(3) { animation-delay: .4s; }
+.level-row:not(:has(.on)) .level-btn:nth-child(4) { animation-delay: .6s; }
+@keyframes lvl-invite { 0%, 100% { box-shadow: 0 2px 0 rgba(0,0,0,.06); } 50% { box-shadow: 0 0 0 4px rgba(245, 184, 0, .35); } }
+@media (prefers-reduced-motion: reduce) { .level-row .level-btn { animation: none !important; transition: none; } }

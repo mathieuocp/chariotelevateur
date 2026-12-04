@@ -57,6 +57,9 @@ const CAMS = [
 // texte des diapositives : **passage important** → en gras (le reste est échappé)
 const strong = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 
+// paliers de taille de l'interface (boutons A− / A+)
+const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75];
+
 class App {
   constructor() {
     this.settings = Object.assign({ inspection: true, autoLook: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, floorGuide: true }, store.get('settings', {}));
@@ -2861,6 +2864,8 @@ class App {
     $$('#tab-home, #tab-demo, #tab-synth').forEach((t) => { if (t !== home) t.style.zoom = ''; });
     if (!home || !main || main.offsetParent === null) return;
     home.style.zoom = '';
+    // texte agrandi par l'animateur (A+) : on garde la grande taille et la page défile
+    if (parseFloat(this.settings.scale) > 1) { this.alignTopTools(); return; }
     const cs = getComputedStyle(main);
     const avail = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     const need = home.getBoundingClientRect().height;
@@ -3016,6 +3021,9 @@ class App {
         case 'engine-sound': this.setEngineVol(this.settings.engineVol > 0 ? 0 : (this.engVolBefore || 0.6)); break;
         case 'voice': this.setNarrSlides(!this.settings.narrSlides); break;
         case 'narr-text': this.openNarrSheet(); break;
+        case 'font-up': this.stepScale(1); break;
+        case 'font-down': this.stepScale(-1); break;
+        case 'font-reset': this.stepScale(0); break;
         case 'narr-text-close': this.closeNarrSheet(); break;
         case 'reset-progress': this.resetProgress(); break;
         case 'xp-prev': this.explorer.step(-1); break;
@@ -3089,6 +3097,33 @@ class App {
     document.body.classList.toggle('compact', window.innerWidth < 1300 || coarse);
     document.documentElement.style.setProperty('--ui-scale', k);
     document.body.classList.toggle('big-ui', k > 1.01);
+    this.uiScale = k;
+    const pct = $('#menu .tt-pct');
+    if (pct) {
+      pct.innerHTML = `${Math.round(k * 100)}&nbsp;%`;
+      pct.classList.toggle('manual', parseFloat(this.settings.scale) > 0);
+      const i = UI_STEPS.findIndex((s) => s >= k - 0.001);
+      $('#menu .tt-a-down').disabled = k <= UI_STEPS[0] + 0.001;
+      $('#menu .tt-a-up').disabled = i === UI_STEPS.length - 1 && k >= UI_STEPS[i] - 0.001;
+    }
+  }
+
+  // Boutons A− / A+ de la barre du haut : taille du texte de toute l'interface, par paliers.
+  // dir = 0 : retour à la taille automatique (selon l'écran)
+  stepScale(dir) {
+    const k = this.uiScale || 1;
+    let v = 'auto';
+    if (dir > 0) v = String(UI_STEPS.find((s) => s > k + 0.001) ?? UI_STEPS[UI_STEPS.length - 1]);
+    else if (dir < 0) v = String([...UI_STEPS].reverse().find((s) => s < k - 0.001) ?? UI_STEPS[0]);
+    this.settings.scale = v;
+    this.saveSettings();
+    const sel = $('#opt-scale');
+    if (sel) {
+      if (![...sel.options].some((o) => o.value === v)) sel.add(new Option(`${Math.round(parseFloat(v) * 100)} %`, v));
+      sel.value = v;
+    }
+    this.applyLook();
+    this.fitHome();
   }
 
   // libellé du bouton selon l'état du plein écran
