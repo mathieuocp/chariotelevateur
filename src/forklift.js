@@ -1289,6 +1289,58 @@ export class Forklift {
     return obbFromPose(this, 0, (SPEC.rearZ + 0.5 + SPEC.frontZ) / 2 + 0.4, SPEC.bodyHalfW, (SPEC.frontZ + 1.6 - SPEC.rearZ) / 2);
   }
 
+  // Palette au sol heurtée : elle glisse si le chariot la pousse. Le frottement palette–sol (bois sur béton,
+  // μ ≈ 0,45) freine le chariot selon la masse de la palette. Un contact décentré la fait pivoter (couple).
+  // Fourches presque alignées (≤ 15°) et à la bonne hauteur : la palette se réaligne et les fourches s'engagent.
+  // Retourne false si la palette ne peut pas bouger (sur un palettier, dans la remorque, bloquée par un obstacle).
+  pushPallet(p, hit, pose, world, dt) {
+    if (!world || p.carried || p.fallen || p.falling || p.unstable || p.baseY > 0.05) return false;
+    if (Math.abs(this.v) < 1e-4) return false;
+    const dx = pose.x - this.x, dz = pose.z - this.z, d = Math.hypot(dx, dz);
+    if (d < 1e-6) return false;
+    const fx = dx / d, fz = dz / d;
+    const part = hit.part;
+    // point de contact : bout de fourche, sinon avant du mât / du châssis
+    const lz = part.name === 'fork' ? SPEC.forkHeelZ + SPEC.forkLen : 0.55;
+    const c = localToWorld(pose.x, pose.z, pose.h, part.lx || 0, lz);
+    let dh = 0;
+    const da = angleDiffMod180(pose.h, p.h);
+    const rel0 = part.y0 - p.baseY, rel1 = part.y1 - p.baseY;
+    if (part.name === 'fork' && Math.abs(da) <= 0.26 && rel0 >= -0.02 && rel1 <= PALLET.POCKET_TOP + 0.01) {
+      // fourches à la hauteur des ouvertures, légèrement de biais : la palette tourne pour s'aligner
+      dh = clamp(da, -2.5 * d, 2.5 * d);
+    } else {
+      // poussée décentrée : couple autour du centre de la palette (r × F, axe vertical)
+      const rx = c.x - p.x, rz = c.z - p.z;
+      dh = clamp((rz * fx - rx * fz) * 1.6 * d, -0.05, 0.05);
+    }
+    const old = { x: p.x, z: p.z, h: p.h };
+    p.x += dx; p.z += dz; p.h += dh;
+    // la palette ne traverse ni le décor ni une autre palette
+    const ob = p.obb();
+    for (const o of world.getObstacles(p)) {
+      if (o.kind === 'pedestrian' || o.kind === 'cone' || o.ref === this.carried) continue;
+      if (!yOverlap(p.baseY, p.baseY + p.height, o.y0, o.y1) || !obbOverlap(ob, o.obb)) continue;
+      p.x = old.x; p.z = old.z; p.h = old.h;
+      return false;
+    }
+    world.syncPallet(p);
+    // le chariot pousse : choc (quantité de mouvement) au premier contact, puis frottement de glissement
+    const Mf = 3600 + (this.carried ? this.carried.mass : 0), Mp = p.mass + 25;
+    const fresh = this.time - (p.pushT ?? -9) > 0.3;
+    if (fresh) {
+      const vImp = Math.abs(this.v);
+      this.v *= Mf / (Mf + Mp);
+      p.pushDist = 0; p.pushWarned = false;
+      this.emit('pallet_push', { pallet: p, speed: vImp, start: true });
+    }
+    p.pushT = this.time;
+    this.v -= Math.sign(this.v) * Math.min(Math.abs(this.v), (0.45 * Mp * PHYS.g / (Mf + Mp)) * dt);
+    p.pushDist = (p.pushDist || 0) + d;
+    if (p.pushDist > 1.0 && !p.pushWarned) { p.pushWarned = true; this.emit('pallet_push', { pallet: p, dist: p.pushDist }); }
+    return true;
+  }
+
   forkInPocket(part, pose, p) {
     const d = angleDiffMod180(pose.h, p.h);
     if (Math.abs(d) > 0.14) return false;
@@ -1500,6 +1552,7 @@ export class Forklift {
       const pose = { x: this.x + Math.sin(mh) * this.v * dt, z: this.z + Math.cos(mh) * this.v * dt, h: nh };
       const res = this.collide(pose, this.forkY, this.tilt, world);
       let blocked = false;
+      const pushed = new Map();   // palette → résultat de la poussée (une seule fois par image)
       for (const hit of res.hits) {
         const o = hit.obs;
         if (o.kind === 'cone') {
@@ -1519,11 +1572,18 @@ export class Forklift {
           this.emitBlocked('hint', `Les fourches butent sur un longeron de la palette : reculez, puis ${ctr > this.forkX ? 'écartez' : 'rapprochez'} les fourches avec le 3e levier (positionneur).`);
           continue;
         }
+        // palette posée au sol : le chariot la pousse (frottement palette–sol) au lieu de buter dessus
+        if (o.kind === 'pallet') {
+          if (!pushed.has(o.ref)) pushed.set(o.ref, this.pushPallet(o.ref, hit, pose, world, dt));
+          if (pushed.get(o.ref)) { blocked = false; continue; }
+        }
         if (this.time - this.lastCollisionT > 1.0) {
           this.lastCollisionT = this.time;
           this.emit('collision', { obs: o, part: hit.part.name, speed: Math.abs(this.v) });
         }
       }
+      // une palette poussée ne bloque pas, mais un autre obstacle touché dans la même image, oui
+      if (pushed.size && res.hits.some((h) => h.obs.kind !== 'pallet' && h.obs.kind !== 'cone' && !(h.spread && Math.abs(this.v) < 0.8))) blocked = true;
       if (blocked) {
         // choc à plus de ~8 km/h sans ceinture : le cariste continue sur sa lancée et est éjecté
         if (!this.belt && Math.abs(this.v) >= EJECT_SPEED) this.ejectDriver(this.v > 0 ? 'front' : 'back');
