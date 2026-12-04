@@ -102,6 +102,8 @@ class App {
     document.addEventListener('fullscreenchange', () => { this.syncFullscreenBtn(); this.fitHome(); });
     this.syncFullscreenBtn();
     window.addEventListener('resize', () => { if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); });
+    // avertissement affiché, masqué ou changé : il se place aussitôt sous la consigne, les messages dessous
+    if (window.MutationObserver && $('#warn')) new MutationObserver(() => this.placeToasts()).observe($('#warn'), { attributes: true, attributeFilter: ['class'], childList: true, characterData: true, subtree: true });
     this.buildMenu();
     this.clock = new THREE.Clock();
     $('#loading').classList.add('hidden');
@@ -966,9 +968,13 @@ class App {
       // bureau : messages au centre, sous la consigne d'étape (la colonne de droite porte les commandes)
       const st = $('#hud-steps');
       let b = st && st.offsetParent !== null ? st.getBoundingClientRect().bottom : hud.top + 12;
-      // l'avertissement (au centre) passe avant les messages
+      // l'avertissement (au centre) passe sous la consigne d'étape, puis les messages sous l'avertissement
       const w = $('#warn');
-      if (w && !w.classList.contains('hidden') && w.offsetParent !== null) b = Math.max(b, w.getBoundingClientRect().bottom);
+      if (w && !w.classList.contains('hidden') && w.offsetParent !== null) {
+        const wz = parseFloat(getComputedStyle(w).zoom) || 1;
+        w.style.top = `${(b - hud.top + 10) / wz}px`;
+        b = Math.max(b, w.getBoundingClientRect().bottom);
+      }
       t.style.top = `${(b - hud.top + 10) / z}px`;
       return;
     }
@@ -1689,8 +1695,12 @@ class App {
     this.drawGMeter();
     const warn = $('#warn');
     const w = this.mode === 'play' ? this.safety.warn : null;
-    if (warn.classList.contains('hidden') === !!w) { warn.classList.toggle('hidden', !w); this.placeToasts(); }
-    if (w) warn.textContent = '⚠ ' + w;
+    const wt = w ? '⚠ ' + w : '';
+    if (warn.classList.contains('hidden') === !!w || (w && warn.textContent !== wt)) {
+      if (w) warn.textContent = wt;
+      warn.classList.toggle('hidden', !w);
+      this.placeToasts();
+    }
     if (now - this.lastHud < 90) { this.drawMinimap(); return; }
     this.lastHud = now;
     $('#g-speed').textContent = fl.speedKmh.toFixed(1);
