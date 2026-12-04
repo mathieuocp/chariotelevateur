@@ -2559,3 +2559,31 @@ body.theme-cahier .level-btn.on { background: #fff6d6; border-color: #c99600; bo
 .quiz-todo p { margin: 4px 0 8px; font-size: .9em; }
 .qt-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .qt-item { font-size: .9em; padding: 5px 10px; }
+
+/* ===== Narration : commandes (précédente, lecture, suivante, vitesse, volume, couper) et texte de la narration ===== */
+#menu .top-tools .nc-inline button:disabled, #narr-ctl button:disabled { opacity: .35; cursor: default; background: transparent; }
+#menu .top-tools .nc-inline .nci-vol { display: inline-flex; align-items: center; gap: 4px; height: var(--tt, 42px); padding: 0 6px; color: var(--muted); cursor: pointer; }
+#menu .top-tools .nc-inline .nci-vol svg { width: 20px; height: 20px; flex: none; }
+#menu .top-tools .nc-inline .nci-vol.mute svg { opacity: .4; }
+#menu .top-tools .nc-inline .nci-vol-in { width: 78px; accent-color: #f5b800; cursor: pointer; }
+@media (max-width: 800px) { #menu .top-tools .nc-inline .nci-vol { display: none; } }
+.narr-sheet { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: rgba(10, 14, 19, .72); }
+.narr-sheet.hidden { display: none; }
+.narr-sheet .ns-box { display: flex; flex-direction: column; width: min(1500px, 100%); max-height: calc(100dvh - 32px); background: var(--panel-solid, #fff); color: var(--text); border: 1.5px solid var(--line); border-radius: 14px; padding: 22px 28px 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, .35); user-select: text; }
+.narr-sheet .ns-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; border-bottom: 3px solid #f5b800; padding-bottom: 10px; }
+.narr-sheet h2 { margin: 0; font-size: 1.9em; line-height: 1.1; }
+.narr-sheet .ns-sub { margin: 4px 0 0; color: var(--muted); font-size: 1.05em; }
+.narr-sheet .ns-close { flex: none; font-size: 1.05em; padding: 10px 20px; }
+.narr-sheet .ns-note { margin: 10px 0 12px; font-size: .95em; color: var(--muted); }
+.narr-sheet .ns-body { flex: 1 1 auto; min-height: 0; overflow: auto; font-size: 22px; line-height: 1.5; }
+.narr-sheet .ns-sec { break-inside: auto; margin: 0 0 14px; }
+.narr-sheet .ns-sec h3 { break-after: avoid; margin: 0 0 6px; font-size: 1.15em; color: var(--accent-ink, inherit); }
+.narr-sheet .ns-sec h4 { break-after: avoid; margin: 10px 0 4px; font-size: .82em; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.narr-sheet .ns-sec p { margin: 0 0 8px; break-inside: avoid; }
+@media (max-width: 800px) { .narr-sheet { padding: 8px; } .narr-sheet .ns-box { padding: 14px 16px 16px; max-height: calc(100dvh - 16px - env(safe-area-inset-bottom, 0px)); } .narr-sheet h2 { font-size: 1.4em; } .narr-sheet .ns-body { font-size: 17px; } }
+.narr-sheet .ns-flow { column-gap: 40px; column-rule: 1px solid var(--line); }
+.narr-sheet .ns-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 40px; align-items: start; }
+.narr-sheet .ns-grid .ns-sec { margin: 0; padding-top: 4px; }
+@media (max-width: 1200px) { .narr-sheet .ns-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* téléphone : la vitesse reste dans les Outils, pour que la barre tienne sur la largeur */
+@media (max-width: 800px) { #menu .top-tools .nc-inline .nci-rate { display: none; } }

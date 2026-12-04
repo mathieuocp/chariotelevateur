@@ -523,6 +523,12 @@ export class Explorer {
     this.syncProgress();
   }
 
+  // Texte de la narration de la pièce choisie (fenêtre « Texte de la narration »)
+  narrText() {
+    const p = PARTS[this.idx];
+    return p ? { h: p.name || p.t || 'Pièce', p: [partVoice(p)] } : null;
+  }
+
   // Narration de la pièce choisie (nom, rôle, règle de sécurité), si la narration est active
   say() {
     if (this.quiz) return;

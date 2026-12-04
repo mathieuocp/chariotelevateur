@@ -42,8 +42,10 @@ export class Narrator {
     this.kind = 'femme';  // voix choisie (VOICES)
     this.current = null;
     this.pending = null;
-    this.queue = [];      // suite du texte de la page, lue phrase après phrase
+    this.list = [];       // texte de la page, lu partie après partie (précédente / suivante)
+    this.idx = -1;        // partie en cours dans la liste
     this.rate = 1;        // vitesse choisie par l'utilisateur
+    this.volume = 1;      // volume de la voix (0 à 1)
     this.paused = false;
     this.onchange = null; // appelé quand la voix commence, s'arrête, est mise en pause ou reprend
     this.audio = typeof Audio !== 'undefined' ? new Audio() : null;
@@ -70,7 +72,9 @@ export class Narrator {
   hasRecording(t) { return !!this.recordings[voiceKey(t)]; }
 
   get available() { return !!this.audio || !!this.synth; }
-  get speaking() { return !!(this.current || this.pending || this.queue.length); }
+  get speaking() { return !!(this.current || this.pending); }
+  get hasPrev() { return this.idx > 0; }
+  get hasNext() { return this.idx >= 0 && this.idx < this.list.length - 1; }
 
   clean(t) { return clean(t); }
 
@@ -90,6 +94,7 @@ export class Narrator {
     if (!t) return;
     if (interrupt) this.stop();
     if (this.current) { this.pending = t; return; }
+    this.list = [t]; this.idx = 0;
     this.start(t);
   }
 
@@ -99,8 +104,35 @@ export class Narrator {
     const list = texts.map((x) => clean(x)).filter(Boolean);
     if (!list.length) return;
     this.stop();
-    this.queue = list.slice(1);
+    this.list = list; this.idx = 0;
     this.start(list[0]);
+  }
+
+  // Partie précédente / suivante du texte de la page (même si la voix est en pause ou arrêtée)
+  go(d) {
+    const i = this.idx + d;
+    if (i < 0 || i >= this.list.length) return false;
+    const list = this.list;
+    this.stop();
+    this.list = list; this.idx = i;
+    this.start(list[i]);
+    return true;
+  }
+
+  // Relire depuis le début la dernière page lue
+  replay() {
+    if (!this.list.length) return false;
+    const list = this.list;
+    this.stop();
+    this.list = list; this.idx = 0;
+    this.start(list[0]);
+    return true;
+  }
+
+  // Volume de la voix (enregistrements et voix de l'ordinateur)
+  setVolume(v) {
+    this.volume = Math.max(0, Math.min(1, v));
+    if (this.audio) this.audio.volume = this.volume;
   }
 
   // Vitesse de lecture (enregistrements et voix de l'ordinateur), appliquée aussi à la phrase en cours
@@ -119,7 +151,7 @@ export class Narrator {
     const done = () => {
       if (this.current !== token) return;
       this.current = null;
-      if (this.pending) { const n = this.pending; this.pending = null; this.start(n); } else if (this.queue.length) this.start(this.queue.shift()); else this.changed();
+      if (this.pending) { const n = this.pending; this.pending = null; this.list = [n]; this.idx = 0; this.start(n); } else if (this.idx >= 0 && this.idx < this.list.length - 1) { this.idx++; this.start(this.list[this.idx]); } else this.changed();
     };
     const k = voiceKey(t);
     if (this.audio && this.recordings[k]) {
@@ -129,6 +161,7 @@ export class Narrator {
       this.audio.src = this.dir + k + '.mp3';
       this.audio.playbackRate = this.rate;
       this.audio.defaultPlaybackRate = this.rate;
+      this.audio.volume = this.volume;
       this.audio.play().catch(fallback);
       return;
     }
@@ -149,6 +182,7 @@ export class Narrator {
       u.lang = this.voice ? this.voice.lang : 'fr-CA';
       if (this.voice) u.voice = this.voice;
       u.rate = VOICE_RATE * this.rate;
+      u.volume = this.volume;
       u.onend = () => (parts.length ? next() : done());
       u.onerror = done;
       this.synth.speak(u);
@@ -159,7 +193,6 @@ export class Narrator {
   stop() {
     const was = !!this.current;
     this.pending = null;
-    this.queue = [];
     this.current = null;
     this.paused = false;
     if (this.synth) this.synth.cancel();

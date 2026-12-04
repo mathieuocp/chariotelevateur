@@ -58,7 +58,7 @@ const strong = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, autoLook: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, voix: 'femme', student: false, level: null }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, autoLook: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null }, store.get('settings', {}));
     this.mode = 'menu';
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = CAB_PITCH;
@@ -74,6 +74,7 @@ class App {
     this.narrator = new Narrator();
     this.narrator.setEnabled(true); // chaque narration est réglée à part : pages (narrSlides) et démonstrations (narration)
     this.narrator.setRate(this.settings.narrRate || 1);
+    this.narrator.setVolume(this.settings.narrVol ?? 1);
     this.narrator.setVoice(this.settings.voix);
     try { this.progress = store.get('progress', {}) || {}; } catch (e) { this.progress = {}; }
     this.input = new Input();
@@ -2117,14 +2118,108 @@ class App {
     if (st) this.speakPage(st.voice, ...this.pageMore(t));
   }
 
-  // Mode en classe : toutes les étapes ouvertes. Mode individuel : progression étape par étape,
-  // la voix accompagne l'élève (narration des pages activée au passage en mode individuel).
+  // Texte de la narration de ce qui est affiché : sections { h, p: [paragraphes] } (fenêtre « Texte de la narration »)
+  narrSheet() {
+    const step = (t) => stepOf(t);
+    const demoSec = (d) => {
+      const p = [];
+      if (d.presente) p.push(d.presente);
+      for (const ph of d.phases || []) {
+        const caps = (ph.segments || []).map((g) => g.cap).filter(Boolean);
+        if (caps.length) p.push({ sub: ph.label || '' }, ...caps);
+        const rep = (ph.segments || []).map((g) => g.replay).filter(Boolean);
+        if (rep.length) p.push({ sub: 'Au ralenti' }, ...rep);
+      }
+      if (d.lesson && d.lesson.length) p.push({ sub: 'À retenir' }, ...d.lesson);
+      return { h: d.title, p };
+    };
+    if (this.mode === 'demo' || this.mode === 'demo-end') return { title: this.demo ? this.demo.title : 'Démonstration', sections: this.demo ? [demoSec(this.demo)] : [] };
+    if (this.mode === 'explore') {
+      const sec = [{ h: step('discover').title, p: [step('discover').voice] }];
+      const part = this.explorer.narrText && this.explorer.narrText();
+      if (part) sec.push(part);
+      return { title: '2. Le chariot', sections: sec };
+    }
+    const t = this.currentTab || 'home';
+    if (t === 'home') return { title: 'Accueil', sections: [{ h: 'Présentation', p: [HOME_VOICE] }] };
+    const st = step(t);
+    if (!st) return { title: 'Outils', sections: [] };
+    const sec = [{ h: st.practice ? st.title : `${st.n}. ${st.title}`, p: [st.voice] }];
+    if (t === 'theory' && this.theorySlides) {
+      const sl = this.theorySlides[this.theoryIdx || 0];
+      sec.push({ h: sl.t, p: sl.kind === 'theory' ? [sl.s.d, ...(sl.s.p || []), sl.s.img].filter(Boolean) : [slideVoice(sl)] });
+    }
+    if (t === 'demo') DEMOS.forEach((d) => sec.push(demoSec(d)));
+    if (t === 'synth') sec.push({ h: 'Les 10 règles d\'or', p: GOLDEN_RULES.map((g) => g.v) });
+    return { title: st.practice ? st.title : `${st.n}. ${st.title}`, sections: sec };
+  }
+
+  openNarrSheet() {
+    const { title, sections } = this.narrSheet();
+    const fmt = (x) => esc(String(x)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    $('#ns-sub').textContent = title;
+    const html = sections.length ? sections.map((sc) => `<section class="ns-sec"><h3>${esc(sc.h)}</h3>${sc.p.map((x) => (typeof x === 'object' ? `<h4>${esc(x.sub)}</h4>` : `<p>${fmt(x)}</p>`)).join('')}</section>`).join('')
+      : '<p>Cette page n\'a pas de narration.</p>';
+    const body = $('#ns-body');
+    // plusieurs sections (films de prévention) : une grille de colonnes, une section par case ;
+    // sinon le texte coule en 1 à 3 colonnes selon sa longueur. L'ascenseur sert seulement si le texte dépasse l'écran.
+    const len = html.replace(/<[^>]+>/g, '').length, wide = window.innerWidth > 800;
+    const grid = wide && sections.length > 2;
+    body.className = 'ns-body' + (grid ? ' ns-grid' : '');
+    body.innerHTML = grid ? html : `<div class="ns-flow">${html}</div>`;
+    const flow = body.querySelector('.ns-flow');
+    if (flow) flow.style.columnCount = !wide ? '1' : len > 2600 ? '3' : len > 900 ? '2' : '1';
+    $('#narr-sheet').classList.remove('hidden');
+    body.scrollTop = 0;
+    $('#narr-sheet .ns-close').focus();
+  }
+
+  closeNarrSheet() { $('#narr-sheet').classList.add('hidden'); }
+
+  // Commandes de la narration : lecture / pause, partie précédente / suivante, arrêt (= narration coupée)
+  narrToggle() {
+    const n = this.narrator;
+    if (n.current) { if (n.paused) n.resume(); else n.pause(); return; }
+    if (!this.settings.narrSlides && this.mode !== 'demo') { this.setNarrSlides(true); return; }
+    this.speakCurrent();
+  }
+
+  narrStep(d) {
+    const n = this.narrator;
+    if (d < 0) { if (!n.go(-1)) n.go(0); return; }
+    if (n.go(1)) return;
+    // fin du texte de la page : fiche suivante de la section Sécurité
+    if (this.mode === 'menu' && this.currentTab === 'theory' && this.theorySlides) {
+      const i = (this.theoryIdx || 0) + 1;
+      if (i < this.theorySlides.length) { this.theoryUser = true; this.showTheorySlide(i); }
+    }
+  }
+
+  narrOff() {
+    if (this.mode === 'demo') { this.setNarration(false); return; }
+    this.setNarrSlides(false);
+  }
+
+  setNarrVol(v) {
+    this.settings.narrVol = Math.max(0, Math.min(1, v));
+    this.narrator.setVolume(this.settings.narrVol);
+    this.saveSettings();
+    this.syncNarrVol();
+  }
+
+  syncNarrVol() {
+    const pct = Math.round((this.settings.narrVol ?? 1) * 100);
+    $$('.nci-vol-in').forEach((r) => { if (document.activeElement !== r) r.value = String(pct); });
+    $$('.nci-vol').forEach((l) => { l.title = `Volume de la narration : ${pct} %`; l.classList.toggle('mute', pct === 0); });
+  }
+
+  // Mode en classe : toutes les étapes ouvertes. Mode individuel : progression étape par étape.
   setStudent(on) {
     this.settings.student = on;
     if (!on) this.settings.level = 'enseignant';
     else if (this.settings.level === 'enseignant') this.settings.level = 'decouvre';
     this.syncLevel();
-    if (on) this.settings.narrSlides = true;
+    // la narration garde le réglage choisi par l'utilisateur (elle ne se rallume jamais toute seule)
     this.saveSettings();
     this.syncSettingsUI();
     this.syncVoiceBtn();
@@ -2461,7 +2556,6 @@ class App {
     if (!l) return;
     this.settings.level = id;
     this.settings.student = id !== 'enseignant';
-    if (this.settings.student) this.settings.narrSlides = id === 'decouvre' ? true : this.settings.narrSlides;
     this.saveSettings();
     this.syncSettingsUI();
     this.syncVoiceBtn();
@@ -2647,8 +2741,9 @@ class App {
       const on = !!this.settings.narrSlides;
       b.classList.toggle('off', !on);
       b.setAttribute('aria-pressed', String(on));
-      b.title = on ? 'Narration activée : cliquez pour couper la voix' : 'Écouter la narration : une voix lit les diapositives et les pages';
+      b.title = on ? 'Narration activée : cliquez pour couper la voix. Elle reste coupée jusqu\'à ce que vous la réactiviez.' : 'Narration coupée : cliquez pour écouter la voix qui lit les pages';
     }
+    this.syncNarrCtl();
     const m = $('#mode-badge');
     if (m) {
       // En classe (enseignant qui présente) · Individuel (élève seul, étape par étape)
@@ -2720,24 +2815,26 @@ class App {
   syncNarrCtl() {
     const el = $('#narr-ctl');
     if (!el) return;
-    const n = this.narrator, on = !!n.current && this.mode !== 'demo' && this.mode !== 'demo-end';
+    const n = this.narrator, demo = this.mode === 'demo' || this.mode === 'demo-end';
+    const on = !demo && (!!n.current || (this.mode === 'menu' && !!this.settings.narrSlides));
+    const playing = !!n.current && !n.paused;
     // dans le menu : commande dans la barre d'outils, à côté du bouton de narration (elle ne cache pas le texte) ;
     // dans la vue 3D du chariot (barre d'outils absente) : commande flottante en bas
     const inMenu = this.mode === 'menu';
     el.classList.toggle('hidden', !on || inMenu);
-    el.classList.toggle('paused', !!n.paused);
+    el.classList.toggle('paused', !playing);
+    const tip = n.paused ? 'Reprendre la voix' : n.current ? 'Mettre la voix en pause' : 'Lire la page';
+    const lab = n.paused ? 'Reprendre' : n.current ? 'Pause' : 'Lire';
     const inl = $('#nc-inline');
     if (inl) {
       inl.classList.toggle('hidden', !on || !inMenu);
-      inl.classList.toggle('paused', !!n.paused);
-      const t = inl.querySelector('.nci-toggle');
-      t.title = n.paused ? 'Reprendre la voix' : 'Mettre la voix en pause';
-      t.setAttribute('aria-label', n.paused ? 'Reprendre' : 'Pause');
+      inl.classList.toggle('paused', !playing);
     }
-    const b = $('#nc-toggle');
-    b.title = n.paused ? 'Reprendre la voix' : 'Mettre la voix en pause';
-    b.setAttribute('aria-label', n.paused ? 'Reprendre' : 'Pause');
-    $('#narr-ctl .nc-label').textContent = n.paused ? 'Narration en pause' : 'Narration';
+    $$('.nci-toggle, #nc-toggle').forEach((t) => { t.title = tip; t.setAttribute('aria-label', lab); });
+    $$('.nci-prev').forEach((x) => { x.disabled = !n.list.length; });
+    const more = n.hasNext || (this.mode === 'menu' && this.currentTab === 'theory' && this.theorySlides && (this.theoryIdx || 0) < this.theorySlides.length - 1);
+    $$('.nci-next').forEach((x) => { x.disabled = !more; });
+    $('#narr-ctl .nc-label').textContent = n.paused ? 'Narration en pause' : n.current ? 'Narration' : 'Narration arrêtée';
     document.body.classList.toggle('narr-explore', this.mode === 'explore');
   }
 
@@ -2756,11 +2853,18 @@ class App {
   bindUI() {
     // narration : commande flottante pause / reprise / arrêt
     this.narrator.onchange = () => this.syncNarrCtl();
-    const ncToggle = () => { if (this.narrator.paused) this.narrator.resume(); else this.narrator.pause(); };
+    const ncToggle = () => this.narrToggle();
     $('#nc-toggle').addEventListener('click', ncToggle);
-    $('#nc-stop').addEventListener('click', () => this.narrator.stop());
+    $('#nc-stop').addEventListener('click', () => this.narrOff());
     $('#nc-inline .nci-toggle').addEventListener('click', ncToggle);
-    $('#nc-inline .nci-stop').addEventListener('click', () => this.narrator.stop());
+    $('#nc-inline .nci-stop').addEventListener('click', () => this.narrOff());
+    $$('.nci-prev').forEach((b) => b.addEventListener('click', () => this.narrStep(-1)));
+    $$('.nci-next').forEach((b) => b.addEventListener('click', () => this.narrStep(1)));
+    $$('.nci-vol-in').forEach((r) => r.addEventListener('input', () => this.setNarrVol(+r.value / 100)));
+    this.syncNarrVol();
+    // fenêtre « Texte de la narration » : clic sur le fond ou Échap pour fermer
+    $('#narr-sheet').addEventListener('click', (e) => { if (e.target.id === 'narr-sheet') this.closeNarrSheet(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#narr-sheet').classList.contains('hidden')) { e.stopPropagation(); this.closeNarrSheet(); } }, true);
     // vitesse de la narration : chaque clic passe à la vitesse suivante (0,8× → 1,5×, puis retour)
     const nextRate = () => { const i = NARR_RATES.indexOf(this.settings.narrRate || 1); this.setNarrRate(NARR_RATES[(i + 1) % NARR_RATES.length]); };
     $$('.nci-rate').forEach((b) => b.addEventListener('click', nextRate));
@@ -2815,6 +2919,8 @@ class App {
         case 'narration': this.setNarration(!this.settings.narration); break;
         case 'engine-sound': this.setEngineVol(this.settings.engineVol > 0 ? 0 : (this.engVolBefore || 0.6)); break;
         case 'voice': this.setNarrSlides(!this.settings.narrSlides); break;
+        case 'narr-text': this.openNarrSheet(); break;
+        case 'narr-text-close': this.closeNarrSheet(); break;
         case 'reset-progress': this.resetProgress(); break;
         case 'xp-prev': this.explorer.step(-1); break;
         case 'xp-next': this.explorer.step(1); break;
