@@ -2246,3 +2246,60 @@ body:not(.mobile) #inspection .ic .choice button { padding: 6px 4px; font-size: 
   body:not(.mobile) .insp-modal p, body:not(.mobile) .insp-modal li { line-height: 1.4; margin-top: 4px; margin-bottom: 4px; }
   body:not(.mobile) #inspection .flip-hint { padding: 5px 10px; margin: 4px 0; }
 }
+
+/* ================= Conduite : affichage de type manuel technique =================
+   Panneaux plats (pas de perspective, de lueur, de flou ni de coins lumineux), angles droits, filet fin,
+   titres en petites capitales soulignés d'un trait. Les informations et la disposition ne changent pas. */
+body #hud .panel {
+  background: rgba(26, 30, 34, .9);
+  border: 1px solid #70767d;
+  border-radius: 2px;
+  box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+body #hud .panel::after { content: none; }
+body #hud .panel, body #hud .panel b, body #hud .panel span { text-shadow: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl, body:not(.mobile):not(.touch):not(.demo) #hud #hud-tl,
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card, body:not(.mobile):not(.touch):not(.demo) #hud #map-panel,
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr { transform: none; }
+#hud-dash { transform: translateX(-50%); }
+body #hud .ptitle { color: #e4e1d8; letter-spacing: .08em; padding-bottom: 4px; border-bottom: 1px solid #70767d; margin-bottom: 8px; }
+body #hud .ptitle::before { width: 3px; height: 10px; border-radius: 0; box-shadow: none; }
+body #hud .ptitle::after { content: none; }
+#hud #hud-steps { border-top: 3px solid #f5b800; }
+#hud #step-text { text-shadow: none; }
+#hud #step-count { border-radius: 0; }
+#hud #step-bar, #hud #g-forkbar { background: #f5b800; box-shadow: none; border-radius: 0; }
+#hud #g-stab { box-shadow: none; border-radius: 0; }
+#hud .forkbar { border-radius: 0; backdrop-filter: none; background: rgba(26, 30, 34, .9); }
+#hud #score { text-shadow: none; }
+#hud .ind::before, #hud .ind.on::before { box-shadow: none; }
+#hud .plate { background: #d6d6d0; border: 1px solid #23272b; border-radius: 0; box-shadow: none; }
+#hud button, #hud .ptitle .collapse-btn, #hud .ptitle button { border-radius: 2px; }
+#hud kbd { background: #2b3036; border: 1px solid #8a9097; border-radius: 2px; }
+#hud .gauge-big .dir.f, #hud .gauge-big .dir.r { box-shadow: none; }
+#hud-dash .dv.ok, #hud-dash .dv.bad, #hud-dash .dv.amber { filter: none; }
+#hud-dash .dd-sep { background: #70767d; }
+#hud-dash .dd-dir { border-radius: 2px; }
+#hud-dash.over .dd-v b, #hud #hud-bl.over .spd-read b { text-shadow: none; }
+#hud .toast { background: rgba(26, 30, 34, .94); border: 1px solid #70767d; border-left: 0; border-radius: 2px; box-shadow: none; backdrop-filter: none; }
+#hud .toast::before, #hud .toast.bad::before, #hud .toast.critical::before, #hud .toast.good::before, #hud .toast.warn::before { box-shadow: none; }
+#hud #warn { background: #b3261e; border: 2px solid #23272b; outline: 2px solid #f5b800; border-radius: 0; box-shadow: none; text-shadow: none; animation: hud-warn-flat 1s steps(2, start) infinite; }
+@keyframes hud-warn-flat { 50% { outline-color: transparent; } }
+#hud #hud-bl.gm-alert { box-shadow: none; border-color: #f5b800; }
+#hud #demo-cap { background: rgba(26, 30, 34, .94); backdrop-filter: none; border-radius: 2px; }
+/* conduite : panneaux plus étroits ; Commandes sans barre de défilement (contenu réduit au besoin) */
+body:not(.compact):not(.mobile) #map-panel { width: 310px; padding: 8px 10px; }
+body:not(.compact):not(.mobile) #map-panel .ptitle { font-size: 13px; }
+body:not(.compact):not(.mobile) #map-panel .legend { font-size: 12.5px; gap: 2px 10px; }
+body:not(.compact):not(.mobile) #map-panel .legend i { width: 11px; height: 11px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl { width: 260px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card { width: 290px; overflow: hidden; }
+#ctrl-body svg { max-width: 100%; height: auto; }
+body:not(.compact):not(.mobile) #minimap { width: 100%; height: auto; aspect-ratio: 860 / 500; border-radius: 0; }
+/* fenêtre « Commandes de la manette » : schéma à gauche, liste à droite, sans défilement */
+.modal.pad-modal { overflow: hidden; border-radius: 4px; }
+body:not(.mobile) .pad-big { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; gap: 18px; }
+body:not(.mobile) .pad-big .pad-icons { max-width: 100%; max-height: min(52vh, 420px); width: 100%; }
+body:not(.mobile) .pad-big .padcard.big { font-size: 14px; }
+@media (max-width: 900px) { body:not(.mobile) .pad-big { grid-template-columns: 1fr; } .modal.pad-modal { overflow: auto; } }

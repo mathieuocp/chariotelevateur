@@ -214,6 +214,9 @@ export class Input {
     }
     if (!this.enabled) { this.kbThr = 0; this.kbBrakeKey = null; }
     if (!this.enabled) return { throttle: 0, steer: 0, lift: 0, tilt: 0, spread: 0, brake: 0, horn: false, lookBack: false, fine: false };
-    return { throttle, steer, lift, tilt, spread, brake, horn, lookBack, fine: fine || !!(pad && pad.fine), analogSteer, padSteer, analogLift, abs, gear, accelPedal };
+    // clavier et manche de manette : la commande fait TOURNER le volant (vitesse de rotation) ; relâchée, le volant
+    // reste où il est, comme sur un vrai chariot. Volant du pupitre et manche tactile : position du volant.
+    const rateSteer = !analogSteer || padSteer;
+    return { throttle, steer, lift, tilt, spread, brake, horn, lookBack, fine: fine || !!(pad && pad.fine), analogSteer, padSteer, rateSteer, analogLift, abs, gear, accelPedal };
   }
 }
