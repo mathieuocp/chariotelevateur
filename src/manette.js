@@ -58,3 +58,30 @@ export function padDiagramSVG() {
     ${lines}
   </svg>`;
 }
+
+// Carte simple des commandes de la manette : fonctions regroupées par tâche, chaque bouton dessiné
+// comme une pastille (couleur et marquage de la manette Xbox ; nom français en info-bulle et en clair).
+const B = (k, name) => {
+  const face = { A: 'pb-a', B: 'pb-b', X: 'pb-x', Y: 'pb-y' }[k];
+  const cls = face ? `pb pb-face ${face}` : /^[LR]T$/.test(k) ? 'pb pb-trig' : /^[LR]B$/.test(k) ? 'pb pb-bump' : /^[GD]$/.test(k) ? 'pb pb-stick' : 'pb pb-misc';
+  return `<span class="${cls}" title="${name}">${k}</span>`;
+};
+const PAD_GROUPS = [
+  ['Démarrer', [
+    [B('X', 'Bouton X'), 'Ceinture'], [B('⧉', 'Bouton Affichage'), 'Moteur'], [B('RB', 'Bouton supérieur droit'), 'Frein P'],
+  ]],
+  ['Rouler', [
+    [B('RT', 'Gâchette droite'), 'Avancer'], [B('LT', 'Gâchette gauche'), 'Reculer'], [B('B', 'Bouton B'), 'Freiner'],
+    [B('G', 'Manche gauche'), 'Diriger (manche gauche)'],
+  ]],
+  ['Fourches', [
+    [B('D', 'Manche droit'), 'Lever ↕ · incliner ↔ (manche droit)'], [B('✛', 'Pavé directionnel'), 'Écarter → ←'],
+  ]],
+  ['Autres', [
+    [B('A', 'Bouton A'), 'Klaxon'], [B('LB', 'Bouton supérieur gauche'), 'Regarder derr.'], [B('Y', 'Bouton Y'), 'Caméra'], [B('☰', 'Bouton Menu'), 'Pause'],
+  ]],
+];
+export function padCardHTML(big) {
+  return `<div class="padcard${big ? ' big' : ''}">${PAD_GROUPS.map(([t, rows]) => `<div class="pc-group"><div class="pc-t">${t}</div>${
+    rows.map(([b, l]) => `<span class="pc-row">${b}<span>${l}</span></span>`).join('')}</div>`).join('')}</div>`;
+}

@@ -1978,3 +1978,68 @@ body.theme-cahier #side-nav .tabs button.active.visited .step-n { color: #16191c
 .xp-quizzes { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
 .xp-quizzes button { padding: 8px 6px; font-size: 13px; font-weight: 700; line-height: 1.2; }
 body.xp-quiz .xp-quizzes { display: none; }
+
+/* Tableau de bord : la jauge d'équilibre (transfert de masse) passe en premier ; vitesse en ligne compacte */
+#hud #hud-bl { width: 330px; display: flex; flex-direction: column; transition: box-shadow .25s, border-color .25s; }
+#hud #hud-bl .gm { order: 1; }
+#hud #hud-bl .gauge-big { order: 2; }
+#hud #hud-bl .thr-row { order: 3; }
+#hud #hud-bl .gauges { order: 4; }
+#hud #hud-bl .stab { order: 5; }
+#hud #hud-bl.collapsed .gm { display: none; }
+#g-meter { display: block; width: 100%; height: auto; aspect-ratio: 520 / 330; border-radius: 10px; background: #161c24; border: 1px solid rgba(255,255,255,.08); }
+.gm-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 4px; }
+.gm-bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; }
+.gm-bar small { color: var(--muted); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.gm-bar b { font-family: var(--hud-num, inherit); font-size: 16px; min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.gm-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; }
+.gm-track i { display: block; height: 100%; width: 0; border-radius: 999px; transition: width .1s; }
+#hud #hud-bl.gm-alert { border-color: rgba(245,184,0,.8); box-shadow: 0 0 0 2px rgba(245,184,0,.35), 0 0 22px rgba(245,184,0,.35); }
+#hud #hud-bl.gm-danger { border-color: #ff5a4e; animation: gmPulse .5s ease-in-out infinite alternate; }
+@keyframes gmPulse { from { box-shadow: 0 0 0 2px rgba(255,90,78,.4), 0 0 14px rgba(255,90,78,.4); } to { box-shadow: 0 0 0 4px rgba(255,90,78,.7), 0 0 30px rgba(255,90,78,.7); } }
+/* vitesse : une ligne compacte (le compteur en arc et la barre des fourches sont retirés) */
+#hud #hud-bl .gauge-big { display: flex !important; align-items: center; gap: 10px; margin: 4px 0 2px; grid-template-columns: none; }
+#hud #hud-bl .spd-arc, #hud #hud-bl .forkbar { display: none; }
+#hud #hud-bl .spd-read { position: static; width: auto; display: flex; align-items: baseline; gap: 5px; }
+#hud #hud-bl .spd-read b { font-size: 24px; }
+#hud #hud-bl .gauge-big .dir { font-size: 16px; padding: 2px 10px; border-radius: 8px; min-width: 0; }
+#hud #hud-bl .gauges { margin: 4px 0 0; }
+#hud #hud-bl .gauges b { font-size: 16px; }
+#hud #hud-bl .stab { display: none; }
+body.touch #hud #hud-bl { width: 250px; }
+/* Carte des commandes de la manette : pastilles dessinées comme les boutons */
+.padcard { display: grid; gap: 6px; }
+.pc-t { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent, #f5b800); margin: 2px 0 1px; }
+.pc-row { display: flex; align-items: center; gap: 8px; padding: 2px 2px; font-size: 13px; line-height: 1.3; }
+.pb { flex: none; display: inline-grid; place-items: center; min-width: 26px; height: 24px; padding: 0 5px; border-radius: 7px; font-size: 11.5px; font-weight: 800; color: #fff; background: #3a4350; border: 1px solid rgba(0,0,0,.4); box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); }
+.pb-face { width: 24px; min-width: 24px; padding: 0; border-radius: 50%; }
+.pb-a { background: #2e9e4f; } .pb-b { background: #d9342b; } .pb-x { background: #2f6fd6; } .pb-y { background: #f2c200; color: #111; }
+.pb-trig { border-radius: 10px 10px 6px 6px; min-width: 34px; background: #2a3039; }
+.pb-bump { border-radius: 12px; min-width: 34px; height: 18px; background: #2a3039; }
+.pb-misc { border-radius: 50%; width: 24px; min-width: 24px; padding: 0; background: #2a3039; font-size: 13px; }
+.padcard.big { grid-template-columns: 1fr 1fr; gap: 14px 28px; margin: 10px 0 4px; }
+.padcard.big .pc-row { font-size: 18px; gap: 12px; padding: 4px 0; }
+.padcard.big .pc-t { font-size: 13px; }
+.padcard.big .pb { min-width: 36px; height: 32px; font-size: 14px; }
+.padcard.big .pb-face, .padcard.big .pb-misc { width: 34px; min-width: 34px; height: 34px; }
+@media (max-width: 800px) { .padcard.big { grid-template-columns: 1fr; } }
+
+#g-meter { aspect-ratio: 440 / 340; }
+.padcard:not(.big) .pc-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.padcard:not(.big) .pc-t { flex-basis: 100%; }
+.padcard:not(.big) .pc-row { padding: 0; gap: 5px; font-size: 12.5px; }
+.padcard.big .pc-group { display: grid; }
+/* l'aide manette dans les menus est retirée (un message s'affiche quand la manette est branchée) */
+body.pad .pad-hint { display: none; }
+/* Conduite : en-tête mince */
+.sec-head.slim { padding-top: 6px; padding-bottom: 6px; }
+.sec-head.slim .tab-title { font-size: 1.6em; margin: 0; }
+.sec-head.slim .lead { margin-top: 2px; font-size: 1em; }
+.sec-head.slim .sec-ico { width: 40px; height: 40px; }
+
+.pb-stick { width: 24px; min-width: 24px; padding: 0; border-radius: 50%; background: radial-gradient(circle, #59636f 0 45%, #2a3039 47%); border: 2px solid #59636f; font-size: 10.5px; }
+.padcard.big .pb-stick { width: 34px; min-width: 34px; height: 34px; }
+.padcard.big .pc-group { align-content: start; }
+body.demo:not(.touch):not(.mobile) #demo-cap { left: 356px; }
+@media (max-height: 820px) { #hud #hud-bl { width: 250px; } #hud #hud-bl .gm-bars { grid-template-columns: 1fr; gap: 3px; } }
+body.mobile #hud #hud-bl { width: 190px !important; } body.mobile #hud #hud-bl .gauges, body.mobile #hud #hud-bl .thr-row { display: none; } body.mobile #hud #hud-bl .gm-bars { grid-template-columns: 1fr; gap: 2px; margin: 3px 0 0; }
