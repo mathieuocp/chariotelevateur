@@ -91,8 +91,8 @@ export const DEMOS = [
         replayCam: { mode: 'fixed', pos: [-12.5, 3.2, -5.5], look: [-17.5, 1.0, -12.5] },
         segments: [
           { d: 4, intro: true, in: {}, cap: 'Situation : le cariste n\'a pas attaché sa ceinture. Il circule avec une charge de 800 kg levée à 2 m.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
-          { d: 2.8, in: { throttle: 1 }, cap: 'Il accélère jusqu\'à environ 11 km/h, avec la charge toujours levée…', replay: 'Au ralenti, regardez le tableau Équilibre. Le point vert est le centre de gravité. Pour l\'instant, il est au milieu du triangle de stabilité, et la barre Côté est basse.' },
-          { d: 3.0, slow: 0.3, in: { throttle: 0.6, steer: 1 }, cap: 'Il tourne serré sans ralentir. Le centre de gravité sort du triangle de stabilité.', replay: 'Le virage commence. Le point vert glisse vers le bord du triangle, et la barre Côté monte vers 100 %. Quand le point sort du triangle, le chariot bascule.',
+          { d: 2.8, in: { throttle: 1 }, cap: 'Il accélère jusqu\'à environ 11 km/h, avec la charge toujours levée…', replay: 'Rappel : le cariste n\'a pas de ceinture. La charge est levée à 2 m. Regardez le tableau Équilibre.' },
+          { d: 3.0, slow: 0.3, in: { throttle: 0.6, steer: 1 }, cap: 'Il tourne serré sans ralentir. Le centre de gravité sort du triangle de stabilité.', replay: 'Il tourne sans ralentir. Le point vert va vers le bord du triangle, et la barre Côté monte. Si le point sort du triangle, le chariot bascule.',
             every(ctx) {
               if (ctx.fl.tipping && !ctx.state.ejected) {
                 ctx.state.ejected = true;   // l'éjection elle-même est gérée par le chariot (ceinture non attachée)
@@ -102,7 +102,7 @@ export const DEMOS = [
               // la chute est finie : on passe tout de suite à la suite (pas de temps mort)
               if (ctx.state.tipT !== undefined && ctx.time - ctx.state.tipT > 1.6) ctx.jump('after');
             } },
-          { id: 'after', d: 2.6, realtime: true, in: {}, cap: 'Sans ceinture, le cariste est éjecté du poste de conduite. Le protège-conducteur tombe sur lui.', cam: { mode: 'orbit', r: 7, h: 3, speed: 0.2 } },
+          { id: 'after', d: 2.6, realtime: true, in: {}, cap: 'Sans ceinture, le cariste est éjecté du poste de conduite. Le protège-conducteur tombe sur lui.', replay: 'Sans ceinture, le cariste est éjecté.', cam: { mode: 'orbit', r: 7, h: 3, speed: 0.2 } },
         ],
       },
       {
@@ -156,8 +156,8 @@ export const DEMOS = [
         replayCam: { mode: 'fixed', pos: [-15.5, 3.5, 9.5], look: [-8, 0.8, 4] },
         segments: [
           { d: 4.5, intro: true, in: {}, cap: 'Situation : le chariot va sortir de l\'allée. Un piéton en orange arrive de côté, caché par le palettier chargé.' },
-          { d: 2.0, in: { throttle: 1 }, cap: 'Vue du cariste : il sort de l\'allée à environ 11 km/h, sans klaxonner…', cam: { mode: 'cab' }, replay: 'Au ralenti, regardez la vitesse en haut à droite : environ 11 km/h à la sortie de l\'allée. Le cariste ne klaxonne pas.' },
-          { d: 4.0, in: { throttle: 1 }, cap: 'Le palettier chargé cache le piéton qui arrive de côté.', replay: 'Regardez le coin du palettier. Le piéton est caché jusqu\'à la dernière seconde. À cette vitesse, le chariot ne peut plus s\'arrêter à temps.', slowIf: (ctx) => ctx.fl.x < -3.5,
+          { d: 2.0, in: { throttle: 1 }, cap: 'Vue du cariste : il sort de l\'allée à environ 11 km/h, sans klaxonner…', cam: { mode: 'cab' }, replay: 'Rappel : le cariste sort de l\'allée à 11 km/h, sans klaxonner.' },
+          { d: 4.0, in: { throttle: 1 }, cap: 'Le palettier chargé cache le piéton qui arrive de côté.', replay: 'Le palettier chargé cache le piéton. À cette vitesse, le chariot ne peut plus s\'arrêter à temps.', slowIf: (ctx) => ctx.fl.x < -3.5,
             every(ctx, dt) {
               const { fl, state } = ctx;
               const p = state.ped;
@@ -167,7 +167,7 @@ export const DEMOS = [
               const speed = Math.min(3.0, Math.max(0.9, (5 - p.z) / t));
               if (fl.x < 1.5) walkTo(p, -10.2, 8, speed, dt);
             } },
-          { id: 'impact', d: 3.2, in: { brake: 1 }, cap: 'Le cariste voit le piéton au dernier moment et ne peut plus l\'éviter.', cam: { mode: 'fixed', pos: [-14, 4, 0], look: [-10, 0.8, 5] } },
+          { id: 'impact', d: 3.2, in: { brake: 1 }, cap: 'Le cariste voit le piéton au dernier moment et ne peut plus l\'éviter.', replay: 'Le cariste voit le piéton trop tard. Avec un klaxon et une vitesse réduite, il aurait eu le temps de réagir.', cam: { mode: 'fixed', pos: [-14, 4, 0], look: [-10, 0.8, 5] } },
         ],
         onEvent(ctx, type, d) {
           if (type === 'pedestrian_hit' && !ctx.state.hit) {
@@ -236,10 +236,10 @@ export const DEMOS = [
         replayCam: { mode: 'follow', offset: [-5.5, 2.4, 1.5] },
         segments: [
           { d: 4, intro: true, in: {}, cap: 'Situation : une charge de 600 kg est levée à 2,6 m, avec le mât incliné vers l\'avant. Le dosseret ne retient pas la charge.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
-          { d: 3.0, in: { throttle: 1 }, cap: 'Le cariste roule vite avec la charge haute…', replay: 'Au ralenti, regardez le tableau Équilibre. Le centre de gravité est haut, et la barre Avant montre la masse qui se porte sur l\'essieu avant.' },
-          { id: 'impact', d: 3.2, slow: 0.35, in: { brake: 1 }, cap: 'Il freine brusquement. L\'inertie est plus forte que le frottement, et la charge glisse des fourches.', replay: 'Au freinage, la barre Avant monte d\'un coup, et le point vert avance vers l\'avant du triangle. La charge haute continue d\'avancer et glisse des fourches.',
+          { d: 3.0, in: { throttle: 1 }, cap: 'Le cariste roule vite avec la charge haute…', replay: 'Rappel : la charge est levée à 2,6 m, et le mât est incliné vers l\'avant. Regardez le tableau Équilibre.' },
+          { id: 'impact', d: 3.2, slow: 0.35, in: { brake: 1 }, cap: 'Il freine brusquement. L\'inertie est plus forte que le frottement, et la charge glisse des fourches.', replay: 'Au freinage, la barre Avant monte d\'un coup. La charge continue d\'avancer, car le dosseret ne la retient pas.',
             cam: { mode: 'fixed', pos: [-14.0, 2.6, -7.5], look: [-15.8, 1.2, -14.5] } },
-          { id: 'impact', d: 2.5, in: {}, cam: { mode: 'fixed', pos: [-14.0, 2.6, -7.5], look: [-15.8, 1.2, -14.5] }, cap: 'La charge de 600 kg est tombée de 2,6 m devant le chariot. Un piéton aurait pu être à cet endroit.' },
+          { id: 'impact', d: 2.5, in: {}, cam: { mode: 'fixed', pos: [-14.0, 2.6, -7.5], look: [-15.8, 1.2, -14.5] }, cap: 'La charge de 600 kg est tombée de 2,6 m devant le chariot. Un piéton aurait pu être à cet endroit.', replay: 'La charge tombe devant le chariot. Un piéton aurait pu être à cet endroit.' },
         ],
       },
       {
@@ -291,8 +291,8 @@ export const DEMOS = [
         replayCam: { mode: 'fixed', pos: [-12.5, 2.2, -18], look: [-13, 1, -12] },
         segments: [
           { d: 4, intro: true, in: {}, cap: 'Situation : une palette de 2 900 kg est au sol, avec les fourches engagées. La capacité du chariot est de 2 000 kg.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
-          { d: 2.0, in: {}, cap: 'Le cariste ne consulte pas la plaque de capacité.', replay: 'Au ralenti, regardez le tableau Équilibre. La charge de 2 900 kg dépasse la capacité de 2 000 kg.' },
-          { d: 4.0, in: { lift: 1 }, cap: 'Il lève quand même. Le moment de la charge dépasse le moment du contrepoids…', replay: 'Pendant la levée, la barre Avant monte vers 100 %. À 100 %, le moment de la charge égale le moment du contrepoids.', slowIf: (ctx) => ctx.fl.pitch > 0.01 },
+          { d: 2.0, in: {}, cap: 'Le cariste ne consulte pas la plaque de capacité.', replay: 'Rappel : la charge de 2 900 kg dépasse la capacité de 2 000 kg.' },
+          { d: 4.0, in: { lift: 1 }, cap: 'Il lève quand même. Le moment de la charge dépasse le moment du contrepoids…', replay: 'Regardez le tableau Équilibre. Pendant la levée, la barre Avant monte vers 100 %. À 100 %, le moment de la charge égale le moment du contrepoids.', slowIf: (ctx) => ctx.fl.pitch > 0.01 },
           { d: 3.0, slow: 0.35, in: {}, cap: 'Les roues arrière décollent, et le chariot bascule vers l\'avant. La charge glisse des fourches, puis le chariot retombe lourdement. Le cariste n\'a plus aucun contrôle.', replay: 'Le point vert sort du triangle par l\'avant. Les roues arrière décollent : le volant ne dirige plus le chariot.' },
         ],
       },
@@ -342,8 +342,8 @@ export const DEMOS = [
         replayCam: { mode: 'fixed', pos: [7, 3, -16], look: [0, 0.6, -11.5] },
         segments: [
           { d: 4, intro: true, in: {}, cap: 'Situation : le chariot va reculer, et un piéton en orange va passer derrière le chariot.', cam: { mode: 'fixed', pos: [6, 5.5, -4], look: [-2.5, 0.6, -11.5] } },
-          { d: 1.5, in: {}, cap: 'Vue du cariste : il recule et regarde vers l\'avant.', cam: { mode: 'cab' }, at(ctx) { ctx.fl.driverLook = 0; } },
-          { d: 4.0, in: { throttle: -1 }, cap: 'Il ne peut pas voir le piéton qui passe derrière le chariot.', replay: 'Au ralenti, regardez la tête du cariste : elle reste tournée vers l\'avant. Le piéton passe derrière le contrepoids, dans l\'angle mort.', slowIf: (ctx) => ctx.fl.z < -9.3, cam: { mode: 'fixed', pos: [7, 7, -5], look: [0, 0, -11] },
+          { d: 1.5, in: {}, cap: 'Vue du cariste : il recule et regarde vers l\'avant.', replay: 'Rappel : le cariste recule vite.', cam: { mode: 'cab' }, at(ctx) { ctx.fl.driverLook = 0; } },
+          { d: 4.0, in: { throttle: -1 }, cap: 'Il ne peut pas voir le piéton qui passe derrière le chariot.', replay: 'Regardez sa tête : elle reste tournée vers l\'avant. Le piéton passe derrière le contrepoids, dans l\'angle mort.', slowIf: (ctx) => ctx.fl.z < -9.3, cam: { mode: 'fixed', pos: [7, 7, -5], look: [0, 0, -11] },
             every(ctx, dt) {
               const { fl, state } = ctx;
               if (state.hit) return;
@@ -352,7 +352,7 @@ export const DEMOS = [
               const speed = Math.min(3, Math.max(0.9, (0 - state.ped.x) / t));
               walkTo(state.ped, 6, -12.4, speed, dt);
             } },
-          { id: 'impact', d: 3.2, in: { brake: 1 }, cap: 'L\'arrière du chariot heurte le piéton. Le contrepoids seul pèse plusieurs tonnes.', cam: { mode: 'fixed', pos: [6, 4, -17], look: [0, 0.5, -12] } },
+          { id: 'impact', d: 3.2, in: { brake: 1 }, cap: 'L\'arrière du chariot heurte le piéton. Le contrepoids seul pèse plusieurs tonnes.', replay: 'Le contrepoids pèse plusieurs tonnes. En marche arrière, regardez toujours dans le sens du déplacement.', cam: { mode: 'fixed', pos: [6, 4, -17], look: [0, 0.5, -12] } },
         ],
         onEvent(ctx, type, d) {
           if (type === 'pedestrian_hit' && !ctx.state.hit) {
@@ -416,13 +416,13 @@ export const DEMOS = [
         cam: { mode: 'fixed', pos: [27, 1.4, -24.5], look: [21.5, -0.2, -19.8] },
         segments: [
           { d: 4.5, intro: true, in: {}, cap: 'Situation : la remorque est à quai, et le camion est attelé. La retenue de remorque n\'est pas engagée : le voyant du quai est rouge.', cam: { mode: 'fixed', pos: [25.5, 2.6, -13], look: [21.5, 0.6, -19.5] } },
-          { d: 7, in: { speed: 0.9 }, cap: 'Le cariste entre quand même dans la remorque…', replay: 'Au ralenti, regardez le voyant du quai : il est rouge. La retenue de remorque n\'est pas engagée.', slowIf: (ctx) => ctx.fl.z < -19.2,
+          { d: 7, in: { speed: 0.9 }, cap: 'Le cariste entre quand même dans la remorque…', replay: 'Rappel : la remorque est à quai, et le camion est attelé. Regardez le voyant du quai : il est rouge. La retenue de remorque n\'est pas engagée. Le cariste entre quand même.', slowIf: (ctx) => ctx.fl.z < -19.2,
             cam: { mode: 'follow', offset: [1.2, 2.8, -5.5] },
             every(ctx) {
               const { fl, world, state } = ctx;
               if (fl.z < -19.0 && !state.pulled) { state.pulled = true; world.dock.pull = 1.4; }
             } },
-          { d: 4, in: { speed: 0.5 }, slow: 0.4, cam: { mode: 'fixed', pos: [27, 1.4, -24.5], look: [21.5, -0.2, -19.8] }, replay: 'Regardez la remorque : elle avance. La lèvre du niveleur de quai perd appui sous les roues avant du chariot.', cap: 'Le camionneur croit que le travail est terminé et démarre. La lèvre du niveleur de quai perd appui, et le chariot tombe dans l\'espace.' },
+          { d: 4, in: { speed: 0.5 }, slow: 0.4, cam: { mode: 'fixed', pos: [27, 1.4, -24.5], look: [21.5, -0.2, -19.8] }, replay: 'Le camionneur démarre. La remorque avance, et la lèvre du niveleur de quai perd appui. Le chariot tombe dans l\'espace.', cap: 'Le camionneur croit que le travail est terminé et démarre. La lèvre du niveleur de quai perd appui, et le chariot tombe dans l\'espace.' },
         ],
       },
       {
