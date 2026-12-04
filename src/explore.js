@@ -504,7 +504,9 @@ export class Explorer {
       d.innerHTML = `<h4>À quoi ça sert</h4><p>${md(p.desc)}</p><div class="xp-safe"><h4>⚠ Sécurité</h4><p>${md(p.safety)}</p></div>`
         + (p.anim ? `<button data-act="xp-anim" id="xp-anim">⏸ Arrêter l'animation</button>` : '');
       act.after(d);
-      requestAnimationFrame(() => { act.scrollIntoView({ block: 'nearest' }); d.scrollIntoView({ block: 'nearest' }); });
+      // téléphone : le nom de la pièce monte en haut du panneau, la fiche se lit dessous en faisant défiler
+      if (document.body.classList.contains('mobile')) requestAnimationFrame(() => act.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+      else requestAnimationFrame(() => { act.scrollIntoView({ block: 'nearest' }); d.scrollIntoView({ block: 'nearest' }); });
     }
     this.syncProgress();
   }

@@ -2708,3 +2708,42 @@ body.mobile #xp-side .xp-head { padding-bottom: 4px; margin-bottom: 2px; font-si
   body #tab-home .home-fig img { max-height: 26vh; }
 }
 @media (orientation: landscape) and (max-height: 500px) { body #tab-home .home-fig { display: none; } }
+
+/* ===== Téléphone : panneau des pièces = un seul panneau qui défile au doigt =====
+   progression et filtre fixés en haut, Précédente / Suivante fixés en bas, quiz à la fin de la liste.
+   Les consignes de départ sont dites par la narration (place gardée pour la liste). */
+body.mobile #xp-side { display: block !important; overflow-y: auto !important; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 0 10px !important; }
+body.mobile #xp-list { overflow: visible !important; flex: none; min-height: 0; height: auto; max-height: none; }
+body.mobile #xp-side .xp-guide { display: none; }
+body.mobile #xp-side .xp-head { position: sticky; top: 0; z-index: 3; margin: 0 -10px 4px !important; padding: 8px 10px 6px !important; background: #fff; border-bottom: 1px solid var(--line); }
+body.mobile #xp-side .xp-filter { margin: 4px 0 2px; }
+body.mobile #xp-side .xp-filter button { min-height: 40px; font-size: 15px; }
+body.mobile #xp-side .xp-cat { font-size: 13px; margin-top: 12px; }
+body.mobile #xp-side .xp-item { scroll-margin-top: 58px; width: 100%; }
+body.mobile #xp-side .xp-detail { scroll-margin-bottom: 70px; }
+body.mobile #xp-side .xp-nav { position: sticky; bottom: 0; z-index: 3; margin: 6px -10px 0 !important; padding: 8px 10px !important; background: #fff; border-top: 1px solid var(--line); border-bottom: 0; box-shadow: 0 -6px 12px rgba(0, 0, 0, .06); }
+body.mobile #xp-side .xp-quizzes { margin: 8px 0 10px; }
+/* indice de défilement : une poignée en haut du panneau, comme une feuille qu'on tire */
+body.mobile #xp-side .xp-head::before { content: ''; display: block; width: 40px; height: 4px; margin: -2px auto 6px; border-radius: 2px; background: #c8ccd1; }
+@media (orientation: portrait) { body.mobile #xp-right { height: 52dvh; } }
+@media (orientation: landscape) { body.mobile #xp-side .xp-head::before { display: none; } }
+body.mobile #xp-side { opacity: 1 !important; background: #fff !important; }
+/* Téléphone : numéro de version toujours visible (à côté du bouton des sections et au bas du menu déroulant),
+   pour vérifier qu'une mise à jour est arrivée */
+.nav-ver-menu { display: none; }
+@media (max-width: 800px) { .menu-nav > .tabs .nav-ver-menu { display: block; } }
+body.mobile .menu-nav > .tabs .nav-ver-menu { display: block; }
+.menu-nav > .tabs .nav-ver-menu { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .15); text-align: center; font-size: 14px; font-weight: 600; letter-spacing: .03em; color: #9aa7b4; }
+body.mobile .menu-nav .nav-ver { display: block; margin-left: auto; font-size: 13px; font-weight: 600; color: #6b7480; white-space: nowrap; }
+/* Téléphone : volume de la narration visible aussi (curseur plus court) */
+@media (max-width: 800px) { #menu .top-tools .nc-inline .nci-vol { display: inline-flex !important; } #menu .top-tools .nc-inline .nci-vol-in { width: 64px; } }
+body.mobile #menu .top-tools .nc-inline .nci-vol { display: inline-flex !important; }
+/* Téléphone : la barre du haut ne dépasse jamais la largeur de l'écran ;
+   les commandes de la narration (quand elle parle) passent sur une deuxième ligne */
+@media (max-width: 800px) {
+  #menu .top-tools { width: auto !important; max-width: calc(100% - 24px); flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
+  #menu .top-tools .nc-inline:not(.hidden) { order: 10; flex: 1 0 100%; justify-content: center; border-top: 1px solid var(--line); padding-top: 4px; }
+}
+body.mobile #menu .top-tools { max-width: calc(100% - 24px); flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
+body.mobile #menu .top-tools .nc-inline:not(.hidden) { order: 10; flex: 1 0 100%; justify-content: center; border-top: 1px solid var(--line); padding-top: 4px; }
+body.mobile #menu .top-tools { position: relative; top: auto; right: auto !important; margin: 8px 12px 4px auto; align-self: start; justify-self: end; }
