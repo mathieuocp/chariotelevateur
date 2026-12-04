@@ -81,7 +81,14 @@ export const DRIVE = {
   force: 5200,      // N  : effort de traction maximal (départ arrêté)
   power: 14000,     // W  : puissance disponible à la roue (l'effort diminue quand la vitesse augmente)
   roll: 0.015,      //    : coefficient de résistance au roulement (pneus pleins sur béton)
-  drag: 700,        // N/(m/s) : frein moteur / convertisseur quand on relâche l'accélérateur
+  // Pertes quand on relâche l'accélérateur (le chariot ne roule pas en roue libre : la transmission reste
+  // en prise). Effort résistant = roulement (proportionnel au poids) + frottements fixes + frein moteur
+  // proportionnel à la vitesse. À 11 km/h, à vide : arrêt en ≈ 4,5 m et 3,4 s (≈ 1,3 m/s² au début,
+  // ≈ 0,6 m/s² à la fin) ; avec 1 500 kg : ≈ 5,6 m (plus de masse, plus d'inertie).
+  drag: 950,        // N/(m/s) : frein moteur (convertisseur de couple, pompe, ventilateur), croît avec la vitesse
+  engineBrake: 1400,// N  : frein moteur de base, accélérateur relâché (transmission tenue en charge)
+  driveline: 250,   // N  : frottement fixe des engrenages, du différentiel et des roulements (toujours présent)
+  rollLoad: 0.35,   //    : hausse de la résistance au roulement des pneus pleins par 2 000 kg de charge (écrasement)
   brake: 17000,     // N  : effort de freinage maximal (pédale à fond) — plus la charge est lourde, plus on freine long
   park: 24000,      // N  : frein de stationnement
   plug: 9000,       // N  : freinage par inversion du sens de marche
@@ -1265,10 +1272,15 @@ export class Forklift {
     // la motricité est limitée par l'adhérence des roues motrices (avant), qui portent la majeure partie du poids
     const aTrac = mu * PHYS.g * 0.75;
     if (Math.abs(F / M) > aTrac) { a = Math.sign(F) * aTrac + gSlope; this.wheelSpin = true; } else this.wheelSpin = false;
-    const aRes = (rollC * M * PHYS.g + DRIVE.drag * Math.abs(v0)) / M;
+    // pneus pleins : plus la charge est lourde, plus le caoutchouc s'écrase et plus il résiste au roulement
+    const crr = rollC * (1 + DRIVE.rollLoad * loadMass / 2000);
+    // frein moteur : seulement moteur en marche et accélérateur relâché ; il croît avec la vitesse
+    const offThr = Math.abs(te) < 0.05 && this.engineOn;
+    const Fres = crr * M * PHYS.g + DRIVE.driveline + (offThr ? DRIVE.engineBrake + DRIVE.drag * Math.abs(v0) : DRIVE.drag * 0.25 * Math.abs(v0));
+    const aRes = Fres / M;
     if (Math.abs(v0) > 0.01) a -= Math.sign(v0) * Math.min(aRes, Math.abs(v0) / dt + Math.abs(a));
-    else if (Math.abs(a) <= rollC * PHYS.g) a = -v0 / dt;              // à l'arrêt : le roulement retient
-    else a -= Math.sign(a) * rollC * PHYS.g;
+    else if (Math.abs(a) <= crr * PHYS.g + DRIVE.driveline / M) a = -v0 / dt;   // à l'arrêt : roulement et frottements retiennent
+    else a -= Math.sign(a) * (crr * PHYS.g + DRIVE.driveline / M);
     // l'effort de freinage monte en ≈ 0,15 s (circuit hydraulique, pied du cariste) : pas de choc instantané
     const bIn = clamp(input.brake || 0, 0, 1);
     this.brakeEff = (this.brakeEff || 0) + (bIn - (this.brakeEff || 0)) * (1 - Math.exp(-dt / (bIn > (this.brakeEff || 0) ? 0.15 : 0.05)));
