@@ -2343,3 +2343,147 @@ body.touch #touch { position: absolute; inset: 0; pointer-events: none; zoom: 1;
 #touch .tp.brake i { background: rgba(210,58,43,.6); }
 #touch .tp span { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 11px; font-weight: 800; color: #e8e8e8; text-shadow: 0 1px 2px #000; }
 #touch .tp.on { border-color: #f5b800; }
+
+/* =====================================================================
+   Thème « manuel technique » (dernière couche, remplace le style industriel) :
+   mise en page d'une norme ou d'un code (CSA, code du bâtiment, code de l'électricité).
+   Papier, encre noire, un seul accent rouge pour les numéros d'article et les repères,
+   filets épais et minces au lieu des bandes de danger, coins carrés, sans ombre,
+   titres condensés en capitales. Le poste de conduite (HUD, tactile, lecteur de démo) garde ses couleurs.
+   ===================================================================== */
+body.theme-cahier {
+  --bg: #f6f5f1;
+  --menu-bg: #f6f5f1;
+  --nav-bg: #efede7;
+  --card-bg: #fffefb;
+  --panel-solid: #fffefb;
+  --surface: #efede7;
+  --surface-2: #e6e3dc;
+  --surface-3: #d6d2c9;
+  --line: #b9b5ac;
+  --text: #161718;
+  --text-2: #33363a;
+  --muted: #5a5d62;
+  --manual-red: #a3201a;
+  --safety: #161718;           /* les anciens repères jaunes deviennent de l'encre */
+  --accent: #a3201a;
+  --accent-ink: #a3201a;
+  --ink: #161718;
+  --sel-bg: #ece7dc;
+  --radius: 0px;
+  --hazard: linear-gradient(#161718, #161718);
+}
+body.theme-cahier, body.theme-cahier #menu { background: var(--bg); }
+
+/* coins carrés, aucune ombre de carte */
+body.theme-cahier .card, body.theme-cahier details.fold, body.theme-cahier .path button, body.theme-cahier .gold,
+body.theme-cahier .ready, body.theme-cahier .next-path li, body.theme-cahier .sec-thumb, body.theme-cahier .sec-slide,
+body.theme-cahier .modal, body.theme-cahier .th-danger, body.theme-cahier .remedy, body.theme-cahier .insp-how,
+body.theme-cahier .ready-list, body.theme-cahier .th-fig, body.theme-cahier .gold-pic, body.theme-cahier .sec-thumb .th-mini,
+body.theme-cahier .ic-svg, body.theme-cahier .ic-face, body.theme-cahier .quiz-e, body.theme-cahier button,
+body.theme-cahier .vcard-img, body.theme-cahier .mode-set, body.theme-cahier .tabs button, body.theme-cahier .ex-welcome,
+body.theme-cahier .quiz-invite .qi-card, body.theme-cahier #flash { border-radius: 0; }
+body.theme-cahier .card, body.theme-cahier .gold, body.theme-cahier .sec-slide, body.theme-cahier .sec-thumb,
+body.theme-cahier .path button, body.theme-cahier .quiz-invite .qi-card, body.theme-cahier .sec-head .sec-reset { box-shadow: none; }
+body.theme-cahier .card, body.theme-cahier .gold, body.theme-cahier .next-path li, body.theme-cahier .sec-slide,
+body.theme-cahier .sec-thumb, body.theme-cahier .path button, body.theme-cahier details.fold { border-color: var(--line); background: var(--card-bg); }
+/* filet épais en tête des cartes, comme un tableau de norme */
+body.theme-cahier .card, body.theme-cahier .gold, body.theme-cahier .next-path li,
+body.theme-cahier #demo-list .demo-quiz-card { border-top: 3px solid var(--ink); }
+
+/* boutons : principal à l'encre, texte papier ; secondaire filet mince */
+body.theme-cahier button { border-color: var(--line); }
+body.theme-cahier button.primary, body.theme-cahier .sec-head button.primary, body.theme-cahier .sec-head.teal button.primary,
+body.theme-cahier .free-go, body.theme-cahier .vcard-play {
+  background: var(--ink); border: 2px solid var(--ink); color: #f6f5f1; font-family: 'Barlow Condensed', 'Barlow', sans-serif;
+  font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+body.theme-cahier button.primary:hover, body.theme-cahier .free-go:hover { background: var(--manual-red); border-color: var(--manual-red); filter: none; }
+
+/* barre latérale : table des matières sur papier, filet épais à droite */
+body.theme-cahier .menu-nav { background: var(--nav-bg); box-shadow: inset -4px 0 0 var(--ink); }
+body.theme-cahier .brand .logo-pavillon.on-light { display: block !important; }
+body.theme-cahier .brand .logo-pavillon.on-dark { display: none !important; }
+body.theme-cahier .brand-title { color: var(--text-2); }
+body.theme-cahier .tabs button { color: var(--text); background: transparent; border-bottom: 1px solid var(--line); font-size: 1.16em; }
+body.theme-cahier .tabs button:hover { background: var(--surface-2); color: var(--text); }
+body.theme-cahier .tabs button.active { background: var(--ink); color: #f6f5f1; }
+body.theme-cahier .tabs .ico, body.theme-cahier .tabs .sec-ico { color: var(--text-2); }
+body.theme-cahier .tabs button.active .ico, body.theme-cahier .tabs button.active .sec-ico { color: #f6f5f1; }
+body.theme-cahier .tabs .step-n { color: var(--manual-red); font-weight: 700; }
+body.theme-cahier .tabs button.active .step-n, body.theme-cahier .tabs button.active.visited .step-n { color: #f6f5f1; }
+body.theme-cahier .tabs button.visited .step-n { color: var(--manual-red); }
+body.theme-cahier .tabs .nav-sep { border-top-color: var(--ink); color: var(--muted); }
+body.theme-cahier .tabs button.active::after { color: #f6f5f1; }
+
+/* en-tête de section : numéro d'article rouge, titre condensé, filet épais puis filet mince */
+body.theme-cahier .sec-head, body.theme-cahier .sec-head.teal { border-bottom: 5px solid var(--ink); padding-bottom: 12px; }
+body.theme-cahier .sec-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: -11px; height: 1px; background: var(--ink); }
+body.theme-cahier .sec-head { margin-bottom: 22px; }
+body.theme-cahier .sec-head .step-num { background: none; border: 0; padding: 0; color: var(--manual-red); font-size: 3.4em; line-height: .85; letter-spacing: -.01em; }
+body.theme-cahier .sec-head .kicker { color: var(--muted); font-weight: 600; letter-spacing: .14em; }
+body.theme-cahier .sec-head .tab-title { font-size: 2.2em; letter-spacing: .01em; }
+body.theme-cahier .sec-head .sec-reset { background: transparent; border: 1px solid var(--ink); }
+
+/* accueil : surtitre rouge en capitales, titre très gros, parcours en tableau */
+body.theme-cahier .home-kicker { background: none; padding: 0; color: var(--manual-red); letter-spacing: .14em; text-transform: uppercase; }
+body.theme-cahier .home-title { font-size: 3em; line-height: 1; border-bottom: 5px solid var(--ink); padding-bottom: 12px; }
+body.theme-cahier .path-title { border-bottom: 1px solid var(--ink); padding-bottom: 6px; letter-spacing: .14em; }
+body.theme-cahier .path-title::after { display: none; }
+body.theme-cahier .path button { border: 1px solid var(--line); border-top: 3px solid var(--ink); }
+body.theme-cahier .path li.visited button { border-top-color: var(--manual-red); }
+body.theme-cahier .path .sec-ico { color: var(--text); }
+body.theme-cahier .path li.visited .sec-ico { color: var(--manual-red); }
+
+/* vignettes, figures, règles d'or : repère actif = filet rouge */
+body.theme-cahier .sec-thumb.on, body.theme-cahier .gold.on { background: var(--card-bg); border-color: var(--ink); box-shadow: inset 0 -4px 0 var(--manual-red); }
+body.theme-cahier .gold-n, body.theme-cahier .next-path li::before { background: var(--ink); color: #f6f5f1; }
+body.theme-cahier .th-fig, body.theme-cahier .sec-thumb .th-mini, body.theme-cahier .gold-pic, body.theme-cahier .ic-svg { background: #fffefb; }
+body.theme-cahier .sec-text h3 { border-bottom: 1px solid var(--ink); padding-bottom: 4px; }
+body.theme-cahier .xp-item.active { background: var(--sel-bg); border-color: var(--ink); color: var(--text); }
+body.theme-cahier #xp-label { background: var(--ink); color: #f6f5f1; }
+body.theme-cahier #xp-label::after { border-top-color: var(--ink); }
+body.theme-cahier .star, body.theme-cahier .xq-target, body.theme-cahier #xp-sheet .xs-ref .star { color: var(--manual-red); }
+body.theme-cahier.xp-catalog #xp-sheet { border-top-color: var(--ink); }
+body.theme-cahier #xp-view::before, body.theme-cahier #xp-view::after { border-color: var(--ink); }
+body.theme-cahier #xp-view .xv-views button.on { background: var(--ink); color: #f6f5f1; }
+
+/* encadrés : avertissement en filet rouge, remarque en filet d'encre */
+body.theme-cahier .th-danger { border-left: 5px solid var(--manual-red); background: #f4e9e6; }
+body.theme-cahier .remedy, body.theme-cahier .insp-how { border-left: 5px solid var(--ink); background: var(--surface); }
+body.theme-cahier .ready-list { border-left: 5px solid var(--ink); }
+body.theme-cahier .ex-welcome { border-left: 6px solid var(--ink); }
+body.theme-cahier .flip-hint { background: var(--surface); border-color: var(--ink); }
+
+/* barre d'outils du coin supérieur droit */
+body.theme-cahier #menu .top-tools { background: var(--card-bg); border: 1px solid var(--ink); border-radius: 0; box-shadow: none; }
+body.theme-cahier #menu .top-tools .mode-badge { border-radius: 0; background: var(--surface); color: var(--text); }
+body.theme-cahier #menu .top-tools .mode-badge::before { background: var(--manual-red); border-radius: 0; }
+body.theme-cahier #menu .top-tools .mode-badge.student { background: var(--ink); color: #f6f5f1; }
+body.theme-cahier #menu .top-tools .mode-badge.student::before { background: #f6f5f1; }
+body.theme-cahier .mode-badge.student { background: var(--ink); color: #f6f5f1; border-color: var(--ink); }
+
+/* carte de prédiction des démonstrations : en-tête de norme */
+body.theme-cahier #demo-predict { background: #f6f5f1; border-radius: 0; }
+body.theme-cahier #demo-predict .sc-head { background: #f6f5f1; border-bottom: 5px solid #161718; }
+body.theme-cahier #demo-predict .sc-head::after { display: none; }
+body.theme-cahier #demo-predict .sc-num { background: none; border: 0; color: #a3201a; padding: 0; font-size: 44px; }
+body.theme-cahier #demo-predict .dp-focus { border-left-color: #161718; background: #efede7; }
+
+/* téléphone : bouton du menu des sections à l'encre, liste déroulante sur papier */
+@media (max-width: 800px) {
+  body.theme-cahier #nav-toggle, body #nav-toggle { background: #161718; color: #f6f5f1; border-radius: 0; box-shadow: none; }
+  body.theme-cahier #nav-toggle .sec-ico, body.theme-cahier #nav-toggle svg { color: #f6f5f1; }
+  body.theme-cahier .menu-nav { box-shadow: inset 0 -4px 0 var(--ink); }
+  body.theme-cahier .menu-nav > .tabs { background: var(--nav-bg); border-bottom: 4px solid var(--ink); }
+  body.theme-cahier .home-title { font-size: 2.1em; }
+  body.theme-cahier .sec-head .step-num { font-size: 2.6em; }
+  body.theme-cahier .sec-head .tab-title { font-size: 1.7em; }
+}
+body.theme-cahier #side-nav .brand-title, body.theme-cahier #side-nav .brand-ver { color: var(--text-2); }
+body.theme-cahier #side-nav .tabs .step-n, body.theme-cahier #side-nav .tabs button.visited .step-n { color: var(--manual-red); }
+body.theme-cahier #side-nav .tabs button.active .step-n, body.theme-cahier #side-nav .tabs button.active.visited .step-n { color: #f6f5f1; }
+body.theme-cahier #side-nav .tabs button.visited::after { color: var(--manual-red); }
+body.theme-cahier #side-nav .tabs button.active.visited::after { color: #f6f5f1; }
+body.theme-cahier .sec-head .sec-reset { border-radius: 0; }
+@media (max-width: 800px) { body.theme-cahier .sec-head .step-num { align-self: flex-start; } }
+body.theme-cahier #demo-list .demo-quiz-card, body.theme-cahier .card.vcard[data-act^="quiz"] { border-color: var(--ink); }
