@@ -49,7 +49,7 @@ export const LEVER_REST = 0.25, LEVER_TRAVEL = 0.35;
 export const SPEC = {
   wheelbase: 1.6,
   maxSteer: 1.25,           // ≈ 72° (direction équivalente) : roue intérieure ≈ 82°, extérieure ≈ 62° ; rayon de braquage ≈ 2,3 m
-  steerRate: 1.3,           // rad/s au clavier (≈ 0,9 s du centre à la butée, comme un volant tourné vite)
+  steerRate: 1.1,           // rad/s au clavier (≈ 1,1 s du centre à la butée)
   vMaxFwd: 3.4,             // m/s (≈ 12 km/h)
   vMaxRev: 2.6,
   accel: 1.3,
@@ -1251,7 +1251,13 @@ export class Forklift {
       if (blocked) {
         // choc à plus de ~8 km/h sans ceinture : le cariste continue sur sa lancée et est éjecté
         if (!this.belt && Math.abs(this.v) >= EJECT_SPEED) this.ejectDriver(this.v > 0 ? 'front' : 'back');
-        this.v = 0; // arrêt brutal : l'inertie s'applique à la charge et au chariot
+        // choc : les pneus et le châssis renvoient un peu le chariot (léger rebond) ; la charge, elle,
+        // continue sur sa lancée et glisse sur les fourches si le choc est franc
+        const vHit = this.v;
+        this.v = Math.abs(vHit) > 0.4 ? -Math.sign(vHit) * Math.min(0.35, 0.15 * Math.abs(vHit)) : 0;
+        this.thrEff = 0;
+        if (this.carried && vHit > 0.6) this.slideVel = (this.slideVel || 0) + (vHit - 0.6) * 0.5;
+        this.impact = Math.min(1, Math.abs(vHit) / 2.5);   // secousse de la caméra (cabine)
       } else {
         this.x = pose.x; this.z = pose.z; this.h = pose.h;
         this.engaged = new Set([...res.pockets.keys()]);
@@ -1494,7 +1500,7 @@ export class Forklift {
       new THREE.Vector3(1, 1, 1));
     const local = new THREE.Matrix4().compose(
       new THREE.Vector3(L.lx, LOAD_Y, rel),
-      new THREE.Quaternion().setFromEuler(new THREE.Euler(p.swayP || 0, L.dh, p.swayR || 0, 'YXZ')),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(p.swayP || 0, L.dh, (p.swayR || 0) + (this.lsway || 0), 'YXZ')),
       new THREE.Vector3(1, 1, 1));
     let m;
     if (pivot) m = new THREE.Matrix4().multiplyMatrices(this.bodyGroup.matrixWorld, pivot);
@@ -1575,6 +1581,13 @@ export class Forklift {
     this.swayAcc = acc;
     this.swayVel += acc * dt;
     this.sway = clamp(this.sway + this.swayVel * dt, -0.025, 0.025);
+    // balancement latéral en virage : la force centrifuge penche la charge vers l'extérieur du virage,
+    // d'autant plus qu'elle est haute ; elle se balance encore un peu à la sortie du virage
+    const aL = clamp(this.latAccSigned || 0, -6, 6);
+    const target = li ? (aL / PHYS.g) * (0.03 + 0.02 * hM) : 0;
+    const wL = 6, zL = 0.3;
+    this.lswayVel = (this.lswayVel || 0) + (wL * wL * (target - (this.lsway || 0)) - 2 * zL * wL * (this.lswayVel || 0)) * dt;
+    this.lsway = clamp((this.lsway || 0) + this.lswayVel * dt, -0.06, 0.06);
   }
 
   // Basculement de la charge sur l'arête des pointes des fourches. Retourne l'angle (rad, nez vers le bas).
@@ -1636,7 +1649,7 @@ export class Forklift {
     p.baseY = Math.max(support, p.baseY);
     return new THREE.Matrix4().compose(
       new THREE.Vector3(L.lx, yc, zc),
-      new THREE.Quaternion().setFromEuler(new THREE.Euler(-phi + (p.swayP || 0), L.dh, p.swayR || 0, 'YXZ')),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(-phi + (p.swayP || 0), L.dh, (p.swayR || 0) + (this.lsway || 0), 'YXZ')),
       new THREE.Vector3(1, 1, 1));
   }
 

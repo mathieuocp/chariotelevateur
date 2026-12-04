@@ -1468,7 +1468,7 @@ body.still-illus .ic-grid.hint .ic-in, body.still-illus .ic-grid.hint .ic-turn .
 /* habillage commun : bordure supérieure jaune plus épaisse, comme les cartes du parcours de l'accueil */
 .card, .gold, .next-path li { border-top: 4px solid var(--accent); }
 body.theme-cahier .card, body.theme-cahier .gold, body.theme-cahier .next-path li { border-top: 4px solid var(--safety); }
-body.theme-cahier #demo-list .demo-quiz-card, body.theme-cahier .card.vcard[data-act^="quiz"], body.theme-cahier #quiz-list .card { border-top-style: solid; }
+body.theme-cahier #demo-list .demo-quiz-card, body.theme-cahier .card.vcard[data-act^="quiz"], body.theme-cahier #tab-synth .review-card { border-top-style: solid; }
 #demo-list .demo-quiz-card { border-style: dashed; border-top-style: solid; }
 
 /* Synthèse plus compacte (tient mieux sans défiler, à pleine largeur) */
@@ -1969,3 +1969,12 @@ body.theme-cahier #side-nav .brand-title { font-size: 15px; line-height: 1.35; c
 #side-nav .tabs button.active.visited::after { color: #16191c; }
 body.theme-cahier #side-nav .tabs button.visited .step-n { color: #aeb4ba; }
 body.theme-cahier #side-nav .tabs button.active.visited .step-n { color: #16191c; }
+
+/* Révision : quiz de révision en tête, à côté de sa consigne */
+.review-row { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 20px; align-items: center; margin: 0 0 18px; }
+.review-row .review-note { margin: 0; color: var(--text-2); font-size: 1.05em; line-height: 1.5; }
+@media (max-width: 800px) { .review-row { grid-template-columns: 1fr; } }
+/* Le chariot : les deux quiz des pièces, sous la liste */
+.xp-quizzes { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.xp-quizzes button { padding: 8px 6px; font-size: 13px; font-weight: 700; line-height: 1.2; }
+body.xp-quiz .xp-quizzes { display: none; }
