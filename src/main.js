@@ -102,6 +102,8 @@ class App {
     this.syncFullscreenBtn();
     window.addEventListener('resize', () => { if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); });
     // avertissement affiché, masqué ou changé : il se place aussitôt sous la consigne, les messages dessous
+    // la consigne d'étape change de hauteur (texte sur 1 ou 2 lignes) : replacer l'avertissement dessous
+    if (window.ResizeObserver && $('#hud-steps')) new ResizeObserver(() => this.placeToasts()).observe($('#hud-steps'));
     if (window.MutationObserver && $('#warn')) new MutationObserver(() => this.placeToasts()).observe($('#warn'), { attributes: true, attributeFilter: ['class'], childList: true, characterData: true, subtree: true });
     this.buildMenu();
     this.clock = new THREE.Clock();
@@ -1054,6 +1056,18 @@ class App {
     // sous le panneau Évaluation, et sous la consigne d'étape si elle est dans la même colonne (écran étroit)
     let bottom = tr.getBoundingClientRect().bottom;
     const st = $('#hud-steps');
+    // tablette et téléphone : l'avertissement descend sous la consigne d'étape s'il la toucherait
+    const w = $('#warn');
+    if (w) {
+      w.style.top = '';
+      if (st && st.offsetParent !== null && !w.classList.contains('hidden') && w.offsetParent !== null) {
+        const a = st.getBoundingClientRect(), c = w.getBoundingClientRect();
+        if (c.left < a.right && c.right > a.left && c.top < a.bottom + 8) {
+          const wz = parseFloat(getComputedStyle(w).zoom) || 1;
+          w.style.top = `${(a.bottom - hud.top + 10) / wz}px`;
+        }
+      }
+    }
     if (st && st.offsetParent !== null) {
       const r = st.getBoundingClientRect(), tl = tr.getBoundingClientRect();
       if (r.right > tl.left - 310) bottom = Math.max(bottom, r.bottom);
