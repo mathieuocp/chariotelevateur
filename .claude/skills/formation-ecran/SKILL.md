@@ -69,7 +69,11 @@ présente d'abord un exemple de conduite risquée, puis un exemple des bonnes pr
 texte de gauche suit ce que montre le film) :
 1. **Observer en silence** : la conduite risquée joue à vitesse réelle, en entier, sans commentaire.
    Court : dès que l'accident est terminé, on passe à l'explication (pas de temps mort).
-2. **Explication** (reprise **à vitesse réelle**, pas de ralenti, avec **arrêts sur image** : plus fluide) : « Dans la situation que nous venons
+2. **Explication** — **seulement quand l'action est rapide** (ex. renversement) : reprise à vitesse réelle
+   avec **arrêts sur image**, annoncée ainsi : « Voici maintenant une reprise qui nous permettra d'analyser
+   les moments charnières. » Ne jamais parler de ralenti. Si la situation se déroule lentement, pas de
+   reprise : on la montre une fois, les arrêts sur image se font pendant ce passage, et l'apprenant peut
+   revenir en arrière avec le lecteur s'il veut revoir la scène. Texte des arrêts : « Dans la situation que nous venons
    d'observer… ». À chaque arrêt, un repère visuel (cercle, flèche) **attire l'attention** sur l'élément
    qui montre que le danger approche, dans l'ordre de la chaîne de causes. Ex. renversement : cariste
    non attaché → vitesse trop élevée (compteur) → volant tourné trop vite → centre de gravité qui sort
