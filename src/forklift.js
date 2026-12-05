@@ -1148,13 +1148,33 @@ export class Forklift {
     if (!isFinite(lowY)) lowY = new THREE.Box3().setFromObject(d).min.y;
     d.position.copy(start); d.quaternion.copy(q0); d.updateMatrixWorld(true);
     this.ejectState = { t: 0, T: 0.8, start, q0, qEnd, s, lx: T[0], lz: T[1], y: -lowY + 0.005 };
+    this.ejectState.off = new THREE.Vector3();
+    this.prepEjectContacts();
     this.emit('ejected', { kind });
   }
 
   updateEject(dt) {
     const e = this.ejectState;
-    if (!e || e.t >= e.T) return;
+    if (!e) return;
     const d = this.driver;
+    if (e.t >= e.T) {
+      // au sol : le chariot qui finit de se coucher ou qui glisse pousse le corps, sans le traverser
+      if (e.settle === undefined) e.settle = 0;
+      if (e.settle < 6) {
+        e.settle += dt;
+        // le corps revient vers son point de chute tant que rien ne l'en empêche : il finit appuyé
+        // contre le chariot (contact), pas à plusieurs mètres
+        const back = e.off.clone().setY(0);
+        if (back.length() > 0.01) {
+          back.setLength(Math.min(back.length(), 0.03)).negate();
+          d.position.add(back); d.updateMatrixWorld(true);
+          if (this.ejectTouching(e, d)) { d.position.sub(back); d.updateMatrixWorld(true); }
+          else e.off.add(back);
+        }
+        this.resolveEjectContacts(e, d);
+      }
+      return;
+    }
     e.t = Math.min(e.T, e.t + dt);
     const u = e.t / e.T;
     const gy = this.y || 0;
@@ -1163,9 +1183,125 @@ export class Forklift {
     const C = w(e.s * 1.05, -0.98 + (e.lz + 0.98) * 0.25);   // point de sortie, sur le côté du poste
     const a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u;
     d.position.set(a * e.start.x + b * C.x + c * P1.x, a * e.start.y + b * (gy + 1.2) + c * (gy + e.y), a * e.start.z + b * C.z + c * P1.z);
+    d.position.add(e.off);
     // il ne bascule qu'une fois sorti du poste (sinon la tête traverserait le toit)
     const k = clamp((u - 0.25) / 0.6, 0, 1);
     d.quaternion.slerpQuaternions(e.q0, e.qEnd(this.h), k * k * (3 - 2 * k));
+    this.resolveEjectContacts(e, d);
+  }
+
+  // Contacts du cariste éjecté avec le chariot : boîtes des pièces rigides (toit et montants du
+  // protège-conducteur, châssis, capot, contrepoids, mât, roues, réservoir…) dans leur pose actuelle
+  // (le chariot peut être en train de se coucher). Le corps est représenté par des sphères (tête,
+  // tronc, bassin, jambes). Une sphère déjà dans une boîte au départ (le cariste est assis dans le
+  // poste) ignore cette boîte jusqu'à ce qu'elle en soit sortie : ensuite, elle ne peut plus y entrer.
+  prepEjectContacts() {
+    const e = this.ejectState, d = this.driver;
+    const SOLID = new Set(['protege', 'chassis', 'capot', 'contrepoids', 'mat', 'tablier', 'dosseret', 'fourches',
+      'roues-ar', 'roues-av', 'propane', 'marchepied', 'verins-incl', 'verin-levee', 'positionneur']);
+    e.boxes = [];
+    this.root.updateMatrixWorld(true);
+    this.root.traverse((o) => {
+      if (!o.isMesh || !o.geometry || !SOLID.has(o.userData.part)) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const bb = o.geometry.boundingBox, sz = bb.getSize(new THREE.Vector3());
+      if (sz.x * sz.y * sz.z < 2e-4) return;          // boulons, décalques : sans effet
+      e.boxes.push({ o, bb });
+    });
+    // poste de conduite : volume plein entre les montants du protège-conducteur (le cariste en sort,
+    // il ne peut pas y revenir ni rester dans le poste quand le chariot se couche sur le côté)
+    const inv0 = new THREE.Matrix4().copy(this.bodyGroup.matrixWorld).invert();
+    const cab = new THREE.Box3();
+    for (const b of e.boxes) if (b.o.userData.part === 'protege') cab.union(b.bb.clone().applyMatrix4(b.o.matrixWorld).applyMatrix4(inv0));
+    if (!cab.isEmpty()) { cab.min.y = Math.min(cab.min.y, 0.95); e.boxes.push({ o: this.bodyGroup, bb: cab }); e.cabIdx = e.boxes.length - 1; }
+    const armMeshes = new Set((this.arms || []).flatMap((a) => [a.upper, a.fore, a.hand]));
+    e.probes = [];
+    d.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(d.matrixWorld).invert();
+    d.traverse((o) => {
+      if (!o.isMesh || armMeshes.has(o) || !o.geometry) return;
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      const bs = o.geometry.boundingSphere;
+      const c = bs.center.clone().applyMatrix4(o.matrixWorld);
+      const r = Math.min(0.14, bs.radius * new THREE.Vector3().setFromMatrixScale(o.matrixWorld).x);
+      if (r < 0.04) return;
+      e.probes.push({ local: c.applyMatrix4(inv), r, skip: new Set() });
+    });
+    const p = new THREE.Vector3(), q = new THREE.Vector3();
+    for (const pr of e.probes) {
+      p.copy(pr.local).applyMatrix4(d.matrixWorld);
+      e.boxes.forEach((b, i) => { if (this.probePush(b, p, pr.r, q, true)) pr.skip.add(i); });
+    }
+  }
+
+  // Sphère (centre p, rayon r) contre une boîte : vrai si elle la touche ; out = poussée (monde)
+  // le long de l'axe de moindre pénétration, ramenée à l'horizontale (le sol porte le corps).
+  probePush(b, p, r, out, test = false) {
+    const m = b.o.matrixWorld;
+    const inv = b.inv || (b.inv = new THREE.Matrix4());
+    inv.copy(m).invert();
+    const lp = p.clone().applyMatrix4(inv);
+    const sc = new THREE.Vector3().setFromMatrixScale(m);
+    const rx = r / Math.max(1e-6, sc.x), ry = r / Math.max(1e-6, sc.y), rz = r / Math.max(1e-6, sc.z);   // échelle propre à chaque axe
+    const { min, max } = b.bb;
+    if (lp.x < min.x - rx || lp.x > max.x + rx || lp.y < min.y - ry || lp.y > max.y + ry || lp.z < min.z - rz || lp.z > max.z + rz) return false;
+    if (test) return true;
+    // choisir, parmi les 6 faces, la sortie la plus courte (en mètres)
+    let best = Infinity;
+    const cands = [['x', min.x - rx - lp.x], ['x', max.x + rx - lp.x], ['y', min.y - ry - lp.y], ['y', max.y + ry - lp.y], ['z', min.z - rz - lp.z], ['z', max.z + rz - lp.z]];
+    for (const [ax, dv] of cands) {
+      const v = new THREE.Vector3(); v[ax] = dv;
+      const w = v.applyMatrix4(m).sub(new THREE.Vector3().setFromMatrixPosition(m));
+      const horiz = Math.hypot(w.x, w.z);
+      if (horiz < 0.3 * w.length()) continue;            // sortie surtout verticale : pas retenue
+      // jamais vers l'autre côté du chariot : la poussée va vers l'extérieur, du côté de la chute
+      if (this.ejectOut && w.x * this.ejectOut.x + w.z * this.ejectOut.z < -0.2 * horiz) continue;
+      const len = w.length();
+      // préférer la sortie vers l'extérieur (côté de la chute) à une sortie plus courte vers l'avant
+      const al = this.ejectOut ? (w.x * this.ejectOut.x + w.z * this.ejectOut.z) / horiz : 1;
+      const cost = len * (1.6 - al);
+      if (cost < best) { best = cost; out.set(w.x, 0, w.z).multiplyScalar(len / horiz); }
+    }
+    return best < Infinity;
+  }
+
+  ejectTouching(e, d) {
+    this.root.updateMatrixWorld(true);
+    const p = new THREE.Vector3();
+    return e.probes.some((pr) => { p.copy(pr.local).applyMatrix4(d.matrixWorld);
+      return e.boxes.some((b, i) => !pr.skip.has(i) && this.probePush(b, p, pr.r, null, true)); });
+  }
+
+  resolveEjectContacts(e, d) {
+    if (!e.boxes) return;
+    // direction « vers l'extérieur » : du chariot vers le point de chute prévu (repère du chariot)
+    const tgt = localToWorld(this.x, this.z, this.h, e.lx, e.lz);
+    const ox = tgt.x - this.x, oz = tgt.z - this.z, on = Math.hypot(ox, oz) || 1;
+    this.ejectOut = { x: ox / on, z: oz / on };
+    this.root.updateMatrixWorld(true);
+    d.updateMatrixWorld(true);
+    const p = new THREE.Vector3(), push = new THREE.Vector3(), tot = new THREE.Vector3();
+    for (let it = 0; it < 3; it++) {
+      let moved = false;
+      tot.set(0, 0, 0);
+      for (const pr of e.probes) {
+        // à mi-trajectoire, le cariste est sorti du poste : le poste devient plein pour tout le corps
+        if (e.cabIdx !== undefined && e.t > 0.45 * e.T) pr.skip.delete(e.cabIdx);
+        p.copy(pr.local).applyMatrix4(d.matrixWorld).add(tot);
+        e.boxes.forEach((b, i) => {
+          if (pr.skip.has(i)) { if (!this.probePush(b, p, pr.r, push, true)) pr.skip.delete(i); return; }
+          if (this.probePush(b, p, pr.r, push)) {
+            // garder la plus grande poussée sur chaque axe (plusieurs sphères, plusieurs boîtes)
+            if (Math.abs(push.x) > Math.abs(tot.x)) tot.x = push.x;
+            if (Math.abs(push.z) > Math.abs(tot.z)) tot.z = push.z;
+            p.add(push); moved = true;
+          }
+        });
+      }
+      if (!moved) break;
+      tot.clampLength(0, 0.12);                            // pas de téléportation : au plus 25 cm par pas
+      e.off.add(tot); d.position.add(tot); d.updateMatrixWorld(true);
+    }
   }
 
   // Bras relâchés le long du corps (cariste éjecté : il ne tient plus les commandes)
