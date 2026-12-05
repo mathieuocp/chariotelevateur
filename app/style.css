@@ -2378,24 +2378,24 @@ body.touch #touch { position: absolute; inset: 0; pointer-events: none; zoom: 1;
    titres condensés en capitales. Le poste de conduite (HUD, tactile, lecteur de démo) garde ses couleurs.
    ===================================================================== */
 body.theme-cahier {
-  --bg: #f5f7f9;
-  --menu-bg: #f5f7f9;
-  --nav-bg: #eaeff3;
+  --bg: #f6f5f1;               /* papier clair, neutre (comme le camion-grue et le chargeur sur roues) */
+  --menu-bg: #f6f5f1;
+  --nav-bg: #fbfaf7;
   --card-bg: #ffffff;
   --panel-solid: #ffffff;
-  --surface: #eaeff3;
-  --surface-2: #dfe6ec;
-  --surface-3: #cbd5dd;
-  --line: #b4c1cb;
-  --text: #14222c;
-  --text-2: #2e3e4a;
-  --muted: #536370;
+  --surface: #efede7;
+  --surface-2: #e6e3dc;
+  --surface-3: #d6d2c9;
+  --line: #bdb9b0;
+  --text: #1b1d1f;
+  --text-2: #36393d;
+  --muted: #5a5d62;
   --manual-red: #c4313a;
   --safety: #1e516d;           /* identité SAE : les repères deviennent marine */
   --accent: #c4313a;
   --accent-ink: #c4313a;
   --ink: #1e516d;
-  --sel-bg: #e3edf4;
+  --sel-bg: #e4f1f8;
   --radius: 0px;
   --hazard: linear-gradient(#1e516d, #1e516d);
 }
@@ -2856,3 +2856,77 @@ body:not(.mobile):not(.touch):not(.demo) #hud #msg-body .toast { font-size: 12.5
 body:not(.mobile):not(.touch):not(.demo) #hud #msg-body #warn { position: static; transform: none; zoom: 1; left: auto; top: auto; padding: 6px 10px; font-size: 14px; text-align: center; }
 body:not(.mobile):not(.touch):not(.demo) #hud #msg-body #warn.hidden { display: none; }
 @media (max-height: 820px) { body:not(.mobile):not(.touch):not(.demo) #hud #map-panel .legend { display: none; } body:not(.mobile):not(.touch):not(.demo) #hud #msg-body { min-height: 40px; max-height: 120px; } }
+
+/* ===== Thème allégé (v1.84.1) : surfaces claires, filets bleus SAE aux points d'accent =====
+   Le menu et les grands aplats marine deviennent blancs ou papier ; le bleu SAE reste pour les filets,
+   les soulignés, les repères actifs, les contours et les icônes. Le poste de conduite (HUD) ne change pas. */
+body.theme-cahier { --accent-line: var(--sae-bleu-moyen, #4590b7); }
+
+/* barre latérale : papier, filet bleu clair à droite ; section active = fond blanc, filet bleu à gauche */
+body.theme-cahier .menu-nav { box-shadow: inset -3px 0 0 var(--sae-bleu-clair); }
+body.theme-cahier .tabs button.active,
+body.theme-cahier #side-nav .tabs button.active { background: #fff; color: var(--sae-marine); box-shadow: inset 5px 0 0 var(--sae-bleu), 0 0 0 1px var(--line); }
+body.theme-cahier .tabs button.active .ico, body.theme-cahier .tabs button.active .sec-ico { color: var(--sae-bleu); }
+body.theme-cahier .tabs button.active .step-n, body.theme-cahier .tabs button.active.visited .step-n,
+body.theme-cahier #side-nav .tabs button.active .step-n, body.theme-cahier #side-nav .tabs button.active.visited .step-n { color: var(--manual-red); }
+body.theme-cahier .tabs button.active::after, body.theme-cahier #side-nav .tabs button.active.visited::after { color: var(--manual-red); }
+body.theme-cahier .tabs .nav-sep { border-top-color: var(--line); }
+
+/* boutons principaux : blancs, contour bleu SAE, texte marine ; survol = teinte bleu pâle */
+body.theme-cahier button.primary, body.theme-cahier .sec-head button.primary, body.theme-cahier .sec-head.teal button.primary,
+body.theme-cahier .free-go { background: #fff; border: 2px solid var(--sae-bleu); color: var(--sae-marine); }
+body.theme-cahier button.primary:hover, body.theme-cahier .free-go:hover,
+body.theme-cahier .sec-head button.primary:hover { background: var(--sel-bg); border-color: var(--sae-marine); color: var(--sae-marine); }
+body.theme-cahier button.primary:disabled { background: var(--surface); color: var(--muted); border-color: var(--line); }
+/* bouton de lecture des vidéos : pastille blanche, triangle marine */
+body.theme-cahier .vcard-play { background: rgba(255, 255, 255, .94); color: var(--sae-marine); border: 2px solid var(--sae-bleu); }
+
+/* en-têtes : un filet bleu au lieu du double filet marine */
+body.theme-cahier .sec-head, body.theme-cahier .sec-head.teal { border-bottom: 3px solid var(--accent-line); }
+body.theme-cahier .sec-head::after { display: none; }
+body.theme-cahier .sec-head { margin-bottom: 16px; }
+body.theme-cahier .home-title { border-bottom: 3px solid var(--accent-line); }
+body.theme-cahier .path-title { border-bottom-color: var(--accent-line); }
+body.theme-cahier .sec-head .sec-reset { border-color: var(--line); }
+body.theme-cahier .sec-text h3 { border-bottom-color: var(--accent-line); }
+
+/* cartes : filet bleu en tête au lieu du filet marine épais */
+body.theme-cahier .card, body.theme-cahier .gold, body.theme-cahier .next-path li,
+body.theme-cahier #demo-list .demo-quiz-card, body.theme-cahier .path button { border-top: 3px solid var(--accent-line); }
+body.theme-cahier #demo-list .demo-quiz-card, body.theme-cahier .card.vcard[data-act^="quiz"] { border-color: var(--accent-line); }
+body.theme-cahier .sec-thumb.on, body.theme-cahier .gold.on { border-color: var(--sae-bleu); }
+body.theme-cahier .gold-n, body.theme-cahier .next-path li::before { background: #fff; color: var(--sae-marine); box-shadow: inset 0 0 0 2px var(--sae-bleu); }
+body.theme-cahier .xp-item.active { border-color: var(--sae-bleu); }
+body.theme-cahier #xp-view .xv-views { background: rgba(255, 255, 255, .94); border: 1px solid var(--line); }
+body.theme-cahier #xp-view .xv-views button { color: var(--text); }
+body.theme-cahier #xp-view .xv-views button.on { background: var(--sel-bg); color: var(--sae-marine); box-shadow: inset 0 -3px 0 var(--sae-bleu); }
+body.theme-cahier.xp-catalog #xp-sheet { border-top-color: var(--accent-line); }
+
+/* encadrés : filet bleu à gauche */
+body.theme-cahier .remedy, body.theme-cahier .insp-how, body.theme-cahier .ready-list { border-left: 4px solid var(--accent-line); }
+body.theme-cahier .ex-welcome { border-left: 4px solid var(--accent-line); }
+body.theme-cahier .flip-hint { border-color: var(--accent-line); }
+
+/* barre d'outils : contour mince, filet bleu clair dessous */
+body.theme-cahier #menu .top-tools { border: 1px solid var(--line); box-shadow: inset 0 -3px 0 var(--sae-bleu-clair); }
+body.theme-cahier #menu .top-tools .mode-badge.student, body.theme-cahier .mode-badge.student { background: var(--sel-bg); color: var(--sae-marine); border-color: var(--sae-bleu); }
+body.theme-cahier #menu .top-tools .mode-badge.student::before { background: var(--sae-bleu); }
+
+/* carte de prédiction des démonstrations */
+body.theme-cahier #demo-predict, body.theme-cahier #demo-predict .sc-head { background: #fbfaf7; }
+body.theme-cahier #demo-predict .sc-head { border-bottom: 3px solid var(--accent-line); }
+body.theme-cahier #demo-predict .dp-focus { border-left-color: var(--accent-line); background: var(--surface); }
+
+/* figures et vignettes sur papier chaud (plus de fond bleu-gris) ; teinte bleu pâle gardée pour les repères */
+body.theme-cahier .th-fig, body.theme-cahier .sec-slide .th-fig, body.theme-cahier .sec-thumb .th-mini, body.theme-cahier .gold-pic, body.theme-cahier .ic-svg { background: #f3eee6; }
+.sec-slide .th-fig, body.theme-cahier .sec-slide .th-fig { box-shadow: inset 0 0 0 3px #f3eee6, inset 0 0 0 4px rgba(35, 39, 43, .35); }
+body.theme-cahier .sec-thumb.sec-quiz .th-mini { background: var(--surface); }
+#approach .ap-chip { background: var(--surface, #efede7); }
+
+/* téléphone : bouton des sections blanc, filet bleu dessous ; liste déroulante sur papier */
+@media (max-width: 800px) {
+  body.theme-cahier #nav-toggle, body #nav-toggle { background: #fff; color: var(--sae-marine); box-shadow: inset 0 -3px 0 var(--sae-bleu-clair), 0 0 0 1px var(--line); }
+  body.theme-cahier #nav-toggle .sec-ico, body.theme-cahier #nav-toggle svg { color: var(--sae-bleu); }
+  body.theme-cahier .menu-nav { box-shadow: inset 0 -3px 0 var(--sae-bleu-clair); }
+  body.theme-cahier .menu-nav > .tabs { border-bottom: 3px solid var(--sae-bleu-clair); }
+}
