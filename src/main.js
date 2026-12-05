@@ -61,6 +61,8 @@ const CAMS = [
 // texte des diapositives : **passage important** → en gras (le reste est échappé)
 const strong = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 
+// nombre décimal à la québécoise (virgule) : 2,6 km/h, 0,85 m
+const dec = (x, n) => x.toFixed(n).replace('.', ',');
 // paliers de taille de l'interface (boutons A− / A+)
 const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75];
 
@@ -991,7 +993,7 @@ class App {
     let html = '';
     if (I.page === 0) {
       html = `<div class="insp-why">
-        <p class="insp-lead">Avant chaque quart de travail, le cariste <b>inspecte le chariot</b>. La norme CSA B335-15 prévoit cette inspection avant toute utilisation.</p>
+        <p class="insp-lead">Avant chaque quart de travail, le cariste <b>inspecte le chariot</b>. La norme CSA B335 prévoit cette inspection avant toute utilisation.</p>
         <ul>
           <li><b>Un chariot en bon état est la base d'une conduite sécuritaire.</b> L'inspection vérifie entre autres les freins, les fourches, le système hydraulique et les chaînes.</li>
           <li><b>Si un point est non conforme</b>, <b>retirez le chariot du service</b>. Mettez l'étiquette « HORS SERVICE » sur le chariot et signalez la défectuosité au superviseur. Le chariot reste hors service jusqu'à sa réparation.</li>
@@ -1091,7 +1093,7 @@ class App {
       msg = '<div class="insp-verdict good"><b>✔ Aucune défectuosité aujourd\'hui.</b> Vous pouvez utiliser le chariot.</div>';
     }
     const fp = I.penalties.filter((p) => p.code === 'inspection_false').length;
-    if (fp) msg += `<p class="note">${fp} élément(s) conforme(s) signalé(s) à tort (−${fp * RULES.inspection_false.pts}).</p>`;
+    if (fp) msg += `<p class="note">${fp} ${fp > 1 ? 'éléments conformes signalés' : 'élément conforme signalé'} à tort (−${fp * RULES.inspection_false.pts}).</p>`;
     // récapitulatif : chaque point, la réponse donnée et si elle était juste
     let recap = '';
     for (const cat of I.cats) {
@@ -2068,7 +2070,7 @@ class App {
     const now = performance.now();
     $('#g-stab').style.width = `${Math.min(100, fl.stability * 100)}%`;
     $('#g-stab').style.background = fl.stability > 0.85 ? 'var(--bad)' : fl.stability > 0.6 ? 'var(--accent)' : 'var(--good)';
-    $('#g-stab-txt').textContent = `· lat. ${fl.latAcc.toFixed(1)}/${(fl.aTipLimit || fl.aLatLimit).toFixed(1)} m/s² · avant ${Math.round((fl.fwdRatio || 0) * 100)} %`;
+    $('#g-stab-txt').textContent = `· lat. ${dec(fl.latAcc, 1)}/${dec(fl.aTipLimit || fl.aLatLimit, 1)} m/s² · avant ${Math.round((fl.fwdRatio || 0) * 100)} %`;
     this.drawBalance();
     this.drawGMeter();
     this.drawMast();
@@ -2083,7 +2085,7 @@ class App {
     this.updateSteerGauge();
     if (now - this.lastHud < 90) { this.drawMinimap(); return; }
     this.lastHud = now;
-    $('#g-speed').textContent = fl.speedKmh.toFixed(1);
+    $('#g-speed').textContent = dec(fl.speedKmh, 1);
     // compteur en arc : 0 à 12 km/h, zone rouge au-delà de la limite de 8 km/h
     const spdPct = Math.min(100, (Math.abs(fl.speedKmh) / 12) * 100);
     $('#g-spd-arc').setAttribute('stroke-dasharray', `${spdPct.toFixed(1)} 100`);
@@ -2104,8 +2106,8 @@ class App {
     const d = T ? T.gearName : this.pupAbs && this.gear ? this.gear : fl.v > 0.05 ? 'AV' : fl.v < -0.05 ? 'AR' : 'N';
     dir.textContent = d;
     dir.className = 'dir ' + (d === 'AV' ? 'f' : d === 'AR' ? 'r' : '');
-    $('#g-fork').textContent = `${fl.forkY.toFixed(2)} m`;
-    $('#g-tilt').textContent = `${(fl.tilt * 180 / Math.PI).toFixed(1)}° ${fl.tilt > 0.005 ? '↶' : fl.tilt < -0.005 ? '↷' : '—'}`;
+    $('#g-fork').textContent = `${dec(fl.forkY, 2)} m`;
+    $('#g-tilt').textContent = `${dec(fl.tilt * 180 / Math.PI, 1)}° ${fl.tilt > 0.005 ? '↶' : fl.tilt < -0.005 ? '↷' : '—'}`;
     const cap = capacityAt(fl.forkY);
     $('#g-load').innerHTML = fl.carried ? `<span class="${fl.carried.mass > cap ? 'bad' : ''}">${fl.carried.mass} kg</span>` : '—';
     $('#g-forkbar').style.height = `${Math.max(2, (fl.forkY / 4.5) * 100)}%`;
@@ -2120,10 +2122,10 @@ class App {
     dv('dv-beacon', fl.engineOn ? 'amber blink' : '');
     dv('dv-park', fl.parkBrake ? 'amber' : '');
     if ($('#dd-v')) {
-      $('#dd-v').textContent = Math.abs(fl.speedKmh).toFixed(1);
+      $('#dd-v').textContent = dec(Math.abs(fl.speedKmh), 1);
       $('#hud-dash').classList.toggle('over', Math.abs(fl.speedKmh) > 8);
       const dd = $('#dd-dir'); dd.textContent = d; dd.className = 'dd-dir ' + (d === 'AV' ? 'f' : d === 'AR' ? 'r' : '');
-      $('#dd-fork').textContent = `${fl.forkY.toFixed(2)} m`;
+      $('#dd-fork').textContent = `${dec(fl.forkY, 2)} m`;
       $('#dd-fbar').style.height = `${Math.max(3, (fl.forkY / 4.5) * 100)}%`;
       $('#dd-tilt').textContent = $('#g-tilt').textContent;
       $('#dd-load').innerHTML = $('#g-load').innerHTML;
@@ -2962,7 +2964,7 @@ class App {
     g.beginPath(); g.arc(X(sm.z), Y(sm.h), 5 * k, 0, Math.PI * 2); g.fill(); g.stroke();
     g.fillStyle = '#111'; g.fillRect(X(sm.z) - 5 * k, Y(sm.h) - 0.7 * k, 10 * k, 1.4 * k); g.fillRect(X(sm.z) - 0.7 * k, Y(sm.h) - 5 * k, 1.4 * k, 10 * k);
     g.font = `${8 * k}px system-ui, sans-serif`; g.fillStyle = '#9aa7b4';
-    g.fillText(`${Math.abs(mp.zc).toFixed(2)} m derrière l'essieu`, 2 * k, 9 * k);
+    g.fillText(`${dec(Math.abs(mp.zc), 2)} m derrière l'essieu`, 2 * k, 9 * k);
     // --- vue de dessus : triangle de stabilité (roues avant en haut)
     const ox = sw + 45 * k, oy = 18 * k, ts = 38 * k / 1.6;
     const P = (x, z) => [ox - x * ts, oy - z * ts];
@@ -3042,7 +3044,11 @@ class App {
     this.alignTopTools();
     requestAnimationFrame(() => { this.alignTopTools(); this.syncLargeTitle(); });
     this.enterStep(t);
-    if (t === 'theory') requestAnimationFrame(() => this.fitSlideText());
+    if (t === 'theory') {
+      requestAnimationFrame(() => this.fitSlideText());
+      // la vignette affichée est vue seulement maintenant (pas au chargement de la page)
+      if (this.theorySlides) this.markTheoryRead(this.theorySlides[this.theoryIdx || 0], true);
+    }
   }
 
   // ------------------------------------------------------------- Formation : fil conducteur
@@ -3126,7 +3132,7 @@ class App {
     const lv = this.settings.level, l = levelOf(lv);
     $$('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     const p = $('#level-path'), go = $('#level-go');
-    if (p) p.textContent = l ? l.path : 'Choisissez votre niveau. Le parcours s\'adapte à votre choix. Le contenu reste complet pour tous.';
+    if (p) p.textContent = l ? l.path : 'Choisissez votre niveau. Le parcours s\'adapte à votre choix. Le contenu reste le même pour tous.';
     if (go) { go.textContent = l ? l.start : 'Commencer l\'étape 1'; }
     document.body.dataset.level = lv || '';
   }
@@ -3999,7 +4005,7 @@ class App {
       this.theoryRead = {};
       try { store.set('theoryRead', {}); } catch (e) { /* stockage indisponible */ }
       $$('#theory .sec-thumb[data-slide]').forEach((t) => t.classList.remove('read'));
-      this.markTheoryRead(this.theorySlides[this.theoryIdx]);
+      this.syncSteps();
     };
     this.showTheorySlide(0);
   }
@@ -4026,9 +4032,11 @@ class App {
     $$('#theory .sec-thumb[data-slide]').forEach((t) => { const on = +t.dataset.slide === i; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); });
     const th = $(`#theory .sec-thumb[data-slide="${i}"]`);
     if (th) th.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    this.markTheoryRead(sl);
+    const shown = this.mode === 'menu' && this.currentTab === 'theory';
+    const invited = shown && this.markTheoryRead(sl, true);
     requestAnimationFrame(() => this.fitSlideText());
-    if (this.theoryUser) this.speakPage(slideVoice(sl));
+    if (this.theoryUser) this.speakPage(slideVoice(sl), invited ? QUIZ_INVITE : null);
+    else if (invited) this.speakPage(QUIZ_INVITE);
   }
 
   // Texte de la diapositive aussi gros que possible sans défiler (lisible du fond de la classe)
@@ -4048,7 +4056,8 @@ class App {
   }
 
   // une vignette vue se coche (mémorisé sur ce poste)
-  markTheoryRead(sl) {
+  // quiet : l'invitation au quiz s'affiche, mais la voix la dit après la vignette (renvoie vrai si invitation)
+  markTheoryRead(sl, quiet = false) {
     const allBefore = this.allTheoryRead();
     this.theoryRead[sl.t] = true;
     this.todoClear('theory:' + sl.t);
@@ -4056,7 +4065,8 @@ class App {
     const th = $(`#theory .sec-thumb[data-slide="${this.theorySlides.indexOf(sl)}"]`);
     if (th) th.classList.add('read');
     if (this.settings.student) this.syncSteps();
-    if (!allBefore && this.allTheoryRead()) this.inviteQuiz($('#sec-slide .th-fig') || $('#sec-slide'), 'quiz-rules', 'theory');
+    if (!allBefore && this.allTheoryRead()) { this.inviteQuiz($('#sec-slide .th-fig') || $('#sec-slide'), 'quiz-rules', 'theory', quiet); return true; }
+    return false;
   }
 
   allTheoryRead() {
@@ -4065,18 +4075,18 @@ class App {
 
   // Étape terminée (toutes les vignettes, pièces ou démonstrations vues) : message par-dessus l'image,
   // qui propose le quiz de l'étape (le quiz reste aussi accessible dans la section Quiz)
-  inviteQuiz(host, act, from) {
+  inviteQuiz(host, act, from, quiet = false) {
     if (!host) return;
     this.closeQuizInvite();
     const el = document.createElement('div');
     el.className = 'quiz-invite';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', 'Quiz de révision');
-    el.innerHTML = `<div class="qi-card"><p class="qi-t">✔ Vous avez tout consulté.</p><p class="qi-q">${esc(QUIZ_INVITE)}</p>
+    el.innerHTML = `<div class="qi-card"><p class="qi-t">${icon('check')} Vous avez tout consulté.</p><p class="qi-q">${esc(QUIZ_INVITE)}</p>
       <div class="qi-acts"><button class="primary" data-act="${act}" data-from="${from}">Commencer le quiz</button><button class="qi-later">Plus tard</button></div></div>`;
     el.addEventListener('click', (e) => { if (e.target.closest('[data-act]') || e.target.closest('.qi-later')) this.closeQuizInvite(); });
     host.appendChild(el);
-    this.speakPage(QUIZ_INVITE);
+    if (!quiet) this.speakPage(QUIZ_INVITE);
   }
 
   closeQuizInvite() {
@@ -4141,23 +4151,23 @@ class App {
       const fwd0 = forwardTipRatio(mp, 0), fwd = forwardTipRatio(mp, a);
       const pct = (x) => `${Math.round(x * 100)} %`;
       const verdict = (x) => (x >= 1 ? '<b class="bad">BASCULEMENT</b>' : x > 0.8 ? '<b class="warn">Limite</b>' : '<b class="good">Stable</b>');
-      const rows = mp.parts.map((p) => `<tr><td>${p.name}</td><td>${Math.round(p.m)} kg</td><td>${p.h.toFixed(2)} m</td><td>${p.z >= 0 ? p.z.toFixed(2) + ' m devant' : (-p.z).toFixed(2) + ' m derrière'}</td><td>${Math.round(p.m * Math.abs(p.z))} kg·m ${p.z > 0 ? '↘ bascule' : '↙ retient'}</td></tr>`).join('');
+      const rows = mp.parts.map((p) => `<tr><td>${p.name}</td><td>${Math.round(p.m)} kg</td><td>${dec(p.h, 2)} m</td><td>${p.z >= 0 ? dec(p.z, 2) + ' m devant' : dec(-p.z, 2) + ' m derrière'}</td><td>${Math.round(p.m * Math.abs(p.z))} kg·m ${p.z > 0 ? '↘ bascule' : '↙ retient'}</td></tr>`).join('');
       $('#c-out').innerHTML = `<div class="calc-key">
-        <div><span>Vitesse de renversement dans ce virage</span><b>${vmax.toFixed(1)} km/h</b><em>une roue avant se soulève dès ${vlift.toFixed(1)} km/h · à ${kmh} km/h : ${liftRatio >= 1 && ratio < 1 ? '<b class="warn">Roue soulevée</b>' : verdict(ratio)}</em></div>
+        <div><span>Vitesse de renversement dans ce virage</span><b>${dec(vmax, 1)} km/h</b><em>une roue avant se soulève dès ${dec(vlift, 1)} km/h · à ${kmh} km/h : ${liftRatio >= 1 && ratio < 1 ? '<b class="warn">Roue soulevée</b>' : verdict(ratio)}</em></div>
         <div><span>Basculement vers l'avant</span><b>${pct(fwd)}</b><em>freinage de ${a} m/s². À 100 %, l'arrière se soulève : ${verdict(fwd)}</em></div>
       </div>
       <details class="calc-detail"><summary>Détail du calcul (pour l'enseignant)</summary>
       <table class="rules-table calc-parts">
         <tr><th>Pièce</th><th>Masse</th><th>Hauteur du CdG</th><th>Par rapport à l'essieu avant</th><th>Moment</th></tr>${rows}
-        <tr><td><b>Centre de gravité combiné</b></td><td><b>${Math.round(mp.m)} kg</b></td><td><b>${mp.hc.toFixed(2)} m</b></td><td><b>${(-mp.zc).toFixed(2)} m derrière</b>${Math.abs(mp.xc) > 0.005 ? ` · ${Math.abs(mp.xc * 100).toFixed(0)} cm ${mp.xc > 0 ? 'à gauche' : 'à droite'}` : ''}</td><td></td></tr>
+        <tr><td><b>Centre de gravité combiné</b></td><td><b>${Math.round(mp.m)} kg</b></td><td><b>${dec(mp.hc, 2)} m</b></td><td><b>${dec(-mp.zc, 2)} m derrière</b>${Math.abs(mp.xc) > 0.005 ? ` · ${Math.abs(mp.xc * 100).toFixed(0)} cm ${mp.xc > 0 ? 'à gauche' : 'à droite'}` : ''}</td><td></td></tr>
       </table>
       <table class="rules-table">
         <tr><td>Distance du centre de gravité aux côtés du triangle de stabilité (gauche · droite)</td><td>${(mp.dPlus * 100).toFixed(0)} cm · ${(mp.dMinus * 100).toFixed(0)} cm</td></tr>
-        <tr><td><b>Latéral</b> : une roue avant se soulève et le châssis penche jusqu'à la butée de l'essieu arrière. a = g × d ÷ h</td><td>${mp.aLatLimit.toFixed(2)} m/s² (dès ${vlift.toFixed(1)} km/h)</td></tr>
+        <tr><td><b>Latéral</b> : une roue avant se soulève et le châssis penche jusqu'à la butée de l'essieu arrière. a = g × d ÷ h</td><td>${dec(mp.aLatLimit, 2)} m/s² (dès ${dec(vlift, 1)} km/h)</td></tr>
         <tr><td>Distance du centre de gravité aux côtés entre roue avant et roue arrière, essieu en butée</td><td>${(mp.qPlus * 100).toFixed(0)} cm · ${(mp.qMinus * 100).toFixed(0)} cm</td></tr>
-        <tr><td><b>Renversement</b>, essieu en butée : a = g × d ÷ h</td><td>${aTip.toFixed(2)} m/s²</td></tr>
-        <tr><td>Accélération centrifuge dans ce virage a = v² ÷ R</td><td>${aLat.toFixed(2)} m/s² (${pct(ratio)} du renversement) ${verdict(ratio)}</td></tr>
-        <tr><td>Vitesse maximale dans ce virage avant renversement</td><td><b>${vmax.toFixed(1)} km/h</b></td></tr>
+        <tr><td><b>Renversement</b>, essieu en butée : a = g × d ÷ h</td><td>${dec(aTip, 2)} m/s²</td></tr>
+        <tr><td>Accélération centrifuge dans ce virage a = v² ÷ R</td><td>${dec(aLat, 2)} m/s² (${pct(ratio)} du renversement) ${verdict(ratio)}</td></tr>
+        <tr><td>Vitesse maximale dans ce virage avant renversement</td><td><b>${dec(vmax, 1)} km/h</b></td></tr>
         <tr><td><b>Vers l'avant</b>, à l'arrêt : moments qui font basculer ÷ moments qui retiennent</td><td>${pct(fwd0)} ${verdict(fwd0)}</td></tr>
         <tr><td>Même rapport pendant un freinage de ${a} m/s²</td><td>${pct(fwd)} ${verdict(fwd)}</td></tr>
       </table></details>

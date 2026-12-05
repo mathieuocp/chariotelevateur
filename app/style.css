@@ -3283,3 +3283,21 @@ body.mobile #hud-tr .cam-shots .cs-t, body.touch #hud-tr .cam-shots .cs-t { disp
   body:not(.mobile) #hud-tr .cam-shots { position: absolute; right: 100%; top: 0; margin: 0 6px 0 0; flex-direction: column; }
   body:not(.mobile) #hud-tr .cam-shots .cs-t { display: none; }
 }
+
+/* « Tout décocher » sert à l'enseignant (nouveau groupe) : caché en mode Individuel, où il effacerait la progression */
+body.student .sec-head .sec-reset { display: none; }
+
+/* Lecteur des démonstrations, écran moyen (iPad, fenêtre ≈ 1000 px) : la ligne du temps prend toute la largeur
+   (libellés des passages lisibles), les boutons de lecture et le temps passent dessous */
+@media (min-width: 801px) and (max-width: 1280px) and (min-height: 501px) {
+  #demo-cap .dtl { flex-wrap: wrap; gap: 6px 10px; }
+  #demo-cap .dtl-track { flex-basis: 100%; order: -1; }
+  #demo-cap .dtl-time { margin-left: auto; }
+}
+
+/* Boutons « Où suis-je ? » et « Tour » hors du panneau (tablette à la verticale) : fond du panneau, cible de 44 px */
+@media (max-width: 900px) {
+  body:not(.mobile) #hud-tr .cam-shots .icon-btn { width: 44px; height: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; flex: 0 0 auto;
+    background: rgba(26, 30, 34, .94); color: #fff; border: 1px solid rgba(255, 255, 255, .18); border-radius: 10px; }
+  body:not(.mobile) #hud-tr .cam-shots .icon-btn .i { width: 22px; height: 22px; }
+}
