@@ -73,6 +73,7 @@ function liftCycle(t, top) {
   return { y: 0, dir: 0 };
 }
 
+const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
 export class Explorer {
   constructor(app) {
     this.app = app;
@@ -752,12 +753,17 @@ export class Explorer {
       this.fitCur = this.fitCur == null ? fit : lerp(this.fitCur, fit, k);
       dist = Math.max(dist, this.fitCur);
     } else this.fitCur = null;
+    // correction de cadrage (catalogue) : décalage mesuré sur la silhouette projetée de la pièce ou du chariot
+    const adj = this.frameAdj || (this.frameAdj = new THREE.Vector3());
+    if (!fr.frame || !this.lastBox) adj.set(0, 0, 0);
+    if (fr.frame && this.lastBox && this.fitScale && Math.abs(o.dist - (this.presetDist ?? o.dist)) < 1e-3) dist *= this.fitScale;
+    const tt = t.clone().add(adj);
     cam.position.set(
-      t.x + Math.sin(c.yaw) * Math.cos(c.pitch) * dist,
-      Math.max(0.15, t.y + Math.sin(c.pitch) * dist),
-      t.z + Math.cos(c.yaw) * Math.cos(c.pitch) * dist,
+      tt.x + Math.sin(c.yaw) * Math.cos(c.pitch) * dist,
+      Math.max(0.15, tt.y + Math.sin(c.pitch) * dist),
+      tt.z + Math.cos(c.yaw) * Math.cos(c.pitch) * dist,
     );
-    cam.lookAt(t);
+    cam.lookAt(tt);
     cam.fov = 50;
     // le brouillard sombre suit le zoom : le chariot reste net, l'entrepôt s'estompe derrière
     const fog = this.app.scene.fog;
@@ -772,7 +778,40 @@ export class Explorer {
     else cam.clearViewOffset();
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
+    if (fr.frame && this.lastBox) this.centerInFrame(cam, dist, k);
     this.updateOcclusion(dt);
+  }
+
+  // Catalogue : le centre de la silhouette (coins de la boîte projetés à l'écran) va au centre de la partie
+  // visible du cadre, sous la barre des vues et au-dessus de la consigne « Glisser pour tourner ».
+  // Sans zoom choisi par l'utilisateur, la silhouette occupe environ 80 % de cette zone.
+  centerInFrame(cam, dist, k) {
+    const view = $('#xp-view');
+    if (!view) return;
+    const r = view.getBoundingClientRect();
+    if (r.height < 40) return;
+    const bar = view.querySelector('.xv-views'), hint = view.querySelector('.xv-hint');
+    const top = bar ? bar.getBoundingClientRect().bottom - r.top + 6 : 0;
+    const bot = hint ? r.bottom - hint.getBoundingClientRect().top + 4 : 0;
+    const y1 = 1 - 2 * top / r.height, y0 = -1 + 2 * bot / r.height;   // zone utile en coordonnées écran (−1…1)
+    const b = this.lastBox, v = new THREE.Vector3();
+    let minX = 9, maxX = -9, minY = 9, maxY = -9;
+    for (let i = 0; i < 8; i++) {
+      v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(cam);
+      if (v.z > 1) return;   // un coin derrière la caméra : pas de correction
+      minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x); minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+    }
+    const ex = (minX + maxX) / 2, ey = (minY + maxY) / 2 - (y0 + y1) / 2;
+    // écart à l'écran → déplacement du point visé dans le plan de l'image (droite et haut de la caméra)
+    const th = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+    const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+    const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+    const g = Math.min(1, k * 1.5);
+    this.frameAdj.addScaledVector(right, ex * dist * th * cam.aspect * g).addScaledVector(up, ey * dist * th * g);
+    if (this.frameAdj.length() > 3) this.frameAdj.setLength(3);
+    // échelle : silhouette ≈ 80 % de la zone utile
+    const s = Math.max((maxX - minX) / 2, (maxY - minY) / (y1 - y0)) / 0.8;
+    if (Number.isFinite(s) && s > 0.05) this.fitScale = clampN((this.fitScale || 1) * (1 + (s - 1) * g * 0.6), 0.3, 3);
   }
 
   // Zone de l'écran laissée libre par la navigation et le panneau des pièces :

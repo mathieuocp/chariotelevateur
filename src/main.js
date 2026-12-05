@@ -19,6 +19,7 @@ import { Explorer, clampExplore } from './explore.js';
 import { PARTS, PART_CATS, INTRO } from './parts.js';
 import { VERSION } from './version.js';
 import { PHYS, massProps, forwardTipRatio } from './physics.js';
+import { HomeTurntable } from './home3d.js';
 import { StopBand, updateRadar, LANE, LOT, fig8Points, SLALOM, UTURN, LOADPAD, PARK } from './terrain.js';
 import { PupitreUI } from './pupitre-ui.js';
 import { CHECKLIST, QUIZ, THEORY } from './data.js';
@@ -92,6 +93,7 @@ class App {
     this.padnav = new PadNav(this);
     this.store = store;
     this.explorer = new Explorer(this);
+    this.home3d = new HomeTurntable(this);
     this.cabMouse = new CabMouse(this);
     this.world.onImpact = (s) => this.sfx.thud(Math.min(1, 0.25 + s / 5));
     this.world.onDockEvent = (type) => {
@@ -657,6 +659,8 @@ class App {
       this.renderer.render(this.scene, this.vr.cam);
       return;
     }
+    // accueil : le chariot seul, en 3D, qui tourne (dessiné dans le cadre de l'image de l'accueil)
+    this.home3d.update(dt);
     // page de menu opaque qui couvre tout l'écran : la 3D est cachée, on ne la dessine pas
     // (le portable ne chauffe pas et garde ses ressources pour la conduite)
     if (this.mode === 'menu' && this.menuCovers()) return;

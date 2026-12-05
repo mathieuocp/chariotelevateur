@@ -2930,3 +2930,9 @@ body.theme-cahier .sec-thumb.sec-quiz .th-mini { background: var(--surface); }
   body.theme-cahier .menu-nav { box-shadow: inset 0 -3px 0 var(--sae-bleu-clair); }
   body.theme-cahier .menu-nav > .tabs { border-bottom: 3px solid var(--sae-bleu-clair); }
 }
+
+/* Accueil : chariot en 3D qui tourne (src/home3d.js) ; l'image fixe garde la place et reste visible sans 3D */
+.home-fig { position: relative; }
+.home-fig #home-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none; }
+.home-fig.live #home-3d { display: block; }
+.home-fig.live img { visibility: hidden; }
