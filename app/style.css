@@ -2828,3 +2828,31 @@ body:not(.mobile):not(.touch):not(.demo) #toasts.left { left: 12px; right: auto;
 #hud #hud-bl.aid-under { visibility: hidden; }
 /* téléphone : pas assez de place pour l'aide à l'approche */
 body.mobile #approach { display: none !important; }
+
+/* ---- 1.83.4 : panneau État du chariot (gauche) et boîte Messages (droite), écrans de bureau ---- */
+#msg-box, #mast-view, .st-plate, #hud-bl .st-t { display: none; }
+.gm-row { display: block; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tl,
+body:not(.mobile):not(.touch):not(.demo) #hud-dash .dd-mast,
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-o { display: none !important; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-t { display: inline; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl { width: 420px; top: auto; bottom: 12px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-row { display: grid; grid-template-columns: 440fr 300fr; gap: 6px; align-items: start; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl #g-meter { aspect-ratio: 440 / 360; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl #mast-view { display: block; width: 100%; height: auto; aspect-ratio: 300 / 360; border-radius: 10px; background: #161c24; border: 1px solid rgba(255,255,255,.08); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-bars { grid-template-columns: 1fr 1fr; gap: 10px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-plate { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; margin-top: 6px; padding: 5px 8px; font-size: 12.5px; background: #eceae4; color: #1e516d; border: 1px solid #1e516d; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-plate > b { width: 100%; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl.collapsed .st-plate { display: none; }
+@media (max-height: 820px) { body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl { width: 360px; } body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-legend { display: none; } }
+
+body:not(.mobile):not(.touch):not(.demo) #hud #msg-box { display: block; position: absolute; right: 12px; width: 290px; padding: 6px 10px 8px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #msg-body { display: flex; flex-direction: column; gap: 5px; min-height: 64px; max-height: 150px; overflow: hidden; }
+body:not(.mobile):not(.touch):not(.demo) #hud #msg-body .msg-empty { margin: 4px 0; font-size: 12.5px; color: var(--muted); }
+body:not(.mobile):not(.touch):not(.demo) #hud #msg-body:has(.toast) .msg-empty,
+body:not(.mobile):not(.touch):not(.demo) #hud #msg-body:has(#warn:not(.hidden)) .msg-empty { display: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud #msg-body #toasts { position: static; width: auto; max-height: none; transform: none; zoom: 1; gap: 5px; left: auto; right: auto; top: auto; }
+body:not(.mobile):not(.touch):not(.demo) #hud #msg-body .toast { font-size: 12.5px; padding: 6px 8px 6px 12px; box-shadow: none; backdrop-filter: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud #msg-body #warn { position: static; transform: none; zoom: 1; left: auto; top: auto; padding: 6px 10px; font-size: 14px; text-align: center; }
+body:not(.mobile):not(.touch):not(.demo) #hud #msg-body #warn.hidden { display: none; }
+@media (max-height: 820px) { body:not(.mobile):not(.touch):not(.demo) #hud #map-panel .legend { display: none; } body:not(.mobile):not(.touch):not(.demo) #hud #msg-body { min-height: 40px; max-height: 120px; } }
