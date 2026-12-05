@@ -129,7 +129,7 @@ export const PARTS = [
     safety: 'Si une charge levée haut s\'incline vers l\'avant, le centre de gravité avance, et le chariot peut basculer. N\'inclinez jamais vers l\'avant une charge levée haut.' },
   { id: 'levier-aux', key: true, cat: 'Pédales et commandes', name: 'Levier du positionneur', view: [200, 35, 1.2], anim: 'lever-aux',
     desc: 'Le levier du positionneur est le troisième levier, de couleur verte. Il commande les accessoires hydrauliques. Sur ce chariot, il commande le **positionneur de fourches**. Poussé, il **écarte** les fourches. Tiré, il **rapproche** les fourches. Vous réglez l\'écartement depuis le siège, sans toucher aux fourches.',
-    sim: 'Y pour écarter, U pour rapprocher (manette : pavé directionnel → et ←).',
+    sim: 'Y pour écarter, U pour rapprocher (manette : pavé directionnel ← et →).',
     safety: 'Réglez l\'écartement **à vide**, avant d\'engager les fourches dans la palette. Ne serrez **jamais** une charge avec le positionneur.' },
 
   // ------------------------------------------------------------------ Signalisation et sécurité

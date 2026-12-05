@@ -2068,7 +2068,8 @@ class App {
       // volant miniature (texte et barre ; la rotation est mise à jour à chaque image, plus haut)
       const sr = Math.max(-1, Math.min(1, fl.steer / SPEC.maxSteer)), turns = sr * 2.25;
       const deg = Math.round(Math.abs(fl.steer) * 180 / Math.PI);
-      const rw = $('#dd-rw'); if (rw) rw.textContent = deg < 2 ? 'Roues droites' : `Roues ${deg}° ${fl.steer > 0 ? '←' : '→'}`;
+      // flèche = sens où pointent les roues arrière (comme le dessin) : virage à gauche → roues vers la droite
+      const rw = $('#dd-rw'); if (rw) rw.textContent = deg < 2 ? 'Roues droites' : `Roues ${deg}° ${fl.steer > 0 ? '→' : '←'}`;
       const tt = Math.round(Math.abs(turns) * 10) / 10;
       $('#dd-steer').textContent = tt < 0.1 ? 'Centré' : `${turns > 0 ? '← ' : ''}${tt.toFixed(1).replace('.', ',')} tour${tt >= 2 ? 's' : ''}${turns < 0 ? ' →' : ''}`;
       const sb = $('#dd-sbar').style;
