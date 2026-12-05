@@ -61,6 +61,26 @@ const ART = {
     ${bad ? `<ellipse cx="133.5" cy="73" rx="3.2" ry="4.2" fill="#2b2a27" stroke="${INK}" stroke-width=".8"/>
       <path class="ic-drip" d="M136 96 q-3 6 0 9 q3 -3 0 -9 Z" fill="#2b2a27" stroke="${INK}" stroke-width=".6"/>` : ''}`),
 
+  // réservoir d'huile hydraulique avec voyant de niveau (repères MIN et MAX) et jauge d'huile moteur
+  niveaux: (bad) => {
+    const lvl = bad ? 92 : 54;   // surface du liquide dans le voyant (MAX = 44, MIN = 80)
+    return svg(`
+    <rect x="34" y="20" width="84" height="96" fill="${PAPER}" stroke="${INK}" stroke-width="1.5"/>
+    <rect x="62" y="12" width="28" height="8" fill="${STEEL}" stroke="${INK}" stroke-width="1.2"/>
+    <rect x="68" y="34" width="16" height="70" fill="${PAPER}" stroke="${INK}" stroke-width="1.2"/>
+    <rect x="68" y="${lvl}" width="16" height="${104 - lvl}" fill="#b07a12" stroke="${INK}" stroke-width=".8"/>
+    <path d="M62 44 H90 M62 80 H90" stroke="${INK}" stroke-width="1.2"/>
+    ${tag('MAX', 94, 47)}${tag('MIN', 94, 83)}
+    ${tag('HUILE HYDRAULIQUE', 76, 126, 'middle')}
+    <g transform="translate(140 14)">
+      <path d="M8 0 H18 V8 H8 Z" fill="${Y}" stroke="${INK}" stroke-width="1.1"/>
+      <rect x="11" y="8" width="4" height="96" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
+      <path d="M9 72 H17 M9 88 H17" stroke="${INK}" stroke-width="1.1"/>
+      <rect x="11" y="78" width="4" height="26" fill="#2b2a27"/>
+      ${tag('JAUGE', 13, -4, 'middle')}
+    </g>`);
+  },
+
   fourches: (bad, u) => svg(`${ground(u)}
     <path d="M58 14 H74 V96 Q74 102 80 102 H186 L190 112 H70 Q58 112 58 100 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1.5"/>
     <path d="M63 20 V96" stroke="${INK}" stroke-width=".6" stroke-dasharray="6 2 1.5 2"/>
@@ -145,6 +165,17 @@ const ART = {
       <path class="ic-smell" d="M186 30 q4 -5 0 -10 q-4 -5 0 -10 M195 32 q4 -5 0 -10 q-4 -5 0 -10" stroke="${MUTE}" stroke-width="1.4" fill="none"/>`
     : `${strap('M64 15 V66')}<rect x="58" y="34" width="12" height="8" fill="${STEEL}" stroke="${INK}" stroke-width="1.1"/>`}`);
   },
+
+  // tuyau d'échappement sous l'arrière du chariot ; défectuosité : fissure, suie et fumée
+  echappement: (bad, u) => svg(`${ground(u)}
+    ${truck(52)}
+    <path d="M58 96 H24 Q14 96 14 106" stroke="${INK}" stroke-width="7" fill="none"/>
+    <path d="M58 96 H24 Q14 96 14 106" stroke="${STEEL}" stroke-width="4.4" fill="none"/>
+    <rect x="28" y="90" width="22" height="12" fill="${STEEL}" stroke="${INK}" stroke-width="1.1"/>
+    ${tag('ÉCHAPPEMENT', 4, 40)}${lead(22, 42.5, 36, 90)}
+    ${bad ? `<ellipse cx="22" cy="95" rx="9" ry="6.5" fill="#3a3936" opacity=".8"/>
+      <path d="M20 92 L23 95 L20.5 97.5 L24 100" stroke="${PAPER}" stroke-width="1.4" fill="none"/>
+      <path class="ic-smell" d="M16 86 q4 -5 0 -10 q-4 -5 0 -10 M26 86 q4 -5 0 -10 q-4 -5 0 -10" stroke="${MUTE}" stroke-width="1.6" fill="none"/>` : ''}`),
 
   plaque: (bad) => svg(`
     <rect x="20" y="10" width="160" height="110" fill="${Y}" stroke="${INK}" stroke-width="1.5"/>

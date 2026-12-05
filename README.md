@@ -23,17 +23,16 @@ Version actuelle : **1.49.8**. Elle s'affiche en petit sous « Formation Chariot
 
 ## Animer la formation (guide de l'animateur)
 
-La formation suit **6 étapes**, toujours dans le même ordre. Chaque page annonce son **objectif** et la voix la présente ; on passe d'une étape à l'autre par le **menu de gauche** (numéros 1 à 6, cochés une fois vus).
+La formation suit **4 étapes de théorie**, puis la **conduite** au simulateur, toujours dans le même ordre. Chaque page annonce son **objectif** et la voix la présente ; on passe d'une étape à l'autre par le **menu de gauche** (numéros 1 à 4, cochés une fois vus, puis Conduite).
 
 | Étape | Objectif | Durée suggérée | Comment l'animer |
 |---|---|---|---|
-| Accueil | Situer la formation | 5 min | **▶ Visite guidée** : la voix présente toute la formation, étape par étape (⏭ Passer, ⏹ Arrêter dans le menu de gauche). |
-| 1. Sécurité | Reconnaître les dangers | 30–45 min | Une vignette à la fois ; laisser décrire l'image avant d'écouter. Les vignettes vues se cochent ✔. **Quiz de l'étape** à la fin. |
-| 2. Le chariot | Connaître ses pièces | 20–30 min | Faire nommer la pièce allumée ; insister sur les 15 pièces essentielles ★. **Quiz de l'étape**. |
-| 3. Démonstrations | Comprendre les accidents | 30 min | Avant chaque film : « que va-t-il se passer ? ». Après : « quel geste l'aurait évité ? ». **Quiz de l'étape**. |
-| 4. Quiz | Réviser l'ensemble | 15–20 min | **Révision générale** : réponse individuelle, discussion en groupe, puis la bonne réponse. Objectif atteint à 80 %. Rien n'est enregistré. |
-| 5. Conduite | Appliquer les règles | selon le groupe | Montrer d'abord **Ce qui est évalué** ; inspection avant utilisation, puis parcours du plus simple au plus avancé ; commenter le bilan ensemble. |
-| 6. Synthèse | Se préparer au vrai chariot | 10–15 min | Les 10 règles d'or (images déjà vues), « Suis-je prêt ? » (revoir au besoin), puis la suite : pratique supervisée, évaluation, autorisation de l'employeur, recyclage. |
+| Accueil | Situer la formation | 5 min | Choisir le niveau (Je découvre, Je connais déjà, Je suis expérimenté, Je suis enseignant). **▶ Visite guidée** : la voix présente toute la formation. |
+| 1. Sécurité | Reconnaître les risques | 30–45 min | Une vignette à la fois (9 fiches, règles notées, calculateur) ; laisser décrire l'image avant d'écouter. **Quiz de l'étape** à la fin. |
+| 2. Le chariot | Connaître ses pièces | 20–30 min | Faire nommer la pièce allumée ; insister sur les 16 pièces essentielles ★ (35 pièces en tout). 2 quiz : « nommer la pièce » et « Quiz 3D : trouver la pièce ». |
+| 3. Prévention | Retenir les bons gestes | 30 min | 6 démonstrations filmées. Avant chaque film : « que va-t-il se passer ? ». Après : « quel geste assure la sécurité ? ». **Quiz de l'étape** : « Quel geste prévient l'accident ? ». |
+| 4. Révision | Réviser et se préparer | 25–35 min | **Quiz de révision** : réponse individuelle, discussion en groupe, puis la bonne réponse. Objectif atteint à 80 %. Ensuite : les 10 règles d'or, « Suis-je prêt ? » et la suite de la formation. Rien n'est enregistré. |
+| Pratique : conduite | Appliquer les règles | selon le groupe | Montrer d'abord **Ce qui est évalué** ; commencer par la conduite libre, puis faire les défis du niveau Débutant au niveau Avancé ; commenter le bilan ensemble. |
 
 Le guide de séance est aussi dans la page **Outils** de la formation. Conseils : passer en plein écran (bouton en haut à droite) ; le bouton **🔊 Narration** coupe ou rétablit la voix partout ; la voix ne démarre qu'après un premier clic (règle des navigateurs).
 
@@ -41,11 +40,11 @@ Principes pédagogiques appliqués : les 9 événements d'apprentissage de Gagn�
 
 ## Contenu
 
-Le simulateur est pensé comme un **outil de présentation pour l'enseignant**, projeté en classe : présenter les pièces du chariot, les règles de sécurité, les manœuvres de base et les dangers. Il n'y a **aucun suivi des élèves** : pas de nom à inscrire, aucun résultat enregistré ni exporté. Le menu suit l'**ordre d'apprentissage** dans une barre latérale : Accueil, 1. Sécurité (les règles), 2. Le chariot (ouvre directement le chariot en 3D, seul sans l'entrepôt, avec la liste des pièces regroupées par partie), 3. Démonstrations (manœuvres dangereuses), 4. Quiz (un quiz par section : Sécurité, Le chariot, Démonstrations), 5. Conduite (parcours et procédures), puis Réglages.
+Le simulateur est pensé comme un **outil de présentation pour l'enseignant**, projeté en classe : présenter les pièces du chariot, les règles de sécurité, les manœuvres de base et les dangers. Il n'y a **aucun suivi des élèves** : pas de nom à inscrire, aucun résultat enregistré ni exporté. Le menu suit l'**ordre d'apprentissage** dans une barre latérale : Accueil, 1. Sécurité (fiches de sécurité et quiz), 2. Le chariot (le chariot en 3D, seul sans l'entrepôt, avec la liste des pièces regroupées par partie), 3. Prévention (démonstrations filmées et quiz), 4. Révision (quiz de révision, règles d'or, « Suis-je prêt ? »), puis la Conduite (conduite libre, défis notés et procédures) et les Outils.
 
 ### Le chariot
 
-- Section « Le chariot » : qu'est-ce qu'un chariot élévateur, et les 34 pièces classées par famille (un clic ouvre la pièce en 3D).
+- Section « Le chariot » : qu'est-ce qu'un chariot élévateur, et les 35 pièces classées par famille, dont 16 pièces essentielles ★ (un clic ouvre la pièce en 3D).
 - Quiz en classe « Identifier les pièces » : 10 pièces mises en évidence, à nommer ensemble ; affiché en grand, rien n'est enregistré.
 - Exploration 3D pièce par pièce : la pièce est mise en évidence (contour et teinte lumineuse) et nommée, la caméra se place dessus, et sa fiche s'ouvre sous son nom, dans la liste : à quoi elle sert et la règle de sécurité associée.
 - Animations : pédales qui s'enfoncent, leviers, montée des fourches, inclinaison du mât, roues arrière qui pivotent, klaxon, gyrophare, alarme de recul, point bleu.
@@ -65,9 +64,11 @@ au sol. Les fautes mineures s'affichent comme des conseils ; les fautes graves s
 | 4 | Charger un camion | Terrain | Camion à plateau (1,3 m) chargé par le côté : approche perpendiculaire, levée à l'arrêt, dépose, recul |
 | 5 | Ranger dans l'entrepôt | Entrepôt | Allée piétonne traversée à angle droit, klaxon, virage à 90° dans l'allée large, dépose au sol en A3, stationnement |
 
-### Exercices avancés (notés sur 100)
+### Activités avancées (défis notés sur 100)
 
-| # | Exercice | Compétences |
+La conduite libre et le terrain d'essai servent à apprendre les commandes. Les autres activités sont des **défis** notés sur 100.
+
+| # | Activité | Compétences |
 |---|----------|-------------|
 | 1 | Prise en main et circulation | Démarrage, direction par les roues arrière, klaxon aux intersections, stationnement |
 | 2 | Slalom avant et arrière | Gabarit, marche arrière en regardant derrière |
@@ -76,8 +77,8 @@ au sol. Les fautes mineures s'affichent comme des conseils ; les fautes graves s
 | 5 | Dégerbage et chargement du camion | Retrait d'une palette du palettier, chargement d'un plateau |
 | 6 | Plaque de capacité et charge lourde | Lecture de la plaque, choix de la charge admissible à 3,0 m |
 | 7 | Quai de chargement et remorque *(optionnel)* | Retenue de remorque et voyants, niveleur de quai, chargement d'une remorque, ordre de libération du quai |
-| 8 | Pente et rampe *(optionnel)* | Charge en amont, montée en marche avant et descente en marche arrière avec charge, aucun virage dans la pente |
-| 9 | Charges longues et instables *(optionnel)* | Gabarit d'une charge de 4,2 m, conduite douce avec une charge haute non filmée |
+| 8 | Pente et rampe *(optionnel)* | Charge du côté du haut, montée en marche avant et descente en marche arrière avec charge, aucun virage dans la pente |
+| 9 | Charges longues et instables *(optionnel)* | Gabarit d'une charge de 4,2 m, conduite douce avec une charge haute sans film étirable |
 | 10 | Allée étroite (4,4 m) | Virage à 90° dans une allée de 4,4 m, dépose au niveau 2, sortie en marche arrière |
 | 11 | Palettes hors standard | Positionneur de fourches (3e levier) : écarter pour une palette large de 1,4 m, rapprocher pour une palette étroite de 0,7 m, réglage à vide |
 | 12 | Conduite libre | Toutes les règles sont surveillées ; panneau « Situation » : remorque retenue, non retenue ou absente, charges longue ou instable, piétons, type de plancher |
@@ -93,9 +94,9 @@ L'élève remet les étapes dans le bon ordre, devant le poste 3D correspondant 
 | Changement de la bouteille de propane | Cage d'entreposage ventilée, affiches, extincteur | Robinet fermé et moteur qui s'arrête, gants et lunettes, raccord serré à la main, goupille de positionnement, fuite à l'eau savonneuse |
 | Recharge de la batterie | Chargeur, batterie de traction, douche oculaire | ÉPI contre l'acide, capot ouvert (hydrogène), chargeur arrêté avant de brancher ou débrancher, eau distillée après la charge |
 | Levage de personnes | Plateforme de travail sur les fourches | Plateforme approuvée et verrouillée, harnais, zone délimitée, cariste aux commandes, aucun déplacement en hauteur |
-| Utilisation d'un accessoire | Râtelier (rallonges, déplaceur latéral, potence) | Accessoire approuvé, plaque de capacité résiduelle, inspection, goupille de retenue, règles 150 % / 60 % des rallonges |
+| Utilisation d'un accessoire | Râtelier (rallonges, déplaceur latéral, potence) | Accessoire approuvé, plaque de capacité résiduelle, inspection, goupille de retenue, limites 150 % / 60 % des rallonges (recommandation des fabricants) |
 
-**Avant chaque exercice : inspection avant utilisation** (désactivable). L'élève parcourt 13 points de vérification. Dans environ la moitié des cas, une défectuosité est cachée parmi eux : fourche fissurée, fuite, klaxon, freins, ceinture, etc. Si l'élève ne la détecte pas, il est pénalisé.
+**Avant chaque activité : inspection avant utilisation** (désactivable). L'élève parcourt 15 points de vérification, dont les niveaux d'huile et de liquide de refroidissement et le tuyau d'échappement. Dans environ la moitié des cas, une défectuosité est cachée parmi eux : fourche fissurée, fuite, niveau bas, échappement fissuré, klaxon, freins, ceinture, etc. Si l'élève ne la détecte pas, il est pénalisé.
 
 **Règles surveillées en continu :**
 
@@ -112,7 +113,7 @@ L'élève remet les étapes dans le bon ordre, devant le poste 3D correspondant 
 - palette mal engagée ;
 - stabilité en virage ;
 - quai : entrée dans une remorque non retenue, remorque qui avance sous l'effet du freinage, vitesse dans la remorque ;
-- pente : charge en aval, fourches vers le haut à vide, virage dans la pente, vitesse ;
+- pente : charge du côté du bas, fourches vers le haut à vide, virage dans la pente, vitesse ;
 - charge instable : manœuvre trop brusque.
 
 Les fautes critiques entraînent l'échec : **renverser le chariot**, **heurter un piéton**, **faire tomber la charge**, **basculer vers l'avant** et **tomber du quai**.
@@ -124,7 +125,7 @@ Les fautes critiques entraînent l'échec : **renverser le chariot**, **heurter 
 - capacité de 2000 kg jusqu'à 3,0 m, puis 1200 kg au-delà ;
 - prise de palette réaliste : les fourches doivent être à plat, alignées et engagées à fond.
 
-### Démonstrations automatisées de situations dangereuses
+### Prévention : démonstrations de situations dangereuses
 
 Chaque scénario montre la **mauvaise pratique**, puis la **bonne pratique**, et se termine par une fiche « À retenir » :
 
@@ -141,11 +142,22 @@ Lecteur de démonstration (comme un lecteur vidéo) : ⏮ retour au début (deux
 
 ### Sécurité (théorie et quiz)
 
-- Notions en sections repliables : cadre légal québécois, stabilité, circulation, quai, pentes, charges particulières, règles surveillées, calculateur de stabilité.
-- Quiz en classe de 10 questions tirées au hasard, avec explications, affiché en grand ; résultat de la classe à la fin, rien n'est enregistré.
-- Bilan à l'écran après chaque parcours (score et erreurs expliquées), sans nom ni impression.
-- Plan de l'entrepôt pendant les parcours : la **prochaine destination** de l'étape en cours (palette à prendre, zone de dépôt, emplacement du palettier, point de passage, stationnement) est indiquée par une cible bleue et une ligne pointillée depuis le chariot.
-- Réglages : seuil de réussite des parcours (75 par défaut), qualité graphique, commandes tactiles.
+| Fiche | Contenu |
+|---|---|
+| Cadre légal (Québec) | Formation théorique et pratique supervisée (RSST, art. 256.3), âge minimal 16 ans et 18 ans sur un chantier (RSST, art. 256.2 ; CSTC, art. 2.15.10), dispositif de retenue (art. 256.1), rôles de l'employeur et du cariste (LSST, art. 49 et 51), aptitude du cariste, réévaluation CSA B335 |
+| Stabilité | Triangle de stabilité, pivot de l'essieu arrière, sol inégal, arrière qui se déporte |
+| Centre de gravité | Charge levée, inclinaison avant seulement au-dessus du dépôt, vitesse en virage, freinage, personne sous la charge |
+| Quai et remorque | Retenue ou cales, voyant, niveleur, plancher, chandelle, bord du quai |
+| Pentes et rampes | Charge du côté du haut, aucun virage, stationnement en pente (roues calées) |
+| Charges spéciales | Charge longue, charge sans film étirable, accessoires, positionneur |
+| Propane et batteries | Remplacement de la bouteille, monoxyde de carbone (ventilation, ralenti, symptômes), recharge, hydrogène |
+| Circulation et piétons | Charge basse, klaxon, priorité, plan de circulation, distance entre chariots, hauteur libre, mains et tête dans le poste, stationnement |
+| Levage de personnes | Aucun passager, plateforme approuvée verrouillée, harnais, cariste aux commandes |
+
+- Quiz en classe de 10 questions tirées au hasard dans une banque de 30 mises en situation, avec explications, affiché en grand ; rien n'est enregistré. Les leurres sont des erreurs réelles de débutants et les réponses ont une longueur semblable.
+- Bilan à l'écran après chaque activité (score et erreurs expliquées), sans nom ni impression.
+- Plan de l'entrepôt pendant les activités : la **prochaine destination** de l'étape en cours (palette à prendre, zone de dépôt, emplacement du palettier, point de passage, stationnement) est indiquée par une cible bleue et une ligne pointillée depuis le chariot.
+- Réglages : seuil de réussite des défis (75 par défaut), qualité graphique, commandes tactiles.
 
 ## Pupitre de commande physique (projet d'atelier)
 
@@ -277,6 +289,8 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 - **Caméra de conduite** : nouvelle vue **Accompagnée**, la vue de départ (le bouton Caméra ou la touche C passe ensuite à Cabine, Fourches et Dessus ; la vue choisie reste pour les exercices suivants). La caméra suit le chariot par derrière, en hauteur. Plus le chariot roule vite, plus elle s'éloigne. En marche arrière, elle reste derrière le chariot et montre la zone où il recule. Près d'une palette, d'un palettier ou du lieu de dépôt, et fourches levées, elle descend de trois quarts sur le côté, à la hauteur des fourches : on voit la hauteur des fourches par rapport à la palette ou à la lisse. Elle évite les palettiers et les murs qui cachent le chariot et reste sous les luminaires. Glisser sur la vue 3D (souris ou un doigt) tourne autour du chariot ; molette ou pincer : zoom ; après 4 s, la caméra revient derrière le chariot. Au départ d'un exercice, une vue du haut montre le chariot (« Vous ») et la cible, puis la caméra se place (toute commande l'abrège). Boutons **Où suis-je ?** (O, manche gauche enfoncé L3 : vue d'ensemble du chariot et de la cible) et **Tour** (L, manche droit enfoncé R3 : la caméra fait le tour du chariot). Distance à la cible affichée dans la vue 3D (« P2 · 6 m »), désactivable dans Outils.
 
 - **Parcours de base** : 5 exercices simples, notés, avant les autres défis (« Exercices avancés »). Ils suivent les 5 manœuvres que les grilles d'évaluation pratique demandent le plus souvent (CSA B335 et ASP, CACES R489, RTITB) : 1 prendre et déposer une palette au sol ; 2 reculer et tourner avec la charge ; 3 poser une palette sur un palettier ; 4 charger un camion par le côté ; 5 circuler et ranger dans l'entrepôt, puis stationner. Les 4 premiers se font sur le terrain extérieur, qui a maintenant un palettier d'une travée (lisses à 1,2 m) et un camion à plateau : beaucoup d'espace, aucun piéton, grandes zones de dépôt, guidage au sol jusqu'aux lisses et au plateau. Une seule étape pour préparer le chariot et une seule pour le laisser en sécurité ; les fautes mineures s'affichent comme des conseils, les fautes graves sont notées. La carte « Conduite libre » n'est plus présentée comme le point de départ : son surtitre devient « Sans consigne ».
+
+- **Non publié (contenu)** : révision du contenu de sécurité et des quiz. Ajouts : **monoxyde de carbone** (fiche Énergie, nouveau point d'inspection « Tuyau d'échappement », question), point d'inspection des **niveaux** (huile moteur, huile hydraulique, liquide de refroidissement), **hauteur libre** et mains, bras et tête dans le poste de conduite, **distance entre chariots**, **aptitude du cariste** (fatigue, alcool, médicaments), **stationnement** complet (sorties, extincteurs et panneaux électriques dégagés, roues calées dans une pente). La fiche « Circulation et piétons » est divisée : nouvelle fiche **Levage de personnes**, avec son dessin ; le dessin de la circulation montre maintenant le stationnement. Cadre légal précisé : « si possible » hors des opérations courantes (RSST, art. 256.3), CSTC art. 2.15.10, dispositif de retenue (art. 256.1), rôles de l'employeur et du cariste (LSST, art. 49 et 51), déclencheurs de la réévaluation (CSA B335). Corrections : l'inclinaison vers l'avant d'une charge levée est permise seulement au-dessus de l'endroit de dépôt, chariot immobile (pièces Levier d'inclinaison et Vérins d'inclinaison) ; masse du contrepoids réaliste ; règle 150 % / 60 % des rallonges attribuée aux fabricants ; dosseret au lieu de tablier ; charge longue de 4,2 m partout ; narration de l'étape 1 (liste des thèmes). Quiz refaits : 30 mises en situation, leurres plausibles, réponses de longueur semblable (la bonne réponse n'est plus presque toujours la plus longue), explication du pourquoi ; questions sur le numéro d'article et l'âge en double retirées. Quiz de l'étape Prévention : « Quel geste prévient l'accident ? » pour chaque démonstration. Règles d'or : klaxon et piétons fusionnés, ajout de « Aucun passager » et « Stationnez ». Termes unifiés : « côté du haut », « film étirable », « quiz », « activité » (toute conduite) et « défi » (activité notée), « Prévention ». Titre « Résultat » à la fin d'un quiz.
 
 - **1.86.0** : téléphone (iPhone et Android, portrait et paysage) : nouvelle navigation au style des applications iOS. Plus de défilement de côté : la zone de la page défilait à l'horizontale dès qu'un élément dépassait (boutons et tableau du pupitre dans les Outils, glissement des fiches Sécurité) ; la page ne défile plus qu'à la verticale et l'audit mobile échoue maintenant si une page ou une zone défile de côté. Barre du haut mince : titre de la section et « Étape n sur 4 », fine barre de progression, bouton du narrateur (un toucher) et bouton ⋯. Le grand titre de la page s'affiche d'abord ; il passe dans la barre du haut au défilement. Toucher le titre de la barre = retour en haut de la page. Barre d'onglets en bas : Accueil, Cours (feuille « Parcours de formation » avec les étapes vues ✔ et l'étape affichée), Le chariot, Pratique, Plus (outils et réglages) ; elle disparaît en conduite, en démonstration, dans les quiz et les fenêtres. Bouton ⋯ : feuille d'options (narration, texte de la narration, taille du texte, mode En classe / Individuel, réglages et aide). Les feuilles se ferment en les glissant vers le bas, par le fond ou avec Échap. Fiches Sécurité : la fiche suit le doigt, revient en place si le geste est court, résistance à la première et à la dernière fiche (les bords de l'écran restent au geste « retour » de Safari). Allure plus légère : texte à 100 %, cartes blanches à coins arrondis et ombre douce, filets fins, bouton principal marine plein, boutons d'au moins 44 px. Commande de la narration : un seul groupe de boutons (précédente, lecture / pause, suivante, arrêt), toujours en haut à droite : barre d'outils du menu, coin supérieur droit dans la vue 3D, les quiz et les fenêtres, barre du haut sur téléphone ; la barre flottante du bas est retirée. Nouveau test `npm run test:narration`. Icônes : une seule famille au trait (symboles `i-…` en tête de `index.html`, `icon()` dans `src/icons.js`) pour lecture, pause, précédente, suivante, arrêt, volume, texte, réglages, fermer, retour, caméra, plein écran, menu, ⋯, coche, aide ; le narrateur devient une icône au trait (tête et ondes). Simulateur : seules les fautes graves retirent des points ; les autres règles donnent un conseil, affiché une seule fois par parcours (les répétitions sont comptées dans le bilan). L'ordinateur, le téléviseur et l'iPad gardent le menu de gauche et la barre d'outils. Bouton Précédent du navigateur (et geste de retour de l'iPhone) : il ferme le quiz, la démonstration, la procédure, le quiz des pièces ou la feuille ouverte, ou revient à la section précédente, au lieu de quitter la formation ; en conduite, il met en pause. La section est dans l'adresse (#theory…) : un rechargement y revient. Clavier hors de la conduite : Tab, Espace, flèches et PageUp / PageDown gardent leur rôle normal ; la touche M ne coupe plus le son dans les menus. A+ / A− : la diapositive de Sécurité est réajustée ; avec un grand texte, elle s'empile et la page défile (le texte n'est plus coupé). Barre du haut sur iPad et fenêtre étroite : avec la narration, elle cache d'abord la vitesse et le volume, puis la taille du texte, et le titre de la section descend sous elle (plus de recouvrement). Libellés du menu de gauche à la taille du menu. Rendu 3D arrêté derrière les quiz, consignes, inspection, pause et bilans (une seule image) : moins de batterie sur iPhone et iPad. Catalogue des pièces : la disposition se refait quand la fenêtre passe sous 1000 px. Textes selon le mode : « Votre résultat » et « Revoyez les points manqués » en mode Individuel ; « onglet Cours » au lieu de « menu de gauche » sur téléphone. Quiz des pièces : « Recommencer » relance le même quiz ; « Retour aux pièces ».
 - **1.85.1** : vérification de l'orientation (gauche / droite, avant / arrière). Terrain d'essai : les lignes peintes au sol (couloir et ligne de freinage, huit jaune, boîtes des ateliers) étaient tournées vers le bas, donc invisibles ; elles sont maintenant visibles. Catalogue des pièces : le bouton « Côté » devient « Côté gauche » (la vue montre le côté du marchepied). Manette : l'aide-mémoire et la fiche du levier du positionneur indiquent maintenant le bon sens (pavé directionnel ← = écarter, → = rapprocher). Tableau de bord : la flèche des roues arrière montre le sens où les roues pointent, comme le dessin (virage à gauche → roues vers la droite). Réalité virtuelle : manche droit à droite = incliner vers l'arrière et B + manche à gauche = écarter, comme la manette. Nouveau test automatique `npm run test:orientation` (caméras, commandes, aide à l'approche, consignes du volant, plan, triangle d'équilibre, textes au sol).
