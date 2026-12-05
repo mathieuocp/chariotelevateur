@@ -3433,7 +3433,6 @@ body:not(.phone-ui) #side-nav.menu-nav { gap: 14px; padding: 16px 12px 10px; }
 #nav-tools .tt-pct { min-width: 44px; padding: 0 2px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 #nav-tools .tt-pct.manual { color: #0b8aa0; font-weight: 800; }
 /* narrateur, texte de la narration, plein écran, réglages : 4 boutons de même largeur */
-#nav-tools .nt-row-2 > button { flex: 1 1 0; }
 #nav-tools .voice-btn { position: relative; }
 #nav-tools .voice-btn .talk-ico { width: 26px; height: 26px; }
 #nav-tools .voice-btn:not(.off) { background: rgba(11, 138, 160, .14); color: #0b8aa0; }
@@ -3645,3 +3644,15 @@ body.demo #hud #hud-steps.comm { display: none !important; }
 #hud #hud-tr #cam-menu button.on { background: var(--sae-marine, #1e516d); color: #fff; }
 #hud #hud-tr #cam-menu button.on::before { content: ''; position: absolute; left: 10px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--sae-bleu-clair, #78b9d9); }
 @media (max-height: 500px) and (orientation: landscape) { #hud #hud-tr #cam-menu { top: 70px; } #hud #hud-tr #cam-menu button { min-height: 32px; font-size: 13px; padding: 4px 8px 4px 24px; } }
+
+/* Outils du menu (bureau, iPad, téléviseur) : deux rangées, groupes séparés par un filet.
+   Rangée 1 : mode d'enseignement | plein écran · paramètres. Rangée 2 : taille du texte | texte de la narration · narrateur.
+   Tous les boutons à icône ont la même taille (carré 38 px, icône 24 px). */
+#nav-tools .nt-row { gap: 6px; padding: 2px 0; }
+#nav-tools .nt-row-1 { border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+#nav-tools .nt-grp { display: inline-flex; align-items: center; gap: 4px; padding-left: 8px; border-left: 1px solid var(--line); }
+#nav-tools .nt-sep { width: 1px; height: 22px; background: var(--line); }
+#nav-tools .tt-font { padding-right: 2px; }
+#nav-tools .nt-grp > button { width: var(--tt); min-width: var(--tt); flex: none; }
+#nav-tools .nt-grp > button svg, #nav-tools .fs-btn svg, #nav-tools .voice-btn .talk-ico, #nav-tools .narr-text-btn svg { width: 24px; height: 24px; }
+#nav-tools .mode-badge { height: var(--tt); border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; }
