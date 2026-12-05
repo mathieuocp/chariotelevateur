@@ -193,7 +193,9 @@ function counterweightMesh(mat) {
 // Chaîne de levage à mailles (chaîne à plaques) : les axes sont parallèles à l'axe des poulies (gauche-droite).
 // Vue de côté du chariot : profil des plaques et têtes d'axes. Vue du cariste (de face) : tranches des plaques,
 // empilées et décalées d'un demi-pas (laçage). Une tuile = 2 pas ; la répétition suit la longueur du brin.
-const CHAIN_PITCH = 0.032;   // pas d'un maillon (m)
+// Taille réelle d'une chaîne de levage de chariot : pas ≈ 2,5 cm, plaques ≈ 2 cm de haut, laçage ≈ 2,4 cm de large.
+const CHAIN_PITCH = 0.025;   // pas d'un maillon (m)
+const SHEAVE_R = 0.045, CHAIN_X = 0.13;   // rayon des poulies de chaîne ; écart des 2 chaînes (de part et d'autre du vérin)
 let chainTex = null, chainEdgeTex = null;
 function chainEdgeTexture() {
   if (chainEdgeTex) return chainEdgeTex;
@@ -838,17 +840,17 @@ export class Forklift {
     this.liftRod.position.set(0, 0, -0.04);
     mast.add(T('verin-levee', this.liftRod));
     // ancrage fixe des chaînes : traverse sur la tête du corps du vérin
-    mast.add(T('chaines', bx(0.36, 0.04, 0.04, dark, 0, 1.6, -0.02)));
+    mast.add(T('chaines', bx(CHAIN_X * 2 + 0.06, 0.035, 0.03, dark, 0, 1.6, 0.035 - SHEAVE_R)));
     // poulies de chaîne en tête du mât intérieur (montent avec lui)
     this.chainSheaves = [];
-    for (const x of [-0.15, 0.15]) {
-      const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.045, 16), m(0x3a3d42, { metalness: 0.5 }));
+    for (const x of [-CHAIN_X, CHAIN_X]) {
+      const sh = new THREE.Mesh(new THREE.CylinderGeometry(SHEAVE_R, SHEAVE_R, 0.032, 16), m(0x3a3d42, { metalness: 0.5 }));
       sh.rotation.z = Math.PI / 2;
       sh.position.set(x, 2.17, 0.035);
       this.innerMast.add(T('chaines', sh));
       this.chainSheaves.push(sh);
     }
-    this.innerMast.add(T('chaines', bx(0.42, 0.03, 0.03, dark, 0, 2.17, 0.035)));   // axe des poulies
+    this.innerMast.add(T('chaines', bx(CHAIN_X * 2 + 0.08, 0.025, 0.025, dark, 0, 2.17, 0.035)));   // axe des poulies
     // enrouleur des flexibles hydrauliques (alimente le positionneur) : grande poulie noire sur le côté gauche du mât
     this.hoseReel = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.06, 22), m(0x1b1d20, { roughness: 0.6 }));
     this.hoseReel.rotation.z = Math.PI / 2;
@@ -871,7 +873,7 @@ export class Forklift {
     // un matériau par face (la texture partage la même image) : la répétition suit la longueur de chaque brin.
     // Chaque brin = 4 faces : tranches des plaques devant et derrière (vues du cariste), profil sur les côtés.
     const chainMat = (tex) => { const t = tex().clone(); t.needsUpdate = true; return new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, metalness: 0.6, roughness: 0.45, side: THREE.DoubleSide }); };
-    const W = 0.034, D = 0.028;                                // largeur du laçage (gauche-droite), hauteur des plaques
+    const W = 0.024, D = 0.02;                                // largeur du laçage (gauche-droite), hauteur des plaques
     const chain = (x, z) => {
       const grp = new THREE.Group();
       grp.position.set(x, 0, z);
@@ -888,9 +890,9 @@ export class Forklift {
       return grp;
     };
     this.chains = []; this.chainsBack = [];
-    for (const x of [-0.15, 0.15]) {
-      this.chains.push(chain(x, 0.09));
-      this.chainsBack.push(chain(x, -0.02));
+    for (const x of [-CHAIN_X, CHAIN_X]) {
+      this.chains.push(chain(x, 0.035 + SHEAVE_R));
+      this.chainsBack.push(chain(x, 0.035 - SHEAVE_R));
     }
     // flexibles hydrauliques (2 tuyaux noirs) : montent derrière le mât jusqu'à l'enrouleur, redescendent devant vers le tablier
     const hoseMat = m(0x0e0e0e, { roughness: 0.8 });
@@ -1243,7 +1245,7 @@ export class Forklift {
     const cp = this.carriagePose();
     this.carriage.position.set(0, cp.y, cp.z);
     this.carriage.rotation.x = -cp.tilt;
-    const topY = 2.225 + extra;                    // dessus des poulies (repère du mât)
+    const topY = 2.17 + SHEAVE_R + extra;                    // dessus des poulies (repère du mât)
     const lowY = this.forkY + 0.5 - 0.22;          // attache de la chaîne sur le tablier
     const len = Math.max(0.05, topY - lowY);
     for (const c of this.chains) { c.scale.y = len; c.position.y = lowY + len / 2; }
@@ -1251,7 +1253,7 @@ export class Forklift {
     for (const c of this.chainsBack) { c.scale.y = lenB; c.position.y = backLow + lenB / 2; }
     // mailles à pas constant : chaque brin répète la texture selon sa longueur (1 tuile = 2 pas)
     for (const c of [...this.chains, ...this.chainsBack]) for (const mt of c.userData.mats) mt.map.repeat.set(1, c.scale.y / (2 * CHAIN_PITCH));
-    for (const sh of this.chainSheaves) sh.rotation.x = -this.forkY / 0.055;
+    for (const sh of this.chainSheaves) sh.rotation.x = -this.forkY / SHEAVE_R;
     // tige du vérin de levée : de la tête du corps (1,57) à la tête du mât intérieur
     const rodTop = 2.2 + extra, rodLen = Math.max(0.05, rodTop - 1.57);
     this.liftRod.scale.y = rodLen; this.liftRod.position.y = 1.57 + rodLen / 2;

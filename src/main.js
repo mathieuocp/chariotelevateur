@@ -107,8 +107,6 @@ class App {
     this.applyTouch();
     this.applyLook();
     requestAnimationFrame(() => this.fitHome());
-    const homeImg = document.querySelector(".home-fig img");
-    if (homeImg && !homeImg.complete) homeImg.addEventListener("load", () => this.fitHome());
     this.initDrawers();
     document.addEventListener('fullscreenchange', () => { this.syncFullscreenBtn(); this.fitHome(); });
     this.syncFullscreenBtn();
@@ -164,6 +162,7 @@ class App {
       steps.length = 0;
       const l = $('#loading');
       l.textContent = 'Erreur : impossible de démarrer le simulateur. Le simulateur exige WebGL. ' + e.message;
+      this.home3d.fallback();
       l.classList.remove('hidden');
     } finally { this.busy3D = false; }
     if (!steps.length) {
@@ -3250,8 +3249,7 @@ class App {
     const main = $('.menu-main');
     if (main) main.scrollTop = 0;
     this.fitHome();
-    this.alignTopTools();
-    requestAnimationFrame(() => { this.alignTopTools(); this.syncLargeTitle(); });
+    requestAnimationFrame(() => this.syncLargeTitle());
     this.enterStep(t);
     if (t === 'theory') {
       requestAnimationFrame(() => this.fitSlideText());
@@ -3544,9 +3542,9 @@ class App {
     if (!home || !main || main.offsetParent === null) return;
     home.style.zoom = '';
     // texte agrandi par l'animateur (A+) : on garde la grande taille et la page défile
-    if (parseFloat(this.settings.scale) > 1) { this.alignTopTools(); return; }
+    if (parseFloat(this.settings.scale) > 1) return;
     // téléphone (étroit ou bas) : la page défile plutôt que de réduire le texte jusqu'à l'illisible
-    if (window.innerWidth <= 800 || window.innerHeight <= 500 || document.body.classList.contains('mobile')) { this.alignTopTools(); return; }
+    if (window.innerWidth <= 800 || window.innerHeight <= 500 || document.body.classList.contains('mobile')) return;
     const cs = getComputedStyle(main);
     const avail = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     const need = home.getBoundingClientRect().height;
@@ -3556,69 +3554,7 @@ class App {
       const z = parseFloat(home.style.zoom || '1');
       home.style.zoom = String(Math.max(0.6, z * (main.clientHeight - 4) / main.scrollHeight));
     }
-    this.alignTopTools();
   }
-
-  // Barre d'outils (coin supérieur droit) alignée sur le bord droit du contenu de la page affichée,
-  // même quand une page est réduite pour tenir dans la fenêtre
-  alignTopTools() {
-    const tt = $('#menu .top-tools'), tab = $('.menu-main > .tab.active'), shell = $('.menu-shell');
-    if (!tt || !tab || !shell || tab.offsetParent === null) return;
-    if (document.body.classList.contains('phone-ui')) { tt.style.right = ''; return; }
-    tt.classList.remove('tt-tight', 'tt-tighter');
-    let right = 0;
-    for (const c of tab.children) { const b = c.getBoundingClientRect(); if (b.width && b.height) right = Math.max(right, b.right); }
-    if (!right) return;
-    // on mesure où la barre se trouve réellement et on corrige l'écart (zoom et marges des conteneurs compris)
-    for (let k = 0; k < 2; k++) {
-      const z = parseFloat(getComputedStyle(tt).zoom) || 1;
-      const cur = parseFloat(getComputedStyle(tt).right) || 0;
-      const d = tt.getBoundingClientRect().right - right;
-      if (Math.abs(d) < 0.5) break;
-      tt.style.right = `${Math.max(4, cur + d / z)}px`;
-    }
-    // barre trop large pour la place (narration active sur iPad, fenêtre étroite, grand texte) :
-    // d'abord sans vitesse ni volume (ils restent dans les Outils), puis sans la taille du texte
-    const navR = this.navWidth();
-    if (tt.getBoundingClientRect().left < navR + 8) tt.classList.add('tt-tight');
-    if (tt.getBoundingClientRect().left < navR + 8) tt.classList.add('tt-tighter');
-    this.clearTopTools();
-  }
-
-  // Barre du haut plus large que la place libre (narration active sur iPad à l'horizontale, fenêtre étroite,
-  // grand texte) : le haut de la section descend sous la barre au lieu d'être recouvert
-  clearTopTools() {
-    const tt = $('#menu .top-tools'), tab = $('.menu-main > .tab.active'), main = $('.menu-main');
-    if (!tt || !tab || !main) return;
-    tab.style.marginTop = '';
-    if (document.body.classList.contains('phone-ui') || tab.offsetParent === null) return;
-    const R = tt.getBoundingClientRect();
-    if (!R.width) return;
-    const lim = R.bottom + 8;
-    const over = () => {
-      let need = 0;
-      const sc = main.scrollTop;
-      for (const e of tab.querySelectorAll('.sec-head *, h1, h2, h3, p, button, small')) {
-        const r = e.getBoundingClientRect();
-        if (!r.width || !r.height) continue;
-        const top = r.top + sc;
-        if (top >= lim || r.right <= R.left || r.left >= R.right) continue;
-        need = Math.max(need, lim - top);
-      }
-      return need;
-    };
-    // on mesure, on décale, on remesure (zoom de la page et des conteneurs compris)
-    let m = 0;
-    for (let k = 0; k < 3; k++) {
-      const need = over();
-      if (need < 0.5) break;
-      m += need / (this.uiScale || 1);
-      tab.style.marginTop = `${Math.ceil(m)}px`;
-    }
-    if (m !== (this.ttClear || 0) && tab.id === 'tab-theory') requestAnimationFrame(() => this.fitSlideText());
-    this.ttClear = m;
-  }
-
 
   // Commande de la narration : visible tant qu'une phrase est dite ou en pause (hors démonstrations,
   // qui ont leur propre lecture / pause dans la ligne du temps)
@@ -3655,7 +3591,6 @@ class App {
       inl.classList.toggle('paused', !playing);
     }
     this.placeNarr();
-    this.alignTopTools();
     $$('.nci-toggle, #nc-toggle').forEach((t) => { t.title = tip; t.setAttribute('aria-label', lab); });
     $$('.nci-prev').forEach((x) => { x.disabled = !n.list.length; });
     const more = n.hasNext || (this.mode === 'menu' && this.currentTab === 'theory' && this.theorySlides && (this.theoryIdx || 0) < this.theorySlides.length - 1);
@@ -3675,23 +3610,20 @@ class App {
   }
 
   // Place de la commande de narration (#nc-inline) : téléphone = barre d'application, à gauche du bouton du
-  // narrateur ; bureau, menu affiché = barre d'outils du haut ; bureau ailleurs = coin supérieur droit (#narr-dock)
+  // narrateur ; bureau, iPad et téléviseur = bloc d'outils en bas du menu de gauche, sur toutes les pages où le
+  // menu est affiché ; conduite (menu masqué) = coin supérieur droit (#narr-dock)
   placeNarr() {
     const inl = $('#nc-inline');
     if (!inl) return;
-    if (!this.narrHome) this.narrHome = { parent: inl.parentNode, next: inl.nextSibling };
-    const menuOn = this.mode === 'menu' && !$('#menu').classList.contains('hidden');
+    const b = document.body;
     let host;
-    if (document.body.classList.contains('phone-ui')) host = $('#side-nav .ab-actions');
-    else if (menuOn) host = this.narrHome.parent;
+    if (b.classList.contains('phone-ui')) host = $('#side-nav .ab-actions');
+    else if (b.classList.contains('with-nav')) host = $('#nav-tools .nt-narr');
     else host = $('#narr-dock');
     const dock = $('#narr-dock');
     const dockOn = host === dock && !inl.classList.contains('hidden');
     if (dock) dock.classList.toggle('on', dockOn);
-    if (inl.parentNode !== host) {
-      if (host === this.narrHome.parent) host.insertBefore(inl, this.narrHome.next);
-      else host.insertBefore(inl, host.firstChild);
-    }
+    if (inl.parentNode !== host) host.insertBefore(inl, host.firstChild);
     // vue 3D du chariot : le groupe se place à gauche du panneau des pièces quand celui-ci occupe le coin
     if (dock && dockOn) {
       dock.style.right = '';
@@ -4031,13 +3963,13 @@ class App {
     document.body.classList.toggle('big-ui', k > 1.01);
     if (this.placeNarrCtl) this.placeNarrCtl();
     this.uiScale = k;
-    const pct = $('#menu .tt-pct');
+    const pct = $('#nav-tools .tt-pct');
     if (pct) {
       pct.innerHTML = `${Math.round(k * 100)}&nbsp;%`;
       pct.classList.toggle('manual', parseFloat(this.settings.scale) > 0);
       const i = UI_STEPS.findIndex((s) => s >= k - 0.001);
-      $('#menu .tt-a-down').disabled = k <= UI_STEPS[0] + 0.001;
-      $('#menu .tt-a-up').disabled = i === UI_STEPS.length - 1 && k >= UI_STEPS[i] - 0.001;
+      $('#nav-tools .tt-a-down').disabled = k <= UI_STEPS[0] + 0.001;
+      $('#nav-tools .tt-a-up').disabled = i === UI_STEPS.length - 1 && k >= UI_STEPS[i] - 0.001;
     }
     this.syncSheet();
   }

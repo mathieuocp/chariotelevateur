@@ -2,7 +2,8 @@
 // Pour chaque appareil (poste de travail, téléviseur, iPad, iPhone portrait et paysage) et chaque type de page
 // (accueil, section Sécurité, vue 3D du chariot, quiz, procédure), on simule une voix qui parle et on vérifie :
 // - un seul groupe de boutons visible (#nc-inline), aucune barre flottante en bas (#narr-ctl) ;
-// - le groupe est en haut de l'écran, à droite ; sur téléphone, dans la barre d'application ;
+// - ordinateur, iPad, téléviseur : dans le bloc d'outils en bas du menu de gauche (#nav-tools), entièrement visible ;
+//   téléphone : dans la barre d'application, en haut à droite ;
 // - la position verticale est la même sur toutes les pages (écart ≤ 12 px) ;
 // - le groupe ne chevauche pas un panneau (pièces du chariot, procédure).
 // Usage : npm run build, puis npm run test:narration (nécessite Playwright et Chromium).
@@ -49,10 +50,12 @@ const SIZES = process.env.SIZES ? JSON.parse(process.env.SIZES) : [[1366, 768], 
         if (!vis(inl)) { res.problems.push('commande #nc-inline absente'); return res; }
         const q = inl.getBoundingClientRect();
         res.top = Math.round(q.top);
-        if (q.top > 90) res.problems.push(`trop bas (haut = ${Math.round(q.top)} px)`);
-        if (q.right < W * 0.5) res.problems.push(`pas à droite (droite = ${Math.round(q.right)} / ${W})`);
-        if (q.right > W + 1 || q.left < -1) res.problems.push('dépasse de l\'écran');
-        if (document.body.classList.contains('phone-ui') && !inl.closest('#side-nav')) res.problems.push('pas dans la barre d\'application');
+        if (q.right > W + 1 || q.left < -1 || q.bottom > H + 1 || q.top < -1) res.problems.push('dépasse de l\'écran');
+        if (document.body.classList.contains('phone-ui')) {
+          if (q.top > 90) res.problems.push(`trop bas (haut = ${Math.round(q.top)} px)`);
+          if (q.right < W * 0.5) res.problems.push(`pas à droite (droite = ${Math.round(q.right)} / ${W})`);
+          if (!inl.closest('#side-nav')) res.problems.push('pas dans la barre d\'application');
+        } else if (!inl.closest('#nav-tools')) res.problems.push('pas dans le bloc d\'outils du menu de gauche');
         for (const s of ['#xp-right', '#proc .proc-panel', '#quiz .modal']) {
           const e = document.querySelector(s);
           if (!vis(e) || e.offsetParent === null && getComputedStyle(e).position !== 'fixed') continue;
