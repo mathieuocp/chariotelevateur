@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, parcours de conduite notés et synthèse. Narration vocale, en français.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="app/style.css?v=1.86.0">
+<script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
+if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -264,7 +263,7 @@
 <!-- ===================== NAVIGATION (menu et vue 3D du chariot) ===================== -->
 <aside id="side-nav" class="menu-nav">
   <div class="brand">
-    <img class="logo-pavillon on-dark" src="assets/logo-pavillon-avenir.png" alt="Pavillon de l'Avenir, Centre de formation professionnelle"><img class="logo-pavillon on-light" src="assets/logo-pavillon-avenir-fonce.png" alt="Pavillon de l'Avenir, Centre de formation professionnelle">
+    <img class="logo-pavillon on-dark" src="assets/logo-pavillon-avenir.webp" width="540" height="213" loading="lazy" decoding="async" alt="Pavillon de l'Avenir, Centre de formation professionnelle"><img class="logo-pavillon on-light" src="assets/logo-pavillon-avenir-fonce.webp" width="540" height="213" decoding="async" alt="Pavillon de l'Avenir, Centre de formation professionnelle">
     <div class="brand-title">Conduite sécuritaire du chariot élévateur <small class="app-version brand-ver" title="Version"></small></div>
   </div>
   <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-tabs" title="Choisir une section" aria-label="Menu des sections"><svg class="nt-burger i" aria-hidden="true"><use href="#i-menu"/></svg><span class="nt-cur"></span><svg class="nt-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -284,11 +283,11 @@
     <div class="nav-sep" aria-hidden="true">Pratique</div>
     <button data-tab="ex"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg></span><span class="step-n" aria-hidden="true"></span>Conduite</button>
     <p class="nav-ver-menu">Version <span class="app-version"></span></p>
-    <div class="nd-foot"><small>Formation offerte par</small><img src="assets/logo-sae.png" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)"></div>
+    <div class="nd-foot"><small>Formation offerte par</small><img src="assets/logo-sae.webp" width="540" height="106" loading="lazy" decoding="async" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)"></div>
   </nav>
   <div class="nav-foot">
-    <span class="logo-sae-wrap"><small>Formation offerte par</small><img class="logo-sae" src="assets/logo-sae.png" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)"></span>
-    <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.png" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup, Québec"></span>
+    <span class="logo-sae-wrap"><small>Formation offerte par</small><img class="logo-sae" src="assets/logo-sae.webp" width="540" height="106" decoding="async" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)"></span>
+    <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.webp" width="540" height="213" decoding="async" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup, Québec"></span>
   </div>
 </aside>
 
@@ -315,7 +314,7 @@
           </div>
         </div>
         <figure class="home-fig">
-          <img src="assets/chariot.png" alt="Le chariot élévateur à contrepoids utilisé dans la formation">
+          <img src="assets/chariot.webp" width="663" height="629" alt="Le chariot élévateur à contrepoids utilisé dans la formation">
           <canvas id="home-3d" aria-hidden="true"></canvas>
         </figure>
       </div>
