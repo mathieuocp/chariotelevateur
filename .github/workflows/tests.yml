@@ -3,6 +3,8 @@
 # 2. Le numéro de version doit être le même partout (package.json, src/version.js, index.html).
 # 3. Les panneaux de l'interface ne se chevauchent pas (poste de travail, téléviseur, iPad).
 # 4. Audit mobile (iPhone, portrait et paysage) : rien ne dépasse de l'écran, aucune erreur JavaScript.
+# 5. Débordements, place de la narration, cadrage des pièces en 3D.
+# Ces tests sont le filet de sécurité de chaque publication : la fusion attend leur résultat.
 # Les captures d'écran de l'audit mobile sont jointes à l'exécution (onglet « Summary », section Artifacts).
 name: Tests
 
@@ -21,7 +23,7 @@ concurrency:
 jobs:
   tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -59,6 +61,18 @@ jobs:
       - name: Audit mobile
         if: success() || failure()
         run: npm run test:mobile -- "$RUNNER_TEMP/captures"
+
+      - name: Débordements
+        if: success() || failure()
+        run: npm run test:debordements
+
+      - name: Place de la narration
+        if: success() || failure()
+        run: npm run test:narration
+
+      - name: Cadrage des pièces
+        if: success() || failure()
+        run: npm run test:cadrage
 
       - name: Captures d'écran (mobile)
         if: always()

@@ -28,9 +28,13 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 ## Après chaque modification
 
 1. `npm run build` (sinon le site garde l'ancien JavaScript).
-2. `npm test` : compilation + chevauchement des panneaux (écrans de bureau, téléviseur, iPad) + audit mobile
-   (iPhone portrait/paysage, captures dans `tests/captures/`). Regarder les captures des pages touchées.
-3. Vérifier visuellement avec Playwright (Chromium préinstallé) ce qui a changé.
+2. Vérifier visuellement avec Playwright (Chromium préinstallé) ce qui a changé.
+3. Lancer seulement le test lié à la page touchée, en parallèle : `node tools/tests-paralleles.mjs <nom>`
+   (interface, mobile, debordements, orientation, narration, cadrage ; tableau dans `/publier`).
+   La batterie complète (`npm test`, en parallèle) tourne sur GitHub à chaque pull request : la fusion attend
+   son résultat. Ne pas la relancer ici à chaque publication. Après un changement de mise en page, regarder
+   les captures de `tests/captures/` (portrait **et** paysage).
+4. Regrouper les demandes du propriétaire dans une même publication quand c'est possible.
 
 ## Publier (le propriétaire veut toujours que ce soit publié)
 

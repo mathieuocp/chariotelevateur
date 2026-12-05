@@ -13,7 +13,7 @@ import { Router } from './route.js';
 // Une seule géométrie, réutilisée à chaque image (pas d'allocation dans la boucle).
 
 const N = 56;                 // points de la bande
-const WIDTH = 0.34;           // largeur de la bande (discrète : un ruban, pas une allée)
+const WIDTH = 0.4;            // largeur de la bande (un ruban translucide, pas une allée)
 const ALIGN_D = 2.5;          // ligne d'alignement : distance devant la face de la palette (m)
 const COL = { route: 0x00b8d4, ok: 0x2ecc71, near: 0xf5c400, bad: 0xff7a1a };
 const deg = Math.PI / 180;
@@ -24,7 +24,7 @@ function chevronTexture() {
   c.width = 64; c.height = 128;
   const g = c.getContext('2d');
   // bande blanche translucide, bords plus marqués, chevron plein qui pointe vers le haut (sens de la marche)
-  g.fillStyle = 'rgba(255,255,255,0.28)'; g.fillRect(0, 0, 64, 128);
+  g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(0, 0, 64, 128);
   g.fillStyle = 'rgba(255,255,255,0.9)'; g.fillRect(0, 0, 5, 128); g.fillRect(59, 0, 5, 128);
   g.beginPath(); g.moveTo(32, 18); g.lineTo(58, 56); g.lineTo(44, 56); g.lineTo(32, 38); g.lineTo(20, 56); g.lineTo(6, 56); g.closePath();
   g.fill();
@@ -95,10 +95,8 @@ export class FloorGuide {
   update(dt, fl, dest, world) {
     if (!fl || !dest || fl.tipping) { this.hide(); return; }
     const T = this.target(dest, world, fl);
-    // Loin de la cible, le plan guide le conducteur ; la bande au sol n'apparaît qu'à environ 8 m
-    // (9 m pour la garder affichée : pas de clignotement à la limite)
-    const far = Math.hypot(T.x - fl.x, T.z - fl.z);
-    if (far > (this.group.visible ? 9 : 8)) { this.hide(); return; }
+    // La bande au sol est affichée à toute distance : en cherchant la ligne dans le décor, le conducteur
+    // sait par où passer (itinéraire par les allées, calculé plus bas)
     const fx = Math.sin(fl.h), fz = Math.cos(fl.h);
     const tipZ = SPEC.forkHeelZ + SPEC.forkLen;
     const tip = localToWorld(fl.x, fl.z, fl.h, 0, tipZ);
@@ -248,7 +246,7 @@ export class FloorGuide {
     this.tex.offset.y = -this.scroll;
     const col = COL[state];
     this.mat.color.setHex(col);
-    this.mat.opacity = dest.later ? 0.25 : 0.5;
+    this.mat.opacity = dest.later ? 0.45 : 0.65;
     // barre : ligne d'alignement (en route) ou ligne d'arrêt devant la face (en approche)
     this.bar.visible = axial;
     if (axial) {

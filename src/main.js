@@ -41,7 +41,7 @@ import { HOME_VOICE, STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
 // la clé et les leviers (cliquables à la souris)
-const CAB_PITCH = -0.18;   // regard vers l'avant, légèrement vers le bas (≈ 10°), comme un cariste assis
+const CAB_PITCH = -0.22;   // regard vers l'avant, légèrement vers le bas (≈ 13°) : la route, le volant et les leviers, comme un cariste assis
 import { localToWorld, worldToLocal, angleDiffMod180, clamp, lerp } from './geom.js';
 
 const $ = (s) => document.querySelector(s);
@@ -502,6 +502,7 @@ class App {
       back = !!c.back;
     }
     fl.driver.visible = mode !== 'cab';
+    this.cabPanels(mode === 'cab' && this.mode === 'play');
     if (this.mode === 'play') this.freeArea(dt);   // zone libre de l'écran, amortie (vues extérieures)
     if (mode === 'cab') {
       this.setCeiling(true);
@@ -513,8 +514,10 @@ class App {
       const yaw = fl.h + this.curYaw;
       const pitch = back ? -0.15 : clamp(this.camPitch + g.pitch, -1.1, 0.8);
       cam.position.copy(p);
-      // penché vers la fourche (regard entre le mât et le montant du protège-conducteur)
-      if (g.lean) { const s = localToWorld(0, 0, fl.h, g.lean, 0); cam.position.x += s.x; cam.position.z += s.z; }
+      // penché vers la fourche (regard entre le mât et le montant du protège-conducteur) ; la tête suit aussi
+      // le regard : en regardant à gauche ou à droite, elle se déplace un peu de ce côté (voir autour du mât)
+      const lean = g.lean + (back ? 0 : 0.12 * Math.sin(clamp(this.curYaw, -1.6, 1.6)));
+      if (lean) { const s = localToWorld(0, 0, fl.h, lean, 0); cam.position.x += s.x; cam.position.z += s.z; }
       // choc : courte secousse de la cabine, qui s'amortit en ≈ 0,4 s
       if (fl.impact > 0.01) {
         const k = fl.impact * 0.045;
@@ -524,7 +527,7 @@ class App {
       const d = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
       if (fl.tipping) cam.position.y = Math.max(0.6, p.y);
       cam.lookAt(p.clone().add(d));
-      cam.fov = 70;
+      cam.fov = 65;   // proche du champ de l'oeil : plus large, tout paraît loin et le cariste se sent « au fond »
     } else if (mode === 'chase') {
       // Vue Accompagnée : voir src/camera.js
       this.director.chase(dt, back);
@@ -1240,7 +1243,7 @@ class App {
     li.dataset.text = text;
     li.innerHTML = (level === 'done' ? icon('check') + ' ' : '') + esc(text);
     ol.prepend(li);
-    while (ol.children.length > 8) ol.lastChild.remove();
+    while (ol.children.length > 3) ol.lastChild.remove();   // les 3 derniers seulement : bloc moins chargé
   }
 
   // Texte d'une consigne pour le périphérique actif (touche, bouton de la manette, sans touche au tactile)
@@ -1589,6 +1592,23 @@ class App {
       panel.classList.toggle('collapsed', !!saved[id]);
       sync();
     }
+  }
+
+  // Vue Cabine : les panneaux de côté (État du chariot, Commandes) se replient pour dégager la vue ;
+  // ils reprennent leur état en quittant la cabine. Le titre de chaque panneau permet de le rouvrir.
+  cabPanels(on) {
+    if (on === !!this.cabPanelsOn) return;
+    this.cabPanelsOn = on;
+    this.cabSaved = this.cabSaved || {};
+    for (const id of ['hud-bl', 'ctrl-card']) {
+      const p = $('#' + id);
+      if (!p) continue;
+      if (on) { this.cabSaved[id] = p.classList.contains('collapsed'); p.classList.add('collapsed'); }
+      else if (id in this.cabSaved) p.classList.toggle('collapsed', this.cabSaved[id]);
+      const b = p.querySelector('.drawer-btn');
+      if (b) b.setAttribute('aria-expanded', String(!p.classList.contains('collapsed')));
+    }
+    requestAnimationFrame(() => { this.fitControls(); this.placeToasts(); });
   }
 
   // Messages et avertissement de danger : dans le bloc Communication (à gauche), au-dessus de l'historique
@@ -2891,12 +2911,19 @@ class App {
     const p = new THREE.Vector3();
     fl.forkCamAnchor.getWorldPosition(p);
     const T = this.aidLast;
-    // au-dessus du tablier (1,6 m au-dessus des fourches), regard plongeant vers les pointes et la palette :
-    // on voit les fourches, les ouvertures et l'axe de la palette
-    const eye = localToWorld(fl.x, fl.z, fl.h, 0, 0.8), at = localToWorld(fl.x, fl.z, fl.h, 0, 2.7);
+    // vue de côté, à la hauteur des fourches, à environ 1,8 m (6 pi) du côté gauche : on voit la hauteur des
+    // fourches par rapport aux ouvertures de la palette (ou à la lisse) et la distance qui reste jusqu'à la charge.
+    // La caméra suit les fourches quand elles montent ou descendent.
     const gy = (fl.y || 0) + fl.forkY;
-    c.position.set(eye.x, gy + 1.7, eye.z);
-    c.lookAt(at.x, T ? T.p.baseY + 0.1 : gy, at.z);
+    // cadre : la moitié avant des fourches et la face de la palette (vue du côté droit : le chariot avance vers la gauche de l'image)
+    const tipZ = SPEC.forkHeelZ + SPEC.forkLen, gap = T ? Math.max(0, Math.min(3, T.gap)) : 1;
+    const z0 = tipZ - 0.7, z1 = tipZ + gap + 0.45, zc = (z0 + z1) / 2;
+    c.aspect = b.width / b.height;
+    const half = Math.atan(Math.tan(29 * Math.PI / 180) * c.aspect);
+    const side = Math.max(1.8, (z1 - z0) * 1.1 / 2 / Math.tan(half));
+    const eye = localToWorld(fl.x, fl.z, fl.h, side, zc), at = localToWorld(fl.x, fl.z, fl.h, 0, zc);
+    c.position.set(eye.x, gy + 0.22, eye.z);
+    c.lookAt(at.x, gy + 0.12, at.z);
     c.aspect = b.width / b.height; c.updateProjectionMatrix();
     const r = this.renderer, H = innerHeight;
     const x = Math.round(b.left), y = Math.round(H - b.bottom), w = Math.round(b.width), h = Math.round(b.height);
@@ -2914,13 +2941,9 @@ class App {
     // repères : axe des fourches (pointillé blanc) et axe de la palette (vert si aligné, sinon orange)
     const proj = (wx, wy, wz) => { const q = new THREE.Vector3(wx, wy, wz).project(c); return [(q.x + 1) / 2 * cw, (1 - q.y) / 2 * ch, q.z < 1]; };
     const line = (A, B, col, dash, wd) => { if (!A[2] || !B[2]) return; g.save(); g.strokeStyle = col; g.lineWidth = wd * pr; g.setLineDash(dash.map((d) => d * pr)); g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke(); g.restore(); };
-    const f0 = localToWorld(fl.x, fl.z, fl.h, 0, SPEC.forkHeelZ), f1 = localToWorld(fl.x, fl.z, fl.h, 0, 6);
-    line(proj(f0.x, gy, f0.z), proj(f1.x, gy, f1.z), 'rgba(255,255,255,.85)', [7, 6], 2);
-    if (T) {
-      const P = T.p, ux = Math.sin(P.h), uz = Math.cos(P.h), yb = P.baseY + 0.02;
-      const ok = Math.abs(T.l.x) <= 0.04 && Math.abs(T.da) <= 0.07;
-      line(proj(P.x - ux * 2.5, yb, P.z - uz * 2.5), proj(P.x + ux * 0.6, yb, P.z + uz * 0.6), ok ? '#2ecc71' : '#ff8a1a', [], 3);
-    }
+    // repère : prolongement du dessus des fourches (pointillé blanc), pour juger de la hauteur d'entrée
+    const f0 = localToWorld(fl.x, fl.z, fl.h, 0, SPEC.forkHeelZ + SPEC.forkLen), f1 = localToWorld(fl.x, fl.z, fl.h, 0, SPEC.forkHeelZ + SPEC.forkLen + 1.6);
+    line(proj(f0.x, gy + SPEC.forkThick, f0.z), proj(f1.x, gy + SPEC.forkThick, f1.z), 'rgba(255,255,255,.85)', [7, 6], 2);
   }
 
   nextDest() {

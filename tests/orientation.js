@@ -107,11 +107,11 @@ const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail
     inp.keys.add('KeyA'); out.keyA = inp.get().steer; inp.keys.delete('KeyA');
     inp.keys.add('ArrowLeft'); out.arrowL = inp.get().steer; inp.keys.delete('ArrowLeft');
     inp.keys.add('KeyD'); out.keyD = inp.get().steer; inp.keys.delete('KeyD');
-    // manette : manche gauche à gauche, pavé directionnel ← (bouton 14)
+    // manette : manche gauche = volant, manche droit = fourches ; pavé directionnel ← (bouton 14)
     const pad = (axes, pressed) => ({ id: 'Xbox test (STANDARD GAMEPAD)', mapping: 'standard', connected: true, axes, buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: pressed.includes(i), value: pressed.includes(i) ? 1 : 0 })) });
-    window.__pad = pad([0, 0, -1, 0], []); out.padL = (inp.pollPad() || {}).steer;
-    window.__pad = pad([1, 0, 0, 0], []); out.padTiltR = (inp.pollPad() || {}).tilt;
-    window.__pad = pad([0, 1, 0, 0], []); out.padLiftUp = (inp.pollPad() || {}).lift;
+    window.__pad = pad([-1, 0, 0, 0], []); out.padL = (inp.pollPad() || {}).steer;
+    window.__pad = pad([0, 0, 1, 0], []); out.padTiltR = (inp.pollPad() || {}).tilt;
+    window.__pad = pad([0, 0, 0, 1], []); out.padLiftUp = (inp.pollPad() || {}).lift;
     window.__pad = pad([0, 0, 0, 0], [14]); out.padDL = (inp.pollPad() || {}).spread;
     window.__pad = null;
     // casque de RV : manche gauche à gauche ; manche droit à droite ; B + manche droit à gauche
@@ -144,9 +144,9 @@ const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail
     return out;
   }, { X0, Z0, H0 });
   check('Clavier : A et ← = braquer à gauche (+), D = à droite (−)', steer.keyA > 0 && steer.arrowL > 0 && steer.keyD < 0);
-  check('Manette : manche droit à gauche = braquer à gauche', steer.padL > 0, String(steer.padL));
-  check('Manette : manche gauche à droite = incliner vers l\'arrière (+)', steer.padTiltR > 0, String(steer.padTiltR));
-  check('Manette : manche gauche tiré vers soi = lever (+)', steer.padLiftUp > 0, String(steer.padLiftUp));
+  check('Manette : manche gauche à gauche = braquer à gauche', steer.padL > 0, String(steer.padL));
+  check('Manette : manche droit à droite = incliner vers l\'arrière (+)', steer.padTiltR > 0, String(steer.padTiltR));
+  check('Manette : manche droit tiré vers soi = lever (+)', steer.padLiftUp > 0, String(steer.padLiftUp));
   check('Manette : pavé directionnel ← = écarter les fourches (+)', steer.padDL > 0, String(steer.padDL));
   if (steer.vrL !== undefined) {
     check('RV : manche gauche à gauche = braquer à gauche', steer.vrL > 0, String(steer.vrL));

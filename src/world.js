@@ -1240,10 +1240,13 @@ export class World {
     }
     while (this.arrows.length < list.length) {
       const g = new THREE.Group();
-      const fill = new THREE.Mesh(this.arrowGeo, new THREE.MeshBasicMaterial({ color: 0xf5b800, transparent: true, opacity: 0.95 }));
-      // contour sombre (lisible sur fond clair) : même flèche agrandie, derrière
-      const edge = new THREE.Mesh(this.arrowOutGeo, new THREE.MeshBasicMaterial({ color: 0x1e516d }));
-      edge.scale.set(1.25, 1.12, 1); edge.position.y = -0.06;
+      const fill = new THREE.Mesh(this.arrowGeo, new THREE.MeshBasicMaterial({ color: 0xf5b800, transparent: true, opacity: 0.95, depthWrite: false }));
+      // contour sombre (lisible sur fond clair) : même flèche agrandie, dessinée en faces arrière seulement
+      // (coque inversée) et avant la flèche : le contour reste autour de la flèche, sans jamais la cacher
+      // quand elle tourne
+      const edge = new THREE.Mesh(this.arrowOutGeo, new THREE.MeshBasicMaterial({ color: 0x1e516d, side: THREE.BackSide }));
+      edge.scale.set(1.22, 1.1, 2.2); edge.position.y = -0.05;
+      edge.renderOrder = 2; fill.renderOrder = 3;
       g.add(edge, fill);
       g.renderOrder = 3;
       this.scene.add(g);

@@ -1028,7 +1028,7 @@ export class Forklift {
 
     // Points d'ancrage des caméras
     this.cabAnchor = new THREE.Object3D();
-    this.cabAnchor.position.set(0, 2.02, -0.8);
+    this.cabAnchor.position.set(0, 2.07, -0.8);    // yeux du cariste assis (dessus de la tête : 2,20 m)
     body.add(this.cabAnchor);
     this.forkCamAnchor = new THREE.Object3D();
     this.forkCamAnchor.position.set(0, 0.25, 0.05);

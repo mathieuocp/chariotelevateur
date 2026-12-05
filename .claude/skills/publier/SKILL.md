@@ -10,16 +10,30 @@ Arguments possibles : `minor`, `major` ou une version `x.y.z` (par défaut : `pa
 
 Faire **toutes** les étapes, dans l'ordre, sans s'arrêter après le push : le site n'est à jour qu'après la fusion.
 
-## 1. Version et tests
+## 1. Version et vérification ciblée
 
 ```bash
 git fetch -q origin main && git merge -q --no-edit origin/main
 npm run version:bump            # ou : npm run version:bump -- minor
-npm test                        # build + chevauchements + audit mobile
+npm run build
 ```
 
-Si un test échoue : corriger, relancer `npm test`. Ne pas publier avec un test rouge.
-Regarder les captures `tests/captures/*.png` des pages modifiées.
+**Ne pas relancer toute la batterie ici** : la 3D sans carte graphique est lente, et GitHub refait tous les
+tests sur la pull request (action « Tests »), avant la fusion. Ici, seulement :
+- une vérification à l'écran (Playwright) de ce qui a changé, déjà faite pendant le travail ;
+- le ou les tests liés aux pages touchées, en parallèle : `node tools/tests-paralleles.mjs <noms>`
+
+| Partie modifiée | Tests à lancer |
+| --- | --- |
+| Panneaux de conduite, HUD, menus, mise en page de bureau / iPad / téléviseur | `interface` |
+| Mise en page sur téléphone, tactile | `mobile` |
+| Textes longs, cartes, modales (inspection, quiz, fiches) | `debordements` |
+| Caméras, gauche / droite du modèle 3D | `orientation` |
+| Narration, menu de gauche | `narration` |
+| Vue 3D des pièces, `src/cadrage.js`, `src/explore.js` | `cadrage` |
+
+Changement de JavaScript seulement dans la logique (physique, manette, textes courts) : aucun test local.
+La batterie complète en parallèle (`npm test`, environ 3 min) reste utile après un gros changement de mise en page.
 
 ## 2. Commit et push
 
@@ -43,8 +57,19 @@ gh api -X PUT repos/$R/pulls/$n/merge -f merge_method=merge --jq .sha
 Le corps de la PR (dans un fichier) résume les changements et se termine par les lignes d'attribution
 demandées par l'environnement. Si une PR est déjà ouverte pour la branche, la réutiliser
 (`gh api "repos/$R/pulls?head=mathieuocp:$B&state=open" --jq '.[0].number'`).
-Si la fusion est refusée parce que les tests de la PR ne sont pas encore terminés, attendre la fin de
-l'action « Tests » puis réessayer.
+**Avant la fusion, attendre le résultat de l'action « Tests »** sur le dernier commit de la branche (5 à
+10 min ; continuer un autre travail pendant ce temps, ne pas attendre à vide) :
+
+```bash
+S=$(git rev-parse HEAD)
+gh api "repos/$R/actions/runs?head_sha=$S&per_page=5" --jq '.workflow_runs[] | select(.name=="Tests") | "\(.status)|\(.conclusion)|\(.id)"'
+```
+
+- `completed|success` : fusionner.
+- `completed|failure` : lire l'étape en échec
+  (`gh api repos/$R/actions/runs/<id>/jobs --jq '.jobs[].steps[] | select(.conclusion=="failure") | .name'`),
+  reproduire ce test ici (`node tools/tests-paralleles.mjs <nom>`), corriger, pousser, attendre de nouveau.
+  Ne jamais fusionner avec un test rouge.
 
 ## 4. Vérifier le déploiement
 
