@@ -87,9 +87,9 @@ export class VR {
   // Manettes Meta Quest (profil « xr-standard ») :
   //  gauche : manche = avancer / reculer et diriger, gâchette = freiner, poignée = frein de stationnement,
   //           X = ceinture, Y = moteur, clic du manche = retenue de remorque
-  //  droite : manche haut / bas = lever / descendre (vers soi = lever), gauche / droite = incliner,
+  //  droite : manche haut / bas = lever / descendre (vers soi = lever), droite / gauche = incliner vers l'arrière / l'avant,
   //           gâchette ou A = klaxon, poignée = mode précis, clic du manche = niveleur de quai,
-  //           B maintenu + manche à gauche / à droite = rapprocher / écarter les fourches
+  //           B maintenu + manche à gauche / à droite = écarter / rapprocher les fourches
   readPad() {
     const s = this.session;
     if (!s) return null;
@@ -112,9 +112,10 @@ export class VR {
       throttle: -dz(ax(L, 3)),
       brake: val(L, 0),
       lift: dz(ax(R, 3)),
-      // bouton B maintenu : le manche droit à gauche / à droite commande le positionneur de fourches
-      tilt: btn(R, 5) ? 0 : -dz(ax(R, 2)),
-      spread: btn(R, 5) ? dz(ax(R, 2)) : 0,
+      // comme la manette : manche à droite = incliner vers l'arrière, à gauche = vers l'avant ;
+      // bouton B maintenu : manche à gauche = écarter les fourches, à droite = rapprocher (pavé ← / →)
+      tilt: btn(R, 5) ? 0 : dz(ax(R, 2)),
+      spread: btn(R, 5) ? -dz(ax(R, 2)) : 0,
       horn: btn(R, 0) || btn(R, 4),
       fine: btn(R, 1),
       lookBack: false,     // en RV, on tourne simplement la tête

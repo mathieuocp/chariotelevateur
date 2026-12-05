@@ -52,6 +52,10 @@ jobs:
       - name: Chevauchement des panneaux
         run: npm run test:interface
 
+      - name: Orientation (gauche / droite, avant / arrière)
+        if: success() || failure()
+        run: npm run test:orientation
+
       - name: Audit mobile
         if: success() || failure()
         run: npm run test:mobile -- "$RUNNER_TEMP/captures"

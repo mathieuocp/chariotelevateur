@@ -150,11 +150,12 @@ Dans le navigateur du casque (Meta Quest Browser), ouvrez l'adresse du simulateu
 | Manette gauche | | Manette droite | |
 |---|---|---|---|
 | Manche | avancer / reculer, diriger | Manche vers vous / vers l'avant | lever / descendre les fourches |
-| Gâchette | freiner | Manche à gauche / à droite | incliner le mât vers l'arrière / l'avant |
+| Gâchette | freiner | Manche à droite / à gauche | incliner le mât vers l'arrière / l'avant |
 | Poignée | frein de stationnement | Gâchette ou A | klaxon |
 | X | ceinture | Poignée | mode précis |
 | Y | moteur | Clic du manche | niveleur de quai |
 | Clic du manche | retenue de remorque | | |
+| | | B maintenu + manche à gauche / à droite | écarter / rapprocher les fourches |
 
 Un panneau au-dessus du tableau de bord affiche la vitesse, le sens de marche, les fourches, la consigne, le score et les alertes. En fin de parcours, on sort de la réalité virtuelle pour voir le bilan. Conseil : commencez par de courtes séances, à basse vitesse (risque de mal des transports).
 
@@ -253,6 +254,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.85.1** : vérification de l'orientation (gauche / droite, avant / arrière). Terrain d'essai : les lignes peintes au sol (couloir et ligne de freinage, huit jaune, boîtes des ateliers) étaient tournées vers le bas, donc invisibles ; elles sont maintenant visibles. Catalogue des pièces : le bouton « Côté » devient « Côté gauche » (la vue montre le côté du marchepied). Manette : l'aide-mémoire et la fiche du levier du positionneur indiquent maintenant le bon sens (pavé directionnel ← = écarter, → = rapprocher). Tableau de bord : la flèche des roues arrière montre le sens où les roues pointent, comme le dessin (virage à gauche → roues vers la droite). Réalité virtuelle : manche droit à droite = incliner vers l'arrière et B + manche à gauche = écarter, comme la manette. Nouveau test automatique `npm run test:orientation` (caméras, commandes, aide à l'approche, consignes du volant, plan, triangle d'équilibre, textes au sol).
 - **1.85.0** : accueil : le chariot seul en 3D, sans décor, la caméra en fait le tour comme un drone ; de temps en temps, un mouvement léger (fourches, mât, roues arrière, gyrophare). Catalogue des pièces : chaque vue centre le chariot (ou la pièce) au milieu de la partie visible du cadre, d'après sa silhouette à l'écran. Vérification avant utilisation : on peut continuer sans cocher chaque point (présentation en classe).
 - **1.84.1** : thème allégé, plus proche du camion-grue et du chargeur sur roues : fond papier clair et neutre, menu des sections sur fond clair (section active en blanc avec un filet bleu à gauche, filet bleu clair à droite du menu), boutons principaux blancs à contour bleu, filets bleus SAE pour les titres, les cartes et les encadrés au lieu des grands aplats marine ; figures sur papier chaud ; bouton des sections du téléphone en blanc. Le poste de conduite ne change pas.
 - **1.84.0** : nouveau défi « Terrain d'essai » (Débutant) : terrain extérieur sans palettier ni piéton, aucun point retiré ; ateliers ligne, slalom, demi-tour, freinage et charge ; quadrillage au sol, balises et afficheur de vitesse pour sentir la vitesse ; distance d'arrêt projetée au sol et mesurée à la ligne de freinage.

@@ -43,7 +43,8 @@ function ribbon(pts, width, material, y = Y) {
     const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
     const nx = -dz * width / 2, nz = dx * width / 2;
     pos.push(pts[i][0] + nx, y, pts[i][1] + nz, pts[i][0] - nx, y, pts[i][1] - nz);
-    if (i > 0) { const k = (i - 1) * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+    // triangles dans le sens antihoraire vus du dessus : la face visible regarde vers le haut
+    if (i > 0) { const k = (i - 1) * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -51,6 +52,7 @@ function ribbon(pts, width, material, y = Y) {
   g.computeVertexNormals();
   const m = new THREE.Mesh(g, material);
   m.receiveShadow = true;
+  m.userData.ribbon = true;   // vérifié par tests/orientation.js (face vers le haut)
   return m;
 }
 
@@ -70,6 +72,7 @@ function groundText(text, x, z, h, w, opts = {}) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
   m.rotation.set(-Math.PI / 2, 0, h + Math.PI);
   m.position.set(x, Y + 0.002, z);
+  m.userData.groundText = { text, h };   // vérifié par tests/orientation.js
   return m;
 }
 
@@ -131,6 +134,7 @@ function radarSign(x, z, ry) {
   tex.colorSpace = THREE.SRGBColorSpace;
   const face = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.975), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
   face.position.set(0, 2.45, 0.08);
+  face.name = 'radar-face';
   const box = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.07, 0.14), new THREE.MeshStandardMaterial({ color: 0x1b1f24, roughness: 0.6 }));
   box.position.set(0, 2.45, 0);
   box.castShadow = true;
