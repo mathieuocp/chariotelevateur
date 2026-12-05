@@ -989,12 +989,9 @@ class App {
     if (I.page > 0) {
       const cat = I.cats[I.page - 1];
       const missing = CHECKLIST.filter((c) => c.cat === cat && !I.answers[c.id]);
-      if (missing.length) {
-        const r = $('#insp-result');
-        r.classList.remove('hidden');
-        r.innerHTML = `<b class="bad">Vérification incomplète :</b> ${missing.length} point(s) à vérifier sur cette page.`;
-        return;
-      }
+      // présentation en classe : on continue même si des points ne sont pas vérifiés (pas d'obligation) ;
+      // le résultat indique les points « non vérifiés »
+      if (missing.length) I.skipped = (I.skipped || 0) + missing.length;
     }
     I.page++;
     if (I.page === last) this.gradeInspection();
@@ -1014,7 +1011,7 @@ class App {
     I.penalties = [];
     for (const c of CHECKLIST) {
       const isBad = c.id === I.defect, said = I.answers[c.id];
-      if (isBad && said === 'ok') I.penalties.push({ code: 'inspection_missed', detail: c.label });
+      if (isBad && said !== 'bad') I.penalties.push({ code: 'inspection_missed', detail: c.label });
       else if (!isBad && said === 'bad') I.penalties.push({ code: 'inspection_false', detail: c.label });
     }
   }
@@ -1039,7 +1036,7 @@ class App {
       for (const c of CHECKLIST.filter((x) => x.cat === cat)) {
         const isBad = c.id === I.defect, said = I.answers[c.id];
         const right = (isBad && said === 'bad') || (!isBad && said === 'ok');
-        recap += `<li class="${right ? 'ok' : 'ko'}"><span>${right ? '✔' : '✖'}</span>${esc(c.label)}<em>${said === 'bad' ? 'non conforme' : 'conforme'}${isBad ? ' · défectuosité' : ''}</em></li>`;
+        recap += `<li class="${right ? 'ok' : 'ko'}"><span>${right ? '✔' : '✖'}</span>${esc(c.label)}<em>${said === 'bad' ? 'non conforme' : said === 'ok' ? 'conforme' : 'non vérifié'}${isBad ? ' · défectuosité' : ''}</em></li>`;
       }
       recap += '</ul>';
     }
