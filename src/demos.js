@@ -103,6 +103,7 @@ export const DEMOS = [
           base(ctx, { x: -24, z: -12, h: Math.PI / 2 }, { belt: false });
           const p = ctx.world.addPallet({ id: 'D1', x: 0, z: 0, mass: 800 });
           ctx.fl.attach(p, 2.0);
+          ctx.state.p = p;   // charge tombée : gardée dans le cadre du film
         },
         cam: { mode: 'follow', offset: [-4.5, 4, -6] },
         replayCam: { mode: 'fixed', pos: [-12.5, 3.2, -5.5], look: [-17.5, 1.0, -12.5] },
@@ -171,7 +172,7 @@ export const DEMOS = [
           p.scripted = true;
           ctx.state.ped = p;
         },
-        cam: { mode: 'fixed', pos: [-15, 8, -3.5], look: [-5, 0, 4.5] },
+        cam: { mode: 'fixed', pos: [-15, 10, -6], look: [-5, 0, 4.5] },   // plus haut : la poutre du palettier ne cache pas le piéton
         replayCam: { mode: 'fixed', pos: [-15.5, 3.5, 9.5], look: [-8, 0.8, 4] },
         segments: [
           { d: 4.5, intro: true, in: {}, cap: 'Le chariot va sortir de l\'allée. Un piéton en orange arrive de côté.' },
@@ -207,7 +208,7 @@ export const DEMOS = [
           p.scripted = true;
           ctx.state.ped = p;
         },
-        cam: { mode: 'fixed', pos: [-15, 8, -3.5], look: [-5, 0, 4.5] },
+        cam: { mode: 'fixed', pos: [-15, 10, -6], look: [-5, 0, 4.5] },   // plus haut : la poutre du palettier ne cache pas le piéton
         segments: [
           { d: 3, intro: true, in: {}, cap: 'Même situation : le chariot va sortir de l\'allée, et un piéton arrive derrière le palettier.' },
           { d: 5.5, in: { speed: 1.8 }, cap: 'Le cariste approche de l\'intersection à vitesse modérée.', cam: { mode: 'follow', offset: [1.5, 3.5, -7] } },
@@ -329,7 +330,7 @@ export const DEMOS = [
         segments: [
           { d: 3, intro: true, in: {}, cap: 'Même tâche, avec une charge dans la capacité du chariot.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
           { d: 2.0, in: {}, cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] }, cap: 'Le cariste compare la masse de la charge à la plaque de capacité : 900 kg, pour une capacité de 2 000 kg.' },
-          { d: 3.5, in: { lift: 0.6 }, cap: 'Le chariot est immobile. Il lève progressivement. Le chariot reste stable.' },
+          { d: 3.5, in: { lift: 0.6 }, cap: 'Le cariste lève la charge progressivement, sans rouler. Le chariot reste stable.' },
         ],
       },
     ],
@@ -454,7 +455,9 @@ export const DEMOS = [
               const { fl, world, state } = ctx;
               if (fl.z < -19.0 && !state.pulled) { state.pulled = true; world.dock.pull = 1.4; }
             } },
-          { d: 4, in: { speed: 0.5 }, cam: { mode: 'fixed', pos: [27, 1.4, -24.5], look: [21.5, -0.2, -19.8] }, cap: 'Le camion démarre. Le chariot tombe.' },
+          { d: 4, in: { speed: 0.5 }, cam: { mode: 'fixed', pos: [27, 1.4, -24.5], look: [21.5, -0.2, -19.8] }, cap: 'Le camion démarre. Le chariot tombe.',
+            // reprise : du quai, la paroi de la remorque ne cache pas le chariot ni l'espace qui s'ouvre
+            replayCam: { mode: 'fixed', pos: [25.5, 3.0, -14.5], look: [21.5, 0, -20.5] } },
         ],
       },
       {

@@ -548,4 +548,59 @@ export class CamDirector {
     if (on && wide) place(this.tagMe, fl.x, 3.0 + fl.forkY * 0.3, fl.z, false);
     else this.tagMe.hidden = true;
   }
+
+  // ------------------------------------------------------------- Démonstrations : cadrage du film
+  // La caméra prévue par la démonstration donne la position (et le mouvement) ; ici on choisit la direction
+  // du regard et le champ (zoom) pour que le sujet (points pts : le chariot entier, l'élément visé par
+  // l'arrêt sur image, le piéton, la charge tombée) soit au centre de la zone libre du film (Z : entre le
+  // tableau Équilibre, la barre du bas et les bords, en pixels du film) et en occupe une bonne part (fill).
+  // Sujet trop grand pour le champ le plus large : la caméra recule (sans sortir du bâtiment).
+  // Mouvements amortis ; snap : mise en place immédiate (changement de plan).
+  frameDemo(cam, pts, Z, dt, snap, fill = 0.8) {
+    const s = this.df || (this.df = { d: new THREE.Vector3(0, 0, -1), t: 0.5, s: 1 });
+    const W = Z.W, H = Z.H, aspect = W / H;
+    const zw = Math.max(0.2, (Z.r - Z.l) / W), zh = Math.max(0.2, (Z.b - Z.t) / H);
+    const TMIN = Math.tan(9 * Math.PI / 180), TMAX = Math.tan(36 * Math.PI / 180);
+    const C = new THREE.Vector3();
+    for (const p of pts) C.add(p);
+    C.multiplyScalar(1 / pts.length);
+    const Y = new THREE.Vector3(0, 1, 0), r = new THREE.Vector3(), u = new THREE.Vector3(), rel = new THREE.Vector3();
+    // direction qui centre le sujet, et tangente du demi-champ vertical nécessaire, vus de P
+    const solve = (P) => {
+      const f = C.clone().sub(P).normalize();
+      let ex = 0, ey = 0;
+      for (let it = 0; it < 5; it++) {
+        r.crossVectors(f, Y).normalize(); u.crossVectors(r, f);
+        let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+        for (const p of pts) {
+          rel.subVectors(p, P);
+          const z = Math.max(0.3, rel.dot(f));
+          const x = rel.dot(r) / z, y = rel.dot(u) / z;
+          x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+        }
+        ex = (x1 - x0) / 2; ey = (y1 - y0) / 2;
+        f.addScaledVector(r, (x0 + x1) / 2).addScaledVector(u, (y0 + y1) / 2).normalize();
+      }
+      return { f, t: Math.max(ey / (zh * fill), ex / (aspect * zw * fill)) };
+    };
+    const P0 = cam.position.clone();
+    const inside = Math.abs(P0.x) <= 29.05 && P0.z >= -19.35 && P0.z <= 13.35;
+    const k = snap ? 1 : Math.min(1, dt * 3);
+    // trop près : reculer dans l'axe caméra → sujet
+    const need = Math.max(1, solve(P0).t / TMAX);
+    s.s += (need - s.s) * k;
+    const P = C.clone().add(P0.clone().sub(C).multiplyScalar(s.s));
+    if (inside) { P.x = clamp(P.x, -29, 29); P.z = clamp(P.z, -19.3, 13.3); }
+    P.y = clamp(P.y, 0.6, CEIL + 1.5);
+    const { f, t } = solve(P);
+    if (snap) s.d.copy(f); else s.d.lerp(f, k).normalize();
+    s.t += (clamp(t, TMIN, TMAX) - s.t) * k;
+    if (snap) s.t = clamp(t, TMIN, TMAX);
+    cam.position.copy(P);
+    cam.lookAt(P.clone().add(s.d));
+    cam.fov = 2 * Math.atan(s.t) * 180 / Math.PI;
+    // centre optique au centre de la zone libre
+    cam.setViewOffset(W, H, W / 2 - (Z.l + Z.r) / 2, H / 2 - (Z.t + Z.b) / 2, W, H);
+    cam.updateProjectionMatrix();
+  }
 }

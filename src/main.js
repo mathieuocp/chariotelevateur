@@ -66,6 +66,26 @@ const CAMS = [
   { id: 'chase', label: 'Accompagnée' },
 ];
 const OBSERVER = new Set(['over', 'left', 'right', 'fork']);
+// 8 coins d'une boîte (Box3)
+// Boîte des seules pièces visibles d'un objet (sans les aides invisibles), dans le repère de l'objet
+// lui-même : 8 coins en coordonnées du monde (boîte serrée même si l'objet est tourné ou couché)
+const visPts = (o) => {
+  const b = new THREE.Box3(), g = new THREE.Box3(), inv = new THREE.Matrix4(), m = new THREE.Matrix4();
+  o.updateMatrixWorld(true);
+  inv.copy(o.matrixWorld).invert();
+  const walk = (x) => {
+    if (!x.visible) return;
+    if (x.isMesh && x.geometry) {
+      if (!x.geometry.boundingBox) x.geometry.computeBoundingBox();
+      b.union(g.copy(x.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv, x.matrixWorld)));
+    }
+    for (const c of x.children) walk(c);
+  };
+  walk(o);
+  if (b.isEmpty()) return boxPts(new THREE.Box3().setFromObject(o));
+  return boxPts(b).map((v) => v.applyMatrix4(o.matrixWorld));
+};
+const boxPts = (b) => { const o = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) o.push(new THREE.Vector3(x, y, z)); return o; };
 
 // texte des diapositives : **passage important** → en gras (le reste est échappé)
 const strong = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -82,6 +102,7 @@ class App {
   constructor() {
     this.settings = Object.assign({ inspection: true, autoLook: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, floorGuide: true, approach: true, arrows: true }, store.get('settings', {}));
     this.settings.narrSlides = false;   // narration des pages coupée à l'ouverture : l'enseignant l'active au besoin
+    this.settings.narration = this.settings.narrSlides;   // un seul réglage de narration (menu et démonstrations)
     this.mode = 'menu';
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = CAB_PITCH;
@@ -434,7 +455,9 @@ class App {
     }
     if (this.mode === 'demo' && this.demoCam) {
       const c = this.demoCam;
-      const k = this.camSnap ? 1 : Math.min(1, dt * 3);
+      const k = this.camSnap ? 1 : Math.min(1, dt * 3), snap = this.camSnap;
+      // position prévue par la démonstration (le cadrage peut l'avoir reculée : voir demoFraming)
+      if (this.dcPos && c.mode !== 'cab') cam.position.copy(this.dcPos);
       if (c.mode === 'cab') this.camSnap = false;
       if (c.mode === 'orbit') {
         // balayage lent autour du chariot, toujours du côté intérieur du bâtiment (jamais dans un mur)
@@ -447,6 +470,7 @@ class App {
         cam.fov = 55; cam.updateProjectionMatrix();
         fl.driver.visible = true;
         this.camSnap = false;
+        this.demoFraming(dt, snap);
         return;
       }
       if (c.mode === 'fixed') {
@@ -459,6 +483,7 @@ class App {
         cam.lookAt(this.fixedLook);
         cam.fov = 55; cam.updateProjectionMatrix();
         fl.driver.visible = true;
+        this.demoFraming(dt, snap);
         return;
       }
       if (c.mode === 'follow') {
@@ -470,6 +495,7 @@ class App {
         cam.lookAt(fl.x, 1.2, fl.z);
         cam.fov = 55; cam.updateProjectionMatrix();
         fl.driver.visible = true;
+        this.demoFraming(dt, snap);
         return;
       }
       mode = 'cab';
@@ -1279,7 +1305,7 @@ class App {
     } else if (I.page < last) {
       const cat = I.cats[I.page - 1];
       html = `<p class="insp-lead">${I.page === 1 ? 'Faites le tour du chariot, moteur arrêté.' : 'Assis au poste de conduite, ceinture attachée, essayez chaque commande.'} Regardez chaque dessin. Ensuite, choisissez <b>Conforme</b> ou <b>Non conforme</b>.</p>
-        <p class="flip-hint"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Cliquez sur une carte pour la retourner.</b> Le verso donne la description du point à vérifier.</span></p><div class="ic-grid${this.inspFlipped ? '' : ' hint'}">`;
+        <p class="flip-hint"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Cliquez sur une carte pour la retourner.</b> Le verso donne la description du point à vérifier.</span></p><div class="ic-grid${this.inspFlipped ? '' : ' hint'}" style="--ic-cols:${Math.ceil(CHECKLIST.filter((c) => c.cat === cat).length / 2)}">`;
       // cartes : dessin au recto (défectuosité dessinée, non nommée), description au verso
       for (const it of CHECKLIST.filter((c) => c.cat === cat)) {
         const a = I.answers[it.id], bad = it.id === I.defect;
@@ -2077,6 +2103,56 @@ class App {
     s.setProperty('--film-l', `${l}px`); s.setProperty('--film-t', `${t}px`);
     s.setProperty('--film-w', `${w}px`); s.setProperty('--film-h', `${h}px`);
     s.setProperty('--film-z', String(clamp(Math.min(w / 1150, h / 760), 0.36, 1).toFixed(3)));
+  }
+
+  // Cadrage du film d'une démonstration (vues extérieures) : le sujet au centre de la zone libre du film.
+  // Sujet : le chariot entier (avec la charge levée), l'élément désigné par l'arrêt sur image (objet ou
+  // point 3D), le piéton et la charge tombée quand ils sont près du chariot. Voir CamDirector.frameDemo.
+  demoFraming(dt, snap) {
+    const cam = this.camera, fl = this.fl, c = this.demoCtx;
+    this.dcPos = cam.position.clone();
+    const Z = this.demoZone(dt, snap);
+    if (!Z) return;
+    const d = this.director;
+    const pts = fl.tipping || Math.abs(fl.roll || 0) > 0.2 ? visPts(fl.rollGroup) : d.flBox(fl);
+    const near = (o, r) => { const ps = visPts(o), q = ps.reduce((a, v) => a.add(v), new THREE.Vector3()).multiplyScalar(1 / 8); return Math.hypot(q.x - fl.x, q.z - fl.z) < r ? ps : null; };
+    const st = (c && c.state) || {};
+    if (st.ped && st.ped.mesh) { const b = near(st.ped.mesh, 16); if (b) pts.push(...b); }
+    if (st.p && st.p.mesh && fl.carried !== st.p) { const b = near(st.p.mesh, 7); if (b) pts.push(...b); }
+    const tg = this.demoHold && this.demoHold.started ? this.demoMark : null;
+    if (typeof tg === 'function') {
+      const o = tg(c);
+      if (o && o.isObject3D) pts.push(...visPts(o));
+      else if (o) for (const [x, y, z] of [[-0.4, 0, 0], [0.4, 0, 0], [0, -0.3, 0], [0, 0.4, 0], [0, 0, -0.4], [0, 0, 0.4]]) pts.push(new THREE.Vector3(o[0] + x, o[1] + y, o[2] + z));
+    }
+    d.frameDemo(cam, pts, Z, dt, snap);
+  }
+
+  // Zone libre du film (pixels, par rapport au film) : sous le tableau Équilibre ou à sa droite (le plus
+  // grand des deux, de forme la plus proche d'un carré), au-dessus de la barre du bas. Mesurée 4 fois par
+  // seconde, amortie (pas de saut quand un panneau change de taille).
+  demoZone(dt = 0, snap = false) {
+    const f = $('#demo-film');
+    const F = f && f.getBoundingClientRect();
+    if (!F || F.width < 20) return null;
+    this.dzT = (this.dzT || 0) - dt;
+    if (this.dzT <= 0 || !this.dzRaw || this.dzW !== F.width || this.dzH !== F.height) {
+      this.dzT = 0.25; this.dzW = F.width; this.dzH = F.height;
+      const vis = (sel) => { const e = $(sel); if (!e) return null; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || e.classList.contains('hidden')) return null; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 ? r : null; };
+      const eq = vis('#hud-bl'), dash = vis('#hud-dash'), m = 8;
+      const b = dash && dash.top < F.bottom && dash.top > F.top + F.height * 0.4 ? dash.top - F.top - m : F.height - m;
+      let z = { l: m, t: m, r: F.width - m, b };
+      if (eq && eq.right > F.left && eq.bottom > F.top) {
+        const right = { l: eq.right - F.left + m, t: m, r: F.width - m, b }, below = { l: m, t: eq.bottom - F.top + m, r: F.width - m, b };
+        const score = (q) => { const w = q.r - q.l, h = q.b - q.t; return w <= 0 || h <= 0 ? 0 : w * h * Math.sqrt(Math.min(w / h, h / w)); };
+        z = score(right) >= score(below) ? right : below;
+      }
+      this.dzRaw = z;
+    }
+    const R = this.dzRaw, S = this.dzS || (this.dzS = { ...R });
+    const k = snap ? 1 : Math.min(1, dt * 3);
+    for (const key of ['l', 'r', 't', 'b']) S[key] += (R[key] - S[key]) * k;
+    return { ...S, W: F.width, H: F.height };
   }
 
   // Rectangle du film à l'écran ; la caméra prend ses proportions
@@ -3003,12 +3079,8 @@ class App {
     const t = $('#opt-eng-vol-txt'); if (t) t.textContent = v > 0 ? `${pct} %` : 'coupé';
   }
 
-  setNarration(on) {
-    this.settings.narration = on;
-    this.saveSettings();
-    this.syncSettingsUI();
-    if (this.mode === 'demo') { if (on) this.narrator.say($('#demo-text').textContent, true); else this.narrator.stop(); }
-  }
+  // Une seule narration : le narrateur du menu (porte-voix) commande aussi les démonstrations
+  setNarration(on) { this.setNarrSlides(on); }
 
   demoSay(text, interrupt = false) {
     if (this.settings.narration) this.narrator.say(text, interrupt);
@@ -3017,10 +3089,12 @@ class App {
   // Narration des diapositives et des pages (présentation des étapes, diapositives Sécurité, pièces)
   setNarrSlides(on) {
     this.settings.narrSlides = on;
+    this.settings.narration = on;   // démonstrations : même réglage que les pages
     this.saveSettings();
     this.syncSettingsUI();
     this.syncVoiceBtn();
-    if (!on && this.mode !== 'demo') this.narrator.stop();
+    if (this.mode === 'demo') { if (on) this.narrator.say($('#demo-text').textContent, true); else this.narrator.stop(); return; }
+    if (!on) this.narrator.stop();
     if (on) this.speakCurrent();
   }
 
@@ -3537,7 +3611,7 @@ class App {
     try { seen = store.get('stepsSeen', {}) || {}; } catch (e) { seen = {}; }
     this.stepsSeen = seen;
     const ico = (id) => `<svg class="sec-ico" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
-    $('#course-path').innerHTML = STEPS.map((st) => `<li data-step="${st.tab}"${st.practice ? ' class="practice"' : ''}><button data-goto="${st.tab}">${ico(st.icon)}${st.practice ? '<span class="p-tag">Pratique</span>' : ''}<span class="p-step">${st.practice ? '' : st.n + '. '}${st.title}</span><span class="p-goal">${st.goal}</span></button></li>`).join('');
+    if ($('#course-path')) $('#course-path').innerHTML = STEPS.map((st) => `<li data-step="${st.tab}"${st.practice ? ' class="practice"' : ''}><button data-goto="${st.tab}">${ico(st.icon)}${st.practice ? '<span class="p-tag">Pratique</span>' : ''}<span class="p-step">${st.practice ? '' : st.n + '. '}${st.title}</span><span class="p-goal">${st.goal}</span></button></li>`).join('');
     $$('#course-path [data-goto]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.goto)));
     // niveaux d'expérience (accueil)
     $('#level-row').innerHTML = LEVELS.map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
@@ -4156,6 +4230,7 @@ class App {
         case 'narr-text-close': this.closeNarrSheet(); break;
         case 'reset-progress': this.resetProgress(); break;
         case 'xp-prev': this.explorer.step(-1); break;
+        case 'xp-reset': this.explorer.resetSeen(); this.flash('Pièces remises à « non vue ».'); break;
         case 'xp-next': this.explorer.step(1); break;
         case 'xp-anim': this.explorer.toggleAnim(); break;
         case 'xp-whole': this.explorer.toggleWhole(); break;

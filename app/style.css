@@ -3670,3 +3670,27 @@ body.demo #hud #hud-steps.comm { display: none !important; }
 #nav-tools .voice-btn:not(.off) { background: rgba(43, 115, 153, .14); color: var(--sae-bleu, #2B7399); }
 body.phone-ui .ab-voice.off::after, .top-tools .voice-btn.off::after { content: none; }
 body.phone-ui .ab-voice.off .talk-w1, body.phone-ui .ab-voice.off .talk-w2, #demo-cap #narr-btn.off .talk-w1, #demo-cap #narr-btn.off .talk-w2 { opacity: 0; }
+
+/* Démonstrations : le narrateur se règle avec le porte-voix du menu ; pas de bouton ✕ (le menu et Échap
+   ramènent à la liste ; le bouton reste dans la page pour la manette) */
+#demo-cap .dc-quit { display: none !important; }
+
+/* Le chariot : bouton de remise à zéro des pièces vues, en haut à droite de la colonne */
+#xp-side .xp-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#xp-side .xp-title h3 { margin-bottom: 6px; }
+#xp-side .xp-reset { flex: none; width: 30px; height: 30px; padding: 0; display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+#xp-side .xp-reset:hover { color: var(--sae-marine, #1E516D); border-color: var(--sae-marine, #1E516D); }
+#xp-side .xp-reset svg { width: 16px; height: 16px; }
+body.mobile #xp-side .xp-title h3 { display: none; }
+body.mobile #xp-side .xp-title { justify-content: flex-end; position: absolute; right: 10px; top: 6px; }
+
+/* Inspection : deux rangées de cartes au plus (9 points : 5 + 4 ; 6 points : 3 + 3). La hauteur d'une carte
+   suit le dessin du recto : la description du verso se place par-dessus (défilement si elle est longue),
+   sans laisser de grand vide blanc sous le dessin. */
+body:not(.mobile) #inspection .ic-grid { grid-template-columns: repeat(var(--ic-cols, 5), minmax(0, 1fr)); gap: 12px; }
+body:not(.mobile) #inspection .ic { grid-template-rows: 1fr auto; }
+body:not(.mobile) #inspection .ic .choice { grid-template-columns: 1fr 1fr; }
+@container (max-width: 230px) { body:not(.mobile) #inspection .ic .choice { grid-template-columns: 1fr; } }
+body:not(.mobile) #inspection .ic-front .ic-svg { max-height: clamp(110px, 21vh, 230px); object-fit: contain; }
+body:not(.mobile) #inspection .ic-back { position: absolute; inset: 0; overflow: auto; }
+@media (max-height: 860px) { body:not(.mobile) #inspection .ic-front .ic-svg { max-height: clamp(84px, 14vh, 150px); } }

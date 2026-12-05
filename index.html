@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite notés et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.94.0">
+<link rel="stylesheet" href="app/style.css?v=1.95.0">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -278,7 +278,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
   <div id="demo-cap" class="hidden">
     <div id="demo-tl" class="dtl"></div>
     <div class="demo-btns">
-      <span class="dc-audio" role="group" aria-label="Son"><button data-act="narration" id="narr-btn" class="dc-ico" title="Narration : activer ou couper la voix" aria-label="Narration"><svg class="talk-ico i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.3v3.4c0 .6.4 1 1 1h2.2l7.8 4.3V5L6.2 9.3H4c-.6 0-1 .4-1 1z"/><path d="M6.6 14.7 8 19.2h2.1l-1-4.5"/><path class="talk-w1" d="M17 9.6a3.2 3.2 0 0 1 0 4.8"/><path class="talk-w2" d="M19.6 7a6.6 6.6 0 0 1 0 10"/></svg></button><span class="dc-eng" role="group" aria-label="Son du moteur"><button data-act="engine-sound" id="eng-btn" class="dc-ico" title="Son du moteur : activer ou couper" aria-label="Son du moteur"><svg class="eng-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10h2V8h3V6h5v2h2l2 2h2v6h-2l-2 2H9l-2-2H4z"/><path d="M1 11v4M11 6V4M9 4h4"/></svg></button><input type="range" id="eng-vol" min="0" max="100" step="5" aria-label="Volume du moteur" title="Volume du moteur"></span></span>
+      <span class="dc-audio" role="group" aria-label="Son"><span class="dc-eng" role="group" aria-label="Son du moteur"><button data-act="engine-sound" id="eng-btn" class="dc-ico" title="Son du moteur : activer ou couper" aria-label="Son du moteur"><svg class="eng-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10h2V8h3V6h5v2h2l2 2h2v6h-2l-2 2H9l-2-2H4z"/><path d="M1 11v4M11 6V4M9 4h4"/></svg></button><input type="range" id="eng-vol" min="0" max="100" step="5" aria-label="Volume du moteur" title="Volume du moteur"></span></span>
       <button data-act="demo-quit" class="dc-ico dc-quit" title="Quitter la démonstration" aria-label="Quitter la démonstration">✕</button>
     </div>
   </div>
@@ -351,8 +351,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <span class="hf-wait" aria-hidden="true"></span>
         </figure>
       </div>
-      <h3 class="path-title">Votre parcours</h3>
-      <ol class="path" id="course-path"></ol>
       <p class="disclaimer">Cet outil d'apprentissage est complémentaire. Il ne remplace pas la formation théorique et la pratique supervisée exigées par l'article 256.3 du RSST. Le contenu s'inspire du RSST, de la norme CSA B335 et des publications de la CNESST. Validez ce contenu avec la politique de l'établissement. Ce document de formation est élaboré avec l'aide de l'intelligence artificielle. Code source : github.com/mathieuocp/simulateur-chariot-elevateur</p>
     </section>
     <section id="tab-theory" class="tab">
@@ -395,8 +393,8 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
             <button data-act="reset-progress">Effacer la progression</button>
           </fieldset>
         <fieldset class="mode-set"><legend>Narration</legend>
-          <label class="chk"><input type="checkbox" id="opt-narr-slides"> Activer la narration des diapositives et des pages</label>
-          <label class="chk"><input type="checkbox" id="opt-narration" checked> Activer la narration des démonstrations de situations dangereuses</label>
+          <label class="chk"><input type="checkbox" id="opt-narr-slides"> Activer la narration (pages, diapositives et démonstrations)</label>
+          <label class="chk hidden"><input type="checkbox" id="opt-narration" checked> Activer la narration des démonstrations de situations dangereuses</label>
           <label class="eng-vol-row">Vitesse de la narration <select id="opt-narr-rate"><option value="0.8">0,8× (lente)</option><option value="0.9">0,9×</option><option value="1">1× (normale)</option><option value="1.15">1,15×</option><option value="1.3">1,3×</option><option value="1.5">1,5× (rapide)</option></select></label>
           <label class="eng-vol-row">Voix du narrateur <select id="opt-voix"><option value="femme">Femme</option><option value="homme">Homme</option><option value="neutre">Neutre</option><option value="appareil">Voix de l'ordinateur</option></select> <button type="button" id="opt-voix-test">Écouter</button></label>
           <p class="note" id="voice-info"></p>
@@ -592,7 +590,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <!-- une seule colonne : la fiche de la pièce s'ouvre directement sous son nom, dans la liste -->
     <div id="xp-side" class="panel">
       <div class="xp-head">
-        <h3>Les pièces du chariot</h3>
+        <div class="xp-title"><h3>Les pièces du chariot</h3><button type="button" class="xp-reset" data-act="xp-reset" title="Pour un nouveau groupe, remettre toutes les pièces à « non vue »" aria-label="Remettre toutes les pièces à « non vue »"><svg class="i" aria-hidden="true"><use href="#i-replay"/></svg></button></div>
         <div class="xp-prog"><span id="xp-prog-txt"></span><div class="xp-bar-t"><i id="xp-bar"></i></div></div>
       </div>
       <div id="xp-list"></div>
@@ -679,6 +677,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.94.0"></script>
+<script src="app/simulateur.js?v=1.95.0"></script>
 </body>
 </html>
