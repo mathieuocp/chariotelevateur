@@ -3478,3 +3478,94 @@ body.phone-ui #nav-tools { display: none !important; }
 /* Liste des pièces : une pièce vue garde la même hauteur et la même taille de texte (coche discrète seulement) */
 .xp-item .xp-ck svg.i { width: 14px; height: 14px; vertical-align: middle; stroke-width: 2.6; }
 #xp-side .xp-item.active { font-size: 13px; } body.mobile #xp-side .xp-item.active { font-size: 15px; }
+
+/* ===================== Démonstrations (1.91) : même cadre que la vue des pièces =====================
+   Description de la situation à gauche (#demo-side), film 3D à droite (#demo-film, dessiné dans son cadre),
+   lecteur sous le film (#demo-cap). Téléphone à la verticale : film, lecteur, puis texte. Positions : layoutDemo().
+   Les panneaux du chariot (tableau Équilibre, tableau de bord) sont placés DANS le film (variables --film-*). */
+#demo-side, #demo-film, #demo-mark { position: absolute; box-sizing: border-box; }
+#demo-side.hidden, #demo-film.hidden, #demo-mark.hidden { display: none !important; }
+#demo-side { zoom: 1; display: flex; flex-direction: column; gap: calc(14px * var(--ui-scale, 1)); overflow: auto; padding: clamp(16px, 2.2vw, 44px) clamp(16px, 2vw, 40px);
+  background: #fff; color: #13303f; border-radius: 16px; box-shadow: 0 6px 20px rgba(19, 48, 63, .07); border: 1px solid rgba(30, 81, 109, .1); font-family: Barlow, system-ui, sans-serif; }
+#demo-side .ds-num { margin: 0; font-size: calc(clamp(12px, .9vw, 18px) * var(--ui-scale, 1)); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #c4313a; }
+#demo-side .ds-badge { align-self: flex-start; padding: .35em .9em; border-radius: 999px; font-size: calc(clamp(12px, .95vw, 19px) * var(--ui-scale, 1)); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+#demo-side .ds-badge.bad { background: #fbecec; color: #c4313a; }
+#demo-side .ds-badge.key { background: #e4eef4; color: #1e516d; }
+#demo-side .ds-badge.good { background: #e8f3ec; color: #2e7d4f; }
+#demo-side .ds-title { margin: 0; font-family: 'Barlow Condensed', Barlow, sans-serif; font-weight: 700; font-size: calc(clamp(22px, 2.5vw, 50px) * var(--ui-scale, 1)); line-height: 1.05; color: #13303f; text-transform: none; letter-spacing: 0; }
+#demo-side .ds-text { margin: 0; font-size: calc(clamp(15px, 1.36vw, 27px) * var(--ui-scale, 1)); line-height: 1.5; color: #13303f; }
+#demo-side .ds-stops { margin: 0; padding: 0; list-style: none; counter-reset: st; display: grid; gap: .5em; font-size: calc(clamp(14px, 1.2vw, 25px) * var(--ui-scale, 1)); line-height: 1.4; }
+#demo-side .ds-stops li { counter-increment: st; display: grid; grid-template-columns: 1.7em 1fr; gap: .5em; align-items: start; color: #4d6573; }
+#demo-side .ds-stops li::before { content: counter(st); display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; font-size: .85em; font-weight: 700; background: #e4eef4; color: #1e516d; }
+#demo-side .ds-stops li.on { color: #13303f; font-weight: 600; }
+#demo-side .ds-stops li.on::before { background: #c4313a; color: #fff; }
+#demo-side .ds-stops li.cons { color: #c4313a; }
+#demo-side [hidden] { display: none !important; }
+/* cadre du film : la scène 3D apparaît au travers */
+#demo-film { pointer-events: none; border-radius: 16px; box-shadow: 0 0 0 1px rgba(30, 81, 109, .18); }
+/* lecteur sous le film : style clair, boutons marine (identité SAE) */
+body.demo #hud #demo-cap { right: auto; bottom: auto; transform: none; max-width: none; zoom: 1; box-sizing: border-box; display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; padding: 8px 12px;
+  background: #fff; color: #13303f; border: 1px solid rgba(30, 81, 109, .12); border-radius: 14px; box-shadow: 0 6px 20px rgba(19, 48, 63, .06); backdrop-filter: none; font-size: 15px; }
+body.demo #demo-cap .dtl { flex: 1 1 auto; min-width: 0; padding: 0; margin: 0; border: 0; flex-wrap: nowrap; color: #4d6573; }
+body.demo #demo-cap .dtl-btn { background: #eef3f6; color: #1e516d; border: 0; width: 38px; height: 38px; }
+body.demo #demo-cap .dtl-play { background: #1e516d; color: #fff; width: 46px; height: 46px; }
+body.demo #demo-cap .dtl-track { flex: 1 1 auto; min-width: 120px; }
+body.demo #demo-cap .dtl-seg span { color: #4d6573; }
+body.demo #demo-cap .dtl-seg.bad i { background: #c4313a; } body.demo #demo-cap .dtl-seg.replay i { background: #1e516d; } body.demo #demo-cap .dtl-seg.good i { background: #2e7d4f; }
+body.demo #demo-cap .dtl-seg i { position: relative; }
+body.demo #demo-cap .dtl-stop { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1px #c4313a; }
+body.demo #demo-cap #dtl-range { accent-color: #1e516d; }
+body.demo #demo-cap .dtl-time, body.demo #demo-cap .dtl-dn { color: #4d6573; }
+body.demo #demo-cap .dtl.paused .dtl-time::before { color: #c4313a; }
+body.demo #demo-cap .demo-btns { flex: none; display: flex; align-items: center; gap: 6px; }
+body.demo #demo-cap .dc-ico { color: #1e516d; background: #eef3f6; border: 0; }
+body.demo #demo-cap .dc-eng { background: #eef3f6; }
+/* panneaux du chariot dans le film : tableau Équilibre en haut à gauche, tableau de bord en bas au centre */
+body.demo #hud #hud-tl, body.demo #hud #toasts, body.demo #hud #warn, body.demo #hud #approach, body.demo #hud #fork-big, body.demo #hud #ctx-acts { display: none !important; }
+body.demo #hud #hud-bl { left: calc(var(--film-l) + 10px) !important; top: calc(var(--film-t) + 10px) !important; right: auto !important; bottom: auto !important; width: 300px !important;
+  zoom: 1 !important; transform: scale(var(--film-z, 1)) !important; transform-origin: left top !important; padding: 10px 12px; display: block !important; }
+body.demo #hud #hud-bl .gauge-big, body.demo #hud #hud-bl .thr-row, body.demo #hud #hud-bl .gauges, body.demo #hud #hud-bl .stab, body.demo #hud #hud-bl .gm-legend, body.demo #hud #hud-bl #g-stop { display: none !important; }
+body.demo #hud #hud-dash { display: flex !important; left: calc(var(--film-l) + var(--film-w) / 2) !important; top: calc(var(--film-t) + var(--film-h) - 10px) !important; bottom: auto !important; right: auto !important;
+  zoom: 1 !important; transform: translate(-50%, -100%) scale(var(--film-z, 1)) !important; transform-origin: center bottom !important; }
+body.demo #hud #hud-dash .kb-only { display: none !important; }
+/* repère de l'arrêt sur image : cercle rouge SAE qui pulse */
+#demo-mark { z-index: 30; pointer-events: none; }
+#demo-mark .dm-ring { position: absolute; inset: 0; border: 4px solid #c4313a; border-radius: 18px; box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), 0 0 18px rgba(196, 49, 58, .55); animation: dm-pulse 1.1s ease-out infinite; }
+#demo-mark.world .dm-ring { border-radius: 50%; }
+#demo-mark .dm-ring2 { animation: dm-wave 1.1s ease-out infinite; box-shadow: none; border-width: 3px; }
+@keyframes dm-pulse { 0% { transform: scale(1.12); opacity: .4; } 35% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes dm-wave { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.35); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #demo-mark .dm-ring { animation: none; } #demo-mark .dm-ring2 { display: none; } }
+/* téléphone et petits écrans : texte et lecteur plus compacts */
+@media (max-width: 1000px), (max-height: 600px) {
+  body.demo #hud #demo-cap { gap: 6px; padding: 5px 8px; font-size: 13px; }
+  body.demo #demo-cap .dtl-btn { width: 32px; height: 32px; }
+  body.demo #demo-cap .dtl-play { width: 38px; height: 38px; }
+  body.demo #demo-cap .dtl-btn[data-tl="prev"], body.demo #demo-cap .dtl-dn, body.demo #demo-cap .dc-eng #eng-vol { display: none; }
+  body.demo #demo-cap .dc-ico { width: 34px; height: 34px; }
+  #demo-side { gap: 8px; border-radius: 12px; }
+}
+body.demo-portrait #demo-side .ds-num { display: none; }
+body.demo #demo-cap .dtl-seg.on span { color: #13303f; }
+body.demo #demo-cap .dtl-track { flex-basis: auto !important; order: 0 !important; }
+body.demo #demo-cap .dtl-trans { flex: none; }
+/* tableau Équilibre dans le film : triangle, vue de côté du mât et plaque de capacité (comme en conduite sur ordinateur) */
+body.demo #hud #hud-bl { width: 420px !important; }
+body.demo #hud #hud-bl .gm-row { display: grid; grid-template-columns: 440fr 300fr; gap: 6px; align-items: start; }
+body.demo #hud #hud-bl #g-meter { width: 100%; height: auto; aspect-ratio: 440 / 360; }
+body.demo #hud #hud-bl #mast-view { display: block; width: 100%; height: auto; aspect-ratio: 300 / 360; border-radius: 10px; background: #161c24; border: 1px solid rgba(255,255,255,.08); }
+body.demo #hud #hud-bl .gm-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+body.demo #hud #hud-bl .st-plate { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; margin-top: 6px; padding: 5px 8px; font-size: 12.5px; background: #eceae4; color: #1e516d; border: 1px solid #1e516d; }
+body.demo #hud #hud-bl .st-plate > b { width: 100%; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+body.demo #hud #hud-bl .ptitle button, body.demo #hud #hud-bl .ptitle .collapse { display: none; }
+#demo-film { border-radius: 0; }
+body.demo.demo-noeq #hud #hud-bl { display: none !important; }
+body.demo #demo-cap .dtl-time { white-space: nowrap; min-width: 0; }
+/* lecteur étroit (téléphone, iPad) : barre du lecteur sur toute la largeur, boutons en dessous */
+body.demo-wrapcap #demo-cap .dtl { flex-wrap: wrap; row-gap: 4px; }
+body.demo-wrapcap #demo-cap .dtl-track { flex-basis: 100% !important; order: -1 !important; }
+body.demo-wrapcap #demo-cap .dtl-time { margin-left: auto; }
+body.demo-wrapcap #hud #demo-cap { align-items: flex-end; }
+/* arrêt sur image : mention discrète dans le coin du film */
+body.demo-hold #demo-film::after { content: 'Arrêt sur image'; position: absolute; top: 10px; right: 10px; padding: 4px 12px; border-radius: 999px; background: #c4313a; color: #fff;
+  font: 700 calc(clamp(11px, .8vw, 16px) * var(--ui-scale, 1)) / 1.4 Barlow, sans-serif; letter-spacing: .06em; text-transform: uppercase; }

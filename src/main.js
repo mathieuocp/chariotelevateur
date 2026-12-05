@@ -12,7 +12,9 @@ import { PROCEDURES } from './procedures.js';
 import { Forklift, capacityAt, SPEC, DRIVE } from './forklift.js';
 import { Safety, RULES } from './rules.js';
 import { EXERCISES, startPedestrians } from './exercises.js';
-import { DEMOS, updateDemoFx } from './demos.js';
+import { DEMOS } from './demos.js';
+// Démonstrations : éléments de l'interface que les arrêts sur image entourent (src/demos.js, « target »)
+const DEMO_HUD = { belt: '#dv-belt', speed: '#hud-dash .dd-speed', steer: '#hud-dash .dd-wheel', equilibre: '#g-meter', forks: '#hud-dash .dd-fork', mast: '#mast-view', plate: '#hud-bl .st-plate', load: '#dd-load' };
 import { Input, KB_SPEEDS } from './input.js';
 import { Sfx } from './audio.js';
 import { PadNav } from './padnav.js';
@@ -383,8 +385,8 @@ class App {
     window.addEventListener('pointerdown', skipIntro);
     window.addEventListener('keydown', (e) => {
       if (this.intro && this.mode === 'play' && e.code !== 'Escape') { skipIntro(); return; }
-      if (this.mode === 'demo' && e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); this.endPrediction(); this.setDemoPaused(!this.demoPaused); return; }
-      if (this.mode === 'demo' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); this.endPrediction(); this.seekGlobal(this.demoPos() + (e.code === 'ArrowLeft' ? -5 : 5)); return; }
+      if (this.mode === 'demo' && e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); this.setDemoPaused(!this.demoPaused); return; }
+      if (this.mode === 'demo' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); this.seekGlobal(this.demoPos() + (e.code === 'ArrowLeft' ? -5 : 5)); return; }
       if (this.mode !== 'explore') return;
       if (e.code === 'ArrowRight' || e.code === 'KeyD') this.explorer.step(1);
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.explorer.step(-1);
@@ -815,7 +817,7 @@ class App {
       this.world.update(dt, null);
       if ($('#tab-help').classList.contains('active')) this.pupUI.update();
     }
-    this.sfx.update({ engineOn: this.fl.engineOn && (this.mode === 'play' || this.mode === 'demo'), v: this.fl.v, lifting: this.fl.lifting, demo: this.mode === 'demo', speaking: !!this.narrator.speaking, horn: this.fl.horn && (this.mode === 'play' || this.mode === 'demo' || this.mode === 'explore') }, performance.now() / 1000);
+    this.sfx.update({ engineOn: this.fl.engineOn && (this.mode === 'play' || (this.mode === 'demo' && !(this.demoHold && this.demoHold.type === 'stop'))), v: this.fl.v, lifting: this.fl.lifting, demo: this.mode === 'demo', speaking: !!this.narrator.speaking, horn: this.fl.horn && (this.mode === 'play' || this.mode === 'demo' || this.mode === 'explore') }, performance.now() / 1000);
     if (inVR) {
       this.vr.update();
       if (this.mode === 'play') this.updateHud();
@@ -835,10 +837,12 @@ class App {
       if (this.frozenKey === key) return;
       this.frozenKey = key;
     } else this.frozenKey = null;
+    // démonstration : le film est dessiné dans son cadre, à droite de la description (proportions du cadre)
+    const demoF = this.mode === 'demo' ? this.demoFrame() : null;
     this.updateCamera(dt, lookBack);
     this.updateApproach();
     if (this.mode === 'play' || this.mode === 'demo') this.updateHud();
-    if (this.mode !== 'explore' && this.mode !== 'proc') {
+    if (this.mode !== 'explore' && this.mode !== 'proc' && !demoF) {
       const nav = this.navWidth();
       if (nav) this.camera.setViewOffset(innerWidth, innerHeight, -nav / 2, 0, innerWidth, innerHeight);
       else this.camera.clearViewOffset();
@@ -846,6 +850,7 @@ class App {
     }
     this.director.updateTags();
     if (this.mode === 'explore' && document.body.classList.contains('xp-catalog')) this.renderFramed($('#xp-view'));
+    else if (demoF) { this.renderDemoFrame(demoF); this.placeDemoMark(demoF); }
     else {
       // écran en hauteur (téléphone à la verticale) : élargir le champ vertical pour garder le champ horizontal
       // d'un écran carré, sinon le chariot sort du cadre sur les côtés
@@ -1663,111 +1668,102 @@ class App {
   }
 
   // ------------------------------------------------------------- Démos
+  // Démonstrations tirées d'exemples vécus (consignes : .claude/skills/formation-ecran/SKILL.md, § 3 bis ;
+  // données : src/demos.js). Passages : conduite risquée, à vitesse réelle et en silence → [reprise avec
+  // arrêts sur image, seulement pour une action rapide] → bonnes pratiques de conduite (légendes dites) →
+  // à retenir → écran de fin. Mise en page : description à gauche, film à droite, lecteur sous le film.
+  // Une « attente » (demoHold) fige le film : arrêt sur image, ou fin de phrase du narrateur avant la suite.
+  // Le narrateur termine toujours sa phrase (file d'attente) ; rien ne la coupe, sauf l'enseignant (lecteur).
   startDemo(demo) {
     this.ensure3D();
     this.sfx.init();
+    this.narrator.stop();
     this.demo = demo;
-    this.demoPhaseIdx = 0;
     this.world.root.visible = true; this.world.exGroup.visible = true;
     this.mode = 'demo';
     document.body.classList.add('demo');
     this.showScreen(null);
-    $('#hud').classList.remove('hidden');
-    $('#demo-cap').classList.remove('hidden');
+    ['#hud', '#demo-cap', '#demo-side', '#demo-film'].forEach((s) => $(s).classList.remove('hidden'));
     this.safety.active = false;
-    // Chaque mauvaise pratique est jouée deux fois : vitesse normale, puis reprise au ralenti
-    this.demoRuns = [];
-    demo.phases.forEach((ph, i) => {
-      this.demoRuns.push({ i, replay: false });
-      if (ph.kind === 'bad') this.demoRuns.push({ i, replay: true });
-    });
-    // voix : précharge les enregistrements des phrases du film
-    if (this.settings.narration) this.narrator.prepare([...Object.values(DEMO_VOICE), lessonVoice(demo),
-      ...demo.phases.flatMap((ph) => ph.segments.flatMap((sg) => [sg.cap, sg.replay]).filter(Boolean))]);
-    this.runIdx = 0;
+    const bad = demo.phases.findIndex((ph) => ph.kind === 'bad'), good = demo.phases.findIndex((ph) => ph.kind === 'good');
+    this.demoRuns = [{ i: bad, kind: 'bad' }];
+    if (demo.replay) this.demoRuns.push({ i: bad, kind: 'replay' });
+    this.demoRuns.push({ i: good, kind: 'good' });
+    // voix : précharge les enregistrements des phrases de la démonstration
+    if (this.settings.narration) this.narrator.prepare(this.demoTexts(demo));
     this.demoPaused = false;
+    this.demoRetenir = false;
+    document.body.classList.toggle('demo-noeq', demo.equilibre === false);
+    // instants des arrêts sur image (repères sur la barre du lecteur) : passage simulé en silence
+    this.demoStopMarks = this.findStopMarks();
     this.buildTimeline();
-    this.demoHoldUntil = Infinity;   // carte de situation : l'ouverture du film est dite après « Continuer »
+    this.demoLayoutKey = null;
+    this.layoutDemo();   // après le lecteur : sa hauteur place le film et le texte
     this.startRun(0);
-    this.startPrediction();
   }
 
-  // Carte de description : la scène reste figée sur la situation de départ le temps de lire
-  // ce que le film va montrer ; seul le bouton « Continuer » lance le film (pas de décompte).
-  startPrediction() {
-    const box = $('#demo-predict');
-    if (!box) return;
-    this.demoHoldUntil = Infinity;
-    // une seule carte : présentation de la démonstration + consigne d'observation (le bandeau de phase
-    // n'apparaît qu'au lancement du film)
-    const k = DEMOS.indexOf(this.demo) + 1, ph0 = this.demo.phases[0];
-    $('#sc-num').textContent = String(k).padStart(2, '0');
-    $('#sc-of').textContent = `Démonstration ${k} sur ${DEMOS.length}`;
-    $('#sc-kind').textContent = ph0 && ph0.kind === 'good' ? '✔ Bonne pratique' : '⚠ Pratique à risque';
-    $('#sc-kind').className = 'sc-kind ' + (ph0 && ph0.kind === 'good' ? 'good' : 'bad');
-    $('#sc-title').textContent = this.demo.title;
-    $('#demo-phase').classList.add('hidden');
-    box.classList.remove('hidden');
-    // carte de situation : la voix lit le numéro, le titre et la courte description de la situation
-    if (this.narrator.current) this.narrator.stop();
-    if (!this.demoSilent) this.demoSay(demoOpenVoice(this.demo, k - 1), true);
-    requestAnimationFrame(() => this.placePredict());
-    $('#dp-focus').textContent = this.demo.focus || '';
-    // carte réduite à la situation : l'attention est guidée pendant la reprise au ralenti
-    $('#demo-predict .dp-focus').classList.add('hidden');
-    // la description est dans la carte : la barre du bas ne la répète pas
-    document.body.classList.add('demo-card');
-    $('#demo-watch').classList.add('hidden');
-    const tick = () => {
-      if (!this.demoHoldUntil || this.mode !== 'demo') { box.classList.add('hidden'); return; }
-      this.placePredict();
-      setTimeout(tick, 250);
-    };
-    tick();
+  // Toutes les phrases dites pendant une démonstration (préchargement des enregistrements)
+  demoTexts(d) {
+    const good = d.phases.find((ph) => ph.kind === 'good');
+    return [demoOpenVoice(d, DEMOS.indexOf(d)), ...Object.values(DEMO_VOICE), ...(d.stops || []).map((s) => s.say),
+      ...(good ? good.segments.map((sg) => sg.cap).filter(Boolean) : []), lessonVoice(d)];
   }
 
-  // centrée verticalement à l'écran (sans jamais recouvrir la barre de lecture), centrée sur la barre
-  placePredict() {
-    const box = $('#demo-predict'), cap = $('#demo-cap'), hud = $('#hud');
-    if (!box || !cap || box.classList.contains('hidden') || cap.classList.contains('hidden')) return;
-    const z = parseFloat(getComputedStyle(box).zoom) || 1;
-    const c = cap.getBoundingClientRect(), h = hud.getBoundingClientRect(), bh = box.getBoundingClientRect().height;
-    const mid = (h.height - bh) / 2, maxTop = c.top - h.top - bh - 12;
-    box.style.top = `${Math.max(8, Math.min(mid, maxTop)) / z}px`;
-    const bw = box.getBoundingClientRect().width, cx = c.left + c.width / 2 - h.left;
-    box.style.left = `${Math.min(Math.max(cx, bw / 2 + 8), h.width - bw / 2 - 8) / z}px`;
-  }
+  // Passage avec arrêts sur image : la reprise (action rapide) ou le premier passage (action lente)
+  stopsIn(run) { return run.kind === 'replay' || (run.kind === 'bad' && !this.demo.replay); }
 
-  endPrediction() {
-    const was = !!this.demoHoldUntil;
-    this.demoHoldUntil = 0;
-    const box = $('#demo-predict');
-    if (box) box.classList.add('hidden');
-    document.body.classList.remove('demo-card');
-    if (was && this.mode === 'demo') { $('#demo-phase').classList.remove('hidden'); $('#demo-watch').classList.remove('hidden'); }
+  findStopMarks() {
+    const marks = {};
+    this.demoSilent = true;
+    this.demoRuns.forEach((run, r) => {
+      if (!this.stopsIn(run)) return;
+      this.runIdx = r;
+      this.startDemoPhase(run.i, run.kind);
+      this.stopLog = [];
+      let guard = 0;
+      while (this.demoPhase.segments[this.segIdx] && guard++ < 4000) this.demoStep(1 / 60);
+      marks[r] = this.stopLog;
+      this.stopLog = null;
+    });
+    this.demoSilent = false;
+    return marks;
   }
 
   startRun(r) {
     this.runIdx = r;
     const run = this.demoRuns[r];
-    this.startDemoPhase(run.i, run.replay);
+    this.demoHold = null;
+    this.demoRetenir = false;
+    // la voix présente le passage pendant que le film démarre
+    if (!this.demoSilent) {
+      if (run.kind === 'bad') {
+        this.demoOpen = demoOpenVoice(this.demo, DEMOS.indexOf(this.demo)) + ' ' + DEMO_VOICE.observe;
+        this.demoSay(demoOpenVoice(this.demo, DEMOS.indexOf(this.demo)));
+        this.demoSay(DEMO_VOICE.observe);
+      } else this.demoSay(run.kind === 'replay' ? DEMO_VOICE.toReplay : DEMO_VOICE.toGood);
+    }
+    this.startDemoPhase(run.i, run.kind);
   }
 
-  nextRun() {
-    if (this.runIdx + 1 < this.demoRuns.length) this.startRun(this.runIdx + 1);
-    else this.endDemo();
-  }
-
-  startDemoPhase(i, replay = false) {
+  startDemoPhase(i, kind) {
     const ph = this.demoPhase = this.demo.phases[i];
+    const app = this;
     this.demoPhaseIdx = i;
-    this.demoReplay = replay;
-    this.demoScale = replay ? 0.4 : 1;
+    this.demoKind = kind;
+    this.demoReplay = kind === 'replay';
+    this.stopsOn = this.stopsIn({ kind });
+    this.stopIdx = 0;
+    this.stopsSeen = [];
+    this.demoHold = null;
+    this.demoMark = null;
+    this.demoCap = '';
+    // début de l'action : après le segment de présentation (la reprise commence directement à l'action)
+    this.actionStart = this.demoReplay ? 0 : ph.segments.filter((sg) => sg.intro).reduce((t, sg) => t + sg.d, 0);
     this.demoAcc = 0;
     this.runTime = 0;
-    this.demoWaitText = null;
     const ctx = this.demoCtx = {
-      world: this.world, fl: this.fl, scene: this.scene, sfx: this.sfx, state: {}, time: 0,
+      world: this.world, fl: this.fl, scene: this.scene, state: {}, time: 0,
+      get sfx() { return app.demoSilent ? null : app.sfx; },   // pas de bruit pendant un déplacement dans le film
       jump: (k) => {
         this.segIdx = typeof k === 'string' ? ph.segments.findIndex((s) => s.id === k) : k;
         this.segT = 0; this.enterSeg();
@@ -1777,26 +1773,18 @@ class App {
     this.demoT = 0;
     this.hornUntil = 0;
     ph.setup(ctx);
-    // mise en place visible tout de suite (fourches, mât, charge), même pendant la pause de prédiction
+    // mise en place visible tout de suite (fourches, mât, charge)
     this.fl.updateCarried();
     this.fl.syncMesh();
     this.demoHeading = this.fl.h;
-    this.demoCam = replay && ph.replayCam ? ph.replayCam : ph.cam;
+    this.demoCam = this.demoReplay && ph.replayCam ? ph.replayCam : ph.cam;
     this.curYaw = 0;
     this.camSnap = true;
     this.orbitBase = undefined;
     this.segIdx = 0; this.segT = 0;
-    const banner = $('#demo-phase');
-    banner.className = ph.kind + (replay ? ' replay' : '');
-    // le titre de la démonstration reste affiché au-dessus de la phase : on sait toujours ce qu'on regarde
-    banner.innerHTML = `<span class="dp-title">Démonstration ${DEMOS.indexOf(this.demo) + 1} · ${esc(this.demo.title)}</span>`
-      + (replay ? `${icon('replay')} Reprise au ralenti <small>pratique à risque</small>` : ph.kind === 'bad' ? '⚠ Pratique à risque' : '✔ Bonne pratique');
-    if (!this.demoHoldUntil) banner.classList.remove('hidden');   // pendant la carte de situation : masqué
-    // reprise au ralenti : le panneau à observer est mis en évidence (triangle d'équilibre ou vitesse)
-    document.body.classList.toggle('replay-eq', replay && this.demo.look === 'equilibre');
-    document.body.classList.toggle('replay-watch', replay && this.demo.look === 'watch');
     this.enterSeg();
-    this.updateCamera(0.016, false); // caméra en place AVANT tout mouvement
+    if (!this.demoSilent) this.updateCamera(0.016, false); // caméra en place AVANT tout mouvement
+    this.sideSync();
   }
 
   enterSeg() {
@@ -1808,52 +1796,66 @@ class App {
     // Caméra du segment : celle du segment s'il en a une ; sinon la dernière caméra d'un segment
     // non introductif, ou celle de la scène. La caméra d'introduction ne vaut que pour l'intro.
     let cam;
-    if (this.demoReplay && ph.replayCam) cam = seg.id === 'impact' && seg.cam ? seg.cam : ph.replayCam;
+    if (this.demoReplay && seg.replayCam) cam = seg.replayCam;   // caméra propre à ce segment pendant la reprise
+    else if (this.demoReplay && ph.replayCam) cam = seg.id === 'impact' && seg.cam ? seg.cam : ph.replayCam;
     else {
       if (this.segIdx === 0 || this.segCamFrom !== ph) { this.segCam = null; this.segCamFrom = ph; }
       if (seg.cam && !seg.intro) this.segCam = seg.cam;
       cam = seg.cam || this.segCam || ph.cam;
     }
     if (cam !== this.demoCam) { this.demoCam = cam; this.camSnap = true; this.orbitBase = undefined; }
-    $('#demo-text').textContent = (this.demoReplay && seg.replay) || seg.cap || '';
-    // reprise au ralenti : le narrateur attire l'attention sur ce qui change (triangle, barres, vitesse)
-    if (this.demoReplay && seg.replay && !this.demoSilent) this.demoSay(seg.replay);
-    if (!this.demoReplay && !this.demoSilent) {
-      // Pratique à risque à vitesse réelle : aucune voix (la légende reste affichée) ;
-      // l'explication détaillée vient pendant la reprise au ralenti. Bonne pratique : légendes dites.
-      if (seg.cap && ph.kind !== 'bad') this.demoSay(seg.cap);
-    }
+    if (seg.cap) this.demoCap = seg.cap;
+    // bonnes pratiques de conduite : légendes dites. Conduite risquée : en silence (texte affiché seulement).
+    if (this.demoKind === 'good' && seg.cap && !this.demoSilent) this.demoSay(seg.cap);
     if (seg.at) seg.at(this.demoCtx);
+    if (!this.demoSilent) this.sideSync();
   }
 
   updateDemo(dtReal) {
     const ph = this.demoPhase;
     if (!ph) return;
-    if (this.demoHoldUntil && performance.now() < this.demoHoldUntil) return; // pause de prédiction
+    this.layoutDemo();
     this.syncTimeline();
-    this.syncWatch();
-    if (this.demoPaused) return;                                              // pause de l'enseignant
-    const seg = ph.segments[this.segIdx];
-    let scale = this.demoScale;
-    // Premier passage à vitesse réelle (on voit la chute brutale, gravité réelle) ; ralenti seulement à la reprise
-    if (this.demoReplay && seg && seg.slow) scale = Math.min(scale, seg.slow);
-    if (this.demoReplay && seg && seg.slowIf && seg.slowIf(this.demoCtx)) scale = Math.min(scale, seg.slowScale || 0.3);
-    // segment « realtime » (ce qui suit un accident) et fin de passage : vitesse réelle, même à la reprise au ralenti
-    if (!seg || seg.realtime) scale = 1;
-    const slowEl = $('#demo-slowmo');
-    slowEl.classList.toggle('hidden', scale > 0.99);
-    if (scale < 0.99) $('#demo-slowmo-x').textContent = `×${String(scale).replace('.', ',')}`;
-    this.demoStep(dtReal * scale);
+    if (this.demoPaused) return;                                    // pause de l'enseignant (aussi pendant un arrêt)
+    const h = this.demoHold;
+    if (h) {
+      if (h.stop && !h.started) { if (!this.voiceBusy()) this.beginStop(h); return; }
+      if (!this.holdDone(h, dtReal)) return;
+      this.demoHold = null;
+      this.demoMark = null;
+      if (h.then) h.then(); else this.sideSync();
+      return;
+    }
+    this.demoStep(dtReal);
+  }
+
+  // Le narrateur parle encore (phrase en cours ou en attente)
+  voiceBusy() { return !!(this.settings.narration && this.narrator.enabled && this.narrator.speaking); }
+
+  // Fin d'une attente : avec la voix, quand la phrase est finie ; sans voix, après le temps de lecture
+  holdDone(h, dt) {
+    h.t += dt;
+    if (this.settings.narration && this.narrator.enabled) {
+      if (this.narrator.speaking) { h.quiet = 0; return h.t > 30; }   // garde-fou : voix bloquée
+      h.quiet += dt;
+      return h.t >= h.min && h.quiet >= 0.3;
+    }
+    return h.t >= h.read;
+  }
+
+  // Fige le film : type 'stop' (arrêt sur image) ou 'voice' (fin de phrase), puis then()
+  demoWait(type, read, then = null, min = 0) {
+    this.demoHold = { type, t: 0, quiet: 0, min, read, then };
   }
 
   // Une tranche de simulation de la démonstration (dt en temps simulé). Sert à la lecture et au
-  // déplacement dans la ligne du temps (rejouée en silence depuis le début du passage).
+  // déplacement dans le film (passage rejoué en silence depuis son début).
   demoStep(dt) {
     const ph = this.demoPhase;
     const seg = ph.segments[this.segIdx];
-    this.demoT += dt;
-    this.runTime = (this.runTime || 0) + dt;
     if (seg) {
+      this.demoT += dt;
+      this.runTime = (this.runTime || 0) + dt;
       const I = seg.in || {};
       const fl = this.fl;
       let throttle = I.throttle || 0;
@@ -1861,50 +1863,219 @@ class App {
       const inp = { throttle, steer: I.steer || 0, brake: I.brake || 0, lift: I.lift || 0, tilt: I.tilt || 0, analogSteer: false, analogLift: true };
       fl.horn = this.demoT < this.hornUntil;
       if (fl.horn) { fl.lastHorn = fl.time; this.demoCtx.state.horned = true; }
-      // pas de physique fixe (1/120 s), quelle que soit la vitesse de lecture : le ralenti montre exactement
-      // la même physique que la vitesse réelle (la charge glisse et tombe de la même façon), seulement plus lentement
+      // pas de physique fixe (1/120 s) : même résultat à chaque lecture, quel que soit l'écran
       const H = 1 / 120;
       this.demoAcc = (this.demoAcc || 0) + dt;
       while (this.demoAcc >= H) { fl.update(H, inp, this.world); this.demoAcc -= H; }
       this.demoCtx.time += dt;
       if (seg.every) seg.every(this.demoCtx, dt);
       this.segT += dt;
-      // pratique à risque à vitesse réelle : la voix annonce le ralenti juste avant la fin du passage
-      if (!this.demoReplay && ph.kind === 'bad' && !this.demoSilent && !this.demoWaitText
-        && this.segIdx === ph.segments.length - 1 && this.segT >= seg.d - 1 && this.demoRuns[this.runIdx + 1]?.replay) {
-        this.demoWaitText = DEMO_VOICE.toReplay;
-        this.demoSay(this.demoWaitText, true);
-        this.demoWaitAt = performance.now();
-      }
-      if (this.segT >= seg.d && this.demoPhase === ph && ph.segments[this.segIdx] === seg) {
-        this.segIdx++; this.segT = 0;
-        if (this.segIdx < ph.segments.length) this.enterSeg();
-      }
-    } else if (!this.demoSilent) {
-      this.segT += dt;
-      if (!this.demoWaitText) {
-        const next = this.demoRuns[this.runIdx + 1];
-        this.demoWaitText = !next ? lessonVoice(this.demo) : next.replay ? DEMO_VOICE.toReplay : DEMO_VOICE.toGood;
-        $('#demo-text').textContent = this.demoWaitText;
-        // la phrase de transition passe devant les légendes restées en attente, et on la laisse finir ;
-        // après la reprise au ralenti, l'explication en cours se termine d'abord (pas d'interruption)
-        this.demoSay(this.demoWaitText, next && next.replay);
-        this.demoWaitAt = performance.now();
-      }
-      const spoken = !this.settings.narration || (!this.narrator.speaking && performance.now() - this.demoWaitAt > 600);
-      // vers la reprise au ralenti : on n'attend pas la fin de la phrase, elle continue pendant le ralenti
-      const toReplay = !this.demoReplay && this.demoRuns[this.runIdx + 1]?.replay;
-      // après le ralenti : on attend la fin de toute l'explication avant la bonne pratique (30 s au plus)
-      if (toReplay ? this.segT > 0.6 : this.segT > 1.5 && (spoken || this.segT > 30)) this.nextRun();
+      this.world.update(dt, this.fl);
+      if (this.stopsOn) this.checkStop();
+      if (this.demoHold) return;                                    // arrêt sur image : le film est figé ici
+      if (this.segT >= seg.d && this.demoPhase === ph && ph.segments[this.segIdx] === seg) this.segEnd();
+    } else if (!this.demoSilent) this.endRun();
+  }
+
+  // Arrêt sur image dû ? (dans l'ordre de la chaîne de causes)
+  checkStop() {
+    const s = this.demo.stops && this.demo.stops[this.stopIdx];
+    if (!s) return;
+    const c = this.demoCtx, seg = this.demoPhase.segments[this.segIdx];
+    const due = s.when ? s.when(c) : s.seg ? !!(seg && seg.id === s.seg && this.segT >= (s.after || 0)) : this.runTime - this.actionStart >= s.t;
+    if (!due) return;
+    this.stopIdx++;
+    if (this.stopLog) this.stopLog.push(this.runTime);
+    if (this.demoSilent) { this.stopsSeen.push(s); return; }
+    // sans narration : environ 3 s par arrêt, ou le temps de lecture
+    this.demoWait('stop', Math.max(3, s.say.length / 15), null, 1.0);
+    this.demoHold.stop = s;
+    // une phrase en cours (annonce de la reprise) se termine d'abord ; l'arrêt commence ensuite
+    if (!this.voiceBusy()) this.beginStop(this.demoHold);
+  }
+
+  // Début de l'arrêt sur image : repère, phrase du narrateur, texte de gauche
+  beginStop(h) {
+    h.started = true; h.t = 0; h.quiet = 0;
+    this.stopsSeen.push(h.stop);
+    this.demoMark = h.stop.target;
+    this.demoSay(h.stop.say);
+    this.sideSync();
+  }
+
+  // Fin d'un segment. Présentation et bonnes pratiques : le narrateur finit sa phrase avant la suite.
+  segEnd() {
+    const ph = this.demoPhase, seg = ph.segments[this.segIdx], next = ph.segments[this.segIdx + 1];
+    const advance = () => { this.segIdx++; this.segT = 0; if (this.segIdx < ph.segments.length) this.enterSeg(); else this.sideSync(); };
+    if (!this.demoSilent) {
+      const spoken = (seg.intro && this.demoKind !== 'replay') || (this.demoKind === 'good' && (!next || next.cap));
+      // sans voix : la présentation reste affichée le temps de la lire
+      const read = seg.intro && this.demoKind === 'bad' ? Math.max(0, (this.demoOpen || '').length / 15 - seg.d) : 0;
+      if (spoken && (this.voiceBusy() || (!this.settings.narration && read > 0))) { this.demoWait('voice', read, advance); return; }
     }
-    this.world.update(dt, this.fl);
-    updateDemoFx(this.demoCtx, dt);
+    advance();
+  }
+
+  // Fin d'un passage : on enchaîne tout de suite (pas de temps mort)
+  endRun() {
+    const next = this.demoRuns[this.runIdx + 1];
+    const go = () => (this.demoKind === 'good' || !next ? this.startRetenir() : this.startRun(this.runIdx + 1));
+    if (this.voiceBusy()) this.demoWait('voice', 0, go); else go();
+  }
+
+  // À retenir : une phrase, sur l'image de la bonne pratique, puis l'écran de fin
+  startRetenir() {
+    this.demoRetenir = true;
+    const t = lessonVoice(this.demo);
+    this.demoSay(t);
+    this.demoWait('voice', Math.max(3, t.length / 15), () => { this.demoRetenir = false; this.endDemo(); }, 1.0);
+    this.sideSync();
+  }
+
+  // Description de la situation (colonne de gauche) : badge du temps en cours, titre, texte qui suit le film
+  sideSync() {
+    const d = this.demo;
+    if (!d || !$('#demo-side')) return;
+    const k = DEMOS.indexOf(d), seen = this.stopsSeen || [];
+    const stopOn = this.demoHold && this.demoHold.type === 'stop';
+    let badge = 'Conduite risquée', cls = 'bad', text = this.demoCap || '', list = false;
+    if (this.demoRetenir) { badge = 'À retenir'; cls = 'good'; text = d.retenir || ''; }
+    else if (this.demoKind === 'good') { badge = 'Bonnes pratiques de conduite'; cls = 'good'; }
+    else if (this.stopsOn && seen.length) {
+      const last = seen[seen.length - 1];
+      list = true;
+      if (last.kind === 'consequence') { badge = 'Conséquence'; cls = 'bad'; } else { badge = 'Moments charnières'; cls = 'key'; }
+    } else if (this.demoReplay) { badge = 'Moments charnières'; cls = 'key'; text = DEMO_VOICE.toReplay; }
+    $('#ds-num').textContent = `Situation ${k + 1} sur ${DEMOS.length}`;
+    const b = $('#ds-badge');
+    if (b.textContent !== badge) { b.textContent = badge; b.className = 'ds-badge ' + cls; }
+    $('#ds-title').textContent = d.title;
+    const tx = $('#demo-text');
+    if (tx.textContent !== text) tx.textContent = text;
+    tx.hidden = list;
+    // moments charnières : la liste des arrêts déjà vus, le dernier en évidence
+    const short = (s) => s.replace(/^Dans la situation que nous venons d'observer, (\S)/, (m, c) => c.toUpperCase());
+    const html = list ? seen.map((s, i) => `<li class="${s.kind === 'consequence' ? 'cons' : ''}${i === seen.length - 1 ? ' on' : ''}${i === seen.length - 1 && stopOn ? ' now' : ''}">${esc(short(s.say))}</li>`).join('') : '';
+    const ol = $('#ds-stops');
+    if (ol.dataset.h !== html) { ol.innerHTML = html; ol.dataset.h = html; }
+    ol.hidden = !list;
+    document.body.classList.toggle('demo-hold', !!stopOn);
+  }
+
+  // ---------------- Mise en page : description à gauche, film à droite, lecteur sous le film
+  // (téléphone à la verticale : film en haut, lecteur, puis texte). Même cadre que la vue des pièces.
+  layoutDemo() {
+    const side = $('#demo-side'), film = $('#demo-film'), cap = $('#demo-cap');
+    if (!side || !film || !cap) return;
+    const W = innerWidth, H = innerHeight;
+    const phone = document.body.classList.contains('phone-ui');
+    const top = phone ? Math.round($('#side-nav').getBoundingClientRect().bottom) : 0;
+    const nav = this.navWidth();
+    const key = `${W}x${H}x${nav}x${top}x${this.uiScale || 1}x${cap.offsetHeight}`;
+    if (key === this.demoLayoutKey) return;
+    this.demoLayoutKey = key;
+    // coordonnées dans #hud (qui peut commencer à droite du menu)
+    const hr = $('#hud').getBoundingClientRect(), ox = hr.left, oy = hr.top;
+    const put = (e, l, t, w, h) => Object.assign(e.style, { left: `${l - ox}px`, top: `${t - oy}px`, width: `${w}px`, height: h == null ? '' : `${h}px` });
+    const g = W < 1000 ? 8 : 16, x0 = Math.max(nav, Math.round(hr.left)) + g, avail = W - x0 - g;
+    // espace en hauteur (téléphone ou iPad à la verticale) : le film en haut, le texte dessous
+    const portrait = (W <= 800 && H > W) || avail < (H - top) * 0.95;
+    document.body.classList.toggle('demo-portrait', portrait);
+    // lecteur étroit : la barre prend toute la largeur, les boutons passent dessous
+    const wrapCap = (w) => document.body.classList.toggle('demo-wrapcap', w < 1000);
+    if (portrait) {
+      wrapCap(avail);
+      const fw = avail, fh = Math.round(Math.min(fw * 0.9, (H - top) * 0.5));
+      put(film, x0, top + g, fw, fh);
+      this.filmVars(x0 - ox, top + g - oy, fw, fh);
+      put(cap, x0, top + g + fh + g, fw, null);
+      const ct = top + g + fh + g + cap.offsetHeight + g;
+      put(side, x0, ct, fw, Math.max(80, H - ct - g));
+      return;
+    }
+    const sideW = Math.round(clamp(avail * (W < 1000 ? 0.36 : 0.33), 230, 640));
+    const fl = x0 + sideW + g, fw = W - fl - g;
+    wrapCap(fw);
+    put(side, x0, top + g, sideW, H - top - 2 * g);
+    put(cap, fl, 0, fw, null);
+    const ch = cap.offsetHeight;
+    const fh = H - top - 3 * g - ch;
+    put(film, fl, top + g, fw, fh);
+    cap.style.top = `${top + 2 * g + fh - oy}px`;
+    this.filmVars(fl - ox, top + g - oy, fw, fh);
+  }
+
+  // Position du film pour les panneaux du chariot (tableau Équilibre, tableau de bord) : variables CSS
+  filmVars(l, t, w, h) {
+    const s = document.body.style;
+    s.setProperty('--film-l', `${l}px`); s.setProperty('--film-t', `${t}px`);
+    s.setProperty('--film-w', `${w}px`); s.setProperty('--film-h', `${h}px`);
+    s.setProperty('--film-z', String(clamp(Math.min(w / 1150, h / 760), 0.36, 1).toFixed(3)));
+  }
+
+  // Rectangle du film à l'écran ; la caméra prend ses proportions
+  demoFrame() {
+    const f = $('#demo-film');
+    if (!f || f.classList.contains('hidden')) return null;
+    const b = f.getBoundingClientRect();
+    if (b.width < 20 || b.height < 20) return null;
+    this.camera.aspect = b.width / b.height;
+    this.camera.clearViewOffset();
+    this.camera.updateProjectionMatrix();
+    return b;
+  }
+
+  // Film dessiné seulement dans son cadre ; le reste de l'écran est effacé (gris bleuté SAE)
+  renderDemoFrame(b) {
+    const r = this.renderer, H = innerHeight;
+    r.setScissorTest(false);
+    r.setViewport(0, 0, innerWidth, H);
+    const cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha();
+    r.setClearColor(0xe9eef2, 1);
+    r.clear();
+    r.setClearColor(cc, ca);
+    const x = Math.round(b.left), y = Math.round(H - b.bottom), w = Math.round(b.width), h = Math.round(b.height);
+    r.setViewport(x, y, w, h); r.setScissor(x, y, w, h); r.setScissorTest(true);
+    r.render(this.scene, this.camera);
+    r.setScissorTest(false);
+    r.setViewport(0, 0, innerWidth, H);
+  }
+
+  // Repère de l'arrêt sur image : cercle rouge animé autour d'un élément de l'interface ou d'un point 3D
+  placeDemoMark(b) {
+    const el = $('#demo-mark');
+    if (!el) return;
+    const tg = this.mode === 'demo' ? this.demoMark : null;
+    const hide = () => { if (!el.classList.contains('hidden')) el.classList.add('hidden'); };
+    if (!tg) { hide(); return; }
+    let x, y, w, h;
+    if (typeof tg === 'string') {
+      const t = document.querySelector(DEMO_HUD[tg] || tg);
+      const r = t && t.getBoundingClientRect();
+      if (!r || !r.width) { hide(); return; }
+      const pad = 8;
+      x = r.left - pad; y = r.top - pad; w = r.width + 2 * pad; h = r.height + 2 * pad;
+    } else {
+      const p = tg(this.demoCtx);
+      if (!p || !b) { hide(); return; }
+      const v = p.isObject3D ? new THREE.Box3().setFromObject(p).getCenter(new THREE.Vector3()) : new THREE.Vector3(p[0], p[1], p[2]);
+      v.project(this.camera);
+      if (v.z > 1 || Math.abs(v.x) > 1.2 || Math.abs(v.y) > 1.2) { hide(); return; }
+      const sx = b.left + (v.x + 1) / 2 * b.width, sy = b.top + (1 - v.y) / 2 * b.height;
+      w = h = clamp(b.width * 0.11, 54, 120);
+      x = sx - w / 2; y = sy - h / 2;
+    }
+    const hr = $('#hud').getBoundingClientRect();
+    x -= hr.left; y -= hr.top;
+    Object.assign(el.style, { left: `${Math.round(x)}px`, top: `${Math.round(y)}px`, width: `${Math.round(w)}px`, height: `${Math.round(h)}px` });
+    el.classList.toggle('world', typeof tg !== 'string');
+    el.classList.remove('hidden');
   }
 
   // ---------------- Ligne du temps de la démonstration (comme un film : pause, avancer, reculer)
   runDuration(r = this.runIdx) {
     const run = this.demoRuns[r], ph = this.demo.phases[run.i];
-    return ph.segments.filter((sg) => !(run.replay && sg.intro)).reduce((t, sg) => t + sg.d, 0);
+    return ph.segments.filter((sg) => !(run.kind === 'replay' && sg.intro)).reduce((t, sg) => t + sg.d, 0);
   }
 
   // Durée de chaque passage et instant de début de chaque passage dans la démonstration entière
@@ -1916,7 +2087,8 @@ class App {
   }
 
   demoPos() {
-    const { durs, starts } = this.demoTimes();
+    const { durs, starts, total } = this.demoTimes();
+    if (this.demoRetenir) return total;
     return starts[this.runIdx] + Math.min(durs[this.runIdx], this.runTime || 0);
   }
 
@@ -1933,15 +2105,16 @@ class App {
   // Lecteur de la démonstration, comme un lecteur vidéo :
   //  ⏮ retour au début ; appuyé de nouveau aussitôt (ou déjà au début) : démonstration précédente
   //  ⏪ / ⏩ reculer / avancer de 5 s ; ⏯ lecture / pause (Espace) ; ⏭ démonstration suivante.
-  //  La barre est divisée en passages colorés : mauvaise pratique, ralenti, bonne pratique.
+  //  La barre est divisée en passages colorés ; les petits traits rouges marquent les arrêts sur image.
+  //  Reculer avant un arrêt sur image le rejoue.
   buildTimeline() {
     const el = $('#demo-tl');
     if (!el) return;
     const k = DEMOS.indexOf(this.demo), n = DEMOS.length;
     const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
-    const kindOf = (run) => (run.replay ? 'replay' : this.demo.phases[run.i].kind);
-    const label = { bad: 'Pratique à risque', replay: 'Ralenti', good: 'Bonne pratique' };
+    const label = { bad: 'Conduite risquée', replay: 'Moments charnières', good: 'Bonnes pratiques' };
     const { durs } = this.demoTimes();
+    const ticks = (r) => (this.demoStopMarks[r] || []).map((t) => `<b class="dtl-stop" style="left:${(100 * Math.min(1, t / durs[r])).toFixed(1)}%"></b>`).join('');
     el.innerHTML = `<div class="dtl-trans" role="group" aria-label="Lecture">
         <button class="dtl-btn" data-tl="prev" title="Début de la démonstration (deux fois : démonstration précédente)" aria-label="Début, ou démonstration précédente">${svg('M6 5h2v14H6zM20 5v14L9 12z')}</button>
         <button class="dtl-btn" data-tl="back" title="Reculer de 5 s (flèche gauche)" aria-label="Reculer de 5 secondes">${svg('M11 6v12L3 12zM21 6v12l-8-6z')}</button>
@@ -1950,13 +2123,13 @@ class App {
         <button class="dtl-btn" data-tl="next" title="${k + 1 < n ? 'Démonstration suivante' : 'Terminer'}" aria-label="Démonstration suivante">${svg('M16 5h2v14h-2zM4 5v14l11-7z')}</button>
       </div>
       <div class="dtl-track">
-        <div class="dtl-segs">${this.demoRuns.map((run, r) => `<button class="dtl-seg ${kindOf(run)}" data-run="${r}" style="flex:${durs[r].toFixed(2)}" title="${r + 1}. ${label[kindOf(run)]}"><i></i><span>${label[kindOf(run)]}</span></button>`).join('')}</div>
+        <div class="dtl-segs">${this.demoRuns.map((run, r) => `<button class="dtl-seg ${run.kind}" data-run="${r}" style="flex:${durs[r].toFixed(2)}" title="${r + 1}. ${label[run.kind]}"><i>${ticks(r)}</i><span>${label[run.kind]}</span></button>`).join('')}</div>
         <input type="range" id="dtl-range" min="0" max="100" step="0.05" value="0" aria-label="Position dans la démonstration">
       </div>
       <span id="dtl-time" class="dtl-time">0:00</span>
-      <span class="dtl-dn" title="${esc(this.demo.title)}">Démo ${k + 1} / ${n}</span>`;
-    const at = (sel, f) => el.querySelector(sel).addEventListener('click', () => { this.endPrediction(); f(); });
-    const go = (d) => { const i = k + d; if (i >= 0 && i < n) { this.narrator.stop(); this.startDemo(DEMOS[i]); return true; } return false; };
+      <span class="dtl-dn" title="${esc(this.demo.title)}">Situation ${k + 1} / ${n}</span>`;
+    const at = (sel, f) => el.querySelector(sel).addEventListener('click', f);
+    const go = (d) => { const i = k + d; if (i >= 0 && i < n) { this.startDemo(DEMOS[i]); return true; } return false; };
     at('[data-tl="prev"]', () => {
       const now = performance.now(), again = now - (this.prevTapAt || 0) < 1500;
       this.prevTapAt = now;
@@ -1966,13 +2139,12 @@ class App {
     at('[data-tl="back"]', () => this.seekGlobal(this.demoPos() - 5));
     at('[data-tl="fwd"]', () => this.seekGlobal(this.demoPos() + 5));
     at('[data-tl="play"]', () => this.setDemoPaused(!this.demoPaused));
-    at('[data-tl="next"]', () => { if (!go(1)) this.endDemo(); });
-    el.querySelectorAll('[data-run]').forEach((b) => b.addEventListener('click', () => { this.endPrediction(); this.startRun(+b.dataset.run); this.setDemoPaused(false); }));
+    at('[data-tl="next"]', () => { this.narrator.stop(); if (!go(1)) this.endDemo(); });
+    el.querySelectorAll('[data-run]').forEach((b) => b.addEventListener('click', () => { this.narrator.stop(); this.startRun(+b.dataset.run); this.setDemoPaused(false); }));
     const r = $('#dtl-range');
     let wasPaused = false, pending = null;
     r.addEventListener('pointerdown', () => { wasPaused = this.demoPaused; this.tlDrag = true; this.setDemoPaused(true); });
     r.addEventListener('input', () => {
-      this.endPrediction();
       pending = +r.value;
       requestAnimationFrame(() => { if (pending !== null) { this.seekGlobal(pending); pending = null; } });
     });
@@ -1988,71 +2160,63 @@ class App {
     r.max = total.toFixed(2);
     if (!this.tlDrag) r.value = String(Math.min(total, pos));
     const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-    $('#dtl-time').textContent = `${mmss(pos)} / ${mmss(total)}`;
+    const tt = `${mmss(pos)} / ${mmss(total)}`;
+    if ($('#dtl-time').textContent !== tt) $('#dtl-time').textContent = tt;
     $$('#demo-tl .dtl-seg').forEach((b) => b.classList.toggle('on', +b.dataset.run === this.runIdx));
     $('#demo-tl').classList.toggle('paused', !!this.demoPaused);
-    // mention du passage en cours : mauvaise pratique, ralenti ou bonne pratique
-    const run = this.demoRuns[this.runIdx], kind = run.replay ? 'replay' : this.demo.phases[run.i].kind;
-    const kEl = $('#dtl-kind');
-    const txt = { bad: '⚠ Pratique à risque', replay: 'Ralenti', good: '✔ Bonne pratique' }[kind];
-    if (kEl.textContent !== txt) { kEl.textContent = txt; kEl.className = 'dtl-kind ' + kind; }
   }
 
-  // Vitesse (grand compteur, alerte en virage) et point clé de la démonstration, en direct
-  syncWatch() {
-    const box = $('#demo-watch');
-    if (!box || box.classList.contains('hidden') || !this.demo) return;
-    const fl = this.fl, kmh = Math.abs(fl.v) * 3.6;
-    const turning = Math.abs(fl.steer) > 0.25 && Math.abs(fl.v) > 0.15;
-    $('#dw-v').textContent = kmh < 10 ? kmh.toFixed(1).replace('.', ',') : kmh.toFixed(0);
-    $('#dw-speed').className = 'dw-speed' + (turning ? (kmh > 5 ? ' turn bad' : ' turn good') : '');
-    const items = this.demo.watch ? this.demo.watch(fl, this.world, (this.demoCtx && this.demoCtx.state) || {}) : [];
-    const html = items.map((it, i) => `<li class="${it.ok === true ? 'ok' : it.ok === false ? 'ko' : 'na'}${i === 0 ? ' main' : ''}"><span class="dw-l">${esc(it.label)}</span><b>${esc(it.value)}</b></li>`).join('');
-    const ul = $('#dw-items');
-    if (ul.dataset.h !== html) { ul.innerHTML = html; ul.dataset.h = html; }
-  }
-
+  // Pause de l'enseignant : le film ET la voix s'arrêtent là où ils sont, puis reprennent au même endroit
   setDemoPaused(p) {
     this.demoPaused = p;
-    if (p) this.narrator.stop();
+    if (p) this.narrator.pause(); else this.narrator.resume();
     const b = $('#demo-tl [data-tl="play"]');
     if (b) { b.title = p ? 'Lecture (Espace)' : 'Pause (Espace)'; b.setAttribute('aria-label', p ? 'Lecture' : 'Pause'); }
     this.syncTimeline();
   }
 
-  // Aller à l'instant t (secondes du passage) : on rejoue le passage depuis son début, sans voix ni rendu
+  // Aller à l'instant t (secondes du passage) : on rejoue le passage depuis son début, sans voix ni rendu.
+  // Les arrêts sur image d'avant t sont passés ; ceux d'après t se refont quand le film les atteint.
   seekDemo(t) {
     const run = this.demoRuns[this.runIdx];
     if (!run) return;
     this.narrator.stop();
     this.demoSilent = true;
-    this.startDemoPhase(run.i, run.replay);
+    this.demoRetenir = false;
+    this.startDemoPhase(run.i, run.kind);
     let guard = 0;
     while ((this.runTime || 0) + 1e-6 < t && this.demoPhase.segments[this.segIdx] && guard++ < 6000) this.demoStep(Math.min(1 / 60, t - this.runTime));
     this.demoSilent = false;
-    const seg = this.demoPhase.segments[this.segIdx];
-    $('#demo-text').textContent = seg ? ((this.demoReplay && seg.replay) || seg.cap || '') : '';
+    this.demoHold = null;
+    this.demoMark = null;
     this.camSnap = true;
     this.updateCamera(0.016, false);
     this.syncTimeline();
-    this.syncWatch();
+    this.sideSync();
+  }
+
+  // Sortie de la démonstration : panneaux masqués, caméra rendue à tout l'écran
+  demoHide() {
+    ['#demo-side', '#demo-film', '#demo-mark', '#demo-cap'].forEach((s) => $(s) && $(s).classList.add('hidden'));
+    document.body.classList.remove('demo-hold', 'demo-portrait', 'demo-wrapcap', 'demo-noeq');
+    this.demoHold = null; this.demoMark = null; this.demoRetenir = false;
+    this.camera.aspect = innerWidth / innerHeight;
+    this.camera.updateProjectionMatrix();
   }
 
   endDemo() {
-    this.endPrediction();
     const seenBefore = Object.keys((this.progress && this.progress.demos) || {}).length;
     if (this.demo && this.demo.id) { this.todoClear('demo:' + this.demo.id); this.progressSet('demos', this.demo.id); }
     const allDemos = seenBefore < DEMOS.length && Object.keys(this.progress.demos || {}).length >= DEMOS.length;
     this.mode = 'demo-end';
-    $('#demo-phase').classList.add('hidden'); $('#demo-slowmo').classList.add('hidden'); document.body.classList.remove('replay-eq', 'replay-watch'); $('#demo-watch').classList.add('hidden');
+    this.demoHide();
     this.fl.engineOn = false;
     this.fl.horn = false;
-    $('#demo-cap').classList.add('hidden');
     $('#hud').classList.add('hidden');
     const d = this.demo;
     const di = DEMOS.indexOf(d), next = DEMOS[di + 1];
     // numéro de la démonstration et la suivante : l'élève sait où il en est
-    $('#demo-end-body').innerHTML = `<p class="de-num">Démonstration ${di + 1} sur ${DEMOS.length}</p><h2>${icon(d.icon)} ${esc(d.title)}</h2>${next ? `<p class="de-next">Prochaine : ${di + 2}. ${esc(next.title)}</p>` : '<p class="de-next">Cette démonstration est la dernière.</p>'}<h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+    $('#demo-end-body').innerHTML = `<p class="de-num">Situation ${di + 1} sur ${DEMOS.length}</p><h2>${icon(d.icon)} ${esc(d.title)}</h2>${next ? `<p class="de-next">Prochaine : ${di + 2}. ${esc(next.title)}</p>` : '<p class="de-next">Cette démonstration est la dernière.</p>'}<h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
       <p class="note">Discutez de ce scénario en groupe. Quels gestes assurent la sécurité dans cette situation ? Quelles mesures d'aménagement, de signalisation ou de politique l'employeur peut-il prendre ?</p>`;
     this.showScreen('#demo-end');
     // dernière démonstration : pas de « suivante », le retour à la liste devient le bouton principal
@@ -2063,12 +2227,10 @@ class App {
   }
 
   quitDemo() {
-    this.endPrediction();
     this.narrator.stop();
-    $('#demo-phase').classList.add('hidden'); $('#demo-slowmo').classList.add('hidden'); document.body.classList.remove('replay-eq', 'replay-watch'); $('#demo-watch').classList.add('hidden');
+    this.demoHide();
     this.mode = 'menu';
     document.body.classList.remove('demo');
-    $('#demo-cap').classList.add('hidden');
     $('#hud').classList.add('hidden');
     this.resetIdle();
     this.showScreen('#menu');
@@ -2773,13 +2935,12 @@ class App {
     const demoSec = (d) => {
       const p = [];
       if (d.presente) p.push(d.presente);
-      for (const ph of d.phases || []) {
-        const caps = (ph.segments || []).map((g) => g.cap).filter(Boolean);
-        if (caps.length) p.push({ sub: ph.label || '' }, ...caps);
-        const rep = (ph.segments || []).map((g) => g.replay).filter(Boolean);
-        if (rep.length) p.push({ sub: 'Au ralenti' }, ...rep);
-      }
-      if (d.lesson && d.lesson.length) p.push({ sub: 'À retenir' }, ...d.lesson);
+      const bad = (d.phases || []).find((ph) => ph.kind === 'bad'), good = (d.phases || []).find((ph) => ph.kind === 'good');
+      const caps = (ph) => (ph ? ph.segments.map((g) => g.cap).filter(Boolean) : []);
+      if (bad) p.push({ sub: 'Conduite risquée' }, ...caps(bad));
+      if (d.stops && d.stops.length) p.push({ sub: 'Moments charnières' }, ...d.stops.map((s) => s.say));
+      if (good) p.push({ sub: 'Bonnes pratiques de conduite' }, ...caps(good));
+      if (d.lesson && d.lesson.length) p.push({ sub: 'À retenir' }, ...(d.retenir ? [d.retenir] : []), ...d.lesson);
       return { h: d.title, p };
     };
     if (this.mode === 'demo' || this.mode === 'demo-end') return { title: this.demo ? this.demo.title : 'Démonstration', sections: this.demo ? [demoSec(this.demo)] : [] };
@@ -3864,7 +4025,6 @@ class App {
           this.mode = 'menu'; this.showScreen('#menu'); this.selectTab('theory');
           this.theoryUser = true; this.showTheorySlide(+b.dataset.slide);
           break;
-        case 'predict-go': this.endPrediction(); break;
         case 'quiz-review': this.startQuiz('review', b.dataset.from || null); break;
         case 'quiz-placement': this.startQuiz('placement', 'synth'); break;
         case 'level-go': this.levelGo(); break;
@@ -3990,7 +4150,7 @@ class App {
   // Télécommande : diapositive (ou élément) précédente / suivante selon ce qui est affiché
   remoteStep(d) {
     if (this.mode === 'explore') { this.explorer.step(d); return; }
-    if (this.mode === 'demo') { this.endPrediction(); this.seekGlobal(this.demoPos() + d * 5); return; }
+    if (this.mode === 'demo') { this.seekGlobal(this.demoPos() + d * 5); return; }
     if (this.mode !== 'menu') return;
     if (this.currentTab === 'theory' && this.theorySlides) {
       const i = (this.theoryIdx || 0) + d;

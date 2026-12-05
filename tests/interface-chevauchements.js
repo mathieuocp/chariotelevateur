@@ -29,7 +29,7 @@ const SIZES = [[1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1440]
     for (const [name, go] of Object.entries(scenarios)) {
       await go(); await p.waitForTimeout(900);
       const res = await p.evaluate(() => {
-        const sel = ['#side-nav', '#hud-tl', '#ctrl-card', '#hud-steps', '#hud-tr', '#hud-bl', '#hud-bl .forkbar', '#map-panel', '#demo-cap', '#demo-phase', '#demo-slowmo', '#warn', '#toasts > *', '#proc .proc-panel', '#touch .tw', '#touch .tc', '#xp-right', '#xp-help', '#xp-label', '#approach'];
+        const sel = ['#side-nav', '#hud-tl', '#ctrl-card', '#hud-steps', '#hud-tr', '#hud-bl', '#hud-bl .forkbar', '#map-panel', '#demo-cap', '#demo-side', '#demo-film', '#hud-dash', '#warn', '#toasts > *', '#proc .proc-panel', '#touch .tw', '#touch .tc', '#xp-right', '#xp-help', '#xp-label', '#approach'];
         const boxes = [];
         for (const s of sel) document.querySelectorAll(s).forEach((e) => {
           const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
@@ -41,6 +41,7 @@ const SIZES = [[1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1440]
         for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
           const A = boxes[i], B = boxes[j];
           if (A.s === '#toasts > *' && B.s === '#toasts > *') continue;   // notifications empilées dans la même colonne
+          if ([A.s, B.s].includes('#demo-film') && ['#hud-bl', '#hud-dash', '#hud-bl .forkbar'].some((x) => [A.s, B.s].includes(x))) continue;   // démonstration : panneaux dans le film
           if ((A.s === '#hud-bl' && B.s === '#hud-bl .forkbar') || (B.s === '#hud-bl' && A.s === '#hud-bl .forkbar')) continue;
           const dx = Math.max(B.l - A.r, A.l - B.r), dy = Math.max(B.t - A.b, A.t - B.b);
           if (dx < gap && dy < gap) hits.push(`${A.s} ↔ ${B.s} (${dx < 0 && dy < 0 ? 'chevauche' : 'se touchent'})`);

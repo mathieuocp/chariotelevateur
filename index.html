@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite notés et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.90.0">
+<link rel="stylesheet" href="app/style.css?v=1.91.0">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -255,21 +255,19 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
   <div id="warn" class="hidden"></div>
   <div id="toasts"></div>
 
-  <!-- Démonstrations : bandeau de phase (haut, centre) et voyant de ralenti (haut, droite) -->
-  <div id="demo-phase" class="hidden"></div>
-  <div id="demo-predict" class="hidden" role="status">
-    <div class="sc-head"><span class="sc-num" id="sc-num">01</span><div class="sc-hd"><div class="sc-kicker"><span id="sc-of">Démonstration 1 sur 6</span> · <span class="sc-kind" id="sc-kind">⚠ Pratique à risque</span></div><div class="sc-title" id="sc-title"></div></div></div>
-    <div class="dp-focus"><b>À observer</b><span id="dp-focus"></span></div>
-    <button class="primary" data-act="predict-go">Continuer</button>
-  </div>
-  <!-- Démonstrations : vitesse et point clé en direct (haut, gauche) -->
-  <div id="demo-watch" class="hidden" aria-live="off">
-    <div class="dw-speed" id="dw-speed"><span class="dw-lab">Vitesse</span><b id="dw-v">0</b><span class="dw-u">km/h</span><span id="dw-turn" class="dw-turn"><svg class="i" aria-hidden="true"><use href="#i-turn"/></svg> Virage</span></div>
-    <div class="dw-key"><div class="dw-kt">Point clé</div><ul id="dw-items"></ul></div>
-  </div>
-  <div id="demo-slowmo" class="hidden"><div class="sm-arrows"><svg class="i" aria-hidden="true"><use href="#i-ff"/></svg></div><div><b>RALENTI</b><span id="demo-slowmo-x">×0,4</span></div></div>
+  <!-- Démonstrations (même cadre que la vue des pièces) : description de la situation à gauche, film à droite,
+       lecteur sous le film ; téléphone en portrait : film en haut, texte en dessous. Positions : layoutDemo(). -->
+  <section id="demo-side" class="hidden" aria-live="polite">
+    <p class="ds-num" id="ds-num">Situation 1 sur 6</p>
+    <span class="ds-badge bad" id="ds-badge">Conduite risquée</span>
+    <h2 class="ds-title" id="ds-title"></h2>
+    <p id="demo-text" class="ds-text"></p>
+    <ol id="ds-stops" class="ds-stops"></ol>
+  </section>
+  <div id="demo-film" class="hidden" aria-hidden="true"></div>
+  <!-- Arrêt sur image : repère rouge animé autour de l'élément qui montre que le danger approche -->
+  <div id="demo-mark" class="hidden" aria-hidden="true"><i class="dm-ring"></i><i class="dm-ring dm-ring2"></i></div>
   <div id="demo-cap" class="hidden">
-    <div class="dc-row"><span id="dtl-kind" class="dtl-kind"></span><span id="demo-text"></span></div>
     <div id="demo-tl" class="dtl"></div>
     <div class="demo-btns">
       <span class="dc-audio" role="group" aria-label="Son"><button data-act="narration" id="narr-btn" class="dc-ico" title="Narration : activer ou couper la voix" aria-label="Narration"><svg class="talk-ico i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path class="talk-w1" d="M16.5 6.5a3.5 3.5 0 0 1 0 4"/><path class="talk-w2" d="M19 4.5a7 7 0 0 1 0 8"/></svg></button><span class="dc-eng" role="group" aria-label="Son du moteur"><button data-act="engine-sound" id="eng-btn" class="dc-ico" title="Son du moteur : activer ou couper" aria-label="Son du moteur"><svg class="eng-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10h2V8h3V6h5v2h2l2 2h2v6h-2l-2 2H9l-2-2H4z"/><path d="M1 11v4M11 6V4M9 4h4"/></svg></button><input type="range" id="eng-vol" min="0" max="100" step="5" aria-label="Volume du moteur" title="Volume du moteur"></span></span>
@@ -354,7 +352,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div id="theory"></div>
     </section>
     <section id="tab-demo" class="tab">
-      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg><div><h2 class="tab-title">3. Prévention</h2><p class="lead">Chaque film reconstitue une situation de travail réelle. Le film montre la <b class="bad">pratique à risque</b> à vitesse réelle, puis au ralenti. Ensuite, il montre la <b class="good">bonne pratique</b>. Les situations s'inspirent de cas documentés par la CNESST.</p></div></header>
+      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg><div><h2 class="tab-title">3. Prévention</h2><p class="lead">Voici des démonstrations tirées d'exemples vécus. Chacune présente d'abord un exemple de <b class="bad">conduite risquée</b>, puis un exemple des <b class="good">bonnes pratiques de conduite</b>. Les situations s'inspirent de cas documentés par la CNESST.</p></div></header>
       <div id="demo-list" class="cards"></div>
     </section>
     <section id="tab-ex" class="tab">
@@ -673,6 +671,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.90.0"></script>
+<script src="app/simulateur.js?v=1.91.0"></script>
 </body>
 </html>
