@@ -1,3 +1,4 @@
+import { icon } from './icons.js';
 import { P_AXES, P_BUTTONS, defaultConfig } from './pupitre.js';
 import { download, readFiles } from './records.js';
 import { isGameController, findGamePad } from './gamepad.js';
@@ -21,7 +22,7 @@ export class PupitreUI {
     const root = $('#pup-panel');
     const rows = [
       ...P_AXES.map((a) => `<tr data-k="axis" data-id="${a.id}"><td>${esc(a.label)}</td><td class="pup-src"></td><td><div class="pup-bar ${a.centered ? 'c' : ''}"><i></i></div></td>
-        <td class="pup-val"></td><td><button class="mini" data-pup="assign">Assigner</button> <button class="mini" data-pup="inv" title="Inverser le sens">⇄</button></td></tr>`),
+        <td class="pup-val"></td><td><button class="mini" data-pup="assign">Assigner</button> <button class="mini" data-pup="inv" title="Inverser le sens" aria-label="Inverser le sens">${icon('swap')}</button></td></tr>`),
       ...P_BUTTONS.map((b) => `<tr data-k="btn" data-id="${b.id}"><td>${esc(b.label)}</td><td class="pup-src"></td><td><span class="pup-led"></span></td><td class="pup-val"></td>
         <td><button class="mini" data-pup="assign">Assigner</button></td></tr>`),
     ].join('');
@@ -35,10 +36,10 @@ export class PupitreUI {
       <label class="chk">Nom de l'appareil contient (facultatif) <input type="text" id="pup-match" placeholder="ex. : Leonardo" style="width:14em"></label>
       <p id="pup-status" class="pup-status"></p>
       <div class="hist-actions">
-        <button id="pup-calib" class="primary">🎯 Calibrer les axes</button>
+        <button id="pup-calib" class="primary">${icon('target')} Calibrer les axes</button>
         <button data-pup="preset">Préréglage du micrologiciel fourni (ESP32-S3)</button>
-        <button data-pup="export">⬇ Exporter la configuration</button>
-        <button data-pup="import">📂 Importer une configuration</button>
+        <button data-pup="export">${icon('download')} Exporter la configuration</button>
+        <button data-pup="import">${icon('folder')} Importer une configuration</button>
         <input type="file" id="pup-file" accept=".json" hidden>
       </div>
       <p id="pup-help" class="note"></p>
@@ -115,7 +116,7 @@ export class PupitreUI {
       }
       this.p.save();
       this.calib = null;
-      $('#pup-calib').textContent = '🎯 Calibrer les axes';
+      $('#pup-calib').innerHTML = `${icon('target')} Calibrer les axes`;
       $('#pup-help').innerHTML = '<b class="good">Calibration enregistrée.</b> Vérifiez dans le tableau : pédales relâchées = 0 %, enfoncées = 100 % ; volant et leviers au centre = 0.';
     }
   }
@@ -127,7 +128,7 @@ export class PupitreUI {
     if (ps) {
       const pct = (i) => Math.round((pad && pad.buttons[i] ? pad.buttons[i].value : 0) * 100);
       ps.innerHTML = pad ? `✔ Manette détectée : <b>${esc(pad.id)}</b>${pad.original ? ' (disposition non standard, adaptée automatiquement)' : ''} · gâchette D ${pct(7)} % · gâchette G ${pct(6)} % · manche gauche ${(pad.axes[0] || 0).toFixed(2)}`
-        : '✖ Aucune manette détectée. Branchez-la, puis appuyez sur un de ses boutons.';
+        : 'Aucune manette détectée. Branchez-la, puis appuyez sur un de ses boutons.';
       ps.className = 'pup-status ' + (pad ? 'good' : 'bad');
     }
     const gp = this.gp();
@@ -135,7 +136,7 @@ export class PupitreUI {
     const isPup = !!this.p.find();
     st.innerHTML = isPup ? `✔ Pupitre détecté : <b>${esc(gp.id)}</b> (${gp.axes.length} axes, ${gp.buttons.length} boutons)`
       : gp ? `Appareil non standard : <b>${esc(gp.id)}</b>, utilisé comme manette de jeu. Pour l'utiliser comme pupitre, inscrivez une partie de son nom ci-dessus.`
-      : '✖ Aucun pupitre détecté. Branchez-le en USB puis appuyez sur un de ses boutons (exigence du navigateur).';
+      : 'Aucun pupitre détecté. Branchez-le en USB puis appuyez sur un de ses boutons (exigence du navigateur).';
     st.className = 'pup-status ' + (isPup ? 'good' : gp ? '' : 'bad');
     if (!gp) return;
     // assignation automatique : première entrée qui change franchement

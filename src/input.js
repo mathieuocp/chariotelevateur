@@ -30,10 +30,14 @@ export class Input {
     this.kbBrakeKey = null;     // touche qui freine tant qu'elle est tenue
     this.kbLastStep = 0;
     this.vehicle = null;        // () => { v, engineOn, parkBrake } fourni par l'application
+    this.driving = null;        // () => vrai pendant la conduite (fourni par l'application)
     window.addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Tab'].includes(e.code)) e.preventDefault();
-      if (!e.repeat && ACTION_KEYS[e.code]) this.fire(ACTION_KEYS[e.code]);
+      // hors de la conduite (menus, fiches, quiz…), le clavier garde son rôle normal : Tab déplace le focus,
+      // Espace appuie sur le bouton, les flèches et PageUp/PageDown font défiler la page
+      const driving = this.driving ? this.driving() : true;
+      if (driving && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Tab'].includes(e.code)) e.preventDefault();
+      if (!e.repeat && ACTION_KEYS[e.code] && (driving || e.code === 'Escape')) this.fire(ACTION_KEYS[e.code]);
       if (this.enabled) {
         if (e.code === 'KeyW' || e.code === 'ArrowUp') this.throttleKey(1, e);
         if (e.code === 'KeyS' || e.code === 'ArrowDown') this.throttleKey(-1, e);

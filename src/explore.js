@@ -1,3 +1,4 @@
+import { icon } from './icons.js';
 import * as THREE from 'three';
 import { PARTS, PART_CATS, INTRO } from './parts.js';
 import { partVoice, touchVoice } from './course.js';
@@ -108,7 +109,7 @@ export class Explorer {
       const items = PARTS.map((p, i) => [p, i]).filter(([p]) => p.cat === cat);
       html += `<section class="xp-sec${items.some(([p]) => p.key) ? ' has-key' : ''}" data-cat="${esc(cat)}"><div class="xp-cat"><span>${esc(cat)}</span><span class="xp-cat-n"></span></div>`;
       // ★ : pièce essentielle (à connaître absolument ; le quiz des pièces porte sur elles)
-      for (const [p, i] of items) html += `<button class="xp-item${p.key ? ' key' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}"><span class="xp-star">${p.key ? '<span class="star" title="Pièce essentielle">★</span>' : ''}</span><span class="xp-nm"><span class="xp-ref">${this.ref.get(i)}</span>${esc(p.name)}</span><span class="xp-ck" aria-label="vue">✔</span></button>`;
+      for (const [p, i] of items) html += `<button class="xp-item${p.key ? ' key' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}"><span class="xp-star">${p.key ? '<span class="star" title="Pièce essentielle">★</span>' : ''}</span><span class="xp-nm"><span class="xp-ref">${this.ref.get(i)}</span>${esc(p.name)}</span><span class="xp-ck" aria-label="vue">${icon('check')}</span></button>`;
       html += '</section>';
     }
     $('#xp-list').innerHTML = html;
@@ -412,7 +413,19 @@ export class Explorer {
   layoutCatalog() {
     const on = this.app.mode === 'explore' && this.catalog();
     document.body.classList.toggle('xp-catalog', on);
-    if (!on) return;
+    const was = this.wasCatalog;
+    this.wasCatalog = on;
+    if (!on) {
+      // fenêtre réduite sous 1000 px (ou quiz) : on retire la disposition du catalogue (positions en ligne)
+      // et on refait la fiche de la pièce dans la liste
+      if (was) {
+        ['#xp-right', '#xp-sheet', '#xp-view', '#xp-foot'].forEach((sel) => { const e = $(sel); if (e) ['left', 'top', 'width', 'height'].forEach((k) => e.style.removeProperty(k)); });
+        this.layoutKey = null;
+        if (this.app.mode === 'explore' && !this.quiz) { if (this.idx >= 0) this.select(this.idx); else this.syncProgress(); }
+      }
+      return;
+    }
+    if (was === false && !this.quiz) requestAnimationFrame(() => { if (this.idx >= 0) this.select(this.idx); else { this.setView('iso'); this.fillSheet(); this.syncProgress(); } });
     const W = window.innerWidth, H = window.innerHeight, g = 12;
     const navR = this.app.navWidth();
     const key = `${W}x${H}x${navR}`;
@@ -432,7 +445,7 @@ export class Explorer {
     const sh = $('#xp-sheet'), ft = $('#xp-foot');
     if (!sh || !ft) return;
     const p = PARTS[this.idx];
-    const nav = `<div class="xs-nav"><button data-act="xp-prev">◀ Précédente</button><span>${esc($('#xp-count') ? $('#xp-count').textContent : '')}</span><button data-act="xp-next" class="primary">Suivante ▶</button></div>`;
+    const nav = `<div class="xs-nav"><button data-act="xp-prev">${icon('back')} Précédente</button><span>${esc($('#xp-count') ? $('#xp-count').textContent : '')}</span><button data-act="xp-next" class="primary">Suivante ${icon('forward')}</button></div>`;
     if (!p) {
       sh.innerHTML = `<div class="xs-ref">Catalogue des pièces</div><h2>Le chariot élévateur à contrepoids</h2>${INTRO.slice(0, 2).map((t) => `<p>${md(t)}</p>`).join('')}`;
       ft.innerHTML = `<div class="xs-row"><div class="xs-text"><h4>Présentation</h4>${INTRO.slice(2).map((t) => `<p>${md(t)}</p>`).join('')}<p>Choisissez une pièce dans l'index. La pièce s'éclaire sur le chariot.</p></div>${nav}</div>`;
@@ -442,7 +455,7 @@ export class Explorer {
       <h2>${esc(p.name)}</h2>
       <h4>Fonction</h4><p>${md(p.desc)}</p>
       ${p.sim ? `<h4>Commande au simulateur</h4><p class="xs-sim">${md(p.sim)}</p>` : ''}
-      ${p.anim ? `<button data-act="xp-anim" id="xp-anim">${this.animOn ? '⏸ Arrêter l\'animation' : '▶ Voir l\'animation'}</button>` : ''}`;
+      ${p.anim ? `<button data-act="xp-anim" id="xp-anim">${this.animOn ? `${icon('pause')} Arrêter l'animation` : `${icon('play')} Voir l'animation`}</button>` : ''}`;
     ft.innerHTML = `<div class="xs-row"><div class="xs-text xs-safe"><h4>⚠ Sécurité</h4><p>${md(p.safety)}</p></div>${nav}</div>`;
   }
 
@@ -503,7 +516,7 @@ export class Explorer {
       const d = document.createElement('div');
       d.className = 'xp-detail';
       d.innerHTML = `<h4>À quoi ça sert</h4><p>${md(p.desc)}</p><div class="xp-safe"><h4>⚠ Sécurité</h4><p>${md(p.safety)}</p></div>`
-        + (p.anim ? `<button data-act="xp-anim" id="xp-anim">⏸ Arrêter l'animation</button>` : '');
+        + (p.anim ? `<button data-act="xp-anim" id="xp-anim">${icon('pause')} Arrêter l'animation</button>` : '');
       act.after(d);
       // téléphone : le nom de la pièce monte en haut du panneau, la fiche se lit dessous en faisant défiler
       if (document.body.classList.contains('mobile')) requestAnimationFrame(() => act.scrollIntoView({ block: 'start', behavior: 'smooth' }));
@@ -571,7 +584,7 @@ export class Explorer {
       this.setHighlight(null);
       $('#xp-label').textContent = '';
       Q.answered = false;
-      $('#xq-body').innerHTML = `<div class="xq-head">Quiz en classe · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
+      $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
         <h2>Touchez la pièce&nbsp;: <span class="xq-target">${esc(PARTS[i].name)}</span></h2>
         <p class="note">Touchez-la directement sur le chariot. Glisser = tourner autour, molette = zoom.</p>
         <div class="xp-nav"><button id="xq-skip">Je ne sais pas</button></div>
@@ -588,7 +601,7 @@ export class Explorer {
     const other = PARTS.filter((x) => x !== p && x.cat !== p.cat).sort(() => Math.random() - 0.5);
     const opts = [p, ...[...same, ...other].slice(0, 3)].sort(() => Math.random() - 0.5);
     Q.answered = false;
-    $('#xq-body').innerHTML = `<div class="xq-head">Quiz en classe · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
+    $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
       <h2>Quelle est cette pièce ?</h2>
       <p class="note">Tournez autour du chariot (glisser) et zoomez (molette) pour bien l'observer.</p>
       <div class="xq-opts">${opts.map((o) => `<button data-xq="${PARTS.indexOf(o)}">${esc(o.name)}</button>`).join('')}</div>
@@ -615,7 +628,7 @@ export class Explorer {
     const last = Q.k + 1 >= Q.pool.length;
     const miss = Q.touch && !ok ? (j >= 0 ? `Vous avez touché : ${esc(PARTS[j].name)}. ` : '') + `La voici, allumée sur le chariot.` : `C'était : ${esc(p.name)}.`;
     $('#xq-fb').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse !</b>' : `<b class="bad">${miss}</b>`} ${md(p.desc)}</div>
-      <div class="xp-nav"><button class="primary" id="xq-next">${last ? 'Voir mon résultat' : 'Question suivante ▶'}</button></div>`;
+      <div class="xp-nav"><button class="primary" id="xq-next">${last ? 'Voir mon résultat' : `Question suivante ${icon('forward')}`}</button></div>`;
     $('#xq-next').addEventListener('click', () => { Q.k++; if (Q.k >= Q.pool.length) this.finishQuiz(); else this.showQuestion(); });
     $('#xq-next').focus();
   }
@@ -625,12 +638,13 @@ export class Explorer {
     if (Q.good / Q.pool.length >= 0.8) this.app.progressSet('partsQuiz');
     this.hlVisible = false;
     this.setHighlight(null);
-    $('#xq-body').innerHTML = `<div class="xq-head">Quiz en classe · Identification des pièces</div>
-      <h2>Résultat de la classe</h2>
+    $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Identification des pièces</div>
+      <h2>${this.app.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2>
       <div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>
       ${Q.errors.length ? `<p class="note">À revoir : ${Q.errors.map((e) => esc(e.label)).join(' · ')}</p>` : '<p class="good">Toutes les pièces ont été reconnues !</p>'}
-      <div class="xp-nav"><button id="xq-again">↻ Recommencer</button><button class="primary" data-act="xp-back">Retour au menu</button></div>`;
-    $('#xq-again').addEventListener('click', () => this.startQuiz());
+      <div class="xp-nav"><button id="xq-again">${icon('replay')} Recommencer</button><button class="primary" data-act="xp-back">Retour aux pièces</button></div>`;
+    const touch = Q.touch;
+    $('#xq-again').addEventListener('click', () => this.startQuiz(10, touch));
     this.quiz = null;
   }
 
@@ -639,7 +653,7 @@ export class Explorer {
     this.animOn = !this.animOn;
     if (!this.animOn) this.restPose();
     this.t = 0;
-    if ($('#xp-anim')) $('#xp-anim').textContent = this.animOn ? '⏸ Arrêter l\'animation' : '▶ Revoir l\'animation';
+    if ($('#xp-anim')) $('#xp-anim').innerHTML = this.animOn ? `${icon('pause')} Arrêter l'animation` : `${icon('play')} Revoir l'animation`;
   }
 
   animate(dt) {
@@ -661,7 +675,7 @@ export class Explorer {
       this.settle = { t: 0, forkY: fl.forkY, tilt: fl.tilt, steer: fl.steer, forkX: fl.forkX };
       this.restPose();
       Object.assign(fl, { forkY: this.settle.forkY, tilt: this.settle.tilt, steer: this.settle.steer });
-      if ($('#xp-anim')) $('#xp-anim').textContent = '▶ Revoir l\'animation';
+      if ($('#xp-anim')) $('#xp-anim').innerHTML = `${icon('play')} Revoir l'animation`;
       return;
     }
     const wave = 0.5 - 0.5 * Math.cos(t * 2);
@@ -823,7 +837,7 @@ export class Explorer {
     const nav = document.querySelector('#side-nav');
     if (nav && nav.offsetParent !== null) {
       const r = nav.getBoundingClientRect();
-      if (W > 800) left = r.right; else top = r.bottom;
+      if (!document.body.classList.contains('phone-ui')) left = r.right; else top = r.bottom;
     }
     const pane = document.querySelector('#xp-right');
     const p = pane && pane.offsetParent !== null ? pane.getBoundingClientRect() : null;

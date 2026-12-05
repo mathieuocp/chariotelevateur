@@ -1,3 +1,4 @@
+import { icon } from './icons.js';
 import * as THREE from 'three';
 import { FLOORS, FLOOR_LIST } from './floors.js';
 import { addEnvironment } from './materials.js';
@@ -87,6 +88,7 @@ class App {
     try { this.progress = store.get('progress', {}) || {}; } catch (e) { this.progress = {}; }
     this.input = new Input();
     this.input.vehicle = () => this.fl;
+    this.input.driving = () => this.mode === 'play';
     this.safety = new Safety(this.world, this.fl, (t, lvl, why) => this.toast(t, lvl, why));
     this.fl.on((type, d) => this.onFlEvent(type, d));
     this.input.onAction((a) => this.action(a));
@@ -111,7 +113,7 @@ class App {
     this.initDrawers();
     document.addEventListener('fullscreenchange', () => { this.syncFullscreenBtn(); this.fitHome(); });
     this.syncFullscreenBtn();
-    window.addEventListener('resize', () => { if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); });
+    window.addEventListener('resize', () => { this.applyPhoneUI(); this.placeNarr(); if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); });
     // avertissement affiché, masqué ou changé : il se place aussitôt sous la consigne, les messages dessous
     // la consigne d'étape change de hauteur (texte sur 1 ou 2 lignes) : replacer l'avertissement dessous
     if (window.ResizeObserver && $('#hud-steps')) new ResizeObserver(() => this.placeToasts()).observe($('#hud-steps'));
@@ -122,7 +124,111 @@ class App {
     // réalité virtuelle (casque WebXR) : bouton affiché seulement si le navigateur la prend en charge
     this.vr = new VR(this);
     this.vr.onSupport = (ok) => { const b = $('#brief-vr'); if (b) b.hidden = !ok; };
+    this.initHistory();
     this.loop();
+  }
+
+  // Où trouver l'étape suivante : menu de gauche (ordinateur, tablette) ou onglet Cours (téléphone)
+  nextStepHint() {
+    return document.body.classList.contains('phone-ui')
+      ? 'Ouvrez l\'étape suivante avec l\'onglet Cours, en bas de l\'écran.'
+      : 'Passez à l\'étape suivante dans le menu de gauche.';
+  }
+
+  // ------------------------------------------------------------- Historique du navigateur
+  // Chaque section, et chaque fenêtre qui couvre la page (quiz, démonstration, procédure, conduite,
+  // quiz des pièces, feuilles du téléphone), ajoute une entrée d'historique : le bouton Précédent du
+  // navigateur (ou le geste de retour de l'iPhone) ferme la fenêtre ou revient à la section précédente,
+  // au lieu de quitter la formation. La section est aussi dans l'adresse (#theory…) : un rechargement y revient.
+  histState() {
+    const b = document.body.classList, m = this.mode;
+    let ov = '';
+    if (m === 'quiz') ov = 'quiz';
+    else if (m === 'demo' || m === 'demo-end') ov = 'demo';
+    else if (m === 'proc') ov = 'proc';
+    else if (['inspection', 'brief', 'play', 'pause', 'report'].includes(m)) ov = 'drive';
+    else if (m === 'explore' && b.contains('xp-quiz')) ov = 'xq';
+    else if (b.contains('phone-ui') && b.contains('nav-open')) ov = 'nav';
+    else if (b.contains('sheet-open')) ov = 'more';
+    const tab = m === 'explore' ? 'discover' : (this.currentTab || 'home');
+    return { tab, ov };
+  }
+
+  initHistory() {
+    this.hist = null;
+    this.histBusy = false;
+    const want = (location.hash || '').slice(1);
+    if (want && want !== 'home' && $('#tab-' + want) && this.unlocked(want)) {
+      this.quietIntro = true;
+      this.selectTab(want);
+      this.quietIntro = false;
+    }
+    this.hist = this.histState();
+    try { history.replaceState(this.hist, '', '#' + this.hist.tab); } catch (e) { /* adresse non modifiable */ }
+    window.addEventListener('popstate', (e) => this.histPop(e.state));
+  }
+
+  histSync() {
+    if (!this.hist || this.histBusy) return;
+    const w = this.histState(), h = this.hist;
+    if (w.tab === h.tab && w.ov === h.ov) return;
+    try {
+      if (h.ov && !w.ov) {
+        // fenêtre fermée par son propre bouton : on retire son entrée (sinon Précédent ne ferait rien)
+        this.histBusy = true;
+        history.back();
+        setTimeout(() => { if (this.histBusy) { this.histBusy = false; this.hist = this.histState(); history.replaceState(this.hist, '', '#' + this.hist.tab); } }, 600);
+        return;
+      }
+      if ((h.ov && w.ov) || (w.ov && w.tab !== h.tab && h.ov)) history.replaceState(w, '', '#' + w.tab);
+      else history.pushState(w, '', '#' + w.tab);
+    } catch (e) { /* historique indisponible */ }
+    this.hist = w;
+  }
+
+  histPop(st) {
+    if (this.histBusy) {
+      // retour lancé par histSync : la section a peut-être changé en même temps (ex. quiz → section)
+      this.histBusy = false;
+      this.hist = st || { tab: 'home', ov: '' };
+      this.histSync();
+      return;
+    }
+    const to = st || { tab: 'home', ov: '' }, cur = this.histState();
+    this.hist = to;   // pendant les changements ci-dessous, aucune nouvelle entrée
+    this.histBusy = true;
+    try {
+      if (cur.ov && cur.ov !== to.ov) {
+        if (cur.ov === 'drive' && this.mode === 'play') {
+          // pendant la conduite : Précédent met en pause (le parcours n'est pas perdu)
+          this.pause();
+          this.histBusy = false;
+          this.hist = to;
+          try { history.pushState(cur, '', '#' + cur.tab); } catch (e) { /* */ }
+          this.hist = cur;
+          return;
+        }
+        this.closeOverlay(cur.ov);
+      }
+      if (this.mode === 'menu' || this.mode === 'explore') {
+        const t = to.tab || 'home';
+        if (t !== this.histState().tab && $('#tab-' + t) && this.unlocked(t)) this.selectTab(t);
+      }
+    } finally {
+      this.histBusy = false;
+      this.hist = this.histState();
+      try { history.replaceState(this.hist, '', '#' + this.hist.tab); } catch (e) { /* */ }
+    }
+  }
+
+  closeOverlay(ov) {
+    if (ov === 'nav') this.setNavOpen(false);
+    else if (ov === 'more') this.setSheetOpen(false);
+    else if (ov === 'quiz') { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(this.quizFrom || this.quizHome()); }
+    else if (ov === 'demo') this.quitDemo();
+    else if (ov === 'proc') { this.closeProcedure(); this.selectTab(this.currentTab || 'ex'); }
+    else if (ov === 'xq') this.explorer.start(null);
+    else if (ov === 'drive') { if (this.mode === 'pause') this.narrator.stop(); this.mode = 'menu'; this.resetIdle(); this.showScreen('#menu'); }
   }
 
   // ------------------------------------------------------------- Rendu 3D
@@ -605,6 +711,7 @@ class App {
     this.clockDt = dt;
     const inVR = !!(this.vr && this.vr.active);
     if (this.navMode !== this.mode) { this.navMode = this.mode; this.syncNav(); }
+    this.histSync();
     let lookBack = false;
     this.padnav.poll(dt);
     if (this.mode !== 'play' && this.world.guide) this.world.guide.visible = false;
@@ -664,6 +771,14 @@ class App {
     // page de menu opaque qui couvre tout l'écran : la 3D est cachée, on ne la dessine pas
     // (le portable ne chauffe pas et garde ses ressources pour la conduite)
     if (this.mode === 'menu' && this.menuCovers()) return;
+    // fenêtre qui couvre la scène (quiz, consignes, inspection, bilan, pause, fin de démonstration) :
+    // le décor flou derrière ne bouge pas ; on dessine une image, puis plus rien tant que rien ne change
+    // (économise la batterie de l'iPhone et de l'iPad)
+    if (['quiz', 'inspection', 'brief', 'report', 'pause', 'demo-end'].includes(this.mode)) {
+      const key = this.mode + innerWidth + 'x' + innerHeight + (this.uiScale || 1);
+      if (this.frozenKey === key) return;
+      this.frozenKey = key;
+    } else this.frozenKey = null;
     this.updateCamera(dt, lookBack);
     this.updateApproach();
     if (this.mode === 'play' || this.mode === 'demo') this.updateHud();
@@ -941,7 +1056,7 @@ class App {
         <div class="insp-how"><b>Utilisation des cartes</b>
           <ol>
             <li>Chaque carte montre <b>un dessin</b> de ce que vous voyez ou entendez pendant la vérification du point.</li>
-            <li>Regardez attentivement : <b>le dessin montre chaque défectuosité</b>. Sous la carte, choisissez <b class="good">✔ Conforme</b> ou <b class="bad">✖ Non conforme</b>.</li>
+            <li>Regardez attentivement : <b>le dessin montre chaque défectuosité</b>. Sous la carte, choisissez <b class="good">${icon('check')} Conforme</b> ou <b class="bad">${icon('x')} Non conforme</b>.</li>
             <li>Si le dessin n'est pas clair, <b>cliquez sur la carte</b>. Le verso donne la description. Pour revenir au dessin, cliquez de nouveau.</li>
           </ol>
         </div>
@@ -959,7 +1074,7 @@ class App {
             <div class="ic-face ic-front">${inspectionArt(it.id, bad)}<b>${esc(it.label)}</b><span class="ic-turn"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Retourner</span></div>
             <div class="ic-face ic-back"><b>${esc(it.label)}</b><p>${esc(bad ? it.bad : it.ok)}</p><span class="ic-turn"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Voir le dessin</span></div>
           </div></div>
-          <div class="choice"><button data-v="ok" class="${a === 'ok' ? 'sel-ok' : ''}">✔ Conforme</button><button data-v="bad" class="${a === 'bad' ? 'sel-bad' : ''}">✖ Non conforme</button></div></div>`;
+          <div class="choice"><button data-v="ok" class="${a === 'ok' ? 'sel-ok' : ''}">${icon('check')} Conforme</button><button data-v="bad" class="${a === 'bad' ? 'sel-bad' : ''}">${icon('x')} Non conforme</button></div></div>`;
       }
       html += '</div>';
     } else {
@@ -980,8 +1095,8 @@ class App {
       flip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } });
     });
     $('#inspection .insp-modal').classList.toggle('insp-intro', I.page === 0 || I.page === last);   // pages de lecture : moins larges
-    $('#insp-submit').textContent = I.page === 0 ? 'Commencer l\'inspection ▶' : I.page === last ? 'Continuer vers l\'exercice ▶' : I.page === last - 1 ? 'Voir le résultat ▶' : 'Suivant ▶';
-    $('#insp-cancel').textContent = I.page === 0 || I.page === last ? 'Menu' : '◀ Retour';
+    $('#insp-submit').innerHTML = `${I.page === 0 ? 'Commencer l\'inspection' : I.page === last ? 'Continuer vers l\'exercice' : I.page === last - 1 ? 'Voir le résultat' : 'Suivant'} ${icon('forward')}`;
+    $('#insp-cancel').innerHTML = I.page === 0 || I.page === last ? 'Menu' : `${icon('back')} Retour`;
     const list = $('#insp-list');
     if (list) list.scrollTop = 0;
   }
@@ -1027,7 +1142,7 @@ class App {
     if (def && I.answers[def.id] === 'bad') {
       msg = `<div class="insp-verdict good"><b>✔ Bonne détection :</b> « ${esc(def.bad)} »<br>Le cariste <b>retire le chariot du service</b>, met l'étiquette « HORS SERVICE » et signale la défectuosité au superviseur. Pour l'exercice, vous utilisez un autre chariot, conforme.</div>`;
     } else if (def) {
-      msg = `<div class="insp-verdict bad"><b>✖ Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Il fallait retirer ce chariot du service. Pénalité : ${RULES.inspection_missed.pts} points. Pour l'exercice, vous utilisez un chariot conforme.</div>`;
+      msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Il fallait retirer ce chariot du service. Pénalité : ${RULES.inspection_missed.pts} points. Pour l'exercice, vous utilisez un chariot conforme.</div>`;
     } else {
       msg = '<div class="insp-verdict good"><b>✔ Aucune défectuosité aujourd\'hui.</b> Vous pouvez utiliser le chariot.</div>';
     }
@@ -1040,7 +1155,7 @@ class App {
       for (const c of CHECKLIST.filter((x) => x.cat === cat)) {
         const isBad = c.id === I.defect, said = I.answers[c.id];
         const right = (isBad && said === 'bad') || (!isBad && said === 'ok');
-        recap += `<li class="${right ? 'ok' : 'ko'}"><span>${right ? '✔' : '✖'}</span>${esc(c.label)}<em>${said === 'bad' ? 'non conforme' : said === 'ok' ? 'conforme' : 'non vérifié'}${isBad ? ' · défectuosité' : ''}</em></li>`;
+        recap += `<li class="${right ? 'ok' : 'ko'}"><span>${icon(right ? 'check' : 'x')}</span>${esc(c.label)}<em>${said === 'bad' ? 'non conforme' : said === 'ok' ? 'conforme' : 'non vérifié'}${isBad ? ' · défectuosité' : ''}</em></li>`;
       }
       recap += '</ul>';
     }
@@ -1154,7 +1269,7 @@ class App {
         ['Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN'],
         ['Pause', K('Échap'), 'Escape'],
       ].map(([l, k, codes]) => `<div class="crow" data-codes="${codes}"><span>${l}</span><span>${k}</span></div>`).join('');
-      html += '<div class="ctrl-mouse">🖱️ Souris : cliquez sur la clé, le klaxon ou le frein P. Glissez les leviers.</div>';
+      html += '<div class="ctrl-mouse">' + icon('mouse') + ' Souris : cliquez sur la clé, le klaxon ou le frein P. Glissez les leviers.</div>';
     }
     $('#ctrl-body').innerHTML = html;
     $('#ctrl-mode').textContent = pad === 'pupitre' ? 'Pupitre' : pad ? 'Manette' : 'Clavier';
@@ -1291,7 +1406,7 @@ class App {
   onPadChange(e) {
     if (e && e.gamepad && !/pupitre/i.test(e.gamepad.id)) {
       const name = e.gamepad.id.replace(/\s*\(.*\)\s*$/, '').trim() || 'Manette';
-      this.flash(e.type === 'gamepadconnected' ? `🎮 Manette détectée : ${name}` : `🎮 Manette débranchée : ${name}`);
+      this.flash(e.type === 'gamepadconnected' ? `Manette détectée : ${name}` : `Manette débranchée : ${name}`);
     }
     const pad = this.padConnected();
     document.body.classList.toggle('pad', pad);
@@ -1363,7 +1478,7 @@ class App {
     this.fl.engineOn = false;
     this.safety.active = false;
     this.showScreen('#report');
-    const rows = this.safety.items.map((i) => `<tr><td>${fmtTime(i.t)}</td><td><b>${esc(i.label)}</b>${i.detail ? ' : ' + esc(i.detail) : ''}<div class="rep-why">${esc(i.why)}</div></td><td>−${i.pts}</td></tr>`).join('');
+    const rows = this.safety.items.map((i) => `<tr><td>${fmtTime(i.t)}</td><td><b>${esc(i.label)}</b>${i.n > 1 ? ` (×${i.n})` : ''}${i.detail ? ' : ' + esc(i.detail) : ''}<div class="rep-why">${esc(i.why)}</div></td><td>${i.advice ? 'Conseil' : '−' + i.pts}</td></tr>`).join('');
     const reason = failed ? `Faute grave : ${esc(this.safety.failed.label)}` : !allDone && !ex.free ? 'Parcours inachevé' : score < this.settings.pass ? `Score inférieur au seuil (${this.settings.pass})` : '';
     $('#report-body').innerHTML = `
       <div class="rep-head">
@@ -1378,8 +1493,8 @@ class App {
           ${reason ? `<div class="note">${reason}</div>` : ''}
         </div>
       </div>
-      <h3>Fautes relevées (${this.safety.items.length})</h3>
-      ${rows ? `<table class="rep-table"><tr><th>Temps</th><th>Description</th><th>Points</th></tr>${rows}</table>` : '<p class="good">Aucune faute relevée. La conduite respecte les règles de sécurité.</p>'}
+      <h3>Fautes graves et conseils (${this.safety.items.length})</h3>
+      ${rows ? `<table class="rep-table"><tr><th>Temps</th><th>Description</th><th>Points</th></tr>${rows}</table><p class="note">Seules les fautes graves retirent des points. Les autres règles donnent un conseil.</p>` : '<p class="good">Aucune faute ni conseil. La conduite respecte les règles de sécurité.</p>'}
       ${this.remediationHtml()}
       ${failed && this.safety.failed.code === 'tip' ? '<p class="note"><b>Rappel :</b> si le chariot se renverse, ne sautez pas. Restez attaché. Tenez fermement le volant. Penchez-vous du côté opposé à la chute.</p>' : ''}
 `;
@@ -1398,7 +1513,7 @@ class App {
     const words = [...new Set(this.safety.items.map((i) => MAP[i.code] || (/inspection/.test(i.code) ? null : 'Circulation')).filter(Boolean))];
     if (!words.length) return '';
     this.remedy = words.map((w) => this.theorySlides.findIndex((sl) => sl.w === w)).filter((i) => i >= 0);
-    return `<div class="remedy"><b>À revoir avant de recommencer :</b> ${this.remedy.map((i) => `<button data-act="remedy" data-slide="${i}">↺ ${esc(this.theorySlides[i].w)}</button>`).join('')}</div>`;
+    return `<div class="remedy"><b>À revoir avant de recommencer :</b> ${this.remedy.map((i) => `<button data-act="remedy" data-slide="${i}">${icon('replay')} ${esc(this.theorySlides[i].w)}</button>`).join('')}</div>`;
   }
 
   // ------------------------------------------------------------- Démos
@@ -1527,7 +1642,7 @@ class App {
     banner.className = ph.kind + (replay ? ' replay' : '');
     // le titre de la démonstration reste affiché au-dessus de la phase : on sait toujours ce qu'on regarde
     banner.innerHTML = `<span class="dp-title">Démonstration ${DEMOS.indexOf(this.demo) + 1} · ${esc(this.demo.title)}</span>`
-      + (replay ? '🔁 Reprise au ralenti <small>pratique à risque</small>' : ph.kind === 'bad' ? '⚠ Pratique à risque' : '✔ Bonne pratique');
+      + (replay ? `${icon('replay')} Reprise au ralenti <small>pratique à risque</small>` : ph.kind === 'bad' ? '⚠ Pratique à risque' : '✔ Bonne pratique');
     if (!this.demoHoldUntil) banner.classList.remove('hidden');   // pendant la carte de situation : masqué
     // reprise au ralenti : le panneau à observer est mis en évidence (triangle d'équilibre ou vitesse)
     document.body.classList.toggle('replay-eq', replay && this.demo.look === 'equilibre');
@@ -1730,7 +1845,7 @@ class App {
     // mention du passage en cours : mauvaise pratique, ralenti ou bonne pratique
     const run = this.demoRuns[this.runIdx], kind = run.replay ? 'replay' : this.demo.phases[run.i].kind;
     const kEl = $('#dtl-kind');
-    const txt = { bad: '⚠ Pratique à risque', replay: '🔁 Ralenti', good: '✔ Bonne pratique' }[kind];
+    const txt = { bad: '⚠ Pratique à risque', replay: 'Ralenti', good: '✔ Bonne pratique' }[kind];
     if (kEl.textContent !== txt) { kEl.textContent = txt; kEl.className = 'dtl-kind ' + kind; }
   }
 
@@ -1788,7 +1903,7 @@ class App {
     const d = this.demo;
     const di = DEMOS.indexOf(d), next = DEMOS[di + 1];
     // numéro de la démonstration et la suivante : l'élève sait où il en est
-    $('#demo-end-body').innerHTML = `<p class="de-num">Démonstration ${di + 1} sur ${DEMOS.length}</p><h2>${d.icon} ${esc(d.title)}</h2>${next ? `<p class="de-next">Prochaine : ${di + 2}. ${esc(next.title)}</p>` : '<p class="de-next">Cette démonstration est la dernière.</p>'}<h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+    $('#demo-end-body').innerHTML = `<p class="de-num">Démonstration ${di + 1} sur ${DEMOS.length}</p><h2>${icon(d.icon)} ${esc(d.title)}</h2>${next ? `<p class="de-next">Prochaine : ${di + 2}. ${esc(next.title)}</p>` : '<p class="de-next">Cette démonstration est la dernière.</p>'}<h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
       <p class="note">Discutez de ce scénario en groupe. Quels gestes assurent la sécurité dans cette situation ? Quelles mesures d'aménagement, de signalisation ou de politique l'employeur peut-il prendre ?</p>`;
     this.showScreen('#demo-end');
     // dernière démonstration : pas de « suivante », le retour à la liste devient le bouton principal
@@ -1850,7 +1965,7 @@ class App {
     const seq = P.done.map((i) => `<li>${esc(pr.steps[i].t)}</li>`).join('');
     if (finished) {
       const passed = score >= this.settings.pass && P.trapErr === 0;
-      body.innerHTML = `<div class="proc-head"><h2>${pr.icon} ${esc(pr.title)}</h2><span class="proc-score">${score}/100</span></div>
+      body.innerHTML = `<div class="proc-head"><h2>${icon(pr.icon)} ${esc(pr.title)}</h2><span class="proc-score">${score}/100</span></div>
         <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? 'RÉUSSI' : 'À REPRENDRE'}</div>
         <p>${P.order} étape(s) choisie(s) hors séquence · ${P.trapErr} geste(s) dangereux choisi(s).${P.trapErr ? ' Un geste dangereux oblige à reprendre la procédure.' : ''}</p>
         <div class="proc-sub">Procédure complète</div><ol class="proc-seq">${seq}</ol>
@@ -1860,7 +1975,7 @@ class App {
       return;
     }
     const left = P.opts.filter((o) => !(o.kind === 'step' && P.done.includes(o.i)));
-    body.innerHTML = `<div class="proc-head"><h2>${pr.icon} ${esc(pr.title)}</h2><span class="proc-score">${score}/100</span></div>
+    body.innerHTML = `<div class="proc-head"><h2>${icon(pr.icon)} ${esc(pr.title)}</h2><span class="proc-score">${score}/100</span></div>
       <div class="proc-fb ${P.fb.cls}">${P.fb.html}</div>
       ${seq ? `<div class="proc-sub">Étapes réalisées (${P.done.length} sur ${pr.steps.length})</div><ol class="proc-seq">${seq}</ol>` : ''}
       <div class="proc-sub">Choisissez la prochaine étape</div>
@@ -1947,9 +2062,10 @@ class App {
       const label = (k) => k.startsWith('demo:') ? `Film : ${(DEMOS.find((d) => 'demo:' + d.id === k) || {}).title || ''}` : `Fiche : ${k.slice(7)}`;
       const todoHtml = keys.length ? `<div class="quiz-todo"><b>À revoir</b><p>Ces éléments sont liés aux questions manquées. Ils sont aussi marqués dans les sections.</p><div class="qt-row">${keys.map((k) => `<button class="qt-item" data-todo="${esc(k)}">${esc(label(k))}</button>`).join('')}</div></div>` : '';
       // rétroaction liée à l'objectif de l'étape (seuil : 80 %)
-      body.innerHTML = `<h2>Résultat de la classe</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
-        <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
-        <p>${ok ? 'Objectif atteint. Passez à l\'étape suivante dans le menu de gauche.' : 'Revoyez ensemble les points manqués. Ensuite, refaites le quiz.'}</p>${todoHtml}
+      const solo = !!this.settings.student;
+      body.innerHTML = `<h2>${solo ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
+        <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? `${icon('check')} Objectif atteint` : `${icon('replay')} Objectif pas encore atteint`} (${pct} %).</p>
+        <p>${ok ? (keys.length ? `Lisez d'abord les éléments « À revoir ». ${this.nextStepHint()}` : this.nextStepHint()) : (solo ? 'Revoyez les points manqués. Ensuite, refaites le quiz.' : 'Revoyez ensemble les points manqués. Ensuite, refaites le quiz.')}</p>${todoHtml}
         <div class="modal-actions"><button id="qz-again">Recommencer</button>${from ? `<button id="qz-back">Revoir l'étape</button>` : ''}<button id="qz-close" class="primary">Terminer</button></div>`;
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, from);
       const back = (tab) => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(tab); };
@@ -1968,7 +2084,7 @@ class App {
     body.innerHTML = `<div class="note">Question ${Q.i + 1} sur ${Q.qs.length}</div><div class="quiz-q">${esc(q.q)}</div>
       <div class="quiz-a">${q.order.map((k) => `<button data-k="${k}">${esc(q.a[k])}</button>`).join('')}</div>
       <div id="qz-e"></div>
-      <div class="modal-actions"><button id="qz-quit">Quitter</button><button id="qz-next" class="primary hidden">Suivante ▶</button></div>`;
+      <div class="modal-actions"><button id="qz-quit">Quitter</button><button id="qz-next" class="primary hidden">Suivante ${icon('forward')}</button></div>`;
     $('#qz-quit').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(this.quizFrom || this.quizHome()); };
     body.querySelectorAll('.quiz-a button').forEach((b) => b.addEventListener('click', () => {
       if (Q.answered === Q.i) return;
@@ -2937,10 +3053,12 @@ class App {
     const driving = ['inspection', 'brief', 'play', 'pause', 'report'].includes(this.mode);
     document.body.classList.toggle('with-nav', !driving);
     document.body.classList.toggle('in-play', this.mode === 'play' || this.mode === 'pause');
+    if (this.syncNavToggle) this.syncNavToggle();
+    if (this.narrator) this.syncNarrCtl();
   }
 
   navWidth() {
-    if (!document.body.classList.contains('with-nav') || innerWidth <= 800) return 0;
+    if (!document.body.classList.contains('with-nav') || document.body.classList.contains('phone-ui')) return 0;
     return $('#side-nav').getBoundingClientRect().right;
   }
 
@@ -2973,7 +3091,7 @@ class App {
     if (main) main.scrollTop = 0;
     this.fitHome();
     this.alignTopTools();
-    requestAnimationFrame(() => this.alignTopTools());
+    requestAnimationFrame(() => { this.alignTopTools(); this.syncLargeTitle(); });
     this.enterStep(t);
     if (t === 'theory') requestAnimationFrame(() => this.fitSlideText());
   }
@@ -3184,7 +3302,7 @@ class App {
       if (req) {
         const r = this.stepReq(st.tab);
         req.hidden = !student || !r.text;
-        req.innerHTML = r.done ? `<b>✔ Étape terminée.</b> L'étape suivante est ouverte dans le menu de gauche.` : `<b>Pour terminer cette étape :</b> ${esc(r.text)}.`;
+        req.innerHTML = r.done ? `<b>✔ Étape terminée.</b> L'étape suivante est maintenant ouverte.` : `<b>Pour terminer cette étape :</b> ${esc(r.text)}.`;
       }
     }
     for (const st of STEPS) {
@@ -3194,6 +3312,7 @@ class App {
       const li = document.querySelector(`#course-path li[data-step="${st.tab}"]`);
       if (li) li.classList.toggle('visited', on);
     }
+    this.syncNavToggle();
   }
 
   // Arrivée sur une page : l'étape est notée comme vue (la voix la lit si la narration est activée)
@@ -3248,6 +3367,7 @@ class App {
       m.title = this.settings.student ? 'Mode individuel : l\'élève ouvre les étapes dans l\'ordre. Cliquez pour passer en mode en classe.' : 'Mode en classe : toutes les étapes sont ouvertes. Cliquez pour passer en mode individuel.';
       m.classList.toggle('student', !!this.settings.student);
     }
+    this.syncSheet();
   }
 
   // Accueil : tient dans la fenêtre sans ascenseur (téléviseur 16:9, barres du navigateur visibles ou non).
@@ -3280,7 +3400,8 @@ class App {
   alignTopTools() {
     const tt = $('#menu .top-tools'), tab = $('.menu-main > .tab.active'), shell = $('.menu-shell');
     if (!tt || !tab || !shell || tab.offsetParent === null) return;
-    if (window.innerWidth <= 800) { tt.style.right = ''; return; }
+    if (document.body.classList.contains('phone-ui')) { tt.style.right = ''; return; }
+    tt.classList.remove('tt-tight', 'tt-tighter');
     let right = 0;
     for (const c of tab.children) { const b = c.getBoundingClientRect(); if (b.width && b.height) right = Math.max(right, b.right); }
     if (!right) return;
@@ -3292,7 +3413,48 @@ class App {
       if (Math.abs(d) < 0.5) break;
       tt.style.right = `${Math.max(4, cur + d / z)}px`;
     }
+    // barre trop large pour la place (narration active sur iPad, fenêtre étroite, grand texte) :
+    // d'abord sans vitesse ni volume (ils restent dans les Outils), puis sans la taille du texte
+    const navR = this.navWidth();
+    if (tt.getBoundingClientRect().left < navR + 8) tt.classList.add('tt-tight');
+    if (tt.getBoundingClientRect().left < navR + 8) tt.classList.add('tt-tighter');
+    this.clearTopTools();
   }
+
+  // Barre du haut plus large que la place libre (narration active sur iPad à l'horizontale, fenêtre étroite,
+  // grand texte) : le haut de la section descend sous la barre au lieu d'être recouvert
+  clearTopTools() {
+    const tt = $('#menu .top-tools'), tab = $('.menu-main > .tab.active'), main = $('.menu-main');
+    if (!tt || !tab || !main) return;
+    tab.style.marginTop = '';
+    if (document.body.classList.contains('phone-ui') || tab.offsetParent === null) return;
+    const R = tt.getBoundingClientRect();
+    if (!R.width) return;
+    const lim = R.bottom + 8;
+    const over = () => {
+      let need = 0;
+      const sc = main.scrollTop;
+      for (const e of tab.querySelectorAll('.sec-head *, h1, h2, h3, p, button, small')) {
+        const r = e.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
+        const top = r.top + sc;
+        if (top >= lim || r.right <= R.left || r.left >= R.right) continue;
+        need = Math.max(need, lim - top);
+      }
+      return need;
+    };
+    // on mesure, on décale, on remesure (zoom de la page et des conteneurs compris)
+    let m = 0;
+    for (let k = 0; k < 3; k++) {
+      const need = over();
+      if (need < 0.5) break;
+      m += need / (this.uiScale || 1);
+      tab.style.marginTop = `${Math.ceil(m)}px`;
+    }
+    if (m !== (this.ttClear || 0) && tab.id === 'tab-theory') requestAnimationFrame(() => this.fitSlideText());
+    this.ttClear = m;
+  }
+
 
   // Commande de la narration : visible tant qu'une phrase est dite ou en pause (hors démonstrations,
   // qui ont leur propre lecture / pause dans la ligne du temps)
@@ -3316,18 +3478,20 @@ class App {
     const n = this.narrator, demo = this.mode === 'demo' || this.mode === 'demo-end';
     const on = !demo && (!!n.current || (this.mode === 'menu' && !!this.settings.narrSlides));
     const playing = !!n.current && !n.paused;
-    // dans le menu : commande dans la barre d'outils, à côté du bouton de narration (elle ne cache pas le texte) ;
-    // dans la vue 3D du chariot (barre d'outils absente) : commande flottante en bas
-    const inMenu = this.mode === 'menu';
-    el.classList.toggle('hidden', !on || inMenu);
+    // une seule commande de narration, toujours au même endroit : barre du haut (bureau), barre d'application
+    // (téléphone) ; ailleurs (vue 3D, quiz, fenêtres), le même groupe de boutons dans le coin supérieur droit
+    el.classList.add('hidden');
+    $$('.voice-btn, .ab-voice').forEach((b) => b.classList.toggle('speaking', playing));
     el.classList.toggle('paused', !playing);
     const tip = n.paused ? 'Reprendre la voix' : n.current ? 'Mettre la voix en pause' : 'Lire la page';
     const lab = n.paused ? 'Reprendre' : n.current ? 'Pause' : 'Lire';
     const inl = $('#nc-inline');
     if (inl) {
-      inl.classList.toggle('hidden', !on || !inMenu);
+      inl.classList.toggle('hidden', !on);
       inl.classList.toggle('paused', !playing);
     }
+    this.placeNarr();
+    this.alignTopTools();
     $$('.nci-toggle, #nc-toggle').forEach((t) => { t.title = tip; t.setAttribute('aria-label', lab); });
     $$('.nci-prev').forEach((x) => { x.disabled = !n.list.length; });
     const more = n.hasNext || (this.mode === 'menu' && this.currentTab === 'theory' && this.theorySlides && (this.theoryIdx || 0) < this.theorySlides.length - 1);
@@ -3337,15 +3501,152 @@ class App {
   }
 
   setNavOpen(on) {
+    const was = document.body.classList.contains('nav-open');
     document.body.classList.toggle('nav-open', on);
     const t = $('#nav-toggle');
     if (t) t.setAttribute('aria-expanded', String(on));
+    if (!document.body.classList.contains('phone-ui') || on === was) return;
+    if (on) { const nav = $('#nav-tabs'); nav.tabIndex = -1; nav.focus({ preventScroll: true }); }
+    else if (t && document.activeElement && document.activeElement.closest('#nav-tabs')) t.focus({ preventScroll: true });
+  }
+
+  // Place de la commande de narration (#nc-inline) : téléphone = barre d'application, à gauche du bouton du
+  // narrateur ; bureau, menu affiché = barre d'outils du haut ; bureau ailleurs = coin supérieur droit (#narr-dock)
+  placeNarr() {
+    const inl = $('#nc-inline');
+    if (!inl) return;
+    if (!this.narrHome) this.narrHome = { parent: inl.parentNode, next: inl.nextSibling };
+    const menuOn = this.mode === 'menu' && !$('#menu').classList.contains('hidden');
+    let host;
+    if (document.body.classList.contains('phone-ui')) host = $('#side-nav .ab-actions');
+    else if (menuOn) host = this.narrHome.parent;
+    else host = $('#narr-dock');
+    const dock = $('#narr-dock');
+    const dockOn = host === dock && !inl.classList.contains('hidden');
+    if (dock) dock.classList.toggle('on', dockOn);
+    if (inl.parentNode !== host) {
+      if (host === this.narrHome.parent) host.insertBefore(inl, this.narrHome.next);
+      else host.insertBefore(inl, host.firstChild);
+    }
+    // vue 3D du chariot : le groupe se place à gauche du panneau des pièces quand celui-ci occupe le coin
+    if (dock && dockOn) {
+      dock.style.right = '';
+      if (this.mode === 'explore') {
+        let d = dock.getBoundingClientRect();
+        for (const sel of ['#xp-right']) {
+          const xp = $(sel);
+          if (!xp || xp.offsetParent === null) continue;
+          const r = xp.getBoundingClientRect();
+          if (r.width > 0 && r.top < d.bottom + 6 && r.bottom > d.top - 6 && r.left < d.right + 6 && r.right > d.left - 6) {
+            dock.style.right = `${Math.round(innerWidth - r.left + 12)}px`;
+            d = dock.getBoundingClientRect();
+          }
+        }
+      }
+    }
+  }
+
+  // Téléphone : grand titre de la page visible = barre du haut transparente, sans titre ;
+  // titre de la page sorti de l'écran = barre translucide avec le titre compact
+  syncLargeTitle() {
+    const b = document.body;
+    if (!b.classList.contains('phone-ui')) { b.classList.remove('ab-top'); return; }
+    const main = $('.menu-main'), menu = $('#menu');
+    let top = false;
+    if (this.mode === 'menu' && menu && !menu.classList.contains('hidden') && main) {
+      const tab = $('.menu-main > .tab.active');
+      const h = tab && tab.querySelector('.tab-title, h2');
+      if (h && h.offsetParent !== null) top = h.getBoundingClientRect().bottom > main.getBoundingClientRect().top + 2;
+    }
+    b.classList.toggle('ab-top', top);
+  }
+
+  // Téléphone : une feuille (sections, options) se ferme en la glissant vers le bas
+  sheetDrag(sheet, handle, close) {
+    let y0 = null, dy = 0;
+    handle.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button:not(.nd-grip):not(.ms-grip)') || e.button > 0) return;
+      y0 = e.clientY; dy = 0; sheet.style.transition = 'none';
+      handle.setPointerCapture(e.pointerId);
+    });
+    handle.addEventListener('pointermove', (e) => {
+      if (y0 == null) return;
+      dy = Math.max(0, e.clientY - y0);
+      sheet.style.transform = `translateY(${dy}px)`;
+    });
+    const end = () => {
+      if (y0 == null) return;
+      y0 = null;
+      sheet.style.transition = '';
+      sheet.style.transform = '';
+      if (dy > 70) close();
+    };
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
+  }
+
+  // Téléphone : feuille d'options (narration, texte de la narration, taille du texte, mode, outils)
+  setSheetOpen(on) {
+    const sh = $('#m-sheet'), more = $('#ab-more');
+    if (!sh) return;
+    const was = document.body.classList.contains('sheet-open');
+    document.body.classList.toggle('sheet-open', on);
+    sh.hidden = !on;
+    if (more) more.setAttribute('aria-expanded', String(on));
+    if (on) { this.syncSheet(); sh.tabIndex = -1; sh.focus({ preventScroll: true }); }
+    else if (was && more && sh.contains(document.activeElement)) more.focus({ preventScroll: true });
+  }
+
+  syncSheet() {
+    const on = !!this.settings.narrSlides;
+    $$('.ms-voice').forEach((b) => b.setAttribute('aria-checked', String(on)));
+    $$('.ab-voice').forEach((b) => {
+      b.classList.toggle('off', !on);
+      b.setAttribute('aria-pressed', String(on));
+      b.title = on ? 'Narration activée. Touchez pour la couper.' : 'Narration coupée. Touchez pour l\'activer.';
+    });
+    const st = !!this.settings.student;
+    $$('.ms-mode .ms-val').forEach((e) => { e.textContent = st ? 'Individuel' : 'En classe'; });
+    $$('.ms-mode .ms-mode-sub').forEach((e) => { e.textContent = st ? 'L\'élève ouvre les étapes dans l\'ordre.' : 'Toutes les étapes sont ouvertes.'; });
+    const k = this.uiScale || 1;
+    $$('.ms-pct').forEach((e) => { e.innerHTML = `${Math.round(k * 100)}&nbsp;%`; e.classList.toggle('manual', parseFloat(this.settings.scale) > 0); });
+    $$('.ms-a-down').forEach((e) => { e.disabled = k <= UI_STEPS[0] + 0.001; });
+    $$('.ms-a-up').forEach((e) => { e.disabled = k >= UI_STEPS[UI_STEPS.length - 1] - 0.001; });
+  }
+
+  // Téléphone (écran étroit ou navigateur de téléphone) : barre d'application en haut, tiroir des sections,
+  // feuille d'options ; l'ordinateur et la tablette gardent le menu de gauche et la barre d'outils
+  applyPhoneUI() {
+    const on = window.innerWidth <= 800 || document.body.classList.contains('mobile');
+    const was = document.body.classList.contains('phone-ui');
+    document.body.classList.toggle('phone-ui', on);
+    if (was && !on) { this.setNavOpen(false); this.setSheetOpen(false); }
+    if (was !== on) this.syncNarrCtl();
   }
 
   // libellé du bouton du menu déroulant : la section affichée (icône, numéro, nom)
   syncNavToggle() {
     const cur = $('#nav-toggle .nt-cur'), act = $('.tabs button.active');
     if (cur && act) cur.innerHTML = act.innerHTML;
+    const sec = $('#side-nav .ab-sec');
+    if (sec && act) {
+      const n = (act.querySelector('.step-n') || {}).textContent || '';
+      const name = [...act.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('').trim();
+      sec.textContent = name;
+      const k = $('#side-nav .ab-kicker');
+      if (k) k.textContent = n ? `Étape ${n} sur ${THEORY_STEPS}` : 'Chariot élévateur';
+    }
+    if (sec && !act && this.currentTab === 'help') { sec.textContent = 'Outils et réglages'; const k = $('#side-nav .ab-kicker'); if (k) k.textContent = 'Chariot élévateur'; }
+    // fine barre de progression : part des sections vues ou terminées
+    const all = $$('.tabs button[data-tab]').filter((b) => b.dataset.tab !== 'home');
+    const pct = all.length ? Math.round(100 * all.filter((b) => b.classList.contains('visited')).length / all.length) : 0;
+    const pg = $('#side-nav .ab-prog');
+    if (pg) { pg.setAttribute('aria-valuenow', String(pct)); pg.firstElementChild.style.width = `${pct}%`; }
+    // barre d'onglets : Accueil, Cours (étapes 1, 3, 4), Le chariot, Pratique, Plus (outils)
+    const t = act ? act.dataset.tab : this.currentTab;
+    const tb = t === 'home' ? 'home' : t === 'discover' ? 'discover' : t === 'ex' ? 'ex' : t === 'help' ? 'help' : 'cours';
+    $$('#m-tabbar [data-tb]').forEach((b) => { const on = b.dataset.tb === tb; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    this.syncLargeTitle();
   }
 
   bindUI() {
@@ -3404,10 +3705,33 @@ class App {
     });
     $('#opt-voix-test').addEventListener('click', () => this.narrator.say(VOICE_LINES.essai, true));
     this.syncNarrRate();
-    $$('.tabs button').forEach((b) => b.addEventListener('click', () => { this.setNavOpen(false); this.selectTab(b.dataset.tab); }));
+    $$('.tabs button[data-tab]').forEach((b) => b.addEventListener('click', () => { this.setNavOpen(false); this.selectTab(b.dataset.tab); }));
+    // téléphone : tiroir des sections (bouton ☰) et feuille d'options (bouton ⋯) ; fermés par le fond, Échap ou un choix
+    $$('[data-nav-close]').forEach((b) => b.addEventListener('click', () => this.setNavOpen(false)));
+    $('#ab-more').addEventListener('click', (e) => { e.stopPropagation(); this.setNavOpen(false); this.setSheetOpen(!document.body.classList.contains('sheet-open')); });
+    $('#m-scrim').addEventListener('click', () => { this.setNavOpen(false); this.setSheetOpen(false); });
+    $$('#m-sheet [data-sheet-close]').forEach((b) => b.addEventListener('click', () => this.setSheetOpen(false)));
+    $$('#m-tabbar [data-tb]').forEach((b) => b.addEventListener('click', (e) => {
+      const tb = b.dataset.tb;
+      this.setSheetOpen(false);
+      if (tb === 'cours') { e.stopPropagation(); this.setNavOpen(!document.body.classList.contains('nav-open')); return; }
+      this.setNavOpen(false);
+      if (tb === this.currentTab && this.mode === 'menu') { const m = $('.menu-main'); if (m) m.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
+      this.selectTab(tb);
+    }));
+    $('#side-nav .ab-title').addEventListener('click', () => {
+      const m = $('.menu-main');
+      if (m && this.mode === 'menu') m.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+    $('.menu-main').addEventListener('scroll', () => this.syncLargeTitle(), { passive: true });
+    this.sheetDrag($('#m-sheet'), $('#m-sheet .ms-head').parentElement.querySelector('.ms-grip'), () => this.setSheetOpen(false));
+    this.sheetDrag($('#m-sheet'), $('#m-sheet .ms-head'), () => this.setSheetOpen(false));
+    this.sheetDrag($('#nav-tabs'), $('#nav-tabs .nd-grip'), () => this.setNavOpen(false));
+    this.sheetDrag($('#nav-tabs'), $('#nav-tabs .nd-head'), () => this.setNavOpen(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('sheet-open')) { e.stopPropagation(); this.setSheetOpen(false); } }, true);
     // téléphone : menu déroulant des sections (bouton jaune en haut)
     $('#nav-toggle').addEventListener('click', (e) => { e.stopPropagation(); this.setNavOpen(!document.body.classList.contains('nav-open')); });
-    document.addEventListener('click', (e) => { if (document.body.classList.contains('nav-open') && !e.target.closest('#nav-tabs, #nav-toggle')) this.setNavOpen(false); });
+    document.addEventListener('click', (e) => { if (document.body.classList.contains('nav-open') && !e.target.closest('#nav-tabs, #nav-toggle, #m-tabbar')) this.setNavOpen(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.setNavOpen(false); });
     this.syncNavToggle();
     $$('[data-goto]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.goto)));
@@ -3520,7 +3844,7 @@ class App {
     $('#opt-quality').value = this.settings.quality;
     $('#opt-scale').value = this.settings.scale;
     $('#opt-pass').value = this.settings.pass;
-    $('#mute-btn').textContent = this.settings.sound ? '🔊' : '🔇';
+    $('#mute-btn').innerHTML = icon(this.settings.sound ? 'volume' : 'mute');
   }
 
   saveSettings() { store.set('settings', this.settings); }
@@ -3533,6 +3857,7 @@ class App {
     let k = parseFloat(this.settings.scale);
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     // conduite : interface plus discrète (la vue de l'entrepôt reste dégagée)
+    if (!(k > 0) && document.body.classList.contains('phone-ui')) k = 1;
     if (!(k > 0)) k = window.innerWidth >= 2400 ? 1.3 : window.innerWidth >= 1800 ? 1 : (window.innerWidth < 1300 || coarse) ? 0.85 : 0.9;
     document.body.classList.toggle('compact', window.innerWidth < 1300 || coarse);
     document.documentElement.style.setProperty('--ui-scale', k);
@@ -3547,6 +3872,7 @@ class App {
       $('#menu .tt-a-down').disabled = k <= UI_STEPS[0] + 0.001;
       $('#menu .tt-a-up').disabled = i === UI_STEPS.length - 1 && k >= UI_STEPS[i] - 0.001;
     }
+    this.syncSheet();
   }
 
   // Télécommande : module chargé seulement à la demande (liaison avec le téléphone, code QR)
@@ -3593,6 +3919,8 @@ class App {
     }
     this.applyLook();
     this.fitHome();
+    // la place disponible a changé : le texte de la diapositive est réajusté
+    requestAnimationFrame(() => this.fitSlideText());
   }
 
   // libellé du bouton selon l'état du plein écran
@@ -3627,6 +3955,7 @@ class App {
     const phone = /Android.+Mobile|iPhone|iPod|Windows Phone|Mobile Safari|Opera Mini/i.test(ua)
       || (coarse && Math.min(screen.width, screen.height) <= 600);
     document.body.classList.toggle('mobile', phone);
+    this.applyPhoneUI();
     // commandes tactiles : paquet séparé, téléchargé seulement sur un écran tactile (rien sur l'ordinateur de la classe)
     if (document.body.classList.contains('touch') && !this.tactileLoad) {
       this.tactileLoad = true;
@@ -3651,10 +3980,10 @@ class App {
     this.buildExerciseCards();
     // cartes illustrées : une image tirée du simulateur, un titre, une phrase (lisible de loin)
     $('#demo-list').innerHTML = DEMOS.map((d, i) => `<button class="card vcard" data-demo="${i}" data-demo-id="${d.id}" title="${esc(d.summary)}">
-      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">▶</i><i class="seen" aria-hidden="true">✔</i></span>
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">${icon('play')}</i><i class="seen" aria-hidden="true">${icon('check')}</i></span>
       <h3>${i + 1}. ${esc(d.title)}</h3></button>`).join('')
       + `<button class="card vcard demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz de prévention">
-      <span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="seen" aria-hidden="true">✔</i></span>
+      <span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="seen" aria-hidden="true">${icon('check')}</i></span>
       <h3>Quiz de prévention</h3></button>`;
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => this.startDemo(DEMOS[+b.dataset.demo])));
     this.buildStabilityCalc();
@@ -3674,27 +4003,47 @@ class App {
     this.theoryRead = read;
     $('#theory').innerHTML = `<div class="sec-deck">
       <div class="sec-strip" role="tablist">${this.theorySlides.map((sl, i) => `<button class="sec-thumb${read[sl.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(sl.t)}">
-        <span class="th-mini">${sl.kind === 'theory' ? (THEORY_ILLUS[sl.t] || '') : sl.art}</span><span class="th-word">${esc(sl.w)}</span><i class="seen">✔</i></button>`).join('')}
-        <button class="sec-thumb sec-quiz" data-act="quiz-rules" data-from="theory" title="Quiz de l'étape : réviser les règles de sécurité"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen">✔</i></button></div>
+        <span class="th-mini">${sl.kind === 'theory' ? (THEORY_ILLUS[sl.t] || '') : sl.art}</span><span class="th-word">${esc(sl.w)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
+        <button class="sec-thumb sec-quiz" data-act="quiz-rules" data-from="theory" title="Quiz de l'étape : réviser les règles de sécurité"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
       <div class="sec-slide" id="sec-slide"></div>
     </div>`;
     $$('#theory .sec-thumb[data-slide]').forEach((b) => b.addEventListener('click', () => { this.theoryUser = true; this.showTheorySlide(+b.dataset.slide); }));
     // écran tactile : glisser la fiche vers la gauche / la droite = fiche suivante / précédente
     const slide = $('#sec-slide');
     let t0 = null;
+    const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
     slide.addEventListener('touchstart', (e) => {
-      t0 = e.touches.length === 1 && !e.target.closest('button, a, input, select') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+      const x = e.touches.length === 1 ? e.touches[0].clientX : -1;
+      // bords de l'écran (24 px) laissés au geste « retour » de Safari
+      t0 = x > 24 && x < innerWidth - 24 && !e.target.closest('button, a, input, select') ? { x, y: e.touches[0].clientY, dir: null } : null;
     }, { passive: true });
-    slide.addEventListener('touchend', (e) => {
-      if (!t0 || !e.changedTouches.length) return;
-      const dx = e.changedTouches[0].clientX - t0.x, dy = e.changedTouches[0].clientY - t0.y;
+    slide.addEventListener('touchmove', (e) => {
+      if (!t0 || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - t0.x, dy = e.touches[0].clientY - t0.y;
+      if (!t0.dir && Math.hypot(dx, dy) > 8) t0.dir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (t0.dir !== 'x' || still()) return;
+      const n = this.theorySlides.length, i = this.theoryIdx || 0;
+      const edge = (dx > 0 && i === 0) || (dx < 0 && i >= n - 1);   // première ou dernière fiche : résistance
+      slide.style.transition = 'none';
+      slide.style.transform = `translateX(${edge ? dx * 0.25 : dx}px)`;
+    }, { passive: true });
+    const done = (e) => {
+      if (!t0) return;
+      const t = e.changedTouches && e.changedTouches[0];
+      const dx = t ? t.clientX - t0.x : 0, dy = t ? t.clientY - t0.y : 0;
       t0 = null;
-      if (Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+      slide.style.transition = still() ? '' : 'transform .22s cubic-bezier(.2, .8, .2, 1)';
+      slide.style.transform = '';
+      const i = (this.theoryIdx || 0) + (dx < 0 ? 1 : -1);
+      if (Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(dy) || i < 0 || i >= this.theorySlides.length) return;
       this.theoryUser = true;
-      this.showTheorySlide(this.theoryIdx + (dx < 0 ? 1 : -1));
+      this.showTheorySlide(i);
+      slide.style.transition = '';
       slide.classList.remove('swipe-l', 'swipe-r'); void slide.offsetWidth;
-      slide.classList.add(dx < 0 ? 'swipe-l' : 'swipe-r');
-    }, { passive: true });
+      if (!still()) slide.classList.add(dx < 0 ? 'swipe-l' : 'swipe-r');
+    };
+    slide.addEventListener('touchend', done, { passive: true });
+    slide.addEventListener('touchcancel', done, { passive: true });
     this.resetTheory = () => {
       this.theoryRead = {};
       try { store.set('theoryRead', {}); } catch (e) { /* stockage indisponible */ }
@@ -3736,7 +4085,12 @@ class App {
     const t = $('#sec-slide .sec-text');
     if (!t || t.offsetParent === null || this.theorySlides[this.theoryIdx].kind === 'calc') return;
     // écran étroit : la diapositive s'empile et la page défile ; taille de texte normale
-    if (window.innerWidth <= 1000) { t.style.fontSize = ''; return; }
+    if (window.innerWidth <= 1000) { document.body.classList.remove('sec-stack'); t.style.fontSize = ''; return; }
+    // grand texte (A+) : si la diapositive n'a plus la place de s'afficher en entier (largeur utile
+    // sous 1000 px ou hauteur sous 340 px), on l'empile aussi et la page défile, au lieu de réduire le texte
+    const k = this.uiScale || 1, sl = $('#sec-slide');
+    document.body.classList.remove('sec-stack');
+    if (window.innerWidth / k <= 1000 || (sl && sl.clientHeight < 340)) { document.body.classList.add('sec-stack'); t.style.fontSize = ''; return; }
     let size = 1.25;
     t.style.fontSize = size + 'em';
     while (t.scrollHeight > t.clientHeight + 1 && size > 0.68) { size -= 0.03; t.style.fontSize = size.toFixed(2) + 'em'; }
@@ -3785,7 +4139,7 @@ class App {
     $('#rules-body').innerHTML = `<h2>Évaluation</h2>
       <p class="lead">Chaque parcours est noté sur 100. Le simulateur surveille les règles de sécurité. Une faute retire des points. Une <b class="bad">faute grave</b> fait échouer le parcours, comme lors d'une vraie évaluation. Seuil de réussite : ${this.settings.pass} sur 100.</p>
       <div class="rules-cols">
-        <div><h3 class="bad">✖ Fautes graves : échec</h3><ul class="rules-list">${crit.map((r) => `<li><b>${esc(r.label)}</b></li>`).join('')}</ul></div>
+        <div><h3 class="bad">${icon('x')} Fautes graves : échec</h3><ul class="rules-list">${crit.map((r) => `<li><b>${esc(r.label)}</b></li>`).join('')}</ul></div>
         <div><h3>− Fautes qui retirent des points</h3><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></div>
       </div>
       <div class="modal-actions"><button class="primary" data-act="close-rules">Compris : je commence</button></div>`;
@@ -3874,7 +4228,7 @@ class App {
         <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${fi}.jpg" alt="" loading="lazy"></span>
         <span class="free-txt"><span class="free-kick">Recommandé pour commencer</span><h3>${esc(EXERCISES[fi].title)}</h3>
         <span class="free-d">Circulez librement dans l'entrepôt avec les palettes, le palettier, le quai et les piétons. Le simulateur vérifie toutes les règles. Pour voir le bilan, appuyez sur Échap.</span>
-        <span class="free-go">Prendre les commandes ▶</span></span></button>`;
+        <span class="free-go">Prendre les commandes ${icon('forward')}</span></span></button>`;
     }
     $('#ex-list').innerHTML = ['Débutant', 'Intermédiaire', 'Avancé'].map((lv) => {
       const items = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => (!ex.free || ex.open) && ex.level === lv);

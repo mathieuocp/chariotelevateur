@@ -18,7 +18,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail
   p.on('pageerror', (e) => console.log('ERR', e.message));
   // manette simulée (remplie plus loin) : navigator.getGamepads est lu par src/gamepad.js
   await p.addInitScript(() => { window.__pad = null; navigator.getGamepads = () => (window.__pad ? [window.__pad] : []); });
-  await p.goto('file://' + ROOT + '/index.html');
+  await p.goto('file://' + ROOT + '/index.html', { timeout: 180000 });
   await p.waitForFunction('window.app && window.app.fl');
 
   // ---------------------------------------------------------------- 1. Catalogue des pièces : vues

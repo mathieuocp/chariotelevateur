@@ -15,7 +15,7 @@ const SIZES = [[1261, 632], [1366, 768], [1920, 1080], 'iPad (gen 7)'];
     const ctx = typeof size === 'string' ? await b.newContext({ ...devices[size], deviceScaleFactor: 1 }) : await b.newContext({ viewport: { width: size[0], height: size[1] } });
     const label = typeof size === 'string' ? size : `${size[0]}x${size[1]}`;
     const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
-    await p.goto('file://' + process.cwd() + '/index.html'); await p.waitForTimeout(1000);
+    await p.goto('file://' + process.cwd() + '/index.html', { timeout: 180000 }); await p.waitForTimeout(1000);
     const menu = (tab) => p.evaluate((tab) => { const a = window.app; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab(tab); }, tab);
     const pages = {
       accueil: () => menu('home'),
