@@ -90,6 +90,10 @@ export class FloorGuide {
   update(dt, fl, dest, world) {
     if (!fl || !dest || fl.tipping) { this.hide(); return; }
     const T = this.target(dest, world, fl);
+    // Loin de la cible, le plan guide le conducteur ; la bande au sol n'apparaît qu'à environ 8 m
+    // (9 m pour la garder affichée : pas de clignotement à la limite)
+    const far = Math.hypot(T.x - fl.x, T.z - fl.z);
+    if (far > (this.group.visible ? 9 : 8)) { this.hide(); return; }
     const fx = Math.sin(fl.h), fz = Math.cos(fl.h);
     const tipZ = SPEC.forkHeelZ + SPEC.forkLen;
     const tip = localToWorld(fl.x, fl.z, fl.h, 0, tipZ);

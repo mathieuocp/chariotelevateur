@@ -845,7 +845,8 @@ class App {
     el.className = 'toast ' + level;
     el.innerHTML = esc(text) + (why ? `<small>${esc(why)}</small>` : '');
     box.prepend(el);
-    while (box.children.length > 5) box.lastChild.remove();
+    const desk = box.parentNode && box.parentNode.id === 'msg-body';
+    while (box.children.length > (desk ? 3 : 5)) box.lastChild.remove();
     this.placeToasts();
     setTimeout(() => el.remove(), level === 'info' ? 3500 : 7000);
   }
@@ -1151,20 +1152,19 @@ class App {
     const hud = $('#hud').getBoundingClientRect();
     const bc = document.body.classList, desk = !bc.contains('mobile') && !bc.contains('touch') && !bc.contains('demo');
     t.classList.toggle('center', false);
-    t.classList.toggle('left', desk);
-    if (desk) {
-      // bureau : l'avertissement au centre, sous la consigne d'étape ; les messages dans le coin en haut à
-      // gauche, au-dessus du triangle d'équilibre (descendu juste au-dessus de la plaque de capacité)
-      const st = $('#hud-steps');
-      const b = st && st.offsetParent !== null ? st.getBoundingClientRect().bottom : hud.top + 12;
-      const w = $('#warn');
-      if (w && !w.classList.contains('hidden') && w.offsetParent !== null) {
-        const wz = parseFloat(getComputedStyle(w).zoom) || 1;
-        w.style.top = `${(b - hud.top + 10) / wz}px`;
-      }
+    t.classList.toggle('left', false);
+    // bureau : avertissement et messages dans la boîte Messages, à droite sous l'évaluation ;
+    // ailleurs : posés sur la scène, comme avant
+    const mb = $('#msg-body'), w0 = $('#warn');
+    if (desk && mb) {
+      if (w0 && w0.parentNode !== mb) mb.appendChild(w0);
+      if (t.parentNode !== mb) mb.appendChild(t);
+      if (w0) w0.style.top = '';
+      t.style.maxHeight = ''; t.style.top = '';
       this.layoutLeft();
       return;
     }
+    if (mb && t.parentNode === mb) { $('#hud').appendChild(w0); $('#hud').appendChild(t); }
     t.style.maxHeight = '';
     // sous le panneau Évaluation, et sous la consigne d'étape si elle est dans la même colonne (écran étroit)
     let bottom = tr.getBoundingClientRect().bottom;
@@ -1200,8 +1200,15 @@ class App {
     const bc = document.body.classList;
     if (!bc.contains('mobile') && !bc.contains('touch') && !bc.contains('demo')) {
       // disposition de bureau : panneau à droite, sous l'évaluation, au-dessus du plan
-      const tr = $('#hud-tr'), map = $('#map-panel'), hud = $('#hud').getBoundingClientRect();
-      card.style.top = `${((tr && tr.offsetParent !== null ? tr.getBoundingClientRect().bottom : hud.top + 12) - hud.top + 10) / z}px`;
+      const tr = $('#hud-tr'), map = $('#map-panel'), hud = $('#hud').getBoundingClientRect(), mbx = $('#msg-box');
+      let y = (tr && tr.offsetParent !== null ? tr.getBoundingClientRect().bottom : hud.top + 12) + 10;
+      if (mbx && mbx.offsetParent !== null) {
+        const zm = parseFloat(getComputedStyle(mbx).zoom) || 1;
+        const css = `${Math.round((y - hud.top) / zm)}px`;
+        if (mbx.style.top !== css) mbx.style.top = css;
+        y = mbx.getBoundingClientRect().bottom + 10;
+      }
+      card.style.top = `${(y - hud.top) / z}px`;
       const lim = map && map.offsetParent !== null ? map.getBoundingClientRect().top - 10 : window.innerHeight - 12;
       const avail = Math.max(120, (lim - card.getBoundingClientRect().top) / z);
       card.style.maxHeight = `${avail}px`;
@@ -1948,6 +1955,7 @@ class App {
     $('#g-stab-txt').textContent = `· lat. ${fl.latAcc.toFixed(1)}/${(fl.aTipLimit || fl.aLatLimit).toFixed(1)} m/s² · avant ${Math.round((fl.fwdRatio || 0) * 100)} %`;
     this.drawBalance();
     this.drawGMeter();
+    this.drawMast();
     const warn = $('#warn');
     const w = this.mode === 'play' ? this.safety.warn : null;
     const wt = w ? '⚠ ' + w : '';
@@ -2106,9 +2114,7 @@ class App {
     if (T) this.aidLast = T;
     box.classList.toggle('hidden', !this.aidOn);
     const desk = !document.body.classList.contains('mobile') && !document.body.classList.contains('touch') && !document.body.classList.contains('demo');
-    $('#hud-bl').classList.toggle('aid-under', this.aidOn && desk);
-    if (this.mode === 'play') this.layoutLeft();
-    if (!this.aidOn) { this.aidLast = T; return; }
+    if (!this.aidOn) { $('#hud-bl').classList.remove('aid-under'); this.aidLast = T; return; }
     const { p, l, gap, da } = T || this.aidLast;
     const fl = this.fl, cm = (m) => Math.max(1, Math.round(Math.abs(m) * 100));
     // hauteur : le dessus des fourches doit passer sous le plancher (ouverture de 12 cm)
@@ -2136,26 +2142,23 @@ class App {
     const nm = `palette ${p.id}`;
     if ($('#ap-name').textContent !== nm) $('#ap-name').textContent = nm;
     this.placeApproach(box);
+    // bureau : l'aide se place en haut à gauche ; si elle touche le panneau État du chariot, elle le cache
+    let under = false;
+    if (desk) {
+      const a = box.getBoundingClientRect(), bl = $('#hud-bl');
+      bl.classList.remove('aid-under');
+      under = a.bottom + 8 > bl.getBoundingClientRect().top;
+    }
+    $('#hud-bl').classList.toggle('aid-under', under);
   }
 
-  // Bureau, colonne de gauche : plaque de capacité en bas, triangle d'équilibre juste au-dessus,
-  // messages dans le coin en haut (sans descendre sur le triangle). Pendant l'approche d'une palette,
-  // l'aide à l'approche prend la place du triangle (inutile à très basse vitesse).
+  // Bureau, colonne de gauche : panneau État du chariot en bas (équilibre, mât et fourches, plaque de
+  // capacité) ; l'aide à l'approche en haut à gauche.
   layoutLeft() {
     const bc = document.body.classList;
     if (bc.contains('mobile') || bc.contains('touch') || bc.contains('demo')) return;
-    const hud = $('#hud').getBoundingClientRect();
-    const bl = $('#hud-bl'), tl = $('#hud-tl'), t = $('#toasts');
-    if (!bl || !tl || tl.offsetParent === null) return;
-    const zb = parseFloat(getComputedStyle(bl).zoom) || 1, zt = parseFloat(getComputedStyle(t).zoom) || 1;
-    const a = tl.getBoundingClientRect();
-    const hb = bl.offsetHeight * zb;
-    const top = Math.max(hud.top + 12, a.top - 10 - hb);
-    const css = `${Math.round((top - hud.top) / zb)}px`;
-    if (bl.style.top !== css) { bl.style.top = css; bl.style.bottom = 'auto'; }
-    const mh = `${Math.max(60, Math.round((top - hud.top - 22) / zt))}px`;
-    if (t.style.maxHeight !== mh) t.style.maxHeight = mh;
-    if (t.style.top !== '12px') t.style.top = '12px';
+    const bl = $('#hud-bl');
+    if (bl && bl.style.top) { bl.style.top = ''; bl.style.bottom = ''; }
   }
 
   // Place le panneau dans une zone libre : sous le panneau en haut à gauche, sinon au-dessus du tableau de bord
@@ -2166,10 +2169,9 @@ class App {
     const bc = document.body.classList;
     const bl = $('#hud-bl');
     if (!bc.contains('mobile') && !bc.contains('touch') && !bc.contains('demo') && bl && bl.offsetParent !== null) {
-      // bureau : à la place du triangle d'équilibre (même coin, même largeur)
+      // bureau : en haut à gauche, même largeur que le panneau État du chariot
       const zl = parseFloat(getComputedStyle(bl).zoom) || 1;
-      const top = parseFloat(bl.style.top) * zl || bl.getBoundingClientRect().top - hud.top;
-      const css = { left: `${Math.round(12 / zb)}px`, top: `${Math.round(top / zb)}px`, bottom: 'auto', width: `${Math.round(bl.offsetWidth * zl / zb)}px` };
+      const css = { left: `${Math.round(12 / zb)}px`, top: `${Math.round(12 / zb)}px`, bottom: 'auto', width: `${Math.round(Math.min(bl.offsetWidth * zl, 340) / zb)}px` };
       for (const k in css) if (box.style[k] !== css[k]) box.style[k] = css[k];
       return;
     }
@@ -2607,7 +2609,7 @@ class App {
     g.beginPath(); g.roundRect(...P(0.6, 0.35), 1.2 * ts, 1.75 * ts, 14); g.stroke();
     // fourches (vers l'avant)
     g.fillStyle = 'rgba(255,255,255,.12)';
-    for (const x of [0.28, -0.28]) { const [px, pz] = P(x, 0.35); g.fillRect(px - 5, pz - 40, 10, 40); }
+    for (const x of [fl.forkX || 0.24, -(fl.forkX || 0.24)]) { const [px, pz] = P(x, 0.35); g.fillRect(px - 5, pz - 40, 10, 40); }
     // triangle de stabilité
     const tri = [P(t, 0), P(-t, 0), P(0, -Lr)];
     g.fillStyle = risk > 0.85 ? 'rgba(255,90,78,.16)' : 'rgba(52,208,122,.10)';
@@ -2683,6 +2685,70 @@ class App {
     bar('gm-lat', lat); bar('gm-fwd', fwd);
     $('#hud-bl').classList.toggle('gm-alert', risk > 0.6);
     $('#hud-bl').classList.toggle('gm-danger', risk > 0.85);
+  }
+
+  // Mât et fourches, vue de côté (avant à droite) : hauteur, inclinaison, écartement, charge
+  drawMast() {
+    const c = $('#mast-view'), fl = this.fl;
+    if (!c || c.offsetParent === null) return;
+    const g = c.getContext('2d'), W = c.width, H = c.height;
+    const h = fl.forkY || 0, t = fl.tilt || 0, fx = fl.forkX || SPEC.forkX;
+    const key = [h.toFixed(3), t.toFixed(3), fx.toFixed(3), fl.carried ? fl.carried.mass : 0].join('|');
+    if (key === this.mastKey) return;
+    this.mastKey = key;
+    g.clearRect(0, 0, W, H);
+    const high = h > 3.0;
+    // en-tête : hauteur des fourches
+    g.textBaseline = 'alphabetic';
+    g.font = '700 24px system-ui, sans-serif'; g.fillStyle = '#9aa7b4'; g.textAlign = 'left';
+    g.fillText('FOURCHES', 12, 28);
+    g.font = '800 34px system-ui, sans-serif'; g.fillStyle = high ? '#f5b800' : '#e4e1d8'; g.textAlign = 'right';
+    g.fillText(`${h.toFixed(2).replace('.', ',')} m`, W - 12, 32);
+    // échelle 0 à 4,5 m
+    const y0 = 270, sc = 190 / SPEC.maxFork, bx = 96;
+    const Y = (m) => y0 - m * sc;
+    g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(10, y0); g.lineTo(W - 10, y0); g.stroke();
+    g.font = '600 18px system-ui, sans-serif'; g.textAlign = 'right'; g.fillStyle = '#7f8b98';
+    for (const m of [0, 1.5, 4.5]) { g.fillText(m.toFixed(1).replace('.', ','), 40, Y(m) + 6); g.fillRect(44, Y(m) - 1, 8, 2); }
+    // 3,0 m : la capacité baisse au-dessus (plaque)
+    g.setLineDash([6, 5]); g.strokeStyle = '#78b9d9'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(44, Y(3)); g.lineTo(W - 10, Y(3)); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#78b9d9'; g.fillText('3,0', 40, Y(3) + 6);
+    g.textAlign = 'right'; g.font = '600 16px system-ui, sans-serif'; g.fillText('1200 kg au-dessus', W - 12, Y(3) - 7);
+    // mât incliné autour de sa base (inclinaison arrière : le haut part vers la gauche)
+    const s = Math.sin(t), co = Math.cos(t);
+    const at = (along, off) => [bx - s * along + co * off, y0 - co * along - s * off];
+    const top = Math.max(SPEC.maxFork * 0.62, h + 0.4) * sc;
+    g.strokeStyle = '#8a96a3'; g.lineWidth = 9; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(...at(0, -6)); g.lineTo(...at(top, -6)); g.stroke();
+    g.lineWidth = 6; g.strokeStyle = '#b4bec8';
+    g.beginPath(); g.moveTo(...at(Math.max(0, h * sc - 30), 4)); g.lineTo(...at(h * sc + 34, 4)); g.stroke();
+    // fourche (talon + lame), lame perpendiculaire au mât
+    const L = 120;
+    const heel = at(h * sc, 8), tip = at(h * sc, 8 + L);
+    g.strokeStyle = high ? '#f5b800' : '#e4e1d8'; g.lineWidth = 7; g.lineCap = 'butt';
+    g.beginPath(); g.moveTo(...at(h * sc + 30, 8)); g.lineTo(...heel); g.lineTo(...tip); g.stroke();
+    // charge portée
+    if (fl.carried) {
+      g.save(); g.translate(...heel); g.rotate(-t);
+      g.fillStyle = 'rgba(200,147,90,.85)'; g.strokeStyle = '#7a5530'; g.lineWidth = 2;
+      g.fillRect(6, -60, L - 10, 54); g.strokeRect(6, -60, L - 10, 54);
+      g.fillStyle = '#1a1206'; g.font = '700 17px system-ui, sans-serif'; g.textAlign = 'center';
+      g.fillText(`${fl.carried.mass} kg`, 6 + (L - 10) / 2, -27);
+      g.restore();
+    }
+    g.lineCap = 'butt';
+    // roue avant (repère au sol)
+    g.fillStyle = '#3a434d'; g.beginPath(); g.arc(bx - 40, y0 - 22, 22, 0, Math.PI * 2); g.fill();
+    // inclinaison et écartement
+    const deg = Math.round(Math.abs(t) * 180 / Math.PI);
+    g.textAlign = 'left'; g.font = '600 20px system-ui, sans-serif'; g.fillStyle = '#9aa7b4';
+    g.fillText('Inclinaison', 12, 306);
+    g.fillText('Écartement', 12, 340);
+    g.textAlign = 'right'; g.font = '700 22px system-ui, sans-serif'; g.fillStyle = '#e4e1d8';
+    g.fillText(deg === 0 ? '0°' : `${deg}° ${t > 0 ? 'arrière' : 'avant'}`, W - 12, 306);
+    g.fillText(`${Math.round(fx * 200)} cm`, W - 12, 340);
   }
 
   // Schéma « Équilibre » : vue de côté (centre de gravité de chaque pièce et combiné, essieu avant)
