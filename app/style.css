@@ -2953,8 +2953,7 @@ body.theme-cahier .sec-thumb.sec-quiz .th-mini { background: var(--surface); }
 .home-fig.live #home-3d { display: block; }
 .home-fig.live img { visibility: hidden; }
 
-/* =====================================================================
-   Téléphone, v1.86 (body.phone-ui : écran ≤ 800 px ou navigateur de téléphone, portrait et paysage)
+/* ==============================================================   Téléphone, v1.86 (body.phone-ui : écran ≤ 800 px ou navigateur de téléphone, portrait et paysage)
    - barre d'application mince en haut : bouton ☰ (tiroir des sections), titre et section, narration, options ⋯
    - tiroir des sections à gauche, feuille d'options en bas (narration, texte, taille du texte, mode, outils)
    - aucun défilement de côté : les zones qui défilent ne défilent qu'à la verticale
@@ -3261,3 +3260,26 @@ body:not(.phone-ui) #side-nav .tabs button, body.theme-cahier:not(.phone-ui) #si
 /* barre du haut trop large pour la place (voir alignTopTools) */
 #menu .top-tools.tt-tight #nc-inline :is(.nci-rate, .nci-vol) { display: none !important; }
 #menu .top-tools.tt-tighter :is(.tt-font, .tt-sep) { display: none !important; }
+=======
+/* Caméra de conduite (src/camera.js) : gestes sur la vue 3D, étiquettes « P2 · 6 m » et « Vous », plans */
+#app canvas { touch-action: none; }
+#hud #cam-tags { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+#cam-tags .cam-tag { position: absolute; left: 0; top: 0; padding: 4px 11px 5px; border-radius: 999px; background: var(--sae-marine, #1e516d); color: #fff;
+  font: 700 15px/1.2 system-ui, sans-serif; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.35); border: 2px solid var(--sae-bleu-clair, #78b9d9); will-change: transform; }
+#cam-tags .cam-tag::after { content: ''; position: absolute; left: 50%; bottom: -8px; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--sae-bleu-clair, #78b9d9); border-bottom: 0; }
+#cam-tags .cam-tag.me { background: var(--sae-rouge, #c4313a); border-color: #fff; }
+#cam-tags .cam-tag.me::after { border-top-color: #fff; }
+#cam-tags .cam-tag.edge::after { display: none; }
+#cam-tags .cam-tag.edge[data-dir="g"]::before { content: '◀ '; }
+#cam-tags .cam-tag.edge[data-dir="d"]::before { content: '▶ '; }
+#cam-tags .cam-tag[hidden] { display: none; }
+#hud-tr .cam-shots { margin-top: 6px; }
+#hud-tr .cam-shots .icon-btn { flex: 1; white-space: nowrap; }
+body.intro #hud-tr .cam-shots { visibility: hidden; }
+#hud-tr .btn-row:not(.cam-shots) .icon-btn:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding-left: 6px; padding-right: 6px; }
+body.mobile #hud-tr .cam-shots .cs-t, body.touch #hud-tr .cam-shots .cs-t { display: none; }
+/* écran étroit (tablette à la verticale) : les boutons de plans, en icônes, à gauche du panneau (la consigne reste dessous) */
+@media (max-width: 900px) {
+  body:not(.mobile) #hud-tr .cam-shots { position: absolute; right: 100%; top: 0; margin: 0 6px 0 0; flex-direction: column; }
+  body:not(.mobile) #hud-tr .cam-shots .cs-t { display: none; }
+}

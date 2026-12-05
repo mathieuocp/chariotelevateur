@@ -8,7 +8,7 @@ const lsStore = {
 };
 
 const ACTION_KEYS = {
-  Tab: 'controls', KeyQ: 'dock-lock', KeyN: 'dock-level', KeyB: 'belt', KeyE: 'engine', KeyP: 'park', KeyC: 'camera', Escape: 'pause', KeyM: 'mute',
+  Tab: 'controls', KeyQ: 'dock-lock', KeyN: 'dock-level', KeyB: 'belt', KeyE: 'engine', KeyP: 'park', KeyC: 'camera', KeyO: 'overview', KeyL: 'tour', Escape: 'pause', KeyM: 'mute',
 };
 
 export class Input {
@@ -110,7 +110,7 @@ export class Input {
     {
       const b = gp.buttons.map(x => x.pressed);
       const edge = (i, a) => { if (b[i] && !this.padPrev[i]) this.fire(a); };
-      edge(2, 'park'); edge(3, 'camera'); edge(5, 'belt'); edge(8, 'engine'); edge(9, 'pause'); edge(12, 'dpad-up'); edge(13, 'dpad-down');
+      edge(2, 'park'); edge(3, 'camera'); edge(5, 'belt'); edge(8, 'engine'); edge(9, 'pause'); edge(10, 'overview'); edge(11, 'tour'); edge(12, 'dpad-up'); edge(13, 'dpad-down');
       this.padPrev = b;
       if (!b[0]) this.swallowA = false;
       const dz = (v) => (Math.abs(v) < 0.15 ? 0 : v);

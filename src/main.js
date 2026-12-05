@@ -31,6 +31,7 @@ import { padCardHTML, padIconsSVG, guideStep, padStartHTML } from './manette.js'
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
+import { CamDirector } from './camera.js';
 import { Rumble } from './rumble.js';
 import { HOME_VOICE, STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, DEMO_VOICE, GOLDEN_RULES, READY, NEXT_PATH, COURSE_CODE, LEVELS, levelOf } from './course.js';
 
@@ -52,7 +53,7 @@ const store = {
 
 const CAMS = [
   { id: 'cab', label: 'Cabine' },
-  { id: 'chase', label: 'Extérieure' },
+  { id: 'chase', label: 'Accompagnée' },
   { id: 'fork', label: 'Fourches' },
   { id: 'top', label: 'Dessus' },
 ];
@@ -74,6 +75,7 @@ class App {
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = CAB_PITCH;
     this.orbit = { yaw: 0.6, pitch: 0.9, dist: 16 };
+    this.director = new CamDirector(this);   // vue Accompagnée, plans « Où suis-je ? » et « Faire le tour »
     this.elapsed = 0;
     this.lastHud = 0;
     // Démarrage en deux temps : d'abord l'interface (l'accueil s'affiche tout de suite), puis la 3D
@@ -315,11 +317,21 @@ class App {
     const el = r.domElement;
     let drag = null;
     let downAt = null;
+    const touches = new Map();   // doigts posés sur la vue 3D (deux doigts : pincer pour le zoom)
+    let pinch = 0;
     el.addEventListener('pointerdown', (e) => {
       // en conduite : clic sur une commande du chariot (clé, leviers, klaxon…) plutôt que regarder autour
       if (this.cabMouse.down(e)) { el.setPointerCapture?.(e.pointerId); return; }
+      if (e.pointerType === 'touch') {
+        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (touches.size === 2) { const [a, b] = [...touches.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); drag = null; return; }
+        if (touches.size > 2) return;
+      }
       drag = { x: e.clientX, y: e.clientY }; downAt = { x: e.clientX, y: e.clientY };
     });
+    const lift = (e) => { touches.delete(e.pointerId); if (touches.size < 2) pinch = 0; };
+    el.addEventListener('pointerup', lift);
+    el.addEventListener('pointercancel', lift);
     // levier tenu à la souris : relâché aussi si le pointeur est perdu (fenêtre quittée, geste annulé)
     for (const ev of ['pointercancel', 'blur']) window.addEventListener(ev, () => this.cabMouse.up());
     el.addEventListener('lostpointercapture', () => this.cabMouse.up());
@@ -330,6 +342,13 @@ class App {
     });
     el.addEventListener('pointermove', (e) => {
       this.cabMouse.move(e);
+      if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && touches.size === 2) {
+        const [a, b] = [...touches.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d > 10) this.zoomCam(pinch / d);
+        pinch = d;
+        return;
+      }
       if (!drag) return;
       const dx = e.clientX - drag.x;
       // option « Inverser le haut et le bas » (réglages) : inverse l'axe vertical dans toutes les vues
@@ -340,6 +359,8 @@ class App {
         this.orbit.yaw -= dx * 0.004;
         this.orbit.pitch += dy * 0.003;
         clampExplore(this.orbit);
+      } else if (cam === 'chase' && this.mode === 'play') {
+        this.director.drag(dx, dy);
       } else if (cam === 'top' || cam === 'chase') {
         this.orbit.yaw -= dx * 0.003;
         this.orbit.pitch = clamp(this.orbit.pitch + dy * 0.002, 0.15, 1.45);
@@ -354,9 +375,8 @@ class App {
     el.addEventListener('dblclick', () => { this.camYaw = 0; this.camPitch = CAB_PITCH; });
     el.addEventListener('wheel', (e) => {
       if (this.cabMouse.wheel(e)) return;
-      if (this.mode === 'play' && CAMS[this.camIdx].id === 'chase') { this.zoomChase(e.deltaY > 0 ? 1 : -1); return; }
-      this.orbit.dist = this.orbit.dist * (e.deltaY > 0 ? 1.1 : 0.9);
-      if (this.mode === 'explore') clampExplore(this.orbit); else this.orbit.dist = clamp(this.orbit.dist, 5, 45);
+      if (this.mode === 'explore') { this.orbit.dist *= e.deltaY > 0 ? 1.1 : 0.9; clampExplore(this.orbit); return; }
+      this.zoomCam(e.deltaY > 0 ? 1.12 : 1 / 1.12);
     }, { passive: true });
     const skipIntro = () => { if (this.intro && this.intro.t > 0.4) this.intro.t = Math.max(this.intro.t, this.intro.dur - 0.6); };
     window.addEventListener('pointerdown', skipIntro);
@@ -372,47 +392,10 @@ class App {
     });
   }
 
-  // Présentation au départ d'une activité de conduite : la caméra tourne autour du chariot comme un drone
-  // (vue d'ensemble), passe derrière lui, puis plonge dans la cabine et s'immobilise à la place du cariste.
-  introCamera(cabPos, cabLook) {
-    const cam = this.camera, fl = this.fl, I = this.intro;
-    const s = clamp(I.t / I.dur, 0, 1);
-    const ease = (u) => u * u * (3 - 2 * u);
-    const inB = (x, z) => new THREE.Vector3(clamp(x, -29, 29), 0, clamp(z, -19.3, 13.3));
-    const truck = new THREE.Vector3(fl.x, 1.2, fl.z);
-    const orbitPt = (u) => {
-      // de l'avant-gauche à l'arrière du chariot en balayant 1,3 tour de cercle, en descendant doucement
-      const a = fl.h + Math.PI + (1 - ease(u)) * Math.PI * 1.3;
-      const r = 8 - 2 * ease(u), y = 5.5 - 2.3 * ease(u);
-      const q = inB(fl.x + Math.sin(a) * r, fl.z + Math.cos(a) * r);
-      q.y = y;
-      return q;
-    };
-    const k1 = 0.62;
-    let pos, look, fov;
-    if (s < k1) {
-      pos = orbitPt(s / k1);
-      look = truck;
-      fov = 55;
-    } else {
-      const u = ease((s - k1) / (1 - k1));
-      const from = orbitPt(1);
-      // trajectoire courbe : passe au-dessus du toit protecteur avant de descendre dans le siège
-      pos = from.clone().lerp(cabPos, u);
-      pos.y += Math.sin(u * Math.PI) * 0.6;
-      look = truck.clone().lerp(cabLook, Math.min(1, u * 1.15));
-      fov = 55 + 20 * u;
-    }
-    cam.position.copy(pos);
-    cam.lookAt(look);
-    cam.fov = fov;
-    fl.driver.visible = s < 0.9;
-  }
-
   updateCamera(dt, lookBack) {
     const cam = this.camera, fl = this.fl;
     if (this.mode === 'explore') { this.explorer.updateCamera(dt); return; }
-    let mode = CAMS[this.camIdx].id;
+    let mode = this.mode === 'demo' ? 'cab' : CAMS[this.camIdx].id;   // démonstrations : vue de la cabine sauf caméra prévue
     let back = lookBack;
     if (this.mode === 'menu' || this.mode === 'inspection' || this.mode === 'brief') {
       const t = performance.now() / 1000 * 0.05;
@@ -504,53 +487,9 @@ class App {
       if (fl.tipping) cam.position.y = Math.max(0.6, p.y);
       cam.lookAt(p.clone().add(d));
       cam.fov = 70;
-      if (this.intro && this.mode === 'play') this.introCamera(p, p.clone().add(d));
     } else if (mode === 'chase') {
-      // Vue Extérieure : vue d'ensemble qui montre le chariot ET la cible (palette à prendre, lieu de dépôt,
-      // point à atteindre). La caméra se place derrière le chariot, du côté opposé à la cible, assez haut et
-      // assez loin pour cadrer les deux ; elle vise entre le chariot et la cible. Près de la cible, elle se
-      // rapproche et plonge sur les fourches et la palette. Sans cible : derrière le chariot, dans son axe.
-      // Molette ou croix ↑ ↓ : plus proche ou plus loin. Glisser la souris : tourner autour.
-      const tg = this.chaseTarget();
-      const cd = this.chaseDist || 6;
-      const behind = fl.h + Math.PI + (back ? Math.PI : 0);
-      let want = behind, dist = cd, hgt = 1.4 + cd * 0.55, lk;
-      const lk0 = localToWorld(fl.x, fl.z, fl.h, 0, 2.2);
-      if (tg) {
-        const dx = tg.x - fl.x, dz = tg.z - fl.z, d = Math.hypot(dx, dz);
-        const away = Math.atan2(-dx, -dz);              // du côté opposé à la cible
-        const wA = clamp((d - 1.5) / 4, 0, 1) * 0.7;    // loin : surtout « opposé à la cible » ; près : derrière les fourches
-        let da = Math.atan2(Math.sin(away - behind), Math.cos(away - behind));
-        want = behind + da * wA;
-        const span = Math.min(d, 22);
-        dist = cd * 0.75 + span * 0.55;
-        const far = clamp((d - 5) / 10, 0, 1);          // loin : vue plus plongeante, les deux restent au centre
-        hgt = 2.2 + dist * (0.62 + far * 0.4) + fl.forkY * 0.3;
-        const k = 0.5;   // point visé : entre le chariot et la cible
-        lk = new THREE.Vector3(fl.x + dx * k, 0.3 + fl.forkY * 0.4, fl.z + dz * k);
-      } else lk = new THREE.Vector3(lk0.x, 0.3 + fl.forkY * 0.6, lk0.z);
-      want += this.orbit.yaw - 0.6;
-      let dy = want - (this.chaseYaw ?? want);
-      dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-      this.chaseYaw = (this.chaseYaw ?? want) + dy * (this.camSnap ? 1 : Math.min(1, dt * 1.6));
-      hgt += (this.orbit.pitch - 0.9) * 3;
-      this.chaseDistS = lerp(this.chaseDistS ?? dist, dist, this.camSnap ? 1 : Math.min(1, dt * 1.2));
-      this.chaseHgtS = lerp(this.chaseHgtS ?? hgt, hgt, this.camSnap ? 1 : Math.min(1, dt * 1.2));
-      this.chaseT = (this.chaseT || 0) - dt;
-      if (this.chaseT <= 0 || this.camSnap || !this.chaseOff) {
-        this.chaseT = 0.2;
-        const p0 = this.chaseClear(fl, this.chaseYaw, this.chaseDistS, clamp(this.chaseHgtS, 1.8, 14), true);
-        this.chaseOff = { d: Math.hypot(p0.x - fl.x, p0.z - fl.z), y: p0.y };
-      }
-      const B = this.camBounds();
-      const target = new THREE.Vector3(clamp(fl.x + Math.sin(this.chaseYaw) * this.chaseOff.d, B[0], B[1]), this.chaseOff.y, clamp(fl.z + Math.cos(this.chaseYaw) * this.chaseOff.d, B[2], B[3]));
-      if (this.camSnap || cam.position.distanceTo(target) > 30) cam.position.copy(target);
-      else cam.position.lerp(target, Math.min(1, dt * 3));
-      this.camSnap = false;
-      this.chaseLook = this.chaseLook ? this.chaseLook.lerp(lk, Math.min(1, dt * 3)) : lk.clone();
-      cam.lookAt(this.chaseLook);
-      cam.fov = 60;
-      this.setCeiling(cam.position.y < 5.6);
+      // Vue Accompagnée : voir src/camera.js
+      this.director.chase(dt, back);
     } else if (mode === 'fork') {
       this.setCeiling(true);
       const p = new THREE.Vector3();
@@ -567,7 +506,20 @@ class App {
       cam.lookAt(fl.x, 0.8, fl.z);
       cam.fov = 55;
     }
+    // plan de situation par-dessus la caméra choisie : présentation, « Où suis-je ? », « Faire le tour »
+    const shot = this.mode === 'play' && this.director.applyShot(dt);
+    // poutres et luminaires masqués quand la caméra passe au-dessus (vue d'ensemble dégagée)
+    if (shot || mode === 'chase') this.setCeiling(cam.position.y < 5.6);
     cam.updateProjectionMatrix();
+  }
+
+  camId() { return CAMS[this.camIdx].id; }
+
+  // Molette, pincer, croix ↑ ↓ : caméra plus proche (f < 1) ou plus loin (f > 1)
+  zoomCam(f) {
+    const id = CAMS[this.camIdx].id;
+    if (id === 'chase') this.director.zoomBy(f);
+    else this.orbit.dist = clamp(this.orbit.dist * f, 5, 45);
   }
 
   // Poutres et luminaires du plafond : masqués quand la caméra est au-dessus (vue d'ensemble dégagée)
@@ -575,22 +527,6 @@ class App {
     if (this.ceilingOn === on) return;
     this.ceilingOn = on;
     for (const m of this.world.ceilingMats || []) m.visible = on;
-  }
-
-  // Cible de la vue Extérieure : palette à prendre (la plus proche des flèches), sinon la destination de l'étape
-  chaseTarget() {
-    if (this.mode !== 'play') return null;
-    const arr = this.targetArrows ? this.targetArrows() : [];
-    const fl = this.fl;
-    if (arr.length) return arr.reduce((a, b) => (Math.hypot(a.x - fl.x, a.z - fl.z) <= Math.hypot(b.x - fl.x, b.z - fl.z) ? a : b));
-    const d = this.nextDest();
-    return d && !d.later ? d : null;
-  }
-
-  // Vue Extérieure : distance de la caméra (molette ou croix ↑ ↓), de 3,5 à 14 m
-  zoomChase(dir) {
-    this.chaseDist = clamp((this.chaseDist || 6) * (dir > 0 ? 1.15 : 1 / 1.15), 3.5, 14);
-    this.chaseT = 0;
   }
 
   // Pointe des fourches (milieu, ou fourche de gauche / droite : sx = ±1), en coordonnées du monde
@@ -650,8 +586,7 @@ class App {
     return { yaw: this.gzY, pitch: this.gzP, lean: 0.16 * wf * this.gzK * (this.gzFork || 1) };
   }
 
-  // Position de la caméra de poursuite sans obstacle entre elle et le chariot
-  // limites de la caméra Extérieure [x min, x max, z min, z max] : murs de l'entrepôt ou terrain d'essai
+  // limites de la caméra Accompagnée [x min, x max, z min, z max] : murs de l'entrepôt ou terrain d'essai
   camBounds() { return this.world.open ? [-45, 45, -38, 38] : [-29, 29, -19.3, 13.3]; }
 
   // Terrain d'essai : afficheur de vitesse, distance d'arrêt projetée au sol, mesure du freinage
@@ -696,54 +631,6 @@ class App {
     this.prevTipZ = tip.z;
   }
 
-  chaseClear(fl, yaw, dist, hgt, axisOnly = false) {
-    if (!this.occluders || this.occludersWorld !== this.world.root.children.length) {
-      // décor qui peut cacher le chariot : objets de plus de 1 m de haut (palettiers, murs, colonnes,
-      // palettes empilées, camion) ; le sol, les marquages et les petits objets sont ignorés
-      this.occludersWorld = this.world.root.children.length;
-      this.occluders = [];
-      const box = new THREE.Box3(), size = new THREE.Vector3();
-      this.world.root.updateMatrixWorld(true);
-      const consider = (o) => {
-        if (!o.isMesh || !o.visible || o.userData.merged || (o.material && o.material.transparent && o.material.opacity < 0.5)) return;
-        box.setFromObject(o); box.getSize(size);
-        if (size.y > 1.0 && Math.min(size.x, size.z) < 30) this.occluders.push(o);
-      };
-      this.world.root.traverse(consider);
-      // décor fusionné (une seule grande pièce) : on teste les pièces d'origine, gardées hors scène
-      for (const o of this.world.occluderProxies || []) consider(o);
-      this.ray = new THREE.Raycaster();
-    }
-    const B = this.camBounds();
-    const at = (yw, d, h) => new THREE.Vector3(clamp(fl.x + Math.sin(yw) * d, B[0], B[1]), h, clamp(fl.z + Math.cos(yw) * d, B[2], B[3]));
-    if (this.world.open) return at(yaw, dist, hgt);   // terrain d'essai : rien ne cache le chariot
-    const from = new THREE.Vector3(fl.x, 1.3 + fl.forkY * 0.3, fl.z);
-    // rangées de palettier : volumes pleins (structure ouverte, mais lisses et montants hachurent la vue)
-    const racks = Object.values(RACK.rows).map((r) => ({ x0: RACK.x0 - 0.3, x1: RACK.x0 + RACK.bays * RACK.bayW + 0.3, z0: Math.min(r.zFront, r.zBack) - 0.3, z1: Math.max(r.zFront, r.zBack) + 0.3 }));
-    const inRack = (x, z, y) => y < RACK.height + 0.3 && racks.some((r) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
-    const blocked = (p) => {
-      for (let k = 1; k <= 12; k++) {
-        const t = k / 12;
-        if (inRack(from.x + (p.x - from.x) * t, from.z + (p.z - from.z) * t, from.y + (p.y - from.y) * t)) return true;
-      }
-      const dir = p.clone().sub(from), len = dir.length();
-      this.ray.set(from, dir.normalize()); this.ray.far = len + 0.4;
-      return this.ray.intersectObjects(this.occluders, false).length > 0;
-    };
-    const keep = this.chaseSide || 0;   // garder le côté déjà choisi (pas d'aller-retour)
-    const offs = axisOnly ? [0] : [keep, 0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35].filter((v, i, a) => a.indexOf(v) === i);
-    for (const o of offs) {
-      const p = at(yaw + o, dist, hgt);
-      if (!blocked(p)) { this.chaseSide = o; return p; }
-    }
-    // aucun angle dégagé : plus près et plus haut, au-dessus des obstacles bas
-    for (const d of [4.5, 3.2, 2.4]) {
-      const p = at(yaw, d, hgt + (6.2 - d) * 0.45);
-      if (!blocked(p)) return p;
-    }
-    return at(yaw, 2.2, hgt + 2.2);
-  }
-
   // ------------------------------------------------------------- Boucle
   loop() {
     if (this.vr && this.vr.active) return;   // en RV, c'est le casque qui cadence les images
@@ -774,6 +661,8 @@ class App {
       this.cabMouse.update();
       const inp = this.input.get();
       lookBack = inp.lookBack;
+      // une commande de conduite termine le plan de situation (la caméra revient à la vue choisie)
+      if (this.director.shot && (Math.abs(inp.throttle) > 0.1 || Math.abs(inp.steer) > 0.25 || inp.lift || inp.tilt || inp.spread)) this.director.endShot();
       this.applyPupitreStates(inp);
       this.fl.horn = inp.horn;
       const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
@@ -833,6 +722,7 @@ class App {
       else this.camera.clearViewOffset();
       this.camera.updateProjectionMatrix();
     }
+    this.director.updateTags();
     if (this.mode === 'explore' && document.body.classList.contains('xp-catalog')) this.renderFramed($('#xp-view'));
     else {
       // écran en hauteur (téléphone à la verticale) : élargir le champ vertical pour garder le champ horizontal
@@ -986,10 +876,11 @@ class App {
         if (!fl.parkBrake && Math.abs(fl.v) > 0.5) { this.toast('Avant de serrer le frein de stationnement, arrêtez le chariot.', 'info'); break; }
         fl.parkBrake = !fl.parkBrake; break;
       case 'camera':
-        this.camIdx = (this.camIdx + 1) % CAMS.length;
-        this.camYaw = 0; this.camPitch = CAB_PITCH;
-        $('#cam-label').textContent = CAMS[this.camIdx].label;
+        this.setCam((this.camIdx + 1) % CAMS.length);
+        store.set('camera', CAMS[this.camIdx].id);   // la vue choisie reste pour les prochains exercices
         break;
+      case 'overview': this.director.startShot('overview'); break;
+      case 'tour': this.director.startShot('tour'); break;
       case 'pause': this.pause(); break;
       case 'dpad-up':
       case 'dpad-down': {
@@ -998,9 +889,8 @@ class App {
         const P = DOCK.panel;
         if (Math.hypot(fl.x - P.x, fl.z - (P.z + 2)) <= 6) { this.action(a === 'dpad-up' ? 'dock-level' : 'dock-lock'); break; }
         const cid = CAMS[this.camIdx].id;
-        if (cid === 'chase') this.zoomChase(a === 'dpad-up' ? -1 : 1);
-        else if (cid === 'top') this.orbit.dist = clamp(this.orbit.dist * (a === 'dpad-up' ? 0.85 : 1.18), 5, 45);
-        else this.toast('Croix ↑ ↓ : rapprochez ou éloignez la caméra en vue Extérieure ou Dessus (bouton Y).', 'info');
+        if (cid === 'chase' || cid === 'top') this.zoomCam(a === 'dpad-up' ? 0.85 : 1.18);
+        else this.toast('Pavé directionnel ↑ ↓ : rapprochez ou éloignez la caméra en vue Accompagnée ou Dessus (bouton Y).', 'info');
         break;
       }
       case 'dock-lock':
@@ -1014,6 +904,14 @@ class App {
         break;
       }
     }
+  }
+
+  // Changer de caméra : Cabine, Accompagnée (derrière le chariot), Fourches, Dessus
+  setCam(i) {
+    this.camIdx = i;
+    this.camYaw = 0; this.camPitch = CAB_PITCH; this.curYaw = 0;
+    if (CAMS[i].id === 'chase') this.director.s = {};   // la vue Accompagnée part de sa place (coupe franche)
+    $('#cam-label').textContent = CAMS[i].label;
   }
 
   // Le pupitre a des commandes à position fixe (clé, boucle de ceinture, levier de frein) :
@@ -1259,16 +1157,19 @@ class App {
     $('#toasts').innerHTML = '';
     this.elapsed = 0;
     this.failT = 0;
-    this.camIdx = 0; this.camYaw = 0; this.camPitch = CAB_PITCH; this.curYaw = 0;
+    this.setCam(Math.max(0, CAMS.findIndex((c) => c.id === store.get('camera', 'chase'))));
+    this.director.reset();
+    this.camSnap = true;
     if (this.input.touch) this.input.touch.reset();
-    $('#cam-label').textContent = CAMS[0].label;
     this.mode = 'play';
     document.body.classList.remove('demo');
     this.showScreen(null);
     $('#hud').classList.remove('hidden');
-    // présentation du chariot (≈ 5 s) : tour de drone puis entrée dans la cabine ; une touche ou un clic l'abrège
+    // présentation (≈ 3 s) : vue du haut du chariot et de la cible, puis la caméra se place ;
+    // une touche, un clic ou une commande l'abrège
     const skipIntro = (this.vr && this.vr.active) || navigator.webdriver || this.settings.reduceMotion;
-    this.intro = skipIntro ? null : { t: 0, dur: 5.2 };
+    this.intro = skipIntro ? null : { t: 0, dur: 3.4 };
+    if (this.intro) this.director.startShot('intro');
     document.body.classList.toggle('intro', !!this.intro);
     this.runStepStart();
     this.renderControls();
@@ -1313,6 +1214,7 @@ class App {
         ['Ceinture · Moteur · Frein P', K('B', 'E', 'P'), 'KeyB KeyE KeyP'],
         ['Klaxon · Vue arrière', K('H', 'V'), 'KeyH KeyV'],
         ['Précis · Caméra', K('Maj', 'C'), 'ShiftLeft ShiftRight KeyC'],
+        ['Où suis-je ? · Faire le tour', K('O', 'L'), 'KeyO KeyL'],
         ['Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN'],
         ['Pause', K('Échap'), 'Escape'],
       ].map(([l, k, codes]) => `<div class="crow" data-codes="${codes}"><span>${l}</span><span>${k}</span></div>`).join('');
@@ -3797,7 +3699,7 @@ class App {
       this.sfx.init();
       const a = b.dataset.act;
       switch (a) {
-        case 'camera': case 'mute': case 'pause': case 'controls': this.action(a); break;
+        case 'camera': case 'mute': case 'pause': case 'controls': case 'overview': case 'tour': this.action(a); break;
         case 'resume': this.resume(); break;
         case 'pad-help': this.showPadHelp(); break;
         case 'mode-toggle': this.setStudent(!this.settings.student); break;
@@ -3857,6 +3759,7 @@ class App {
     $('#opt-autolook').addEventListener('change', (e) => { this.settings.autoLook = e.target.checked; this.saveSettings(); });
     $('#opt-approach').addEventListener('change', (e) => { this.settings.approach = e.target.checked; this.saveSettings(); });
     $('#opt-arrows').addEventListener('change', (e) => { this.settings.arrows = e.target.checked; this.saveSettings(); });
+    $('#opt-cam-tag').addEventListener('change', (e) => { this.settings.camTag = e.target.checked; this.saveSettings(); });
     $('#opt-invert-y').addEventListener('change', (e) => { this.settings.invertY = e.target.checked; this.saveSettings(); });
     $('#opt-still').addEventListener('change', (e) => { this.settings.stillIllus = e.target.checked; document.body.classList.toggle('still-illus', e.target.checked); this.saveSettings(); });
     $('#opt-narration').addEventListener('change', (e) => this.setNarration(e.target.checked));
@@ -3887,6 +3790,7 @@ class App {
     $('#opt-autolook').checked = this.settings.autoLook !== false;
     $('#opt-approach').checked = this.settings.approach !== false;
     $('#opt-arrows').checked = this.settings.arrows !== false;
+    $('#opt-cam-tag').checked = this.settings.camTag !== false;
     $('#opt-still').checked = !!this.settings.stillIllus;
     document.body.classList.toggle('still-illus', !!this.settings.stillIllus);
     $('#opt-sound').checked = this.settings.sound;
