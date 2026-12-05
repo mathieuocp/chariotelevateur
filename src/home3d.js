@@ -48,6 +48,29 @@ export class HomeTurntable {
 
   el() { return document.getElementById('home-3d'); }
 
+  // Avant la première image : compile les programmes du chariot (sans brouillard ni décor, comme dans
+  // update) en arrière-plan quand la carte graphique le permet. L'image fixe reste affichée entre-temps.
+  prepare() {
+    const a = this.app, r = a.renderer, fl = a.fl;
+    this.warm = false;
+    let ok = false;
+    const done = () => { this.warm = true; };
+    try {
+      // compilation en parallèle (extension KHR_parallel_shader_compile) : les programmes sont prêts sans bloquer la page
+      if (r.compileAsync && !this.failed && r.extensions.has('KHR_parallel_shader_compile')) {
+        if (!this.ready) this.setup();
+        const sc = a.scene, bg = sc.background, fog = sc.fog;
+        sc.background = null; sc.fog = null;
+        let p;
+        try { p = r.compileAsync(fl.root, this.cam, sc); } finally { sc.background = bg; sc.fog = fog; }
+        p.then(done, done);
+        ok = true;
+      }
+    } catch (e) { /* compilation ordinaire, à la première image */ }
+    // sinon (ou en cas de silence) : première image un peu plus tard, dans une tâche à part
+    setTimeout(done, ok ? 4000 : 700);
+  }
+
   // visible : accueil affiché, onglet du navigateur au premier plan
   active() {
     const a = this.app, c = this.el();
@@ -97,6 +120,7 @@ export class HomeTurntable {
       return;
     }
     const a = this.app, fl = a.fl, r = a.renderer;
+    if (this.warm === false) return;
     try {
       if (!this.ready) this.setup();
       if (!this.rest) this.rest = { forkY: fl.forkY, tilt: fl.tilt, steer: fl.steer || 0 };
@@ -136,7 +160,15 @@ export class HomeTurntable {
       r.setClearColor(this.paper(), 1);
       r.setViewport(0, 0, w, h); r.setScissor(0, 0, w, h); r.setScissorTest(true);
       r.clear();
+      // ombres : seul le chariot (calque de l'accueil) les projette et la lumière est fixe ; la carte d'ombre
+      // n'est recalculée que si une pièce bouge ou si une autre vue l'a utilisée depuis la dernière image
+      const sm = r.shadowMap, au = sm.autoUpdate;
+      const pose = `${fl.forkY}|${fl.tilt}|${fl.steer}`;
+      sm.autoUpdate = false;
+      sm.needsUpdate = this.shadowFrame !== r.info.render.frame || this.shadowPose !== pose;
       r.render(sc, cam);
+      sm.autoUpdate = au;
+      this.shadowFrame = r.info.render.frame; this.shadowPose = pose;
       r.setScissorTest(false);
       r.setViewport(0, 0, innerWidth, innerHeight);
       r.setClearColor(cc, ca);

@@ -62,6 +62,9 @@ const strong = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 // paliers de taille de l'interface (boutons A− / A+)
 const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75];
 
+// événements qui terminent la préparation de la 3D avant d'être traités (voir step3D)
+const EV_3D = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wheel'];
+
 class App {
   constructor() {
     this.settings = Object.assign({ inspection: true, autoLook: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, floorGuide: true, approach: true, arrows: true }, store.get('settings', {}));
@@ -72,11 +75,9 @@ class App {
     this.orbit = { yaw: 0.6, pitch: 0.9, dist: 16 };
     this.elapsed = 0;
     this.lastHud = 0;
-    this.initRenderer();
-    this.world = new World(this.scene);
-    this.floorGuide = new FloorGuide(this.scene);   // trajectoire au sol vers la prochaine destination
-    this.fl = new Forklift(this.scene);
-    this.fl.reset(START_POSE);
+    // Démarrage en deux temps : d'abord l'interface (l'accueil s'affiche tout de suite), puis la 3D
+    // (moteur, entrepôt, chariot) juste après le premier affichage. Toute action de l'utilisateur
+    // (clic, touche, toucher) termine d'abord la préparation de la 3D si elle n'est pas encore faite.
     this.sfx = new Sfx();
     this.sfx.setMuted(!this.settings.sound);
     this.narrator = new Narrator();
@@ -87,18 +88,12 @@ class App {
     try { this.progress = store.get('progress', {}) || {}; } catch (e) { this.progress = {}; }
     this.input = new Input();
     this.input.vehicle = () => this.fl;
-    this.safety = new Safety(this.world, this.fl, (t, lvl, why) => this.toast(t, lvl, why));
-    this.fl.on((type, d) => this.onFlEvent(type, d));
     this.input.onAction((a) => this.action(a));
     this.padnav = new PadNav(this);
     this.store = store;
     this.explorer = new Explorer(this);
     this.home3d = new HomeTurntable(this);
     this.cabMouse = new CabMouse(this);
-    this.world.onImpact = (s) => this.sfx.thud(Math.min(1, 0.25 + s / 5));
-    this.world.onDockEvent = (type) => {
-      if (type === 'trailer_moved' && this.mode === 'play') this.safety.penalty('trailer_moved');
-    };
     this.pupUI = new PupitreUI(this);
     // carte « chariot en haut » par défaut : elle tourne avec le chariot (le bouton permet le plan fixe)
     this.mapMode = store.get('mapView', 'heading');
@@ -119,11 +114,61 @@ class App {
     this.buildMenu();
     this.clock = new THREE.Clock();
     $('#loading').classList.add('hidden');
-    // réalité virtuelle (casque WebXR) : bouton affiché seulement si le navigateur la prend en charge
-    this.vr = new VR(this);
-    this.vr.onSupport = (ok) => { const b = $('#brief-vr'); if (b) b.hidden = !ok; };
-    this.loop();
+    // 3D : préparée en quelques étapes après le premier affichage de l'accueil (la page reste fluide),
+    // ou d'un seul coup à la première action de l'utilisateur
+    this.need3D = () => this.init3D();
+    for (const ev of EV_3D) window.addEventListener(ev, this.need3D, { capture: true, passive: true });
+    const tick = () => { if (this.step3D()) setTimeout(tick, 0); };
+    requestAnimationFrame(() => setTimeout(tick, 0));
+    setTimeout(() => { if (!this.steps3D) tick(); }, 250);   // onglet en arrière-plan (aucune image) : la 3D se prépare quand même
   }
+
+  // Moteur 3D, entrepôt, chariot, règles notées, réalité virtuelle, puis la boucle d'animation.
+  // step3D fait une étape (renvoie vrai s'il en reste) ; init3D termine tout de suite ce qui reste.
+  step3D() {
+    if (this.ready3D || this.busy3D) return false;
+    const steps = this.steps3D || (this.steps3D = [
+      () => this.initRenderer(),
+      () => {
+        this.world = new World(this.scene);
+        this.floorGuide = new FloorGuide(this.scene);   // trajectoire au sol vers la prochaine destination
+      },
+      () => {
+        this.fl = new Forklift(this.scene);
+        this.fl.reset(START_POSE);
+        this.safety = new Safety(this.world, this.fl, (t, lvl, why) => this.toast(t, lvl, why));
+        this.fl.on((type, d) => this.onFlEvent(type, d));
+        this.world.onImpact = (s) => this.sfx.thud(Math.min(1, 0.25 + s / 5));
+        this.world.onDockEvent = (type) => {
+          if (type === 'trailer_moved' && this.mode === 'play') this.safety.penalty('trailer_moved');
+        };
+        // réalité virtuelle (casque WebXR) : bouton affiché seulement si le navigateur la prend en charge
+        this.vr = new VR(this);
+        this.vr.onSupport = (ok) => { const b = $('#brief-vr'); if (b) b.hidden = !ok; };
+        // accueil : la première image 3D du chariot attend que ses programmes soient prêts (image fixe d'ici là)
+        this.home3d.prepare();
+        this.clock.getDelta();
+        this.loop();
+      },
+    ]);
+    this.busy3D = true;
+    try { steps.shift()(); } catch (e) {
+      console.error(e);
+      steps.length = 0;
+      const l = $('#loading');
+      l.textContent = 'Erreur : impossible de démarrer le simulateur. Le simulateur exige WebGL. ' + e.message;
+      l.classList.remove('hidden');
+    } finally { this.busy3D = false; }
+    if (!steps.length) {
+      this.ready3D = true;
+      for (const ev of EV_3D) window.removeEventListener(ev, this.need3D, { capture: true });
+    }
+    return !this.ready3D;
+  }
+
+  init3D() { while (this.step3D()); }
+
+  ensure3D() { if (!this.ready3D) this.init3D(); }
 
   // ------------------------------------------------------------- Rendu 3D
   initRenderer() {
@@ -907,6 +952,7 @@ class App {
 
   // ------------------------------------------------------------- Exercices
   prepareExercise(ex) {
+    this.ensure3D();
     this.ex = ex;
     if (this.settings.inspection) this.showInspection();
     else { this.insp = null; this.showBrief(); }
@@ -1071,6 +1117,7 @@ class App {
   }
 
   startExercise() {
+    this.ensure3D();
     this.input.resetThrottle();
     const ex = this.ex;
     this.sfx.init();
@@ -1403,6 +1450,7 @@ class App {
 
   // ------------------------------------------------------------- Démos
   startDemo(demo) {
+    this.ensure3D();
     this.sfx.init();
     this.demo = demo;
     this.demoPhaseIdx = 0;
@@ -1824,6 +1872,7 @@ class App {
 
   // ------------------------------------------------------------- Procédures guidées
   startProcedure(pr) {
+    this.ensure3D();
     const st = this.world.stations[pr.station];
     this.world.clearExercise();
     this.world.dockReset();
@@ -2946,6 +2995,7 @@ class App {
 
 
   selectTab(t) {
+    if (t === 'discover') this.ensure3D();
     if (!this.unlocked(t)) {
       const i = STEPS.findIndex((s) => s.tab === t);
       const prev = STEPS.slice(0, i).find((s) => !this.stepReq(s.tab).done);
