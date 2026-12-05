@@ -65,7 +65,9 @@ export const PLATFORM = { x0: 22, x1: 29.7, z0: 6.5, z1: 13.7, h: 0.6 };
 export function bayInfo(row, bay, level) {
   const r = RACK.rows[row];
   const x = RACK.x0 + (bay + 0.5) * RACK.bayW;
-  const z = (r.zFront + r.zBack) / 2;
+  // rangée C (dos au mur nord) : la travée a 1,1 m de profondeur et la palette 1,2 m ; la cible place
+  // le dos de la palette à 4 cm du mur (l'avant dépasse des lisses, comme sur un vrai palettier)
+  const z = row === 'C' ? Math.max(r.zFront, r.zBack) - PALLET.D / 2 - 0.04 : (r.zFront + r.zBack) / 2;
   const y = level === 0 ? 0 : RACK.levels[level - 1];
   return { x, z, y, face: r.face, minX: RACK.x0 + bay * RACK.bayW, maxX: RACK.x0 + (bay + 1) * RACK.bayW,
     minZ: Math.min(r.zFront, r.zBack), maxZ: Math.max(r.zFront, r.zBack) };
@@ -848,7 +850,7 @@ export class World {
       this.root.add(box(0.95, 0.9, 1.1, cbMat, x, y + 0.15 + 0.45, z));
       y += 1.05;
     }
-    this.addObstacle(x - 0.5, x + 0.5, z - 0.6, z + 0.6, 0, y, 'pallet', 'palettes entreposées');
+    this.addObstacle(x - 0.5, x + 0.5, z - 0.6, z + 0.6, 0, y, 'structure', 'palettes entreposées');
   }
 
   // ---------------------------------------------------------------- Exercice

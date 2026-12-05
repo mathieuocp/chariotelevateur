@@ -13,7 +13,7 @@ import { Forklift, capacityAt, SPEC, DRIVE } from './forklift.js';
 import { Safety, RULES } from './rules.js';
 import { EXERCISES, startPedestrians } from './exercises.js';
 import { DEMOS, updateDemoFx } from './demos.js';
-import { Input } from './input.js';
+import { Input, KB_SPEEDS } from './input.js';
 import { Sfx } from './audio.js';
 import { PadNav } from './padnav.js';
 import { Explorer, clampExplore } from './explore.js';
@@ -27,7 +27,7 @@ import { CHECKLIST, QUIZ, THEORY, DEMO_QUIZ } from './data.js';
 import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
-import { padCardHTML, padIconsSVG, guideStep, padStartHTML } from './manette.js';
+import { padCardHTML, padIconsSVG, guideStep, padStartHTML, deviceText } from './manette.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
@@ -591,6 +591,122 @@ class App {
   // limites de la caméra Accompagnée [x min, x max, z min, z max] : murs de l'entrepôt ou terrain d'essai
   camBounds() { return this.world.open ? [-45, 45, -38, 38] : [-29, 29, -19.3, 13.3]; }
 
+  // Aides du niveau Initiation, caméra des fourches automatique, boutons de situation, hauteur des fourches
+  updateAssists(dt) {
+    const fl = this.fl, easy = !!this.easy;
+    // arrêt automatique quand les fourches sont engagées à fond (Initiation) : plus d'avance, recul permis
+    let full = null;
+    if (easy && !fl.carried) for (const p of fl.engaged) if (fl.insertion(fl, p) > 0.9) full = p;
+    if (full && !fl.noFwd) {
+      if (fl.v > 0) { fl.v = 0; fl.thrEff = 0; }
+      this.toast('Fourches engagées à fond. Levez la palette.', 'good');
+    }
+    fl.noFwd = !!full;
+    // index de hauteur (Initiation) : la levée ralentit aux ouvertures de la palette visée et au-dessus des lisses
+    const T = this.approachTarget();
+    const dest = this.nextDest();
+    const hs = [];
+    if (T) hs.push(T.p.baseY - (fl.y || 0) + 0.035);
+    let beam = null;
+    if (fl.carried && dest && (dest.y || 0) > 0.3 && Math.hypot(dest.x - fl.x, dest.z - fl.z) < 4.5) {
+      beam = dest.y;
+      hs.push(dest.y + 0.08 - (fl.carried.baseY - fl.forkY));
+    }
+    fl.liftTargets = easy ? hs : null;
+    this.updateAutoCam(dt, T, beam);
+    this.updateCtxActs();
+    this.updateForkBig(T, beam);
+  }
+
+  // Caméra des fourches automatique près de la palette à prendre ou de l'emplacement en hauteur
+  // (niveau Initiation, et toujours sur écran tactile) ; retour à la vue précédente quand c'est fini.
+  // Un changement de caméra par l'apprenant l'arrête jusqu'à la cible suivante.
+  updateAutoCam(dt, T, beam) {
+    const fl = this.fl;
+    const on = (this.easy || document.body.classList.contains('touch')) && this.settings.autoForkCam !== false
+      && !(this.vr && this.vr.active) && !this.director.shot && !this.intro;
+    let want = false;
+    if (on) {
+      if (T && T.gap < 2.2 && Math.abs(fl.v) < 1.5 && Math.abs(T.l.x) < 0.6) want = true;
+      if (!fl.carried && fl.engaged.size) want = true;
+      if (beam != null) {
+        const d = this.nextDest();
+        if (d && Math.hypot(d.x - fl.x, d.z - fl.z) < 3.4) want = true;
+      }
+    }
+    const A = this.autoCam || (this.autoCam = { on: false, t: 0, prev: null, userOff: false });
+    A.t = want ? 0 : A.t + dt;
+    const fi = CAMS.findIndex((c) => c.id === 'fork');
+    if (want && !A.on && !A.userOff && this.camIdx !== fi) { A.prev = this.camIdx; A.on = true; this.setCam(fi); }
+    else if (A.on && !want && A.t > 1.2) { A.on = false; if (this.camIdx === fi) this.setCam(A.prev ?? 1); }
+    if (!want && A.t > 1.2) A.userOff = false;
+  }
+
+  // Boutons de situation (au centre, en bas) : ils s'affichent seulement quand ils servent
+  updateCtxActs() {
+    const box = $('#ctx-acts');
+    if (!box) return;
+    const fl = this.fl, touch = document.body.classList.contains('touch');
+    const stopped = Math.abs(fl.v) < 0.1 && !this.intro;
+    const kb = this.inputDevice() === 'kb';
+    const k = (key) => (kb ? ` <kbd>${key}</kbd>` : '');
+    const acts = [];
+    const P = DOCK.panel;
+    const atDock = !this.world.open && Math.hypot(fl.x - P.x, fl.z - (P.z + 2)) <= 6;
+    if (touch && stopped && !fl.tipping && !(atDock && fl.belt && fl.engineOn && !fl.parkBrake)) {
+      const ready = fl.belt && fl.engineOn && !fl.parkBrake;
+      // pas prêt : une seule touche (ceinture, moteur, frein desserré) ; prêt et arrêté : frein P et moteur
+      // (stationnement) ; ceinture seulement pour la détacher, frein P serré
+      if (!ready) acts.push(['ready', 'key', 'Prêt à rouler', 'big']);
+      if (fl.engineOn || !fl.parkBrake) acts.push(['park', 'park', 'Frein P', fl.parkBrake ? 'ok' : '']);
+      if (fl.engineOn) acts.push(['engine', 'key', 'Moteur', 'ok']);
+      if (fl.belt && fl.parkBrake && !fl.engineOn) acts.push(['belt', 'belt', 'Ceinture', 'ok']);
+    }
+    if (atDock && stopped) {
+      const w = this.world;
+      acts.push(['dock-lock', 'lock', 'Retenue' + k('Q'), w.dock.locked ? 'ok' : 'dock']);
+      acts.push(['dock-level', 'leveler', 'Niveleur' + k('N'), w.dock.levTarget ? 'ok' : 'dock']);
+    }
+    const key = acts.map((a) => a.join('|')).join('/');
+    if (key === this.ctxKey) return;
+    this.ctxKey = key;
+    box.classList.toggle('hidden', !acts.length);
+    box.innerHTML = acts.map(([a, ic, t, c]) => `<button type="button" class="ctx-btn ${c}" data-a="${a}">${icon(ic)}<span>${t}</span></button>`).join('');
+    if (!box.dataset.bound) {
+      box.dataset.bound = '1';
+      box.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-a]'); if (!b) return; e.preventDefault(); this.action(b.dataset.a); this.ctxKey = null; });
+    }
+  }
+
+  // Hauteur des fourches en grand (tablette et téléphone) avec le repère « hauteur OK » devant la palette
+  // visée ou au-dessus des lisses de l'emplacement
+  updateForkBig(T, beam) {
+    const box = $('#fork-big');
+    if (!box) return;
+    const fl = this.fl, bc = document.body.classList;
+    const show = (bc.contains('touch') || bc.contains('mobile')) && (fl.forkY > 0.03 || !!T || beam != null);
+    let ok = '', cls = '';
+    const cm = (m) => Math.max(1, Math.round(Math.abs(m) * 100));
+    if (T) {
+      const base = (fl.y || 0) + fl.forkY, rel0 = base - T.p.baseY, rel1 = base + SPEC.forkThick - T.p.baseY;
+      if (rel1 > PALLET.POCKET_TOP + 0.005) { ok = `↓ Descendez de ${cm(rel1 - PALLET.POCKET_TOP)} cm`; cls = 'bad'; }
+      else if (rel0 < -0.02) { ok = `↑ Levez de ${cm(rel0)} cm`; cls = 'bad'; }
+      else { ok = '✓ Hauteur OK'; cls = 'ok'; }
+    } else if (beam != null && fl.carried) {
+      const lb = fl.carried.baseY - beam;
+      if (lb < 0.03) { ok = `↑ Levez de ${cm(0.06 - lb)} cm`; cls = 'bad'; }
+      else if (lb > 0.3) { ok = '✓ Au-dessus des lisses'; cls = 'warn'; }
+      else { ok = '✓ Au-dessus des lisses'; cls = 'ok'; }
+    }
+    const key = `${show}|${dec(fl.forkY, 2)}|${ok}`;
+    if (key === this.forkBigKey) return;
+    this.forkBigKey = key;
+    box.classList.toggle('hidden', !show);
+    $('#fb-h').textContent = `${dec(fl.forkY, 2)} m`;
+    const o = $('#fb-ok');
+    o.textContent = ok; o.className = cls; o.hidden = !ok;
+  }
+
   // Terrain d'essai : afficheur de vitesse, distance d'arrêt projetée au sol, mesure du freinage
   updateTerrain(dt) {
     const fl = this.fl;
@@ -606,9 +722,12 @@ class App {
     const tipZ = SPEC.forkHeelZ + SPEC.forkLen;
     const p0 = localToWorld(fl.x, fl.z, fl.h, 0, fwd ? tipZ : -SPEC.wheelbase - 0.9);
     this.stopBand.update(av > 0.25 && !(this.vr && this.vr.active), p0.x, p0.z, fwd ? fl.h : fl.h + Math.PI, dr, db);
-    if (av > 0.25 && !this.data.hint) {
-      const f = (x) => x.toFixed(1).replace('.', ',');
-      this.data.hint = `À ${Math.round(av * 3.6)} km/h : ${f(dr + db)} m pour s'arrêter (${f(dr)} m avant de réagir, ${f(db)} m de freinage)`;
+    // distance d'arrêt près de la vitesse (tableau de bord), arrondie au demi-mètre, au plus 2 fois par seconde
+    const gs = $('#g-stop');
+    if (gs) {
+      const txt = av > 0.25 ? `Arrêt en ${dec(Math.round((dr + db) * 2) / 2, 1)} m (réaction ${dec(Math.round(dr * 2) / 2, 1)} m)` : '';
+      this.stopAcc = (this.stopAcc || 0) + dt;
+      if (txt !== this.stopTxt && (this.stopAcc > 0.5 || !txt)) { this.stopTxt = txt; this.stopAcc = 0; gs.textContent = txt; gs.hidden = !txt; }
     }
     // atelier freinage : vitesse au passage de la ligne rouge, puis distance jusqu'à l'arrêt complet
     const tip = localToWorld(fl.x, fl.z, fl.h, 0, tipZ);
@@ -676,6 +795,7 @@ class App {
       if (this.settings.floorGuide !== false && !inVR) { this.world.updateGuide(this.fl, null); this.floorGuide.update(dt, this.fl, this.nextDest(), this.world); }
       else { this.floorGuide.hide(); this.world.updateGuide(this.fl, this.nextDest()); }
       this.world.updateTargetArrows(this.targetArrows());
+      this.updateAssists(dt);
       this.world.update(dt, this.fl);
       (this.rumble || (this.rumble = new Rumble())).update(dt, this.fl, this.world);
       this.safety.update(dt);
@@ -877,7 +997,17 @@ class App {
       case 'park':
         if (!fl.parkBrake && Math.abs(fl.v) > 0.5) { this.toast('Avant de serrer le frein de stationnement, arrêtez le chariot.', 'info'); break; }
         fl.parkBrake = !fl.parkBrake; break;
+      case 'ready':
+        // une seule touche : ceinture, moteur (frein de stationnement serré au démarrage), frein desserré
+        if (Math.abs(fl.v) > 0.1) break;
+        if (!fl.belt) fl.belt = true;
+        if (!fl.engineOn) { fl.parkBrake = true; fl.engineOn = true; }
+        fl.parkBrake = false;
+        if (this.input.touch && this.easy && this.input.touch.setGear) this.input.touch.setGear(1);
+        this.toast('Prêt à rouler : ceinture attachée, moteur en marche, frein de stationnement desserré.', 'good');
+        break;
       case 'camera':
+        if (this.autoCam && this.autoCam.on) { this.autoCam.on = false; this.autoCam.userOff = true; }   // choix de l'apprenant : la caméra automatique s'efface
         this.setCam((this.camIdx + 1) % CAMS.length);
         store.set('camera', CAMS[this.camIdx].id);   // la vue choisie reste pour les prochains exercices
         break;
@@ -914,6 +1044,7 @@ class App {
     this.camYaw = 0; this.camPitch = CAB_PITCH; this.curYaw = 0;
     if (CAMS[i].id === 'chase') this.director.s = {};   // la vue Accompagnée part de sa place (coupe franche)
     $('#cam-label').textContent = CAMS[i].label;
+    document.body.classList.toggle('cam-fork', CAMS[i].id === 'fork');
   }
 
   // Le pupitre a des commandes à position fixe (clé, boucle de ceinture, levier de frein) :
@@ -947,22 +1078,53 @@ class App {
     if (this.mode !== 'play') return;
     if (type === 'collision' || type === 'cone' || type === 'pedestrian_hit') this.sfx.thud(Math.min(1, (d.speed || 0.4) / 2 + 0.3));
     if (type === 'tip' || type === 'ejected') this.sfx.thud(1);
-    if (type === 'floor') this.toast(`Sol : ${d.floor.label}. ${d.floor.note}`, 'info');
+    if (type === 'floor' && !(this.floorSeen || (this.floorSeen = new Set())).has(d.floor.label)) {
+      this.floorSeen.add(d.floor.label);   // une fois par type de sol et par parcours
+      this.toast(`Sol : ${d.floor.label}. ${d.floor.note}`, 'info');
+    }
     if (type === 'skid') this.toast('Les roues glissent. Relâchez un peu le frein. Sur ce sol, freinez plus tôt et plus progressivement.', 'warn');
   }
 
+  // Un seul emplacement de message (deux au bureau). Priorité : faute éliminatoire > faute grave >
+  // avertissement > réussite > conseil. Un message moins important ne remplace pas un message plus
+  // important encore affiché : il est abandonné (pas de file d'attente). Écran tactile : pas de touche
+  // du clavier dans le texte ; l'explication (« pourquoi ») seulement pour les fautes éliminatoires.
   toast(text, level = 'info', why) {
     if (this.mode !== 'play') return;
     if (level === 'bad' || level === 'critical') this.sfx.buzz();
     const box = $('#toasts');
+    const desk = box.parentNode && box.parentNode.id === 'msg-body';
+    const touch = document.body.classList.contains('touch') || document.body.classList.contains('mobile');
+    const tdev = this.inputDevice();
+    if (touch && tdev === 'touch') text = this.keyless(text);
+    else if (tdev === 'pad' || tdev === 'pupitre') text = deviceText(text, tdev);
+    const rank = { critical: 4, bad: 3, warn: 2, good: 1, info: 0 }[level] ?? 0;
+    const now = performance.now();
+    const max = desk ? 2 : 1;
+    const live = [...box.children].filter((c) => c.dataset.until > now);
+    if (live.length >= max && live.every((c) => +c.dataset.rank > rank)) return;
+    if (live.some((c) => c.dataset.text === text)) return;
     const el = document.createElement('div');
     el.className = 'toast ' + level;
-    el.innerHTML = esc(text) + (why ? `<small>${esc(why)}</small>` : '');
+    el.dataset.rank = rank; el.dataset.text = text;
+    const dur = level === 'info' || level === 'good' ? 3500 : level === 'critical' ? 9000 : 6000;
+    el.dataset.until = now + dur;
+    const showWhy = why && (desk || level === 'critical');
+    el.innerHTML = esc(text) + (showWhy ? `<small>${esc(why)}</small>` : '');
     box.prepend(el);
-    const desk = box.parentNode && box.parentNode.id === 'msg-body';
-    while (box.children.length > (desk ? 3 : 5)) box.lastChild.remove();
+    while (box.children.length > max) box.lastChild.remove();
     this.placeToasts();
-    setTimeout(() => el.remove(), level === 'info' ? 3500 : 7000);
+    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, dur);
+  }
+
+  // Texte sans nom de touche du clavier (écran tactile) : « (B) », « (Échap) », « touche V »…
+  keyless(t) {
+    return String(t)
+      .replace(/maintenez la touche V ou le bouton 👀/g, 'maintenez le bouton Arrière (œil), à côté du volant')
+      .replace(/ dans le menu pause \(Échap\)/g, ' dans le menu pause (bouton Pause, en haut à droite)')
+      .replace(/Échap, puis/g, 'Touchez Pause, puis')
+      .replace(/\s*\((?:[A-Z]|Échap|Entrée|Maj|Tab|[A-Z] ou [A-Z]|[A-Z], [A-Z])\)/g, '')
+      .replace(/\s*\(V\)/g, '');
   }
 
   // ------------------------------------------------------------- Exercices
@@ -1114,8 +1276,11 @@ class App {
     this.showScreen('#brief');
     $('#brief-title').textContent = ex.title;
     $('#brief-meta').textContent = `Niveau : ${ex.level} · Durée : ${ex.duration}`;
-    $('#brief-text').textContent = ex.brief;
-    $('#brief-goals').innerHTML = ex.goals.map((g) => `<li>${esc(g)}</li>`).join('');
+    // texte adapté au périphérique : noms des commandes de la manette, sans nom de touche sur l'écran tactile
+    const dev = this.inputDevice();
+    $('#brief-text').textContent = dev === 'touch' ? this.keyless(deviceText(ex.brief, dev)) : deviceText(ex.brief, dev);
+    $('#brief-goals').innerHTML = ex.goals.map((g) => `<li>${esc(dev === 'touch' ? this.keyless(deviceText(g, dev)) : deviceText(g, dev))}</li>`).join('');
+    this.renderDriveLevel(true);
     // Pratique libre : l'élève (ou l'enseignant) choisit la situation
     const sit = $('#brief-sit');
     sit.classList.toggle('hidden', !ex.free || !!ex.open);
@@ -1129,6 +1294,25 @@ class App {
         ${sel('floor', 'Plancher', FLOOR_LIST.map((k) => [k, FLOORS[k].label]))}</div>`;
       sit.querySelectorAll('[data-sit]').forEach((s) => s.addEventListener('change', () => { S[s.dataset.sit] = s.value; }));
     }
+  }
+
+  // Périphérique actif : 'pupitre', 'pad' (manette), 'touch' (écran tactile) ou 'kb' (clavier)
+  inputDevice() {
+    const pad = this.padConnected();
+    return pad === 'pupitre' ? 'pupitre' : pad ? 'pad' : document.body.classList.contains('touch') ? 'touch' : 'kb';
+  }
+
+  // Niveau de conduite : Initiation (aides, vitesse limitée, tolérances larges) ou Normal. Par défaut :
+  // Initiation pour le Parcours de base et les activités de niveau Débutant ; Normal ensuite.
+  renderDriveLevel(fresh) {
+    const ex = this.ex, box = $('#brief-drive');
+    if (!box || !ex) return;
+    if (fresh || !this.driveLevel) this.driveLevel = ex.basic || (!ex.open && ex.level === 'Débutant') ? 'initiation' : 'normal';
+    const L = [['initiation', 'Initiation', 'Vitesse limitée à 5 km/h, tolérances plus larges, aides : arrêt quand les fourches sont engagées à fond, levée ralentie aux bonnes hauteurs, caméra des fourches automatique.'],
+      ['normal', 'Normal', 'Sans aide. Vitesse du chariot et tolérances habituelles.']];
+    box.innerHTML = `<h4>Niveau de conduite</h4><div class="bd-row">${L.map(([id, t, d]) => `<button type="button" role="radio" aria-checked="${this.driveLevel === id}" class="bd-btn${this.driveLevel === id ? ' on' : ''}" data-drive="${id}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
+      <p class="note">Certains employeurs programment ces aides pour les nouveaux caristes. Les fautes graves comptent aux deux niveaux.</p>`;
+    box.querySelectorAll('[data-drive]').forEach((b) => b.addEventListener('click', () => { this.driveLevel = b.dataset.drive; this.renderDriveLevel(false); }));
   }
 
   startExercise() {
@@ -1155,6 +1339,14 @@ class App {
     this.safety.reset();
     this.safety.active = true;
     this.safety.noScore = !!ex.noScore;
+    // niveau de conduite (Initiation : aides et tolérances)
+    const easy = this.easy = (this.driveLevel || (ex.basic ? 'initiation' : 'normal')) === 'initiation';
+    this.fl.vLimit = easy ? 5 / 3.6 : null;
+    this.input.easy = easy;
+    this.safety.easy = easy;
+    document.body.classList.toggle('lvl-init', easy);
+    document.body.classList.toggle('free-ex', !!ex.free);
+    this.ctxKey = null; this.autoCam = null; this.floorSeen = new Set(); this.stopTxt = null; this.forkBigKey = null;
     if (this.insp && this.insp.penalties) for (const p of this.insp.penalties) this.safety.penalty(p.code, p.detail);
     $('#toasts').innerHTML = '';
     this.elapsed = 0;
@@ -1204,18 +1396,19 @@ class App {
     } else if (pad) {
       // manette : fonctions regroupées par tâche, chaque bouton dessiné comme sur la manette
       // (le nom français au survol ; le marquage imprimé sur la manette dans la pastille)
-      html = padStartHTML() + padIconsSVG() + '<div class="pad-cap">Le bouton à utiliser clignote · survolez un bouton pour lire son nom</div>';
+      html = padStartHTML() + padIconsSVG() + '<div class="pad-cap">Le bouton à utiliser clignote. Bouton Menu ☰ : pause et liste complète des commandes.</div>';
     } else {
       html = `<div class="ctrl-start">Pour démarrer : ${K('B')} ceinture → ${K('E')} moteur → ${K('H')} klaxon → ${K('P')} frein → ${K('W')}</div>` + [
-        ['Accélérer (crans)', K('W', '↑'), 'KeyW ArrowUp'],
-        ['Freiner · marche arr.', K('S', '↓'), 'KeyS ArrowDown'],
+        ['Accélérer d\'un cran', K('W', '↑'), 'KeyW ArrowUp'],
+        ['Ralentir d\'un cran · freiner · marche arr.', K('S', '↓'), 'KeyS ArrowDown'],
         ['Diriger', K('A', 'D') + ' ' + K('←', '→'), 'KeyA KeyD ArrowLeft ArrowRight'],
         ['Frein', K('Espace'), 'Space'],
-        ['Lever · Incliner', K('R', 'F') + ' ' + K('T', 'G'), 'KeyR KeyF PageUp PageDown KeyT KeyG'],
+        ['Lever · Descendre', K('R', 'F') + ' ou ' + K('Page préc.', 'Page suiv.'), 'KeyR KeyF PageUp PageDown'],
+        ['Incliner', K('T', 'G'), 'KeyT KeyG'],
         ['Écarter · Rapprocher fourches', K('Y', 'U'), 'KeyY KeyU'],
         ['Ceinture · Moteur · Frein P', K('B', 'E', 'P'), 'KeyB KeyE KeyP'],
         ['Klaxon · Vue arrière', K('H', 'V'), 'KeyH KeyV'],
-        ['Précis · Caméra', K('Maj', 'C'), 'ShiftLeft ShiftRight KeyC'],
+        ['Réglage fin (tenir) · Caméra', K('Maj', 'C'), 'ShiftLeft ShiftRight KeyC'],
         ['Où suis-je ? · Faire le tour', K('O', 'L'), 'KeyO KeyL'],
         ['Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN'],
         ['Pause', K('Échap'), 'Escape'],
@@ -1303,7 +1496,8 @@ class App {
     }
     if (st && st.offsetParent !== null) {
       const r = st.getBoundingClientRect(), tl = tr.getBoundingClientRect();
-      if (r.right > tl.left - 310) bottom = Math.max(bottom, r.bottom);
+      // consigne en haut seulement (caméra des fourches : elle est en bas, entre les pouces)
+      if (r.right > tl.left - 310 && r.top < innerHeight / 2) bottom = Math.max(bottom, r.bottom);
     }
     // les messages passent aussi sous l'avertissement s'il est dans leur colonne (iPad)
     if (w && !w.classList.contains('hidden') && w.offsetParent !== null) {
@@ -1357,7 +1551,8 @@ class App {
   onPadChange(e) {
     if (e && e.gamepad && !/pupitre/i.test(e.gamepad.id)) {
       const name = e.gamepad.id.replace(/\s*\(.*\)\s*$/, '').trim() || 'Manette';
-      this.flash(e.type === 'gamepadconnected' ? `Manette détectée : ${name}` : `Manette débranchée : ${name}`);
+      this.flash(e.type === 'gamepadconnected' ? `Manette connectée : ${name}. Bouton Menu ☰ : pause.` : `Manette débranchée : ${name}. Le clavier et la souris restent actifs.`);
+      if (e.type !== 'gamepadconnected' && this.mode === 'play') this.pause();   // manette débranchée en conduite : pause
     }
     const pad = this.padConnected();
     document.body.classList.toggle('pad', pad);
@@ -1386,7 +1581,7 @@ class App {
       this.stepIdx++;
       this.sfx.ding();
       if (this.stepIdx >= this.steps.length) {
-        if (this.ex.free) { this.data.hint = 'Conduite libre : Échap, puis « Voir le bilan ».'; return; }
+        if (this.ex.free) { this.data.hint = 'Conduite libre : pour voir votre bilan, choisissez Terminer, en haut à droite.'; return; }
         this.completed = true;
         setTimeout(() => this.mode === 'play' && this.finish(), 900);
         return;
@@ -2080,6 +2275,7 @@ class App {
     if (warn.classList.contains('hidden') === !!w || (w && warn.textContent !== wt)) {
       if (w) warn.textContent = wt;
       warn.classList.toggle('hidden', !w);
+      document.body.classList.toggle('warn-on', !!w);   // un seul message : le danger immédiat cache les conseils
       this.placeToasts();
     }
     this.updateSteerGauge();
@@ -2097,7 +2293,8 @@ class App {
     if (tb) {
       tb.style.width = `${Math.abs(thr) * 100}%`;
       tb.className = thr < 0 ? 'r' : '';
-      $('#g-thr-txt').textContent = this.input.kbBrakeKey ? 'Freinage' : thr ? `${Math.round(Math.abs(thr) * 100)} % ${thr > 0 ? 'AV' : 'AR'}` : '0 %';
+      const nn = this.input.kbNotch || 0;
+      $('#g-thr-txt').textContent = this.input.kbBrakeKey ? 'Freinage' : nn ? `Cran ${Math.abs(nn)}/${nn > 0 ? this.input.kbMaxFwd() : 3} ${nn > 0 ? 'AV' : 'AR'} · ${dec(KB_SPEEDS[Math.abs(nn) - 1], 1)} km/h` : 'Aucun cran';
     }
     const dir = $('#g-dir');
     // avec le pupitre, on affiche la position de l'inverseur ; sinon le sens du déplacement
@@ -2152,9 +2349,15 @@ class App {
       const st = s ? s.text : (this.ex.free ? 'Conduite libre' : 'Défi terminé');
       if (this.padConnected() !== this.ctrlPad) this.renderControls();
       this.showGuide(st);
-      $('#step-hint').textContent = this.data.hint || '';
-      const gh = $('#guide-hint'), ght = this.floorGuide.hint || '';
-      if (gh && gh.textContent !== ght) { gh.textContent = ght; gh.className = 'guide-hint ' + this.floorGuide.state; gh.hidden = !ght; }
+      const hd = this.inputDevice(), hraw = this.data.hint || '';
+      const ht = hd === 'touch' ? this.keyless(hraw) : deviceText(hraw, hd);
+      if ($('#step-hint').textContent !== ht) $('#step-hint').textContent = ht;
+      const gh = $('#guide-hint'), ght = this.floorGuide.hint || '', now = performance.now();
+      // pas de clignotement : « Gardez le volant… » reste affiché au moins 0,6 s avant une consigne de volant
+      const hold = gh && /^Gardez/.test(gh.textContent) && /^[↶↷]/.test(ght) && now - (this.ghT || 0) < 600;
+      if (gh && gh.textContent !== ght && !hold) {
+        this.ghT = now; gh.textContent = ght; gh.className = 'guide-hint ' + this.floorGuide.state; gh.hidden = !ght;
+      }
       $('#step-bar').style.width = `${(this.stepIdx / this.steps.length) * 100}%`;
     }
     this.drawMinimap();
@@ -2172,7 +2375,9 @@ class App {
     if (key === this.guideKey) return;
     this.guideKey = key;
     const g = guideStep(text, dev);
-    $('#step-text').innerHTML = g.html;
+    // pose sur des lisses ou sur un plateau, au clavier : rappeler le réglage fin (Maj)
+    const fine = dev === 'kb' && /lisses|plateau/.test(text) ? ' <span class="step-say">· <kbd class="step-key">Maj</kbd> + <kbd class="step-key">F</kbd> : descente lente</span>' : '';
+    $('#step-text').innerHTML = g.html + fine;
     const hl = new Set(g.pad);
     $$('.pad-icons').forEach((svg) => {
       svg.classList.toggle('guiding', hl.size > 0);
@@ -2247,11 +2452,12 @@ class App {
     const st = p.stringers || PALLET.STRINGERS;
     const inOpen = (x) => st.some((s, i) => i < st.length - 1 && x >= s + 0.085 && x <= st[i + 1] - 0.085);
     const fx = fl.forkX || 0.3;
-    if (Math.abs(l.x) > 0.04) chips.push([Math.abs(l.x) > 0.1 ? 'bad' : 'warn', `Centrage · ${l.x > 0 ? 'à gauche' : 'à droite'}`, `${l.x > 0 ? '←' : '→'} ${cm(l.x)} cm`]);
+    // même règle que le guide au sol (guide.js) : vert ≤ 6 cm, orange ≤ 12 cm ; angle vert ≤ 3°, orange ≤ 7°
+    if (Math.abs(l.x) > 0.06) chips.push([Math.abs(l.x) > 0.12 ? 'bad' : 'warn', `Centrage · ${l.x > 0 ? 'à gauche' : 'à droite'}`, `${l.x > 0 ? '←' : '→'} ${cm(l.x)} cm`]);
     else if (!inOpen(fx - l.x) || !inOpen(-fx - l.x)) chips.push(['bad', 'Centrage', '↔ Écartement']);
     else chips.push(['ok', 'Centrage', '✓ Centré']);
     const deg = Math.round(Math.abs(da) * 180 / Math.PI);
-    chips.push([deg <= 4 ? 'ok' : deg <= 8 ? 'warn' : 'bad', deg <= 4 ? 'Angle' : 'Angle · de biais', deg <= 4 ? '✓ Dans l\'axe' : `${deg}°`]);
+    chips.push([deg <= 3 ? 'ok' : deg <= 7 ? 'warn' : 'bad', deg <= 3 ? 'Angle' : 'Angle · de biais', deg <= 3 ? '✓ Dans l\'axe' : `${deg}°`]);
     if (fl.engaged.has(p) || gap < 0) {
       const pc = Math.round(clamp(fl.insertion(fl, p) / Math.min(SPEC.forkLen, PALLET.D), 0, 1) * 100);
       chips.push([pc >= 90 ? 'ok' : 'warn', 'Engagement', pc >= 90 ? '✓ À fond' : `${pc} %`]);
@@ -4095,21 +4301,24 @@ class App {
 
   // Conduite : « Évaluation » (critères connus avant de pratiquer) : fautes graves, puis fautes à points
   buildRulesModal() {
-    const all = Object.values(RULES);
-    const crit = all.filter((r) => r.critical), pts = all.filter((r) => !r.critical).sort((a, b) => b.pts - a.pts);
+    const all = Object.values(RULES).filter((r) => !/^inspection_/.test(Object.keys(RULES).find((k) => RULES[k] === r)));
+    const crit = all.filter((r) => r.critical), pts = all.filter((r) => r.grave).sort((a, b) => b.pts - a.pts);
+    const tips = all.filter((r) => !r.critical && !r.grave);
     $('#rules-body').innerHTML = `<h2>Évaluation</h2>
-      <p class="lead">Chaque défi est noté sur 100. Le simulateur surveille les règles de sécurité. Une faute retire des points. Une <b class="bad">faute grave</b> fait échouer le défi, comme lors d'une vraie évaluation. Seuil de réussite : ${this.settings.pass} sur 100.</p>
+      <p class="lead">Chaque défi est noté sur 100. Seules les fautes graves retirent des points. Une <b class="bad">faute éliminatoire</b> fait échouer le défi, comme lors d'une vraie évaluation. Les autres règles donnent un conseil, sans points. Seuil de réussite : ${this.settings.pass} sur 100.</p>
       <div class="rules-cols">
-        <div><h3 class="bad">${icon('x')} Fautes graves : échec</h3><ul class="rules-list">${crit.map((r) => `<li><b>${esc(r.label)}</b></li>`).join('')}</ul></div>
-        <div><h3>− Fautes qui retirent des points</h3><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></div>
+        <div><h3 class="bad">${icon('x')} Fautes éliminatoires : échec</h3><ul class="rules-list">${crit.map((r) => `<li><b>${esc(r.label)}</b></li>`).join('')}</ul>
+          <h3>− Fautes graves : points retirés</h3><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></div>
+        <div><h3>${icon('help')} Conseils : aucun point</h3><ul class="rules-list">${tips.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul></div>
       </div>
       <div class="modal-actions"><button class="primary" data-act="close-rules">Compris : je commence</button></div>`;
     // Accueil de la section Conduite : ce qui attend l'apprenant, les répercussions de ses gestes, un mot d'encouragement
     const w = $('#ex-welcome');
     if (w) w.innerHTML = `<h3>Conduite dans l'entrepôt</h3>
       <p>La conduite libre et les défis reproduisent des situations de travail courantes. Dans l'entrepôt, chaque geste a des <b>répercussions</b>. Le simulateur observe votre conduite et présente un bilan à la fin. Chaque défi est noté sur 100. Le seuil de réussite est de ${this.settings.pass}.</p>
-      <details class="fold ex-pts"><summary>Les fautes qui retirent des points (${pts.length})</summary><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></details>
-      <p class="ex-grave"><b>⚠ Fautes graves :</b> ${crit.map((r) => esc(r.label).replace(/^./, (c) => c.toLowerCase())).join(' · ')}. Une faute grave met fin au défi, comme lors d'une vraie évaluation.</p>
+      <details class="fold ex-pts"><summary>Fautes graves : points retirés (${pts.length})</summary><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></details>
+      <details class="fold ex-pts"><summary>Conseils : aucun point (${tips.length})</summary><ul class="rules-list">${tips.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul><p class="note">Un conseil s'affiche une seule fois par parcours. Les répétitions sont comptées dans le bilan.</p></details>
+      <p class="ex-grave"><b>⚠ Fautes éliminatoires :</b> ${crit.map((r) => esc(r.label).replace(/^./, (c) => c.toLowerCase())).join(' · ')}. Une faute éliminatoire met fin au défi, comme lors d'une vraie évaluation.</p>
       <p class="ex-luck">Conduisez prudemment.</p>`;
   }
 
@@ -4188,7 +4397,7 @@ class App {
       $('#ex-free').innerHTML = `<button class="card vcard free-card" data-ex="${fi}">
         <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${fi}.jpg" alt="" loading="lazy"></span>
         <span class="free-txt"><span class="free-kick">Sans consigne</span><h3>${esc(EXERCISES[fi].title)}</h3>
-        <span class="free-d">Circulez librement dans l'entrepôt avec les palettes, le palettier, le quai et les piétons. Le simulateur vérifie toutes les règles. Pour voir le bilan, appuyez sur Échap.</span>
+        <span class="free-d">Circulez librement dans l'entrepôt avec les palettes, le palettier, le quai et les piétons. Le simulateur vérifie toutes les règles. Pour voir le bilan, choisissez Terminer.</span>
         <span class="free-go">Prendre les commandes ${icon('forward')}</span></span></button>`;
     }
     // Parcours de base (5 manœuvres essentielles, de la plus simple à la plus complète) avant les autres défis
@@ -4214,6 +4423,7 @@ class App {
 window.addEventListener('DOMContentLoaded', () => {
   try {
     window.app = new App();
+    window.app.EXERCISES = EXERCISES;   // tests automatiques
     startTypo(); // typographie française (espaces insécables) sur tout le texte affiché
   } catch (e) {
     console.error(e);

@@ -3,17 +3,17 @@ import { distPointOBB } from './geom.js';
 
 // Règles de sécurité surveillées et barème de pénalités
 export const RULES = {
-  no_belt: { label: 'Sans ceinture', pts: 15, once: true,
+  no_belt: { label: 'Sans ceinture', pts: 15, once: true, grave: true,
     why: 'Si le chariot se renverse, la ceinture retient le cariste sous le protège-conducteur. Bouclez la ceinture avant de démarrer (RSST, art. 256.1).' },
-  speed: { label: 'Excès de vitesse (> 8 km/h)', pts: 5, cd: 6,
+  speed: { label: 'Excès de vitesse (> 8 km/h)', pts: 5, cd: 6, grave: true,
     why: 'La distance de freinage et le risque de renversement augmentent avec la vitesse. Respectez la limite de vitesse de l\'établissement.' },
-  ped_speed: { label: 'Trop vite près d\'un piéton', pts: 8, cd: 6,
+  ped_speed: { label: 'Trop vite près d\'un piéton', pts: 10, cd: 6, grave: true,
     why: 'Un piéton peut changer de direction à tout moment. Près d\'un piéton, roulez au pas, à environ 4 km/h au plus. Gardez une distance sûre. Établissez un contact visuel.' },
   ped_hit: { label: 'Piéton heurté', pts: 100, critical: true,
     why: 'Le mât et la charge créent des angles morts. Ralentissez, klaxonnez et regardez dans le sens du déplacement.' },
   tip: { label: 'Renversement du chariot', pts: 100, critical: true,
     why: 'Un virage trop rapide ou une charge trop haute a fait sortir le centre de gravité du triangle de stabilité. Si le chariot bascule, ne sautez pas. Restez attaché, tenez le volant et penchez-vous du côté opposé.' },
-  stability: { label: 'Roues soulevées en virage', pts: 8, cd: 6,
+  stability: { label: 'Roues soulevées en virage', pts: 8, cd: 6, grave: true,
     why: 'Un virage trop rapide ou une charge trop haute a rapproché le centre de gravité du bord du triangle de stabilité. Ralentissez avant le virage. Gardez la charge basse.' },
   ejected: { label: 'Cariste éjecté', pts: 100, critical: true,
     why: 'Pendant un choc ou un renversement, un cariste sans ceinture est projeté hors du poste de conduite. Le chariot ou le protège-conducteur peut alors l\'écraser. Bouclez toujours la ceinture avant de démarrer.' },
@@ -21,12 +21,16 @@ export const RULES = {
     why: 'Une charge trop lourde ou trop haute, ou un freinage trop brusque, a fait basculer le chariot vers l\'avant. Respectez la plaque de capacité. Gardez la charge basse. Freinez progressivement.' },
   load_fall: { label: 'Chute de la charge', pts: 100, critical: true,
     why: 'Au freinage, l\'inertie de la charge a dépassé le frottement entre la palette et les fourches. La charge a glissé, puis elle est tombée. Transportez la charge basse, avec le mât incliné vers l\'arrière. Freinez progressivement.' },
-  collision_rack: { label: 'Choc contre le palettier', pts: 10, cd: 2,
+  collision_rack: { label: 'Choc contre le palettier', pts: 10, cd: 2, grave: true,
     why: 'Un montant ou une lisse endommagé peut causer l\'effondrement du palettier. Signalez chaque choc, même léger.' },
-  collision_struct: { label: 'Choc contre une structure', pts: 10, cd: 2,
-    why: 'En virage, l\'arrière du chariot et le contrepoids se déportent vers l\'extérieur. Gardez une distance suffisante avec les structures.' },
-  collision_truck: { label: 'Choc contre le camion', pts: 8, cd: 2,
+  collision_struct: { label: 'Choc contre une structure', pts: 10, cd: 2, grave: true,
+    why: 'Un choc peut endommager un mur, une colonne ou une porte, et blesser le cariste. Gardez une distance suffisante avec les structures. En virage, l\'arrière du chariot et le contrepoids se déportent vers l\'extérieur.' },
+  collision_truck: { label: 'Choc contre le camion', pts: 8, cd: 2, grave: true,
     why: 'Approchez le camion lentement, avec les fourches à la bonne hauteur.' },
+  contact: { label: 'Contact léger', pts: 0, cd: 3,
+    why: 'Un contact, même léger, peut endommager un palettier, une structure ou la charge. Arrêtez-vous avant l\'obstacle. Approchez lentement et regardez les fourches.' },
+  brake_high: { label: 'Freinage brusque avec charge haute', pts: 0, cd: 6,
+    why: 'Au freinage, une charge haute fait basculer le chariot vers l\'avant. Gardez la charge basse pendant le déplacement. Freinez progressivement.' },
   cone: { label: 'Cône renversé', pts: 3,
     why: 'Tenez compte de la largeur du chariot et du déport du contrepoids en virage.' },
   forks_high: { label: 'Charge trop haute', pts: 4, cd: 8,
@@ -45,7 +49,7 @@ export const RULES = {
     why: 'Une charge haute, mal attachée ou sans film étirable supporte mal les accélérations. Gardez les fourches basses et le mât incliné vers l\'arrière. Tournez lentement. Accélérez et freinez progressivement.' },
   dock_fall: { label: 'Chute du chariot au quai', pts: 100, critical: true,
     why: 'Le chariot est tombé entre le quai et la remorque, ou du bord du quai. Avant d\'entrer, vérifiez que la retenue de remorque est engagée ou que les roues sont calées. Vérifiez que le voyant est vert et que le niveleur de quai est déployé. Si aucune remorque n\'est au quai, restez loin du bord.' },
-  dock_unsecured: { label: 'Remorque non immobilisée', pts: 20, once: true,
+  dock_unsecured: { label: 'Remorque non immobilisée', pts: 20, once: true, grave: true,
     why: 'Une remorque non retenue peut avancer à chaque freinage du chariot ou partir avec le camion. Engagez la retenue de remorque ou faites caler les roues. Attendez le voyant vert.' },
   trailer_moved: { label: 'Remorque déplacée', pts: 10, cd: 3,
     why: 'Dans une remorque non retenue, chaque freinage du chariot pousse la remorque vers l\'avant. L\'espace entre le quai et la remorque augmente.' },
@@ -59,7 +63,7 @@ export const RULES = {
     why: 'Un virage dans une pente peut causer un renversement latéral. Montez et descendez en ligne droite.' },
   slope_speed: { label: 'Pente : > 5 km/h', pts: 3, cd: 6,
     why: 'Dans une pente, le chariot prend de la vitesse et freine moins bien. Circulez lentement. Utilisez le frein pour garder le contrôle.' },
-  overload: { label: 'Levage au-delà de la capacité', pts: 10, cd: 8,
+  overload: { label: 'Levage au-delà de la capacité', pts: 10, cd: 8, grave: true,
     why: 'La capacité du chariot diminue avec la hauteur de levée. Consultez la plaque de capacité avant de lever.' },
   spread_load: { label: 'Écartement sous charge', pts: 5, cd: 6,
     why: 'Le positionneur de fourches ne sert pas à serrer la charge. Réglez l\'écartement à vide, avec les fourches dégagées. Placez les fourches selon les ouvertures de la palette : le plus écartées possible et centrées sous la charge.' },
@@ -92,7 +96,7 @@ export class Safety {
     this.inHorn = [false, false];
     this.active = false;
     this.warn = null;
-    this.adviceT = -99; this.adviceSeen = new Map();
+    this.adviceT = -99; this.adviceSeen = new Map(); this.hitObs = new Map();
   }
 
   get score() {
@@ -102,9 +106,9 @@ export class Safety {
   penalty(code, detail = '') {
     const r = RULES[code];
     if (!r || !this.active) return;
-    // Le simulateur sert à démontrer, pas à évaluer : seules les fautes graves retirent des points.
-    // Les autres règles donnent un conseil (gardé dans le bilan, sans points).
-    const advice = !r.critical;
+    // Seules les fautes graves (grave) et éliminatoires (critical) retirent des points. Les autres règles
+    // donnent un conseil (gardé dans le bilan, sans points). Terrain d'essai : les fautes graves aussi.
+    const advice = !r.critical && (!r.grave || this.noScore);
     // faute grave : notée une seule fois par parcours (un même événement ne remplit pas le bilan) ;
     // sauf « piéton heurté », compté une fois par piéton (voir onEvent)
     if ((r.once || (r.critical && code !== 'ped_hit')) && this.items.some(i => i.code === code)) return;
@@ -120,6 +124,11 @@ export class Safety {
     }
     if (r.cd && this.time - (this.lastT[code] ?? -999) < r.cd) return;
     this.lastT[code] = this.time;
+    // plafond : une même faute grave retire des points au plus 2 fois par parcours ; ensuite, elle est comptée (×n)
+    if (!advice && !r.critical) {
+      const same = this.items.filter((i) => i.code === code);
+      if (same.length >= 2) { same[same.length - 1].n = (same[same.length - 1].n || 1) + 1; return; }
+    }
     const item = { code, label: r.label, pts: advice ? 0 : r.pts, t: this.time, detail, why: r.why, critical: !!r.critical, advice };
     // terrain d'essai : les conseils s'affichent sans être gardés dans le bilan
     if (!(advice && this.noScore)) this.items.push(item);
@@ -136,7 +145,17 @@ export class Safety {
         // (tolérance jusqu'à ≈ 3 km/h) ; un palettier ou une structure, à peine plus qu'un effleurement
         // Palette : aucun point retiré (ni règle ni norme ne le prévoit) ; un seul conseil, sans répétition
         if (k === 'pallet') { if (d.advice) this.advise(d.advice); return; }
-        if (d.speed < 0.3 && !d.mast) { this.advise(`Contact : ${d.obs.label}. Approchez plus lentement.`); return; }
+        // contact lent (< 2 km/h ; 3 km/h au niveau Initiation) ou fourches qui touchent une lisse pendant
+        // la levée : conseil, affiché une seule fois par parcours
+        if (d.mast || d.speed < (this.easy ? 1.1 : 0.83)) {
+          this.penalty('contact', `${d.obs.label}${d.mast ? ', pendant la levée' : ''}`);
+          return;
+        }
+        // une seule faute par obstacle tant que le chariot ne s'en est pas éloigné d'environ 1 m
+        const key = `${d.obs.label}|${d.obs.obb.cx.toFixed(1)}|${d.obs.obb.cz.toFixed(1)}`;
+        const last = this.hitObs.get(key);
+        this.hitObs.set(key, { x: fl.x, z: fl.z });
+        if (last && Math.hypot(fl.x - last.x, fl.z - last.z) < 1.0) return;
         const code = k === 'rack' ? 'collision_rack' : k === 'truck' ? 'collision_truck' : 'collision_struct';
         this.penalty(code, `${d.obs.label} à ${(d.speed * 3.6).toFixed(1).replace('.', ',')} km/h`);
         break;
@@ -203,11 +222,17 @@ export class Safety {
       if (d < 4) this.warn = this.warn || 'Piéton à proximité';
     }
 
-    if (fl.stability > 0.92) this.penalty('stability');
-    if (fl.stability > 0.6) this.warn = 'RISQUE DE RENVERSEMENT : ralentissez';
+    // stabilité : virage (latéral) et freinage (avant) séparés ; au pas (< 2 km/h), pas d'alerte de virage ;
+    // l'impulsion d'un choc n'est pas un freinage (voir forklift.updateStability)
+    const lat = kmh > 2 ? (fl.latRatio ?? 0) : 0, fwd = fl.fwdRatioRule ?? 0;
+    const lim = this.easy ? 0.95 : 0.92;
+    if (lat > lim) this.penalty('stability');
+    if (fwd > lim && fl.carried) this.penalty('brake_high');
+    if (Math.max(lat, fwd) > 0.6 || fl.roll > 0.01) this.warn = 'RISQUE DE RENVERSEMENT : ralentissez';
 
-    const h = fl.carried ? fl.carried.baseY : fl.forkY;
-    if (av > 0.8 && h > 0.35) this.penalty('forks_high', `${h.toFixed(2).replace('.', ',')} m`);
+    // charge haute en roulant : seulement avec une charge sur les fourches
+    const h = fl.carried ? fl.carried.baseY : 0;
+    if (fl.carried && av > 0.8 && h > 0.35) this.penalty('forks_high', `${h.toFixed(2).replace('.', ',')} m`);
     if (fl.lifting !== 0 && av > 0.6) this.penalty('lift_moving');
     if (fl.carried && av > 0.8 && fl.tilt < 1.5 * Math.PI / 180) this.penalty('tilt');
 

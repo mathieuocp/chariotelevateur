@@ -73,7 +73,7 @@ export const EXERCISES = [
     brief: 'Suivez le parcours balisé. Les points sont bleus et le point à atteindre est jaune. Les roues arrière dirigent le chariot. Dans un virage, l\'arrière du chariot se déporte donc vers l\'extérieur. Les zones jaunes « KLAXON » marquent la sortie des allées. Avant l\'intersection, ralentissez et klaxonnez.',
     pedestrians: false,
     setup({ world, data }) {
-      const pts = [[-16, -7], [-4, -11], [8, -8], [13, -1], [13, 5], [0, 5], [-13, 5], [-14, -1], [-22, -6]];
+      const pts = [[-16, -7], [-4, -11], [8, -8], [13, -1], [11.5, 4.5], [0, 5], [-13, 5], [-14, -1], [-22, -6]];
       data.cps = pts.map((p, i) => world.addCheckpoint(p[0], p[1], i + 1));
       data.cpOffset = 0;
     },
@@ -88,13 +88,14 @@ export const EXERCISES = [
     level: 'Débutant',
     duration: '5–8 min',
     goals: ['Maîtriser le gabarit du chariot', 'Reculer et regarder dans le sens du déplacement (V)', 'Contourner les cônes sans les renverser'],
-    brief: 'Contournez les cônes en slalom, en marche avant, jusqu\'au dernier point. Ensuite, revenez en marche arrière par les points R1 à R5. En marche arrière, regardez dans le sens du déplacement. Pour tourner la tête vers l\'arrière, maintenez la touche V ou le bouton 👀.',
+    brief: 'Contournez les cônes en slalom, en marche avant, jusqu\'au dernier point. Ensuite, revenez en marche arrière par les points R1 à R5. En marche arrière, regardez dans le sens du déplacement. Pour tourner la tête vers l\'arrière, maintenez la commande « Arrière » (V).',
     pedestrians: false,
     setup({ world, data }) {
+      // rangée de cônes à z = −12 : les points du sud restent à 3,5 m des colonnes (−6 ; −17,5) et du mur
       const xs = [-15, -10, -5, 0, 5];
-      xs.forEach(x => world.addCone(x, -13));
-      const fwd = [[-18, -13], [-12.5, -10.8], [-7.5, -15.2], [-2.5, -10.8], [2.5, -15.2], [9, -13]];
-      const back = [[2.5, -10.8], [-2.5, -15.2], [-7.5, -10.8], [-12.5, -15.2], [-18, -13]];
+      xs.forEach(x => world.addCone(x, -12));
+      const fwd = [[-18, -12], [-12.5, -9.8], [-7.5, -14.2], [-2.5, -9.8], [2.5, -14.2], [9, -12]];
+      const back = [[2.5, -9.8], [-2.5, -14.2], [-7.5, -9.8], [-12.5, -14.2], [-18, -12]];
       data.cps = [...fwd, ...back].map((p, i) => world.addCheckpoint(p[0], p[1], i < fwd.length ? i + 1 : `R${i - fwd.length + 1}`));
       data.cpOffset = 0;
     },
@@ -140,7 +141,7 @@ export const EXERCISES = [
     brief: 'Prenez la palette P2 et rangez-la à l\'emplacement A3, niveau 2. Les lisses de ce niveau sont à 1,5 m. Arrêtez-vous devant l\'emplacement. Levez la charge au-dessus des lisses. Ensuite, avancez lentement. Mettez les fourches à l\'horizontale. Descendez les fourches jusqu\'à ce que la palette repose sur les lisses. Reculez. Avant de circuler, redescendez les fourches. Pour aligner les fourches, utilisez la caméra des fourches (C).',
     pedestrians: true,
     setup({ world, data }) {
-      data.p2 = world.addPallet({ id: 'P2', x: -4, z: -10.5, h: 0, mass: 820 });
+      data.p2 = world.addPallet({ id: 'P2', x: -2.5, z: -10.5, h: 0, mass: 820 });
       data.bay = world.addBayHighlight('A', 2, 1, 'A3 – niv. 2');
     },
     steps() {
@@ -357,7 +358,7 @@ export const EXERCISES = [
     level: 'Tous',
     duration: 'Libre',
     goals: ['S\'exercer sans consigne imposée', 'Appliquer toutes les règles vérifiées par le simulateur'],
-    brief: 'Exercez-vous librement avec les palettes au sol, le palettier, le camion et les piétons. Le simulateur relève chaque faute. Pour obtenir votre bilan, choisissez « Voir le bilan » dans le menu pause (Échap).',
+    brief: 'Exercez-vous librement avec les palettes au sol, le palettier, le camion et les piétons. Le simulateur relève chaque faute. Pour obtenir votre bilan, choisissez Terminer, en haut à droite.',
     pedestrians: true,
     free: true,
     setup({ world, situation = {} }) {
@@ -479,7 +480,7 @@ export const EXERCISES = [
     level: 'Débutant',
     duration: '4–6 min',
     goals: ['Reculer avec une charge et regarder vers l\'arrière (V)', 'Tourner lentement, la charge basse', 'Déposer la palette dans une zone'],
-    brief: 'Prenez la palette P2. Ensuite, reculez jusqu\'au point R. En marche arrière, regardez dans le sens du déplacement : maintenez la touche V ou le bouton 👀. Ensuite, tournez à droite et déposez P2 dans la zone verte. Dans un virage, l\'arrière du chariot se déporte vers l\'extérieur. Tournez lentement, la charge basse.',
+    brief: 'Prenez la palette P2. Ensuite, reculez jusqu\'au point R. En marche arrière, regardez dans le sens du déplacement : maintenez la commande « Arrière » (V). Ensuite, tournez à droite et déposez P2 dans la zone verte. Dans un virage, l\'arrière du chariot se déporte vers l\'extérieur. Tournez lentement, la charge basse.',
     pedestrians: false,
     open: true,
     noScore: true,

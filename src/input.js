@@ -11,6 +11,9 @@ const ACTION_KEYS = {
   Tab: 'controls', KeyQ: 'dock-lock', KeyN: 'dock-level', KeyB: 'belt', KeyE: 'engine', KeyP: 'park', KeyC: 'camera', KeyO: 'overview', KeyL: 'tour', Escape: 'pause', KeyM: 'mute',
 };
 
+// vitesses visées par les crans de l'accélérateur au clavier (km/h)
+export const KB_SPEEDS = [0.5, 1.5, 3, 5, 7];
+
 export class Input {
   constructor() {
     this.keys = new Set();
@@ -22,11 +25,13 @@ export class Input {
     this.enabled = true;
     this.pupitre = new Pupitre(lsStore);
     this.pupPrev = {};
-    // Accélérateur au clavier « à crans » : chaque appui sur ↑ ou W ajoute un cran qui RESTE en position
-    // (la vitesse est conservée sans tenir la touche). ↓ ou S : en roulant vers l'avant, coupe
-    // l'accélérateur et freine tant qu'on tient la touche ; à l'arrêt, un nouvel appui passe en marche
-    // arrière (crans négatifs). Symétrique en marche arrière.
-    this.kbThr = 0;
+    // Accélérateur au clavier « à crans » : chaque appui sur ↑ ou W ajoute un cran qui RESTE en position.
+    // Un cran = une vitesse visée (KB_SPEEDS, km/h), tenue par un régulateur. ↓ ou S retire UN cran ;
+    // sans cran, en roulant, ↓ freine tant qu'on tient la touche ; à l'arrêt, ↓ passe en marche arrière
+    // (crans négatifs, 3 au plus). Symétrique en marche arrière. Espace : freinage progressif (≈ 0,7 s).
+    this.kbThr = 0;             // affichage : cran ÷ nombre de crans (−1 à 1)
+    this.kbNotch = 0;
+    this.easy = false;          // niveau Initiation (fourni par l'application)
     this.kbBrakeKey = null;     // touche qui freine tant qu'elle est tenue
     this.kbLastStep = 0;
     this.vehicle = null;        // () => { v, engineOn, parkBrake } fourni par l'application
@@ -41,12 +46,12 @@ export class Input {
       if (this.enabled) {
         if (e.code === 'KeyW' || e.code === 'ArrowUp') this.throttleKey(1, e);
         if (e.code === 'KeyS' || e.code === 'ArrowDown') this.throttleKey(-1, e);
-        if (e.code === 'Space') this.kbThr = 0;
+        if (e.code === 'Space') { this.kbNotch = 0; this.kbThr = 0; }
       }
       this.keys.add(e.code);
     });
     window.addEventListener('keyup', (e) => { this.keys.delete(e.code); if (e.code === this.kbBrakeKey) this.kbBrakeKey = null; });
-    window.addEventListener('blur', () => { this.keys.clear(); this.hold = {}; this.kbThr = 0; this.kbBrakeKey = null; });
+    window.addEventListener('blur', () => { this.keys.clear(); this.hold = {}; this.resetThrottle(); });
   }
 
   // Un appui (ou une répétition de touche tenue) sur ↑/W (dir = 1) ou ↓/S (dir = −1)
@@ -55,17 +60,27 @@ export class Input {
     if (e.repeat && (this.kbBrakeKey || now - this.kbLastStep < 110)) return;   // touche tenue : un cran toutes les 0,11 s
     const v = this.vehicle ? this.vehicle().v : 0;
     const moving = Math.abs(v) > 0.15 ? Math.sign(v) : 0;
-    if (this.kbThr * dir < 0 || (this.kbThr === 0 && moving && moving !== dir)) {
-      // sens opposé à la marche : on coupe l'accélérateur et on freine tant que la touche est tenue
-      this.kbThr = 0;
+    const n = this.kbNotch;
+    if (n * dir < 0) {
+      // sens opposé au cran engagé : on retire un cran (on ralentit d'un cran)
+      this.kbNotch = n + dir;
+    } else if (n === 0 && moving && moving !== dir) {
+      // plus de cran, le chariot roule encore : la touche freine tant qu'elle est tenue
       this.kbBrakeKey = e.code;
     } else {
-      this.kbThr = Math.max(-1, Math.min(1, Math.round((this.kbThr + dir * 0.1) * 10) / 10));   // crans de 10 %
+      const max = dir > 0 ? this.kbMaxFwd() : 3;
+      this.kbNotch = Math.max(-3, Math.min(max, n + dir));
     }
+    this.kbThr = this.kbNotch / KB_SPEEDS.length;
     this.kbLastStep = now;
   }
 
-  resetThrottle() { this.kbThr = 0; this.kbBrakeKey = null; }
+  kbMaxFwd() { return this.easy ? 4 : KB_SPEEDS.length; }   // Initiation : 5 km/h au plus
+
+  // vitesse visée par le cran du clavier (m/s, signée), ou 0
+  kbTarget() { const n = this.kbNotch; return n ? Math.sign(n) * KB_SPEEDS[Math.abs(n) - 1] / 3.6 : 0; }
+
+  resetThrottle() { this.kbThr = 0; this.kbNotch = 0; this.kbBrakeKey = null; this.spaceT = 0; }
 
   onAction(fn) { this.handlers.push(fn); }
   fire(a) { for (const h of this.handlers) h(a); }
@@ -120,6 +135,7 @@ export class Input {
         steer: -prog(gp.axes[0] || 0),
         // gâchettes : courbe progressive (le début de la course donne un départ doux)
         throttle: ((gp.buttons[7]?.value || 0) ** 1.6) - ((gp.buttons[6]?.value || 0) ** 1.6),
+        lt: (gp.buttons[6]?.value || 0) ** 1.6,
         // manche droit, comme le levier d'un vrai chariot : tirer vers soi = lever, pousser = descendre ;
         // à droite = incliner vers l'arrière (fourches qui remontent), à gauche = vers l'avant
         lift: prog(gp.axes[3] || 0),
@@ -137,8 +153,16 @@ export class Input {
     const any = (...c) => c.some(x => k.has(x));
     // l'accélérateur à crans retombe à zéro si le moteur est arrêté ou le frein de stationnement serré
     const veh = this.vehicle ? this.vehicle() : null;
-    if (veh && (!veh.engineOn || veh.parkBrake)) this.kbThr = 0;
-    let throttle = h.fwd || h.rev ? (h.fwd ? 1 : 0) - (h.rev ? 1 : 0) : this.kbThr;
+    if (veh && (!veh.engineOn || veh.parkBrake)) { this.kbThr = 0; this.kbNotch = 0; }
+    // régulateur des crans : effort selon l'écart à la vitesse visée (pas d'effort au-dessus de la vitesse)
+    let kbThrottle = 0, kbBrake = 0;
+    const vT = this.kbTarget();
+    if (vT) {
+      const v = veh ? veh.v : 0, err = Math.abs(vT) - v * Math.sign(vT);
+      kbThrottle = Math.sign(vT) * Math.max(0, Math.min(1, 0.18 + err * 1.6));
+      if (err < -0.35) { kbThrottle = 0; kbBrake = Math.min(0.5, (-err - 0.35) * 0.8); }   // pente : retient
+    }
+    let throttle = h.fwd || h.rev ? (h.fwd ? 1 : 0) - (h.rev ? 1 : 0) : kbThrottle;
     let steer = (any('KeyA', 'ArrowLeft') ? 1 : 0) - (any('KeyD', 'ArrowRight') ? 1 : 0);
     let lift = (any('KeyR', 'PageUp') || h['lift+'] ? 1 : 0) - (any('KeyF', 'PageDown') || h['lift-'] ? 1 : 0);
     let tilt = (any('KeyT') || h['tilt+'] ? 1 : 0) - (any('KeyG') || h['tilt-'] ? 1 : 0);
@@ -147,7 +171,12 @@ export class Input {
     // positionneur de fourches : Y = écarter, U = rapprocher (souris : levier tiré = rapprocher)
     let spread = (any('KeyY') || h['spread+'] ? 1 : 0) - (any('KeyU') || h['spread-'] ? 1 : 0);
     if (!spread && this.mouseAxis.spread) spread = -this.mouseAxis.spread;
-    let brake = any('Space') || h.brake || this.kbBrakeKey ? 1 : 0;
+    // Espace (ou touche de sens opposé tenue) : l'effort de freinage monte en ≈ 0,7 s (pied qui appuie)
+    const nowT = performance.now();
+    const kbBraking = any('Space') || this.kbBrakeKey;
+    this.spaceT = kbBraking ? (this.spaceT || 0) + Math.min(0.1, (nowT - (this.lastGetT || nowT)) / 1000) : 0;
+    this.lastGetT = nowT;
+    let brake = h.brake ? 1 : kbBraking ? Math.min(1, 0.3 + this.spaceT) : kbBrake;
     // pédale d'approche lente : pupitre (pédale analogique) ou souris en cabine (clic maintenu sur la pédale)
     let inch = h.inch ? 1 : 0;
     let horn = any('KeyH') || !!h.horn;
@@ -168,7 +197,7 @@ export class Input {
     }
     // manettes du casque de RV (si une session est ouverte), sinon manette / pupitre
     const pad = this.xrPad || this.pollPad();
-    let abs = null, gear = tGear, accelPedal = tAccel, padSteer = false;
+    let abs = null, gear = tGear, accelPedal = tAccel, padSteer = false, vCap = null;
     if (pad && pad.pupitre) {
       // Pupitre physique : commandes analogiques qui remplacent le clavier
       steer = pad.steer; analogSteer = true;
@@ -182,8 +211,16 @@ export class Input {
       lookBack = lookBack || pad.lookBack;
       abs = pad.abs; gear = pad.gear; accelPedal = pad.accel;
     } else if (pad) {
-      if (pad.steer) { steer = pad.steer; analogSteer = true; padSteer = true; }
-      if (Math.abs(pad.throttle) > 0.05) throttle = pad.throttle;
+      // Initiation : le manche donne la POSITION du volant (manche relâché = roues droites)
+      if (pad.steer || this.easy) { steer = pad.steer; analogSteer = true; padSteer = !this.easy; }
+      // gâchette gauche : d'abord le frein ; la marche arrière seulement après 0,5 s à l'arrêt
+      const v = veh ? veh.v : 0;
+      let padThr = pad.throttle;
+      if (pad.lt > 0.05 && padThr < 0) {
+        if (v > 0.15) { this.ltStop = 0; brake = Math.max(brake, pad.lt); padThr = 0; }
+        else { this.ltStop = (this.ltStop || 0) + 1 / 60; if (this.ltStop < 0.5 && v >= -0.05) padThr = 0; }
+      } else this.ltStop = 0;
+      if (Math.abs(padThr) > 0.05) { throttle = padThr; vCap = (this.easy ? 5 : 8) / 3.6; }
       if (pad.lift) { lift = pad.lift; analogLift = true; }
       if (pad.tilt) tilt = pad.tilt;
       if (pad.spread) spread = pad.spread;
@@ -196,6 +233,6 @@ export class Input {
     // clavier et manche de manette : la commande fait TOURNER le volant (vitesse de rotation) ; relâchée, le volant
     // reste où il est, comme sur un vrai chariot. Volant du pupitre et manche tactile : position du volant.
     const rateSteer = !analogSteer || padSteer;
-    return { throttle, steer, lift, tilt, spread, brake, inch, horn, lookBack, fine: fine || !!(pad && pad.fine), analogSteer, padSteer, rateSteer, analogLift, abs, gear, accelPedal };
+    return { throttle, steer, lift, tilt, spread, brake, inch, horn, lookBack, fine: fine || !!(pad && pad.fine), analogSteer, padSteer, rateSteer, analogLift, abs, gear, accelPedal, vCap, easy: this.easy };
   }
 }

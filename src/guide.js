@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { SPEC } from './forklift.js';
-import { PALLET, RACK } from './world.js';
+import { PALLET, RACK, bayInfo } from './world.js';
 import { localToWorld, worldToLocal } from './geom.js';
 import { Router } from './route.js';
 
@@ -74,16 +74,19 @@ export class FloorGuide {
       if (Math.abs(p.x - dest.x) < 0.05 && Math.abs(p.z - dest.z) < 0.05) {
         // les fourches entrent selon l'axe z local de la palette, par la face la plus proche du chariot
         let ux = Math.sin(p.h), uz = Math.cos(p.h);
-        if (ux * (p.x - fl.x) + uz * (p.z - fl.z) < 0) { ux = -ux; uz = -uz; }
+        // palettes de la rangée du sud (z ≈ −10,5) : prise toujours par le nord (le côté sud est près du mur
+        // et des colonnes) ; ailleurs, par la face la plus proche du chariot
+        const south = p.baseY < 0.05 && Math.abs(p.z + 10.5) < 0.4 && Math.abs(uz) > 0.9;
+        if (south ? uz > 0 : ux * (p.x - fl.x) + uz * (p.z - fl.z) < 0) { ux = -ux; uz = -uz; }
         return { kind: 'pallet', x: p.x, z: p.z, ux, uz, half: PALLET.D / 2, ref: p };
       }
     }
     // emplacement décrit par l'exercice (palettier ou camion du terrain d'essai) : axe d'approche (ux, uz)
     if (dest.ux !== undefined) return { kind: 'bay', x: dest.x, z: dest.z, ux: dest.ux, uz: dest.uz, half: dest.half || 0.55 };
-    for (const r of Object.values(RACK.rows)) {
-      const zc = (r.zFront + r.zBack) / 2;
+    for (const [k, r] of Object.entries(RACK.rows)) {
+      const zc = bayInfo(k, 0, 0).z;
       if (Math.abs(dest.z - zc) < 0.05 && dest.x > RACK.x0 && dest.x < RACK.x0 + RACK.bays * RACK.bayW) {
-        return { kind: 'bay', x: dest.x, z: zc, ux: Math.sin(r.face), uz: Math.cos(r.face), half: Math.abs(r.zBack - r.zFront) / 2 };
+        return { kind: 'bay', x: dest.x, z: zc, ux: Math.sin(r.face), uz: Math.cos(r.face), half: Math.abs(zc - r.zFront) };
       }
     }
     return { kind: 'point', x: dest.x, z: dest.z };
@@ -139,7 +142,8 @@ export class FloorGuide {
       }
       if (along > 0.2 && Math.abs(lat) < 0.35) { this.hide(); return; }   // fourches déjà sous la palette
       if (dist < 9) {
-        state = Math.abs(ang) < 3.5 * deg && Math.abs(lat) < 0.07 ? 'ok' : Math.abs(ang) < 9 * deg && Math.abs(lat) < 0.2 ? 'near' : 'bad';
+        // même règle que l'aide à l'approche (main.js, ALIGN_TOL) : vert ≤ 6 cm et ≤ 3°, orange ≤ 12 cm et ≤ 7°
+        state = Math.abs(ang) <= 3 * deg && Math.abs(lat) <= 0.06 ? 'ok' : Math.abs(ang) <= 7 * deg && Math.abs(lat) <= 0.12 ? 'near' : 'bad';
         // consigne du volant : poursuite pure vers un point de l'axe d'approche (prolongé dans la palette),
         // 2,5 m devant la projection du chariot sur cet axe (essieu avant = repère) : le chariot rejoint l'axe
         const s0 = (fl.x - faceX) * T.ux + (fl.z - faceZ) * T.uz;
@@ -153,7 +157,8 @@ export class FloorGuide {
         if (state === 'ok') hint = '✔ Aligné : avancez lentement, tout droit.';
         else if (Math.abs(diff) < 0.06) hint = 'Gardez le volant dans cette position.';
         else hint = diff > 0 ? '↶ Tournez le volant vers la gauche.' : '↷ Tournez le volant vers la droite.';
-        if (state !== 'ok' && along > -0.8 && (Math.abs(lat) > 0.12 || Math.abs(ang) > 6 * deg)) hint = 'Reculez, puis réalignez-vous sur la ligne.';
+        // « Reculez » seulement près de la face (≤ 1 m) et si les fourches n'entreront pas (> 13 cm ou > 7,5°)
+        if (state !== 'ok' && along > -1.0 && along < 0.3 && (Math.abs(lat) > 0.13 || Math.abs(ang) > 7.5 * deg)) hint = 'Reculez, puis réalignez-vous sur la ligne.';
       }
     }
     // Trajet long : itinéraire par les allées (A*), qui contourne palettiers, murs et palettes et traverse
