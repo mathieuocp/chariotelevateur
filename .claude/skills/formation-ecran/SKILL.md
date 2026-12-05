@@ -46,8 +46,8 @@ Appliquer aussi `/ste100-writer` (ASD-STE100 transposé au français du Québec)
   pièces essentielles… ») et finit par une vérification.
 - **Enseignement explicite** : modelage (je montre) → pratique guidée (on fait ensemble) → pratique
   autonome (tu fais). Ex. fiche de sécurité → démonstration filmée → conduite notée.
-- **Activer les connaissances antérieures et faire prédire** : arrêter la démonstration avant l'accident,
-  « Que va-t-il se passer ? ».
+- **Attirer l'attention plutôt que faire deviner** : pas de « Que va-t-il se passer ? » (les apprenants
+  comprennent). On montre plutôt **où regarder** pendant que le danger approche (voir § 3 bis).
 - **Rétroaction immédiate et évaluation formative** : quiz court à la fin de chaque étape, explication
   de la bonne réponse, aucune donnée nominative enregistrée.
 - **Charge cognitive** : un concept par écran ; texte et image côte à côte (double codage) ; pas plus de
@@ -55,6 +55,31 @@ Appliquer aussi `/ste100-writer` (ASD-STE100 transposé au français du Québec)
 - **Conception universelle de l'apprentissage (CUA)** : texte + image + narration ; contraste suffisant ;
   plusieurs moyens d'interagir (souris, tactile, clavier, manette).
 - **Transfert** : finir par la pratique la plus proche du réel et rappeler le rôle du formateur.
+
+## 3 bis. Démonstrations tirées d'exemples vécus (consignes du propriétaire)
+
+**Ton** : positif, s'adresse au groupe de façon impersonnelle (« Observons… », « Dans la situation que nous
+venons d'observer… »). Dire « conduite risquée » et « bonnes pratiques de conduite », pas « ce qu'il ne
+faut pas faire ». Synthétiser : peu de mots, une idée par phrase.
+
+**Présentation de la section** (une fois) : « Voici des démonstrations tirées d'exemples vécus. Chacune
+présente d'abord un exemple de conduite risquée, puis un exemple des bonnes pratiques de conduite. »
+
+**Séquence de chaque situation** (même cadre que les pièces : description à gauche, film à droite ; le
+texte de gauche suit ce que montre le film) :
+1. **Observer en silence** : la conduite risquée joue à vitesse réelle, en entier, sans commentaire.
+   Court : dès que l'accident est terminé, on passe à l'explication (pas de temps mort).
+2. **Explication** (reprise au ralenti avec **arrêts sur image**) : « Dans la situation que nous venons
+   d'observer… ». À chaque arrêt, un repère visuel (cercle, flèche) **attire l'attention** sur l'élément
+   qui montre que le danger approche, dans l'ordre de la chaîne de causes. Ex. renversement : cariste
+   non attaché → vitesse trop élevée (compteur) → volant tourné trop vite → centre de gravité qui sort
+   du triangle (tableau Équilibre) → bascule → conséquence (blessures graves, rappel de la ceinture).
+   L'arrêt dure le temps de la phrase du narrateur, puis le film repart.
+3. **Conséquence** nommée clairement : perte d'équilibre, contact, chute de charge, etc.
+4. **Bonnes pratiques de conduite** : la même situation faite correctement, jouée en entier, légendes dites.
+5. **À retenir** : le geste en une phrase, avec l'image de la bonne pratique (finir sur le bon geste).
+
+Le narrateur termine toujours sa phrase avant l'étape suivante (file d'attente, aucune coupure).
 
 ## 4. Mise en page pour l'écran (TVI, iPad, téléphone)
 
