@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { objectPoints, fitCentered, DEG } from './cadrage.js';
 
 // ---------------------------------------------------------------------------
 // Accueil : le chariot seul, en 3D, sans entrepôt. La caméra en fait le tour comme un drone (vitesse et
@@ -12,6 +13,7 @@ const LAYER = 7;
 const TURN = 40;          // s pour un tour complet
 const ELEV = 0.3;         // angle de la caméra au-dessus de l'horizon (rad)
 const FOV = 30;
+const FILL = 0.84;        // part du cadre occupée par le chariot (le plus grand côté)
 const deg = Math.PI / 180;
 
 const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
@@ -99,19 +101,35 @@ export class HomeTurntable {
     this.ready = true;
   }
 
-  // centre et rayon du chariot au repos (repère du chariot) : la caméra tourne autour de ce point
+  // silhouette du chariot au repos (src/cadrage.js) : la caméra tourne autour de son centre
   measure() {
     const fl = this.app.fl;
     fl.root.updateMatrixWorld(true);
-    const b = new THREE.Box3();
-    b.expandByObject(fl.bodyGroup || fl.root);
-    if (fl.mastGroup) b.expandByObject(fl.mastGroup);
-    b.min.y = Math.max(0, b.min.y);
-    const c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
-    this.center = c;
-    this.radius = Math.max(1.4, Math.hypot(s.x, s.z) / 2);
-    this.height = s.y;
+    const drv = fl.driver ? fl.driver.visible : null;
+    if (fl.driver) fl.driver.visible = false;
+    this.part = objectPoints([fl.bodyGroup || fl.root], fl.root);
+    if (fl.driver) fl.driver.visible = drv;
+    this.center = this.part.center;
+    this.fitKey = null;
     this.key = `${fl.x}|${fl.z}|${fl.h}`;
+  }
+
+  // Distance et point visé pour que le chariot remplisse FILL du cadre, quel que soit l'angle du tour
+  // (le plus grand recul sur 16 angles : la taille reste la même pendant la rotation).
+  fit(aspect) {
+    const key = aspect.toFixed(3);
+    if (this.fitKey === key) return this.fitV;
+    const tv = Math.tan(FOV * DEG / 2), th = tv * aspect;
+    let dist = 0, cy = 0;
+    for (let k = 0; k < 16; k++) {
+      const a = k / 16 * Math.PI * 2;
+      const dir = new THREE.Vector3(Math.sin(a) * Math.cos(ELEV), Math.sin(ELEV), Math.cos(a) * Math.cos(ELEV));
+      const f = fitCentered(this.part.hull, this.center, dir, th, tv, FILL);
+      dist = Math.max(dist, f.dist); cy += f.target.y / 16;
+    }
+    this.fitKey = key;
+    this.fitV = { dist, target: new THREE.Vector3(this.center.x, cy, this.center.z) };
+    return this.fitV;
   }
 
   update(dt) {
@@ -141,12 +159,9 @@ export class HomeTurntable {
       // caméra : tour du chariot, distance qui le fait tenir dans le cadre
       const cam = this.cam;
       cam.aspect = w / h;
-      const tv = Math.tan(FOV * deg / 2), th = tv * Math.min(1, cam.aspect);
-      const R = Math.max(this.radius, this.height * 0.55);
-      const dist = R / th * 1.06 + R * 0.3;
-      const C = this.center;
+      const { dist, target: C } = this.fit(cam.aspect);
       cam.position.set(C.x + Math.sin(this.angle) * Math.cos(ELEV) * dist, C.y + Math.sin(ELEV) * dist, C.z + Math.cos(this.angle) * Math.cos(ELEV) * dist);
-      cam.lookAt(C.x, C.y - 0.05, C.z);
+      cam.lookAt(C);
       cam.updateProjectionMatrix();
       this.shadow.position.set(fl.x, 0.005, fl.z);
       this.shadow.rotation.z = fl.h;

@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { PARTS, PART_CATS, INTRO } from './parts.js';
 import { partVoice, touchVoice } from './course.js';
 import { SPEC, LEVER_REST, LEVER_TRAVEL } from './forklift.js';
-import { clamp, lerp } from './geom.js';
+import { clamp } from './geom.js';
+import { freeRect, applyFreeRect, viewTangents, objectPoints, frameView, bestView, yawCandidates, orbitPosition, CameraMove } from './cadrage.js';
 
 // texte d'une fiche : échappé, **mots clés** en gras
 const md = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -74,13 +75,77 @@ function liftCycle(t, top) {
   return { y: 0, dir: 0 };
 }
 
+// ---------------------------------------------------------------------------
+// Vue de chaque pièce « comme un humain la regarde » (voir src/cadrage.js) :
+//  - out : pièce vue de l'extérieur. Angle d'approche en degrés autour du chariot (0 = devant, 90 = côté
+//    gauche du conducteur, 180 = arrière, -90 = côté droit), h = hauteur des yeux (1,6 m debout ;
+//    plus haut pour les pièces hautes), ou pitch = angle au-dessus de l'horizon (degrés).
+//  - cab : pièce vue de l'intérieur du poste de conduite. Positions des yeux essayées dans l'ordre
+//    (EYES, repère du chariot) ; on garde la première d'où la pièce n'est pas cachée.
+//  - fill : part de la zone 3D visible occupée par la pièce (petite pièce ≈ 0,45, grosse ≈ 0,6).
+//  - need : part de la pièce qui doit être vue sans obstacle (défaut 0,75 ; moins pour une paire de roues).
+// ---------------------------------------------------------------------------
+const EYES = {
+  eye: [0, 2.0, -0.95],       // conducteur assis
+  shL: [0.2, 2.06, -1.15],    // derrière l'épaule gauche
+  shR: [-0.2, 2.06, -1.15],   // derrière l'épaule droite
+  leanL: [0.15, 1.85, -0.7],  // penché en avant, à gauche
+  leanR: [-0.12, 1.9, -0.7],  // penché en avant, à droite
+  door: [0.78, 1.95, -0.3],   // debout sur le marchepied, à l'entrée du poste
+  doorHigh: [0.72, 2.1, -0.4],
+};
+const PEDALS = { cab: ['door', 'leanL', 'eye'], fill: 0.45 };
+const LEVERS = { cab: ['shR', 'eye', 'leanR'], fill: 0.5 };
+const SHOW = {
+  chassis: { out: 35, h: 2.6, fill: 0.5 },
+  contrepoids: { out: 200, h: 1.7 },
+  capot: { out: 150, h: 2.5 },
+  propane: { out: 200, h: 2.2 },
+  'roues-av': { out: 60, h: 1.3, fill: 0.55, need: 0.3 },
+  'roues-ar': { out: 140, h: 1.0, fill: 0.5, need: 0.1 },
+  mat: { out: 25, h: 2.4, fill: 0.62, need: 0.4 },
+  'verin-levee': { out: 15, h: 2.0, fill: 0.55 },
+  chaines: { out: 20, h: 2.0, fill: 0.55 },
+  'verins-incl': { cab: ['door', 'doorHigh'], fill: 0.45 },
+  tablier: { out: 15, h: 1.5 },
+  dosseret: { out: 20, h: 1.7 },
+  positionneur: { out: 25, h: 1.7, fill: 0.55 },
+  fourches: { out: 35, h: 1.6, fill: 0.55 },
+  protege: { out: 45, h: 3.2, fill: 0.6 },
+  marchepied: { out: 100, h: 1.6 },
+  siege: { cab: ['door', 'doorHigh'] },
+  ceinture: { cab: ['door', 'doorHigh'] },
+  volant: { cab: ['eye', 'shL', 'shR'] },
+  klaxon: { cab: ['eye', 'shL', 'shR'], fill: 0.45 },
+  tableau: { cab: ['eye', 'shR', 'shL'], fill: 0.6 },
+  plaque: { cab: ['eye', 'shL', 'door'] },
+  cle: { cab: ['shR', 'eye', 'leanR'], fill: 0.35 },
+  'pedale-acc': PEDALS, 'pedale-frein': PEDALS, 'pedale-approche': PEDALS,
+  inverseur: { cab: ['eye', 'shL', 'shR'], fill: 0.45 },
+  'frein-park': { cab: ['shL', 'eye', 'door'] },
+  'levier-levee': LEVERS, 'levier-incl': LEVERS, 'levier-aux': LEVERS,
+  gyrophare: { out: 200, h: 3.0, fill: 0.35 },
+  feux: { out: 30, h: 2.4, fill: 0.62, need: 0.4 },
+  alarme: { out: 160, h: 2.1, fill: 0.3 },
+  'point-bleu': { out: 100, pitch: 40, fill: 0.7 },
+};
+// vues du chariot entier (vue d'ensemble = isométrique : trois quarts avant, un peu plongeante)
+const WHOLE = { iso: [35, 16], cote: [90, 6], face: [0, 8], arriere: [180, 10] };
+const WHOLE_FILL = 0.78;
+const FOV = 50;
+const areaKey = (A) => [A.W, A.H, A.rect.l, A.rect.t, A.rect.w, A.rect.h].map(Math.round).join(',');
+
 const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
 export class Explorer {
   constructor(app) {
     this.app = app;
     this.idx = 0;
     this.t = 0;
+    // état de la caméra affiché (cam) et but (goal) ; app.orbit = angles et distance voulus (souris, doigts)
     this.cam = { target: new THREE.Vector3(), yaw: 0, pitch: 0.4, dist: 5 };
+    this.move = new CameraMove();
+    this.goal = null;
+    this.lim = null;
     // Mise en évidence de la pièce : contour lumineux autour de sa silhouette + teinte qui brille
     this.hl = null;
     this.hlVisible = false;
@@ -264,6 +329,7 @@ export class Explorer {
         if (!g.boundingBox) g.computeBoundingBox();
         const shell = new THREE.Mesh(g, outlineMaterial(g.boundingBox.getCenter(new THREE.Vector3())));
         shell.raycast = () => {};
+        shell.userData.noFrame = true;
         o.add(shell);
         hl.lines.push(shell);
     }
@@ -287,7 +353,7 @@ export class Explorer {
     shaft.position.y = s * 0.9 + s * 0.55;
     const ring = new THREE.Mesh(new THREE.ConeGeometry(s * 0.62, s * 1.0, 20), edge);
     ring.rotation.x = Math.PI; ring.position.y = s * 0.45; ring.scale.set(1, 1, 1);
-    for (const m of [ring, head, shaft]) { m.renderOrder = 1000; m.raycast = () => {}; g.add(m); }
+    for (const m of [ring, head, shaft]) { m.renderOrder = 1000; m.raycast = () => {}; m.userData.noFrame = true; g.add(m); }
     ring.renderOrder = 999;
     g.position.set(c.x, box.max.y + 0.03, c.z);
     g.userData.y0 = g.position.y;
@@ -337,6 +403,8 @@ export class Explorer {
     }
     const targets = [];
     const b = this.lastBox;
+    // vue choisie sans obstacle (lancer de rayon au cadrage) : rien à estomper, sauf si l'utilisateur tourne
+    if (this.goal && this.goal.seen >= 0.6 && !this.userMoved()) { for (const f of this.faded) if (stepFade(f, 0, dt)) this.faded.delete(f); this.fadeHit.clear(); return; }
     const d = o.dist;   // distance visée (pas l'interpolée, qui hérite de la pièce précédente)
     this.occNear = this.occNear ? d < OCC_OFF : d < OCC_ON;
     const sz = b ? b.getSize(new THREE.Vector3()) : null;
@@ -403,10 +471,7 @@ export class Explorer {
     const fl = this.app.fl, o = this.app.orbit, p = PARTS[this.idx];
     if (mode === 'proche' && !p) mode = 'iso';
     this.viewMode = mode;
-    const V = { iso: [40, 26, 5.4], cote: [90, 6, 5.6], face: [0, 8, 5.4], arriere: [180, 10, 5.4] };
-    if (mode === 'proche') { o.yaw = fl.h + p.view[0] * deg; o.pitch = p.view[1] * deg; o.dist = p.view[2]; }
-    else { const v = V[mode]; o.yaw = fl.h + v[0] * deg; o.pitch = v[1] * deg; o.dist = v[2]; }
-    this.presetDist = o.dist;
+    this.reframe(true);
     document.querySelectorAll('#xp-view [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === mode));
   }
 
@@ -468,15 +533,14 @@ export class Explorer {
     this.t = 0;
     this.animOn = false;
     this.setHighlight(null);
-    const fl = this.app.fl;
-    this.app.orbit.yaw = fl.h + 22 * deg;
-    this.app.orbit.pitch = 14 * deg;
-    this.app.orbit.dist = 7.2;
+    this.viewMode = 'iso';
+    this.reframe(true);
     $('#xp-label').style.display = 'none';
     document.querySelectorAll('.xp-detail').forEach((d) => d.remove());
     document.querySelectorAll('.xp-item').forEach((b) => b.classList.remove('active'));
     this.syncProgress();
     if (this.catalog()) { this.setView('iso'); this.fillSheet(); }
+    else document.querySelectorAll('#xp-view [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === 'iso'));
   }
 
   select(i) {
@@ -489,11 +553,8 @@ export class Explorer {
     this.animOn = !!p.anim;
     this.setHighlight(p.id);
     this.hlT0 = performance.now();
-    const fl = this.app.fl;
-    this.app.orbit.yaw = fl.h + p.view[0] * deg;
-    this.app.orbit.pitch = p.view[1] * deg;
-    this.app.orbit.dist = p.view[2];
-    this.presetDist = p.view[2];
+    this.viewMode = 'proche';
+    this.reframe(true);
     $('#xp-label').textContent = p.name;
     // fiche de la pièce : sous son nom, dans la liste (à quoi elle sert + sécurité, même taille de texte)
     document.querySelectorAll('.xp-detail').forEach((d) => d.remove());
@@ -501,14 +562,9 @@ export class Explorer {
     if (!this.quiz && !document.body.classList.contains('xp-quiz')) this.markSeen(p);
     const act = document.querySelector('.xp-item.active');
     if (this.catalog()) {
-      // catalogue : chariot entier en isométrique, sauf pour les petites pièces (gros plan)
+      // catalogue : la pièce de près, vue comme un humain la regarde (autres angles : chariot entier)
       this.syncProgress();
-      let size = 1;
-      const b = new THREE.Box3();
-      fl.root.updateMatrixWorld(true);
-      for (const o of fl.partObjs[p.id] || []) b.expandByObject(o);
-      if (!b.isEmpty()) { const s = b.getSize(new THREE.Vector3()); size = Math.max(s.x, s.y, s.z); }
-      this.setView(size < 0.45 ? 'proche' : (this.viewMode && this.viewMode !== 'proche' ? this.viewMode : 'iso'));
+      this.setView('proche');
       this.fillSheet();
       if (act) requestAnimationFrame(() => act.scrollIntoView({ block: 'nearest' }));
       return;
@@ -581,9 +637,7 @@ export class Explorer {
     this.snap = true;
     if (Q.touch) {
       // vue d'ensemble, rien d'allumé : c'est à l'élève de trouver la pièce sur le chariot
-      const ov = PARTS.findIndex((x) => x.id === 'chassis');
-      this.select(ov >= 0 ? ov : 0);
-      this.setHighlight(null);
+      this.overview();
       $('#xp-label').textContent = '';
       Q.answered = false;
       $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
@@ -718,146 +772,159 @@ export class Explorer {
     fl.syncMesh();
     fl.driver.visible = false;
     this.updateHighlight();
-    // boîte englobante de la pièce (cadrage de la caméra, étiquette, transparence des pièces devant)
-    const whole = this.idx < 0 || (this.catalog() && this.viewMode && this.viewMode !== 'proche');
     this.layoutCatalog();
-    const objs = whole ? [fl.bodyGroup || fl.root] : (fl.partObjs[PARTS[this.idx].id] || []);
-    const b = new THREE.Box3();
     fl.root.updateMatrixWorld(true);
-    for (const o of objs) b.expandByObject(o);
-    if (whole && !b.isEmpty()) { b.min.y = Math.max(0, b.min.y); b.max.y = Math.min(2.4, b.max.y); }
-    // chariot entier : la pièce choisie reste aussi dans le cadre (ex. point bleu projeté loin devant le chariot)
-    if (whole && this.idx >= 0) for (const o of fl.partObjs[PARTS[this.idx].id] || []) b.expandByObject(o);
-    if (b.isEmpty()) return;
-    this.lastBox = b.clone();
-    const c = b.getCenter(new THREE.Vector3());
-    if (this.snap) { this.cam.target.copy(c); this.snap = false; this.cam.yaw = this.app.orbit.yaw; this.cam.pitch = this.app.orbit.pitch; this.cam.dist = this.app.orbit.dist; }
-    else this.cam.target.lerp(c, Math.min(1, dt * 4));
+    // pièce choisie, à sa position du moment (elle peut monter avec les fourches) : centre de rotation,
+    // étiquette, transparence des pièces devant
+    const id = this.idx >= 0 ? PARTS[this.idx].id : null;
+    const part = id ? objectPoints(fl.partObjs[id] || [], fl.root, id === 'point-bleu') : null;
+    this.livePart = part;
+    this.lastBox = part ? new THREE.Box3().setFromPoints(part.points) : null;
+    this.syncWholeBtn();
     // étiquette flottante au-dessus de la pièce
-    if (!this.hlVisible || this.idx < 0) { $('#xp-label').style.display = 'none'; return; }
-    let lb = b;
-    if (whole) { lb = new THREE.Box3(); for (const o of fl.partObjs[PARTS[this.idx].id] || []) lb.expandByObject(o); if (lb.isEmpty()) lb = b; }
-    const lc = lb.getCenter(new THREE.Vector3());
-    const top = new THREE.Vector3(lc.x, lb.max.y + 0.05, lc.z).project(this.app.camera);
     const lab = $('#xp-label');
+    if (!this.hlVisible || !part) { lab.style.display = 'none'; return; }
+    const lc = part.center, lb = this.lastBox;
+    const top = new THREE.Vector3(lc.x, lb.max.y + 0.05, lc.z).project(this.app.camera);
     // catalogue : l'image n'occupe que le cadre du chariot
     const fr = document.body.classList.contains('xp-catalog') ? $('#xp-view').getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
     lab.style.left = `${fr.left + (top.x * 0.5 + 0.5) * fr.width}px`;
-    lab.style.top = `${fr.top + (-top.y * 0.5 + 0.5) * fr.height}px`;
+    // l'étiquette reste dans la partie visible (pas sous la barre du haut pour une pièce haute)
+    const minY = this.areaNow ? this.areaNow.rect.t + 34 : 0;
+    lab.style.top = `${fr.top + Math.max(minY, (-top.y * 0.5 + 0.5) * fr.height)}px`;
     lab.style.display = top.z < 1 && Math.abs(top.x) < 1 && Math.abs(top.y) < 1 ? 'block' : 'none';
   }
 
+  // Partie visible de la zone 3D (sans la navigation, le panneau des pièces, la barre d'onglets du
+  // téléphone ; dans le catalogue, sans la barre des angles de vue ni la consigne du bas).
+  area() {
+    if (document.body.classList.contains('xp-catalog')) {
+      const v = $('#xp-view'), r = v.getBoundingClientRect();
+      return { W: Math.max(1, r.width), H: Math.max(1, r.height), rect: freeRect(r, [v.querySelector('.xv-views'), v.querySelector('.xv-hint')]) };
+    }
+    const W = window.innerWidth, H = window.innerHeight;
+    return { W, H, rect: freeRect({ l: 0, t: 0, r: W, b: H }, ['#side-nav', '#xp-right', '#m-tabbar'].map((q) => $(q))) };
+  }
+
+  // Calcule la vue voulue (src/cadrage.js) : chariot entier ou pièce choisie, vue comme un humain la
+  // regarde. animate : transition douce depuis la vue actuelle (sinon la caméra suit simplement).
+  reframe(animate = false) {
+    const app = this.app, fl = app.fl, o = app.orbit;
+    if (!fl) return;
+    fl.root.updateMatrixWorld(true);
+    const A = this.area();
+    this.areaKey = areaKey(A);
+    const tg = viewTangents({ fov: FOV }, A.H, A.rect);
+    const p = this.idx >= 0 ? PARTS[this.idx] : null;
+    const whole = !p || (this.viewMode && this.viewMode !== 'proche');
+    let g;
+    if (whole) {
+      const w = WHOLE[this.viewMode] || WHOLE.iso;
+      const body = objectPoints([fl.bodyGroup || fl.root], fl.root);
+      if (!body) return;
+      g = frameView({ part: body, ...tg, fill: WHOLE_FILL, yaw: fl.h + w[0] * deg, pitch: w[1] * deg });
+      this.lim = { minDist: 1.2, maxDist: Math.max(g.dist * 1.8, 12) };
+    } else {
+      const sp = SHOW[p.id] || { out: p.view[0], pitch: p.view[1] };
+      const part = objectPoints(fl.partObjs[p.id] || [], fl.root, p.id === 'point-bleu');
+      if (!part) return;
+      const base = { part, ...tg, fill: sp.fill || 0.5 };
+      const own = (m) => m.userData.part === p.id;
+      let cands, outside = null;
+      if (sp.cab) cands = sp.cab.map((k) => ({ inside: { eye: new THREE.Vector3(...EYES[k]).applyMatrix4(fl.root.matrixWorld) } }));
+      else {
+        cands = yawCandidates(fl.h + sp.out * deg, sp.pitch != null ? { pitch: sp.pitch * deg } : { eyeHeight: sp.h ?? 1.6 });
+        // caméra extérieure : jamais à l'intérieur de la carrosserie
+        const inv = fl.root.matrixWorld.clone().invert(), l = new THREE.Vector3();
+        outside = (pos) => { l.copy(pos).applyMatrix4(inv); return Math.abs(l.x) < 0.7 && l.y < 2.35 && l.z > -2.2 && l.z < 0.6; };
+      }
+      g = bestView(cands, { base, root: fl.root, own, outside, need: sp.need ?? (part.radius > 0.7 ? 0.5 : 0.75) });
+      g.offset = g.target.clone().sub(part.center);
+      this.livePart = part;   // recentrage de la silhouette (suit la pièce qui bouge)
+      if (g.inside) this.lim = { yaw0: g.yaw, yaw: 0.7, pitch: [g.pitch - 0.45, Math.min(1.45, g.pitch + 0.45)], minDist: g.minDist, maxDist: g.maxDist };
+      else this.lim = { minDist: g.minDist, maxDist: Math.max(g.dist * 3, 5) };
+    }
+    g.wholeView = whole;
+    this.goal = g;
+    o.yaw = g.yaw; o.pitch = g.pitch; o.dist = g.dist;
+    if (this.snap) { this.snap = false; this.move.active = false; this.finish(); }
+    else if (animate) this.move.start(this.cam, 0.8);
+  }
+
+  // l'utilisateur a tourné ou zoomé depuis le cadrage
+  userMoved() {
+    const g = this.goal, o = this.app.orbit;
+    return !!g && (Math.abs(o.yaw - g.yaw) > 0.05 || Math.abs(o.pitch - g.pitch) > 0.05 || Math.abs(o.dist - g.dist) > 0.05 * g.dist);
+  }
+
+  // fin immédiate de la transition (tests, captures)
+  finish() {
+    this.move.active = false;
+    const o = this.app.orbit, c = this.cam, g = this.goal;
+    c.yaw = o.yaw; c.pitch = o.pitch; c.dist = o.dist;
+    if (g) c.target.copy(g.wholeView || !this.livePart ? g.target : this.livePart.center.clone().add(g.offset));
+  }
+
+  // Bouton « Vue d'ensemble » / « Voir la pièce » (hors catalogue), en bas à gauche de la zone 3D visible
+  syncWholeBtn() {
+    const b = $('#xp-whole');
+    if (!b) return;
+    const show = this.idx >= 0 && !document.body.classList.contains('xp-catalog') && !this.quiz;
+    b.hidden = !show;
+    if (!show) return;
+    const whole = this.viewMode && this.viewMode !== 'proche';
+    const k = whole ? 'part' : 'whole';
+    if (b.dataset.k !== k) {
+      b.dataset.k = k;
+      b.innerHTML = whole ? `${icon('target')} Voir la pièce` : `${icon('truck')} Vue d'ensemble`;
+    }
+  }
+
+  toggleWhole() {
+    if (this.idx < 0) return;
+    this.viewMode = this.viewMode && this.viewMode !== 'proche' ? 'proche' : 'iso';
+    this.reframe(true);
+    document.querySelectorAll('#xp-view [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === this.viewMode));
+  }
+
   updateCamera(dt) {
-    const o = this.app.orbit, c = this.cam, cam = this.app.camera;
-    const k = Math.min(1, dt * 4);
-    let dy = o.yaw - c.yaw;
-    while (dy > Math.PI) dy -= 2 * Math.PI;
-    while (dy < -Math.PI) dy += 2 * Math.PI;
-    c.yaw += dy * k; c.pitch = lerp(c.pitch, o.pitch, k); c.dist = lerp(c.dist, o.dist, k);
-    const t = c.target;
-    const fr = this.freeArea();
-    let dist = c.dist * fr.zoom;
-    // Recul minimal pour que la boîte de la pièce (ou du chariot) tienne dans la zone libre de l'écran.
-    // Seulement tant que l'utilisateur n'a pas changé le zoom lui-même (molette, pincement).
-    if (this.lastBox && Math.abs(o.dist - (this.presetDist ?? o.dist)) < 1e-3) {
-      const R = this.lastBox.getSize(new THREE.Vector3()).length() / 2;
-      const tv = Math.tan(25 * deg), H = window.innerHeight;
-      let a, bH;
-      if (fr.frame) { const r = $('#xp-view').getBoundingClientRect(); a = tv * r.width / r.height; bH = tv; }
-      else { a = tv * fr.fw / H; bH = tv * fr.fh / H; }
-      const fit = (R / Math.min(a, bH)) * 1.05 + R * 0.3;
-      this.fitCur = this.fitCur == null ? fit : lerp(this.fitCur, fit, k);
-      dist = Math.max(dist, this.fitCur);
-    } else this.fitCur = null;
-    // correction de cadrage (catalogue) : décalage mesuré sur la silhouette projetée de la pièce ou du chariot
-    const adj = this.frameAdj || (this.frameAdj = new THREE.Vector3());
-    if (!fr.frame || !this.lastBox) adj.set(0, 0, 0);
-    if (fr.frame && this.lastBox && this.fitScale && Math.abs(o.dist - (this.presetDist ?? o.dist)) < 1e-3) dist *= this.fitScale;
-    const tt = t.clone().add(adj);
-    cam.position.set(
-      tt.x + Math.sin(c.yaw) * Math.cos(c.pitch) * dist,
-      Math.max(0.15, tt.y + Math.sin(c.pitch) * dist),
-      tt.z + Math.cos(c.yaw) * Math.cos(c.pitch) * dist,
-    );
-    cam.lookAt(tt);
-    cam.fov = 50;
-    // le brouillard sombre suit le zoom : le chariot reste net, l'entrepôt s'estompe derrière
-    const fog = this.app.scene.fog;
-    if (fog && this.savedBg) { fog.near = c.dist + 2.5; fog.far = c.dist + 14; }
-    // décale l'image pour centrer le chariot dans l'espace libre (hors navigation et panneau des pièces)
-    const W = window.innerWidth, H = window.innerHeight;
-    if (fr.frame) {
-      const r = $('#xp-view').getBoundingClientRect();
-      cam.aspect = r.width / r.height;
-      cam.clearViewOffset();
-    } else if (fr.cx !== W / 2 || fr.cy !== H / 2) cam.setViewOffset(W, H, W / 2 - fr.cx, H / 2 - fr.cy, W, H);
-    else cam.clearViewOffset();
-    cam.updateProjectionMatrix();
+    const app = this.app, o = app.orbit, c = this.cam, cam = app.camera;
+    const A = this.areaNow = this.area();
+    if (!this.goal || areaKey(A) !== this.areaKey) this.reframe(false);
+    const g = this.goal;
+    if (g) {
+      const tgt = g.wholeView || !this.livePart ? g.target : this.livePart.center.clone().add(g.offset);
+      const to = { target: tgt, yaw: o.yaw, pitch: o.pitch, dist: o.dist };
+      if (this.move.active) this.move.step(dt, to, c);
+      else {
+        // souris, doigts : la caméra suit en douceur
+        const k = 1 - Math.exp(-dt * 12);
+        let dy = o.yaw - c.yaw;
+        while (dy > Math.PI) dy -= 2 * Math.PI;
+        while (dy < -Math.PI) dy += 2 * Math.PI;
+        c.yaw += dy * k; c.pitch += (o.pitch - c.pitch) * k; c.dist += (o.dist - c.dist) * k;
+        c.target.lerp(tgt, k);
+      }
+    }
+    orbitPosition(c.target, c.yaw, c.pitch, c.dist, cam.position);
+    if (cam.position.y < 0.1) cam.position.y = 0.1;
+    cam.fov = FOV;
+    cam.lookAt(c.target);
+    // le point visé (centre de la pièce) au centre de la partie visible de la zone 3D
+    applyFreeRect(cam, A.W, A.H, A.rect);
     cam.updateMatrixWorld();
-    if (fr.frame && this.lastBox) this.centerInFrame(cam, dist, k);
+    const b = $('#xp-whole');
+    if (b && !b.hidden) {
+      b.style.left = `${Math.round(A.rect.l + 10)}px`; b.style.top = `${Math.round(A.rect.b - 10 - b.offsetHeight)}px`;
+    }
     this.updateOcclusion(dt);
-  }
-
-  // Catalogue : le centre de la silhouette (coins de la boîte projetés à l'écran) va au centre de la partie
-  // visible du cadre, sous la barre des vues et au-dessus de la consigne « Glisser pour tourner ».
-  // Sans zoom choisi par l'utilisateur, la silhouette occupe environ 80 % de cette zone.
-  centerInFrame(cam, dist, k) {
-    const view = $('#xp-view');
-    if (!view) return;
-    const r = view.getBoundingClientRect();
-    if (r.height < 40) return;
-    const bar = view.querySelector('.xv-views'), hint = view.querySelector('.xv-hint');
-    const top = bar ? bar.getBoundingClientRect().bottom - r.top + 6 : 0;
-    const bot = hint ? r.bottom - hint.getBoundingClientRect().top + 4 : 0;
-    const y1 = 1 - 2 * top / r.height, y0 = -1 + 2 * bot / r.height;   // zone utile en coordonnées écran (−1…1)
-    const b = this.lastBox, v = new THREE.Vector3();
-    let minX = 9, maxX = -9, minY = 9, maxY = -9;
-    for (let i = 0; i < 8; i++) {
-      v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(cam);
-      if (v.z > 1) return;   // un coin derrière la caméra : pas de correction
-      minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x); minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
-    }
-    const ex = (minX + maxX) / 2, ey = (minY + maxY) / 2 - (y0 + y1) / 2;
-    // écart à l'écran → déplacement du point visé dans le plan de l'image (droite et haut de la caméra)
-    const th = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
-    const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
-    const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
-    const g = Math.min(1, k * 1.5);
-    this.frameAdj.addScaledVector(right, ex * dist * th * cam.aspect * g).addScaledVector(up, ey * dist * th * g);
-    if (this.frameAdj.length() > 3) this.frameAdj.setLength(3);
-    // échelle : silhouette ≈ 80 % de la zone utile
-    const s = Math.max((maxX - minX) / 2, (maxY - minY) / (y1 - y0)) / 0.8;
-    if (Number.isFinite(s) && s > 0.05) this.fitScale = clampN((this.fitScale || 1) * (1 + (s - 1) * g * 0.6), 0.3, 3);
-  }
-
-  // Zone de l'écran laissée libre par la navigation et le panneau des pièces :
-  // centre (cx, cy) et recul de la caméra (zoom) pour que le chariot y tienne en entier.
-  freeArea() {
-    const W = window.innerWidth, H = window.innerHeight;
-    if (document.body.classList.contains('xp-catalog')) return { cx: W / 2, cy: H / 2, zoom: 1, frame: true };
-    let left = 0, right = W, top = 0, bottom = H;
-    const nav = document.querySelector('#side-nav');
-    if (nav && nav.offsetParent !== null) {
-      const r = nav.getBoundingClientRect();
-      if (!document.body.classList.contains('phone-ui')) left = r.right; else top = r.bottom;
-    }
-    const pane = document.querySelector('#xp-right');
-    const p = pane && pane.offsetParent !== null ? pane.getBoundingClientRect() : null;
-    if (p && p.width > 0) {
-      if (p.top > H * 0.35 && p.left < W * 0.3) bottom = Math.min(bottom, p.top);   // panneau en bas
-      else right = Math.min(right, p.left);                                       // panneau à droite
-    }
-    if (W <= 800 && right === W && bottom === H && top === 0) return { cx: W / 2, cy: H / 2, zoom: 1, fw: W, fh: H };
-    const fw = Math.max(80, right - left), fh = Math.max(80, bottom - top);
-    // sur grand écran, la zone libre a toute la hauteur : aucun recul ; sur téléphone, on recule
-    const need = H / Math.min(fh, fw * 1.25);
-    return { cx: (left + right) / 2, cy: (top + bottom) / 2, zoom: Math.min(1.9, Math.max(1, Math.pow(need, 0.75))), fw, fh };
   }
 
   pick(clientX, clientY) {
     const touchQ = this.quiz && this.quiz.touch && !this.quiz.answered;
     if (document.body.classList.contains('xp-quiz') && !touchQ) return;
-    const v = new THREE.Vector2((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
+    const fr = document.body.classList.contains('xp-catalog') ? $('#xp-view').getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    const v = new THREE.Vector2(((clientX - fr.left) / fr.width) * 2 - 1, -((clientY - fr.top) / fr.height) * 2 + 1);
     this.ray.setFromCamera(v, this.app.camera);
     const hits = this.ray.intersectObject(this.app.fl.root, true);
     for (const h of hits) {
@@ -871,9 +938,20 @@ export class Explorer {
   }
 }
 
-export function clampExplore(orbit) {
-  orbit.pitch = clamp(orbit.pitch, -0.2, 1.5);
-  orbit.dist = clamp(orbit.dist, 0.8, 12);
+// Limites de la caméra autour de la pièce : distance selon la taille de la pièce ; en cabine, angles
+// limités pour ne pas sortir à travers le toit ou les montants.
+// table des vues accessible aux tests (tests/cadrage-pieces.js)
+Explorer.SHOW = SHOW;
+
+export function clampExplore(orbit, lim) {
+  if (lim && lim.yaw) {
+    let d = orbit.yaw - lim.yaw0;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    orbit.yaw = lim.yaw0 + clamp(d, -lim.yaw, lim.yaw);
+  }
+  orbit.pitch = clamp(orbit.pitch, lim && lim.pitch ? lim.pitch[0] : -0.2, lim && lim.pitch ? lim.pitch[1] : 1.5);
+  orbit.dist = clamp(orbit.dist, lim ? lim.minDist : 0.8, lim ? lim.maxDist : 12);
 }
 
 // Contour lumineux d'une pièce : la géométrie est gonflée vers l'extérieur de sa boîte (w, en unités de
