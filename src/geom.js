@@ -88,3 +88,18 @@ export function angleDiffMod180(a, b) {
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
+
+// Pénétration de deux rectangles orientés (m) : plus petit recouvrement sur les axes SAT, 0 s'ils sont séparés
+export function obbDepth(a, b) {
+  const aa = axes(a), ba = axes(b);
+  const dx = b.cx - a.cx, dz = b.cz - a.cz;
+  let best = Infinity;
+  for (const ax of [aa[0], aa[1], ba[0], ba[1]]) {
+    const ra = a.hx * Math.abs(aa[0].x * ax.x + aa[0].z * ax.z) + a.hz * Math.abs(aa[1].x * ax.x + aa[1].z * ax.z);
+    const rb = b.hx * Math.abs(ba[0].x * ax.x + ba[0].z * ax.z) + b.hz * Math.abs(ba[1].x * ax.x + ba[1].z * ax.z);
+    const o = ra + rb - Math.abs(dx * ax.x + dz * ax.z);
+    if (o <= 0) return 0;
+    if (o < best) best = o;
+  }
+  return best;
+}

@@ -2807,3 +2807,24 @@ body.mobile #menu .top-tools { position: relative; top: auto; right: auto !impor
 .nav-foot .logo-sae-wrap small { font-size: 10.5px; font-weight: 600; letter-spacing: .04em; color: var(--sae-marine); text-transform: uppercase; }
 .nav-foot .logo-sae { width: 100%; max-width: 170px; height: auto; display: block; }
 @media (max-height: 800px) { .nav-foot .logo-sae { max-width: 130px; } .nav-foot .logo-sae-wrap small { font-size: 9.5px; } }
+
+/* Aide à l'approche des palettes : vue des fourches + repères (hauteur, centrage, angle, distance) */
+#approach { position: absolute; z-index: 6; padding: 8px 10px 10px; pointer-events: none; }
+#approach.hidden { display: none; }
+#approach .ap-view { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 4px; outline: 2px solid var(--sae-marine, #1e516d); outline-offset: -1px; margin: 4px 0 8px;
+  background: transparent; position: relative; }
+/* repère du centre des fourches */
+#approach .ap-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+#approach .ap-chip { border-radius: 4px; padding: 3px 7px; background: #eef3f7; border-left: 4px solid #8a99a6; line-height: 1.15; }
+#approach .ap-chip small { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: #536370; }
+#approach .ap-chip b { font-size: 14px; color: #14222c; white-space: nowrap; }
+#approach .ap-chip.ok { border-left-color: #1f9d55; }
+#approach .ap-chip.warn { border-left-color: #e0a100; }
+#approach .ap-chip.bad { border-left-color: #c4313a; background: #fbeced; }
+#approach .ap-chip.info { border-left-color: #4590b7; }
+/* bureau : messages dans le coin en haut à gauche (au-dessus du triangle d'équilibre) */
+body:not(.mobile):not(.touch):not(.demo) #toasts.left { left: 12px; right: auto; transform: none; width: 300px; overflow: hidden; align-items: stretch; }
+/* le triangle d'équilibre cède sa place à l'aide à l'approche */
+#hud #hud-bl.aid-under { visibility: hidden; }
+/* téléphone : pas assez de place pour l'aide à l'approche */
+body.mobile #approach { display: none !important; }

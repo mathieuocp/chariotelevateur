@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { obbFromPose, obbOverlap, yOverlap, worldToLocal, localToWorld, angleDiffMod180, clamp, makeOBB, pointInOBB } from './geom.js';
+import { obbFromPose, obbOverlap, yOverlap, worldToLocal, localToWorld, angleDiffMod180, clamp, makeOBB, pointInOBB, obbDepth } from './geom.js';
 import { PALLET } from './world.js';
 import { addFace } from './face.js';
 import { makeHardHat } from './hardhat.js';
@@ -1366,7 +1366,8 @@ export class Forklift {
     let dh = 0;
     const da = angleDiffMod180(pose.h, p.h);
     const rel0 = part.y0 - p.baseY, rel1 = part.y1 - p.baseY;
-    if (part.name === 'fork' && Math.abs(da) <= 0.26 && rel0 >= -0.02 && rel1 <= PALLET.POCKET_TOP + 0.01) {
+    const aligning = part.name === 'fork' && Math.abs(da) <= 0.26 && rel0 >= -0.02 && rel1 <= PALLET.POCKET_TOP + 0.01;
+    if (aligning) {
       // fourches à la hauteur des ouvertures, légèrement de biais : la palette tourne pour s'aligner
       dh = clamp(da, -2.5 * d, 2.5 * d);
     } else {
@@ -1375,7 +1376,27 @@ export class Forklift {
       dh = clamp((rz * fx - rx * fz) * 1.6 * d, -0.05, 0.05);
     }
     const old = { x: p.x, z: p.z, h: p.h };
-    p.x += dx; p.z += dz; p.h += dh;
+    // La palette ne doit pas entrer dans le chariot : en tournant, elle pourrait pivoter dans les fourches
+    // ou le mât (la charge « traversée »). Pénétration de chaque pièce avant et après le déplacement ;
+    // on essaie la rotation entière, la moitié, puis aucune rotation.
+    const depthWith = (ps) => {
+      const po = p.obb(), out = [];
+      for (const part of ps) {
+        if (!yOverlap(part.y0, part.y1, p.baseY, p.baseY + p.height)) { out.push(0); continue; }
+        if (part.name === 'fork' && this.forkInPocket(part, pose, p)) { out.push(0); continue; }
+        out.push(obbDepth(part.obb, po));
+      }
+      return out;
+    };
+    const before = depthWith(this.parts({ x: this.x, z: this.z, h: this.h }, this.forkY, this.tilt, false));
+    const partsNow = this.parts(pose, this.forkY, this.tilt, false);
+    let ok = false;
+    for (const k of [1, 0.5, 0]) {
+      p.x = old.x + dx; p.z = old.z + dz; p.h = old.h + dh * k;
+      const after = depthWith(partsNow);
+      if (after.every((d, i) => d <= Math.max(0.003, before[i] + 0.00005))) { ok = true; break; }
+    }
+    if (!ok) { p.x = old.x; p.z = old.z; p.h = old.h; return false; }
     // la palette ne traverse ni le décor ni une autre palette
     const ob = p.obb();
     for (const o of world.getObstacles(p)) {
@@ -1392,7 +1413,7 @@ export class Forklift {
       const vImp = Math.abs(this.v);
       this.v *= Mf / (Mf + Mp);
       p.pushDist = 0; p.pushWarned = false;
-      this.emit('pallet_push', { pallet: p, speed: vImp, start: true });
+      this.emit('pallet_push', { pallet: p, speed: vImp, start: true, advice: aligning && Math.abs(da) > 0.14 ? null : this.palletAdvice(pose, p, part.name) });
     }
     p.pushT = this.time;
     this.v -= Math.sign(this.v) * Math.min(Math.abs(this.v), (0.45 * Mp * PHYS.g / (Mf + Mp)) * dt);
@@ -1403,7 +1424,7 @@ export class Forklift {
 
   forkInPocket(part, pose, p) {
     const d = angleDiffMod180(pose.h, p.h);
-    if (Math.abs(d) > 0.14) return false;
+    if (Math.abs(d) > (this.engaged.has(p) ? 0.3 : 0.14)) return false;
     const c = part.obb;
     const l = worldToLocal(p.x, p.z, p.h, c.cx, c.cz);
     const rel0 = part.y0 - p.baseY;
@@ -1423,6 +1444,58 @@ export class Forklift {
       return part.y1 - p.baseY <= PALLET.POCKET_TOP + 0.01;   // pointes comprises : pas à travers le plancher
     }
     return part.y1 - p.baseY <= PALLET.POCKET_TOP + 0.005;
+  }
+
+  // Fourches engagées dans une palette posée au sol : si le chariot tourne ou se décale, les fourches
+  // appuient sur les longerons et entraînent la palette (elle tourne avec le chariot, sans glisser le
+  // long des fourches). Sans cela, les fourches sortiraient des ouvertures et traverseraient la palette.
+  // Retourne Map(palette → pose d'origine) pour annuler si le déplacement est bloqué.
+  dragEngaged(pose, world) {
+    const moved = new Map();
+    if (!world || !this.engaged || !this.engaged.size) return moved;
+    const f = { x: Math.sin(pose.h), z: Math.cos(pose.h) };
+    for (const p of this.engaged) {
+      if (p.carried || p.fallen || p.falling || p.unstable || p.baseY > 0.05) continue;
+      const l = worldToLocal(this.x, this.z, this.h, p.x, p.z);
+      const q = localToWorld(pose.x, pose.z, pose.h, l.x, l.z);
+      let dx = q.x - p.x, dz = q.z - p.z;
+      const along = dx * f.x + dz * f.z;
+      dx -= along * f.x; dz -= along * f.z;          // les fourches glissent librement dans les ouvertures
+      const dh = pose.h - this.h;
+      if (Math.hypot(dx, dz) < 1e-5 && Math.abs(dh) < 1e-6) continue;
+      const old = { x: p.x, z: p.z, h: p.h };
+      p.x += dx; p.z += dz; p.h += dh;
+      const ob = p.obb();
+      const hit = world.getObstacles(p).some((o) => o.kind !== 'pedestrian' && o.kind !== 'cone' && o.ref !== this.carried
+        && yOverlap(p.baseY, p.baseY + p.height, o.y0, o.y1) && obbOverlap(ob, o.obb));
+      if (hit) { p.x = old.x; p.z = old.z; p.h = old.h; continue; }
+      world.syncPallet(p);
+      moved.set(p, old);
+      p.dragDist = (p.dragDist || 0) + Math.hypot(dx, dz) + Math.abs(dh) * 0.6;
+      if (p.dragDist > 0.5 && !p.dragWarned) { p.dragWarned = true; this.emit('pallet_push', { pallet: p, dist: p.dragDist }); }
+    }
+    return moved;
+  }
+
+  // Pourquoi les fourches n'entrent pas dans la palette ? Conseil précis pour l'apprenant (ou null).
+  palletAdvice(pose, p, partName) {
+    if (!p || p.carried || p.fallen) return null;
+    const cm = (m) => Math.max(1, Math.round(Math.abs(m) * 100));
+    const name = `la palette ${p.id}`;
+    const da = angleDiffMod180(pose.h, p.h);
+    const fork = this.parts(pose, this.forkY, this.tilt, false).filter((q) => q.name === 'fork');
+    const rel0 = Math.min(...fork.map((q) => q.y0)) - p.baseY, rel1 = Math.max(...fork.map((q) => q.y1)) - p.baseY;
+    if (partName !== 'fork') {
+      if (this.engaged.has(p)) return `Les fourches sont engagées à fond dans ${name}. Arrêtez d'avancer : levez la palette de quelques centimètres.`;
+      return `Le chariot touche ${name}. Reculez. Placez les fourches en face des ouvertures, puis avancez lentement.`;
+    }
+    if (Math.abs(da) > 0.14) return `Le chariot est de biais par rapport à ${name} (${Math.round(Math.abs(da) * 180 / Math.PI)}°). Reculez, puis placez le chariot dans l'axe de la palette.`;
+    if (Math.abs(this.tilt) > 0.03 && rel1 > PALLET.POCKET_TOP) return `Les fourches sont inclinées. Mettez-les à l'horizontale avant d'entrer dans ${name}.`;
+    if (rel1 > PALLET.POCKET_TOP + 0.005) return `Les fourches sont trop hautes de ${cm(rel1 - PALLET.POCKET_TOP)} cm pour entrer dans les ouvertures de ${name}. Reculez un peu et descendez les fourches.`;
+    if (rel0 < -0.02) return `Les fourches sont trop basses de ${cm(rel0)} cm pour ${name}. Reculez un peu et levez les fourches.`;
+    const l = worldToLocal(pose.x, pose.z, pose.h, p.x, p.z);
+    if (Math.abs(l.x) > 0.04) return `Les fourches ne sont pas en face des ouvertures : ${name} est décalée de ${cm(l.x)} cm vers la ${l.x > 0 ? 'gauche' : 'droite'}. Reculez, puis réalignez le chariot.`;
+    return `Une fourche touche un longeron de ${name}. Reculez, puis réglez l'écartement des fourches.`;
   }
 
   insertion(pose, p) {
@@ -1614,6 +1687,7 @@ export class Forklift {
       const nh = this.h + this.yawRate * dt;
       const mh = (this.h + nh) / 2;
       const pose = { x: this.x + Math.sin(mh) * this.v * dt, z: this.z + Math.cos(mh) * this.v * dt, h: nh };
+      const dragged = this.dragEngaged(pose, world);
       const res = this.collide(pose, this.forkY, this.tilt, world);
       let blocked = false;
       const pushed = new Map();   // palette → résultat de la poussée (une seule fois par image)
@@ -1643,12 +1717,13 @@ export class Forklift {
         }
         if (this.time - this.lastCollisionT > 1.0) {
           this.lastCollisionT = this.time;
-          this.emit('collision', { obs: o, part: hit.part.name, speed: Math.abs(this.v) });
+          this.emit('collision', { obs: o, part: hit.part.name, speed: Math.abs(this.v), advice: o.kind === 'pallet' ? this.palletAdvice(pose, o.ref, hit.part.name) : null });
         }
       }
       // une palette poussée ne bloque pas, mais un autre obstacle touché dans la même image, oui
       if (pushed.size && res.hits.some((h) => h.obs.kind !== 'pallet' && h.obs.kind !== 'cone' && !(h.spread && Math.abs(this.v) < 0.8))) blocked = true;
       if (blocked) {
+        for (const [q, o] of dragged) { q.x = o.x; q.z = o.z; q.h = o.h; world.syncPallet(q); }
         // choc à plus de ~8 km/h sans ceinture : le cariste continue sur sa lancée et est éjecté
         if (!this.belt && Math.abs(this.v) >= EJECT_SPEED) this.ejectDriver(this.v > 0 ? 'front' : 'back');
         // choc : les pneus et le châssis renvoient un peu le chariot (léger rebond) ; la charge, elle,

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="app/style.css?v=1.83.1">
+<link rel="stylesheet" href="app/style.css?v=1.83.2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -137,6 +137,12 @@
       <button class="icon-btn" data-act="mute" title="Son (M)" id="mute-btn">🔊</button>
       <button class="icon-btn" data-act="pause" title="Pause (Échap)">⏸</button>
     </div>
+  </div>
+
+  <div id="approach" class="panel hidden" aria-live="polite">
+    <div class="ptitle">Aide à l'approche · <span id="ap-name">palette</span></div>
+    <canvas class="ap-view" width="480" height="270"></canvas>
+    <div class="ap-chips" id="ap-chips"></div>
   </div>
 
   <div id="hud-bl" class="panel">
@@ -350,16 +356,18 @@
             <tr><td>Manche droit ↕ · ↔</td><td>Levée · Inclinaison</td></tr>
             <tr><td>Pavé directionnel → · ←</td><td>Écarter · Rapprocher les fourches</td></tr>
             <tr><td>Bouton A (croix) · bouton B (rond)</td><td>Klaxon · Frein</td></tr>
-            <tr><td>Bouton X (carré) · bouton Y (triangle)</td><td>Ceinture · Caméra</td></tr>
-            <tr><td>Bouton supérieur droit (RB · R1)</td><td>Frein de stationnement</td></tr>
+            <tr><td>Bouton X (carré) · bouton Y (triangle)</td><td>Frein de stationnement · Caméra</td></tr>
+            <tr><td>Bouton supérieur droit (RB · R1)</td><td>Ceinture</td></tr>
             <tr><td>Bouton supérieur gauche (LB · L1)</td><td>Vue arrière</td></tr>
             <tr><td>Bouton Affichage ⧉ (Partager) · bouton Menu ☰ (Options)</td><td>Moteur · Pause</td></tr>
-            <tr><td>Pavé directionnel ↑ · ↓</td><td>Quai : niveleur · retenue</td></tr>
+            <tr><td>Pavé directionnel ↑ · ↓</td><td>Caméra plus proche · plus loin (au poste du quai : niveleur · retenue)</td></tr>
             <tr><td>Dans les menus</td><td>Pavé directionnel ou manche = se déplacer · bouton A = valider · bouton B = retour · boutons supérieurs = changer de section</td></tr>
           </table></details>
           <h3>Réglages</h3>
           <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque exercice</label>
           <label class="chk"><input type="checkbox" id="opt-floor-guide" checked> Guidage au sol : trajectoire vers la prochaine destination et alignement devant les palettes</label>
+          <label class="chk"><input type="checkbox" id="opt-approach" checked> Aide à l'approche des palettes (vue des fourches et repères d'alignement)</label>
+          <label class="chk"><input type="checkbox" id="opt-arrows" checked> Flèches au-dessus des charges à prendre</label>
           <label class="chk"><input type="checkbox" id="opt-autolook" checked> Regard automatique en conduite (coups d'œil en cabine, vue des fourches à l'arrêt)</label>
           <label class="chk"><input type="checkbox" id="opt-invert-y"> Inverser le haut et le bas pour regarder autour avec la souris</label>
           <label class="chk"><input type="checkbox" id="opt-still"> Figer les animations des illustrations de Sécurité et d'inspection</label>
@@ -540,6 +548,6 @@
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.83.1"></script>
+<script src="app/simulateur.js?v=1.83.2"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { SPEC } from './forklift.js';
 import { PALLET, RACK } from './world.js';
 import { localToWorld, worldToLocal } from './geom.js';
+import { Router } from './route.js';
 
 // Guidage au sol : bande semi-transparente, avec des chevrons qui défilent, du chariot vers la
 // prochaine destination de l'étape (la même que « Prochaine étape » sur le plan).
@@ -12,7 +13,7 @@ import { localToWorld, worldToLocal } from './geom.js';
 // Une seule géométrie, réutilisée à chaque image (pas d'allocation dans la boucle).
 
 const N = 56;                 // points de la bande
-const WIDTH = 0.62;           // largeur de la bande (≈ écartement des fourches + marge)
+const WIDTH = 0.34;           // largeur de la bande (discrète : un ruban, pas une allée)
 const ALIGN_D = 2.5;          // ligne d'alignement : distance devant la face de la palette (m)
 const COL = { route: 0x00b8d4, ok: 0x2ecc71, near: 0xf5c400, bad: 0xff7a1a };
 const deg = Math.PI / 180;
@@ -51,7 +52,7 @@ export class FloorGuide {
     const barGeo = new THREE.PlaneGeometry(1, 1); barGeo.rotateX(-Math.PI / 2);
     this.barMat = new THREE.MeshBasicMaterial({ color: COL.route, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
     this.bar = new THREE.Mesh(barGeo, this.barMat);
-    this.bar.scale.set(1.5, 1, 0.1);
+    this.bar.scale.set(1.2, 1, 0.07);
     this.bar.renderOrder = 4;
     this.group = new THREE.Group();
     this.group.add(this.band, this.bar);
@@ -74,7 +75,7 @@ export class FloorGuide {
         // les fourches entrent selon l'axe z local de la palette, par la face la plus proche du chariot
         let ux = Math.sin(p.h), uz = Math.cos(p.h);
         if (ux * (p.x - fl.x) + uz * (p.z - fl.z) < 0) { ux = -ux; uz = -uz; }
-        return { kind: 'pallet', x: p.x, z: p.z, ux, uz, half: PALLET.D / 2 };
+        return { kind: 'pallet', x: p.x, z: p.z, ux, uz, half: PALLET.D / 2, ref: p };
       }
     }
     for (const r of Object.values(RACK.rows)) {
@@ -149,6 +150,51 @@ export class FloorGuide {
         if (state !== 'ok' && along > -0.8 && (Math.abs(lat) > 0.12 || Math.abs(ang) > 6 * deg)) hint = 'Reculez, puis réalignez-vous sur la ligne.';
       }
     }
+    // Trajet long : itinéraire par les allées (A*), qui contourne palettiers, murs et palettes et traverse
+    // l'allée piétonne à angle droit. Trajet court (ou sans itinéraire) : courbe de Bézier directe.
+    const route = Math.hypot(ex - sx, ez - sz) > 3.5 ? this.route(sx, sz, ex, ez, T, world, dt) : null;
+    if (route) {
+      if (straight > 0) route.push([ex + t1x * straight, ez + t1z * straight]);
+      this.resample(route);
+    } else this.bezier(sx, sz, t0x, t0z, ex, ez, t1x, t1z, straight);
+    this.draw(dt, dest, world, state, hint, axial, straight, ex, ez, t1x, t1z);
+  }
+
+  // Itinéraire mis en cache : recalculé quand la destination change, quand le chariot s'écarte du trajet
+  // (plus de 1,2 m) ou au plus toutes les 2 s ; la partie déjà parcourue est retirée.
+  route(sx, sz, ex, ez, T, world, dt) {
+    this.router = this.router || new Router(world);
+    const R = this.rt;
+    this.rtAge = (this.rtAge || 0) + dt;
+    const key = `${ex.toFixed(1)},${ez.toFixed(1)}`;
+    let near = -1, nd = 1e9;
+    if (R && R.key === key) R.pts.forEach((p, i) => { const d = Math.hypot(p[0] - sx, p[1] - sz); if (d < nd) { nd = d; near = i; } });
+    if (R && R.fail) { if (R.key === key && this.rtAge < 1) return null; }
+    else if (R && R.key === key && nd <= 1.2 && !(this.rtAge > 2 && nd > 0.4)) return [[sx, sz], ...R.pts.slice(near + 1)];
+    {
+      const pts = this.router.plan(sx, sz, ex, ez, [T.ref, world.pallets.find((p) => p.carried)].filter(Boolean));
+      this.rtAge = 0;
+      this.rt = pts ? { key, pts } : { key, fail: true };
+      return pts ? pts.slice() : null;
+    }
+  }
+
+  // points de la bande, répartis à égale distance le long d'une ligne brisée
+  resample(pts) {
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const L = cum[cum.length - 1] || 1;
+    let k = 0;
+    for (let i = 0; i < N; i++) {
+      const s = L * i / (N - 1);
+      while (k < pts.length - 2 && cum[k + 1] < s) k++;
+      const seg = cum[k + 1] - cum[k] || 1, t = Math.min(1, Math.max(0, (s - cum[k]) / seg));
+      this.px[i] = pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t;
+      this.pz[i] = pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t;
+    }
+  }
+
+  bezier(sx, sz, t0x, t0z, ex, ez, t1x, t1z, straight) {
     // courbe de Bézier : longueur des tangentes proportionnelle à la distance
     const D = Math.hypot(ex - sx, ez - sz);
     const k = Math.max(0.4, Math.min(5, D * 0.42));
@@ -164,6 +210,9 @@ export class FloorGuide {
       const s = straight * (i - nCurve + 1) / (N - nCurve);
       this.px[i] = ex + t1x * s; this.pz[i] = ez + t1z * s;
     }
+  }
+
+  draw(dt, dest, world, state, hint, axial, straight, ex, ez, t1x, t1z) {
     // bande : deux bords, v en mètres parcourus (chevrons à espacement constant)
     const pos = this.band.geometry.attributes.position.array, uv = this.band.geometry.attributes.uv.array;
     let run = 0;
@@ -188,7 +237,7 @@ export class FloorGuide {
     this.tex.offset.y = -this.scroll;
     const col = COL[state];
     this.mat.color.setHex(col);
-    this.mat.opacity = dest.later ? 0.4 : 0.78;
+    this.mat.opacity = dest.later ? 0.25 : 0.5;
     // barre : ligne d'alignement (en route) ou ligne d'arrêt devant la face (en approche)
     this.bar.visible = axial;
     if (axial) {
