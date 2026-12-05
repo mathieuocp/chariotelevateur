@@ -125,12 +125,20 @@ export class Input {
     {
       const b = gp.buttons.map(x => x.pressed);
       const edge = (i, a) => { if (b[i] && !this.padPrev[i]) this.fire(a); };
-      // bouton de droite (B) : frein de stationnement, sauf l'appui qui vient de fermer un menu (swallowA) ;
-      // sinon, revenir d'un écran avec B serrerait le frein en arrivant en conduite
-      if (b[1] && !this.padPrev[1] && !this.swallowA) this.fire('park');
+      // bouton supérieur gauche (LB) : frein de service ; maintenu 1 s chariot arrêté, il serre ou desserre
+      // le frein de stationnement (les deux freins sous le même doigt). Un appui qui vient de fermer un menu
+      // (swallowA) ne compte pas.
+      const now = performance.now();
+      if (b[4] && !this.padPrev[4]) this.lbT0 = this.swallowA ? 0 : now;
+      if (!b[4]) this.lbT0 = 0;
+      if (b[4] && this.lbT0 && now - this.lbT0 > 1000) {
+        this.lbT0 = 0;
+        const veh = this.vehicle ? this.vehicle() : null;
+        if (!veh || Math.abs(veh.v || 0) < 0.05) this.fire('park');
+      }
       edge(3, 'camera'); edge(5, 'belt'); edge(8, 'engine'); edge(9, 'pause'); edge(10, 'overview'); edge(11, 'tour'); edge(12, 'dpad-up'); edge(13, 'dpad-down');
       this.padPrev = b;
-      if (!b[0] && !b[1]) this.swallowA = false;
+      if (!b[0] && !b[1] && !b[4]) this.swallowA = false;
       const dz = (v) => (Math.abs(v) < 0.15 ? 0 : v);
       // direction : courbe progressive (petit mouvement du manche = petit braquage) pour viser sans à-coups
       const prog = (v) => { const a = Math.abs(v); return a < 0.15 ? 0 : Math.sign(v) * ((a - 0.15) / 0.85) ** 1.8; };

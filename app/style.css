@@ -3687,7 +3687,9 @@ body.mobile #xp-side .xp-title { justify-content: flex-end; position: absolute; 
 /* Inspection : deux rangées de cartes au plus (9 points : 5 + 4 ; 6 points : 3 + 3). La hauteur d'une carte
    suit le dessin du recto : la description du verso se place par-dessus (défilement si elle est longue),
    sans laisser de grand vide blanc sous le dessin. */
-body:not(.mobile) #inspection .ic-grid { grid-template-columns: repeat(var(--ic-cols, 5), minmax(0, 1fr)); gap: 12px; }
+/* cartes de la même largeur sur chaque page (un cinquième de la largeur) : la page de 6 points (3 + 3) est
+   centrée au lieu d'étirer ses cartes jusqu'à dépasser la hauteur de l'écran */
+body:not(.mobile) #inspection .ic-grid { grid-template-columns: repeat(var(--ic-cols, 5), calc((100% - 48px) / 5)); justify-content: center; gap: 12px; }
 body:not(.mobile) #inspection .ic { grid-template-rows: 1fr auto; }
 body:not(.mobile) #inspection .ic .choice { grid-template-columns: 1fr 1fr; }
 @container (max-width: 230px) { body:not(.mobile) #inspection .ic .choice { grid-template-columns: 1fr; } }

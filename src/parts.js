@@ -117,7 +117,7 @@ export const PARTS = [
     safety: 'Changez de sens seulement à l\'arrêt complet. Avant de démarrer le moteur, placez l\'inverseur au neutre.' },
   { id: 'frein-park', key: true, cat: 'Pédales et commandes', name: 'Frein de stationnement', view: [100, 30, 1.4], anim: 'park',
     desc: 'Le frein de stationnement est un levier à main. Il immobilise le chariot à l\'arrêt, comme le frein à main d\'une voiture.',
-    sim: 'Serrer / desserrer : P (manette : bouton de droite, B).',
+    sim: 'Serrer / desserrer : P (manette : bouton supérieur gauche, LB, maintenu 1 s, chariot arrêté).',
     safety: 'Avant de quitter le siège, serrez toujours le frein de stationnement, même pour un instant.' },
   { id: 'levier-levee', key: true, cat: 'Pédales et commandes', name: 'Levier de levée', view: [200, 35, 1.2], anim: 'lever-lift',
     desc: 'Le levier de levée est le premier levier hydraulique, à droite du cariste. Tiré vers vous, il fait **monter** les fourches. Poussé, il fait **descendre** les fourches. Si vous déplacez le levier plus loin, le mouvement est plus rapide.',
