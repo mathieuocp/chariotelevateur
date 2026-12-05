@@ -12,12 +12,14 @@ export const COURSE_CODE = '';
 
 // Page d'accueil : présentation lue par la narration (bouton de narration activé sur l'accueil)
 export const HOME_VOICE = 'Conduite sécuritaire du chariot élévateur. '
-  + 'La conduite d\'un chariot élévateur présente des risques pour le cariste et pour les personnes à proximité. '
-  + 'Le cours a 4 étapes de théorie. L\'étape 1 présente les situations à risque, les règles de prévention et la stabilité. '
-  + 'L\'étape 2 décrit le chariot et la fonction de ses pièces principales. '
-  + 'L\'étape 3 montre des situations de travail réelles. Chaque situation compare la pratique à risque et la bonne pratique. '
+  + 'La conduite d\'un chariot élévateur présente des risques. Le cariste doit connaître ces risques pour protéger les personnes à proximité et pour se protéger lui-même. '
+  + 'Le cours a 4 étapes de théorie et une pratique au simulateur. '
+  + 'L\'étape 1, Sécurité, présente les lois, les règlements et les règles de conduite sécuritaire. '
+  + 'L\'étape 2, Le chariot, présente les pièces du chariot, leur nom et leur fonction. '
+  + 'L\'étape 3, Prévention, présente des démonstrations de situations à risque. Ces situations reprennent des types d\'accidents décrits dans des rapports d\'enquête de la CNESST. Chaque démonstration montre d\'abord la conduite risquée, puis les bonnes pratiques de conduite. '
   + 'Les étapes 1 à 3 se terminent par un court quiz. '
-  + 'L\'étape 4 révise l\'essentiel avant la conduite au simulateur. '
+  + 'L\'étape 4, Révision, a un quiz sur toutes les notions du cours. '
+  + 'Quand vous êtes prêt, passez à la conduite au simulateur. '
   + 'Pour commencer, choisissez votre niveau d\'expérience. Le parcours s\'adapte à votre choix. Le contenu reste le même pour tous.';
 
 // Niveaux d'expérience (choix à l'accueil). Le contenu est le même pour tous : seuls le chemin
@@ -25,16 +27,16 @@ export const HOME_VOICE = 'Conduite sécuritaire du chariot élévateur. '
 export const LEVELS = [
   { id: 'decouvre', t: 'Je découvre', d: 'Je n\'ai jamais conduit de chariot élévateur.',
     path: 'Faites les étapes dans l\'ordre. Chaque étape s\'ouvre quand la précédente est terminée. La narration vous accompagne.',
-    start: 'Commencer l\'étape 1' },
+    start: 'Débuter l\'étape 1' },
   { id: 'connais', t: 'Je connais déjà', d: 'J\'ai déjà conduit un chariot élévateur.',
     path: 'Chaque étape commence par son quiz. Si vous manquez une question, la fiche liée est marquée « À revoir ». Lisez ces fiches pour terminer l\'étape.',
-    start: 'Faire le quiz de l\'étape 1' },
+    start: 'Débuter le quiz Sécurité' },
   { id: 'experimente', t: 'Je suis expérimenté', d: 'Je conduis un chariot depuis plusieurs années.',
     path: 'Faites d\'abord le test de positionnement sur toute la matière. Ensuite, lisez les fiches marquées « À revoir ». La conduite s\'ouvre après le test réussi et les fiches lues.',
-    start: 'Faire le test de positionnement' },
+    start: 'Débuter le test de positionnement' },
   { id: 'enseignant', t: 'Je suis enseignant', d: 'J\'anime la formation en classe.',
     path: 'Toutes les étapes sont ouvertes. Les outils de l\'animateur sont dans le menu ⚙.',
-    start: 'Ouvrir l\'étape 1' },
+    start: 'Débuter l\'étape 1' },
 ];
 export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 

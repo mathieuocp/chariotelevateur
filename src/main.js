@@ -29,7 +29,7 @@ import { CHECKLIST, QUIZ, THEORY, DEMO_QUIZ } from './data.js';
 import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
-import { padCardHTML, padIconsSVG, guideStep, padStartHTML, deviceText } from './manette.js';
+import { padCardHTML, padIconsSVG, guideStep, padStartHTML, padFacesHTML, deviceText } from './manette.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
@@ -53,12 +53,17 @@ const store = {
   set(k, v) { try { localStorage.setItem('chariot.' + k, JSON.stringify(v)); } catch { /* stockage indisponible */ } },
 };
 
+// Caméras de conduite, dans l'ordre du bouton Caméra (C, bouton du haut Y) : de la vue large à la cabine.
+// Les vues d'observateur (ensemble, côtés, fourches) sont calculées dans src/camera.js (observe).
 const CAMS = [
+  { id: 'over', label: 'Vue d\'ensemble' },
+  { id: 'left', label: 'Côté gauche' },
+  { id: 'right', label: 'Côté droit' },
+  { id: 'fork', label: 'Fourches' },
   { id: 'cab', label: 'Cabine' },
   { id: 'chase', label: 'Accompagnée' },
-  { id: 'fork', label: 'Fourches' },
-  { id: 'top', label: 'Dessus' },
 ];
+const OBSERVER = new Set(['over', 'left', 'right', 'fork']);
 
 // texte des diapositives : **passage important** → en gras (le reste est échappé)
 const strong = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -362,9 +367,9 @@ class App {
         this.orbit.yaw -= dx * 0.004;
         this.orbit.pitch += dy * 0.003;
         clampExplore(this.orbit, this.explorer.lim);
-      } else if (cam === 'chase' && this.mode === 'play') {
+      } else if ((cam === 'chase' || OBSERVER.has(cam)) && this.mode === 'play') {
         this.director.drag(dx, dy);
-      } else if (cam === 'top' || cam === 'chase') {
+      } else if (cam === 'chase') {
         this.orbit.yaw -= dx * 0.003;
         this.orbit.pitch = clamp(this.orbit.pitch + dy * 0.002, 0.15, 1.45);
       } else {
@@ -397,6 +402,7 @@ class App {
 
   updateCamera(dt, lookBack) {
     const cam = this.camera, fl = this.fl;
+    this.camOffsetOn = false;
     if (this.mode === 'explore') { this.explorer.updateCamera(dt); return; }
     let mode = this.mode === 'demo' ? 'cab' : CAMS[this.camIdx].id;   // démonstrations : vue de la cabine sauf caméra prévue
     let back = lookBack;
@@ -468,6 +474,7 @@ class App {
       back = !!c.back;
     }
     fl.driver.visible = mode !== 'cab';
+    if (this.mode === 'play') this.freeArea(dt);   // zone libre de l'écran, amortie (vues extérieures)
     if (mode === 'cab') {
       this.setCeiling(true);
       const p = new THREE.Vector3();
@@ -493,15 +500,10 @@ class App {
     } else if (mode === 'chase') {
       // Vue Accompagnée : voir src/camera.js
       this.director.chase(dt, back);
-    } else if (mode === 'fork') {
+    } else if (OBSERVER.has(mode)) {
+      // Vues d'observateur : voir src/camera.js
       this.setCeiling(true);
-      const p = new THREE.Vector3();
-      fl.forkCamAnchor.getWorldPosition(p);
-      cam.position.copy(p);
-      const yaw = fl.h + this.camYaw * 0.3;
-      const pitch = -0.08 + this.camPitch * 0.3;
-      cam.lookAt(p.x + Math.sin(yaw) * Math.cos(pitch), p.y + Math.sin(pitch), p.z + Math.cos(yaw) * Math.cos(pitch));
-      cam.fov = 70;
+      this.director.observe(dt, mode, this.freeArea(0));
     } else {
       const o = this.orbit;
       this.setCeiling(true);
@@ -512,8 +514,63 @@ class App {
     // plan de situation par-dessus la caméra choisie : présentation, « Où suis-je ? », « Faire le tour »
     const shot = this.mode === 'play' && this.director.applyShot(dt);
     // poutres et luminaires masqués quand la caméra passe au-dessus (vue d'ensemble dégagée)
-    if (shot || mode === 'chase') this.setCeiling(cam.position.y < 5.6);
+    if (shot || mode === 'chase' || OBSERVER.has(mode)) this.setCeiling(cam.position.y < 5.6);
+    // vues extérieures : centre optique au centre de la zone libre (entre les panneaux) ; cabine : écran entier
+    this.applyViewOffset(mode !== 'cab' && this.mode === 'play');
+    if (mode === 'chase' && !shot && this.mode === 'play') this.director.lowerChase(this.freeArea(0));
     cam.updateProjectionMatrix();
+  }
+
+  camList() { return CAMS.map((c) => c.id); }
+
+  // Zone libre de la vue 3D, entre les panneaux : à gauche (Communication, État du chariot, aide à l'approche),
+  // à droite (Évaluation, Commandes, Plan), en haut et en bas (tableau de bord, boutons de situation).
+  // Mesurée 4 fois par seconde, amortie (pas de saut quand un panneau s'ouvre). Renvoie le centre (cx, cy,
+  // en pixels), les demi-tailles en unités de l'écran normalisé (fw, fh) et l'ordonnée normalisée du centre (cy0).
+  freeArea(dt) {
+    const W = innerWidth, H = innerHeight;
+    this.faT = (this.faT || 0) - dt;
+    if (this.faT <= 0 || !this.faRaw || this.faW !== W || this.faH !== H) {
+      this.faT = 0.25; this.faW = W; this.faH = H;
+      const boxes = [];
+      for (const sel of ['#hud-steps', '#hud-bl', '#hud-tl', '#approach', '#hud-tr', '#ctrl-card', '#map-panel', '#msg-box', '#hud-dash', '#ctx-acts', '#fork-big', '#touch .tw', '#touch .tc']) {
+        document.querySelectorAll(sel).forEach((e) => {
+          const cs = getComputedStyle(e);
+          if (cs.display === 'none' || cs.visibility === 'hidden' || e.classList.contains('hidden') || e.offsetParent === null && cs.position !== 'fixed') return;
+          const r = e.getBoundingClientRect();
+          if (r.width > 2 && r.height > 2) boxes.push(r);
+        });
+      }
+      let l = this.navWidth() || 0, r = W, t = 0, b = H;
+      // colonnes : panneaux qui couvrent la bande du milieu de l'écran (hauteur)
+      for (const q of boxes) {
+        const midBand = q.top < H * 0.72 && q.bottom > H * 0.3;
+        if (!midBand) continue;
+        if (q.right < W * 0.42) l = Math.max(l, q.right);
+        else if (q.left > W * 0.58) r = Math.min(r, q.left);
+      }
+      if (r - l < W * 0.4) { l = 0; r = W; }
+      // haut et bas : panneaux au-dessus ou au-dessous de la zone, dans sa largeur
+      for (const q of boxes) {
+        if (q.right <= l + 20 || q.left >= r - 20) continue;
+        if (q.bottom < H * 0.4) t = Math.max(t, q.bottom);
+        else if (q.top > H * 0.6) b = Math.min(b, q.top);
+      }
+      this.faRaw = { l: l + 6, r: r - 6, t: t + 6, b: b - 6 };
+    }
+    const R = this.faRaw, S = this.faS || (this.faS = { ...R });
+    const k = dt > 0 ? Math.min(1, dt * 3) : 0;
+    for (const key of ['l', 'r', 't', 'b']) S[key] += (R[key] - S[key]) * (this.camSnap ? 1 : k);
+    const cx = (S.l + S.r) / 2, cy = (S.t + S.b) / 2;
+    return { cx, cy, fw: (S.r - S.l) / W, fh: (S.b - S.t) / H, cy0: 1 - 2 * cy / H };
+  }
+
+  applyViewOffset(on) {
+    const cam = this.camera;
+    this.camOffsetOn = on;
+    if (!on) return;
+    const A = this.freeArea(0), W = innerWidth, H = innerHeight;
+    cam.setViewOffset(W, H, W / 2 - A.cx, H / 2 - A.cy, W, H);
   }
 
   camId() { return CAMS[this.camIdx].id; }
@@ -522,7 +579,7 @@ class App {
   zoomCam(f) {
     if (this.mode === 'explore') { this.orbit.dist *= f; clampExplore(this.orbit, this.explorer.lim); return; }
     const id = CAMS[this.camIdx].id;
-    if (id === 'chase') this.director.zoomBy(f);
+    if (id === 'chase' || OBSERVER.has(id)) this.director.zoomBy(f);
     else this.orbit.dist = clamp(this.orbit.dist * f, 5, 45);
   }
 
@@ -640,7 +697,7 @@ class App {
     A.t = want ? 0 : A.t + dt;
     const fi = CAMS.findIndex((c) => c.id === 'fork');
     if (want && !A.on && !A.userOff && this.camIdx !== fi) { A.prev = this.camIdx; A.on = true; this.setCam(fi); }
-    else if (A.on && !want && A.t > 1.2) { A.on = false; if (this.camIdx === fi) this.setCam(A.prev ?? 1); }
+    else if (A.on && !want && A.t > 1.2) { A.on = false; if (this.camIdx === fi) this.setCam(A.prev ?? 0); }
     if (!want && A.t > 1.2) A.userOff = false;
   }
 
@@ -842,7 +899,7 @@ class App {
     this.updateCamera(dt, lookBack);
     this.updateApproach();
     if (this.mode === 'play' || this.mode === 'demo') this.updateHud();
-    if (this.mode !== 'explore' && this.mode !== 'proc' && !demoF) {
+    if (this.mode !== 'explore' && this.mode !== 'proc' && !demoF && !this.camOffsetOn) {
       const nav = this.navWidth();
       if (nav) this.camera.setViewOffset(innerWidth, innerHeight, -nav / 2, 0, innerWidth, innerHeight);
       else this.camera.clearViewOffset();
@@ -1012,9 +1069,7 @@ class App {
         this.toast('Prêt à rouler : ceinture attachée, moteur en marche, frein de stationnement desserré.', 'good');
         break;
       case 'camera':
-        if (this.autoCam && this.autoCam.on) { this.autoCam.on = false; this.autoCam.userOff = true; }   // choix de l'apprenant : la caméra automatique s'efface
-        this.setCam((this.camIdx + 1) % CAMS.length);
-        store.set('camera', CAMS[this.camIdx].id);   // la vue choisie reste pour les prochains exercices
+        this.pickCam(CAMS[(this.camIdx + 1) % CAMS.length].id);
         break;
       case 'overview': this.director.startShot('overview'); break;
       case 'tour': this.director.startShot('tour'); break;
@@ -1022,12 +1077,12 @@ class App {
       case 'dpad-up':
       case 'dpad-down': {
         // croix ↑ ↓ : près du poste de commande du quai, niveleur (↑) et retenue (↓) ; ailleurs, caméra plus
-        // proche (↑) ou plus loin (↓) dans les vues Extérieure et Dessus
+        // proche (↑) ou plus loin (↓) dans les vues extérieures
         const P = DOCK.panel;
         if (Math.hypot(fl.x - P.x, fl.z - (P.z + 2)) <= 6) { this.action(a === 'dpad-up' ? 'dock-level' : 'dock-lock'); break; }
         const cid = CAMS[this.camIdx].id;
-        if (cid === 'chase' || cid === 'top') this.zoomCam(a === 'dpad-up' ? 0.85 : 1.18);
-        else this.toast('Pavé directionnel ↑ ↓ : rapprochez ou éloignez la caméra en vue Accompagnée ou Dessus (bouton Y).', 'info');
+        if (cid !== 'cab') this.zoomCam(a === 'dpad-up' ? 0.85 : 1.18);
+        else this.toast('Pavé directionnel ↑ ↓ : rapprochez ou éloignez la caméra dans les vues extérieures (bouton du haut, Y).', 'info');
         break;
       }
       case 'dock-lock':
@@ -1043,12 +1098,35 @@ class App {
     }
   }
 
-  // Changer de caméra : Cabine, Accompagnée (derrière le chariot), Fourches, Dessus
+  // Choix d'une caméra (menu Caméra, touche C, bouton du haut Y) ; la vue choisie reste pour les prochains exercices
+  pickCam(id) {
+    const i = CAMS.findIndex((c) => c.id === id);
+    if (i < 0) return;
+    if (this.autoCam && this.autoCam.on) { this.autoCam.on = false; this.autoCam.userOff = true; }   // choix de l'apprenant : la caméra automatique s'efface
+    this.setCam(i);
+    store.set('camera2', id);
+    this.toggleCamMenu(false);
+  }
+
+  // Menu Caméra (souris, écran tactile) : courte liste des plans sous le bouton, plan actif marqué
+  toggleCamMenu(open) {
+    const m = $('#cam-menu'), btn = $('#hud-tr [data-act="camera"]');
+    if (!m) return;
+    const on = open ?? m.hidden;
+    if (on) m.innerHTML = CAMS.map((c, k) => `<button type="button" role="menuitemradio" aria-checked="${k === this.camIdx}" data-act="cam-pick" data-cam="${c.id}"${k === this.camIdx ? ' class="on"' : ''}>${esc(c.label)}</button>`).join('');
+    m.hidden = !on;
+    if (on && btn) m.style.top = `${btn.offsetTop + btn.offsetHeight + 4}px`;
+    if (btn) btn.setAttribute('aria-expanded', String(on));
+  }
+
+  // Changer de caméra : Vue d'ensemble, Côté gauche, Côté droit, Fourches (de côté), Cabine, Accompagnée
   setCam(i) {
     this.camIdx = i;
     this.camYaw = 0; this.camPitch = CAB_PITCH; this.curYaw = 0;
     if (CAMS[i].id === 'chase') this.director.s = {};   // la vue Accompagnée part de sa place (coupe franche)
+    this.director.o = {}; this.director.user.yaw = 0; this.director.user.pitch = 0; this.director.zoom = 1;   // coupe franche
     $('#cam-label').textContent = CAMS[i].label;
+    if ($('#cam-menu') && !$('#cam-menu').hidden) this.toggleCamMenu(true);
     document.body.classList.toggle('cam-fork', CAMS[i].id === 'fork');
   }
 
@@ -1098,7 +1176,8 @@ class App {
     if (this.mode !== 'play') return;
     if (level === 'bad' || level === 'critical') this.sfx.buzz();
     const box = $('#toasts');
-    const desk = box.parentNode && box.parentNode.id === 'msg-body';
+    const bc = document.body.classList;
+    const desk = !bc.contains('mobile') && !bc.contains('touch');
     const touch = document.body.classList.contains('touch') || document.body.classList.contains('mobile');
     const tdev = this.inputDevice();
     if (touch && tdev === 'touch') text = this.keyless(text);
@@ -1119,7 +1198,27 @@ class App {
     box.prepend(el);
     while (box.children.length > max) box.lastChild.remove();
     this.placeToasts();
-    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, dur);
+    // message échu : il passe dans l'historique du bloc Communication
+    setTimeout(() => { if (el.parentNode) { el.parentNode.removeChild(el); this.logPast(text, level); } }, dur);
+  }
+
+  // Historique du bloc Communication : indications réussies (done) et messages échus, le plus récent en haut
+  logPast(text, level) {
+    const ol = $('#comm-log');
+    if (!ol || this.mode !== 'play') return;
+    if (ol.firstChild && ol.firstChild.dataset.text === text) return;
+    const li = document.createElement('li');
+    li.className = 'cl-' + level;
+    li.dataset.text = text;
+    li.innerHTML = (level === 'done' ? icon('check') + ' ' : '') + esc(text);
+    ol.prepend(li);
+    while (ol.children.length > 8) ol.lastChild.remove();
+  }
+
+  // Texte d'une consigne pour le périphérique actif (touche, bouton de la manette, sans touche au tactile)
+  devText(t) {
+    const d = this.inputDevice();
+    return d === 'touch' ? this.keyless(t) : deviceText(t, d);
   }
 
   // Texte sans nom de touche du clavier (écran tactile) : « (B) », « (Échap) », « touche V »…
@@ -1354,9 +1453,10 @@ class App {
     this.ctxKey = null; this.autoCam = null; this.floorSeen = new Set(); this.stopTxt = null; this.forkBigKey = null;
     if (this.insp && this.insp.penalties) for (const p of this.insp.penalties) this.safety.penalty(p.code, p.detail);
     $('#toasts').innerHTML = '';
+    $('#comm-log').innerHTML = '';
     this.elapsed = 0;
     this.failT = 0;
-    this.setCam(Math.max(0, CAMS.findIndex((c) => c.id === store.get('camera', 'chase'))));
+    this.setCam(Math.max(0, CAMS.findIndex((c) => c.id === store.get('camera2', 'over'))));
     this.director.reset();
     this.camSnap = true;
     if (this.input.touch) this.input.touch.reset();
@@ -1401,7 +1501,7 @@ class App {
     } else if (pad) {
       // manette : fonctions regroupées par tâche, chaque bouton dessiné comme sur la manette
       // (le nom français au survol ; le marquage imprimé sur la manette dans la pastille)
-      html = padStartHTML() + padIconsSVG() + '<div class="pad-cap">Le bouton à utiliser clignote. Bouton Menu ☰ : pause et liste complète des commandes.</div>';
+      html = padStartHTML() + padIconsSVG() + padFacesHTML() + '<div class="pad-cap">Le bouton à utiliser clignote. Bouton Menu ☰ : pause et liste complète des commandes.</div>';
     } else {
       html = `<div class="ctrl-start">Pour démarrer : ${K('B')} ceinture → ${K('E')} moteur → ${K('H')} klaxon → ${K('P')} frein → ${K('W')}</div>` + [
         ['Accélérer d\'un cran', K('W', '↑'), 'KeyW ArrowUp'],
@@ -1433,7 +1533,8 @@ class App {
     const ids = ['hud-tl', 'ctrl-card', 'hud-steps', 'hud-tr', 'hud-bl', 'map-panel'];
     const compact = document.body.classList.contains('compact');
     const saved = { ...(compact ? { 'hud-tl': true, 'map-panel': true, 'ctrl-card': true } : {}),
-      ...(document.body.classList.contains('touch') ? { 'ctrl-card': true } : {}), ...(store.get('drawers', null) || {}) };
+      ...(document.body.classList.contains('touch') ? { 'ctrl-card': true } : {}),
+      ...(matchMedia('(max-height: 500px) and (orientation: landscape)').matches ? { 'hud-steps': true } : {}), ...(store.get('drawers', null) || {}) };
     this.drawerSync = {};
     for (const id of ids) {
       const panel = $('#' + id), title = panel && panel.querySelector('.ptitle');
@@ -1462,54 +1563,15 @@ class App {
     }
   }
 
-  // Notifications : juste sous le panneau Évaluation (en haut à droite), quelle que soit sa hauteur
+  // Messages et avertissement de danger : dans le bloc Communication (à gauche), au-dessus de l'historique
   placeToasts() {
-    const t = $('#toasts'), tr = $('#hud-tr');
-    if (!t || !tr || tr.offsetParent === null) return;
-    const z = parseFloat(getComputedStyle(t).zoom) || 1;
-    const hud = $('#hud').getBoundingClientRect();
-    const bc = document.body.classList, desk = !bc.contains('mobile') && !bc.contains('touch') && !bc.contains('demo');
-    t.classList.toggle('center', false);
-    t.classList.toggle('left', false);
-    // bureau : avertissement et messages dans la boîte Messages, à droite sous l'évaluation ;
-    // ailleurs : posés sur la scène, comme avant
-    const mb = $('#msg-body'), w0 = $('#warn');
-    if (desk && mb) {
-      if (w0 && w0.parentNode !== mb) mb.appendChild(w0);
-      if (t.parentNode !== mb) mb.appendChild(t);
-      if (w0) w0.style.top = '';
-      t.style.maxHeight = ''; t.style.top = '';
-      this.layoutLeft();
-      return;
-    }
-    if (mb && t.parentNode === mb) { $('#hud').appendChild(w0); $('#hud').appendChild(t); }
-    t.style.maxHeight = '';
-    // sous le panneau Évaluation, et sous la consigne d'étape si elle est dans la même colonne (écran étroit)
-    let bottom = tr.getBoundingClientRect().bottom;
-    const st = $('#hud-steps');
-    // tablette et téléphone : l'avertissement descend sous la consigne d'étape s'il la toucherait
-    const w = $('#warn');
-    if (w) {
-      w.style.top = '';
-      if (st && st.offsetParent !== null && !w.classList.contains('hidden') && w.offsetParent !== null) {
-        const a = st.getBoundingClientRect(), c = w.getBoundingClientRect();
-        if (c.left < a.right && c.right > a.left && c.top < a.bottom + 8) {
-          const wz = parseFloat(getComputedStyle(w).zoom) || 1;
-          w.style.top = `${(a.bottom - hud.top + 10) / wz}px`;
-        }
-      }
-    }
-    if (st && st.offsetParent !== null) {
-      const r = st.getBoundingClientRect(), tl = tr.getBoundingClientRect();
-      // consigne en haut seulement (caméra des fourches : elle est en bas, entre les pouces)
-      if (r.right > tl.left - 310 && r.top < innerHeight / 2) bottom = Math.max(bottom, r.bottom);
-    }
-    // les messages passent aussi sous l'avertissement s'il est dans leur colonne (iPad)
-    if (w && !w.classList.contains('hidden') && w.offsetParent !== null) {
-      const c = w.getBoundingClientRect(), tt = t.getBoundingClientRect();
-      if (c.left < tt.right && c.right > tt.left) bottom = Math.max(bottom, c.bottom);
-    }
-    t.style.top = `${(bottom - hud.top + 10) / z}px`;
+    const t = $('#toasts'), live = $('#comm-live'), w0 = $('#warn');
+    if (!t || !live) return;
+    if (w0 && w0.parentNode !== live) live.prepend(w0);
+    if (t.parentNode !== live) live.appendChild(t);
+    t.style.top = ''; t.style.maxHeight = '';
+    if (w0) w0.style.top = '';
+    this.layoutLeft();
   }
 
   fitControls() {
@@ -1585,6 +1647,7 @@ class App {
       if (s.onDone) s.onDone(this.ctx());
       this.stepIdx++;
       this.sfx.ding();
+      this.logPast(this.devText(s.text), 'done');
       if (this.stepIdx >= this.steps.length) {
         if (this.ex.free) { this.data.hint = 'Conduite libre : pour voir votre bilan, choisissez Terminer, en haut à droite.'; return; }
         this.completed = true;
@@ -1597,6 +1660,7 @@ class App {
 
   pause() {
     this.input.resetThrottle();
+    this.toggleCamMenu(false);
     if (this.mode !== 'play') return;
     this.mode = 'pause';
     this.showScreen('#pause');
@@ -2425,6 +2489,9 @@ class App {
   }
 
   updateHud() {
+    // colonne de gauche (bloc Communication, aide à l'approche) : recalculée 5 fois par seconde
+    this.llT = (this.llT || 0) - (this.clockDt || 0.016);
+    if (this.llT <= 0 && this.mode === 'play') { this.llT = 0.2; this.layoutLeft(); }
     const fl = this.fl;
     const now = performance.now();
     $('#g-stab').style.width = `${Math.min(100, fl.stability * 100)}%`;
@@ -2477,7 +2544,14 @@ class App {
     $('#st-park').classList.toggle('on', !fl.parkBrake);
     $('#st-park').textContent = fl.parkBrake ? 'Frein P serré' : 'Frein P libre';
     // bande du bas : voyants (vert = prêt, rouge = à corriger, ambre = frein serré / gyrophare)
-    const dv = (id, cls) => { const e = $('#' + id); if (e) e.className = 'dv ' + cls; };
+    // Démarrage de l'exercice : les commandes encore à faire (ceinture, moteur, frein P) sont encadrées et
+    // s'allument à tour de rôle ; une commande faite sort du tour. Fini dès que le chariot a été prêt une fois.
+    if (this.mode !== 'play') this.readyOnce = false;
+    if (fl.belt && fl.engineOn && !fl.parkBrake) this.readyOnce = true;
+    const todo = this.mode === 'play' && !this.intro && !this.readyOnce
+      ? [!fl.belt && 'dv-belt', !fl.engineOn && 'dv-engine', fl.parkBrake && 'dv-park'].filter(Boolean) : [];
+    const turn = todo.length ? todo[Math.floor(performance.now() / 900) % todo.length] : null;
+    const dv = (id, cls) => { const e = $('#' + id); if (e) e.className = 'dv ' + cls + (todo.includes(id) ? ' todo' : '') + (id === turn ? ' todo-on' : ''); };
     dv('dv-belt', fl.belt ? 'ok' : 'bad');
     dv('dv-engine', fl.engineOn ? 'ok' : '');
     dv('dv-beacon', fl.engineOn ? 'amber blink' : '');
@@ -2507,6 +2581,8 @@ class App {
       $('#timer').textContent = fmtTime(this.elapsed);
       const s = this.steps[this.stepIdx];
       $('#ex-title').textContent = this.ex.title;
+      const goal = this.devText(this.ex.goal || (this.ex.free ? 'Conduisez librement. Respectez les règles de sécurité.' : String(this.ex.brief || '').split(/(?<=\.)\s/)[0]));
+      if ($('#ex-goal').textContent !== goal) $('#ex-goal').textContent = goal;
       $('#step-count').textContent = this.ex.free ? '' : `Étape ${Math.min(this.stepIdx + 1, this.steps.length)} / ${this.steps.length}`;
       // consigne adaptée au périphérique actif : touche du clavier, bouton de la manette (nom français,
       // pastille de couleur), commande du pupitre ; sans touche sur l'écran tactile
@@ -2593,8 +2669,7 @@ class App {
 
   updateApproach() {
     const box = $('#approach');
-    const on = this.mode === 'play' && !this.intro && this.settings.approach !== false && !(this.vr && this.vr.active)
-      && CAMS[this.camIdx].id !== 'fork';
+    const on = this.mode === 'play' && !this.intro && this.settings.approach !== false && !(this.vr && this.vr.active);
     const T = on ? this.approachTarget() : null;
     // hystérésis : l'aide reste 1,5 s après la perte de la cible (pas de clignotement)
     this.aidT = T ? 1.5 : Math.max(0, (this.aidT || 0) - (this.clockDt || 0.016));
@@ -2643,11 +2718,41 @@ class App {
 
   // Bureau, colonne de gauche : panneau État du chariot en bas (équilibre, mât et fourches, plaque de
   // capacité) ; l'aide à l'approche en haut à gauche.
+  // Colonne de gauche : bloc Communication en haut, État du chariot en bas (bureau, tablette), aide à
+  // l'approche sous le bloc s'il y a la place, sinon à sa droite. Téléphone : bloc à droite de l'État du chariot.
   layoutLeft() {
-    const bc = document.body.classList;
-    if (bc.contains('mobile') || bc.contains('touch') || bc.contains('demo')) return;
-    const bl = $('#hud-bl');
-    if (bl && bl.style.top) { bl.style.top = ''; bl.style.bottom = ''; }
+    const bc = document.body.classList, st = $('#hud-steps'), bl = $('#hud-bl');
+    if (bc.contains('demo') || !st || st.offsetParent === null) return;
+    const hud = $('#hud').getBoundingClientRect(), H = innerHeight;
+    const zoom = (e) => parseFloat(getComputedStyle(e).zoom) || 1;
+    const z = zoom(st);
+    const vis = (e) => !!e && e.offsetParent !== null && !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none';
+    const set = (e, k, v) => { if (e.style[k] !== v) e.style[k] = v; };
+    const desk = !bc.contains('mobile') && !bc.contains('touch');
+    if (desk && bl && bl.style.top) { bl.style.top = ''; bl.style.bottom = ''; }
+    if (bc.contains('in-play') && matchMedia('(max-height: 500px) and (orientation: landscape)').matches) {
+      const b = vis(bl) ? bl.getBoundingClientRect() : null;
+      set(st, 'left', `${Math.round(((b ? b.right : hud.left) + 8 - hud.left) / z)}px`);
+      set(st, 'top', `${Math.round(6 / z)}px`);
+      set(st, 'maxHeight', `${Math.round((H * 0.6) / z)}px`);
+      st.classList.remove('tight');
+      return;
+    }
+    set(st, 'left', ''); set(st, 'top', '');
+    // tablette : voyants (État du chariot) sous le panneau Évaluation
+    const tl = $('#hud-tl'), tr = $('#hud-tr');
+    if (bc.contains('touch') && !bc.contains('mobile') && vis(tl) && vis(tr)) set(tl, 'top', `${Math.round((tr.getBoundingClientRect().bottom + 10 - hud.top) / zoom(tl))}px`);
+    const top = st.getBoundingClientRect().top;
+    let limit = vis(bl) && bl.getBoundingClientRect().left < innerWidth / 3 ? bl.getBoundingClientRect().top - 10 : H - 12;
+    const ap = $('#approach');
+    this.apRight = false;
+    if (desk && vis(ap)) {
+      const ah = ap.getBoundingClientRect().height;
+      if (limit - ah - 10 - top >= 230) limit -= ah + 10; else this.apRight = true;
+    }
+    const max = Math.max(120, limit - top);
+    set(st, 'maxHeight', `${Math.round(max / z)}px`);
+    st.classList.toggle('tight', max < 210);
   }
 
   // Place le panneau dans une zone libre : sous le panneau en haut à gauche, sinon au-dessus du tableau de bord
@@ -2658,19 +2763,21 @@ class App {
     const bc = document.body.classList;
     const bl = $('#hud-bl');
     if (!bc.contains('mobile') && !bc.contains('touch') && !bc.contains('demo') && bl && bl.offsetParent !== null) {
-      // bureau : en haut à gauche, même largeur que le panneau État du chariot
+      // bureau : sous le bloc Communication (à sa droite s'il manque de place), même largeur que lui
       const zl = parseFloat(getComputedStyle(bl).zoom) || 1;
-      const css = { left: `${Math.round(12 / zb)}px`, top: `${Math.round(12 / zb)}px`, bottom: 'auto', width: `${Math.round(Math.min(bl.offsetWidth * zl, 340) / zb)}px` };
+      const st = r('#hud-steps');
+      const x = st && this.apRight ? st.right + 10 - hud.left : 12, y = st && !this.apRight ? st.bottom + 10 - hud.top : 12;
+      const css = { left: `${Math.round(x / zb)}px`, top: `${Math.round(y / zb)}px`, bottom: 'auto', width: `${Math.round(Math.min(bl.offsetWidth * zl, 340) / zb)}px` };
       for (const k in css) if (box.style[k] !== css[k]) box.style[k] = css[k];
       return;
     }
     const dash = r('#hud-dash'), H = innerHeight, gap = 10;
     if (bc.contains('touch')) {
-      // tablette : au centre, sous la consigne d'étape (les commandes tactiles occupent le bas de l'écran)
-      const st = r('#hud-steps'), w = r('#warn');
-      const y = Math.max(st ? st.bottom : hud.top + 12, w ? w.bottom : 0) + gap;
+      // tablette : en haut, au centre de l'espace entre le bloc Communication et le panneau Évaluation
+      const st = r('#hud-steps'), tr = r('#hud-tr');
+      const y = hud.top + 12;
       const ww = Math.round(Math.min(280, innerWidth * 0.26));
-      const cx = st ? st.left + st.width / 2 : (hud.left + hud.right) / 2;
+      const cx = ((st ? st.right : hud.left) + (tr ? tr.left : hud.right)) / 2;
       const css = { left: Math.round((cx - ww / 2 - hud.left) / zb) + 'px', top: Math.round((y - hud.top) / zb) + 'px', bottom: 'auto', width: Math.round(ww / zb) + 'px' };
       for (const k in css) if (box.style[k] !== css[k]) box.style[k] = css[k];
       return;
@@ -3501,7 +3608,7 @@ class App {
     $$('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     const p = $('#level-path'), go = $('#level-go');
     if (p) p.textContent = l ? l.path : 'Choisissez votre niveau. Le parcours s\'adapte à votre choix. Le contenu reste le même pour tous.';
-    if (go) { go.textContent = l ? l.start : 'Commencer l\'étape 1'; }
+    if (go) { go.textContent = l ? l.start : 'Débuter l\'étape 1'; }
     document.body.dataset.level = lv || '';
   }
 
@@ -3999,12 +4106,16 @@ class App {
       document.addEventListener('pointerdown', unlock, true);
     }
     document.body.addEventListener('click', (e) => {
+      // un clic ailleurs ferme le menu Caméra
+      if ($('#cam-menu') && !$('#cam-menu').hidden && !e.target.closest('#cam-menu, [data-act="camera"]')) this.toggleCamMenu(false);
       const b = e.target.closest('[data-act]');
       if (!b) return;
       this.sfx.init();
       const a = b.dataset.act;
       switch (a) {
-        case 'camera': case 'mute': case 'pause': case 'controls': case 'overview': case 'tour': this.action(a); break;
+        case 'mute': case 'pause': case 'controls': case 'overview': case 'tour': this.action(a); break;
+        case 'camera': this.toggleCamMenu(); break;
+        case 'cam-pick': this.pickCam(b.dataset.cam); break;
         case 'resume': this.resume(); break;
         case 'pad-help': this.showPadHelp(); break;
         case 'mode-toggle': this.setStudent(!this.settings.student); break;

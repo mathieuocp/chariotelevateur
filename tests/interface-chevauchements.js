@@ -34,13 +34,14 @@ const SIZES = [[1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1440]
         for (const s of sel) document.querySelectorAll(s).forEach((e) => {
           const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
           if (r.width < 2 || r.height < 2 || e.offsetParent === null && cs.position !== 'fixed' || cs.visibility === 'hidden' || cs.display === 'none') return;
-          boxes.push({ s, l: r.left, t: r.top, r: r.right, b: r.bottom });
+          boxes.push({ s, e, l: r.left, t: r.top, r: r.right, b: r.bottom });
         });
         const hits = [];
         const gap = 6;   // écart minimal souhaité entre deux panneaux
         for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
           const A = boxes[i], B = boxes[j];
           if (A.s === '#toasts > *' && B.s === '#toasts > *') continue;   // notifications empilées dans la même colonne
+          if (A.e.contains(B.e) || B.e.contains(A.e)) continue;   // messages rangés dans le bloc Communication
           if ([A.s, B.s].includes('#demo-film') && ['#hud-bl', '#hud-dash', '#hud-bl .forkbar'].some((x) => [A.s, B.s].includes(x))) continue;   // démonstration : panneaux dans le film
           if ((A.s === '#hud-bl' && B.s === '#hud-bl .forkbar') || (B.s === '#hud-bl' && A.s === '#hud-bl .forkbar')) continue;
           const dx = Math.max(B.l - A.r, A.l - B.r), dy = Math.max(B.t - A.b, A.t - B.b);

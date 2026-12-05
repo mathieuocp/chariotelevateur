@@ -263,6 +263,172 @@ export class CamDirector {
     app.camSnap = false;
   }
 
+  // ------------------------------------------------------------- Vues d'observateur
+  // Côté gauche, Côté droit, Fourches (de côté) et Vue d'ensemble : une personne regarde la scène, à pied
+  // ou en hauteur. L'orientation de la vue est fixée (cap et plongée) ; la distance et le point visé sont
+  // calculés pour que le chariot, ses fourches et la cible tiennent dans la zone libre de l'écran (entre les
+  // panneaux), les roues près du bas de cette zone. Mouvements amortis, sans dépassement.
+
+  // Boîte du chariot (avec mât levé et charge) : 8 coins, en coordonnées du monde
+  flBox(fl) {
+    const gy = fl.y || 0, p = fl.carried;
+    const top = Math.max(2.3, fl.forkY + 0.75, p ? p.baseY + (p.height || 1) + 0.1 : 0);
+    const out = [];
+    for (const lx of [-0.62, 0.62]) for (const lz of [-2.08, 1.68]) {
+      const w = localToWorld(fl.x, fl.z, fl.h, lx, lz);
+      out.push(new THREE.Vector3(w.x, gy, w.z), new THREE.Vector3(w.x, gy + top, w.z));
+    }
+    return out;
+  }
+
+  // Cadrage : point visé T et distance D. A = zone libre (demi-largeur fw, demi-hauteur fh, en unités de
+  // l'écran normalisé ; le centre optique est au centre de la zone). o.bottom : marge du bas (le point le
+  // plus bas est posé près du bas de la zone) ; sinon les points sont centrés.
+  fit(pts, yaw, pitch, fov, aspect, A, o) {
+    const f = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+    const r = new THREE.Vector3(-Math.cos(yaw), 0, Math.sin(yaw));
+    const u = new THREE.Vector3().crossVectors(r, f);
+    const tv = Math.tan(fov * Math.PI / 360), th = tv * aspect;
+    const T = new THREE.Vector3();
+    for (const p of pts) T.add(p);
+    T.multiplyScalar(1 / pts.length);
+    let D = o.d0 || 8;
+    const rel = new THREE.Vector3();
+    for (let it = 0; it < 14; it++) {
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (const p of pts) {
+        rel.subVectors(p, T);
+        const z = Math.max(0.4, rel.dot(f) + D);
+        const sx = rel.dot(r) / (z * th), sy = rel.dot(u) / (z * tv);
+        x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+      }
+      const fill = o.fill || 0.86;
+      const k = Math.max((x1 - x0) / (2 * A.fw * fill), (y1 - y0) / (2 * A.fh * (fill - (o.bottom || 0))));
+      // décalage du point visé (calculé à la distance actuelle), puis nouvelle distance
+      T.addScaledVector(r, (x0 + x1) / 2 * D * th);
+      const dy = o.bottom != null ? y0 - (-A.fh + A.fh * 2 * o.bottom) : (y0 + y1) / 2;
+      T.addScaledVector(u, dy * D * tv);
+      D = clamp(D * Math.pow(k, 0.85), o.dMin || 2, o.dMax || 30);
+    }
+    return { T, D, f };
+  }
+
+  // Une vue d'observateur. id : 'left' | 'right' | 'fork' | 'over'. A : zone libre (voir fit)
+  observe(dt, id, A) {
+    const app = this.app, fl = app.fl, cam = app.camera, u = this.user;
+    if (app.camSnap || this.obsId !== id) { this.o = {}; this.obsId = id; }
+    const s = this.o, open = app.world.open;
+    u.idle += dt;
+    if (u.idle > IDLE_RETURN) {
+      u.yaw = damp(u, 'yawR', 0, 1.0, dt); u.pitch = damp(u, 'pitchR', 0, 1.0, dt);
+      if (Math.abs(u.yaw) < 0.003) u.yaw = 0;
+    } else { u.yawR = u.yaw; u.pitchR = u.pitch; u.yawRV = 0; u.pitchRV = 0; }
+    const box = this.flBox(fl), pts = box.slice();
+    const tip = (lz, y) => { const w = localToWorld(fl.x, fl.z, fl.h, 0, lz); return new THREE.Vector3(w.x, y, w.z); };
+    const gy = fl.y || 0;
+    const tg = this.target();
+    const tgD = tg ? Math.hypot(tg.x - fl.x, tg.z - fl.z) : 99;
+    const tgL = tg ? worldToLocal(fl.x, fl.z, fl.h, tg.x, tg.z) : null;
+    let yaw, pitch, fov = 55, o;
+    // cap de la vue (vers le chariot) pour une personne placée en (lx, lz) dans le repère du chariot
+    const yawFrom = (lx, lz) => { const w = localToWorld(0, 0, fl.h, -lx, -lz); return Math.atan2(w.x, w.z); };
+    if (id === 'left' || id === 'right') {
+      // observateur debout sur le côté, un peu en avant de l'essieu : le chariot de profil et les fourches
+      const side = id === 'left' ? 1 : -1;
+      yaw = yawFrom(side, 0.42);
+      pitch = -0.2;
+      pts.push(tip(3.4, gy), tip(3.4, gy + Math.max(0.3, fl.forkY)));
+      if (tg && tgL.z > 0 && tgD < 6) pts.push(new THREE.Vector3(tg.x, tg.y, tg.z), new THREE.Vector3(tg.x, tg.y + 0.4, tg.z));
+      o = { bottom: 0.05, fill: 0.9, dMin: 4.5, dMax: 13, d0: 7 };
+    } else if (id === 'fork') {
+      // fourches de côté, à leur hauteur : hauteur par rapport à la lisse ou aux ouvertures de la palette,
+      // et distance qui reste avant d'être rendu
+      if (s.side == null) {
+        const from = this.keyPoints(fl);
+        const tryS = (sd) => open || !this.blocked(from, this.at(fl, fl.h + sd * 1.3, 3.5, Math.max(1, fl.forkY + 0.4)));
+        s.side = tryS(1) ? 1 : tryS(-1) ? -1 : 1;
+      }
+      yaw = yawFrom(s.side, -0.08);
+      pitch = -0.1;
+      const fy = gy + fl.forkY;
+      pts.length = 0;
+      // tablier, pointes des fourches et avant du chariot (mât, garde au toit)
+      pts.push(tip(0.3, fy - 0.1), tip(0.3, fy + 0.5), tip(1.7, fy - 0.15), tip(1.7, fy + 0.3));
+      // cible proche : face de la palette ou de la lisse, à sa hauteur
+      const W = this.work();
+      if (W.focus && Math.hypot(W.focus.x - fl.x, W.focus.z - fl.z) < 5) pts.push(new THREE.Vector3(W.focus.x, W.focus.y - 0.25, W.focus.z), new THREE.Vector3(W.focus.x, W.focus.y + 0.35, W.focus.z));
+      else pts.push(tip(3.0, fy), tip(3.0, fy + 0.4));
+      if (tg && tgL.z > 0 && tgD < 4.5) pts.push(new THREE.Vector3(tg.x, tg.y, tg.z));
+      o = { fill: 0.7, dMin: 2.8, dMax: 8, d0: 4 };
+    } else {
+      // vue d'ensemble : en hauteur, presque isométrique, dans le sens où va le chariot ; cadre le chariot
+      // et la destination
+      let dir = fl.h + (fl.v < -0.3 ? Math.PI : 0);
+      if (tg && tgD > 2.5) dir = Math.atan2(tg.x - fl.x, tg.z - fl.z);
+      const dS = dampAngle(s, 'dir', dir, 1.4, dt);
+      yaw = dS + 0.6;
+      pitch = -0.82;
+      fov = 50;
+      // devant le chariot (sens de la marche) : plus loin s'il n'y a pas de cible
+      const ah = localToWorld(fl.x, fl.z, fl.h, 0, fl.v < -0.3 ? -2.05 - (tg ? 1.5 : 4) : 1.6 + (tg ? 1.5 : 4.5));
+      pts.push(new THREE.Vector3(ah.x, gy, ah.z));
+      if (tg) pts.push(new THREE.Vector3(tg.x, tg.y || 0, tg.z), new THREE.Vector3(tg.x, (tg.top || 1.2) + 0.6, tg.z));
+      o = { bottom: 0.06, fill: 0.88, dMin: 7, dMax: open ? 60 : 40, d0: 14 };
+    }
+    yaw += u.yaw;
+    pitch = clamp(pitch - u.pitch * 0.6, -1.35, 0.1);
+    // obstacles (palettier, mur, colonne) entre la personne et le chariot : la vue tourne un peu
+    let F = this.fit(pts, yaw, pitch, fov, cam.aspect, A, o);
+    F.D *= this.zoom;
+    if (id !== 'over') {
+      s.occT = (s.occT ?? 0) - dt;
+      if (s.occT <= 0 || s.dy == null) {
+        s.occT = 0.2;
+        const from = this.keyPoints(fl);
+        let best = 0;
+        if (!open) for (const dy of [s.dy || 0, 0, 0.3, -0.3, 0.6, -0.6]) {
+          const G = this.fit(pts, yaw + dy, pitch, fov, cam.aspect, A, o);
+          const p = G.T.clone().addScaledVector(G.f, -G.D * this.zoom);
+          if (!this.blocked(from, p)) { best = dy; break; }
+          best = s.dy || 0;
+        }
+        s.dy = best;
+      }
+      const dyS = damp(s, 'dyS', s.dy, 0.6, dt);
+      if (Math.abs(dyS) > 0.002) { F = this.fit(pts, yaw + dyS, pitch, fov, cam.aspect, A, o); F.D *= this.zoom; }
+    }
+    const P = F.T.clone().addScaledVector(F.f, -F.D);
+    const B = this.bounds();
+    P.x = clamp(P.x, B[0], B[1]); P.z = clamp(P.z, B[2], B[3]);
+    P.y = Math.max(0.5, P.y);
+    if (!open && id !== 'over') P.y = Math.min(P.y, CEIL);
+    // amortissement : position et point visé, relatifs au chariot (pas de retard dû au déplacement)
+    const k = (v, key, t) => damp(s, key, v, t, dt);
+    const tm = id === 'fork' ? 0.35 : 0.5;
+    const px = k(P.x - fl.x, 'px', tm), py = k(P.y, 'py', tm), pz = k(P.z - fl.z, 'pz', tm);
+    const lx = k(F.T.x - fl.x, 'lx', tm * 0.7), ly = k(F.T.y, 'ly', tm * 0.7), lz = k(F.T.z - fl.z, 'lz', tm * 0.7);
+    cam.position.set(fl.x + px, py, fl.z + pz);
+    cam.lookAt(fl.x + lx, ly, fl.z + lz);
+    cam.fov = fov;
+    app.camSnap = false;
+  }
+
+  // Vue Accompagnée : le chariot posé près du bas de la zone libre (on voit devant lui)
+  lowerChase(A) {
+    const app = this.app, cam = app.camera;
+    cam.updateMatrixWorld(true);
+    cam.updateProjectionMatrix();
+    const box = this.flBox(app.fl).filter((_, i) => i % 2 === 0);
+    let y0 = 9;
+    for (const p of box) { const v = this.v.copy(p).project(cam); if (v.z < 1) y0 = Math.min(y0, v.y); }
+    if (y0 > 8) return;
+    // y0 : ordonnée à l'écran (avec le décalage du centre optique) ; voulue : bas de la zone libre + marge
+    const tv = Math.tan(cam.fov * Math.PI / 360);
+    const want = A.cy0 - A.fh + A.fh * 0.12;
+    const d = clamp(Math.atan((y0 - A.cy0) * tv) - Math.atan((want - A.cy0) * tv), -0.12, 0.3);
+    if (Math.abs(d) > 1e-4) cam.rotateX(d);
+  }
+
   // ------------------------------------------------------------- Plans de situation
   startShot(kind) {
     const app = this.app;

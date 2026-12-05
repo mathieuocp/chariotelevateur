@@ -125,24 +125,29 @@ export class Input {
     {
       const b = gp.buttons.map(x => x.pressed);
       const edge = (i, a) => { if (b[i] && !this.padPrev[i]) this.fire(a); };
-      edge(2, 'park'); edge(3, 'camera'); edge(5, 'belt'); edge(8, 'engine'); edge(9, 'pause'); edge(10, 'overview'); edge(11, 'tour'); edge(12, 'dpad-up'); edge(13, 'dpad-down');
+      // bouton du bas (A) : frein de stationnement, sauf l'appui qui vient de valider un menu (swallowA) ;
+      // sinon, fermer un écran avec A serrerait le frein en arrivant en conduite
+      if (b[0] && !this.padPrev[0] && !this.swallowA) this.fire('park');
+      edge(3, 'camera'); edge(5, 'belt'); edge(8, 'engine'); edge(9, 'pause'); edge(10, 'overview'); edge(11, 'tour'); edge(12, 'dpad-up'); edge(13, 'dpad-down');
       this.padPrev = b;
       if (!b[0]) this.swallowA = false;
       const dz = (v) => (Math.abs(v) < 0.15 ? 0 : v);
       // direction : courbe progressive (petit mouvement du manche = petit braquage) pour viser sans à-coups
       const prog = (v) => { const a = Math.abs(v); return a < 0.15 ? 0 : Math.sign(v) * ((a - 0.15) / 0.85) ** 1.8; };
+      // Disposition : manche droit = volant ; manche gauche = fourches (levée et inclinaison)
       return {
-        steer: -prog(gp.axes[0] || 0),
+        steer: -prog(gp.axes[2] || 0),
         // gâchettes : courbe progressive (le début de la course donne un départ doux)
         throttle: ((gp.buttons[7]?.value || 0) ** 1.6) - ((gp.buttons[6]?.value || 0) ** 1.6),
         lt: (gp.buttons[6]?.value || 0) ** 1.6,
-        // manche droit, comme le levier d'un vrai chariot : tirer vers soi = lever, pousser = descendre ;
+        // manche gauche, comme le levier d'un vrai chariot : tirer vers soi = lever, pousser = descendre ;
         // à droite = incliner vers l'arrière (fourches qui remontent), à gauche = vers l'avant
-        lift: prog(gp.axes[3] || 0),
-        tilt: prog(gp.axes[2] || 0) * 0.8,
+        lift: prog(gp.axes[1] || 0),
+        tilt: prog(gp.axes[0] || 0) * 0.8,
         spread: (b[14] ? 1 : 0) - (b[15] ? 1 : 0),   // croix : gauche = écarter, droite = rapprocher
-        // bouton de frein (tout ou rien) : l'effort monte en ≈ 0,7 s, comme un pied qui appuie progressivement
-        horn: b[0] && !this.swallowA, brake: (this.padBrake = b[1] ? Math.min(1, (this.padBrake || 0.3) + 0.02) : 0), lookBack: b[4],
+        // bouton de gauche (X) : klaxon ; bouton de droite (B) : frein de service (tout ou rien), l'effort
+        // monte en ≈ 0,7 s, comme un pied qui appuie progressivement
+        horn: b[2], brake: (this.padBrake = b[1] ? Math.min(1, (this.padBrake || 0.3) + 0.02) : 0), lookBack: b[4],
       };
     }
     return null;
