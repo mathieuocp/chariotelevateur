@@ -33,7 +33,7 @@ import { startTypo } from './typo.js';
 import { VR } from './vr.js';
 import { CamDirector } from './camera.js';
 import { Rumble } from './rumble.js';
-import { HOME_VOICE, STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, DEMO_VOICE, GOLDEN_RULES, READY, NEXT_PATH, COURSE_CODE, LEVELS, levelOf } from './course.js';
+import { HOME_VOICE, STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, demoOpenVoice, DEMO_VOICE, GOLDEN_RULES, READY, NEXT_PATH, COURSE_CODE, LEVELS, levelOf } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
 // la clé et les leviers (cliquables à la souris)
@@ -1709,8 +1709,9 @@ class App {
     $('#sc-title').textContent = this.demo.title;
     $('#demo-phase').classList.add('hidden');
     box.classList.remove('hidden');
-    // carte de situation : numéro, type et titre seulement ; pas de voix (la voix commence au ralenti)
+    // carte de situation : la voix lit le numéro, le titre et la courte description de la situation
     if (this.narrator.current) this.narrator.stop();
+    if (!this.demoSilent) this.demoSay(demoOpenVoice(this.demo, k - 1), true);
     requestAnimationFrame(() => this.placePredict());
     $('#dp-focus').textContent = this.demo.focus || '';
     // carte réduite à la situation : l'attention est guidée pendant la reprise au ralenti
@@ -1888,13 +1889,14 @@ class App {
         $('#demo-text').textContent = this.demoWaitText;
         // la phrase de transition passe devant les légendes restées en attente, et on la laisse finir ;
         // après la reprise au ralenti, l'explication en cours se termine d'abord (pas d'interruption)
-        this.demoSay(this.demoWaitText, !this.demoReplay);
+        this.demoSay(this.demoWaitText, next && next.replay);
         this.demoWaitAt = performance.now();
       }
       const spoken = !this.settings.narration || (!this.narrator.speaking && performance.now() - this.demoWaitAt > 600);
       // vers la reprise au ralenti : on n'attend pas la fin de la phrase, elle continue pendant le ralenti
       const toReplay = !this.demoReplay && this.demoRuns[this.runIdx + 1]?.replay;
-      if (toReplay ? this.segT > 0.6 : this.segT > 1.5 && (spoken || this.segT > 12)) this.nextRun();
+      // après le ralenti : on attend la fin de toute l'explication avant la bonne pratique (30 s au plus)
+      if (toReplay ? this.segT > 0.6 : this.segT > 1.5 && (spoken || this.segT > 30)) this.nextRun();
     }
     this.world.update(dt, this.fl);
     updateDemoFx(this.demoCtx, dt);

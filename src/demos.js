@@ -91,8 +91,8 @@ export const DEMOS = [
         replayCam: { mode: 'fixed', pos: [-12.5, 3.2, -5.5], look: [-17.5, 1.0, -12.5] },
         segments: [
           { d: 4, intro: true, in: {}, cap: 'Situation : le cariste n\'a pas attaché sa ceinture. Il circule avec une charge de 800 kg levée à 2 m.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
-          { d: 2.8, in: { throttle: 1 }, cap: 'Il accélère jusqu\'à environ 11 km/h, avec la charge toujours levée…', replay: 'Rappel : le cariste n\'a pas de ceinture. La charge est levée à 2 m. Regardez le tableau Équilibre.' },
-          { d: 3.0, slow: 0.3, in: { throttle: 0.6, steer: 1 }, cap: 'Il tourne serré sans ralentir. Le centre de gravité sort du triangle de stabilité.', replay: 'Il tourne sans ralentir. Le point vert va vers le bord du triangle, et la barre Côté monte. Si le point sort du triangle, le chariot bascule.',
+          { d: 2.8, in: { throttle: 1 }, cap: 'Il accélère jusqu\'à environ 11 km/h, avec la charge toujours levée…', replay: 'Rappel : le cariste n\'a pas de ceinture. Sa charge est levée à 2 m.' },
+          { d: 3.0, slow: 0.3, in: { throttle: 0.6, steer: 1 }, cap: 'Il tourne serré sans ralentir. Le centre de gravité sort du triangle de stabilité.', replay: 'Regardez le tableau Équilibre. Le cariste tourne sans ralentir : le point vert s\'approche du bord du triangle. Quand le point sort du triangle, le chariot bascule.',
             every(ctx) {
               if (ctx.fl.tipping && !ctx.state.ejected) {
                 ctx.state.ejected = true;   // l'éjection elle-même est gérée par le chariot (ceinture non attachée)
