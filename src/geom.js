@@ -103,3 +103,37 @@ export function obbDepth(a, b) {
   }
   return best;
 }
+
+// Séparation de deux rectangles orientés : plus petit recouvrement et sa direction (de a vers b), ou null
+export function obbPush(a, b) {
+  const aa = axes(a), ba = axes(b);
+  const dx = b.cx - a.cx, dz = b.cz - a.cz;
+  let best = null;
+  for (const ax of [aa[0], aa[1], ba[0], ba[1]]) {
+    const ra = a.hx * Math.abs(aa[0].x * ax.x + aa[0].z * ax.z) + a.hz * Math.abs(aa[1].x * ax.x + aa[1].z * ax.z);
+    const rb = b.hx * Math.abs(ba[0].x * ax.x + ba[0].z * ax.z) + b.hz * Math.abs(ba[1].x * ax.x + ba[1].z * ax.z);
+    const p = dx * ax.x + dz * ax.z;
+    const o = ra + rb - Math.abs(p);
+    if (o <= 0) return null;
+    if (!best || o < best.depth) { const sg = p >= 0 ? 1 : -1; best = { depth: o, nx: ax.x * sg, nz: ax.z * sg }; }
+  }
+  return best;
+}
+
+// Surface de recouvrement approchée (m²) : recouvrements sur les deux axes de a, chacun limité à la plus
+// petite des deux largeurs. Elle grandit si a s'enfonce dans b, reste égale si a glisse le long d'une face.
+export function obbArea(a, b) {
+  const aa = axes(a), ba = axes(b);
+  const dx = b.cx - a.cx, dz = b.cz - a.cz;
+  let area = 1;
+  const ext = [a.hx, a.hz];
+  for (let k = 0; k < 2; k++) {
+    const ax = aa[k];
+    const ra = ext[k];
+    const rb = b.hx * Math.abs(ba[0].x * ax.x + ba[0].z * ax.z) + b.hz * Math.abs(ba[1].x * ax.x + ba[1].z * ax.z);
+    const o = Math.min(ra + rb - Math.abs(dx * ax.x + dz * ax.z), 2 * ra, 2 * rb);
+    if (o <= 0) return 0;
+    area *= o;
+  }
+  return area;
+}
