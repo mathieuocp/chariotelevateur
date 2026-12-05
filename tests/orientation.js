@@ -90,14 +90,14 @@ const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail
     a.world.addPallet({ id: 'G', x: L.x, z: L.z, h: H0, mass: 500 });
     a.world.addPallet({ id: 'D', x: R.x, z: R.z, h: H0, mass: 500, load: 'drums', loadH: 0.85 });
   }, { X0, Z0, H0 });
-  for (const [i, id] of [[0, 'cab'], [1, 'chase'], [2, 'fork']]) {
-    await p.evaluate((i) => { const a = window.app; a.camIdx = i; a.camYaw = 0; a.curYaw = 0; a.camSnap = true; a.orbit.yaw = 0.6; a.orbit.pitch = 0.9; }, i);
+  for (const id of ['cab', 'chase', 'over']) {
+    await p.evaluate((id) => { const a = window.app; a.camIdx = a.camList().indexOf(id); a.camYaw = 0; a.curYaw = 0; a.camSnap = true; a.orbit.yaw = 0.6; a.orbit.pitch = 0.9; }, id);
     await p.waitForTimeout(900);
     const r = await p.evaluate(() => { const a = window.app, g = a.world.pallets.find((q) => q.id === 'G'), d = a.world.pallets.find((q) => q.id === 'D'); return { g: window.__ndc(g.x, 0.6, g.z), d: window.__ndc(d.x, 0.6, d.z) }; });
     check(`Caméra ${id} : palette G (cartons, à gauche du chariot) à gauche de l'écran, palette D (barils bleus) à droite`, r.g.x < r.d.x && r.g.front && r.d.front, `x écran ${r.g.x.toFixed(2)} / ${r.d.x.toFixed(2)}`);
     await p.screenshot({ path: `${OUT}/orientation-camera-${id}.png` });
   }
-  await p.evaluate(() => { window.app.camIdx = 0; window.app.camSnap = true; });
+  await p.evaluate(() => { window.app.camIdx = window.app.camList().indexOf('cab'); window.app.camSnap = true; });
 
   // 2c. direction : la commande « gauche » fait tourner le chariot vers la gauche du cariste
   const steer = await p.evaluate(({ X0, Z0, H0 }) => {
@@ -109,8 +109,9 @@ const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail
     inp.keys.add('KeyD'); out.keyD = inp.get().steer; inp.keys.delete('KeyD');
     // manette : manche gauche à gauche, pavé directionnel ← (bouton 14)
     const pad = (axes, pressed) => ({ id: 'Xbox test (STANDARD GAMEPAD)', mapping: 'standard', connected: true, axes, buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: pressed.includes(i), value: pressed.includes(i) ? 1 : 0 })) });
-    window.__pad = pad([-1, 0, 0, 0], []); out.padL = (inp.pollPad() || {}).steer;
-    window.__pad = pad([0, 0, 1, 0], []); out.padTiltR = (inp.pollPad() || {}).tilt;
+    window.__pad = pad([0, 0, -1, 0], []); out.padL = (inp.pollPad() || {}).steer;
+    window.__pad = pad([1, 0, 0, 0], []); out.padTiltR = (inp.pollPad() || {}).tilt;
+    window.__pad = pad([0, 1, 0, 0], []); out.padLiftUp = (inp.pollPad() || {}).lift;
     window.__pad = pad([0, 0, 0, 0], [14]); out.padDL = (inp.pollPad() || {}).spread;
     window.__pad = null;
     // casque de RV : manche gauche à gauche ; manche droit à droite ; B + manche droit à gauche
@@ -143,8 +144,9 @@ const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail
     return out;
   }, { X0, Z0, H0 });
   check('Clavier : A et ← = braquer à gauche (+), D = à droite (−)', steer.keyA > 0 && steer.arrowL > 0 && steer.keyD < 0);
-  check('Manette : manche gauche à gauche = braquer à gauche', steer.padL > 0, String(steer.padL));
-  check('Manette : manche droit à droite = incliner vers l\'arrière (+)', steer.padTiltR > 0, String(steer.padTiltR));
+  check('Manette : manche droit à gauche = braquer à gauche', steer.padL > 0, String(steer.padL));
+  check('Manette : manche gauche à droite = incliner vers l\'arrière (+)', steer.padTiltR > 0, String(steer.padTiltR));
+  check('Manette : manche gauche tiré vers soi = lever (+)', steer.padLiftUp > 0, String(steer.padLiftUp));
   check('Manette : pavé directionnel ← = écarter les fourches (+)', steer.padDL > 0, String(steer.padDL));
   if (steer.vrL !== undefined) {
     check('RV : manche gauche à gauche = braquer à gauche', steer.vrL > 0, String(steer.vrL));
@@ -352,9 +354,9 @@ const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail
     check('Terrain : lignes peintes au sol tournées vers le haut (visibles)', tx.ribbons > 10 && tx.down === 0, `${tx.ribbons} rubans, ${tx.down} à l'envers`);
     check('Terrain : l\'afficheur de vitesse fait face au conducteur qui arrive (vers +z)', tx.radar !== null && tx.radar < -0.9, `normale z = ${tx.radar}`);
     // captures depuis la cabine : ligne de départ du couloir de freinage, puis le slalom
-    // captures en vue Dessus, placée derrière le chariot (on regarde dans le sens de la marche)
+    // captures en vue Accompagnée, derrière le chariot (on regarde dans le sens de la marche)
     for (const [nm, pose] of [['freinez', { x: 22, z: -4, h: 0 }], ['freinage', { x: 22, z: -20.5, h: 0 }], ['ligne', { x: -8, z: -21.5, h: 0 }], ['slalom', { x: -29, z: 0.5, h: Math.PI / 2 }]]) {
-      await p.evaluate((pose) => { const a = window.app; window.__pose(pose.x, pose.z, pose.h); a.camIdx = 3; a.orbit.yaw = pose.h + Math.PI; a.orbit.pitch = 0.45; a.orbit.dist = 9; a.camSnap = true; }, pose);
+      await p.evaluate((pose) => { const a = window.app; window.__pose(pose.x, pose.z, pose.h); a.camIdx = a.camList().indexOf('chase'); a.camSnap = true; }, pose);
       await p.waitForTimeout(1200);
       await p.screenshot({ path: `${OUT}/orientation-terrain-${nm}.png` });
     }
