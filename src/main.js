@@ -8,7 +8,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { World, ZONES, RACK, START_POSE, DOCK, RAMP, PLATFORM, PALLET } from './world.js';
 import { FloorGuide } from './guide.js';
 import { PROCEDURES } from './procedures.js';
-import { Forklift, capacityAt, SPEC } from './forklift.js';
+import { Forklift, capacityAt, SPEC, DRIVE } from './forklift.js';
 import { Safety, RULES } from './rules.js';
 import { EXERCISES, startPedestrians } from './exercises.js';
 import { DEMOS, updateDemoFx } from './demos.js';
@@ -19,6 +19,7 @@ import { Explorer, clampExplore } from './explore.js';
 import { PARTS, PART_CATS, INTRO } from './parts.js';
 import { VERSION } from './version.js';
 import { PHYS, massProps, forwardTipRatio } from './physics.js';
+import { StopBand, updateRadar, LANE, LOT, fig8Points, SLALOM, UTURN, LOADPAD, PARK } from './terrain.js';
 import { PupitreUI } from './pupitre-ui.js';
 import { CHECKLIST, QUIZ, THEORY } from './data.js';
 import { inspectionArt } from './inspection-art.js';
@@ -388,7 +389,8 @@ class App {
         const p0 = this.chaseClear(fl, this.chaseYaw, this.chaseDistS, clamp(this.chaseHgtS, 1.8, 14), true);
         this.chaseOff = { d: Math.hypot(p0.x - fl.x, p0.z - fl.z), y: p0.y };
       }
-      const target = new THREE.Vector3(clamp(fl.x + Math.sin(this.chaseYaw) * this.chaseOff.d, -29, 29), this.chaseOff.y, clamp(fl.z + Math.cos(this.chaseYaw) * this.chaseOff.d, -19.3, 13.3));
+      const B = this.camBounds();
+      const target = new THREE.Vector3(clamp(fl.x + Math.sin(this.chaseYaw) * this.chaseOff.d, B[0], B[1]), this.chaseOff.y, clamp(fl.z + Math.cos(this.chaseYaw) * this.chaseOff.d, B[2], B[3]));
       if (this.camSnap || cam.position.distanceTo(target) > 30) cam.position.copy(target);
       else cam.position.lerp(target, Math.min(1, dt * 3));
       this.camSnap = false;
@@ -496,6 +498,51 @@ class App {
   }
 
   // Position de la caméra de poursuite sans obstacle entre elle et le chariot
+  // limites de la caméra Extérieure [x min, x max, z min, z max] : murs de l'entrepôt ou terrain d'essai
+  camBounds() { return this.world.open ? [-45, 45, -38, 38] : [-29, 29, -19.3, 13.3]; }
+
+  // Terrain d'essai : afficheur de vitesse, distance d'arrêt projetée au sol, mesure du freinage
+  updateTerrain(dt) {
+    const fl = this.fl;
+    if (!this.stopBand) this.stopBand = this.world.stopBand = new StopBand(this.scene);
+    if (!this.world.open) { this.stopBand.update(false); return; }
+    const v = fl.v || 0, av = Math.abs(v);
+    updateRadar(this.world.terrain && this.world.terrain.radar, av * 3.6);
+    // réaction (1 s) puis freinage à fond : décélération limitée par le frein et par l'adhérence
+    const m = (fl.mp && fl.mp.m) || 4000;
+    const a = Math.min(DRIVE.brake / m, 0.6 * 9.81);
+    const dr = av * 1.0, db = av * av / (2 * a);
+    const fwd = v >= 0;
+    const tipZ = SPEC.forkHeelZ + SPEC.forkLen;
+    const p0 = localToWorld(fl.x, fl.z, fl.h, 0, fwd ? tipZ : -SPEC.wheelbase - 0.9);
+    this.stopBand.update(av > 0.25 && !(this.vr && this.vr.active), p0.x, p0.z, fwd ? fl.h : fl.h + Math.PI, dr, db);
+    if (av > 0.25 && !this.data.hint) {
+      const f = (x) => x.toFixed(1).replace('.', ',');
+      this.data.hint = `À ${Math.round(av * 3.6)} km/h : ${f(dr + db)} m pour s'arrêter (${f(dr)} m avant de réagir, ${f(db)} m de freinage)`;
+    }
+    // atelier freinage : vitesse au passage de la ligne rouge, puis distance jusqu'à l'arrêt complet
+    const tip = localToWorld(fl.x, fl.z, fl.h, 0, tipZ);
+    const inLane = tip.x > LANE.x0 - 0.5 && tip.x < LANE.x1 + 0.5;
+    const bt = this.brakeTest;
+    if (!bt && inLane && v > 0.4 && Math.abs(Math.sin(fl.h)) < 0.5 && Math.cos(fl.h) > 0 && tip.z >= LANE.brakeZ && (this.prevTipZ ?? 99) < LANE.brakeZ) {
+      this.brakeTest = { v0: v, t: 0 };
+    } else if (bt) {
+      bt.t += dt;
+      if (v < 0.03 || bt.t > 15 || !inLane) {
+        const d = tip.z - LANE.brakeZ;
+        if (bt.t <= 15 && inLane) {
+          const kmh = Math.round(bt.v0 * 3.6);
+          const brakeOnly = bt.v0 * bt.v0 / (2 * a);
+          const lvl = d < 2 ? 'good' : d < 4 ? 'warn' : 'bad';
+          this.toast(`Freinage : ${kmh} km/h à la ligne rouge, arrêt après ${d.toFixed(1).replace('.', ',')} m`, lvl,
+            `Freinage seul, sans temps de réaction : ${brakeOnly.toFixed(1).replace('.', ',')} m. La distance d'arrêt augmente avec le carré de la vitesse : 2 fois plus vite, 4 fois plus loin.`);
+        }
+        this.brakeTest = null;
+      }
+    }
+    this.prevTipZ = tip.z;
+  }
+
   chaseClear(fl, yaw, dist, hgt, axisOnly = false) {
     if (!this.occluders || this.occludersWorld !== this.world.root.children.length) {
       // décor qui peut cacher le chariot : objets de plus de 1 m de haut (palettiers, murs, colonnes,
@@ -514,8 +561,10 @@ class App {
       for (const o of this.world.occluderProxies || []) consider(o);
       this.ray = new THREE.Raycaster();
     }
+    const B = this.camBounds();
+    const at = (yw, d, h) => new THREE.Vector3(clamp(fl.x + Math.sin(yw) * d, B[0], B[1]), h, clamp(fl.z + Math.cos(yw) * d, B[2], B[3]));
+    if (this.world.open) return at(yaw, dist, hgt);   // terrain d'essai : rien ne cache le chariot
     const from = new THREE.Vector3(fl.x, 1.3 + fl.forkY * 0.3, fl.z);
-    const at = (yw, d, h) => new THREE.Vector3(clamp(fl.x + Math.sin(yw) * d, -29, 29), h, clamp(fl.z + Math.cos(yw) * d, -19.3, 13.3));
     // rangées de palettier : volumes pleins (structure ouverte, mais lisses et montants hachurent la vue)
     const racks = Object.values(RACK.rows).map((r) => ({ x0: RACK.x0 - 0.3, x1: RACK.x0 + RACK.bays * RACK.bayW + 0.3, z0: Math.min(r.zFront, r.zBack) - 0.3, z1: Math.max(r.zFront, r.zBack) + 0.3 }));
     const inRack = (x, z, y) => y < RACK.height + 0.3 && racks.some((r) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
@@ -587,6 +636,7 @@ class App {
       this.safety.update(dt);
       this.elapsed += dt;
       this.updateSteps();
+      this.updateTerrain(dt);
       if (this.safety.failed && !this.failT) this.failT = this.elapsed;
       if (this.failT && this.elapsed - this.failT > 3.5) this.finish();
       if (this.safety.warn && this.fl.stability > 0.6 && Math.floor(this.elapsed * 4) % 2 === 0) {
@@ -1006,8 +1056,8 @@ class App {
     $('#brief-goals').innerHTML = ex.goals.map((g) => `<li>${esc(g)}</li>`).join('');
     // Pratique libre : l'élève (ou l'enseignant) choisit la situation
     const sit = $('#brief-sit');
-    sit.classList.toggle('hidden', !ex.free);
-    if (ex.free) {
+    sit.classList.toggle('hidden', !ex.free || !!ex.open);
+    if (ex.free && !ex.open) {
       const S = this.situation = Object.assign({ dock: 'locked', loads: 'std', peds: 'yes', floor: 'beton' }, this.situation || {});
       const sel = (id, label, opts) => `<label>${label}<select data-sit="${id}">${opts.map(([v, t]) => `<option value="${v}" ${S[id] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
       sit.innerHTML = `<h3>Situation</h3><div class="sit-grid">
@@ -1026,7 +1076,9 @@ class App {
     this.world.clearExercise();
     // filet de sécurité : le décor de l'entrepôt est toujours visible en conduite
     this.world.root.visible = true; this.world.exGroup.visible = true;
-    this.fl.reset(START_POSE);
+    this.world.setOpen(!!ex.open);
+    this.fl.reset(ex.start || START_POSE);
+    this.brakeTest = null;
     this.data = { hint: '' };
     this.fx = { state: {}, sfx: this.sfx };
     this.pupAbs = null;
@@ -1039,6 +1091,7 @@ class App {
     this.stepStartT = 0;
     this.safety.reset();
     this.safety.active = true;
+    this.safety.noScore = !!ex.noScore;
     if (this.insp && this.insp.penalties) for (const p of this.insp.penalties) this.safety.penalty(p.code, p.detail);
     $('#toasts').innerHTML = '';
     this.elapsed = 0;
@@ -2287,9 +2340,22 @@ class App {
       g.scale(3.0, 3.0);
       g.translate(-X(fl.x), -Z(fl.z));
     }
+    const rect = (r, col) => { g.fillStyle = col; g.fillRect(X(r.maxX), Z(r.maxZ), (r.maxX - r.minX) * sx, (r.maxZ - r.minZ) * sz); };
+    const open = this.world.open;
+    if (open) {
+      // terrain d'essai : asphalte, ateliers, cônes
+      g.fillStyle = '#3d5a35'; g.fillRect(X(80), Z(70), 160 * sx, 140 * sz);
+      rect(LOT, '#4a5058');
+      const poly = (pts, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); pts.forEach(([x, z], i) => (i ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z)))); g.stroke(); };
+      poly(fig8Points(80), '#f2c200', 0.25 * sx);
+      const box = (r, col) => { g.strokeStyle = col; g.lineWidth = 0.15 * sx; g.strokeRect(X(r.maxX), Z(r.maxZ), (r.maxX - r.minX) * sx, (r.maxZ - r.minZ) * sz); };
+      box(UTURN, '#e8e8e8'); box(LOADPAD, '#4590b7'); box(PARK, '#f2c200');
+      rect({ minX: LANE.x0, maxX: LANE.x1, minZ: LANE.z0, maxZ: LANE.z1 }, 'rgba(255,255,255,.12)');
+      rect({ minX: LANE.x0, maxX: LANE.x1, minZ: LANE.brakeZ - 0.15, maxZ: LANE.brakeZ + 0.15 }, '#d4342b');
+      for (const c of this.world.cones) { g.fillStyle = c.knocked ? '#7a4a2a' : '#ff6a00'; g.beginPath(); g.arc(X(c.x), Z(c.z), 0.35 * sx, 0, Math.PI * 2); g.fill(); }
+    } else {
     g.fillStyle = '#2a333d';
     g.fillRect(X(30), Z(14), 60 * sx, 34 * sz);
-    const rect = (r, col) => { g.fillStyle = col; g.fillRect(X(r.maxX), Z(r.maxZ), (r.maxX - r.minX) * sx, (r.maxZ - r.minZ) * sz); };
     rect(ZONES.walkway, '#2e9e4f');
     ZONES.horn.forEach((h) => rect(h, 'rgba(242,194,0,.5)'));
     rect(ZONES.parking, 'rgba(242,194,0,.25)');
@@ -2298,6 +2364,7 @@ class App {
     if (this.world.dock && this.world.dock.trailer) { const r = this.world.trailerRearZ(); rect({ minX: DOCK.x0, maxX: DOCK.x1, minZ: r - 12, maxZ: r }, '#cfd4da'); }
     rect({ minX: RAMP.x0, maxX: RAMP.x1, minZ: RAMP.z0, maxZ: RAMP.z1 }, '#8a8f96');
     rect({ minX: PLATFORM.x0, maxX: PLATFORM.x1, minZ: PLATFORM.z0, maxZ: PLATFORM.z1 }, '#a7acb3');
+    }
     if (this.data && this.data.zone && this.data.zone.minX !== undefined) rect(this.data.zone, 'rgba(46,204,113,.6)');
     if (this.data && this.data.bay) rect(this.data.bay, 'rgba(46,204,113,.8)');
     if (this.data && this.data.cps) {
@@ -3799,7 +3866,7 @@ class App {
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"></span>
       <h3>${esc(ex.title)}</h3>
       <span class="meta"><span class="tag">${esc(ex.duration)}</span>${ex.optional ? '<span class="tag">facultatif</span>' : ''}</span></button>`;
-    const fi = EXERCISES.findIndex((e) => e.free);
+    const fi = EXERCISES.findIndex((e) => e.free && !e.open);
     if (fi >= 0) {
       $('#ex-free').innerHTML = `<button class="card vcard free-card" data-ex="${fi}">
         <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${fi}.jpg" alt="" loading="lazy"></span>
@@ -3808,7 +3875,7 @@ class App {
         <span class="free-go">Prendre les commandes ▶</span></span></button>`;
     }
     $('#ex-list').innerHTML = ['Débutant', 'Intermédiaire', 'Avancé'].map((lv) => {
-      const items = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => !ex.free && ex.level === lv);
+      const items = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => (!ex.free || ex.open) && ex.level === lv);
       return items.length ? `<div class="lvl-group"><h4 class="lvl-t lvl-${lv === 'Débutant' ? 1 : lv === 'Intermédiaire' ? 2 : 3}">${lv}<span>${items.length} défi${items.length > 1 ? 's' : ''}</span></h4>
         <div class="cards">${items.map(([ex, i]) => card(ex, i)).join('')}</div></div>` : '';
     }).join('');

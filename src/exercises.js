@@ -1,4 +1,5 @@
 import { ZONES, START_POSE, bayInfo, DOCK, RAMP, PLATFORM } from './world.js';
+import { START as T_START, SLALOM, UTURN, LOADPAD } from './terrain.js';
 
 // ---------------------------------------------------------------------------
 // Exercices pratiques. Chaque exercice : setup(ctx) puis une suite d'étapes
@@ -405,6 +406,29 @@ export const EXERCISES = [
         { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.p1) },
         ...PARK_STEPS,
       ];
+    },
+  },
+  {
+    id: 'terrain',
+    title: 'Terrain d\'essai',
+    level: 'Débutant',
+    duration: 'Libre',
+    goals: ['Sentir la vitesse et voir la distance d\'arrêt', 'Suivre une ligne : les roues arrière dirigent le chariot', 'Faire un demi-tour dans un espace réduit', 'Voir le transfert de masse dans un virage, à vide et avec une charge'],
+    brief: 'Terrain extérieur, sans palettier et sans piéton. Aucun point n\'est retiré : le simulateur affiche les règles comme des conseils. Essayez les ateliers dans l\'ordre de votre choix. 1 Ligne : suivez la ligne jaune en huit. 2 Slalom : contournez les cônes. 3 Demi-tour : tournez dans la boîte sans sortir des lignes. 4 Freinage : roulez dans le couloir, puis freinez à la ligne rouge ; le simulateur mesure la distance d\'arrêt. 5 Charge : levez la palette, puis tournez lentement et regardez le triangle d\'équilibre. La bande au sol devant le chariot montre la distance nécessaire pour vous arrêter à votre vitesse.',
+    pedestrians: false,
+    free: true,
+    open: true,
+    noScore: true,
+    start: T_START,
+    setup({ world, data }) {
+      world.dockReset({ trailer: false, locked: false, leveler: 0 });
+      SLALOM.xs.forEach((x) => world.addCone(x, SLALOM.z));
+      for (const [x, z] of [[UTURN.minX, UTURN.minZ], [UTURN.maxX, UTURN.minZ], [UTURN.minX, UTURN.maxZ], [UTURN.maxX, UTURN.maxZ]]) world.addCone(x, z);
+      const P = LOADPAD.pallet;
+      data.c1 = world.addPallet({ id: 'C1', x: P.x, z: P.z, h: P.h, mass: 1100, load: 'blocks', loadH: 0.8 });
+    },
+    steps() {
+      return [...START_STEPS, { text: 'Choisissez un atelier : 1 Ligne · 2 Slalom · 3 Demi-tour · 4 Freinage · 5 Charge', check: () => false }];
     },
   },
 ];

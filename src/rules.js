@@ -102,6 +102,13 @@ export class Safety {
   penalty(code, detail = '') {
     const r = RULES[code];
     if (!r || !this.active) return;
+    // terrain d'essai : aucun point retiré ; la règle s'affiche comme un conseil (fautes graves : notées)
+    if (this.noScore && !r.critical) {
+      if (r.cd && this.time - (this.lastT[code] ?? -999) < r.cd) return;
+      this.lastT[code] = this.time;
+      this.notify(`${r.label}${detail ? ', ' + detail : ''}`, 'warn', r.why);
+      return;
+    }
     // faute grave : notée une seule fois par parcours (un même événement ne remplit pas le bilan) ;
     // sauf « piéton heurté », compté une fois par piéton (voir onEvent)
     if ((r.once || (r.critical && code !== 'ped_hit')) && this.items.some(i => i.code === code)) return;
@@ -198,6 +205,7 @@ export class Safety {
     if (fl.carried && av > 0.8 && fl.tilt < 1.5 * Math.PI / 180) this.penalty('tilt');
 
     const ref = fl.refPoint;
+    if (w.open) return;   // terrain d'essai : ni intersection, ni quai, ni pente, ni allée piétonne
     ZONES.horn.forEach((z, i) => {
       const inside = w.inRect(z, ref.x, ref.z);
       if (inside && !this.inHorn[i] && av > 0.2) {
