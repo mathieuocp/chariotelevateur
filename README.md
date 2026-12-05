@@ -50,7 +50,22 @@ Le simulateur est pensé comme un **outil de présentation pour l'enseignant**, 
 - Exploration 3D pièce par pièce : la pièce est mise en évidence (contour et teinte lumineuse) et nommée, la caméra se place dessus, et sa fiche s'ouvre sous son nom, dans la liste : à quoi elle sert et la règle de sécurité associée.
 - Animations : pédales qui s'enfoncent, leviers, montée des fourches, inclinaison du mât, roues arrière qui pivotent, klaxon, gyrophare, alarme de recul, point bleu.
 
-### Exercices pratiques (notés sur 100)
+### Parcours de base (5 manœuvres essentielles)
+
+Les grilles d'évaluation pratique (CSA B335 et fiches des ASP au Québec, CACES R489, RTITB) reprennent
+toujours les mêmes manœuvres. Le parcours de base les présente dans l'ordre, de la plus simple à la plus
+complète. Les exercices 1 à 4 se font sur le terrain extérieur : beaucoup d'espace, aucun piéton, guidage
+au sol. Les fautes mineures s'affichent comme des conseils ; les fautes graves sont notées.
+
+| # | Exercice | Lieu | Compétences |
+|---|----------|------|-------------|
+| 1 | Première palette | Terrain | Prendre la palette droit devant, la transporter basse, la déposer dans un carré de 4 m × 4 m |
+| 2 | Reculer et tourner avec la charge | Terrain | Marche arrière avec charge en regardant derrière (V), virage lent, dépose dans une zone de 4,5 m × 5,5 m |
+| 3 | Premier palettier | Terrain | Palettier d'une travée (lisses à 1,2 m) : arrêt à la ligne blanche, levée à l'arrêt, dépose sur les lisses, fourches redescendues |
+| 4 | Charger un camion | Terrain | Camion à plateau (1,3 m) chargé par le côté : approche perpendiculaire, levée à l'arrêt, dépose, recul |
+| 5 | Ranger dans l'entrepôt | Entrepôt | Allée piétonne traversée à angle droit, klaxon, virage à 90° dans l'allée large, dépose au sol en A3, stationnement |
+
+### Exercices avancés (notés sur 100)
 
 | # | Exercice | Compétences |
 |---|----------|-------------|
@@ -253,6 +268,10 @@ Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js
 Après une modification de l'interface : `npm run build`, puis `npm run test:interface`. Le test ouvre le simulateur dans Chromium (Playwright) en conduite (avec notifications et avertissement), en démonstration, en procédure guidée et dans la vue 3D du chariot, sur 5 tailles d'écran (de 1280×720 au téléviseur 2560×1440) et sur 3 iPad émulés (tactile, à l'horizontale et à la verticale), et signale tout panneau qui en touche ou en chevauche un autre (écart minimal de 6 px).
 
 ## Historique des versions
+
+### Non publié
+
+- **Parcours de base** : 5 exercices simples, notés, avant les autres défis (« Exercices avancés »). Ils suivent les 5 manœuvres que les grilles d'évaluation pratique demandent le plus souvent (CSA B335 et ASP, CACES R489, RTITB) : 1 prendre et déposer une palette au sol ; 2 reculer et tourner avec la charge ; 3 poser une palette sur un palettier ; 4 charger un camion par le côté ; 5 circuler et ranger dans l'entrepôt, puis stationner. Les 4 premiers se font sur le terrain extérieur, qui a maintenant un palettier d'une travée (lisses à 1,2 m) et un camion à plateau : beaucoup d'espace, aucun piéton, grandes zones de dépôt, guidage au sol jusqu'aux lisses et au plateau. Une seule étape pour préparer le chariot et une seule pour le laisser en sécurité ; les fautes mineures s'affichent comme des conseils, les fautes graves sont notées. La carte « Conduite libre » n'est plus présentée comme le point de départ : son surtitre devient « Sans consigne ».
 
 - **1.85.1** : vérification de l'orientation (gauche / droite, avant / arrière). Terrain d'essai : les lignes peintes au sol (couloir et ligne de freinage, huit jaune, boîtes des ateliers) étaient tournées vers le bas, donc invisibles ; elles sont maintenant visibles. Catalogue des pièces : le bouton « Côté » devient « Côté gauche » (la vue montre le côté du marchepied). Manette : l'aide-mémoire et la fiche du levier du positionneur indiquent maintenant le bon sens (pavé directionnel ← = écarter, → = rapprocher). Tableau de bord : la flèche des roues arrière montre le sens où les roues pointent, comme le dessin (virage à gauche → roues vers la droite). Réalité virtuelle : manche droit à droite = incliner vers l'arrière et B + manche à gauche = écarter, comme la manette. Nouveau test automatique `npm run test:orientation` (caméras, commandes, aide à l'approche, consignes du volant, plan, triangle d'équilibre, textes au sol).
 - **1.85.0** : accueil : le chariot seul en 3D, sans décor, la caméra en fait le tour comme un drone ; de temps en temps, un mouvement léger (fourches, mât, roues arrière, gyrophare). Catalogue des pièces : chaque vue centre le chariot (ou la pièce) au milieu de la partie visible du cadre, d'après sa silhouette à l'écran. Vérification avant utilisation : on peut continuer sans cocher chaque point (présentation en classe).

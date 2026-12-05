@@ -864,7 +864,7 @@ export class World {
     if (on) {
       this.savedStatic = { obs: this.staticObstacles, surf: this.surfaces, bg: this.scene.background, fog: this.scene.fog };
       this.staticObstacles = this.terrain.obstacles.slice();
-      this.surfaces = [];
+      this.surfaces = (this.terrain.surfaces || []).slice();   // palettier et camion du parcours de base
       this.scene.background = new THREE.Color(0xb9d4ea);
       this.scene.fog = new THREE.Fog(0xc8dbe9, 70, 190);
     } else if (this.savedStatic) {

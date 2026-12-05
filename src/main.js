@@ -20,7 +20,7 @@ import { PARTS, PART_CATS, INTRO } from './parts.js';
 import { VERSION } from './version.js';
 import { PHYS, massProps, forwardTipRatio } from './physics.js';
 import { HomeTurntable } from './home3d.js';
-import { StopBand, updateRadar, LANE, LOT, fig8Points, SLALOM, UTURN, LOADPAD, PARK } from './terrain.js';
+import { StopBand, updateRadar, LANE, LOT, fig8Points, SLALOM, UTURN, LOADPAD, PARK, BASE_RACK, BASE_TRUCK } from './terrain.js';
 import { PupitreUI } from './pupitre-ui.js';
 import { CHECKLIST, QUIZ, THEORY } from './data.js';
 import { inspectionArt } from './inspection-art.js';
@@ -2354,6 +2354,8 @@ class App {
       box(UTURN, '#e8e8e8'); box(LOADPAD, '#4590b7'); box(PARK, '#f2c200');
       rect({ minX: LANE.x0, maxX: LANE.x1, minZ: LANE.z0, maxZ: LANE.z1 }, 'rgba(255,255,255,.12)');
       rect({ minX: LANE.x0, maxX: LANE.x1, minZ: LANE.brakeZ - 0.15, maxZ: LANE.brakeZ + 0.15 }, '#d4342b');
+      rect({ minX: BASE_RACK.x0, maxX: BASE_RACK.x1, minZ: BASE_RACK.zFront, maxZ: BASE_RACK.zBack }, '#1f4fa8');
+      rect({ minX: BASE_TRUCK.minX, maxX: BASE_TRUCK.maxX, minZ: BASE_TRUCK.minZ, maxZ: BASE_TRUCK.maxZ + 1.9 }, '#777');
       for (const c of this.world.cones) { g.fillStyle = c.knocked ? '#7a4a2a' : '#ff6a00'; g.beginPath(); g.arc(X(c.x), Z(c.z), 0.35 * sx, 0, Math.PI * 2); g.fill(); }
     } else {
     g.fillStyle = '#2a333d';
@@ -3872,12 +3874,17 @@ class App {
     if (fi >= 0) {
       $('#ex-free').innerHTML = `<button class="card vcard free-card" data-ex="${fi}">
         <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${fi}.jpg" alt="" loading="lazy"></span>
-        <span class="free-txt"><span class="free-kick">Recommandé pour commencer</span><h3>${esc(EXERCISES[fi].title)}</h3>
+        <span class="free-txt"><span class="free-kick">Sans consigne</span><h3>${esc(EXERCISES[fi].title)}</h3>
         <span class="free-d">Circulez librement dans l'entrepôt avec les palettes, le palettier, le quai et les piétons. Le simulateur vérifie toutes les règles. Pour voir le bilan, appuyez sur Échap.</span>
         <span class="free-go">Prendre les commandes ▶</span></span></button>`;
     }
-    $('#ex-list').innerHTML = ['Débutant', 'Intermédiaire', 'Avancé'].map((lv) => {
-      const items = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => (!ex.free || ex.open) && ex.level === lv);
+    // Parcours de base (5 manœuvres essentielles, de la plus simple à la plus complète) avant les autres défis
+    const basics = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => ex.basic).sort((a, b) => a[0].basic - b[0].basic);
+    const basicHtml = basics.length ? `<div class="lvl-group"><h4 class="lvl-t lvl-1">Parcours de base<span>${basics.length} manœuvres essentielles, dans l'ordre</span></h4>
+        <div class="cards">${basics.map(([ex, i]) => card({ ...ex, title: `${ex.basic}. ${ex.title}` }, i)).join('')}</div></div>
+      <h3 class="sec-title">Exercices avancés</h3>` : '';
+    $('#ex-list').innerHTML = basicHtml + ['Débutant', 'Intermédiaire', 'Avancé'].map((lv) => {
+      const items = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => (!ex.free || ex.open) && !ex.basic && ex.level === lv);
       return items.length ? `<div class="lvl-group"><h4 class="lvl-t lvl-${lv === 'Débutant' ? 1 : lv === 'Intermédiaire' ? 2 : 3}">${lv}<span>${items.length} défi${items.length > 1 ? 's' : ''}</span></h4>
         <div class="cards">${items.map(([ex, i]) => card(ex, i)).join('')}</div></div>` : '';
     }).join('');

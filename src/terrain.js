@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { aabbOBB } from './geom.js';
-import { textTexture } from './textures.js';
+import { textTexture, woodTexture } from './textures.js';
 
 // ---------------------------------------------------------------------------
 // Terrain d'essai : stationnement extérieur, sans palettier ni piéton.
@@ -18,6 +18,10 @@ export const UTURN = { minX: -24, maxX: -16, minZ: 10, maxZ: 19 };    // ouvert 
 export const LOADPAD = { minX: 2, maxX: 9, minZ: 11, maxZ: 19, pallet: { x: 5.5, z: 16, h: 0 } };
 export const START = { x: -26, z: -19.5, h: 0 };
 export const PARK = { minX: -27.4, maxX: -24.6, minZ: -22.6, maxZ: -17.4 };
+// Parcours de base : un palettier d'une seule travée (lisses à 1,2 m, chariot orienté +z pour entrer)
+// et un camion à plateau chargé par le côté ouest (chariot orienté +x). Beaucoup d'espace autour.
+export const BASE_RACK = { x0: 10.4, x1: 13.6, zFront: 19.6, zBack: 20.7, level: 1.2, height: 2.7 };
+export const BASE_TRUCK = { minX: 15.8, maxX: 18.3, minZ: -2, maxZ: 7.5, y: 1.3 };
 const SPEED_LIMIT = 8;
 
 export function fig8Points(n = 160) {
@@ -288,6 +292,11 @@ export function buildTerrain() {
     G.add(d);
   }
 
+  const surfaces = [];
+  const extraObs = [];
+  baseRack(G, extraObs, surfaces);
+  flatbed(G, extraObs, surfaces);
+
   const radar = radarSign(LANE.x1 + 1.6, LANE.brakeZ - 7, Math.PI);
   G.add(radar.group);
 
@@ -301,8 +310,61 @@ export function buildTerrain() {
     { obb: aabbOBB(LANE.x1 + 1.45, LANE.x1 + 1.75, LANE.brakeZ - 7.15, LANE.brakeZ - 6.85), y0: 0, y1: 3, kind: 'structure', label: 'afficheur de vitesse' },
   ];
   for (const z of zs) for (const x of [LANE.x0 - 0.6, LANE.x1 + 0.6]) obstacles.push({ obb: aabbOBB(x - 0.07, x + 0.07, z - 0.07, z + 0.07), y0: 0, y1: 1, kind: 'structure', label: 'balise' });
+  obstacles.push(...extraObs);
   G.visible = false;
-  return { group: G, obstacles, radar };
+  return { group: G, obstacles, radar, surfaces };
+}
+
+function solid(w, h, d, material, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
+// Palettier d'une travée : 2 cadres (montants bleus), 1 niveau de lisses orange, emplacement au sol dessous
+function baseRack(G, obstacles, surfaces) {
+  const R = BASE_RACK;
+  const up = new THREE.MeshStandardMaterial({ color: 0x1f4fa8, roughness: 0.5, metalness: 0.3 });
+  const beam = new THREE.MeshStandardMaterial({ color: 0xf07c00, roughness: 0.5, metalness: 0.3 });
+  const zc = (R.zFront + R.zBack) / 2, len = R.x1 - R.x0;
+  for (const x of [R.x0, R.x1]) {
+    for (const z of [R.zFront + 0.04, R.zBack - 0.04]) {
+      G.add(solid(0.09, R.height, 0.09, up, x, R.height / 2, z));
+      obstacles.push({ obb: aabbOBB(x - 0.06, x + 0.06, z - 0.06, z + 0.06), y0: 0, y1: R.height, kind: 'rack', label: 'montant de palettier' });
+    }
+    for (let y = 0.5; y < R.height; y += 1.0) G.add(solid(0.04, 0.04, R.zBack - R.zFront - 0.08, up, x, y, zc));
+  }
+  for (const z of [R.zFront + 0.04, R.zBack - 0.04]) {
+    G.add(solid(len, 0.12, 0.06, beam, (R.x0 + R.x1) / 2, R.level - 0.06, z));
+    obstacles.push({ obb: aabbOBB(R.x0, R.x1, z - 0.03, z + 0.03), y0: R.level - 0.12, y1: R.level, kind: 'rack', label: 'lisse de palettier' });
+  }
+  surfaces.push({ obb: aabbOBB(R.x0 + 0.08, R.x1 - 0.08, R.zFront + 0.02, R.zBack - 0.02), y: R.level, kind: 'rack' });
+  // ligne d'arrêt au sol, 1 m devant le palettier
+  const white = matFlat(0xf2f2ee);
+  G.add(ribbon([[R.x0, R.zFront - 1.0], [R.x1, R.zFront - 1.0]], 0.1, white));
+  G.add(groundText('PALETTIER', (R.x0 + R.x1) / 2, R.zFront - 2.4, 0, 3.4));
+}
+
+// Camion à plateau (1,3 m), cabine au nord, cales de roue ; chargement par le côté ouest
+function flatbed(G, obstacles, surfaces) {
+  const b = BASE_TRUCK;
+  const cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2, w = b.maxX - b.minX, d = b.maxZ - b.minZ;
+  G.add(solid(w, 0.25, d, new THREE.MeshStandardMaterial({ color: 0x4a4f55, roughness: 0.7, metalness: 0.4 }), cx, b.y - 0.125, cz));
+  G.add(solid(w - 0.05, 0.02, d - 0.05, new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0.9 }), cx, b.y - 0.009, cz));
+  G.add(solid(w * 0.8, b.y - 0.6, d * 0.9, new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.8 }), cx, (b.y - 0.25) / 2 + 0.35, cz));
+  const tire = new THREE.MeshStandardMaterial({ color: 0x161616, roughness: 0.95 });
+  const wheel = (x, z) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.35, 20), tire); m.rotation.z = Math.PI / 2; m.position.set(x, 0.5, z); m.castShadow = true; G.add(m); };
+  for (const z of [b.minZ + 1.2, b.minZ + 2.3, b.maxZ + 1.0]) for (const x of [b.minX + 0.25, b.maxX - 0.25]) wheel(x, z);
+  const z0 = b.maxZ, z1 = b.maxZ + 1.9;
+  G.add(solid(w, 2.6, z1 - z0, new THREE.MeshStandardMaterial({ color: 0x2b7399, roughness: 0.5, metalness: 0.3 }), cx, 1.8, (z0 + z1) / 2));
+  G.add(solid(w * 0.9, 0.9, 0.05, new THREE.MeshStandardMaterial({ color: 0x223344, roughness: 0.1, metalness: 0.6 }), cx, 2.5, z1 + 0.01));
+  const chock = new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.6 });
+  G.add(solid(0.3, 0.25, 0.3, chock, b.minX - 0.05, 0.125, b.minZ + 0.6));
+  obstacles.push({ obb: aabbOBB(b.minX, b.maxX, b.minZ, b.maxZ), y0: 0, y1: b.y, kind: 'truck', label: 'plateau du camion' });
+  obstacles.push({ obb: aabbOBB(b.minX, b.maxX, z0, z1), y0: 0, y1: 3.2, kind: 'truck', label: 'cabine du camion' });
+  surfaces.push({ obb: aabbOBB(b.minX + 0.05, b.maxX - 0.05, b.minZ + 0.05, b.maxZ - 0.05), y: b.y, kind: 'truck' });
+  G.add(groundText('CAMION', b.minX - 4.2, cz, Math.PI / 2, 3.2));
 }
 
 // Distance d'arrêt projetée au sol devant le chariot : temps de réaction (1 s) + freinage.
