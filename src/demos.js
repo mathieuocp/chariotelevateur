@@ -329,7 +329,7 @@ export const DEMOS = [
         segments: [
           { d: 3, intro: true, in: {}, cap: 'Même tâche, avec une charge dans la capacité du chariot.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
           { d: 2.0, in: {}, cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] }, cap: 'Le cariste compare la masse de la charge à la plaque de capacité : 900 kg, pour une capacité de 2 000 kg.' },
-          { d: 3.5, in: { lift: 0.6 }, cap: 'Il lève progressivement, avec le chariot immobile. Le chariot reste stable.' },
+          { d: 3.5, in: { lift: 0.6 }, cap: 'Le chariot est immobile. Il lève progressivement. Le chariot reste stable.' },
         ],
       },
     ],

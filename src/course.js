@@ -78,6 +78,14 @@ export function slideVoice(sl) {
   return `${s.t}. ${s.d ? s.d + ' ' : ''}${(s.p || []).join(' ')}`;
 }
 
+// Même texte que slideVoice, en parties : titre et danger, puis chaque alinéa (une partie = une ligne
+// mise en évidence pendant la lecture). Les autres diapositives restent d'un seul bloc.
+export function slideVoiceParts(sl) {
+  if (sl.kind !== 'theory') return [slideVoice(sl)];
+  const s = sl.s;
+  return [`${s.t}. ${s.d || ''}`.trim(), ...(s.p || [])];
+}
+
 // Étape 5 : les règles d'or (chacune illustrée par une image déjà vue pendant la formation),
 // l'auto-évaluation « Suis-je prêt ? » et la suite de la formation, sur un vrai chariot.
 export const GOLDEN_RULES = [

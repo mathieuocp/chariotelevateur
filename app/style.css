@@ -3656,3 +3656,17 @@ body.demo #hud #hud-steps.comm { display: none !important; }
 #nav-tools .nt-grp > button { width: var(--tt); min-width: var(--tt); flex: none; }
 #nav-tools .nt-grp > button svg, #nav-tools .fs-btn svg, #nav-tools .voice-btn .talk-ico, #nav-tools .narr-text-btn svg { width: 24px; height: 24px; }
 #nav-tools .mode-badge { height: var(--tt); border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; }
+
+/* Sécurité : ligne lue par le narrateur (seulement pendant la lecture). Le fond déborde à gauche
+   (ombres) pour couvrir la lettre de l'alinéa sans déplacer le texte. */
+#theory .sec-text .reading { font-size: 1.1em; background: rgba(120, 185, 217, .2);
+  box-shadow: -34px 0 0 0 rgba(120, 185, 217, .2), -38px 0 0 0 var(--sae-bleu, #2B7399); transition: font-size .2s ease, background .2s ease; }
+#theory .sec-text .th-danger.reading { box-shadow: inset 4px 0 0 var(--sae-bleu, #2B7399); }
+
+/* Narrateur : porte-voix. Coupé = gris, sans ondes (pas de croix rouge) ; actif = bleu SAE, avec ondes. */
+#nav-tools .voice-btn.off::after { content: none; }
+#nav-tools .voice-btn.off { color: var(--muted, #8a9099); }
+#nav-tools .voice-btn.off .talk-w1, #nav-tools .voice-btn.off .talk-w2 { opacity: 0; }
+#nav-tools .voice-btn:not(.off) { background: rgba(43, 115, 153, .14); color: var(--sae-bleu, #2B7399); }
+body.phone-ui .ab-voice.off::after, .top-tools .voice-btn.off::after { content: none; }
+body.phone-ui .ab-voice.off .talk-w1, body.phone-ui .ab-voice.off .talk-w2, #demo-cap #narr-btn.off .talk-w1, #demo-cap #narr-btn.off .talk-w2 { opacity: 0; }
