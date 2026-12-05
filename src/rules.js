@@ -102,21 +102,28 @@ export class Safety {
   penalty(code, detail = '') {
     const r = RULES[code];
     if (!r || !this.active) return;
-    // terrain d'essai : aucun point retiré ; la règle s'affiche comme un conseil (fautes graves : notées)
-    if (this.noScore && !r.critical) {
-      if (r.cd && this.time - (this.lastT[code] ?? -999) < r.cd) return;
-      this.lastT[code] = this.time;
-      this.notify(`${r.label}${detail ? ', ' + detail : ''}`, 'warn', r.why);
-      return;
-    }
+    // Le simulateur sert à démontrer, pas à évaluer : seules les fautes graves retirent des points.
+    // Les autres règles donnent un conseil (gardé dans le bilan, sans points).
+    const advice = !r.critical;
     // faute grave : notée une seule fois par parcours (un même événement ne remplit pas le bilan) ;
     // sauf « piéton heurté », compté une fois par piéton (voir onEvent)
     if ((r.once || (r.critical && code !== 'ped_hit')) && this.items.some(i => i.code === code)) return;
+    // conseil déjà donné dans ce parcours : compté en silence (pas de nouveau message)
+    if (advice) {
+      const seen = this.items.find(i => i.code === code) || (this.noScore && this.lastT[code] != null);
+      if (seen) {
+        if (r.cd && this.time - (this.lastT[code] ?? -999) < r.cd) return;
+        this.lastT[code] = this.time;
+        if (seen.code) seen.n = (seen.n || 1) + 1;
+        return;
+      }
+    }
     if (r.cd && this.time - (this.lastT[code] ?? -999) < r.cd) return;
     this.lastT[code] = this.time;
-    const item = { code, label: r.label, pts: r.pts, t: this.time, detail, why: r.why, critical: !!r.critical };
-    this.items.push(item);
-    this.notify(`${r.label}${detail ? ', ' + detail : ''}  (−${r.pts})`, r.critical ? 'critical' : 'bad', r.why);
+    const item = { code, label: r.label, pts: advice ? 0 : r.pts, t: this.time, detail, why: r.why, critical: !!r.critical, advice };
+    // terrain d'essai : les conseils s'affichent sans être gardés dans le bilan
+    if (!(advice && this.noScore)) this.items.push(item);
+    this.notify(`${r.label}${detail ? ', ' + detail : ''}${advice ? '' : `  (−${r.pts})`}`, r.critical ? 'critical' : 'warn', r.why);
     if (r.critical && !this.failed) this.failed = item;
   }
 

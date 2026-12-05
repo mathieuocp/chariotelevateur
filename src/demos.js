@@ -134,7 +134,7 @@ export const DEMOS = [
       { label: 'Vitesse', value: fmtKmh(fl.v), ok: Math.abs(fl.v) < 0.2 ? null : kmh(fl.v) <= 7 },
     ],
     title: 'Piéton dans l\'angle mort',
-    icon: '🚶',
+    icon: 'person',
     summary: 'Sortie d\'allée rapide sans klaxonner : un piéton surgit derrière le palettier.',
     lesson: [
       'Les bouts d\'allées, les palettiers chargés et le mât créent des angles morts. Ces angles morts cachent les piétons.',
@@ -214,7 +214,7 @@ export const DEMOS = [
       { label: 'Vitesse', value: fmtKmh(fl.v), ok: Math.abs(fl.v) < 0.2 ? null : kmh(fl.v) <= 7 },
     ],
     title: 'Freinage, charge haute',
-    icon: '📦',
+    icon: 'box',
     summary: 'Déplacement avec la charge levée et non inclinée, puis freinage d\'urgence.',
     lesson: [
       'Une charge haute élève le centre de gravité. Au freinage, la charge est projetée vers l\'avant.',
@@ -270,7 +270,7 @@ export const DEMOS = [
       { label: 'Roues arrière', value: fl.pitch > 0.01 ? 'décollées' : 'au sol', ok: !(fl.pitch > 0.01) },
     ]; },
     title: 'Surcharge',
-    icon: '🏋️',
+    icon: 'load',
     summary: 'Levage d\'une charge qui dépasse la capacité nominale.',
     lesson: [
       'La capacité nominale est inscrite sur la plaque de capacité. Cette capacité est valide pour un centre de charge précis, ici 600 mm.',
@@ -322,7 +322,7 @@ export const DEMOS = [
       { label: 'Vitesse en marche arrière', value: fmtKmh(fl.v), ok: fl.v < -0.1 ? kmh(fl.v) <= 5 : null },
     ],
     title: 'Marche arrière sans regarder',
-    icon: '↩️',
+    icon: 'uturn',
     summary: 'Recul rapide avec le regard vers l\'avant, alors qu\'un piéton passe derrière.',
     lesson: [
       'En marche arrière, le cariste doit regarder dans le sens du déplacement. Il tourne la tête et le torse vers l\'arrière.',
@@ -396,7 +396,7 @@ export const DEMOS = [
       { label: 'Vitesse', value: fmtKmh(fl.v), ok: Math.abs(fl.v) < 0.2 ? null : kmh(fl.v) <= 5 },
     ],
     title: 'Remorque non retenue',
-    icon: '🚚',
+    icon: 'truck',
     summary: 'Remorque non immobilisée : le camion démarre pendant que le chariot entre.',
     lesson: [
       'Une remorque non retenue peut partir avec le camion ou avancer à chaque freinage du chariot. L\'espace entre le quai et la remorque s\'ouvre, et le chariot peut tomber.',

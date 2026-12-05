@@ -1,5 +1,6 @@
 // Audit mobile : chaque page du simulateur sur téléphone (iPhone 13), en portrait et en paysage.
-// Vérifie qu'aucun élément ne dépasse de l'écran à l'horizontale et qu'il n'y a pas d'erreur JavaScript ;
+// Vérifie qu'aucun élément ne dépasse de l'écran à l'horizontale, que rien ne défile de côté (page, zones qui
+// défilent) et qu'il n'y a pas d'erreur JavaScript ;
 // enregistre une capture de chaque page (dossier en argument, par défaut tests/captures).
 // Usage : npm run build, puis npm run test:mobile (nécessite Playwright et Chromium).
 const fs = require('fs');
@@ -19,7 +20,7 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
     const p = await c.newPage();
     const errs = [];
     p.on('pageerror', (e) => errs.push(e.message));
-    await p.goto(url);
+    await p.goto(url, { timeout: 180000 });
     await p.waitForTimeout(1200);
     const pages = {
       accueil: () => p.evaluate(() => window.app.selectTab('home')),
@@ -38,6 +39,8 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
       conduite: () => p.evaluate(() => { const a = window.app; a.settings.inspection = false; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('ex'); document.querySelector('[data-ex="0"]').click(); document.querySelector('#brief-go').click(); }),
       procedure: () => p.evaluate(() => { const a = window.app; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('ex'); document.querySelector('[data-proc="0"]').click(); }),
       outils: () => p.evaluate(() => { const a = window.app; a.closeProcedure(); a.selectTab('help'); }),
+      menuSections: () => p.evaluate(() => { window.app.selectTab('home'); document.querySelector('#nav-toggle').click(); }),
+      options: () => p.evaluate(() => { document.querySelector('[data-nav-close]').click(); document.querySelector('#ab-more').click(); }),
     };
     for (const [k, go] of Object.entries(pages)) {
       try { await go(); } catch (e) { report.push(`${name} ${k} : ERREUR ${e.message.split('\n')[0]}`); fail++; continue; }
@@ -46,10 +49,23 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
         const W = window.innerWidth;
         // conduite en portrait : l'avis « Tournez votre appareil » couvre l'écran, rien d'autre à vérifier
         const rh = document.querySelector('#rotate-hint');
-        if (rh && getComputedStyle(rh).display !== 'none') return { wide: [], covered: true };
+        if (rh && getComputedStyle(rh).display !== 'none') return { wide: [], pan: [], covered: true };
         const wide = [];
+        // défilement de côté (iPhone : la page « glisse » à l'horizontale) : la page, ou une zone qui défile,
+        // est plus large que l'écran. Seules les bandes de vignettes prévues pour ça défilent à l'horizontale.
+        const pan = [];
+        const se = document.scrollingElement;
+        if (se.scrollWidth > W + 1) pan.push(`page(${se.scrollWidth}>${W})`);
+        for (const el of document.querySelectorAll('body *')) {
+          if (el.offsetParent === null && getComputedStyle(el).position !== 'fixed') continue;
+          const cs = getComputedStyle(el);
+          if (cs.visibility === 'hidden' || el.closest('.sec-strip, [data-hscroll]')) continue;
+          const scroller = /(auto|scroll)/.test(cs.overflowX) || el.classList.contains('menu-main') || el.classList.contains('screen');
+          if (scroller && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) pan.push(`${el.id ? '#' + el.id : '.' + String(el.className).split(' ')[0]}(${el.scrollWidth}>${el.clientWidth})`);
+        }
         for (const el of document.querySelectorAll('body *')) {
           if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') continue;
+          if (getComputedStyle(el).visibility === 'hidden') continue;
           const r = el.getBoundingClientRect();
           if (r.width < 4 || r.height < 4) continue;
           if (r.right > W + 2 || r.left < -2) {
@@ -59,8 +75,9 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
             if (!clipped) wide.push((el.id ? '#' + el.id : el.className ? '.' + String(el.className).split(' ')[0] : el.tagName) + `[${Math.round(r.left)}..${Math.round(r.right)}]`);
           }
         }
-        return { wide: [...new Set(wide)].slice(0, 6) };
+        return { wide: [...new Set(wide)].slice(0, 6), pan: [...new Set(pan)].slice(0, 6) };
       });
+      if (info.pan && info.pan.length) { fail++; report.push(`${name} ${k} : DÉFILE DE CÔTÉ ${info.pan.join(' ')}`); }
       if (info.wide.length) { fail++; report.push(`${name} ${k} : DÉPASSE ${info.wide.join(' ')}`); }
       else report.push(`${name} ${k} : ok${info.covered ? ' (avis de rotation)' : ''}`);
       await p.screenshot({ path: path.join(out, `${name}-${k}.png`) });

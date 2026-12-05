@@ -12,7 +12,7 @@ export const PROCEDURES = [
   {
     id: 'propane',
     title: 'Bouteille de propane',
-    icon: '🔥',
+    icon: 'flame',
     station: 'propane',
     duration: '5–10 min',
     intro: "Le moteur perd de la puissance : la bouteille de propane est vide. Le propane liquide sort à −42 °C et peut causer des brûlures par le froid. Le gaz est plus lourd que l'air et s'accumule au sol. Remplacez la bouteille de façon sécuritaire.",
@@ -41,7 +41,7 @@ export const PROCEDURES = [
   {
     id: 'batterie',
     title: 'Recharge de batterie',
-    icon: '🔋',
+    icon: 'battery',
     station: 'battery',
     duration: '5–10 min',
     intro: "Votre chariot électrique indique une batterie faible, à moins de 20 %. Pendant la recharge, une batterie plomb-acide dégage de l'hydrogène, un gaz explosif. La batterie contient aussi de l'acide sulfurique, un liquide corrosif.",
@@ -69,7 +69,7 @@ export const PROCEDURES = [
   {
     id: 'levage',
     title: 'Levage de personnes',
-    icon: '🧍',
+    icon: 'person',
     station: 'lift',
     duration: '5–10 min',
     intro: "Un collègue doit remplacer un luminaire à 4 m de hauteur. Ne levez jamais une personne sur les fourches ou sur une palette. Utilisez seulement une plateforme de travail conçue pour le chariot, fixée au tablier et approuvée par le fabricant (CSA B335, RSST).",
@@ -94,7 +94,7 @@ export const PROCEDURES = [
   {
     id: 'accessoires',
     title: 'Rallonges de fourches',
-    icon: '🔧',
+    icon: 'wrench',
     station: 'accessory',
     duration: '5 min',
     intro: "Vous devez déplacer des caisses de 1,8 m de profondeur. Des rallonges de fourches sont disponibles. Tout accessoire modifie la capacité du chariot et son centre de charge : rallonges, déplaceur latéral, potence ou pinces.",

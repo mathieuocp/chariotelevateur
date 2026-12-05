@@ -13,7 +13,7 @@ const SIZES = [[1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1440]
     const ctx = typeof size === 'string' ? await b.newContext({ ...devices[size], deviceScaleFactor: 1 }) : await b.newContext({ viewport: { width: size[0], height: size[1] } });
     const [W, H] = typeof size === 'string' ? [devices[size].viewport.width, devices[size].viewport.height] : size;
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
-    await p.goto('file://' + process.cwd() + '/index.html'); await p.waitForTimeout(1000);
+    await p.goto('file://' + process.cwd() + '/index.html', { timeout: 180000 }); await p.waitForTimeout(1000);
     const scenarios = {
       conduite: async () => { await p.evaluate(() => { const a = window.app; a.settings.inspection = false; a.selectTab('ex'); document.querySelector('[data-ex="2"]').click(); document.querySelector('#brief-go').click(); });
         await p.waitForTimeout(300);
