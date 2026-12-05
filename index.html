@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
-<meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, parcours de conduite notés et synthèse. Narration vocale, en français.">
+<meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite notés et révision. Narration vocale, en français.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
@@ -281,7 +281,7 @@
       <div id="demo-list" class="cards"></div>
     </section>
     <section id="tab-ex" class="tab">
-      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg><div><h2 class="tab-title">5. Conduite</h2><p class="lead">Après l'inspection avant utilisation, appliquez les règles dans des parcours notés. Utilisez le clavier, la manette ou le pupitre. Le plan montre la prochaine destination. Un bilan s'affiche à la fin.</p></div></header>
+      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg><div><h2 class="tab-title">5. Conduite</h2><p class="lead">Après l'inspection avant utilisation, appliquez les règles dans la conduite libre et dans des défis notés. Utilisez le clavier, la manette ou le pupitre. Le plan montre la prochaine destination. Un bilan s'affiche à la fin.</p></div></header>
       <div class="ex-top"><div id="ex-free"></div><div id="ex-welcome" class="ex-welcome"></div></div>
       <h3 class="sec-title">Défis</h3>
       <div id="ex-list"></div>
@@ -374,7 +374,7 @@
             <tr><td>Dans les menus</td><td>Pavé directionnel ou manche = se déplacer · bouton A = valider · bouton B = retour · boutons supérieurs = changer de section</td></tr>
           </table></details>
           <h3>Réglages</h3>
-          <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque exercice</label>
+          <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque activité</label>
           <label class="chk"><input type="checkbox" id="opt-floor-guide" checked> Guidage au sol : trajectoire vers la prochaine destination et alignement devant les palettes</label>
           <label class="chk"><input type="checkbox" id="opt-approach" checked> Aide à l'approche des palettes (vue des fourches et repères d'alignement)</label>
           <label class="chk"><input type="checkbox" id="opt-arrows" checked> Flèches au-dessus des charges à prendre</label>
@@ -390,7 +390,7 @@
           <label class="chk">Qualité graphique
             <select id="opt-quality"><option value="high">Élevée (ombres)</option><option value="low">Basse (postes moins puissants)</option></select>
           </label>
-          <label class="chk">Seuil de réussite des parcours <input type="number" id="opt-pass" min="0" max="100" value="75" style="width:4em"> sur 100</label>
+          <label class="chk">Seuil de réussite des défis <input type="number" id="opt-pass" min="0" max="100" value="75" style="width:4em"> sur 100</label>
         </div>
       </div>
       <div id="pup-panel" class="pup-panel"></div>
@@ -443,7 +443,7 @@
     <h2>⏸ Pause <span class="version app-version"></span></h2>
     <div class="stack">
       <button data-act="resume" class="primary">Reprendre</button>
-      <button data-act="restart">Recommencer l'exercice</button>
+      <button data-act="restart">Recommencer l'activité</button>
       <button data-act="finish">Voir le bilan</button>
       <button data-act="menu">Menu principal</button>
     </div>

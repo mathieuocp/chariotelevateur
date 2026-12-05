@@ -626,7 +626,7 @@ export class Explorer {
     this.hlVisible = false;
     this.setHighlight(null);
     $('#xq-body').innerHTML = `<div class="xq-head">Quiz en classe · Identification des pièces</div>
-      <h2>Résultat de la classe</h2>
+      <h2>Résultat</h2>
       <div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>
       ${Q.errors.length ? `<p class="note">À revoir : ${Q.errors.map((e) => esc(e.label)).join(' · ')}</p>` : '<p class="good">Toutes les pièces ont été reconnues !</p>'}
       <div class="xp-nav"><button id="xq-again">↻ Recommencer</button><button class="primary" data-act="xp-back">Retour au menu</button></div>`;

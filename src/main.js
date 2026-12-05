@@ -22,7 +22,7 @@ import { PHYS, massProps, forwardTipRatio } from './physics.js';
 import { HomeTurntable } from './home3d.js';
 import { StopBand, updateRadar, LANE, LOT, fig8Points, SLALOM, UTURN, LOADPAD, PARK } from './terrain.js';
 import { PupitreUI } from './pupitre-ui.js';
-import { CHECKLIST, QUIZ, THEORY } from './data.js';
+import { CHECKLIST, QUIZ, THEORY, DEMO_QUIZ } from './data.js';
 import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
@@ -980,7 +980,7 @@ class App {
       flip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } });
     });
     $('#inspection .insp-modal').classList.toggle('insp-intro', I.page === 0 || I.page === last);   // pages de lecture : moins larges
-    $('#insp-submit').textContent = I.page === 0 ? 'Commencer l\'inspection ▶' : I.page === last ? 'Continuer vers l\'exercice ▶' : I.page === last - 1 ? 'Voir le résultat ▶' : 'Suivant ▶';
+    $('#insp-submit').textContent = I.page === 0 ? 'Commencer l\'inspection ▶' : I.page === last ? 'Continuer vers l\'activité ▶' : I.page === last - 1 ? 'Voir le résultat ▶' : 'Suivant ▶';
     $('#insp-cancel').textContent = I.page === 0 || I.page === last ? 'Menu' : '◀ Retour';
     const list = $('#insp-list');
     if (list) list.scrollTop = 0;
@@ -1025,9 +1025,9 @@ class App {
     const def = CHECKLIST.find((c) => c.id === I.defect);
     let msg;
     if (def && I.answers[def.id] === 'bad') {
-      msg = `<div class="insp-verdict good"><b>✔ Bonne détection :</b> « ${esc(def.bad)} »<br>Le cariste <b>retire le chariot du service</b>, met l'étiquette « HORS SERVICE » et signale la défectuosité au superviseur. Pour l'exercice, vous utilisez un autre chariot, conforme.</div>`;
+      msg = `<div class="insp-verdict good"><b>✔ Bonne détection :</b> « ${esc(def.bad)} »<br>Le cariste <b>retire le chariot du service</b>, met l'étiquette « HORS SERVICE » et signale la défectuosité au superviseur. Pour l'activité, vous utilisez un autre chariot, conforme.</div>`;
     } else if (def) {
-      msg = `<div class="insp-verdict bad"><b>✖ Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Il fallait retirer ce chariot du service. Pénalité : ${RULES.inspection_missed.pts} points. Pour l'exercice, vous utilisez un chariot conforme.</div>`;
+      msg = `<div class="insp-verdict bad"><b>✖ Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Il fallait retirer ce chariot du service. Pénalité : ${RULES.inspection_missed.pts} points. Pour l'activité, vous utilisez un chariot conforme.</div>`;
     } else {
       msg = '<div class="insp-verdict good"><b>✔ Aucune défectuosité aujourd\'hui.</b> Vous pouvez utiliser le chariot.</div>';
     }
@@ -1364,11 +1364,11 @@ class App {
     this.safety.active = false;
     this.showScreen('#report');
     const rows = this.safety.items.map((i) => `<tr><td>${fmtTime(i.t)}</td><td><b>${esc(i.label)}</b>${i.detail ? ' : ' + esc(i.detail) : ''}<div class="rep-why">${esc(i.why)}</div></td><td>−${i.pts}</td></tr>`).join('');
-    const reason = failed ? `Faute grave : ${esc(this.safety.failed.label)}` : !allDone && !ex.free ? 'Parcours inachevé' : score < this.settings.pass ? `Score inférieur au seuil (${this.settings.pass})` : '';
+    const reason = failed ? `Faute grave : ${esc(this.safety.failed.label)}` : !allDone && !ex.free ? 'Activité inachevée' : score < this.settings.pass ? `Score inférieur au seuil (${this.settings.pass})` : '';
     $('#report-body').innerHTML = `
       <div class="rep-head">
         <div>
-          <h2 style="margin:0">Bilan du parcours</h2>
+          <h2 style="margin:0">Bilan de l'activité</h2>
           <div>${esc(ex.title)}</div>
           <div class="note">Durée : ${fmtTime(this.elapsed)} · Étapes : ${done}/${total}</div>
         </div>
@@ -1904,10 +1904,8 @@ class App {
     this.mode = 'quiz';
     const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((u, v) => u[0] - v[0]).map((x) => x[1]);
     let base;
-    const demoQ = () => DEMOS.map((d) => {
-      const others = shuffle(DEMOS.filter((x) => x !== d)).slice(0, 3).map((x) => x.summary);
-      return { r: 'demo:' + d.id, q: `Démonstration « ${d.title} » : quelle pratique à risque est en cause ?`, a: [d.summary, ...others], c: 0, e: d.lesson[0] };
-    });
+    // une question par démonstration : le geste qui prévient l'accident dans une situation semblable (data.js, DEMO_QUIZ)
+    const demoQ = () => DEMOS.filter((d) => DEMO_QUIZ[d.id]).map((d) => ({ r: 'demo:' + d.id, ...DEMO_QUIZ[d.id] }));
     let count = 10;
     if (kind === 'placement') {
       // test de positionnement (niveau expérimenté) : toute la matière, 15 questions
@@ -1917,11 +1915,8 @@ class App {
       // quiz de révision : questions de sécurité et des accidents mêlées
       base = [...shuffle(QUIZ).slice(0, 7), ...shuffle(demoQ()).slice(0, 3)];
     } else if (kind === 'demos') {
-      // Pour chaque démonstration : retrouver la mauvaise pratique parmi celles des autres scénarios
-      base = DEMOS.map((d) => {
-        const others = shuffle(DEMOS.filter((x) => x !== d)).slice(0, 3).map((x) => x.summary);
-        return { r: 'demo:' + d.id, q: `Démonstration « ${d.title} » : quelle pratique à risque est en cause ?`, a: [d.summary, ...others], c: 0, e: d.lesson[0] };
-      });
+      // pour chaque démonstration : choisir le geste sécuritaire (objectif de l'étape 3)
+      base = demoQ();
     } else base = QUIZ;
     this.quizKind = kind;
     const qs = shuffle(base).slice(0, count).map((q) => ({ ...q, order: shuffle(q.a.map((_, i) => i)) }));
@@ -1947,7 +1942,7 @@ class App {
       const label = (k) => k.startsWith('demo:') ? `Film : ${(DEMOS.find((d) => 'demo:' + d.id === k) || {}).title || ''}` : `Fiche : ${k.slice(7)}`;
       const todoHtml = keys.length ? `<div class="quiz-todo"><b>À revoir</b><p>Ces éléments sont liés aux questions manquées. Ils sont aussi marqués dans les sections.</p><div class="qt-row">${keys.map((k) => `<button class="qt-item" data-todo="${esc(k)}">${esc(label(k))}</button>`).join('')}</div></div>` : '';
       // rétroaction liée à l'objectif de l'étape (seuil : 80 %)
-      body.innerHTML = `<h2>Résultat de la classe</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
+      body.innerHTML = `<h2>Résultat</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? '✔ Objectif atteint' : '↺ Objectif pas encore atteint'} (${pct} %).</p>
         <p>${ok ? 'Objectif atteint. Passez à l\'étape suivante dans le menu de gauche.' : 'Revoyez ensemble les points manqués. Ensuite, refaites le quiz.'}</p>${todoHtml}
         <div class="modal-actions"><button id="qz-again">Recommencer</button>${from ? `<button id="qz-back">Revoir l'étape</button>` : ''}<button id="qz-close" class="primary">Terminer</button></div>`;
@@ -3105,7 +3100,7 @@ class App {
       case 'discover': return { done: !!P.partsQuiz, text: `réussir le quiz des pièces (80 %)${P.partsQuiz ? ' ✔' : ''}` };
       case 'demo': return { done: seen >= DEMOS.length, text: `regarder les ${DEMOS.length} films jusqu'au bout (${seen}/${DEMOS.length})` };
       case 'synth': return { done: !!P.review, text: `réussir le quiz de révision (80 %)${P.review ? ' ✔' : ''}` };
-      case 'ex': return { done: !!P.drive, text: `réussir un parcours de conduite${P.drive ? ' ✔' : ''}` };
+      case 'ex': return { done: !!P.drive, text: `réussir un défi de conduite${P.drive ? ' ✔' : ''}` };
       default: return { done: true, text: '' };
     }
   }
@@ -3118,14 +3113,14 @@ class App {
     const todo = (n) => (n ? ` et revoir les ${n} élément${n > 1 ? 's' : ''} marqué${n > 1 ? 's' : ''} « À revoir »` : '');
     const place = this.settings.level === 'experimente' && P.placement;
     switch (tab) {
-      case 'theory': return { done: (!!P.theoryQuiz || !!place) && !tT, text: `réussir le questionnaire de l'étape${P.theoryQuiz || place ? ' ✔' : ''}${todo(tT)}` };
+      case 'theory': return { done: (!!P.theoryQuiz || !!place) && !tT, text: `réussir le quiz de l'étape${P.theoryQuiz || place ? ' ✔' : ''}${todo(tT)}` };
       case 'discover': return { done: !!P.partsQuiz || !!place, text: `réussir le quiz des pièces (80 %)${P.partsQuiz ? ' ✔' : ''}` };
       case 'demo': {
         const seen = Object.keys(P.demos || {}).length;
         return { done: (!!P.demosQuiz || !!place || seen >= DEMOS.length) && !tD, text: `réussir le quiz de prévention ou regarder les ${DEMOS.length} films${P.demosQuiz ? ' ✔' : ''}${todo(tD)}` };
       }
       case 'synth': return { done: !!P.review || !!place, text: `réussir le quiz de révision (80 %)${P.review || place ? ' ✔' : ''}` };
-      case 'ex': return { done: !!P.drive, text: `réussir un parcours de conduite${P.drive ? ' ✔' : ''}` };
+      case 'ex': return { done: !!P.drive, text: `réussir un défi de conduite${P.drive ? ' ✔' : ''}` };
       default: return { done: true, text: '' };
     }
   }
@@ -3717,7 +3712,7 @@ class App {
         <div class="sec-text"><h3>${esc(s.t)}</h3>${s.d ? `<p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p>` : ''}<ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>${nav}</div>`;
     } else if (sl.kind === 'rules') {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3>
-        <p class="note">Le simulateur vérifie ces règles pendant les parcours de la section Conduite. Chaque parcours est noté sur 100. Chaque règle correspond à un geste sécuritaire attendu en entreprise. La colonne de droite montre les points retirés. Une faute « Échec », par exemple un renversement ou un piéton heurté, fait échouer le parcours.</p>
+        <p class="note">Le simulateur vérifie ces règles pendant les activités de la section Conduite. Chaque défi est noté sur 100. Chaque règle correspond à un geste sécuritaire attendu en entreprise. La colonne de droite montre les points retirés. Une faute « Échec », par exemple un renversement ou un piéton heurté, fait échouer le parcours.</p>
         <table class="rules-table rules-2col">${Object.values(RULES).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>${r.critical ? '<b class="bad">Échec</b>' : '−' + r.pts}</td></tr>`).join('')}</table>${nav}</div>`;
     } else {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3><div id="calc-slot"></div>${nav}</div>`;
@@ -3783,7 +3778,7 @@ class App {
     const all = Object.values(RULES);
     const crit = all.filter((r) => r.critical), pts = all.filter((r) => !r.critical).sort((a, b) => b.pts - a.pts);
     $('#rules-body').innerHTML = `<h2>Évaluation</h2>
-      <p class="lead">Chaque parcours est noté sur 100. Le simulateur surveille les règles de sécurité. Une faute retire des points. Une <b class="bad">faute grave</b> fait échouer le parcours, comme lors d'une vraie évaluation. Seuil de réussite : ${this.settings.pass} sur 100.</p>
+      <p class="lead">Chaque défi est noté sur 100. Le simulateur surveille les règles de sécurité. Une faute retire des points. Une <b class="bad">faute grave</b> fait échouer le défi, comme lors d'une vraie évaluation. Seuil de réussite : ${this.settings.pass} sur 100.</p>
       <div class="rules-cols">
         <div><h3 class="bad">✖ Fautes graves : échec</h3><ul class="rules-list">${crit.map((r) => `<li><b>${esc(r.label)}</b></li>`).join('')}</ul></div>
         <div><h3>− Fautes qui retirent des points</h3><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></div>

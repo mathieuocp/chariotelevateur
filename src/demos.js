@@ -352,7 +352,7 @@ export const DEMOS = [
               const speed = Math.min(3, Math.max(0.9, (0 - state.ped.x) / t));
               walkTo(state.ped, 6, -12.4, speed, dt);
             } },
-          { id: 'impact', d: 3.2, in: { brake: 1 }, cap: 'L\'arrière du chariot heurte le piéton. Le contrepoids seul pèse plusieurs tonnes.', replay: 'Le contrepoids pèse plusieurs tonnes. En marche arrière, regardez toujours dans le sens du déplacement.', cam: { mode: 'fixed', pos: [6, 4, -17], look: [0, 0.5, -12] } },
+          { id: 'impact', d: 3.2, in: { brake: 1 }, cap: 'L\'arrière du chariot heurte le piéton. Le chariot pèse plus de 3 tonnes.', replay: 'Le chariot pèse plus de 3 tonnes. En marche arrière, regardez toujours dans le sens du déplacement.', cam: { mode: 'fixed', pos: [6, 4, -17], look: [0, 0.5, -12] } },
         ],
         onEvent(ctx, type, d) {
           if (type === 'pedestrian_hit' && !ctx.state.hit) {

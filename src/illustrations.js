@@ -226,7 +226,7 @@ export const THEORY_ILLUS = {
     ${hatchUnder(0, 150, 240, 74, { d: 5, step: 4.2 })}
     <path d="M0 150 L240 74" stroke="${INK}" stroke-width="1.5"/>
     ${ground(0, 240, 150, { d: 4, step: 4 })}
-    <!-- le chariot reste tourné vers le haut de la pente (charge en amont) : il monte en avançant
+    <!-- le chariot reste tourné vers le haut de la pente (charge du côté du haut) : il monte en avançant
          (flèche derrière lui, qui le pousse vers le haut), puis redescend en reculant (flèche devant,
          qui le pousse vers le bas) ; seule la flèche et la ligne de la phase en cours sont visibles -->
     <g class="th-climb">
@@ -234,10 +234,10 @@ export const THEORY_ILLUS = {
       <g class="th-up">${arrow(4, 141, 26, 134, { c: BLU, w: 1.6, s: 6 })}</g>
       <g class="th-down">${arrow(180, 79, 158, 86, { c: BLU, w: 1.6, s: 6 })}</g>
     </g>
-    ${txt(4, 15, 'Charge toujours en amont', { size: 8.5, weight: 700, ls: 0.06 })}
+    ${txt(4, 15, 'Charge du côté du haut', { size: 8.5, weight: 700, ls: 0.06 })}
     <path d="M4 19 H140" stroke="${INK}" stroke-width=".7"/>
     ${txt(4, 31, '▲ Montée : marche avant', { size: 8.5, fill: BLU, weight: 700, upper: false, ls: 0, cls: 'th-up' })}
-    ${txt(4, 42, '▼ Descente : marche arrière', { size: 8.5, fill: BLU, weight: 700, upper: false, ls: 0, cls: 'th-down' })}`, 'Chariot chargé qui monte une rampe, charge en amont'),
+    ${txt(4, 42, '▼ Descente : marche arrière', { size: 8.5, fill: BLU, weight: 700, upper: false, ls: 0, cls: 'th-down' })}`, 'Chariot chargé qui monte une rampe, charge du côté du haut'),
 
   'Charges spéciales': svg(`
     ${txt(4, 12, 'Charge longue', { size: 8, weight: 700 })}
@@ -307,8 +307,19 @@ export const THEORY_ILLUS = {
     ${dim(124, 140, 124, 128.5)}${txt(126, 125, '10–15 cm', { size: 7, weight: 700, upper: false, ls: 0 })}
     ${lines(4, 14, ['Charge basse, inclinée', 'vers l\'arrière ; klaxon', 'aux intersections'], { size: 8.5, weight: 500, upper: false, ls: 0 }, 11)}
     <path d="M160 4 V156" stroke="${INK}" stroke-width=".6"/>
-    <!-- plateforme de travail posée sur les fourches, personne debout, harnais attaché au point d'ancrage -->
-    <g transform="translate(170 22) scale(.9)">
+    <!-- chariot stationné hors du passage : fourches au sol, frein serré, clé retirée ; extincteur dégagé -->
+    ${ground(162, 240, 118)}
+    <g transform="translate(163 118) scale(.45)">${forklift({ forkY: 1, load: false, tilt: -2 })}</g>
+    <rect x="166" y="22" width="13" height="13" fill="${BLU}" stroke="${INK}" stroke-width=".8"/>${txt(172.5, 32, 'P', { size: 10, fill: WHT, anchor: 'middle', weight: 800, ls: 0 })}
+    <path d="M238 60 V118" stroke="${INK}" stroke-width="1.2"/>
+    <path d="M228 92 H235 V114 H228 Z" fill="${RED}" stroke="${INK}" stroke-width=".9"/><path d="M230 92 V88 H233 V92 M233 89 H237" stroke="${INK}" stroke-width="1"/>
+    ${txt(200, 132, 'Stationnement', { size: 7.5, anchor: 'middle', weight: 700 })}
+    ${txt(200, 142, 'fourches au sol, frein', { size: 7.5, anchor: 'middle', weight: 500, upper: false, ls: 0 })}
+    ${txt(200, 151, 'serré, clé retirée', { size: 7.5, anchor: 'middle', weight: 500, upper: false, ls: 0 })}`, 'Chariot qui circule charge basse en klaxonnant, et chariot stationné fourches au sol, hors du passage'),
+
+  'Levage de personnes': svg(`
+    ${txt(120, 11, 'Plateforme de travail approuvée', { size: 8.5, anchor: 'middle', weight: 700, ls: 0.06 })}
+    <g transform="translate(100 18)">
       <path d="M0 0 H5 V106 H0 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1.1"/>
       <path d="M5 101 H67 V104 H5 Z" fill="${STEEL}" stroke="${INK}" stroke-width=".9"/>
       <path d="M5 84 H9 V90 H5 Z" fill="${RED}" stroke="${INK}" stroke-width=".8"/>
@@ -328,8 +339,8 @@ export const THEORY_ILLUS = {
       <path d="M8 87 H66 V94 H8 Z" fill="none" stroke="${INK}" stroke-width="1"/>
       ${tube('M9.5 94 V41.5 H64.5 V94', 3.2, YEL)}${tube('M9.5 64.5 H64.5', 2.8, YEL)}
     </g>
-    ${txt(200, 126, 'Plateforme', { size: 7.5, anchor: 'middle', weight: 700 })}
-    ${txt(200, 135, 'verrouillée', { size: 7.5, anchor: 'middle', weight: 700 })}
-    ${txt(200, 146, 'Harnais attaché', { size: 7.5, anchor: 'middle', weight: 700, fill: RED, upper: false, ls: 0 })}
-    ${txt(200, 155, 'à l\'ancrage', { size: 7.5, anchor: 'middle', weight: 700, fill: RED, upper: false, ls: 0 })}`, 'Chariot qui circule charge basse en klaxonnant, et personne levée dans une plateforme avec harnais'),
+    ${leader(128, 59.5, 66, 44)}${txt(4, 46, 'Garde-corps', { size: 7.5, weight: 700 })}
+    ${leader(107, 105, 66, 96)}${txt(4, 94, 'Verrouillée', { size: 7.5, weight: 700 })}${txt(4, 103, 'au tablier', { size: 7.5, weight: 700 })}
+    ${leader(160, 58, 176, 46)}${txt(178, 44, 'Harnais', { size: 7.5, weight: 700, fill: RED, upper: false, ls: 0 })}${txt(178, 53, 'à l\'ancrage', { size: 7.5, weight: 700, fill: RED, upper: false, ls: 0 })}
+    ${noBox(26, 136, 10)}${txt(40, 144, 'Jamais sur les fourches ni sur une palette', { size: 7.5, weight: 600, upper: false, ls: 0 })}`, 'Personne levée dans une plateforme de travail verrouillée, avec garde-corps et harnais attaché au point d\'ancrage'),
 };

@@ -105,7 +105,7 @@ export const EXERCISES = [
     level: 'Débutant',
     duration: '6–10 min',
     goals: ['Aborder la palette dans son axe', 'Engager les fourches à plat et à fond', 'Transporter la charge basse, mât incliné vers l\'arrière', 'Déposer la charge avec précision'],
-    brief: 'Prenez la palette P1 et déposez-la dans la zone verte. Approchez-vous dans l\'axe de la palette, fourches à plat au ras du sol. Engagez les fourches à fond. Avant de circuler, levez la charge d\'environ 10 à 15 cm (R). Ensuite, inclinez le mât vers l\'arrière (T). Ainsi, la charge reste appuyée contre le tablier. Un piéton circule dans l\'allée piétonne.',
+    brief: 'Prenez la palette P1 et déposez-la dans la zone verte. Approchez-vous dans l\'axe de la palette, fourches à plat au ras du sol. Engagez les fourches à fond. Avant de circuler, levez la charge d\'environ 10 à 15 cm (R). Ensuite, inclinez le mât vers l\'arrière (T). Ainsi, la charge reste appuyée contre le dosseret. Un piéton circule dans l\'allée piétonne.',
     pedestrians: true,
     setup({ world, data }) {
       data.p1 = world.addPallet({ id: 'P1', x: -12, z: -10.5, h: 0, mass: 650 });
@@ -179,7 +179,7 @@ export const EXERCISES = [
     level: 'Avancé',
     duration: '8–12 min',
     goals: ['Lire la plaque de capacité', 'Choisir une charge admissible', 'Gerber une charge à 3,0 m'],
-    brief: 'L\'exercice a 2 palettes : PA, de 1 700 kg, et PB, de 800 kg. Une seule palette peut aller au niveau 3 de l\'emplacement A2. Les lisses de ce niveau sont à 3,0 m. Pour choisir la palette, lisez la plaque de capacité dans le panneau en haut à gauche. Une charge haute réduit la stabilité du chariot. Manœuvrez doucement.',
+    brief: 'L\'activité a 2 palettes : PA, de 1 700 kg, et PB, de 800 kg. Une seule palette peut aller au niveau 3 de l\'emplacement A2. Les lisses de ce niveau sont à 3,0 m. Pour choisir la palette, lisez la plaque de capacité dans le panneau en haut à gauche. Une charge haute réduit la stabilité du chariot. Manœuvrez doucement.',
     pedestrians: true,
     setup({ world, data }) {
       data.pa = world.addPallet({ id: 'PA', x: -10, z: -10.5, h: 0, mass: 1700, load: 'blocks', loadH: 0.7 });
@@ -236,8 +236,8 @@ export const EXERCISES = [
     level: 'Avancé',
     optional: true,
     duration: '10–15 min',
-    goals: ['Garder la charge du côté amont de la pente', 'Monter en marche avant avec une charge', 'Descendre en marche arrière avec une charge', 'Circuler en ligne droite dans la pente'],
-    brief: 'La rampe au nord-est a une pente de 7,5 %. Elle mène à une plateforme. Avec une charge, gardez la charge du côté amont de la pente. Montez en marche avant. Descendez en marche arrière. Circulez lentement et en ligne droite. Ne tournez jamais dans la pente. Si vous relâchez l\'accélérateur, le chariot roule seul vers le bas. Soyez prêt à freiner.',
+    goals: ['Garder la charge du côté du haut de la pente', 'Monter en marche avant avec une charge', 'Descendre en marche arrière avec une charge', 'Circuler en ligne droite dans la pente'],
+    brief: 'La rampe au nord-est a une pente de 7,5 %. Elle mène à une plateforme. Avec une charge, gardez la charge du côté du haut de la pente. Montez en marche avant. Descendez en marche arrière. Circulez lentement et en ligne droite. Ne tournez jamais dans la pente. Si vous relâchez l\'accélérateur, le chariot roule seul vers le bas. Soyez prêt à freiner.',
     pedestrians: false,
     setup({ world, data }) {
       const zc = (RAMP.z0 + RAMP.z1) / 2;
@@ -251,10 +251,10 @@ export const EXERCISES = [
       return [
         ...START_STEPS,
         { text: 'Prenez la palette R1, à l\'ouest de la rampe', dest: toPallet('r1'), check: ({ fl, data }) => fl.carried === data.r1 },
-        { text: 'Montez la rampe en ligne droite, en marche avant, charge en amont', dest: toZone('zp', 'Plateforme'), onStart: ({ data }) => { data.zone = data.zp; }, check: ({ fl, data }) => fl.carried === data.r1 && fl.y > PLATFORM.h - 0.02 },
+        { text: 'Montez la rampe en ligne droite, en marche avant, charge du côté du haut', dest: toZone('zp', 'Plateforme'), onStart: ({ data }) => { data.zone = data.zp; }, check: ({ fl, data }) => fl.carried === data.r1 && fl.y > PLATFORM.h - 0.02 },
         { text: 'Déposez R1 dans la zone verte de la plateforme', dest: toZone('zp', 'Plateforme'), check: ({ data }) => palletIn(data.r1, data.zp) && Math.abs(data.r1.baseY - PLATFORM.h) < 0.03 },
         { text: 'Prenez la palette R2 sur la plateforme, fourches vers l\'est', dest: toPallet('r2'), check: ({ fl, data }) => fl.carried === data.r2 },
-        { text: 'Descendez la rampe en marche arrière, charge en amont', dest: toZone('zf', 'Dépôt'), onStart: ({ data }) => { data.zone = data.zf; }, check: ({ fl, data }) => fl.carried === data.r2 && fl.x < RAMP.x0 - 0.5 && fl.y < 0.02 },
+        { text: 'Descendez la rampe en marche arrière, charge du côté du haut', dest: toZone('zf', 'Dépôt'), onStart: ({ data }) => { data.zone = data.zf; }, check: ({ fl, data }) => fl.carried === data.r2 && fl.x < RAMP.x0 - 0.5 && fl.y < 0.02 },
         { text: 'Déposez R2 dans la zone verte au bas de la rampe', dest: toZone('zf', 'Dépôt'), check: ({ data }) => palletIn(data.r2, data.zf) && data.r2.baseY < 0.02 },
         { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.r2) },
         ...PARK_STEPS,
@@ -267,8 +267,8 @@ export const EXERCISES = [
     level: 'Avancé',
     optional: true,
     duration: '10–15 min',
-    goals: ['Évaluer la charge avant de la soulever', 'Tenir compte du gabarit d\'une charge longue de 4,4 m', 'Manœuvrer en douceur avec une charge instable', 'Freiner et tourner progressivement'],
-    brief: 'L\'exercice a 2 charges particulières. LG est une botte de madriers de 4,4 m, beaucoup plus large que le chariot. Des drapeaux rouges marquent ses extrémités. Dans les virages, surveillez ces extrémités. Passez au centre de la porte de cônes. IN est une pile haute de cartons, sans film étirable. Un virage trop rapide ou un freinage brusque fait tomber IN. Roulez lentement, fourches basses et mât incliné vers l\'arrière. Freinez progressivement. Au travail, refaites ou arrimez une charge instable avant de la déplacer.',
+    goals: ['Évaluer la charge avant de la soulever', 'Tenir compte du gabarit d\'une charge longue de 4,2 m', 'Manœuvrer en douceur avec une charge instable', 'Freiner et tourner progressivement'],
+    brief: 'L\'activité a 2 charges particulières. LG est une botte de madriers de 4,2 m, beaucoup plus large que le chariot. Des drapeaux rouges marquent ses extrémités. Dans les virages, surveillez ces extrémités. Passez au centre de la porte de cônes. IN est une pile haute de cartons, sans film étirable. Un virage trop rapide ou un freinage brusque fait tomber IN. Roulez lentement, fourches basses et mât incliné vers l\'arrière. Freinez progressivement. Au travail, refaites ou arrimez une charge instable avant de la déplacer.',
     pedestrians: false,
     setup({ world, data }) {
       data.lg = world.addPallet({ id: 'LG', x: -11, z: -10.5, h: 0, mass: 480, load: 'long', loadH: 0.45, len: 4.2 });
@@ -375,7 +375,7 @@ export const EXERCISES = [
     level: 'Intermédiaire',
     duration: '8–12 min',
     goals: ['Reconnaître un sol glissant, un carrelage et un sol inégal', 'Adapter le freinage à l\'adhérence', 'Traverser un sol inégal lentement, la charge basse'],
-    brief: 'Le parcours a 3 types de plancher. Sur l\'époxy lustré et poussiéreux, l\'adhérence est faible. Sur le carrelage, les joints font vibrer le chariot. Sur le béton usé et inégal, le chariot penche. Arrêtez-vous sur le point 1 sans faire glisser les roues. Ensuite, roulez sur le carrelage jusqu\'au point 2. Transportez la palette P1 sur le sol inégal jusqu\'à la zone verte. Le dévers du sol déplace le centre de gravité : surveillez la jauge d\'équilibre.',
+    brief: 'L\'activité a 3 types de plancher. Sur l\'époxy lustré et poussiéreux, l\'adhérence est faible. Sur le carrelage, les joints font vibrer le chariot. Sur le béton usé et inégal, le chariot penche. Arrêtez-vous sur le point 1 sans faire glisser les roues. Ensuite, roulez sur le carrelage jusqu\'au point 2. Transportez la palette P1 sur le sol inégal jusqu\'à la zone verte. Le dévers du sol déplace le centre de gravité : surveillez la jauge d\'équilibre.',
     pedestrians: false,
     floorZones: true,
     setup({ world, data }) {

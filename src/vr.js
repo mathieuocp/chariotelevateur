@@ -147,7 +147,7 @@ export class VR {
     if (app.safety) { g.fillStyle = '#f5b800'; g.font = 'bold 40px sans-serif'; g.fillText(`Score ${app.safety.score}`, 440, 186); g.fillStyle = '#c3cdd7'; g.font = '34px sans-serif'; g.fillText(fmt(app.elapsed || 0), 700, 186); }
     // consigne en cours (et indice)
     const st = app.steps && app.steps[app.stepIdx];
-    const text = st ? vrKeys(st.text) : 'Parcours terminé';
+    const text = st ? vrKeys(st.text) : 'Activité terminée';
     g.fillStyle = '#ffffff'; g.font = 'bold 40px sans-serif';
     wrap(g, text, 40, 262, W - 80, 46, 2);
     const hint = app.data && app.data.hint;
