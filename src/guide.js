@@ -78,6 +78,8 @@ export class FloorGuide {
         return { kind: 'pallet', x: p.x, z: p.z, ux, uz, half: PALLET.D / 2, ref: p };
       }
     }
+    // emplacement décrit par l'exercice (palettier ou camion du terrain d'essai) : axe d'approche (ux, uz)
+    if (dest.ux !== undefined) return { kind: 'bay', x: dest.x, z: dest.z, ux: dest.ux, uz: dest.uz, half: dest.half || 0.55 };
     for (const r of Object.values(RACK.rows)) {
       const zc = (r.zFront + r.zBack) / 2;
       if (Math.abs(dest.z - zc) < 0.05 && dest.x > RACK.x0 && dest.x < RACK.x0 + RACK.bays * RACK.bayW) {
@@ -155,8 +157,8 @@ export class FloorGuide {
       }
     }
     // Trajet long : itinéraire par les allées (A*), qui contourne palettiers, murs et palettes et traverse
-    // l'allée piétonne à angle droit. Trajet court (ou sans itinéraire) : courbe de Bézier directe.
-    const route = Math.hypot(ex - sx, ez - sz) > 3.5 ? this.route(sx, sz, ex, ez, T, world, dt) : null;
+    // l'allée piétonne à angle droit. Trajet court, ou terrain d'essai (grille propre à l'entrepôt) : courbe de Bézier.
+    const route = !world.open && Math.hypot(ex - sx, ez - sz) > 3.5 ? this.route(sx, sz, ex, ez, T, world, dt) : null;
     if (route) {
       if (straight > 0) route.push([ex + t1x * straight, ez + t1z * straight]);
       this.resample(route);

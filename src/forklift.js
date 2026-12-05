@@ -6,8 +6,8 @@ import { makeHardHat } from './hardhat.js';
 import { capacityPlateTexture } from './textures.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 // Logos intégrés au bundle (data URL) : WebGL refuse les images chargées depuis file://
-import decalBlanc from './decal-pavillon-blanc.png';
-import decalFonce from './decal-pavillon-fonce.png';
+import decalBlanc from './decal-pavillon-blanc.webp';
+import decalFonce from './decal-pavillon-fonce.webp';
 
 // Autocollant plat (logo) : léger décalage de profondeur pour éviter le scintillement sur la surface
 function decal(url, w, x, y, z, rotY) {

@@ -42,7 +42,7 @@ export const RULES = {
   walkway: { label: 'Circulation dans l\'allée piétonne', pts: 5, cd: 10,
     why: 'L\'allée piétonne est réservée aux piétons. Traversez l\'allée piétonne seulement aux endroits prévus, à angle droit et lentement.' },
   load_wobble: { label: 'Charge instable : manœuvre trop brusque', pts: 4, cd: 4,
-    why: 'Une charge haute, mal attachée ou sans pellicule plastique supporte mal les accélérations. Gardez les fourches basses et le mât incliné vers l\'arrière. Tournez lentement. Accélérez et freinez progressivement.' },
+    why: 'Une charge haute, mal attachée ou sans film étirable supporte mal les accélérations. Gardez les fourches basses et le mât incliné vers l\'arrière. Tournez lentement. Accélérez et freinez progressivement.' },
   dock_fall: { label: 'Chute du chariot au quai', pts: 100, critical: true,
     why: 'Le chariot est tombé entre le quai et la remorque, ou du bord du quai. Avant d\'entrer, vérifiez que la retenue de remorque est engagée ou que les roues sont calées. Vérifiez que le voyant est vert et que le niveleur de quai est déployé. Si aucune remorque n\'est au quai, restez loin du bord.' },
   dock_unsecured: { label: 'Remorque non immobilisée', pts: 20, once: true,
@@ -70,7 +70,7 @@ export const RULES = {
   inspection_false: { label: 'Fausse défectuosité', pts: 2,
     why: 'Examinez bien chaque point avant de déclarer ce point non conforme.' },
   parking: { label: 'Procédure de stationnement incomplète', pts: 5,
-    why: 'Un chariot bien stationné ne gêne personne et ne peut pas bouger. Posez les fourches au sol. Inclinez le mât vers l\'avant. Serrez le frein de stationnement. Arrêtez le moteur.' },
+    why: 'Un chariot bien stationné ne gêne personne et ne peut pas bouger. Posez les fourches au sol. Inclinez le mât vers l\'avant. Serrez le frein de stationnement. Arrêtez le moteur et retirez la clé. Ne bloquez pas les sorties, les extincteurs ni les panneaux électriques.' },
 };
 
 export class Safety {

@@ -16,7 +16,7 @@ export const HOME_VOICE = 'Conduite sécuritaire du chariot élévateur. '
   + 'Le cours a 4 étapes de théorie. L\'étape 1 présente les situations à risque, les règles de prévention et la stabilité. '
   + 'L\'étape 2 décrit le chariot et la fonction de ses pièces principales. '
   + 'L\'étape 3 montre des situations de travail réelles. Chaque situation compare la pratique à risque et la bonne pratique. '
-  + 'Les étapes 1 à 3 se terminent par un court questionnaire. '
+  + 'Les étapes 1 à 3 se terminent par un court quiz. '
   + 'L\'étape 4 révise l\'essentiel avant la conduite au simulateur. '
   + 'Pour commencer, choisissez votre niveau d\'expérience. Le parcours s\'adapte à votre choix. Le contenu reste le même pour tous.';
 
@@ -27,8 +27,8 @@ export const LEVELS = [
     path: 'Faites les étapes dans l\'ordre. Chaque étape s\'ouvre quand la précédente est terminée. La narration vous accompagne.',
     start: 'Commencer l\'étape 1' },
   { id: 'connais', t: 'Je connais déjà', d: 'J\'ai déjà conduit un chariot élévateur.',
-    path: 'Chaque étape commence par son questionnaire. Si vous manquez une question, la fiche liée est marquée « À revoir ». Lisez ces fiches pour terminer l\'étape.',
-    start: 'Faire le questionnaire de l\'étape 1' },
+    path: 'Chaque étape commence par son quiz. Si vous manquez une question, la fiche liée est marquée « À revoir ». Lisez ces fiches pour terminer l\'étape.',
+    start: 'Faire le quiz de l\'étape 1' },
   { id: 'experimente', t: 'Je suis expérimenté', d: 'Je conduis un chariot depuis plusieurs années.',
     path: 'Faites d\'abord le test de positionnement sur toute la matière. Ensuite, lisez les fiches marquées « À revoir ». La conduite s\'ouvre après le test réussi et les fiches lues.',
     start: 'Faire le test de positionnement' },
@@ -41,7 +41,7 @@ export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 export const STEPS = [
   { tab: 'theory', n: 1, icon: 'securite', title: 'Sécurité', goal: 'Reconnaître les risques', quiz: 'quiz-rules',
     lead: 'Objectif : reconnaître les situations à risque et appliquer les règles de prévention.',
-    voice: 'Étape 1 : la sécurité. Cette étape montre comment reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l\'écran, ouvre un thème : stabilité, circulation, charges, quai et entretien. Une coche indique les thèmes déjà consultés.' },
+    voice: 'Étape 1 : la sécurité. Cette étape montre comment reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l\'écran, ouvre un thème : cadre légal, stabilité, centre de gravité, quai, pentes, charges, énergie, circulation et levage de personnes. Une coche indique les thèmes déjà consultés.' },
   { tab: 'discover', n: 2, icon: 'chariot', title: 'Le chariot', goal: 'Connaître ses pièces',
     lead: 'Objectif : nommer les pièces essentielles du chariot et connaître leur fonction.',
     voice: 'Étape 2 : le chariot. Cette étape présente les pièces du chariot et leur fonction. Sélectionnez une pièce dans la liste : la pièce s\'allume sur le modèle en 3 dimensions. Une étoile marque les pièces essentielles. Pour chaque pièce essentielle, retenez sa fonction et sa règle de sécurité.' },
@@ -50,17 +50,17 @@ export const STEPS = [
     voice: 'Étape 3 : la prévention. Cette étape montre des situations de travail réelles. Chaque situation est reconstituée en 3 temps : la pratique à risque, la même séquence au ralenti, puis la bonne pratique. Pour chaque situation, trouvez le geste sécuritaire.' },
   { tab: 'synth', n: 4, icon: 'synthese', title: 'Révision', goal: 'Réviser et se préparer',
     lead: 'Objectif : réviser toute la matière et retenir les règles d\'or avant la conduite. Seuil de réussite : 80 %.',
-    voice: 'Étape 4 : la révision. Le questionnaire de révision contient des questions de toutes les étapes. Le seuil de réussite est de 80 %. En groupe, discutez de chaque question avant d\'afficher la réponse. Ensuite, les 10 règles d\'or résument l\'essentiel. La liste « Suis-je prêt ? » permet de vérifier votre préparation avant le simulateur et avant la conduite d\'un vrai chariot avec l\'instructeur.' },
+    voice: 'Étape 4 : la révision. Le quiz de révision contient des questions de toutes les étapes. Le seuil de réussite est de 80 %. En groupe, discutez de chaque question avant d\'afficher la réponse. Ensuite, les 10 règles d\'or résument l\'essentiel. La liste « Suis-je prêt ? » permet de vérifier votre préparation avant le simulateur et avant la conduite d\'un vrai chariot avec l\'instructeur.' },
   { tab: 'ex', practice: true, icon: 'conduite', title: 'Conduite', goal: 'Appliquer les règles',
     lead: 'Objectif : conduire selon les règles, de l\'inspection au stationnement.',
-    voice: 'Pratique : la conduite. Les activités de conduite appliquent les règles de la théorie. Chaque activité commence par l\'inspection avant utilisation. Pendant la conduite, le simulateur vérifie les règles de sécurité et présente un bilan à la fin. Utilisez d\'abord la conduite libre pour apprendre les commandes. Ensuite, faites les défis par ordre de difficulté.' },
+    voice: 'Pratique : la conduite. Les activités de conduite appliquent les règles de la théorie. Chaque activité commence par l\'inspection avant utilisation. Pendant la conduite, le simulateur vérifie les règles de sécurité et présente un bilan à la fin. Utilisez d\'abord la conduite libre pour apprendre les commandes. Ensuite, faites les défis notés par ordre de difficulté.' },
 ];
 
 // nombre d'étapes de théorie (la conduite, à part, est la pratique)
 export const THEORY_STEPS = STEPS.filter((s) => !s.practice).length;
 
 // Proposé quand toutes les vignettes, pièces ou démonstrations d'une étape ont été vues
-export const QUIZ_INVITE = 'Voulez-vous répondre à un court questionnaire pour vérifier vos connaissances ?';
+export const QUIZ_INVITE = 'Voulez-vous répondre à un court quiz pour vérifier vos connaissances ?';
 
 
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab) || null;
@@ -81,30 +81,31 @@ export function slideVoice(sl) {
 export const GOLDEN_RULES = [
   { r: 'Inspectez le chariot avant chaque quart de travail', art: { insp: 'fourches' }, v: 'Règle 1 : inspectez le chariot avant chaque quart de travail. Signalez chaque défectuosité. Le chariot reste hors service jusqu\'à sa réparation.' },
   { r: 'Bouclez votre ceinture avant de démarrer', art: { insp: 'ceinture' }, v: 'Règle 2 : bouclez votre ceinture avant de démarrer. La ceinture vous retient dans le poste de conduite, sous le protège-conducteur.' },
-  { r: 'Circulez avec la charge basse, le mât incliné vers l\'arrière', art: { th: 'Circulation et piétons' }, v: 'Règle 3 : pendant un déplacement, gardez la charge basse, entre 10 et 15 cm du sol. Gardez le mât incliné vers l\'arrière.' },
-  { r: 'Ralentissez avant un virage', art: { th: 'Stabilité' }, v: 'Règle 4 : ralentissez avant un virage. À vitesse double, la force qui pousse le chariot vers l\'extérieur devient 4 fois plus grande.' },
-  { r: 'Klaxonnez aux intersections et aux angles morts', art: { insp: 'klaxon' }, v: 'Règle 5 : à chaque intersection et à chaque angle mort, ralentissez et klaxonnez.' },
-  { r: 'Cédez toujours le passage aux piétons', art: { img: 'demo-1' }, v: 'Règle 6 : cédez toujours le passage aux piétons. Arrêtez-vous. Établissez un contact visuel avec les piétons avant de repartir.' },
-  { r: 'Regardez dans le sens du déplacement', art: { img: 'demo-4' }, v: 'Règle 7 : regardez toujours dans le sens du déplacement. En marche arrière, tournez la tête et le torse vers l\'arrière.' },
-  { r: 'Respectez la plaque de capacité', art: { insp: 'plaque' }, v: 'Règle 8 : respectez la capacité indiquée sur la plaque de capacité. Si la charge monte plus haut, la capacité diminue.' },
-  { r: 'Dans une pente, gardez la charge du côté du haut', art: { th: 'Pentes et rampes' }, v: 'Règle 9 : dans une pente, gardez la charge du côté du haut. Tournez seulement sur un sol plat.' },
-  { r: 'Vérifiez que la remorque est retenue avant d\'y entrer', art: { th: 'Quai et remorque' }, v: 'Règle 10 : avant d\'entrer dans une remorque, vérifiez que la remorque est retenue et que le voyant du quai est vert.' },
+  { r: 'Circulez la charge basse et ralentissez avant les virages', art: { th: 'Stabilité' }, v: 'Règle 3 : pendant un déplacement, gardez la charge basse, entre 10 et 15 cm du sol, et le mât incliné vers l\'arrière. Ralentissez avant chaque virage.' },
+  { r: 'Klaxonnez aux intersections et cédez le passage aux piétons', art: { img: 'demo-1' }, v: 'Règle 4 : à chaque intersection et à chaque angle mort, ralentissez et klaxonnez. Cédez toujours le passage aux piétons. Établissez un contact visuel avant de repartir.' },
+  { r: 'Regardez dans le sens du déplacement', art: { img: 'demo-4' }, v: 'Règle 5 : regardez toujours dans le sens du déplacement. En marche arrière, tournez la tête et le torse vers l\'arrière.' },
+  { r: 'Respectez la plaque de capacité', art: { insp: 'plaque' }, v: 'Règle 6 : respectez la capacité indiquée sur la plaque de capacité. Si la charge monte plus haut, la capacité diminue.' },
+  { r: 'Dans une pente, gardez la charge du côté du haut', art: { th: 'Pentes et rampes' }, v: 'Règle 7 : dans une pente, gardez la charge du côté du haut. Tournez seulement sur un sol plat.' },
+  { r: 'Vérifiez que la remorque est retenue avant d\'y entrer', art: { th: 'Quai et remorque' }, v: 'Règle 8 : avant d\'entrer dans une remorque, vérifiez que la remorque est retenue et que le voyant du quai est vert.' },
+  { r: 'Aucun passager sur le chariot ni sur les fourches', art: { th: 'Levage de personnes' }, v: 'Règle 9 : ne transportez jamais de passager. Pour lever une personne, utilisez seulement une plateforme de travail approuvée.' },
+  { r: 'Stationnez : fourches au sol, frein serré, clé retirée', art: { th: 'Circulation et piétons' }, v: 'Règle 10 : pour stationner, posez les fourches au sol, serrez le frein de stationnement, arrêtez le moteur et retirez la clé. Ne bloquez pas les sorties ni les extincteurs.' },
 ];
 
 export const READY = [
   { s: 'Je reconnais les situations à risque et les règles de prévention.', tab: 'theory' },
   { s: 'Je nomme les pièces essentielles et leur fonction.', tab: 'discover' },
   { s: 'Je reconnais une situation à risque et le geste sécuritaire.', tab: 'demo' },
-  { s: 'J\'ai obtenu 80 % au questionnaire de révision.', tab: 'synth' },
+  { s: 'J\'ai obtenu 80 % au quiz de révision.', tab: 'synth' },
   { s: 'J\'ai réussi les défis de conduite.', tab: 'ex' },
 ];
 
 export const NEXT_PATH = [
   { t: 'Conduite au simulateur', d: 'La conduite libre et les défis notés de la section Conduite.' },
   { t: 'Pratique supervisée', d: 'Sur un vrai chariot, avec la supervision de l\'instructeur.' },
+  { t: 'Formation au milieu de travail', d: 'Les règles, les trajets, les charges et les chariots de votre employeur.' },
   { t: 'Évaluation', d: 'L\'instructeur évalue vos connaissances et votre conduite.' },
   { t: 'Autorisation', d: 'L\'employeur vous autorise à conduire ses chariots.' },
-  { t: 'Recyclage', d: 'Au moins tous les 3 ans, ou après un incident.' },
+  { t: 'Réévaluation', d: 'Au moins tous les 3 ans. Aussi après un incident, une conduite non sécuritaire, un nouveau chariot ou un nouveau milieu.' },
 ];
 
 // Autres phrases dites par la voix (toutes ici pour être préenregistrées)
@@ -116,7 +117,9 @@ export const partVoice = (p) => `${p.name}. ${p.desc} Sécurité : ${p.safety}`;
 export const touchVoice = (p) => `Touchez la pièce : ${p.name}.`;
 // Pause avant le film : invitation à observer, avec ce qu'il faut regarder dans CETTE démonstration
 export const predictVoice = (d) => (d.presente || '').trim();   // mise en contexte minimale ; le « quoi observer » vient au ralenti
-export const lessonVoice = (d) => `À retenir : ${d.lesson[1] || d.lesson[0]}`;
+// après le deux-points : minuscule (« À retenir : la stabilité… »), sauf sigle ou nom propre (CSA, RSST…)
+const lowerFirst = (t) => (/^[A-ZÀ-Ý][a-zà-ÿ'’ ]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
+export const lessonVoice = (d) => `À retenir : ${lowerFirst(d.lesson[1] || d.lesson[0])}`;
 
 // Phrases fixes des démonstrations
 export const DEMO_VOICE = {

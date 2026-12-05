@@ -163,6 +163,7 @@ export class Explorer {
   }
 
   start(partId, quiz = false) {
+    if (this.app.ensure3D) this.app.ensure3D();
     const app = this.app, fl = app.fl;
     this.quiz = null;
     document.body.classList.toggle('xp-quiz', quiz);
@@ -567,6 +568,7 @@ export class Explorer {
   // ------------------------------------------------------------ Activité notée
   // touch : « Touchez la pièce » (au tableau interactif) au lieu de choisir le nom de la pièce allumée
   startQuiz(n = 10, touch = false) {
+    if (this.app.ensure3D) this.app.ensure3D();
     const pool = PARTS.map((p, i) => (p.key ? i : -1)).filter((i) => i >= 0).sort(() => Math.random() - 0.5).slice(0, n);
     this.start(PARTS[pool[0]].id, true);
     this.quiz = { pool, k: 0, good: 0, errors: [], t0: performance.now(), touch };

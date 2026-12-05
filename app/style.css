@@ -1,3 +1,19 @@
+/* Polices Barlow et Barlow Condensed (licence SIL OFL, assets/polices/OFL.txt), servies par le site :
+   pas de feuille de style externe qui bloque l'affichage, même connexion que le reste de la page. */
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 400; font-display: swap; src: url(../assets/polices/barlow-400-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 400; font-display: swap; src: url(../assets/polices/barlow-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 500; font-display: swap; src: url(../assets/polices/barlow-500-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 500; font-display: swap; src: url(../assets/polices/barlow-500-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 600; font-display: swap; src: url(../assets/polices/barlow-600-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 600; font-display: swap; src: url(../assets/polices/barlow-600-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 700; font-display: swap; src: url(../assets/polices/barlow-700-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 700; font-display: swap; src: url(../assets/polices/barlow-700-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 500; font-display: swap; src: url(../assets/polices/barlow-condensed-500-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 500; font-display: swap; src: url(../assets/polices/barlow-condensed-500-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 600; font-display: swap; src: url(../assets/polices/barlow-condensed-600-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 600; font-display: swap; src: url(../assets/polices/barlow-condensed-600-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 700; font-display: swap; src: url(../assets/polices/barlow-condensed-700-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 700; font-display: swap; src: url(../assets/polices/barlow-condensed-700-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 :root {
   /* Thème clair (par défaut) : lisible sur un téléviseur dans une classe éclairée */
   --bg: #e6ecf2;
@@ -2937,8 +2953,7 @@ body.theme-cahier .sec-thumb.sec-quiz .th-mini { background: var(--surface); }
 .home-fig.live #home-3d { display: block; }
 .home-fig.live img { visibility: hidden; }
 
-/* =====================================================================
-   Téléphone, v1.86 (body.phone-ui : écran ≤ 800 px ou navigateur de téléphone, portrait et paysage)
+/* ==============================================================   Téléphone, v1.86 (body.phone-ui : écran ≤ 800 px ou navigateur de téléphone, portrait et paysage)
    - barre d'application mince en haut : bouton ☰ (tiroir des sections), titre et section, narration, options ⋯
    - tiroir des sections à gauche, feuille d'options en bas (narration, texte, taille du texte, mode, outils)
    - aucun défilement de côté : les zones qui défilent ne défilent qu'à la verticale
@@ -3245,3 +3260,44 @@ body:not(.phone-ui) #side-nav .tabs button, body.theme-cahier:not(.phone-ui) #si
 /* barre du haut trop large pour la place (voir alignTopTools) */
 #menu .top-tools.tt-tight #nc-inline :is(.nci-rate, .nci-vol) { display: none !important; }
 #menu .top-tools.tt-tighter :is(.tt-font, .tt-sep) { display: none !important; }
+=======
+/* Caméra de conduite (src/camera.js) : gestes sur la vue 3D, étiquettes « P2 · 6 m » et « Vous », plans */
+#app canvas { touch-action: none; }
+#hud #cam-tags { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+#cam-tags .cam-tag { position: absolute; left: 0; top: 0; padding: 4px 11px 5px; border-radius: 999px; background: var(--sae-marine, #1e516d); color: #fff;
+  font: 700 15px/1.2 system-ui, sans-serif; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.35); border: 2px solid var(--sae-bleu-clair, #78b9d9); will-change: transform; }
+#cam-tags .cam-tag::after { content: ''; position: absolute; left: 50%; bottom: -8px; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--sae-bleu-clair, #78b9d9); border-bottom: 0; }
+#cam-tags .cam-tag.me { background: var(--sae-rouge, #c4313a); border-color: #fff; }
+#cam-tags .cam-tag.me::after { border-top-color: #fff; }
+#cam-tags .cam-tag.edge::after { display: none; }
+#cam-tags .cam-tag.edge[data-dir="g"]::before { content: '◀ '; }
+#cam-tags .cam-tag.edge[data-dir="d"]::before { content: '▶ '; }
+#cam-tags .cam-tag[hidden] { display: none; }
+#hud-tr .cam-shots { margin-top: 6px; }
+#hud-tr .cam-shots .icon-btn { flex: 1; white-space: nowrap; }
+body.intro #hud-tr .cam-shots { visibility: hidden; }
+#hud-tr .btn-row:not(.cam-shots) .icon-btn:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding-left: 6px; padding-right: 6px; }
+body.mobile #hud-tr .cam-shots .cs-t, body.touch #hud-tr .cam-shots .cs-t { display: none; }
+/* écran étroit (tablette à la verticale) : les boutons de plans, en icônes, à gauche du panneau (la consigne reste dessous) */
+@media (max-width: 900px) {
+  body:not(.mobile) #hud-tr .cam-shots { position: absolute; right: 100%; top: 0; margin: 0 6px 0 0; flex-direction: column; }
+  body:not(.mobile) #hud-tr .cam-shots .cs-t { display: none; }
+}
+
+/* « Tout décocher » sert à l'enseignant (nouveau groupe) : caché en mode Individuel, où il effacerait la progression */
+body.student .sec-head .sec-reset { display: none; }
+
+/* Lecteur des démonstrations, écran moyen (iPad, fenêtre ≈ 1000 px) : la ligne du temps prend toute la largeur
+   (libellés des passages lisibles), les boutons de lecture et le temps passent dessous */
+@media (min-width: 801px) and (max-width: 1280px) and (min-height: 501px) {
+  #demo-cap .dtl { flex-wrap: wrap; gap: 6px 10px; }
+  #demo-cap .dtl-track { flex-basis: 100%; order: -1; }
+  #demo-cap .dtl-time { margin-left: auto; }
+}
+
+/* Boutons « Où suis-je ? » et « Tour » hors du panneau (tablette à la verticale) : fond du panneau, cible de 44 px */
+@media (max-width: 900px) {
+  body:not(.mobile) #hud-tr .cam-shots .icon-btn { width: 44px; height: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; flex: 0 0 auto;
+    background: rgba(26, 30, 34, .94); color: #fff; border: 1px solid rgba(255, 255, 255, .18); border-radius: 10px; }
+  body:not(.mobile) #hud-tr .cam-shots .icon-btn .i { width: 22px; height: 22px; }
+}

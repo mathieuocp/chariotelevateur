@@ -21,9 +21,9 @@ import { PARTS, PART_CATS, INTRO } from './parts.js';
 import { VERSION } from './version.js';
 import { PHYS, massProps, forwardTipRatio } from './physics.js';
 import { HomeTurntable } from './home3d.js';
-import { StopBand, updateRadar, LANE, LOT, fig8Points, SLALOM, UTURN, LOADPAD, PARK } from './terrain.js';
+import { StopBand, updateRadar, LANE, LOT, fig8Points, SLALOM, UTURN, LOADPAD, PARK, BASE_RACK, BASE_TRUCK } from './terrain.js';
 import { PupitreUI } from './pupitre-ui.js';
-import { CHECKLIST, QUIZ, THEORY } from './data.js';
+import { CHECKLIST, QUIZ, THEORY, DEMO_QUIZ } from './data.js';
 import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
@@ -31,6 +31,7 @@ import { padCardHTML, padIconsSVG, guideStep, padStartHTML } from './manette.js'
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
+import { CamDirector } from './camera.js';
 import { Rumble } from './rumble.js';
 import { HOME_VOICE, STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, DEMO_VOICE, GOLDEN_RULES, READY, NEXT_PATH, COURSE_CODE, LEVELS, levelOf } from './course.js';
 
@@ -52,7 +53,7 @@ const store = {
 
 const CAMS = [
   { id: 'cab', label: 'Cabine' },
-  { id: 'chase', label: 'Extérieure' },
+  { id: 'chase', label: 'Accompagnée' },
   { id: 'fork', label: 'Fourches' },
   { id: 'top', label: 'Dessus' },
 ];
@@ -60,8 +61,13 @@ const CAMS = [
 // texte des diapositives : **passage important** → en gras (le reste est échappé)
 const strong = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 
+// nombre décimal à la québécoise (virgule) : 2,6 km/h, 0,85 m
+const dec = (x, n) => x.toFixed(n).replace('.', ',');
 // paliers de taille de l'interface (boutons A− / A+)
 const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75];
+
+// événements qui terminent la préparation de la 3D avant d'être traités (voir step3D)
+const EV_3D = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wheel'];
 
 class App {
   constructor() {
@@ -71,13 +77,12 @@ class App {
     this.camIdx = 0;
     this.camYaw = 0; this.camPitch = CAB_PITCH;
     this.orbit = { yaw: 0.6, pitch: 0.9, dist: 16 };
+    this.director = new CamDirector(this);   // vue Accompagnée, plans « Où suis-je ? » et « Faire le tour »
     this.elapsed = 0;
     this.lastHud = 0;
-    this.initRenderer();
-    this.world = new World(this.scene);
-    this.floorGuide = new FloorGuide(this.scene);   // trajectoire au sol vers la prochaine destination
-    this.fl = new Forklift(this.scene);
-    this.fl.reset(START_POSE);
+    // Démarrage en deux temps : d'abord l'interface (l'accueil s'affiche tout de suite), puis la 3D
+    // (moteur, entrepôt, chariot) juste après le premier affichage. Toute action de l'utilisateur
+    // (clic, touche, toucher) termine d'abord la préparation de la 3D si elle n'est pas encore faite.
     this.sfx = new Sfx();
     this.sfx.setMuted(!this.settings.sound);
     this.narrator = new Narrator();
@@ -89,18 +94,12 @@ class App {
     this.input = new Input();
     this.input.vehicle = () => this.fl;
     this.input.driving = () => this.mode === 'play';
-    this.safety = new Safety(this.world, this.fl, (t, lvl, why) => this.toast(t, lvl, why));
-    this.fl.on((type, d) => this.onFlEvent(type, d));
     this.input.onAction((a) => this.action(a));
     this.padnav = new PadNav(this);
     this.store = store;
     this.explorer = new Explorer(this);
     this.home3d = new HomeTurntable(this);
     this.cabMouse = new CabMouse(this);
-    this.world.onImpact = (s) => this.sfx.thud(Math.min(1, 0.25 + s / 5));
-    this.world.onDockEvent = (type) => {
-      if (type === 'trailer_moved' && this.mode === 'play') this.safety.penalty('trailer_moved');
-    };
     this.pupUI = new PupitreUI(this);
     // carte « chariot en haut » par défaut : elle tourne avec le chariot (le bouton permet le plan fixe)
     this.mapMode = store.get('mapView', 'heading');
@@ -121,12 +120,62 @@ class App {
     this.buildMenu();
     this.clock = new THREE.Clock();
     $('#loading').classList.add('hidden');
-    // réalité virtuelle (casque WebXR) : bouton affiché seulement si le navigateur la prend en charge
-    this.vr = new VR(this);
-    this.vr.onSupport = (ok) => { const b = $('#brief-vr'); if (b) b.hidden = !ok; };
+    // 3D : préparée en quelques étapes après le premier affichage de l'accueil (la page reste fluide),
+    // ou d'un seul coup à la première action de l'utilisateur
+    this.need3D = () => this.init3D();
+    for (const ev of EV_3D) window.addEventListener(ev, this.need3D, { capture: true, passive: true });
+    const tick = () => { if (this.step3D()) setTimeout(tick, 0); };
+    requestAnimationFrame(() => setTimeout(tick, 0));
+    setTimeout(() => { if (!this.steps3D) tick(); }, 250);   // onglet en arrière-plan (aucune image) : la 3D se prépare quand même
     this.initHistory();
-    this.loop();
   }
+
+  // Moteur 3D, entrepôt, chariot, règles notées, réalité virtuelle, puis la boucle d'animation.
+  // step3D fait une étape (renvoie vrai s'il en reste) ; init3D termine tout de suite ce qui reste.
+  step3D() {
+    if (this.ready3D || this.busy3D) return false;
+    const steps = this.steps3D || (this.steps3D = [
+      () => this.initRenderer(),
+      () => {
+        this.world = new World(this.scene);
+        this.floorGuide = new FloorGuide(this.scene);   // trajectoire au sol vers la prochaine destination
+      },
+      () => {
+        this.fl = new Forklift(this.scene);
+        this.fl.reset(START_POSE);
+        this.safety = new Safety(this.world, this.fl, (t, lvl, why) => this.toast(t, lvl, why));
+        this.fl.on((type, d) => this.onFlEvent(type, d));
+        this.world.onImpact = (s) => this.sfx.thud(Math.min(1, 0.25 + s / 5));
+        this.world.onDockEvent = (type) => {
+          if (type === 'trailer_moved' && this.mode === 'play') this.safety.penalty('trailer_moved');
+        };
+        // réalité virtuelle (casque WebXR) : bouton affiché seulement si le navigateur la prend en charge
+        this.vr = new VR(this);
+        this.vr.onSupport = (ok) => { const b = $('#brief-vr'); if (b) b.hidden = !ok; };
+        // accueil : la première image 3D du chariot attend que ses programmes soient prêts (image fixe d'ici là)
+        this.home3d.prepare();
+        this.clock.getDelta();
+        this.loop();
+      },
+    ]);
+    this.busy3D = true;
+    try { steps.shift()(); } catch (e) {
+      console.error(e);
+      steps.length = 0;
+      const l = $('#loading');
+      l.textContent = 'Erreur : impossible de démarrer le simulateur. Le simulateur exige WebGL. ' + e.message;
+      l.classList.remove('hidden');
+    } finally { this.busy3D = false; }
+    if (!steps.length) {
+      this.ready3D = true;
+      for (const ev of EV_3D) window.removeEventListener(ev, this.need3D, { capture: true });
+    }
+    return !this.ready3D;
+  }
+
+  init3D() { while (this.step3D()); }
+
+  ensure3D() { if (!this.ready3D) this.init3D(); }
 
   // Où trouver l'étape suivante : menu de gauche (ordinateur, tablette) ou onglet Cours (téléphone)
   nextStepHint() {
@@ -270,11 +319,21 @@ class App {
     const el = r.domElement;
     let drag = null;
     let downAt = null;
+    const touches = new Map();   // doigts posés sur la vue 3D (deux doigts : pincer pour le zoom)
+    let pinch = 0;
     el.addEventListener('pointerdown', (e) => {
       // en conduite : clic sur une commande du chariot (clé, leviers, klaxon…) plutôt que regarder autour
       if (this.cabMouse.down(e)) { el.setPointerCapture?.(e.pointerId); return; }
+      if (e.pointerType === 'touch') {
+        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (touches.size === 2) { const [a, b] = [...touches.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); drag = null; return; }
+        if (touches.size > 2) return;
+      }
       drag = { x: e.clientX, y: e.clientY }; downAt = { x: e.clientX, y: e.clientY };
     });
+    const lift = (e) => { touches.delete(e.pointerId); if (touches.size < 2) pinch = 0; };
+    el.addEventListener('pointerup', lift);
+    el.addEventListener('pointercancel', lift);
     // levier tenu à la souris : relâché aussi si le pointeur est perdu (fenêtre quittée, geste annulé)
     for (const ev of ['pointercancel', 'blur']) window.addEventListener(ev, () => this.cabMouse.up());
     el.addEventListener('lostpointercapture', () => this.cabMouse.up());
@@ -285,6 +344,13 @@ class App {
     });
     el.addEventListener('pointermove', (e) => {
       this.cabMouse.move(e);
+      if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && touches.size === 2) {
+        const [a, b] = [...touches.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d > 10) this.zoomCam(pinch / d);
+        pinch = d;
+        return;
+      }
       if (!drag) return;
       const dx = e.clientX - drag.x;
       // option « Inverser le haut et le bas » (réglages) : inverse l'axe vertical dans toutes les vues
@@ -295,6 +361,8 @@ class App {
         this.orbit.yaw -= dx * 0.004;
         this.orbit.pitch += dy * 0.003;
         clampExplore(this.orbit);
+      } else if (cam === 'chase' && this.mode === 'play') {
+        this.director.drag(dx, dy);
       } else if (cam === 'top' || cam === 'chase') {
         this.orbit.yaw -= dx * 0.003;
         this.orbit.pitch = clamp(this.orbit.pitch + dy * 0.002, 0.15, 1.45);
@@ -309,9 +377,8 @@ class App {
     el.addEventListener('dblclick', () => { this.camYaw = 0; this.camPitch = CAB_PITCH; });
     el.addEventListener('wheel', (e) => {
       if (this.cabMouse.wheel(e)) return;
-      if (this.mode === 'play' && CAMS[this.camIdx].id === 'chase') { this.zoomChase(e.deltaY > 0 ? 1 : -1); return; }
-      this.orbit.dist = this.orbit.dist * (e.deltaY > 0 ? 1.1 : 0.9);
-      if (this.mode === 'explore') clampExplore(this.orbit); else this.orbit.dist = clamp(this.orbit.dist, 5, 45);
+      if (this.mode === 'explore') { this.orbit.dist *= e.deltaY > 0 ? 1.1 : 0.9; clampExplore(this.orbit); return; }
+      this.zoomCam(e.deltaY > 0 ? 1.12 : 1 / 1.12);
     }, { passive: true });
     const skipIntro = () => { if (this.intro && this.intro.t > 0.4) this.intro.t = Math.max(this.intro.t, this.intro.dur - 0.6); };
     window.addEventListener('pointerdown', skipIntro);
@@ -327,47 +394,10 @@ class App {
     });
   }
 
-  // Présentation au départ d'une activité de conduite : la caméra tourne autour du chariot comme un drone
-  // (vue d'ensemble), passe derrière lui, puis plonge dans la cabine et s'immobilise à la place du cariste.
-  introCamera(cabPos, cabLook) {
-    const cam = this.camera, fl = this.fl, I = this.intro;
-    const s = clamp(I.t / I.dur, 0, 1);
-    const ease = (u) => u * u * (3 - 2 * u);
-    const inB = (x, z) => new THREE.Vector3(clamp(x, -29, 29), 0, clamp(z, -19.3, 13.3));
-    const truck = new THREE.Vector3(fl.x, 1.2, fl.z);
-    const orbitPt = (u) => {
-      // de l'avant-gauche à l'arrière du chariot en balayant 1,3 tour de cercle, en descendant doucement
-      const a = fl.h + Math.PI + (1 - ease(u)) * Math.PI * 1.3;
-      const r = 8 - 2 * ease(u), y = 5.5 - 2.3 * ease(u);
-      const q = inB(fl.x + Math.sin(a) * r, fl.z + Math.cos(a) * r);
-      q.y = y;
-      return q;
-    };
-    const k1 = 0.62;
-    let pos, look, fov;
-    if (s < k1) {
-      pos = orbitPt(s / k1);
-      look = truck;
-      fov = 55;
-    } else {
-      const u = ease((s - k1) / (1 - k1));
-      const from = orbitPt(1);
-      // trajectoire courbe : passe au-dessus du toit protecteur avant de descendre dans le siège
-      pos = from.clone().lerp(cabPos, u);
-      pos.y += Math.sin(u * Math.PI) * 0.6;
-      look = truck.clone().lerp(cabLook, Math.min(1, u * 1.15));
-      fov = 55 + 20 * u;
-    }
-    cam.position.copy(pos);
-    cam.lookAt(look);
-    cam.fov = fov;
-    fl.driver.visible = s < 0.9;
-  }
-
   updateCamera(dt, lookBack) {
     const cam = this.camera, fl = this.fl;
     if (this.mode === 'explore') { this.explorer.updateCamera(dt); return; }
-    let mode = CAMS[this.camIdx].id;
+    let mode = this.mode === 'demo' ? 'cab' : CAMS[this.camIdx].id;   // démonstrations : vue de la cabine sauf caméra prévue
     let back = lookBack;
     if (this.mode === 'menu' || this.mode === 'inspection' || this.mode === 'brief') {
       const t = performance.now() / 1000 * 0.05;
@@ -459,53 +489,9 @@ class App {
       if (fl.tipping) cam.position.y = Math.max(0.6, p.y);
       cam.lookAt(p.clone().add(d));
       cam.fov = 70;
-      if (this.intro && this.mode === 'play') this.introCamera(p, p.clone().add(d));
     } else if (mode === 'chase') {
-      // Vue Extérieure : vue d'ensemble qui montre le chariot ET la cible (palette à prendre, lieu de dépôt,
-      // point à atteindre). La caméra se place derrière le chariot, du côté opposé à la cible, assez haut et
-      // assez loin pour cadrer les deux ; elle vise entre le chariot et la cible. Près de la cible, elle se
-      // rapproche et plonge sur les fourches et la palette. Sans cible : derrière le chariot, dans son axe.
-      // Molette ou croix ↑ ↓ : plus proche ou plus loin. Glisser la souris : tourner autour.
-      const tg = this.chaseTarget();
-      const cd = this.chaseDist || 6;
-      const behind = fl.h + Math.PI + (back ? Math.PI : 0);
-      let want = behind, dist = cd, hgt = 1.4 + cd * 0.55, lk;
-      const lk0 = localToWorld(fl.x, fl.z, fl.h, 0, 2.2);
-      if (tg) {
-        const dx = tg.x - fl.x, dz = tg.z - fl.z, d = Math.hypot(dx, dz);
-        const away = Math.atan2(-dx, -dz);              // du côté opposé à la cible
-        const wA = clamp((d - 1.5) / 4, 0, 1) * 0.7;    // loin : surtout « opposé à la cible » ; près : derrière les fourches
-        let da = Math.atan2(Math.sin(away - behind), Math.cos(away - behind));
-        want = behind + da * wA;
-        const span = Math.min(d, 22);
-        dist = cd * 0.75 + span * 0.55;
-        const far = clamp((d - 5) / 10, 0, 1);          // loin : vue plus plongeante, les deux restent au centre
-        hgt = 2.2 + dist * (0.62 + far * 0.4) + fl.forkY * 0.3;
-        const k = 0.5;   // point visé : entre le chariot et la cible
-        lk = new THREE.Vector3(fl.x + dx * k, 0.3 + fl.forkY * 0.4, fl.z + dz * k);
-      } else lk = new THREE.Vector3(lk0.x, 0.3 + fl.forkY * 0.6, lk0.z);
-      want += this.orbit.yaw - 0.6;
-      let dy = want - (this.chaseYaw ?? want);
-      dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-      this.chaseYaw = (this.chaseYaw ?? want) + dy * (this.camSnap ? 1 : Math.min(1, dt * 1.6));
-      hgt += (this.orbit.pitch - 0.9) * 3;
-      this.chaseDistS = lerp(this.chaseDistS ?? dist, dist, this.camSnap ? 1 : Math.min(1, dt * 1.2));
-      this.chaseHgtS = lerp(this.chaseHgtS ?? hgt, hgt, this.camSnap ? 1 : Math.min(1, dt * 1.2));
-      this.chaseT = (this.chaseT || 0) - dt;
-      if (this.chaseT <= 0 || this.camSnap || !this.chaseOff) {
-        this.chaseT = 0.2;
-        const p0 = this.chaseClear(fl, this.chaseYaw, this.chaseDistS, clamp(this.chaseHgtS, 1.8, 14), true);
-        this.chaseOff = { d: Math.hypot(p0.x - fl.x, p0.z - fl.z), y: p0.y };
-      }
-      const B = this.camBounds();
-      const target = new THREE.Vector3(clamp(fl.x + Math.sin(this.chaseYaw) * this.chaseOff.d, B[0], B[1]), this.chaseOff.y, clamp(fl.z + Math.cos(this.chaseYaw) * this.chaseOff.d, B[2], B[3]));
-      if (this.camSnap || cam.position.distanceTo(target) > 30) cam.position.copy(target);
-      else cam.position.lerp(target, Math.min(1, dt * 3));
-      this.camSnap = false;
-      this.chaseLook = this.chaseLook ? this.chaseLook.lerp(lk, Math.min(1, dt * 3)) : lk.clone();
-      cam.lookAt(this.chaseLook);
-      cam.fov = 60;
-      this.setCeiling(cam.position.y < 5.6);
+      // Vue Accompagnée : voir src/camera.js
+      this.director.chase(dt, back);
     } else if (mode === 'fork') {
       this.setCeiling(true);
       const p = new THREE.Vector3();
@@ -522,7 +508,20 @@ class App {
       cam.lookAt(fl.x, 0.8, fl.z);
       cam.fov = 55;
     }
+    // plan de situation par-dessus la caméra choisie : présentation, « Où suis-je ? », « Faire le tour »
+    const shot = this.mode === 'play' && this.director.applyShot(dt);
+    // poutres et luminaires masqués quand la caméra passe au-dessus (vue d'ensemble dégagée)
+    if (shot || mode === 'chase') this.setCeiling(cam.position.y < 5.6);
     cam.updateProjectionMatrix();
+  }
+
+  camId() { return CAMS[this.camIdx].id; }
+
+  // Molette, pincer, croix ↑ ↓ : caméra plus proche (f < 1) ou plus loin (f > 1)
+  zoomCam(f) {
+    const id = CAMS[this.camIdx].id;
+    if (id === 'chase') this.director.zoomBy(f);
+    else this.orbit.dist = clamp(this.orbit.dist * f, 5, 45);
   }
 
   // Poutres et luminaires du plafond : masqués quand la caméra est au-dessus (vue d'ensemble dégagée)
@@ -530,22 +529,6 @@ class App {
     if (this.ceilingOn === on) return;
     this.ceilingOn = on;
     for (const m of this.world.ceilingMats || []) m.visible = on;
-  }
-
-  // Cible de la vue Extérieure : palette à prendre (la plus proche des flèches), sinon la destination de l'étape
-  chaseTarget() {
-    if (this.mode !== 'play') return null;
-    const arr = this.targetArrows ? this.targetArrows() : [];
-    const fl = this.fl;
-    if (arr.length) return arr.reduce((a, b) => (Math.hypot(a.x - fl.x, a.z - fl.z) <= Math.hypot(b.x - fl.x, b.z - fl.z) ? a : b));
-    const d = this.nextDest();
-    return d && !d.later ? d : null;
-  }
-
-  // Vue Extérieure : distance de la caméra (molette ou croix ↑ ↓), de 3,5 à 14 m
-  zoomChase(dir) {
-    this.chaseDist = clamp((this.chaseDist || 6) * (dir > 0 ? 1.15 : 1 / 1.15), 3.5, 14);
-    this.chaseT = 0;
   }
 
   // Pointe des fourches (milieu, ou fourche de gauche / droite : sx = ±1), en coordonnées du monde
@@ -605,8 +588,7 @@ class App {
     return { yaw: this.gzY, pitch: this.gzP, lean: 0.16 * wf * this.gzK * (this.gzFork || 1) };
   }
 
-  // Position de la caméra de poursuite sans obstacle entre elle et le chariot
-  // limites de la caméra Extérieure [x min, x max, z min, z max] : murs de l'entrepôt ou terrain d'essai
+  // limites de la caméra Accompagnée [x min, x max, z min, z max] : murs de l'entrepôt ou terrain d'essai
   camBounds() { return this.world.open ? [-45, 45, -38, 38] : [-29, 29, -19.3, 13.3]; }
 
   // Terrain d'essai : afficheur de vitesse, distance d'arrêt projetée au sol, mesure du freinage
@@ -651,54 +633,6 @@ class App {
     this.prevTipZ = tip.z;
   }
 
-  chaseClear(fl, yaw, dist, hgt, axisOnly = false) {
-    if (!this.occluders || this.occludersWorld !== this.world.root.children.length) {
-      // décor qui peut cacher le chariot : objets de plus de 1 m de haut (palettiers, murs, colonnes,
-      // palettes empilées, camion) ; le sol, les marquages et les petits objets sont ignorés
-      this.occludersWorld = this.world.root.children.length;
-      this.occluders = [];
-      const box = new THREE.Box3(), size = new THREE.Vector3();
-      this.world.root.updateMatrixWorld(true);
-      const consider = (o) => {
-        if (!o.isMesh || !o.visible || o.userData.merged || (o.material && o.material.transparent && o.material.opacity < 0.5)) return;
-        box.setFromObject(o); box.getSize(size);
-        if (size.y > 1.0 && Math.min(size.x, size.z) < 30) this.occluders.push(o);
-      };
-      this.world.root.traverse(consider);
-      // décor fusionné (une seule grande pièce) : on teste les pièces d'origine, gardées hors scène
-      for (const o of this.world.occluderProxies || []) consider(o);
-      this.ray = new THREE.Raycaster();
-    }
-    const B = this.camBounds();
-    const at = (yw, d, h) => new THREE.Vector3(clamp(fl.x + Math.sin(yw) * d, B[0], B[1]), h, clamp(fl.z + Math.cos(yw) * d, B[2], B[3]));
-    if (this.world.open) return at(yaw, dist, hgt);   // terrain d'essai : rien ne cache le chariot
-    const from = new THREE.Vector3(fl.x, 1.3 + fl.forkY * 0.3, fl.z);
-    // rangées de palettier : volumes pleins (structure ouverte, mais lisses et montants hachurent la vue)
-    const racks = Object.values(RACK.rows).map((r) => ({ x0: RACK.x0 - 0.3, x1: RACK.x0 + RACK.bays * RACK.bayW + 0.3, z0: Math.min(r.zFront, r.zBack) - 0.3, z1: Math.max(r.zFront, r.zBack) + 0.3 }));
-    const inRack = (x, z, y) => y < RACK.height + 0.3 && racks.some((r) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
-    const blocked = (p) => {
-      for (let k = 1; k <= 12; k++) {
-        const t = k / 12;
-        if (inRack(from.x + (p.x - from.x) * t, from.z + (p.z - from.z) * t, from.y + (p.y - from.y) * t)) return true;
-      }
-      const dir = p.clone().sub(from), len = dir.length();
-      this.ray.set(from, dir.normalize()); this.ray.far = len + 0.4;
-      return this.ray.intersectObjects(this.occluders, false).length > 0;
-    };
-    const keep = this.chaseSide || 0;   // garder le côté déjà choisi (pas d'aller-retour)
-    const offs = axisOnly ? [0] : [keep, 0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35].filter((v, i, a) => a.indexOf(v) === i);
-    for (const o of offs) {
-      const p = at(yaw + o, dist, hgt);
-      if (!blocked(p)) { this.chaseSide = o; return p; }
-    }
-    // aucun angle dégagé : plus près et plus haut, au-dessus des obstacles bas
-    for (const d of [4.5, 3.2, 2.4]) {
-      const p = at(yaw, d, hgt + (6.2 - d) * 0.45);
-      if (!blocked(p)) return p;
-    }
-    return at(yaw, 2.2, hgt + 2.2);
-  }
-
   // ------------------------------------------------------------- Boucle
   loop() {
     if (this.vr && this.vr.active) return;   // en RV, c'est le casque qui cadence les images
@@ -729,6 +663,8 @@ class App {
       this.cabMouse.update();
       const inp = this.input.get();
       lookBack = inp.lookBack;
+      // une commande de conduite termine le plan de situation (la caméra revient à la vue choisie)
+      if (this.director.shot && (Math.abs(inp.throttle) > 0.1 || Math.abs(inp.steer) > 0.25 || inp.lift || inp.tilt || inp.spread)) this.director.endShot();
       this.applyPupitreStates(inp);
       this.fl.horn = inp.horn;
       const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
@@ -788,6 +724,7 @@ class App {
       else this.camera.clearViewOffset();
       this.camera.updateProjectionMatrix();
     }
+    this.director.updateTags();
     if (this.mode === 'explore' && document.body.classList.contains('xp-catalog')) this.renderFramed($('#xp-view'));
     else {
       // écran en hauteur (téléphone à la verticale) : élargir le champ vertical pour garder le champ horizontal
@@ -941,10 +878,11 @@ class App {
         if (!fl.parkBrake && Math.abs(fl.v) > 0.5) { this.toast('Avant de serrer le frein de stationnement, arrêtez le chariot.', 'info'); break; }
         fl.parkBrake = !fl.parkBrake; break;
       case 'camera':
-        this.camIdx = (this.camIdx + 1) % CAMS.length;
-        this.camYaw = 0; this.camPitch = CAB_PITCH;
-        $('#cam-label').textContent = CAMS[this.camIdx].label;
+        this.setCam((this.camIdx + 1) % CAMS.length);
+        store.set('camera', CAMS[this.camIdx].id);   // la vue choisie reste pour les prochains exercices
         break;
+      case 'overview': this.director.startShot('overview'); break;
+      case 'tour': this.director.startShot('tour'); break;
       case 'pause': this.pause(); break;
       case 'dpad-up':
       case 'dpad-down': {
@@ -953,9 +891,8 @@ class App {
         const P = DOCK.panel;
         if (Math.hypot(fl.x - P.x, fl.z - (P.z + 2)) <= 6) { this.action(a === 'dpad-up' ? 'dock-level' : 'dock-lock'); break; }
         const cid = CAMS[this.camIdx].id;
-        if (cid === 'chase') this.zoomChase(a === 'dpad-up' ? -1 : 1);
-        else if (cid === 'top') this.orbit.dist = clamp(this.orbit.dist * (a === 'dpad-up' ? 0.85 : 1.18), 5, 45);
-        else this.toast('Croix ↑ ↓ : rapprochez ou éloignez la caméra en vue Extérieure ou Dessus (bouton Y).', 'info');
+        if (cid === 'chase' || cid === 'top') this.zoomCam(a === 'dpad-up' ? 0.85 : 1.18);
+        else this.toast('Pavé directionnel ↑ ↓ : rapprochez ou éloignez la caméra en vue Accompagnée ou Dessus (bouton Y).', 'info');
         break;
       }
       case 'dock-lock':
@@ -969,6 +906,14 @@ class App {
         break;
       }
     }
+  }
+
+  // Changer de caméra : Cabine, Accompagnée (derrière le chariot), Fourches, Dessus
+  setCam(i) {
+    this.camIdx = i;
+    this.camYaw = 0; this.camPitch = CAB_PITCH; this.curYaw = 0;
+    if (CAMS[i].id === 'chase') this.director.s = {};   // la vue Accompagnée part de sa place (coupe franche)
+    $('#cam-label').textContent = CAMS[i].label;
   }
 
   // Le pupitre a des commandes à position fixe (clé, boucle de ceinture, levier de frein) :
@@ -1022,6 +967,7 @@ class App {
 
   // ------------------------------------------------------------- Exercices
   prepareExercise(ex) {
+    this.ensure3D();
     this.ex = ex;
     if (this.settings.inspection) this.showInspection();
     else { this.insp = null; this.showBrief(); }
@@ -1047,7 +993,7 @@ class App {
     let html = '';
     if (I.page === 0) {
       html = `<div class="insp-why">
-        <p class="insp-lead">Avant chaque quart de travail, le cariste <b>inspecte le chariot</b>. La norme CSA B335-15 prévoit cette inspection avant toute utilisation.</p>
+        <p class="insp-lead">Avant chaque quart de travail, le cariste <b>inspecte le chariot</b>. La norme CSA B335 prévoit cette inspection avant toute utilisation.</p>
         <ul>
           <li><b>Un chariot en bon état est la base d'une conduite sécuritaire.</b> L'inspection vérifie entre autres les freins, les fourches, le système hydraulique et les chaînes.</li>
           <li><b>Si un point est non conforme</b>, <b>retirez le chariot du service</b>. Mettez l'étiquette « HORS SERVICE » sur le chariot et signalez la défectuosité au superviseur. Le chariot reste hors service jusqu'à sa réparation.</li>
@@ -1095,7 +1041,7 @@ class App {
       flip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } });
     });
     $('#inspection .insp-modal').classList.toggle('insp-intro', I.page === 0 || I.page === last);   // pages de lecture : moins larges
-    $('#insp-submit').innerHTML = `${I.page === 0 ? 'Commencer l\'inspection' : I.page === last ? 'Continuer vers l\'exercice' : I.page === last - 1 ? 'Voir le résultat' : 'Suivant'} ${icon('forward')}`;
+    $('#insp-submit').innerHTML = `${I.page === 0 ? 'Commencer l\'inspection' : I.page === last ? 'Continuer vers l\'activité' : I.page === last - 1 ? 'Voir le résultat' : 'Suivant'} ${icon('forward')}`;
     $('#insp-cancel').innerHTML = I.page === 0 || I.page === last ? 'Menu' : `${icon('back')} Retour`;
     const list = $('#insp-list');
     if (list) list.scrollTop = 0;
@@ -1140,14 +1086,14 @@ class App {
     const def = CHECKLIST.find((c) => c.id === I.defect);
     let msg;
     if (def && I.answers[def.id] === 'bad') {
-      msg = `<div class="insp-verdict good"><b>✔ Bonne détection :</b> « ${esc(def.bad)} »<br>Le cariste <b>retire le chariot du service</b>, met l'étiquette « HORS SERVICE » et signale la défectuosité au superviseur. Pour l'exercice, vous utilisez un autre chariot, conforme.</div>`;
+      msg = `<div class="insp-verdict good"><b>${icon('check')} Bonne détection :</b> « ${esc(def.bad)} »<br>Le cariste <b>retire le chariot du service</b>, met l'étiquette « HORS SERVICE » et signale la défectuosité au superviseur. Pour l'activité, vous utilisez un autre chariot, conforme.</div>`;
     } else if (def) {
-      msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Il fallait retirer ce chariot du service. Pénalité : ${RULES.inspection_missed.pts} points. Pour l'exercice, vous utilisez un chariot conforme.</div>`;
+      msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Il fallait retirer ce chariot du service. Pénalité : ${RULES.inspection_missed.pts} points. Pour l'activité, vous utilisez un chariot conforme.</div>`;
     } else {
       msg = '<div class="insp-verdict good"><b>✔ Aucune défectuosité aujourd\'hui.</b> Vous pouvez utiliser le chariot.</div>';
     }
     const fp = I.penalties.filter((p) => p.code === 'inspection_false').length;
-    if (fp) msg += `<p class="note">${fp} élément(s) conforme(s) signalé(s) à tort (−${fp * RULES.inspection_false.pts}).</p>`;
+    if (fp) msg += `<p class="note">${fp} ${fp > 1 ? 'éléments conformes signalés' : 'élément conforme signalé'} à tort (−${fp * RULES.inspection_false.pts}).</p>`;
     // récapitulatif : chaque point, la réponse donnée et si elle était juste
     let recap = '';
     for (const cat of I.cats) {
@@ -1186,6 +1132,7 @@ class App {
   }
 
   startExercise() {
+    this.ensure3D();
     this.input.resetThrottle();
     const ex = this.ex;
     this.sfx.init();
@@ -1212,16 +1159,19 @@ class App {
     $('#toasts').innerHTML = '';
     this.elapsed = 0;
     this.failT = 0;
-    this.camIdx = 0; this.camYaw = 0; this.camPitch = CAB_PITCH; this.curYaw = 0;
+    this.setCam(Math.max(0, CAMS.findIndex((c) => c.id === store.get('camera', 'chase'))));
+    this.director.reset();
+    this.camSnap = true;
     if (this.input.touch) this.input.touch.reset();
-    $('#cam-label').textContent = CAMS[0].label;
     this.mode = 'play';
     document.body.classList.remove('demo');
     this.showScreen(null);
     $('#hud').classList.remove('hidden');
-    // présentation du chariot (≈ 5 s) : tour de drone puis entrée dans la cabine ; une touche ou un clic l'abrège
+    // présentation (≈ 3 s) : vue du haut du chariot et de la cible, puis la caméra se place ;
+    // une touche, un clic ou une commande l'abrège
     const skipIntro = (this.vr && this.vr.active) || navigator.webdriver || this.settings.reduceMotion;
-    this.intro = skipIntro ? null : { t: 0, dur: 5.2 };
+    this.intro = skipIntro ? null : { t: 0, dur: 3.4 };
+    if (this.intro) this.director.startShot('intro');
     document.body.classList.toggle('intro', !!this.intro);
     this.runStepStart();
     this.renderControls();
@@ -1266,6 +1216,7 @@ class App {
         ['Ceinture · Moteur · Frein P', K('B', 'E', 'P'), 'KeyB KeyE KeyP'],
         ['Klaxon · Vue arrière', K('H', 'V'), 'KeyH KeyV'],
         ['Précis · Caméra', K('Maj', 'C'), 'ShiftLeft ShiftRight KeyC'],
+        ['Où suis-je ? · Faire le tour', K('O', 'L'), 'KeyO KeyL'],
         ['Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN'],
         ['Pause', K('Échap'), 'Escape'],
       ].map(([l, k, codes]) => `<div class="crow" data-codes="${codes}"><span>${l}</span><span>${k}</span></div>`).join('');
@@ -1479,11 +1430,11 @@ class App {
     this.safety.active = false;
     this.showScreen('#report');
     const rows = this.safety.items.map((i) => `<tr><td>${fmtTime(i.t)}</td><td><b>${esc(i.label)}</b>${i.n > 1 ? ` (×${i.n})` : ''}${i.detail ? ' : ' + esc(i.detail) : ''}<div class="rep-why">${esc(i.why)}</div></td><td>${i.advice ? 'Conseil' : '−' + i.pts}</td></tr>`).join('');
-    const reason = failed ? `Faute grave : ${esc(this.safety.failed.label)}` : !allDone && !ex.free ? 'Parcours inachevé' : score < this.settings.pass ? `Score inférieur au seuil (${this.settings.pass})` : '';
+    const reason = failed ? `Faute grave : ${esc(this.safety.failed.label)}` : !allDone && !ex.free ? 'Activité inachevée' : score < this.settings.pass ? `Score inférieur au seuil (${this.settings.pass})` : '';
     $('#report-body').innerHTML = `
       <div class="rep-head">
         <div>
-          <h2 style="margin:0">Bilan du parcours</h2>
+          <h2 style="margin:0">Bilan de l'activité</h2>
           <div>${esc(ex.title)}</div>
           <div class="note">Durée : ${fmtTime(this.elapsed)} · Étapes : ${done}/${total}</div>
         </div>
@@ -1518,6 +1469,7 @@ class App {
 
   // ------------------------------------------------------------- Démos
   startDemo(demo) {
+    this.ensure3D();
     this.sfx.init();
     this.demo = demo;
     this.demoPhaseIdx = 0;
@@ -1939,6 +1891,7 @@ class App {
 
   // ------------------------------------------------------------- Procédures guidées
   startProcedure(pr) {
+    this.ensure3D();
     const st = this.world.stations[pr.station];
     this.world.clearExercise();
     this.world.dockReset();
@@ -2019,10 +1972,8 @@ class App {
     this.mode = 'quiz';
     const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((u, v) => u[0] - v[0]).map((x) => x[1]);
     let base;
-    const demoQ = () => DEMOS.map((d) => {
-      const others = shuffle(DEMOS.filter((x) => x !== d)).slice(0, 3).map((x) => x.summary);
-      return { r: 'demo:' + d.id, q: `Démonstration « ${d.title} » : quelle pratique à risque est en cause ?`, a: [d.summary, ...others], c: 0, e: d.lesson[0] };
-    });
+    // une question par démonstration : le geste qui prévient l'accident dans une situation semblable (data.js, DEMO_QUIZ)
+    const demoQ = () => DEMOS.filter((d) => DEMO_QUIZ[d.id]).map((d) => ({ r: 'demo:' + d.id, ...DEMO_QUIZ[d.id] }));
     let count = 10;
     if (kind === 'placement') {
       // test de positionnement (niveau expérimenté) : toute la matière, 15 questions
@@ -2032,11 +1983,8 @@ class App {
       // quiz de révision : questions de sécurité et des accidents mêlées
       base = [...shuffle(QUIZ).slice(0, 7), ...shuffle(demoQ()).slice(0, 3)];
     } else if (kind === 'demos') {
-      // Pour chaque démonstration : retrouver la mauvaise pratique parmi celles des autres scénarios
-      base = DEMOS.map((d) => {
-        const others = shuffle(DEMOS.filter((x) => x !== d)).slice(0, 3).map((x) => x.summary);
-        return { r: 'demo:' + d.id, q: `Démonstration « ${d.title} » : quelle pratique à risque est en cause ?`, a: [d.summary, ...others], c: 0, e: d.lesson[0] };
-      });
+      // pour chaque démonstration : choisir le geste sécuritaire (objectif de l'étape 3)
+      base = demoQ();
     } else base = QUIZ;
     this.quizKind = kind;
     const qs = shuffle(base).slice(0, count).map((q) => ({ ...q, order: shuffle(q.a.map((_, i) => i)) }));
@@ -2122,7 +2070,7 @@ class App {
     const now = performance.now();
     $('#g-stab').style.width = `${Math.min(100, fl.stability * 100)}%`;
     $('#g-stab').style.background = fl.stability > 0.85 ? 'var(--bad)' : fl.stability > 0.6 ? 'var(--accent)' : 'var(--good)';
-    $('#g-stab-txt').textContent = `· lat. ${fl.latAcc.toFixed(1)}/${(fl.aTipLimit || fl.aLatLimit).toFixed(1)} m/s² · avant ${Math.round((fl.fwdRatio || 0) * 100)} %`;
+    $('#g-stab-txt').textContent = `· lat. ${dec(fl.latAcc, 1)}/${dec(fl.aTipLimit || fl.aLatLimit, 1)} m/s² · avant ${Math.round((fl.fwdRatio || 0) * 100)} %`;
     this.drawBalance();
     this.drawGMeter();
     this.drawMast();
@@ -2137,7 +2085,7 @@ class App {
     this.updateSteerGauge();
     if (now - this.lastHud < 90) { this.drawMinimap(); return; }
     this.lastHud = now;
-    $('#g-speed').textContent = fl.speedKmh.toFixed(1);
+    $('#g-speed').textContent = dec(fl.speedKmh, 1);
     // compteur en arc : 0 à 12 km/h, zone rouge au-delà de la limite de 8 km/h
     const spdPct = Math.min(100, (Math.abs(fl.speedKmh) / 12) * 100);
     $('#g-spd-arc').setAttribute('stroke-dasharray', `${spdPct.toFixed(1)} 100`);
@@ -2158,8 +2106,8 @@ class App {
     const d = T ? T.gearName : this.pupAbs && this.gear ? this.gear : fl.v > 0.05 ? 'AV' : fl.v < -0.05 ? 'AR' : 'N';
     dir.textContent = d;
     dir.className = 'dir ' + (d === 'AV' ? 'f' : d === 'AR' ? 'r' : '');
-    $('#g-fork').textContent = `${fl.forkY.toFixed(2)} m`;
-    $('#g-tilt').textContent = `${(fl.tilt * 180 / Math.PI).toFixed(1)}° ${fl.tilt > 0.005 ? '↶' : fl.tilt < -0.005 ? '↷' : '—'}`;
+    $('#g-fork').textContent = `${dec(fl.forkY, 2)} m`;
+    $('#g-tilt').textContent = `${dec(fl.tilt * 180 / Math.PI, 1)}° ${fl.tilt > 0.005 ? '↶' : fl.tilt < -0.005 ? '↷' : '—'}`;
     const cap = capacityAt(fl.forkY);
     $('#g-load').innerHTML = fl.carried ? `<span class="${fl.carried.mass > cap ? 'bad' : ''}">${fl.carried.mass} kg</span>` : '—';
     $('#g-forkbar').style.height = `${Math.max(2, (fl.forkY / 4.5) * 100)}%`;
@@ -2174,10 +2122,10 @@ class App {
     dv('dv-beacon', fl.engineOn ? 'amber blink' : '');
     dv('dv-park', fl.parkBrake ? 'amber' : '');
     if ($('#dd-v')) {
-      $('#dd-v').textContent = Math.abs(fl.speedKmh).toFixed(1);
+      $('#dd-v').textContent = dec(Math.abs(fl.speedKmh), 1);
       $('#hud-dash').classList.toggle('over', Math.abs(fl.speedKmh) > 8);
       const dd = $('#dd-dir'); dd.textContent = d; dd.className = 'dd-dir ' + (d === 'AV' ? 'f' : d === 'AR' ? 'r' : '');
-      $('#dd-fork').textContent = `${fl.forkY.toFixed(2)} m`;
+      $('#dd-fork').textContent = `${dec(fl.forkY, 2)} m`;
       $('#dd-fbar').style.height = `${Math.max(3, (fl.forkY / 4.5) * 100)}%`;
       $('#dd-tilt').textContent = $('#g-tilt').textContent;
       $('#dd-load').innerHTML = $('#g-load').innerHTML;
@@ -2470,6 +2418,8 @@ class App {
       box(UTURN, '#e8e8e8'); box(LOADPAD, '#4590b7'); box(PARK, '#f2c200');
       rect({ minX: LANE.x0, maxX: LANE.x1, minZ: LANE.z0, maxZ: LANE.z1 }, 'rgba(255,255,255,.12)');
       rect({ minX: LANE.x0, maxX: LANE.x1, minZ: LANE.brakeZ - 0.15, maxZ: LANE.brakeZ + 0.15 }, '#d4342b');
+      rect({ minX: BASE_RACK.x0, maxX: BASE_RACK.x1, minZ: BASE_RACK.zFront, maxZ: BASE_RACK.zBack }, '#1f4fa8');
+      rect({ minX: BASE_TRUCK.minX, maxX: BASE_TRUCK.maxX, minZ: BASE_TRUCK.minZ, maxZ: BASE_TRUCK.maxZ + 1.9 }, '#777');
       for (const c of this.world.cones) { g.fillStyle = c.knocked ? '#7a4a2a' : '#ff6a00'; g.beginPath(); g.arc(X(c.x), Z(c.z), 0.35 * sx, 0, Math.PI * 2); g.fill(); }
     } else {
     g.fillStyle = '#2a333d';
@@ -3014,7 +2964,7 @@ class App {
     g.beginPath(); g.arc(X(sm.z), Y(sm.h), 5 * k, 0, Math.PI * 2); g.fill(); g.stroke();
     g.fillStyle = '#111'; g.fillRect(X(sm.z) - 5 * k, Y(sm.h) - 0.7 * k, 10 * k, 1.4 * k); g.fillRect(X(sm.z) - 0.7 * k, Y(sm.h) - 5 * k, 1.4 * k, 10 * k);
     g.font = `${8 * k}px system-ui, sans-serif`; g.fillStyle = '#9aa7b4';
-    g.fillText(`${Math.abs(mp.zc).toFixed(2)} m derrière l'essieu`, 2 * k, 9 * k);
+    g.fillText(`${dec(Math.abs(mp.zc), 2)} m derrière l'essieu`, 2 * k, 9 * k);
     // --- vue de dessus : triangle de stabilité (roues avant en haut)
     const ox = sw + 45 * k, oy = 18 * k, ts = 38 * k / 1.6;
     const P = (x, z) => [ox - x * ts, oy - z * ts];
@@ -3064,6 +3014,7 @@ class App {
 
 
   selectTab(t) {
+    if (t === 'discover') this.ensure3D();
     if (!this.unlocked(t)) {
       const i = STEPS.findIndex((s) => s.tab === t);
       const prev = STEPS.slice(0, i).find((s) => !this.stepReq(s.tab).done);
@@ -3093,7 +3044,11 @@ class App {
     this.alignTopTools();
     requestAnimationFrame(() => { this.alignTopTools(); this.syncLargeTitle(); });
     this.enterStep(t);
-    if (t === 'theory') requestAnimationFrame(() => this.fitSlideText());
+    if (t === 'theory') {
+      requestAnimationFrame(() => this.fitSlideText());
+      // la vignette affichée est vue seulement maintenant (pas au chargement de la page)
+      if (this.theorySlides) this.markTheoryRead(this.theorySlides[this.theoryIdx || 0], true);
+    }
   }
 
   // ------------------------------------------------------------- Formation : fil conducteur
@@ -3177,7 +3132,7 @@ class App {
     const lv = this.settings.level, l = levelOf(lv);
     $$('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     const p = $('#level-path'), go = $('#level-go');
-    if (p) p.textContent = l ? l.path : 'Choisissez votre niveau. Le parcours s\'adapte à votre choix. Le contenu reste complet pour tous.';
+    if (p) p.textContent = l ? l.path : 'Choisissez votre niveau. Le parcours s\'adapte à votre choix. Le contenu reste le même pour tous.';
     if (go) { go.textContent = l ? l.start : 'Commencer l\'étape 1'; }
     document.body.dataset.level = lv || '';
   }
@@ -3223,7 +3178,7 @@ class App {
       case 'discover': return { done: !!P.partsQuiz, text: `réussir le quiz des pièces (80 %)${P.partsQuiz ? ' ✔' : ''}` };
       case 'demo': return { done: seen >= DEMOS.length, text: `regarder les ${DEMOS.length} films jusqu'au bout (${seen}/${DEMOS.length})` };
       case 'synth': return { done: !!P.review, text: `réussir le quiz de révision (80 %)${P.review ? ' ✔' : ''}` };
-      case 'ex': return { done: !!P.drive, text: `réussir un parcours de conduite${P.drive ? ' ✔' : ''}` };
+      case 'ex': return { done: !!P.drive, text: `réussir un défi de conduite${P.drive ? ' ✔' : ''}` };
       default: return { done: true, text: '' };
     }
   }
@@ -3236,14 +3191,14 @@ class App {
     const todo = (n) => (n ? ` et revoir les ${n} élément${n > 1 ? 's' : ''} marqué${n > 1 ? 's' : ''} « À revoir »` : '');
     const place = this.settings.level === 'experimente' && P.placement;
     switch (tab) {
-      case 'theory': return { done: (!!P.theoryQuiz || !!place) && !tT, text: `réussir le questionnaire de l'étape${P.theoryQuiz || place ? ' ✔' : ''}${todo(tT)}` };
+      case 'theory': return { done: (!!P.theoryQuiz || !!place) && !tT, text: `réussir le quiz de l'étape${P.theoryQuiz || place ? ' ✔' : ''}${todo(tT)}` };
       case 'discover': return { done: !!P.partsQuiz || !!place, text: `réussir le quiz des pièces (80 %)${P.partsQuiz ? ' ✔' : ''}` };
       case 'demo': {
         const seen = Object.keys(P.demos || {}).length;
         return { done: (!!P.demosQuiz || !!place || seen >= DEMOS.length) && !tD, text: `réussir le quiz de prévention ou regarder les ${DEMOS.length} films${P.demosQuiz ? ' ✔' : ''}${todo(tD)}` };
       }
       case 'synth': return { done: !!P.review || !!place, text: `réussir le quiz de révision (80 %)${P.review || place ? ' ✔' : ''}` };
-      case 'ex': return { done: !!P.drive, text: `réussir un parcours de conduite${P.drive ? ' ✔' : ''}` };
+      case 'ex': return { done: !!P.drive, text: `réussir un défi de conduite${P.drive ? ' ✔' : ''}` };
       default: return { done: true, text: '' };
     }
   }
@@ -3747,7 +3702,7 @@ class App {
       this.sfx.init();
       const a = b.dataset.act;
       switch (a) {
-        case 'camera': case 'mute': case 'pause': case 'controls': this.action(a); break;
+        case 'camera': case 'mute': case 'pause': case 'controls': case 'overview': case 'tour': this.action(a); break;
         case 'resume': this.resume(); break;
         case 'pad-help': this.showPadHelp(); break;
         case 'mode-toggle': this.setStudent(!this.settings.student); break;
@@ -3807,6 +3762,7 @@ class App {
     $('#opt-autolook').addEventListener('change', (e) => { this.settings.autoLook = e.target.checked; this.saveSettings(); });
     $('#opt-approach').addEventListener('change', (e) => { this.settings.approach = e.target.checked; this.saveSettings(); });
     $('#opt-arrows').addEventListener('change', (e) => { this.settings.arrows = e.target.checked; this.saveSettings(); });
+    $('#opt-cam-tag').addEventListener('change', (e) => { this.settings.camTag = e.target.checked; this.saveSettings(); });
     $('#opt-invert-y').addEventListener('change', (e) => { this.settings.invertY = e.target.checked; this.saveSettings(); });
     $('#opt-still').addEventListener('change', (e) => { this.settings.stillIllus = e.target.checked; document.body.classList.toggle('still-illus', e.target.checked); this.saveSettings(); });
     $('#opt-narration').addEventListener('change', (e) => this.setNarration(e.target.checked));
@@ -3837,6 +3793,7 @@ class App {
     $('#opt-autolook').checked = this.settings.autoLook !== false;
     $('#opt-approach').checked = this.settings.approach !== false;
     $('#opt-arrows').checked = this.settings.arrows !== false;
+    $('#opt-cam-tag').checked = this.settings.camTag !== false;
     $('#opt-still').checked = !!this.settings.stillIllus;
     document.body.classList.toggle('still-illus', !!this.settings.stillIllus);
     $('#opt-sound').checked = this.settings.sound;
@@ -4048,7 +4005,7 @@ class App {
       this.theoryRead = {};
       try { store.set('theoryRead', {}); } catch (e) { /* stockage indisponible */ }
       $$('#theory .sec-thumb[data-slide]').forEach((t) => t.classList.remove('read'));
-      this.markTheoryRead(this.theorySlides[this.theoryIdx]);
+      this.syncSteps();
     };
     this.showTheorySlide(0);
   }
@@ -4066,7 +4023,7 @@ class App {
         <div class="sec-text"><h3>${esc(s.t)}</h3>${s.d ? `<p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p>` : ''}<ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>${nav}</div>`;
     } else if (sl.kind === 'rules') {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3>
-        <p class="note">Le simulateur vérifie ces règles pendant les parcours de la section Conduite. Chaque parcours est noté sur 100. Chaque règle correspond à un geste sécuritaire attendu en entreprise. La colonne de droite montre les points retirés. Une faute « Échec », par exemple un renversement ou un piéton heurté, fait échouer le parcours.</p>
+        <p class="note">Le simulateur vérifie ces règles pendant les activités de la section Conduite. Chaque défi est noté sur 100. Chaque règle correspond à un geste sécuritaire attendu en entreprise. La colonne de droite montre les points retirés. Une faute « Échec », par exemple un renversement ou un piéton heurté, fait échouer le parcours.</p>
         <table class="rules-table rules-2col">${Object.values(RULES).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>${r.critical ? '<b class="bad">Échec</b>' : '−' + r.pts}</td></tr>`).join('')}</table>${nav}</div>`;
     } else {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3><div id="calc-slot"></div>${nav}</div>`;
@@ -4075,9 +4032,11 @@ class App {
     $$('#theory .sec-thumb[data-slide]').forEach((t) => { const on = +t.dataset.slide === i; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); });
     const th = $(`#theory .sec-thumb[data-slide="${i}"]`);
     if (th) th.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    this.markTheoryRead(sl);
+    const shown = this.mode === 'menu' && this.currentTab === 'theory';
+    const invited = shown && this.markTheoryRead(sl, true);
     requestAnimationFrame(() => this.fitSlideText());
-    if (this.theoryUser) this.speakPage(slideVoice(sl));
+    if (this.theoryUser) this.speakPage(slideVoice(sl), invited ? QUIZ_INVITE : null);
+    else if (invited) this.speakPage(QUIZ_INVITE);
   }
 
   // Texte de la diapositive aussi gros que possible sans défiler (lisible du fond de la classe)
@@ -4097,7 +4056,8 @@ class App {
   }
 
   // une vignette vue se coche (mémorisé sur ce poste)
-  markTheoryRead(sl) {
+  // quiet : l'invitation au quiz s'affiche, mais la voix la dit après la vignette (renvoie vrai si invitation)
+  markTheoryRead(sl, quiet = false) {
     const allBefore = this.allTheoryRead();
     this.theoryRead[sl.t] = true;
     this.todoClear('theory:' + sl.t);
@@ -4105,7 +4065,8 @@ class App {
     const th = $(`#theory .sec-thumb[data-slide="${this.theorySlides.indexOf(sl)}"]`);
     if (th) th.classList.add('read');
     if (this.settings.student) this.syncSteps();
-    if (!allBefore && this.allTheoryRead()) this.inviteQuiz($('#sec-slide .th-fig') || $('#sec-slide'), 'quiz-rules', 'theory');
+    if (!allBefore && this.allTheoryRead()) { this.inviteQuiz($('#sec-slide .th-fig') || $('#sec-slide'), 'quiz-rules', 'theory', quiet); return true; }
+    return false;
   }
 
   allTheoryRead() {
@@ -4114,18 +4075,18 @@ class App {
 
   // Étape terminée (toutes les vignettes, pièces ou démonstrations vues) : message par-dessus l'image,
   // qui propose le quiz de l'étape (le quiz reste aussi accessible dans la section Quiz)
-  inviteQuiz(host, act, from) {
+  inviteQuiz(host, act, from, quiet = false) {
     if (!host) return;
     this.closeQuizInvite();
     const el = document.createElement('div');
     el.className = 'quiz-invite';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', 'Quiz de révision');
-    el.innerHTML = `<div class="qi-card"><p class="qi-t">✔ Vous avez tout consulté.</p><p class="qi-q">${esc(QUIZ_INVITE)}</p>
+    el.innerHTML = `<div class="qi-card"><p class="qi-t">${icon('check')} Vous avez tout consulté.</p><p class="qi-q">${esc(QUIZ_INVITE)}</p>
       <div class="qi-acts"><button class="primary" data-act="${act}" data-from="${from}">Commencer le quiz</button><button class="qi-later">Plus tard</button></div></div>`;
     el.addEventListener('click', (e) => { if (e.target.closest('[data-act]') || e.target.closest('.qi-later')) this.closeQuizInvite(); });
     host.appendChild(el);
-    this.speakPage(QUIZ_INVITE);
+    if (!quiet) this.speakPage(QUIZ_INVITE);
   }
 
   closeQuizInvite() {
@@ -4137,7 +4098,7 @@ class App {
     const all = Object.values(RULES);
     const crit = all.filter((r) => r.critical), pts = all.filter((r) => !r.critical).sort((a, b) => b.pts - a.pts);
     $('#rules-body').innerHTML = `<h2>Évaluation</h2>
-      <p class="lead">Chaque parcours est noté sur 100. Le simulateur surveille les règles de sécurité. Une faute retire des points. Une <b class="bad">faute grave</b> fait échouer le parcours, comme lors d'une vraie évaluation. Seuil de réussite : ${this.settings.pass} sur 100.</p>
+      <p class="lead">Chaque défi est noté sur 100. Le simulateur surveille les règles de sécurité. Une faute retire des points. Une <b class="bad">faute grave</b> fait échouer le défi, comme lors d'une vraie évaluation. Seuil de réussite : ${this.settings.pass} sur 100.</p>
       <div class="rules-cols">
         <div><h3 class="bad">${icon('x')} Fautes graves : échec</h3><ul class="rules-list">${crit.map((r) => `<li><b>${esc(r.label)}</b></li>`).join('')}</ul></div>
         <div><h3>− Fautes qui retirent des points</h3><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></div>
@@ -4190,23 +4151,23 @@ class App {
       const fwd0 = forwardTipRatio(mp, 0), fwd = forwardTipRatio(mp, a);
       const pct = (x) => `${Math.round(x * 100)} %`;
       const verdict = (x) => (x >= 1 ? '<b class="bad">BASCULEMENT</b>' : x > 0.8 ? '<b class="warn">Limite</b>' : '<b class="good">Stable</b>');
-      const rows = mp.parts.map((p) => `<tr><td>${p.name}</td><td>${Math.round(p.m)} kg</td><td>${p.h.toFixed(2)} m</td><td>${p.z >= 0 ? p.z.toFixed(2) + ' m devant' : (-p.z).toFixed(2) + ' m derrière'}</td><td>${Math.round(p.m * Math.abs(p.z))} kg·m ${p.z > 0 ? '↘ bascule' : '↙ retient'}</td></tr>`).join('');
+      const rows = mp.parts.map((p) => `<tr><td>${p.name}</td><td>${Math.round(p.m)} kg</td><td>${dec(p.h, 2)} m</td><td>${p.z >= 0 ? dec(p.z, 2) + ' m devant' : dec(-p.z, 2) + ' m derrière'}</td><td>${Math.round(p.m * Math.abs(p.z))} kg·m ${p.z > 0 ? '↘ bascule' : '↙ retient'}</td></tr>`).join('');
       $('#c-out').innerHTML = `<div class="calc-key">
-        <div><span>Vitesse de renversement dans ce virage</span><b>${vmax.toFixed(1)} km/h</b><em>une roue avant se soulève dès ${vlift.toFixed(1)} km/h · à ${kmh} km/h : ${liftRatio >= 1 && ratio < 1 ? '<b class="warn">Roue soulevée</b>' : verdict(ratio)}</em></div>
+        <div><span>Vitesse de renversement dans ce virage</span><b>${dec(vmax, 1)} km/h</b><em>une roue avant se soulève dès ${dec(vlift, 1)} km/h · à ${kmh} km/h : ${liftRatio >= 1 && ratio < 1 ? '<b class="warn">Roue soulevée</b>' : verdict(ratio)}</em></div>
         <div><span>Basculement vers l'avant</span><b>${pct(fwd)}</b><em>freinage de ${a} m/s². À 100 %, l'arrière se soulève : ${verdict(fwd)}</em></div>
       </div>
       <details class="calc-detail"><summary>Détail du calcul (pour l'enseignant)</summary>
       <table class="rules-table calc-parts">
         <tr><th>Pièce</th><th>Masse</th><th>Hauteur du CdG</th><th>Par rapport à l'essieu avant</th><th>Moment</th></tr>${rows}
-        <tr><td><b>Centre de gravité combiné</b></td><td><b>${Math.round(mp.m)} kg</b></td><td><b>${mp.hc.toFixed(2)} m</b></td><td><b>${(-mp.zc).toFixed(2)} m derrière</b>${Math.abs(mp.xc) > 0.005 ? ` · ${Math.abs(mp.xc * 100).toFixed(0)} cm ${mp.xc > 0 ? 'à gauche' : 'à droite'}` : ''}</td><td></td></tr>
+        <tr><td><b>Centre de gravité combiné</b></td><td><b>${Math.round(mp.m)} kg</b></td><td><b>${dec(mp.hc, 2)} m</b></td><td><b>${dec(-mp.zc, 2)} m derrière</b>${Math.abs(mp.xc) > 0.005 ? ` · ${Math.abs(mp.xc * 100).toFixed(0)} cm ${mp.xc > 0 ? 'à gauche' : 'à droite'}` : ''}</td><td></td></tr>
       </table>
       <table class="rules-table">
         <tr><td>Distance du centre de gravité aux côtés du triangle de stabilité (gauche · droite)</td><td>${(mp.dPlus * 100).toFixed(0)} cm · ${(mp.dMinus * 100).toFixed(0)} cm</td></tr>
-        <tr><td><b>Latéral</b> : une roue avant se soulève et le châssis penche jusqu'à la butée de l'essieu arrière. a = g × d ÷ h</td><td>${mp.aLatLimit.toFixed(2)} m/s² (dès ${vlift.toFixed(1)} km/h)</td></tr>
+        <tr><td><b>Latéral</b> : une roue avant se soulève et le châssis penche jusqu'à la butée de l'essieu arrière. a = g × d ÷ h</td><td>${dec(mp.aLatLimit, 2)} m/s² (dès ${dec(vlift, 1)} km/h)</td></tr>
         <tr><td>Distance du centre de gravité aux côtés entre roue avant et roue arrière, essieu en butée</td><td>${(mp.qPlus * 100).toFixed(0)} cm · ${(mp.qMinus * 100).toFixed(0)} cm</td></tr>
-        <tr><td><b>Renversement</b>, essieu en butée : a = g × d ÷ h</td><td>${aTip.toFixed(2)} m/s²</td></tr>
-        <tr><td>Accélération centrifuge dans ce virage a = v² ÷ R</td><td>${aLat.toFixed(2)} m/s² (${pct(ratio)} du renversement) ${verdict(ratio)}</td></tr>
-        <tr><td>Vitesse maximale dans ce virage avant renversement</td><td><b>${vmax.toFixed(1)} km/h</b></td></tr>
+        <tr><td><b>Renversement</b>, essieu en butée : a = g × d ÷ h</td><td>${dec(aTip, 2)} m/s²</td></tr>
+        <tr><td>Accélération centrifuge dans ce virage a = v² ÷ R</td><td>${dec(aLat, 2)} m/s² (${pct(ratio)} du renversement) ${verdict(ratio)}</td></tr>
+        <tr><td>Vitesse maximale dans ce virage avant renversement</td><td><b>${dec(vmax, 1)} km/h</b></td></tr>
         <tr><td><b>Vers l'avant</b>, à l'arrêt : moments qui font basculer ÷ moments qui retiennent</td><td>${pct(fwd0)} ${verdict(fwd0)}</td></tr>
         <tr><td>Même rapport pendant un freinage de ${a} m/s²</td><td>${pct(fwd)} ${verdict(fwd)}</td></tr>
       </table></details>
@@ -4226,12 +4187,17 @@ class App {
     if (fi >= 0) {
       $('#ex-free').innerHTML = `<button class="card vcard free-card" data-ex="${fi}">
         <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${fi}.jpg" alt="" loading="lazy"></span>
-        <span class="free-txt"><span class="free-kick">Recommandé pour commencer</span><h3>${esc(EXERCISES[fi].title)}</h3>
+        <span class="free-txt"><span class="free-kick">Sans consigne</span><h3>${esc(EXERCISES[fi].title)}</h3>
         <span class="free-d">Circulez librement dans l'entrepôt avec les palettes, le palettier, le quai et les piétons. Le simulateur vérifie toutes les règles. Pour voir le bilan, appuyez sur Échap.</span>
         <span class="free-go">Prendre les commandes ${icon('forward')}</span></span></button>`;
     }
-    $('#ex-list').innerHTML = ['Débutant', 'Intermédiaire', 'Avancé'].map((lv) => {
-      const items = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => (!ex.free || ex.open) && ex.level === lv);
+    // Parcours de base (5 manœuvres essentielles, de la plus simple à la plus complète) avant les autres défis
+    const basics = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => ex.basic).sort((a, b) => a[0].basic - b[0].basic);
+    const basicHtml = basics.length ? `<div class="lvl-group"><h4 class="lvl-t lvl-1">Parcours de base<span>${basics.length} manœuvres essentielles, dans l'ordre</span></h4>
+        <div class="cards">${basics.map(([ex, i]) => card({ ...ex, title: `${ex.basic}. ${ex.title}` }, i)).join('')}</div></div>
+      <h3 class="sec-title">Activités avancées</h3>` : '';
+    $('#ex-list').innerHTML = basicHtml + ['Débutant', 'Intermédiaire', 'Avancé'].map((lv) => {
+      const items = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => (!ex.free || ex.open) && !ex.basic && ex.level === lv);
       return items.length ? `<div class="lvl-group"><h4 class="lvl-t lvl-${lv === 'Débutant' ? 1 : lv === 'Intermédiaire' ? 2 : 3}">${lv}<span>${items.length} défi${items.length > 1 ? 's' : ''}</span></h4>
         <div class="cards">${items.map(([ex, i]) => card(ex, i)).join('')}</div></div>` : '';
     }).join('');
