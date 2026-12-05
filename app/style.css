@@ -2936,3 +2936,21 @@ body.theme-cahier .sec-thumb.sec-quiz .th-mini { background: var(--surface); }
 .home-fig #home-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none; }
 .home-fig.live #home-3d { display: block; }
 .home-fig.live img { visibility: hidden; }
+
+/* Caméra de conduite (src/camera.js) : gestes sur la vue 3D, étiquettes « P2 · 6 m » et « Vous », plans */
+#app canvas { touch-action: none; }
+#hud #cam-tags { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+#cam-tags .cam-tag { position: absolute; left: 0; top: 0; padding: 4px 11px 5px; border-radius: 999px; background: var(--sae-marine, #1e516d); color: #fff;
+  font: 700 15px/1.2 system-ui, sans-serif; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.35); border: 2px solid var(--sae-bleu-clair, #78b9d9); will-change: transform; }
+#cam-tags .cam-tag::after { content: ''; position: absolute; left: 50%; bottom: -8px; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--sae-bleu-clair, #78b9d9); border-bottom: 0; }
+#cam-tags .cam-tag.me { background: var(--sae-rouge, #c4313a); border-color: #fff; }
+#cam-tags .cam-tag.me::after { border-top-color: #fff; }
+#cam-tags .cam-tag.edge::after { display: none; }
+#cam-tags .cam-tag.edge[data-dir="g"]::before { content: '◀ '; }
+#cam-tags .cam-tag.edge[data-dir="d"]::before { content: '▶ '; }
+#cam-tags .cam-tag[hidden] { display: none; }
+#hud-tr .cam-shots { margin-top: 6px; }
+#hud-tr .cam-shots .icon-btn { flex: 1; white-space: nowrap; }
+body.intro #hud-tr .cam-shots { visibility: hidden; }
+body:not(.mobile):not(.touch) #hud-tr .btn-row:not(.cam-shots) .icon-btn:first-child { white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+body.mobile #hud-tr .cam-shots .cs-t, body.touch #hud-tr .cam-shots .cs-t { display: none; }

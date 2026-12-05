@@ -133,9 +133,13 @@
     <div class="score-line"><span>Score</span><b id="score">100</b></div>
     <div class="score-line"><span>Temps</span><b id="timer">0:00</b></div>
     <div class="btn-row">
-      <button class="icon-btn" data-act="camera" title="Changer de caméra (C)">🎥 <span id="cam-label">Cabine</span></button>
+      <button class="icon-btn" data-act="camera" title="Changer de caméra (C)">🎥 <span id="cam-label">Accompagnée</span></button>
       <button class="icon-btn" data-act="mute" title="Son (M)" id="mute-btn">🔊</button>
       <button class="icon-btn" data-act="pause" title="Pause (Échap)">⏸</button>
+    </div>
+    <div class="btn-row cam-shots">
+      <button class="icon-btn" data-act="overview" title="Où suis-je ? Vue d'ensemble du chariot et de la cible (O)" aria-label="Où suis-je ?">📍 <span class="cs-t">Où suis-je ?</span></button>
+      <button class="icon-btn" data-act="tour" title="Faire le tour du chariot avec la caméra (L)" aria-label="Faire le tour">↻ <span class="cs-t">Tour</span></button>
     </div>
   </div>
 
@@ -351,9 +355,10 @@
             <tr><td><kbd>H</kbd></td><td>Klaxon</td></tr>
             <tr><td><kbd>V</kbd> (maintenir)</td><td>Vue arrière</td></tr>
             <tr><td><kbd>B</kbd> · <kbd>E</kbd> · <kbd>P</kbd></td><td>Ceinture · Moteur · Frein de stationnement</td></tr>
-            <tr><td><kbd>C</kbd></td><td>Caméra : cabine, extérieure, fourches ou dessus</td></tr>
+            <tr><td><kbd>C</kbd></td><td>Caméra : accompagnée (derrière le chariot), cabine, fourches ou dessus</td></tr>
+            <tr><td><kbd>O</kbd> · <kbd>L</kbd></td><td>Où suis-je ? (vue d'ensemble du chariot et de la cible) · Faire le tour du chariot avec la caméra</td></tr>
             <tr><td><kbd>Échap</kbd> · <kbd>M</kbd></td><td>Pause · Son</td></tr>
-            <tr><td>Souris (glisser)</td><td>Regarder autour en vue cabine ou dessus · molette = zoom</td></tr>
+            <tr><td>Souris (glisser)</td><td>Regarder autour en vue cabine · tourner autour du chariot en vue accompagnée ou dessus (retour derrière le chariot après 4 s) · molette = zoom. Sur écran tactile : glisser un doigt sur la vue, pincer pour le zoom.</td></tr>
           </table></details>
         </div>
         <div>
@@ -371,6 +376,7 @@
             <tr><td>Bouton supérieur gauche (LB · L1)</td><td>Vue arrière</td></tr>
             <tr><td>Bouton Affichage ⧉ (Partager) · bouton Menu ☰ (Options)</td><td>Moteur · Pause</td></tr>
             <tr><td>Pavé directionnel ↑ · ↓</td><td>Caméra plus proche · plus loin (au poste du quai : niveleur · retenue)</td></tr>
+            <tr><td>Manche gauche enfoncé (L3) · manche droit enfoncé (R3)</td><td>Où suis-je ? · Faire le tour du chariot avec la caméra</td></tr>
             <tr><td>Dans les menus</td><td>Pavé directionnel ou manche = se déplacer · bouton A = valider · bouton B = retour · boutons supérieurs = changer de section</td></tr>
           </table></details>
           <h3>Réglages</h3>
@@ -378,6 +384,7 @@
           <label class="chk"><input type="checkbox" id="opt-floor-guide" checked> Guidage au sol : trajectoire vers la prochaine destination et alignement devant les palettes</label>
           <label class="chk"><input type="checkbox" id="opt-approach" checked> Aide à l'approche des palettes (vue des fourches et repères d'alignement)</label>
           <label class="chk"><input type="checkbox" id="opt-arrows" checked> Flèches au-dessus des charges à prendre</label>
+          <label class="chk"><input type="checkbox" id="opt-cam-tag" checked> Distance à la cible affichée dans la vue 3D (par exemple « P2 · 6 m »)</label>
           <label class="chk"><input type="checkbox" id="opt-autolook" checked> Regard automatique en conduite (coups d'œil en cabine, vue des fourches à l'arrêt)</label>
           <label class="chk"><input type="checkbox" id="opt-invert-y"> Inverser le haut et le bas pour regarder autour avec la souris</label>
           <label class="chk"><input type="checkbox" id="opt-still"> Figer les animations des illustrations de Sécurité et d'inspection</label>

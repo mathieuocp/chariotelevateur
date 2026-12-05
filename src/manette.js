@@ -6,7 +6,7 @@ const LABELS = [
   // côté gauche
   { at: [335, 118], side: 'L', y: 70, fn: 'Reculer', btn: 'Gâchette gauche (LT)' },
   { at: [320, 158], side: 'L', y: 150, fn: 'Vue arrière', btn: 'Bouton supérieur gauche (LB)' },
-  { at: [330, 235], side: 'L', y: 228, fn: 'Diriger', btn: 'Manche gauche' },
+  { at: [330, 235], side: 'L', y: 228, fn: 'Diriger · enfoncé : Où suis-je ?', btn: 'Manche gauche' },
   { at: [424, 232], side: 'L', y: 300, fn: 'Moteur (marche · arrêt)', btn: 'Bouton Affichage ⧉' },
   { at: [476, 232], side: 'L', y: 370, fn: 'Pause', btn: 'Bouton Menu ☰' },
   { at: [409, 300], side: 'L', y: 440, fn: 'Fourches : écarter ← · rapprocher →', btn: 'Pavé directionnel' },
@@ -18,7 +18,7 @@ const LABELS = [
   { at: [614, 240], side: 'R', y: 300, fn: 'Frein', btn: 'Bouton B' },
   { at: [546, 240], side: 'R', y: 370, fn: 'Frein de stationnement', btn: 'Bouton X' },
   { at: [580, 274], side: 'R', y: 440, fn: 'Klaxon', btn: 'Bouton A' },
-  { at: [515, 300], side: 'R', y: 510, fn: 'Lever ↕ · Incliner ↔', btn: 'Manche droit' },
+  { at: [515, 300], side: 'R', y: 510, fn: 'Lever ↕ · Incliner ↔ · enfoncé : faire le tour', btn: 'Manche droit' },
 ];
 // le dessin de la manette (coordonnées 0–900) est réduit et centré dans un cadre plus large pour les étiquettes
 const K = 0.85, T = (x, y) => [650 + (x - 450) * K, 300 + (y - 290) * K];
@@ -78,7 +78,7 @@ const PAD_GROUPS = [
     [B('D', 'Manche droit'), 'Lever ↕ · incliner ↔ (manche droit)'], [B('✛', 'Pavé directionnel'), 'Écarter ← · rapprocher →'],
   ]],
   ['Autres', [
-    [B('A', 'Bouton A'), 'Klaxon'], [B('LB', 'Bouton supérieur gauche'), 'Vue arrière'], [B('Y', 'Bouton Y'), 'Caméra'], [B('☰', 'Bouton Menu'), 'Pause'],
+    [B('A', 'Bouton A'), 'Klaxon'], [B('LB', 'Bouton supérieur gauche'), 'Vue arrière'], [B('Y', 'Bouton Y'), 'Caméra'], [B('L3', 'Manche gauche enfoncé'), 'Où suis-je ?'], [B('R3', 'Manche droit enfoncé'), 'Faire le tour'], [B('☰', 'Bouton Menu'), 'Pause'],
   ]],
 ];
 export function padCardHTML(big) {

@@ -213,8 +213,11 @@ Idées notées pour des versions futures (rien n'est commencé) :
 | Klaxon | H | Bouton A (croix) |
 | Regarder derrière | V (maintenir) | Bouton supérieur gauche (LB · L1) |
 | Ceinture / moteur / frein de stationnement | B / E / P | Bouton supérieur droit (RB · R1) / bouton Affichage ⧉ / bouton X (carré) |
-| Caméra (cabine, extérieure, fourches, dessus) | C | Bouton Y (triangle) |
-| Caméra plus proche / plus loin (vues Extérieure et Dessus) | Molette | Pavé directionnel ↑ / ↓ (au poste du quai : niveleur / retenue) |
+| Caméra (accompagnée, cabine, fourches, dessus) | C | Bouton Y (triangle) |
+| Où suis-je ? (vue d'ensemble du chariot et de la cible) | O | Manche gauche enfoncé (L3) |
+| Faire le tour du chariot avec la caméra | L | Manche droit enfoncé (R3) |
+| Tourner autour du chariot (vues Accompagnée et Dessus) | Glisser la souris (un doigt sur écran tactile) | — |
+| Caméra plus proche / plus loin (vues Accompagnée et Dessus) | Molette (pincer sur écran tactile) | Pavé directionnel ↑ / ↓ (au poste du quai : niveleur / retenue) |
 | Pause | Échap | Bouton Menu ☰ (Options) |
 | Menus (naviguer · valider · retour · sections) | Souris | Pavé directionnel ou manche · bouton A · bouton B · boutons supérieurs |
 | Clé, klaxon, frein de stationnement, ceinture | Clic sur la pièce, en cabine | — |
@@ -253,6 +256,10 @@ Pour ajouter un exercice, ajoutez un objet à `EXERCISES` dans `src/exercises.js
 Après une modification de l'interface : `npm run build`, puis `npm run test:interface`. Le test ouvre le simulateur dans Chromium (Playwright) en conduite (avec notifications et avertissement), en démonstration, en procédure guidée et dans la vue 3D du chariot, sur 5 tailles d'écran (de 1280×720 au téléviseur 2560×1440) et sur 3 iPad émulés (tactile, à l'horizontale et à la verticale), et signale tout panneau qui en touche ou en chevauche un autre (écart minimal de 6 px).
 
 ## Historique des versions
+
+### Non publié
+
+- **Caméra de conduite** : nouvelle vue **Accompagnée**, la vue de départ (le bouton Caméra ou la touche C passe ensuite à Cabine, Fourches et Dessus ; la vue choisie reste pour les exercices suivants). La caméra suit le chariot par derrière, en hauteur. Plus le chariot roule vite, plus elle s'éloigne. En marche arrière, elle reste derrière le chariot et montre la zone où il recule. Près d'une palette, d'un palettier ou du lieu de dépôt, et fourches levées, elle descend de trois quarts sur le côté, à la hauteur des fourches : on voit la hauteur des fourches par rapport à la palette ou à la lisse. Elle évite les palettiers et les murs qui cachent le chariot et reste sous les luminaires. Glisser sur la vue 3D (souris ou un doigt) tourne autour du chariot ; molette ou pincer : zoom ; après 4 s, la caméra revient derrière le chariot. Au départ d'un exercice, une vue du haut montre le chariot (« Vous ») et la cible, puis la caméra se place (toute commande l'abrège). Boutons **Où suis-je ?** (O, manche gauche enfoncé L3 : vue d'ensemble du chariot et de la cible) et **Tour** (L, manche droit enfoncé R3 : la caméra fait le tour du chariot). Distance à la cible affichée dans la vue 3D (« P2 · 6 m »), désactivable dans Outils.
 
 - **1.85.1** : vérification de l'orientation (gauche / droite, avant / arrière). Terrain d'essai : les lignes peintes au sol (couloir et ligne de freinage, huit jaune, boîtes des ateliers) étaient tournées vers le bas, donc invisibles ; elles sont maintenant visibles. Catalogue des pièces : le bouton « Côté » devient « Côté gauche » (la vue montre le côté du marchepied). Manette : l'aide-mémoire et la fiche du levier du positionneur indiquent maintenant le bon sens (pavé directionnel ← = écarter, → = rapprocher). Tableau de bord : la flèche des roues arrière montre le sens où les roues pointent, comme le dessin (virage à gauche → roues vers la droite). Réalité virtuelle : manche droit à droite = incliner vers l'arrière et B + manche à gauche = écarter, comme la manette. Nouveau test automatique `npm run test:orientation` (caméras, commandes, aide à l'approche, consignes du volant, plan, triangle d'équilibre, textes au sol).
 - **1.85.0** : accueil : le chariot seul en 3D, sans décor, la caméra en fait le tour comme un drone ; de temps en temps, un mouvement léger (fourches, mât, roues arrière, gyrophare). Catalogue des pièces : chaque vue centre le chariot (ou la pièce) au milieu de la partie visible du cadre, d'après sa silhouette à l'écran. Vérification avant utilisation : on peut continuer sans cocher chaque point (présentation en classe).
