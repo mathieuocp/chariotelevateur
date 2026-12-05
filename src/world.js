@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { aabbOBB, makeOBB, pointInOBB, distPointOBB, worldToLocal } from './geom.js';
 import { concreteTexture, textTexture, hatchTexture, cardboardTexture, woodTexture, epoxyTexture, tileTexture, wornConcreteTexture } from './textures.js';
 import { FLOORS } from './floors.js';
+import { buildTerrain } from './terrain.js';
 
 // ---------------------------------------------------------------------------
 // Entrepôt : bâtiment, palettiers, zones de circulation, palettes, cônes, piétons
@@ -515,6 +516,7 @@ export class World {
 
   // Le chariot est-il dans la remorque (ou sur la lèvre du niveleur) ?
   inTrailer(x, z) {
+    if (this.open) return false;
     return x > DOCK.inX0 - 0.3 && x < DOCK.inX1 + 0.3 && z < DOCK.wallZ;
   }
 
@@ -607,6 +609,7 @@ export class World {
 
   // Hauteur du sol sous un point (quai, remorque, cour, rampe, plateforme)
   groundAt(x, z) {
+    if (this.open) return 0;
     const D = DOCK, d = this.dock;
     if (z < D.wallZ) {
       if (d && d.leveler > 0.95 && d.trailer && d.offset < 0.25 && x > D.levX0 && x < D.levX1 && z >= D.wallZ - D.lipLen) return 0;
@@ -623,12 +626,14 @@ export class World {
   }
 
   onRamp(x, z) {
+    if (this.open) return false;
     const R = RAMP;
     return x >= R.x0 - 0.3 && x <= R.x1 + 0.3 && z >= R.z0 - 0.3 && z <= R.z1 + 0.3;
   }
 
   // Obstacles mobiles de la remorque (parois, toit) — suivent son déplacement
   trailerObstacles() {
+    if (this.open) return [];
     const d = this.dock, D = DOCK;
     if (!d || !d.trailer) return [];
     const rear = this.trailerRearZ(), front = rear - D.trailerLen;
@@ -847,7 +852,34 @@ export class World {
   }
 
   // ---------------------------------------------------------------- Exercice
+  // Terrain d'essai (extérieur) : l'entrepôt est masqué et ses obstacles retirés ; ciel et brume de plein air
+  setOpen(on) {
+    on = !!on;
+    if (on === !!this.open) return;
+    if (on && !this.terrain) {
+      this.terrain = buildTerrain();
+      this.scene.add(this.terrain.group);
+    }
+    this.open = on;
+    if (on) {
+      this.savedStatic = { obs: this.staticObstacles, surf: this.surfaces, bg: this.scene.background, fog: this.scene.fog };
+      this.staticObstacles = this.terrain.obstacles.slice();
+      this.surfaces = [];
+      this.scene.background = new THREE.Color(0xb9d4ea);
+      this.scene.fog = new THREE.Fog(0xc8dbe9, 70, 190);
+    } else if (this.savedStatic) {
+      this.staticObstacles = this.savedStatic.obs;
+      this.surfaces = this.savedStatic.surf;
+      this.scene.background = this.savedStatic.bg;
+      this.scene.fog = this.savedStatic.fog;
+    }
+    this.root.visible = !on;
+    if (this.terrain) this.terrain.group.visible = on;
+    if (!on && this.stopBand) this.stopBand.group.visible = false;
+  }
+
   clearExercise() {
+    this.setOpen(false);
     // libère la mémoire vidéo des objets de l'exercice précédent (géométries et textures)
     const free = (o) => o && o.traverse((m) => {
       if (m.geometry) m.geometry.dispose();
