@@ -73,10 +73,12 @@ gh api "repos/$R/actions/runs?head_sha=$S&per_page=5" --jq '.workflow_runs[] | s
 
 ## 4. Vérifier le déploiement
 
-Attendre que les exécutions sur `main` pour le commit de fusion soient terminées :
+Attendre que les exécutions sur `main` **pour le commit de fusion** soient terminées (filtrer sur son SHA :
+sinon on lit le déploiement précédent, déjà réussi) :
 
 ```bash
-gh api "repos/$R/actions/runs?branch=main&per_page=4" --jq '.workflow_runs[] | "\(.name)|\(.head_sha[0:7])|\(.status)|\(.conclusion)"'
+M=<sha de la fusion>   # renvoyé par l'appel de fusion
+gh api "repos/$R/actions/runs?branch=main&head_sha=$M&per_page=4" --jq '.workflow_runs[] | "\(.name)|\(.status)|\(.conclusion)"'
 ```
 
 - « pages build and deployment » doit être `completed|success` pour le dernier commit de `main`
