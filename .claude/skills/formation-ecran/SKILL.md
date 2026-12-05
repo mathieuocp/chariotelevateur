@@ -69,13 +69,13 @@ présente d'abord un exemple de conduite risquée, puis un exemple des bonnes pr
 texte de gauche suit ce que montre le film) :
 1. **Observer en silence** : la conduite risquée joue à vitesse réelle, en entier, sans commentaire.
    Court : dès que l'accident est terminé, on passe à l'explication (pas de temps mort).
-2. **Explication** (reprise au ralenti avec **arrêts sur image**) : « Dans la situation que nous venons
+2. **Explication** (reprise **à vitesse réelle**, pas de ralenti, avec **arrêts sur image** : plus fluide) : « Dans la situation que nous venons
    d'observer… ». À chaque arrêt, un repère visuel (cercle, flèche) **attire l'attention** sur l'élément
    qui montre que le danger approche, dans l'ordre de la chaîne de causes. Ex. renversement : cariste
    non attaché → vitesse trop élevée (compteur) → volant tourné trop vite → centre de gravité qui sort
    du triangle (tableau Équilibre) → bascule → conséquence (blessures graves, rappel de la ceinture).
    L'arrêt dure le temps de la phrase du narrateur, puis le film repart.
-3. **Conséquence** nommée clairement : perte d'équilibre, contact, chute de charge, etc.
+3. **Conséquence** nommée clairement (dernier arrêt sur image de la reprise) : perte d'équilibre, contact, chute de charge, etc.
 4. **Bonnes pratiques de conduite** : la même situation faite correctement, jouée en entier, légendes dites.
 5. **À retenir** : le geste en une phrase, avec l'image de la bonne pratique (finir sur le bon geste).
 
