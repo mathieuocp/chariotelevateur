@@ -189,7 +189,7 @@ export const THEORY_ILLUS = {
     <path d="M110 150 V52" stroke="${RED}" stroke-width=".9" ${AXIS}/>
     ${txt(110, 157, 'Essieu avant = axe de basculement', { size: 7, anchor: 'middle', fill: RED })}
     ${lines(150, 14, ['Lever la charge :', 'le centre de gravité', 'monte et s\'avance :'], { size: 8, weight: 500, upper: false, ls: 0 }, 10.5)}
-    ${warnTri(150, 39, 10)}${txt(163, 48, 'moins stable', { size: 8, fill: RED, weight: 700, upper: false, ls: 0 })}`, 'Centre de gravité qui monte et avance vers l\'essieu avant quand on lève la charge'),
+    ${warnTri(150, 39, 10)}${txt(163, 48, 'instable', { size: 8, fill: RED, weight: 700, upper: false, ls: 0 })}`, 'Centre de gravité qui monte et avance vers l\'essieu avant quand on lève la charge'),
 
   'Quai et remorque': svg(`
     ${lines(4, 13, ['Retenue engagée + voyant VERT,', 'niveleur appuyé, puis entrer'], { size: 8.5, weight: 500, upper: false, ls: 0 }, 11)}

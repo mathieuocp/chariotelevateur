@@ -35,6 +35,8 @@ import { startTypo } from './typo.js';
 import { VR } from './vr.js';
 import { CamDirector } from './camera.js';
 import { Rumble } from './rumble.js';
+import { slideVoiceParts } from './course.js';
+import { clean as cleanVoice } from './voice-text.js';
 import { HOME_VOICE, STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, demoOpenVoice, DEMO_VOICE, GOLDEN_RULES, READY, NEXT_PATH, COURSE_CODE, LEVELS, levelOf } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
@@ -3773,7 +3775,7 @@ class App {
 
   // Ce qui suit l'intro d'une étape : le contenu de la page (diapositive affichée, règles d'or…)
   pageMore(t) {
-    if (t === 'theory' && this.theorySlides) return [slideVoice(this.theorySlides[this.theoryIdx || 0])];
+    if (t === 'theory' && this.theorySlides) return slideVoiceParts(this.theorySlides[this.theoryIdx || 0]);
     if (t === 'synth') return GOLDEN_RULES.map((g) => g.v);
     return [];
   }
@@ -4015,7 +4017,7 @@ class App {
 
   bindUI() {
     // narration : commande flottante pause / reprise / arrêt
-    this.narrator.onchange = () => this.syncVoiceBtn();   // le bouton de narration est allumé pendant que la voix parle
+    this.narrator.onchange = () => { this.syncVoiceBtn(); this.syncReading(); };   // le bouton de narration est allumé pendant que la voix parle
     const ncToggle = () => this.narrToggle();
     $('#nc-toggle').addEventListener('click', ncToggle);
     // barre de narration flottante : on la déplace en la tirant par sa poignée (position gardée)
@@ -4448,8 +4450,29 @@ class App {
     const shown = this.mode === 'menu' && this.currentTab === 'theory';
     const invited = shown && this.markTheoryRead(sl, true);
     requestAnimationFrame(() => this.fitSlideText());
-    if (this.theoryUser) this.speakPage(slideVoice(sl), invited ? QUIZ_INVITE : null);
+    if (this.theoryUser) this.speakPage(...slideVoiceParts(sl), invited ? QUIZ_INVITE : null);
     else if (invited) this.speakPage(QUIZ_INVITE);
+  }
+
+  // Section Sécurité : pendant la lecture, la ligne lue (titre et danger, ou alinéa) est mise en évidence,
+  // un peu plus grosse, et amenée à l'écran si elle est plus bas. Sans narration : aucune mise en évidence.
+  syncReading() {
+    const box = $('#theory .sec-text');
+    const N = this.narrator;
+    let el = null;
+    const speaking = this.settings.narrSlides && N.current && !N.paused && this.mode === 'menu' && this.currentTab === 'theory';
+    if (box && speaking && this.theorySlides) {
+      const sl = this.theorySlides[this.theoryIdx || 0];
+      const parts = slideVoiceParts(sl).map((x) => cleanVoice(x));
+      const k = parts.indexOf(N.list[N.idx]);
+      if (k === 0 && sl.kind === 'theory') el = box.querySelector('.th-danger') || box.querySelector('h3');
+      else if (k > 0) el = box.querySelectorAll('ul > li')[k - 1] || null;
+    }
+    if (box) box.querySelectorAll('.reading').forEach((e) => { if (e !== el) e.classList.remove('reading'); });
+    if (el && !el.classList.contains('reading')) {
+      el.classList.add('reading');
+      requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+    }
   }
 
   // Texte de la diapositive aussi gros que possible sans défiler (lisible du fond de la classe)
