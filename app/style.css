@@ -2952,5 +2952,10 @@ body.theme-cahier .sec-thumb.sec-quiz .th-mini { background: var(--surface); }
 #hud-tr .cam-shots { margin-top: 6px; }
 #hud-tr .cam-shots .icon-btn { flex: 1; white-space: nowrap; }
 body.intro #hud-tr .cam-shots { visibility: hidden; }
-body:not(.mobile):not(.touch) #hud-tr .btn-row:not(.cam-shots) .icon-btn:first-child { white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+#hud-tr .btn-row:not(.cam-shots) .icon-btn:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; padding-left: 6px; padding-right: 6px; }
 body.mobile #hud-tr .cam-shots .cs-t, body.touch #hud-tr .cam-shots .cs-t { display: none; }
+/* écran étroit (tablette à la verticale) : les boutons de plans, en icônes, à gauche du panneau (la consigne reste dessous) */
+@media (max-width: 900px) {
+  body:not(.mobile) #hud-tr .cam-shots { position: absolute; right: 100%; top: 0; margin: 0 6px 0 0; flex-direction: column; }
+  body:not(.mobile) #hud-tr .cam-shots .cs-t { display: none; }
+}
