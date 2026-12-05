@@ -1870,6 +1870,11 @@ export class Forklift {
     let dTilt = tiltIn * SPEC.tiltRate * (input.fine ? 0.4 : 1) * dt;
     this.updateSpread(dt, input, world);
     this.lifting = dy !== 0 ? Math.sign(dy) : 0;
+    // Fourches au plus bas, mât incliné vers l'arrière : les pointes restent levées, la palette n'est
+    // pas posée (elle suivrait le chariot en reculant). On le dit, sinon l'apprenant se croit bloqué.
+    if (this.carried && this.forkY <= 0.002 && this.tilt > 0.01 && (dy < 0 || this.v < -0.05)) {
+      this.emitBlocked('hint', 'La palette n\'est pas posée : le mât est incliné vers l\'arrière. Inclinez-le vers l\'avant (G) jusqu\'à l\'horizontale pour déposer la palette.');
+    }
     if (dy === 0 && dTilt === 0) return;
 
     let nY = clamp(this.forkY + dy, 0, SPEC.maxFork);
