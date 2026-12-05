@@ -329,6 +329,7 @@ class App {
     }
     fl.driver.visible = mode !== 'cab';
     if (mode === 'cab') {
+      this.setCeiling(true);
       const p = new THREE.Vector3();
       fl.cabAnchor.getWorldPosition(p);
       const g = this.cabGaze(fl, p, dt, back);
@@ -351,33 +352,52 @@ class App {
       cam.fov = 70;
       if (this.intro && this.mode === 'play') this.introCamera(p, p.clone().add(d));
     } else if (mode === 'chase') {
-      // Vue en chasse : caméra derrière le chariot, dans l'axe, un peu au-dessus. Elle suit le cap avec un
-      // léger retard (pas de balancement brusque dans les virages) et garde toujours le même point de vue,
-      // en marche avant comme en marche arrière. Glisser la souris la décale autour du chariot.
-      // Elle reste dans le bâtiment ; si un obstacle cache le chariot, elle se rapproche et monte.
-      const want = fl.h + Math.PI + (back ? Math.PI : 0) + (this.orbit.yaw - 0.6);
+      // Vue Extérieure : vue d'ensemble qui montre le chariot ET la cible (palette à prendre, lieu de dépôt,
+      // point à atteindre). La caméra se place derrière le chariot, du côté opposé à la cible, assez haut et
+      // assez loin pour cadrer les deux ; elle vise entre le chariot et la cible. Près de la cible, elle se
+      // rapproche et plonge sur les fourches et la palette. Sans cible : derrière le chariot, dans son axe.
+      // Molette ou croix ↑ ↓ : plus proche ou plus loin. Glisser la souris : tourner autour.
+      const tg = this.chaseTarget();
+      const cd = this.chaseDist || 6;
+      const behind = fl.h + Math.PI + (back ? Math.PI : 0);
+      let want = behind, dist = cd, hgt = 1.4 + cd * 0.55, lk;
+      const lk0 = localToWorld(fl.x, fl.z, fl.h, 0, 2.2);
+      if (tg) {
+        const dx = tg.x - fl.x, dz = tg.z - fl.z, d = Math.hypot(dx, dz);
+        const away = Math.atan2(-dx, -dz);              // du côté opposé à la cible
+        const wA = clamp((d - 1.5) / 4, 0, 1) * 0.7;    // loin : surtout « opposé à la cible » ; près : derrière les fourches
+        let da = Math.atan2(Math.sin(away - behind), Math.cos(away - behind));
+        want = behind + da * wA;
+        const span = Math.min(d, 22);
+        dist = cd * 0.75 + span * 0.55;
+        const far = clamp((d - 5) / 10, 0, 1);          // loin : vue plus plongeante, les deux restent au centre
+        hgt = 2.2 + dist * (0.62 + far * 0.4) + fl.forkY * 0.3;
+        const k = 0.5;   // point visé : entre le chariot et la cible
+        lk = new THREE.Vector3(fl.x + dx * k, 0.3 + fl.forkY * 0.4, fl.z + dz * k);
+      } else lk = new THREE.Vector3(lk0.x, 0.3 + fl.forkY * 0.6, lk0.z);
+      want += this.orbit.yaw - 0.6;
       let dy = want - (this.chaseYaw ?? want);
       dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-      this.chaseYaw = (this.chaseYaw ?? want) + dy * (this.camSnap ? 1 : Math.min(1, dt * 2.2));
-      const cd = this.chaseDist || 6;
-      const hgt = 1.4 + cd * 0.55 + fl.forkY * 0.35 + (this.orbit.pitch - 0.9) * 3;
+      this.chaseYaw = (this.chaseYaw ?? want) + dy * (this.camSnap ? 1 : Math.min(1, dt * 1.6));
+      hgt += (this.orbit.pitch - 0.9) * 3;
+      this.chaseDistS = lerp(this.chaseDistS ?? dist, dist, this.camSnap ? 1 : Math.min(1, dt * 1.2));
+      this.chaseHgtS = lerp(this.chaseHgtS ?? hgt, hgt, this.camSnap ? 1 : Math.min(1, dt * 1.2));
       this.chaseT = (this.chaseT || 0) - dt;
       if (this.chaseT <= 0 || this.camSnap || !this.chaseOff) {
         this.chaseT = 0.2;
-        const p0 = this.chaseClear(fl, this.chaseYaw, cd, clamp(hgt, 1.8, 8.5), true);
-        this.chaseOff = { dx: p0.x - fl.x, dz: p0.z - fl.z, y: p0.y };
+        const p0 = this.chaseClear(fl, this.chaseYaw, this.chaseDistS, clamp(this.chaseHgtS, 1.8, 14), true);
+        this.chaseOff = { d: Math.hypot(p0.x - fl.x, p0.z - fl.z), y: p0.y };
       }
-      // l'écart suit le cap à chaque image (entre deux recherches d'obstacles)
-      const dist = Math.hypot(this.chaseOff.dx, this.chaseOff.dz);
-      const target = new THREE.Vector3(clamp(fl.x + Math.sin(this.chaseYaw) * dist, -29, 29), this.chaseOff.y, clamp(fl.z + Math.cos(this.chaseYaw) * dist, -19.3, 13.3));
-      if (this.camSnap || cam.position.distanceTo(target) > 25) cam.position.copy(target);
-      else cam.position.lerp(target, Math.min(1, dt * 4));
+      const target = new THREE.Vector3(clamp(fl.x + Math.sin(this.chaseYaw) * this.chaseOff.d, -29, 29), this.chaseOff.y, clamp(fl.z + Math.cos(this.chaseYaw) * this.chaseOff.d, -19.3, 13.3));
+      if (this.camSnap || cam.position.distanceTo(target) > 30) cam.position.copy(target);
+      else cam.position.lerp(target, Math.min(1, dt * 3));
       this.camSnap = false;
-      // regarde devant le chariot, vers les fourches, à hauteur de la charge
-      const look = localToWorld(fl.x, fl.z, fl.h, 0, 3.0);
-      cam.lookAt(look.x, 0.3 + fl.forkY * 0.6, look.z);
+      this.chaseLook = this.chaseLook ? this.chaseLook.lerp(lk, Math.min(1, dt * 3)) : lk.clone();
+      cam.lookAt(this.chaseLook);
       cam.fov = 60;
+      this.setCeiling(cam.position.y < 5.6);
     } else if (mode === 'fork') {
+      this.setCeiling(true);
       const p = new THREE.Vector3();
       fl.forkCamAnchor.getWorldPosition(p);
       cam.position.copy(p);
@@ -387,11 +407,29 @@ class App {
       cam.fov = 70;
     } else {
       const o = this.orbit;
+      this.setCeiling(true);
       cam.position.set(fl.x + Math.sin(o.yaw) * Math.cos(o.pitch) * o.dist, Math.sin(o.pitch) * o.dist, fl.z + Math.cos(o.yaw) * Math.cos(o.pitch) * o.dist);
       cam.lookAt(fl.x, 0.8, fl.z);
       cam.fov = 55;
     }
     cam.updateProjectionMatrix();
+  }
+
+  // Poutres et luminaires du plafond : masqués quand la caméra est au-dessus (vue d'ensemble dégagée)
+  setCeiling(on) {
+    if (this.ceilingOn === on) return;
+    this.ceilingOn = on;
+    for (const m of this.world.ceilingMats || []) m.visible = on;
+  }
+
+  // Cible de la vue Extérieure : palette à prendre (la plus proche des flèches), sinon la destination de l'étape
+  chaseTarget() {
+    if (this.mode !== 'play') return null;
+    const arr = this.targetArrows ? this.targetArrows() : [];
+    const fl = this.fl;
+    if (arr.length) return arr.reduce((a, b) => (Math.hypot(a.x - fl.x, a.z - fl.z) <= Math.hypot(b.x - fl.x, b.z - fl.z) ? a : b));
+    const d = this.nextDest();
+    return d && !d.later ? d : null;
   }
 
   // Vue Extérieure : distance de la caméra (molette ou croix ↑ ↓), de 3,5 à 14 m

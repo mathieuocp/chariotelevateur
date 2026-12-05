@@ -221,6 +221,8 @@ export class World {
       s.add(box(0.5, 0.08, 1.6, housing, x, 6.2, z, false));
       s.add(box(0.42, 0.02, 1.5, lampMat, x, 6.15, z, false));
     }
+    // vue Extérieure en hauteur : ces matériaux sont masqués (les poutres cachaient le chariot et la cible)
+    this.ceilingMats = [beamMat, lampMat, housing];
 
     // Colonnes de bâtiment avec protections jaunes
     const colMat = mat('col', { color: 0xa0a4aa, roughness: 0.9 });
