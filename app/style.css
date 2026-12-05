@@ -2773,7 +2773,15 @@ body.mobile #xp-side .xp-head { padding-bottom: 4px; margin-bottom: 2px; font-si
   body #tab-home .home-fig { max-width: 240px; justify-self: center; order: -1; }
   body #tab-home .home-fig img { max-height: 26vh; }
 }
-@media (orientation: landscape) and (max-height: 500px) { body #tab-home .home-fig { display: none; } }
+/* tablette à la verticale : colonne du chariot plus large */
+@media (min-width: 801px) and (max-width: 1000px) and (orientation: portrait) { body #tab-home .home-intro { grid-template-columns: minmax(0, 1fr) 36%; } }
+/* téléphone à l'horizontale : le chariot 3D reste visible, dans une colonne à droite du texte */
+@media (orientation: landscape) and (max-height: 500px) {
+  body #tab-home .home-intro { grid-template-columns: minmax(0, 1fr) 32%; gap: 14px; }
+  body #tab-home .home-fig { display: block; max-width: none; order: 0; justify-self: stretch; }
+  body #tab-home .home-fig img { max-height: 62vh; }
+  body #tab-home .home-fig.live { align-self: start; height: 62vh; min-height: 0; }
+}
 
 /* ===== Téléphone : panneau des pièces = un seul panneau qui défile au doigt =====
    progression et filtre fixés en haut, Précédente / Suivante fixés en bas, quiz à la fin de la liste.
@@ -3002,6 +3010,8 @@ body.theme-cahier .sec-thumb.sec-quiz .th-mini { background: var(--surface); }
 .home-fig #home-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none; }
 .home-fig.live #home-3d { display: block; }
 .home-fig.live img { visibility: hidden; }
+/* accueil 3D : le cadre prend toute la hauteur du bloc de texte, le chariot y est cadré en grand */
+.home-fig.live { align-self: stretch; min-height: 180px; max-height: 70vh; }
 
 /* ==============================================================   Téléphone, v1.86 (body.phone-ui : écran ≤ 800 px ou navigateur de téléphone, portrait et paysage)
    - barre d'application mince en haut : bouton ☰ (tiroir des sections), titre et section, narration, options ⋯
@@ -3380,3 +3390,9 @@ body.touch.cam-fork.in-play #hud #hud-steps { left: calc(var(--tw) + 30px + 60px
 }
 /* tablette et téléphone : un seul message à la fois ; l'avertissement de danger (#warn) passe avant les conseils */
 body.warn-on:is(.touch, .mobile) #toasts .toast:is(.info, .good, .warn) { display: none; }
+
+/* Vue 3D des pièces : bouton « Vue d'ensemble » / « Voir la pièce », en haut à gauche de la partie visible */
+#xp-whole { position: fixed; z-index: 6; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--sae-marine, #1E516D); border-radius: 6px; background: rgba(255, 255, 255, .94); color: var(--sae-marine, #1E516D); font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+#xp-whole[hidden] { display: none; }
+#xp-whole .i { width: 18px; height: 18px; }
+#xp-view .xv-views button .i { width: 15px; height: 15px; vertical-align: -3px; }

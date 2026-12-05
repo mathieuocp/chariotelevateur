@@ -360,7 +360,7 @@ class App {
       if (this.mode === 'explore') {
         this.orbit.yaw -= dx * 0.004;
         this.orbit.pitch += dy * 0.003;
-        clampExplore(this.orbit);
+        clampExplore(this.orbit, this.explorer.lim);
       } else if (cam === 'chase' && this.mode === 'play') {
         this.director.drag(dx, dy);
       } else if (cam === 'top' || cam === 'chase') {
@@ -377,7 +377,7 @@ class App {
     el.addEventListener('dblclick', () => { this.camYaw = 0; this.camPitch = CAB_PITCH; });
     el.addEventListener('wheel', (e) => {
       if (this.cabMouse.wheel(e)) return;
-      if (this.mode === 'explore') { this.orbit.dist *= e.deltaY > 0 ? 1.1 : 0.9; clampExplore(this.orbit); return; }
+      if (this.mode === 'explore') { this.orbit.dist *= e.deltaY > 0 ? 1.1 : 0.9; clampExplore(this.orbit, this.explorer.lim); return; }
       this.zoomCam(e.deltaY > 0 ? 1.12 : 1 / 1.12);
     }, { passive: true });
     const skipIntro = () => { if (this.intro && this.intro.t > 0.4) this.intro.t = Math.max(this.intro.t, this.intro.dur - 0.6); };
@@ -519,6 +519,7 @@ class App {
 
   // Molette, pincer, croix ↑ ↓ : caméra plus proche (f < 1) ou plus loin (f > 1)
   zoomCam(f) {
+    if (this.mode === 'explore') { this.orbit.dist *= f; clampExplore(this.orbit, this.explorer.lim); return; }
     const id = CAMS[this.camIdx].id;
     if (id === 'chase') this.director.zoomBy(f);
     else this.orbit.dist = clamp(this.orbit.dist * f, 5, 45);
@@ -3950,6 +3951,7 @@ class App {
         case 'xp-prev': this.explorer.step(-1); break;
         case 'xp-next': this.explorer.step(1); break;
         case 'xp-anim': this.explorer.toggleAnim(); break;
+        case 'xp-whole': this.explorer.toggleWhole(); break;
         case 'demo-replay': this.startDemo(this.demo); break;
         case 'demo-menu': this.quitDemo(); break;
         case 'demo-next': { const k = DEMOS.indexOf(this.demo) + 1; if (DEMOS[k]) this.startDemo(DEMOS[k]); else this.quitDemo(); break; }

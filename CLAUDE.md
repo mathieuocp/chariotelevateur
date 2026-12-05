@@ -14,6 +14,8 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   `src/course.js` (étapes, phrases de la narration), `src/demos.js`, `src/explore.js` (vue 3D des pièces),
   `src/forklift.js`, `src/world.js`, `src/rules.js` (règles notées), `src/vr.js` (WebXR), `src/audio.js`,
   `src/narrator.js`, `src/voice-text.js` (`clean`, `forVoice`, `voiceKey`).
+- `src/cadrage.js` : cadrage commun des vues 3D (pièces, accueil), copié tel quel dans les autres formations ;
+  vue de chaque pièce dans `SHOW` (`src/explore.js`). Test : `npm run test:cadrage`.
 - Thème par défaut : classe `theme-cahier` sur `body` (surcharge beaucoup de styles).
 - Identité **SAE** (Service aux entreprises Kamouraska–Rivière-du-Loup, qui offre la formation) : marine `#1E516D`
   (encre, boutons, menu actif), bleu SAE `#2B7399`, bleu moyen `#4590B7`, bleu clair `#78B9D9` (ancien jaune
