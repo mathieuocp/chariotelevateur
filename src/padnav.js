@@ -74,6 +74,9 @@ export class PadNav {
 
   defaultFocus(root, list) {
     if (root.id === 'inspection') { const f = root.querySelector('.ic .choice button, .insp-row button'); if (f && !root.querySelector('#insp-result:not(.hidden)')) return f; }
+    // onglet Conduite : la première activité (carte recommandée) plutôt que le premier bouton de la page
+    const ex = list.find((el) => el.closest('#tab-ex') && el.matches('[data-ex]'));
+    if (ex) return ex;
     return list.find((el) => el.classList.contains('primary')) || list[0];
   }
 
@@ -111,15 +114,18 @@ export class PadNav {
       case 'demo-end': click('#demo-end [data-act="demo-menu"]'); break;
       case 'demo': click('#demo-cap [data-act="demo-quit"]'); break;
       case 'explore': click('#explore [data-act="xp-back"]'); break;
+      case 'proc': app.closeProcedure(); app.selectTab(app.currentTab || 'ex'); break;
     }
     if (this.current) this.current.classList.remove('padfocus');
     this.current = null;
   }
 
   tab(step) {
-    if (this.app.mode !== 'menu') return;
+    // onglets : au menu, et aussi depuis « Le chariot » (vue 3D des pièces) : on en sort d'abord
+    const xp = this.app.mode === 'explore';
+    if (this.app.mode !== 'menu' && !xp) return;
     const tabs = [...document.querySelectorAll('.tabs button[data-tab]')];
-    const i = tabs.findIndex((t) => t.classList.contains('active'));
+    const i = xp ? tabs.findIndex((t) => t.dataset.tab === 'discover') : tabs.findIndex((t) => t.classList.contains('active'));
     const n = tabs[(i + step + tabs.length) % tabs.length];
     n.click();
     this.setFocus(n);

@@ -273,6 +273,7 @@ export class Forklift {
     this.engineOn = false; this.belt = false; this.parkBrake = true;
     this.carried = null; this.carriedLocal = null;
     this.engaged = new Set();
+    this.hitT = -9; this.mastRackT = null; this.latRatio = 0; this.fwdRatioRule = 0; this.noFwd = false; this.liftTargets = null; this.vLimit = null;
     this.stability = 0; this.overT = 0;
     this.tipping = false; this.pitching = false; this.roll = 0; this.tipSide = 1;
     this.rock = 0; this.rockVel = 0; this.sway = 0; this.swayVel = 0; this.swayAcc = 0;
@@ -1442,6 +1443,7 @@ export class Forklift {
     const fresh = this.time - (p.pushT ?? -9) > 0.3;
     if (fresh) {
       const vImp = Math.abs(this.v);
+      if (vImp > 0.05) this.hitT = this.time;
       this.v *= Mf / (Mf + Mp);
       p.pushDist = 0; p.pushWarned = false;
       this.emit('pallet_push', { pallet: p, speed: vImp, start: true, advice: aligning && Math.abs(da) > 0.14 ? null : this.palletAdvice(pose, p, part.name) });
@@ -1577,7 +1579,7 @@ export class Forklift {
         this.spreadMiss = null;
         // bords de palette « adoucis » : une fourche qui frôle la palette (≤ 3 cm) ne la heurte pas
         if (!raw && part.name === 'fork' && o.kind === 'pallet' && obbDepth(part.obb, o.obb) < 0.03) continue;
-        if (part.name === 'fork' && o.kind === 'pallet' && this.forkInPocket(part, pose, o.ref)) {
+        if (part.name === 'fork' && o.kind === 'pallet' && o.ref && this.forkInPocket(part, pose, o.ref)) {
           pockets.set(o.ref, (pockets.get(o.ref) || 0) + 1);
           continue;
         }
@@ -1634,7 +1636,8 @@ export class Forklift {
       const next = clamp(this.steer + this.steerVel * dt, -SPEC.maxSteer, SPEC.maxSteer);
       if (next === this.steer) this.steerVel = 0;   // en butée
       this.steer = next;
-      if (Math.abs(cmd) < 0.05) this.steer = this.steer * Math.exp(-this.steerReturn(dt) * dt);
+      // Initiation : le volant revient vite au centre quand la touche est relâchée
+      if (Math.abs(cmd) < 0.05) this.steer = this.steer * Math.exp(-this.steerReturn(dt) * (input.easy && !input.padSteer ? 4 : 1) * dt);
     } else {
     this.steerVel = 0;
     const target = clamp(input.steer, -1, 1) * SPEC.maxSteer;
@@ -1657,6 +1660,8 @@ export class Forklift {
 
     // Traction
     let throttle = this.engineOn ? clamp(input.throttle, -1, 1) : 0;
+    // Initiation : fourches engagées à fond, le chariot n'avance plus (arrêt automatique avant de pousser)
+    if (this.noFwd && throttle > 0) throttle = 0;
     // pédale d'approche lente (inching) : elle débraye en partie. Le chariot avance très lentement
     // même avec l'accélérateur enfoncé ; l'hydraulique garde toute sa vitesse. En fin de course, elle freine.
     const inch = clamp(input.inch || 0, 0, 1);
@@ -1680,7 +1685,8 @@ export class Forklift {
       if (v0 * te < 0 && Math.abs(v0) > 0.05) {
         F = Math.sign(te) * DRIVE.plug * Math.abs(te);                   // inversion du sens : freine
       } else {
-        const vmax = te > 0 ? SPEC.vMaxFwd : SPEC.vMaxRev;
+        // limite : manette (gâchettes) et niveau Initiation (this.vLimit) ; sinon la vitesse maximale du chariot
+        const vmax = Math.min(te > 0 ? SPEC.vMaxFwd : SPEC.vMaxRev, input.vCap || 99, this.vLimit || 99);
         const Fmax = Math.min(DRIVE.force, DRIVE.power / Math.max(0.5, Math.abs(v0)));   // limité en puissance
         const gov = clamp((vmax - Math.abs(v0)) / 0.2, 0, 1);            // régulateur de vitesse maximale
         // reptation (convertisseur de couple) : un petit effort dès qu'on touche l'accélérateur, puis proportionnel
@@ -1747,6 +1753,7 @@ export class Forklift {
       for (const hit of (free ? res.hits.filter((h) => h.obs.kind === 'cone') : res.hits)) {
         const o = hit.obs;
         if (o.kind === 'cone') {
+          if (o.ref.knocked) continue;   // un cône touché par deux pièces dans la même image : compté une fois
           world.knockCone(o.ref, Math.sin(this.h) * Math.sign(this.v), Math.cos(this.h) * Math.sign(this.v));
           this.emit('cone', { cone: o.ref });
           continue;
@@ -1757,14 +1764,14 @@ export class Forklift {
           continue;
         }
         blocked = true;
-        if (hit.spread && Math.abs(this.v) < 0.8) {
+        if (hit.spread && o.ref && Math.abs(this.v) < 0.8) {
           // contact lent d'une fourche contre un longeron : conseil, pas de collision notée
           const st = hit.obs.ref.stringers, ctr = (st[st.length - 1] + st[st.length - 2]) / 2;
           this.emitBlocked('hint', `Les fourches butent sur un longeron de la palette : reculez, puis ${ctr > this.forkX ? 'écartez' : 'rapprochez'} les fourches avec le 3e levier (positionneur).`);
           continue;
         }
         // palette posée au sol : le chariot la pousse (frottement palette–sol) au lieu de buter dessus
-        if (o.kind === 'pallet') {
+        if (o.kind === 'pallet' && o.ref) {
           if (!pushed.has(o.ref)) pushed.set(o.ref, this.pushPallet(o.ref, hit, pose, world, dt));
           if (pushed.get(o.ref)) { blocked = false; continue; }
         }
@@ -1782,6 +1789,7 @@ export class Forklift {
         // choc : les pneus et le châssis renvoient un peu le chariot (léger rebond) ; la charge, elle,
         // continue sur sa lancée et glisse sur les fourches si le choc est franc
         const vHit = this.v;
+        if (Math.abs(vHit) > 0.05) this.hitT = this.time;   // choc : l'accélération de cette image n'est pas un freinage
         // contact amorti : les pneus pleins et le mât se compriment, puis le chariot recule de quelques
         // centimètres et se stabilise (ressort amorti, ≈ 0,4 s) au lieu de s'arrêter net
         if (Math.abs(vHit) > 0.03 && this.time - (this.contactT || -9) > 0.25) {
@@ -1851,6 +1859,12 @@ export class Forklift {
     let dy = 0;
     if (lift > 0.05) dy = SPEC.liftUp * lift * ramp * fine * heavy * dt;
     else if (lift < -0.05) dy = SPEC.liftDown * lift * ramp * fine * dt;
+    // Initiation (« index de hauteur ») : la levée ralentit près des hauteurs utiles (ouvertures de la
+    // palette visée, dessus des lisses) ; this.liftTargets est fourni par l'application
+    if (dy && this.liftTargets && this.liftTargets.length) {
+      const near = Math.min(...this.liftTargets.map((h) => Math.abs(this.forkY - h)));
+      if (near < 0.07) dy *= 0.3;
+    }
     let dTilt = tiltIn * SPEC.tiltRate * (input.fine ? 0.4 : 1) * dt;
     this.updateSpread(dt, input, world);
     this.lifting = dy !== 0 ? Math.sign(dy) : 0;
@@ -1924,7 +1938,11 @@ export class Forklift {
     }
 
     const res = this.collide(pose, nY, nT, world);
-    const hits = res.hits.filter(h => h.obs.kind !== 'cone');
+    // palette engagée à fond : le mât ou le tablier qui l'effleure ne bloque pas la levée (la palette
+    // s'appuie contre le dosseret, c'est normal) ; seules les fourches comptent pour cette palette
+    const engagedNow = new Set([...this.engaged, ...res.pockets.keys()]);
+    const hits = res.hits.filter(h => h.obs.kind !== 'cone' && !(h.obs.kind === 'pallet' && h.part.name !== 'fork' && engagedNow.has(h.obs.ref)));
+    if (!hits.some((h) => h.obs.kind === 'rack')) this.mastRackT = null;
     if (hits.length) {
       if (placed) {
         // annule la dépose
@@ -1934,15 +1952,19 @@ export class Forklift {
         this.carriedLocal = { lx: l.x, lz: l.z, dh: angleDiffMod180(placed.h, this.h) };
       }
       const o = hits[0].obs;
-      const what = hits[0].part.name === 'load' ? 'La charge' : hits[0].part.name === 'fork' ? 'Les fourches' : 'Le mât';
+      const what = hits[0].part.name === 'load' ? 'La charge touche' : hits[0].part.name === 'fork' ? 'Les fourches touchent' : 'Le mât touche';
       if (o.kind === 'pallet' && hits[0].part.name === 'fork' && nT !== this.tilt && this.engaged.size === 0) {
         this.emitBlocked('mast_blocked', 'Fourches inclinées : mettez-les à l\'horizontale pour engager la palette.');
+      } else if (o.kind === 'pallet' && engagedNow.has(o.ref)) {
+        this.emitBlocked('mast_blocked', `${what} ${o.label}. Reculez de quelques centimètres, puis levez.`);
       } else {
-        this.emitBlocked('mast_blocked', `${what} touche : ${o.label}.`);
+        this.emitBlocked('mast_blocked', `${what} : ${o.label}.`);
       }
-      if (o.kind === 'rack' && Math.abs(dy) > 0 && this.time - this.lastCollisionT > 1.5) {
-        this.lastCollisionT = this.time;
-        this.emit('collision', { obs: o, part: hits[0].part.name, speed: 0.4, mast: true });
+      // contact du mât ou des fourches avec le palettier pendant la levée, chariot arrêté : un seul
+      // événement par contact (vitesse verticale réelle), pas un nouveau choc toutes les 1,5 s
+      if (o.kind === 'rack' && Math.abs(dy) > 0 && this.mastRackT == null) {
+        this.mastRackT = this.time;
+        this.emit('collision', { obs: o, part: hits[0].part.name, speed: Math.abs(dy) / Math.max(dt, 1e-3), mast: true });
       }
       return;
     }
@@ -2333,6 +2355,10 @@ export class Forklift {
     // jauge : 100 % = renversement ; une roue avant se soulève déjà vers aLatLimit / aTipLimit
     this.liftRatio = this.latAcc / this.aLatLimit;
     this.stability = Math.max(this.latAcc / this.aTipLimit, this.fwdRatio);
+    // pour les règles et les alertes : basculement latéral (virage) et vers l'avant (freinage) séparés ;
+    // l'impulsion d'un choc (≈ 0,6 s) n'est pas un freinage brusque
+    this.latRatio = this.latAcc / this.aTipLimit;
+    this.fwdRatioRule = this.time - (this.hitT ?? -9) < 0.6 ? 0 : this.fwdRatio;
 
     // --- basculement latéral (autour d'un côté du triangle de stabilité)
     if (this.pitch <= 0 && !this.noTip) {

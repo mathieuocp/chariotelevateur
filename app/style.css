@@ -2348,43 +2348,93 @@ body:not(.mobile) .pad-big .padcard.big { font-size: 14px; }
 
 /* ---------------- Poste de conduite tactile (app/tactile.js) ----------------
    Volant à gauche ; à droite : boutons, trois leviers, inverseur, frein, accélérateur. Style plat. */
-body.touch { --u: clamp(30px, 10.5vh, 64px); }
+body.touch { --u: clamp(30px, 10.5vh, 64px); --k: 1; --tw: calc(150px * var(--k)); }
+/* tablette (écran haut) : commandes 1,35 fois plus grandes, jamais plus petites que sur le téléphone */
+@media (min-height: 600px) { body.touch { --k: 1.35; } }
+@media (max-height: 340px) { body.touch { --tw: 132px; } }
 /* tablette : tableau de bord au-dessus du volant (zoom de l'interface compensé) */
-body.touch.in-play:not(.mobile):not(.demo) #hud #hud-bl { left: 12px; right: auto; top: auto; bottom: calc((var(--u) * 3.1 + 22px) / var(--ui-scale, 1)); }
-body.touch #touch { position: absolute; inset: 0; pointer-events: none; zoom: 1; }
-#touch .tw, #touch .tc { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-#touch .tw { position: absolute; left: calc(10px + env(safe-area-inset-left)); bottom: calc(8px + env(safe-area-inset-bottom)); width: calc(var(--u) * 3.1); height: calc(var(--u) * 3.1); }
+body.touch.in-play:not(.mobile):not(.demo) #hud #hud-bl { left: 12px; right: auto; top: auto; bottom: calc((var(--tw) + 22px) / var(--ui-scale, 1)); }
+body.touch #touch, body.phone-ui.touch #touch { position: absolute; inset: 0; pointer-events: none; zoom: 1; }
+#touch .tw, #touch .tc, #touch .tk-col { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* pouce gauche : volant, inverseur, regard arrière */
+#touch .tk-left { position: absolute; left: calc(10px + env(safe-area-inset-left)); bottom: calc(8px + env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: calc(8px * var(--k)); }
+#touch .tw { position: relative; width: var(--tw); height: var(--tw); }
 #touch .tw svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1px 0 rgba(0,0,0,.4)); }
 #touch .tw.on circle:first-child { stroke: #3b4047; }
 #touch .tw-l { position: absolute; left: 0; right: 0; bottom: -2px; text-align: center; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.75); text-shadow: 0 1px 2px #000; pointer-events: none; }
-#touch .tc { position: absolute; right: calc(8px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
-#touch .tc-btns { display: grid; grid-template-columns: repeat(6, auto); gap: 4px; }
-#touch .tb { min-width: calc(var(--u) * 1.05); height: calc(var(--u) * 0.72); padding: 0 6px; font-size: 11px; font-weight: 700; background: rgba(26,30,34,.88); color: #e8e8e8; border: 1px solid #70767d; border-radius: 2px; }
-#touch .tb.ok { border-color: #2e9e4f; color: #9fe0b0; }
-#touch .tb.horn { border-color: #78b9d9; }
+#touch .tk-col { display: flex; flex-direction: column; gap: calc(6px * var(--k)); }
+#touch .tb { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: calc(52px * var(--k)); min-height: calc(44px * var(--k)); padding: 2px 4px; font-size: calc(11px * var(--k)); font-weight: 700; background: rgba(26,30,34,.88); color: #e8e8e8; border: 1px solid #70767d; border-radius: 4px; }
+#touch .tb .i { width: calc(20px * var(--k)); height: calc(20px * var(--k)); }
+#touch .tb.horn { border-color: #78b9d9; width: calc(64px * var(--k)); align-self: flex-end; }
 #touch .tb.pressed { background: #78b9d9 !important; color: #111; }
-#touch .tc-row { display: flex; gap: 6px; align-items: flex-end; }
-/* leviers à ressort : fente, poignée colorée ; tirer vers le bas = vers soi */
-#touch .tl { position: relative; width: calc(var(--u) * 0.85); height: calc(var(--u) * 2.4); background: rgba(26,30,34,.88); border: 1px solid #70767d; border-radius: 2px; }
-#touch .tl i { position: absolute; left: 50%; top: 10%; bottom: 22%; width: 4px; margin-left: -2px; background: #0d0f11; }
-#touch .tl b { position: absolute; left: 12%; right: 12%; top: calc(44% - var(--u) * 0.22); height: calc(var(--u) * 0.44); background: var(--c); border: 2px solid #1d2024; border-radius: 2px; transition: transform .12s ease-out; }
-#touch .tl.on b { transition: none; }
-#touch .tl span { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: 10px; font-weight: 700; color: #cfd3d7; }
-/* inverseur de marche */
-#touch .tg { display: flex; flex-direction: column; width: calc(var(--u) * 0.95); height: calc(var(--u) * 2.4); border: 1px solid #70767d; border-radius: 2px; background: rgba(26,30,34,.88); }
-#touch .tg button { flex: 1; padding: 0; font-size: 12px; font-weight: 800; background: transparent; color: #9aa0a6; border: 0; border-radius: 0; }
+/* inverseur de marche, près du volant (levier de la colonne de direction) */
+#touch .tg { display: flex; flex-direction: column; width: calc(52px * var(--k)); height: calc(123px * var(--k)); border: 1px solid #70767d; border-radius: 4px; background: rgba(26,30,34,.88); overflow: hidden; }
+#touch .tg button { flex: 1; padding: 0; font-size: calc(13px * var(--k)); font-weight: 800; background: transparent; color: #9aa0a6; border: 0; border-radius: 0; min-height: 0; }
 #touch .tg button + button { border-top: 1px solid #3a3f45; }
 #touch .tg button.on { background: #78b9d9; color: #111; }
 #touch .tg.hint { animation: tg-hint .35s steps(2, start) 3; }
 @keyframes tg-hint { 50% { outline: 3px solid #78b9d9; } }
-/* pédales : la zone jaune (ou rouge) monte avec l'enfoncement */
-#touch .tp { position: relative; height: calc(var(--u) * 2.4); background: repeating-linear-gradient(180deg, #2c3036 0 6px, #22262b 6px 10px); border: 1px solid #70767d; border-radius: 2px; overflow: hidden; }
-#touch .tp.brake { width: calc(var(--u) * 1.45); }
-#touch .tp.accel { width: calc(var(--u) * 1.0); height: calc(var(--u) * 2.7); }
+/* pouce droit : leviers, klaxon, pédales ; l'accélérateur reste loin du bord de l'écran */
+#touch .tc { position: absolute; right: calc(20px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); display: flex; gap: calc(10px * var(--k)); align-items: flex-end; }
+#touch .tk-levers { display: flex; gap: calc(6px * var(--k)); align-items: flex-end; }
+#touch .tk-pedals { display: flex; flex-direction: column; gap: calc(6px * var(--k)); align-items: flex-end; }
+#touch .tk-pp { display: flex; gap: calc(8px * var(--k)); align-items: flex-end; }
+/* leviers à ressort : fente, poignée colorée ; tirer vers le bas = vers soi */
+#touch .tl { position: relative; width: calc(56px * var(--k)); height: calc(120px * var(--k)); background: rgba(26,30,34,.88); border: 1px solid #70767d; border-radius: 4px; }
+#touch .tl i { position: absolute; left: 50%; top: 10%; bottom: 20%; width: 4px; margin-left: -2px; background: #0d0f11; }
+#touch .tl b { position: absolute; left: 12%; right: 12%; top: calc(45% - 14px * var(--k)); height: calc(28px * var(--k)); background: var(--c); border: 2px solid #1d2024; border-radius: 3px; transition: transform .12s ease-out; }
+#touch .tl.on b { transition: none; }
+#touch .tl span { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font-size: calc(11px * var(--k)); font-weight: 700; color: #cfd3d7; }
+/* pédales : la zone bleue (ou rouge) monte avec l'enfoncement */
+#touch .tp { position: relative; height: calc(116px * var(--k)); background: repeating-linear-gradient(180deg, #2c3036 0 6px, #22262b 6px 10px); border: 1px solid #70767d; border-radius: 4px; overflow: hidden; }
+#touch .tp.brake { width: calc(64px * var(--k)); }
+#touch .tp.accel { width: calc(58px * var(--k)); height: calc(136px * var(--k)); }
 #touch .tp i { position: absolute; left: 0; right: 0; top: 0; height: 0; background: rgba(120, 185, 217,.55); }
 #touch .tp.brake i { background: rgba(210,58,43,.6); }
-#touch .tp span { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 11px; font-weight: 800; color: #e8e8e8; text-shadow: 0 1px 2px #000; }
+#touch .tp span { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: calc(12px * var(--k)); font-weight: 800; color: #e8e8e8; text-shadow: 0 1px 2px #000; }
 #touch .tp.on { border-color: #78b9d9; }
+
+/* boutons de situation (prêt à rouler, frein P, moteur, retenue, niveleur) : au centre, en bas */
+#ctx-acts { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 8; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: min(420px, 46vw); pointer-events: auto; }
+#ctx-acts.hidden { display: none; }
+#ctx-acts .ctx-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 4px 12px; color: #fff; background: rgba(26,30,34,.9); border: 1px solid #70767d; border-radius: 4px; touch-action: none; }
+#ctx-acts .ctx-btn .i { width: 20px; height: 20px; }
+#ctx-acts .ctx-btn.big { min-height: 52px; padding: 6px 18px; font-size: 16px; background: #1e516d; border-color: #78b9d9; }
+#ctx-acts .ctx-btn.ok { border-color: #2e9e4f; color: #9fe0b0; }
+#ctx-acts .ctx-btn.dock { background: #1e516d; border-color: #78b9d9; }
+#ctx-acts .ctx-btn kbd { font-size: 11px; padding: 0 4px; border: 1px solid #9aa0a6; border-radius: 3px; color: #dfe3e7; background: transparent; }
+body.touch #ctx-acts { bottom: calc(10px + env(safe-area-inset-bottom)); max-width: 196px; }
+body.touch #ctx-acts .ctx-btn { padding: 4px 8px; }
+body:not(.touch) #ctx-acts { bottom: calc(96px + env(safe-area-inset-bottom)); }
+/* hauteur des fourches en grand, au-dessus des leviers ; repère « hauteur OK » */
+#fork-big { position: absolute; z-index: 7; right: calc(20px + env(safe-area-inset-right) + 140px * var(--k)); bottom: calc(14px + env(safe-area-inset-bottom) + 120px * var(--k)); width: calc(180px * var(--k)); box-sizing: border-box; padding: 4px 8px; background: rgba(26,30,34,.9); color: #fff; border: 1px solid #70767d; border-left: 4px solid #d0342c; border-radius: 4px; pointer-events: none; line-height: 1.1; }
+#fork-big.hidden { display: none; }
+#fork-big small { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: #cfd3d7; }
+#fork-big b { font-size: calc(24px * var(--k)); font-variant-numeric: tabular-nums; }
+#fork-big #fb-ok { display: block; margin-top: 2px; font-size: 13px; font-weight: 800; }
+#fork-big #fb-ok.ok { color: #6fdc8c; }
+#fork-big #fb-ok.warn { color: #f2c94c; }
+#fork-big #fb-ok.bad { color: #ff9a9a; }
+body:not(.touch) #fork-big { right: 16px; bottom: 16px; }
+/* distance d'arrêt (terrain d'essai) près de la vitesse */
+#hud .g-stop { font-size: 12px; font-weight: 700; color: #78b9d9; padding: 2px 0; }
+/* Terminer (conduite libre) */
+#hud-tr .free-end { display: none; width: 100%; justify-content: center; margin-top: 6px; min-height: 40px; }
+body.free-ex #hud-tr .free-end { display: flex; }
+/* téléphone, caméra des fourches : la consigne d'étape tient sur une ligne, en bas au centre (la palette visée
+   est en haut de l'image) */
+body.mobile.cam-fork.in-play #hud #hud-steps, body.touch.cam-fork.in-play #hud #hud-steps { top: auto !important; bottom: calc(64px + env(safe-area-inset-bottom)); left: 50% !important; right: auto !important; transform: translateX(-50%); width: auto !important; max-width: min(360px, 44vw); padding: 4px 10px; }
+body.mobile.cam-fork #hud-steps :is(.steps-title, #step-hint, .progress), body.touch.cam-fork #hud-steps :is(.steps-title, #step-hint, .progress) { display: none !important; }
+body.mobile.cam-fork #hud-steps #step-text, body.touch.cam-fork #hud-steps #step-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+/* niveau de conduite (fiche de l'activité) */
+.brief-drive h4 { margin: 12px 0 6px; }
+.brief-drive .bd-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.brief-drive .bd-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 8px 10px; min-height: 44px; font-weight: 400; white-space: normal; }
+.brief-drive .bd-btn b { font-size: 15px; }
+.brief-drive .bd-btn span { font-size: 13.5px; line-height: 1.3; }
+.brief-drive .bd-btn.on { outline: 3px solid #1e516d; outline-offset: -1px; background: #e4f1f8; color: #14222c; }
+@media (max-width: 600px) { .brief-drive .bd-row { grid-template-columns: 1fr; } }
+.padcard .pc-name { display: block; font-size: .82em; color: var(--muted, #5a5d62); font-weight: 400; }
 
 /* =====================================================================
    Thème « manuel technique » (dernière couche, remplace le style industriel) :
@@ -3301,3 +3351,32 @@ body.student .sec-head .sec-reset { display: none; }
     background: rgba(26, 30, 34, .94); color: #fff; border: 1px solid rgba(255, 255, 255, .18); border-radius: 10px; }
   body:not(.mobile) #hud-tr .cam-shots .icon-btn .i { width: 22px; height: 22px; }
 }
+/* Évaluation : le bouton Caméra prend toute la ligne (libellé « Accompagnée » entier) ; son et pause dessous */
+#hud-tr .btn-row:not(.cam-shots) { flex-wrap: wrap; }
+#hud-tr .btn-row:not(.cam-shots) .icon-btn:first-child { flex: 1 0 100%; justify-content: center; }
+#hud-tr .btn-row:not(.cam-shots) .icon-btn:not(:first-child) { flex: 1 1 0; min-height: 40px; }
+#ctx-acts .ctx-btn { font-family: inherit; font-weight: 700; font-size: 14px; line-height: 1.1; }
+#ctx-acts .ctx-btn.big { font-size: 16px; }
+/* tactile : boutons de situation et consigne (caméra des fourches) entre le pouce gauche et le pouce droit */
+body.touch #ctx-acts { left: calc(var(--tw) + 30px + 60px * var(--k) + env(safe-area-inset-left)); right: calc(36px + 320px * var(--k) + env(safe-area-inset-right)); transform: none; max-width: none; gap: 6px; }
+body.touch #ctx-acts .ctx-btn { font-size: 13px; padding: 4px 7px; gap: 4px; }
+body.touch #ctx-acts .ctx-btn .i { width: 18px; height: 18px; }
+body.touch #ctx-acts .ctx-btn.big { font-size: 15px; padding: 6px 10px; }
+body.touch.cam-fork.in-play #hud #hud-steps { left: calc(var(--tw) + 30px + 60px * var(--k) + env(safe-area-inset-left)) !important; right: calc((36px + 320px * var(--k)) / var(--ui-scale, 1) + env(safe-area-inset-right)) !important; transform: none; max-width: none; width: auto !important; min-width: 0 !important; bottom: calc(70px + env(safe-area-inset-bottom)); }
+/* tactile, écran étroit (iPhone SE et autres de moins de 700 px) : commandes un peu plus serrées (toujours
+   ≥ 44 px), boutons de situation en colonne entre les deux pouces, consigne (caméra des fourches) en haut, sur une ligne */
+@media (max-width: 700px) {
+  body.touch { --tw: 120px; }
+  body.touch #touch .tl { width: 46px; }
+  body.touch #touch .tk-levers { gap: 5px; }
+  body.touch #touch .tp.brake, body.touch #touch .tp.accel { width: 54px; }
+  body.touch #touch .tg { width: 48px; }
+  body.touch #touch .tb { min-width: 48px; }
+  body.touch #ctx-acts { left: calc(var(--tw) + 26px + 48px + env(safe-area-inset-left)); right: calc(30px + 150px + 116px + env(safe-area-inset-right)); flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+  body.touch #ctx-acts .ctx-btn { justify-content: center; text-align: center; padding: 3px 4px; font-size: 12px; }
+  body.touch #ctx-acts .ctx-btn.big { font-size: 13px; padding: 4px; flex-direction: column; gap: 2px; }
+  body.touch #fork-big { right: calc(30px + 116px + env(safe-area-inset-right)); width: 150px; bottom: calc(14px + 120px + env(safe-area-inset-bottom)); }
+  body.touch.cam-fork.in-play #hud #hud-steps { top: 4px !important; bottom: auto; left: 50% !important; right: auto !important; transform: translateX(-50%); max-width: 46vw; padding: 2px 8px; }
+}
+/* tablette et téléphone : un seul message à la fois ; l'avertissement de danger (#warn) passe avant les conseils */
+body.warn-on:is(.touch, .mobile) #toasts .toast:is(.info, .good, .warn) { display: none; }
