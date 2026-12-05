@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite notés et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.89.0">
+<link rel="stylesheet" href="app/style.css?v=1.90.0">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -284,7 +284,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <!-- ===================== NAVIGATION (menu et vue 3D du chariot) ===================== -->
 <aside id="side-nav" class="menu-nav">
   <div class="brand">
-    <img class="logo-pavillon on-dark" src="assets/logo-pavillon-avenir.webp" width="540" height="213" loading="lazy" decoding="async" alt="Pavillon de l'Avenir, Centre de formation professionnelle"><img class="logo-pavillon on-light" src="assets/logo-pavillon-avenir-fonce.webp" width="540" height="213" decoding="async" alt="Pavillon de l'Avenir, Centre de formation professionnelle">
+    <p class="brand-sae"><small>Formation offerte par</small><img class="logo-sae" src="assets/logo-sae.webp" width="540" height="106" decoding="async" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)"></p>
     <div class="brand-title">Conduite sécuritaire du chariot élévateur <small class="app-version brand-ver" title="Version"></small></div>
   </div>
   <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-tabs" title="Choisir une section" aria-label="Menu des sections"><svg class="nt-burger i" aria-hidden="true"><use href="#i-menu"/></svg><span class="nt-cur"></span><svg class="nt-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -306,17 +306,22 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <p class="nav-ver-menu">Version <span class="app-version"></span></p>
     <div class="nd-foot"><small>Formation offerte par</small><img src="assets/logo-sae.webp" width="540" height="106" loading="lazy" decoding="async" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)"></div>
   </nav>
+  <!-- Outils de présentation (bureau, iPad, téléviseur) : bas du menu, juste avant les logos.
+       Toujours au même endroit, sur toutes les pages : mode, taille du texte, narration, plein écran, réglages. -->
+  <div class="nav-tools" id="nav-tools" role="toolbar" aria-label="Outils de présentation">
+    <div class="nt-row nt-row-1"><button type="button" id="mode-badge" class="mode-badge" data-act="mode-toggle" title="Mode d'utilisation : cliquez pour changer">En classe</button><span class="tt-font" role="group" aria-label="Taille du texte"><button type="button" class="tt-a tt-a-down" data-act="font-down" title="Texte plus petit" aria-label="Texte plus petit"><span aria-hidden="true">A</span><i aria-hidden="true">−</i></button><button type="button" class="tt-pct" data-act="font-reset" title="Taille du texte : cliquez pour revenir à la taille automatique" aria-label="Taille du texte">100&nbsp;%</button><button type="button" class="tt-a tt-a-up" data-act="font-up" title="Texte plus gros" aria-label="Texte plus gros"><span aria-hidden="true">A</span><i aria-hidden="true">+</i></button></span></div>
+    <div class="nt-row nt-row-2"><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path class="talk-w1" d="M16.5 6.5a3.5 3.5 0 0 1 0 4"/><path class="talk-w2" d="M19 4.5a7 7 0 0 1 0 8"/></svg></button><button type="button" class="narr-text-btn" data-act="narr-text" title="Texte de la narration : lire à votre rythme" aria-label="Texte de la narration"><svg class="i" aria-hidden="true"><use href="#i-text"/></svg></button><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></button></div>
+    <div class="nt-narr"><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Commandes de la narration"><button type="button" class="nci-prev" title="Partie précédente" aria-label="Partie précédente"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i i-pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="i i-play" aria-hidden="true"><use href="#i-play"/></svg></button><button type="button" class="nci-next" title="Partie suivante" aria-label="Partie suivante"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration : cliquez pour changer la vitesse" aria-label="Vitesse de la narration">1×</button><label class="nci-vol" title="Volume de la narration"><svg class="nci-vol-ico i" aria-hidden="true"><use href="#i-volume"/></svg><input type="range" class="nci-vol-in" min="0" max="100" step="5" value="100" aria-label="Volume de la narration"></label><button type="button" class="nci-stop" title="Couper la narration : elle reste coupée jusqu'à ce que vous la réactiviez" aria-label="Couper la narration"><svg class="i" aria-hidden="true"><use href="#i-stop"/></svg></button></span></div>
+  </div>
   <div class="nav-foot">
-    <span class="logo-sae-wrap"><small>Formation offerte par</small><img class="logo-sae" src="assets/logo-sae.webp" width="540" height="106" decoding="async" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)"></span>
-    <span class="logo-css-wrap"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.webp" width="540" height="213" decoding="async" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup, Québec"></span>
+    <small>En collaboration avec</small>
+    <span class="nf-logos"><img class="logo-pavillon" src="assets/logo-pavillon-avenir-fonce.webp" width="540" height="213" decoding="async" alt="Pavillon de l'Avenir, Centre de formation professionnelle"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.webp" width="540" height="213" decoding="async" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup, Québec"></span>
   </div>
 </aside>
 
 <!-- ===================== MENU ===================== -->
 <div id="menu" class="screen">
   <div class="menu-shell">
-    <!-- coin supérieur droit : version et plein écran -->
-    <div class="top-tools" role="toolbar" aria-label="Outils de présentation"><button type="button" id="mode-badge" class="mode-badge" data-act="mode-toggle" title="Mode d'utilisation : cliquez pour changer">En classe</button><span class="tt-sep" aria-hidden="true"></span><span class="tt-font" role="group" aria-label="Taille du texte"><button type="button" class="tt-a tt-a-down" data-act="font-down" title="Texte plus petit" aria-label="Texte plus petit"><span aria-hidden="true">A</span><i aria-hidden="true">−</i></button><button type="button" class="tt-pct" data-act="font-reset" title="Taille du texte : cliquez pour revenir à la taille automatique" aria-label="Taille du texte">100&nbsp;%</button><button type="button" class="tt-a tt-a-up" data-act="font-up" title="Texte plus gros" aria-label="Texte plus gros"><span aria-hidden="true">A</span><i aria-hidden="true">+</i></button></span><span class="tt-sep" aria-hidden="true"></span><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path class="talk-w1" d="M16.5 6.5a3.5 3.5 0 0 1 0 4"/><path class="talk-w2" d="M19 4.5a7 7 0 0 1 0 8"/></svg></button><button type="button" class="narr-text-btn" data-act="narr-text" title="Texte de la narration : lire à votre rythme" aria-label="Texte de la narration"><svg class="i" aria-hidden="true"><use href="#i-text"/></svg></button><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Commandes de la narration"><button type="button" class="nci-prev" title="Partie précédente" aria-label="Partie précédente"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i i-pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="i i-play" aria-hidden="true"><use href="#i-play"/></svg></button><button type="button" class="nci-next" title="Partie suivante" aria-label="Partie suivante"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration : cliquez pour changer la vitesse" aria-label="Vitesse de la narration">1×</button><label class="nci-vol" title="Volume de la narration"><svg class="nci-vol-ico i" aria-hidden="true"><use href="#i-volume"/></svg><input type="range" class="nci-vol-in" min="0" max="100" step="5" value="100" aria-label="Volume de la narration"></label><button type="button" class="nci-stop" title="Couper la narration : elle reste coupée jusqu'à ce que vous la réactiviez" aria-label="Couper la narration"><svg class="i" aria-hidden="true"><use href="#i-stop"/></svg></button></span><span class="tt-sep" aria-hidden="true"></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></button></div>
     <main class="menu-main">
     <div class="pad-hint"><svg class="i" aria-hidden="true"><use href="#i-gamepad"/></svg> Manette détectée : pavé directionnel ou manche = se déplacer · bouton du bas <b>(A)</b> = valider · bouton de droite <b>(B)</b> = retour · boutons supérieurs gauche et droit = changer de section</div>
     <section id="tab-home" class="tab active">
@@ -334,9 +339,10 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
             <button class="primary big" id="level-go" data-act="level-go">Commencer l'étape 1</button>
           </div>
         </div>
-        <figure class="home-fig">
-          <img src="assets/chariot.webp" width="663" height="629" alt="Le chariot élévateur à contrepoids utilisé dans la formation">
-          <canvas id="home-3d" aria-hidden="true"></canvas>
+        <figure class="home-fig" title="Molette ou pincement : zoom avant ou arrière. Double-clic : taille normale.">
+          <img data-src="assets/chariot.webp" width="663" height="629" alt="Le chariot élévateur à contrepoids utilisé dans la formation">
+          <canvas id="home-3d" aria-label="Le chariot élévateur à contrepoids utilisé dans la formation, en 3D" role="img"></canvas>
+          <span class="hf-wait" aria-hidden="true"></span>
         </figure>
       </div>
       <h3 class="path-title">Votre parcours</h3>
@@ -667,6 +673,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.89.0"></script>
+<script src="app/simulateur.js?v=1.90.0"></script>
 </body>
 </html>

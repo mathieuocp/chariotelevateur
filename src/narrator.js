@@ -41,7 +41,7 @@ export class Narrator {
     this.voice = null;
     this.kind = 'femme';  // voix choisie (VOICES)
     this.current = null;
-    this.pending = null;
+    this.pending = [];    // phrases en attente, dites dans l'ordre (aucune n'est perdue)
     this.list = [];       // texte de la page, lu partie après partie (précédente / suivante)
     this.idx = -1;        // partie en cours dans la liste
     this.rate = 1;        // vitesse choisie par l'utilisateur
@@ -72,7 +72,7 @@ export class Narrator {
   hasRecording(t) { return !!this.recordings[voiceKey(t)]; }
 
   get available() { return !!this.audio || !!this.synth; }
-  get speaking() { return !!(this.current || this.pending); }
+  get speaking() { return !!(this.current || this.pending.length); }
   get hasPrev() { return this.idx > 0; }
   get hasNext() { return this.idx >= 0 && this.idx < this.list.length - 1; }
 
@@ -93,7 +93,12 @@ export class Narrator {
     const t = clean(text);
     if (!t) return;
     if (interrupt) this.stop();
-    if (this.current) { this.pending = t; return; }
+    if (this.current) {
+      // file d'attente : la phrase est dite après les précédentes (au plus 4 ; la plus ancienne est retirée)
+      if (this.pending[this.pending.length - 1] !== t) this.pending.push(t);
+      if (this.pending.length > 4) this.pending.shift();
+      return;
+    }
     this.list = [t]; this.idx = 0;
     this.start(t);
   }
@@ -166,7 +171,7 @@ export class Narrator {
     const done = () => {
       if (this.current !== token) return;
       this.current = null;
-      if (this.pending) { const n = this.pending; this.pending = null; this.list = [n]; this.idx = 0; this.start(n); } else if (this.idx >= 0 && this.idx < this.list.length - 1) { this.idx++; this.start(this.list[this.idx]); } else this.changed();
+      if (this.pending.length) { const n = this.pending.shift(); this.list = [n]; this.idx = 0; this.start(n); } else if (this.idx >= 0 && this.idx < this.list.length - 1) { this.idx++; this.start(this.list[this.idx]); } else this.changed();
     };
     const k = voiceKey(t);
     if (this.audio && this.recordings[k]) {
@@ -208,7 +213,7 @@ export class Narrator {
 
   stop() {
     const was = !!this.current;
-    this.pending = null;
+    this.pending = [];
     this.current = null;
     this.paused = false;
     if (this.synth) this.synth.cancel();

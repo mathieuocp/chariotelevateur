@@ -124,14 +124,14 @@ export const lessonVoice = (d) => `À retenir : ${lowerFirst(d.lesson[1] || d.le
 // Phrases fixes des démonstrations
 export const DEMO_VOICE = {
   // le bandeau du haut dit déjà « Pratique à risque », « Ralenti », « Bonne pratique » : la voix ne le répète pas
-  toReplay: 'La même séquence au ralenti, avec les explications.',
-  toGood: 'La bonne pratique, dans la même situation.',
+  toReplay: 'Voici le détail de la situation.',
+  toGood: 'Maintenant, regardons la bonne pratique.',
 };
 
-// Ouverture du film : numéro et titre seulement. La carte de présentation a déjà décrit la situation,
-// et le passage à vitesse réelle est court : la voix ne commente pas l'action. Le rappel de la situation
+// Carte de la situation (avant « Continuer ») : numéro, titre et courte description de la situation.
+// Le passage à vitesse réelle est court : la voix ne commente pas l'action. Le rappel de la situation
 // et l'explication détaillée sont dits pendant la reprise au ralenti (textes « replay » de demos.js).
 const ORDINAUX = ['Première', 'Deuxième', 'Troisième', 'Quatrième', 'Cinquième', 'Sixième', 'Septième', 'Huitième'];
 export function demoOpenVoice(d, i) {
-  return `${ORDINAUX[i] || `Démonstration ${i + 1}`} situation : ${d.title}. La pratique à risque, à vitesse réelle.`;
+  return `${ORDINAUX[i] || `Démonstration ${i + 1}`} situation : ${d.title}. ${(d.presente || '').trim()} Appuyez sur Continuer pour voir la pratique à risque.`;
 }

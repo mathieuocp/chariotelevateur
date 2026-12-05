@@ -6,14 +6,18 @@ import { objectPoints, fitCentered, DEG } from './cadrage.js';
 // angle constants). De temps en temps, un mouvement léger, comme un économiseur d'écran : les fourches
 // montent puis redescendent, le mât s'incline, les roues arrière tournent, le gyrophare clignote.
 // Le rendu utilise le moteur 3D de l'application (une seule carte graphique) dans un coin de l'image,
-// puis il est copié dans le cadre de l'accueil. L'image fixe reste en place si la 3D n'est pas disponible.
+// puis il est copié dans le cadre de l'accueil. Le cadre garde sa place dès le premier affichage ; le chariot
+// apparaît en fondu quand il est prêt. L'image fixe n'est chargée que si la 3D est impossible (fallback).
+// Molette ou pincement : zoom avant ou arrière ; double-clic : taille normale.
 // ---------------------------------------------------------------------------
 
 const LAYER = 7;
 const TURN = 40;          // s pour un tour complet
 const ELEV = 0.3;         // angle de la caméra au-dessus de l'horizon (rad)
 const FOV = 30;
-const FILL = 0.84;        // part du cadre occupée par le chariot (le plus grand côté)
+const FILL = 0.94;        // part du cadre occupée par le chariot (le plus grand côté)
+const ZMIN = 0.6, ZMAX = 2.6;   // zoom permis (molette, pincement)
+const FALLBACK_MS = 15000;      // 3D toujours pas prête : image fixe à la place
 const deg = Math.PI / 180;
 
 const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
@@ -46,6 +50,49 @@ export class HomeTurntable {
     this.n = 0;
     this.ready = false;
     this.failed = false;
+    this.zoom = 1;
+    this.bindZoom();
+    setTimeout(() => { const c = this.el(); if (c && !c.parentElement.classList.contains('live')) this.fallback(); }, FALLBACK_MS);
+  }
+
+  // 3D impossible (ou trop lente) : l'image fixe du chariot prend le cadre
+  fallback() {
+    const c = this.el();
+    if (!c) return;
+    const fig = c.parentElement, img = fig.querySelector('img[data-src]');
+    if (img && !img.getAttribute('src')) img.src = img.dataset.src;
+    fig.classList.add('fallback');
+  }
+
+  setZoom(z) { this.zoom = Math.min(ZMAX, Math.max(ZMIN, z)); }
+
+  // Molette (souris, pavé tactile) et pincement à deux doigts sur le cadre ; un doigt fait défiler la page
+  bindZoom() {
+    const c = this.el();
+    if (!c) return;
+    const fig = c.parentElement, pts = new Map();
+    let d0 = 0, z0 = 1;
+    const live = () => fig.classList.contains('live');
+    fig.addEventListener('wheel', (e) => {
+      if (!live() || e.ctrlKey && !e.deltaY) return;
+      e.preventDefault();
+      this.setZoom(this.zoom * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)));
+    }, { passive: false });
+    const gap = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    fig.addEventListener('pointerdown', (e) => {
+      if (!live() || e.pointerType === 'mouse') return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2) { d0 = gap(); z0 = this.zoom; }
+    });
+    fig.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2 && d0 > 10) this.setZoom(z0 * gap() / d0);
+    });
+    const up = (e) => { pts.delete(e.pointerId); d0 = 0; };
+    fig.addEventListener('pointerup', up);
+    fig.addEventListener('pointercancel', up);
+    fig.addEventListener('dblclick', () => this.setZoom(1));
   }
 
   el() { return document.getElementById('home-3d'); }
@@ -160,7 +207,8 @@ export class HomeTurntable {
       const cam = this.cam;
       cam.aspect = w / h;
       const { dist, target: C } = this.fit(cam.aspect);
-      cam.position.set(C.x + Math.sin(this.angle) * Math.cos(ELEV) * dist, C.y + Math.sin(ELEV) * dist, C.z + Math.cos(this.angle) * Math.cos(ELEV) * dist);
+      const dz = dist / this.zoom;
+      cam.position.set(C.x + Math.sin(this.angle) * Math.cos(ELEV) * dz, C.y + Math.sin(ELEV) * dz, C.z + Math.cos(this.angle) * Math.cos(ELEV) * dz);
       cam.lookAt(C);
       cam.updateProjectionMatrix();
       this.shadow.position.set(fl.x, 0.005, fl.z);
@@ -198,6 +246,7 @@ export class HomeTurntable {
       this.failed = true;
       const cv = this.el();
       if (cv) cv.parentElement.classList.remove('live');
+      this.fallback();
     }
   }
 

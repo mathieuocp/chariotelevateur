@@ -2767,21 +2767,6 @@ body.mobile #xp-side .xp-head { padding-bottom: 4px; margin-bottom: 2px; font-si
   body.mobile #xp-side .xp-nav button { min-height: 40px; }
   body.mobile #xp-side .xp-quizzes button { min-height: 36px; font-size: 12px; }
 }
-/* accueil sur téléphone : une seule colonne (le texte garde toute la largeur), image réduite et centrée */
-@media (max-width: 800px) {
-  body #tab-home .home-intro { grid-template-columns: 1fr; gap: 10px; }
-  body #tab-home .home-fig { max-width: 240px; justify-self: center; order: -1; }
-  body #tab-home .home-fig img { max-height: 26vh; }
-}
-/* tablette à la verticale : colonne du chariot plus large */
-@media (min-width: 801px) and (max-width: 1000px) and (orientation: portrait) { body #tab-home .home-intro { grid-template-columns: minmax(0, 1fr) 36%; } }
-/* téléphone à l'horizontale : le chariot 3D reste visible, dans une colonne à droite du texte */
-@media (orientation: landscape) and (max-height: 500px) {
-  body #tab-home .home-intro { grid-template-columns: minmax(0, 1fr) 32%; gap: 14px; }
-  body #tab-home .home-fig { display: block; max-width: none; order: 0; justify-self: stretch; }
-  body #tab-home .home-fig img { max-height: 62vh; }
-  body #tab-home .home-fig.live { align-self: start; height: 62vh; min-height: 0; }
-}
 
 /* ===== Téléphone : panneau des pièces = un seul panneau qui défile au doigt =====
    progression et filtre fixés en haut, Précédente / Suivante fixés en bas, quiz à la fin de la liste.
@@ -3005,13 +2990,6 @@ body.theme-cahier .sec-thumb.sec-quiz .th-mini { background: var(--surface); }
   body.theme-cahier .menu-nav > .tabs { border-bottom: 3px solid var(--sae-bleu-clair); }
 }
 
-/* Accueil : chariot en 3D qui tourne (src/home3d.js) ; l'image fixe garde la place et reste visible sans 3D */
-.home-fig { position: relative; }
-.home-fig #home-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none; }
-.home-fig.live #home-3d { display: block; }
-.home-fig.live img { visibility: hidden; }
-/* accueil 3D : le cadre prend toute la hauteur du bloc de texte, le chariot y est cadré en grand */
-.home-fig.live { align-self: stretch; min-height: 180px; max-height: 70vh; }
 
 /* ==============================================================   Téléphone, v1.86 (body.phone-ui : écran ≤ 800 px ou navigateur de téléphone, portrait et paysage)
    - barre d'application mince en haut : bouton ☰ (tiroir des sections), titre et section, narration, options ⋯
@@ -3256,7 +3234,7 @@ button > svg.i:last-child:not(:only-child) { margin-left: .25em; margin-right: 0
 .nci-toggle svg.i, #nc-toggle svg.i, .vcard-play svg.i { fill: currentColor; }
 .ab-more svg.i, .gear-btn svg.i { width: 24px; height: 24px; }
 .ab-more svg.i { fill: currentColor; }
-.seen svg.i { width: 70%; height: 70%; stroke-width: 3; vertical-align: middle; }
+.seen:not(.xp-item) svg.i { width: 70%; height: 70%; stroke-width: 3; vertical-align: middle; }
 .vcard-play svg.i { width: 46%; height: 46%; margin-left: 8%; vertical-align: middle; }
 .sm-arrows svg.i { width: 28px; height: 28px; fill: currentColor; }
 #rotate-hint .rh-ico svg.i { width: 72px; height: 72px; stroke-width: 1.5; }
@@ -3281,9 +3259,6 @@ body.phone-ui .ab-voice .talk-ico { width: 26px; height: 26px; filter: none; }
 .narr-dock { display: none; }
 .narr-dock.on { display: flex; position: fixed; z-index: 45; top: 10px; right: 12px; --tt: 42px; align-items: center; padding: 4px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 4px 14px var(--shadow, rgba(0, 0, 0, .12)), inset 0 -3px 0 var(--sae-bleu-clair); }
 @media (max-width: 900px) { .narr-dock.on { top: 66px; } }
-/* procédure guidée (bureau) : le panneau commence sous la commande de la narration */
-body:not(.phone-ui) #proc { padding-top: calc(70px / var(--ui-scale, 1)); }
-body:not(.phone-ui) #proc .proc-panel { max-height: calc((100vh - 86px) / var(--ui-scale)); }
 /* téléphone : quiz et procédure sous la barre d'application */
 body.phone-ui.with-nav #proc, body.phone-ui.with-nav #quiz { padding-top: calc(var(--ab-h) + 8px + env(safe-area-inset-top, 0px)) !important; align-items: start; place-items: start stretch; }
 body.phone-ui.with-nav #quiz .modal, body.phone-ui.with-nav #proc .proc-panel { max-height: calc(100dvh - var(--ab-h) - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important; overflow-y: auto; margin-top: 0; }
@@ -3300,9 +3275,6 @@ body.phone-ui .ab-actions #nc-inline button:disabled { opacity: .3; background: 
 /* hors du menu : groupe compact (précédente, lecture / pause, suivante, arrêt) ; vitesse et volume dans les Outils */
 .narr-dock #nc-inline :is(.nci-rate, .nci-vol) { display: none !important; }
 .narr-dock #nc-inline button { width: 40px; height: 40px; }
-@media (max-width: 900px) { body:not(.phone-ui) #proc { padding-top: calc(124px / var(--ui-scale, 1)); } body:not(.phone-ui) #proc .proc-panel { max-height: calc((100vh - 140px) / var(--ui-scale)); } }
-/* catalogue des pièces : la commande de narration garde le coin supérieur droit ; les boutons de vue passent dessous */
-body.xp-catalog:has(.narr-dock.on) #xp-view .xv-views { top: 66px; }
 
 /* Sécurité avec un grand texte (A+, body.sec-stack posé par fitSlideText) : même empilement que sur écran
    étroit (illustration, légende puis texte), la page défile ; le texte n'est plus coupé ni réduit */
@@ -3317,10 +3289,6 @@ body:not(.phone-ui) #side-nav.menu-nav { overflow-x: hidden; }
 /* libellés du menu de gauche : la taille suit la largeur du menu (« PRÉVENTION ✔ » ne dépasse plus le bord) */
 body:not(.phone-ui) #side-nav .tabs { container-type: inline-size; }
 body:not(.phone-ui) #side-nav .tabs button, body.theme-cahier:not(.phone-ui) #side-nav .tabs button { font-size: min(1.3em, max(14px, calc((100cqi - 130px) / 6.4))); }
-/* barre du haut trop large pour la place (voir alignTopTools) */
-#menu .top-tools.tt-tight #nc-inline :is(.nci-rate, .nci-vol) { display: none !important; }
-#menu .top-tools.tt-tighter :is(.tt-font, .tt-sep) { display: none !important; }
-=======
 /* Caméra de conduite (src/camera.js) : gestes sur la vue 3D, étiquettes « P2 · 6 m » et « Vous », plans */
 #app canvas { touch-action: none; }
 #hud #cam-tags { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
@@ -3396,3 +3364,117 @@ body.warn-on:is(.touch, .mobile) #toasts .toast:is(.info, .good, .warn) { displa
 #xp-whole[hidden] { display: none; }
 #xp-whole .i { width: 18px; height: 18px; }
 #xp-view .xv-views button .i { width: 15px; height: 15px; vertical-align: -3px; }
+
+/* =====================================================================
+   v1.90 — Accueil et menu de gauche (ordinateur, iPad, téléviseur)
+   - Accueil : deux colonnes à parts presque égales, texte | chariot 3D. Le cadre du chariot a sa place
+     dès le premier affichage (pas de saut de mise en page). Aucune image fixe d'avance : fond de la page,
+     petit indicateur, puis le chariot 3D en fondu. Image fixe seulement si la 3D est impossible (.fallback).
+   - Menu de gauche : logo SAE en tête (formation offerte par), outils de présentation et narration en bas
+     (#nav-tools, même endroit sur toutes les pages), partenaires au pied (en collaboration avec).
+   ===================================================================== */
+
+/* ---------- Accueil : texte | chariot ---------- */
+body:not(.phone-ui) #tab-home { max-width: 1480px; }
+body:not(.phone-ui) #tab-home .home-intro { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 48px); align-items: stretch; }
+#tab-home .home-intro > div:first-child { container-type: inline-size; min-width: 0; }
+#tab-home .home-intro .lead { max-width: 68ch; }
+/* colonne de texte étroite : niveaux sur 2 colonnes (cartes lisibles) */
+@container (max-width: 780px) { #tab-home .level-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.home-fig { position: relative; margin: 0; min-height: 300px; max-width: none; align-self: stretch; justify-self: stretch; touch-action: pan-y; }
+.home-fig img { display: none !important; }
+.home-fig.fallback:not(.live) img { display: block !important; position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: contain; }
+.home-fig #home-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .8s ease; pointer-events: none; }
+.home-fig.live #home-3d { opacity: 1; pointer-events: auto; cursor: zoom-in; }
+/* indicateur discret : visible seulement si la 3D tarde (plus d'une demi-seconde) */
+.home-fig .hf-wait { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; box-sizing: border-box; border-radius: 50%;
+  border: 3px solid rgba(43, 115, 153, .16); border-top-color: var(--sae-bleu, #2b7399); opacity: 0; animation: hf-in .3s .6s forwards, hf-spin 1s linear infinite; pointer-events: none; }
+.home-fig.live .hf-wait, .home-fig.fallback .hf-wait { display: none; }
+@keyframes hf-in { to { opacity: 1; } }
+@keyframes hf-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .home-fig .hf-wait { animation: hf-in .3s .6s forwards; } .home-fig #home-3d { transition: none; } }
+/* fenêtre étroite ou tablette à la verticale : chariot au-dessus du texte, sur toute la largeur */
+@media (max-width: 1000px) and (orientation: portrait) {
+  body:not(.phone-ui) #tab-home .home-intro { grid-template-columns: 1fr; gap: 12px; }
+  body:not(.phone-ui) #tab-home .home-fig { order: -1; height: 30vh; min-height: 240px; }
+}
+@media (max-width: 1000px) and (orientation: landscape) { body:not(.phone-ui) #tab-home .home-fig { max-width: none; } }
+/* téléphone à la verticale : chariot en tête, pleine largeur, hauteur fixe */
+body.phone-ui #tab-home .home-intro { grid-template-columns: 1fr; gap: 10px; }
+body.phone-ui #tab-home .home-fig { order: -1; width: 100%; height: 36vh; min-height: 220px; max-height: 340px; }
+/* téléphone à l'horizontale : texte | chariot */
+@media (orientation: landscape) and (max-height: 500px) {
+  body.phone-ui #tab-home .home-intro { grid-template-columns: minmax(0, 1fr) 44%; gap: 14px; align-items: start; }
+  body.phone-ui #tab-home .home-fig { order: 0; height: 70vh; min-height: 0; max-height: none; position: sticky; top: 8px; }
+}
+
+/* ---------- Menu de gauche : en tête, le SAE ---------- */
+body:not(.phone-ui) #side-nav.menu-nav { gap: 14px; padding: 16px 12px 10px; }
+#side-nav .brand { gap: 8px; padding: 0 4px; }
+#side-nav .brand-sae { margin: 0; display: grid; gap: 5px; justify-items: start; }
+#side-nav .brand-sae small { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+#side-nav .brand-sae .logo-sae { width: 100%; max-width: 220px; height: auto; display: block; }
+
+/* ---------- Outils de présentation et narration : bas du menu ---------- */
+.nav-tools { --tt: 38px; display: grid; gap: 4px; margin-top: auto; padding: 8px 2px 0; border-top: 1px solid var(--line); }
+.nav-tools .nt-row { display: flex; align-items: center; justify-content: space-between; gap: 2px; }
+#nav-tools button { box-sizing: border-box; flex: 0 0 auto; height: var(--tt); min-height: 0; min-width: var(--tt); width: auto; margin: 0; padding: 0;
+  border: 0; border-radius: 8px; box-shadow: none; background: transparent; color: var(--text-2, #3b4148); display: inline-grid; place-items: center; line-height: 1;
+  font: 600 14px/1 'Barlow', system-ui, sans-serif; letter-spacing: 0; text-transform: none; cursor: pointer; }
+#nav-tools button:hover:not(:disabled) { background: rgba(30, 81, 109, .08); color: var(--sae-marine, #1e516d); }
+#nav-tools button:focus-visible { outline: 2px solid var(--sae-bleu, #2b7399); outline-offset: 1px; }
+#nav-tools button:disabled { opacity: .35; cursor: default; }
+#nav-tools button svg { width: 20px; height: 20px; }
+/* mode d'utilisation : icône + libellé court */
+#nav-tools .mode-badge { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px 0 6px; white-space: nowrap; font-size: 14px; }
+#nav-tools .mode-badge::before { content: none; }
+#nav-tools .mode-badge svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+/* taille du texte : A− | 100 % | A+ */
+#nav-tools .tt-font { display: inline-flex; align-items: center; gap: 0; }
+#nav-tools .tt-a { display: inline-flex; align-items: center; justify-content: center; width: 32px; min-width: 32px; font-weight: 700; }
+#nav-tools .tt-a i { font-style: normal; font-weight: 800; align-self: flex-start; margin-top: 9px; }
+#nav-tools .tt-a-down span { font-size: 14px; } #nav-tools .tt-a-down i { font-size: 12px; margin-top: 12px; }
+#nav-tools .tt-a-up span { font-size: 20px; } #nav-tools .tt-a-up i { font-size: 13px; margin-top: 8px; }
+#nav-tools .tt-pct { min-width: 44px; padding: 0 2px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+#nav-tools .tt-pct.manual { color: #0b8aa0; font-weight: 800; }
+/* narrateur, texte de la narration, plein écran, réglages : 4 boutons de même largeur */
+#nav-tools .nt-row-2 > button { flex: 1 1 0; }
+#nav-tools .voice-btn { position: relative; }
+#nav-tools .voice-btn .talk-ico { width: 26px; height: 26px; }
+#nav-tools .voice-btn:not(.off) { background: rgba(11, 138, 160, .14); color: #0b8aa0; }
+#nav-tools .voice-btn.off { opacity: 1; text-decoration: none; color: var(--muted); }
+#nav-tools .voice-btn.off .talk-w1, #nav-tools .voice-btn.off .talk-w2 { opacity: .25; }
+#nav-tools .voice-btn.off::after { content: ''; position: absolute; right: calc(50% - 17px); bottom: 3px; width: 13px; height: 13px; border-radius: 50%;
+  background: #c62828 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3 3l4 4M7 3l-4 4' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 9px no-repeat;
+  box-shadow: 0 0 0 1.5px #fff; pointer-events: none; }
+#nav-tools .fs-btn svg { width: 18px; height: 18px; }
+/* commandes de la narration (quand une voix parle) : rangée sous le narrateur */
+#nav-tools .nt-narr:not(:has(#nc-inline:not(.hidden))) { display: none; }
+#nav-tools #nc-inline:not(.hidden) { display: flex; width: 100%; box-sizing: border-box; justify-content: space-between; align-items: center; gap: 2px; padding: 3px; border-radius: 10px; background: rgba(120, 185, 217, .16); animation: none; }
+#nav-tools #nc-inline button { width: 36px !important; height: 34px !important; min-width: 0; border-radius: 8px; }
+#nav-tools #nc-inline button svg { width: 18px !important; height: 18px !important; }
+#nav-tools #nc-inline .nci-toggle { background: var(--sae-bleu-clair, #78b9d9); color: var(--sae-marine, #1e516d); }
+#nav-tools #nc-inline .nci-rate { width: 40px !important; font-size: 13px; font-weight: 700; color: var(--text); }
+#nav-tools #nc-inline .nci-vol { display: none !important; }
+
+/* ---------- Pied du menu : en collaboration avec ---------- */
+#side-nav .nav-foot { margin-top: 0; display: grid; gap: 5px; justify-items: center; padding: 8px 0 2px; border-top: 1px solid var(--line); }
+#side-nav .nav-foot small { font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+#side-nav .nf-logos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: center; width: 100%; }
+#side-nav .nf-logos img { display: block; width: 100%; max-width: none; height: auto; box-sizing: border-box; padding: 3px 4px; border-radius: 6px; background: #fff; }
+
+/* fenêtre basse (portable 1366 × 768, iPad à l'horizontale) : menu plus serré, sans défilement */
+@media (max-height: 820px) {
+  body:not(.phone-ui) #side-nav.menu-nav { gap: 10px; padding-top: 12px; }
+  body:not(.phone-ui) #side-nav .tabs button, body.theme-cahier:not(.phone-ui) #side-nav .tabs button { padding-top: 8px; padding-bottom: 8px; }
+  body:not(.phone-ui) #side-nav .tabs .nav-sep { margin-top: 6px; }
+  #side-nav .brand-sae .logo-sae { max-width: 190px; }
+}
+@media (max-height: 680px) { #side-nav .brand-title { display: none; } }
+
+/* téléphone : barre du haut et feuille « ⋯ » inchangées */
+body.phone-ui #nav-tools { display: none !important; }
+
+/* Liste des pièces : une pièce vue garde la même hauteur et la même taille de texte (coche discrète seulement) */
+.xp-item .xp-ck svg.i { width: 14px; height: 14px; vertical-align: middle; stroke-width: 2.6; }
+#xp-side .xp-item.active { font-size: 13px; } body.mobile #xp-side .xp-item.active { font-size: 15px; }
