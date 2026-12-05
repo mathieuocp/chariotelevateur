@@ -864,6 +864,7 @@ export class World {
     this.floorZones = [];
     if (this.floorMat) this.setFloor('beton');
     if (this.guide) this.guide.visible = false;
+    if (this.arrows) this.arrows.forEach((g) => { g.visible = false; });
     while (this.exGroup.children.length) this.exGroup.remove(this.exGroup.children[0]);
   }
 
@@ -1186,6 +1187,43 @@ export class World {
     g.children.forEach((m, i) => { const ph = (this.time * 2.2 - i * 0.33) % 1; m.material.opacity = (dest.later ? 0.35 : 0.9) * (0.25 + 0.75 * Math.max(0, Math.sin(ph * Math.PI))); });
   }
 
+  // Flèches au-dessus des charges à prendre (ou du lieu de dépôt) : une flèche qui pointe vers le bas,
+  // monte et descend doucement pour attirer le regard. list = [{ x, y, z, dim }] (y = dessus de la charge).
+  updateTargetArrows(list) {
+    if (!this.arrows) {
+      this.arrows = [];
+      const shape = new THREE.Shape();
+      // flèche plate vers le bas (pointe en y = 0), 0,6 m de large, 0,9 m de haut
+      shape.moveTo(0, 0); shape.lineTo(0.3, 0.38); shape.lineTo(0.12, 0.38); shape.lineTo(0.12, 0.9);
+      shape.lineTo(-0.12, 0.9); shape.lineTo(-0.12, 0.38); shape.lineTo(-0.3, 0.38); shape.closePath();
+      this.arrowGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.08, bevelEnabled: false });
+      this.arrowGeo.translate(0, 0, -0.04);
+      const out = new THREE.ExtrudeGeometry(shape, { depth: 0.06, bevelEnabled: false });
+      out.translate(0, 0, -0.03);
+      this.arrowOutGeo = out;
+    }
+    while (this.arrows.length < list.length) {
+      const g = new THREE.Group();
+      const fill = new THREE.Mesh(this.arrowGeo, new THREE.MeshBasicMaterial({ color: 0xf5b800, transparent: true, opacity: 0.95 }));
+      // contour sombre (lisible sur fond clair) : même flèche agrandie, derrière
+      const edge = new THREE.Mesh(this.arrowOutGeo, new THREE.MeshBasicMaterial({ color: 0x1e516d }));
+      edge.scale.set(1.25, 1.12, 1); edge.position.y = -0.06;
+      g.add(edge, fill);
+      g.renderOrder = 3;
+      this.scene.add(g);
+      this.arrows.push(g);
+    }
+    this.arrows.forEach((g, i) => {
+      const t = list[i];
+      g.visible = !!t;
+      if (!t) return;
+      const bob = 0.12 * (0.5 + 0.5 * Math.sin(this.time * 4 + i));
+      g.position.set(t.x, t.y + 0.25 + bob, t.z);
+      g.rotation.y = this.time * 1.6 + i;       // elle tourne : visible de tous les côtés
+      g.children[1].material.opacity = t.dim ? 0.45 : 0.95;
+    });
+  }
+
   // ------------------------------------------------------------ Requêtes
   getObstacles(exclude) {
     const list = this.staticObstacles.slice();
@@ -1323,20 +1361,38 @@ export class World {
   updatePedestrian(p, dt, fl) {
     if (p.ko) { this.updateKnock(p, dt); return; }
     if (p.stopped) { p.mesh.position.set(p.x, 0, p.z); return; }
-    const target = p.path[p.idx];
+    // détour en cours (contourner un chariot arrêté), sinon le point suivant du trajet
+    const target = p.detour || p.path[p.idx];
     const dx = target[0] - p.x, dz = target[1] - p.z;
     const d = Math.hypot(dx, dz);
-    // Le piéton s'arrête si un chariot est très proche devant lui (sauf scénario de démonstration)
+    // Le piéton s'arrête si un chariot proche est DEVANT lui, sur son chemin (sauf scénario de démonstration).
+    // Un chariot derrière ou à côté ne l'arrête pas : il continue et s'éloigne (sinon il reste collé
+    // derrière le chariot et l'empêche de reculer). Si le chariot reste arrêté sur son chemin plus de 3 s,
+    // il le contourne par le côté le plus proche.
     let wait = false;
-    if (fl && !p.scripted) {
-      const dist = distPointOBB(fl.chassisOBB(), p.x, p.z);
-      if (dist < 1.6) wait = true;
-      if (p.waiting && dist < 3.0) wait = true;
+    if (fl && !p.scripted && !p.detour) {
+      const ob = fl.chassisOBB();
+      const dist = distPointOBB(ob, p.x, p.z);
+      const tx = ob.cx - p.x, tz = ob.cz - p.z, tl = Math.hypot(tx, tz) || 1;
+      const ahead = d > 0.1 && (tx * dx + tz * dz) / (tl * d) > 0.35;
+      if (ahead && (dist < 1.6 || (p.waiting && dist < 3.0))) wait = true;
+      p.waitT = wait ? (p.waitT || 0) + dt : 0;
+      if (wait && p.waitT > 3 && Math.abs(fl.v) < 0.2) {
+        // point de contournement : à côté du chariot, du côté du piéton, à 1,8 m de la carrosserie
+        const nx = -dz / d, nz = dx / d;
+        const side = (p.x - ob.cx) * nx + (p.z - ob.cz) * nz >= 0 ? 1 : -1;
+        const r = Math.max(ob.hx, ob.hz) + 1.8;
+        p.detour = [ob.cx + nx * side * r, ob.cz + nz * side * r];
+        p.waitT = 0; wait = false;
+      }
     }
     p.waiting = wait;
     if (d < 0.1) {
-      p.idx = (p.idx + 1) % p.path.length;
-      if (p.pause) p.pauseT = p.pause;
+      if (p.detour) p.detour = null;
+      else {
+        p.idx = (p.idx + 1) % p.path.length;
+        if (p.pause) p.pauseT = p.pause;
+      }
     } else if (p.pauseT > 0) {
       p.pauseT -= dt;
     } else if (!wait) {

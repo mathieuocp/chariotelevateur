@@ -210,8 +210,9 @@ Idées notées pour des versions futures (rien n'est commencé) :
 | Écarter / rapprocher les fourches (positionneur) | Y / U | Pavé directionnel ← / → |
 | Klaxon | H | Bouton A (croix) |
 | Regarder derrière | V (maintenir) | Bouton supérieur gauche (LB · L1) |
-| Ceinture / moteur / frein de stationnement | B / E / P | Bouton X (carré) / bouton Affichage ⧉ / bouton supérieur droit (RB · R1) |
+| Ceinture / moteur / frein de stationnement | B / E / P | Bouton supérieur droit (RB · R1) / bouton Affichage ⧉ / bouton X (carré) |
 | Caméra (cabine, extérieure, fourches, dessus) | C | Bouton Y (triangle) |
+| Caméra plus proche / plus loin (vues Extérieure et Dessus) | Molette | Pavé directionnel ↑ / ↓ (au poste du quai : niveleur / retenue) |
 | Pause | Échap | Bouton Menu ☰ (Options) |
 | Menus (naviguer · valider · retour · sections) | Souris | Pavé directionnel ou manche · bouton A · bouton B · boutons supérieurs |
 | Clé, klaxon, frein de stationnement, ceinture | Clic sur la pièce, en cabine | — |
@@ -251,6 +252,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 
 ## Historique des versions
 
+- **1.83.2** : contact fourches–palette corrigé (la palette ne pivote plus dans les fourches ; tourner avec les fourches engagées entraîne la palette) ; plus de points retirés pour toucher ou pousser une palette, un conseil précis à la place (trop haut, trop bas, de biais, décalé), sans répétition ; vue Extérieure en chasse, derrière le chariot, rapprochée ou éloignée avec la molette ou la croix ↑ ↓ ; flèches au-dessus des charges à prendre ; aide à l'approche des palettes (vue des fourches, hauteur, centrage, angle, distance), désactivable dans Outils ; guidage au sol par les allées (ne traverse plus les palettiers, traverse l'allée piétonne à angle droit), bande plus discrète ; messages en haut à gauche, triangle d'équilibre au-dessus de la plaque ; piétons qui contournent un chariot arrêté ; manette : ceinture sur le bouton supérieur droit (RB), frein de stationnement sur le bouton X ; la ceinture ne se détache qu'à l'arrêt, frein serré.
 - **1.83** : narration activée et coupée par l'enseignant avec le bouton du narrateur (petit x rouge quand elle est coupée) ; activée, la voix lit les pages et les diapositives ; coupée, aucune voix ; coupée à chaque ouverture du simulateur.
 - **1.82** : la narration ne démarre plus seule au changement de page ; le bouton de narration lit la page affichée et s'allume seulement pendant que la voix parle.
 - **1.80** : choix de la voix du narrateur dans Outils (femme, homme, neutre ou voix de l'ordinateur, bouton Écouter) ; les commentaires du ralenti des démonstrations sont maintenant enregistrés avec la même voix que le reste (avant, la voix de l'ordinateur les lisait).

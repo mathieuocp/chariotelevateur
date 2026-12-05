@@ -27,10 +27,6 @@ export const RULES = {
     why: 'En virage, l\'arrière du chariot et le contrepoids se déportent vers l\'extérieur. Gardez une distance suffisante avec les structures.' },
   collision_truck: { label: 'Choc contre le camion', pts: 8, cd: 2,
     why: 'Approchez le camion lentement, avec les fourches à la bonne hauteur.' },
-  pallet_pushed: { label: 'Palette poussée au sol', pts: 3, cd: 4,
-    why: 'Une palette poussée sur le sol s\'abîme, et la charge peut basculer. Elle peut aussi heurter une personne ou une structure. Arrêtez-vous, reculez, alignez le chariot, puis engagez les fourches dans les ouvertures.' },
-  collision_pallet: { label: 'Choc contre une palette', pts: 5, cd: 2,
-    why: 'Alignez le chariot avec la palette. Réglez la hauteur des fourches avant de les engager dans la palette.' },
   cone: { label: 'Cône renversé', pts: 3,
     why: 'Tenez compte de la largeur du chariot et du déport du contrepoids en virage.' },
   forks_high: { label: 'Charge trop haute', pts: 4, cd: 8,
@@ -96,6 +92,7 @@ export class Safety {
     this.inHorn = [false, false];
     this.active = false;
     this.warn = null;
+    this.adviceT = -99; this.adviceSeen = new Map();
   }
 
   get score() {
@@ -123,20 +120,17 @@ export class Safety {
         const k = d.obs.kind;
         // contact lent : simple avis. Toucher une palette en l'approchant fait partie de la manœuvre
         // (tolérance jusqu'à ≈ 3 km/h) ; un palettier ou une structure, à peine plus qu'un effleurement
-        const tol = k === 'pallet' ? 0.85 : 0.3;
-        if (d.speed < tol && !d.mast) { this.notify(`Contact : ${d.obs.label}. Approchez plus lentement.`, 'info'); return; }
-        const code = k === 'rack' ? 'collision_rack' : k === 'pallet' ? 'collision_pallet' : k === 'truck' ? 'collision_truck' : 'collision_struct';
+        // Palette : aucun point retiré (ni règle ni norme ne le prévoit) ; un seul conseil, sans répétition
+        if (k === 'pallet') { if (d.advice) this.advise(d.advice); return; }
+        if (d.speed < 0.3 && !d.mast) { this.advise(`Contact : ${d.obs.label}. Approchez plus lentement.`); return; }
+        const code = k === 'rack' ? 'collision_rack' : k === 'truck' ? 'collision_truck' : 'collision_struct';
         this.penalty(code, `${d.obs.label} à ${(d.speed * 3.6).toFixed(1).replace('.', ',')} km/h`);
         break;
       }
       case 'pallet_push': {
-        // contact lent pour engager la palette : aucun point retiré (au plus un conseil) ;
-        // choc rapide (> 5 km/h) ou palette poussée sur plus de 1 m : faute
-        const lbl = `palette ${d.pallet.id}`;
-        if (d.start) {
-          if (d.speed > 1.4) this.penalty('collision_pallet', `${lbl} à ${(d.speed * 3.6).toFixed(1).replace('.', ',')} km/h`);
-          else if (d.speed > 0.5) this.notify(`Contact : ${lbl}. Approchez plus lentement.`, 'info');
-        } else this.penalty('pallet_pushed', lbl);
+        // palette touchée ou poussée : conseil seulement
+        if (d.start) { if (d.advice) this.advise(d.advice); }
+        else this.advise(`Vous poussez la palette ${d.pallet.id} sur le sol. Arrêtez-vous et reculez. Alignez le chariot, puis engagez les fourches dans les ouvertures.`);
         break;
       }
       case 'cone': this.penalty('cone'); break;
@@ -158,10 +152,21 @@ export class Safety {
       case 'bad_engage': this.penalty('bad_engage'); this.notify(d.text, 'info'); break;
       case 'spread_load': this.penalty('spread_load'); this.notify(d.text, 'info'); break;
       case 'mast_blocked':
-      case 'hint': this.notify(d.text, 'info'); break;
+      case 'hint': if (this.active) this.advise(d.text); else this.notify(d.text, 'info'); break;
       case 'picked': this.notify(`Palette ${d.pallet.id} soulevée (${d.pallet.mass} kg)`, 'good'); break;
       case 'placed': this.notify(`Palette ${d.pallet.id} déposée`, 'good'); break;
     }
+  }
+
+  // Conseil de manœuvre : un seul à la fois (6 s d'intervalle), et le même texte au plus une fois par 20 s
+  advise(text) {
+    if (!text || !this.active) return;
+    const t = this.time;
+    if (t - (this.adviceT ?? -99) < 6) return;
+    this.adviceSeen = this.adviceSeen || new Map();
+    if (t - (this.adviceSeen.get(text) ?? -99) < 20) return;
+    this.adviceT = t; this.adviceSeen.set(text, t);
+    this.notify(text, 'info');
   }
 
   update(dt) {

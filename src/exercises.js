@@ -11,7 +11,7 @@ const deg = Math.PI / 180;
 const center = (r) => ({ x: (r.minX + r.maxX) / 2, z: (r.minZ + r.maxZ) / 2 });
 const toPallet = (key) => ({ data }) => { const p = data[key]; return p && !p.carried ? { x: p.x, z: p.z, label: p.id } : null; };
 const toZone = (key, label) => ({ data }) => data[key] ? { ...center(data[key]), label } : null;
-const toBay = (key, label) => ({ data }) => data[key] ? { x: data[key].x, z: data[key].z, label } : null;
+const toBay = (key, label) => ({ data }) => data[key] ? { x: data[key].x, z: data[key].z, y: data[key].y, label } : null;
 const toPoint = (x, z, label) => () => ({ x, z, label });
 
 const START_STEPS = [
@@ -188,7 +188,7 @@ export const EXERCISES = [
     steps() {
       return [
         ...START_STEPS,
-        { text: 'Prenez la palette admissible à 3,0 m', dest: ({ data }) => ({ x: (data.pa.x + data.pb.x) / 2, z: data.pa.z, label: 'PA, PB' }), check: ({ fl, data }) => { if (fl.carried === data.pa) data.hint = 'Au-delà de 3,0 m, la capacité est de 1 200 kg. PA pèse 1 700 kg. Reposez PA. Prenez PB.'; return fl.carried === data.pb; } },
+        { text: 'Lisez la plaque de capacité. Prenez la palette que vous pouvez lever à 3,0 m : PA ou PB', dest: ({ data }) => ({ x: (data.pa.x + data.pb.x) / 2, z: data.pa.z, label: 'PA ou PB' }), targets: ({ data }) => [data.pa, data.pb], check: ({ fl, data }) => { if (fl.carried === data.pa) data.hint = 'Au-delà de 3,0 m, la capacité est de 1 200 kg. PA pèse 1 700 kg. Reposez PA. Prenez PB.'; return fl.carried === data.pb; } },
         { text: 'Rangez la palette à l\'emplacement A2, niveau 3, à 3,0 m', dest: toBay('bay', 'A2'), check: ({ data }) => palletInBay(data.pb, data.bay) },
         { text: 'Reculez, puis redescendez les fourches près du sol', check: ({ fl, data }) => forksClear(fl, data.pb) && fl.forkY < 0.3 },
         ...PARK_STEPS,

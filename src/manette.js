@@ -10,13 +10,13 @@ const LABELS = [
   { at: [424, 232], side: 'L', y: 300, fn: 'Moteur (marche · arrêt)', btn: 'Bouton Affichage ⧉' },
   { at: [476, 232], side: 'L', y: 370, fn: 'Pause', btn: 'Bouton Menu ☰' },
   { at: [409, 300], side: 'L', y: 440, fn: 'Fourches : écarter ← · rapprocher →', btn: 'Pavé directionnel' },
-  { at: [385, 276], side: 'L', y: 510, fn: 'Quai : niveleur ↑ · retenue ↓', btn: 'Pavé directionnel' },
+  { at: [385, 276], side: 'L', y: 510, fn: 'Caméra proche ↑ · loin ↓ (au quai : niveleur · retenue)', btn: 'Pavé directionnel' },
   // côté droit
   { at: [565, 118], side: 'R', y: 70, fn: 'Avancer', btn: 'Gâchette droite (RT)' },
-  { at: [580, 158], side: 'R', y: 150, fn: 'Frein de stationnement', btn: 'Bouton supérieur droit (RB)' },
+  { at: [580, 158], side: 'R', y: 150, fn: 'Ceinture', btn: 'Bouton supérieur droit (RB)' },
   { at: [580, 206], side: 'R', y: 228, fn: 'Caméra', btn: 'Bouton Y' },
   { at: [614, 240], side: 'R', y: 300, fn: 'Frein', btn: 'Bouton B' },
-  { at: [546, 240], side: 'R', y: 370, fn: 'Ceinture', btn: 'Bouton X' },
+  { at: [546, 240], side: 'R', y: 370, fn: 'Frein de stationnement', btn: 'Bouton X' },
   { at: [580, 274], side: 'R', y: 440, fn: 'Klaxon', btn: 'Bouton A' },
   { at: [515, 300], side: 'R', y: 510, fn: 'Lever ↕ · Incliner ↔', btn: 'Manche droit' },
 ];
@@ -68,7 +68,7 @@ const B = (k, name) => {
 };
 const PAD_GROUPS = [
   ['Démarrer', [
-    [B('X', 'Bouton X'), 'Ceinture'], [B('⧉', 'Bouton Affichage'), 'Moteur'], [B('RB', 'Bouton supérieur droit'), 'Frein P'],
+    [B('RB', 'Bouton supérieur droit'), 'Ceinture'], [B('⧉', 'Bouton Affichage'), 'Moteur'], [B('X', 'Bouton X'), 'Frein P'],
   ]],
   ['Rouler', [
     [B('RT', 'Gâchette droite'), 'Avancer'], [B('LT', 'Gâchette gauche'), 'Reculer'], [B('B', 'Bouton B'), 'Freiner'],
@@ -115,15 +115,15 @@ export function padIconsSVG() {
     ${rect('rt', 518, 80, 94, 56, 18, '#23824c', 'pd-trig', 'Gâchette droite (RT) : avancer', ic('fwd', 565, 108, 1.5))}
     <path class="pd-body" d="M300,166 Q450,148 600,166 Q662,176 684,232 L734,384 Q748,446 702,452 Q662,456 630,402 L600,352 Q450,336 300,352 L270,402 Q238,456 198,452 Q152,446 166,384 L216,232 Q238,176 300,166 Z"/>
     ${rect('lb', 262, 138, 138, 34, 15, '#1f6f8b', 'pd-bump', 'Bouton supérieur gauche (LB) : regarder derrière', ic('eye', 331, 155, 1.15))}
-    ${rect('rb', 500, 138, 138, 34, 15, '#f5a300', 'pd-bump', 'Bouton supérieur droit (RB) : frein de stationnement', ic('park', 569, 155, 1.15, 'dark'))}
+    ${rect('rb', 500, 138, 138, 34, 15, '#f5a300', 'pd-bump', 'Bouton supérieur droit (RB) : ceinture', ic('belt', 569, 155, 1.15, 'dark'))}
     ${stick('ls', 330, 235, '#8a96a3', 'wheel', 1.9, 'Manche gauche : diriger')}
     ${stick('rs', 515, 300, '#d9342b', 'lift', 1.8, 'Manche droit : lever, descendre (↕) et incliner (↔) les fourches')}
-    <g class="pbtn" data-b="dpad"><title>Pavé directionnel : écarter (←) et rapprocher (→) les fourches ; quai : niveleur (↑) et retenue (↓)</title><path class="pd-halo" d="M361,257 h48 v26 h26 v48 h-26 v26 h-48 v-26 h-26 v-48 h26 Z"/><path class="pd-dpad" style="fill:#23824c" d="M368,264 h34 v26 h26 v34 h-26 v26 h-34 v-26 h-26 v-34 h26 Z"/>${ic('spread', 385, 307, 1.5)}</g>
+    <g class="pbtn" data-b="dpad"><title>Pavé directionnel : écarter (←) et rapprocher (→) les fourches ; caméra plus proche (↑) ou plus loin (↓) ; au poste du quai : niveleur (↑) et retenue (↓)</title><path class="pd-halo" d="M361,257 h48 v26 h26 v48 h-26 v26 h-48 v-26 h-26 v-48 h26 Z"/><path class="pd-dpad" style="fill:#23824c" d="M368,264 h34 v26 h26 v34 h-26 v26 h-34 v-26 h-26 v-34 h26 Z"/>${ic('spread', 385, 307, 1.5)}</g>
     ${btn('view', 424, 226, 14, '#7b4fd0', 'key', 0.85, 'Bouton Affichage ⧉ : moteur (marche · arrêt)')}
     ${btn('menu', 476, 226, 14, '#2a3039', 'pause', 0.85, 'Bouton Menu ☰ : pause')}
     ${btn('y', 582, 198, 21, '#f2c200', 'cam', 1.25, 'Bouton Y : caméra', 'dark')}
     ${btn('b', 624, 240, 21, '#d9342b', 'brake', 1.25, 'Bouton B : freiner')}
-    ${btn('x', 540, 240, 21, '#2f6fd6', 'belt', 1.25, 'Bouton X : ceinture')}
+    ${btn('x', 540, 240, 21, '#2f6fd6', 'park', 1.25, 'Bouton X : frein de stationnement')}
     ${btn('a', 582, 282, 21, '#2e9e4f', 'horn', 1.25, 'Bouton A : klaxon')}
   </svg>`;
 }
@@ -132,10 +132,10 @@ export function padIconsSVG() {
 // (« Attachez votre ceinture (B) ») est remplacée par la commande du périphérique actif.
 // pad : boutons à mettre en évidence sur le schéma, chip : pastille, say : nom français (Loi 101).
 const G = {
-  B: { pad: ['x'], chip: ['X', 'Bouton X'], say: 'bouton X', pup: 'boucle de ceinture' },
+  B: { pad: ['rb'], chip: ['RB', 'Bouton supérieur droit'], say: 'bouton supérieur droit (RB)', pup: 'boucle de ceinture' },
   E: { pad: ['view'], chip: ['⧉', 'Bouton Affichage'], say: 'bouton Affichage ⧉', pup: 'clé de contact' },
   H: { pad: ['a'], chip: ['A', 'Bouton A'], say: 'bouton A', pup: 'bouton du klaxon' },
-  P: { pad: ['rb'], chip: ['RB', 'Bouton supérieur droit'], say: 'bouton supérieur droit (RB)', pup: 'levier du frein de stationnement' },
+  P: { pad: ['x'], chip: ['X', 'Bouton X'], say: 'bouton X', pup: 'levier du frein de stationnement' },
   W: { pad: ['rt'], chip: ['RT', 'Gâchette droite'], say: 'gâchette droite (RT)', pup: 'accélérateur' },
   R: { pad: ['rs'], chip: ['D', 'Manche droit'], say: 'manche droit tiré vers vous', pup: 'levier rouge' },
   F: { pad: ['rs'], chip: ['D', 'Manche droit'], say: 'manche droit poussé', pup: 'levier rouge' },
@@ -166,5 +166,5 @@ export function guideStep(text, dev) {
 
 // Séquence de démarrage à la manette (en haut de la carte des commandes)
 export function padStartHTML() {
-  return `<div class="ctrl-start">Pour démarrer : ${B('X', 'Bouton X')} ceinture → ${B('⧉', 'Bouton Affichage')} moteur → ${B('A', 'Bouton A')} klaxon → ${B('RB', 'Bouton supérieur droit')} frein P → ${B('RT', 'Gâchette droite')} avancer</div>`;
+  return `<div class="ctrl-start">Pour démarrer : ${B('RB', 'Bouton supérieur droit')} ceinture → ${B('⧉', 'Bouton Affichage')} moteur → ${B('A', 'Bouton A')} klaxon → ${B('X', 'Bouton X')} frein P → ${B('RT', 'Gâchette droite')} avancer</div>`;
 }

@@ -18,7 +18,10 @@ const SIZES = [[1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1440]
       conduite: async () => { await p.evaluate(() => { const a = window.app; a.settings.inspection = false; a.selectTab('ex'); document.querySelector('[data-ex="2"]').click(); document.querySelector('#brief-go').click(); });
         await p.waitForTimeout(300);
         await p.evaluate(() => { const a = window.app; a.toast('Ralentissez : intersection, klaxonnez.', 'warn', 'Explication du message affiché pour le test.'); a.toast('Deuxième message', 'info');
-          const w = document.querySelector('#warn'); w.classList.remove('hidden'); w.textContent = '⚠ Charge haute : risque de renversement'; }); },
+          const w = document.querySelector('#warn'); w.classList.remove('hidden'); w.textContent = '⚠ Charge haute : risque de renversement';
+          // aide à l'approche : chariot arrêté devant une palette
+          const q = a.world.pallets.find((x) => !x.carried && x.baseY < 0.05);
+          if (q) { const fl = a.fl; fl.h = q.h; fl.x = q.x - Math.sin(q.h) * 3.6; fl.z = q.z - Math.cos(q.h) * 3.6; fl.v = 0; } }); },
       'démo': async () => { await p.evaluate(() => { const a = window.app; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('demo'); document.querySelector('[data-demo="2"]').click(); }); },
       'procédure': async () => { await p.evaluate(() => { const a = window.app; a.quitDemo(); a.selectTab('ex'); document.querySelector('[data-proc="0"]').click(); }); },
       'vue 3D': async () => { await p.evaluate(() => { const a = window.app; a.closeProcedure(); a.selectTab('discover'); }); },
@@ -26,7 +29,7 @@ const SIZES = [[1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1440]
     for (const [name, go] of Object.entries(scenarios)) {
       await go(); await p.waitForTimeout(900);
       const res = await p.evaluate(() => {
-        const sel = ['#side-nav', '#hud-tl', '#ctrl-card', '#hud-steps', '#hud-tr', '#hud-bl', '#hud-bl .forkbar', '#map-panel', '#demo-cap', '#demo-phase', '#demo-slowmo', '#warn', '#toasts > *', '#proc .proc-panel', '#touch .tw', '#touch .tc', '#xp-right', '#xp-help', '#xp-label'];
+        const sel = ['#side-nav', '#hud-tl', '#ctrl-card', '#hud-steps', '#hud-tr', '#hud-bl', '#hud-bl .forkbar', '#map-panel', '#demo-cap', '#demo-phase', '#demo-slowmo', '#warn', '#toasts > *', '#proc .proc-panel', '#touch .tw', '#touch .tc', '#xp-right', '#xp-help', '#xp-label', '#approach'];
         const boxes = [];
         for (const s of sel) document.querySelectorAll(s).forEach((e) => {
           const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
