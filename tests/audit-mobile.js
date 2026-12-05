@@ -29,7 +29,7 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
       chariotPiece: () => p.evaluate(() => { window.app.explorer.step(1); }),
       demos: () => p.evaluate(() => { window.app.explorer.exit('demo'); }),
       demoFilm: () => p.evaluate(() => { document.querySelector('[data-demo="1"]').click(); }),
-      demoFin: () => p.evaluate(() => { const a = window.app; a.endPrediction(); a.endDemo(); }),
+      demoFin: () => p.evaluate(() => { const a = window.app; a.endDemo(); }),
       quizListe: () => p.evaluate(() => { const a = window.app; a.quitDemo(); a.selectTab('synth'); }),
       quiz: () => p.evaluate(() => { document.querySelector('#tab-synth [data-act="quiz-review"]').click(); }),
       synthese: () => p.evaluate(() => { const a = window.app; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('synth'); }),

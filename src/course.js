@@ -47,7 +47,7 @@ export const STEPS = [
     voice: 'Étape 2 : le chariot. Cette étape présente les pièces du chariot et leur fonction. Sélectionnez une pièce dans la liste : la pièce s\'allume sur le modèle en 3 dimensions. Une étoile marque les pièces essentielles. Pour chaque pièce essentielle, retenez sa fonction et sa règle de sécurité.' },
   { tab: 'demo', n: 3, icon: 'demos', title: 'Prévention', goal: 'Retenir les bons gestes', quiz: 'quiz-demos',
     lead: 'Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire.',
-    voice: 'Étape 3 : la prévention. Cette étape montre des situations de travail réelles. Chaque situation est reconstituée en 3 temps : la pratique à risque, la même séquence au ralenti, puis la bonne pratique. Pour chaque situation, trouvez le geste sécuritaire.' },
+    voice: 'Étape 3 : la prévention. Voici des démonstrations tirées d\'exemples vécus. Chacune présente d\'abord un exemple de conduite risquée, puis un exemple des bonnes pratiques de conduite.' },
   { tab: 'synth', n: 4, icon: 'synthese', title: 'Révision', goal: 'Réviser et se préparer',
     lead: 'Objectif : réviser toute la matière et retenir les règles d\'or avant la conduite. Seuil de réussite : 80 %.',
     voice: 'Étape 4 : la révision. Le quiz de révision contient des questions de toutes les étapes. Le seuil de réussite est de 80 %. En groupe, discutez de chaque question avant d\'afficher la réponse. Ensuite, les 10 règles d\'or résument l\'essentiel. La liste « Suis-je prêt ? » permet de vérifier votre préparation avant le simulateur et avant la conduite d\'un vrai chariot avec l\'instructeur.' },
@@ -115,23 +115,20 @@ export const VOICE_LINES = {
 };
 export const partVoice = (p) => `${p.name}. ${p.desc} Sécurité : ${p.safety}`;
 export const touchVoice = (p) => `Touchez la pièce : ${p.name}.`;
-// Pause avant le film : invitation à observer, avec ce qu'il faut regarder dans CETTE démonstration
-export const predictVoice = (d) => (d.presente || '').trim();   // mise en contexte minimale ; le « quoi observer » vient au ralenti
 // après le deux-points : minuscule (« À retenir : la stabilité… »), sauf sigle ou nom propre (CSA, RSST…)
 const lowerFirst = (t) => (/^[A-ZÀ-Ý][a-zà-ÿ'’ ]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
-export const lessonVoice = (d) => `À retenir : ${lowerFirst(d.lesson[1] || d.lesson[0])}`;
+// À retenir : une phrase, dite sur l'image de la bonne pratique (fin de la démonstration)
+export const lessonVoice = (d) => `À retenir : ${lowerFirst(d.retenir || d.lesson[1] || d.lesson[0])}`;
 
 // Phrases fixes des démonstrations
 export const DEMO_VOICE = {
-  // le bandeau du haut dit déjà « Pratique à risque », « Ralenti », « Bonne pratique » : la voix ne le répète pas
-  toReplay: 'Voici le détail de la situation.',
-  toGood: 'Maintenant, regardons la bonne pratique.',
+  observe: 'Observons la situation.',
+  toReplay: 'Voici maintenant une reprise qui nous permettra d\'analyser les moments charnières.',
+  toGood: 'Voici maintenant un exemple des bonnes pratiques de conduite.',
 };
 
-// Carte de la situation (avant « Continuer ») : numéro, titre et courte description de la situation.
-// Le passage à vitesse réelle est court : la voix ne commente pas l'action. Le rappel de la situation
-// et l'explication détaillée sont dits pendant la reprise au ralenti (textes « replay » de demos.js).
+// Présentation de la situation, dite pendant que le film démarre : numéro, titre et une phrase.
 const ORDINAUX = ['Première', 'Deuxième', 'Troisième', 'Quatrième', 'Cinquième', 'Sixième', 'Septième', 'Huitième'];
 export function demoOpenVoice(d, i) {
-  return `${ORDINAUX[i] || `Démonstration ${i + 1}`} situation : ${d.title}. ${(d.presente || '').trim()} Appuyez sur Continuer pour voir la pratique à risque.`;
+  return `${ORDINAUX[i] ? `${ORDINAUX[i]} situation` : `Situation ${i + 1}`} : ${d.title}. ${(d.presente || '').trim()}`;
 }

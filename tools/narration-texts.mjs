@@ -4,7 +4,7 @@
 import { THEORY } from '../src/data.js';
 import { DEMOS } from '../src/demos.js';
 import { PARTS } from '../src/parts.js';
-import { HOME_VOICE, STEPS, slideVoice, GOLDEN_RULES, VOICE_LINES, QUIZ_INVITE, DEMO_VOICE, partVoice, touchVoice, lessonVoice, predictVoice, demoOpenVoice } from '../src/course.js';
+import { HOME_VOICE, STEPS, slideVoice, GOLDEN_RULES, VOICE_LINES, QUIZ_INVITE, DEMO_VOICE, partVoice, touchVoice, lessonVoice, demoOpenVoice } from '../src/course.js';
 import { clean, forVoice, voiceKey } from '../src/voice-text.js';
 
 const texts = [
@@ -17,9 +17,10 @@ const texts = [
   ...Object.values(VOICE_LINES),
   QUIZ_INVITE,
   ...Object.values(DEMO_VOICE),
-  ...DEMOS.flatMap((d) => d.phases.flatMap((ph) => ph.segments.flatMap((sg) => [sg.cap, sg.replay]).filter(Boolean))),
+  // démonstrations : présentation, légendes, arrêts sur image (moments charnières), à retenir
+  ...DEMOS.flatMap((d) => d.phases.flatMap((ph) => ph.segments.map((sg) => sg.cap).filter(Boolean))),
+  ...DEMOS.flatMap((d) => (d.stops || []).map((s) => s.say)),
   ...DEMOS.map(lessonVoice),
-  ...DEMOS.map(predictVoice),
   ...DEMOS.map(demoOpenVoice),
 ];
 
