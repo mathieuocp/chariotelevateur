@@ -3704,3 +3704,18 @@ body:not(.mobile) #inspection .ic-back { position: absolute; inset: 0; overflow:
 #hud #hud-steps .comm-hist { flex: 0 0 auto; }
 #hud #hud-steps #comm-log li:nth-child(n+2) { opacity: .75; }
 #hud #hud-steps #comm-log li:nth-child(n+3) { opacity: .55; }
+
+/* Grand écran, texte agrandi (A+) : la page commence plus haut (le titre et sa ligne bleue au niveau du
+   haut du menu de gauche) et le texte courant est un peu plus épais (Barlow 500 : lisible de loin, en classe). */
+@media (min-width: 801px) { body:not(.mobile) .menu-main { padding-top: 22px; } }
+body.theme-cahier:not(.phone-ui) { font-weight: 500; }
+/* Menu de gauche trop haut pour la fenêtre (texte agrandi) : cases plus serrées ; fitNav() pose la classe */
+body.nav-tight:not(.mobile) #side-nav .tabs button, body.theme-cahier.nav-tight:not(.mobile) #side-nav .tabs button { padding-top: 8px; padding-bottom: 8px; }
+body.nav-tight #side-nav .brand { margin-bottom: 4px; }
+body.nav-tight .nav-foot .logo-css { max-width: 140px; }
+@media (min-width: 801px) {
+  body:not(.phone-ui) #tab-home .home-intro > div:first-child { align-self: start; }
+  body:not(.mobile) .menu-main:has(#tab-home.active) { padding-bottom: 18px; }
+}
+.home-kicker[hidden] { display: none !important; }
+@media (min-width: 801px) { body:not(.mobile) .menu-main > #tab-home.active { margin-top: 0; } }

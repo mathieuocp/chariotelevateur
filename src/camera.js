@@ -263,6 +263,260 @@ export class CamDirector {
     app.camSnap = false;
   }
 
+  // ------------------------------------------------------------- Vue Caméraman
+  // Caméra automatique (comme un caméraman, ou la « caméra intelligente » des jeux vidéo) : il se déplace
+  // AUTOUR du chariot pour filmer le centre d'intérêt, sans coupe :
+  // - en roulant : il suit derrière, de trois quarts ; plus le chariot va vite, plus il est loin et
+  //   directement derrière ; dans un virage, il se décale vers l'extérieur pour montrer où va le chariot ;
+  // - au freinage, il reste en suivi ;
+  // - en marche arrière : il passe devant le chariot, de trois quarts, et regarde la zone où il recule ;
+  // - quand les fourches travaillent (commandes de levée, d'inclinaison, d'écartement) ou près d'une palette
+  //   ou du lieu de dépôt : il marche jusqu'au côté avant du chariot et cadre les fourches et la palette,
+  //   à leur hauteur ; il reste là 2,5 s après la dernière commande des fourches ;
+  // - il marche à la vitesse d'une personne (pas de saut) ; un palettier ou un mur le cache : il choisit
+  //   l'autre côté ou monte un peu.
+  operator(dt) {
+    const app = this.app, fl = app.fl, cam = app.camera, u = this.user;
+    if (app.camSnap || !this.op) this.op = {};
+    const s = this.op, open = app.world.open;
+    u.idle += dt;
+    if (u.idle > IDLE_RETURN) {
+      u.yaw = damp(u, 'yawR', 0, 1.0, dt); u.pitch = damp(u, 'pitchR', 0, 1.0, dt);
+      if (Math.abs(u.yaw) < 0.003) u.yaw = 0;
+    } else { u.yawR = u.yaw; u.pitchR = u.pitch; u.yawRV = 0; u.pitchRV = 0; }
+    const spd = damp(s, 'spd', Math.abs(fl.v), 0.8, dt);
+    const sp = clamp(spd / 2.5, 0, 1);
+    // ce qui se passe : marche arrière, travail des fourches
+    s.revT = fl.v < -0.15 ? 1 : fl.v > 0.15 ? 0 : (s.revT ?? 0);
+    const I = app.lastInp;
+    const forkNow = !!(I && (Math.abs(I.lift || 0) > 0.05 || Math.abs(I.tilt || 0) > 0.05 || Math.abs(I.spread || 0) > 0.05));
+    if (forkNow) s.forkT = 2.5;
+    else s.forkT = Math.abs(fl.v) > 0.3 ? 0 : Math.max(0, (s.forkT || 0) - dt);   // le chariot repart : fin du plan des fourches
+    const W = this.work();
+    let wkT = Math.max(W.w, s.forkT > 0 ? 1 : 0) * (1 - clamp((Math.abs(fl.v) - 1.5) / 1.0, 0, 1));
+    if (!forkNow) wkT *= 1 - s.revT;      // en marche arrière, on regarde où recule le chariot
+    const wk = damp(s, 'wk', wkT, 0.9, dt);
+    const rev = damp(s, 'rev', s.revT * (1 - wkT), 0.9, dt);
+    const tip = localToWorld(fl.x, fl.z, fl.h, 0, FORK_TIP);
+    const focus = W.focus || { x: tip.x, z: tip.z, y: (fl.y || 0) + fl.forkY + 0.2 };
+    // côté de travail ou de marche arrière : celui où se trouve déjà la caméra, s'il est dégagé
+    const curA = s.a ?? 0.5;
+    if ((wkT > 0.05 || s.revT > 0.5) && s.side == null) {
+      const from = this.keyPoints(fl);
+      const pref = wrap(curA) < 0 ? -1 : 1;
+      const test = (sd) => open || !this.blocked(from, this.at(fl, fl.h + Math.PI + sd * 2.0, 4.5, Math.max(1.8, fl.forkY + 1)));
+      s.side = test(pref) ? pref : test(-pref) ? -pref : pref;
+    }
+    if (wkT < 0.02 && s.revT < 0.5 && wk < 0.05 && rev < 0.05) s.side = null;
+    const side = s.side ?? (wrap(curA) < 0 ? -1 : 1);
+    // angle autour du chariot (0 = derrière, π = devant), selon la situation
+    const turn = clamp(-(fl.yawRate || 0) * 0.5, -0.45, 0.45);
+    const aDrive = side * lerp(0.6, 0.12, sp) + turn;
+    const aRev = side * (Math.PI - 0.75);
+    const aWork = side * 1.95;            // côté avant : fourches, palette et mât de profil, un peu de face
+    let a = lerp(lerp(aDrive, aRev, rev), aWork, wk);
+    // le caméraman marche autour du chariot : amorti, et vitesse limitée (≈ 1 rad/s)
+    const aS = s.a ?? a, aD = damp(s, 'aD', a, 1.0, dt);
+    s.a = aS + clamp(aD - aS, -1.0 * dt, 1.0 * dt);
+    // distance, hauteur et point regardé
+    let dist = lerp(lerp(5.6 + spd * 1.4, 6.2, rev), 4.3, wk) * this.zoom;
+    let hgt = lerp(lerp(2.5 + spd * 0.5 + fl.forkY * 0.3, 3.8 + fl.forkY * 0.3, rev), clamp(focus.y + 1.1, 1.7, CEIL), wk);
+    const ahead = localToWorld(fl.x, fl.z, fl.h, 0, 1.8 + spd * 1.3), behind = localToWorld(fl.x, fl.z, fl.h, 0, -2.4 - spd * 1.2);
+    let lx = lerp(lerp(ahead.x, behind.x, rev), focus.x, wk) - fl.x;
+    let lz = lerp(lerp(ahead.z, behind.z, rev), focus.z, wk) - fl.z;
+    let ly = lerp(lerp(0.8 + fl.forkY * 0.4, 0.6, rev), focus.y, wk);
+    // centre de la ronde : le chariot, ou les fourches quand elles travaillent
+    const cx = lerp(fl.x, (fl.x + focus.x) / 2, wk), cz = lerp(fl.z, (fl.z + focus.z) / 2, wk);
+    let yaw = fl.h + Math.PI + s.a + u.yaw;
+    hgt = Math.max(0.9, hgt + u.pitch * dist * 0.7);
+    // obstacles entre la caméra et le chariot : 6 contrôles par seconde, réponse amortie
+    s.occT = (s.occT ?? 0) - dt;
+    const ctr = { x: cx, z: cz };
+    if (s.occT <= 0 || !s.occ) {
+      s.occT = 0.16;
+      s.occ = this.clear(ctr, this.keyPoints(fl), yaw, dist, hgt, u.idle > IDLE_RETURN, s.occ ? s.occ.dy : 0);
+    }
+    yaw += damp(s, 'oy', s.occ.dy, 0.6, dt);
+    const dS = damp(s, 'd', Math.min(dist, s.occ.d), 0.5, dt);
+    let hS = damp(s, 'h', hgt + s.occ.h, 0.6, dt);
+    if (!open) hS = Math.min(hS, CEIL);
+    const B = this.bounds();
+    const ox = damp(s, 'cx', cx - fl.x, 0.6, dt), oz = damp(s, 'cz', cz - fl.z, 0.6, dt);
+    cam.position.set(clamp(fl.x + ox + Math.sin(yaw) * dS, B[0], B[1]), Math.max(0.7, hS), clamp(fl.z + oz + Math.cos(yaw) * dS, B[2], B[3]));
+    const qx = damp(s, 'lx', lx, 0.35, dt), qy = damp(s, 'ly', ly, 0.35, dt), qz = damp(s, 'lz', lz, 0.35, dt);
+    cam.lookAt(fl.x + qx, qy, fl.z + qz);
+    cam.fov = 55;
+    app.camSnap = false;
+  }
+
+  // ------------------------------------------------------------- Vue Caméraman
+  // Caméra automatique (comme un caméraman, ou la « caméra intelligente » des jeux vidéo) : il se déplace
+  // AUTOUR du chariot pour filmer le centre d'intérêt, sans coupe :
+  // - en roulant : il suit derrière, de trois quarts ; plus le chariot va vite, plus il est loin et
+  //   directement derrière ; dans un virage, il se décale vers l'extérieur pour montrer où va le chariot ;
+  // - au freinage, il reste en suivi ;
+  // - en marche arrière : il passe devant le chariot, de trois quarts, et regarde la zone où il recule ;
+  // - quand les fourches travaillent (commandes de levée, d'inclinaison, d'écartement) ou près d'une palette
+  //   ou du lieu de dépôt : il marche jusqu'au côté avant du chariot et cadre les fourches et la palette,
+  //   à leur hauteur ; il reste là 2,5 s après la dernière commande des fourches ;
+  // - il marche à la vitesse d'une personne (pas de saut) ; un palettier ou un mur le cache : il choisit
+  //   l'autre côté ou monte un peu.
+  operator(dt) {
+    const app = this.app, fl = app.fl, cam = app.camera, u = this.user;
+    if (app.camSnap || !this.op) this.op = {};
+    const s = this.op, open = app.world.open;
+    u.idle += dt;
+    if (u.idle > IDLE_RETURN) {
+      u.yaw = damp(u, 'yawR', 0, 1.0, dt); u.pitch = damp(u, 'pitchR', 0, 1.0, dt);
+      if (Math.abs(u.yaw) < 0.003) u.yaw = 0;
+    } else { u.yawR = u.yaw; u.pitchR = u.pitch; u.yawRV = 0; u.pitchRV = 0; }
+    const spd = damp(s, 'spd', Math.abs(fl.v), 0.8, dt);
+    const sp = clamp(spd / 2.5, 0, 1);
+    // ce qui se passe : marche arrière, travail des fourches
+    s.revT = fl.v < -0.15 ? 1 : fl.v > 0.15 ? 0 : (s.revT ?? 0);
+    const I = app.lastInp;
+    if (I && (Math.abs(I.lift || 0) > 0.05 || Math.abs(I.tilt || 0) > 0.05 || Math.abs(I.spread || 0) > 0.05)) s.forkT = 2.5;
+    else s.forkT = Math.max(0, (s.forkT || 0) - dt);
+    const W = this.work();
+    let wkT = Math.max(W.w, s.forkT > 0 ? 1 : 0) * (1 - clamp((Math.abs(fl.v) - 1.5) / 1.0, 0, 1));
+    const wk = damp(s, 'wk', wkT, 0.9, dt);
+    const rev = damp(s, 'rev', s.revT * (1 - wkT), 0.9, dt);
+    const tip = localToWorld(fl.x, fl.z, fl.h, 0, FORK_TIP);
+    const focus = W.focus || { x: tip.x, z: tip.z, y: (fl.y || 0) + fl.forkY + 0.2 };
+    // côté de travail ou de marche arrière : celui où se trouve déjà la caméra, s'il est dégagé
+    const curA = s.a ?? 0.5;
+    if ((wkT > 0.05 || s.revT > 0.5) && s.side == null) {
+      const from = this.keyPoints(fl);
+      const pref = wrap(curA) < 0 ? -1 : 1;
+      const test = (sd) => open || !this.blocked(from, this.at(fl, fl.h + Math.PI + sd * 2.0, 4.5, Math.max(1.8, fl.forkY + 1)));
+      s.side = test(pref) ? pref : test(-pref) ? -pref : pref;
+    }
+    if (wkT < 0.02 && s.revT < 0.5 && wk < 0.05 && rev < 0.05) s.side = null;
+    const side = s.side ?? (wrap(curA) < 0 ? -1 : 1);
+    // angle autour du chariot (0 = derrière, π = devant), selon la situation
+    const turn = clamp(-(fl.yawRate || 0) * 0.5, -0.45, 0.45);
+    const aDrive = side * lerp(0.6, 0.12, sp) + turn;
+    const aRev = side * (Math.PI - 0.75);
+    const aWork = side * 1.95;            // côté avant : fourches, palette et mât de profil, un peu de face
+    let a = lerp(lerp(aDrive, aRev, rev), aWork, wk);
+    // le caméraman marche autour du chariot : amorti, et vitesse limitée (≈ 1 rad/s)
+    const aS = s.a ?? a, aD = damp(s, 'aD', a, 1.0, dt);
+    s.a = aS + clamp(aD - aS, -1.0 * dt, 1.0 * dt);
+    // distance, hauteur et point regardé
+    let dist = lerp(lerp(5.6 + spd * 1.4, 6.2, rev), 4.3, wk) * this.zoom;
+    let hgt = lerp(lerp(2.5 + spd * 0.5 + fl.forkY * 0.3, 3.3, rev), clamp(focus.y + 1.1, 1.7, CEIL), wk);
+    const ahead = localToWorld(fl.x, fl.z, fl.h, 0, 1.8 + spd * 1.3), behind = localToWorld(fl.x, fl.z, fl.h, 0, -2.4 - spd * 1.2);
+    let lx = lerp(lerp(ahead.x, behind.x, rev), focus.x, wk) - fl.x;
+    let lz = lerp(lerp(ahead.z, behind.z, rev), focus.z, wk) - fl.z;
+    let ly = lerp(lerp(0.8 + fl.forkY * 0.4, 0.6, rev), focus.y, wk);
+    // centre de la ronde : le chariot, ou les fourches quand elles travaillent
+    const cx = lerp(fl.x, (fl.x + focus.x) / 2, wk), cz = lerp(fl.z, (fl.z + focus.z) / 2, wk);
+    let yaw = fl.h + Math.PI + s.a + u.yaw;
+    hgt = Math.max(0.9, hgt + u.pitch * dist * 0.7);
+    // obstacles entre la caméra et le chariot : 6 contrôles par seconde, réponse amortie
+    s.occT = (s.occT ?? 0) - dt;
+    const ctr = { x: cx, z: cz };
+    if (s.occT <= 0 || !s.occ) {
+      s.occT = 0.16;
+      s.occ = this.clear(ctr, this.keyPoints(fl), yaw, dist, hgt, u.idle > IDLE_RETURN, s.occ ? s.occ.dy : 0);
+    }
+    yaw += damp(s, 'oy', s.occ.dy, 0.6, dt);
+    const dS = damp(s, 'd', Math.min(dist, s.occ.d), 0.5, dt);
+    let hS = damp(s, 'h', hgt + s.occ.h, 0.6, dt);
+    if (!open) hS = Math.min(hS, CEIL);
+    const B = this.bounds();
+    const ox = damp(s, 'cx', cx - fl.x, 0.6, dt), oz = damp(s, 'cz', cz - fl.z, 0.6, dt);
+    cam.position.set(clamp(fl.x + ox + Math.sin(yaw) * dS, B[0], B[1]), Math.max(0.7, hS), clamp(fl.z + oz + Math.cos(yaw) * dS, B[2], B[3]));
+    const qx = damp(s, 'lx', lx, 0.35, dt), qy = damp(s, 'ly', ly, 0.35, dt), qz = damp(s, 'lz', lz, 0.35, dt);
+    cam.lookAt(fl.x + qx, qy, fl.z + qz);
+    cam.fov = 55;
+    app.camSnap = false;
+  }
+
+  // ------------------------------------------------------------- Vue Caméraman
+  // Caméra automatique (comme un caméraman, ou la « caméra intelligente » des jeux vidéo) : il se déplace
+  // AUTOUR du chariot pour filmer le centre d'intérêt, sans coupe :
+  // - en roulant : il suit derrière, de trois quarts ; plus le chariot va vite, plus il est loin et
+  //   directement derrière ; dans un virage, il se décale vers l'extérieur pour montrer où va le chariot ;
+  // - au freinage, il reste en suivi ;
+  // - en marche arrière : il passe devant le chariot, de trois quarts, et regarde la zone où il recule ;
+  // - quand les fourches travaillent (commandes de levée, d'inclinaison, d'écartement) ou près d'une palette
+  //   ou du lieu de dépôt : il marche jusqu'au côté avant du chariot et cadre les fourches et la palette,
+  //   à leur hauteur ; il reste là 2,5 s après la dernière commande des fourches ;
+  // - il marche à la vitesse d'une personne (pas de saut) ; un palettier ou un mur le cache : il choisit
+  //   l'autre côté ou monte un peu.
+  operator(dt) {
+    const app = this.app, fl = app.fl, cam = app.camera, u = this.user;
+    if (app.camSnap || !this.op) this.op = {};
+    const s = this.op, open = app.world.open;
+    u.idle += dt;
+    if (u.idle > IDLE_RETURN) {
+      u.yaw = damp(u, 'yawR', 0, 1.0, dt); u.pitch = damp(u, 'pitchR', 0, 1.0, dt);
+      if (Math.abs(u.yaw) < 0.003) u.yaw = 0;
+    } else { u.yawR = u.yaw; u.pitchR = u.pitch; u.yawRV = 0; u.pitchRV = 0; }
+    const spd = damp(s, 'spd', Math.abs(fl.v), 0.8, dt);
+    const sp = clamp(spd / 2.5, 0, 1);
+    // ce qui se passe : marche arrière, travail des fourches
+    s.revT = fl.v < -0.15 ? 1 : fl.v > 0.15 ? 0 : (s.revT ?? 0);
+    const I = app.lastInp;
+    if (I && (Math.abs(I.lift || 0) > 0.05 || Math.abs(I.tilt || 0) > 0.05 || Math.abs(I.spread || 0) > 0.05)) s.forkT = 2.5;
+    else s.forkT = Math.max(0, (s.forkT || 0) - dt);
+    const W = this.work();
+    let wkT = Math.max(W.w, s.forkT > 0 ? 1 : 0) * (1 - clamp((Math.abs(fl.v) - 1.5) / 1.0, 0, 1));
+    const wk = damp(s, 'wk', wkT, 0.9, dt);
+    const rev = damp(s, 'rev', s.revT * (1 - wkT), 0.9, dt);
+    const tip = localToWorld(fl.x, fl.z, fl.h, 0, FORK_TIP);
+    const focus = W.focus || { x: tip.x, z: tip.z, y: (fl.y || 0) + fl.forkY + 0.2 };
+    // côté de travail ou de marche arrière : celui où se trouve déjà la caméra, s'il est dégagé
+    const curA = s.a ?? 0.5;
+    if ((wkT > 0.05 || s.revT > 0.5) && s.side == null) {
+      const from = this.keyPoints(fl);
+      const pref = wrap(curA) < 0 ? -1 : 1;
+      const test = (sd) => open || !this.blocked(from, this.at(fl, fl.h + Math.PI + sd * 2.0, 4.5, Math.max(1.8, fl.forkY + 1)));
+      s.side = test(pref) ? pref : test(-pref) ? -pref : pref;
+    }
+    if (wkT < 0.02 && s.revT < 0.5 && wk < 0.05 && rev < 0.05) s.side = null;
+    const side = s.side ?? (wrap(curA) < 0 ? -1 : 1);
+    // angle autour du chariot (0 = derrière, π = devant), selon la situation
+    const turn = clamp(-(fl.yawRate || 0) * 0.5, -0.45, 0.45);
+    const aDrive = side * lerp(0.6, 0.12, sp) + turn;
+    const aRev = side * (Math.PI - 0.75);
+    const aWork = side * 1.95;            // côté avant : fourches, palette et mât de profil, un peu de face
+    let a = lerp(lerp(aDrive, aRev, rev), aWork, wk);
+    // le caméraman marche autour du chariot : amorti, et vitesse limitée (≈ 1 rad/s)
+    const aS = s.a ?? a, aD = damp(s, 'aD', a, 1.0, dt);
+    s.a = aS + clamp(aD - aS, -1.0 * dt, 1.0 * dt);
+    // distance, hauteur et point regardé
+    let dist = lerp(lerp(5.6 + spd * 1.4, 6.2, rev), 4.3, wk) * this.zoom;
+    let hgt = lerp(lerp(2.5 + spd * 0.5 + fl.forkY * 0.3, 3.3, rev), clamp(focus.y + 1.1, 1.7, CEIL), wk);
+    const ahead = localToWorld(fl.x, fl.z, fl.h, 0, 1.8 + spd * 1.3), behind = localToWorld(fl.x, fl.z, fl.h, 0, -2.4 - spd * 1.2);
+    let lx = lerp(lerp(ahead.x, behind.x, rev), focus.x, wk) - fl.x;
+    let lz = lerp(lerp(ahead.z, behind.z, rev), focus.z, wk) - fl.z;
+    let ly = lerp(lerp(0.8 + fl.forkY * 0.4, 0.6, rev), focus.y, wk);
+    // centre de la ronde : le chariot, ou les fourches quand elles travaillent
+    const cx = lerp(fl.x, (fl.x + focus.x) / 2, wk), cz = lerp(fl.z, (fl.z + focus.z) / 2, wk);
+    let yaw = fl.h + Math.PI + s.a + u.yaw;
+    hgt = Math.max(0.9, hgt + u.pitch * dist * 0.7);
+    // obstacles entre la caméra et le chariot : 6 contrôles par seconde, réponse amortie
+    s.occT = (s.occT ?? 0) - dt;
+    const ctr = { x: cx, z: cz };
+    if (s.occT <= 0 || !s.occ) {
+      s.occT = 0.16;
+      s.occ = this.clear(ctr, this.keyPoints(fl), yaw, dist, hgt, u.idle > IDLE_RETURN, s.occ ? s.occ.dy : 0);
+    }
+    yaw += damp(s, 'oy', s.occ.dy, 0.6, dt);
+    const dS = damp(s, 'd', Math.min(dist, s.occ.d), 0.5, dt);
+    let hS = damp(s, 'h', hgt + s.occ.h, 0.6, dt);
+    if (!open) hS = Math.min(hS, CEIL);
+    const B = this.bounds();
+    const ox = damp(s, 'cx', cx - fl.x, 0.6, dt), oz = damp(s, 'cz', cz - fl.z, 0.6, dt);
+    cam.position.set(clamp(fl.x + ox + Math.sin(yaw) * dS, B[0], B[1]), Math.max(0.7, hS), clamp(fl.z + oz + Math.cos(yaw) * dS, B[2], B[3]));
+    const qx = damp(s, 'lx', lx, 0.35, dt), qy = damp(s, 'ly', ly, 0.35, dt), qz = damp(s, 'lz', lz, 0.35, dt);
+    cam.lookAt(fl.x + qx, qy, fl.z + qz);
+    cam.fov = 55;
+    app.camSnap = false;
+  }
+
   // ------------------------------------------------------------- Vues d'observateur
   // Côté gauche, Côté droit, Fourches (de côté) et Vue d'ensemble : une personne regarde la scène, à pied
   // ou en hauteur. L'orientation de la vue est fixée (cap et plongée) ; la distance et le point visé sont

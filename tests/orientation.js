@@ -90,7 +90,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail
     a.world.addPallet({ id: 'G', x: L.x, z: L.z, h: H0, mass: 500 });
     a.world.addPallet({ id: 'D', x: R.x, z: R.z, h: H0, mass: 500, load: 'drums', loadH: 0.85 });
   }, { X0, Z0, H0 });
-  for (const id of ['cab', 'chase', 'over']) {
+  for (const id of ['cab', 'operator']) {
     await p.evaluate((id) => { const a = window.app; a.camIdx = a.camList().indexOf(id); a.camYaw = 0; a.curYaw = 0; a.camSnap = true; a.orbit.yaw = 0.6; a.orbit.pitch = 0.9; }, id);
     await p.waitForTimeout(900);
     const r = await p.evaluate(() => { const a = window.app, g = a.world.pallets.find((q) => q.id === 'G'), d = a.world.pallets.find((q) => q.id === 'D'); return { g: window.__ndc(g.x, 0.6, g.z), d: window.__ndc(d.x, 0.6, d.z) }; });
@@ -356,7 +356,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail
     // captures depuis la cabine : ligne de départ du couloir de freinage, puis le slalom
     // captures en vue Accompagnée, derrière le chariot (on regarde dans le sens de la marche)
     for (const [nm, pose] of [['freinez', { x: 22, z: -4, h: 0 }], ['freinage', { x: 22, z: -20.5, h: 0 }], ['ligne', { x: -8, z: -21.5, h: 0 }], ['slalom', { x: -29, z: 0.5, h: Math.PI / 2 }]]) {
-      await p.evaluate((pose) => { const a = window.app; window.__pose(pose.x, pose.z, pose.h); a.camIdx = a.camList().indexOf('chase'); a.camSnap = true; }, pose);
+      await p.evaluate((pose) => { const a = window.app; window.__pose(pose.x, pose.z, pose.h); a.camIdx = a.camList().indexOf('operator'); a.camSnap = true; }, pose);
       await p.waitForTimeout(1200);
       await p.screenshot({ path: `${OUT}/orientation-terrain-${nm}.png` });
     }

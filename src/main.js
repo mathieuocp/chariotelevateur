@@ -30,7 +30,7 @@ import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
 import { padCardHTML, padIconsSVG, guideStep, padStartHTML, padFacesHTML, deviceText } from './manette.js';
-import { padMap, PAD_BUTTONS, PAD_ACTIONS, setPadButton, setSwapSticks, resetPadMap, stickOf, buttonOf } from './padmap.js';
+import { padMap, PAD_BUTTONS, PAD_ACTIONS, setPadButton, setSwapSticks, resetPadMap, stickOf, buttonOf, actionOf } from './padmap.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
@@ -58,15 +58,15 @@ const store = {
 
 // Caméras de conduite, dans l'ordre du bouton Caméra (C, bouton du haut Y) : de la vue large à la cabine.
 // Les vues d'observateur (ensemble, côtés, fourches) sont calculées dans src/camera.js (observe).
+// Trois vues : le caméraman (automatique, autour du chariot), les fourches de côté (hauteur), la cabine.
+// « Où suis-je ? » et « Faire le tour » restent des plans de situation.
 const CAMS = [
-  { id: 'over', label: 'Vue d\'ensemble' },
-  { id: 'left', label: 'Côté gauche' },
-  { id: 'right', label: 'Côté droit' },
+  { id: 'operator', label: 'Caméraman' },
   { id: 'fork', label: 'Fourches' },
   { id: 'cab', label: 'Cabine' },
-  { id: 'chase', label: 'Accompagnée' },
 ];
 const OBSERVER = new Set(['over', 'left', 'right', 'fork']);
+const DIRECTED = new Set(['chase', 'operator', ...OBSERVER]);   // vues calculées par CamDirector (src/camera.js)
 // 8 coins d'une boîte (Box3)
 // Boîte des seules pièces visibles d'un objet (sans les aides invisibles), dans le repère de l'objet
 // lui-même : 8 coins en coordonnées du monde (boîte serrée même si l'objet est tourné ou couché)
@@ -394,7 +394,7 @@ class App {
         this.orbit.yaw -= dx * 0.004;
         this.orbit.pitch += dy * 0.003;
         clampExplore(this.orbit, this.explorer.lim);
-      } else if ((cam === 'chase' || OBSERVER.has(cam)) && this.mode === 'play') {
+      } else if (DIRECTED.has(cam) && this.mode === 'play') {
         this.director.drag(dx, dy);
       } else if (cam === 'chase') {
         this.orbit.yaw -= dx * 0.003;
@@ -515,7 +515,7 @@ class App {
       const g = this.cabGaze(fl, p, dt, back);
       const yawTarget = back ? Math.PI * 0.92 : this.camYaw + g.yaw;
       this.curYaw = lerp(this.curYaw ?? 0, yawTarget, Math.min(1, dt * 8));
-      const yaw = fl.h + this.curYaw;
+      const yaw = fl.h + this.curYaw + (back ? 0 : fl.headYaw || 0);
       const pitch = back ? -0.15 : clamp(this.camPitch + g.pitch, -1.1, 0.8);
       cam.position.copy(p);
       // penché vers la fourche (regard automatique seulement ; par défaut, la tête reste fixe, au centre)
@@ -534,6 +534,9 @@ class App {
     } else if (mode === 'chase') {
       // Vue Accompagnée : voir src/camera.js
       this.director.chase(dt, back);
+    } else if (mode === 'operator') {
+      // Vue Caméraman : caméra automatique qui tourne autour du chariot (src/camera.js)
+      this.director.operator(dt);
     } else if (OBSERVER.has(mode)) {
       // Vues d'observateur : voir src/camera.js
       this.setCeiling(true);
@@ -548,7 +551,7 @@ class App {
     // plan de situation par-dessus la caméra choisie : présentation, « Où suis-je ? », « Faire le tour »
     const shot = this.mode === 'play' && this.director.applyShot(dt);
     // poutres et luminaires masqués quand la caméra passe au-dessus (vue d'ensemble dégagée)
-    if (shot || mode === 'chase' || OBSERVER.has(mode)) this.setCeiling(cam.position.y < 5.6);
+    if (shot || DIRECTED.has(mode)) this.setCeiling(cam.position.y < 5.6);
     // vues extérieures : centre optique au centre de la zone libre (entre les panneaux) ; cabine : écran entier
     this.applyViewOffset(mode !== 'cab' && this.mode === 'play');
     if (mode === 'chase' && !shot && this.mode === 'play') this.director.lowerChase(this.freeArea(0));
@@ -613,7 +616,7 @@ class App {
   zoomCam(f) {
     if (this.mode === 'explore') { this.orbit.dist *= f; clampExplore(this.orbit, this.explorer.lim); return; }
     const id = CAMS[this.camIdx].id;
-    if (id === 'chase' || OBSERVER.has(id)) this.director.zoomBy(f);
+    if (DIRECTED.has(id)) this.director.zoomBy(f);
     else this.orbit.dist = clamp(this.orbit.dist * f, 5, 45);
   }
 
@@ -717,7 +720,7 @@ class App {
   updateAutoCam(dt, T, beam) {
     const fl = this.fl;
     const on = (this.easy || document.body.classList.contains('touch')) && this.settings.autoForkCam !== false
-      && !(this.vr && this.vr.active) && !this.director.shot && !this.intro;
+      && !(this.vr && this.vr.active) && !this.director.shot && !this.intro && CAMS[this.camIdx].id !== 'operator';
     let want = false;
     if (on) {
       if (T && T.gap < 2.2 && Math.abs(fl.v) < 1.5 && Math.abs(T.l.x) < 0.6) want = true;
@@ -878,6 +881,7 @@ class App {
       this.cabMouse.update();
       const inp = this.input.get();
       this.lastInp = inp;
+      this.updateHead(dt, inp.look || 0);
       lookBack = inp.lookBack;
       // une commande de conduite termine le plan de situation (la caméra revient à la vue choisie)
       if (this.director.shot && (Math.abs(inp.throttle) > 0.1 || Math.abs(inp.steer) > 0.25 || inp.lift || inp.tilt || inp.spread)) this.director.endShot();
@@ -1122,6 +1126,9 @@ class App {
         // proche (↑) ou plus loin (↓) dans les vues extérieures
         const P = DOCK.panel;
         if (Math.hypot(fl.x - P.x, fl.z - (P.z + 2)) <= 6) { this.action(a === 'dpad-up' ? 'dock-level' : 'dock-lock'); break; }
+        // fonction attribuée à la croix ↑ ou ↓ (par défaut : ceinture ↑, frein de stationnement ↓)
+        const fn = actionOf(a === 'dpad-up' ? 'up' : 'down');
+        if (fn) { this.action(fn); break; }
         const cid = CAMS[this.camIdx].id;
         if (cid !== 'cab') this.zoomCam(a === 'dpad-up' ? 0.85 : 1.18);
         else this.toast('Pavé directionnel ↑ ↓ : rapprochez ou éloignez la caméra dans les vues extérieures (bouton du haut, Y).', 'info');
@@ -1146,7 +1153,7 @@ class App {
     if (i < 0) return;
     if (this.autoCam && this.autoCam.on) { this.autoCam.on = false; this.autoCam.userOff = true; }   // choix de l'apprenant : la caméra automatique s'efface
     this.setCam(i);
-    store.set('camera2', id);
+    store.set('camera3', id);
     this.toggleCamMenu(false);
   }
 
@@ -1161,11 +1168,25 @@ class App {
     if (btn) btn.setAttribute('aria-expanded', String(on));
   }
 
-  // Changer de caméra : Vue d'ensemble, Côté gauche, Côté droit, Fourches (de côté), Cabine, Accompagnée
+  // Tête du cariste (cabine) : boutons supérieurs maintenus = tourner la tête à gauche ou à droite, jusqu'à 90°.
+  // Profil de vitesse en cloche décalée (v ∝ t·(1−t)³) : départ doux, vitesse la plus grande vers 30°, puis la
+  // tête ralentit jusqu'à s'arrêter à 90°. Un tour complet de la tête prend 1 s ; relâché, elle revient au
+  // centre par le même chemin. Changer de côté : la tête revient d'abord au centre.
+  updateHead(dt, want) {
+    const H = this.head || (this.head = { p: 0, dir: 0 });
+    if (want && (H.dir === want || H.p === 0)) { H.dir = want; H.p = Math.min(1, H.p + dt / 1.0); }
+    else H.p = Math.max(0, H.p - dt / 1.0);
+    if (H.p === 0 && !want) H.dir = 0;
+    const t = H.p, F = 20 * (t * t / 2 - t ** 3 + 0.75 * t ** 4 - t ** 5 / 5);   // ∫ t(1−t)³, normalisé
+    this.fl.headYaw = H.dir * (Math.PI / 2) * F;
+  }
+
+  // Changer de caméra : Caméraman, Vue d'ensemble, Côté gauche, Côté droit, Fourches (de côté), Cabine, Accompagnée
   setCam(i) {
     this.camIdx = i;
     this.camYaw = 0; this.camPitch = CAB_PITCH; this.curYaw = 0;
     if (CAMS[i].id === 'chase') this.director.s = {};   // la vue Accompagnée part de sa place (coupe franche)
+    if (CAMS[i].id === 'operator') this.director.op = null;
     this.director.o = {}; this.director.user.yaw = 0; this.director.user.pitch = 0; this.director.zoom = 1;   // coupe franche
     $('#cam-label').textContent = CAMS[i].label;
     if ($('#cam-menu') && !$('#cam-menu').hidden) this.toggleCamMenu(true);
@@ -1498,7 +1519,7 @@ class App {
     $('#comm-log').innerHTML = '';
     this.elapsed = 0;
     this.failT = 0;
-    this.setCam(Math.max(0, CAMS.findIndex((c) => c.id === store.get('camera2', 'over'))));
+    this.setCam(Math.max(0, CAMS.findIndex((c) => c.id === store.get('camera3', 'operator'))));
     this.director.reset();
     this.camSnap = true;
     if (this.input.touch) this.input.touch.reset();
@@ -1555,6 +1576,7 @@ class App {
         ['Écarter · Rapprocher fourches', K('Y', 'U'), 'KeyY KeyU'],
         ['Ceinture · Moteur · Frein P', K('B', 'E', 'P'), 'KeyB KeyE KeyP'],
         ['Klaxon · Vue arrière', K('H', 'V'), 'KeyH KeyV'],
+        ['Tête à gauche · à droite (cabine)', K('Z', 'X'), 'KeyZ KeyX'],
         ['Réglage fin (tenir) · Caméra', K('Maj', 'C'), 'ShiftLeft ShiftRight KeyC'],
         ['Où suis-je ? · Faire le tour', K('O', 'L'), 'KeyO KeyL'],
         ['Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN'],
@@ -3910,25 +3932,34 @@ class App {
 
   // Accueil : tient dans la fenêtre sans ascenseur (téléviseur 16:9, barres du navigateur visibles ou non).
   // Si le contenu dépasse la hauteur disponible, on réduit tout l'accueil (zoom) juste assez.
+  // Menu de gauche : s'il dépasse la hauteur de la fenêtre (texte agrandi), les cases se resserrent
+  fitNav() {
+    const nav = $('#side-nav');
+    document.body.classList.remove('nav-tight');
+    if (nav && nav.offsetParent !== null && nav.scrollHeight > nav.clientHeight + 1) document.body.classList.add('nav-tight');
+  }
+
   fitHome() {
+    this.fitNav();
     const main = $('.menu-main');
     // seul l'accueil (et le quiz) est réduit pour tenir dans la fenêtre ; les autres pages gardent toute leur largeur
     const home = $('#tab-home.active');
     $$('#tab-home, #tab-demo, #tab-synth').forEach((t) => { if (t !== home) t.style.zoom = ''; });
     if (!home || !main || main.offsetParent === null) return;
     home.style.zoom = '';
-    // texte agrandi par l'animateur (A+) : on garde la grande taille et la page défile
-    if (parseFloat(this.settings.scale) > 1) return;
+    // texte agrandi par l'animateur (A+) : l'accueil tient quand même dans l'écran, sans ascenseur,
+    // en réduisant au plus un peu (le texte reste plus grand qu'à 100 %)
+    const big = parseFloat(this.settings.scale) > 1, zmin = big ? Math.max(0.8, 1.02 / this.uiScale) : 0.6;
     // téléphone (étroit ou bas) : la page défile plutôt que de réduire le texte jusqu'à l'illisible
     if (window.innerWidth <= 800 || window.innerHeight <= 500 || document.body.classList.contains('mobile')) return;
     const cs = getComputedStyle(main);
     const avail = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     const need = home.getBoundingClientRect().height;
-    if (need > avail + 1) home.style.zoom = String(Math.max(0.6, (avail - 2) / need));
+    if (need > avail + 1) home.style.zoom = String(Math.max(zmin, (avail - 2) / need));
     // vérification : s'il reste un débordement (arrondis), on réduit encore un peu
     for (let k = 0; k < 3 && main.scrollHeight > main.clientHeight + 1; k++) {
       const z = parseFloat(home.style.zoom || '1');
-      home.style.zoom = String(Math.max(0.6, z * (main.clientHeight - 4) / main.scrollHeight));
+      home.style.zoom = String(Math.max(zmin, z * (main.clientHeight - 4) / main.scrollHeight));
     }
   }
 
@@ -4323,7 +4354,7 @@ class App {
       [`Manche ${st}`, 'Direction (volant ; niveau Initiation : manche relâché = roues droites)'],
       [`Manche ${fk} ↕ · ↔`, 'Levée (tirer vers vous = lever, pousser = descendre) · Inclinaison (à droite = vers l\'arrière, à gauche = vers l\'avant)'],
       ['Pavé directionnel ← · →', 'Écarter · Rapprocher les fourches'],
-      ['Pavé directionnel ↑ · ↓', 'Caméra plus proche · plus loin (au poste du quai : niveleur · retenue)'],
+      ['Pavé directionnel ↑ · ↓, au poste du quai', 'Niveleur · retenue de remorque'],
       ...Object.entries(PAD_ACTIONS).map(([a, d]) => [n(a), d.label]),
     ].map(([k, f]) => `<tr><td>${esc(k)}</td><td>${esc(f)}</td></tr>`).join('');
     const box = $('#pad-svg');
@@ -4377,6 +4408,7 @@ class App {
     document.body.classList.toggle('big-ui', k > 1.01);
     if (this.placeNarrCtl) this.placeNarrCtl();
     this.uiScale = k;
+    requestAnimationFrame(() => this.fitNav && this.fitNav());
     const pct = $('#nav-tools .tt-pct');
     if (pct) {
       pct.innerHTML = `${Math.round(k * 100)}&nbsp;%`;
