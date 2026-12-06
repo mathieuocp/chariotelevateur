@@ -3813,7 +3813,7 @@ body.xp-catalog #xp-top { display: grid; gap: 8px; background: transparent; }
 /* ===== Texte courant : une seule taille partout (lecture au tableau et de près) =====
    16 px × taille de l'interface (24 px à l'écran à 150 %), Barlow 500, interligne 1,5. Les titres, les
    en-têtes des sections, les boutons et les petites mentions gardent leur propre taille. */
-:root { --read: 16px; }
+:root { --read: 18px; }
 body:not(.phone-ui) .menu-main :is(p, li, dd):not(.sec-head *):not(.disclaimer):not(.kicker):not(.level-h):not(.home-kicker),
 body:not(.phone-ui) .menu-main td,
 body:not(.phone-ui) .modal :is(p, li):not(.note) { font-size: var(--read); line-height: 1.5; }
@@ -3822,3 +3822,17 @@ body:not(.phone-ui) .menu-main .sec-head .lead { font-size: 1.15rem; }
 /* catalogue des pièces : fiche et bandeau de sécurité (hors du zoom de l'interface) */
 body.xp-catalog #xp-sheet, body.xp-catalog #xp-foot { font-size: calc(var(--read) * var(--ui-scale, 1)); line-height: 1.5; }
 body.xp-catalog #xp-sheet h2 { font-size: 1.6em; }
+
+/* ligne lue : même taille que le reste du texte (le surlignement suffit, le texte ne se réarrange pas) */
+body:not(.phone-ui) #theory .sec-text li.reading { font-size: var(--read); }
+/* Le chariot : tuiles de catégories dessinées comme les vignettes Sécurité (papier, contour fin) */
+#xp-top .xt-pic, body.theme-cahier #xp-top .xt-pic { aspect-ratio: 2 / 1; background: #f3eee6; outline: 1px solid rgba(35, 39, 43, .55); outline-offset: -1px; border-radius: 2px; }
+
+/* Bouton « Recommencer la formation », à droite d'Accueil dans le menu de gauche */
+.tabs .nav-home { position: relative; }
+#side-nav .tabs .nav-home > .nav-reset, body.theme-cahier #side-nav .tabs .nav-home > .nav-reset, .tabs .nav-home > .nav-reset {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; min-width: 0; min-height: 0;
+  padding: 0; margin: 0; display: grid; place-items: center; border: 1px solid var(--line, #c9cdd2); border-radius: 50%;
+  background: var(--panel-solid, #fff); color: var(--sae-marine, #1E516D); font-size: 0; box-shadow: none; cursor: pointer; }
+.tabs .nav-home > .nav-reset svg { width: 16px; height: 16px; }
+.tabs .nav-home > .nav-reset:hover { background: var(--sel-bg, #e8f3fa); border-color: var(--sae-bleu, #2B7399); }

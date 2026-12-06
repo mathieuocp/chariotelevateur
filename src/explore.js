@@ -1,21 +1,8 @@
 import { icon } from './icons.js';
 import * as THREE from 'three';
 import { PARTS, PART_CATS, INTRO } from './parts.js';
+import { CAT_ILLUS as CAT_ART } from './illustrations.js';   // dessins des catégories (style des vignettes Sécurité)
 
-// Dessins des tuiles de catégories (même trait que les vignettes de l'étape Sécurité)
-const SV = (b) => `<svg viewBox="0 0 120 72" aria-hidden="true" fill="none" stroke="#1e516d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
-const CAT_ART = [
-  // vue d'ensemble : le chariot de profil
-  SV('<path d="M30 56h52M22 56V34h30l8-12h14v34"/><path d="M74 22V10h-4v46M84 12v44M84 50h22" stroke="#2b7399"/><rect x="24" y="38" width="22" height="12" fill="#f2c200" stroke="#1e516d"/><circle cx="36" cy="58" r="7" fill="#fff"/><circle cx="68" cy="58" r="7" fill="#fff"/><path d="M8 66h104" stroke="#9aa3ab" stroke-width="2"/>'),
-  // mât et levage : montants, chaîne, tablier et fourches
-  SV('<path d="M44 8v56M58 8v56" /><path d="M51 12v40" stroke="#2b7399" stroke-dasharray="3 3"/><path d="M62 30v20h34" stroke-width="4"/><path d="M62 30h6v-6" /><path d="M96 50l4 0" /><path d="M76 40h18v-8H76z" fill="#f2c200"/><path d="M8 66h104" stroke="#9aa3ab" stroke-width="2"/>'),
-  // poste de conduite : siège, volant, ceinture
-  SV('<path d="M30 60V36h22l6 24" /><path d="M30 36V14h8l4 22" /><circle cx="78" cy="26" r="13" /><circle cx="78" cy="26" r="3" fill="#1e516d"/><path d="M78 39v21M66 60h24" /><path d="M36 22l16 20" stroke="#f2a300" stroke-width="4"/>'),
-  // pédales et commandes : leviers et pédale
-  SV('<path d="M30 60V24M46 60V20M62 60V26" /><circle cx="30" cy="20" r="5" fill="#d9342b" stroke="#1e516d"/><circle cx="46" cy="16" r="5" fill="#2b7399" stroke="#1e516d"/><circle cx="62" cy="22" r="5" fill="#2e9e4f" stroke="#1e516d"/><path d="M80 60l22-14 4 5-22 12z" fill="#fff"/><path d="M20 60h92" stroke="#9aa3ab" stroke-width="2"/>'),
-  // signalisation et sécurité : gyrophare et ondes de l'alarme
-  SV('<path d="M48 54h24v-8H48z" /><path d="M52 46c0-12 16-12 16 0" fill="#f2a300"/><path d="M60 20v8M40 28l6 6M80 28l-6 6" stroke="#f2a300"/><path d="M86 40c4 4 4 10 0 14M94 36c7 7 7 15 0 22" stroke="#2b7399"/><path d="M8 66h104" stroke="#9aa3ab" stroke-width="2"/>'),
-];
 import { padText } from './padmap.js';
 import { partVoice, touchVoice } from './course.js';
 import { SPEC, LEVER_REST, LEVER_TRAVEL } from './forklift.js';
