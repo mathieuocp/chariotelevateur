@@ -273,38 +273,6 @@ export const EXERCISES = [
     },
   },
   {
-    id: 'charges',
-    title: 'Charges longues',
-    hidden: true,   // retiré de la liste : 4 défis par catégorie (gardé pour les tests et l'ordre des images)
-    level: 'Avancé',
-    optional: true,
-    duration: '10–15 min',
-    goals: ['Évaluer la charge avant de la soulever', 'Tenir compte du gabarit d\'une charge longue de 4,2 m', 'Manœuvrer en douceur avec une charge instable', 'Freiner et tourner progressivement'],
-    goal: 'Transportez la charge longue LG et la pile haute IN sans accrochage et sans chute.',
-    brief: 'L\'activité a 2 charges particulières. LG est une botte de madriers de 4,2 m, beaucoup plus large que le chariot. Des drapeaux rouges marquent ses extrémités. Dans les virages, surveillez ces extrémités. Passez au centre de la porte de cônes. IN est une pile haute de cartons, sans film étirable. Un virage trop rapide ou un freinage brusque fait tomber IN. Roulez lentement, fourches basses et mât incliné vers l\'arrière. Freinez progressivement. Au travail, refaites ou arrimez une charge instable avant de la déplacer.',
-    pedestrians: false,
-    setup({ world, data }) {
-      data.lg = world.addPallet({ id: 'LG', x: -11, z: -10.5, h: 0, mass: 480, load: 'long', loadH: 0.45, len: 4.2 });
-      data.inst = world.addPallet({ id: 'IN', x: -4.5, z: -10.5, h: 0, mass: 380, load: 'unstable', loadH: 1.5, unstable: { lat: 1.0, lon: 2.0 } });
-      // porte de cônes : 5,4 m entre les cônes intérieurs
-      for (const z of [-13.4, -13.9, -7.6, -7.1]) world.addCone(2.2, z);
-      data.zl = world.addTargetZone(6.0, 8.0, -12.9, -8.1, 'LG');
-      data.zi = world.addTargetZone(11.5, 13.7, -12.0, -9.3, 'IN');
-    },
-    steps() {
-      return [
-        ...START_STEPS,
-        { text: 'Prenez la charge longue LG en son centre, fourches engagées à fond', dest: toPallet('lg'), check: ({ fl, data }) => fl.carried === data.lg },
-        { text: 'Passez la porte de cônes sans toucher les cônes, puis déposez LG dans la zone « LG »', dest: toZone('zl', 'LG'), onStart: ({ data }) => { data.zone = data.zl; }, check: ({ data }) => palletIn(data.lg, data.zl) && data.lg.baseY < 0.02 },
-        { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.lg) },
-        { text: 'Prenez la charge instable IN, mât incliné vers l\'arrière', dest: toPallet('inst'), check: ({ fl, data }) => fl.carried === data.inst },
-        { text: 'Déposez IN en douceur dans la zone « IN »', dest: toZone('zi', 'IN'), onStart: ({ data }) => { data.zone = data.zi; }, check: ({ data }) => palletIn(data.inst, data.zi) && data.inst.baseY < 0.02 },
-        { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.inst) },
-        ...PARK_STEPS,
-      ];
-    },
-  },
-  {
     id: 'allee-etroite',
     title: 'Allée étroite (4,4 m)',
     level: 'Avancé',
@@ -547,44 +515,6 @@ export const EXERCISES = [
         { text: 'Avancez lentement. Descendez P3 sur les lisses (F).', dest: () => ({ x, z: (R.zFront + R.zBack) / 2, y: R.level, ux: 0, uz: 1, half: (R.zBack - R.zFront) / 2, label: 'Lisses' }),
           check: ({ data }) => palletOn(data.p3, data.rack, R.level) },
         { text: 'Reculez. Ensuite, descendez les fourches près du sol (F).', check: ({ fl, data }) => forksClear(fl, data.p3) && fl.forkY < 0.3 },
-        SAFE_STOP,
-      ];
-    },
-  },
-  {
-    id: 'base-4',
-    basic: 4,
-    title: 'Charger un camion',
-    hidden: true,   // retiré de la liste : 4 défis par catégorie (gardé pour les tests et l'ordre des images)
-    level: 'Débutant',
-    duration: '5–8 min',
-    goals: ['Vérifier que le camion est immobilisé (cales de roue)', 'Approcher le plateau perpendiculairement', 'Lever la charge à l\'arrêt, puis la poser sur le plateau', 'Reculer, puis redescendre les fourches'],
-    brief: 'Chargez la palette P4 sur le plateau du camion, par le côté. Le plateau est à 1,3 m. Des cales de roue immobilisent le camion. Prenez P4. Tournez à droite vers le camion. Arrêtez-vous à environ 2 m du plateau, face au plateau. À l\'arrêt, levez la palette plus haut que le plateau. Avancez lentement. Descendez la palette sur le plateau. Reculez, puis redescendez les fourches.',
-    pedestrians: false,
-    open: true,
-    noScore: true,
-    start: { x: 8, z: -6, h: 0 },
-    setup({ world, data }) {
-      world.dockReset({ trailer: false, locked: false, leveler: 0 });
-      const T = BASE_TRUCK;
-      data.p4 = world.addPallet({ id: 'P4', x: 8, z: 0.5, h: 0, mass: 700, load: 'blocks', loadH: 0.7 });
-      data.bed = { minX: T.minX + 0.1, maxX: T.maxX - 0.1, minZ: T.minZ + 0.6, maxZ: T.maxZ - 0.6 };
-      data.zone = data.bed;
-      data.bedVis = world.addTargetZone(T.minX + 0.1, T.maxX - 0.1, T.minZ + 0.6, T.maxZ - 0.6, 'PLATEAU 1,3 m');
-      data.bedVis.group.position.y = T.y;
-    },
-    steps() {
-      const T = BASE_TRUCK, cz = (T.minZ + T.maxZ) / 2;
-      return [
-        READY,
-        PICK('p4', 'P4'),
-        LIFT_LOW('p4', 'P4'),
-        { text: 'Tournez à droite. Arrêtez-vous face au plateau, à environ 2 m.', dest: toPoint(T.minX - 3.6, cz, 'Camion'),
-          check: ({ fl, data }) => fl.carried === data.p4 && Math.abs(Math.sin(fl.h) - 1) < 0.06 && fl.x > T.minX - 5.5 && fl.x < T.minX - 1.75 && fl.z > T.minZ + 0.6 && fl.z < T.maxZ - 0.6 && Math.abs(fl.v) < 0.1 },
-        { text: 'À l\'arrêt, levez P4 plus haut que le plateau, à environ 1,4 m (R)', check: ({ fl, data }) => fl.carried === data.p4 && data.p4.baseY > T.y + 0.06 },
-        { text: 'Avancez lentement. Descendez P4 sur le plateau (F).', dest: ({ fl }) => ({ x: (T.minX + T.maxX) / 2, z: Math.max(T.minZ + 1, Math.min(T.maxZ - 1, fl.z)), y: T.y, ux: 1, uz: 0, half: (T.maxX - T.minX) / 2, label: 'Plateau' }),
-          check: ({ data }) => palletOn(data.p4, data.bed, T.y) },
-        { text: 'Reculez. Ensuite, descendez les fourches près du sol (F).', check: ({ fl, data }) => forksClear(fl, data.p4) && fl.forkY < 0.3 },
         SAFE_STOP,
       ];
     },
