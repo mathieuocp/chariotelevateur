@@ -3985,3 +3985,17 @@ body:not(.sec-stack) .sec-slide.fit-fig .th-fig .th-svg { width: 100%; }
 #vol-pop svg { width: 20px; height: 20px; flex: none; }
 #vol-pop input { width: 150px; accent-color: var(--sae-bleu, #2B7399); cursor: pointer; }
 #vol-pop .vp-pct { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+/* Le chariot (catalogue) : le voile de l'invitation au quiz couvre toute la page (plus de colonne à droite) */
+body.xp-catalog #explore > .quiz-invite { right: 0; }
+
+/* Sécurité : le cadre blanc s'arrête sous le contenu (pas de blanc jusqu'au bas de la page) ; le titre de
+   la fiche est aligné sur le haut de l'image ; vignettes du haut assez grandes pour voir leur image
+   (fenêtre basse : 2:1 au lieu de 4:1 ; le texte réduit un peu au besoin). */
+@media (min-width: 801px) {
+  body:not(.sec-stack) #sec-slide.sec-hug { flex: 0 0 auto; height: auto; min-height: 0; align-self: stretch; }
+  body:not(.sec-stack) #sec-slide.sec-hug .sec-text { height: auto; overflow: visible; }
+}
+body:not(.sec-stack) #sec-slide.fit-fig { align-items: start; }
+body:not(.sec-stack) #sec-slide.fit-fig .sec-text { padding-top: 0; margin-top: 0; }
+body:not(.sec-stack) #sec-slide.fit-fig .sec-text > h3:first-child, body:not(.sec-stack) #sec-slide.fit-fig .sec-text > h2:first-child { margin-top: 0; padding-top: 0; line-height: 1; }
+#tab-theory.sec-tight .sec-thumb .th-mini { aspect-ratio: 2 / 1; }

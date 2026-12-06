@@ -29,7 +29,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [interface, orientation, mobile, debordements, narration, cadrage]
+        # le test « interface » (le plus long) est réparti sur deux machines
+        test: ['interface@1/2', 'interface@2/2', orientation, mobile, debordements, narration, cadrage]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

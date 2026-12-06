@@ -1,6 +1,7 @@
 // Lance les tests du navigateur en parallèle (3 à la fois) au lieu de l'un après l'autre.
 // Usage : node tools/tests-paralleles.mjs [nom…]   (sans nom : tous les tests)
 // Noms : interface, mobile, debordements, orientation, narration, cadrage.
+// « nom@1/2 » : première moitié du test (variable TEST_SHARD), pour le répartir sur deux machines.
 // Chaque test écrit sa sortie dans un tampon ; elle est affichée en entier à la fin du test,
 // pour que les messages de deux tests ne se mélangent pas. Code de sortie 1 si un test échoue.
 import { spawn } from 'node:child_process';
@@ -15,7 +16,7 @@ const TESTS = {
   cadrage: 'tests/cadrage-pieces.js',
 };
 const asked = process.argv.slice(2);
-for (const n of asked) if (!TESTS[n]) { console.error(`Test inconnu : ${n}. Noms : ${Object.keys(TESTS).join(', ')}`); process.exit(2); }
+for (const n of asked) if (!TESTS[n.split('@')[0]]) { console.error(`Test inconnu : ${n}. Noms : ${Object.keys(TESTS).join(', ')}`); process.exit(2); }
 const queue = (asked.length ? asked : Object.keys(TESTS)).slice();
 // la 3D sans carte graphique occupe un processeur par navigateur : au plus 3 navigateurs à la fois
 const MAX = Math.max(1, Math.min(3, os.cpus().length - 1));
@@ -25,7 +26,8 @@ const failed = [];
 function run(name) {
   return new Promise((resolve) => {
     const start = Date.now();
-    const p = spawn(process.execPath, [TESTS[name]], { env: process.env });
+    const [base, shard] = name.split('@');
+    const p = spawn(process.execPath, [TESTS[base]], { env: { ...process.env, ...(shard ? { TEST_SHARD: shard } : {}) } });
     let out = '';
     p.stdout.on('data', (d) => { out += d; });
     p.stderr.on('data', (d) => { out += d; });
