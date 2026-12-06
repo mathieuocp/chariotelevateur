@@ -3836,3 +3836,5 @@ body:not(.phone-ui) #theory .sec-text li.reading { font-size: var(--read); }
   background: var(--panel-solid, #fff); color: var(--sae-marine, #1E516D); font-size: 0; box-shadow: none; cursor: pointer; }
 .tabs .nav-home > .nav-reset svg { width: 16px; height: 16px; }
 .tabs .nav-home > .nav-reset:hover { background: var(--sel-bg, #e8f3fa); border-color: var(--sae-bleu, #2B7399); }
+/* Inspection, fenêtres moyennes (≈ 1260 px) : « Non conforme » tient sur sa ligne, même avec des polices plus larges */
+@media (max-width: 1400px) { body:not(.mobile) #inspection .ic .choice button { padding-left: 2px; padding-right: 2px; font-size: 12.5px; letter-spacing: -.01em; gap: 3px; } }
