@@ -7,6 +7,7 @@
 // phrase en cours (seule la plus récente est gardée en attente).
 
 import { clean, forVoice, voiceKey } from './voice-text.js';
+import { alignVoice, charAt } from './voice-align.js';
 
 export const VOICE_RATE = 1.1;
 export const NARR_RATES = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // vitesses offertes (1 = vitesse normale)
@@ -169,7 +170,23 @@ export class Narrator {
     if (!this.current) return 0;
     if (this.webLen) return Math.min(1, (this.webPos || 0) / this.webLen);
     const a = this.audio;
+    // enregistrement aligné sur son texte (pauses de la voix = ponctuation) : position exacte dans le texte
+    // analyse faite seulement quand on en a besoin (surlignement de ce que le narrateur nomme)
+    if (a && this.curUrl && !(this.aligns && this.curUrl in this.aligns)) this.alignRecording(this.curUrl, this.curText || '');
+    const al = this.aligns && this.aligns[this.curUrl];
+    if (a && al && al.marks) return Math.min(1, charAt(al.marks, a.currentTime) / al.len);
     return a && a.duration > 0 && isFinite(a.duration) ? a.currentTime / a.duration : 0;
+  }
+
+  // Analyse d'un enregistrement (une seule fois) : repères temps ↔ caractères, pour le surlignement
+  alignRecording(url, txt) {
+    this.aligns = this.aligns || {};
+    if (url in this.aligns || typeof fetch === 'undefined' || typeof OfflineAudioContext === 'undefined') return;
+    this.aligns[url] = null;
+    fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('voix'))))
+      .then((buf) => new OfflineAudioContext(1, 1, 22050).decodeAudioData(buf))
+      .then((ab) => { this.aligns[url] = { marks: alignVoice(ab.getChannelData(0), ab.sampleRate, txt), len: txt.length || 1 }; })
+      .catch(() => {});
   }
 
   start(t) {
@@ -183,12 +200,14 @@ export class Narrator {
       if (this.pending.length) { const n = this.pending.shift(); this.list = [n]; this.idx = 0; this.start(n); } else if (this.idx >= 0 && this.idx < this.list.length - 1) { this.idx++; this.start(this.list[this.idx]); } else this.changed();
     };
     const k = voiceKey(t);
-    this.webLen = 0;
+    this.webLen = 0; this.curUrl = null;
     if (this.audio && this.recordings[k]) {
       const fallback = () => { if (this.current === token) this.speakWeb(t, done); };
       this.audio.onended = done;
       this.audio.onerror = fallback;
       this.audio.src = this.dir + k + '.mp3';
+      this.curUrl = this.audio.src;
+      this.curText = forVoice(t);
       this.audio.playbackRate = this.rate;
       this.audio.defaultPlaybackRate = this.rate;
       this.audio.volume = this.volume;

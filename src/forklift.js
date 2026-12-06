@@ -1066,7 +1066,10 @@ export class Forklift {
     const minVisTilt = -Math.asin(clamp(forkY / SPEC.forkLen, 0, 1));
     const t = Math.max(tilt, minVisTilt), c = Math.cos(t), s = Math.sin(t);
     const ry = forkY - 0.22, rz = 0.14;
-    return { y: 0.22 + ry * c + rz * s, z: 0.36 - ry * s + rz * c, tilt: t };
+    // fourches descendues à fond et inclinées vers l'arrière : le tablier descend jusqu'à ce que le talon
+    // des fourches touche le sol (au lieu de rester suspendu par la rotation du mât autour de son articulation)
+    const drop = t > 0 ? (0.22 - 0.22 * c + rz * s) * clamp(1 - forkY / 0.06, 0, 1) : 0;
+    return { y: 0.22 + ry * c + rz * s - drop, z: 0.36 - ry * s + rz * c, tilt: t };
   }
 
   // Hauteur (monde) du dessus des fourches à la distance d du talon.

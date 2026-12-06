@@ -11,7 +11,11 @@ export class Sfx {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
-    const c = this.ctx = new AC();
+    // tampon audio « équilibré » (≈ 20 à 40 ms) plutôt que le plus court possible : moins de craquements
+    // quand l'ordinateur est très occupé par la 3D (le délai reste imperceptible pour le klaxon)
+    let c;
+    try { c = new AC({ latencyHint: 'balanced' }); } catch (e) { c = new AC(); }
+    this.ctx = c;
     this.master = c.createGain();
     this.master.gain.value = this.muted ? 0 : 0.6;
     this.master.connect(c.destination);

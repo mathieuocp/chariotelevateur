@@ -65,7 +65,7 @@ export class FloorGuide {
     this.hint = '';
   }
 
-  hide() { this.group.visible = false; this.hint = ''; this.state = 'route'; }
+  hide() { this.group.visible = false; this.hint = ''; this.state = 'route'; this.pathOk = false; }
 
   // Cible : palette posée (axe des ouvertures), emplacement du paletier (face d'entrée) ou simple point
   target(dest, world, fl) {
@@ -257,6 +257,7 @@ export class FloorGuide {
     }
     this.state = state;
     this.hint = hint;
-    this.group.visible = true;
+    this.group.visible = this.onFloor !== false;   // bande au sol : seulement si l'option est cochée
+    this.pathOk = true;                            // trajet calculé (tracé aussi sur le plan)
   }
 }

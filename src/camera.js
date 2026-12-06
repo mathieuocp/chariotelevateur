@@ -510,8 +510,13 @@ export class CamDirector {
     if (!open) hS = Math.min(hS, CEIL);
     const B = this.bounds();
     const ox = damp(s, 'cx', cx - fl.x, 0.6, dt), oz = damp(s, 'cz', cz - fl.z, 0.6, dt);
-    cam.position.set(clamp(fl.x + ox + Math.sin(yaw) * dS, B[0], B[1]), Math.max(0.7, hS), clamp(fl.z + oz + Math.cos(yaw) * dS, B[2], B[3]));
     const qx = damp(s, 'lx', lx, 0.35, dt), qy = damp(s, 'ly', ly, 0.35, dt), qz = damp(s, 'lz', lz, 0.35, dt);
+    // fourches au travail : le caméraman se tasse d'environ 60 cm (2 pi) vers sa droite, en regardant toujours
+    // les fourches : le montant du palettier ne cache plus la lisse où l'on dépose
+    let px = fl.x + ox + Math.sin(yaw) * dS, pz = fl.z + oz + Math.cos(yaw) * dS;
+    const vx = fl.x + qx - px, vz = fl.z + qz - pz, vl = Math.hypot(vx, vz) || 1, sh = 0.6 * wk;
+    px += (-vz / vl) * sh; pz += (vx / vl) * sh;
+    cam.position.set(clamp(px, B[0], B[1]), Math.max(0.7, hS), clamp(pz, B[2], B[3]));
     cam.lookAt(fl.x + qx, qy, fl.z + qz);
     cam.fov = 55;
     app.camSnap = false;

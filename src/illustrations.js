@@ -344,3 +344,45 @@ export const THEORY_ILLUS = {
     ${leader(160, 58, 176, 46)}${txt(178, 44, 'Harnais', { size: 7.5, weight: 700, fill: RED, upper: false, ls: 0 })}${txt(178, 53, 'à l\'ancrage', { size: 7.5, weight: 700, fill: RED, upper: false, ls: 0 })}
     ${noBox(26, 136, 10)}${txt(40, 144, 'Jamais sur les fourches ni sur une palette', { size: 7.5, weight: 600, upper: false, ls: 0 })}`, 'Personne levée dans une plateforme de travail verrouillée, avec garde-corps et harnais attaché au point d\'ancrage'),
 };
+
+// Dessins des catégories de la page « Le chariot » : même style que les vignettes de la section Sécurité
+// (trait noir, chariot jaune, repères et étiquettes techniques). Cadre 240 × 120 (tuile plus basse).
+const csvg = (body, label) => `<svg class="th-svg" viewBox="0 0 240 120" role="img" aria-label="${label}">${body}</svg>`;
+export const CAT_ILLUS = [
+  // Vue d'ensemble : le chariot de profil et ses grandes parties
+  csvg(`${ground(8, 232, 112)}<g transform="translate(66 112)">${forklift({ forkY: 4, load: false })}</g>
+    ${leader(100, 26, 70, 14)}${txt(8, 12, 'Toit protecteur', { size: 9 })}
+    ${leader(154, 40, 128, 26)}${txt(106, 28, 'Mât', { size: 9 })}
+    ${leader(70, 82, 40, 90)}${txt(8, 100, 'Contrepoids', { size: 9 })}
+    ${leader(184, 107, 200, 96)}${txt(186, 92, 'Fourches', { size: 9 })}`, 'Vue d\'ensemble du chariot'),
+  // Mât et levage : charge levée, cote de la hauteur, flèche de la levée
+  csvg(`${ground(8, 232, 112)}<g transform="translate(40 112)">${forklift({ forkY: 52, load: true, loadH: 20 })}</g>
+    ${arrow(196, 100, 196, 44, { c: BLU, w: 1.6, s: 6 })}${txt(202, 76, 'Levée', { size: 9 })}
+    ${dim(178, 110, 178, 60)}${txt(8, 18, 'Mât, chaînes', { size: 9 })}${txt(8, 30, 'et tablier', { size: 9 })}`, 'Mât et levage'),
+  // Poste de conduite : siège, ceinture bouclée, volant
+  csvg(`${ground(8, 232, 112)}
+    <path d="M60 104 V70 H112 L118 104 Z" fill="${GRY}" stroke="${INK}" stroke-width="1.3"/>
+    <path d="M60 70 V26 L66 20 H80 L86 70 Z" fill="${GRY}" stroke="${INK}" stroke-width="1.3"/>
+    <path d="M64 44 L108 78" stroke="${RED}" stroke-width="4"/><rect x="100" y="72" width="12" height="8" fill="${STEEL}" stroke="${INK}" stroke-width="1" transform="rotate(37 106 76)"/>
+    <ellipse cx="166" cy="46" rx="26" ry="9" fill="none" stroke="${INK}" stroke-width="3.4" transform="rotate(-24 166 46)"/>
+    <path d="M166 46 L180 104" stroke="${INK}" stroke-width="3"/><circle cx="166" cy="46" r="3.4" fill="${INK}"/>
+    ${leader(74, 30, 40, 14)}${txt(8, 12, 'Siège', { size: 9 })}
+    ${leader(90, 63, 40, 88)}${txt(8, 98, 'Ceinture', { size: 9 })}
+    ${leader(188, 38, 206, 18)}${txt(196, 14, 'Volant', { size: 9 })}`, 'Poste de conduite'),
+  // Pédales et commandes : leviers hydrauliques (rouge levée, bleu inclinaison, vert positionneur) et pédales
+  csvg(`${ground(8, 232, 112)}
+    <rect x="40" y="70" width="88" height="10" fill="${STEEL}" stroke="${INK}" stroke-width="1.2"/>
+    ${[[58, RED], [84, BLU], [110, GRN]].map(([x, c]) => `<path d="M${x} 70 L${x - 4} 34" stroke="${INK}" stroke-width="3"/><circle cx="${x - 4}" cy="30" r="7" fill="${c}" stroke="${INK}" stroke-width="1.2"/>`).join('')}
+    <path d="M156 104 L188 84 L194 90 L164 108 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1.2"/>
+    <path d="M196 104 L222 88 L228 94 L204 108 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1.2"/>
+    ${txt(84, 96, 'Leviers', { size: 9, anchor: 'middle' })}${txt(192, 72, 'Pédales', { size: 9, anchor: 'middle' })}`, 'Pédales et commandes'),
+  // Signalisation et sécurité : gyrophare, klaxon, alarme de recul, extincteur
+  csvg(`${ground(8, 232, 112)}
+    <rect x="30" y="84" width="46" height="10" fill="${STEEL}" stroke="${INK}" stroke-width="1.2"/>
+    <path d="M36 84 C36 60 70 60 70 84 Z" fill="${YEL}" stroke="${INK}" stroke-width="1.3"/>
+    <path d="M53 40 V52 M24 56 L33 63 M82 56 L73 63" stroke="${INK}" stroke-width="2"/>
+    <path d="M108 70 H122 L140 58 V94 L122 82 H108 Z" fill="${GRY}" stroke="${INK}" stroke-width="1.2"/>
+    <path d="M150 64 C158 72 158 80 150 88 M158 56 C170 68 170 84 158 96" stroke="${BLU}" stroke-width="2.2" fill="none"/>
+    <rect x="190" y="48" width="20" height="46" rx="6" fill="${RED}" stroke="${INK}" stroke-width="1.2"/><path d="M194 48 V40 H208 L214 44" stroke="${INK}" stroke-width="2" fill="none"/>
+    ${txt(53, 108, 'Gyrophare', { size: 8.5, anchor: 'middle' })}${txt(126, 108, 'Klaxon', { size: 8.5, anchor: 'middle' })}${txt(200, 106, 'Extincteur', { size: 8.5, anchor: 'middle' })}`, 'Signalisation et sécurité'),
+];

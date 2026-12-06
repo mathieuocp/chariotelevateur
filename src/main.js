@@ -101,10 +101,11 @@ const EV_3D = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wh
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, steerTurns: 1.25, steerSens: 'normal', scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, floorGuide: true, approach: true, arrows: true }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, steerTurns: 1.25, steerSens: 'normal', scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, floorGuide: false, approach: true, arrows: true }, store.get('settings', {}));
     // vue Cabine fixe par défaut (le propriétaire : « la tête bouge trop ») ; une seule fois pour les réglages
     // déjà enregistrés. Le regard automatique reste offert dans les Réglages.
     if (!store.get('fixedCab', false)) { this.settings.autoLook = false; store.set('fixedCab', true); }
+    if (!store.get('mapPath', false)) { this.settings.floorGuide = false; store.set('mapPath', true); }
     this.settings.narrSlides = false;   // narration des pages coupée à l'ouverture : l'enseignant l'active au besoin
     this.settings.narration = this.settings.narrSlides;   // un seul réglage de narration (menu et démonstrations)
     this.mode = 'menu';
@@ -145,7 +146,7 @@ class App {
     this.initDrawers();
     document.addEventListener('fullscreenchange', () => { this.syncFullscreenBtn(); this.fitHome(); });
     this.syncFullscreenBtn();
-    window.addEventListener('resize', () => { if (this.mode === 'inspection') this.fitInsp(); this.applyPhoneUI(); this.placeNarr(); if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); });
+    window.addEventListener('resize', () => { if (this.mode === 'inspection') this.fitInsp(); if (this.mode === 'brief') this.fitBrief(); this.applyPhoneUI(); this.placeNarr(); if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); });
     // avertissement affiché, masqué ou changé : il se place aussitôt sous la consigne, les messages dessous
     // la consigne d'étape change de hauteur (texte sur 1 ou 2 lignes) : replacer l'avertissement dessous
     if (window.ResizeObserver && $('#hud-steps')) new ResizeObserver(() => this.placeToasts()).observe($('#hud-steps'));
@@ -528,8 +529,8 @@ class App {
       }
       cam.position.copy(p);
       // penché vers la fourche (regard automatique seulement ; par défaut, la tête reste fixe, au centre)
-      const lean = g.lean;
-      if (lean) { const s = localToWorld(0, 0, fl.h, lean, 0); cam.position.x += s.x; cam.position.z += s.z; }
+      const lean = g.lean, fwd = g.fwd || 0;
+      if (lean || fwd) { const s = localToWorld(0, 0, fl.h, lean, fwd); cam.position.x += s.x; cam.position.z += s.z; }
       // choc : courte secousse de la cabine, qui s'amortit en ≈ 0,4 s
       if (fl.impact > 0.01) {
         const k = fl.impact * 0.045;
@@ -655,6 +656,9 @@ class App {
     this.gzHold = manual ? 3 : Math.max(0, (this.gzHold || 0) - dt);
     const on = this.settings.autoLook !== false && !back && !fl.tipping && !this.intro && this.mode === 'play' && !this.gzHold && !(this.vr && this.vr.active);
     this.gzK = lerp(this.gzK ?? 0, on ? 1 : 0, Math.min(1, dt * (on ? 1.2 : 6)));
+    // gestes naturels du cariste, même sans le regard automatique : s'avancer vers la palette, suivre la levée
+    const on2 = !back && !fl.tipping && !this.intro && this.mode === 'play' && !this.gzHold && !(this.vr && this.vr.active);
+    this.gzL = lerp(this.gzL ?? 0, on2 ? 1 : 0, Math.min(1, dt * (on2 ? 1.2 : 6)));
     const spd = Math.abs(fl.v);
     // coup d'œil : 0,5 s pour tourner la tête, 0,8 s de regard, 0,7 s pour revenir
     const straight = Math.abs(fl.steer) < 0.15 && Math.abs(fl.steerVel || 0) < 0.2;
@@ -675,22 +679,42 @@ class App {
     }
     // suivi des fourches à basse vitesse
     const wf = 1 - clamp((spd - 0.5) / 1.0, 0, 1);
-    let fy = 0, fp = 0;
+    let fy = 0, fp = 0, upK = 0;
     if (wf > 0.01) {
       const side = this.gzFork || (this.gzFork = 1);
       const tip = this.forkTipWorld(fl, side * 1.4);
+      // levée d'une charge : le cariste suit des yeux la palette qui monte (centre de la charge)
+      const ld = fl.carried;
+      if (ld && ld.mesh) {
+        tip.y = Math.max(tip.y, ld.mesh.position.y + Math.min(1, (ld.height || 0.15) / 2));
+        upK = clamp((tip.y - eye.y) / 0.5, 0, 1);   // charge au-dessus des yeux : on lève la tête pour la suivre
+      }
       const dx = tip.x - eye.x, dz = tip.z - eye.z, dy = tip.y - eye.y;
       fy = Math.atan2(Math.sin(Math.atan2(dx, dz) - fl.h), Math.cos(Math.atan2(dx, dz) - fl.h));
       fy = clamp(fy, -0.4, 0.4);
       // pas plus bas que le bord du tableau de bord (sinon on ne voit que le volant)
-      fp = clamp(Math.atan2(dy, Math.hypot(dx, dz)), -0.4, 0.45) - CAB_PITCH;
+      // charge en hauteur : on lève la tête plus haut (jusqu'à la limite du regard manuel)
+      fp = clamp(Math.atan2(dy, Math.hypot(dx, dz)), -0.4, ld ? 0.8 : 0.45) - CAB_PITCH;
     }
+    // approche d'une palette, fourches vides et à basse vitesse : le cariste s'avance un peu pour voir les
+    // fourches entrer (la ceinture laisse ≈ 3,5 cm de jeu, un pouce et demi) ; pendant une levée, il reste
+    // un peu avancé pour suivre la charge. Mouvement lent et calme, sans à-coup.
+    let near = 0;
+    if (wf > 0.01 && !fl.carried && this.world && this.world.pallets) {
+      for (const q of this.world.pallets) {
+        if (q.carried) continue;
+        const l = worldToLocal(fl.x, fl.z, fl.h, q.x, q.z);
+        if (l.z > 0 && Math.abs(l.x) < 1.5) near = Math.max(near, 1 - clamp((l.z - 1.8) / 2.2, 0, 1));
+      }
+    }
+    const fwd = 0.035 * this.gzL * Math.max(near * wf, fl.lifting ? 0.6 : 0, fl.carried && fl.forkY > 0.5 ? 0.4 : 0);
+    this.gzF = lerp(this.gzF ?? 0, fwd, Math.min(1, dt * 1.2));
     const tYaw = (glance * (1 - wf) + fy * wf) * this.gzK;
-    const tPitch = (glance ? 0.04 * Math.abs(glance) : 0) * (1 - wf) * this.gzK + fp * wf * this.gzK;
+    const tPitch = (glance ? 0.04 * Math.abs(glance) : 0) * (1 - wf) * this.gzK + fp * wf * Math.max(this.gzK, upK * this.gzL);
     // les yeux suivent avec un léger retard (pas de saccade)
     this.gzY = lerp(this.gzY ?? 0, tYaw, Math.min(1, dt * 3));
     this.gzP = lerp(this.gzP ?? 0, tPitch, Math.min(1, dt * 2.5));
-    return { yaw: this.gzY, pitch: this.gzP, lean: 0.16 * wf * this.gzK * (this.gzFork || 1) };
+    return { yaw: this.gzY, pitch: this.gzP, lean: 0.16 * wf * this.gzK * (this.gzFork || 1), fwd: this.gzF };
   }
 
   // limites de la caméra Accompagnée [x min, x max, z min, z max] : murs de l'entrepôt ou terrain d'essai
@@ -902,8 +926,11 @@ class App {
         this.fl.update(dt / steps, inp, this.world);
       }
       // guidage au sol (bande vers la destination) ; s'il est coupé, ou en RV, seuls les chevrons devant le chariot restent
-      if (this.settings.floorGuide !== false && !inVR) { this.world.updateGuide(this.fl, null); this.floorGuide.update(dt, this.fl, this.nextDest(), this.world); }
-      else { this.floorGuide.hide(); this.world.updateGuide(this.fl, this.nextDest()); }
+      // trajet vers la prochaine destination : toujours calculé (tracé sur le plan) ; bande au sol seulement
+      // si l'option est cochée ; plus de chevrons au sol
+      this.world.updateGuide(this.fl, null);
+      if (!inVR) { this.floorGuide.onFloor = this.settings.floorGuide === true; this.floorGuide.update(dt, this.fl, this.nextDest(), this.world); }
+      else this.floorGuide.hide();
       this.world.updateTargetArrows(this.targetArrows());
       this.updateAssists(dt);
       this.world.update(dt, this.fl);
@@ -978,7 +1005,7 @@ class App {
     r.setScissorTest(false);
     r.setViewport(0, 0, innerWidth, H);
     const cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha();
-    r.setClearColor(0xdfe6ec, 1);   // marges du catalogue : gris bleuté (identité SAE)
+    r.setClearColor(0xf6f5f1, 1);   // marges du catalogue : papier beige, comme les autres pages
     r.clear();
     r.setClearColor(cc, ca);
     const x = Math.round(b.left), y = Math.round(H - b.bottom), w = Math.round(b.width), h = Math.round(b.height);
@@ -1492,6 +1519,21 @@ class App {
         ${sel('floor', 'Plancher', FLOOR_LIST.map((k) => [k, FLOORS[k].label]))}</div>`;
       sit.querySelectorAll('[data-sit]').forEach((s) => s.addEventListener('change', () => { S[s.dataset.sit] = s.value; }));
     }
+    requestAnimationFrame(() => this.fitBrief());
+  }
+
+  // Consignes de l'activité : tout tient dans la fenêtre, sans ascenseur (deux colonnes, puis réduction
+  // légère du contenu si nécessaire ; les boutons restent toujours visibles)
+  fitBrief() {
+    const m = $('#brief .modal');
+    if (!m) return;
+    m.style.zoom = '';
+    if (m.offsetParent === null || window.innerWidth <= 800 || document.body.classList.contains('mobile')) return;
+    const fits = () => m.scrollHeight <= m.clientHeight + 1;
+    if (fits()) return;
+    let lo = 0.65, hi = 1;
+    for (let k = 0; k < 7; k++) { const z = (lo + hi) / 2; m.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
+    m.style.zoom = String(lo);
   }
 
   // Périphérique actif : 'pupitre', 'pad' (manette), 'touch' (écran tactile) ou 'kb' (clavier)
@@ -3096,7 +3138,16 @@ class App {
       g.save();
       g.globalAlpha = dest.later ? 0.55 : 1;
       g.strokeStyle = 'rgba(0, 229, 255, .85)'; g.lineWidth = 1.6 * k; g.setLineDash([5 * k, 4 * k]);
-      g.beginPath(); g.moveTo(X(fl.x), Z(fl.z)); g.lineTo(dx, dz); g.stroke();
+      // chemin par les allées (le même que celui calculé pour le guidage) ; sinon une ligne droite
+      const FG = this.floorGuide;
+      g.beginPath();
+      if (FG && FG.pathOk && FG.px) {
+        g.setLineDash([]); g.lineWidth = 3 * k; g.lineJoin = 'round'; g.lineCap = 'round';
+        g.moveTo(X(fl.x), Z(fl.z));
+        for (let i = 0; i < FG.px.length; i++) g.lineTo(X(FG.px[i]), Z(FG.pz[i]));
+        g.lineTo(dx, dz);
+      } else { g.moveTo(X(fl.x), Z(fl.z)); g.lineTo(dx, dz); }
+      g.stroke();
       g.setLineDash([]);
       g.lineWidth = 2 * k;
       g.beginPath(); g.arc(dx, dz, (6 + 4 * pulse) * k, 0, Math.PI * 2); g.stroke();
@@ -4349,6 +4400,15 @@ class App {
         case 'font-reset': this.stepScale(0); break;
         case 'narr-text-close': this.closeNarrSheet(); break;
         case 'reset-progress': this.resetProgress(); break;
+        case 'reset-all':
+          // bouton à côté d'Accueil : l'enseignant (nouveau groupe) ou l'élève recommence la formation au début
+          if (window.confirm('Recommencer la formation ?\n\nToute la progression est remise à zéro : sections consultées, pièces vues, résultats des quiz et liste « Suis-je prêt ? ».')) {
+            this.resetProgress();
+            try { store.set('ready', {}); } catch (e) { /* stockage indisponible */ }
+            $$('#ready-list .ready').forEach((c) => { c.classList.remove('yes'); c.setAttribute('aria-pressed', 'false'); });
+            this.setNavOpen(false); this.selectTab('home');
+          }
+          break;
         case 'xp-prev': this.explorer.step(-1); break;
         case 'xp-reset': this.explorer.resetSeen(); this.flash('Pièces remises à « non vue ».'); break;
         case 'xp-next': this.explorer.step(1); break;
@@ -4709,13 +4769,21 @@ class App {
       const sl = this.theorySlides[this.theoryIdx || 0];
       const parts = slideVoiceParts(sl).map((x) => cleanVoice(x));
       const k = parts.indexOf(N.list[N.idx]);
-      if (k === 0 && sl.kind === 'theory') el = box.querySelector('.th-danger') || box.querySelector('h3');
-      else if (k > 0) el = box.querySelectorAll('ul > li')[k - 1] || null;
+      // l'avertissement en rouge (lu en premier) n'est pas surligné : seuls les alinéas a), b), c)… le sont
+      if (k > 0) el = box.querySelectorAll('ul > li')[k - 1] || null;
     }
     if (box) box.querySelectorAll('.reading').forEach((e) => { if (e !== el) e.classList.remove('reading'); });
+    // lecture confortable : l'alinéa lu est amené au centre du cadre (c'est le texte qui monte) ; à la fin
+    // de la fiche, quand le texte ne peut plus monter, c'est le surlignement qui descend
     if (el && !el.classList.contains('reading')) {
       el.classList.add('reading');
-      requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+      requestAnimationFrame(() => {
+        const bb = box.getBoundingClientRect(), eb = el.getBoundingClientRect();
+        const z = bb.height / (box.clientHeight || 1) || 1;   // zoom de la page
+        const mid = (eb.top + eb.height / 2 - bb.top) / z;
+        const top = clamp(box.scrollTop + mid - box.clientHeight / 2, 0, box.scrollHeight - box.clientHeight);
+        if (Math.abs(top - box.scrollTop) > 2) box.scrollTo({ top, behavior: 'smooth' });
+      });
     }
   }
 
