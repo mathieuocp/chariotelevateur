@@ -146,7 +146,7 @@ class App {
     this.initDrawers();
     document.addEventListener('fullscreenchange', () => { this.syncFullscreenBtn(); this.fitHome(); });
     this.syncFullscreenBtn();
-    window.addEventListener('resize', () => { if (this.mode === 'inspection') this.fitInsp(); if (this.mode === 'brief') this.fitBrief(); this.applyPhoneUI(); this.placeNarr(); if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); });
+    window.addEventListener('resize', () => { if (this.mode === 'inspection') this.fitInsp(); if (this.mode === 'brief') this.fitBrief(); if (!$('#pad-help').classList.contains('hidden')) this.fitPadHelp(); this.applyPhoneUI(); this.placeNarr(); if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); });
     // avertissement affiché, masqué ou changé : il se place aussitôt sous la consigne, les messages dessous
     // la consigne d'étape change de hauteur (texte sur 1 ou 2 lignes) : replacer l'avertissement dessous
     if (window.ResizeObserver && $('#hud-steps')) new ResizeObserver(() => this.placeToasts()).observe($('#hud-steps'));
@@ -1867,6 +1867,19 @@ class App {
     const box = $('#pad-svg');
     if (!box.firstChild) box.innerHTML = '<div class="pad-big">' + padIconsSVG() + padCardHTML(true) + '</div>';
     $('#pad-help').classList.remove('hidden');
+    requestAnimationFrame(() => this.fitPadHelp());
+  }
+
+  // Schéma de la manette : tient dans la fenêtre (réduction légère), le bouton Fermer reste visible
+  fitPadHelp() {
+    const m = $('#pad-help .pad-modal'), box = $('#pad-svg');
+    if (!m || !box || m.offsetParent === null) return;
+    box.style.zoom = '';
+    const fits = () => m.scrollHeight <= m.clientHeight + 1;
+    if (fits()) return;
+    let lo = 0.4, hi = 1;
+    for (let k = 0; k < 8; k++) { const z = (lo + hi) / 2; box.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
+    box.style.zoom = String(lo);
   }
 
   resume() {
@@ -3743,7 +3756,26 @@ class App {
   }
 
 
+  // Nouveautés (Outils) : l'entrée de la version en cours ; les 2 précédentes dans « Versions précédentes »
+  loadChangelog() {
+    if (this.chgDone) return;
+    this.chgDone = true;
+    $('#chg-ver').textContent = VERSION;
+    const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const html = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+    // une entrée : ses phrases en liste, chaque idée (en gras au début) sur sa ligne
+    const block = (e) => `<p class="chg-v"><b>${e.v}</b></p><ul>${e.t.split(/(?<=[.;])\s+(?=\*\*)/).map((p) => `<li>${html(p)}</li>`).join('')}</ul>`;
+    // app/nouveautes.json : produit par « npm run build » à partir du README (tools/nouveautes.mjs)
+    fetch(`app/nouveautes.json?v=${VERSION}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error('nouveautes')))).then(({ list: L }) => {
+      if (!L || !L.length) throw new Error('vide');
+      $('#chg-now').innerHTML = block(L[0]);
+      const old = L.slice(1, 3);
+      if (old.length) { $('#chg-old .chg-text').innerHTML = old.map(block).join(''); $('#chg-old').classList.remove('hidden'); }
+    }).catch(() => { $('#chg-now').textContent = 'Liste des changements : voir le fichier README du projet.'; this.chgDone = false; });
+  }
+
   selectTab(t) {
+    if (t === 'help') this.loadChangelog();
     if (t === 'discover') this.ensure3D();
     if (!this.unlocked(t)) {
       const i = STEPS.findIndex((s) => s.tab === t);
@@ -4386,6 +4418,8 @@ class App {
     $('#nav-toggle').addEventListener('click', (e) => { e.stopPropagation(); this.setNavOpen(!document.body.classList.contains('nav-open')); });
     document.addEventListener('click', (e) => { if (document.body.classList.contains('nav-open') && !e.target.closest('#nav-tabs, #nav-toggle, #m-tabbar')) this.setNavOpen(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.setNavOpen(false); });
+    // Échap ferme le schéma de la manette
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#pad-help').classList.contains('hidden')) { e.stopPropagation(); $('#pad-help').classList.add('hidden'); } }, true);
     this.syncNavToggle();
     $$('[data-goto]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.goto)));
     // iPhone et iPad : au premier geste, la voix passe par Web Audio pour que son volume se règle
