@@ -3961,3 +3961,27 @@ body.xp-catalog #xp-top .xt-cats { grid-template-columns: repeat(6, minmax(0, 1f
 body.demo #hud #hud-bl .bl-gear { display: none; }
 #hud .bl-set select { background: #1b2a36; color: #fff; border: 1px solid rgba(255, 255, 255, .25); border-radius: 6px; }
 #hud .bl-set select option { background: #fff; color: #1e516d; }
+
+/* ===== Sécurité (1.96.16) =====
+   Vignettes : le crochet « vu » contenait une icône sans taille (≈ 105 px de haut, invisible) qui dépassait
+   sous la rangée et faisait paraître une barre de défilement verticale. */
+.sec-thumb .seen svg { width: 12px; height: 12px; }
+body:not(.phone-ui) .sec-strip { overflow-y: hidden; grid-auto-columns: minmax(0, 1fr); }
+/* Pages alignées à gauche (pas centrées de gauche à droite) : le titre est toujours au même endroit.
+   Sécurité occupe toute la largeur disponible (image et texte plus grands). */
+@media (min-width: 801px) {
+  body:not(.mobile):not(.phone-ui) .menu-main > .tab { margin-left: 0; margin-right: 0; }
+  body:not(.mobile):not(.phone-ui) .menu-main > #tab-theory { max-width: none; }
+}
+/* Diapositive : image dans le tiers de gauche, texte lu par le narrateur dans les deux tiers de droite */
+body:not(.sec-stack) .sec-slide.fit-fig:not(.wide) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+body:not(.sec-stack) .sec-slide.fit-fig .th-fig { width: 100%; }
+body:not(.sec-stack) .sec-slide.fit-fig .th-fig .th-svg { width: 100%; }
+
+/* Porte-voix (menu de gauche) : au survol, pendant la narration, une réglette règle le volume */
+#vol-pop { position: fixed; z-index: 80; display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: #fff; color: var(--sae-marine, #1E516D);
+  border: 1px solid var(--line, #c9cdd2); border-radius: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); font: 600 14px/1 'Barlow', system-ui, sans-serif; }
+#vol-pop.hidden { display: none; }
+#vol-pop svg { width: 20px; height: 20px; flex: none; }
+#vol-pop input { width: 150px; accent-color: var(--sae-bleu, #2B7399); cursor: pointer; }
+#vol-pop .vp-pct { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
