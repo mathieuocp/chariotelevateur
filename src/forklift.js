@@ -50,12 +50,12 @@ export const LEVER_REST = 0.25, LEVER_TRAVEL = 0.35;
 export const SPEC = {
   wheelbase: 1.6,
   maxSteer: 1.25,           // ≈ 72° (direction équivalente) : roue intérieure ≈ 82°, extérieure ≈ 62° ; rayon de braquage ≈ 2,3 m
-  steerRate: 0.6875,        // rad/s en braquant : volant ≈ 1,25 tour/s (≈ 1,8 s du centre à la butée), le rythme d'une main sur un vrai volant
+  steerRate: 0.6875 * 1.1,  // rad/s en braquant : volant ≈ 1,4 tour/s (≈ 1,6 s du centre à la butée), le rythme d'une main sur un vrai volant
   steerBackRate: 0.825,     // rad/s : vitesse de suivi des démonstrations (pilote scripté)
-  steerMaxRate: 1.25 * 1.25 / 2.25, // rad/s : plafond pour le cariste, quelle que soit la commande : le volant (2,25 tours
-                            // de butée à butée côté) ne tourne jamais à plus de 1,25 tour/s
-  steerAcc: 3.75,           // rad/s² : la main accélère le volant (≈ 0,2 s) ...
-  steerDec: 1.875,          // rad/s² : ... et le ralentit en approchant de la position voulue (courbe en S)
+  steerMaxRate: 1.1 * 1.25 * 1.25 / 2.25, // rad/s : plafond pour le cariste, quelle que soit la commande : le volant (2,25 tours
+                            // de butée à butée côté) ne tourne jamais à plus de ≈ 1,4 tour/s
+  steerAcc: 3.75 * 1.1,           // rad/s² : la main accélère le volant (≈ 0,2 s) ...
+  steerDec: 1.875 * 1.1,          // rad/s² : ... et le ralentit en approchant de la position voulue (courbe en S)
   // vitesse maximale : 10 km/h en marche avant, 8 km/h en marche arrière. Un petit chariot à propane de 2,5 t
   // atteint ≈ 17-19 km/h à vide (fiches des fabricants), mais les établissements le brident souvent ; on garde
   // une valeur basse (la limite de la formation est 8 km/h : on peut encore la dépasser et en voir la pénalité)
@@ -1748,7 +1748,7 @@ export class Forklift {
   steerReturn(dt) {
     const acc = dt > 0 && this.vLast !== undefined ? Math.abs(this.v - this.vLast) / dt : 0;
     const turn = Math.abs(this.steer) / SPEC.maxSteer;
-    return 1.15 * (0.15 + 0.6 * Math.abs(this.v) + 0.25 * Math.min(acc, 3)) * (0.6 + 0.8 * turn);
+    return 1.2075 * (0.15 + 0.6 * Math.abs(this.v) + 0.25 * Math.min(acc, 3)) * (0.6 + 0.8 * turn);
   }
 
   update(dt, input, world) {
@@ -2264,18 +2264,36 @@ export class Forklift {
       new THREE.Vector3(L.lx, LOAD_Y, rel),
       new THREE.Quaternion().setFromEuler(new THREE.Euler(p.swayP || 0, L.dh, (p.swayR || 0) + (this.lsway || 0), 'YXZ')),
       new THREE.Vector3(1, 1, 1));
-    let m;
-    if (pivot) m = new THREE.Matrix4().multiplyMatrices(this.bodyGroup.matrixWorld, pivot);
-    else {
-      m = new THREE.Matrix4().multiplyMatrices(this.bodyGroup.matrixWorld, carr);
-      if (tipTh > 0) {
+    const build = (th) => {
+      if (pivot) return new THREE.Matrix4().multiplyMatrices(this.bodyGroup.matrixWorld, pivot);
+      const mm = new THREE.Matrix4().multiplyMatrices(this.bodyGroup.matrixWorld, carr);
+      if (th > 0) {
         // rotation autour de l'arête des pointes (repère du tablier : dessus des fourches, bout des fourches)
         const P = new THREE.Vector3(0, SPEC.forkThick, this.tipEdgeZ ?? SPEC.forkLen);   // arête d'appui (dessus des fourches = dessous du plateau)
-        m.multiply(new THREE.Matrix4().makeTranslation(P.x, P.y, P.z))
-          .multiply(new THREE.Matrix4().makeRotationX(tipTh))
+        mm.multiply(new THREE.Matrix4().makeTranslation(P.x, P.y, P.z))
+          .multiply(new THREE.Matrix4().makeRotationX(th))
           .multiply(new THREE.Matrix4().makeTranslation(-P.x, -P.y, -P.z));
       }
-      m.multiply(local);
+      return mm.multiply(local);
+    };
+    let m = build(tipTh);
+    // Le sol (ou la lisse) arrête la palette : elle ne passe jamais au travers. Coin le plus bas du dessous
+    // de la palette ; s'il descend sous l'appui, la bascule s'arrête au contact (le nez touche le sol), puis,
+    // au besoin, la palette est remontée sur l'appui.
+    const W2 = (p.w || PALLET.W) / 2, D2 = PALLET.D / 2, v3 = new THREE.Vector3();
+    const lowOf = (mm) => { let y = Infinity; for (const sx of [-1, 1]) for (const sz of [-1, 1]) y = Math.min(y, v3.set(sx * W2, 0, sz * D2).applyMatrix4(mm).y); return y; };
+    const W0 = world || this.lastWorld;
+    let low = lowOf(m);
+    const sup = W0 && W0.supportHeight ? W0.supportHeight(makeOBB(p.x, p.z, W2, D2, p.h), Math.max(low, p.baseY) + 0.05, p) : (this.y || 0);
+    if (low < sup - 0.002) {
+      if (tipTh > 0) {
+        let lo = 0, hi = tipTh;
+        for (let k = 0; k < 12; k++) { const t = (lo + hi) / 2; if (lowOf(build(t)) >= sup) lo = t; else hi = t; }
+        this.loadPitch = lo; this.loadPitchVel = 0;
+        m = build(lo); low = lowOf(m);
+        if (!this.floorHitT || this.time - this.floorHitT > 1.5) { this.floorHitT = this.time; this.emitBlocked('hint', 'La charge touche le sol : levez un peu les fourches (R) et inclinez le mât vers l\'arrière (T).'); }
+      }
+      if (low < sup - 0.002) m.premultiply(new THREE.Matrix4().makeTranslation(0, sup - low, 0));
     }
     const pos = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
     m.decompose(pos, q, sc);
