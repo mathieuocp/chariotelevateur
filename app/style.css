@@ -216,7 +216,7 @@ body.xp-quiz #xp-card { max-height: none; }
 #xp-anim { white-space: nowrap; min-height: 30px; }
 #xp-label { position: absolute; transform: translate(-50%, -130%); background: var(--accent); color: #111; font-weight: 800; padding: 4px 10px; border-radius: 6px; font-size: 14px; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 12px var(--shadow); }
 #xp-label::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--accent); }
-#xp-help { position: absolute; bottom: 12px; left: calc((var(--nav-w) * var(--ui-scale) + 100% - 392px * var(--ui-scale)) / 2); transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+#xp-help { position: absolute; bottom: 12px; left: calc((var(--nav-w) + 100% - 392px * var(--ui-scale)) / 2); transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--muted); white-space: nowrap; }
 @media (max-width: 800px) {
   #xp-right { left: 12px; top: auto; width: auto; height: auto; max-height: 55vh; }
   #xp-side { max-height: 22vh; }
@@ -277,8 +277,8 @@ body.touch #toasts { top: 150px; right: auto; left: 12px; width: 300px; }
 
 /* ---------------- Menu principal : navigation latérale, fond sombre opaque ----------------
    Pensé pour un grand écran en classe : fond gris-bleu foncé (pas de blanc qui éblouit), texte plus gros. */#menu { padding: 0; place-items: stretch; background: var(--menu-bg); font-size: clamp(16px, 0.7vw + 7px, 24px); }
-.menu-shell { position: relative; display: grid; grid-template-columns: 1fr; width: 100%; height: 100%; min-height: 0; padding-left: var(--nav-w); }
-/* Barre de navigation partagée : fixe à gauche, visible dans le menu et dans la vue 3D du chariot */#side-nav { position: fixed; top: 0; left: 0; bottom: 0; width: var(--nav-w); z-index: 32; zoom: var(--ui-scale); height: calc(100vh / var(--ui-scale)); display: none; }
+.menu-shell { position: relative; display: grid; grid-template-columns: 1fr; width: 100%; height: 100%; min-height: 0; padding-left: calc(var(--nav-w) / var(--ui-scale)); }
+/* Barre de navigation partagée : fixe à gauche, visible dans le menu et dans la vue 3D du chariot */#side-nav { position: fixed; top: 0; left: 0; bottom: 0; width: calc(var(--nav-w) / var(--ui-scale)); z-index: 32; zoom: var(--ui-scale); height: calc(100vh / var(--ui-scale)); display: none; }
 body.with-nav #side-nav { display: flex; }
 .menu-nav { display: flex; flex-direction: column; gap: 22px; padding: 20px 12px; background: var(--nav-bg); border-right: 1px solid var(--line); overflow: auto; }
 .brand { display: grid; gap: 10px; padding: 0 6px; }
@@ -478,8 +478,8 @@ body.pad .kb-only, body.touch .kb-only { display: none; }
 .xp-intro p { margin: 0 0 6px; }
 .xp-intro .note { font-size: 12px; }
 
-/* Barre de navigation affichée hors conduite : fenêtres et tableaux de bord décalés à sa droite */body.with-nav .screen:not(#menu) { padding-left: calc(var(--nav-w) + 16px); }
-body.with-nav #hud { left: calc(var(--nav-w) * var(--ui-scale)); }
+/* Barre de navigation affichée hors conduite : fenêtres et tableaux de bord décalés à sa droite */body.with-nav .screen:not(#menu) { padding-left: calc(var(--nav-w) / var(--ui-scale) + 16px); }
+body.with-nav #hud { left: var(--nav-w); }
 @media (max-width: 800px) {
   body.with-nav .screen:not(#menu) { padding-left: 16px; padding-top: 70px; }
   body.with-nav #hud { left: 0; top: 58px; }
@@ -1513,9 +1513,9 @@ body.theme-cahier #demo-list .demo-quiz-card { border-top-color: var(--safety); 
 body.theme-cahier .sec-head .sec-reset { background: #fff; color: #1e516d; }
 
 /* ---------------- Narration en cours : pause / reprise / arrêt ---------------- */
-#narr-ctl { position: fixed; z-index: 60; bottom: 18px; left: calc(var(--nav-w) * var(--ui-scale) + (100% - var(--nav-w) * var(--ui-scale)) / 2); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border-radius: 999px; background: rgba(16, 22, 30, .9); color: #fff; box-shadow: 0 8px 26px rgba(0, 0, 0, .3); backdrop-filter: blur(10px); zoom: var(--ui-scale); animation: nc-in .25s ease-out; }
+#narr-ctl { position: fixed; z-index: 60; bottom: 18px; left: calc(var(--nav-w) + (100% - var(--nav-w)) / 2); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border-radius: 999px; background: rgba(16, 22, 30, .9); color: #fff; box-shadow: 0 8px 26px rgba(0, 0, 0, .3); backdrop-filter: blur(10px); zoom: var(--ui-scale); animation: nc-in .25s ease-out; }
 #narr-ctl.hidden { display: none; }
-body.narr-explore #narr-ctl { bottom: 70px; left: calc(var(--nav-w) * var(--ui-scale) + (100% - var(--nav-w) * var(--ui-scale) - 392px * var(--ui-scale)) / 2); }
+body.narr-explore #narr-ctl { bottom: 70px; left: calc(var(--nav-w) + (100% - var(--nav-w) - 392px * var(--ui-scale)) / 2); }
 #narr-ctl .nc-label { font-size: 14px; font-weight: 600; white-space: nowrap; }
 #narr-ctl button { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border-radius: 50%; line-height: 0; border: 0; background: rgba(255, 255, 255, .12); color: #fff; }
 #narr-ctl button:hover { background: rgba(255, 255, 255, .22); }
@@ -3736,3 +3736,89 @@ body.theme-cahier:not(.phone-ui) .sec-head .step-num { line-height: .8; }
 /* Narration : la vignette ou la règle d'or que le narrateur nomme est surlignée (comme au survol, plus visible) */
 body.theme-cahier .sec-thumb.narr-hl, body.theme-cahier .gold.narr-hl, .sec-thumb.narr-hl, .gold.narr-hl {
   border-color: var(--sae-bleu, #2b7399); background: var(--sel-bg); box-shadow: 0 0 0 3px var(--sae-bleu-clair, #78b9d9); transition: box-shadow .25s, background .25s; }
+
+/* Menu de gauche, paliers 2 et 3 (texte à 150 % dans une fenêtre basse) : titre du cours et version masqués
+   (le logo SAE reste), cases plus basses, logos partenaires plus petits ; puis outils plus serrés */
+body.nav-tight2 #side-nav .brand-title { display: none; }
+body.nav-tight2:not(.mobile) #side-nav .tabs button, body.theme-cahier.nav-tight2:not(.mobile) #side-nav .tabs button { padding-top: 5px; padding-bottom: 5px; }
+body.nav-tight2 #side-nav .tabs .nav-sep { margin-top: 4px; padding-top: 4px; }
+body.nav-tight2 .nav-foot .nf-logos img { max-height: 34px; width: auto; }
+body.nav-tight3 .nav-foot > small { display: none; }
+body.nav-tight3 #side-nav .brand-sae small { display: none; }
+body.nav-tight3:not(.mobile) #side-nav .tabs button, body.theme-cahier.nav-tight3:not(.mobile) #side-nav .tabs button { padding-top: 2px; padding-bottom: 2px; }
+
+/* En-tête des sections : titre et objectif en un bloc serré (lignes de l'objectif rapprochées) */
+body.theme-cahier:not(.phone-ui) .sec-head .lead { margin-top: 2px; line-height: 1.12; }
+body.theme-cahier:not(.phone-ui) .sec-head .tab-title { line-height: .95; }
+
+/* Texte agrandi (au-delà de 100 %) : le menu de gauche garde sa largeur ; son contenu est resserré
+   (moins d'espace autour des icônes et des libellés) pour que tout entre */
+body.big-ui:not(.mobile) #side-nav .tabs button, body.theme-cahier.big-ui:not(.mobile) #side-nav .tabs button { gap: 6px; padding-left: 6px; padding-right: 4px; font-size: 1.32em; letter-spacing: .01em; }
+body.big-ui:not(.mobile) #side-nav .tabs .ico, body.big-ui:not(.mobile) #side-nav .tabs .ico .sec-ico { width: 28px; height: 28px; }
+body.big-ui:not(.mobile) #side-nav .tabs .step-n { width: .9em; }
+body.big-ui:not(.mobile) #side-nav .tabs .nav-sep { font-size: 12px; margin-left: 6px; margin-right: 6px; }
+body.big-ui #side-nav .brand { padding-left: 8px; padding-right: 8px; }
+body.big-ui #side-nav .brand-title { font-size: 12px; }
+body.big-ui .nav-foot .nf-logos img { max-width: 48%; height: auto; }
+/* conduite et démonstrations : le tableau de bord ne dépasse pas 115 % (la vue de l'entrepôt reste dégagée) */
+body.in-play, body.demo { --ui-scale: var(--hud-scale, 1); }
+/* outils et logos partenaires du menu : toujours à leur taille de 100 % (ils entrent dans la largeur du menu) */
+body.big-ui:not(.mobile) #side-nav #nav-tools, body.big-ui:not(.mobile) #side-nav .nav-foot { zoom: calc(1 / var(--ui-scale, 1)); }
+body.big-ui:not(.mobile) #side-nav .brand { zoom: calc(1 / var(--ui-scale, 1)); }
+body.big-ui:not(.mobile) #side-nav .tabs button, body.theme-cahier.big-ui:not(.mobile) #side-nav .tabs button { font-size: calc(1.85em / var(--ui-scale, 1)); }
+body.big-ui:not(.mobile) #side-nav .tabs button.visited::after { padding-left: 2px; }
+
+/* Catalogue des pièces : barre du haut (catégories en tuiles, puis pièces de la catégorie) */
+body.xp-catalog #xp-right { display: none !important; }
+#xp-top { zoom: var(--ui-scale, 1); display: none; }
+body.xp-catalog #xp-top { display: grid; gap: 8px; background: transparent; }
+#xp-top .xt-cats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(230px, 1.2fr); gap: 8px; align-items: stretch; }
+#xp-top .xt-cat { position: relative; display: grid; grid-template-rows: auto auto; gap: 4px; padding: 5px 5px 7px; background: #fff; border: 1px solid var(--line); border-radius: 0; color: var(--text); text-align: center; cursor: pointer; min-height: 0; }
+#xp-top .xt-cat:hover { border-color: var(--accent); }
+#xp-top .xt-pic { display: block; aspect-ratio: 120 / 60; background: #f1f3f5; overflow: hidden; }
+#xp-top .xt-pic svg { width: 100%; height: 100%; display: block; }
+#xp-top .xt-word { font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; text-transform: uppercase; font-size: 15px; line-height: 1.1; letter-spacing: .01em; }
+#xp-top .xt-n { position: absolute; top: 8px; right: 8px; padding: 1px 6px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: 11px; font-weight: 700; color: var(--muted); }
+#xp-top .xt-cat.done .xt-n { background: var(--teal, #2b7399); color: #fff; border-color: transparent; }
+#xp-top .xt-cat.on { border-color: var(--sae-marine, #1e516d); background: var(--sel-bg); box-shadow: inset 0 -5px 0 var(--sae-bleu, #2b7399); }
+#xp-top .xt-side { display: grid; align-content: center; gap: 8px; padding: 8px 10px; background: #fff; border: 1px solid var(--line); }
+#xp-top .xt-prog { display: grid; gap: 5px; font-size: 13px; color: var(--text-2); }
+#xp-top .xp-bar-t { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+#xp-top #xt-bar { display: block; height: 100%; width: 0; background: var(--accent); }
+#xp-top .xt-filter { display: flex; gap: 4px; }
+#xp-top .xt-filter button { flex: 1 1 auto; padding: 6px 8px; font-size: 13px; }
+#xp-top .xt-filter .xp-reset { flex: 0 0 auto; padding: 6px; }
+#xp-top .xt-filter .xp-reset svg { width: 16px; height: 16px; }
+#xp-top .xt-parts { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; border-top: 3px solid var(--sae-bleu, #2b7399); padding: 8px 0 0; }
+#xp-top .xt-part { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; background: #fff; border: 1px solid var(--line); border-radius: 0; font-size: 15px; font-weight: 600; color: var(--text); }
+#xp-top .xt-part:hover { border-color: var(--accent); }
+#xp-top .xt-part.on { background: var(--sae-marine, #1e516d); border-color: var(--sae-marine, #1e516d); color: #fff; }
+#xp-top .xt-part .xp-ref { font-size: .8em; color: var(--muted); font-variant-numeric: tabular-nums; }
+#xp-top .xt-part.on .xp-ref { color: #cfe3ee; }
+#xp-top .xt-part .star { color: var(--sae-bleu-clair, #78b9d9); }
+#xp-top .xt-part .xp-ck { display: none; }
+#xp-top .xt-part.seen .xp-ck { display: inline-flex; color: var(--good, #2e9e4f); }
+#xp-top .xt-part.on.seen .xp-ck { color: #9fe0b5; }
+#xp-top .xt-part .xp-ck svg { width: 14px; height: 14px; }
+#xp-foot .xs-nav { min-width: 250px; }
+#xp-foot .xs-pn { display: flex; flex-direction: column; gap: 6px; }
+#xp-foot .xs-quiz { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+#xp-foot .xs-quiz button { padding: 7px 10px; font-size: .85em; }
+#xp-top .xt-quiz { margin-left: auto; display: flex; gap: 6px; }
+#xp-top .xt-quiz button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; font-size: 13px; border-radius: 0; }
+#xp-top .xt-quiz svg { width: 16px; height: 16px; }
+#xp-top .xt-side .xt-prog { font-size: 12px; }
+#xp-top .xt-filter button { font-size: 12px; padding: 5px 6px; }
+
+/* ===== Texte courant : une seule taille partout (lecture au tableau et de près) =====
+   16 px × taille de l'interface (24 px à l'écran à 150 %), Barlow 500, interligne 1,5. Les titres, les
+   en-têtes des sections, les boutons et les petites mentions gardent leur propre taille. */
+:root { --read: 16px; }
+body:not(.phone-ui) .menu-main :is(p, li, dd):not(.sec-head *):not(.disclaimer):not(.kicker):not(.level-h):not(.home-kicker),
+body:not(.phone-ui) .menu-main td,
+body:not(.phone-ui) .modal :is(p, li):not(.note) { font-size: var(--read); line-height: 1.5; }
+body:not(.phone-ui) #tab-home .lead { font-size: calc(var(--read) * 1.1); }
+body:not(.phone-ui) .menu-main .sec-head .lead { font-size: 1.15rem; }
+/* catalogue des pièces : fiche et bandeau de sécurité (hors du zoom de l'interface) */
+body.xp-catalog #xp-sheet, body.xp-catalog #xp-foot { font-size: calc(var(--read) * var(--ui-scale, 1)); line-height: 1.5; }
+body.xp-catalog #xp-sheet h2 { font-size: 1.6em; }

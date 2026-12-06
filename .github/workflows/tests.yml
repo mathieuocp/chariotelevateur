@@ -22,8 +22,14 @@ concurrency:
 
 jobs:
   tests:
+    # un test du navigateur par machine, toutes en même temps : ≈ 3 min au lieu de ≈ 9 min sur une seule machine
+    name: ${{ matrix.test }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [interface, orientation, mobile, debordements, narration, cadrage]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -51,12 +57,11 @@ jobs:
           [ "$(grep -c "?v=$v\"" index.html)" = 2 ] || { echo "::error file=index.html::index.html doit charger style.css et simulateur.js avec ?v=$v"; exit 1; }
           echo "Version $v"
 
-      # les 6 tests du navigateur en parallèle (3 à la fois) : ≈ 3 min au lieu de ≈ 8 min l'un après l'autre
-      - name: Tests du navigateur (chevauchements, orientation, mobile, débordements, narration, cadrage)
-        run: node tools/tests-paralleles.mjs
+      - name: Test du navigateur
+        run: node tools/tests-paralleles.mjs ${{ matrix.test }}
 
       - name: Captures d'écran (mobile)
-        if: always()
+        if: always() && matrix.test == 'mobile'
         uses: actions/upload-artifact@v4
         with:
           name: captures-mobile
