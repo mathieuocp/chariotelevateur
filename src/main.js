@@ -4998,7 +4998,8 @@ class App {
     document.documentElement.style.setProperty('--hud-scale', Math.min(k, 1.15));
     document.documentElement.style.setProperty('--page-scale', k);   // menu latéral : taille de la page, même en démonstration
     document.body.classList.toggle('big-ui', k > 1.01);
-    document.body.classList.toggle('ui-xl', k >= 1.29);   // 130 % et plus : les pages commencent en haut (titres au même endroit)
+    document.body.classList.toggle('ui-xl', k >= 1.29);
+    document.body.classList.toggle('ui-xxl', k >= 1.45);   // 150 % : menu de gauche un peu plus large (les titres gardent leur taille)   // 130 % et plus : les pages commencent en haut (titres au même endroit)
     if (this.placeNarrCtl) this.placeNarrCtl();
     this.uiScale = k;
     requestAnimationFrame(() => this.fitNav && this.fitNav());
