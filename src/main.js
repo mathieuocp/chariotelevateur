@@ -100,7 +100,10 @@ const EV_3D = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wh
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, autoLook: true, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, floorGuide: true, approach: true, arrows: true }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, floorGuide: true, approach: true, arrows: true }, store.get('settings', {}));
+    // vue Cabine fixe par défaut (le propriétaire : « la tête bouge trop ») ; une seule fois pour les réglages
+    // déjà enregistrés. Le regard automatique reste offert dans les Réglages.
+    if (!store.get('fixedCab', false)) { this.settings.autoLook = false; store.set('fixedCab', true); }
     this.settings.narrSlides = false;   // narration des pages coupée à l'ouverture : l'enseignant l'active au besoin
     this.settings.narration = this.settings.narrSlides;   // un seul réglage de narration (menu et démonstrations)
     this.mode = 'menu';
@@ -514,9 +517,8 @@ class App {
       const yaw = fl.h + this.curYaw;
       const pitch = back ? -0.15 : clamp(this.camPitch + g.pitch, -1.1, 0.8);
       cam.position.copy(p);
-      // penché vers la fourche (regard entre le mât et le montant du protège-conducteur) ; la tête suit aussi
-      // le regard : en regardant à gauche ou à droite, elle se déplace un peu de ce côté (voir autour du mât)
-      const lean = g.lean + (back ? 0 : 0.12 * Math.sin(clamp(this.curYaw, -1.6, 1.6)));
+      // penché vers la fourche (regard automatique seulement ; par défaut, la tête reste fixe, au centre)
+      const lean = g.lean;
       if (lean) { const s = localToWorld(0, 0, fl.h, lean, 0); cam.position.x += s.x; cam.position.z += s.z; }
       // choc : courte secousse de la cabine, qui s'amortit en ≈ 0,4 s
       if (fl.impact > 0.01) {
@@ -719,6 +721,9 @@ class App {
     if (on) {
       if (T && T.gap < 2.2 && Math.abs(fl.v) < 1.5 && Math.abs(T.l.x) < 0.6) want = true;
       if (!fl.carried && fl.engaged.size) want = true;
+      // manettes de la fourche (levée, inclinaison, écartement) : on regarde les fourches
+      const I = this.lastInp;
+      if (I && (Math.abs(I.lift || 0) > 0.05 || Math.abs(I.tilt || 0) > 0.05 || Math.abs(I.spread || 0) > 0.05)) want = true;
       if (beam != null) {
         const d = this.nextDest();
         if (d && Math.hypot(d.x - fl.x, d.z - fl.z) < 3.4) want = true;
@@ -871,6 +876,7 @@ class App {
     } else if (this.mode === 'play') {
       this.cabMouse.update();
       const inp = this.input.get();
+      this.lastInp = inp;
       lookBack = inp.lookBack;
       // une commande de conduite termine le plan de situation (la caméra revient à la vue choisie)
       if (this.director.shot && (Math.abs(inp.throttle) > 0.1 || Math.abs(inp.steer) > 0.25 || inp.lift || inp.tilt || inp.spread)) this.director.endShot();
@@ -992,6 +998,10 @@ class App {
         ao.updateGtaoMaterial({ radius: 0.5, distanceExponent: 1, thickness: 1, scale: 1.2, samples: 12 });
         ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 4, rings: 2, samples: 12 });
         ao.blendIntensity = 1;
+        // surfaces translucides sans profondeur (bande de guidage au sol, flèches, repères) : exclues de la
+        // passe de profondeur de l'occlusion ; sinon, la bande posée sur le sol devenait une trace noire
+        const ov = ao.overrideVisibility.bind(ao);
+        ao.overrideVisibility = () => { ov(); this.scene.traverse((o) => { if (o.isMesh && o.material && o.material.transparent && o.material.depthWrite === false) o.visible = false; }); };
         c.addPass(ao);
         c.addPass(new OutputPass());
         c.setSize(W, H);
@@ -2911,19 +2921,13 @@ class App {
     const p = new THREE.Vector3();
     fl.forkCamAnchor.getWorldPosition(p);
     const T = this.aidLast;
-    // vue de côté, à la hauteur des fourches, à environ 1,8 m (6 pi) du côté gauche : on voit la hauteur des
-    // fourches par rapport aux ouvertures de la palette (ou à la lisse) et la distance qui reste jusqu'à la charge.
-    // La caméra suit les fourches quand elles montent ou descendent.
+    // vue de dessus, du haut du mât (≈ 2,3 m) : on voit les deux fourches, les ouvertures de la palette et
+    // son axe, donc le centrage et l'angle. La hauteur se lit dans la vue Fourches (de côté).
     const gy = (fl.y || 0) + fl.forkY;
-    // cadre : la moitié avant des fourches et la face de la palette (vue du côté droit : le chariot avance vers la gauche de l'image)
     const tipZ = SPEC.forkHeelZ + SPEC.forkLen, gap = T ? Math.max(0, Math.min(3, T.gap)) : 1;
-    const z0 = tipZ - 0.7, z1 = tipZ + gap + 0.45, zc = (z0 + z1) / 2;
-    c.aspect = b.width / b.height;
-    const half = Math.atan(Math.tan(29 * Math.PI / 180) * c.aspect);
-    const side = Math.max(1.8, (z1 - z0) * 1.1 / 2 / Math.tan(half));
-    const eye = localToWorld(fl.x, fl.z, fl.h, side, zc), at = localToWorld(fl.x, fl.z, fl.h, 0, zc);
-    c.position.set(eye.x, gy + 0.22, eye.z);
-    c.lookAt(at.x, gy + 0.12, at.z);
+    const eye = localToWorld(fl.x, fl.z, fl.h, 0, 0.35), at = localToWorld(fl.x, fl.z, fl.h, 0, tipZ + gap * 0.5);
+    c.position.set(eye.x, Math.max((fl.y || 0) + 2.3, gy + 1.2), eye.z);
+    c.lookAt(at.x, T ? T.p.baseY : gy, at.z);
     c.aspect = b.width / b.height; c.updateProjectionMatrix();
     const r = this.renderer, H = innerHeight;
     const x = Math.round(b.left), y = Math.round(H - b.bottom), w = Math.round(b.width), h = Math.round(b.height);
@@ -2941,9 +2945,13 @@ class App {
     // repères : axe des fourches (pointillé blanc) et axe de la palette (vert si aligné, sinon orange)
     const proj = (wx, wy, wz) => { const q = new THREE.Vector3(wx, wy, wz).project(c); return [(q.x + 1) / 2 * cw, (1 - q.y) / 2 * ch, q.z < 1]; };
     const line = (A, B, col, dash, wd) => { if (!A[2] || !B[2]) return; g.save(); g.strokeStyle = col; g.lineWidth = wd * pr; g.setLineDash(dash.map((d) => d * pr)); g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke(); g.restore(); };
-    // repère : prolongement du dessus des fourches (pointillé blanc), pour juger de la hauteur d'entrée
-    const f0 = localToWorld(fl.x, fl.z, fl.h, 0, SPEC.forkHeelZ + SPEC.forkLen), f1 = localToWorld(fl.x, fl.z, fl.h, 0, SPEC.forkHeelZ + SPEC.forkLen + 1.6);
-    line(proj(f0.x, gy + SPEC.forkThick, f0.z), proj(f1.x, gy + SPEC.forkThick, f1.z), 'rgba(255,255,255,.85)', [7, 6], 2);
+    const f0 = localToWorld(fl.x, fl.z, fl.h, 0, SPEC.forkHeelZ), f1 = localToWorld(fl.x, fl.z, fl.h, 0, 6);
+    line(proj(f0.x, gy, f0.z), proj(f1.x, gy, f1.z), 'rgba(255,255,255,.85)', [7, 6], 2);
+    if (T) {
+      const P = T.p, ux = Math.sin(P.h), uz = Math.cos(P.h), yb = P.baseY + 0.02;
+      const ok = Math.abs(T.l.x) <= 0.04 && Math.abs(T.da) <= 0.07;
+      line(proj(P.x - ux * 2.5, yb, P.z - uz * 2.5), proj(P.x + ux * 0.6, yb, P.z + uz * 0.6), ok ? '#2ecc71' : '#ff8a1a', [], 3);
+    }
   }
 
   nextDest() {

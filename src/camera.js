@@ -349,8 +349,10 @@ export class CamDirector {
         s.side = tryS(1) ? 1 : tryS(-1) ? -1 : 1;
       }
       yaw = yawFrom(s.side, -0.08);
-      pitch = -0.1;
       const fy = gy + fl.forkY;
+      // observateur debout (yeux à ≈ 1,75 m, 6 pi) à ≈ 4 m : il regarde les fourches d'en haut quand elles
+      // sont basses ; fourches levées plus haut que ses yeux : regard presque à l'horizontale
+      pitch = -clamp(Math.atan2(gy + 1.75 - fy, 4), 0.1, 0.5);
       pts.length = 0;
       // tablier, pointes des fourches et avant du chariot (mât, garde au toit)
       pts.push(tip(0.3, fy - 0.1), tip(0.3, fy + 0.5), tip(1.7, fy - 0.15), tip(1.7, fy + 0.3));

@@ -5,7 +5,7 @@
 const LABELS = [
   // côté gauche
   { at: [335, 118], side: 'L', y: 70, fn: 'Freiner, puis reculer', btn: 'Gâchette gauche (LT)' },
-  { at: [320, 158], side: 'L', y: 150, fn: 'Freiner (frein de service)', btn: 'Bouton supérieur gauche (LB)' },
+  { at: [320, 158], side: 'L', y: 150, fn: 'Freiner · maintenu 1 s à l\'arrêt : frein de stationnement', btn: 'Bouton supérieur gauche (LB)' },
   { at: [330, 235], side: 'L', y: 228, fn: 'Diriger (volant) · enfoncé : Où suis-je ?', btn: 'Manche gauche' },
   { at: [424, 232], side: 'L', y: 300, fn: 'Moteur (marche · arrêt)', btn: 'Bouton Affichage ⧉' },
   { at: [476, 232], side: 'L', y: 370, fn: 'Pause', btn: 'Bouton Menu ☰' },
@@ -15,7 +15,6 @@ const LABELS = [
   { at: [565, 118], side: 'R', y: 70, fn: 'Avancer', btn: 'Gâchette droite (RT)' },
   { at: [580, 158], side: 'R', y: 150, fn: 'Ceinture', btn: 'Bouton supérieur droit (RB)' },
   { at: [580, 206], side: 'R', y: 228, fn: 'Caméra', btn: 'Bouton du haut (Y)' },
-  { at: [614, 240], side: 'R', y: 300, fn: 'Frein de stationnement', btn: 'Bouton de droite (B)' },
   { at: [546, 240], side: 'R', y: 370, fn: 'Klaxon', btn: 'Bouton de gauche (X)' },
   { at: [580, 274], side: 'R', y: 440, fn: 'Regarder derrière (maintenir)', btn: 'Bouton du bas (A)' },
   { at: [515, 300], side: 'R', y: 510, fn: 'Lever ↕ · Incliner ↔ · enfoncé : faire le tour', btn: 'Manche droit' },
@@ -69,7 +68,7 @@ const B = (k, name) => {
 // [marquage, nom français (Loi 101 : le nom d'abord), fonction]
 const PAD_GROUPS = [
   ['Démarrer', [
-    ['RB', 'bouton supérieur droit (RB)', 'Ceinture'], ['⧉', 'bouton Affichage ⧉', 'Moteur'], ['B', 'bouton de droite (B)', 'Frein P'],
+    ['RB', 'bouton supérieur droit (RB)', 'Ceinture'], ['⧉', 'bouton Affichage ⧉', 'Moteur'], ['LB', 'bouton supérieur gauche (LB) maintenu 1 s, à l\'arrêt', 'Frein P (serrer · desserrer)'],
   ]],
   ['Rouler', [
     ['RT', 'gâchette droite (RT)', 'Avancer'], ['LT', 'gâchette gauche (LT)', 'Freiner, puis reculer'], ['LB', 'bouton supérieur gauche (LB)', 'Freiner (frein de service)'],
@@ -105,7 +104,7 @@ const IC = {
   lift: '<path d="M6 2.5v19M6 19h13"/><path d="M15 3.5v9M12.5 6 15 3.5 17.5 6M12.5 10 15 12.5 17.5 10"/><path d="M2.5 9a6 6 0 0 0 0 7" />',
   spread: '<path d="M6 5v12H3M18 5v12h3"/><path d="M9 11h6M10.7 9.3 9 11l1.7 1.7M13.3 9.3 15 11l-1.3 1.7"/>',
 };
-const ic = (k, x, y, s, cls = '') => `<g class="pi ${cls}" transform="translate(${x - 12 * s} ${y - 12 * s}) scale(${s})">${IC[k]}</g>`;
+const ic = (k, x, y, s, cls = '') => `<g class="pi ${cls}" transform="translate(${x - 12 * s} ${y - 12 * s}) scale(${s})">${IC[k] || ''}</g>`;
 // Couleurs de fonction (mêmes repères que dans la cabine) : vert = avancer, orange = reculer,
 // ambre = frein de stationnement, rouge = levée (manche gauche), vert = positionneur (pavé directionnel).
 export function padIconsSVG() {
@@ -116,7 +115,7 @@ export function padIconsSVG() {
     ${rect('lt', 288, 80, 94, 56, 18, '#c2571a', 'pd-trig', 'Gâchette gauche (LT) : freiner, puis reculer', ic('rev', 335, 108, 1.5))}
     ${rect('rt', 518, 80, 94, 56, 18, '#23824c', 'pd-trig', 'Gâchette droite (RT) : avancer', ic('fwd', 565, 108, 1.5))}
     <path class="pd-body" d="M300,166 Q450,148 600,166 Q662,176 684,232 L734,384 Q748,446 702,452 Q662,456 630,402 L600,352 Q450,336 300,352 L270,402 Q238,456 198,452 Q152,446 166,384 L216,232 Q238,176 300,166 Z"/>
-    ${rect('lb', 262, 138, 138, 34, 15, '#1f6f8b', 'pd-bump', 'Bouton supérieur gauche (LB) : freiner (frein de service)', ic('brake', 331, 155, 1.15))}
+    ${rect('lb', 262, 138, 138, 34, 15, '#1f6f8b', 'pd-bump', 'Bouton supérieur gauche (LB) : freiner (frein de service) ; maintenu 1 s à l\'arrêt : frein de stationnement', ic('brake', 331, 155, 1.15))}
     ${rect('rb', 500, 138, 138, 34, 15, '#f5a300', 'pd-bump', 'Bouton supérieur droit (RB) : ceinture', ic('belt', 569, 155, 1.15, 'dark'))}
     ${stick('ls', 330, 235, '#8a96a3', 'wheel', 1.9, 'Manche gauche : diriger (volant)')}
     ${stick('rs', 515, 300, '#d9342b', 'lift', 1.8, 'Manche droit : lever, descendre (↕) et incliner (↔) les fourches')}
@@ -124,7 +123,7 @@ export function padIconsSVG() {
     ${btn('view', 424, 226, 14, '#7b4fd0', 'key', 0.85, 'Bouton Affichage ⧉ : moteur (marche · arrêt)')}
     ${btn('menu', 476, 226, 14, '#2a3039', 'pause', 0.85, 'Bouton Menu ☰ : pause')}
     ${btn('y', 582, 198, 21, '#f2c200', 'cam', 1.25, 'Bouton du haut (Y) : caméra', 'dark')}
-    ${btn('b', 624, 240, 21, '#d9342b', 'park', 1.25, 'Bouton de droite (B) : frein de stationnement')}
+    ${btn('b', 624, 240, 21, '#5b6470', null, 1.25, 'Bouton de droite (B) : retour dans les menus')}
     ${btn('x', 540, 240, 21, '#2f6fd6', 'horn', 1.25, 'Bouton de gauche (X) : klaxon')}
     ${btn('a', 582, 282, 21, '#2e9e4f', 'eye', 1.25, 'Bouton du bas (A) maintenu : regarder derrière')}
   </svg>`;
@@ -137,7 +136,7 @@ const G = {
   B: { pad: ['rb'], chip: ['RB', 'Bouton supérieur droit'], say: 'bouton supérieur droit (RB)', pup: 'boucle de ceinture' },
   E: { pad: ['view'], chip: ['⧉', 'Bouton Affichage'], say: 'bouton Affichage ⧉', pup: 'clé de contact' },
   H: { pad: ['x'], chip: ['X', 'Bouton de gauche'], say: 'bouton de gauche (X)', pup: 'bouton du klaxon' },
-  P: { pad: ['b'], chip: ['B', 'Bouton de droite'], say: 'bouton de droite (B)', pup: 'levier du frein de stationnement' },
+  P: { pad: ['lb'], chip: ['LB', 'Bouton supérieur gauche maintenu'], say: 'bouton supérieur gauche (LB) maintenu 1 s', pup: 'levier du frein de stationnement' },
   W: { pad: ['rt'], chip: ['RT', 'Gâchette droite'], say: 'gâchette droite (RT)', pup: 'accélérateur' },
   R: { pad: ['rs'], chip: ['D', 'Manche droit'], say: 'manche droit tiré vers vous', pup: 'levier rouge' },
   F: { pad: ['rs'], chip: ['D', 'Manche droit'], say: 'manche droit poussé', pup: 'levier rouge' },
@@ -170,13 +169,13 @@ export function guideStep(text, dev) {
 
 // Boutons de la main droite et manches, en clair, sous le dessin de l'aide-mémoire (fonction de chaque bouton)
 export function padFacesHTML() {
-  return `<div class="pad-faces">${[['Y', 'Bouton du haut', 'Caméra'], ['X', 'Bouton de gauche', 'Klaxon'], ['A', 'Bouton du bas', 'Regarder derrière'], ['B', 'Bouton de droite', 'Frein P'],
+  return `<div class="pad-faces">${[['Y', 'Bouton du haut', 'Caméra'], ['X', 'Bouton de gauche', 'Klaxon'], ['A', 'Bouton du bas', 'Regarder derrière'], ['LB', 'Bouton supérieur gauche', 'Frein · maintenu 1 s : frein P'],
     ['G', 'Manche gauche', 'Volant'], ['D', 'Manche droit', 'Fourches']].map(([k, n, f]) => `<span>${B(k, n)} ${f}</span>`).join('')}</div>`;
 }
 
 // Séquence de démarrage à la manette (en haut de la carte des commandes)
 export function padStartHTML() {
-  return `<div class="ctrl-start">Pour démarrer : ${B('RB', 'Bouton supérieur droit')} ceinture (bouton supérieur droit) → ${B('⧉', 'Bouton Affichage')} moteur (bouton Affichage) → ${B('X', 'Bouton de gauche')} klaxon (bouton de gauche) → ${B('B', 'Bouton de droite')} desserrer le frein P (bouton de droite) → ${B('RT', 'Gâchette droite')} avancer (gâchette droite)</div>`;
+  return `<div class="ctrl-start">Pour démarrer : ${B('RB', 'Bouton supérieur droit')} ceinture (bouton supérieur droit) → ${B('⧉', 'Bouton Affichage')} moteur (bouton Affichage) → ${B('X', 'Bouton de gauche')} klaxon (bouton de gauche) → ${B('LB', 'Bouton supérieur gauche')} desserrer le frein P (bouton supérieur gauche maintenu 1 s) → ${B('RT', 'Gâchette droite')} avancer (gâchette droite)</div>`;
 }
 
 // Texte d'une consigne ou d'un briefing selon le périphérique, en texte simple : clavier = inchangé ;

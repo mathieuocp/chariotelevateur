@@ -1,16 +1,18 @@
 ---
 name: publier
-description: Publie la version en cours du simulateur — monte la version, compile, teste, commit, push, crée la pull request vers main, la fusionne et vérifie que GitHub Pages sert la nouvelle version. À utiliser à la fin de chaque série de modifications, ou quand l'utilisateur dit « publie », « pousse », « fusionne », « mets en ligne ».
+description: Publie la version en cours du simulateur — monte la version, compile, commit, push, crée la pull request vers main, attend les tests de GitHub, fusionne et vérifie que GitHub Pages sert la nouvelle version. À utiliser à la fin de chaque série de modifications, ou quand l'utilisateur dit « publie », « pousse », « fusionne », « mets en ligne ».
 ---
 
 # Publier le simulateur
 
-Dépôt : `mathieuocp/simulateur-chariot-elevateur`. Le site est servi par GitHub Pages depuis `main`.
-Arguments possibles : `minor`, `major` ou une version `x.y.z` (par défaut : `patch`).
+Dépôt `mathieuocp/simulateur-chariot-elevateur`, site servi par GitHub Pages depuis `main`.
+Argument : `minor`, `major` ou `x.y.z` (par défaut `patch`). Faire toutes les étapes : le site change
+seulement après la fusion.
 
-Faire **toutes** les étapes, dans l'ordre, sans s'arrêter après le push : le site n'est à jour qu'après la fusion.
+**Durée visée : ≈ 6 min** du push au site à jour (tests GitHub ≈ 3 min, déploiement ≈ 2 min).
+Regrouper les demandes du propriétaire : une publication par série, pas une par petite correction.
 
-## 1. Version et vérification ciblée
+## 1. Préparer (≈ 1 min)
 
 ```bash
 git fetch -q origin main && git merge -q --no-edit origin/main
@@ -18,72 +20,51 @@ npm run version:bump            # ou : npm run version:bump -- minor
 npm run build
 ```
 
-**Ne pas relancer toute la batterie ici** : la 3D sans carte graphique est lente, et GitHub refait tous les
-tests sur la pull request (action « Tests »), avant la fusion. Ici, seulement :
-- une vérification à l'écran (Playwright) de ce qui a changé, déjà faite pendant le travail ;
-- le ou les tests liés aux pages touchées, en parallèle : `node tools/tests-paralleles.mjs <noms>`
+Pas de batterie complète ici (GitHub la fait). Seulement, pendant le travail : capture Playwright de ce qui
+a changé, et le test lié à la partie touchée, s'il y en a un :
 
-| Partie modifiée | Tests à lancer |
+| Partie modifiée | Test (`node tools/tests-paralleles.mjs <noms>`) |
 | --- | --- |
-| Panneaux de conduite, HUD, menus, mise en page de bureau / iPad / téléviseur | `interface` |
-| Mise en page sur téléphone, tactile | `mobile` |
-| Textes longs, cartes, modales (inspection, quiz, fiches) | `debordements` |
-| Caméras, gauche / droite du modèle 3D | `orientation` |
+| HUD de conduite, menus, mise en page bureau / iPad / téléviseur | `interface` |
+| Téléphone, tactile | `mobile` |
+| Textes longs, cartes, fenêtres (inspection, quiz, fiches) | `debordements` |
+| Caméras, gauche / droite, manette | `orientation` |
 | Narration, menu de gauche | `narration` |
-| Vue 3D des pièces, `src/cadrage.js`, `src/explore.js` | `cadrage` |
+| Vue 3D des pièces (`cadrage.js`, `explore.js`) | `cadrage` |
 
-Changement de JavaScript seulement dans la logique (physique, manette, textes courts) : aucun test local.
-La batterie complète en parallèle (`npm test`, environ 3 min) reste utile après un gros changement de mise en page.
+Ajouter une ligne au README (historique des versions) pour chaque changement visible.
 
-## 2. Commit et push
+## 2. Commit, push, pull request
 
-Branche de travail courante (`git branch --show-current`). Message en français : titre court, puis la liste
-des changements vus par l'utilisateur, puis la ligne de version et les lignes d'attribution demandées
-par l'environnement.
+Message en français : titre court, liste des changements visibles, ligne de version, lignes d'attribution
+de l'environnement. Corps de la PR (fichier) : même résumé, puis les lignes d'attribution.
 
 ```bash
-git add -A && git commit -m "…" && git push -u origin "$(git branch --show-current)"
+git add -A && git commit -F <message> && git push -u origin "$(git branch --show-current)"
+R=mathieuocp/simulateur-chariot-elevateur; B=$(git branch --show-current)
+n=$(gh api "repos/$R/pulls?head=mathieuocp:$B&state=open" --jq '.[0].number // empty')
+[ -z "$n" ] && n=$(gh api repos/$R/pulls -f title="… (x.y.z)" -f head="$B" -f base=main -F body=@<corps> --jq .number)
 ```
 
-## 3. Pull request et fusion (gh api seulement)
+## 3. Attendre les tests, fusionner, vérifier le site
+
+Une seule commande en arrière-plan (`run_in_background`), pour rester disponible :
 
 ```bash
-R=mathieuocp/simulateur-chariot-elevateur
-B=$(git branch --show-current)
-n=$(gh api repos/$R/pulls -f title="… (x.y.z)" -f head="$B" -f base=main -F body=@<fichier> --jq .number)
-gh api -X PUT repos/$R/pulls/$n/merge -f merge_method=merge --jq .sha
+R=mathieuocp/simulateur-chariot-elevateur; S=$(git rev-parse HEAD); n=<numéro de la PR>
+until r=$(gh api "repos/$R/actions/runs?head_sha=$S" --jq '.workflow_runs[]|select(.name=="Tests")|"\(.status)|\(.conclusion)|\(.id)"' | head -1); [ "${r%%|*}" = completed ]; do sleep 20; done; echo "Tests : $r"
+case "$r" in *success*) ;; *) exit 1;; esac
+M=$(gh api -X PUT repos/$R/pulls/$n/merge -f merge_method=merge --jq .sha); echo "Fusion : $M"
+until p=$(gh api "repos/$R/actions/runs?head_sha=$M" --jq '.workflow_runs[]|select(.name=="pages build and deployment")|"\(.status)|\(.conclusion)"' | head -1); [ "${p%%|*}" = completed ]; do sleep 20; done; echo "Pages : $p"
+gh api "repos/$R/contents/src/version.js?ref=main" --jq .content | base64 -d | tail -1
 ```
 
-Le corps de la PR (dans un fichier) résume les changements et se termine par les lignes d'attribution
-demandées par l'environnement. Si une PR est déjà ouverte pour la branche, la réutiliser
-(`gh api "repos/$R/pulls?head=mathieuocp:$B&state=open" --jq '.[0].number'`).
-**Avant la fusion, attendre le résultat de l'action « Tests »** sur le dernier commit de la branche (5 à
-10 min ; continuer un autre travail pendant ce temps, ne pas attendre à vide) :
+- Tests en échec : trouver l'étape (`gh api repos/$R/actions/runs/<id>/jobs --jq '.jobs[].steps[]|select(.conclusion=="failure").name'`),
+  lire le journal du travail (`gh api repos/$R/actions/jobs/<job>/logs`), reproduire ici avec
+  `node tools/tests-paralleles.mjs <nom>`, corriger, pousser, relancer l'étape 3. Ne jamais fusionner en rouge.
+- Pages `cancelled` : normal si le commit « Narration : enregistrements mis à jour » a suivi ; vérifier alors
+  le déploiement de ce commit.
 
-```bash
-S=$(git rev-parse HEAD)
-gh api "repos/$R/actions/runs?head_sha=$S&per_page=5" --jq '.workflow_runs[] | select(.name=="Tests") | "\(.status)|\(.conclusion)|\(.id)"'
-```
+## 4. Compte rendu
 
-- `completed|success` : fusionner.
-- `completed|failure` : lire l'étape en échec
-  (`gh api repos/$R/actions/runs/<id>/jobs --jq '.jobs[].steps[] | select(.conclusion=="failure") | .name'`),
-  reproduire ce test ici (`node tools/tests-paralleles.mjs <nom>`), corriger, pousser, attendre de nouveau.
-  Ne jamais fusionner avec un test rouge.
-
-## 4. Vérifier le déploiement
-
-Attendre que les exécutions sur `main` pour le commit de fusion soient terminées :
-
-```bash
-gh api "repos/$R/actions/runs?branch=main&per_page=4" --jq '.workflow_runs[] | "\(.name)|\(.head_sha[0:7])|\(.status)|\(.conclusion)"'
-```
-
-- « pages build and deployment » doit être `completed|success` pour le dernier commit de `main`
-  (le commit « Narration : enregistrements mis à jour » peut suivre : une exécution Pages annulée parce
-  que remplacée par la suivante est normale).
-- Confirmer la version publiée : `gh api repos/$R/contents/src/version.js?ref=main --jq .content | base64 -d`.
-
-## 5. Compte rendu
-
-Dire à l'utilisateur : version publiée, lien de la PR, déploiement confirmé (ou ce qui a échoué, avec le message).
+Version publiée, lien de la PR, site à jour (ou ce qui a échoué, avec le message).
