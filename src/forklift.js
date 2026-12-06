@@ -337,12 +337,21 @@ export class Forklift {
 
     // Châssis
     // caisse principale surélevée + partie basse étroite : les roues arrière restent visibles
-    body.add(T('chassis', pbx(1.12, 0.6, 2.15, yellow, 0, 0.805, -0.85)));
+    // Poste de conduite : plancher ouvert d'un flanc à l'autre, environ 50 cm sous le coussin du siège
+    // (de z −0,72 à −0,20). On y monte par le marchepied ; les pédales sont au plancher, le cariste a les
+    // genoux pliés, comme sur un vrai chariot.
+    body.add(T('chassis', pbx(1.12, 0.6, 1.205, yellow, 0, 0.805, -1.3225)));          // arrière : sous le siège et le capot
+    body.add(T('chassis', pbx(1.12, 0.215, 0.945, yellow, 0, 0.6125, -0.2475)));       // avant : sous le plancher
+    body.add(T('chassis', pbx(1.12, 0.4, 0.425, yellow, 0, 0.905, 0.0125)));           // tablier sous le tableau de bord
+    body.add(T('chassis', bx(0.9, 0.36, 0.012, m(0x2b2b2b), 0, 0.92, -0.205)));         // face du tablier (côté pieds)
+    body.add(T('chassis', bx(1.0, 0.36, 0.012, m(0x2b2b2b), 0, 0.92, -0.727)));         // contremarche sous le siège
+    // nez du plancher : cornière d'acier sur les deux bords, du côté où l'on monte
+    for (const sx of [1, -1]) body.add(T('chassis', bx(0.03, 0.03, 0.52, m(0x8a8a8a, { metalness: 0.6, roughness: 0.4 }), sx * 0.545, 0.735, -0.46)));
     // partie basse étroite, interrompue au-dessus de l'essieu directeur (dégagement des roues braquées)
     body.add(T('chassis', pbx(0.56, 0.36, 1.555, yellow, 0, 0.33, -0.5525)));
     // Logo du Pavillon de l'Avenir sur les deux flancs (version foncée, lisible sur le jaune)
-    body.add(T('chassis', decal(decalFonce, 0.6, 0.562, 0.86, -0.9, Math.PI / 2)));
-    body.add(T('chassis', decal(decalFonce, 0.6, -0.562, 0.86, -0.9, -Math.PI / 2)));
+    body.add(T('chassis', decal(decalFonce, 0.6, 0.562, 0.86, -1.08, Math.PI / 2)));
+    body.add(T('chassis', decal(decalFonce, 0.6, -0.562, 0.86, -1.08, -Math.PI / 2)));
     // contrepoids : une seule pièce de fonte, du dessus du capot jusqu'à 20 cm du sol, derrière les roues
     body.add(T('contrepoids', counterweightMesh(dark)));
     // ligne de joint entre la caisse et le contrepoids (léger creux sombre sur les flancs)
@@ -469,8 +478,8 @@ export class Forklift {
     // Plancher du poste et pédales
     // plancher : tapis de caoutchouc noir strié (antidérapant)
     const matBlack = m(0x161616, { roughness: 0.95 });
-    body.add(bx(0.7, 0.03, 0.45, matBlack, 0, 1.12, -0.42));
-    for (let k = 0; k < 6; k++) body.add(bx(0.66, 0.006, 0.012, m(0x262626), 0, 1.137, -0.6 + k * 0.06));
+    body.add(bx(1.06, 0.03, 0.52, matBlack, 0, 0.72, -0.46));
+    for (let k = 0; k < 8; k++) body.add(bx(1.0, 0.006, 0.012, m(0x262626), 0, 0.737, -0.67 + k * 0.06));
     this.pedals = {};
     const padMat = m(0x1c1c1c, { roughness: 0.9 });          // patins en caoutchouc
     const armMat = m(0x2b2b2b, { roughness: 0.6, metalness: 0.4 });
@@ -478,7 +487,7 @@ export class Forklift {
     // (pivot à l'avant, au ras du plancher) ; appuyer pousse le patin vers l'avant et vers le bas.
     for (const [id, x] of [['pedale-approche', 0.16], ['pedale-frein', 0.03]]) { // +x = gauche du cariste
       const piv = new THREE.Group();
-      piv.position.set(x, 1.15, -0.27);
+      piv.position.set(x, 0.75, -0.27);
       // bras : du pivot (bas, à l'avant) vers le dos du patin, en montant vers le cariste
       const arm = bx(0.025, 0.02, 0.147, armMat, 0, 0.066, -0.033);
       arm.rotation.x = 1.11;
@@ -495,7 +504,7 @@ export class Forklift {
     // Accélérateur : large plaque inclinée à droite, charnière au talon (au ras du plancher)
     {
       const piv = new THREE.Group();
-      piv.position.set(-0.15, 1.14, -0.44);
+      piv.position.set(-0.15, 0.74, -0.44);
       const pad = bx(0.11, 0.022, 0.24, padMat, 0, 0.07, 0.09);
       pad.rotation.x = -0.6;
       for (let k = -3; k <= 3; k++) pad.add(bx(0.1, 0.006, 0.01, m(0x0c0c0c), 0, 0.014, k * 0.03));
@@ -540,12 +549,12 @@ export class Forklift {
     body.add(T('cle', this.key));
     // Frein de stationnement (levier à main, à gauche)
     this.parkLever = new THREE.Group();
-    body.add(T('frein-park', bx(0.09, 0.06, 0.14, dark, 0.38, 1.135, -0.4)));      // support boulonné sur la caisse
+    body.add(T('frein-park', bx(0.09, 0.06, 0.14, dark, 0.48, 1.135, -0.12)));      // support boulonné sur la caisse
     const pivotPin = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.11, 8), m(0x888888, { metalness: 0.7 }));
     pivotPin.rotation.z = Math.PI / 2;
-    pivotPin.position.set(0.38, 1.18, -0.4);
+    pivotPin.position.set(0.48, 1.18, -0.12);
     body.add(T('frein-park', pivotPin));
-    this.parkLever.position.set(0.38, 1.18, -0.4);
+    this.parkLever.position.set(0.48, 1.18, -0.12);
     // tige ronde et poignée arrondie (capsule), comme une vraie poignée de frein à main
     const parkRod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.28, 12), black);
     parkRod.position.y = 0.14;
@@ -1038,11 +1047,26 @@ export class Forklift {
       return mesh;
     };
     // charnières des pédales dans le repère du cariste (châssis − position du cariste : 0, 1,12, −0,98)
-    const ACC_HINGE = [-0.15, 0.02, 0.54], BRK_HINGE = [0.06, 0.02, 0.5];
+    // (plancher abaissé de 0,40 m : les charnières sont sous l'assise)
+    const ACC_HINGE = [-0.15, -0.38, 0.54], BRK_HINGE = [0.06, -0.38, 0.5];
+    const THIGH = 0.41, SHIN = 0.4;
+    // genou : à THIGH de la hanche et SHIN de la cheville, plié vers le haut et l'avant
+    const kneeAt = (hip, ankle) => {
+      const H = new THREE.Vector3(...hip), A = new THREE.Vector3(...ankle);
+      const v = A.clone().sub(H), d = Math.min(v.length(), THIGH + SHIN - 0.01);
+      const a = (THIGH * THIGH - SHIN * SHIN + d * d) / (2 * d), h = Math.sqrt(Math.max(0, THIGH * THIGH - a * a));
+      const dir = v.normalize(), up = new THREE.Vector3(1, 0, 0).cross(dir).normalize();   // perpendiculaire, côté haut
+      if (up.y < 0) up.negate();
+      return H.addScaledVector(dir, a).addScaledVector(up, h).toArray();
+    };
     this.footPivots = {};
-    for (const [side, hip, knee, hinge] of [['acc', [-0.1, 0.13, 0.06], [-0.13, 0.27, 0.4], ACC_HINGE], ['brk', [0.1, 0.13, 0.06], [0.09, 0.27, 0.4], BRK_HINGE]]) {
+    for (const [side, hip, hinge] of [['acc', [-0.1, 0.13, 0.06], ACC_HINGE], ['brk', [0.1, 0.13, 0.06], BRK_HINGE]]) {
+      const ankle = [hinge[0], hinge[1] + 0.06, hinge[2] + 0.01];
+      const knee = kneeAt(hip, ankle);
       seg(hip, knee, 0.135, pants);                                          // cuisse
-      seg(knee, [hinge[0], hinge[1] + 0.06, hinge[2] + 0.01], 0.115, pants);  // tibia jusqu'à la cheville
+      seg(knee, ankle, 0.115, pants);                                         // tibia jusqu'à la cheville
+      const kj = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 9), pants);   // genou arrondi
+      kj.position.set(...knee); kj.castShadow = true; driver.add(kj);
       const fp = new THREE.Group();
       fp.position.set(...hinge);
       const b = rbx(0.11, 0.06, 0.17, 0.025, boot, 0, 0.032, 0.075);         // botte de sécurité, talon à la charnière
