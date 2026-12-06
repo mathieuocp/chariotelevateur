@@ -94,6 +94,8 @@ const strong = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 // nombre décimal à la québécoise (virgule) : 2,6 km/h, 0,85 m
 const dec = (x, n) => x.toFixed(n).replace('.', ',');
 // paliers de taille de l'interface (boutons A− / A+)
+// Texte d'une fiche de la section Sécurité (titre, avertissement, alinéas)
+const theoryTextHtml = (s) => `<h3>${esc(s.t)}</h3>${s.d ? `<p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p>` : ''}<ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>`;
 const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // 150 % au plus (175 % : trop zoomé)
 
 // événements qui terminent la préparation de la 3D avant d'être traités (voir step3D)
@@ -3437,8 +3439,44 @@ class App {
     this.syncNarrVol();
   }
 
+  // Porte-voix du menu de gauche : au survol, pendant la narration, une réglette règle le volume.
+  // Elle reste ouverte tant que la souris est sur le porte-voix ou sur la réglette.
+  initVolPop() {
+    const btn = $('#voice-btn');
+    if (!btn) return;
+    const pop = document.createElement('div');
+    pop.id = 'vol-pop';
+    pop.className = 'nci-vol hidden';
+    pop.setAttribute('role', 'group');
+    pop.setAttribute('aria-label', 'Volume de la narration');
+    pop.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-volume"/></svg><input type="range" class="nci-vol-in" min="0" max="100" step="5" value="100" aria-label="Volume de la narration"><span class="vp-pct">100 %</span>';
+    document.body.appendChild(pop);
+    let timer = 0;
+    const active = () => !btn.classList.contains('off') && !document.body.classList.contains('phone-ui') && btn.offsetParent !== null;
+    const show = () => {
+      clearTimeout(timer);
+      if (!active()) return;
+      const r = btn.getBoundingClientRect();
+      pop.classList.toggle('hidden', false);
+      const nav = btn.closest("aside") || btn;
+      pop.style.left = `${Math.round(Math.max(r.right, nav.getBoundingClientRect().right) + 10)}px`;
+      pop.style.top = `${Math.round(r.top + r.height / 2 - pop.offsetHeight / 2)}px`;
+    };
+    const hide = () => { clearTimeout(timer); timer = setTimeout(() => pop.classList.add('hidden'), 350); };
+    for (const el of [btn, pop]) { el.addEventListener('pointerenter', show); el.addEventListener('pointerleave', hide); }
+    btn.addEventListener('click', () => requestAnimationFrame(() => { if (!active()) pop.classList.add('hidden'); }));
+    // molette sur le porte-voix ou la réglette : volume par pas de 5 %
+    for (const el of [btn, pop]) el.addEventListener('wheel', (e) => {
+      if (pop.classList.contains('hidden')) return;
+      e.preventDefault();
+      this.setNarrVol((this.settings.narrVol ?? 1) + (e.deltaY < 0 ? 0.05 : -0.05));
+    }, { passive: false });
+  }
+
   syncNarrVol() {
     const pct = Math.round((this.settings.narrVol ?? 1) * 100);
+    const vp = $('#vol-pop .vp-pct');
+    if (vp) vp.textContent = `${pct} %`;
     $$('.nci-vol-in').forEach((r) => { if (document.activeElement !== r) r.value = String(pct); });
     $$('.nci-vol').forEach((l) => { l.title = `Volume de la narration : ${pct} %`; l.classList.toggle('mute', pct === 0); });
   }
@@ -4439,6 +4477,7 @@ class App {
     $('#nc-inline .nci-stop').addEventListener('click', () => this.narrOff());
     $$('.nci-prev').forEach((b) => b.addEventListener('click', () => this.narrStep(-1)));
     $$('.nci-next').forEach((b) => b.addEventListener('click', () => this.narrStep(1)));
+    this.initVolPop();
     $$('.nci-vol-in').forEach((r) => r.addEventListener('input', () => this.setNarrVol(+r.value / 100)));
     this.syncNarrVol();
     // fenêtre « Texte de la narration » : clic sur le fond ou Échap pour fermer
@@ -4888,7 +4927,7 @@ class App {
     if (sl.kind === 'theory') {
       const s = sl.s;
       box.innerHTML = `${THEORY_ILLUS[s.t] ? `<figure class="th-fig">${THEORY_ILLUS[s.t]}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>` : '<div></div>'}
-        <div class="sec-text"><h3>${esc(s.t)}</h3>${s.d ? `<p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p>` : ''}<ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>${nav}</div>`;
+        <div class="sec-text">${theoryTextHtml(s)}${nav}</div>`;
     } else if (sl.kind === 'rules') {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3>
         <p class="note">Le simulateur vérifie ces règles pendant les activités de la section Conduite. Chaque défi est noté sur 100. Chaque règle correspond à un geste sécuritaire attendu en entreprise. La colonne de droite montre les points retirés. Une faute « Échec », par exemple un renversement ou un piéton heurté, fait échouer le parcours.</p>
@@ -4941,37 +4980,51 @@ class App {
     const t = $('#sec-slide .sec-text');
     if (!t || t.offsetParent === null || this.theorySlides[this.theoryIdx].kind === 'calc') return;
     // écran étroit : la diapositive s'empile et la page défile ; taille de texte normale
-    const unfit = () => { t.style.fontSize = ''; t.style.removeProperty('--read'); const s = $('#sec-slide'); if (s) { s.style.gridTemplateColumns = ''; s.classList.remove('fit-fig'); const c = s.querySelector('figcaption'); if (c) c.style.fontSize = ''; } };
+    const unfit = () => { t.style.fontSize = ''; t.style.removeProperty('--read'); const s = $('#sec-slide'); if (s) { s.style.gridTemplateColumns = ''; s.classList.remove('fit-fig'); const c = s.querySelector('figcaption'); if (c) c.style.fontSize = ''; const g = s.querySelector('.th-svg'); if (g) g.style.maxHeight = ''; } };
     if (window.innerWidth <= 1000) { document.body.classList.remove('sec-stack'); unfit(); return; }
-    // Ordinateur (même à 150 %, fenêtre non plein écran) : jamais d'ascenseur. Image et texte côte à côte ;
-    // le texte garde sa taille de lecture et l'image rapetisse (proportions gardées) jusqu'à ce que le texte
-    // tienne ; seulement si l'image est déjà au plus petit, le texte réduit un peu. S'il reste de la place,
-    // le texte grossit (lisible du fond de la classe).
+    // Ordinateur (même à 150 %, fenêtre non plein écran) : jamais d'ascenseur. Image dans le tiers de gauche,
+    // texte dans les deux tiers de droite (colonnes fixes, en CSS). Le texte garde sa taille de lecture sur
+    // toutes les fiches (présentation régulière) ; il réduit seulement si la fiche ne tient pas autrement.
+    // L'image prend la largeur de sa colonne ; si la hauteur manque, elle rapetisse (proportions gardées).
     const k = this.uiScale || 1, sl = $('#sec-slide');
     document.body.classList.remove('sec-stack');
     if (window.innerWidth / k <= 700) { document.body.classList.add('sec-stack'); unfit(); return; }
-    const fig = sl.querySelector('.th-fig'), cap = fig && fig.querySelector('figcaption');
-    // l'image (dessin 3 × 2, proportions gardées) et sa légende tiennent dans la hauteur ; le texte aussi
-    const figOk = () => !fig || fig.scrollHeight <= sl.clientHeight - 44;
-    const fits = () => t.scrollHeight <= t.clientHeight + 1 && figOk();
-    const cols = (f) => { sl.style.gridTemplateColumns = fig ? `minmax(0, ${f}%) minmax(0, 1fr)` : ''; };
+    const fig = sl.querySelector('.th-fig'), cap = fig && fig.querySelector('figcaption'), svg = fig && fig.querySelector('.th-svg');
+    sl.style.gridTemplateColumns = '';
     sl.classList.add('fit-fig');
-    // taille du texte : em (titre) et --read (paragraphes, taille de lecture fixe en px)
-    const setSz = (z) => { t.style.fontSize = z.toFixed(2) + 'em'; t.style.setProperty('--read', (18 * z).toFixed(1) + 'px'); };
-    // la légende suit la taille du texte (un peu plus petite)
-    const setAll = (z) => { setSz(z); if (cap) cap.style.fontSize = (18 * 0.88 * z).toFixed(1) + 'px'; };
-    // pour une taille de texte : la plus grande image (46 % → 24 % de la largeur) avec laquelle tout tient
-    const tryZ = (z) => { setAll(z); for (let f = 46; f >= 18; f -= 2) { cols(f); if (fits()) return true; } return false; };
-    // 1) texte à sa taille de lecture, l'image rapetisse ; 2) sinon le texte réduit par petits pas (au plus
-    // petit : 0,62) ; 3) s'il reste de la place, le texte grossit (au plus 1,25)
-    // fenêtre basse : vignettes et en-tête aplatis pour donner la hauteur au texte
+    const room = () => { const cs = getComputedStyle(sl); return sl.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); };
+    // image : la plus grande qui laisse la place à sa légende
+    const fitFig = () => {
+      if (!svg) return;
+      svg.style.maxHeight = '';
+      const over = fig.scrollHeight - room();
+      if (over > 0) svg.style.maxHeight = Math.max(80, svg.getBoundingClientRect().height / (sl.getBoundingClientRect().height / (sl.offsetHeight || 1) || 1) - over) + 'px';
+    };
+    const fits = () => t.scrollHeight <= t.clientHeight + 1;
+    // taille du texte : em (titre) et --read (paragraphes, taille de lecture fixe en px) ; la légende suit
+    const setAll = (z) => { t.style.fontSize = z.toFixed(2) + 'em'; t.style.setProperty('--read', (18 * z).toFixed(1) + 'px'); if (cap) cap.style.fontSize = (18 * 0.88 * Math.min(1, z + 0.1)).toFixed(1) + 'px'; fitFig(); };
+    // fenêtre basse : vignettes et en-tête aplatis pour donner la hauteur au texte ; ensuite seulement, le
+    // texte réduit par petits pas (au plus petit : 0,7)
+    // Présentation régulière : toutes les fiches ont la même taille de texte, celle de la fiche la plus
+    // longue (mesurée une fois pour chaque taille de fenêtre et de texte).
     const tab = $('#tab-theory');
-    tab.classList.remove('sec-tight');
-    let z = 1;
-    if (!tryZ(1)) { tab.classList.add('sec-tight'); }
-    if (tryZ(1)) { while (z < 1.25 && tryZ(z + 0.05)) z += 0.05; }
-    else { while (z > 0.62 && !tryZ(z - 0.04)) z -= 0.04; z = Math.max(0.62, z - 0.04); }
-    tryZ(z);
+    const key = `${window.innerWidth}x${window.innerHeight}@${k}`;
+    if (!this.secFit || this.secFit.key !== key) {
+      const keep = t.innerHTML, slides = this.theorySlides.filter((x) => x.kind === 'theory' && THEORY_ILLUS[x.s.t]);
+      const need = () => { let z = 1; setAll(1); while (!fits() && z > 0.7) { z -= 0.04; setAll(z); } return z; };
+      const each = () => Math.min(...slides.map((x) => { t.innerHTML = theoryTextHtml(x.s); return need(); }));
+      tab.classList.remove('sec-tight');
+      let tight = false, z = each();
+      if (z < 1) { tab.classList.add('sec-tight'); tight = true; z = each(); }
+      t.innerHTML = keep;
+      this.secFit = { key, z, tight };
+    }
+    tab.classList.toggle('sec-tight', this.secFit.tight);
+    let z = this.secFit.z;
+    setAll(z);
+    // fiche sans image ou plus longue que prévu : réduire encore, au besoin
+    while (!fits() && z > 0.62) { z -= 0.04; setAll(z); }
+    this.secFitZ = z;
   }
 
   // une vignette vue se coche (mémorisé sur ce poste)

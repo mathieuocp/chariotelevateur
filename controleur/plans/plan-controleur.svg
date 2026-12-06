@@ -1,0 +1,305 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<defs><marker id="f" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z" fill="#555"/></marker></defs>
+<style>
+.trait{fill:none;stroke:#111;stroke-width:.3}.fort{fill:none;stroke:#111;stroke-width:.55}
+.mince{fill:none;stroke:#555;stroke-width:.2}.axe{stroke:#c0392b;stroke-width:.15;stroke-dasharray:3 1 .6 1}
+.cache{fill:none;stroke:#2c6fbb;stroke-width:.25;stroke-dasharray:1.2 .8}.aux{stroke:#666;stroke-width:.12}
+.cote{stroke:#666;stroke-width:.15;marker-start:url(#f);marker-end:url(#f)}
+.piece{fill:#f6d65a;stroke:#111;stroke-width:.3}.fantome{fill:none;stroke:#888;stroke-width:.2;stroke-dasharray:1 .7}
+.compo{fill:#e86a5a;stroke:#111;stroke-width:.2}.compo2{fill:#bbb;stroke:#111;stroke-width:.2}.compo3{fill:#777;stroke:#111;stroke-width:.15}
+text{font-family:Arial,Helvetica,sans-serif;fill:#111}.titre{font-size:3.6px;font-weight:bold}.titre2{font-size:3.4px;font-weight:bold}
+.petit{font-size:2.4px}.rep{font-size:2.4px;fill:#c0392b;font-weight:bold}.cotetxt{font-size:2.6px;fill:#333}
+.th{font-size:2.6px;font-weight:bold}.td{font-size:2.5px}</style><rect x="0" y="0" width="420" height="297" fill="#fff"/>
+<text class="titre" x="20.00" y="22.00" text-anchor="start">VUE DE DESSUS — console (élève en bas) — échelle 1:2</text>
+<rect class="fort" x="20.00" y="35.00" width="200.00" height="95.00"/>
+<line class="axe" x1="120.00" y1="130.00" x2="120.00" y2="35.00"/>
+<text class="petit" x="120.50" y="37.00" text-anchor="start">jonction</text>
+<circle class="trait" cx="23.50" cy="126.50" r="0.85"/>
+<circle class="trait" cx="23.50" cy="38.50" r="0.85"/>
+<circle class="trait" cx="116.50" cy="126.50" r="0.85"/>
+<circle class="trait" cx="116.50" cy="38.50" r="0.85"/>
+<circle class="trait" cx="123.50" cy="126.50" r="0.85"/>
+<circle class="trait" cx="123.50" cy="38.50" r="0.85"/>
+<circle class="trait" cx="216.50" cy="126.50" r="0.85"/>
+<circle class="trait" cx="216.50" cy="38.50" r="0.85"/>
+<ellipse class="mince" cx="70.00" cy="100.77" rx="30.00" ry="24.57"/>
+<ellipse class="trait" cx="70.00" cy="86.43" rx="11.00" ry="11.41"/>
+<text class="petit" x="86.00" y="122.77" text-anchor="start">volant Ø120</text>
+<circle class="trait" cx="32.50" cy="106.00" r="5.58"/>
+<line class="axe" x1="25.93" y1="106.00" x2="39.08" y2="106.00"/>
+<line class="axe" x1="32.50" y1="99.42" x2="32.50" y2="112.58"/>
+<text class="rep" x="38.68" y="100.42" text-anchor="start">A</text>
+<circle class="trait" cx="35.00" cy="65.00" r="1.55"/>
+<line class="axe" x1="32.45" y1="65.00" x2="37.55" y2="65.00"/>
+<line class="axe" x1="35.00" y1="62.45" x2="35.00" y2="67.55"/>
+<text class="rep" x="37.15" y="63.45" text-anchor="start">B</text>
+<circle class="trait" cx="105.00" cy="52.50" r="4.80"/>
+<line class="axe" x1="99.20" y1="52.50" x2="110.80" y2="52.50"/>
+<line class="axe" x1="105.00" y1="46.70" x2="105.00" y2="58.30"/>
+<text class="rep" x="110.40" y="47.70" text-anchor="start">C</text>
+<circle class="trait" cx="145.00" cy="80.00" r="4.05"/>
+<line class="axe" x1="139.95" y1="80.00" x2="150.05" y2="80.00"/>
+<line class="axe" x1="145.00" y1="74.95" x2="145.00" y2="85.05"/>
+<text class="rep" x="149.65" y="75.95" text-anchor="start">N1</text>
+<circle class="trait" cx="145.00" cy="110.00" r="4.05"/>
+<line class="axe" x1="139.95" y1="110.00" x2="150.05" y2="110.00"/>
+<line class="axe" x1="145.00" y1="104.95" x2="145.00" y2="115.05"/>
+<text class="rep" x="149.65" y="105.95" text-anchor="start">N2</text>
+<circle class="trait" cx="130.00" cy="95.00" r="4.05"/>
+<line class="axe" x1="124.95" y1="95.00" x2="135.05" y2="95.00"/>
+<line class="axe" x1="130.00" y1="89.95" x2="130.00" y2="100.05"/>
+<text class="rep" x="134.65" y="90.95" text-anchor="start">N3</text>
+<circle class="trait" cx="160.00" cy="95.00" r="4.05"/>
+<line class="axe" x1="154.95" y1="95.00" x2="165.05" y2="95.00"/>
+<line class="axe" x1="160.00" y1="89.95" x2="160.00" y2="100.05"/>
+<text class="rep" x="164.65" y="90.95" text-anchor="start">N4</text>
+<circle class="trait" cx="145.00" cy="95.00" r="4.05"/>
+<line class="axe" x1="139.95" y1="95.00" x2="150.05" y2="95.00"/>
+<line class="axe" x1="145.00" y1="89.95" x2="145.00" y2="100.05"/>
+<text class="rep" x="149.65" y="90.95" text-anchor="start">N5</text>
+<circle class="trait" cx="131.00" cy="119.00" r="4.05"/>
+<line class="axe" x1="125.95" y1="119.00" x2="136.05" y2="119.00"/>
+<line class="axe" x1="131.00" y1="113.95" x2="131.00" y2="124.05"/>
+<text class="rep" x="135.65" y="114.95" text-anchor="start">N6</text>
+<circle class="trait" cx="127.50" cy="50.00" r="4.05"/>
+<line class="axe" x1="122.45" y1="50.00" x2="132.55" y2="50.00"/>
+<line class="axe" x1="127.50" y1="44.95" x2="127.50" y2="55.05"/>
+<text class="rep" x="132.15" y="45.95" text-anchor="start">T1</text>
+<circle class="trait" cx="142.50" cy="50.00" r="4.05"/>
+<line class="axe" x1="137.45" y1="50.00" x2="147.55" y2="50.00"/>
+<line class="axe" x1="142.50" y1="44.95" x2="142.50" y2="55.05"/>
+<text class="rep" x="147.15" y="45.95" text-anchor="start">T2</text>
+<circle class="trait" cx="157.50" cy="50.00" r="4.05"/>
+<line class="axe" x1="152.45" y1="50.00" x2="162.55" y2="50.00"/>
+<line class="axe" x1="157.50" y1="44.95" x2="157.50" y2="55.05"/>
+<text class="rep" x="162.15" y="45.95" text-anchor="start">T3</text>
+<circle class="trait" cx="172.50" cy="50.00" r="4.05"/>
+<line class="axe" x1="167.45" y1="50.00" x2="177.55" y2="50.00"/>
+<line class="axe" x1="172.50" y1="44.95" x2="172.50" y2="55.05"/>
+<text class="rep" x="177.15" y="45.95" text-anchor="start">T4</text>
+<circle class="trait" cx="185.00" cy="44.00" r="2.00"/>
+<line class="axe" x1="182.00" y1="44.00" x2="188.00" y2="44.00"/>
+<line class="axe" x1="185.00" y1="41.00" x2="185.00" y2="47.00"/>
+<text class="rep" x="187.60" y="42.00" text-anchor="start">D</text>
+<rect class="trait" x="168.75" y="63.00" width="7.50" height="31.00"/>
+<text class="petit" x="172.50" y="61.50" text-anchor="middle">L1 rouge</text>
+<rect class="trait" x="186.25" y="63.00" width="7.50" height="31.00"/>
+<text class="petit" x="190.00" y="61.50" text-anchor="middle">L2 bleu</text>
+<rect class="trait" x="203.75" y="63.00" width="7.50" height="31.00"/>
+<text class="petit" x="207.50" y="61.50" text-anchor="middle">L3 vert</text>
+<rect class="cache" x="127.00" y="44.00" width="28.00" height="36.00"/>
+<text class="petit" x="128.00" y="68.00" text-anchor="start">ESP32-S3 sur</text>
+<text class="petit" x="128.00" y="71.00" text-anchor="start">carte à borniers</text>
+<rect class="cache" x="127.00" y="115.00" width="35.00" height="10.00"/>
+<text class="petit" x="128.00" y="119.00" text-anchor="start">échelle de navigation</text>
+<rect class="cache" x="166.00" y="68.00" width="48.00" height="24.00"/>
+<rect class="cache" x="52.50" y="48.50" width="35.00" height="32.00"/>
+<text class="petit" x="53.50" y="78.50" text-anchor="start">bride de la colonne</text>
+<rect class="fort" x="167.00" y="32.50" width="6.00" height="2.50"/>
+<text class="petit" x="170.00" y="31.00" text-anchor="middle">USB-B</text>
+<rect class="fort" x="44.75" y="32.50" width="10.50" height="2.50"/>
+<text class="petit" x="50.00" y="31.00" text-anchor="middle">RJ45 pédalier</text>
+<rect class="fort" x="16.00" y="70.00" width="4.00" height="10.00"/>
+<text class="petit" x="15.00" y="75.00" text-anchor="middle" transform="rotate(-90 15.00 75.00)">frein à main</text>
+<rect class="fort" x="220.00" y="95.00" width="3.00" height="20.00"/>
+<text class="petit" x="225.00" y="105.00" text-anchor="middle" transform="rotate(-90 225.00 105.00)">boucle de ceinture</text>
+<rect class="cache" x="62.50" y="120.00" width="15.00" height="10.00"/>
+<rect class="cache" x="162.50" y="120.00" width="15.00" height="10.00"/>
+<text class="petit" x="70.00" y="133.00" text-anchor="middle">fente de serre-joint (dessous)</text>
+<line class="aux" x1="20.00" y1="130.00" x2="20.00" y2="145.00"/>
+<line class="aux" x1="220.00" y1="130.00" x2="220.00" y2="145.00"/>
+<line class="cote" x1="20.00" y1="144.00" x2="220.00" y2="144.00"/>
+<text class="cotetxt" x="120.00" y="142.80" text-anchor="middle">400</text>
+<line class="aux" x1="220.00" y1="130.00" x2="235.00" y2="130.00"/>
+<line class="aux" x1="220.00" y1="35.00" x2="235.00" y2="35.00"/>
+<line class="cote" x1="234.00" y1="130.00" x2="234.00" y2="35.00"/>
+<text class="cotetxt" x="232.80" y="82.50" text-anchor="middle" transform="rotate(-90 232.80 82.50)">190</text>
+<text class="titre2" x="248.00" y="24.00" text-anchor="start">TABLEAU DES PERÇAGES — couvercles (épaisseur 3,0 mm)</text>
+<text class="th" x="248.00" y="30.00" text-anchor="start">Rep.</text>
+<text class="th" x="260.00" y="30.00" text-anchor="start">X</text>
+<text class="th" x="274.00" y="30.00" text-anchor="start">Y</text>
+<text class="th" x="288.00" y="30.00" text-anchor="start">Ø</text>
+<text class="th" x="302.00" y="30.00" text-anchor="start">Composant</text>
+<text class="td" x="248.00" y="34.60" text-anchor="start">A</text>
+<text class="td" x="260.00" y="34.60" text-anchor="start">25</text>
+<text class="td" x="274.00" y="34.60" text-anchor="start">48</text>
+<text class="td" x="288.00" y="34.60" text-anchor="start">22,3</text>
+<text class="td" x="302.00" y="34.60" text-anchor="start">klaxon 22 mm</text>
+<text class="td" x="248.00" y="39.20" text-anchor="start">B</text>
+<text class="td" x="260.00" y="39.20" text-anchor="start">30</text>
+<text class="td" x="274.00" y="39.20" text-anchor="start">130</text>
+<text class="td" x="288.00" y="39.20" text-anchor="start">6,2</text>
+<text class="td" x="302.00" y="39.20" text-anchor="start">inverseur AV/N/AR</text>
+<text class="td" x="248.00" y="43.80" text-anchor="start">C</text>
+<text class="td" x="260.00" y="43.80" text-anchor="start">170</text>
+<text class="td" x="274.00" y="43.80" text-anchor="start">155</text>
+<text class="td" x="288.00" y="43.80" text-anchor="start">19,2</text>
+<text class="td" x="302.00" y="43.80" text-anchor="start">clé de contact</text>
+<text class="td" x="248.00" y="48.40" text-anchor="start">N1</text>
+<text class="td" x="260.00" y="48.40" text-anchor="start">250</text>
+<text class="td" x="274.00" y="48.40" text-anchor="start">100</text>
+<text class="td" x="288.00" y="48.40" text-anchor="start">16,2</text>
+<text class="td" x="302.00" y="48.40" text-anchor="start">navigation haut</text>
+<text class="td" x="248.00" y="53.00" text-anchor="start">N2</text>
+<text class="td" x="260.00" y="53.00" text-anchor="start">250</text>
+<text class="td" x="274.00" y="53.00" text-anchor="start">40</text>
+<text class="td" x="288.00" y="53.00" text-anchor="start">16,2</text>
+<text class="td" x="302.00" y="53.00" text-anchor="start">navigation bas</text>
+<text class="td" x="248.00" y="57.60" text-anchor="start">N3</text>
+<text class="td" x="260.00" y="57.60" text-anchor="start">220</text>
+<text class="td" x="274.00" y="57.60" text-anchor="start">70</text>
+<text class="td" x="288.00" y="57.60" text-anchor="start">16,2</text>
+<text class="td" x="302.00" y="57.60" text-anchor="start">navigation gauche</text>
+<text class="td" x="248.00" y="62.20" text-anchor="start">N4</text>
+<text class="td" x="260.00" y="62.20" text-anchor="start">280</text>
+<text class="td" x="274.00" y="62.20" text-anchor="start">70</text>
+<text class="td" x="288.00" y="62.20" text-anchor="start">16,2</text>
+<text class="td" x="302.00" y="62.20" text-anchor="start">navigation droite</text>
+<text class="td" x="248.00" y="66.80" text-anchor="start">N5</text>
+<text class="td" x="260.00" y="66.80" text-anchor="start">250</text>
+<text class="td" x="274.00" y="66.80" text-anchor="start">70</text>
+<text class="td" x="288.00" y="66.80" text-anchor="start">16,2</text>
+<text class="td" x="302.00" y="66.80" text-anchor="start">navigation valider</text>
+<text class="td" x="248.00" y="71.40" text-anchor="start">N6</text>
+<text class="td" x="260.00" y="71.40" text-anchor="start">222</text>
+<text class="td" x="274.00" y="71.40" text-anchor="start">22</text>
+<text class="td" x="288.00" y="71.40" text-anchor="start">16,2</text>
+<text class="td" x="302.00" y="71.40" text-anchor="start">navigation retour</text>
+<text class="td" x="248.00" y="76.00" text-anchor="start">T1</text>
+<text class="td" x="260.00" y="76.00" text-anchor="start">215</text>
+<text class="td" x="274.00" y="76.00" text-anchor="start">160</text>
+<text class="td" x="288.00" y="76.00" text-anchor="start">16,2</text>
+<text class="td" x="302.00" y="76.00" text-anchor="start">bouton Arrière</text>
+<text class="td" x="248.00" y="80.60" text-anchor="start">T2</text>
+<text class="td" x="260.00" y="80.60" text-anchor="start">245</text>
+<text class="td" x="274.00" y="80.60" text-anchor="start">160</text>
+<text class="td" x="288.00" y="80.60" text-anchor="start">16,2</text>
+<text class="td" x="302.00" y="80.60" text-anchor="start">bouton Caméra</text>
+<text class="td" x="248.00" y="85.20" text-anchor="start">T3</text>
+<text class="td" x="260.00" y="85.20" text-anchor="start">275</text>
+<text class="td" x="274.00" y="85.20" text-anchor="start">160</text>
+<text class="td" x="288.00" y="85.20" text-anchor="start">16,2</text>
+<text class="td" x="302.00" y="85.20" text-anchor="start">bouton Précis</text>
+<text class="td" x="248.00" y="89.80" text-anchor="start">T4</text>
+<text class="td" x="260.00" y="89.80" text-anchor="start">305</text>
+<text class="td" x="274.00" y="89.80" text-anchor="start">160</text>
+<text class="td" x="288.00" y="89.80" text-anchor="start">16,2</text>
+<text class="td" x="302.00" y="89.80" text-anchor="start">bouton Pause</text>
+<text class="td" x="248.00" y="94.40" text-anchor="start">D</text>
+<text class="td" x="260.00" y="94.40" text-anchor="start">330</text>
+<text class="td" x="274.00" y="94.40" text-anchor="start">172</text>
+<text class="td" x="288.00" y="94.40" text-anchor="start">8</text>
+<text class="td" x="302.00" y="94.40" text-anchor="start">témoin DEL</text>
+<text class="td" x="248.00" y="103.60" text-anchor="start">L1</text>
+<text class="td" x="260.00" y="103.60" text-anchor="start">305</text>
+<text class="td" x="274.00" y="103.60" text-anchor="start">103</text>
+<text class="td" x="288.00" y="103.60" text-anchor="start">15×62</text>
+<text class="td" x="302.00" y="103.60" text-anchor="start">levier de levée (rouge)</text>
+<text class="td" x="248.00" y="108.20" text-anchor="start">L2</text>
+<text class="td" x="260.00" y="108.20" text-anchor="start">340</text>
+<text class="td" x="274.00" y="108.20" text-anchor="start">103</text>
+<text class="td" x="288.00" y="108.20" text-anchor="start">15×62</text>
+<text class="td" x="302.00" y="108.20" text-anchor="start">levier d'inclinaison (bleu)</text>
+<text class="td" x="248.00" y="112.80" text-anchor="start">L3</text>
+<text class="td" x="260.00" y="112.80" text-anchor="start">375</text>
+<text class="td" x="274.00" y="112.80" text-anchor="start">103</text>
+<text class="td" x="288.00" y="112.80" text-anchor="start">15×62</text>
+<text class="td" x="302.00" y="112.80" text-anchor="start">positionneur (vert)</text>
+<text class="petit" x="248.00" y="118.80" text-anchor="start">X, Y : centre, en vue de dessus, depuis le coin avant gauche.</text>
+<text class="petit" x="248.00" y="122.80" text-anchor="start">Les couvercles sont imprimés à plat ; Y mesuré à plat = Y ÷ cos 11,9°.</text>
+<text class="petit" x="248.00" y="126.80" text-anchor="start">Inverseur B : trou d'ergot Ø2,2 à 6 mm vers l'arrière.</text>
+<text class="petit" x="248.00" y="130.80" text-anchor="start">Ø = Ø de perçage nominal : valider avec l'éprouvette (§ 7.4).</text>
+<text class="titre" x="20.00" y="175.00" text-anchor="start">COUPE A-A — colonne de direction (X = 100) — 1:2</text>
+<polygon class="fort" points="25.00,268.00 120.00,268.00 120.00,219.00 25.00,239.00"/>
+<polygon class="mince" points="26.50,266.50 118.50,266.50 118.50,220.50 26.50,240.50"/>
+<clipPath id="fond"><rect x="-35" y="68" width="250" height="198.50"/></clipPath><g clip-path="url(#fond)">
+<polygon class="piece" points="83.32,269.97 48.91,220.82 65.29,209.35 99.71,258.50"/>
+<polygon class="compo" points="82.93,261.70 77.03,253.26 86.16,246.87 92.07,255.30"/>
+</g>
+<polygon class="compo" points="79.65,251.42 77.38,248.19 81.27,245.46 83.54,248.70"/>
+<polygon class="compo2" points="75.62,248.51 68.74,238.68 75.29,234.09 82.17,243.92"/>
+<polygon class="compo" points="65.79,237.08 63.78,234.21 72.79,227.90 74.80,230.77"/>
+<polygon class="compo" points="55.46,222.34 53.46,219.47 62.47,213.16 64.47,216.03"/>
+<polygon class="compo3" points="71.52,239.17 48.01,205.58 51.28,203.29 74.80,236.87"/>
+<circle class="piece" cx="29.66" cy="228.20" r="3.50"/>
+<circle class="piece" cx="78.81" cy="193.78" r="3.50"/>
+<line class="piece" x1="29.66" y1="228.20" x2="78.81" y2="193.78"/>
+<line class="axe" x1="96.10" y1="270.79" x2="45.63" y2="198.70"/>
+<line class="mince" x1="87.64" y1="248.09" x2="97.64" y2="244.09"/>
+<text class="petit" x="98.64" y="244.09" text-anchor="start">potentiomètre 10 tours</text>
+<line class="mince" x1="78.47" y1="234.99" x2="88.47" y2="230.99"/>
+<text class="petit" x="89.47" y="230.99" text-anchor="start">embrayage à joint torique</text>
+<line class="mince" x1="72.44" y1="226.39" x2="82.44" y2="222.39"/>
+<text class="petit" x="83.44" y="222.39" text-anchor="start">roulement 608</text>
+<line class="mince" x1="62.12" y1="211.64" x2="72.12" y2="207.64"/>
+<text class="petit" x="73.12" y="207.64" text-anchor="start">roulement 608</text>
+<line class="mince" x1="54.95" y1="201.40" x2="64.95" y2="197.40"/>
+<text class="petit" x="65.95" y="197.40" text-anchor="start">volant + pommeau</text>
+<text class="petit" x="42.76" y="196.61" text-anchor="start"></text>
+<text class="petit" x="101.50" y="236.50" text-anchor="start">35° / verticale</text>
+<line class="aux" x1="25.00" y1="268.00" x2="18.00" y2="268.00"/>
+<line class="aux" x1="25.00" y1="239.00" x2="18.00" y2="239.00"/>
+<line class="cote" x1="17.00" y1="268.00" x2="17.00" y2="239.00"/>
+<text class="cotetxt" x="15.80" y="253.50" text-anchor="middle" transform="rotate(-90 15.80 253.50)">58</text>
+<line class="aux" x1="120.00" y1="268.00" x2="129.00" y2="268.00"/>
+<line class="aux" x1="120.00" y1="219.00" x2="129.00" y2="219.00"/>
+<line class="cote" x1="128.00" y1="268.00" x2="128.00" y2="219.00"/>
+<text class="cotetxt" x="126.80" y="243.50" text-anchor="middle" transform="rotate(-90 126.80 243.50)">98</text>
+<line class="aux" x1="25.00" y1="268.00" x2="25.00" y2="276.00"/>
+<line class="aux" x1="120.00" y1="268.00" x2="120.00" y2="276.00"/>
+<line class="cote" x1="25.00" y1="275.00" x2="120.00" y2="275.00"/>
+<text class="cotetxt" x="72.50" y="273.80" text-anchor="middle">190</text>
+<line class="aux" x1="120.00" y1="268.00" x2="139.00" y2="268.00"/>
+<line class="aux" x1="120.00" y1="190.28" x2="139.00" y2="190.28"/>
+<line class="cote" x1="138.00" y1="268.00" x2="138.00" y2="190.28"/>
+<text class="cotetxt" x="136.80" y="229.14" text-anchor="middle" transform="rotate(-90 136.80 229.14)">≈ 155</text>
+<line class="aux" x1="78.81" y1="190.28" x2="129.00" y2="190.28"/>
+<text class="petit" x="85.00" y="216.50" text-anchor="start">pente 11.9°</text>
+<text class="titre" x="155.00" y="175.00" text-anchor="start">COUPE B-B — levier (X = 305) — 1:2</text>
+<polygon class="fort" points="160.00,268.00 220.00,268.00 220.00,222.16 160.00,234.79"/>
+<polygon class="piece" points="187.00,263.00 193.00,263.00 193.00,215.50 187.00,215.50"/>
+<circle class="piece" cx="190.00" cy="200.50" r="7.50"/>
+<polygon class="fantome" points="190.60,263.42 196.24,261.37 179.99,216.74 174.36,218.79"/>
+<circle class="fantome" cx="172.04" cy="203.67" r="7.50"/>
+<polygon class="fantome" points="183.76,261.37 189.40,263.42 205.64,218.79 200.01,216.74"/>
+<circle class="fantome" cx="207.96" cy="203.67" r="7.50"/>
+<circle class="piece" cx="190.00" cy="253.00" r="4.00"/>
+<circle class="trait" cx="190.00" cy="253.00" r="1.32"/>
+<rect class="compo2" x="178.00" y="263.50" width="24.00" height="3.00"/>
+<rect class="compo2" x="178.00" y="258.50" width="3.00" height="8.00"/>
+<rect class="compo2" x="199.00" y="258.50" width="3.00" height="8.00"/>
+<circle class="compo" cx="190.00" cy="258.00" r="2.50"/>
+<text class="petit" x="198.00" y="267.00" text-anchor="start">aimant 10×3 + SS49E (ailette)</text>
+<text class="petit" x="203.00" y="252.00" text-anchor="start">axe M5</text>
+<text class="petit" x="202.00" y="259.00" text-anchor="start">ressorts Ø6×15</text>
+<text class="petit" x="167.50" y="212.00" text-anchor="start">± 20°</text>
+<line class="aux" x1="190.00" y1="268.00" x2="167.00" y2="268.00"/>
+<line class="aux" x1="190.00" y1="253.00" x2="167.00" y2="253.00"/>
+<line class="cote" x1="166.00" y1="268.00" x2="166.00" y2="253.00"/>
+<text class="cotetxt" x="164.80" y="260.50" text-anchor="middle" transform="rotate(-90 164.80 260.50)">30</text>
+<text class="titre" x="295.00" y="175.00" text-anchor="start">PÉDALIER — vue de côté (module séparé) — 1:2</text>
+<rect class="fort" x="300.00" y="253.00" width="95.00" height="15.00"/>
+<polygon class="piece" points="310.68,262.38 383.51,235.87 382.48,233.05 309.66,259.56"/>
+<polygon class="fantome" points="310.17,262.49 387.38,255.74 387.12,252.75 309.91,259.50"/>
+<circle class="piece" cx="310.00" cy="260.50" r="3.50"/>
+<circle class="trait" cx="310.00" cy="260.50" r="1.60"/>
+<rect class="compo2" x="324.00" y="262.00" width="4.00" height="6.00"/>
+<text class="petit" x="330.00" y="265.00" text-anchor="start">SS49E</text>
+<text class="petit" x="347.50" y="230.50" text-anchor="start">pédale au repos 20°</text>
+<text class="petit" x="360.00" y="248.00" text-anchor="start">enfoncée 5°</text>
+<text class="petit" x="305.00" y="273.00" text-anchor="start">axe M6 commun</text>
+<line class="aux" x1="300.00" y1="268.00" x2="300.00" y2="277.00"/>
+<line class="aux" x1="395.00" y1="268.00" x2="395.00" y2="277.00"/>
+<line class="cote" x1="300.00" y1="276.00" x2="395.00" y2="276.00"/>
+<text class="cotetxt" x="347.50" y="274.80" text-anchor="middle">190</text>
+<text class="petit" x="300.00" y="282.00" text-anchor="start">Vue de dessus : 3 pédales de 55 mm, entraxe 65 mm.</text>
+<text class="petit" x="300.00" y="286.00" text-anchor="start">Gauche → droite : approche lente, frein, accélérateur.</text>
+<rect class="fort" x="5" y="5" width="410" height="287"/>
+<rect class="fort" x="285.00" y="134.00" width="125.00" height="36.00"/>
+<text class="titre2" x="288.00" y="140.00" text-anchor="start">Contrôleur de table imprimé en 3D</text>
+<text class="petit" x="288.00" y="145.40" text-anchor="start">Simulateur de chariot élévateur — Pavillon de l'Avenir</text>
+<text class="petit" x="288.00" y="150.50" text-anchor="start">Plan d'ensemble, version 0.1 (avant-projet) — 3 décembre 2026</text>
+<text class="petit" x="288.00" y="155.60" text-anchor="start">Cotes en mm. Échelle 1:2 sur une feuille A3.</text>
+<text class="petit" x="288.00" y="160.70" text-anchor="start">Source : cao/controleur.scad (modèle paramétrique).</text>
+<text class="petit" x="288.00" y="165.80" text-anchor="start">⚠ Cotes des composants achetés à confirmer sur les pièces reçues.</text>
+</svg>
