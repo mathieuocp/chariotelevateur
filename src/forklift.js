@@ -1507,14 +1507,6 @@ export class Forklift {
     this.liftRef = resting ? p.baseY : null;
   }
 
-  detachFall() {
-    const p = this.carried;
-    this.carried = null;
-    this.carriedLocal = null;
-    if (p) p.carried = false;
-    return p;
-  }
-
   // --------------------------------------------------------------- Collisions
   parts(pose, forkY, tilt, includeLoad = true) {
     const gy = this.y || 0;                     // hauteur du sol sous le chariot (quai, rampe, plateforme)
@@ -1975,6 +1967,7 @@ export class Forklift {
       const res = this.collide(pose, this.forkY, this.tilt, world);
       let blocked = false;
       const pushed = new Map();   // palette → résultat de la poussée (une seule fois par image)
+      const pushedPose = new Map();   // palette poussée → sa pose d'avant (remise en place si le chariot bute)
       // Sortie libre : si aucune pièce n'entre plus profondément dans un obstacle (on recule, on glisse le
       // long de la palette, on se dégage), le mouvement est permis. Les fourches ne restent jamais « collées ».
       const free = res.hits.length > 0 && this.escapes(res, world);
@@ -1995,7 +1988,7 @@ export class Forklift {
         if (hit.spread && o.ref && Math.abs(this.v) < 0.8) {
           // pointe d'une fourche contre le bois de la palette : le chariot pousse la palette sur le sol
           if (o.kind === 'pallet') {
-            if (!pushed.has(o.ref)) pushed.set(o.ref, this.pushPallet(o.ref, hit, pose, world, dt));
+            if (!pushed.has(o.ref)) { pushedPose.set(o.ref, { x: o.ref.x, z: o.ref.z, h: o.ref.h }); pushed.set(o.ref, this.pushPallet(o.ref, hit, pose, world, dt)); }
             if (pushed.get(o.ref)) { blocked = false; continue; }
           }
           // contact lent d'une fourche contre un longeron : conseil, pas de collision notée
@@ -2005,7 +1998,7 @@ export class Forklift {
         }
         // palette posée au sol : le chariot la pousse (frottement palette–sol) au lieu de buter dessus
         if (o.kind === 'pallet' && o.ref) {
-          if (!pushed.has(o.ref)) pushed.set(o.ref, this.pushPallet(o.ref, hit, pose, world, dt));
+          if (!pushed.has(o.ref)) { pushedPose.set(o.ref, { x: o.ref.x, z: o.ref.z, h: o.ref.h }); pushed.set(o.ref, this.pushPallet(o.ref, hit, pose, world, dt)); }
           if (pushed.get(o.ref)) { blocked = false; continue; }
         }
         if (this.time - this.lastCollisionT > 1.0) {
@@ -2016,7 +2009,7 @@ export class Forklift {
       // une palette poussée ne bloque pas, mais un autre obstacle touché dans la même image, oui
       if (pushed.size && res.hits.some((h) => h.obs.kind !== 'pallet' && h.obs.kind !== 'cone' && !(h.spread && Math.abs(this.v) < 0.8))) blocked = true;
       if (blocked) {
-        for (const [q, o] of dragged) { q.x = o.x; q.z = o.z; q.h = o.h; world.syncPallet(q); }
+        for (const [q, o] of [...dragged, ...pushedPose]) { q.x = o.x; q.z = o.z; q.h = o.h; world.syncPallet(q); }
         // choc à plus de ~8 km/h sans ceinture : le cariste continue sur sa lancée et est éjecté
         if (!this.belt && Math.abs(this.v) >= EJECT_SPEED) this.ejectDriver(this.v > 0 ? 'front' : 'back');
         // choc : les pneus et le châssis renvoient un peu le chariot (léger rebond) ; la charge, elle,

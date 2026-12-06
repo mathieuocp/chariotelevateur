@@ -3,7 +3,7 @@ import { makeHardHat } from './hardhat.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { aabbOBB, makeOBB, pointInOBB, distPointOBB, worldToLocal } from './geom.js';
+import { aabbOBB, makeOBB, pointInOBB, distPointOBB } from './geom.js';
 import { concreteTexture, textTexture, hatchTexture, cardboardTexture, woodTexture, epoxyTexture, tileTexture, wornConcreteTexture } from './textures.js';
 import { FLOORS } from './floors.js';
 import { buildTerrain } from './terrain.js';
@@ -627,20 +627,16 @@ export class World {
     return 0;
   }
 
-  onRamp(x, z) {
-    if (this.open) return false;
-    const R = RAMP;
-    return x >= R.x0 - 0.3 && x <= R.x1 + 0.3 && z >= R.z0 - 0.3 && z <= R.z1 + 0.3;
-  }
-
   // Obstacles mobiles de la remorque (parois, toit) — suivent son déplacement
   trailerObstacles() {
     if (this.open) return [];
     const d = this.dock, D = DOCK;
     if (!d || !d.trailer) return [];
     const rear = this.trailerRearZ(), front = rear - D.trailerLen;
+    if (this.trailerObs && this.trailerObs.rear === rear) return this.trailerObs.list;
     const o = (x0, x1, z0, z1, y0, y1, label) => ({ obb: aabbOBB(x0, x1, z0, z1), y0, y1, kind: 'truck', label });
-    return [
+    this.trailerObs = { rear, list: null };
+    return this.trailerObs.list = [
       o(D.x0, D.inX0, front, rear, 0, D.roof, 'paroi de la remorque'),
       o(D.inX1, D.x1, front, rear, 0, D.roof, 'paroi de la remorque'),
       o(D.x0, D.x1, front - 0.08, front, 0, D.roof, 'paroi avant de la remorque'),
@@ -1302,14 +1298,23 @@ export class World {
         list.push({ obb: aabbOBB(f.minX, f.maxX, f.minZ, f.maxZ), y0: 0, y1: f.maxY, kind: 'pallet', ref: p, label: 'charge tombée' });
         continue;
       }
-      list.push({ obb: p.obb(), y0: p.baseY, y1: p.baseY + p.height, kind: 'pallet', ref: p, label: `palette ${p.id}` });
+      // entrée gardée sur la palette : refaite seulement quand la palette bouge (moins d'objets créés
+      // à chaque sous-pas de la physique)
+      const e = p.obsEntry || (p.obsEntry = { kind: 'pallet', ref: p, label: `palette ${p.id}`, k: null });
+      if (!e.k || e.k[0] !== p.x || e.k[1] !== p.z || e.k[2] !== p.h || e.k[3] !== p.w) { e.obb = p.obb(); e.k = [p.x, p.z, p.h, p.w]; }
+      e.y0 = p.baseY; e.y1 = p.baseY + p.height;
+      list.push(e);
     }
     for (const c of this.cones) {
       if (c.knocked) continue;
-      list.push({ obb: makeOBB(c.x, c.z, 0.19, 0.19, 0), y0: 0, y1: 0.7, kind: 'cone', ref: c, label: 'cône' });
+      const e = c.obsEntry || (c.obsEntry = { y0: 0, y1: 0.7, kind: 'cone', ref: c, label: 'cône' });
+      if (!e.obb || e.obb.cx !== c.x || e.obb.cz !== c.z) e.obb = makeOBB(c.x, c.z, 0.19, 0.19, 0);
+      list.push(e);
     }
     for (const p of this.pedestrians) {
-      list.push({ obb: makeOBB(p.x, p.z, 0.25, 0.25, p.h), y0: 0, y1: 1.8, kind: 'pedestrian', ref: p, label: 'piéton' });
+      const e = p.obsEntry || (p.obsEntry = { y0: 0, y1: 1.8, kind: 'pedestrian', ref: p, label: 'piéton' });
+      e.obb = makeOBB(p.x, p.z, 0.25, 0.25, p.h);
+      list.push(e);
     }
     return list;
   }
@@ -1576,10 +1581,4 @@ export class World {
   inRect(r, x, z) {
     return x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ;
   }
-
-  palletInRect(p, r) {
-    return this.inRect(r, p.x, p.z);
-  }
-
-  localOf(p, x, z) { return worldToLocal(p.x, p.z, p.h, x, z); }
 }

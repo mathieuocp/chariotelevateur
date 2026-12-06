@@ -363,6 +363,7 @@ export class Explorer {
       else if (!on && o.userData.origMat) { o.material.dispose(); o.material = o.userData.origMat; delete o.userData.origMat; }
     });
     this.faded = new Set();
+    this.sticky = null; this.stickyIdx = -1;   // pièces estompées pour la fiche : remises à zéro
     this.fadeHit = new Map();   // pièce → instant où elle a caché la pièce étudiée pour la dernière fois
     this.occNear = false;
   }
