@@ -530,6 +530,7 @@ class App {
       cam.position.set(ex, ey, ez);
       cam.fov = 55;
       cam.lookAt(wp.x, ey + Math.tan(a) * d, wp.z);
+      this.glimpseWheel = new THREE.Vector3(wp.x, gy + 0.33, wp.z);
     } else if (mode === 'cab') {
       this.setCeiling(true);
       const p = new THREE.Vector3();
@@ -589,6 +590,16 @@ class App {
     this.applyViewOffset(mode !== 'cab' && this.mode === 'play');
     if (mode === 'chase' && !shot && this.mode === 'play') this.director.lowerChase(this.freeArea(0));
     cam.updateProjectionMatrix();
+    // coup d'œil de côté : centre des roues avant aux 2/3 de la hauteur de l'image (à partir du haut),
+    // quels que soient le recul possible (murs) et le décalage du centre optique (panneaux)
+    if (glimpse && this.glimpseWheel) {
+      for (let k = 0; k < 2; k++) {
+        cam.updateMatrixWorld();
+        const v = this.glimpseWheel.clone().project(cam);
+        cam.rotateX(Math.atan((v.y + 1 / 3) * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2)));
+      }
+      cam.updateMatrixWorld();
+    }
   }
 
   camList() { return CAMS.map((c) => c.id); }
@@ -1824,13 +1835,13 @@ class App {
     title.after(box);
   }
 
-  // Vue Cabine : les panneaux de côté (État du chariot, Commandes) se replient pour dégager la vue ;
-  // ils reprennent leur état en quittant la cabine. Le titre de chaque panneau permet de le rouvrir.
+  // Vue Cabine : le panneau Commandes se replie pour dégager la vue (État du chariot reste toujours affiché) ;
+  // il reprend son état en quittant la cabine. Son titre permet de le rouvrir.
   cabPanels(on) {
     if (on === !!this.cabPanelsOn) return;
     this.cabPanelsOn = on;
     this.cabSaved = this.cabSaved || {};
-    for (const id of ['hud-bl', 'ctrl-card']) {
+    for (const id of ['ctrl-card']) {
       const p = $('#' + id);
       if (!p) continue;
       if (on) { this.cabSaved[id] = p.classList.contains('collapsed'); p.classList.add('collapsed'); }
@@ -2029,7 +2040,7 @@ class App {
   // à retenir → écran de fin. Mise en page : description à gauche, film à droite, lecteur sous le film.
   // Une « attente » (demoHold) fige le film : arrêt sur image, ou fin de phrase du narrateur avant la suite.
   // Le narrateur termine toujours sa phrase (file d'attente) ; rien ne la coupe, sauf l'enseignant (lecteur).
-  startDemo(demo) {
+  startDemo(demo, wait = false) {
     this.ensure3D();
     this.sfx.init();
     this.narrator.stop();
@@ -2038,7 +2049,8 @@ class App {
     this.mode = 'demo';
     document.body.classList.add('demo');
     this.showScreen(null);
-    ['#hud', '#demo-cap', '#demo-side', '#demo-film'].forEach((s) => $(s).classList.remove('hidden'));
+    ['#hud', '#demo-cap', '#demo-side', '#demo-film', '#demo-strip'].forEach((s) => $(s).classList.remove('hidden'));
+    $$('#demo-strip [data-demo]').forEach((b) => b.classList.toggle('on', +b.dataset.demo === DEMOS.indexOf(demo)));
     this.safety.active = false;
     const bad = demo.phases.findIndex((ph) => ph.kind === 'bad'), good = demo.phases.findIndex((ph) => ph.kind === 'good');
     this.demoRuns = [{ i: bad, kind: 'bad' }];
@@ -2054,7 +2066,46 @@ class App {
     this.buildTimeline();
     this.demoLayoutKey = null;
     this.layoutDemo();   // après le lecteur : sa hauteur place le film et le texte
+    if (wait) {
+      // page Prévention : la situation est prête, en pause à son début ; « Lancer » ou Espace la démarre
+      this.demoArmed = true;
+      this.demoPaused = true;
+      document.body.classList.add('demo-wait');
+      $('#demo-go').classList.remove('hidden');
+      this.runIdx = 0;
+      this.demoSilent = true;
+      this.startDemoPhase(this.demoRuns[0].i, this.demoRuns[0].kind);
+      this.demoStep(1 / 120);   // tableaux du chariot remplis dès l'affichage
+      this.demoSilent = false;
+      this.sideSync();
+      this.playBtnSync();
+      this.syncTimeline();
+      return;
+    }
+    this.demoWaitOff();
+    this.playBtnSync();
     this.startRun(0);
+  }
+
+  demoWaitOff() {
+    this.demoArmed = false;
+    document.body.classList.remove('demo-wait');
+    const b = $('#demo-go');
+    if (b) b.classList.add('hidden');
+  }
+
+  // Page Prévention en disposition large (cartes en haut, texte, film) : écran d'ordinateur ou TVI
+  demoPageOn() {
+    const b = document.body.classList;
+    return !b.contains('mobile') && !b.contains('phone-ui') && innerWidth > 1000 && innerWidth - this.navWidth() >= innerHeight * 1.1;
+  }
+
+  // Ouvre la page Prévention : la situation choisie (sinon la première pas encore vue), prête à lancer
+  openDemoPage() {
+    const P = this.progress || {};
+    const d = this.demoPick || DEMOS.find((x) => !(P.demos && P.demos[x.id])) || DEMOS[0];
+    this.demoPick = null;
+    this.startDemo(d, true);
   }
 
   // Toutes les phrases dites pendant une démonstration (préchargement des enregistrements)
@@ -2327,7 +2378,7 @@ class App {
     const phone = document.body.classList.contains('phone-ui');
     const top = phone ? Math.round($('#side-nav').getBoundingClientRect().bottom) : 0;
     const nav = this.navWidth();
-    const key = `${W}x${H}x${nav}x${top}x${this.uiScale || 1}x${cap.offsetHeight}`;
+    const key = `${W}x${H}x${nav}x${top}x${this.uiScale || 1}x${cap.offsetHeight}x${this.demoPageOn()}`;
     if (key === this.demoLayoutKey) return;
     this.demoLayoutKey = key;
     // coordonnées dans #hud (qui peut commencer à droite du menu)
@@ -2340,6 +2391,8 @@ class App {
     // lecteur étroit : la barre prend toute la largeur, les boutons passent dessous
     const wrapCap = (w) => document.body.classList.toggle('demo-wrapcap', w < 1000);
     if (portrait) {
+      $('#demo-strip').classList.add('hidden');
+      document.body.classList.remove('demo-wide');
       wrapCap(avail);
       const fw = avail, fh = Math.round(Math.min(fw * 0.9, (H - top) * 0.5));
       put(film, x0, top + g, fw, fh);
@@ -2349,16 +2402,31 @@ class App {
       put(side, x0, ct, fw, Math.max(80, H - ct - g));
       return;
     }
-    const sideW = Math.round(clamp(avail * (W < 1000 ? 0.36 : 0.33), 230, 640));
-    const fl = x0 + sideW + g, fw = W - fl - g;
+    // grand écran : les cartes des situations en haut (mêmes marges que les autres pages), puis le texte
+    // (premier tiers) et le film (deux tiers), le lecteur sous le film
+    const strip = $('#demo-strip'), wide = !phone && this.demoPageOn();
+    if (strip) strip.classList.toggle('hidden', !wide);
+    document.body.classList.toggle('demo-wide', wide);
+    let x = x0, aw = avail, y0 = top + g, bottom = H - g, gap = g;
+    if (wide) {
+      const k = this.uiScale || 1, mx = Math.round(48 * k), mt = Math.round(22 * k), mb = Math.round(18 * k);
+      x = nav + mx; aw = W - x - mx; bottom = H - mb; gap = 12;
+      const cw = (aw / k - 6 * 8) / 7;
+      const ph = Math.round(clamp(Math.min(cw / 2.2, H * 0.1 / k), 34, 100));
+      strip.style.setProperty('--ds-ph', `${Math.round(ph * k)}px`);
+      Object.assign(strip.style, { left: `${x - ox}px`, top: `${mt - oy}px`, width: `${aw}px` });
+      y0 = mt + Math.round(strip.getBoundingClientRect().height) + gap;
+    }
+    const sideW = Math.round(clamp(aw * (W < 1000 ? 0.36 : 0.33), 230, 640));
+    const fl = x + sideW + gap, fw = x + aw - fl;
     wrapCap(fw);
-    put(side, x0, top + g, sideW, H - top - 2 * g);
+    put(side, x, y0, sideW, bottom - y0);
     put(cap, fl, 0, fw, null);
     const ch = cap.offsetHeight;
-    const fh = H - top - 3 * g - ch;
-    put(film, fl, top + g, fw, fh);
-    cap.style.top = `${top + 2 * g + fh - oy}px`;
-    this.filmVars(fl - ox, top + g - oy, fw, fh);
+    const fh = bottom - y0 - gap - ch;
+    put(film, fl, y0, fw, fh);
+    cap.style.top = `${y0 + fh + gap - oy}px`;
+    this.filmVars(fl - ox, y0 - oy, fw, fh);
   }
 
   // Position du film pour les panneaux du chariot (tableau Équilibre, tableau de bord) : variables CSS
@@ -2574,11 +2642,25 @@ class App {
 
   // Pause de l'enseignant : le film ET la voix s'arrêtent là où ils sont, puis reprennent au même endroit
   setDemoPaused(p) {
+    if (!p && this.demoArmed) {
+      // premier lancement depuis la page : la voix de la page s'arrête, la situation commence
+      this.demoWaitOff();
+      this.narrator.stop();
+      this.demoPaused = false;
+      this.startRun(0);
+      this.playBtnSync();
+      this.syncTimeline();
+      return;
+    }
     this.demoPaused = p;
     if (p) this.narrator.pause(); else this.narrator.resume();
-    const b = $('#demo-tl [data-tl="play"]');
-    if (b) { b.title = p ? 'Lecture (Espace)' : 'Pause (Espace)'; b.setAttribute('aria-label', p ? 'Lecture' : 'Pause'); }
+    this.playBtnSync();
     this.syncTimeline();
+  }
+
+  playBtnSync() {
+    const p = !!this.demoPaused, b = $('#demo-tl [data-tl="play"]');
+    if (b) { b.title = p ? 'Lecture (Espace)' : 'Pause (Espace)'; b.setAttribute('aria-label', p ? 'Lecture' : 'Pause'); }
   }
 
   // Aller à l'instant t (secondes du passage) : on rejoue le passage depuis son début, sans voix ni rendu.
@@ -2586,6 +2668,7 @@ class App {
   seekDemo(t) {
     const run = this.demoRuns[this.runIdx];
     if (!run) return;
+    if (this.demoArmed) this.demoWaitOff();
     this.narrator.stop();
     this.demoSilent = true;
     this.demoRetenir = false;
@@ -2603,8 +2686,9 @@ class App {
 
   // Sortie de la démonstration : panneaux masqués, caméra rendue à tout l'écran
   demoHide() {
-    ['#demo-side', '#demo-film', '#demo-mark', '#demo-cap'].forEach((s) => $(s) && $(s).classList.add('hidden'));
-    document.body.classList.remove('demo-hold', 'demo-portrait', 'demo-wrapcap', 'demo-noeq');
+    ['#demo-side', '#demo-film', '#demo-mark', '#demo-cap', '#demo-strip', '#demo-go'].forEach((s) => $(s) && $(s).classList.add('hidden'));
+    document.body.classList.remove('demo-hold', 'demo-portrait', 'demo-wrapcap', 'demo-noeq', 'demo-wait', 'demo-wide');
+    this.demoArmed = false;
     this.demoHold = null; this.demoMark = null; this.demoRetenir = false;
     this.camera.aspect = innerWidth / innerHeight;
     this.camera.updateProjectionMatrix();
@@ -2632,8 +2716,10 @@ class App {
     if (allDemos) this.inviteQuiz($('#demo-end .modal'), 'demo-quiz', 'demo');
   }
 
-  quitDemo() {
+  // toList : revenir à la page Prévention (la même situation, prête à relancer, sur grand écran)
+  quitDemo(toList = true) {
     this.narrator.stop();
+    if (toList) this.demoPick = this.demo;
     this.demoHide();
     this.mode = 'menu';
     document.body.classList.remove('demo');
@@ -2641,6 +2727,7 @@ class App {
     this.resetIdle();
     this.showScreen('#menu');
     // retour à la liste après une démonstration : la présentation de l'étape a déjà été entendue
+    if (!toList) return;
     this.quietIntro = true;
     this.selectTab('demo');
     this.quietIntro = false;
@@ -3980,7 +4067,22 @@ class App {
     }
     // depuis la vue 3D : on la quitte et on ouvre directement la section choisie
     if (this.mode === 'explore') { this.explorer.exit(t); return; }
-    if (this.mode === 'demo' || this.mode === 'demo-end') this.quitDemo();
+    // Prévention sur grand écran : la page est la démonstration elle-même (cartes en haut, texte, film)
+    if (t === 'demo' && this.demoPageOn()) {
+      if (this.mode === 'demo' || this.mode === 'demo-end') { this.demoPick = this.demo; this.quitDemo(false); }
+      else if (this.mode === 'proc') this.closeProcedure();
+      else if (this.mode === 'quiz') { this.mode = 'menu'; this.showScreen('#menu'); }
+      this.currentTab = t;
+      $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+      $$('.tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + t));
+      this.syncNavToggle();
+      this.openDemoPage();
+      this.enterStep(t);
+      const st = stepOf(t);
+      if (st && !this.quietIntro) this.speakPage(st.voice, ...this.pageMore(t));
+      return;
+    }
+    if (this.mode === 'demo' || this.mode === 'demo-end') this.quitDemo(false);
     else if (this.mode === 'proc') this.closeProcedure();
     else if (this.mode === 'quiz') { this.mode = 'menu'; this.showScreen('#menu'); }
     this.currentTab = t;
@@ -4110,7 +4212,7 @@ class App {
   syncTodo() {
     const T = (this.progress && this.progress.todo) || {};
     if (this.theorySlides) $$('#theory .sec-thumb[data-slide]').forEach((b) => { const sl = this.theorySlides[+b.dataset.slide]; b.classList.toggle('todo', !!(sl && T['theory:' + sl.t])); });
-    $$('#demo-list [data-demo-id]').forEach((c) => c.classList.toggle('todo', !!T['demo:' + c.dataset.demoId]));
+    $$('#demo-list [data-demo-id], #demo-strip [data-demo-id]').forEach((c) => c.classList.toggle('todo', !!T['demo:' + c.dataset.demoId]));
   }
 
   stepReq(tab) {
@@ -4192,7 +4294,7 @@ class App {
   syncSteps() {
     const P = this.progress || {};
     this.syncTodo();
-    $$('#demo-list [data-demo-id]').forEach((c) => c.classList.toggle('read', !!(P.demos && P.demos[c.dataset.demoId])));
+    $$('#demo-list [data-demo-id], #demo-strip [data-demo-id]').forEach((c) => c.classList.toggle('read', !!(P.demos && P.demos[c.dataset.demoId])));
     $$('.demo-quiz-card').forEach((c) => c.classList.toggle('read', !!P.demosQuiz));
     $$('#theory .sec-quiz').forEach((c) => c.classList.toggle('read', !!P.theoryQuiz));
     const student = !!this.settings.student;
@@ -4640,8 +4742,9 @@ class App {
         case 'xq-start': this.explorer.startQuiz(10); break;
         case 'xq-touch': this.explorer.startQuiz(10, true); break;
         case 'quiz-rules': this.startQuiz('rules', b.dataset.from || null); break;
-        case 'quiz-demos': this.startQuiz('demos', b.dataset.from || null); break;
-        case 'demo-quiz': this.quitDemo(); this.startQuiz('demos', 'demo'); break;
+        case 'quiz-demos': if (this.mode === 'demo' || this.mode === 'demo-end') this.quitDemo(false); this.startQuiz('demos', b.dataset.from || null); break;
+        case 'demo-go': this.setDemoPaused(false); break;
+        case 'demo-quiz': this.quitDemo(false); this.startQuiz('demos', 'demo'); break;
         case 'show-rules': this.showScreen('#rules-modal'); this.speakPage(VOICE_LINES.rules); break;
         case 'close-rules': this.showScreen('#menu'); break;
         case 'remedy':
@@ -4936,6 +5039,13 @@ class App {
       + `<button class="card vcard demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz de prévention">
       <span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="seen" aria-hidden="true">${icon('check')}</i></span>
       <h3>Quiz de prévention</h3></button>`;
+    // page Prévention (grand écran) : les mêmes situations en bandeau, comme les catégories du Chariot
+    $('#demo-strip').innerHTML = DEMOS.map((d, i) => `<button class="ds-card" data-demo="${i}" data-demo-id="${d.id}" title="${esc(d.summary)}">
+      <span class="ds-pic"><img src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="seen" aria-hidden="true">${icon('check')}</i></span>
+      <span class="ds-word"><b>${i + 1}</b> ${esc(d.title)}</span></button>`).join('')
+      + `<button class="ds-card ds-quiz demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz de prévention">
+      <span class="ds-pic ds-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="seen" aria-hidden="true">${icon('check')}</i></span>
+      <span class="ds-word">Quiz</span></button>`;
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => this.startDemo(DEMOS[+b.dataset.demo])));
     this.buildStabilityCalc();
     this.buildTheoryDeck();

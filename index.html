@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite notés et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.96.21">
+<link rel="stylesheet" href="app/style.css?v=1.96.22">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -265,6 +265,9 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 
   <!-- Démonstrations (même cadre que la vue des pièces) : description de la situation à gauche, film à droite,
        lecteur sous le film ; téléphone en portrait : film en haut, texte en dessous. Positions : layoutDemo(). -->
+  <!-- Page Prévention (écran large) : cartes des situations en haut, comme les catégories du Chariot -->
+  <nav id="demo-strip" class="hidden" aria-label="Situations"></nav>
+  <button id="demo-go" class="hidden" data-act="demo-go" aria-label="Lancer la situation"><span class="dg-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="dg-t">Lancer la situation</span></button>
   <section id="demo-side" class="hidden" aria-live="polite">
     <p class="ds-num" id="ds-num">Situation 1 sur 6</p>
     <span class="ds-badge bad" id="ds-badge">Conduite risquée</span>
@@ -695,6 +698,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.96.21"></script>
+<script src="app/simulateur.js?v=1.96.22"></script>
 </body>
 </html>
