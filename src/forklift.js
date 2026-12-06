@@ -8,14 +8,18 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 // Logos intégrés au bundle (data URL) : WebGL refuse les images chargées depuis file://
 import decalBlanc from './decal-pavillon-blanc.webp';
 import decalFonce from './decal-pavillon-fonce.webp';
+import decalSaeBlanc from './decal-sae-blanc.webp';
+import decalCss from './decal-css.webp';
+const CSS_ASPECT = 344 / 871;
+const SAE_ASPECT = 201 / 1024;
 
 // Autocollant plat (logo) : léger décalage de profondeur pour éviter le scintillement sur la surface
-function decal(url, w, x, y, z, rotY) {
+function decal(url, w, x, y, z, rotY, aspect = 202 / 512) {
   const tex = new THREE.TextureLoader().load(url);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.05, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 202 / 512), mat);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, w * aspect), mat);
   mesh.position.set(x, y, z);
   mesh.rotation.y = rotY;
   return mesh;
@@ -343,7 +347,9 @@ export class Forklift {
     body.add(T('chassis', pbx(1.12, 0.6, 1.205, yellow, 0, 0.805, -1.3225)));          // arrière : sous le siège et le capot
     body.add(T('chassis', pbx(1.12, 0.215, 0.945, yellow, 0, 0.6125, -0.2475)));       // avant : sous le plancher
     body.add(T('chassis', pbx(1.12, 0.4, 0.425, yellow, 0, 0.905, 0.0125)));           // tablier sous le tableau de bord
-    body.add(T('chassis', bx(0.9, 0.36, 0.012, m(0x2b2b2b), 0, 0.92, -0.205)));         // face du tablier (côté pieds)
+    body.add(T('chassis', bx(0.9, 0.36, 0.012, m(0x2b2b2b), 0, 0.92, -0.205)));
+    // logo du Centre de services scolaire de Kamouraska–Rivière-du-Loup sur les deux côtés de l'avant de la caisse
+    for (const sx of [1, -1]) body.add(T('chassis', decal(decalCss, 0.34, sx * 0.562, 0.93, 0.0, sx * Math.PI / 2, CSS_ASPECT)));         // face du tablier (côté pieds)
     body.add(T('chassis', bx(1.0, 0.36, 0.012, m(0x2b2b2b), 0, 0.92, -0.727)));         // contremarche sous le siège
     // nez du plancher : cornière d'acier sur les deux bords, du côté où l'on monte
     for (const sx of [1, -1]) body.add(T('chassis', bx(0.03, 0.03, 0.52, m(0x8a8a8a, { metalness: 0.6, roughness: 0.4 }), sx * 0.545, 0.735, -0.46)));
@@ -354,6 +360,8 @@ export class Forklift {
     body.add(T('chassis', decal(decalFonce, 0.6, -0.562, 0.86, -1.08, -Math.PI / 2)));
     // contrepoids : une seule pièce de fonte, du dessus du capot jusqu'à 20 cm du sol, derrière les roues
     body.add(T('contrepoids', counterweightMesh(dark)));
+    // logo du SAE (Service aux entreprises, qui offre la formation), en blanc sur l'arrière du contrepoids
+    body.add(T('contrepoids', decal(decalSaeBlanc, 0.6, 0, 0.74, -2.08, Math.PI, SAE_ASPECT)));
     // ligne de joint entre la caisse et le contrepoids (léger creux sombre sur les flancs)
     for (const sx of [-1, 1]) body.add(T('contrepoids', bx(0.006, 0.5, 0.012, black, sx * 0.581, 0.86, -1.548)));
     // capot derrière le siège (de z −1,75 à −1,30) : le dossier du siège s'appuie devant, sans le traverser
