@@ -234,7 +234,7 @@ class App {
     const b = document.body.classList, m = this.mode;
     let ov = '';
     if (m === 'quiz') ov = 'quiz';
-    else if (m === 'demo' || m === 'demo-end') ov = 'demo';
+    else if (m === 'demo-end' || (m === 'demo' && !this.demoPageOn())) ov = 'demo';   // grand écran : la démonstration est la page Prévention
     else if (m === 'proc') ov = 'proc';
     else if (['inspection', 'brief', 'play', 'pause', 'report'].includes(m)) ov = 'drive';
     else if (m === 'explore' && b.contains('xp-quiz')) ov = 'xq';
@@ -781,7 +781,7 @@ class App {
     if (G.t > 0) { G.t -= dt; return G.t > 0 ? G : null; }
     if (this.settings.glimpse === false || this.intro || this.director.shot || (this.vr && this.vr.active)) return null;
     G.chk -= dt;
-    if (G.cd > 0 || G.chk > 0 || Math.abs(fl.v) < 0.08) return null;
+    if (G.cd > 0 || G.chk > 0 || fl.v < 0.08 || fl.v > 2.5) return null;   // en avançant, au pas (pas en reculant)
     G.chk = 0.2;
     const s = this.forkNear(fl, true);
     if (!s) return null;
@@ -2136,6 +2136,7 @@ class App {
   }
 
   startRun(r) {
+    if (this.demoArmed) this.demoWaitOff();
     this.runIdx = r;
     const run = this.demoRuns[r];
     this.demoHold = null;
@@ -2340,32 +2341,58 @@ class App {
   }
 
   // Description de la situation (colonne de gauche) : badge du temps en cours, titre, texte qui suit le film
+  // Colonne de la situation : tout ce qui a été montré dans cette situation reste écrit, par partie
+  // (conduite risquée, moments charnières, bonnes pratiques, à retenir) ; la ligne en cours est en évidence.
   sideSync() {
     const d = this.demo;
     if (!d || !$('#demo-side')) return;
     const k = DEMOS.indexOf(d), seen = this.stopsSeen || [];
     const stopOn = this.demoHold && this.demoHold.type === 'stop';
-    let badge = 'Conduite risquée', cls = 'bad', text = this.demoCap || '', list = false;
-    if (this.demoRetenir) { badge = 'À retenir'; cls = 'good'; text = d.retenir || ''; }
+    let badge = 'Conduite risquée', cls = 'bad';
+    if (this.demoRetenir) { badge = 'À retenir'; cls = 'good'; }
     else if (this.demoKind === 'good') { badge = 'Bonnes pratiques de conduite'; cls = 'good'; }
     else if (this.stopsOn && seen.length) {
       const last = seen[seen.length - 1];
-      list = true;
       if (last.kind === 'consequence') { badge = 'Conséquence'; cls = 'bad'; } else { badge = 'Moments charnières'; cls = 'key'; }
-    } else if (this.demoReplay) { badge = 'Moments charnières'; cls = 'key'; text = DEMO_VOICE.toReplay; }
+    } else if (this.demoReplay) { badge = 'Moments charnières'; cls = 'key'; }
     $('#ds-num').textContent = `Situation ${k + 1} sur ${DEMOS.length}`;
     const b = $('#ds-badge');
     if (b.textContent !== badge) { b.textContent = badge; b.className = 'ds-badge ' + cls; }
     $('#ds-title').textContent = d.title;
-    const tx = $('#demo-text');
-    if (tx.textContent !== text) tx.textContent = text;
-    tx.hidden = list;
-    // moments charnières : la liste des arrêts déjà vus, le dernier en évidence
-    const short = (s) => s.replace(/^Dans la situation que nous venons d'observer, (\S)/, (m, c) => c.toUpperCase());
-    const html = list ? seen.map((s, i) => `<li class="${s.kind === 'consequence' ? 'cons' : ''}${i === seen.length - 1 ? ' on' : ''}${i === seen.length - 1 && stopOn ? ' now' : ''}">${esc(short(s.say))}</li>`).join('') : '';
-    const ol = $('#ds-stops');
-    if (ol.dataset.h !== html) { ol.innerHTML = html; ol.dataset.h = html; }
-    ol.hidden = !list;
+    // parties déjà vues : d'après le passage en cours (les passages précédents sont complets)
+    const runs = this.demoRuns || [], r = this.runIdx || 0;
+    const caps = (kind, upto) => {
+      const ph = d.phases.find((x) => x.kind === kind);
+      const out = [];
+      if (!ph) return out;
+      ph.segments.forEach((sg, i) => { if (sg.cap && i <= upto && out[out.length - 1] !== sg.cap) out.push(sg.cap); });
+      return out;
+    };
+    const short = (t) => t.replace(/^Dans la situation que nous venons d'observer, (\S)/, (m, c) => c.toUpperCase());
+    const parts = [];
+    const runOf = (kind) => runs.findIndex((x) => x.kind === kind);
+    const rBad = runOf('bad'), rGood = runOf('good');
+    const rStops = runs.findIndex((x) => this.stopsIn(x));
+    // conduite risquée
+    const badUpto = r > rBad ? Infinity : (this.demoKind === 'bad' ? this.segIdx || 0 : -1);
+    parts.push({ cls: 'bad', h: 'Conduite risquée', items: caps('bad', badUpto).map((t) => ({ t })) });
+    // moments charnières (et conséquence)
+    const stops = r > rStops ? (d.stops || []) : (r === rStops ? seen : []);
+    if (r === rStops && this.demoReplay && !seen.length) parts.push({ cls: 'key', h: 'Moments charnières', items: [{ t: DEMO_VOICE.toReplay }] });
+    else parts.push({ cls: 'key', h: 'Moments charnières', items: stops.map((x) => ({ t: short(x.say), cons: x.kind === 'consequence' })) });
+    // bonnes pratiques
+    const goodUpto = r > rGood || this.demoRetenir ? Infinity : (r === rGood ? this.segIdx || 0 : -1);
+    parts.push({ cls: 'good', h: 'Bonnes pratiques', items: caps('good', goodUpto).map((t) => ({ t })) });
+    if (this.demoRetenir && d.retenir) parts.push({ cls: 'ret', h: 'À retenir', items: [{ t: d.retenir }] });
+    // la ligne en cours : la dernière de la partie active
+    const active = this.demoRetenir ? 'ret' : (this.demoKind === 'good' ? 'good' : (r === rStops && (seen.length || this.demoReplay) ? 'key' : 'bad'));
+    const html = parts.filter((p) => p.items.length).map((p) => `<section class="dl-part ${p.cls}${p.cls === active ? ' act' : ''}"><h4>${p.h}</h4><ul>${p.items.map((it, i) => `<li class="${it.cons ? 'cons' : ''}${p.cls === active && i === p.items.length - 1 ? ' on' : ''}${p.cls === active && i === p.items.length - 1 && stopOn ? ' now' : ''}">${esc(it.t)}</li>`).join('')}</ul></section>`).join('');
+    const log = $('#ds-log');
+    if (log && log.dataset.h !== html) {
+      log.innerHTML = html; log.dataset.h = html;
+      const on = log.querySelector('li.on');
+      if (on) on.scrollIntoView({ block: 'nearest' });
+    }
     document.body.classList.toggle('demo-hold', !!stopOn);
   }
 
@@ -3455,7 +3482,7 @@ class App {
     this.saveSettings();
     this.syncSettingsUI();
     this.syncVoiceBtn();
-    if (this.mode === 'demo') { if (on) this.narrator.say($('#demo-text').textContent, true); else this.narrator.stop(); return; }
+    if (this.mode === 'demo') { if (on) this.narrator.say((($('#ds-log li.on') || {}).textContent || ''), true); else this.narrator.stop(); return; }
     if (!on) this.narrator.stop();
     if (on) this.speakCurrent();
   }
@@ -4061,6 +4088,7 @@ class App {
     if (t === 'discover') {
       $$('.tabs button[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
     this.syncNavToggle();
+      if (this.mode === 'demo' || this.mode === 'demo-end') this.quitDemo(false);
       if (this.mode !== 'explore' || document.body.classList.contains('xp-quiz')) this.explorer.start(null);
       this.enterStep(t);
       return;

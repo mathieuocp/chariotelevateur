@@ -3487,13 +3487,22 @@ body.phone-ui #nav-tools { display: none !important; }
 #demo-side .ds-badge.key { background: #e4eef4; color: #1e516d; }
 #demo-side .ds-badge.good { background: #e8f3ec; color: #2e7d4f; }
 #demo-side .ds-title { margin: 0; font-family: 'Barlow Condensed', Barlow, sans-serif; font-weight: 700; font-size: calc(clamp(22px, 2.5vw, 50px) * var(--ui-scale, 1)); line-height: 1.05; color: #13303f; text-transform: none; letter-spacing: 0; }
-#demo-side .ds-text { margin: 0; font-size: calc(clamp(15px, 1.36vw, 27px) * var(--ui-scale, 1)); line-height: 1.5; color: #13303f; }
-#demo-side .ds-stops { margin: 0; padding: 0; list-style: none; counter-reset: st; display: grid; gap: .5em; font-size: calc(clamp(14px, 1.2vw, 25px) * var(--ui-scale, 1)); line-height: 1.4; }
-#demo-side .ds-stops li { counter-increment: st; display: grid; grid-template-columns: 1.7em 1fr; gap: .5em; align-items: start; color: #4d6573; }
-#demo-side .ds-stops li::before { content: counter(st); display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; font-size: .85em; font-weight: 700; background: #e4eef4; color: #1e516d; }
-#demo-side .ds-stops li.on { color: #13303f; font-weight: 600; }
-#demo-side .ds-stops li.on::before { background: #c4313a; color: #fff; }
-#demo-side .ds-stops li.cons { color: #c4313a; }
+#demo-side .ds-log { flex: 1 1 auto; min-height: 0; overflow: auto; display: grid; align-content: start; gap: 1em; font-size: calc(clamp(14px, 1.15vw, 23px) * var(--ui-scale, 1)); line-height: 1.4; color: #4d6573; }
+#demo-side .dl-part h4 { margin: 0 0 .4em; padding-bottom: .25em; border-bottom: 2px solid #e4eef4; font-family: 'Barlow Condensed', Barlow, sans-serif; font-size: .9em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8a9aa4; }
+#demo-side .dl-part.act h4 { color: #13303f; }
+#demo-side .dl-part.bad.act h4 { border-color: #c4313a; } #demo-side .dl-part.key.act h4 { border-color: #1e516d; } #demo-side .dl-part.good.act h4, #demo-side .dl-part.ret h4 { border-color: #2e7d4f; }
+#demo-side .dl-part ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .45em; counter-reset: st; }
+#demo-side .dl-part li { position: relative; padding-left: 1.1em; }
+#demo-side .dl-part li::before { content: ''; position: absolute; left: .15em; top: .6em; width: .42em; height: .42em; border-radius: 50%; background: #b9c8d1; }
+#demo-side .dl-part.bad li::before { background: #e3a3a7; } #demo-side .dl-part.good li::before, #demo-side .dl-part.ret li::before { background: #9fcfb1; }
+#demo-side .dl-part.key ul { counter-reset: st; }
+#demo-side .dl-part.key li { counter-increment: st; padding-left: 1.9em; }
+#demo-side .dl-part.key li::before { content: counter(st); display: grid; place-items: center; left: 0; top: .05em; width: 1.45em; height: 1.45em; font-size: .85em; font-weight: 700; background: #e4eef4; color: #1e516d; }
+#demo-side .dl-part li.cons { color: #c4313a; }
+#demo-side .dl-part li.on { color: #13303f; font-weight: 600; }
+#demo-side .dl-part.bad li.on::before { background: #c4313a; } #demo-side .dl-part.good li.on::before, #demo-side .dl-part.ret li.on::before { background: #2e7d4f; }
+#demo-side .dl-part.key li.on::before { background: #c4313a; color: #fff; }
+#demo-side .dl-part.ret li { font-size: 1.15em; font-weight: 700; color: #2e7d4f; }
 #demo-side [hidden] { display: none !important; }
 /* cadre du film : la scène 3D apparaît au travers */
 #demo-film { pointer-events: none; border-radius: 16px; box-shadow: 0 0 0 1px rgba(30, 81, 109, .18); }
@@ -4031,3 +4040,6 @@ body #hud #demo-go { position: absolute; z-index: 6; opacity: 1; left: calc(var(
 body #hud #demo-go:hover { background: var(--sae-bleu, #2b7399); }
 #demo-go .dg-ico { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #fff; color: var(--sae-marine, #1e516d); }
 #demo-go .dg-ico svg { width: 30px; height: 30px; margin-left: 4px; }
+#demo-side .dl-part, #demo-side .dl-part.good, #demo-side .dl-part.bad { color: #4d6573; background: none; }
+body.demo-wide #demo-side .ds-title { font-size: calc(clamp(20px, 1.9vw, 38px) * (0.4 + 0.6 * var(--ui-scale, 1))); }
+body.demo-wide #demo-side { gap: calc(10px * var(--ui-scale, 1)); }
