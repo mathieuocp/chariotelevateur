@@ -3506,6 +3506,8 @@ body.big-ui #side-nav .brand-title { font-size: 12px; }
 body.big-ui .nav-foot .nf-logos img { max-width: 48%; height: auto; }
 /* conduite et démonstrations : le tableau de bord ne dépasse pas 115 % (la vue de l'entrepôt reste dégagée) */
 body.in-play, body.demo { --ui-scale: var(--hud-scale, 1); }
+/* page Prévention : le menu latéral garde la taille des autres pages */
+body.demo-wide #side-nav { --ui-scale: var(--page-scale, 1); }
 /* outils et logos partenaires du menu : toujours à leur taille de 100 % (ils entrent dans la largeur du menu) */
 body.big-ui:not(.mobile) #side-nav #nav-tools, body.big-ui:not(.mobile) #side-nav .nav-foot { zoom: calc(1 / var(--ui-scale, 1)); }
 body.big-ui:not(.mobile) #side-nav .brand { zoom: calc(1 / var(--ui-scale, 1)); }
@@ -3695,7 +3697,8 @@ body.demo #hud #hud-bl .bl-gear { display: none; }
 /* ===== Sécurité (1.96.16) =====
    Vignettes : le crochet « vu » contenait une icône sans taille (≈ 105 px de haut, invisible) qui dépassait
    sous la rangée et faisait paraître une barre de défilement verticale. */
-.sec-thumb .seen svg { width: 12px; height: 12px; }
+/* crochet blanc dans la pastille verte (une règle d'image de vignette l'agrandissait sous la pastille) */
+body .sec-strip .sec-thumb .seen svg { width: 1.3em; height: 1.3em; flex: none; }
 body:not(.phone-ui) .sec-strip { overflow-y: hidden; grid-auto-columns: minmax(0, 1fr); }
 /* Pages alignées à gauche (pas centrées de gauche à droite) : le titre est toujours au même endroit.
    Sécurité occupe toute la largeur disponible (image et texte plus grands). */
@@ -3770,5 +3773,5 @@ body.demo-wide #demo-side { gap: calc(10px * var(--ui-scale, 1)); }
 #tab-help > .help-back:hover { background: var(--sae-marine, #1e516d); color: #fff; }
 #tab-help > .help-back .i { width: 18px; height: 18px; }
 /* Conduite : 4 défis par catégorie, sur une seule ligne (écran large) */
-body:not(.phone-ui) #ex-list .lvl-group .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-body:not(.phone-ui) #ex-list .lvl-group .vcard h3 { font-size: 1.05em; }
+body:not(.phone-ui) #ex-list .lvl-group .cards, body:not(.phone-ui) #proc-list.cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+body:not(.phone-ui) #ex-list .lvl-group .vcard h3, body:not(.phone-ui) #proc-list .vcard h3 { font-size: 1.05em; }
