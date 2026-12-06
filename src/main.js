@@ -224,8 +224,8 @@ class App {
   // Où trouver l'étape suivante : menu de gauche (ordinateur, tablette) ou onglet Cours (téléphone)
   nextStepHint() {
     return document.body.classList.contains('phone-ui')
-      ? 'Ouvrez l\'étape suivante avec l\'onglet Cours, en bas de l\'écran.'
-      : 'Passez à l\'étape suivante dans le menu de gauche.';
+      ? 'Ouvrez la section suivante avec l\'onglet Cours, en bas de l\'écran.'
+      : 'Passez à la section suivante dans le menu de gauche.';
   }
 
   // ------------------------------------------------------------- Historique du navigateur
@@ -2877,7 +2877,14 @@ class App {
   }
 
   // ------------------------------------------------------------- Quiz
+  // Section qui suit la section tab dans le parcours (STEPS), ou null
+  nextSection(tab) {
+    const i = STEPS.findIndex((s) => s.tab === tab);
+    return i >= 0 && STEPS[i + 1] ? STEPS[i + 1] : null;
+  }
+
   startQuiz(kind = 'rules', from = null) {
+    this.narrator.stop();   // un quiz commence : la narration de la page se tait
     this.quizFrom = from;
     this.mode = 'quiz';
     const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((u, v) => u[0] - v[0]).map((x) => x[1]);
@@ -2919,12 +2926,14 @@ class App {
       if (keys.length) { this.progress.todo = this.progress.todo || {}; keys.forEach((k) => { this.progress.todo[k] = true; }); try { store.set('progress', this.progress); } catch (e) { /* stockage indisponible */ } this.syncSteps(); }
       const label = (k) => k.startsWith('demo:') ? `Film : ${(DEMOS.find((d) => 'demo:' + d.id === k) || {}).title || ''}` : `Fiche : ${k.slice(7)}`;
       const todoHtml = keys.length ? `<div class="quiz-todo"><b>À revoir</b><p>Ces éléments sont liés aux questions manquées. Ils sont aussi marqués dans les sections.</p><div class="qt-row">${keys.map((k) => `<button class="qt-item" data-todo="${esc(k)}">${esc(label(k))}</button>`).join('')}</div></div>` : '';
-      // rétroaction liée à l'objectif de l'étape (seuil : 80 %)
+      // rétroaction liée à l'objectif de la section (seuil : 80 %) ; réussi : la section suivante est proposée
       const solo = !!this.settings.student;
+      const nextSt = this.nextSection({ rules: 'theory', demos: 'demo', review: 'synth' }[this.quizKind]);
       body.innerHTML = `<h2>${solo ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? `${icon('check')} Objectif atteint` : `${icon('replay')} Objectif pas encore atteint`} (${pct} %).</p>
         <p>${ok ? (keys.length ? `Lisez d'abord les éléments « À revoir ». ${this.nextStepHint()}` : this.nextStepHint()) : (solo ? 'Revoyez les points manqués. Ensuite, refaites le quiz.' : 'Revoyez ensemble les points manqués. Ensuite, refaites le quiz.')}</p>${todoHtml}
-        <div class="modal-actions"><button id="qz-again">Recommencer</button>${from ? `<button id="qz-back">Revoir l'étape</button>` : ''}<button id="qz-close" class="primary">Terminer</button></div>`;
+        <div class="modal-actions"><button id="qz-again">Recommencer</button>${from ? `<button id="qz-back">Revoir la section</button>` : ''}${ok && nextSt ? `<button id="qz-close">Terminer</button><button id="qz-nextsec" class="primary">Section suivante : ${esc(nextSt.title)} ${icon('forward')}</button>` : `<button id="qz-close" class="primary">Terminer</button>`}</div>`;
+      if ($('#qz-nextsec')) $('#qz-nextsec').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(nextSt.tab); };
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, from);
       const back = (tab) => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(tab); };
       if (from) $('#qz-back').onclick = () => back(from);
@@ -4121,7 +4130,7 @@ class App {
     if (!this.unlocked(t)) {
       const i = STEPS.findIndex((s) => s.tab === t);
       const prev = STEPS.slice(0, i).find((s) => !this.stepReq(s.tab).done);
-      this.flash(`${stepOf(t).practice ? 'Pratique verrouillée' : 'Étape verrouillée'}. Terminez d'abord l'étape ${prev.n}, ${prev.title} : ${this.stepReq(prev.tab).text}.`);
+      this.flash(`${stepOf(t).practice ? 'Pratique verrouillée' : 'Section verrouillée'}. Terminez d'abord la section ${prev.n}, ${prev.title} : ${this.stepReq(prev.tab).text}.`);
       return;
     }
     // « Le chariot » ouvre directement le chariot en 3D (liste des pièces à gauche) : pas de page intermédiaire
@@ -4250,7 +4259,7 @@ class App {
     $$('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     const p = $('#level-path'), go = $('#level-go');
     if (p) p.textContent = l ? l.path : 'Choisissez votre niveau. Le parcours s\'adapte à votre choix. Le contenu reste le même pour tous.';
-    if (go) { go.textContent = l ? l.start : 'Débuter l\'étape 1'; }
+    if (go) { go.textContent = l ? l.start : 'Débuter la section 1'; }
     document.body.dataset.level = lv || '';
   }
 
@@ -4291,7 +4300,7 @@ class App {
     const nSl = this.theorySlides ? this.theorySlides.length : 8;
     const seen = Object.keys(P.demos || {}).length;
     switch (tab) {
-      case 'theory': return { done: read >= nSl && !!P.theoryQuiz, text: `voir les ${nSl} vignettes (${read}/${nSl}) et réussir le quiz de l'étape${P.theoryQuiz ? ' ✔' : ''}` };
+      case 'theory': return { done: read >= nSl && !!P.theoryQuiz, text: `voir les ${nSl} vignettes (${read}/${nSl}) et réussir le quiz de la section${P.theoryQuiz ? ' ✔' : ''}` };
       case 'discover': return { done: !!P.partsQuiz, text: `réussir le quiz des pièces (80 %)${P.partsQuiz ? ' ✔' : ''}` };
       case 'demo': return { done: seen >= DEMOS.length, text: `regarder les ${DEMOS.length} films jusqu'au bout (${seen}/${DEMOS.length})` };
       case 'synth': return { done: !!P.review, text: `réussir le quiz de révision (80 %)${P.review ? ' ✔' : ''}` };
@@ -4308,7 +4317,7 @@ class App {
     const todo = (n) => (n ? ` et revoir les ${n} élément${n > 1 ? 's' : ''} marqué${n > 1 ? 's' : ''} « À revoir »` : '');
     const place = this.settings.level === 'experimente' && P.placement;
     switch (tab) {
-      case 'theory': return { done: (!!P.theoryQuiz || !!place) && !tT, text: `réussir le quiz de l'étape${P.theoryQuiz || place ? ' ✔' : ''}${todo(tT)}` };
+      case 'theory': return { done: (!!P.theoryQuiz || !!place) && !tT, text: `réussir le quiz de la section${P.theoryQuiz || place ? ' ✔' : ''}${todo(tT)}` };
       case 'discover': return { done: !!P.partsQuiz || !!place, text: `réussir le quiz des pièces (80 %)${P.partsQuiz ? ' ✔' : ''}` };
       case 'demo': {
         const seen = Object.keys(P.demos || {}).length;
@@ -4374,7 +4383,7 @@ class App {
       if (req) {
         const r = this.stepReq(st.tab);
         req.hidden = !student || !r.text;
-        req.innerHTML = r.done ? `<b>✔ Étape terminée.</b> L'étape suivante est maintenant ouverte.` : `<b>Pour terminer cette étape :</b> ${esc(r.text)}.`;
+        req.innerHTML = r.done ? `<b>✔ Section terminée.</b> La section suivante est maintenant ouverte.` : `<b>Pour terminer cette section :</b> ${esc(r.text)}.`;
       }
     }
     for (const st of STEPS) {
@@ -4465,7 +4474,7 @@ class App {
         ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>'
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3"/><circle cx="5" cy="10" r="2.3"/><circle cx="19" cy="10" r="2.3"/><path d="M7 20c0-3.3 2.2-5.6 5-5.6s5 2.3 5 5.6M1.5 19c0-2.6 1.5-4.4 3.5-4.4 1 0 1.8.3 2.5.9M22.5 19c0-2.6-1.5-4.4-3.5-4.4-1 0-1.8.3-2.5.9"/></svg>';
       m.innerHTML = `${ico}<span>${this.settings.student ? 'Individuel' : 'En classe'}</span>`;
-      m.title = this.settings.student ? 'Mode individuel : l\'élève ouvre les étapes dans l\'ordre. Cliquez pour passer en mode en classe.' : 'Mode en classe : toutes les étapes sont ouvertes. Cliquez pour passer en mode individuel.';
+      m.title = this.settings.student ? 'Mode individuel : l\'élève ouvre les sections dans l\'ordre. Cliquez pour passer en mode en classe.' : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
       m.classList.toggle('student', !!this.settings.student);
     }
     this.syncSheet();
@@ -4650,7 +4659,7 @@ class App {
     });
     const st = !!this.settings.student;
     $$('.ms-mode .ms-val').forEach((e) => { e.textContent = st ? 'Individuel' : 'En classe'; });
-    $$('.ms-mode .ms-mode-sub').forEach((e) => { e.textContent = st ? 'L\'élève ouvre les étapes dans l\'ordre.' : 'Toutes les étapes sont ouvertes.'; });
+    $$('.ms-mode .ms-mode-sub').forEach((e) => { e.textContent = st ? 'L\'élève ouvre les sections dans l\'ordre.' : 'Toutes les sections sont ouvertes.'; });
     const k = this.uiScale || 1;
     $$('.ms-pct').forEach((e) => { e.innerHTML = `${Math.round(k * 100)}&nbsp;%`; e.classList.toggle('manual', parseFloat(this.settings.scale) > 0); });
     $$('.ms-a-down').forEach((e) => { e.disabled = k <= UI_STEPS[0] + 0.001; });
@@ -4677,7 +4686,7 @@ class App {
       const name = [...act.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join('').trim();
       sec.textContent = name;
       const k = $('#side-nav .ab-kicker');
-      if (k) k.textContent = n ? `Étape ${n} sur ${THEORY_STEPS}` : 'Chariot élévateur';
+      if (k) k.textContent = n ? `Section ${n} sur ${THEORY_STEPS}` : 'Chariot élévateur';
     }
     if (sec && !act && this.currentTab === 'help') { sec.textContent = 'Outils et réglages'; const k = $('#side-nav .ab-kicker'); if (k) k.textContent = 'Chariot élévateur'; }
     // fine barre de progression : part des sections vues ou terminées
@@ -5140,7 +5149,7 @@ class App {
     $('#theory').innerHTML = `<div class="sec-deck">
       <div class="sec-strip" role="tablist">${this.theorySlides.map((sl, i) => `<button class="sec-thumb${read[sl.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(sl.t)}">
         <span class="th-mini">${sl.kind === 'theory' ? (THEORY_ILLUS[sl.t] || '') : sl.art}</span><span class="th-word">${esc(sl.w)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
-        <button class="sec-thumb sec-quiz" data-act="quiz-rules" data-from="theory" title="Quiz de l'étape : réviser les règles de sécurité"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
+        <button class="sec-thumb sec-quiz" data-act="quiz-rules" data-from="theory" title="Quiz de la section : réviser les règles de sécurité"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
       <div class="sec-slide" id="sec-slide"></div>
     </div>`;
     $$('#theory .sec-thumb[data-slide]').forEach((b) => b.addEventListener('click', () => { this.theoryUser = true; this.showTheorySlide(+b.dataset.slide); }));
@@ -5442,12 +5451,13 @@ class App {
         <span class="free-go">Prendre les commandes ${icon('forward')}</span></span></button>`;
     }
     // Parcours de base (5 manœuvres essentielles, de la plus simple à la plus complète) avant les autres défis
-    const basics = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => ex.basic).sort((a, b) => a[0].basic - b[0].basic);
+    // 4 défis par catégorie : les défis marqués hidden ne sont pas proposés
+    const basics = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => ex.basic && !ex.hidden).sort((a, b) => a[0].basic - b[0].basic);
     const basicHtml = basics.length ? `<div class="lvl-group"><h4 class="lvl-t lvl-1">Parcours de base<span>${basics.length} manœuvres essentielles, dans l'ordre</span></h4>
-        <div class="cards">${basics.map(([ex, i]) => card({ ...ex, title: `${ex.basic}. ${ex.title}` }, i)).join('')}</div></div>
+        <div class="cards">${basics.map(([ex, i], k) => card({ ...ex, title: `${k + 1}. ${ex.title}` }, i)).join('')}</div></div>
       <h3 class="sec-title">Activités avancées</h3>` : '';
     $('#ex-list').innerHTML = basicHtml + ['Débutant', 'Intermédiaire', 'Avancé'].map((lv) => {
-      const items = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => (!ex.free || ex.open) && !ex.basic && ex.level === lv);
+      const items = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => (!ex.free || ex.open) && !ex.basic && !ex.hidden && ex.level === lv);
       return items.length ? `<div class="lvl-group"><h4 class="lvl-t lvl-${lv === 'Débutant' ? 1 : lv === 'Intermédiaire' ? 2 : 3}">${lv}<span>${items.length} défi${items.length > 1 ? 's' : ''}</span></h4>
         <div class="cards">${items.map(([ex, i]) => card(ex, i)).join('')}</div></div>` : '';
     }).join('');

@@ -3769,3 +3769,6 @@ body.demo-wide #demo-side { gap: calc(10px * var(--ui-scale, 1)); }
 #tab-help > .help-back { position: absolute; top: 0; right: 0; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: #fff; color: var(--sae-marine, #1e516d); border: 2px solid var(--sae-marine, #1e516d); border-radius: 0; font-weight: 700; font-size: 1em; cursor: pointer; }
 #tab-help > .help-back:hover { background: var(--sae-marine, #1e516d); color: #fff; }
 #tab-help > .help-back .i { width: 18px; height: 18px; }
+/* Conduite : 4 défis par catégorie, sur une seule ligne (écran large) */
+body:not(.phone-ui) #ex-list .lvl-group .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+body:not(.phone-ui) #ex-list .lvl-group .vcard h3 { font-size: 1.05em; }

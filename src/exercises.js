@@ -275,6 +275,7 @@ export const EXERCISES = [
   {
     id: 'charges',
     title: 'Charges longues',
+    hidden: true,   // retiré de la liste : 4 défis par catégorie (gardé pour les tests et l'ordre des images)
     level: 'Avancé',
     optional: true,
     duration: '10–15 min',
@@ -554,6 +555,7 @@ export const EXERCISES = [
     id: 'base-4',
     basic: 4,
     title: 'Charger un camion',
+    hidden: true,   // retiré de la liste : 4 défis par catégorie (gardé pour les tests et l'ordre des images)
     level: 'Débutant',
     duration: '5–8 min',
     goals: ['Vérifier que le camion est immobilisé (cales de roue)', 'Approcher le plateau perpendiculairement', 'Lever la charge à l\'arrêt, puis la poser sur le plateau', 'Reculer, puis redescendre les fourches'],
