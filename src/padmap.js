@@ -1,5 +1,5 @@
 // Disposition de la manette, modifiable dans les Réglages : chaque fonction est reliée à un bouton.
-// Gâchettes (avancer, freiner / reculer) et pavé directionnel (positionneur, caméra) restent fixes ;
+// Gâchettes (avancer, freiner / reculer) et pavé directionnel ← → (positionneur) restent fixes ;
 // les deux manches peuvent être inversés (volant à droite, fourches à gauche).
 // Noms des boutons en français ; le marquage imprimé sur la manette entre parenthèses (Loi 101).
 const store = {
@@ -17,6 +17,8 @@ export const PAD_BUTTONS = {
   rb: { idx: 5, mark: 'RB', name: 'bouton supérieur droit (RB)', short: 'Bouton supérieur droit' },
   view: { idx: 8, mark: '⧉', name: 'bouton Affichage ⧉', short: 'Bouton Affichage' },
   menu: { idx: 9, mark: '☰', name: 'bouton Menu ☰', short: 'Bouton Menu' },
+  up: { idx: 12, mark: '↑', name: 'pavé directionnel ↑', short: 'Pavé directionnel ↑' },
+  down: { idx: 13, mark: '↓', name: 'pavé directionnel ↓', short: 'Pavé directionnel ↓' },
   ls: { idx: 10, mark: 'L3', name: 'manche gauche enfoncé (L3)', short: 'Manche gauche enfoncé' },
   rs: { idx: 11, mark: 'R3', name: 'manche droit enfoncé (R3)', short: 'Manche droit enfoncé' },
 };
@@ -27,6 +29,8 @@ export const PAD_ACTIONS = {
   engine: { label: 'Moteur (marche · arrêt)', icon: 'key', color: '#7b4fd0', group: 'Démarrer' },
   park: { label: 'Frein de stationnement (serrer · desserrer)', icon: 'park', color: '#d9342b', group: 'Démarrer' },
   horn: { label: 'Klaxon', icon: 'horn', color: '#2f6fd6', group: 'Autres', hold: true },
+  lookLeft: { label: 'Cabine : tourner la tête à gauche (maintenir)', icon: 'headL', color: '#1f6f8b', group: 'Autres', hold: true },
+  lookRight: { label: 'Cabine : tourner la tête à droite (maintenir)', icon: 'headR', color: '#1f6f8b', group: 'Autres', hold: true },
   lookBack: { label: 'Regarder derrière (maintenir)', icon: 'eye', color: '#2e9e4f', group: 'Autres', hold: true },
   camera: { label: 'Caméra', icon: 'cam', color: '#f2c200', dark: true, group: 'Autres' },
   pause: { label: 'Pause', icon: 'pause', color: '#2a3039', group: 'Autres' },
@@ -34,12 +38,12 @@ export const PAD_ACTIONS = {
   tour: { label: 'Faire le tour du chariot', icon: 'orbit', color: '#2a3039', group: 'Autres' },
 };
 
-export const PAD_DEFAULT = { belt: 'lb', engine: 'view', park: 'rb', horn: 'x', lookBack: 'a', camera: 'y', pause: 'menu', overview: 'ls', tour: 'rs', swapSticks: false };
+export const PAD_DEFAULT = { belt: 'up', engine: 'view', park: 'down', lookLeft: 'lb', lookRight: 'rb', horn: 'x', lookBack: 'a', camera: 'y', pause: 'menu', overview: 'ls', tour: 'rs', swapSticks: false };
 
 let map = null;
 export function padMap() {
   if (!map) {
-    const saved = store.get('padMap', {}) || {};
+    const saved = store.get('padMap2', {}) || {};
     map = Object.assign({}, PAD_DEFAULT);
     for (const k of Object.keys(PAD_ACTIONS)) if (PAD_BUTTONS[saved[k]]) map[k] = saved[k];
     map.swapSticks = !!saved.swapSticks;
@@ -57,10 +61,10 @@ export function setPadButton(action, btn) {
   const other = Object.keys(PAD_ACTIONS).find((k) => m[k] === btn);
   if (other) m[other] = m[action];
   m[action] = btn;
-  store.set('padMap', m);
+  store.set('padMap2', m);
 }
-export function setSwapSticks(on) { padMap().swapSticks = !!on; store.set('padMap', padMap()); }
-export function resetPadMap() { map = Object.assign({}, PAD_DEFAULT); store.set('padMap', map); }
+export function setSwapSticks(on) { padMap().swapSticks = !!on; store.set('padMap2', padMap()); }
+export function resetPadMap() { map = Object.assign({}, PAD_DEFAULT); store.set('padMap2', map); }
 
 // Fonction attribuée à un bouton (ou null)
 export function actionOf(btn) { const m = padMap(); return Object.keys(PAD_ACTIONS).find((k) => m[k] === btn) || null; }

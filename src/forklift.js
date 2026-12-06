@@ -1433,8 +1433,8 @@ export class Forklift {
     this.lookClock = this.time || 0;
     this.lookAmt = (this.lookAmt || 0) + (lookWant - (this.lookAmt || 0)) * Math.min(1, lookDt * 5);
     if (this.driverHead) {
-      this.driverHead.rotation.y = 1.3 * this.lookAmt;
-      this.driverTorso.rotation.y = 0.22 * this.lookAmt;
+      this.driverHead.rotation.y = 1.3 * this.lookAmt + 0.8 * (this.headYaw || 0);
+      this.driverTorso.rotation.y = 0.22 * this.lookAmt + 0.2 * (this.headYaw || 0);
     }
     this.levers[0].rotation.x = LEVER_REST - LEVER_TRAVEL * (this.lifting || 0);
     this.levers[1].rotation.x = LEVER_REST - LEVER_TRAVEL * Math.sign(inp.tilt || 0);

@@ -21,7 +21,7 @@ export function padCardHTML(big) {
     ['Démarrer', [row('belt'), row('engine', 'Moteur'), row('park', 'Frein P (serrer · desserrer)')]],
     ['Rouler', [['RT', 'gâchette droite (RT)', 'Avancer'], ['LT', 'gâchette gauche (LT)', 'Freiner, puis reculer'], [st.mark, st.name, 'Diriger (volant)']]],
     ['Fourches', [[fk.mark, fk.name, 'Lever ↕ · incliner ↔'], ['✛', 'pavé directionnel', 'Écarter ← · rapprocher →']]],
-    ['Autres', [row('horn'), row('lookBack', 'Regarder derrière'), row('camera'), row('overview'), row('tour', 'Faire le tour'), row('pause')]],
+    ['Autres', [row('horn'), row('lookLeft', 'Cabine : tête à gauche'), row('lookRight', 'Cabine : tête à droite'), row('lookBack', 'Regarder derrière'), row('camera'), row('overview'), row('tour', 'Faire le tour'), row('pause')]],
   ];
   return `<div class="padcard${big ? ' big' : ''}">${groups.map(([t, rows]) => `<div class="pc-group"><div class="pc-t">${t}</div>${
     rows.map(([k, name, l]) => `<span class="pc-row">${B(k, name)}<span>${l}<small class="pc-name">${name}</small></span></span>`).join('')}</div>`).join('')}</div>`;
@@ -44,6 +44,8 @@ const IC = {
   lift: '<path d="M6 2.5v19M6 19h13"/><path d="M15 3.5v9M12.5 6 15 3.5 17.5 6M12.5 10 15 12.5 17.5 10"/><path d="M2.5 9a6 6 0 0 0 0 7" />',
   pin: '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
   orbit: '<ellipse cx="12" cy="13" rx="9.5" ry="4.5"/><path d="M18.5 6.5l2.5 2.6-3.4.9"/><rect x="9" y="6" width="6" height="6" rx="1"/>',
+  headL: '<circle cx="13" cy="12" r="6"/><path d="M7 12H2.5M5 9.5 2.5 12 5 14.5"/>',
+  headR: '<circle cx="11" cy="12" r="6"/><path d="M17 12h4.5M19 9.5l2.5 2.5-2.5 2.5"/>',
   spread: '<path d="M6 5v12H3M18 5v12h3"/><path d="M9 11h6M10.7 9.3 9 11l1.7 1.7M13.3 9.3 15 11l-1.3 1.7"/>',
 };
 const ic = (k, x, y, s, cls = '') => `<g class="pi ${cls}" transform="translate(${x - 12 * s} ${y - 12 * s}) scale(${s})">${IC[k] || ''}</g>`;
@@ -55,6 +57,8 @@ export function padIconsSVG() {
   const btn = (id, x, y, r, s) => { const a = fn(id); return `<g class="pbtn" data-b="${id}"><title>${tip(id, id === 'b' ? ' (retour dans les menus)' : '')}</title><circle cx="${x}" cy="${y}" r="${r + 7}" class="pd-halo"/><circle cx="${x}" cy="${y}" r="${r}" fill="${a ? a.color : '#5b6470'}" class="pd-face"/>${a ? ic(a.icon, x, y, s, a.dark ? 'dark' : '') : `<text x="${x}" y="${y + 7}" text-anchor="middle" class="pd-mark">${PAD_BUTTONS[id].mark}</text>`}</g>`; };
   const bump = (id, x) => { const a = fn(id); return `<g class="pbtn" data-b="${id}"><title>${tip(id)}</title><rect x="${x - 7}" y="131" width="152" height="48" rx="22" class="pd-halo"/><rect x="${x}" y="138" width="138" height="34" rx="15" class="pd-bump" style="fill:${a ? a.color : '#5b6470'}"/>${a ? ic(a.icon, x + 69, 155, 1.3, a.dark ? 'dark' : '') : ''}</g>`; };
   const trig = (id, x, fill, k, name) => `<g class="pbtn" data-b="${id}"><title>${name}</title><rect x="${x - 7}" y="73" width="108" height="70" rx="25" class="pd-halo"/><rect x="${x}" y="80" width="94" height="56" rx="18" class="pd-trig" style="fill:${fill}"/>${ic(k, x + 47, 108, 1.6)}</g>`;
+  // flèches ↑ ↓ de la croix : icône de la fonction attribuée, sur une pastille de sa couleur
+  const arm = (id, x, y) => { const a = fn(id); return a ? `<g class="pbtn" data-b="${id}"><title>${tip(id)}</title><circle cx="${x}" cy="${y}" r="19" class="pd-halo"/><circle cx="${x}" cy="${y}" r="13" fill="${a.color}" class="pd-face"/>${ic(a.icon, x, y, 0.85, a.dark ? 'dark' : '')}</g>` : ''; };
   const stk = (id, x, y) => {
     const steer = stick('steer').id === id, k = steer ? 'wheel' : 'lift', ring = steer ? '#8a96a3' : '#d9342b';
     const a = fn(id), push = a ? ` ; enfoncé : ${a.label.charAt(0).toLowerCase() + a.label.slice(1)}` : '';
@@ -66,7 +70,8 @@ export function padIconsSVG() {
     <path class="pd-body" d="M300,166 Q450,148 600,166 Q662,176 684,232 L734,384 Q748,446 702,452 Q662,456 630,402 L600,352 Q450,336 300,352 L270,402 Q238,456 198,452 Q152,446 166,384 L216,232 Q238,176 300,166 Z"/>
     ${bump('lb', 262)}${bump('rb', 500)}
     ${stk('ls', 330, 235)}${stk('rs', 515, 300)}
-    <g class="pbtn" data-b="dpad"><title>Pavé directionnel : écarter (←) et rapprocher (→) les fourches ; caméra plus proche (↑) ou plus loin (↓) ; au poste du quai : niveleur (↑) et retenue (↓)</title><path class="pd-halo" d="M361,257 h48 v26 h26 v48 h-26 v26 h-48 v-26 h-26 v-48 h26 Z"/><path class="pd-dpad" style="fill:#23824c" d="M368,264 h34 v26 h26 v34 h-26 v26 h-34 v-26 h-26 v-34 h26 Z"/>${ic('spread', 385, 307, 1.6)}</g>
+    <g class="pbtn" data-b="dpad"><title>Pavé directionnel : écarter (←) et rapprocher (→) les fourches ; au poste du quai : niveleur (↑) et retenue (↓)</title><path class="pd-halo" d="M361,257 h48 v26 h26 v48 h-26 v26 h-48 v-26 h-26 v-48 h26 Z"/><path class="pd-dpad" style="fill:#23824c" d="M368,264 h34 v26 h26 v34 h-26 v26 h-34 v-26 h-26 v-34 h26 Z"/>${ic('spread', 385, 307, 1.05)}</g>
+    ${arm('up', 385, 276)}${arm('down', 385, 338)}
     ${btn('view', 424, 224, 16, 1.0)}${btn('menu', 476, 224, 16, 1.0)}
     ${btn('y', 582, 196, 23, 1.45)}${btn('b', 626, 240, 23, 1.45)}${btn('x', 538, 240, 23, 1.45)}${btn('a', 582, 284, 23, 1.45)}
   </svg>`;
@@ -116,8 +121,8 @@ export function guideStep(text, dev) {
 
 // Boutons de la main droite et manches, en clair, sous le dessin de l'aide-mémoire (fonction de chaque bouton)
 export function padFacesHTML() {
-  const short = { belt: 'Ceinture', engine: 'Moteur', park: 'Frein P', horn: 'Klaxon', lookBack: 'Regarder derrière', camera: 'Caméra', pause: 'Pause', overview: 'Où suis-je ?', tour: 'Faire le tour' };
-  const items = ['y', 'x', 'a', 'b', 'lb', 'rb'].map((id) => [id, actionOf(id)]).filter(([, a]) => a)
+  const short = { lookLeft: 'Tête à gauche', lookRight: 'Tête à droite', belt: 'Ceinture', engine: 'Moteur', park: 'Frein P', horn: 'Klaxon', lookBack: 'Regarder derrière', camera: 'Caméra', pause: 'Pause', overview: 'Où suis-je ?', tour: 'Faire le tour' };
+  const items = ['y', 'x', 'a', 'b', 'lb', 'rb', 'up', 'down'].map((id) => [id, actionOf(id)]).filter(([, a]) => a)
     .map(([id, a]) => [PAD_BUTTONS[id].mark, PAD_BUTTONS[id].short, short[a]]);
   const st = stick('steer'), fk = stick('forks');
   items.push([st.mark, cap(st.name), 'Volant'], [fk.mark, cap(fk.name), 'Fourches']);

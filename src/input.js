@@ -132,10 +132,10 @@ export class Input {
       for (const a of Object.keys(PAD_ACTIONS)) {
         if (PAD_ACTIONS[a].hold) continue;
         const i = idx(a);
-        if (b[i] && !this.padPrev[i] && free(i)) this.fire(a);
+        // croix ↑ ↓ : l'application décide (poste du quai : niveleur et retenue ; ailleurs : la fonction attribuée)
+        if (b[i] && !this.padPrev[i] && free(i)) this.fire(i === 12 ? 'dpad-up' : i === 13 ? 'dpad-down' : a);
       }
-      if (b[12] && !this.padPrev[12]) this.fire('dpad-up');
-      if (b[13] && !this.padPrev[13]) this.fire('dpad-down');
+      for (const [i, a] of [[12, 'dpad-up'], [13, 'dpad-down']]) if (b[i] && !this.padPrev[i] && !Object.keys(PAD_ACTIONS).some((k) => !PAD_ACTIONS[k].hold && idx(k) === i)) this.fire(a);
       this.padPrev = b;
       if (!b[0] && !b[1]) this.swallowA = false;
       // manches : volant et fourches (inversables dans les Réglages)
@@ -155,6 +155,7 @@ export class Input {
         spread: (b[14] ? 1 : 0) - (b[15] ? 1 : 0),   // croix : gauche = écarter, droite = rapprocher
         // klaxon et regarder derrière : tant que le bouton est maintenu. Freiner : gâchette gauche (LT).
         horn: b[idx('horn')], brake: 0, lookBack: b[idx('lookBack')] && free(idx('lookBack')),
+        look: (b[idx('lookLeft')] ? 1 : 0) - (b[idx('lookRight')] ? 1 : 0),   // + = tête à gauche
       };
     }
     return null;
@@ -193,6 +194,8 @@ export class Input {
     let inch = h.inch ? 1 : 0;
     let horn = any('KeyH') || !!h.horn;
     let lookBack = any('KeyV') || !!h.look;
+    // cabine : tourner la tête à gauche (Z) ou à droite (X), touche maintenue
+    let look = (any('KeyZ') ? 1 : 0) - (any('KeyX') ? 1 : 0);
     const fine = any('ShiftLeft', 'ShiftRight') || !!h.fine;
     let analogSteer = false, analogLift = false;
     // commandes tactiles : volant en position, inverseur × accélérateur, pédale de frein, leviers analogiques
@@ -239,12 +242,13 @@ export class Input {
       horn = horn || pad.horn;
       brake = Math.max(brake, pad.brake);
       lookBack = lookBack || pad.lookBack;
+      if (pad.look) look = pad.look;
     }
     if (!this.enabled) { this.kbThr = 0; this.kbBrakeKey = null; }
     if (!this.enabled) return { throttle: 0, steer: 0, lift: 0, tilt: 0, spread: 0, brake: 0, horn: false, lookBack: false, fine: false };
     // clavier et manche de manette : la commande fait TOURNER le volant (vitesse de rotation) ; relâchée, le volant
     // reste où il est, comme sur un vrai chariot. Volant du pupitre et manche tactile : position du volant.
     const rateSteer = !analogSteer || padSteer;
-    return { throttle, steer, lift, tilt, spread, brake, inch, horn, lookBack, fine: fine || !!(pad && pad.fine), analogSteer, padSteer, rateSteer, analogLift, abs, gear, accelPedal, vCap, easy: this.easy, pad: !!pad && !pad.pupitre };
+    return { throttle, steer, lift, tilt, spread, brake, inch, horn, lookBack, look, fine: fine || !!(pad && pad.fine), analogSteer, padSteer, rateSteer, analogLift, abs, gear, accelPedal, vCap, easy: this.easy, pad: !!pad && !pad.pupitre };
   }
 }
