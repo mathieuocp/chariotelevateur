@@ -101,7 +101,7 @@ const EV_3D = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wh
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, floorGuide: true, approach: true, arrows: true }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, steerTurns: 1.25, steerSens: 'normal', scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, floorGuide: true, approach: true, arrows: true }, store.get('settings', {}));
     // vue Cabine fixe par défaut (le propriétaire : « la tête bouge trop ») ; une seule fois pour les réglages
     // déjà enregistrés. Le regard automatique reste offert dans les Réglages.
     if (!store.get('fixedCab', false)) { this.settings.autoLook = false; store.set('fixedCab', true); }
@@ -126,6 +126,7 @@ class App {
     this.narrator.setVoice(this.settings.voix);
     try { this.progress = store.get('progress', {}) || {}; } catch (e) { this.progress = {}; }
     this.input = new Input();
+    this.applySteer();
     this.input.vehicle = () => this.fl;
     this.input.driving = () => this.mode === 'play';
     this.input.onAction((a) => this.action(a));
@@ -144,7 +145,7 @@ class App {
     this.initDrawers();
     document.addEventListener('fullscreenchange', () => { this.syncFullscreenBtn(); this.fitHome(); });
     this.syncFullscreenBtn();
-    window.addEventListener('resize', () => { this.applyPhoneUI(); this.placeNarr(); if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); });
+    window.addEventListener('resize', () => { if (this.mode === 'inspection') this.fitInsp(); this.applyPhoneUI(); this.placeNarr(); if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); });
     // avertissement affiché, masqué ou changé : il se place aussitôt sous la consigne, les messages dessous
     // la consigne d'étape change de hauteur (texte sur 1 ou 2 lignes) : replacer l'avertissement dessous
     if (window.ResizeObserver && $('#hud-steps')) new ResizeObserver(() => this.placeToasts()).observe($('#hud-steps'));
@@ -1168,9 +1169,9 @@ class App {
     if (btn) btn.setAttribute('aria-expanded', String(on));
   }
 
-  // Tête du cariste (cabine) : boutons supérieurs maintenus = tourner la tête à gauche ou à droite, jusqu'à 90°.
+  // Tête du cariste (cabine) : boutons supérieurs maintenus = tourner la tête à gauche ou à droite, jusqu'à 75°.
   // Profil de vitesse en cloche décalée (v ∝ t·(1−t)³) : départ doux, vitesse la plus grande vers 30°, puis la
-  // tête ralentit jusqu'à s'arrêter à 90°. Un tour complet de la tête prend 1 s ; relâché, elle revient au
+  // tête ralentit jusqu'à s'arrêter à 75°. Un tour complet de la tête prend 1 s ; relâché, elle revient au
   // centre par le même chemin. Changer de côté : la tête revient d'abord au centre.
   updateHead(dt, want) {
     const H = this.head || (this.head = { p: 0, dir: 0 });
@@ -1178,7 +1179,7 @@ class App {
     else H.p = Math.max(0, H.p - dt / 1.0);
     if (H.p === 0 && !want) H.dir = 0;
     const t = H.p, F = 20 * (t * t / 2 - t ** 3 + 0.75 * t ** 4 - t ** 5 / 5);   // ∫ t(1−t)³, normalisé
-    this.fl.headYaw = H.dir * (Math.PI / 2) * F;
+    this.fl.headYaw = H.dir * (75 * Math.PI / 180) * F;   // 75° au plus de chaque côté
   }
 
   // Changer de caméra : Caméraman, Vue d'ensemble, Côté gauche, Côté droit, Fourches (de côté), Cabine, Accompagnée
@@ -1374,6 +1375,21 @@ class App {
     $('#insp-cancel').innerHTML = I.page === 0 || I.page === last ? 'Menu' : `${icon('back')} Retour`;
     const list = $('#insp-list');
     if (list) list.scrollTop = 0;
+    this.fitInsp();
+  }
+
+  // Inspection : chaque page tient dans la fenêtre, sans ascenseur (texte agrandi, fenêtre de navigateur basse) :
+  // le contenu de la page (cartes, texte) est réduit juste assez ; au plus 30 %.
+  fitInsp() {
+    const m = $('#inspection .insp-modal'), list = $('#insp-list');
+    if (!m || !list) return;
+    list.style.zoom = '';
+    if (m.offsetParent === null || window.innerWidth <= 800 || document.body.classList.contains('mobile')) return;
+    for (let k = 0; k < 4 && m.scrollHeight > m.clientHeight + 1; k++) {
+      const over = m.scrollHeight - m.clientHeight, z = parseFloat(list.style.zoom || '1');
+      const h = list.getBoundingClientRect().height / this.uiScale;   // hauteur du contenu, en unités de la fenêtre
+      list.style.zoom = String(Math.max(0.7, z * (h - over - 4) / h));
+    }
   }
 
   // Bouton principal : page suivante (si tous les points de la page sont vérifiés), puis résultat, puis consignes
@@ -3679,9 +3695,8 @@ class App {
       head.classList.toggle('teal', !!st.n && st.n % 2 === 0);
       // la conduite est à part : c'est la pratique, après les étapes de théorie
       const num = st.practice ? '' : `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span>`;
-      const kicker = st.practice ? '' : `Étape ${st.n} sur ${THEORY_STEPS}`;
       head.classList.toggle('slim', !!st.practice);
-      head.innerHTML = `${ico(st.icon)}${num}<div>${kicker ? `<span class="kicker">${kicker}</span>` : ''}<h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}</p><p class="req" data-req="${st.tab}" hidden></p></div>${extra}`;
+      head.innerHTML = `${ico(st.icon)}${num}<div><h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}</p><p class="req" data-req="${st.tab}" hidden></p></div>${extra}`;
       const rs = head.querySelector('#sec-reset');
       if (rs) rs.addEventListener('click', () => this.resetTheory());
     }
@@ -3899,6 +3914,35 @@ class App {
     const list = [text, ...more].filter(Boolean);
     this.narrator.prepare(list);
     this.narrator.sayAll(list);
+    this.watchNarrHL();
+  }
+
+  // Pendant la narration d'une page, l'élément nommé est surligné (comme au passage de la souris) ; le contenu
+  // affiché ne change pas. Sécurité : chaque thème nommé dans la présentation de l'étape éclaire sa vignette
+  // (moment estimé d'après la place du mot dans le texte). Révision : la règle d'or lue est surlignée.
+  watchNarrHL() {
+    clearInterval(this.narrHLT);
+    const off = (keep) => $$('.narr-hl').forEach((e) => { if (e !== keep) e.classList.toggle('narr-hl', false); });
+    const theory = stepOf('theory'), tv = cleanVoice(theory.voice).toLowerCase();
+    const slides = this.theorySlides || [];
+    const marks = (theory.cards || []).map(([w, t]) => ({ at: tv.indexOf(w), i: slides.findIndex((s) => s.t === t) })).filter((m) => m.at >= 0 && m.i >= 0);
+    const endAt = (k) => (k + 1 < marks.length ? marks[k + 1].at : (tv.indexOf('.', marks[k].at) + 1 || tv.length));
+    const golds = GOLDEN_RULES.map((g) => cleanVoice(g.v));
+    this.narrHLT = setInterval(() => {
+      const N = this.narrator, txt = N.current && N.list[N.idx];
+      let el = null;
+      if (txt && this.currentTab === 'theory' && txt.toLowerCase() === tv) {
+        const pos = N.progress() * tv.length;
+        const k = marks.findIndex((m, j) => pos >= m.at - 2 && pos < endAt(j));
+        if (k >= 0) el = $(`#theory .sec-thumb[data-slide="${marks[k].i}"]`);
+      } else if (txt && this.currentTab === 'synth') {
+        const g = golds.indexOf(txt);
+        if (g >= 0) el = $(`#gold-grid .gold[data-gold="${g}"]`);
+      }
+      off(el);
+      if (el) el.classList.add('narr-hl');
+      if (!N.current && !N.paused) { off(null); clearInterval(this.narrHLT); }
+    }, 100);
   }
 
   // Ce qui suit l'intro d'une étape : le contenu de la page (diapositive affichée, règles d'or…)
@@ -4327,6 +4371,8 @@ class App {
     $('#opt-scale').addEventListener('change', (e) => { this.settings.scale = e.target.value; this.saveSettings(); this.applyLook(); this.fitHome(); });
     $('#opt-quality').addEventListener('change', (e) => { this.settings.quality = e.target.value; this.saveSettings(); this.applyQuality(); });
     $('#opt-pass').addEventListener('change', (e) => { this.settings.pass = clamp(+e.target.value || 75, 0, 100); this.saveSettings(); });
+    $('#opt-steer-speed').addEventListener('change', (e) => { this.settings.steerTurns = +e.target.value || 1.25; this.saveSettings(); this.applySteer(); });
+    $('#opt-steer-sens').addEventListener('change', (e) => { this.settings.steerSens = e.target.value; this.saveSettings(); this.applySteer(); });
     // disposition de la manette : un menu par fonction, manches inversables, retour à la disposition par défaut
     $('#pad-map').addEventListener('change', (e) => {
       const t = e.target;
@@ -4388,10 +4434,21 @@ class App {
     $('#opt-quality').value = this.settings.quality;
     $('#opt-scale').value = this.settings.scale;
     $('#opt-pass').value = this.settings.pass;
+    $('#opt-steer-speed').value = String(this.settings.steerTurns);
+    $('#opt-steer-sens').value = this.settings.steerSens;
     $('#mute-btn').innerHTML = icon(this.settings.sound ? 'volume' : 'mute');
   }
 
   saveSettings() { store.set('settings', this.settings); }
+
+  // Volant (Réglages) : vitesse de rotation (tours par seconde au plus, pour toutes les commandes) et
+  // sensibilité du manche de la manette (courbe : douce = plus précis près du centre, directe = proportionnelle)
+  applySteer() {
+    const B = this.steerBase || (this.steerBase = { steerRate: SPEC.steerRate, steerMaxRate: SPEC.steerMaxRate, steerAcc: SPEC.steerAcc, steerDec: SPEC.steerDec });
+    const k = clamp(+this.settings.steerTurns || 1.25, 0.5, 2.5) / 1.25;   // valeurs de base : 1,25 tour/s
+    for (const key of Object.keys(B)) SPEC[key] = B[key] * k;
+    if (this.input) this.input.steerExp = { doux: 2.4, normal: 1.8, vif: 1.35, direct: 1 }[this.settings.steerSens] || 1.8;
+  }
 
   // Taille de l'interface. En automatique, l'interface grossit sur les grands écrans 16:9
   // (téléviseur interactif) pour rester lisible de loin. Thème « cahier » (clair, aéré).
