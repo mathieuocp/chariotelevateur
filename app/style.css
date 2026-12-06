@@ -3764,3 +3764,8 @@ body #hud #demo-go:hover { background: var(--sae-bleu, #2b7399); }
 #demo-side .dl-part, #demo-side .dl-part.good, #demo-side .dl-part.bad { color: #4d6573; background: none; }
 body.demo-wide #demo-side .ds-title { font-size: calc(clamp(20px, 1.9vw, 38px) * (0.4 + 0.6 * var(--ui-scale, 1))); }
 body.demo-wide #demo-side { gap: calc(10px * var(--ui-scale, 1)); }
+/* Outils et paramètres : bouton Retour (X) dans le coin, vers la page d'où l'on vient */
+#tab-help { position: relative; }
+#tab-help > .help-back { position: absolute; top: 0; right: 0; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: #fff; color: var(--sae-marine, #1e516d); border: 2px solid var(--sae-marine, #1e516d); border-radius: 0; font-weight: 700; font-size: 1em; cursor: pointer; }
+#tab-help > .help-back:hover { background: var(--sae-marine, #1e516d); color: #fff; }
+#tab-help > .help-back .i { width: 18px; height: 18px; }
