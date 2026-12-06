@@ -2341,8 +2341,8 @@ body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card { width: 290px; overflo
 body:not(.compact):not(.mobile) #minimap { width: 100%; height: auto; aspect-ratio: 860 / 500; border-radius: 0; }
 /* fenêtre « Commandes de la manette » : schéma à gauche, liste à droite, sans défilement */
 .modal.pad-modal { overflow: hidden; border-radius: 4px; }
-body:not(.mobile) .pad-big { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; gap: 18px; }
-body:not(.mobile) .pad-big .pad-icons { max-width: 100%; max-height: min(52vh, 420px); width: 100%; }
+body:not(.mobile) .pad-big { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; gap: 18px; }
+body:not(.mobile) .pad-big .pad-icons { max-width: 100%; max-height: min(58vh, 480px); width: 100%; }
 body:not(.mobile) .pad-big .padcard.big { font-size: 14px; }
 @media (max-width: 900px) { body:not(.mobile) .pad-big { grid-template-columns: 1fr; } .modal.pad-modal { overflow: auto; } }
 

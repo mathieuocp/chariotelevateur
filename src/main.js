@@ -30,6 +30,7 @@ import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
 import { padCardHTML, padIconsSVG, guideStep, padStartHTML, padFacesHTML, deviceText } from './manette.js';
+import { padMap, PAD_BUTTONS, PAD_ACTIONS, setPadButton, setSwapSticks, resetPadMap, stickOf, buttonOf } from './padmap.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
@@ -4295,7 +4296,41 @@ class App {
     $('#opt-scale').addEventListener('change', (e) => { this.settings.scale = e.target.value; this.saveSettings(); this.applyLook(); this.fitHome(); });
     $('#opt-quality').addEventListener('change', (e) => { this.settings.quality = e.target.value; this.saveSettings(); this.applyQuality(); });
     $('#opt-pass').addEventListener('change', (e) => { this.settings.pass = clamp(+e.target.value || 75, 0, 100); this.saveSettings(); });
+    // disposition de la manette : un menu par fonction, manches inversables, retour à la disposition par défaut
+    $('#pad-map').addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.dataset.padAct) setPadButton(t.dataset.padAct, t.value);
+      else if (t.id === 'pad-swap') setSwapSticks(t.checked);
+      this.refreshPad();
+    });
+    $('#pad-map').addEventListener('click', (e) => { if (e.target.closest('[data-pad-reset]')) { resetPadMap(); this.refreshPad(); } });
+    this.refreshPad();
     this.syncSettingsUI();
+  }
+
+  // Tout ce qui montre la disposition de la manette : Réglages, aide-mémoire, schéma, carte des commandes
+  refreshPad() {
+    const M = padMap();
+    const opts = (sel) => Object.entries(PAD_BUTTONS).map(([id, b]) => `<option value="${id}"${id === sel ? ' selected' : ''}>${esc(b.name.charAt(0).toUpperCase() + b.name.slice(1))}</option>`).join('');
+    $('#pad-map').innerHTML = `<table class="keys pad-map">${Object.entries(PAD_ACTIONS).map(([a, d]) =>
+      `<tr><td>${esc(d.label)}</td><td><select data-pad-act="${a}" aria-label="Bouton : ${esc(d.label)}">${opts(M[a])}</select></td></tr>`).join('')}</table>
+      <label class="chk"><input type="checkbox" id="pad-swap"${M.swapSticks ? ' checked' : ''}> Inverser les manches : volant au manche droit, fourches au manche gauche</label>
+      <p><button type="button" data-pad-reset>Disposition par défaut</button></p>`;
+    const n = (a) => { const b = buttonOf(a).name; return b.charAt(0).toUpperCase() + b.slice(1); };
+    const st = stickOf('steer'), fk = stickOf('forks');
+    $('#pad-keys').innerHTML = [
+      ['Gâchette droite · gauche', 'Avancer (8 km/h au plus ; 5 km/h au niveau Initiation) · Freiner, puis reculer après l\'arrêt'],
+      [`Manche ${st}`, 'Direction (volant ; niveau Initiation : manche relâché = roues droites)'],
+      [`Manche ${fk} ↕ · ↔`, 'Levée (tirer vers vous = lever, pousser = descendre) · Inclinaison (à droite = vers l\'arrière, à gauche = vers l\'avant)'],
+      ['Pavé directionnel ← · →', 'Écarter · Rapprocher les fourches'],
+      ['Pavé directionnel ↑ · ↓', 'Caméra plus proche · plus loin (au poste du quai : niveleur · retenue)'],
+      ...Object.entries(PAD_ACTIONS).map(([a, d]) => [n(a), d.label]),
+    ].map(([k, f]) => `<tr><td>${esc(k)}</td><td>${esc(f)}</td></tr>`).join('');
+    const box = $('#pad-svg');
+    if (box) box.innerHTML = '';
+    if (!$('#pad-help').classList.contains('hidden')) this.showPadHelp();
+    this.ctrlPad = null;
+    if (this.mode === 'play' || this.mode === 'pause') this.renderControls();
   }
 
   syncSettingsUI() {

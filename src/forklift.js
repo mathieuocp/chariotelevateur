@@ -50,7 +50,12 @@ export const LEVER_REST = 0.25, LEVER_TRAVEL = 0.35;
 export const SPEC = {
   wheelbase: 1.6,
   maxSteer: 1.25,           // ≈ 72° (direction équivalente) : roue intérieure ≈ 82°, extérieure ≈ 62° ; rayon de braquage ≈ 2,3 m
-  steerRate: 0.825,         // rad/s au clavier : volant ≈ 1,5 tour/s (≈ 1,5 s du centre à la butée), comme une main sur un vrai volant
+  steerRate: 0.55,          // rad/s en braquant : volant ≈ 1 tour/s (≈ 2,3 s du centre à la butée), le rythme d'une main sur un vrai volant
+  steerBackRate: 0.825,     // rad/s : vitesse de suivi des démonstrations (pilote scripté)
+  steerMaxRate: 1.25 / 2.25, // rad/s : plafond pour le cariste, quelle que soit la commande : le volant (2,25 tours
+                            // de butée à butée côté) ne tourne jamais à plus de 1 tour/s
+  steerAcc: 3.0,            // rad/s² : la main accélère le volant (≈ 0,2 s) ...
+  steerDec: 1.5,            // rad/s² : ... et le ralentit en approchant de la position voulue (courbe en S)
   vMaxFwd: 3.4,             // m/s (≈ 12 km/h)
   vMaxRev: 2.6,
   accel: 1.3,
@@ -1761,13 +1766,17 @@ export class Forklift {
     }
 
     // Direction (roues arrière)
+    const steer0 = this.steer;
     if (input.rateSteer) {
       // Commande en vitesse : le manche (ou la touche) fait tourner le volant. La main accélère le volant
       // progressivement (≈ 0,3 s) et l'arrête vite ; relâché, le volant reste en place : un chariot élévateur
       // relâché, le volant revient doucement au centre ; le retour est plus rapide quand le chariot roule
       // vite, accélère fort ou quand les roues sont très braquées (aide à la conduite au simulateur).
       const cmd = clamp(input.steer, -1, 1) * (input.fine ? 0.5 : 1);
-      const vmax = SPEC.steerRate * (input.padSteer ? 1 / (1 + Math.abs(this.v) / 4) : 1);
+      let vmax = SPEC.steerRate * (input.padSteer ? 1 / (1 + Math.abs(this.v) / 4) : 1);
+      // fin de course en douceur : le volant ralentit en approchant de la butée (courbe en S)
+      const toLock = SPEC.maxSteer - Math.sign(cmd || 1) * this.steer;
+      vmax = Math.min(vmax, Math.max(0.12, Math.sqrt(2 * SPEC.steerDec * Math.max(0, toLock))));
       const want = cmd * vmax;
       const acc = (Math.abs(want) > Math.abs(this.steerVel || 0) && Math.sign(want) === Math.sign(this.steerVel || want) ? 2.6 : 7) * dt;
       this.steerVel = (this.steerVel || 0) + clamp(want - (this.steerVel || 0), -acc, acc);
@@ -1777,13 +1786,33 @@ export class Forklift {
       // Initiation : le volant revient vite au centre quand la touche est relâchée
       if (Math.abs(cmd) < 0.05) this.steer = this.steer * Math.exp(-this.steerReturn(dt) * (input.easy && !input.padSteer ? 4 : 1) * dt);
     } else {
-    this.steerVel = 0;
     const target = clamp(input.steer, -1, 1) * SPEC.maxSteer;
     const ds = target - this.steer;
-    // manette : le manche passe d'une butée à l'autre en un instant ; la direction suit plus lentement,
-    // et encore plus lentement en vitesse (un braquage brusque en roulant renverse le chariot)
-    const rate = SPEC.steerRate * (input.padSteer ? 0.9 / (1 + Math.abs(this.v) / 2.5) : input.analogSteer ? 2.2 : 1) * dt;
-    this.steer += clamp(ds, -rate, rate);
+    if (!input.pad) {
+      // volant tactile ou pupitre : la direction suit la main
+      this.steerVel = 0;
+      const rate = SPEC.steerBackRate * (input.analogSteer ? 2.2 : 1) * dt;
+      this.steer += clamp(ds, -rate, rate);
+    } else {
+      // manette (Initiation : position du manche = position du volant) : le manche passe d'une butée à
+      // l'autre en un instant ; le volant suit à la vitesse d'une main, plus lentement en roulant (un
+      // braquage brusque en roulant renverse le chariot). Courbe en S : il accélère, puis ralentit en
+      // approchant de la position voulue (au retour au centre aussi, sans arrêt sec).
+      const back = Math.abs(target) < Math.abs(this.steer);
+      const vmax = SPEC.steerMaxRate * (back ? 1 : 0.9) / (1 + Math.abs(this.v) / 2.5);
+      const want = Math.sign(ds) * Math.min(vmax, Math.sqrt(2 * SPEC.steerDec * Math.abs(ds)));
+      const acc = SPEC.steerAcc * dt;
+      this.steerVel = (this.steerVel || 0) + clamp(want - (this.steerVel || 0), -acc * 2, acc);
+      const next = this.steer + this.steerVel * dt;
+      if (Math.sign(target - next) !== Math.sign(ds) || Math.abs(ds) < 1e-4) { this.steer = target; this.steerVel = 0; }
+      else this.steer = next;
+    }
+    }
+    // cariste (clavier, manette, pupitre, tactile, RV) : volant à 1 tour/s au plus, retour au centre compris.
+    // Les démonstrations scriptées (sans rateSteer) gardent leur rythme.
+    if (input.rateSteer !== undefined) {
+      const lim = SPEC.steerMaxRate * dt;
+      if (Math.abs(this.steer - steer0) > lim) { this.steer = steer0 + Math.sign(this.steer - steer0) * lim; if (this.steerVel) this.steerVel = clamp(this.steerVel, -SPEC.steerMaxRate, SPEC.steerMaxRate); }
     }
     this.vLast = this.v;
 
@@ -2067,6 +2096,14 @@ export class Forklift {
       const support = world.supportHeight(obb, p.baseY + 0.02, p);
       // la palette est posée quand le point le plus haut des fourches sous elle est descendu
       // au niveau du plancher d'une palette à plat sur l'appui (sinon elle pivote sur un bord)
+      const miss = world.rackBeamMiss ? world.rackBeamMiss(obb, support) : null;
+      if (miss && this.forkTopMaxUnder(nY, nT, Math.max(LOAD_MIN_REL, L.lz - 0.5)) <= support + PALLET.POCKET_TOP + 0.002) {
+        // une seule lisse sous la palette : on ne la pose pas (elle basculerait dans le palettier ou dans l'allée)
+        this.emitBlocked('mast_blocked', miss === 'back'
+          ? 'La palette ne repose pas sur la lisse du fond. Levez un peu (R), avancez de quelques centimètres, puis descendez (F).'
+          : 'La palette est trop enfoncée : elle ne repose pas sur la lisse avant, côté allée. Levez un peu (R), reculez de quelques centimètres, puis descendez (F).');
+        return;
+      }
       if (this.forkTopMaxUnder(nY, nT, Math.max(LOAD_MIN_REL, L.lz - 0.5)) <= support + PALLET.POCKET_TOP + 0.002) {
         p.baseY = support;
         p.carried = false;
