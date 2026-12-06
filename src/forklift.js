@@ -1748,7 +1748,14 @@ export class Forklift {
   steerReturn(dt) {
     const acc = dt > 0 && this.vLast !== undefined ? Math.abs(this.v - this.vLast) / dt : 0;
     const turn = Math.abs(this.steer) / SPEC.maxSteer;
-    return 1.2075 * (0.15 + 0.6 * Math.abs(this.v) + 0.25 * Math.min(acc, 3)) * (0.6 + 0.8 * turn);
+    return 1.2075 * this.backBoost() * (0.15 + 0.6 * Math.abs(this.v) + 0.25 * Math.min(acc, 3)) * (0.6 + 0.8 * turn);
+  }
+
+  // Retour du volant vers le centre (volant relâché) : 5 % plus rapide qu'en braquant, et encore 5 % de
+  // plus quand le cariste appuie sur l'accélérateur (les roues qui roulent ramènent la direction)
+  backBoost() {
+    const gas = this.lastInput && Math.abs(this.lastInput.throttle || 0) > 0.1;
+    return 1.05 * (gas ? 1.05 : 1);
   }
 
   update(dt, input, world) {
@@ -1809,7 +1816,7 @@ export class Forklift {
       // braquage brusque en roulant renverse le chariot). Courbe en S : il accélère, puis ralentit en
       // approchant de la position voulue (au retour au centre aussi, sans arrêt sec).
       const back = Math.abs(target) < Math.abs(this.steer);
-      const vmax = SPEC.steerMaxRate * (back ? 1 : 0.9) / (1 + Math.abs(this.v) / 2.5);
+      const vmax = SPEC.steerMaxRate * (back ? this.backBoost() : 0.9) / (1 + Math.abs(this.v) / 2.5);
       const want = Math.sign(ds) * Math.min(vmax, Math.sqrt(2 * SPEC.steerDec * Math.abs(ds)));
       const acc = SPEC.steerAcc * dt;
       this.steerVel = (this.steerVel || 0) + clamp(want - (this.steerVel || 0), -acc * 2, acc);
@@ -1821,8 +1828,8 @@ export class Forklift {
     // cariste (clavier, manette, pupitre, tactile, RV) : volant à 1,25 tour/s au plus, retour au centre compris.
     // Les démonstrations scriptées (sans rateSteer) gardent leur rythme.
     if (input.rateSteer !== undefined) {
-      const lim = SPEC.steerMaxRate * dt;
-      if (Math.abs(this.steer - steer0) > lim) { this.steer = steer0 + Math.sign(this.steer - steer0) * lim; if (this.steerVel) this.steerVel = clamp(this.steerVel, -SPEC.steerMaxRate, SPEC.steerMaxRate); }
+      const lim = SPEC.steerMaxRate * (Math.abs(this.steer) < Math.abs(steer0) ? this.backBoost() : 1) * dt;   // retour au centre : un peu plus vite
+      if (Math.abs(this.steer - steer0) > lim) { this.steer = steer0 + Math.sign(this.steer - steer0) * lim; if (this.steerVel) this.steerVel = clamp(this.steerVel, -lim / dt, lim / dt); }
     }
     this.vLast = this.v;
 
