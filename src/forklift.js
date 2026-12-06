@@ -347,17 +347,17 @@ export class Forklift {
     body.add(T('chassis', pbx(1.12, 0.6, 1.205, yellow, 0, 0.805, -1.3225)));          // arrière : sous le siège et le capot
     body.add(T('chassis', pbx(1.12, 0.215, 0.945, yellow, 0, 0.6125, -0.2475)));       // avant : sous le plancher
     body.add(T('chassis', pbx(1.12, 0.4, 0.425, yellow, 0, 0.905, 0.0125)));           // tablier sous le tableau de bord
-    body.add(T('chassis', bx(0.9, 0.36, 0.012, m(0x2b2b2b), 0, 0.92, -0.205)));
-    // logo du Centre de services scolaire de Kamouraska–Rivière-du-Loup sur les deux côtés de l'avant de la caisse
-    for (const sx of [1, -1]) body.add(T('chassis', decal(decalCss, 0.34, sx * 0.562, 0.93, 0.0, sx * Math.PI / 2, CSS_ASPECT)));         // face du tablier (côté pieds)
+    body.add(T('chassis', bx(0.9, 0.36, 0.012, m(0x2b2b2b), 0, 0.92, -0.205)));         // face du tablier (côté pieds)
     body.add(T('chassis', bx(1.0, 0.36, 0.012, m(0x2b2b2b), 0, 0.92, -0.727)));         // contremarche sous le siège
     // nez du plancher : cornière d'acier sur les deux bords, du côté où l'on monte
     for (const sx of [1, -1]) body.add(T('chassis', bx(0.03, 0.03, 0.52, m(0x8a8a8a, { metalness: 0.6, roughness: 0.4 }), sx * 0.545, 0.735, -0.46)));
     // partie basse étroite, interrompue au-dessus de l'essieu directeur (dégagement des roues braquées)
     body.add(T('chassis', pbx(0.56, 0.36, 1.555, yellow, 0, 0.33, -0.5525)));
     // Logo du Pavillon de l'Avenir sur les deux flancs (version foncée, lisible sur le jaune)
-    body.add(T('chassis', decal(decalFonce, 0.6, 0.562, 0.86, -1.08, Math.PI / 2)));
-    body.add(T('chassis', decal(decalFonce, 0.6, -0.562, 0.86, -1.08, -Math.PI / 2)));
+    body.add(T('chassis', decal(decalFonce, 0.6, 0.562, 0.9, -1.08, Math.PI / 2)));
+    body.add(T('chassis', decal(decalFonce, 0.6, -0.562, 0.9, -1.08, -Math.PI / 2)));
+    // logo du Centre de services scolaire de Kamouraska–Rivière-du-Loup, sous celui du Pavillon
+    for (const sx of [1, -1]) body.add(T('chassis', decal(decalCss, 0.34, sx * 0.562, 0.64, -1.08, sx * Math.PI / 2, CSS_ASPECT)));
     // contrepoids : une seule pièce de fonte, du dessus du capot jusqu'à 20 cm du sol, derrière les roues
     body.add(T('contrepoids', counterweightMesh(dark)));
     // logo du SAE (Service aux entreprises, qui offre la formation), en blanc sur l'arrière du contrepoids
