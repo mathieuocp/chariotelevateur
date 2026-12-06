@@ -897,6 +897,7 @@ export class World {
     this.falling = [];
     this.pulsers = [];
     this.activeCp = null;
+    this.cps = [];
     this.floorZones = [];
     if (this.floorMat) this.setFloor('beton');
     if (this.guide) this.guide.visible = false;
@@ -1155,7 +1156,9 @@ export class World {
     g.add(disc);
     g.position.set(x, 0, z);
     this.exGroup.add(g);
-    return { x, z, n, group: g, ring, beacon, sprite: sp, wave, disc, done: false };
+    const cp = { x, z, n, group: g, ring, beacon, sprite: sp, wave, disc, done: false };
+    (this.cps || (this.cps = [])).push(cp);
+    return cp;
   }
 
   // idle : bleu discret ; active : jaune, pulse et onde (c'est là qu'il faut aller) ; done : vert, discret
@@ -1180,6 +1183,17 @@ export class World {
 
   // Animation du point actif : l'anneau respire, une onde s'élargit, le numéro flotte au-dessus de la colonne
   updateCheckpoints() {
+    // seulement les 2 prochains points sont affichés (le point actif et le suivant) ; un point déjà passé disparaît
+    const L = this.cps || [];
+    if (L.length) {
+      let shown = 0;
+      for (const c of L) {
+        const live = c.state !== 'done' && c.state !== 'hidden' && !c.done;
+        c.group.visible = live && shown < 2;
+        c.onMap = c.group.visible;
+        if (live) shown++;
+      }
+    }
     const cp = this.activeCp;
     if (!cp || !cp.group.parent) return;
     const t = this.time;

@@ -708,13 +708,54 @@ class App {
       }
     }
     const fwd = 0.035 * this.gzL * Math.max(near * wf, fl.lifting ? 0.6 : 0, fl.carried && fl.forkY > 0.5 ? 0.4 : 0);
-    this.gzF = lerp(this.gzF ?? 0, fwd, Math.min(1, dt * 1.2));
-    const tYaw = (glance * (1 - wf) + fy * wf) * this.gzK;
-    const tPitch = (glance ? 0.04 * Math.abs(glance) : 0) * (1 - wf) * this.gzK + fp * wf * Math.max(this.gzK, upK * this.gzL);
+    // Pointes des fourches à moins de 60 cm (2 pi) d'un obstacle (palettier, remorque, mur, palette…) : le cariste
+    // s'avance et se penche pour voir si la pointe passe. Obstacle à droite : il regarde d'abord à droite, puis
+    // à gauche ; obstacle à gauche : d'abord à gauche, puis à droite (environ 1,8 s de chaque côté).
+    this.pkT = (this.pkT ?? 0) - dt;
+    if (this.pkT <= 0) { this.pkT = 0.2; this.pkSide = this.forkNear(fl); }
+    const PK = this.peek || (this.peek = { t: 0, s: 0 });
+    if (this.pkSide && Math.abs(fl.v) < 1.2 && this.gzL > 0.5) { if (!PK.s) { PK.s = this.pkSide; PK.t = 0; } PK.t += dt; } else { PK.s = 0; PK.t = 0; }
+    const pkWant = PK.s ? (Math.floor(PK.t / 1.8) % 2 === 0 ? PK.s : -PK.s) : 0;
+    this.pkK = lerp(this.pkK ?? 0, PK.s ? 1 : 0, Math.min(1, dt * 1.5));
+    this.pkX = lerp(this.pkX ?? 0, pkWant, Math.min(1, dt * 1.6));   // passage d'un côté à l'autre en douceur
+    let pkYaw = 0, pkPitch = 0;
+    if (this.pkK > 0.01) {
+      const tp = this.forkTipWorld(fl, this.pkX);
+      const dx = tp.x - eye.x, dz = tp.z - eye.z, dy = tp.y - eye.y;
+      pkYaw = clamp(Math.atan2(Math.sin(Math.atan2(dx, dz) - fl.h), Math.cos(Math.atan2(dx, dz) - fl.h)), -0.6, 0.6);
+      pkPitch = clamp(Math.atan2(dy, Math.hypot(dx, dz)), -0.5, 0.6) - CAB_PITCH;
+    }
+    const pk = this.pkK;
+    this.gzF = lerp(this.gzF ?? 0, Math.max(fwd, 0.035 * pk), Math.min(1, dt * 1.2));
+    const tYaw = lerp((glance * (1 - wf) + fy * wf) * this.gzK, pkYaw, pk);
+    const tPitch = lerp((glance ? 0.04 * Math.abs(glance) : 0) * (1 - wf) * this.gzK + fp * wf * Math.max(this.gzK, upK * this.gzL), pkPitch, pk);
     // les yeux suivent avec un léger retard (pas de saccade)
     this.gzY = lerp(this.gzY ?? 0, tYaw, Math.min(1, dt * 3));
     this.gzP = lerp(this.gzP ?? 0, tPitch, Math.min(1, dt * 2.5));
-    return { yaw: this.gzY, pitch: this.gzP, lean: 0.16 * wf * this.gzK * (this.gzFork || 1), fwd: this.gzF };
+    const lean = lerp(0.16 * wf * this.gzK * (this.gzFork || 1), 0.18 * this.pkX, pk);   // le torse se penche (la ceinture le permet)
+    return { yaw: this.gzY, pitch: this.gzP, lean, fwd: this.gzF };
+  }
+
+  // Côté de l'obstacle le plus proche des pointes des fourches (à moins de 60 cm, à leur hauteur) :
+  // 1 ou -1 (même signe que forkTipWorld), 0 s'il n'y en a pas. La palette qu'on prend ou qu'on porte ne compte pas.
+  forkNear(fl) {
+    const w = this.world;
+    if (!w || !w.getObstacles) return 0;
+    const y = (fl.y || 0) + fl.forkY;
+    const tips = [-1, 1].map((sx) => ({ sx, p: this.forkTipWorld(fl, sx) }));
+    let best = 0, bd = 0.6;
+    for (const o of w.getObstacles(fl.carried)) {
+      if (o.kind === 'cone' || (o.ref && (o.ref === fl.carried || (fl.engaged && fl.engaged.has(o.ref))))) continue;
+      if (o.y1 < y - 0.3 || o.y0 > y + 0.6) continue;
+      const B = o.obb;
+      if (Math.hypot(B.cx - fl.x, B.cz - fl.z) > Math.hypot(B.hx, B.hz) + 4) continue;
+      for (const t of tips) {
+        const l = worldToLocal(B.cx, B.cz, B.h || 0, t.p.x, t.p.z);
+        const d = Math.hypot(Math.max(Math.abs(l.x) - B.hx, 0), Math.max(Math.abs(l.z) - B.hz, 0));
+        if (d < bd) { bd = d; best = t.sx; }
+      }
+    }
+    return best;
   }
 
   // limites de la caméra Accompagnée [x min, x max, z min, z max] : murs de l'entrepôt ou terrain d'essai
@@ -3119,6 +3160,7 @@ class App {
     if (this.data && this.data.bay) rect(this.data.bay, 'rgba(46,204,113,.8)');
     if (this.data && this.data.cps) {
       for (const cp of this.data.cps) {
+        if (cp.onMap === false) continue;   // point passé, ou plus loin que les 2 prochains
         g.fillStyle = cp.ring.material.color.getStyle();
         g.beginPath(); g.arc(X(cp.x), Z(cp.z), (cp.ring.material.color.getHex() === 0xf1c40f ? 4.5 : 2.5) * k, 0, Math.PI * 2); g.fill();
       }
