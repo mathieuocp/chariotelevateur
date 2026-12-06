@@ -635,6 +635,40 @@ export class Forklift {
       g.position.set(x, 2.165, zt + dir * 0.04);
       body.add(T('protege', g));
     }
+    // Extincteur portatif (poudre ABC, ≈ 2,3 kg) fixé à l'extérieur du montant arrière droit du
+    // protège-conducteur : réservoir rouge, tête noire avec poignée et manomètre, tuyau, support et 2 colliers
+    {
+      const X = -0.598, Z = -1.35, red = m(0xc4161c, { roughness: 0.35, metalness: 0.2 }), blk = m(0x1a1a1a, { roughness: 0.6 });
+      const tankE = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.32, 18), red);
+      tankE.position.set(X, 1.62, Z);
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.058, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2), red);
+      dome.position.set(X, 1.78, Z);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.05, 12), blk);
+      neck.position.set(X, 1.855, Z);
+      const handle = bx(0.012, 0.014, 0.11, blk, X, 1.885, Z - 0.02);
+      handle.rotation.x = -0.18;
+      const lever = bx(0.012, 0.012, 0.1, blk, X, 1.9, Z - 0.03);
+      lever.rotation.x = -0.4;
+      const gauge = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.01, 14), m(0xf2f2f2));
+      gauge.rotation.z = Math.PI / 2;
+      gauge.position.set(X - 0.027, 1.86, Z + 0.012);
+      const needle = bx(0.002, 0.012, 0.003, m(0x2e9e4f), X - 0.033, 1.864, Z + 0.012);
+      const hose = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 8), blk);
+      hose.position.set(X - 0.045, 1.68, Z + 0.04);
+      hose.rotation.x = 0.06;
+      const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.009, 0.05, 8), blk);
+      nozzle.position.set(X - 0.045, 1.51, Z + 0.05);
+      const label = bx(0.004, 0.13, 0.07, m(0xf2f2f2), X - 0.058, 1.6, Z);
+      const plate = bx(0.012, 0.36, 0.06, blk, -0.536, 1.63, Z);
+      body.add(T('extincteur', tankE), T('extincteur', dome), T('extincteur', neck), T('extincteur', handle), T('extincteur', lever),
+        T('extincteur', gauge), T('extincteur', needle), T('extincteur', hose), T('extincteur', nozzle), T('extincteur', label), T('extincteur', plate));
+      for (const y of [1.52, 1.72]) {
+        const band = new THREE.Mesh(new THREE.TorusGeometry(0.061, 0.007, 6, 24), blk);
+        band.rotation.x = Math.PI / 2;
+        band.position.set(X, y, Z);
+        body.add(T('extincteur', band));
+      }
+    }
     // Marchepied et poignée (côté gauche)
     // marchepied : tôle perforée antidérapante en saillie sous la porte de la cabine, juste derrière la roue
     // avant, avec un rebord relevé ; dessous, une console en équerre. On monte face au chariot (3 points d'appui).

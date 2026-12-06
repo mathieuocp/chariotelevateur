@@ -130,6 +130,7 @@ const SHOW = {
   gyrophare: { out: 200, h: 3.0, fill: 0.35 },
   feux: { out: 30, h: 2.4, fill: 0.62, need: 0.4 },
   alarme: { out: 160, h: 2.1, fill: 0.3 },
+  extincteur: { out: 250, h: 1.9, fill: 0.35 },
   'point-bleu': { out: 100, pitch: 40, fill: 0.7 },
 };
 // vues du chariot entier (vue d'ensemble = isométrique : trois quarts avant, un peu plongeante)
