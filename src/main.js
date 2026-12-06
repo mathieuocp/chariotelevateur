@@ -4107,6 +4107,15 @@ class App {
   }
 
   selectTab(t) {
+    // Outils et paramètres (engrenage) : on retient d'où l'on vient pour le bouton Retour
+    if (t === 'help' && !this.helpSel) {
+      if (this.currentTab !== 'help' || this.mode !== 'menu') {
+        const xp = this.mode === 'explore';
+        this.helpFrom = { tab: xp ? 'discover' : (this.currentTab || 'home'), demo: this.mode === 'demo' || this.mode === 'demo-end' ? this.demo : null, xpIdx: xp ? this.explorer.idx : -1 };
+      }
+      this.helpSel = true;
+      try { return this.selectTab(t); } finally { this.helpSel = false; }
+    }
     if (t === 'help') this.loadChangelog();
     if (t === 'discover') this.ensure3D();
     if (!this.unlocked(t)) {
@@ -4803,6 +4812,13 @@ class App {
         case 'quiz-rules': this.startQuiz('rules', b.dataset.from || null); break;
         case 'quiz-demos': if (this.mode === 'demo' || this.mode === 'demo-end') this.quitDemo(false); this.startQuiz('demos', b.dataset.from || null); break;
         case 'demo-go': this.setDemoPaused(false); break;
+        case 'help-back': {
+          const f = this.helpFrom || { tab: 'home' };
+          if (f.demo) this.demoPick = f.demo;
+          this.selectTab(f.tab === 'help' ? 'home' : f.tab);
+          if (f.tab === 'discover' && f.xpIdx >= 0) this.explorer.select(f.xpIdx);
+          break;
+        }
         case 'demo-quiz': this.quitDemo(false); this.startQuiz('demos', 'demo'); break;
         case 'show-rules': this.showScreen('#rules-modal'); this.speakPage(VOICE_LINES.rules); break;
         case 'close-rules': this.showScreen('#menu'); break;

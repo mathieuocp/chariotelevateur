@@ -712,11 +712,12 @@ export class Explorer {
     return p ? { h: p.name || p.t || 'Pièce', p: [partVoice(p)] } : null;
   }
 
-  // Nouvelle pièce choisie : la voix ne démarre pas toute seule (on clique souvent juste pour voir le nom).
-  // Si la voix lisait la pièce précédente, elle se tait. Le bouton lecture de la narration lit la pièce affichée.
+  // Nouvelle pièce choisie : la voix de la pièce précédente se tait, puis, si la narration est active,
+  // la voix lit la pièce affichée (nom, rôle, règle de sécurité)
   hush() {
     if (this.quiz) return;
     if (this.app.narrator.current) this.app.narrator.stop();
+    this.say();
   }
 
   // Narration de la pièce choisie (nom, rôle, règle de sécurité), si la narration est active
