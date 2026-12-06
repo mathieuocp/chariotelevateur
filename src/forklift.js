@@ -1793,11 +1793,11 @@ export class Forklift {
     return 1.2075 * this.backBoost() * (0.15 + 0.6 * Math.abs(this.v) + 0.25 * Math.min(acc, 3)) * (0.6 + 0.8 * turn);
   }
 
-  // Retour du volant vers le centre (volant relâché) : 5 % plus rapide qu'en braquant, et encore 5 % de
+  // Retour du volant vers le centre (volant relâché) : 5 % plus rapide qu'en braquant, et encore 15,5 % de
   // plus quand le cariste appuie sur l'accélérateur (les roues qui roulent ramènent la direction)
   backBoost() {
     const gas = this.lastInput && Math.abs(this.lastInput.throttle || 0) > 0.1;
-    return 1.05 * (gas ? 1.05 : 1);
+    return 1.05 * (gas ? 1.155 : 1);
   }
 
   update(dt, input, world) {

@@ -4007,3 +4007,27 @@ body:not(.sec-stack) #sec-slide.fit-fig .sec-text > h3:first-child, body:not(.se
 #tab-synth .synth-cols .review-card h3 { margin: 0; padding: 0; font-size: 1.15em; }
 #tab-synth .synth-cols .review-card .meta { margin: 4px 0 0; padding: 0; }
 #tab-synth .synth-cols .review-note { font-size: .95em; line-height: 1.4; }
+
+/* ---------------- Page Prévention (grand écran) : cartes des situations en haut, comme Le chariot ---------------- */
+#demo-strip { position: absolute; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; box-sizing: border-box; pointer-events: auto; }
+#demo-strip.hidden, #demo-go.hidden { display: none !important; }
+#hud #demo-strip .ds-card { position: relative; display: grid; grid-template-rows: auto 1fr; gap: 5px; padding: 5px 5px 7px; margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 0; color: var(--text); text-align: center; cursor: pointer; font: inherit; min-width: 0; opacity: 1; color: #13303f; box-shadow: none; }
+#hud #demo-strip .ds-card:hover { border-color: var(--sae-bleu, #2b7399); }
+#hud #demo-strip .ds-card.on { border-color: var(--sae-marine, #1e516d); background: var(--sel-bg, #e4eef4); box-shadow: inset 0 -5px 0 var(--sae-bleu, #2b7399); }
+#demo-strip .ds-pic { position: relative; display: block; height: var(--ds-ph, 80px); background: #1b222b; overflow: hidden; }
+#demo-strip .ds-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#demo-strip .ds-ico { display: grid; place-items: center; background: #f1f3f5; }
+#demo-strip .ds-ico .sec-ico { width: calc(var(--ds-ph, 80px) * .6); height: calc(var(--ds-ph, 80px) * .6); }
+#hud #demo-strip .ds-quiz { border: 1px dashed var(--sae-rouge, #c4313a); }
+#demo-strip .ds-word { align-self: center; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; text-transform: uppercase; font-size: 15px; line-height: 1.1; letter-spacing: .01em; font-size: calc(15px * var(--ui-scale, 1)); color: #13303f; }
+#demo-strip .ds-word b { color: var(--sae-rouge, #c4313a); margin-right: .15em; }
+#demo-strip .seen { position: absolute; top: 5px; right: 5px; display: none; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--sae-bleu, #2b7399); color: #fff; }
+#demo-strip .seen svg { width: 13px; height: 13px; }
+#demo-strip .read .seen { display: grid; }
+body.demo-wide #demo-side { border-radius: 0; box-shadow: none; border: 1px solid var(--line); border-top: 6px solid var(--sae-marine, #1e516d); padding: 20px 24px; }
+body.demo-wide #demo-film { border-radius: 0; }
+body.demo-wide #hud #demo-cap { border-radius: 0; box-shadow: none; }
+body #hud #demo-go { position: absolute; z-index: 6; opacity: 1; left: calc(var(--film-l) + var(--film-w) / 2); top: calc(var(--film-t) + var(--film-h) / 2); transform: translate(-50%, -50%); zoom: var(--ui-scale, 1); display: flex; align-items: center; gap: 14px; padding: 14px 26px 14px 14px; border: 0; border-radius: 999px; background: rgba(30, 81, 109, .92); color: #fff; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; font-size: 24px; text-transform: uppercase; letter-spacing: .03em; cursor: pointer; box-shadow: 0 10px 30px rgba(19, 48, 63, .3); pointer-events: auto; }
+body #hud #demo-go:hover { background: var(--sae-bleu, #2b7399); }
+#demo-go .dg-ico { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #fff; color: var(--sae-marine, #1e516d); }
+#demo-go .dg-ico svg { width: 30px; height: 30px; margin-left: 4px; }

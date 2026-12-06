@@ -52,7 +52,7 @@ export const STEPS = [
     voice: 'Étape 2 : le chariot. Cette étape présente les pièces du chariot et leur fonction. Cliquez sur une carte pour voir les pièces de cette catégorie. Chaque pièce s\'allume sur le modèle en 3 dimensions. Une étoile marque les pièces essentielles. Pour chaque pièce essentielle, retenez sa fonction et sa règle de sécurité.' },
   { tab: 'demo', n: 3, icon: 'demos', title: 'Prévention', goal: 'Retenir les bons gestes', quiz: 'quiz-demos',
     lead: 'Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire.',
-    voice: 'Étape 3 : la prévention. Voici des démonstrations tirées d\'exemples vécus. Chacune présente d\'abord un exemple de conduite risquée, puis un exemple des bonnes pratiques de conduite.' },
+    voice: 'Étape 3 : la prévention. Voici des démonstrations tirées d\'exemples vécus. Chacune présente d\'abord un exemple de conduite risquée, puis un exemple des bonnes pratiques de conduite. Choisissez une situation dans les cartes du haut.' },
   { tab: 'synth', n: 4, icon: 'synthese', title: 'Révision', goal: 'Réviser et se préparer',
     lead: 'Objectif : réviser toute la matière et retenir les règles d\'or avant la conduite. Seuil de réussite : 80 %.',
     voice: 'Étape 4 : la révision. Les 10 règles d\'or résument l\'essentiel. La liste « Suis-je prêt ? » permet de vérifier votre préparation avant le simulateur et avant la conduite d\'un vrai chariot avec l\'instructeur. Ensuite, faites le quiz de révision : il contient des questions de toutes les étapes. Le seuil de réussite est de 80 %. En groupe, discutez de chaque question avant d\'afficher la réponse.' },

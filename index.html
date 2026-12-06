@@ -265,6 +265,9 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 
   <!-- Démonstrations (même cadre que la vue des pièces) : description de la situation à gauche, film à droite,
        lecteur sous le film ; téléphone en portrait : film en haut, texte en dessous. Positions : layoutDemo(). -->
+  <!-- Page Prévention (écran large) : cartes des situations en haut, comme les catégories du Chariot -->
+  <nav id="demo-strip" class="hidden" aria-label="Situations"></nav>
+  <button id="demo-go" class="hidden" data-act="demo-go" aria-label="Lancer la situation"><span class="dg-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="dg-t">Lancer la situation</span></button>
   <section id="demo-side" class="hidden" aria-live="polite">
     <p class="ds-num" id="ds-num">Situation 1 sur 6</p>
     <span class="ds-badge bad" id="ds-badge">Conduite risquée</span>
