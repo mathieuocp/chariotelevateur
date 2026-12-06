@@ -900,7 +900,7 @@ class App {
     const fwd = v >= 0;
     const tipZ = SPEC.forkHeelZ + SPEC.forkLen;
     const p0 = localToWorld(fl.x, fl.z, fl.h, 0, fwd ? tipZ : -SPEC.wheelbase - 0.9);
-    this.stopBand.update(av > 0.25 && !(this.vr && this.vr.active), p0.x, p0.z, fwd ? fl.h : fl.h + Math.PI, dr, db);
+    this.stopBand.update(false);   // bande verte au sol retirée (pas comprise) ; la mesure du freinage reste
     // distance d'arrêt près de la vitesse (tableau de bord), arrondie au demi-mètre, au plus 2 fois par seconde
     const gs = $('#g-stop');
     if (gs) {
