@@ -4636,6 +4636,7 @@ class App {
     document.documentElement.style.setProperty('--ui-scale', k);
     document.documentElement.style.setProperty('--hud-scale', Math.min(k, 1.15));
     document.body.classList.toggle('big-ui', k > 1.01);
+    document.body.classList.toggle('ui-xl', k >= 1.29);   // 130 % et plus : les pages commencent en haut (titres au même endroit)
     if (this.placeNarrCtl) this.placeNarrCtl();
     this.uiScale = k;
     requestAnimationFrame(() => this.fitNav && this.fitNav());

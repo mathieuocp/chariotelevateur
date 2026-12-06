@@ -546,13 +546,16 @@ export class Explorer {
     const key = `${W}x${H}x${navR}x${k}`;
     if (key === this.layoutKey) return;
     this.layoutKey = key;
-    const x1 = navR + g, rest = W - x1 - g;
+    // mêmes marges que les autres pages (menu-main : 48 px à gauche et à droite, 22 px en haut, 18 px en bas,
+    // × taille du texte) : le titre est au même endroit quand on change de page
+    const mx = Math.round(48 * k), mt = Math.round(22 * k), mb = Math.round(18 * k);
+    const x1 = navR + mx, rest = W - x1 - mx;
     const put = (sel, l, t, w, h) => { const e = $(sel); if (e) Object.assign(e.style, { left: `${l}px`, top: `${t}px`, width: `${w}px`, height: `${h}px` }); };
     // barre du haut : agrandie avec le texte (zoom), donc placée en unités de la page agrandie
     const top = $('#xp-top');
-    Object.assign(top.style, { left: `${x1 / k}px`, top: `${g / k}px`, width: `${rest / k}px`, height: 'auto' });
+    Object.assign(top.style, { left: `${x1 / k}px`, top: `${mt / k}px`, width: `${rest / k}px`, height: 'auto' });
     const barH = Math.round(top.getBoundingClientRect().height);
-    const y1 = 2 * g + barH, avail = H - y1 - g;
+    const y1 = mt + g + barH, avail = H - y1 - mb;
     const viewW = Math.round(rest * 0.6), sheetW = rest - viewW - g, upH = Math.round((avail - g) * 0.72);
     put('#xp-sheet', x1, y1, sheetW, upH);
     put('#xp-view', x1 + sheetW + g, y1, viewW, upH);

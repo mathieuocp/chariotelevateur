@@ -3909,3 +3909,13 @@ body.theme-cahier #tab-theory.sec-tight .sec-text ul > li::before { top: 4px; }
 body:not(.phone-ui) #side-nav .tabs button[data-tab] { position: relative; padding-right: 24px !important; }
 body:not(.phone-ui) #side-nav .tabs button[data-tab].visited::after, body:not(.phone-ui) #side-nav .tabs button[data-tab].locked::after {
   position: absolute; right: 6px; top: 50%; transform: translateY(-50%); margin: 0; padding: 0; line-height: 1; }
+
+/* Toutes les pages : mêmes marges que l'accueil (titre au même endroit quand on change de page) ; s'il reste
+   de la place, le contenu se centre verticalement ; s'il n'en reste pas, la page commence en haut */
+@media (min-width: 801px) {
+  body:not(.mobile):not(.phone-ui) .menu-main:has(#tab-theory.active) { padding-top: 22px; }
+  body:not(.mobile):not(.phone-ui) .menu-main:has(> .tab.active) { display: flex; flex-direction: column; }
+  body:not(.mobile):not(.phone-ui) .menu-main > .tab.active:not(#tab-theory) { margin-top: auto; margin-bottom: auto; width: 100%; flex: none; }
+  /* 130 % et plus : toutes les pages (sauf l'accueil, déjà rempli) commencent en haut, titre au même endroit */
+  body.ui-xl:not(.mobile):not(.phone-ui) .menu-main > .tab.active:not(#tab-theory):not(#tab-home) { margin-top: 0; }
+}
