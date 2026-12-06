@@ -101,6 +101,9 @@ const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // 150 % au plus (175 % : trop
 // événements qui terminent la préparation de la 3D avant d'être traités (voir step3D)
 const EV_3D = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wheel'];
 
+// fenêtres qui couvrent la scène : une image, puis plus de rendu tant que rien ne change
+const FROZEN_MODES = new Set(['quiz', 'inspection', 'brief', 'report', 'pause', 'demo-end']);
+
 class App {
   constructor() {
     this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, steerTurns: 1.25, steerSens: 'normal', vMax: 10, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, floorGuide: false, approach: true, arrows: true }, store.get('settings', {}));
@@ -149,7 +152,7 @@ class App {
     this.initBlSettings();
     document.addEventListener('fullscreenchange', () => { this.syncFullscreenBtn(); this.fitHome(); });
     this.syncFullscreenBtn();
-    window.addEventListener('resize', () => { if (this.mode === 'inspection') this.fitInsp(); if (this.mode === 'brief') this.fitBrief(); if (!$('#pad-help').classList.contains('hidden')) this.fitPadHelp(); this.applyPhoneUI(); this.placeNarr(); if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); this.fitNav(); });
+    window.addEventListener('resize', () => { if (this.mode === 'inspection') this.fitInsp(); if (this.mode === 'brief') this.fitBrief(); if (!$('#pad-help').classList.contains('hidden')) this.fitPadHelp(); this.applyPhoneUI(); this.placeNarr(); if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); this.fitNav(); this.demoPageCheck(); });
     // noms du menu : après le chargement des polices (leur largeur change)
     if (document.fonts) document.fonts.ready.then(() => this.fitNav());
     requestAnimationFrame(() => this.fitNav());
@@ -425,7 +428,7 @@ class App {
     window.addEventListener('pointerdown', skipIntro);
     window.addEventListener('keydown', (e) => {
       if (this.intro && this.mode === 'play' && e.code !== 'Escape') { skipIntro(); return; }
-      if (this.mode === 'demo' && e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); this.setDemoPaused(!this.demoPaused); return; }
+      if (this.mode === 'demo' && e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '') && !(e.target && e.target.closest && e.target.closest('button, a') && !e.target.closest('#demo-cap'))) { e.preventDefault(); this.setDemoPaused(!this.demoPaused); return; }
       if (this.mode === 'demo' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); this.seekGlobal(this.demoPos() + (e.code === 'ArrowLeft' ? -5 : 5)); return; }
       if (this.mode !== 'explore') return;
       if (e.code === 'ArrowRight' || e.code === 'KeyD') this.explorer.step(1);
@@ -583,12 +586,12 @@ class App {
       cam.fov = 55;
     }
     // plan de situation par-dessus la caméra choisie : présentation, « Où suis-je ? », « Faire le tour »
-    const shot = this.mode === 'play' && this.director.applyShot(dt);
+    const shot = this.mode === 'play' && !glimpse && this.director.applyShot(dt);
     // poutres et luminaires masqués quand la caméra passe au-dessus (vue d'ensemble dégagée)
     if (shot || DIRECTED.has(mode)) this.setCeiling(cam.position.y < 5.6);
     // vues extérieures : centre optique au centre de la zone libre (entre les panneaux) ; cabine : écran entier
     this.applyViewOffset(mode !== 'cab' && this.mode === 'play');
-    if (mode === 'chase' && !shot && this.mode === 'play') this.director.lowerChase(this.freeArea(0));
+    if (mode === 'chase' && !shot && !glimpse && this.mode === 'play') this.director.lowerChase(this.freeArea(0));
     cam.updateProjectionMatrix();
     // coup d'œil de côté : centre des roues avant aux 2/3 de la hauteur de l'image (à partir du haut),
     // quels que soient le recul possible (murs) et le décalage du centre optique (panneaux)
@@ -1045,7 +1048,7 @@ class App {
       this.explorer.update(dt);
     } else if (this.mode === 'menu') {
       this.world.update(dt, null);
-      if ($('#tab-help').classList.contains('active')) this.pupUI.update();
+      if ((this.tabHelpEl || (this.tabHelpEl = $('#tab-help'))).classList.contains('active')) this.pupUI.update();
     }
     this.sfx.update({ engineOn: this.fl.engineOn && (this.mode === 'play' || (this.mode === 'demo' && !(this.demoHold && this.demoHold.type === 'stop'))), v: this.fl.v, lifting: this.fl.lifting, demo: this.mode === 'demo', speaking: !!this.narrator.speaking, horn: this.fl.horn && (this.mode === 'play' || this.mode === 'demo' || this.mode === 'explore') }, performance.now() / 1000);
     if (inVR) {
@@ -1062,11 +1065,17 @@ class App {
     // fenêtre qui couvre la scène (quiz, consignes, inspection, bilan, pause, fin de démonstration) :
     // le décor flou derrière ne bouge pas ; on dessine une image, puis plus rien tant que rien ne change
     // (économise la batterie de l'iPhone et de l'iPad)
-    if (['quiz', 'inspection', 'brief', 'report', 'pause', 'demo-end'].includes(this.mode)) {
+    if (FROZEN_MODES.has(this.mode)) {
       const key = this.mode + innerWidth + 'x' + innerHeight + (this.uiScale || 1);
       if (this.frozenKey === key) return;
       this.frozenKey = key;
     } else this.frozenKey = null;
+    // démonstration en pause : encore ~1 s d'images (cadrage amorti), puis plus rien tant que rien ne change
+    if (this.mode === 'demo' && this.demoPaused && !this.tlDrag) {
+      const key = `${this.runIdx}|${this.segIdx}|${(this.demoT || 0).toFixed(3)}|${innerWidth}x${innerHeight}|${this.uiScale || 1}|${this.demoLayoutKey}|${this.demo && this.demo.id}`;
+      if (key !== this.demoFrzKey) { this.demoFrzKey = key; this.demoFrzT = 1.2; }
+      else if ((this.demoFrzT -= dt) < 0) return;
+    } else this.demoFrzKey = null;
     // démonstration : le film est dessiné dans son cadre, à droite de la description (proportions du cadre)
     const demoF = this.mode === 'demo' ? this.demoFrame() : null;
     this.updateCamera(dt, lookBack);
@@ -1696,7 +1705,7 @@ class App {
     this.camSnap = true;
     if (this.input.touch) this.input.touch.reset();
     this.mode = 'play';
-    document.body.classList.remove('demo');
+    document.body.classList.remove('demo'); this.demoHide();
     this.showScreen(null);
     $('#hud').classList.remove('hidden');
     // présentation (≈ 3 s) : vue du haut du chariot et de la cible, puis la caméra se place ;
@@ -2042,6 +2051,7 @@ class App {
   // Le narrateur termine toujours sa phrase (file d'attente) ; rien ne la coupe, sauf l'enseignant (lecteur).
   startDemo(demo, wait = false) {
     this.ensure3D();
+    this.demoOpen = demoOpenVoice(demo, DEMOS.indexOf(demo)) + ' ' + DEMO_VOICE.observe;
     this.sfx.init();
     this.narrator.stop();
     this.demo = demo;
@@ -2066,6 +2076,7 @@ class App {
     this.buildTimeline();
     this.demoLayoutKey = null;
     this.layoutDemo();   // après le lecteur : sa hauteur place le film et le texte
+    if (document.fonts) document.fonts.ready.then(() => { this.demoLayoutKey = null; if (this.mode === 'demo') this.layoutDemo(); });
     if (wait) {
       // page Prévention : la situation est prête, en pause à son début ; « Lancer » ou Espace la démarre
       this.demoArmed = true;
@@ -2098,6 +2109,13 @@ class App {
   demoPageOn() {
     const b = document.body.classList;
     return !b.contains('mobile') && !b.contains('phone-ui') && innerWidth > 1000 && innerWidth - this.navWidth() >= innerHeight * 1.1;
+  }
+
+  // La page (grand écran) ou la liste de cartes (écran étroit) selon la forme actuelle de l'écran
+  demoPageCheck() {
+    const on = this.demoPageOn();
+    if (this.mode === 'demo' && this.demoArmed && !on) this.quitDemo(true);
+    else if (this.mode === 'menu' && this.currentTab === 'demo' && on) { this.quietIntro = true; this.selectTab('demo'); this.quietIntro = false; }
   }
 
   // Ouvre la page Prévention : la situation choisie (sinon la première pas encore vue), prête à lancer
@@ -2405,7 +2423,8 @@ class App {
     const phone = document.body.classList.contains('phone-ui');
     const top = phone ? Math.round($('#side-nav').getBoundingClientRect().bottom) : 0;
     const nav = this.navWidth();
-    const key = `${W}x${H}x${nav}x${top}x${this.uiScale || 1}x${cap.offsetHeight}x${this.demoPageOn()}`;
+    const st0 = $('#demo-strip');
+    const key = `${W}x${H}x${nav}x${top}x${this.uiScale || 1}x${cap.offsetHeight}x${this.demoPageOn()}x${st0 ? st0.offsetHeight : 0}`;
     if (key === this.demoLayoutKey) return;
     this.demoLayoutKey = key;
     // coordonnées dans #hud (qui peut commencer à droite du menu)
@@ -2581,10 +2600,12 @@ class App {
 
   // Durée de chaque passage et instant de début de chaque passage dans la démonstration entière
   demoTimes() {
+    if (this.dtCache && this.dtCache.runs === this.demoRuns) return this.dtCache.v;
     const durs = this.demoRuns.map((_, r) => this.runDuration(r));
     const starts = []; let t = 0;
     for (const d of durs) { starts.push(t); t += d; }
-    return { durs, starts, total: t };
+    this.dtCache = { runs: this.demoRuns, v: { durs, starts, total: t } };
+    return this.dtCache.v;
   }
 
   demoPos() {
@@ -2658,11 +2679,17 @@ class App {
     const r = $('#dtl-range');
     if (!r || !this.demoRuns) return;
     const { total } = this.demoTimes(), pos = this.demoPos();
-    r.max = total.toFixed(2);
-    if (!this.tlDrag) r.value = String(Math.min(total, pos));
+    const mx = total.toFixed(2);
+    if (r.max !== mx) r.max = mx;
+    if (!this.tlDrag) { const v = String(Math.min(total, pos)); if (r.value !== v) r.value = v; }
     const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
     const tt = `${mmss(pos)} / ${mmss(total)}`;
-    if ($('#dtl-time').textContent !== tt) $('#dtl-time').textContent = tt;
+    const te = $('#dtl-time');
+    if (te.textContent !== tt) te.textContent = tt;
+    // segments et état de lecture : seulement quand ils changent
+    const st = `${this.runIdx}|${!!this.demoPaused}`;
+    if (this.tlState === st && this.tlEl === r) return;
+    this.tlState = st; this.tlEl = r;
     $$('#demo-tl .dtl-seg').forEach((b) => b.classList.toggle('on', +b.dataset.run === this.runIdx));
     $('#demo-tl').classList.toggle('paused', !!this.demoPaused);
   }
@@ -3828,7 +3855,7 @@ class App {
     g.setLineDash([6, 5]); g.strokeStyle = '#78b9d9'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(44, Y(3)); g.lineTo(W - 10, Y(3)); g.stroke(); g.setLineDash([]);
     g.fillStyle = '#78b9d9'; g.fillText('3,0', 40, Y(3) + 6);
-    g.textAlign = 'right'; g.font = '600 16px system-ui, sans-serif'; g.fillText('1200 kg au-dessus', W - 12, Y(3) - 7);
+    g.textAlign = 'right'; g.font = '600 16px system-ui, sans-serif'; g.fillText(`${capacityAt(3.01)} kg au-dessus`, W - 12, Y(3) - 7);
     // mât incliné autour de sa base (inclinaison arrière : le haut part vers la gauche)
     const s = Math.sin(t), co = Math.cos(t);
     const at = (along, off) => [bx - s * along + co * off, y0 - co * along - s * off];
@@ -4097,7 +4124,7 @@ class App {
     if (this.mode === 'explore') { this.explorer.exit(t); return; }
     // Prévention sur grand écran : la page est la démonstration elle-même (cartes en haut, texte, film)
     if (t === 'demo' && this.demoPageOn()) {
-      if (this.mode === 'demo' || this.mode === 'demo-end') { this.demoPick = this.demo; this.quitDemo(false); }
+      if (this.mode === 'demo' || this.mode === 'demo-end') { this.demoPick = this.demo; this.narrator.stop(); this.demoHide(); }   // sans repasser par le menu (pas de clignotement)
       else if (this.mode === 'proc') this.closeProcedure();
       else if (this.mode === 'quiz') { this.mode = 'menu'; this.showScreen('#menu'); }
       this.currentTab = t;
