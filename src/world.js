@@ -1118,6 +1118,20 @@ export class World {
     e.position.copy(m.position);
     this.exGroup.add(e);
     this.pulsers.push(m.material);
+    // Repère au sol dans l'allée, devant l'emplacement : couloir de la largeur du chariot, ligne d'axe et
+    // flèche vers les lisses. Le cariste place le chariot dans ce couloir, perpendiculaire au palettier.
+    const fr = RACK.rows[row], uz = Math.cos(fr.face) >= 0 ? 1 : -1, L = 2.6, Wc = 1.2;
+    const zEdge = fr.zFront - uz * 0.05, zFar = zEdge - uz * L, zMid = (zEdge + zFar) / 2;
+    const paint = new THREE.MeshBasicMaterial({ color: 0x2ecc71, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide });
+    const strip = (w, d, x, z) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, d), paint); q.rotation.x = -Math.PI / 2; q.position.set(x, 0.014, z); this.exGroup.add(q); };
+    strip(0.12, L, bi.x - Wc / 2, zMid); strip(0.12, L, bi.x + Wc / 2, zMid);   // bords du couloir
+    strip(Wc + 0.12, 0.12, bi.x, zFar);                                         // ligne d'arrêt (alignement)
+    for (let k = 0; k < 4; k++) strip(0.05, 0.3, bi.x, zFar + uz * (0.35 + k * 0.5));   // axe pointillé
+    const tri = new THREE.Shape(); tri.moveTo(-0.3, 0); tri.lineTo(0.3, 0); tri.lineTo(0, 0.45); tri.closePath();
+    const arrow = new THREE.Mesh(new THREE.ShapeGeometry(tri), paint);
+    arrow.rotation.x = -Math.PI / 2; arrow.rotation.z = uz > 0 ? Math.PI : 0;   // pointe vers le palettier
+    arrow.position.set(bi.x, 0.015, zEdge - uz * 0.55);
+    this.exGroup.add(arrow);
     if (label) {
       const t = textTexture(label, { w: 512, h: 128, color: '#2ecc71', font: 'bold 80px sans-serif' });
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true }));
@@ -1217,7 +1231,7 @@ export class World {
       const geo = new THREE.ShapeGeometry(shape);
       geo.rotateX(-Math.PI / 2);
       geo.scale(1, 1, -1);
-      const mat = new THREE.MeshBasicMaterial({ color: 0xf5b800, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
+      const mat = new THREE.MeshBasicMaterial({ color: 0xf5b800, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide });
       const g = new THREE.Group();
       for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(geo, mat.clone()); m.position.z = i * 0.55; g.add(m); }
       g.renderOrder = 2;

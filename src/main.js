@@ -4622,7 +4622,7 @@ class App {
   // sensibilité du manche de la manette (courbe : douce = plus précis près du centre, directe = proportionnelle)
   applySteer() {
     const B = this.steerBase || (this.steerBase = { steerRate: SPEC.steerRate, steerMaxRate: SPEC.steerMaxRate, steerAcc: SPEC.steerAcc, steerDec: SPEC.steerDec });
-    const k = clamp(+this.settings.steerTurns || 1.25, 0.5, 2.5) / 1.25;   // valeurs de base : 1,25 tour/s
+    const k = clamp(+this.settings.steerTurns || 1.25, 0.5, 2.5) / 1.25;   // valeur 1,25 = vitesse normale (≈ 1,4 tour/s réel)
     for (const key of Object.keys(B)) SPEC[key] = B[key] * k;
     if (this.input) this.input.steerExp = { doux: 2.4, normal: 1.8, vif: 1.35, direct: 1 }[this.settings.steerSens] || 1.8;
   }
