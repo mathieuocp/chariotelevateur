@@ -94,7 +94,7 @@ const strong = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 // nombre décimal à la québécoise (virgule) : 2,6 km/h, 0,85 m
 const dec = (x, n) => x.toFixed(n).replace('.', ',');
 // paliers de taille de l'interface (boutons A− / A+)
-const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75];
+const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // 150 % au plus (175 % : trop zoomé)
 
 // événements qui terminent la préparation de la 3D avant d'être traités (voir step3D)
 const EV_3D = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wheel'];
@@ -146,7 +146,10 @@ class App {
     this.initDrawers();
     document.addEventListener('fullscreenchange', () => { this.syncFullscreenBtn(); this.fitHome(); });
     this.syncFullscreenBtn();
-    window.addEventListener('resize', () => { if (this.mode === 'inspection') this.fitInsp(); if (this.mode === 'brief') this.fitBrief(); if (!$('#pad-help').classList.contains('hidden')) this.fitPadHelp(); this.applyPhoneUI(); this.placeNarr(); if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); });
+    window.addEventListener('resize', () => { if (this.mode === 'inspection') this.fitInsp(); if (this.mode === 'brief') this.fitBrief(); if (!$('#pad-help').classList.contains('hidden')) this.fitPadHelp(); this.applyPhoneUI(); this.placeNarr(); if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); this.fitNav(); });
+    // noms du menu : après le chargement des polices (leur largeur change)
+    if (document.fonts) document.fonts.ready.then(() => this.fitNav());
+    requestAnimationFrame(() => this.fitNav());
     // avertissement affiché, masqué ou changé : il se place aussitôt sous la consigne, les messages dessous
     // la consigne d'étape change de hauteur (texte sur 1 ou 2 lignes) : replacer l'avertissement dessous
     if (window.ResizeObserver && $('#hud-steps')) new ResizeObserver(() => this.placeToasts()).observe($('#hud-steps'));
@@ -3756,6 +3759,24 @@ class App {
   }
 
 
+  // Menu de gauche : les noms des sections tiennent tous à gauche de la colonne des crochets (même taille
+  // pour tous, réduite seulement si le plus long ne tient pas)
+  fitNavLabels() {
+    const L = $$('#side-nav .tabs button[data-tab]').filter((b) => b.offsetParent !== null);
+    L.forEach((b) => { b.style.fontSize = ''; });
+    if (!L.length || document.body.classList.contains('phone-ui')) return;
+    let fs = parseFloat(getComputedStyle(L[0]).fontSize);
+    // fin du texte (mesurée) au-delà du début de la marge réservée au crochet
+    const over = () => L.some((b) => {
+      const t = [...b.childNodes].reverse().find((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!t) return false;
+      const rg = document.createRange(); rg.selectNodeContents(t);
+      const br = b.getBoundingClientRect(), z = br.width / (b.offsetWidth || 1);
+      return rg.getBoundingClientRect().right > br.right - parseFloat(getComputedStyle(b).paddingRight) * z + 1;
+    });
+    for (let n = 0; n < 16 && over(); n++) { fs -= 0.5; L.forEach((b) => { b.style.fontSize = fs + 'px'; }); }
+  }
+
   // Nouveautés (Outils) : l'entrée de la version en cours ; les 2 précédentes dans « Versions précédentes »
   loadChangelog() {
     if (this.chgDone) return;
@@ -4122,6 +4143,7 @@ class App {
     tiers.forEach((c) => B.toggle(c, false));
     if (!nav || nav.offsetParent === null) return;
     for (const c of tiers) { if (nav.scrollHeight <= nav.clientHeight + 1) break; B.toggle(c, true); }
+    this.fitNavLabels();
   }
 
   fitHome() {
@@ -4605,6 +4627,7 @@ class App {
     document.body.classList.remove('theme-dark');
     document.body.classList.add('theme-cahier');
     let k = parseFloat(this.settings.scale);
+    if (k > 1.5) { k = 1.5; this.settings.scale = '1.5'; }   // ancien palier 175 % retiré
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     // conduite : interface plus discrète (la vue de l'entrepôt reste dégagée)
     if (!(k > 0) && document.body.classList.contains('phone-ui')) k = 1;
@@ -4671,6 +4694,7 @@ class App {
     }
     this.applyLook();
     this.fitHome();
+    this.fitNav();
     // la place disponible a changé : le texte de la diapositive est réajusté
     requestAnimationFrame(() => this.fitSlideText());
   }
@@ -4868,15 +4892,37 @@ class App {
     const t = $('#sec-slide .sec-text');
     if (!t || t.offsetParent === null || this.theorySlides[this.theoryIdx].kind === 'calc') return;
     // écran étroit : la diapositive s'empile et la page défile ; taille de texte normale
-    if (window.innerWidth <= 1000) { document.body.classList.remove('sec-stack'); t.style.fontSize = ''; return; }
-    // grand texte (A+) : si la diapositive n'a plus la place de s'afficher en entier (largeur utile
-    // sous 1000 px ou hauteur sous 340 px), on l'empile aussi et la page défile, au lieu de réduire le texte
+    const unfit = () => { t.style.fontSize = ''; t.style.removeProperty('--read'); const s = $('#sec-slide'); if (s) { s.style.gridTemplateColumns = ''; s.classList.remove('fit-fig'); const c = s.querySelector('figcaption'); if (c) c.style.fontSize = ''; } };
+    if (window.innerWidth <= 1000) { document.body.classList.remove('sec-stack'); unfit(); return; }
+    // Ordinateur (même à 150 %, fenêtre non plein écran) : jamais d'ascenseur. Image et texte côte à côte ;
+    // le texte garde sa taille de lecture et l'image rapetisse (proportions gardées) jusqu'à ce que le texte
+    // tienne ; seulement si l'image est déjà au plus petit, le texte réduit un peu. S'il reste de la place,
+    // le texte grossit (lisible du fond de la classe).
     const k = this.uiScale || 1, sl = $('#sec-slide');
     document.body.classList.remove('sec-stack');
-    if (window.innerWidth / k <= 1000 || (sl && sl.clientHeight < 340)) { document.body.classList.add('sec-stack'); t.style.fontSize = ''; return; }
-    let size = 1.25;
-    t.style.fontSize = size + 'em';
-    while (t.scrollHeight > t.clientHeight + 1 && size > 0.68) { size -= 0.03; t.style.fontSize = size.toFixed(2) + 'em'; }
+    if (window.innerWidth / k <= 700) { document.body.classList.add('sec-stack'); unfit(); return; }
+    const fig = sl.querySelector('.th-fig'), cap = fig && fig.querySelector('figcaption');
+    // l'image (dessin 3 × 2, proportions gardées) et sa légende tiennent dans la hauteur ; le texte aussi
+    const figOk = () => !fig || fig.scrollHeight <= sl.clientHeight - 44;
+    const fits = () => t.scrollHeight <= t.clientHeight + 1 && figOk();
+    const cols = (f) => { sl.style.gridTemplateColumns = fig ? `minmax(0, ${f}%) minmax(0, 1fr)` : ''; };
+    sl.classList.add('fit-fig');
+    // taille du texte : em (titre) et --read (paragraphes, taille de lecture fixe en px)
+    const setSz = (z) => { t.style.fontSize = z.toFixed(2) + 'em'; t.style.setProperty('--read', (18 * z).toFixed(1) + 'px'); };
+    // la légende suit la taille du texte (un peu plus petite)
+    const setAll = (z) => { setSz(z); if (cap) cap.style.fontSize = (18 * 0.88 * z).toFixed(1) + 'px'; };
+    // pour une taille de texte : la plus grande image (46 % → 24 % de la largeur) avec laquelle tout tient
+    const tryZ = (z) => { setAll(z); for (let f = 46; f >= 18; f -= 2) { cols(f); if (fits()) return true; } return false; };
+    // 1) texte à sa taille de lecture, l'image rapetisse ; 2) sinon le texte réduit par petits pas (au plus
+    // petit : 0,62) ; 3) s'il reste de la place, le texte grossit (au plus 1,25)
+    // fenêtre basse : vignettes et en-tête aplatis pour donner la hauteur au texte
+    const tab = $('#tab-theory');
+    tab.classList.remove('sec-tight');
+    let z = 1;
+    if (!tryZ(1)) { tab.classList.add('sec-tight'); }
+    if (tryZ(1)) { while (z < 1.25 && tryZ(z + 0.05)) z += 0.05; }
+    else { while (z > 0.62 && !tryZ(z - 0.04)) z -= 0.04; z = Math.max(0.62, z - 0.04); }
+    tryZ(z);
   }
 
   // une vignette vue se coche (mémorisé sur ce poste)
