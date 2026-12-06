@@ -145,7 +145,7 @@ class App {
     this.initDrawers();
     document.addEventListener('fullscreenchange', () => { this.syncFullscreenBtn(); this.fitHome(); });
     this.syncFullscreenBtn();
-    window.addEventListener('resize', () => { if (this.mode === 'inspection') this.fitInsp(); this.applyPhoneUI(); this.placeNarr(); if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); });
+    window.addEventListener('resize', () => { if (this.mode === 'inspection') this.fitInsp(); if (this.mode === 'brief') this.fitBrief(); this.applyPhoneUI(); this.placeNarr(); if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); });
     // avertissement affiché, masqué ou changé : il se place aussitôt sous la consigne, les messages dessous
     // la consigne d'étape change de hauteur (texte sur 1 ou 2 lignes) : replacer l'avertissement dessous
     if (window.ResizeObserver && $('#hud-steps')) new ResizeObserver(() => this.placeToasts()).observe($('#hud-steps'));
@@ -1515,6 +1515,21 @@ class App {
         ${sel('floor', 'Plancher', FLOOR_LIST.map((k) => [k, FLOORS[k].label]))}</div>`;
       sit.querySelectorAll('[data-sit]').forEach((s) => s.addEventListener('change', () => { S[s.dataset.sit] = s.value; }));
     }
+    requestAnimationFrame(() => this.fitBrief());
+  }
+
+  // Consignes de l'activité : tout tient dans la fenêtre, sans ascenseur (deux colonnes, puis réduction
+  // légère du contenu si nécessaire ; les boutons restent toujours visibles)
+  fitBrief() {
+    const m = $('#brief .modal');
+    if (!m) return;
+    m.style.zoom = '';
+    if (m.offsetParent === null || window.innerWidth <= 800 || document.body.classList.contains('mobile')) return;
+    const fits = () => m.scrollHeight <= m.clientHeight + 1;
+    if (fits()) return;
+    let lo = 0.65, hi = 1;
+    for (let k = 0; k < 7; k++) { const z = (lo + hi) / 2; m.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
+    m.style.zoom = String(lo);
   }
 
   // Périphérique actif : 'pupitre', 'pad' (manette), 'touch' (écran tactile) ou 'kb' (clavier)

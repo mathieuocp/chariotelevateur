@@ -3838,3 +3838,22 @@ body:not(.phone-ui) #theory .sec-text li.reading { font-size: var(--read); }
 .tabs .nav-home > .nav-reset:hover { background: var(--sel-bg, #e8f3fa); border-color: var(--sae-bleu, #2B7399); }
 /* Inspection, fenêtres moyennes (≈ 1260 px) : « Non conforme » tient sur sa ligne, même avec des polices plus larges */
 @media (max-width: 1400px) { body:not(.mobile) #inspection .ic .choice button { padding-left: 2px; padding-right: 2px; font-size: 12.5px; letter-spacing: -.01em; gap: 3px; } }
+
+/* Consignes de l'activité (écran large) : texte à gauche, objectifs à droite, niveau de conduite dessous ;
+   espacements resserrés pour que tout tienne sur une page */
+@media (min-width: 1000px) {
+  body:not(.mobile) #brief .modal { display: grid; grid-template-columns: 1.25fr 1fr; column-gap: 36px; align-content: start;
+    grid-template-areas: "t t" "m m" "x g" "x l" "x ." "s s" "d d" "a a"; grid-template-rows: auto auto auto auto 1fr auto auto auto;
+    width: min(1280px, calc(94vw / var(--ui-scale, 1))); max-width: none; }
+  body:not(.mobile) #brief-title { grid-area: t; margin: 0 0 2px; }
+  body:not(.mobile) #brief-meta { grid-area: m; margin: 0 0 10px; }
+  #brief-text { grid-area: x; margin: 0; }
+  body:not(.mobile) #brief .modal > h4 { grid-area: g; margin: 0 0 4px; }
+  body:not(.mobile) #brief-goals { grid-area: l; margin: 0; padding-left: 1.1em; }
+  body:not(.mobile) #brief-goals li { margin: 0 0 4px; }
+  body:not(.mobile) #brief-sit { grid-area: s; }
+  body:not(.mobile) #brief-drive { grid-area: d; }
+  body:not(.mobile) #brief .modal-actions { grid-area: a; }
+  body:not(.mobile) #brief .brief-drive h4 { margin: 12px 0 4px; }
+  body:not(.mobile) #brief .brief-drive .note { margin: 6px 0 0; }
+}
