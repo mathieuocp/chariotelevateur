@@ -1050,7 +1050,11 @@ class App {
       this.world.update(dt, null);
       if ((this.tabHelpEl || (this.tabHelpEl = $('#tab-help'))).classList.contains('active')) this.pupUI.update();
     }
-    this.sfx.update({ engineOn: this.fl.engineOn && (this.mode === 'play' || (this.mode === 'demo' && !(this.demoHold && this.demoHold.type === 'stop'))), v: this.fl.v, lifting: this.fl.lifting, demo: this.mode === 'demo', speaking: !!this.narrator.speaking, horn: this.fl.horn && (this.mode === 'play' || this.mode === 'demo' || this.mode === 'explore') }, performance.now() / 1000);
+    // démonstration arrêtée (pause, arrêt sur image, fin, situation pas encore lancée) : aucun son du chariot
+    // (en attente de la fin d'une phrase : le moteur tourne au ralenti, mais le mât ne monte plus)
+    const demoStill = this.mode === 'demo-end' || (this.mode === 'demo' && (this.demoPaused || (this.demoHold && this.demoHold.type === 'stop')));
+    const demoWaitV = this.mode === 'demo' && this.demoHold && this.demoHold.type === 'voice';
+    this.sfx.update({ engineOn: this.fl.engineOn && !demoStill && (this.mode === 'play' || this.mode === 'demo'), v: demoStill || demoWaitV ? 0 : this.fl.v, lifting: this.fl.lifting && !demoStill && !demoWaitV && (this.mode === 'play' || this.mode === 'demo'), demo: this.mode === 'demo', speaking: !!this.narrator.speaking, horn: this.fl.horn && (this.mode === 'play' || this.mode === 'demo' || this.mode === 'explore') }, performance.now() / 1000);
     if (inVR) {
       this.vr.update();
       if (this.mode === 'play') this.updateHud();

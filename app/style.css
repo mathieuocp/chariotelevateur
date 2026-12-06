@@ -3216,7 +3216,7 @@ body.phone-ui #nav-tools { display: none !important; }
 #demo-side.hidden, #demo-film.hidden, #demo-mark.hidden { display: none !important; }
 #demo-side { zoom: 1; display: flex; flex-direction: column; gap: calc(14px * var(--ui-scale, 1)); overflow: auto; padding: clamp(16px, 2.2vw, 44px) clamp(16px, 2vw, 40px);
   background: #fff; color: #13303f; border-radius: 16px; box-shadow: 0 6px 20px rgba(19, 48, 63, .07); border: 1px solid rgba(30, 81, 109, .1); font-family: Barlow, system-ui, sans-serif; }
-#demo-side .ds-num { margin: 0; font-size: calc(clamp(12px, .9vw, 18px) * var(--ui-scale, 1)); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #c4313a; }
+#demo-side .ds-num { display: none; margin: 0; font-size: calc(clamp(12px, .9vw, 18px) * var(--ui-scale, 1)); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #c4313a; }
 #demo-side .ds-badge { align-self: flex-start; padding: .35em .9em; border-radius: 999px; font-size: calc(clamp(12px, .95vw, 19px) * var(--ui-scale, 1)); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 #demo-side .ds-badge.bad { background: #fbecec; color: #c4313a; }
 #demo-side .ds-badge.key { background: #e4eef4; color: #1e516d; }
