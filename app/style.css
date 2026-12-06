@@ -3890,3 +3890,22 @@ body.big-ui:not(.phone-ui) #tab-home .home-actions { grid-column: 2; margin: 8px
 .chg-set li { margin: 0 0 4px; line-height: 1.4; }
 .chg-set .chg-old summary { cursor: pointer; color: var(--sae-marine, #1E516D); font-weight: 600; margin: 4px 0; }
 #chg-now > .chg-v { display: none; }
+
+/* Sécurité (ordinateur) : l'image garde ses proportions (largeur de sa colonne, calculée par fitSlideText),
+   la légende dessous ; le texte occupe le reste, sans ascenseur */
+body:not(.sec-stack) .sec-slide.fit-fig .th-fig { height: auto; max-height: 100%; align-self: start; }
+body:not(.sec-stack) .sec-slide.fit-fig .th-fig .th-svg { flex: none; height: auto; aspect-ratio: 240 / 160; }
+/* Sécurité, fenêtre basse (ex. 150 % sans plein écran) : vignettes et en-tête aplatis, le texte garde sa taille */
+#tab-theory.sec-tight .sec-thumb .th-mini { aspect-ratio: 4 / 1; }
+#tab-theory.sec-tight .sec-head { margin-bottom: 6px; padding-bottom: 4px; }
+#tab-theory.sec-tight .sec-head .tab-title { font-size: 2.2em; line-height: 1; }
+#tab-theory.sec-tight .sec-head .lead { margin-top: 0; }
+#tab-theory.sec-tight .sec-text ul > li, body.theme-cahier #tab-theory.sec-tight .sec-text ul > li { padding-top: 4px; padding-bottom: 4px; line-height: 1.4; }
+body.theme-cahier #tab-theory.sec-tight .sec-text ul > li::before { top: 4px; }
+#tab-theory.sec-tight .sec-text .th-danger { padding: 6px 10px; line-height: 1.4; }
+#tab-theory.sec-tight .sec-text h3 { margin-bottom: 4px; }
+#tab-theory.sec-tight .sec-slide { padding-top: 10px; padding-bottom: 10px; }
+/* Menu de gauche : crochets « vu » tous alignés sur la même colonne, à l'intérieur du menu (toutes les tailles) */
+body:not(.phone-ui) #side-nav .tabs button[data-tab] { position: relative; padding-right: 24px !important; }
+body:not(.phone-ui) #side-nav .tabs button[data-tab].visited::after, body:not(.phone-ui) #side-nav .tabs button[data-tab].locked::after {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%); margin: 0; padding: 0; line-height: 1; }
