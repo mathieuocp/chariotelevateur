@@ -1,6 +1,7 @@
 import { icon } from './icons.js';
 import * as THREE from 'three';
 import { PARTS, PART_CATS, INTRO } from './parts.js';
+import { padText } from './padmap.js';
 import { partVoice, touchVoice } from './course.js';
 import { SPEC, LEVER_REST, LEVER_TRAVEL } from './forklift.js';
 import { clamp } from './geom.js';
@@ -520,7 +521,7 @@ export class Explorer {
     sh.innerHTML = `<div class="xs-ref">Réf. ${this.ref.get(this.idx)} · ${esc(p.cat)}${p.key ? ' · <span class="star">★</span> Pièce essentielle' : ''}</div>
       <h2>${esc(p.name)}</h2>
       <h4>Fonction</h4><p>${md(p.desc)}</p>
-      ${p.sim ? `<h4>Commande au simulateur</h4><p class="xs-sim">${md(p.sim)}</p>` : ''}
+      ${p.sim ? `<h4>Commande au simulateur</h4><p class="xs-sim">${md(padText(p.sim))}</p>` : ''}
       ${p.anim ? `<button data-act="xp-anim" id="xp-anim">${this.animOn ? `${icon('pause')} Arrêter l'animation` : `${icon('play')} Voir l'animation`}</button>` : ''}`;
     ft.innerHTML = `<div class="xs-row"><div class="xs-text xs-safe"><h4>⚠ Sécurité</h4><p>${md(p.safety)}</p></div>${nav}</div>`;
   }

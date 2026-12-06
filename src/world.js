@@ -1286,6 +1286,26 @@ export class World {
     return list;
   }
 
+  // Palette posée sur un niveau du palettier (à la hauteur y) : elle doit reposer sur les deux lisses,
+  // avant et arrière (au moins 1 cm d'appui sur chacune). Le palettier n'a pas de plancher : une palette
+  // trop peu engagée (ou trop poussée) n'aurait qu'une lisse sous elle et basculerait.
+  // Retourne null si l'appui est bon, sinon la lisse qui manque : 'back' (au fond) ou 'front' (côté allée).
+  rackBeamMiss(obb, y) {
+    if (!RACK.levels.some((l) => Math.abs(l - y) < 0.002)) return null;
+    if (obb.cx < RACK.x0 || obb.cx > RACK.x0 + RACK.bays * RACK.bayW) return null;
+    for (const r of Object.values(RACK.rows)) {
+      const zMin = Math.min(r.zFront, r.zBack), zMax = Math.max(r.zFront, r.zBack);
+      if (obb.cz < zMin || obb.cz > zMax) continue;
+      const ext = obb.hx * Math.abs(Math.sin(obb.h || 0)) + obb.hz * Math.abs(Math.cos(obb.h || 0));
+      const lo = zMin + 0.04, hi = zMax - 0.04;            // axes des deux lisses
+      const missLo = obb.cz - ext > lo + 0.02, missHi = obb.cz + ext < hi - 0.02;   // 1 cm d'appui au moins (lisse de 6 cm)
+      if (!missLo && !missHi) return null;
+      const loIsFront = r.zFront < r.zBack;
+      return (missLo ? loIsFront : !loIsFront) ? 'front' : 'back';
+    }
+    return null;
+  }
+
   // Hauteur de la surface d'appui la plus haute sous le centre d'une charge
   supportHeight(obb, maxY, exclude) {
     let best = this.groundAt(obb.cx, obb.cz);

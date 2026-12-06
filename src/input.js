@@ -1,6 +1,7 @@
 // Entrées : clavier, manette (Gamepad API), pupitre physique et commandes tactiles
 import { findGamePad } from './gamepad.js';
 import { Pupitre } from './pupitre.js';
+import { padMap, PAD_BUTTONS, PAD_ACTIONS } from './padmap.js';
 
 const lsStore = {
   get(k, d) { try { const v = localStorage.getItem('chariot.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -124,30 +125,36 @@ export class Input {
     if (!gp) return null;
     {
       const b = gp.buttons.map(x => x.pressed);
-      const edge = (i, a) => { if (b[i] && !this.padPrev[i]) this.fire(a); };
-      // boutons supérieurs : gauche (LB) = ceinture, droit (RB) = frein de stationnement (un appui serre,
-      // un autre desserre)
-      edge(4, 'belt'); edge(5, 'park');
-      edge(3, 'camera'); edge(8, 'engine'); edge(9, 'pause'); edge(10, 'overview'); edge(11, 'tour'); edge(12, 'dpad-up'); edge(13, 'dpad-down');
+      // Disposition choisie dans les Réglages (src/padmap.js). Un appui sur A ou B qui vient de fermer un
+      // menu (swallowA) ne déclenche pas la fonction de ce bouton en arrivant en conduite.
+      const M = padMap(), idx = (a) => PAD_BUTTONS[M[a]].idx;
+      const free = (i) => !(this.swallowA && (i === 0 || i === 1));
+      for (const a of Object.keys(PAD_ACTIONS)) {
+        if (PAD_ACTIONS[a].hold) continue;
+        const i = idx(a);
+        if (b[i] && !this.padPrev[i] && free(i)) this.fire(a);
+      }
+      if (b[12] && !this.padPrev[12]) this.fire('dpad-up');
+      if (b[13] && !this.padPrev[13]) this.fire('dpad-down');
       this.padPrev = b;
       if (!b[0] && !b[1]) this.swallowA = false;
+      // manches : volant et fourches (inversables dans les Réglages)
+      const sw = M.swapSticks, sx = sw ? 2 : 0, fx = sw ? 0 : 2, fy = sw ? 1 : 3;
       const dz = (v) => (Math.abs(v) < 0.15 ? 0 : v);
       // direction : courbe progressive (petit mouvement du manche = petit braquage) pour viser sans à-coups
       const prog = (v) => { const a = Math.abs(v); return a < 0.15 ? 0 : Math.sign(v) * ((a - 0.15) / 0.85) ** 1.8; };
-      // Disposition : manche gauche = volant ; manche droit = fourches (levée et inclinaison)
       return {
-        steer: -prog(gp.axes[0] || 0),
+        steer: -prog(gp.axes[sx] || 0),
         // gâchettes : courbe progressive (le début de la course donne un départ doux)
         throttle: ((gp.buttons[7]?.value || 0) ** 1.6) - ((gp.buttons[6]?.value || 0) ** 1.6),
         lt: (gp.buttons[6]?.value || 0) ** 1.6,
-        // manche droit, comme le levier d'un vrai chariot : tirer vers soi = lever, pousser = descendre ;
+        // manche des fourches, comme le levier d'un vrai chariot : tirer vers soi = lever, pousser = descendre ;
         // à droite = incliner vers l'arrière (fourches qui remontent), à gauche = vers l'avant
-        lift: prog(gp.axes[3] || 0),
-        tilt: prog(gp.axes[2] || 0) * 0.8,
+        lift: prog(gp.axes[fy] || 0),
+        tilt: prog(gp.axes[fx] || 0) * 0.8,
         spread: (b[14] ? 1 : 0) - (b[15] ? 1 : 0),   // croix : gauche = écarter, droite = rapprocher
-        // bouton de gauche (X) : klaxon ; bouton du bas (A) maintenu : regarder derrière (le pouce reste libre
-        // pour les gâchettes). Freiner : gâchette gauche (LT).
-        horn: b[2], brake: 0, lookBack: b[0] && !this.swallowA,
+        // klaxon et regarder derrière : tant que le bouton est maintenu. Freiner : gâchette gauche (LT).
+        horn: b[idx('horn')], brake: 0, lookBack: b[idx('lookBack')] && free(idx('lookBack')),
       };
     }
     return null;
@@ -238,6 +245,6 @@ export class Input {
     // clavier et manche de manette : la commande fait TOURNER le volant (vitesse de rotation) ; relâchée, le volant
     // reste où il est, comme sur un vrai chariot. Volant du pupitre et manche tactile : position du volant.
     const rateSteer = !analogSteer || padSteer;
-    return { throttle, steer, lift, tilt, spread, brake, inch, horn, lookBack, fine: fine || !!(pad && pad.fine), analogSteer, padSteer, rateSteer, analogLift, abs, gear, accelPedal, vCap, easy: this.easy };
+    return { throttle, steer, lift, tilt, spread, brake, inch, horn, lookBack, fine: fine || !!(pad && pad.fine), analogSteer, padSteer, rateSteer, analogLift, abs, gear, accelPedal, vCap, easy: this.easy, pad: !!pad && !pad.pupitre };
   }
 }
