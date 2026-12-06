@@ -169,7 +169,7 @@ export const DEMOS = [
         setup(ctx) {
           base(ctx, { x: 4, z: 5, h: -Math.PI / 2 });
           occluders(ctx.world);
-          const p = ctx.world.addPedestrian([[-10.2, 0.0], [-10.2, 0.0]], 0);
+          const p = ctx.world.addPedestrian([[-7.4, -0.4], [-7.4, -0.4]], 0);   // caché derrière les boîtes du palettier, au bout de l'allée
           p.scripted = true;
           ctx.state.ped = p;
         },
@@ -177,7 +177,8 @@ export const DEMOS = [
         replayCam: { mode: 'fixed', pos: [-15.5, 3.5, 9.5], look: [-8, 0.8, 4] },
         segments: [
           { d: 4.5, intro: true, in: {}, cap: 'Le chariot va sortir de l\'allée. Un piéton en orange arrive de côté.' },
-          { d: 2.0, in: { throttle: 1 }, cap: 'Vue du cariste : il sort de l\'allée.', cam: { mode: 'cab' } },
+          { d: 2.0, in: { throttle: 1 }, cap: 'Vue du cariste : il sort de l\'allée.', cam: { mode: 'cab' },
+            every(ctx, dt) { walkTo(ctx.state.ped, -9.0, -0.4, 0.9, dt); } },   // le piéton longe le palettier, toujours caché
           { d: 4.0, in: { throttle: 1 }, cap: 'Il arrive à l\'intersection.',
             every(ctx, dt) {
               const { fl, state } = ctx;
@@ -205,14 +206,15 @@ export const DEMOS = [
         setup(ctx) {
           base(ctx, { x: 4, z: 5, h: -Math.PI / 2 });
           occluders(ctx.world);
-          const p = ctx.world.addPedestrian([[-10.2, 0.0], [-10.2, 0.0]], 0);
+          const p = ctx.world.addPedestrian([[-7.4, -0.4], [-7.4, -0.4]], 0);   // caché derrière les boîtes du palettier, au bout de l'allée
           p.scripted = true;
           ctx.state.ped = p;
         },
         cam: { mode: 'fixed', pos: [-15, 10, -6], look: [-5, 0, 4.5] },   // plus haut : la poutre du palettier ne cache pas le piéton
         segments: [
           { d: 3, intro: true, in: {}, cap: 'Même situation : le chariot va sortir de l\'allée, et un piéton arrive derrière le palettier.' },
-          { d: 5.5, in: { speed: 1.8 }, cap: 'Le cariste approche de l\'intersection à vitesse modérée.', cam: { mode: 'follow', offset: [1.5, 3.5, -7] } },
+          { d: 5.5, in: { speed: 1.8 }, cap: 'Le cariste approche de l\'intersection à vitesse modérée.', cam: { mode: 'follow', offset: [1.5, 3.5, -7] },
+            every(ctx, dt) { walkTo(ctx.state.ped, -9.0, -0.4, 0.4, dt); } },
           { d: 2.5, in: { speed: 0.6 }, cap: 'Il ralentit et klaxonne avant l\'intersection.',
             at(ctx) { ctx.horn(1.0); },
             every(ctx, dt) { walkTo(ctx.state.ped, -10.2, 3.0, 1.1, dt); } },

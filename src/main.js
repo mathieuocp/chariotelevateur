@@ -4996,6 +4996,7 @@ class App {
     document.body.classList.toggle('compact', window.innerWidth < 1300 || coarse);
     document.documentElement.style.setProperty('--ui-scale', k);
     document.documentElement.style.setProperty('--hud-scale', Math.min(k, 1.15));
+    document.documentElement.style.setProperty('--page-scale', k);   // menu latéral : taille de la page, même en démonstration
     document.body.classList.toggle('big-ui', k > 1.01);
     document.body.classList.toggle('ui-xl', k >= 1.29);   // 130 % et plus : les pages commencent en haut (titres au même endroit)
     if (this.placeNarrCtl) this.placeNarrCtl();
