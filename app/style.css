@@ -3502,7 +3502,6 @@ body.big-ui:not(.mobile) #side-nav .tabs .ico, body.big-ui:not(.mobile) #side-na
 body.big-ui:not(.mobile) #side-nav .tabs .step-n { width: .9em; }
 body.big-ui:not(.mobile) #side-nav .tabs .nav-sep { font-size: 12px; margin-left: 6px; margin-right: 6px; }
 body.big-ui #side-nav .brand { padding-left: 8px; padding-right: 8px; }
-body.big-ui #side-nav .brand-title { font-size: 12px; }
 body.big-ui .nav-foot .nf-logos img { max-width: 48%; height: auto; }
 /* conduite et démonstrations : le tableau de bord ne dépasse pas 115 % (la vue de l'entrepôt reste dégagée) */
 body.in-play, body.demo { --ui-scale: var(--hud-scale, 1); }
@@ -3775,3 +3774,10 @@ body.demo-wide #demo-side { gap: calc(10px * var(--ui-scale, 1)); }
 /* Conduite : 4 défis par catégorie, sur une seule ligne (écran large) */
 body:not(.phone-ui) #ex-list .lvl-group .cards, body:not(.phone-ui) #proc-list.cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 body:not(.phone-ui) #ex-list .lvl-group .vcard h3, body:not(.phone-ui) #proc-list .vcard h3 { font-size: 1.05em; }
+/* Menu de gauche : les titres grossissent avec le pourcentage choisi (85 → 150 %), sans saut ni recul.
+   Le menu est agrandi par zoom (--ui-scale) : une taille fixe ici donne 17 px × le pourcentage à l'écran.
+   Seule exception : un titre trop long pour la largeur du menu est réduit juste assez (fitNavLabels). */
+body:not(.phone-ui):not(.mobile) #side-nav .tabs button[data-tab], body.theme-cahier:not(.phone-ui):not(.mobile) #side-nav .tabs button[data-tab] { font-size: 17.2px; }
+body.big-ui:not(.mobile) #side-nav .tabs .ico, body.big-ui:not(.mobile) #side-nav .tabs .ico .sec-ico { width: 33px; height: 33px; }
+/* 150 % : le menu s'élargit pour que « PRÉVENTION ✔ » garde la grande police (les pages se calent sur --nav-w) */
+body.ui-xxl:not(.phone-ui):not(.mobile) { --nav-w: 312px; }
