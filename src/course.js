@@ -16,7 +16,7 @@ export const HOME_VOICE = 'Conduite sécuritaire du chariot élévateur. '
   + 'Le cours a 4 étapes de théorie et une pratique au simulateur. '
   + 'L\'étape 1, Sécurité, présente les lois, les règlements et les règles de conduite sécuritaire. '
   + 'L\'étape 2, Le chariot, présente les pièces du chariot, leur nom et leur fonction. '
-  + 'L\'étape 3, Prévention, présente des démonstrations de situations à risque. Ces situations reprennent des types d\'accidents décrits dans des rapports d\'enquête de la CNESST. Chaque démonstration montre d\'abord la conduite risquée, puis les bonnes pratiques de conduite. '
+  + 'L\'étape 3, Prévention, montre la bonne façon de faire des opérations dangereuses, pour prévenir les accidents. '
   + 'Les étapes 1 à 3 se terminent par un court quiz. '
   + 'L\'étape 4, Révision, a un quiz sur toutes les notions du cours. '
   + 'Quand vous êtes prêt, passez à la conduite au simulateur. '
@@ -49,7 +49,7 @@ export const STEPS = [
     voice: 'Étape 1 : la sécurité. Cette étape montre comment reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l\'écran, ouvre un thème : cadre légal, stabilité, centre de gravité, quai, pentes, charges, énergie, circulation et levage de personnes. Une coche indique les thèmes déjà consultés.' },
   { tab: 'discover', n: 2, icon: 'chariot', title: 'Le chariot', goal: 'Connaître ses pièces',
     lead: 'Objectif : nommer les pièces essentielles du chariot et connaître leur fonction.',
-    voice: 'Étape 2 : le chariot. Cette étape présente les pièces du chariot et leur fonction. Sélectionnez une pièce dans la liste : la pièce s\'allume sur le modèle en 3 dimensions. Une étoile marque les pièces essentielles. Pour chaque pièce essentielle, retenez sa fonction et sa règle de sécurité.' },
+    voice: 'Étape 2 : le chariot. Cette étape présente les pièces du chariot et leur fonction. Cliquez sur une carte pour voir les pièces de cette catégorie. Chaque pièce s\'allume sur le modèle en 3 dimensions. Une étoile marque les pièces essentielles. Pour chaque pièce essentielle, retenez sa fonction et sa règle de sécurité.' },
   { tab: 'demo', n: 3, icon: 'demos', title: 'Prévention', goal: 'Retenir les bons gestes', quiz: 'quiz-demos',
     lead: 'Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire.',
     voice: 'Étape 3 : la prévention. Voici des démonstrations tirées d\'exemples vécus. Chacune présente d\'abord un exemple de conduite risquée, puis un exemple des bonnes pratiques de conduite.' },

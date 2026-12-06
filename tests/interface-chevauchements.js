@@ -8,7 +8,9 @@ const SIZES = [[1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1440]
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader'] });
   const out = []; const errs = [];
-  for (const size of SIZES) {
+  // TEST_SHARD="1/2" : seulement une taille sur deux (deux machines en parallèle sur GitHub)
+  const [k, n] = (process.env.TEST_SHARD || '1/1').split('/').map(Number);
+  for (const size of SIZES.filter((_, i) => i % n === k - 1)) {
     // tablette : émulation de l'appareil (écran tactile), sinon fenêtre de poste de travail
     const ctx = typeof size === 'string' ? await b.newContext({ ...devices[size], deviceScaleFactor: 1 }) : await b.newContext({ viewport: { width: size[0], height: size[1] } });
     const [W, H] = typeof size === 'string' ? [devices[size].viewport.width, devices[size].viewport.height] : size;

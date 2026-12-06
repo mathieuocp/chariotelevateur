@@ -4988,6 +4988,8 @@ class App {
     // L'image prend la largeur de sa colonne ; si la hauteur manque, elle rapetisse (proportions gardées).
     const k = this.uiScale || 1, sl = $('#sec-slide');
     document.body.classList.remove('sec-stack');
+    // mesure avec toute la hauteur disponible ; à la fin, le cadre blanc se resserre sur son contenu
+    sl.classList.remove('sec-hug');
     if (window.innerWidth / k <= 700) { document.body.classList.add('sec-stack'); unfit(); return; }
     const fig = sl.querySelector('.th-fig'), cap = fig && fig.querySelector('figcaption'), svg = fig && fig.querySelector('.th-svg');
     sl.style.gridTemplateColumns = '';
@@ -5025,6 +5027,7 @@ class App {
     // fiche sans image ou plus longue que prévu : réduire encore, au besoin
     while (!fits() && z > 0.62) { z -= 0.04; setAll(z); }
     this.secFitZ = z;
+    sl.classList.add('sec-hug');
   }
 
   // une vignette vue se coche (mémorisé sur ce poste)

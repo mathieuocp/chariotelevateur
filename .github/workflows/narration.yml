@@ -6,8 +6,14 @@ name: Narration (enregistrements)
 on:
   push:
     branches: [main]
+    # seulement quand un texte lu par la voix peut avoir changé (fichiers lus par tools/narration-texts.mjs) :
+    # les autres publications ne relancent pas la narration ni une deuxième mise à jour du site
     paths:
-      - 'src/**'
+      - 'src/data.js'
+      - 'src/demos.js'
+      - 'src/parts.js'
+      - 'src/course.js'
+      - 'src/voice-text.js'
       - 'tools/narration-texts.mjs'
       - 'tools/gen-voices.py'
       - '.github/workflows/narration.yml'
