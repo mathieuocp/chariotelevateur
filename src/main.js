@@ -5452,12 +5452,12 @@ class App {
     }
     // Parcours de base (5 manœuvres essentielles, de la plus simple à la plus complète) avant les autres défis
     // 4 défis par catégorie : les défis marqués hidden ne sont pas proposés
-    const basics = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => ex.basic && !ex.hidden).sort((a, b) => a[0].basic - b[0].basic);
+    const basics = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => ex.basic).sort((a, b) => a[0].basic - b[0].basic);
     const basicHtml = basics.length ? `<div class="lvl-group"><h4 class="lvl-t lvl-1">Parcours de base<span>${basics.length} manœuvres essentielles, dans l'ordre</span></h4>
         <div class="cards">${basics.map(([ex, i], k) => card({ ...ex, title: `${k + 1}. ${ex.title}` }, i)).join('')}</div></div>
       <h3 class="sec-title">Activités avancées</h3>` : '';
     $('#ex-list').innerHTML = basicHtml + ['Débutant', 'Intermédiaire', 'Avancé'].map((lv) => {
-      const items = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => (!ex.free || ex.open) && !ex.basic && !ex.hidden && ex.level === lv);
+      const items = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => (!ex.free || ex.open) && !ex.basic && ex.level === lv);
       return items.length ? `<div class="lvl-group"><h4 class="lvl-t lvl-${lv === 'Débutant' ? 1 : lv === 'Intermédiaire' ? 2 : 3}">${lv}<span>${items.length} défi${items.length > 1 ? 's' : ''}</span></h4>
         <div class="cards">${items.map(([ex, i]) => card(ex, i)).join('')}</div></div>` : '';
     }).join('');
