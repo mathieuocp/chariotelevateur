@@ -731,6 +731,7 @@ export class Explorer {
   // ------------------------------------------------------------ Activité notée
   // touch : « Touchez la pièce » (au tableau interactif) au lieu de choisir le nom de la pièce allumée
   startQuiz(n = 10, touch = false) {
+    this.app.narrator.stop();   // un quiz commence : la narration se tait
     if (this.app.ensure3D) this.app.ensure3D();
     const pool = PARTS.map((p, i) => (p.key ? i : -1)).filter((i) => i >= 0).sort(() => Math.random() - 0.5).slice(0, n);
     this.start(PARTS[pool[0]].id, true);
@@ -798,14 +799,17 @@ export class Explorer {
 
   finishQuiz() {
     const Q = this.quiz;
-    if (Q.good / Q.pool.length >= 0.8) this.app.progressSet('partsQuiz');
+    const ok = Q.good / Q.pool.length >= 0.8;
+    if (ok) this.app.progressSet('partsQuiz');
+    const nx = ok ? this.app.nextSection('discover') : null;
     this.hlVisible = false;
     this.setHighlight(null);
     $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Identification des pièces</div>
       <h2>${this.app.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2>
       <div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>
       ${Q.errors.length ? `<p class="note">À revoir : ${Q.errors.map((e) => esc(e.label)).join(' · ')}</p>` : '<p class="good">Toutes les pièces ont été reconnues !</p>'}
-      <div class="xp-nav"><button id="xq-again">${icon('replay')} Recommencer</button><button class="primary" data-act="xp-back">Retour aux pièces</button></div>`;
+      <div class="xp-nav"><button id="xq-again">${icon('replay')} Recommencer</button>${nx ? `<button data-act="xp-back">Retour aux pièces</button><button class="primary" id="xq-nextsec">Section suivante : ${esc(nx.title)} ${icon('forward')}</button>` : `<button class="primary" data-act="xp-back">Retour aux pièces</button>`}</div>`;
+    if (nx) $('#xq-nextsec').addEventListener('click', () => { this.quiz = null; this.app.selectTab(nx.tab); });
     const touch = Q.touch;
     $('#xq-again').addEventListener('click', () => this.startQuiz(10, touch));
     this.quiz = null;
