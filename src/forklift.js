@@ -56,8 +56,11 @@ export const SPEC = {
                             // de butée à butée côté) ne tourne jamais à plus de 1,25 tour/s
   steerAcc: 3.75,           // rad/s² : la main accélère le volant (≈ 0,2 s) ...
   steerDec: 1.875,          // rad/s² : ... et le ralentit en approchant de la position voulue (courbe en S)
-  vMaxFwd: 3.4,             // m/s (≈ 12 km/h)
-  vMaxRev: 2.6,
+  // vitesse maximale : 10 km/h en marche avant, 8 km/h en marche arrière. Un petit chariot à propane de 2,5 t
+  // atteint ≈ 17-19 km/h à vide (fiches des fabricants), mais les établissements le brident souvent ; on garde
+  // une valeur basse (la limite de la formation est 8 km/h : on peut encore la dépasser et en voir la pénalité)
+  vMaxFwd: 10 / 3.6,
+  vMaxRev: 8 / 3.6,
   accel: 1.3,
   brake: 4.2,
   coast: 0.9,
@@ -82,6 +85,10 @@ export const SPEC = {
   emptyMass: 3900,
 };
 
+// Démonstrations filmées : réglées et vérifiées avec l'ancienne physique (12 km/h, frein moteur plus doux) ;
+// elles la gardent pour que les mêmes accidents se produisent (fl.demoPhys = true pendant une démonstration)
+const DEMO_PHYS = { vMaxFwd: 3.4, vMaxRev: 2.6, drag: 950, engineBrake: 1400 };
+
 // Motorisation et freins (bilan des forces sur la masse réelle : chariot + charge)
 export const DRIVE = {
   force: 5200,      // N  : effort de traction maximal (départ arrêté)
@@ -89,10 +96,10 @@ export const DRIVE = {
   roll: 0.015,      //    : coefficient de résistance au roulement (pneus pleins sur béton)
   // Pertes quand on relâche l'accélérateur (le chariot ne roule pas en roue libre : la transmission reste
   // en prise). Effort résistant = roulement (proportionnel au poids) + frottements fixes + frein moteur
-  // proportionnel à la vitesse. À 11 km/h, à vide : arrêt en ≈ 4,5 m et 3,4 s (≈ 1,3 m/s² au début,
-  // ≈ 0,6 m/s² à la fin) ; avec 1 500 kg : ≈ 5,6 m (plus de masse, plus d'inertie).
-  drag: 950,        // N/(m/s) : frein moteur (convertisseur de couple, pompe, ventilateur), croît avec la vitesse
-  engineBrake: 1400,// N  : frein moteur de base, accélérateur relâché (transmission tenue en charge)
+  // proportionnel à la vitesse. Ralentissement ≈ 25 % plus fort qu'avant (demande du propriétaire : le chariot
+  // ne doit pas « continuer sur son élan ») : à 10 km/h, à vide, ≈ 1,6 m/s² au début.
+  drag: 1220,       // N/(m/s) : frein moteur (convertisseur de couple, pompe, ventilateur), croît avec la vitesse
+  engineBrake: 1800,// N  : frein moteur de base, accélérateur relâché (transmission tenue en charge)
   driveline: 250,   // N  : frottement fixe des engrenages, du différentiel et des roulements (toujours présent)
   rollLoad: 0.35,   //    : hausse de la résistance au roulement des pneus pleins par 2 000 kg de charge (écrasement)
   brake: 17000,     // N  : effort de freinage maximal (pédale à fond) — plus la charge est lourde, plus on freine long
@@ -1856,7 +1863,8 @@ export class Forklift {
         F = Math.sign(te) * DRIVE.plug * Math.abs(te);                   // inversion du sens : freine
       } else {
         // limite : manette (gâchettes) et niveau Initiation (this.vLimit) ; sinon la vitesse maximale du chariot
-        const vmax = Math.min(te > 0 ? SPEC.vMaxFwd : SPEC.vMaxRev, input.vCap || 99, this.vLimit || 99);
+        const VP = this.demoPhys ? DEMO_PHYS : SPEC;
+        const vmax = Math.min(te > 0 ? VP.vMaxFwd : VP.vMaxRev, input.vCap || 99, this.vLimit || 99);
         const Fmax = Math.min(DRIVE.force, DRIVE.power / Math.max(0.5, Math.abs(v0)));   // limité en puissance
         const gov = clamp((vmax - Math.abs(v0)) / 0.2, 0, 1);            // régulateur de vitesse maximale
         // reptation (convertisseur de couple) : un petit effort dès qu'on touche l'accélérateur, puis proportionnel
@@ -1874,7 +1882,8 @@ export class Forklift {
     const crr = rollC * (1 + DRIVE.rollLoad * loadMass / 2000);
     // frein moteur : seulement moteur en marche et accélérateur relâché ; il croît avec la vitesse
     const offThr = Math.abs(te) < 0.05 && this.engineOn;
-    const Fres = crr * M * PHYS.g + DRIVE.driveline + (offThr ? DRIVE.engineBrake + DRIVE.drag * Math.abs(v0) : DRIVE.drag * 0.25 * Math.abs(v0));
+    const DP = this.demoPhys ? DEMO_PHYS : DRIVE;
+    const Fres = crr * M * PHYS.g + DRIVE.driveline + (offThr ? DP.engineBrake + DP.drag * Math.abs(v0) : DP.drag * 0.25 * Math.abs(v0));
     const aRes = Fres / M;
     if (Math.abs(v0) > 0.01) a -= Math.sign(v0) * Math.min(aRes, Math.abs(v0) / dt + Math.abs(a));
     else if (Math.abs(a) <= crr * PHYS.g + DRIVE.driveline / M) a = -v0 / dt;   // à l'arrêt : roulement et frottements retiennent
@@ -1896,7 +1905,7 @@ export class Forklift {
       if (Math.abs(v0) < 0.02) a = 0;   // le frein retient le chariot immobile dans la pente
     }
     const prevV = this.v;
-    this.v = clamp(this.v + a * dt, -SPEC.vMaxRev, SPEC.vMaxFwd);
+    this.v = clamp(this.v + a * dt, -(this.demoPhys ? DEMO_PHYS : SPEC).vMaxRev, (this.demoPhys ? DEMO_PHYS : SPEC).vMaxFwd);
     if (Math.sign(prevV) !== Math.sign(this.v) && Math.abs(throttle) < 0.02 && Math.abs(gSlope) < 0.05) this.v = 0;
     this.decel = (prevV - this.v) / dt * Math.sign(prevV || 1);
     this.prevVForAcc = prevV;

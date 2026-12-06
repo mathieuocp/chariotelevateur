@@ -134,7 +134,7 @@ const SHOW = {
 };
 // vues du chariot entier (vue d'ensemble = isométrique : trois quarts avant, un peu plongeante)
 const WHOLE = { iso: [35, 16], cote: [90, 6], face: [0, 8], arriere: [180, 10] };
-const WHOLE_FILL = 0.78;
+const WHOLE_FILL = 0.95;   // chariot entier : il remplit le cadre (les pointes des fourches peuvent en sortir un peu)
 const FOV = 50;
 const areaKey = (A) => [A.W, A.H, A.rect.l, A.rect.t, A.rect.w, A.rect.h].map(Math.round).join(',');
 
@@ -200,8 +200,14 @@ export class Explorer {
     if (!top) return;
     const nKey = PARTS.filter((p) => p.key).length;
     top.querySelector('.xt-cats').innerHTML = PART_CATS.map((c, k) => `<button class="xt-cat" role="tab" data-cat="${k}"><span class="xt-pic">${CAT_ART[k] || ''}</span><span class="xt-word">${esc(c)}</span><span class="xt-n"></span></button>`).join('')
-      + `<div class="xt-side"><div class="xt-prog"><span id="xt-prog-txt"></span><div class="xp-bar-t"><i id="xt-bar"></i></div></div>
-        <div class="xp-filter xt-filter" role="group" aria-label="Pièces affichées"><button data-filter="key"><span class="star">★</span> Essentielles <small>${nKey}</small></button><button data-filter="all">Toutes <small>${PARTS.length}</small></button><button type="button" class="xp-reset" data-act="xp-reset" title="Pour un nouveau groupe, remettre toutes les pièces à « non vue »" aria-label="Remettre les pièces à « non vue »">${icon('replay')}</button></div></div>`;
+      + `<button class="xt-cat xt-qz" data-act="xq-start" title="Quiz : une pièce s'allume, choisissez son nom parmi 4 noms"><span class="xt-pic"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="xt-word">Quiz</span></button>`;
+    // option « toutes les pièces » (par défaut : les essentielles) : en bas à gauche, dans le bandeau du bas
+    top.querySelector('.xt-side')?.remove();
+    const side = document.createElement('div');
+    side.className = 'xt-side';
+    side.innerHTML = `<label class="xt-all"><input type="checkbox" id="xt-all"${this.filter === 'all' ? ' checked' : ''}><span>Afficher toutes les pièces</span><small>(${PARTS.length} au lieu de ${nKey} essentielles)</small></label>`;
+    side.querySelector('input').addEventListener('change', (e) => this.setFilter(e.target.checked ? 'all' : 'key'));
+    this.sideEl = side;
     top.addEventListener('click', (e) => {
       const f = e.target.closest('[data-filter]');
       if (f) { this.setFilter(f.dataset.filter); return; }
@@ -218,7 +224,7 @@ export class Explorer {
     if (!top) return;
     const cur = this.idx >= 0 ? PART_CATS.indexOf(PARTS[this.idx].cat) : (this.topCat ?? 0);
     this.topCat = cur;
-    top.querySelectorAll('.xt-cat').forEach((b) => {
+    top.querySelectorAll('.xt-cat[data-cat]').forEach((b) => {
       const k = +b.dataset.cat, items = PARTS.filter((p) => p.cat === PART_CATS[k] && (this.filter !== 'key' || p.key));
       const n = items.filter((p) => this.seen.has(p.id)).length;
       b.classList.toggle('on', k === cur);
@@ -231,7 +237,7 @@ export class Explorer {
       + `<span class="xt-quiz"><button data-act="xq-start" title="Une pièce s'allume. Choisissez son nom parmi 4 noms.">${icon('help')} Quiz : nommer la pièce</button><button data-act="xq-touch" title="Le nom de la pièce s'affiche. Touchez la pièce sur le chariot.">${icon('target')} Quiz 3D : trouver la pièce</button></span>`;
     const key = PARTS.filter((p) => p.key), seenKey = key.filter((p) => this.seen.has(p.id)).length;
     const t = $('#xt-prog-txt'), bar = $('#xt-bar');
-    if (t) t.innerHTML = `<span class="star">★</span> <b>${seenKey} / ${key.length}</b> essentielles vues · ${this.seen.size} / ${PARTS.length} en tout`;
+    if (t) t.innerHTML = `<span class="star">★</span> <b>${seenKey} / ${key.length}</b> essentielles vues<br>${this.seen.size} / ${PARTS.length} pièces en tout`;
     if (bar) bar.style.width = `${(seenKey / key.length) * 100}%`;
   }
 
@@ -240,6 +246,8 @@ export class Explorer {
     if (!silent && this.app.store) this.app.store.set('partsFilter', f);
     $('#xp-list').classList.toggle('only-key', f === 'key');
     document.querySelectorAll('.xp-filter [data-filter]').forEach((b) => { const on = b.dataset.filter === f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    const all = document.getElementById('xt-all');
+    if (all) all.checked = f === 'all';
     // pièce affichée masquée par le filtre : on passe à la première pièce visible
     if (!silent && this.order().indexOf(this.idx) < 0) this.select(this.order()[0]);
     this.syncProgress();
@@ -261,7 +269,7 @@ export class Explorer {
   syncProgress() {
     const key = PARTS.filter((p) => p.key), seenKey = key.filter((p) => this.seen.has(p.id)).length;
     const t = $('#xp-prog-txt'), bar = $('#xp-bar');
-    if (t) t.innerHTML = `<span class="star">★</span> <b>${seenKey} / ${key.length}</b> essentielles vues · ${this.seen.size} / ${PARTS.length} en tout`;
+    if (t) t.innerHTML = `<span class="star">★</span> <b>${seenKey} / ${key.length}</b> essentielles vues<br>${this.seen.size} / ${PARTS.length} pièces en tout`;
     if (bar) bar.style.width = `${(seenKey / key.length) * 100}%`;
     document.querySelectorAll('.xp-sec').forEach((sec) => {
       const items = PARTS.filter((p) => p.cat === sec.dataset.cat && (this.filter !== 'key' || p.key));
@@ -546,17 +554,22 @@ export class Explorer {
     const key = `${W}x${H}x${navR}x${k}`;
     if (key === this.layoutKey) return;
     this.layoutKey = key;
-    const x1 = navR + g, rest = W - x1 - g;
+    // mêmes marges que les autres pages (menu-main : 48 px à gauche et à droite, 22 px en haut, 18 px en bas,
+    // × taille du texte) : le titre est au même endroit quand on change de page
+    const mx = Math.round(48 * k), mt = Math.round(22 * k), mb = Math.round(18 * k);
+    const x1 = navR + mx, rest = W - x1 - mx;
     const put = (sel, l, t, w, h) => { const e = $(sel); if (e) Object.assign(e.style, { left: `${l}px`, top: `${t}px`, width: `${w}px`, height: `${h}px` }); };
     // barre du haut : agrandie avec le texte (zoom), donc placée en unités de la page agrandie
     const top = $('#xp-top');
-    Object.assign(top.style, { left: `${x1 / k}px`, top: `${g / k}px`, width: `${rest / k}px`, height: 'auto' });
+    Object.assign(top.style, { left: `${x1 / k}px`, top: `${mt / k}px`, width: `${rest / k}px`, height: 'auto' });
     const barH = Math.round(top.getBoundingClientRect().height);
-    const y1 = 2 * g + barH, avail = H - y1 - g;
-    const viewW = Math.round(rest * 0.6), sheetW = rest - viewW - g, upH = Math.round((avail - g) * 0.72);
+    const y1 = mt + g + barH, avail = H - y1 - mb;
+    const viewW = Math.round(rest * 0.6), sheetW = rest - viewW - g, upH = Math.round((avail - g) * 0.68);
     put('#xp-sheet', x1, y1, sheetW, upH);
     put('#xp-view', x1 + sheetW + g, y1, viewW, upH);
     put('#xp-foot', x1, y1 + upH + g, rest, avail - upH - g);
+    requestAnimationFrame(() => this.fitSheet());
+    if (document.fonts) document.fonts.ready.then(() => this.fitSheet());
   }
 
   // Fiche technique de la pièce (ou présentation du chariot) et bandeau de sécurité
@@ -567,8 +580,10 @@ export class Explorer {
     const nav = `<div class="xs-nav"><div class="xs-pn"><button data-act="xp-prev" aria-label="Pièce précédente">${icon('back')} Précédente</button><span>${esc($('#xp-count') ? $('#xp-count').textContent : '')}</span><button data-act="xp-next" class="primary" aria-label="Pièce suivante">Suivante ${icon('forward')}</button></div>
 </div>`;
     if (!p) {
-      sh.innerHTML = `<div class="xs-ref">Catalogue des pièces</div><h2>Le chariot élévateur à contrepoids</h2>${INTRO.slice(0, 2).map((t) => `<p>${md(t)}</p>`).join('')}`;
-      ft.innerHTML = `<div class="xs-row"><div class="xs-text"><h4>Présentation</h4>${INTRO.slice(2).map((t) => `<p>${md(t)}</p>`).join('')}<p>Choisissez une catégorie, puis une pièce, en haut de l'écran. La pièce s'éclaire sur le chariot.</p></div>${nav}</div>`;
+      sh.innerHTML = `<div class="xs-ref">Catalogue des pièces</div><h2>Le chariot élévateur à contrepoids</h2>${INTRO.slice(0, 3).map((t) => `<p>${md(t)}</p>`).join('')}`;
+      ft.innerHTML = `<div class="xs-row"><div class="xs-text"><h4>Présentation</h4>${INTRO.slice(3).map((t) => `<p>${md(t)}</p>`).join('')}<p>Choisissez une catégorie en haut de l'écran, puis passez d'une pièce à l'autre avec <b>Suivante</b>. Vous pouvez aussi cliquer sur une pièce du chariot : elle s'éclaire.</p></div>${nav}</div>`;
+      this.placeSide();
+      this.fitSheet();
       return;
     }
     sh.innerHTML = `<div class="xs-ref">Réf. ${this.ref.get(this.idx)} · ${esc(p.cat)}${p.key ? ' · <span class="star">★</span> Pièce essentielle' : ''}</div>
@@ -577,7 +592,40 @@ export class Explorer {
       ${p.sim ? `<h4>Commande au simulateur</h4><p class="xs-sim">${md(padText(p.sim))}</p>` : ''}
       ${p.anim ? `<button data-act="xp-anim" id="xp-anim">${this.animOn ? `${icon('pause')} Arrêter l'animation` : `${icon('play')} Voir l'animation`}</button>` : ''}`;
     ft.innerHTML = `<div class="xs-row"><div class="xs-text xs-safe"><h4>⚠ Sécurité</h4><p>${md(p.safety)}</p></div>${nav}</div>`;
+    this.placeSide();
+    this.fitSheet();
   }
+
+  // Résultats (pièces vues) et filtre « Essentielles / Toutes » : premier bloc du bandeau du bas
+  placeSide() {
+    const row = $('#xp-foot .xs-row');
+    if (row && this.sideEl) row.prepend(this.sideEl);
+  }
+
+  // Fiche et bandeau du bas : tout le texte visible, sans ascenseur (le texte réduit juste assez, au plus
+  // jusqu'à 65 % de sa taille de lecture)
+  fitSheet() {
+    if (!document.body.classList.contains('xp-catalog')) return;
+    for (const el of [$('#xp-sheet'), $('#xp-foot')]) {
+      if (!el) continue;
+      el.style.fontSize = '';
+      const base = parseFloat(getComputedStyle(el).fontSize);
+      // dépasse : le bas du texte (blocs de texte, même dans une colonne intérieure) passe sous le cadre
+      const over = () => {
+        if (el.scrollHeight > el.clientHeight + 1) return true;
+        const lim = el.getBoundingClientRect().bottom - parseFloat(getComputedStyle(el).paddingBottom) * 0.5;
+        return [...el.querySelectorAll('p, h2, h4, .xs-text')].some((x) => x.scrollHeight > x.clientHeight + 1 || x.getBoundingClientRect().bottom > lim + 1);
+      };
+      if (!over()) continue;
+      let lo = base * 0.65, hi = base;
+      for (let n = 0; n < 7; n++) { const m = (lo + hi) / 2; el.style.fontSize = m + 'px'; if (over()) hi = m; else lo = m; }
+      el.style.fontSize = lo + 'px';
+      // boutons Précédente / Suivante : taille normale (seul le texte réduit)
+      const nv = el.querySelector('.xs-nav');
+      if (nv) nv.style.fontSize = (base * 0.8) + 'px';
+    }
+  }
+
 
   // Vue d'ensemble : aucune pièce choisie, tout le chariot vu de face (un peu de trois quarts)
   overview() {
