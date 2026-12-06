@@ -171,6 +171,8 @@ export class Narrator {
     if (this.webLen) return Math.min(1, (this.webPos || 0) / this.webLen);
     const a = this.audio;
     // enregistrement aligné sur son texte (pauses de la voix = ponctuation) : position exacte dans le texte
+    // analyse faite seulement quand on en a besoin (surlignement de ce que le narrateur nomme)
+    if (a && this.curUrl && !(this.aligns && this.curUrl in this.aligns)) this.alignRecording(this.curUrl, this.curText || '');
     const al = this.aligns && this.aligns[this.curUrl];
     if (a && al && al.marks) return Math.min(1, charAt(al.marks, a.currentTime) / al.len);
     return a && a.duration > 0 && isFinite(a.duration) ? a.currentTime / a.duration : 0;
@@ -198,14 +200,14 @@ export class Narrator {
       if (this.pending.length) { const n = this.pending.shift(); this.list = [n]; this.idx = 0; this.start(n); } else if (this.idx >= 0 && this.idx < this.list.length - 1) { this.idx++; this.start(this.list[this.idx]); } else this.changed();
     };
     const k = voiceKey(t);
-    this.webLen = 0;
+    this.webLen = 0; this.curUrl = null;
     if (this.audio && this.recordings[k]) {
       const fallback = () => { if (this.current === token) this.speakWeb(t, done); };
       this.audio.onended = done;
       this.audio.onerror = fallback;
       this.audio.src = this.dir + k + '.mp3';
       this.curUrl = this.audio.src;
-      this.alignRecording(this.curUrl, forVoice(t));
+      this.curText = forVoice(t);
       this.audio.playbackRate = this.rate;
       this.audio.defaultPlaybackRate = this.rate;
       this.audio.volume = this.volume;

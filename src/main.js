@@ -101,10 +101,11 @@ const EV_3D = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wh
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, steerTurns: 1.25, steerSens: 'normal', scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, floorGuide: true, approach: true, arrows: true }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, steerTurns: 1.25, steerSens: 'normal', scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, floorGuide: false, approach: true, arrows: true }, store.get('settings', {}));
     // vue Cabine fixe par défaut (le propriétaire : « la tête bouge trop ») ; une seule fois pour les réglages
     // déjà enregistrés. Le regard automatique reste offert dans les Réglages.
     if (!store.get('fixedCab', false)) { this.settings.autoLook = false; store.set('fixedCab', true); }
+    if (!store.get('mapPath', false)) { this.settings.floorGuide = false; store.set('mapPath', true); }
     this.settings.narrSlides = false;   // narration des pages coupée à l'ouverture : l'enseignant l'active au besoin
     this.settings.narration = this.settings.narrSlides;   // un seul réglage de narration (menu et démonstrations)
     this.mode = 'menu';
@@ -925,8 +926,11 @@ class App {
         this.fl.update(dt / steps, inp, this.world);
       }
       // guidage au sol (bande vers la destination) ; s'il est coupé, ou en RV, seuls les chevrons devant le chariot restent
-      if (this.settings.floorGuide !== false && !inVR) { this.world.updateGuide(this.fl, null); this.floorGuide.update(dt, this.fl, this.nextDest(), this.world); }
-      else { this.floorGuide.hide(); this.world.updateGuide(this.fl, this.nextDest()); }
+      // trajet vers la prochaine destination : toujours calculé (tracé sur le plan) ; bande au sol seulement
+      // si l'option est cochée ; plus de chevrons au sol
+      this.world.updateGuide(this.fl, null);
+      if (!inVR) { this.floorGuide.onFloor = this.settings.floorGuide === true; this.floorGuide.update(dt, this.fl, this.nextDest(), this.world); }
+      else this.floorGuide.hide();
       this.world.updateTargetArrows(this.targetArrows());
       this.updateAssists(dt);
       this.world.update(dt, this.fl);
@@ -3134,7 +3138,16 @@ class App {
       g.save();
       g.globalAlpha = dest.later ? 0.55 : 1;
       g.strokeStyle = 'rgba(0, 229, 255, .85)'; g.lineWidth = 1.6 * k; g.setLineDash([5 * k, 4 * k]);
-      g.beginPath(); g.moveTo(X(fl.x), Z(fl.z)); g.lineTo(dx, dz); g.stroke();
+      // chemin par les allées (le même que celui calculé pour le guidage) ; sinon une ligne droite
+      const FG = this.floorGuide;
+      g.beginPath();
+      if (FG && FG.pathOk && FG.px) {
+        g.setLineDash([]); g.lineWidth = 3 * k; g.lineJoin = 'round'; g.lineCap = 'round';
+        g.moveTo(X(fl.x), Z(fl.z));
+        for (let i = 0; i < FG.px.length; i++) g.lineTo(X(FG.px[i]), Z(FG.pz[i]));
+        g.lineTo(dx, dz);
+      } else { g.moveTo(X(fl.x), Z(fl.z)); g.lineTo(dx, dz); }
+      g.stroke();
       g.setLineDash([]);
       g.lineWidth = 2 * k;
       g.beginPath(); g.arc(dx, dz, (6 + 4 * pulse) * k, 0, Math.PI * 2); g.stroke();
