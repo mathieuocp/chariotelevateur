@@ -43,6 +43,9 @@ export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 export const STEPS = [
   { tab: 'theory', n: 1, icon: 'securite', title: 'Sécurité', goal: 'Reconnaître les risques', quiz: 'quiz-rules',
     lead: 'Objectif : reconnaître les situations à risque et appliquer les règles de prévention.',
+    // thèmes nommés dans la présentation → vignette surlignée pendant la narration (titre de la diapositive)
+    cards: [['cadre légal', 'Cadre légal (Québec)'], ['stabilité', 'Stabilité'], ['centre de gravité', 'Centre de gravité'], ['quai', 'Quai et remorque'],
+      ['pentes', 'Pentes et rampes'], ['charges', 'Charges spéciales'], ['énergie', 'Propane et batteries'], ['circulation', 'Circulation et piétons'], ['levage de personnes', 'Levage de personnes']],
     voice: 'Étape 1 : la sécurité. Cette étape montre comment reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l\'écran, ouvre un thème : cadre légal, stabilité, centre de gravité, quai, pentes, charges, énergie, circulation et levage de personnes. Une coche indique les thèmes déjà consultés.' },
   { tab: 'discover', n: 2, icon: 'chariot', title: 'Le chariot', goal: 'Connaître ses pièces',
     lead: 'Objectif : nommer les pièces essentielles du chariot et connaître leur fonction.',

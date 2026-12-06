@@ -142,7 +142,7 @@ export class Input {
       const sw = M.swapSticks, sx = sw ? 2 : 0, fx = sw ? 0 : 2, fy = sw ? 1 : 3;
       const dz = (v) => (Math.abs(v) < 0.15 ? 0 : v);
       // direction : courbe progressive (petit mouvement du manche = petit braquage) pour viser sans à-coups
-      const prog = (v) => { const a = Math.abs(v); return a < 0.15 ? 0 : Math.sign(v) * ((a - 0.15) / 0.85) ** 1.8; };
+      const prog = (v) => { const a = Math.abs(v); return a < 0.15 ? 0 : Math.sign(v) * ((a - 0.15) / 0.85) ** (this.steerExp || 1.8); };   // sensibilité : Réglages
       return {
         steer: -prog(gp.axes[sx] || 0),
         // gâchettes : courbe progressive (le début de la course donne un départ doux)

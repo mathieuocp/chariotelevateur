@@ -163,6 +163,15 @@ export class Narrator {
 
   changed() { if (this.onchange) this.onchange(); }
 
+  // Avancement de la partie en cours (0 à 1) : temps de l'enregistrement, ou caractères déjà dits par la voix
+  // de l'ordinateur ; sert à surligner ce que le narrateur nomme
+  progress() {
+    if (!this.current) return 0;
+    if (this.webLen) return Math.min(1, (this.webPos || 0) / this.webLen);
+    const a = this.audio;
+    return a && a.duration > 0 && isFinite(a.duration) ? a.currentTime / a.duration : 0;
+  }
+
   start(t) {
     const token = {};
     this.current = token;
@@ -174,6 +183,7 @@ export class Narrator {
       if (this.pending.length) { const n = this.pending.shift(); this.list = [n]; this.idx = 0; this.start(n); } else if (this.idx >= 0 && this.idx < this.list.length - 1) { this.idx++; this.start(this.list[this.idx]); } else this.changed();
     };
     const k = voiceKey(t);
+    this.webLen = 0;
     if (this.audio && this.recordings[k]) {
       const fallback = () => { if (this.current === token) this.speakWeb(t, done); };
       this.audio.onended = done;
@@ -195,15 +205,20 @@ export class Narrator {
     if (!this.synth) { done(); return; }
     const token = this.current;
     const parts = forVoice(t).match(/[^.!?…:;]+[.!?…:;]*\s*/g) || [forVoice(t)];
+    this.webLen = forVoice(t).length; this.webPos = 0;
+    let base = 0;
     const next = () => {
       if (this.current !== token) return;
       const p = parts.shift();
+      if (p) { this.webPos = base; base += p.length; }
       if (!p || !p.trim()) { if (!parts.length) done(); else next(); return; }
       const u = new SpeechSynthesisUtterance(p.trim());
       u.lang = this.voice ? this.voice.lang : 'fr-CA';
       if (this.voice) u.voice = this.voice;
       u.rate = VOICE_RATE * this.rate;
       u.volume = this.volume;
+      const from = this.webPos;
+      u.onboundary = (e) => { if (this.current === token) this.webPos = from + (e.charIndex || 0); };
       u.onend = () => (parts.length ? next() : done());
       u.onerror = done;
       this.synth.speak(u);

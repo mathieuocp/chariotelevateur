@@ -50,12 +50,12 @@ export const LEVER_REST = 0.25, LEVER_TRAVEL = 0.35;
 export const SPEC = {
   wheelbase: 1.6,
   maxSteer: 1.25,           // ≈ 72° (direction équivalente) : roue intérieure ≈ 82°, extérieure ≈ 62° ; rayon de braquage ≈ 2,3 m
-  steerRate: 0.55,          // rad/s en braquant : volant ≈ 1 tour/s (≈ 2,3 s du centre à la butée), le rythme d'une main sur un vrai volant
+  steerRate: 0.6875,        // rad/s en braquant : volant ≈ 1,25 tour/s (≈ 1,8 s du centre à la butée), le rythme d'une main sur un vrai volant
   steerBackRate: 0.825,     // rad/s : vitesse de suivi des démonstrations (pilote scripté)
-  steerMaxRate: 1.25 / 2.25, // rad/s : plafond pour le cariste, quelle que soit la commande : le volant (2,25 tours
-                            // de butée à butée côté) ne tourne jamais à plus de 1 tour/s
-  steerAcc: 3.0,            // rad/s² : la main accélère le volant (≈ 0,2 s) ...
-  steerDec: 1.5,            // rad/s² : ... et le ralentit en approchant de la position voulue (courbe en S)
+  steerMaxRate: 1.25 * 1.25 / 2.25, // rad/s : plafond pour le cariste, quelle que soit la commande : le volant (2,25 tours
+                            // de butée à butée côté) ne tourne jamais à plus de 1,25 tour/s
+  steerAcc: 3.75,           // rad/s² : la main accélère le volant (≈ 0,2 s) ...
+  steerDec: 1.875,          // rad/s² : ... et le ralentit en approchant de la position voulue (courbe en S)
   vMaxFwd: 3.4,             // m/s (≈ 12 km/h)
   vMaxRev: 2.6,
   accel: 1.3,
@@ -1808,7 +1808,7 @@ export class Forklift {
       else this.steer = next;
     }
     }
-    // cariste (clavier, manette, pupitre, tactile, RV) : volant à 1 tour/s au plus, retour au centre compris.
+    // cariste (clavier, manette, pupitre, tactile, RV) : volant à 1,25 tour/s au plus, retour au centre compris.
     // Les démonstrations scriptées (sans rateSteer) gardent leur rythme.
     if (input.rateSteer !== undefined) {
       const lim = SPEC.steerMaxRate * dt;
