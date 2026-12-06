@@ -3857,3 +3857,6 @@ body:not(.phone-ui) #theory .sec-text li.reading { font-size: var(--read); }
   body:not(.mobile) #brief .brief-drive h4 { margin: 12px 0 4px; }
   body:not(.mobile) #brief .brief-drive .note { margin: 6px 0 0; }
 }
+/* Texte agrandi : l'aide du bas de la vue 3D (déjà écrite dans le cadre de la vue) est masquée ; agrandie,
+   elle toucherait le menu de gauche pendant la mise en place de la page */
+body.big-ui #xp-help { display: none; }
