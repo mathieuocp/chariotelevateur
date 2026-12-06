@@ -1476,7 +1476,13 @@ export class Forklift {
     const lookDt = Math.min(0.1, Math.max(0, (this.time || 0) - (this.lookClock ?? (this.time || 0))));
     this.lookClock = this.time || 0;
     this.lookAmt = (this.lookAmt || 0) + (lookWant - (this.lookAmt || 0)) * Math.min(1, lookDt * 5);
+    // le cariste suit des yeux les fourches ou la charge qui montent : il penche la tête vers l'arrière
+    const ld = this.carried, gy0 = this.y || 0;
+    const lookY = ld ? (ld.baseY || 0) + Math.min(1, (ld.height || 0.15) / 2) : gy0 + this.forkY;
+    const upWant = clamp(Math.atan2(lookY - (gy0 + 1.85), 1.3), 0, 0.85) * (1 - this.lookAmt);
+    this.headUp = (this.headUp || 0) + (upWant - (this.headUp || 0)) * Math.min(1, lookDt * 3);
     if (this.driverHead) {
+      this.driverHead.rotation.x = -this.headUp;
       this.driverHead.rotation.y = 1.3 * this.lookAmt + 0.8 * (this.headYaw || 0);
       this.driverTorso.rotation.y = 0.22 * this.lookAmt + 0.2 * (this.headYaw || 0);
     }

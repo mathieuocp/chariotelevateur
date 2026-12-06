@@ -524,7 +524,7 @@ class App {
       const yawTarget = back ? Math.PI * 0.92 : this.camYaw + g.yaw;
       this.curYaw = lerp(this.curYaw ?? 0, yawTarget, Math.min(1, dt * 8));
       const yaw = fl.h + this.curYaw + (back ? 0 : fl.headYaw || 0);
-      const pitch = back ? -0.15 : clamp(this.camPitch + g.pitch, -1.1, 0.8);
+      const pitch = back ? -0.15 : clamp(this.camPitch + g.pitch, -1.1, 1.1);
       // la tête tourne autour du cou : les yeux (≈ 9 cm devant l'axe) se déplacent un peu avec le regard,
       // et les épaules suivent légèrement vers le côté regardé (léger déplacement, comme un vrai cariste)
       const hy = back ? 0 : fl.headYaw || 0;
@@ -535,6 +535,9 @@ class App {
       }
       cam.position.copy(p);
       // penché vers la fourche (regard automatique seulement ; par défaut, la tête reste fixe, au centre)
+      // tête penchée vers l'arrière (regard vers le haut) : les yeux reculent un peu, autour du cou
+      const up = clamp((pitch - 0.25) / 0.8, 0, 1);
+      if (up > 0) { const s = localToWorld(0, 0, fl.h, 0, -0.07 * up); cam.position.x += s.x; cam.position.z += s.z; cam.position.y -= 0.02 * up; }
       const lean = g.lean, fwd = g.fwd || 0;
       if (lean || fwd) { const s = localToWorld(0, 0, fl.h, lean, fwd); cam.position.x += s.x; cam.position.z += s.z; }
       // choc : courte secousse de la cabine, qui s'amortit en ≈ 0,4 s
@@ -693,14 +696,15 @@ class App {
       const ld = fl.carried;
       if (ld && ld.mesh) {
         tip.y = Math.max(tip.y, ld.mesh.position.y + Math.min(1, (ld.height || 0.15) / 2));
-        upK = clamp((tip.y - eye.y) / 0.5, 0, 1);   // charge au-dessus des yeux : on lève la tête pour la suivre
       }
+      // fourches ou charge au-dessus des yeux : le cariste penche la tête vers l'arrière pour les suivre
+      upK = clamp((tip.y - eye.y) / 0.4, 0, 1);
       const dx = tip.x - eye.x, dz = tip.z - eye.z, dy = tip.y - eye.y;
       fy = Math.atan2(Math.sin(Math.atan2(dx, dz) - fl.h), Math.cos(Math.atan2(dx, dz) - fl.h));
       fy = clamp(fy, -0.4, 0.4);
       // pas plus bas que le bord du tableau de bord (sinon on ne voit que le volant)
       // charge en hauteur : on lève la tête plus haut (jusqu'à la limite du regard manuel)
-      fp = clamp(Math.atan2(dy, Math.hypot(dx, dz)), -0.4, ld ? 0.8 : 0.45) - CAB_PITCH;
+      fp = clamp(Math.atan2(dy, Math.hypot(dx, dz)), -0.4, upK > 0 ? 1.05 : 0.45) - CAB_PITCH;
     }
     // approche d'une palette, fourches vides et à basse vitesse : le cariste s'avance un peu pour voir les
     // fourches entrer (la ceinture laisse ≈ 3,5 cm de jeu, un pouce et demi) ; pendant une levée, il reste
@@ -720,7 +724,7 @@ class App {
     this.pkT = (this.pkT ?? 0) - dt;
     if (this.pkT <= 0) { this.pkT = 0.2; this.pkSide = this.forkNear(fl); }
     const PK = this.peek || (this.peek = { t: 0, s: 0 });
-    if (this.pkSide && Math.abs(fl.v) < 1.2 && this.gzL > 0.5) { if (!PK.s) { PK.s = this.pkSide; PK.t = 0; } PK.t += dt; } else { PK.s = 0; PK.t = 0; }
+    if (this.pkSide && Math.abs(fl.v) < 2.0 && this.gzL > 0.5) { if (!PK.s) { PK.s = this.pkSide; PK.t = 0; } PK.t += dt; } else { PK.s = 0; PK.t = 0; }
     const pkWant = PK.s ? (Math.floor(PK.t / 1.8) % 2 === 0 ? PK.s : -PK.s) : 0;
     this.pkK = lerp(this.pkK ?? 0, PK.s ? 1 : 0, Math.min(1, dt * 1.5));
     this.pkX = lerp(this.pkX ?? 0, pkWant, Math.min(1, dt * 1.6));   // passage d'un côté à l'autre en douceur
@@ -3114,7 +3118,7 @@ class App {
     const b = v.getBoundingClientRect();
     if (b.width < 20 || b.height < 20) return;
     const fl = this.fl;
-    if (!this.aidCam) this.aidCam = new THREE.PerspectiveCamera(58, 16 / 9, 0.05, 80);
+    if (!this.aidCam) this.aidCam = new THREE.PerspectiveCamera(43, 16 / 9, 0.05, 80);   // ≈ 28 % plus proche qu'à 58°
     const c = this.aidCam;
     const p = new THREE.Vector3();
     fl.forkCamAnchor.getWorldPosition(p);
@@ -3655,7 +3659,8 @@ class App {
     if (!c || c.offsetParent === null) return;
     const g = c.getContext('2d'), W = c.width, H = c.height;
     const h = fl.forkY || 0, t = fl.tilt || 0, fx = fl.forkX || SPEC.forkX;
-    const key = [h.toFixed(3), t.toFixed(3), fx.toFixed(3), fl.carried ? fl.carried.mass : 0].join('|');
+    const near = this.mastObstacles();
+    const key = [h.toFixed(3), t.toFixed(3), fx.toFixed(3), fl.carried ? fl.carried.mass : 0, near.map((o) => [o.d, o.y0, o.y1].map((v) => v.toFixed(2)).join(',')).join(';')].join('|');
     if (key === this.mastKey) return;
     this.mastKey = key;
     g.clearRect(0, 0, W, H);
@@ -3700,6 +3705,28 @@ class App {
       g.fillText(`${fl.carried.mass} kg`, 6 + (L - 10) / 2, -27);
       g.restore();
     }
+    // obstacles devant les pointes (lisse, montant, mur, palette…) : bloc à leur hauteur et à leur distance,
+    // pour voir à quelle profondeur sont les fourches. Distance comptée à partir des pointes (1 m = 50 px).
+    const tipX = tip[0], pxm = 50;
+    for (const o of near) {
+      const x0 = Math.min(W - 16, tipX + Math.max(-L, o.d * pxm)), x1 = Math.min(W - 4, x0 + Math.max(12, o.depth * pxm));
+      let ya = Y(Math.min(SPEC.maxFork + 0.3, o.y1)), yb = Y(Math.max(0, o.y0));
+      if (yb - ya < 10) { const m = (ya + yb) / 2; ya = m - 5; yb = m + 5; }   // lisse mince : bloc lisible
+      const close = o.d < 0.6;
+      g.fillStyle = close ? 'rgba(255,122,26,.55)' : 'rgba(120,185,217,.35)';
+      g.strokeStyle = close ? '#ff7a1a' : '#78b9d9'; g.lineWidth = 2;
+      g.fillRect(x0, ya, x1 - x0, Math.max(3, yb - ya)); g.strokeRect(x0, ya, x1 - x0, Math.max(3, yb - ya));
+    }
+    if (near.length) {
+      const d = near[0].d;
+      // ligne verticale : où commence l'obstacle le plus proche, par rapport aux pointes
+      const xl = Math.min(W - 16, tipX + Math.max(-L, d * pxm));
+      g.setLineDash([5, 4]); g.strokeStyle = d < 0.6 ? '#ff7a1a' : '#78b9d9'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(xl, 46); g.lineTo(xl, y0); g.stroke(); g.setLineDash([]);
+      g.font = '700 22px system-ui, sans-serif'; g.textAlign = 'right';
+      g.fillStyle = d < 0.6 ? '#ff9a4a' : '#9fd0ea';
+      g.fillText(d <= 0 ? 'Pointes engagées' : `Pointes : ${Math.round(d * 100)} cm`, W - 12, 58);
+    }
     g.lineCap = 'butt';
     // roue avant (repère au sol)
     g.fillStyle = '#3a434d'; g.beginPath(); g.arc(bx - 40, y0 - 22, 22, 0, Math.PI * 2); g.fill();
@@ -3711,6 +3738,29 @@ class App {
     g.textAlign = 'right'; g.font = '700 22px system-ui, sans-serif'; g.fillStyle = '#e4e1d8';
     g.fillText(deg === 0 ? '0°' : `${deg}° ${t > 0 ? 'arrière' : 'avant'}`, W - 12, 306);
     g.fillText(`${Math.round(fx * 200)} cm`, W - 12, 340);
+  }
+
+  // Obstacles dans le couloir des fourches (largeur des fourches + 10 cm de chaque côté), devant les
+  // pointes (jusqu'à 1,5 m) : distance aux pointes, profondeur et hauteurs (par rapport au sol du chariot).
+  // La palette portée et celle qu'on engage ne comptent pas. Triés du plus proche au plus loin.
+  mastObstacles() {
+    const fl = this.fl, w = this.world;
+    if (!w || !w.getObstacles || this.mode !== 'play') return [];
+    const tipZ = SPEC.forkHeelZ + SPEC.forkLen, half = (fl.forkX || SPEC.forkX) + 0.16, gy = fl.y || 0;
+    const out = [];
+    for (const o of w.getObstacles(fl.carried)) {
+      if (o.kind === 'cone' || (o.ref && (o.ref === fl.carried || (fl.engaged && fl.engaged.has(o.ref))))) continue;
+      const B = o.obb;
+      if (Math.hypot(B.cx - fl.x, B.cz - fl.z) > Math.hypot(B.hx, B.hz) + tipZ + 1.5) continue;
+      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        const p = localToWorld(B.cx, B.cz, B.h || 0, sx * B.hx, sz * B.hz), l = worldToLocal(fl.x, fl.z, fl.h, p.x, p.z);
+        x0 = Math.min(x0, l.x); x1 = Math.max(x1, l.x); z0 = Math.min(z0, l.z); z1 = Math.max(z1, l.z);
+      }
+      if (x1 < -half || x0 > half || z1 < SPEC.forkHeelZ || z0 > tipZ + 1.5) continue;
+      out.push({ d: z0 - tipZ, depth: Math.min(1.2, z1 - Math.max(z0, SPEC.forkHeelZ)), y0: o.y0 - gy, y1: o.y1 - gy });
+    }
+    return out.sort((a, b) => a.d - b.d).slice(0, 4);
   }
 
   // Schéma « Équilibre » : vue de côté (centre de gravité de chaque pièce et combiné, essieu avant)
