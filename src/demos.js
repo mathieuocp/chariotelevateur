@@ -150,9 +150,10 @@ export const DEMOS = [
     presente: 'Un cariste sort d\'une allée pendant qu\'un piéton arrive de côté.',
     replay: true,
     stops: [
-      { t: 3.6, target: 'speed', say: 'Dans la situation que nous venons d\'observer, le cariste sort de l\'allée à 11 km/h.' },
-      { t: 4.4, target: () => [-8.6, 0.05, 4.5], say: 'Il ne klaxonne pas avant l\'intersection.' },
-      { t: 4.9, target: PED, say: 'Le palettier cache le piéton. Le cariste ne peut pas le voir.' },
+      // ordre : ce que le cariste ne voit pas (dès l'entrée dans l'allée), puis le klaxon, puis la vitesse
+      { t: 1.0, target: PED, say: 'Dans la situation que nous venons d\'observer, le palettier cache le piéton. Le cariste ne peut pas le voir.' },
+      { t: 2.8, target: () => [-8.6, 0.05, 4.5], say: 'Le cariste ne klaxonne pas avant l\'intersection.' },
+      { t: 4.2, target: 'speed', say: 'Il arrive trop vite : il sort de l\'allée à 11 km/h.' },
       { seg: 'impact', after: 0.3, target: PED, kind: 'consequence', say: 'Conséquence : le chariot frappe le piéton. Le cariste n\'a pas le temps de freiner.' },
     ],
     retenir: 'À chaque intersection, ralentissez, klaxonnez et regardez.',
