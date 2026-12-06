@@ -101,7 +101,7 @@ const EV_3D = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wh
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, steerTurns: 1.25, steerSens: 'normal', scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, floorGuide: false, approach: true, arrows: true }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, steerTurns: 1.25, steerSens: 'normal', vMax: 10, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, floorGuide: false, approach: true, arrows: true }, store.get('settings', {}));
     // vue Cabine fixe par défaut (le propriétaire : « la tête bouge trop ») ; une seule fois pour les réglages
     // déjà enregistrés. Le regard automatique reste offert dans les Réglages.
     if (!store.get('fixedCab', false)) { this.settings.autoLook = false; store.set('fixedCab', true); }
@@ -144,6 +144,7 @@ class App {
     this.applyLook();
     requestAnimationFrame(() => this.fitHome());
     this.initDrawers();
+    this.initBlSettings();
     document.addEventListener('fullscreenchange', () => { this.syncFullscreenBtn(); this.fitHome(); });
     this.syncFullscreenBtn();
     window.addEventListener('resize', () => { if (this.mode === 'inspection') this.fitInsp(); if (this.mode === 'brief') this.fitBrief(); if (!$('#pad-help').classList.contains('hidden')) this.fitPadHelp(); this.applyPhoneUI(); this.placeNarr(); if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); this.fitNav(); });
@@ -1747,6 +1748,42 @@ class App {
       panel.classList.toggle('collapsed', !!saved[id]);
       sync();
     }
+  }
+
+  // Engrenage dans le titre « État du chariot » : réglages du volant accessibles pendant la conduite
+  // (mêmes valeurs que dans Outils > Réglages ; les deux menus restent synchronisés).
+  initBlSettings() {
+    const panel = $('#hud-bl'), title = panel && panel.querySelector('.ptitle');
+    if (!title || panel.querySelector('.bl-gear')) return;
+    const btn = document.createElement('button');
+    btn.className = 'bl-gear';
+    btn.title = 'Réglages de conduite : volant et vitesse maximale';
+    btn.setAttribute('aria-label', btn.title);
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.4-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
+    const box = document.createElement('div');
+    box.className = 'bl-set hidden';
+    box.innerHTML = `<label>Vitesse du volant<select data-k="steerTurns">${$('#opt-steer-speed').innerHTML}</select></label>`
+      + `<label>Sensibilité du manche (manette)<select data-k="steerSens">${$('#opt-steer-sens').innerHTML}</select></label>`
+      + `<label>Vitesse maximale (marche avant)<select data-k="vMax">${$('#opt-vmax').innerHTML}</select></label>`;
+    const ids = { steerTurns: '#opt-steer-speed', steerSens: '#opt-steer-sens', vMax: '#opt-vmax' };
+    const sync = () => { for (const k in ids) box.querySelector(`[data-k=${k}]`).value = String(this.settings[k] ?? (k === 'vMax' ? 10 : '')); };
+    box.addEventListener('change', (e) => {
+      const k = e.target.dataset.k;
+      this.settings[k] = k === 'steerSens' ? e.target.value : (+e.target.value || (k === 'vMax' ? 10 : 1.25));
+      $(ids[k]).value = e.target.value;
+      this.saveSettings(); this.applySteer();
+      e.target.blur();   // les flèches du clavier reviennent à la conduite
+    });
+    box.addEventListener('keydown', (e) => e.stopPropagation());
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = box.classList.toggle('hidden') === false;
+      if (open) { sync(); panel.classList.remove('collapsed'); }
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    title.insertBefore(btn, title.querySelector('.drawer-btn'));
+    title.after(box);
   }
 
   // Vue Cabine : les panneaux de côté (État du chariot, Commandes) se replient pour dégager la vue ;
@@ -4550,6 +4587,7 @@ class App {
     $('#opt-pass').addEventListener('change', (e) => { this.settings.pass = clamp(+e.target.value || 75, 0, 100); this.saveSettings(); });
     $('#opt-steer-speed').addEventListener('change', (e) => { this.settings.steerTurns = +e.target.value || 1.25; this.saveSettings(); this.applySteer(); });
     $('#opt-steer-sens').addEventListener('change', (e) => { this.settings.steerSens = e.target.value; this.saveSettings(); this.applySteer(); });
+    $('#opt-vmax').addEventListener('change', (e) => { this.settings.vMax = +e.target.value || 10; this.saveSettings(); this.applySteer(); });
     // disposition de la manette : un menu par fonction, manches inversables, retour à la disposition par défaut
     $('#pad-map').addEventListener('change', (e) => {
       const t = e.target;
@@ -4613,6 +4651,7 @@ class App {
     $('#opt-pass').value = this.settings.pass;
     $('#opt-steer-speed').value = String(this.settings.steerTurns);
     $('#opt-steer-sens').value = this.settings.steerSens;
+    $('#opt-vmax').value = String(this.settings.vMax || 10);
     $('#mute-btn').innerHTML = icon(this.settings.sound ? 'volume' : 'mute');
   }
 
@@ -4624,6 +4663,9 @@ class App {
     const B = this.steerBase || (this.steerBase = { steerRate: SPEC.steerRate, steerMaxRate: SPEC.steerMaxRate, steerAcc: SPEC.steerAcc, steerDec: SPEC.steerDec });
     const k = clamp(+this.settings.steerTurns || 1.25, 0.5, 2.5) / 1.25;   // valeur 1,25 = vitesse normale (≈ 1,4 tour/s réel)
     for (const key of Object.keys(B)) SPEC[key] = B[key] * k;
+    // vitesse maximale du cariste (km/h, marche arrière à 80 %) ; les démonstrations gardent la leur
+    const vk = clamp(+this.settings.vMax || 10, 5, 19);
+    SPEC.vMaxFwd = vk / 3.6; SPEC.vMaxRev = 0.8 * vk / 3.6;
     if (this.input) this.input.steerExp = { doux: 2.4, normal: 1.8, vif: 1.35, direct: 1 }[this.settings.steerSens] || 1.8;
   }
 

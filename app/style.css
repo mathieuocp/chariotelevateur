@@ -3947,3 +3947,17 @@ body.xp-catalog #xp-top .xt-cats { grid-template-columns: repeat(6, minmax(0, 1f
 #xp-top .xt-qz .xt-pic .sec-ico { width: 30%; height: 80%; }
 #xp-foot .xt-all { display: grid; grid-template-columns: auto 1fr; }
 #xp-foot .xt-all small { grid-column: 2; }
+
+/* État du chariot : engrenage (réglages du volant) à côté du chevron, et petit panneau de réglages */
+#hud .bl-gear { order: 98; flex: none; margin-left: auto; width: 26px; height: 26px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); color: var(--text-2); line-height: 0; pointer-events: auto; min-height: 0 !important; }
+#hud .bl-gear:hover, #hud .bl-gear[aria-expanded="true"] { background: rgba(255, 255, 255, .18); color: #fff; }
+#hud .bl-gear svg { width: 15px; height: 15px; }
+#hud .bl-gear + .drawer-btn { margin-left: 6px; }
+#hud .bl-set { display: grid; gap: 8px; margin: 4px 0 10px; padding: 10px; border-radius: 8px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); pointer-events: auto; }
+#hud .bl-set.hidden { display: none; }
+#hud .bl-set label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text-2); }
+#hud .bl-set select { width: 100%; font-size: 13px; padding: 4px 6px; }
+#hud .panel.collapsed .bl-set { display: none; }
+body.demo #hud #hud-bl .bl-gear { display: none; }
+#hud .bl-set select { background: #1b2a36; color: #fff; border: 1px solid rgba(255, 255, 255, .25); border-radius: 6px; }
+#hud .bl-set select option { background: #fff; color: #1e516d; }
