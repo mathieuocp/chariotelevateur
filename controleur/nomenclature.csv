@@ -1,0 +1,42 @@
+Réf;Catégorie;Description;Spécification / numéro de pièce;Qté;Prix unitaire estimé (CAD);Fournisseurs suggérés;Fixation dans le contrôleur;Remarques
+E1;Électronique;Carte de développement ESP32-S3 (USB natif);Espressif ESP32-S3-DevKitC-1-N8 (ou -N8R8);1;22;Digi-Key, Mouser, RobotShop, Amazon;Enfichée sur E2 (aucun trou de fixation sur la carte);Même carte et même micrologiciel que le pupitre. ⚠ Pas d'ESP32 « classique » (WROOM-32) : pas d'USB natif.
+E2;Électronique;Carte d'extension à borniers à vis pour ESP32-S3-DevKitC-1;« Terminal adapter » 44 broches DevKitC-1 avec 4 trous M3;1;18;Amazon, AliExpress, RobotShop;4 vis M3 dans inserts à chaud du bac droit (bossages 6 mm);⚠ Choisir un modèle AVEC 4 trous de fixation ; relever l'entraxe (gabarit du modèle : 50 × 66 mm) et le reporter dans controleur.scad avant d'imprimer.
+E3;Électronique;Potentiomètre 10 tours 10 kΩ linéaire, axe 1/4 po, douille métallique;Bourns 3590S-2-103L;1;25;Digi-Key, Mouser;Douille 3/8-32 dans la plaque de 3,0 mm de la colonne + ergot anti-rotation;Panneau admis : 2,46 à 3,81 mm. Couple de serrage de l'écrou : 0,9 à 1,1 N·m (douille métallique) ; sur plastique, serrer à la main + rondelle.
+E4;Électronique;Capteur à effet Hall linéaire;Honeywell SS49E (ou équivalent 49E);8;3;Digi-Key, Mouser, Amazon;Poche imprimée 4,3 × 1,9 × 3,2 mm + goutte de colle chaude;3 leviers + 3 pédales + 2 de rechange.
+E5;Électronique;Aimants néodyme disque 10 × 3 mm;N42, aimantation axiale;10;1;Amazon, Lee Valley, KJ Magnetics;Logement Ø10,2 × 3,1 mm + colle cyanoacrylate ou époxy;Repérer le pôle Nord au marqueur.
+E6;Électronique;Résistances à couches métalliques 1 %, 1/4 W;10 kΩ ×2, 1 kΩ, 2,2 kΩ, 3,9 kΩ, 6,8 kΩ, 15 kΩ;1 lot;5;Digi-Key, Addison;Sur E8;Échelle de navigation (identique au pupitre).
+E7;Électronique;Condensateurs céramique 100 nF 50 V;Pas 5,08 mm;10;0,3;Digi-Key, Addison;Aux borniers de E2;Filtrage de chaque entrée analogique.
+E8;Électronique;Plaque à pastilles;5 × 7 cm, coupée à 70 × 20 mm;1;3;Addison, Amazon;2 vis M2,5 autotaraudeuses sur bossages du bac droit;Échelle de résistances de navigation.
+E9;Électronique;DEL 5 mm verte + résistance 220 Ω + porte-DEL métallique 8 mm;Porte-DEL fileté M8;1;4;Addison, Amazon;Trou Ø8 dans le couvercle droit, écrou du porte-DEL;Témoin (GPIO 40).
+C1;Commandes;Bouton-poussoir 22 mm rouge, contact NO;Type arcade ou industriel compact, profondeur ≤ 45 mm sous panneau;1;8;Addison, AutomationDirect, Amazon;Trou Ø22,3 dans le couvercle gauche, écrou;Klaxon. Panneau plastique admis : 2 à 6 mm (Schneider XB7) ; couvercle = 3 mm.
+C2;Commandes;Boutons-poussoirs 16 mm momentanés, contact NO;Bouton métallique 16 mm à cosses, profondeur ≤ 30 mm;10;3;Addison, Amazon;Trou Ø16,2 dans le couvercle droit, écrou;6 navigation (blancs) + 4 tableau de bord (Arrière, Caméra, Précis, Pause).
+C3;Commandes;Mini-inverseur 3 positions maintenues ON-OFF-ON;Type MTS-123 (douille 6 mm), SPDT;1;4;Addison, Digi-Key, Amazon;Trou Ø6,2 + trou d'ergot Ø2,2 dans le couvercle gauche;Inverseur AV / N / AR. Basculer vers l'avant = AV.
+C4;Commandes;Interrupteur à clé 2 positions OFF / ON;Montage panneau 19 mm, profondeur ≤ 45 mm;1;12;Addison, Amazon, Princess Auto;Trou Ø19,2 dans le couvercle gauche, écrou;Clé de contact.
+C5;Commandes;Boucle de ceinture automobile avec contact intégré + languette;Boucle à 2 fils + languette sur courte sangle (« rallonge de ceinture »);1;25;Amazon, ferrailleur, pièces auto;Boulon 7/16 po dans la patte imprimée (paroi droite) + rondelle d'acier large;Sinon : boucle ordinaire + microrupteur C6.
+C6;Commandes;Microrupteur à levier;Omron SS-5GL (19,8 × 6,4 × 10,2 mm, 2 trous Ø2,35 à 9,5 mm);2;3;Digi-Key, Addison;2 vis M2 × 8 autotaraudeuses dans le support imprimé (bac gauche);Frein de stationnement + 1 de rechange.
+C7;Commandes;Pommeaux boule Ø25 à 30 mm, filetage M8;Rouge, bleu, vert;3;4;Princess Auto, Lee Valley, Amazon;Vissés sur une tige M8 × 40 collée (époxy) dans le levier;Levée = rouge, inclinaison = bleu, positionneur = vert.
+B1;Connectique;Rallonge USB de panneau : USB-B femelle vers USB-C mâle;Avec 2 trous M3;1;15;Amazon, Digi-Key;Découpe dans la paroi arrière droite + 2 vis M3 × 10 et écrous;Branchée sur le port « USB » natif (pas « UART »). ⚠ Relever la découpe exacte sur la pièce reçue.
+B2;Connectique;Câble USB-A vers USB-B 2 m;USB 2.0 blindé;1;8;Tout fournisseur;—;Vers l'ordinateur.
+B3;Connectique;Prise RJ45 de panneau (passe-cloison femelle-femelle) à visser;Avec 2 trous de fixation;2;6;Amazon, Addison;Découpe 21 × 17 mm (console et pédalier) + 2 vis M3;Liaison du pédalier.
+B4;Connectique;Adaptateur RJ45 vers bornier à vis 8 contacts;Petit circuit avec trous de fixation;2;5;Amazon, RobotShop;Côté intérieur de chaque prise B3 (cordon court);Évite de sertir dans la console.
+B5;Connectique;Câble réseau Cat5e 2 m;Droit (T568B);1;5;Tout fournisseur;—;Console ↔ pédalier.
+W1;Câblage;Fil multibrin 22 AWG, 5 couleurs;Rouge, noir, jaune, vert, blanc;1 lot;20;Addison, Digi-Key;Attaches sur embases adhésives;Code de couleurs du pupitre (§ 6.5 du cahier du pupitre).
+W2;Câblage;Connecteurs JST-XH 2 et 3 broches + embases;Kit avec pince;1 lot;20;Addison, Amazon;—;Chaque commande débrochable.
+W3;Câblage;Gaine thermorétractable, attaches autobloquantes, embases adhésives;Assortiment;1 lot;10;Quincaillerie;—;
+M1;Mécanique;Tige filetée M8 inox;1 m (axe du volant 200 mm + 3 tiges de pommeau 40 mm);1;6;Quincaillerie;—;
+M2;Mécanique;Roulements 608ZZ (22 × 8 × 7);Standard planche à roulettes;4;1,5;Amazon, Princess Auto;Logements Ø22,15 serrés dans la colonne;2 + 2 de rechange.
+M3;Mécanique;Écrous M8, écrous nylock M8, rondelles M8;Inox;1 lot;4;Quincaillerie;—;Serrage des bagues intérieures des roulements, moyeu du volant.
+M4;Mécanique;Joints toriques NBR 70, 8 × 1,5 mm (et 8 × 2 mm);Assortiment;1 lot;8;Princess Auto, Amazon;Gorge de l'embrayage;Le diamètre de section règle le couple de patinage.
+M5;Mécanique;Vis M5 inox : 1 × 90 mm (axe des leviers), 1 × 30 mm (pommeau du volant), 1 × 40 mm (frein à main) + écrous nylock et rondelles nylon;—;1 lot;6;Quincaillerie;—;
+M6;Mécanique;Tige filetée M6 × 200 mm + 2 écrous nylock;Axe commun des pédales;1;3;Quincaillerie;—;
+M7;Mécanique;Ressorts de compression Ø6 × 15 mm (leviers) et Ø12 × 25 mm (pédales);Assortiment;1 lot;15;Princess Auto, Amazon;Logements imprimés Ø6,4 et Ø12,4;6 pour les leviers, 3 pour les pédales.
+M8;Mécanique;Inserts filetés à chaud M3 (L 5,7, Ø ext. 4,0 à 4,6);Laiton;50;0,2;Amazon, McMaster-Carr;Trous Ø4,0 (à ajuster selon le fabricant);⚠ Vérifier le Ø de trou recommandé par le fabricant d'inserts.
+M9;Mécanique;Vis M3 : tête fraisée (FHC) × 10, tête bombée (BHC) × 8 et × 12, vis de pression M3 × 4;Inox;1 lot;10;Quincaillerie;—;Couvercles, colonne, berceau, carte d'extension, embrayage.
+M10;Mécanique;Vis M4 × 12 + écrous;Inox;3;0,5;Quincaillerie;Paroi de jonction des deux moitiés;
+M11;Mécanique;Vis M2 × 8 et M2,5 × 6 autotaraudeuses pour plastique;—;1 lot;4;Quincaillerie;—;Microrupteur, plaque de l'échelle.
+M12;Mécanique;Patins caoutchouc adhésifs Ø12 mm;—;12;0,3;Quincaillerie;Logements de 1 mm sous les bacs;Console (8) + pédalier (4).
+M13;Mécanique;Serre-joints de 2 po;—;2;6;Quincaillerie;Fentes à l'avant des bacs;Empêche la console de bouger quand on tourne le volant.
+M14;Mécanique;Rondelle de feutre adhésif Ø20 mm;—;2;0,5;Quincaillerie;Sous le moyeu du volant;Friction : le volant ne tourne pas seul.
+P1;Impression;Filament PETG 1,75 mm;Bobine de 1 kg;2;30;Fournisseur local, Amazon;—;Toutes les pièces structurelles (≈ 1,7 kg estimé).
+P2;Impression;Filament PLA de couleur;Bobine de 1 kg (noir pour le volant);1;25;Fournisseur local;—;Volant, étiquettes en relief. Facultatif.
+S1;Finition;Étiquettes (graveuse ou imprimante d'étiquettes);—;1 lot;10;Atelier;—;« Levée », « Inclinaison », « AV / N / AR », etc.
