@@ -1642,7 +1642,9 @@ export class Forklift {
       this.emit('pallet_push', { pallet: p, speed: vImp, start: true, advice: aligning && Math.abs(da) > 0.14 ? null : this.palletAdvice(pose, p, part.name) });
     }
     p.pushT = this.time;
-    this.v -= Math.sign(this.v) * Math.min(Math.abs(this.v), (0.15 * Mp * PHYS.g / (Mf + Mp)) * dt);
+    // frottement bois sur béton ≈ 0,45 : une palette de 500 kg glisse facilement ; à 2 000 kg, le chariot
+    // pousse encore, mais lentement (force de traction d'un chariot de 2,5 t ≈ 15 kN)
+    this.v -= Math.sign(this.v) * Math.min(Math.abs(this.v), (0.45 * Mp * PHYS.g / (Mf + Mp)) * dt);
     p.pushDist = (p.pushDist || 0) + d;
     if (p.pushDist > 1.0 && !p.pushWarned) { p.pushWarned = true; this.emit('pallet_push', { pallet: p, dist: p.pushDist }); }
     return true;
@@ -1991,6 +1993,11 @@ export class Forklift {
         }
         blocked = true;
         if (hit.spread && o.ref && Math.abs(this.v) < 0.8) {
+          // pointe d'une fourche contre le bois de la palette : le chariot pousse la palette sur le sol
+          if (o.kind === 'pallet') {
+            if (!pushed.has(o.ref)) pushed.set(o.ref, this.pushPallet(o.ref, hit, pose, world, dt));
+            if (pushed.get(o.ref)) { blocked = false; continue; }
+          }
           // contact lent d'une fourche contre un longeron : conseil, pas de collision notée
           const st = hit.obs.ref.stringers, ctr = (st[st.length - 1] + st[st.length - 2]) / 2;
           this.emitBlocked('hint', `Les fourches butent sur un longeron de la palette : reculez, puis ${ctr > this.forkX ? 'écartez' : 'rapprochez'} les fourches avec le 3e levier (positionneur).`);
