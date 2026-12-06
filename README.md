@@ -83,7 +83,7 @@ La conduite libre et le terrain d'essai servent à apprendre les commandes. Les 
 | 11 | Palettes hors standard | Positionneur de fourches (3e levier) : écarter pour une palette large de 1,4 m, rapprocher pour une palette étroite de 0,7 m, réglage à vide |
 | 12 | Conduite libre | Toutes les règles sont surveillées ; panneau « Situation » : remorque retenue, non retenue ou absente, charges longue ou instable, piétons, type de plancher |
 | 13 | Types de plancher | Époxy lustré et poussiéreux (adhérence faible : arrêt sans faire glisser les roues), carrelage à joints (vibrations), béton usé et inégal (dévers, transport de charge lent) |
-| 14 | Terrain d'essai | Terrain extérieur, sans palettier ni piéton, sans points retirés (les règles s'affichent comme conseils) : ligne en huit, slalom, demi-tour, piste de freinage (afficheur « Votre vitesse », mesure de la distance d'arrêt à la ligne rouge), charge de 1 100 kg pour voir le transfert de masse ; bande au sol devant le chariot : distance d'arrêt à la vitesse actuelle (1 s de réaction + freinage) |
+| 14 | Terrain d'essai | Terrain extérieur, sans palettier ni piéton, sans points retirés (les règles s'affichent comme conseils) : ligne en huit, slalom, demi-tour, piste de freinage (afficheur « Votre vitesse », mesure de la distance d'arrêt à la ligne rouge), charge de 1 100 kg pour voir le transfert de masse |
 
 ### Procédures guidées (optionnelles, notées sur 100)
 
