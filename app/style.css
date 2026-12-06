@@ -3999,3 +3999,11 @@ body:not(.sec-stack) #sec-slide.fit-fig { align-items: start; }
 body:not(.sec-stack) #sec-slide.fit-fig .sec-text { padding-top: 0; margin-top: 0; }
 body:not(.sec-stack) #sec-slide.fit-fig .sec-text > h3:first-child, body:not(.sec-stack) #sec-slide.fit-fig .sec-text > h2:first-child { margin-top: 0; padding-top: 0; line-height: 1; }
 #tab-theory.sec-tight .sec-thumb .th-mini { aspect-ratio: 2 / 1; }
+/* Révision : règles d'or d'abord ; le quiz de révision, compact, sous « Suis-je prêt ? » */
+#tab-synth .synth-cols .review-row { grid-template-columns: minmax(170px, 230px) 1fr; gap: 14px; margin: 12px 0 0; }
+#tab-synth .synth-cols .review-card { display: grid; grid-template-columns: 64px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 10px 12px; }
+#tab-synth .synth-cols .review-card .vcard-pic { grid-row: 1 / span 2; height: 64px; width: 64px; min-height: 0; aspect-ratio: auto; margin: 0; }
+#tab-synth .synth-cols .review-card .vcard-pic .sec-ico { width: 40px; height: 40px; }
+#tab-synth .synth-cols .review-card h3 { margin: 0; padding: 0; font-size: 1.15em; }
+#tab-synth .synth-cols .review-card .meta { margin: 4px 0 0; padding: 0; }
+#tab-synth .synth-cols .review-note { font-size: .95em; line-height: 1.4; }

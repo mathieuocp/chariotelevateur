@@ -453,6 +453,12 @@ export class Explorer {
     if (this.idx < 0) { for (const f of this.faded) if (stepFade(f, 0, dt)) this.faded.delete(f); return; }
     const id = PARTS[this.idx].id;
     const now = performance.now() / 1000;
+    // Une pièce estompée pour la pièce étudiée reste estompée pendant toute la fiche (même quand
+    // l'animation déplace la pièce ou recadre la vue) : pas de clignotement. Elle redevient opaque à la
+    // fiche suivante, ou si l'apprenant tourne la vue lui-même.
+    if (this.idx !== this.stickyIdx || !this.sticky) { this.sticky = new Set(); this.stickyIdx = this.idx; }
+    if (this.userMoved()) this.sticky.clear();
+    const relax = () => { for (const f of this.faded) if (stepFade(f, this.sticky.has(f) ? 1 : 0, dt) && !this.sticky.has(f)) this.faded.delete(f); };
     const viewKey = `${this.idx}|${o.yaw.toFixed(2)}|${o.pitch.toFixed(2)}|${o.dist.toFixed(2)}`;
     if (viewKey !== this.viewKey) {
       if (this.idx !== this.occIdx) { this.occIdx = this.idx; this.occNear = false; }   // nouvelle pièce : on repart du seuil
@@ -461,16 +467,12 @@ export class Explorer {
     const targets = [];
     const b = this.lastBox;
     // vue choisie sans obstacle (lancer de rayon au cadrage) : rien à estomper, sauf si l'utilisateur tourne
-    if (this.goal && this.goal.seen >= 0.6 && !this.userMoved()) { for (const f of this.faded) if (stepFade(f, 0, dt)) this.faded.delete(f); this.fadeHit.clear(); return; }
+    if (this.goal && this.goal.seen >= 0.6 && !this.userMoved()) { relax(); return; }
     const d = o.dist;   // distance visée (pas l'interpolée, qui hérite de la pièce précédente)
     this.occNear = this.occNear ? d < OCC_OFF : d < OCC_ON;
     const sz = b ? b.getSize(new THREE.Vector3()) : null;
     // vue éloignée, ou grosse pièce (châssis, mât…) déjà bien visible : pas de transparence
-    if (!b || !this.occNear || sz.x * sz.y * sz.z > 0.9) {
-      for (const f of this.faded) if (stepFade(f, 0, dt)) this.faded.delete(f);
-      this.fadeHit.clear();
-      return;
-    }
+    if (!b || !this.occNear || sz.x * sz.y * sz.z > 0.9) { relax(); return; }
     // Points visés : le centre de chaque morceau réel de la pièce (marche, poignée, supports…),
     // pas des points de la boîte englobante qui peuvent tomber dans le vide ou dans le châssis
     for (const obj of fl.partObjs[id] || []) {
@@ -498,11 +500,11 @@ export class Explorer {
     const need = Math.max(1, Math.ceil(targets.length / 2));
     const hit = new Set([...counts].filter(([, n]) => n >= need).map(([m]) => m));
     this.ray.far = Infinity;
-    for (const m of hit) { this.fadeHit.set(m, now); if (!this.faded.has(m)) { fade(m); this.faded.add(m); } }
+    for (const m of hit) { this.fadeHit.set(m, now); this.sticky.add(m); if (!this.faded.has(m)) { fade(m); this.faded.add(m); } }
     for (const m of this.faded) {
       const last = this.fadeHit.get(m) ?? -1;
       // ne redevient opaque que si la vue a changé depuis qu'elle cachait la pièce
-      const release = !hit.has(m) && this.viewChangedT > last && now - last > 0.4;
+      const release = !hit.has(m) && !this.sticky.has(m) && this.viewChangedT > last && now - last > 0.4;
       if (stepFade(m, release ? 0 : 1, dt)) { this.faded.delete(m); this.fadeHit.delete(m); }
     }
   }

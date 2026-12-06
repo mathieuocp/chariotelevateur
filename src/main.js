@@ -513,10 +513,24 @@ class App {
       mode = 'cab';
       back = !!c.back;
     }
-    fl.driver.visible = mode !== 'cab';
+    const glimpse = this.mode === 'play' ? this.updateGlimpse(dt) : null;
+    fl.driver.visible = !!glimpse || mode !== 'cab';
     this.cabPanels(mode === 'cab' && this.mode === 'play');
     if (this.mode === 'play') this.freeArea(dt);   // zone libre de l'écran, amortie (vues extérieures)
-    if (mode === 'cab') {
+    if (glimpse) {
+      // coup d'œil de côté : profil du chariot, vu du côté opposé à l'obstacle (voir updateGlimpse)
+      this.setCeiling(true);
+      const gy = fl.y || 0, D = 4.2, lz = 0.15;
+      const ep = localToWorld(fl.x, fl.z, fl.h, -glimpse.side * D, lz), wp = localToWorld(fl.x, fl.z, fl.h, 0, lz);
+      const [bx0, bx1, bz0, bz1] = this.camBounds();
+      const ex = clamp(ep.x, bx0, bx1), ez = clamp(ep.z, bz0, bz1), ey = gy + 1.4;
+      // roues au tiers du bas de l'image : on vise ≈ 10° au-dessus de la roue avant
+      const d = Math.hypot(wp.x - ex, wp.z - ez) || 1;
+      const a = Math.atan2(gy + 0.33 - ey, d) + 0.17;
+      cam.position.set(ex, ey, ez);
+      cam.fov = 55;
+      cam.lookAt(wp.x, ey + Math.tan(a) * d, wp.z);
+    } else if (mode === 'cab') {
       this.setCeiling(true);
       const p = new THREE.Vector3();
       fl.cabAnchor.getWorldPosition(p);
@@ -746,16 +760,34 @@ class App {
     return { yaw: this.gzY, pitch: this.gzP, lean, fwd: this.gzF };
   }
 
+  // Coup d'œil automatique : un obstacle passe à moins de 60 cm (2 pi) des fourches pendant que le chariot
+  // roule. Pendant ≈ 1,3 s, vue de côté, du côté opposé à l'obstacle (obstacle près de la fourche gauche :
+  // vue de la droite), centrée sur la roue avant et le mât, la roue au tiers du bas de l'image. Ensuite,
+  // retour à la vue choisie ; pas de nouveau coup d'œil avant 7 s. Désactivable dans Réglages.
+  updateGlimpse(dt) {
+    const fl = this.fl, G = this.glim || (this.glim = { t: 0, cd: 0, chk: 0, side: 0 });
+    G.cd -= dt;
+    if (G.t > 0) { G.t -= dt; return G.t > 0 ? G : null; }
+    if (this.settings.glimpse === false || this.intro || this.director.shot || (this.vr && this.vr.active)) return null;
+    G.chk -= dt;
+    if (G.cd > 0 || G.chk > 0 || Math.abs(fl.v) < 0.08) return null;
+    G.chk = 0.2;
+    const s = this.forkNear(fl, true);
+    if (!s) return null;
+    G.side = s; G.t = 1.3; G.cd = 7;
+    return G;
+  }
+
   // Côté de l'obstacle le plus proche des pointes des fourches (à moins de 60 cm, à leur hauteur) :
   // 1 ou -1 (même signe que forkTipWorld), 0 s'il n'y en a pas. La palette qu'on prend ou qu'on porte ne compte pas.
-  forkNear(fl) {
+  forkNear(fl, cones = false) {
     const w = this.world;
     if (!w || !w.getObstacles) return 0;
     const y = (fl.y || 0) + fl.forkY;
     const tips = [-1, 1].map((sx) => ({ sx, p: this.forkTipWorld(fl, sx) }));
     let best = 0, bd = 0.6;
     for (const o of w.getObstacles(fl.carried)) {
-      if (o.kind === 'cone' || (o.ref && (o.ref === fl.carried || (fl.engaged && fl.engaged.has(o.ref))))) continue;
+      if ((o.kind === 'cone' && !cones) || (o.ref && (o.ref === fl.carried || (fl.engaged && fl.engaged.has(o.ref))))) continue;
       if (o.y1 < y - 0.3 || o.y0 > y + 0.6) continue;
       const B = o.obb;
       if (Math.hypot(B.cx - fl.x, B.cz - fl.z) > Math.hypot(B.hx, B.hz) + 4) continue;
@@ -4660,6 +4692,7 @@ class App {
     $('#opt-inspection').addEventListener('change', (e) => { this.settings.inspection = e.target.checked; this.saveSettings(); });
     $('#opt-floor-guide').addEventListener('change', (e) => { this.settings.floorGuide = e.target.checked; this.saveSettings(); });
     $('#opt-autolook').addEventListener('change', (e) => { this.settings.autoLook = e.target.checked; this.saveSettings(); });
+    $('#opt-glimpse').addEventListener('change', (e) => { this.settings.glimpse = e.target.checked; this.saveSettings(); });
     $('#opt-approach').addEventListener('change', (e) => { this.settings.approach = e.target.checked; this.saveSettings(); });
     $('#opt-arrows').addEventListener('change', (e) => { this.settings.arrows = e.target.checked; this.saveSettings(); });
     $('#opt-cam-tag').addEventListener('change', (e) => { this.settings.camTag = e.target.checked; this.saveSettings(); });
@@ -4728,6 +4761,7 @@ class App {
     $('#opt-floor-guide').checked = this.settings.floorGuide !== false;
     $('#opt-invert-y').checked = !!this.settings.invertY;
     $('#opt-autolook').checked = this.settings.autoLook !== false;
+    $('#opt-glimpse').checked = this.settings.glimpse !== false;
     $('#opt-approach').checked = this.settings.approach !== false;
     $('#opt-arrows').checked = this.settings.arrows !== false;
     $('#opt-cam-tag').checked = this.settings.camTag !== false;
