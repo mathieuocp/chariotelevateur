@@ -3919,3 +3919,31 @@ body:not(.phone-ui) #side-nav .tabs button[data-tab].visited::after, body:not(.p
   /* 130 % et plus : toutes les pages (sauf l'accueil, déjà rempli) commencent en haut, titre au même endroit */
   body.ui-xl:not(.mobile):not(.phone-ui) .menu-main > .tab.active:not(#tab-theory):not(#tab-home) { margin-top: 0; }
 }
+
+/* Le chariot, épuré : en haut, les catégories seules (toute la largeur) ; plus de rangée des noms de pièces,
+   ni de boutons de quiz (le quiz est proposé quand toutes les pièces essentielles sont vues), ni de barre
+   des angles de vue. En bas : résultats et filtre à gauche, texte au centre, Précédente / Suivante à droite. */
+body.xp-catalog #xp-top .xt-parts, body.xp-catalog #xp-view .xv-views { display: none !important; }
+body.xp-catalog #xp-top .xt-cats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+#xp-foot .xt-side { flex: none; width: 15.5em; display: grid; align-content: center; gap: 8px; padding: 0 18px 0 0; border-right: 1px solid var(--line); font-size: calc(14px * var(--ui-scale, 1)); background: transparent; border-top: 0; border-bottom: 0; border-left: 0; }
+#xp-foot .xt-side .xt-prog { font-size: 1em; line-height: 1.35; }
+#xp-foot .xt-side .xt-filter button { font-size: 1em; }
+#xp-foot .xt-side { width: 17em; }
+#xp-foot .xt-side .xt-filter { display: flex; flex-wrap: nowrap; gap: 4px; margin: 0; }
+#xp-foot .xt-side .xt-filter button { flex: 1 1 auto; padding: 5px 6px; white-space: nowrap; font-size: .95em; }
+#xp-foot .xt-side .xt-filter .xp-reset { flex: none; }
+#xp-foot .xs-nav { font-size: .8em; }
+/* Le chariot : vignette Quiz au bout des catégories (comme Sécurité) ; option « toutes les pièces » en bas à gauche */
+body.xp-catalog #xp-top .xt-cats { grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, .55fr); }
+#xp-top .xt-qz { border-style: dashed; border-color: var(--accent); }
+#xp-top .xt-qz .xt-pic { display: grid; place-items: center; background: #e8f3fa; }
+#xp-top .xt-qz .xt-pic .sec-ico { width: 46%; height: 70%; color: #1e516d; }
+#xp-foot .xt-side { width: 12em; }
+#xp-foot .xt-all { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; line-height: 1.35; font-weight: 600; }
+#xp-foot .xt-all input { width: 1.2em; height: 1.2em; flex: none; margin-top: .1em; accent-color: #1e516d; }
+#xp-foot .xt-all small { display: block; font-weight: 500; color: var(--muted); }
+body.xp-catalog #xp-top .xt-cats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#xp-top .xt-qz { min-width: 0; overflow: hidden; }
+#xp-top .xt-qz .xt-pic .sec-ico { width: 30%; height: 80%; }
+#xp-foot .xt-all { display: grid; grid-template-columns: auto 1fr; }
+#xp-foot .xt-all small { grid-column: 2; }

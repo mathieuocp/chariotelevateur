@@ -59,7 +59,8 @@ const MEASURE = () => {
     await p.waitForTimeout(300);
     let r = await p.evaluate(MEASURE);
     n++;
-    if (r.fill < 0.66 || r.fill > 0.9 || r.out > 0.02) await fail(r, 'vue d\'ensemble mal cadrée');
+    // vue d'ensemble : le chariot remplit son cadre (demande du propriétaire : les pointes des fourches peuvent en sortir un peu)
+    if (r.fill < 0.66 || r.fill > 0.98 || r.out > 0.02) await fail(r, 'vue d\'ensemble mal cadrée');
     const list = await p.evaluate(() => { const x = window.app.explorer; x.setFilter('all'); return [...document.querySelectorAll('.xp-item')].map((e) => +e.dataset.part); });
     for (const i of list) {
       await p.evaluate((i) => { const a = window.app, x = a.explorer; x.select(i); a.closeQuizInvite(); x.finish(); }, i);

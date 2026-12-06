@@ -967,6 +967,7 @@ class App {
       const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
       for (let i = 0; i < steps; i++) {
         if (inp.horn) this.fl.lastHorn = this.fl.time;
+        this.fl.demoPhys = false;
         this.fl.update(dt / steps, inp, this.world);
       }
       // guidage au sol (bande vers la destination) ; s'il est coupé, ou en RV, seuls les chevrons devant le chariot restent
@@ -1462,20 +1463,24 @@ class App {
     const list = $('#insp-list');
     if (list) list.scrollTop = 0;
     this.fitInsp();
+    requestAnimationFrame(() => this.fitInsp());   // après la mise en page finale (résultat, polices)
   }
 
   // Inspection : chaque page tient dans la fenêtre, sans ascenseur (texte agrandi, fenêtre de navigateur basse) :
   // le contenu de la page (cartes, texte) est réduit juste assez ; au plus 30 %.
   fitInsp() {
-    const m = $('#inspection .insp-modal'), list = $('#insp-list');
+    const m = $('#inspection .insp-modal'), list = $('#insp-list'), res = $('#insp-result');
     if (!m || !list) return;
-    list.style.zoom = '';
+    list.style.zoom = ''; if (res) res.style.zoom = '';
     if (m.offsetParent === null || window.innerWidth <= 800 || document.body.classList.contains('mobile')) return;
-    for (let k = 0; k < 4 && m.scrollHeight > m.clientHeight + 1; k++) {
-      const over = m.scrollHeight - m.clientHeight, z = parseFloat(list.style.zoom || '1');
-      const h = list.getBoundingClientRect().height / this.uiScale;   // hauteur du contenu, en unités de la fenêtre
-      list.style.zoom = String(Math.max(0.7, z * (h - over - 4) / h));
-    }
+    // contenu affiché : la liste des points, ou le résultat (page 4) ; il se réduit juste assez pour que
+    // la fenêtre tienne sans ascenseur (les boutons restent visibles)
+    const box = res && !res.classList.contains('hidden') ? res : list;
+    const fits = () => m.scrollHeight <= m.clientHeight + 1;
+    if (fits()) return;
+    let lo = 0.5, hi = 1;
+    for (let k = 0; k < 8; k++) { const z = (lo + hi) / 2; box.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
+    box.style.zoom = String(lo);
   }
 
   // Bouton principal : page suivante (si tous les points de la page sont vérifiés), puis résultat, puis consignes
@@ -2141,6 +2146,7 @@ class App {
       // pas de physique fixe (1/120 s) : même résultat à chaque lecture, quel que soit l'écran
       const H = 1 / 120;
       this.demoAcc = (this.demoAcc || 0) + dt;
+      fl.demoPhys = true;   // démonstrations : physique avec laquelle elles ont été réglées
       while (this.demoAcc >= H) { fl.update(H, inp, this.world); this.demoAcc -= H; }
       this.demoCtx.time += dt;
       if (seg.every) seg.every(this.demoCtx, dt);
