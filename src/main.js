@@ -518,6 +518,14 @@ class App {
       this.curYaw = lerp(this.curYaw ?? 0, yawTarget, Math.min(1, dt * 8));
       const yaw = fl.h + this.curYaw + (back ? 0 : fl.headYaw || 0);
       const pitch = back ? -0.15 : clamp(this.camPitch + g.pitch, -1.1, 0.8);
+      // la tête tourne autour du cou : les yeux (≈ 9 cm devant l'axe) se déplacent un peu avec le regard,
+      // et les épaules suivent légèrement vers le côté regardé (léger déplacement, comme un vrai cariste)
+      const hy = back ? 0 : fl.headYaw || 0;
+      if (hy) {
+        const e = 0.09, sh = 0.05 * Math.sin(hy);
+        p.x += e * (Math.sin(fl.h + hy) - Math.sin(fl.h)) + sh * Math.cos(fl.h);
+        p.z += e * (Math.cos(fl.h + hy) - Math.cos(fl.h)) - sh * Math.sin(fl.h);
+      }
       cam.position.copy(p);
       // penché vers la fourche (regard automatique seulement ; par défaut, la tête reste fixe, au centre)
       const lean = g.lean;
@@ -1169,18 +1177,25 @@ class App {
     if (btn) btn.setAttribute('aria-expanded', String(on));
   }
 
-  // Tête du cariste (cabine) : boutons supérieurs maintenus = tourner la tête à gauche ou à droite, jusqu'à 75°.
-  // Profil de vitesse en cloche décalée (v ∝ t·(1−t)³) : départ doux, vitesse la plus grande vers 30°, puis la
-  // tête ralentit jusqu'à s'arrêter à 75°. Un tour complet de la tête prend 1 s ; relâché, elle revient au
-  // centre par le même chemin. Changer de côté : la tête revient d'abord au centre.
+  // Tête du cariste (cabine) : bouton supérieur gauche ou droit maintenu = tourner la tête, 75° au plus.
+  // Modèle d'un geste humain calme (pas un jeu de tir) : l'intention suit le bouton avec un délai (départ doux),
+  // puis la tête suit l'intention comme un ressort amorti (amortissement critique : aucun rebond). La vitesse
+  // reste continue, même si on relâche ou change de côté au milieu du geste (pas d'à-coup). Profil obtenu :
+  // vitesse la plus grande ≈ 75°/s vers 25°, 90 % du geste en ≈ 1,2 s, arrêt en douceur à 75° ; retour au
+  // centre par le même mouvement.
   updateHead(dt, want) {
-    const H = this.head || (this.head = { p: 0, dir: 0 });
-    if (want && (H.dir === want || H.p === 0)) { H.dir = want; H.p = Math.min(1, H.p + dt / 1.0); }
-    else H.p = Math.max(0, H.p - dt / 1.0);
-    if (H.p === 0 && !want) H.dir = 0;
-    const t = H.p, F = 20 * (t * t / 2 - t ** 3 + 0.75 * t ** 4 - t ** 5 / 5);   // ∫ t(1−t)³, normalisé
-    this.fl.headYaw = H.dir * (75 * Math.PI / 180) * F;   // 75° au plus de chaque côté
+    const H = this.head || (this.head = { tgt: 0, a: 0, v: 0 });
+    const MAX = 75 * Math.PI / 180, W = 4, VMAX = 1.5;
+    H.tgt += (want * MAX - H.tgt) * (1 - Math.exp(-dt / 0.3));
+    for (let i = 0; i < 4; i++) {
+      const h = dt / 4;
+      H.v = clamp(H.v + (W * W * (H.tgt - H.a) - 2 * W * H.v) * h, -VMAX, VMAX);
+      H.a += H.v * h;
+    }
+    if (!want && Math.abs(H.a) < 1e-3 && Math.abs(H.v) < 1e-3) { H.a = 0; H.v = 0; H.tgt = 0; }
+    this.fl.headYaw = H.a;
   }
+
 
   // Changer de caméra : Caméraman, Vue d'ensemble, Côté gauche, Côté droit, Fourches (de côté), Cabine, Accompagnée
   setCam(i) {
@@ -3978,9 +3993,10 @@ class App {
   // Si le contenu dépasse la hauteur disponible, on réduit tout l'accueil (zoom) juste assez.
   // Menu de gauche : s'il dépasse la hauteur de la fenêtre (texte agrandi), les cases se resserrent
   fitNav() {
-    const nav = $('#side-nav');
-    document.body.classList.remove('nav-tight');
-    if (nav && nav.offsetParent !== null && nav.scrollHeight > nav.clientHeight + 1) document.body.classList.add('nav-tight');
+    const nav = $('#side-nav'), B = document.body.classList, tiers = ['nav-tight', 'nav-tight2', 'nav-tight3'];
+    tiers.forEach((c) => B.toggle(c, false));
+    if (!nav || nav.offsetParent === null) return;
+    for (const c of tiers) { if (nav.scrollHeight <= nav.clientHeight + 1) break; B.toggle(c, true); }
   }
 
   fitHome() {
@@ -3993,7 +4009,7 @@ class App {
     home.style.zoom = '';
     // texte agrandi par l'animateur (A+) : l'accueil tient quand même dans l'écran, sans ascenseur,
     // en réduisant au plus un peu (le texte reste plus grand qu'à 100 %)
-    const big = parseFloat(this.settings.scale) > 1, zmin = big ? Math.max(0.8, 1.02 / this.uiScale) : 0.6;
+    const zmin = 0.6;   // l'accueil tient toujours dans l'écran (pas d'ascenseur), quelle que soit la taille du texte
     // téléphone (étroit ou bas) : la page défile plutôt que de réduire le texte jusqu'à l'illisible
     if (window.innerWidth <= 800 || window.innerHeight <= 500 || document.body.classList.contains('mobile')) return;
     const cs = getComputedStyle(main);
@@ -4459,9 +4475,10 @@ class App {
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     // conduite : interface plus discrète (la vue de l'entrepôt reste dégagée)
     if (!(k > 0) && document.body.classList.contains('phone-ui')) k = 1;
-    if (!(k > 0)) k = window.innerWidth >= 2400 ? 1.3 : window.innerWidth >= 1800 ? 1 : (window.innerWidth < 1300 || coarse) ? 0.85 : 0.9;
+    if (!(k > 0)) k = window.innerWidth >= 1800 ? 1.5 : (window.innerWidth < 1300 || coarse) ? 0.85 : 0.9;
     document.body.classList.toggle('compact', window.innerWidth < 1300 || coarse);
     document.documentElement.style.setProperty('--ui-scale', k);
+    document.documentElement.style.setProperty('--hud-scale', Math.min(k, 1.15));
     document.body.classList.toggle('big-ui', k > 1.01);
     if (this.placeNarrCtl) this.placeNarrCtl();
     this.uiScale = k;
