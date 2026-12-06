@@ -3724,7 +3724,9 @@ class App {
     g.lineWidth = 6; g.strokeStyle = '#b4bec8';
     g.beginPath(); g.moveTo(...at(Math.max(0, h * sc - 30), 4)); g.lineTo(...at(h * sc + 34, 4)); g.stroke();
     // fourche (talon + lame), lame perpendiculaire au mât
-    const L = 120;
+    // une seule échelle (sc, pixels par mètre) pour la hauteur, la fourche, la charge et les obstacles :
+    // les proportions sont celles de la vue 3D
+    const L = SPEC.forkLen * sc;
     const heel = at(h * sc, 8), tip = at(h * sc, 8 + L);
     g.strokeStyle = high ? '#f5b800' : '#e4e1d8'; g.lineWidth = 7; g.lineCap = 'butt';
     g.beginPath(); g.moveTo(...at(h * sc + 30, 8)); g.lineTo(...heel); g.lineTo(...tip); g.stroke();
@@ -3732,18 +3734,19 @@ class App {
     if (fl.carried) {
       g.save(); g.translate(...heel); g.rotate(-t);
       g.fillStyle = 'rgba(200,147,90,.85)'; g.strokeStyle = '#7a5530'; g.lineWidth = 2;
-      g.fillRect(6, -60, L - 10, 54); g.strokeRect(6, -60, L - 10, 54);
-      g.fillStyle = '#1a1206'; g.font = '700 17px system-ui, sans-serif'; g.textAlign = 'center';
-      g.fillText(`${fl.carried.mass} kg`, 6 + (L - 10) / 2, -27);
+      const cw = PALLET.D * sc, chh = Math.max(6, (fl.carried.height || 1) * sc);
+      g.fillRect(2, -chh - 3, cw, chh); g.strokeRect(2, -chh - 3, cw, chh);
+      g.fillStyle = '#1a1206'; g.font = '700 14px system-ui, sans-serif'; g.textAlign = 'center';
+      g.fillText(`${fl.carried.mass} kg`, 2 + cw / 2, -chh / 2 + 2);
       g.restore();
     }
     // obstacles devant les pointes (lisse, montant, mur, palette…) : bloc à leur hauteur et à leur distance,
-    // pour voir à quelle profondeur sont les fourches. Distance comptée à partir des pointes (1 m = 50 px).
-    const tipX = tip[0], pxm = 50;
+    // pour voir à quelle profondeur sont les fourches. Même échelle que la hauteur.
+    const tipX = tip[0], pxm = sc;
     for (const o of near) {
-      const x0 = Math.min(W - 16, tipX + Math.max(-L, o.d * pxm)), x1 = Math.min(W - 4, x0 + Math.max(12, o.depth * pxm));
+      const x0 = Math.min(W - 16, tipX + Math.max(-L, o.d * pxm)), x1 = Math.min(W - 4, x0 + Math.max(5, o.depth * pxm));
       let ya = Y(Math.min(SPEC.maxFork + 0.3, o.y1)), yb = Y(Math.max(0, o.y0));
-      if (yb - ya < 10) { const m = (ya + yb) / 2; ya = m - 5; yb = m + 5; }   // lisse mince : bloc lisible
+      if (yb - ya < 6) { const m = (ya + yb) / 2; ya = m - 3; yb = m + 3; }   // lisse mince : bloc lisible
       const close = o.d < 0.6;
       g.fillStyle = close ? 'rgba(255,122,26,.55)' : 'rgba(120,185,217,.35)';
       g.strokeStyle = close ? '#ff7a1a' : '#78b9d9'; g.lineWidth = 2;
