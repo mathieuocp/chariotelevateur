@@ -4012,15 +4012,12 @@ class App {
     const zmin = 0.6;   // l'accueil tient toujours dans l'écran (pas d'ascenseur), quelle que soit la taille du texte
     // téléphone (étroit ou bas) : la page défile plutôt que de réduire le texte jusqu'à l'illisible
     if (window.innerWidth <= 800 || window.innerHeight <= 500 || document.body.classList.contains('mobile')) return;
-    const cs = getComputedStyle(main);
-    const avail = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    const need = home.getBoundingClientRect().height;
-    if (need > avail + 1) home.style.zoom = String(Math.max(zmin, (avail - 2) / need));
-    // vérification : s'il reste un débordement (arrondis), on réduit encore un peu
-    for (let k = 0; k < 3 && main.scrollHeight > main.clientHeight + 1; k++) {
-      const z = parseFloat(home.style.zoom || '1');
-      home.style.zoom = String(Math.max(zmin, z * (main.clientHeight - 4) / main.scrollHeight));
-    }
+    // recherche du plus grand zoom qui entre (la figure 3D s'étire avec la page : un calcul direct sous-estime)
+    const fits = () => main.scrollHeight <= main.clientHeight + 1;
+    if (fits()) return;
+    let lo = zmin, hi = 1;
+    for (let k = 0; k < 7; k++) { const z = (lo + hi) / 2; home.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
+    home.style.zoom = String(lo);
   }
 
   // Commande de la narration : visible tant qu'une phrase est dite ou en pause (hors démonstrations,

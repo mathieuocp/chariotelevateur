@@ -1,6 +1,21 @@
 import { icon } from './icons.js';
 import * as THREE from 'three';
 import { PARTS, PART_CATS, INTRO } from './parts.js';
+
+// Dessins des tuiles de catégories (même trait que les vignettes de l'étape Sécurité)
+const SV = (b) => `<svg viewBox="0 0 120 72" aria-hidden="true" fill="none" stroke="#1e516d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+const CAT_ART = [
+  // vue d'ensemble : le chariot de profil
+  SV('<path d="M30 56h52M22 56V34h30l8-12h14v34"/><path d="M74 22V10h-4v46M84 12v44M84 50h22" stroke="#2b7399"/><rect x="24" y="38" width="22" height="12" fill="#f2c200" stroke="#1e516d"/><circle cx="36" cy="58" r="7" fill="#fff"/><circle cx="68" cy="58" r="7" fill="#fff"/><path d="M8 66h104" stroke="#9aa3ab" stroke-width="2"/>'),
+  // mât et levage : montants, chaîne, tablier et fourches
+  SV('<path d="M44 8v56M58 8v56" /><path d="M51 12v40" stroke="#2b7399" stroke-dasharray="3 3"/><path d="M62 30v20h34" stroke-width="4"/><path d="M62 30h6v-6" /><path d="M96 50l4 0" /><path d="M76 40h18v-8H76z" fill="#f2c200"/><path d="M8 66h104" stroke="#9aa3ab" stroke-width="2"/>'),
+  // poste de conduite : siège, volant, ceinture
+  SV('<path d="M30 60V36h22l6 24" /><path d="M30 36V14h8l4 22" /><circle cx="78" cy="26" r="13" /><circle cx="78" cy="26" r="3" fill="#1e516d"/><path d="M78 39v21M66 60h24" /><path d="M36 22l16 20" stroke="#f2a300" stroke-width="4"/>'),
+  // pédales et commandes : leviers et pédale
+  SV('<path d="M30 60V24M46 60V20M62 60V26" /><circle cx="30" cy="20" r="5" fill="#d9342b" stroke="#1e516d"/><circle cx="46" cy="16" r="5" fill="#2b7399" stroke="#1e516d"/><circle cx="62" cy="22" r="5" fill="#2e9e4f" stroke="#1e516d"/><path d="M80 60l22-14 4 5-22 12z" fill="#fff"/><path d="M20 60h92" stroke="#9aa3ab" stroke-width="2"/>'),
+  // signalisation et sécurité : gyrophare et ondes de l'alarme
+  SV('<path d="M48 54h24v-8H48z" /><path d="M52 46c0-12 16-12 16 0" fill="#f2a300"/><path d="M60 20v8M40 28l6 6M80 28l-6 6" stroke="#f2a300"/><path d="M86 40c4 4 4 10 0 14M94 36c7 7 7 15 0 22" stroke="#2b7399"/><path d="M8 66h104" stroke="#9aa3ab" stroke-width="2"/>'),
+];
 import { padText } from './padmap.js';
 import { partVoice, touchVoice } from './course.js';
 import { SPEC, LEVER_REST, LEVER_TRAVEL } from './forklift.js';
@@ -187,6 +202,50 @@ export class Explorer {
       if (b) { this.select(+b.dataset.part); this.hush(); }
     });
     this.setFilter(this.filter, true);
+    this.buildTop();
+  }
+
+  // Catalogue : barre du haut. Rangée 1 : une tuile par catégorie (dessin, nom, pièces vues), la catégorie
+  // choisie soulignée en bleu ; à droite, progression, filtre « Essentielles / Toutes » et remise à zéro.
+  // Rangée 2 : les pièces de la catégorie, côte à côte ; cliquer sur un nom montre la pièce.
+  buildTop() {
+    const top = $('#xp-top');
+    if (!top) return;
+    const nKey = PARTS.filter((p) => p.key).length;
+    top.querySelector('.xt-cats').innerHTML = PART_CATS.map((c, k) => `<button class="xt-cat" role="tab" data-cat="${k}"><span class="xt-pic">${CAT_ART[k] || ''}</span><span class="xt-word">${esc(c)}</span><span class="xt-n"></span></button>`).join('')
+      + `<div class="xt-side"><div class="xt-prog"><span id="xt-prog-txt"></span><div class="xp-bar-t"><i id="xt-bar"></i></div></div>
+        <div class="xp-filter xt-filter" role="group" aria-label="Pièces affichées"><button data-filter="key"><span class="star">★</span> Essentielles <small>${nKey}</small></button><button data-filter="all">Toutes <small>${PARTS.length}</small></button><button type="button" class="xp-reset" data-act="xp-reset" title="Pour un nouveau groupe, remettre toutes les pièces à « non vue »" aria-label="Remettre les pièces à « non vue »">${icon('replay')}</button></div></div>`;
+    top.addEventListener('click', (e) => {
+      const f = e.target.closest('[data-filter]');
+      if (f) { this.setFilter(f.dataset.filter); return; }
+      const c = e.target.closest('[data-cat]');
+      if (c) { const o = this.order().filter((i) => PARTS[i].cat === PART_CATS[+c.dataset.cat]); if (o.length) { this.select(o[0]); this.hush(); } else { this.topCat = +c.dataset.cat; this.syncTop(); } return; }
+      const b = e.target.closest('[data-part]');
+      if (b) { this.select(+b.dataset.part); this.hush(); }
+    });
+    this.syncTop();
+  }
+
+  syncTop() {
+    const top = $('#xp-top');
+    if (!top) return;
+    const cur = this.idx >= 0 ? PART_CATS.indexOf(PARTS[this.idx].cat) : (this.topCat ?? 0);
+    this.topCat = cur;
+    top.querySelectorAll('.xt-cat').forEach((b) => {
+      const k = +b.dataset.cat, items = PARTS.filter((p) => p.cat === PART_CATS[k] && (this.filter !== 'key' || p.key));
+      const n = items.filter((p) => this.seen.has(p.id)).length;
+      b.classList.toggle('on', k === cur);
+      b.setAttribute('aria-selected', String(k === cur));
+      b.classList.toggle('done', n === items.length && n > 0);
+      b.querySelector('.xt-n').textContent = `${n} / ${items.length}`;
+    });
+    const list = PARTS.map((p, i) => [p, i]).filter(([p]) => p.cat === PART_CATS[cur] && (this.filter !== 'key' || p.key));
+    top.querySelector('.xt-parts').innerHTML = list.map(([p, i]) => `<button class="xt-part${i === this.idx ? ' on' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}" aria-pressed="${i === this.idx}">${p.key ? '<span class="star" title="Pièce essentielle">★</span>' : ''}<span class="xp-ref">${this.ref.get(i)}</span>${esc(p.name)}<span class="xp-ck" aria-hidden="true">${icon('check')}</span></button>`).join('')
+      + `<span class="xt-quiz"><button data-act="xq-start" title="Une pièce s'allume. Choisissez son nom parmi 4 noms.">${icon('help')} Quiz : nommer la pièce</button><button data-act="xq-touch" title="Le nom de la pièce s'affiche. Touchez la pièce sur le chariot.">${icon('target')} Quiz 3D : trouver la pièce</button></span>`;
+    const key = PARTS.filter((p) => p.key), seenKey = key.filter((p) => this.seen.has(p.id)).length;
+    const t = $('#xt-prog-txt'), bar = $('#xt-bar');
+    if (t) t.innerHTML = `<span class="star">★</span> <b>${seenKey} / ${key.length}</b> essentielles vues · ${this.seen.size} / ${PARTS.length} en tout`;
+    if (bar) bar.style.width = `${(seenKey / key.length) * 100}%`;
   }
 
   setFilter(f, silent = false) {
@@ -226,6 +285,7 @@ export class Explorer {
     const o = this.order(), k = o.indexOf(this.idx);
     const c = $('#xp-count');
     if (c) c.textContent = k >= 0 ? `${k + 1} / ${o.length}` : `– / ${o.length}`;
+    this.syncTop();
   }
 
   start(partId, quiz = false) {
@@ -486,7 +546,7 @@ export class Explorer {
       // fenêtre réduite sous 1000 px (ou quiz) : on retire la disposition du catalogue (positions en ligne)
       // et on refait la fiche de la pièce dans la liste
       if (was) {
-        ['#xp-right', '#xp-sheet', '#xp-view', '#xp-foot'].forEach((sel) => { const e = $(sel); if (e) ['left', 'top', 'width', 'height'].forEach((k) => e.style.removeProperty(k)); });
+        ['#xp-right', '#xp-sheet', '#xp-view', '#xp-foot', '#xp-top'].forEach((sel) => { const e = $(sel); if (e) ['left', 'top', 'width', 'height'].forEach((k) => e.style.removeProperty(k)); });
         this.layoutKey = null;
         if (this.app.mode === 'explore' && !this.quiz) { if (this.idx >= 0) this.select(this.idx); else this.syncProgress(); }
       }
@@ -495,16 +555,21 @@ export class Explorer {
     if (was === false && !this.quiz) requestAnimationFrame(() => { if (this.idx >= 0) this.select(this.idx); else { this.setView('iso'); this.fillSheet(); this.syncProgress(); } });
     const W = window.innerWidth, H = window.innerHeight, g = 12;
     const navR = this.app.navWidth();
-    const key = `${W}x${H}x${navR}`;
+    const k = this.app.uiScale || 1;
+    const key = `${W}x${H}x${navR}x${k}`;
     if (key === this.layoutKey) return;
     this.layoutKey = key;
-    const x0 = navR + g, listW = clamp(W * 0.19, 290, 380), x1 = x0 + listW + g, rest = W - x1 - g;
-    const viewW = Math.round(rest * 0.6), sheetW = rest - viewW - g, topH = Math.round((H - 3 * g) * 0.74);
+    const x1 = navR + g, rest = W - x1 - g;
     const put = (sel, l, t, w, h) => { const e = $(sel); if (e) Object.assign(e.style, { left: `${l}px`, top: `${t}px`, width: `${w}px`, height: `${h}px` }); };
-    put('#xp-right', x0, g, listW, H - 2 * g);
-    put('#xp-sheet', x1, g, sheetW, topH);
-    put('#xp-view', x1 + sheetW + g, g, viewW, topH);
-    put('#xp-foot', x1, 2 * g + topH, rest, H - 3 * g - topH);
+    // barre du haut : agrandie avec le texte (zoom), donc placée en unités de la page agrandie
+    const top = $('#xp-top');
+    Object.assign(top.style, { left: `${x1 / k}px`, top: `${g / k}px`, width: `${rest / k}px`, height: 'auto' });
+    const barH = Math.round(top.getBoundingClientRect().height);
+    const y1 = 2 * g + barH, avail = H - y1 - g;
+    const viewW = Math.round(rest * 0.6), sheetW = rest - viewW - g, upH = Math.round((avail - g) * 0.72);
+    put('#xp-sheet', x1, y1, sheetW, upH);
+    put('#xp-view', x1 + sheetW + g, y1, viewW, upH);
+    put('#xp-foot', x1, y1 + upH + g, rest, avail - upH - g);
   }
 
   // Fiche technique de la pièce (ou présentation du chariot) et bandeau de sécurité
@@ -512,10 +577,11 @@ export class Explorer {
     const sh = $('#xp-sheet'), ft = $('#xp-foot');
     if (!sh || !ft) return;
     const p = PARTS[this.idx];
-    const nav = `<div class="xs-nav"><button data-act="xp-prev">${icon('back')} Précédente</button><span>${esc($('#xp-count') ? $('#xp-count').textContent : '')}</span><button data-act="xp-next" class="primary">Suivante ${icon('forward')}</button></div>`;
+    const nav = `<div class="xs-nav"><div class="xs-pn"><button data-act="xp-prev" aria-label="Pièce précédente">${icon('back')} Précédente</button><span>${esc($('#xp-count') ? $('#xp-count').textContent : '')}</span><button data-act="xp-next" class="primary" aria-label="Pièce suivante">Suivante ${icon('forward')}</button></div>
+</div>`;
     if (!p) {
       sh.innerHTML = `<div class="xs-ref">Catalogue des pièces</div><h2>Le chariot élévateur à contrepoids</h2>${INTRO.slice(0, 2).map((t) => `<p>${md(t)}</p>`).join('')}`;
-      ft.innerHTML = `<div class="xs-row"><div class="xs-text"><h4>Présentation</h4>${INTRO.slice(2).map((t) => `<p>${md(t)}</p>`).join('')}<p>Choisissez une pièce dans l'index. La pièce s'éclaire sur le chariot.</p></div>${nav}</div>`;
+      ft.innerHTML = `<div class="xs-row"><div class="xs-text"><h4>Présentation</h4>${INTRO.slice(2).map((t) => `<p>${md(t)}</p>`).join('')}<p>Choisissez une catégorie, puis une pièce, en haut de l'écran. La pièce s'éclaire sur le chariot.</p></div>${nav}</div>`;
       return;
     }
     sh.innerHTML = `<div class="xs-ref">Réf. ${this.ref.get(this.idx)} · ${esc(p.cat)}${p.key ? ' · <span class="star">★</span> Pièce essentielle' : ''}</div>
