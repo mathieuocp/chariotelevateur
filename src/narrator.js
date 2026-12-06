@@ -203,6 +203,7 @@ export class Narrator {
     this.webLen = 0; this.curUrl = null;
     if (this.audio && this.recordings[k]) {
       const fallback = () => { if (this.current === token) this.speakWeb(t, done); };
+      this.via = 'audio';
       this.audio.onended = done;
       this.audio.onerror = fallback;
       this.audio.src = this.dir + k + '.mp3';
@@ -223,6 +224,9 @@ export class Narrator {
   speakWeb(t, done) {
     if (!this.synth) { done(); return; }
     const token = this.current;
+    // voix de l'ordinateur : l'enregistrement précédent ne doit pas reprendre en même temps (deux voix)
+    this.via = 'web';
+    if (this.audio) { this.audio.onended = null; this.audio.onerror = null; this.audio.pause(); }
     const parts = forVoice(t).match(/[^.!?…:;]+[.!?…:;]*\s*/g) || [forVoice(t)];
     this.webLen = forVoice(t).length; this.webPos = 0;
     let base = 0;
@@ -267,8 +271,9 @@ export class Narrator {
   resume() {
     if (!this.paused) return;
     this.paused = false;
-    if (this.audio && this.audio.src && this.audio.paused && this.current) this.audio.play().catch(() => {});
-    if (this.synth) this.synth.resume();
+    // reprendre seulement la voix qui parlait (enregistrement OU voix de l'ordinateur, jamais les deux)
+    if (this.via === 'audio') { if (this.audio && this.audio.src && this.audio.paused && this.current) this.audio.play().catch(() => {}); }
+    else if (this.synth) this.synth.resume();
     this.changed();
   }
 

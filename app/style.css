@@ -3878,3 +3878,15 @@ body.big-ui:not(.phone-ui) #tab-home .home-actions { grid-column: 2; margin: 8px
 /* État du chariot : la distance d'arrêt (« Arrêt en … m, réaction … m ») n'est plus affichée en roulant
    (elle ajoutait une ligne et faisait bouger la fenêtre) */
 #g-stop { display: none !important; }
+
+/* Schéma de la manette : jamais plus haut que la fenêtre ; défile au besoin (le bouton Fermer reste atteignable) */
+#pad-help .pad-modal { max-height: calc((100vh - 24px) / var(--ui-scale, 1)); max-height: calc((100dvh - 24px) / var(--ui-scale, 1)); overflow: auto; display: flex; flex-direction: column; }
+#pad-help .pad-modal > .modal-actions { position: sticky; bottom: 0; background: inherit; }
+
+/* Outils : nouveautés de la version (sur toute la largeur, sous les réglages) */
+.tools-top .chg-set { grid-column: 1 / -1; }
+.chg-set .chg-v { margin: 0 0 4px; }
+.chg-set ul { margin: 0 0 8px; padding-left: 1.2em; }
+.chg-set li { margin: 0 0 4px; line-height: 1.4; }
+.chg-set .chg-old summary { cursor: pointer; color: var(--sae-marine, #1E516D); font-weight: 600; margin: 4px 0; }
+#chg-now > .chg-v { display: none; }

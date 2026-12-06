@@ -47,6 +47,13 @@ const IC = {
   headL: '<circle cx="13" cy="12" r="6"/><path d="M7 12H2.5M5 9.5 2.5 12 5 14.5"/>',
   headR: '<circle cx="11" cy="12" r="6"/><path d="M17 12h4.5M19 9.5l2.5 2.5-2.5 2.5"/>',
   spread: '<path d="M6 5v12H3M18 5v12h3"/><path d="M9 11h6M10.7 9.3 9 11l1.7 1.7M13.3 9.3 15 11l-1.3 1.7"/>',
+  // palette vue de face (plancher et blocs) ; flèches vers l'extérieur = écarter, vers l'intérieur = rapprocher
+  palOut: '<path d="M2 12.5h20v2.5H2zM3 15h4v3H3zM10 15h4v3h-4zM17 15h4v3h-4zM2 18h20v2H2z" class="f"/><path d="M10 7H2.5M5 4.5 2.5 7 5 9.5M14 7h7.5M19 4.5 21.5 7 19 9.5"/>',
+  palIn: '<path d="M2 12.5h20v2.5H2zM3 15h4v3H3zM10 15h4v3h-4zM17 15h4v3h-4zM2 18h20v2H2z" class="f"/><path d="M2 7h7.5M7 4.5 9.5 7 7 9.5M22 7h-7.5M17 4.5 14.5 7 17 9.5"/>',
+  // chariot vu de côté (fourches à droite) : avancer = vers les fourches
+  truck: '<path d="M2.5 17.5V10h3l2-5h5l1 5h1.5v7.5z" class="f"/><path d="M17 3v15.5M17 18.5h5.5"/><circle cx="6" cy="19" r="2.2" class="f"/><circle cx="13" cy="19" r="2.2" class="f"/>',
+  right: '<path d="M3 12h15M13 6.5l6 5.5-6 5.5"/>',
+  left: '<path d="M21 12H6M11 6.5 5 12l6 5.5"/>',
 };
 const ic = (k, x, y, s, cls = '') => `<g class="pi ${cls}" transform="translate(${x - 12 * s} ${y - 12 * s}) scale(${s})">${IC[k] || ''}</g>`;
 // Chaque bouton porte l'icône de la fonction qui lui est attribuée (couleur de la fonction ; gris si libre).
@@ -56,7 +63,7 @@ export function padIconsSVG() {
   const tip = (id, extra) => { const a = fn(id), n = cap(PAD_BUTTONS[id].name); return a ? `${n} : ${a.label.charAt(0).toLowerCase() + a.label.slice(1)}${extra || ''}` : `${n} : libre${extra || ''}`; };
   const btn = (id, x, y, r, s) => { const a = fn(id); return `<g class="pbtn" data-b="${id}"><title>${tip(id, id === 'b' ? ' (retour dans les menus)' : '')}</title><circle cx="${x}" cy="${y}" r="${r + 7}" class="pd-halo"/><circle cx="${x}" cy="${y}" r="${r}" fill="${a ? a.color : '#5b6470'}" class="pd-face"/>${a ? ic(a.icon, x, y, s, a.dark ? 'dark' : '') : `<text x="${x}" y="${y + 7}" text-anchor="middle" class="pd-mark">${PAD_BUTTONS[id].mark}</text>`}</g>`; };
   const bump = (id, x) => { const a = fn(id); return `<g class="pbtn" data-b="${id}"><title>${tip(id)}</title><rect x="${x - 7}" y="131" width="152" height="48" rx="22" class="pd-halo"/><rect x="${x}" y="138" width="138" height="34" rx="15" class="pd-bump" style="fill:${a ? a.color : '#5b6470'}"/>${a ? ic(a.icon, x + 69, 155, 1.3, a.dark ? 'dark' : '') : ''}</g>`; };
-  const trig = (id, x, fill, k, name) => `<g class="pbtn" data-b="${id}"><title>${name}</title><rect x="${x - 7}" y="73" width="108" height="70" rx="25" class="pd-halo"/><rect x="${x}" y="80" width="94" height="56" rx="18" class="pd-trig" style="fill:${fill}"/>${ic(k, x + 47, 108, 1.6)}</g>`;
+  const trig = (id, x, fill, k, a, name) => `<g class="pbtn" data-b="${id}"><title>${name}</title><rect x="${x - 7}" y="73" width="108" height="70" rx="25" class="pd-halo"/><rect x="${x}" y="80" width="94" height="56" rx="18" class="pd-trig" style="fill:${fill}"/>${ic(k, x + 37, 108, 1.55)}${ic(a, x + 75, 108, 0.95)}</g>`;
   // flèches ↑ ↓ de la croix : icône de la fonction attribuée, sur une pastille de sa couleur
   const arm = (id, x, y) => { const a = fn(id); return a ? `<g class="pbtn" data-b="${id}"><title>${tip(id)}</title><circle cx="${x}" cy="${y}" r="19" class="pd-halo"/><circle cx="${x}" cy="${y}" r="13" fill="${a.color}" class="pd-face"/>${ic(a.icon, x, y, 0.85, a.dark ? 'dark' : '')}</g>` : ''; };
   const stk = (id, x, y) => {
@@ -65,12 +72,12 @@ export function padIconsSVG() {
     return `<g class="pbtn" data-b="${id}"><title>${cap(PAD_BUTTONS[id].name.replace(' enfoncé (L3)', '').replace(' enfoncé (R3)', ''))} : ${steer ? 'diriger (volant)' : 'lever, descendre (↕) et incliner (↔) les fourches'}${push}</title><circle cx="${x}" cy="${y}" r="47" class="pd-halo"/><circle cx="${x}" cy="${y}" r="40" class="pd-well" style="stroke:${ring};stroke-width:5"/><circle cx="${x}" cy="${y}" r="31" class="pd-stick"/>${ic(k, x, y, 2.0)}</g>`;
   };
   return `<svg class="pad-icons" viewBox="190 74 520 312" role="img" aria-label="Manette : chaque bouton montre la fonction du chariot qu'il commande">
-    ${trig('lt', 288, '#c2571a', 'rev', 'Gâchette gauche (LT) : freiner, puis reculer')}
-    ${trig('rt', 518, '#23824c', 'fwd', 'Gâchette droite (RT) : avancer')}
+    ${trig('lt', 288, '#c4313a', 'brake', 'left', 'Gâchette gauche (LT) : freiner, puis reculer')}
+    ${trig('rt', 518, '#23824c', 'truck', 'right', 'Gâchette droite (RT) : avancer')}
     <path class="pd-body" d="M300,166 Q450,148 600,166 Q662,176 684,232 L734,384 Q748,446 702,452 Q662,456 630,402 L600,352 Q450,336 300,352 L270,402 Q238,456 198,452 Q152,446 166,384 L216,232 Q238,176 300,166 Z"/>
     ${bump('lb', 262)}${bump('rb', 500)}
     ${stk('ls', 330, 235)}${stk('rs', 515, 300)}
-    <g class="pbtn" data-b="dpad"><title>Pavé directionnel : écarter (←) et rapprocher (→) les fourches ; au poste du quai : niveleur (↑) et retenue (↓)</title><path class="pd-halo" d="M361,257 h48 v26 h26 v48 h-26 v26 h-48 v-26 h-26 v-48 h26 Z"/><path class="pd-dpad" style="fill:#23824c" d="M368,264 h34 v26 h26 v34 h-26 v26 h-34 v-26 h-26 v-34 h26 Z"/>${ic('spread', 385, 307, 1.05)}</g>
+    <g class="pbtn" data-b="dpad"><title>Pavé directionnel : écarter (←) et rapprocher (→) les fourches ; au poste du quai : niveleur (↑) et retenue (↓)</title><path class="pd-halo" d="M361,257 h48 v23 h50 v54 h-50 v23 h-48 v-23 h-50 v-54 h50 Z"/><path class="pd-dpad" style="fill:#23824c" d="M368,264 h34 v23 h50 v40 h-50 v23 h-34 v-23 h-50 v-40 h50 Z"/>${ic('palOut', 340, 307, 1.35)}${ic('palIn', 430, 307, 1.35)}</g>
     ${arm('up', 385, 276)}${arm('down', 385, 338)}
     ${btn('view', 424, 224, 16, 1.0)}${btn('menu', 476, 224, 16, 1.0)}
     ${btn('y', 582, 196, 23, 1.45)}${btn('b', 626, 240, 23, 1.45)}${btn('x', 538, 240, 23, 1.45)}${btn('a', 582, 284, 23, 1.45)}
