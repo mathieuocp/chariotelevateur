@@ -51,7 +51,9 @@ export const SPEC = {
   wheelbase: 1.6,
   maxSteer: 1.25,           // ≈ 72° (direction équivalente) : roue intérieure ≈ 82°, extérieure ≈ 62° ; rayon de braquage ≈ 2,3 m
   steerRate: 0.55,          // rad/s en braquant : volant ≈ 1 tour/s (≈ 2,3 s du centre à la butée), le rythme d'une main sur un vrai volant
-  steerBackRate: 0.825,     // rad/s au retour vers le centre (manette en Initiation) : volant ≈ 1,5 tour/s
+  steerBackRate: 0.825,     // rad/s : vitesse de suivi des démonstrations (pilote scripté)
+  steerMaxRate: 1.25 / 2.25, // rad/s : plafond pour le cariste, quelle que soit la commande : le volant (2,25 tours
+                            // de butée à butée côté) ne tourne jamais à plus de 1 tour/s
   steerAcc: 3.0,            // rad/s² : la main accélère le volant (≈ 0,2 s) ...
   steerDec: 1.5,            // rad/s² : ... et le ralentit en approchant de la position voulue (courbe en S)
   vMaxFwd: 3.4,             // m/s (≈ 12 km/h)
@@ -1764,6 +1766,7 @@ export class Forklift {
     }
 
     // Direction (roues arrière)
+    const steer0 = this.steer;
     if (input.rateSteer) {
       // Commande en vitesse : le manche (ou la touche) fait tourner le volant. La main accélère le volant
       // progressivement (≈ 0,3 s) et l'arrête vite ; relâché, le volant reste en place : un chariot élévateur
@@ -1796,7 +1799,7 @@ export class Forklift {
       // braquage brusque en roulant renverse le chariot). Courbe en S : il accélère, puis ralentit en
       // approchant de la position voulue (au retour au centre aussi, sans arrêt sec).
       const back = Math.abs(target) < Math.abs(this.steer);
-      const vmax = (back ? SPEC.steerBackRate : SPEC.steerRate) * 0.9 / (1 + Math.abs(this.v) / 2.5);
+      const vmax = SPEC.steerMaxRate * (back ? 1 : 0.9) / (1 + Math.abs(this.v) / 2.5);
       const want = Math.sign(ds) * Math.min(vmax, Math.sqrt(2 * SPEC.steerDec * Math.abs(ds)));
       const acc = SPEC.steerAcc * dt;
       this.steerVel = (this.steerVel || 0) + clamp(want - (this.steerVel || 0), -acc * 2, acc);
@@ -1804,6 +1807,12 @@ export class Forklift {
       if (Math.sign(target - next) !== Math.sign(ds) || Math.abs(ds) < 1e-4) { this.steer = target; this.steerVel = 0; }
       else this.steer = next;
     }
+    }
+    // cariste (clavier, manette, pupitre, tactile, RV) : volant à 1 tour/s au plus, retour au centre compris.
+    // Les démonstrations scriptées (sans rateSteer) gardent leur rythme.
+    if (input.rateSteer !== undefined) {
+      const lim = SPEC.steerMaxRate * dt;
+      if (Math.abs(this.steer - steer0) > lim) { this.steer = steer0 + Math.sign(this.steer - steer0) * lim; if (this.steerVel) this.steerVel = clamp(this.steerVel, -SPEC.steerMaxRate, SPEC.steerMaxRate); }
     }
     this.vLast = this.v;
 
