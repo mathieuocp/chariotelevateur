@@ -9,6 +9,10 @@ import { objectPoints, fitCentered, DEG } from './cadrage.js';
 // puis il est copié dans le cadre de l'accueil. Le cadre garde sa place dès le premier affichage ; le chariot
 // apparaît en fondu quand il est prêt. L'image fixe n'est chargée que si la 3D est impossible (fallback).
 // Molette ou pincement : zoom avant ou arrière ; double-clic : taille normale.
+// Visite guidée (page d'attente, comme un économiseur d'écran) : la plupart du temps le chariot entier, en
+// orbite lente ; de temps en temps un plan rapproché (fourches, poste de conduite, arrière), avec un léger
+// travelling. Passages de 4 s, départ et arrivée en douceur. Une action de l'apprenant (molette, pincement)
+// arrête les plans rapprochés ; la visite reprend après 15 s sans action.
 // ---------------------------------------------------------------------------
 
 const LAYER = 7;
@@ -19,6 +23,25 @@ const FILL = 0.94;        // part du cadre occupée par le chariot (le plus gran
 const ZMIN = 0.6, ZMAX = 2.6;   // zoom permis (molette, pincement)
 const FALLBACK_MS = 15000;      // 3D toujours pas prête : image fixe à la place
 const deg = Math.PI / 180;
+
+// Visite : plans enchaînés en boucle (durées en s). 'ov' = vue d'ensemble en orbite.
+const TOUR = [
+  { shot: 'ov', d: 20 },
+  { shot: 'forks', d: 9 },
+  { shot: 'ov', d: 16 },
+  { shot: 'cab', d: 9 },
+  { shot: 'ov', d: 16 },
+  { shot: 'rear', d: 9 },
+];
+const BLEND = 4;          // s pour passer d'un plan à l'autre
+const IDLE = 15;          // s sans action avant que la visite reprenne
+// plans rapprochés : pièces montrées, angle (degrés, + = vers la gauche du chariot vu de l'avant) autour de
+// la direction de la pièce, hauteur de la caméra (rad), part du cadre occupée, travelling (degrés sur le plan)
+const SHOTS = {
+  forks: { parts: ['fourches', 'tablier', 'dosseret', 'positionneur'], from: 'forks', az: -38, elev: 0.28, fill: 0.78, drift: 14 },
+  cab: { parts: ['volant', 'siege', 'tableau', 'inverseur', 'frein-park', 'ceinture'], from: 'back', az: 48, elev: 0.62, fill: 0.8, drift: 12 },
+  rear: { parts: ['contrepoids', 'propane', 'roues-ar', 'feux'], from: 'back', az: -42, elev: 0.3, fill: 0.8, drift: 14 },
+};
 
 const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 
@@ -51,6 +74,8 @@ export class HomeTurntable {
     this.ready = false;
     this.failed = false;
     this.zoom = 1;
+    this.tourI = 0; this.tourT = 0;   // plan en cours de la visite et temps écoulé dans ce plan
+    this.idle = 0;                    // > 0 : l'apprenant vient d'agir, plans rapprochés suspendus
     this.bindZoom();
     setTimeout(() => { const c = this.el(); if (c && !c.parentElement.classList.contains('live')) this.fallback(); }, FALLBACK_MS);
   }
@@ -64,7 +89,13 @@ export class HomeTurntable {
     fig.classList.add('fallback');
   }
 
-  setZoom(z) { this.zoom = Math.min(ZMAX, Math.max(ZMIN, z)); }
+  setZoom(z) { this.zoom = Math.min(ZMAX, Math.max(ZMIN, z)); this.touched(); }
+
+  // action de l'apprenant : retour en douceur à la vue d'ensemble, visite suspendue IDLE s
+  touched() {
+    this.idle = IDLE;
+    if (TOUR[this.tourI].shot !== 'ov') { this.tourI = (this.tourI + 1) % TOUR.length; this.tourT = 0; }
+  }
 
   // Molette (souris, pavé tactile) et pincement à deux doigts sur le cadre ; un doigt fait défiler la page
   bindZoom() {
@@ -158,6 +189,12 @@ export class HomeTurntable {
     if (fl.driver) fl.driver.visible = drv;
     this.center = this.part.center;
     this.fitKey = null;
+    this.shotFit = {};
+    // axe avant du chariot (vers les fourches), à l'horizontale
+    const fk = objectPoints(fl.partObjs && fl.partObjs.fourches || [], null);
+    const f = fk ? fk.center.clone().sub(this.center) : new THREE.Vector3(0, 0, 1);
+    f.y = 0;
+    this.fwd = f.lengthSq() > 1e-4 ? f.normalize() : new THREE.Vector3(0, 0, 1);
     this.key = `${fl.x}|${fl.z}|${fl.h}`;
   }
 
@@ -179,6 +216,45 @@ export class HomeTurntable {
     return this.fitV;
   }
 
+  // Plan rapproché : point visé et position de la caméra (pièce entière, centrée, part fill du cadre)
+  shotPose(name, aspect, u) {
+    const S = SHOTS[name], fl = this.app.fl;
+    const key = `${name}|${aspect.toFixed(3)}`;
+    let F = this.shotFit[key];
+    if (!F) {
+      const objs = [];
+      for (const id of S.parts) for (const o of (fl.partObjs && fl.partObjs[id]) || []) objs.push(o);
+      const pt = objs.length ? objectPoints(objs, null) : null;
+      F = this.shotFit[key] = pt ? { pt } : { pt: null };
+    }
+    if (!F.pt) return null;
+    const base = S.from === 'forks' ? this.fwd.clone() : this.fwd.clone().negate();
+    const az = (S.az + (u - 0.5) * S.drift) * deg;
+    base.applyAxisAngle(new THREE.Vector3(0, 1, 0), az);
+    const dir = new THREE.Vector3(base.x * Math.cos(S.elev), Math.sin(S.elev), base.z * Math.cos(S.elev));
+    const tv = Math.tan(FOV * DEG / 2), th = tv * aspect;
+    const f = fitCentered(F.pt.hull, F.pt.center, dir, th, tv, S.fill);
+    return { pos: f.target.clone().addScaledVector(dir, f.dist), target: f.target };
+  }
+
+  // Vue d'ensemble en orbite (taille constante pendant le tour)
+  overPose(aspect) {
+    const { dist, target: C } = this.fit(aspect);
+    const dz = dist / this.zoom;
+    return { pos: new THREE.Vector3(C.x + Math.sin(this.angle) * Math.cos(ELEV) * dz, C.y + Math.sin(ELEV) * dz, C.z + Math.cos(this.angle) * Math.cos(ELEV) * dz), target: C.clone() };
+  }
+
+  // Position de la caméra à cet instant de la visite (mélange en douceur entre deux plans)
+  tourPose(aspect, still) {
+    const cur = TOUR[this.tourI], prev = TOUR[(this.tourI + TOUR.length - 1) % TOUR.length];
+    const pose = (st, t, d) => (st === 'ov' || still ? null : this.shotPose(st, aspect, Math.min(1, t / d))) || this.overPose(aspect);
+    const now = pose(cur.shot, this.tourT, cur.d);
+    if (this.tourT >= BLEND || prev.shot === cur.shot) return now;
+    const was = pose(prev.shot, prev.d + this.tourT, prev.d + BLEND);
+    const k = ease(this.tourT / BLEND);
+    return { pos: was.pos.lerp(now.pos, k), target: was.target.lerp(now.target, k) };
+  }
+
   update(dt) {
     if (!this.active()) {
       if (this.rest) this.restore();
@@ -192,7 +268,19 @@ export class HomeTurntable {
       if (!this.center || this.key !== `${fl.x}|${fl.z}|${fl.h}`) this.measure();
       const still = a.settings.reduceMotion || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
       if (!still) this.angle += dt * (Math.PI * 2 / TURN);
-      this.animate(still ? 0 : dt);
+      // visite : plan suivant à la fin du plan en cours ; pas de plan rapproché juste après une action
+      if (!still) {
+        this.idle = Math.max(0, this.idle - dt);
+        this.tourT += dt;
+        if (this.tourT >= TOUR[this.tourI].d) {
+          this.tourT = 0;
+          this.tourI = (this.tourI + 1) % TOUR.length;
+          if (this.idle > 0 && TOUR[this.tourI].shot !== 'ov') this.tourI = (this.tourI + 1) % TOUR.length;
+        }
+      }
+      // pas de nouveau mouvement des fourches s'il ne peut pas finir avant le prochain plan rapproché
+      const close = TOUR[this.tourI].shot !== 'ov' || this.tourT < BLEND || TOUR[this.tourI].d - this.tourT < 10;
+      this.animate(still ? 0 : dt, close);
       // image copiée environ 30 fois par seconde : la rotation est lente, la copie coûte du temps à la carte graphique
       this.acc = (this.acc || 0) + dt;
       if (this.acc < 1 / 30 && this.el().parentElement.classList.contains('live')) return;
@@ -206,10 +294,9 @@ export class HomeTurntable {
       // caméra : tour du chariot, distance qui le fait tenir dans le cadre
       const cam = this.cam;
       cam.aspect = w / h;
-      const { dist, target: C } = this.fit(cam.aspect);
-      const dz = dist / this.zoom;
-      cam.position.set(C.x + Math.sin(this.angle) * Math.cos(ELEV) * dz, C.y + Math.sin(ELEV) * dz, C.z + Math.cos(this.angle) * Math.cos(ELEV) * dz);
-      cam.lookAt(C);
+      const P = this.tourPose(cam.aspect, still);
+      cam.position.copy(P.pos);
+      cam.lookAt(P.target);
       cam.updateProjectionMatrix();
       this.shadow.position.set(fl.x, 0.005, fl.z);
       this.shadow.rotation.z = fl.h;
@@ -267,10 +354,10 @@ export class HomeTurntable {
   }
 
   // mouvements occasionnels
-  animate(dt) {
+  animate(dt, close = false) {
     const fl = this.app.fl, R = this.rest;
     if (!dt) { this.apply(R.forkY, R.tilt, R.steer, false); return; }
-    if (!this.move) {
+    if (!this.move && !close) {
       this.next -= dt;
       if (this.next <= 0) { this.move = { m: MOVES[this.order[this.n++ % this.order.length]], t: 0 }; }
     }
