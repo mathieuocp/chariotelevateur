@@ -1446,6 +1446,20 @@ class App {
   }
 
   // ------------------------------------------------------------- Exercices
+  // Ouverture d'un défi depuis sa carte : une erreur ne doit pas laisser l'apprenant devant une page figée.
+  // Le message s'affiche avec sa cause, pour que l'enseignant puisse la signaler.
+  openExercise(ex) {
+    try { this.prepareExercise(ex); } catch (e) {
+      console.error(e);
+      this.mode = 'menu';
+      this.showScreen('#menu');
+      const l = $('#loading');
+      l.textContent = `Le simulateur n'a pas pu démarrer sur cet appareil. Rechargez la page (Ctrl+Maj+R). Si le problème continue, signalez ce message : ${e && e.message}`;
+      l.classList.remove('hidden');
+      l.onclick = () => l.classList.add('hidden');
+    }
+  }
+
   prepareExercise(ex) {
     this.ensure3D();
     this.ex = ex;
@@ -5464,7 +5478,7 @@ class App {
         <div class="cards">${items.map(([ex, i]) => card(ex, i)).join('')}</div></div>` : '';
     }).join('');
     this.buildRulesModal();
-    $$('[data-ex]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.prepareExercise(EXERCISES[+b.dataset.ex]); }));
+    $$('[data-ex]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.openExercise(EXERCISES[+b.dataset.ex]); }));
     $('#proc-list').innerHTML = PROCEDURES.map((pr, i) => `<button class="card vcard" data-proc="${i}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/proc-${i}.jpg" alt="" loading="lazy"></span>
       <h3>${esc(pr.title)}</h3>
