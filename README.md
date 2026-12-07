@@ -476,3 +476,4 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 - **1.97.8** : Invitation au quiz : quand l'image est trop petite (téléphone), la carte s'affiche entière au centre de l'écran.
 - **1.97.9** : Sécurité : la CNESST a le mandat de faire respecter la LSST et ses règlements ; ses inspecteurs peuvent arrêter les travaux dangereux.
 - **1.97.10** : Quiz de la section 1 : quel organisme fait respecter la LSST et ses règlements (CNESST).
+- **1.97.11** : Conduite : les voyants Ceinture, Moteur et Frein P du tableau de bord du bas se cliquent à la souris (ou Entrée), comme les touches B, E et P.
