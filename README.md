@@ -470,3 +470,4 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 - **1.2.0** : navigation des menus à la manette, titres et légende sur les panneaux de l'interface.
 - **1.1.0** : carte des commandes pendant la conduite.
 - **1.0.0** : première version (exercices, inspection, règles, démonstrations, quiz, rapport).
+- **1.97.5** : Menu : les logos du Pavillon de l’Avenir et du Centre de services scolaire gardent leurs proportions (ils étaient étirés quand le menu est serré).
