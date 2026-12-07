@@ -3779,3 +3779,7 @@ body:not(.phone-ui):not(.mobile) #side-nav .tabs button[data-tab], body.theme-ca
 body.big-ui:not(.mobile) #side-nav .tabs .ico, body.big-ui:not(.mobile) #side-nav .tabs .ico .sec-ico { width: 33px; height: 33px; }
 /* 150 % : le menu s'élargit pour que « PRÉVENTION ✔ » garde la grande police (les pages se calent sur --nav-w) */
 body.ui-xxl:not(.phone-ui):not(.mobile) { --nav-w: 312px; }
+
+/* invitation au quiz : image trop petite pour la carte → au centre de l'écran */
+.quiz-invite.qi-fixed { position: fixed; inset: 0; z-index: 60; border-radius: 0; }
+.quiz-invite .qi-card { max-height: calc(100% - 8px); overflow: auto; }

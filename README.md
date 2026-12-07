@@ -473,3 +473,4 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 - **1.97.5** : Menu : les logos du Pavillon de l’Avenir et du Centre de services scolaire gardent leurs proportions (ils étaient étirés quand le menu est serré).
 - **1.97.6** : Entrepôt : camion à plateau et tracteur routier de la remorque au quai refaits sur le modèle du camion-grue (src/camion-modele.js) ; plateau, remorque, retenue et collisions inchangés.
 - **1.97.7** : Cônes des exercices au modèle québécois : bout arrondi, deux bandes réfléchissantes posées à même le cône, base noire.
+- **1.97.8** : Invitation au quiz : quand l'image est trop petite (téléphone), la carte s'affiche entière au centre de l'écran.
