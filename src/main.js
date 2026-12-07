@@ -3101,7 +3101,11 @@ class App {
       $('#step-count').textContent = this.ex.free ? '' : `Étape ${Math.min(this.stepIdx + 1, this.steps.length)} / ${this.steps.length}`;
       // consigne adaptée au périphérique actif : touche du clavier, bouton de la manette (nom français,
       // pastille de couleur), commande du pupitre ; sans touche sur l'écran tactile
-      const st = s ? s.text : (this.ex.free ? 'Conduite libre' : 'Défi terminé');
+      let st = s ? s.text : (this.ex.free ? 'Conduite libre' : 'Défi terminé');
+      // palette sur une seule lisse du palettier : la consigne pour la poser reste affichée (8 s après le
+      // dernier essai de descente), tant que la palette est sur les fourches
+      const fl = this.fl;
+      if (fl.blockNote && fl.time - fl.blockNoteT < 10) st = fl.blockNote; else fl.blockNote = null;
       if (this.padConnected() !== this.ctrlPad) this.renderControls();
       this.showGuide(st);
       const hd = this.inputDevice(), hraw = this.data.hint || '';
@@ -3960,12 +3964,23 @@ class App {
       if (o.kind === 'cone' || (o.ref && (o.ref === fl.carried || (fl.engaged && fl.engaged.has(o.ref))))) continue;
       const B = o.obb;
       if (Math.hypot(B.cx - fl.x, B.cz - fl.z) > Math.hypot(B.hx, B.hz) + tipZ + 1.5) continue;
-      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-        const p = localToWorld(B.cx, B.cz, B.h || 0, sx * B.hx, sz * B.hz), l = worldToLocal(fl.x, fl.z, fl.h, p.x, p.z);
-        x0 = Math.min(x0, l.x); x1 = Math.max(x1, l.x); z0 = Math.min(z0, l.z); z1 = Math.max(z1, l.z);
+      // contour de l'obstacle dans le repère du chariot, coupé à la bande des fourches (|x| ≤ half) : seule la
+      // partie de l'obstacle qui est devant les fourches compte (une lisse de 16 m, chariot de biais, n'est pas
+      // « proche » parce qu'un de ses bouts l'est)
+      let P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => { const p = localToWorld(B.cx, B.cz, B.h || 0, sx * B.hx, sz * B.hz), l = worldToLocal(fl.x, fl.z, fl.h, p.x, p.z); return [l.x, l.z]; });
+      for (const [sg, lim] of [[1, half], [-1, -half]]) {
+        const inside = (q) => sg * q[0] <= sg * lim, Q = [];
+        for (let i = 0; i < P.length; i++) {
+          const a = P[i], b = P[(i + 1) % P.length], ia = inside(a), ib = inside(b);
+          if (ia) Q.push(a);
+          if (ia !== ib) { const t = (lim - a[0]) / (b[0] - a[0]); Q.push([lim, a[1] + t * (b[1] - a[1])]); }
+        }
+        P = Q;
+        if (!P.length) break;
       }
-      if (x1 < -half || x0 > half || z1 < SPEC.forkHeelZ || z0 > tipZ + 1.5) continue;
+      if (!P.length) continue;
+      const z0 = Math.min(...P.map((q) => q[1])), z1 = Math.max(...P.map((q) => q[1]));
+      if (z1 < SPEC.forkHeelZ || z0 > tipZ + 1.5) continue;
       out.push({ d: z0 - tipZ, depth: Math.min(1.2, z1 - Math.max(z0, SPEC.forkHeelZ)), y0: o.y0 - gy, y1: o.y1 - gy });
     }
     return out.sort((a, b) => a.d - b.d).slice(0, 4);
