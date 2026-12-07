@@ -119,6 +119,9 @@ const LOAD_Y = SPEC.forkThick - PALLET.POCKET_TOP + 0.002;
 // Distance minimale entre le talon des fourches et le centre de la palette (moitié de la
 // profondeur + demi-épaisseur du montant vertical des fourches + jeu) : la palette ne traverse pas le montant.
 const LOAD_MIN_REL = PALLET.D / 2 + 0.0225 + 0.003;
+// Inclinaison des fourches acceptée pour déposer une palette : la fourche (4,5 cm) reste dans l'ouverture
+// de la palette (12 cm) sur toute sa longueur (1,07 m) jusqu'à environ 3° : 4,5 + 107 × tan 3° ≈ 10 cm.
+const DEPOSIT_TILT = 3 * Math.PI / 180;
 
 import { capacityAt } from './capacity.js';
 import { industrialize, treadPlateMaterial } from './materials.js';
@@ -2188,6 +2191,7 @@ export class Forklift {
           p.carried = true;
           this.carriedLocal = { lx: l.x, lz: l.z, dh: angleDiffMod180(p.h, this.h) };
           this.liftRef = p.baseY;   // hauteur de repos de la palette (sol ou tablette)
+          this.loadSlide = 0; this.slideVel = 0;
           this.emit('picked', { pallet: p, insertion: ins });
           break;
         }
@@ -2210,9 +2214,11 @@ export class Forklift {
     if (this.carried && (nY < this.forkY || nT !== this.tilt)) {
       const p = this.carried;
       const L = this.carriedLocal;
-      const c = localToWorld(this.x, this.z, this.h, L.lx, L.lz);
+      // palette légèrement inclinée (≤ 3°) qui touche déjà l'appui par un bord : elle se pose à plat
+      if (this.loadPivoting && nY < this.forkY && Math.abs(nT) <= DEPOSIT_TILT && this.placeOnSupport(world, nT)) return;
+      const c = localToWorld(this.x, this.z, this.h, L.lx, L.lz + this.loadSlide);
       const obb = makeOBB(c.x, c.z, (p.w || PALLET.W) / 2, PALLET.D / 2, this.h + L.dh);
-      const support = world.supportHeight(obb, p.baseY + 0.02, p);
+      const support = world.supportHeight(obb, p.baseY + PALLET.D / 2 * Math.abs(Math.sin(this.tilt)) + 0.02, p);
       // la palette est posée quand le point le plus haut des fourches sous elle est descendu
       // au niveau du plancher d'une palette à plat sur l'appui (sinon elle pivote sur un bord)
       const miss = world.rackBeamMiss ? world.rackBeamMiss(obb, support) : null;
@@ -2235,6 +2241,7 @@ export class Forklift {
         placed = p;
         this.carried = null;
         this.carriedLocal = null;
+        this.loadSlide = 0; this.slideVel = 0; this.loadPivoting = false;
         this.engaged.add(p);
       }
     }
@@ -2252,6 +2259,7 @@ export class Forklift {
         this.carried = placed;
         const l = worldToLocal(this.x, this.z, this.h, placed.x, placed.z);
         this.carriedLocal = { lx: l.x, lz: l.z, dh: angleDiffMod180(placed.h, this.h) };
+        this.loadSlide = 0;
       }
       const o = hits[0].obs;
       const what = hits[0].part.name === 'load' ? 'La charge touche' : hits[0].part.name === 'fork' ? 'Les fourches touchent' : 'Le mât touche';
@@ -2360,6 +2368,11 @@ export class Forklift {
     if (world) this.lastWorld = world;
     const pivot = this.loadPivot(p, cp, rel, L);
     this.loadPivoting = !!pivot;
+    if (pivot && world && this.v < -0.02) {
+      if (this.placeOnSupport(world, this.tilt) || this.placeOnSupport(world, this.tilt, true)) return;
+      this.releaseLoad(world, null, true);
+      return;
+    }
     // Charge qui dépasse le bout des fourches : quand son centre de gravité passe au-delà des pointes,
     // elle bascule (nez vers le bas) en pivotant sur l'arête des pointes, tout en continuant de glisser.
     if (this.tipFor !== p) { this.tipFor = p; this.loadPitch = 0; this.loadPitchVel = 0; }
@@ -2520,10 +2533,10 @@ export class Forklift {
     const world = this.lastWorld;
     const v = cp.tilt;
     if (!world || Math.abs(v) < 1e-4) return null;
-    const c = localToWorld(this.x, this.z, this.h, L.lx, L.lz);
-    const support = world.supportHeight(makeOBB(c.x, c.z, (p.w || PALLET.W) / 2, PALLET.D / 2, this.h + L.dh), p.baseY + 0.02, p);
-    const gy = this.y || 0;
+    const c = localToWorld(this.x, this.z, this.h, L.lx, L.lz + this.loadSlide);
     const half = PALLET.D / 2;
+    const support = world.supportHeight(makeOBB(c.x, c.z, (p.w || PALLET.W) / 2, half, this.h + L.dh), p.baseY + half * Math.abs(Math.sin(v)) + 0.02, p);
+    const gy = this.y || 0;
     const low = v > 0 ? -1 : 1;                       // bord le plus bas : côté mât (-1) ou côté pointes (+1)
     const lowestY = p.baseY + low * half * Math.sin(v);
     if (lowestY >= support) return null;
@@ -2582,6 +2595,40 @@ export class Forklift {
   }
 
   // quiet : palette relâchée sur une seule lisse ; la chute n'est notée que si elle finit au sol (watchMiss)
+  // Dépose d'une palette qui touche son appui par un bord, fourches un peu inclinées : elle se pose à plat
+  // à l'endroit où elle est sur les fourches (glissement compris) ; les fourches descendent juste sous le
+  // plancher de la palette pour rester libres. Refusée si les fourches toucheraient alors quelque chose.
+  placeOnSupport(world, tilt, force = false) {
+    const p = this.carried, L = this.carriedLocal;
+    if (!p || !world) return false;
+    const lz = L.lz + this.loadSlide, rel = Math.max(LOAD_MIN_REL, lz - 0.5);
+    const c = localToWorld(this.x, this.z, this.h, L.lx, lz);
+    const support = world.supportHeight(makeOBB(c.x, c.z, (p.w || PALLET.W) / 2, PALLET.D / 2, this.h + L.dh), p.baseY + PALLET.D / 2 * Math.abs(Math.sin(tilt)) + 0.05, p);
+    const want = support + PALLET.POCKET_TOP - 0.004;
+    let y = this.forkY;
+    if (!force) for (let k = 0; k < 3; k++) { const ex = this.forkTopMaxUnder(y, tilt, rel) - want; if (ex > 0) y = Math.max(0, y - ex); }
+    // force : le chariot recule, la palette reste sur l'appui même si les fourches touchent encore son plancher
+    if (!force && this.forkTopMaxUnder(y, tilt, rel) > support + PALLET.POCKET_TOP + 0.002) return false;
+    const saved = { x: p.x, z: p.z, h: p.h, baseY: p.baseY, tilt: p.tilt };
+    p.baseY = support; p.carried = false; p.tilt = 0;
+    p.x = c.x; p.z = c.z; p.h = this.h + L.dh;
+    world.syncPallet(p);
+    const res = this.collide({ x: this.x, z: this.z, h: this.h }, y, tilt, world);
+    const hits = res.hits.filter((h) => h.obs.kind !== 'cone' && !(h.obs.kind === 'pallet' && h.obs.ref === p && (force || h.part.name !== 'fork')));
+    if (hits.length) {
+      Object.assign(p, saved); p.carried = true;
+      world.syncPallet(p);
+      return false;
+    }
+    this.carried = null; this.carriedLocal = null;
+    this.loadSlide = 0; this.slideVel = 0; this.loadPivoting = false;
+    this.loadPitch = 0; this.loadPitchVel = 0; this.tipFor = null; this.loadPrev = null;
+    this.forkY = y; this.tilt = tilt;
+    this.engaged = new Set([p, ...res.pockets.keys()]);
+    this.emit('placed', { pallet: p });
+    return true;
+  }
+
   // Posture du cariste (vue extérieure) : il ne garde pas la tête immobile. Il se penche hors du poste pour
   // voir ce qui l'entoure, sans sortir du gabarit du chariot (la ceinture le retient) :
   // - en virage : d'abord du côté intérieur (le coin de la charge ou du mât qui passe près de l'obstacle),
