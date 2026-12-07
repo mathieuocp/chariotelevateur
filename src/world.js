@@ -7,6 +7,7 @@ import { aabbOBB, makeOBB, pointInOBB, distPointOBB } from './geom.js';
 import { concreteTexture, textTexture, hatchTexture, cardboardTexture, woodTexture, epoxyTexture, tileTexture, wornConcreteTexture } from './textures.js';
 import { FLOORS } from './floors.js';
 import { buildTerrain } from './terrain.js';
+import { buildCamion } from './camion-modele.js';
 
 // ---------------------------------------------------------------------------
 // Entrepôt : bâtiment, palettiers, zones de circulation, palettes, cônes, piétons
@@ -319,31 +320,15 @@ export class World {
     // plancher en bois affleurant la surface d'appui (b.y) : les palettes posées ne s'y enfoncent pas
     const deck = box(w - 0.05, 0.02, d - 0.05, deckMat, cx, b.y - 0.009, cz);
     this.root.add(deck);
-    this.root.add(box(w * 0.8, b.y - 0.6, d * 0.9, mat('chassis', { color: 0x222222, roughness: 0.8 }), cx, (b.y - 0.25) / 2 + 0.35, cz));
-    const wheelMat = mat('tire', { color: 0x161616, roughness: 0.95 });
-    for (const z of [b.minZ + 1.2, b.minZ + 2.3, b.maxZ - 1.2]) {
-      for (const x of [b.minX + 0.25, b.maxX - 0.25]) {
-        const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.35, 20), wheelMat);
-        wh.rotation.z = Math.PI / 2;
-        wh.position.set(x, 0.5, z);
-        wh.castShadow = true;
-        this.root.add(wh);
-      }
-    }
-    // Cabine
-    const cabMat = mat('cab', { color: 0xb3262d, roughness: 0.5, metalness: 0.3 });
-    const z0 = b.maxZ, z1 = b.maxZ + 1.9;
-    this.root.add(box(w, 2.6, z1 - z0, cabMat, cx, 0.5 + 1.3, (z0 + z1) / 2));
-    const glass = box(w * 0.9, 0.9, 0.05, mat('glass', { color: 0x223344, roughness: 0.1, metalness: 0.6 }), cx, 2.5, z1 + 0.01, false);
-    this.root.add(glass);
-    for (const x of [b.minX + 0.25, b.maxX - 0.25]) {
-      const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.35, 20), wheelMat);
-      wh.rotation.z = Math.PI / 2;
-      wh.position.set(x, 0.5, z0 + 1.0);
-      this.root.add(wh);
-    }
+    // porteur : cabine, châssis et roues du modèle commun (src/camion-modele.js), tourné vers +z ;
+    // l'arrière de la cabine touche l'avant du plateau, longerons sous le plateau
+    const zc = b.maxZ - 1.55, tandem = [-5.6, -6.95];
+    const porteur = buildCamion({ cab: 0xb3262d, frameY: 0.9, tandem, rear: b.minZ - zc, fenders: false, tank: -1.5 });
+    porteur.rotation.y = -Math.PI / 2; porteur.position.set(cx, 0, zc);
+    this.root.add(porteur);
+    const z0 = b.maxZ, z1 = zc + 4.73;
     // Cales de roue
-    this.root.add(box(0.3, 0.25, 0.3, mat('guard', {}), b.minX - 0.05, 0.125, b.minZ + 0.6));
+    this.root.add(box(0.3, 0.25, 0.3, mat('guard', {}), b.minX - 0.05, 0.125, zc + tandem[1] - 0.68));
     this.addObstacle(b.minX, b.maxX, b.minZ, b.maxZ, 0, b.y, 'truck', 'plateau du camion');
     this.addObstacle(b.minX, b.maxX, z0, z1, 0, 3.2, 'truck', 'cabine du camion');
     this.surfaces.push({ obb: aabbOBB(b.minX + 0.05, b.maxX - 0.05, b.minZ + 0.05, b.maxZ - 0.05), y: b.y, kind: 'truck' });
@@ -482,16 +467,12 @@ export class World {
     g.add(box(2.0, 0.3, 3.2, grey, 0, D.yard + 0.95, -2.45));
     for (const sx of [-1, 1]) g.add(box(0.1, -D.yard - 0.25, 0.1, grey, sx * 0.9, (D.yard - 0.25) / 2, -L + 2));
     // tracteur routier (visible seulement dans la démonstration)
-    this.tractor = new THREE.Group();
-    const red = mat('tractor', { color: 0xb3262d, metalness: 0.3, roughness: 0.5 });
-    this.tractor.add(box(2.5, 2.6, 2.4, red, 0, D.yard + 2.0, -L - 2.6));
-    this.tractor.add(box(2.5, 1.0, 3.0, grey, 0, D.yard + 0.9, -L - 0.9));
-    for (const z of [-L - 1.0, -L - 3.2]) for (const sx of [-1, 1]) {
-      const t = new THREE.Mesh(tire, dark);
-      t.rotation.z = Math.PI / 2;
-      t.position.set(sx * 1.05, D.yard + 0.5, z);
-      this.tractor.add(t);
-    }
+    // tracteur routier : modèle commun (src/camion-modele.js) à 94 %, tourné vers -z ; sellette sous l'avant
+    // de la remorque, roues sous le plancher (dessous de la remorque à 1 m du sol)
+    this.tractor = buildCamion({ cab: 0xb3262d, scale: 0.94, frameY: 0.77, tandem: [0.975, -0.375], rear: -1.0,
+      fenders: false, bar: false, tank: null, fifthWheel: true });
+    this.tractor.rotation.y = Math.PI / 2;
+    this.tractor.position.set(0, D.yard, -L + 0.75 * 0.94);
     this.tractor.visible = false;
     g.add(this.tractor);
     // éclairage intérieur de la remorque
