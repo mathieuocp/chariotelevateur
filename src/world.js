@@ -1,6 +1,7 @@
 import { addFace } from './face.js';
 import { makeHardHat } from './hardhat.js';
 import * as THREE from 'three';
+import { coneQC } from './signalisation-qc.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { aabbOBB, makeOBB, pointInOBB, distPointOBB } from './geom.js';
@@ -983,15 +984,7 @@ export class World {
 
   addCone(x, z) {
     const g = new THREE.Group();
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.7, 20), mat('cone', { color: 0xff5a00, roughness: 0.6 }));
-    cone.position.y = 0.35;
-    cone.castShadow = true;
-    g.add(cone);
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.115, 0.1, 20), mat('white', { color: 0xffffff }));
-    band.position.y = 0.42;
-    g.add(band);
-    const base = box(0.38, 0.03, 0.38, mat('coneb', { color: 0x222222 }), 0, 0.015, 0);
-    g.add(base);
+    g.add(coneQC());   // cône de chantier québécois (src/signalisation-qc.js)
     g.position.set(x, 0, z);
     this.exGroup.add(g);
     const c = { x, z, mesh: g, knocked: false, fall: 0, fallDir: 0 };
