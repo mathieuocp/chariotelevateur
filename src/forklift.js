@@ -1523,10 +1523,14 @@ export class Forklift {
     const lookY = ld ? (ld.baseY || 0) + Math.min(1, (ld.height || 0.15) / 2) : gy0 + this.forkY;
     const upWant = clamp(Math.atan2(lookY - (gy0 + 1.85), 1.3), 0, 0.85) * (1 - this.lookAmt);
     this.headUp = (this.headUp || 0) + (upWant - (this.headUp || 0)) * Math.min(1, lookDt * 3);
+    const P = this.updatePosture(lookDt, lookY > gy0 + 1.75);
     if (this.driverHead) {
       this.driverHead.rotation.x = -this.headUp;
-      this.driverHead.rotation.y = 1.3 * this.lookAmt + 0.8 * (this.headYaw || 0);
-      this.driverTorso.rotation.y = 0.22 * this.lookAmt + 0.2 * (this.headYaw || 0);
+      this.driverHead.rotation.y = 1.3 * this.lookAmt + 0.8 * (this.headYaw || 0) + P.yaw;
+      this.driverHead.rotation.z = 0.45 * P.lean;            // la tête reste à peu près droite
+      this.driverTorso.rotation.y = 0.22 * this.lookAmt + 0.2 * (this.headYaw || 0) + 0.3 * P.yaw;
+      this.driverTorso.rotation.z = -P.lean;                  // lean > 0 : penché vers la gauche (+x)
+      this.driverTorso.position.x = 0.15 * P.lean;            // les hanches glissent un peu sur le siège
     }
     this.levers[0].rotation.x = LEVER_REST - LEVER_TRAVEL * (this.lifting || 0);
     this.levers[1].rotation.x = LEVER_REST - LEVER_TRAVEL * Math.sign(inp.tilt || 0);
@@ -2578,6 +2582,47 @@ export class Forklift {
   }
 
   // quiet : palette relâchée sur une seule lisse ; la chute n'est notée que si elle finit au sol (watchMiss)
+  // Posture du cariste (vue extérieure) : il ne garde pas la tête immobile. Il se penche hors du poste pour
+  // voir ce qui l'entoure, sans sortir du gabarit du chariot (la ceinture le retient) :
+  // - en virage : d'abord du côté intérieur (le coin de la charge ou du mât qui passe près de l'obstacle),
+  //   puis du côté extérieur (l'arrière qui balaie), puis vers l'avant, par-dessus le chariot ;
+  // - en roulant avec une charge : un côté, puis l'autre, pour voir devant la charge ;
+  // - pendant la levée d'une charge au-dessus des yeux : penché du côté choisi (peekSide), il suit la
+  //   palette des yeux jusqu'à la bonne hauteur.
+  // Retourne { lean, yaw, mode } : lean > 0 = penché à gauche ; yaw > 0 = tête tournée à gauche.
+  updatePosture(dt, loadHigh) {
+    const P = this.posture || (this.posture = { mode: '', t: 0, lean: 0, yaw: 0, liftT: 0 });
+    const v = this.v || 0, st = this.steer || 0, side = this.peekSide || 1;
+    if (Math.abs(this.lifting || 0) > 0.05) P.liftT = 1.5; else P.liftT = Math.max(0, P.liftT - dt);
+    let mode = '';
+    if (this.lookAmt > 0.3 || this.tipping) mode = '';
+    else if (loadHigh && Math.abs(v) < 0.4 && P.liftT > 0) mode = 'lift';
+    else if (v > 0.15 && Math.abs(st) > 0.25) mode = 'turn';
+    else if (v > 0.3 && this.carried) mode = 'load';
+    else if (v > 0.8) mode = 'drive';
+    if (mode !== P.mode) { P.mode = mode; P.t = 0; P.in = Math.sign(st) || 1; }
+    P.t += dt;
+    let lean = 0, yaw = 0;
+    const t = P.t;
+    if (mode === 'lift') { lean = 0.42 * side; yaw = 0.3 * side; }
+    else if (mode === 'turn') {
+      // côté intérieur (1,8 s), côté extérieur (1,2 s), puis l'avant (1 s) ; et on recommence
+      if (Math.abs(st) > 0.25) P.in = Math.sign(st);
+      const c = t % 4;
+      if (c < 1.8) { lean = 0.32 * P.in; yaw = 0.55 * P.in; } else if (c < 3) { lean = -0.22 * P.in; yaw = -0.45 * P.in; }
+    } else if (mode === 'load') {
+      const c = t % 5;
+      if (c < 1.6) { lean = 0.2 * side; yaw = 0.2 * side; } else if (c >= 2.5 && c < 4.1) { lean = -0.2 * side; yaw = -0.2 * side; }
+    } else if (mode === 'drive') {
+      const c = t % 7;
+      if (c >= 3 && c < 4) yaw = 0.4; else if (c >= 6) yaw = -0.4;
+    }
+    const k = Math.min(1, dt * 3);
+    P.lean += (lean - P.lean) * k;
+    P.yaw += (yaw - P.yaw) * k;
+    return P;
+  }
+
   releaseLoad(world, push = null, quiet = false) {
     const p = this.carried;
     if (!p) return;

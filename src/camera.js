@@ -293,6 +293,13 @@ export class CamDirector {
     if (forkNow) s.forkT = 2.5;
     else s.forkT = Math.abs(fl.v) > 0.3 ? 0 : Math.max(0, (s.forkT || 0) - dt);   // le chariot repart : fin du plan des fourches
     const W = this.work();
+    // côté où le cariste se penche : celui de la caméra (on le voit sortir la tête du poste)
+    { const cl = worldToLocal(fl.x, fl.z, fl.h, cam.position.x, cam.position.z); if (Math.abs(cl.x) > 0.5) fl.peekSide = cl.x > 0 ? 1 : -1; }
+    // levée d'une charge au-dessus des yeux : plan du cariste penché qui regarde monter la palette
+    const tg = fl.carried ? this.target() : null;
+    const gy = fl.y || 0, under = !tg || gy + fl.forkY < (tg.y ?? 0) + 0.06;
+    const lkT = fl.posture && fl.posture.mode === 'lift' && I && (I.lift || 0) > 0.05 && under ? 1 : 0;
+    const lk = damp(s, 'lk', lkT, 0.7, dt);
     let wkT = Math.max(W.w, s.forkT > 0 ? 1 : 0) * (1 - clamp((Math.abs(fl.v) - 1.5) / 1.0, 0, 1));
     if (!forkNow) wkT *= 1 - s.revT;      // en marche arrière, on regarde où recule le chariot
     const wk = damp(s, 'wk', wkT, 0.9, dt);
@@ -314,7 +321,7 @@ export class CamDirector {
     const aDrive = side * lerp(0.6, 0.12, sp) + turn;
     const aRev = side * (Math.PI - 0.75);
     const aWork = side * 1.95;            // côté avant : fourches, palette et mât de profil, un peu de face
-    let a = lerp(lerp(aDrive, aRev, rev), aWork, wk);
+    let a = lerp(lerp(lerp(aDrive, aRev, rev), aWork, wk), (fl.peekSide || 1) * 1.15, lk);
     // le caméraman marche autour du chariot : amorti, et vitesse limitée (≈ 1 rad/s)
     const aS = s.a ?? a, aD = damp(s, 'aD', a, 1.0, dt);
     s.a = aS + clamp(aD - aS, -1.0 * dt, 1.0 * dt);
@@ -326,7 +333,15 @@ export class CamDirector {
     let lz = lerp(lerp(ahead.z, behind.z, rev), focus.z, wk) - fl.z;
     let ly = lerp(lerp(0.8 + fl.forkY * 0.4, 0.6, rev), focus.y, wk);
     // centre de la ronde : le chariot, ou les fourches quand elles travaillent
-    const cx = lerp(fl.x, (fl.x + focus.x) / 2, wk), cz = lerp(fl.z, (fl.z + focus.z) / 2, wk);
+    let cx = lerp(fl.x, (fl.x + focus.x) / 2, wk), cz = lerp(fl.z, (fl.z + focus.z) / 2, wk);
+    if (lk > 0.01) {
+      // entre la tête du cariste et la charge
+      const mid = localToWorld(fl.x, fl.z, fl.h, 0, 0.6), ld = fl.carried;
+      const topL = ld ? ld.baseY + Math.min(1, (ld.height || 0.15) / 2) : gy + fl.forkY;
+      lx = lerp(lx, mid.x - fl.x, lk); lz = lerp(lz, mid.z - fl.z, lk); ly = lerp(ly, (gy + 1.9 + topL) / 2, lk);
+      cx = lerp(cx, fl.x, lk); cz = lerp(cz, fl.z, lk);
+      dist = lerp(dist, Math.max(4.6, (topL - gy) * 1.1) * this.zoom, lk); hgt = lerp(hgt, gy + 2.2, lk);
+    }
     let yaw = fl.h + Math.PI + s.a + u.yaw;
     hgt = Math.max(0.9, hgt + u.pitch * dist * 0.7);
     // obstacles entre la caméra et le chariot : 6 contrôles par seconde, réponse amortie
