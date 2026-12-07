@@ -3101,7 +3101,11 @@ class App {
       $('#step-count').textContent = this.ex.free ? '' : `Étape ${Math.min(this.stepIdx + 1, this.steps.length)} / ${this.steps.length}`;
       // consigne adaptée au périphérique actif : touche du clavier, bouton de la manette (nom français,
       // pastille de couleur), commande du pupitre ; sans touche sur l'écran tactile
-      const st = s ? s.text : (this.ex.free ? 'Conduite libre' : 'Défi terminé');
+      let st = s ? s.text : (this.ex.free ? 'Conduite libre' : 'Défi terminé');
+      // palette sur une seule lisse du palettier : la consigne pour la poser reste affichée (8 s après le
+      // dernier essai de descente), tant que la palette est sur les fourches
+      const fl = this.fl;
+      if (fl.blockNote && fl.carried && fl.time - fl.blockNoteT < 8) st = fl.blockNote; else if (!fl.carried) fl.blockNote = null;
       if (this.padConnected() !== this.ctrlPad) this.renderControls();
       this.showGuide(st);
       const hd = this.inputDevice(), hraw = this.data.hint || '';

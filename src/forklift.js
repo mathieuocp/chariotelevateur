@@ -2110,6 +2110,19 @@ export class Forklift {
         return;
       }
     }
+    // palette sur les fourches : chaque fourche reste dans son ouverture, entre deux longerons (bois de 6 cm ;
+    // fourche de 12 cm). Elle ne peut pas traverser un longeron ni sortir de la palette.
+    if (this.carried) {
+      const p = this.carried, L = this.carriedLocal || { lx: 0, dh: 0 }, st = p.stringers || PALLET.STRINGERS, gap = 0.03 + 0.06 - 0.002;
+      const worst = (fx) => Math.min(...[-1, 1].map((sd) => { const c = (sd * fx - L.lx) * Math.cos(L.dh || 0); return Math.min(...st.map((sx) => Math.abs(c - sx))); }));
+      const wNew = worst(nX), wOld = worst(old);
+      if (wNew < gap && wNew < wOld) {
+        this.forkX = old;
+        this.spreading = 0;
+        this.emitBlocked('hint', 'Les fourches touchent les longerons de la palette : l\'écartement ne change pas sous charge. Déposez la palette, reculez, puis réglez l\'écartement.');
+        return;
+      }
+    }
     this.spreading = Math.sign(s);
     if (this.carried || (this.engaged && this.engaged.size)) {
       this.emitBlocked('spread_load', 'Écartement réglé sous charge : réglez les fourches à vide, avant de vous engager dans la palette.');
@@ -2199,10 +2212,13 @@ export class Forklift {
       // au niveau du plancher d'une palette à plat sur l'appui (sinon elle pivote sur un bord)
       const miss = world.rackBeamMiss ? world.rackBeamMiss(obb, support) : null;
       if (miss && this.forkTopMaxUnder(nY, nT, Math.max(LOAD_MIN_REL, L.lz - 0.5)) <= support + PALLET.POCKET_TOP + 0.002) {
-        // une seule lisse sous la palette : on ne la pose pas (elle basculerait dans le palettier ou dans l'allée)
-        this.emitBlocked('mast_blocked', miss === 'back'
-          ? 'La palette ne repose pas sur la lisse du fond. Levez un peu (R), avancez de quelques centimètres, puis descendez (F).'
-          : 'La palette est trop enfoncée : elle ne repose pas sur la lisse avant, côté allée. Levez un peu (R), reculez de quelques centimètres, puis descendez (F).');
+        // une seule lisse sous la palette : on ne la pose pas (elle basculerait dans le palettier ou dans l'allée).
+        // La consigne reste affichée dans « À faire maintenant » (blockNote) tant que la palette n'est pas posée.
+        const note = miss === 'back'
+          ? 'La palette ne repose pas sur la lisse du fond : elle n\'est pas posée. Levez un peu (R), avancez de quelques centimètres, puis descendez (F).'
+          : 'La palette est trop enfoncée : elle ne repose pas sur la lisse avant, côté allée. Levez un peu (R), reculez de quelques centimètres, puis descendez (F).';
+        this.blockNote = note; this.blockNoteT = this.time;
+        this.emitBlocked('mast_blocked', note);
         return;
       }
       if (this.forkTopMaxUnder(nY, nT, Math.max(LOAD_MIN_REL, L.lz - 0.5)) <= support + PALLET.POCKET_TOP + 0.002) {
