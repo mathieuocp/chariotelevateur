@@ -13,7 +13,7 @@ export function forVoice(t) {
   return t
     // références de loi entre parenthèses (RSST, CSA, CSTC = Code de sécurité pour les travaux de construction) :
     // affichées à l'écran, pas dites par la voix
-    .replace(/\s*\((?:RSST|CSA|CSTC|art\.|article)[^)]*\)/gi, '')
+    .replace(/\s*\((?:RSST|LSST|CSA|CSTC|art\.|article)[^)]*\)/gi, '')
     // « plus » de comparaison (plus votre charge…, plus le chariot…, plus haut) se dit « plu » : la voix disait « pluss »
     .replace(/\b([Pp])lus (?=(?:votre|vos|le|la|les|l'|on|vous|il|elle|ils|elles|haut|bas|lourd|lourde|vite|loin|longue|long|grande|grand|forte|fort|stable|instable)\b)/g, '$1lu ')
     // « retenu(e) » : la voix avalait le e (« rtenu ») ; « reu » garde la syllabe
