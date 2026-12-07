@@ -774,9 +774,15 @@ class App {
     const tPitch = lerp((glance ? 0.04 * Math.abs(glance) : 0) * (1 - wf) * this.gzK + fp * wf * Math.max(this.gzK, upK * this.gzL), pkPitch, pk);
     // les yeux suivent avec un léger retard (pas de saccade)
     this.gzY = lerp(this.gzY ?? 0, tYaw, Math.min(1, dt * 3));
+    // virage : le cariste tourne la tête vers l'intérieur du virage, en même temps que le chariot
+    // (volant + vitesse de rotation, un peu en avance sur la trajectoire). Presque sans retard :
+    // un regard qui traîne derrière la rotation donne le mal des transports.
+    const fwdK = fl.v > 0.05 ? 1 : fl.v < -0.05 ? 0 : 0.5;
+    const turnWant = back || fl.tipping ? 0 : this.gzL * fwdK * clamp(0.35 * (fl.steer || 0) + 0.9 * (fl.yawRate || 0), -0.8, 0.8) * (1 - this.pkK);
+    this.gzT = lerp(this.gzT ?? 0, turnWant, Math.min(1, dt * 10));
     this.gzP = lerp(this.gzP ?? 0, tPitch, Math.min(1, dt * 2.5));
     const lean = lerp(0.16 * wf * this.gzK * (this.gzFork || 1), 0.18 * this.pkX, pk);   // le torse se penche (la ceinture le permet)
-    return { yaw: this.gzY, pitch: this.gzP, lean, fwd: this.gzF };
+    return { yaw: this.gzY + this.gzT, pitch: this.gzP, lean, fwd: this.gzF };
   }
 
   // Coup d'œil automatique : un obstacle passe à moins de 60 cm (2 pi) des fourches pendant que le chariot
