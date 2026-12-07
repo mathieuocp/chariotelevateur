@@ -136,6 +136,11 @@ class App {
     this.input.vehicle = () => this.fl;
     this.input.driving = () => this.mode === 'play';
     this.input.onAction((a) => this.action(a));
+    // tableau de bord du bas : ceinture, moteur et frein de stationnement aussi à la souris (clic ou Entrée)
+    document.querySelectorAll('#hud-dash [data-dv]').forEach((el) => {
+      el.addEventListener('click', () => this.action(el.dataset.dv));
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); this.action(el.dataset.dv); } });
+    });
     this.padnav = new PadNav(this);
     this.store = store;
     this.explorer = new Explorer(this);

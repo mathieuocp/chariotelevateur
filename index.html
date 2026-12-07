@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite notés et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.97.10">
+<link rel="stylesheet" href="app/style.css?v=1.97.11">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -146,10 +146,10 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 
   <!-- Bande du bas (écrans de bureau et téléviseurs) : voyants, vitesse, fourches -->
   <div id="hud-dash" class="panel">
-    <div class="dv" id="dv-belt" title="Ceinture de sécurité"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.6"/><path d="M7.5 21v-6.5a4.5 4.5 0 0 1 9 0V21"/><path d="M8 10.5 16.5 19"/></svg><span>Ceinture</span></div>
-    <div class="dv" id="dv-engine" title="Moteur"><svg viewBox="0 0 24 24"><circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21M18 12v3M21 12v2.5"/></svg><span>Moteur</span></div>
+    <div class="dv dv-btn" id="dv-belt" role="button" tabindex="0" data-dv="belt" title="Ceinture de sécurité : cliquer pour attacher ou détacher (B)"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.6"/><path d="M7.5 21v-6.5a4.5 4.5 0 0 1 9 0V21"/><path d="M8 10.5 16.5 19"/></svg><span>Ceinture</span></div>
+    <div class="dv dv-btn" id="dv-engine" role="button" tabindex="0" data-dv="engine" title="Moteur : cliquer pour démarrer ou arrêter (E)"><svg viewBox="0 0 24 24"><circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21M18 12v3M21 12v2.5"/></svg><span>Moteur</span></div>
     <div class="dv" id="dv-beacon" title="Gyrophare : allumé avec le moteur"><svg viewBox="0 0 24 24"><path d="M7 17v-5a5 5 0 0 1 10 0v5z"/><path d="M5 17h14v3H5z"/><path d="M12 2v2.2M4.2 5.2l1.6 1.6M19.8 5.2l-1.6 1.6"/></svg><span>Gyrophare</span></div>
-    <div class="dv" id="dv-park" title="Frein de stationnement"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 17V7h3.5a3 3 0 0 1 0 6H9.5"/></svg><span>Frein P</span></div>
+    <div class="dv dv-btn" id="dv-park" role="button" tabindex="0" data-dv="park" title="Frein de stationnement : cliquer pour serrer ou desserrer (P)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 17V7h3.5a3 3 0 0 1 0 6H9.5"/></svg><span>Frein P</span></div>
     <div class="dd-sep"></div>
     <div class="dd-speed"><div class="dd-v"><b id="dd-v">0,0</b><small>km/h</small></div><div class="dd-thr kb-only" title="Accélérateur au clavier (crans)"><i id="dd-thr"></i></div></div>
     <span id="dd-dir" class="dd-dir">N</span>
@@ -698,6 +698,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.97.10"></script>
+<script src="app/simulateur.js?v=1.97.11"></script>
 </body>
 </html>
