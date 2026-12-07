@@ -184,6 +184,7 @@ export const THEORY = [
   { t: 'Cadre légal (Québec)', w: 'Loi',
     d: "La loi exige une **formation** avant la conduite d'un chariot. Un cariste formé **reconnaît les situations à risque**.",
     p: [
+      "Au Québec, la **CNESST** a le mandat de faire respecter la **Loi sur la santé et la sécurité du travail** (LSST) et ses règlements (RSST, CSTC). Ses inspecteurs peuvent **arrêter les travaux** dangereux (LSST, art. 186).",
       "Avant de conduire, suivez une **formation théorique et pratique** (RSST, art. 256.3). La pratique se fait **sous supervision**.",
       "Le cariste a **au moins 16 ans** (RSST, art. 256.2). Sur un **chantier de construction**, il a **au moins 18 ans** (CSTC, art. 2.15.10).",
       "**Attachez toujours la ceinture** (RSST, art. 256.1). Si le chariot se renverse, la ceinture vous retient dans le **poste de conduite**.",
