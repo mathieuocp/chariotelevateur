@@ -2131,6 +2131,7 @@ export class Forklift {
   }
 
   updateMast(dt, input, world) {
+    this.watchMiss();
     const lift = this.engineOn ? clamp(input.lift, -1, 1) : 0;
     const tiltIn = this.engineOn ? clamp(input.tilt, -1, 1) : 0;
     if (Math.abs(lift) > 0.05) this.liftHold += dt; else this.liftHold = 0;
@@ -2212,16 +2213,16 @@ export class Forklift {
       // au niveau du plancher d'une palette à plat sur l'appui (sinon elle pivote sur un bord)
       const miss = world.rackBeamMiss ? world.rackBeamMiss(obb, support) : null;
       if (miss && this.forkTopMaxUnder(nY, nT, Math.max(LOAD_MIN_REL, L.lz - 0.5)) <= support + PALLET.POCKET_TOP + 0.002) {
-        // une seule lisse sous la palette : on ne la pose pas (elle basculerait dans le palettier ou dans l'allée).
-        // La consigne reste affichée dans « À faire maintenant » (blockNote) tant que la palette n'est pas posée.
+        // une seule lisse sous la palette : elle n'est pas posée à plat. On la relâche : elle tombe où la
+        // physique la mène (de travers sur la lisse, dans le palettier ou dans l'allée) et les fourches
+        // restent libres de descendre. Une chute au sol compte comme une chute de charge.
         const note = miss === 'back'
-          ? 'La palette ne repose pas sur la lisse du fond : elle n\'est pas posée. Levez un peu (R), avancez de quelques centimètres, puis descendez (F).'
-          : 'La palette est trop enfoncée : elle ne repose pas sur la lisse avant, côté allée. Levez un peu (R), reculez de quelques centimètres, puis descendez (F).';
+          ? 'La palette repose seulement sur la lisse avant : elle est mal posée et peut tomber dans le palettier. Reculez pour retirer les fourches. La prochaine fois, avancez jusqu\'à ce que la palette soit au-dessus des deux lisses avant de descendre.'
+          : 'La palette repose seulement sur la lisse du fond : elle est mal posée et peut tomber dans l\'allée. Reculez pour retirer les fourches. La prochaine fois, placez la palette au-dessus des deux lisses, sans trop l\'enfoncer.';
         this.blockNote = note; this.blockNoteT = this.time;
-        this.emitBlocked('mast_blocked', note);
-        return;
-      }
-      if (this.forkTopMaxUnder(nY, nT, Math.max(LOAD_MIN_REL, L.lz - 0.5)) <= support + PALLET.POCKET_TOP + 0.002) {
+        this.emitBlocked('hint', note);
+        this.releaseLoad(world, null, true);
+      } else if (this.forkTopMaxUnder(nY, nT, Math.max(LOAD_MIN_REL, L.lz - 0.5)) <= support + PALLET.POCKET_TOP + 0.002) {
         p.baseY = support;
         p.carried = false;
         p.tilt = 0;
@@ -2576,7 +2577,8 @@ export class Forklift {
     }
   }
 
-  releaseLoad(world, push = null) {
+  // quiet : palette relâchée sur une seule lisse ; la chute n'est notée que si elle finit au sol (watchMiss)
+  releaseLoad(world, push = null, quiet = false) {
     const p = this.carried;
     if (!p) return;
     p.swayR = 0; p.swayP = 0; this.unstableLevel = 0;
@@ -2598,7 +2600,16 @@ export class Forklift {
     this.engaged = new Set();
     body.pointObstacles = () => this.forkContactPoints();
     world.addFalling(p, body);
-    this.emit('load_fall', { pallet: p, height: p.baseY });
+    if (quiet) this.missDrop = { p, h: p.baseY };
+    else this.emit('load_fall', { pallet: p, height: p.baseY });
+  }
+
+  // palette relâchée sur une seule lisse : si elle finit au sol, c'est une chute de charge
+  watchMiss() {
+    const m = this.missDrop;
+    if (!m || m.p.falling) return;
+    this.missDrop = null;
+    if (m.p.fallen && m.p.baseY < 0.3) this.emit('load_fall', { pallet: m.p, height: m.h });
   }
 
   // Centre de gravité de la charge dans le repère du chariot : position sur les fourches (glissement
