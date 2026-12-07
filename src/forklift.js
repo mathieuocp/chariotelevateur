@@ -1044,7 +1044,7 @@ export class Forklift {
     // Pied droit à plat sur l'accélérateur (plaque inclinée, charnière au talon) ; pied gauche au plancher,
     // juste derrière la pédale de frein. Chaque botte tourne avec sa pédale (voir syncMesh).
     const boot = m(0x2a1d12, { roughness: 0.8 });
-    driver.add(rbx(0.38, 0.14, 0.22, 0.06, pants, 0, 0.12, 0.05));
+    driver.add(rbx(0.36, 0.15, 0.2, 0.07, pants, 0, 0.125, -0.01));
     // membre entre deux points (a → b), section w × w
     const seg = (a, b, w, mat) => {
       const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b);
@@ -1054,10 +1054,20 @@ export class Forklift {
       driver.add(mesh);
       return mesh;
     };
+    const limb = (a, b, r1, r2, mat) => {
+      const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A);
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, d.length(), 16), mat);
+      mesh.position.copy(A).add(B).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+      mesh.castShadow = true; driver.add(mesh);
+      const end = new THREE.Mesh(new THREE.SphereGeometry(r1, 16, 10), mat);
+      end.position.copy(A); end.castShadow = true; driver.add(end);
+      return mesh;
+    };
     // charnières des pédales dans le repère du cariste (châssis − position du cariste : 0, 1,12, −0,98)
     // (plancher abaissé de 0,40 m : les charnières sont sous l'assise)
     const ACC_HINGE = [-0.15, -0.38, 0.54], BRK_HINGE = [0.06, -0.38, 0.5];
-    const THIGH = 0.41, SHIN = 0.4;
+    const THIGH = 0.45, SHIN = 0.4;
     // genou : à THIGH de la hanche et SHIN de la cheville, plié vers le haut et l'avant
     const kneeAt = (hip, ankle) => {
       const H = new THREE.Vector3(...hip), A = new THREE.Vector3(...ankle);
@@ -1068,10 +1078,10 @@ export class Forklift {
       return H.addScaledVector(dir, a).addScaledVector(up, h).toArray();
     };
     this.footPivots = {};
-    for (const [side, hip, hinge] of [['acc', [-0.1, 0.13, 0.06], ACC_HINGE], ['brk', [0.1, 0.13, 0.06], BRK_HINGE]]) {
+    for (const [side, hip, hinge] of [['acc', [-0.1, 0.13, 0.02], ACC_HINGE], ['brk', [0.1, 0.13, 0.02], BRK_HINGE]]) {
       const ankle = [hinge[0], hinge[1] + 0.06, hinge[2] + 0.01];
       const knee = kneeAt(hip, ankle);
-      seg(hip, knee, 0.135, pants);                                          // cuisse
+      limb(hip, knee, 0.08, 0.066, pants);                                   // cuisse : une seule pièce, plus large à la hanche
       seg(knee, ankle, 0.115, pants);                                         // tibia jusqu'à la cheville
       const kj = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 9), pants);   // genou arrondi
       kj.position.set(...knee); kj.castShadow = true; driver.add(kj);

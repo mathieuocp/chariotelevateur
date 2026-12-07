@@ -7,8 +7,14 @@ export class Sfx {
     this.engineVol = 0.6; // volume du moteur (réglable), 0 = coupé
   }
 
+  // Le son ne doit jamais bloquer la formation : sans carte de son (ou si le navigateur refuse), on continue sans son.
   init() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    if (this.ctx) { try { if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); } catch (e) { /* sans son */ } return; }
+    if (this.failed) return;
+    try { this.build(); } catch (e) { console.warn('Son indisponible :', e); this.failed = true; this.ctx = null; }
+  }
+
+  build() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     // tampon audio « équilibré » (≈ 20 à 40 ms) plutôt que le plus court possible : moins de craquements
