@@ -1800,7 +1800,7 @@ class App {
   initDrawers() {
     const ids = ['hud-tl', 'ctrl-card', 'hud-steps', 'hud-tr', 'hud-bl', 'map-panel'];
     const compact = document.body.classList.contains('compact');
-    const saved = { ...(compact ? { 'hud-tl': true, 'map-panel': true, 'ctrl-card': true } : {}),
+    const saved = { ...(compact ? { 'hud-tl': true, 'map-panel': true } : {}),
       ...(document.body.classList.contains('touch') ? { 'ctrl-card': true } : {}),
       ...(matchMedia('(max-height: 500px) and (orientation: landscape)').matches ? { 'hud-steps': true } : {}), ...(store.get('drawers', null) || {}) };
     this.drawerSync = {};
@@ -1867,20 +1867,11 @@ class App {
     title.after(box);
   }
 
-  // Vue Cabine : le panneau Commandes se replie pour dégager la vue (État du chariot reste toujours affiché) ;
-  // il reprend son état en quittant la cabine. Son titre permet de le rouvrir.
+  // Vue Cabine : le panneau Commandes reste affiché (la consigne de Communication nomme la touche à utiliser,
+  // l'apprenant la retrouve dans ce panneau). Seul l'apprenant le replie, avec son titre.
   cabPanels(on) {
     if (on === !!this.cabPanelsOn) return;
     this.cabPanelsOn = on;
-    this.cabSaved = this.cabSaved || {};
-    for (const id of ['ctrl-card']) {
-      const p = $('#' + id);
-      if (!p) continue;
-      if (on) { this.cabSaved[id] = p.classList.contains('collapsed'); p.classList.add('collapsed'); }
-      else if (id in this.cabSaved) p.classList.toggle('collapsed', this.cabSaved[id]);
-      const b = p.querySelector('.drawer-btn');
-      if (b) b.setAttribute('aria-expanded', String(!p.classList.contains('collapsed')));
-    }
     requestAnimationFrame(() => { this.fitControls(); this.placeToasts(); });
   }
 
@@ -3337,17 +3328,23 @@ class App {
     const gy = (fl.y || 0) + fl.forkY;
     const tipZ = SPEC.forkHeelZ + SPEC.forkLen, gap = T ? Math.max(0, Math.min(3, T.gap)) : 1;
     const eye = localToWorld(fl.x, fl.z, fl.h, 0, 0.35), at = localToWorld(fl.x, fl.z, fl.h, 0, tipZ + gap * 0.5);
-    c.position.set(eye.x, Math.max((fl.y || 0) + 2.3, gy + 1.2), eye.z);
+    // charge haute sur la palette (caisse de 1 m et plus) : la caméra la traverserait et l'image serait
+    // blanche. La charge est cachée le temps de cette image : on voit le plancher, ses ouvertures et les fourches.
+    const hide = [T && T.p, fl.carried].filter((q) => q && q.mesh)
+      .flatMap((q) => q.mesh.children.filter((o) => o.visible && (o === q.loadGroup || o.position.y > PALLET.DECK + 0.02)));
+    c.position.set(eye.x, Math.max((fl.y || 0) + 2.3, gy + 1.2, T ? T.p.baseY + PALLET.DECK + 0.9 : 0), eye.z);
     c.lookAt(at.x, T ? T.p.baseY : gy, at.z);
     c.aspect = b.width / b.height; c.updateProjectionMatrix();
     const r = this.renderer, H = innerHeight;
     const x = Math.round(b.left), y = Math.round(H - b.bottom), w = Math.round(b.width), h = Math.round(b.height);
     const drv = fl.driver.visible; fl.driver.visible = false;
+    for (const gq of hide) gq.visible = false;
     r.setViewport(x, y, w, h); r.setScissor(x, y, w, h); r.setScissorTest(true);
     r.render(this.scene, c);
     r.setScissorTest(false);
     r.setViewport(0, 0, innerWidth, H);
     fl.driver.visible = drv;
+    for (const gq of hide) gq.visible = true;
     // le panneau est translucide (flou d'arrière-plan) : l'image est recopiée dans son propre canevas, opaque
     const pr = r.getPixelRatio(), cw = Math.round(w * pr), ch = Math.round(h * pr);
     if (v.width !== cw || v.height !== ch) { v.width = cw; v.height = ch; }
