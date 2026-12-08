@@ -53,8 +53,13 @@ const IC = {
   // chariot vu de côté (fourches à droite) : avancer = vers les fourches
   truck: '<path d="M2.5 17.5V10h3l2-5h5l1 5h1.5v7.5z" class="f"/><path d="M17 3v15.5M17 18.5h5.5"/><circle cx="6" cy="19" r="2.2" class="f"/><circle cx="13" cy="19" r="2.2" class="f"/>',
   right: '<path d="M3 12h15M13 6.5l6 5.5-6 5.5"/>',
+  // mât incliné (flèche courbe) ; pastille neutre
+  tilt: '<path d="M6 21 11 3M6 21h12"/><path d="M15 6a8 8 0 0 1 3 7M18 13l-2.6-.6M18 13l1.2-2.4"/>',
+  neutral: '<circle cx="12" cy="12" r="8"/><path d="M9 16V8l6 8V8"/>',
   left: '<path d="M21 12H6M11 6.5 5 12l6 5.5"/>',
 };
+// Icône seule d'une fonction (visite guidée : une image par commande)
+export const fnIcon = (k) => `<svg class="fn-ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k] || ''}</svg>`;
 const ic = (k, x, y, s, cls = '') => `<g class="pi ${cls}" transform="translate(${x - 12 * s} ${y - 12 * s}) scale(${s})">${IC[k] || ''}</g>`;
 // Chaque bouton porte l'icône de la fonction qui lui est attribuée (couleur de la fonction ; gris si libre).
 // Dessin recadré sur le haut de la manette (gâchettes, boutons, manches) : les icônes sont plus grandes.

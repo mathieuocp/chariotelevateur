@@ -1,0 +1,251 @@
+// Démonstration d'une mission (bouton « Démonstration » du briefing, après l'inspection) : un pilote
+// automatique conduit le vrai chariot dans la vraie activité. Les étapes se valident comme pour l'apprenant ;
+// des arrêts sur image (cap) expliquent les gestes importants. Seulement les tâches de la mission.
+//
+// Plan : liste d'actions, jouées dans l'ordre (voir DEMO_PLANS) :
+//   { cap: 'phrase', target: '#sélecteur' }  arrêt sur image avec explication (cadre de l'interface éclairé)
+//   { act: 'belt' | 'engine' | 'park' }      geste au poste (comme la touche)
+//   { horn: s }                               klaxon pendant s secondes
+//   { lift: y } · { tilt: degrés }            fourches (hauteur en m) · inclinaison du mât
+//   { path: [[x, z], …], v, rev, pt }         suivre un trajet (v en m/s ; rev : marche arrière ;
+//                                             pt : point du chariot qui suit le trajet, 'load' = la charge)
+//   { engage: 'clé' }                         avancer lentement dans l'axe de la palette jusqu'à l'engagement complet
+//   { back: m }                               reculer en ligne droite de m mètres
+//   { stop: true } · { wait: s }
+import { SPEC } from './forklift.js';
+import { bayInfo, ZONES } from './world.js';
+import { BASE_RACK } from './terrain.js';
+
+const deg = Math.PI / 180;
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fwd = (h) => [Math.sin(h), Math.cos(h)];
+
+// ------------------------------------------------------------------ Plans des missions
+const START = [
+  { cap: 'Avant de rouler : la ceinture, le moteur, puis le frein de stationnement.', target: '#hud-dash' },
+  { act: 'belt' }, { wait: 0.5 }, { act: 'engine' }, { wait: 0.6 }, { horn: 0.6 }, { act: 'park' }, { wait: 0.4 },
+];
+const PICK = (key) => [
+  { approach: key },
+  { cap: 'Dans l\'axe de la palette, fourches près du sol, à plat. On avance lentement.' },
+  { engage: key },
+  { stop: true },
+  { cap: 'Fourches engagées à fond. On lève d\'environ 10 cm et on incline le mât vers l\'arrière.', target: '#hud-bl' },
+  { lift: 0.13 }, { tilt: 4 },
+];
+const LOWER = [{ stop: true }, { tilt: 0 }, { lift: 0 }, { wait: 0.3 }];
+const SAFE_STOP = (engine) => [
+  { stop: true },
+  { cap: engine ? 'Fourches au sol, mât vers l\'avant, frein serré, moteur arrêté.' : 'Fourches au sol, frein de stationnement serré.' },
+  { lift: 0 }, { tilt: -2 }, { act: 'park' }, ...(engine ? [{ wait: 0.4 }, { act: 'engine' }] : []), { wait: 0.6 },
+];
+
+export const DEMO_PLANS = {
+  'base-1': ({ data }) => {
+    const z = data.zone, cx = (z.minX + z.maxX) / 2, cz = (z.minZ + z.maxZ) / 2;
+    return [
+      ...START, ...PICK('p1'),
+      { cap: 'Charge basse, on roule lentement jusqu\'au carré vert.' },
+      { path: [[cx, cz]], v: 1.1, pt: 'load' },
+      ...LOWER,
+      { cap: 'La palette est posée. On recule en ligne droite pour dégager les fourches.' },
+      { back: 1.8 },
+      ...SAFE_STOP(false),
+    ];
+  },
+  'base-2': ({ data }) => {
+    const z = data.zone, cx = (z.minX + z.maxX) / 2, cz = (z.minZ + z.maxZ) / 2, R = data.cps[0];
+    return [
+      ...START, ...PICK('p2'),
+      { cap: 'En marche arrière, on regarde dans le sens du déplacement.', target: '#hud-steps' },
+      { horn: 0.5 },
+      { path: [[R.x, R.z - 0.8]], v: 0.8, rev: true, pt: 'ref' },
+      { stop: true },
+      { cap: 'On tourne lentement. L\'arrière du chariot se déporte vers l\'extérieur.' },
+      { path: [[R.x + 0.6, cz - 1.2], [R.x + 2.2, cz], [cx, cz]], v: 0.8, pt: 'load' },
+      ...LOWER,
+      { back: 1.8 },
+      ...SAFE_STOP(false),
+    ];
+  },
+  'base-3': ({ data }) => {
+    const R = BASE_RACK, x = (R.x0 + R.x1) / 2, zr = (R.zFront + R.zBack) / 2;
+    return [
+      ...START, ...PICK('p3'),
+      { cap: 'On s\'arrête à la ligne blanche, devant le palettier. On ne lève jamais en roulant.' },
+      { path: [[x, R.zFront - 3.2]], v: 1.1, pt: 'body' },
+      { stop: true },
+      { cap: 'À l\'arrêt, on lève la palette plus haut que les lisses.', target: '#hud-bl' },
+      { lift: R.level + 0.14 },
+      { tilt: 0 },
+      { cap: 'Mât à la verticale, on avance lentement au-dessus des lisses.' },
+      { path: [[x, zr]], v: 0.4, pt: 'load', tol: 0.12 },
+      { stop: true },
+      { lift: R.level - 0.12 },
+      { cap: 'La palette repose sur les lisses. On recule, puis on redescend les fourches.' },
+      { back: 2.2 },
+      { lift: 0.1 },
+      ...SAFE_STOP(false),
+    ];
+  },
+  'base-5': () => {
+    const b = bayInfo('A', 2, 0), P = ZONES.parking, px = (P.minX + P.maxX) / 2;
+    return [
+      ...START, ...PICK('p5'),
+      { back: 1.5 },
+      { cap: 'On traverse l\'allée piétonne à angle droit, lentement. On klaxonne avant l\'allée large.' },
+      { path: [[-13.6, -5.4], [-13.3, -2.5], [-12.6, 2.4], [-9.5, 3.4], [b.x - 2.4, 3.5], [b.x, 5.2]], v: 1.0, pt: 'body', hornAt: [2], align: 0 },
+      { stop: true },
+      { cap: 'Devant l\'emplacement A3, on avance dans l\'axe et on pose la palette au sol.' },
+      { path: [[b.x, b.z]], v: 0.45, pt: 'load', tol: 0.12 },
+      ...LOWER,
+      { back: 1.2 },
+      { cap: 'On retourne au stationnement « P ».' },
+      { path: [[b.x + 2.4, 2.9]], v: 0.7, rev: true, pt: 'body' },
+      { stop: true },
+      { path: [[b.x - 3, 3.4], [-12.4, 3.0], [-13.4, -0.5], [-13.8, -5.5], [-18, -7], [px, -9.4], [px, -10.8]], v: 1.2, pt: 'body', hornAt: [2] },
+      ...SAFE_STOP(true),
+    ];
+  },
+};
+
+export const hasDemo = (ex) => !!(ex && DEMO_PLANS[ex.id]);
+export const pilotTexts = () => {
+  const fake = { data: { zone: { minX: 0, maxX: 1, minZ: 0, maxZ: 1 }, cps: [{ x: 0, z: 0 }], p5: { x: 0 } } };
+  return [...new Set(Object.values(DEMO_PLANS).flatMap((f) => f(fake).filter((a) => a.cap).map((a) => a.cap)))];
+};
+
+// ------------------------------------------------------------------ Pilote
+export class Pilot {
+  constructor(app) {
+    this.app = app;
+    this.plan = DEMO_PLANS[app.ex.id]({ data: app.data, fl: app.fl, world: app.world });
+    this.i = -1; this.done = false; this.hold = null;
+    this.next();
+  }
+
+  next() {
+    this.i++; this.t = 0; this.sub = 0; this.idx = 0; this.hornIdx = -1; this.still = 0;
+    this.a = this.plan[this.i];
+    if (!this.a) { this.done = true; return; }
+    const a = this.a, fl = this.app.fl;
+    if (a.cap) { this.hold = a; this.app.autoCaption(a); return; }
+    if (a.act) { this.app.action(a.act); return this.next(); }
+    if (a.back) { const [fx, fz] = fwd(fl.h); this.a = { ...a, line: [fl.x, fl.z, fl.x - fx * a.back, fl.z - fz * a.back] }; }
+    if (a.approach) {
+      // point à 3 m devant la palette, dans son axe, du côté du chariot
+      const p = this.app.data[a.approach], [dx, dz] = fwd(p.h);
+      const s = (fl.x - p.x) * dx + (fl.z - p.z) * dz < 0 ? -1 : 1;
+      this.a = { ...a, path: [[p.x + s * dx * 3.6, p.z + s * dz * 3.6]], v: 0.9, pt: 'body', align: Math.atan2(-s * dx, -s * dz) };
+    }
+  }
+
+  // fin d'un arrêt sur image (appelé par l'application)
+  release() { if (this.hold) { this.hold = null; this.next(); } }
+
+  // point du chariot qui suit le trajet
+  point(pt) {
+    const fl = this.app.fl;
+    if (pt === 'load' && fl.carried) return [fl.carried.x, fl.carried.z];
+    if (pt === 'ref') { const r = fl.refPoint; return [r.x, r.z]; }
+    return [fl.x, fl.z];
+  }
+
+  // commande de vitesse : accélérateur ou frein selon l'écart à la vitesse visée (v < 0 : marche arrière)
+  speed(inp, vt) {
+    const v = this.app.fl.v, err = vt - v;
+    if (Math.abs(vt) < 0.01) { inp.brake = Math.abs(v) > 0.02 ? 0.8 : 0.3; inp.throttle = 0; return; }
+    if (Math.sign(v) !== Math.sign(vt) && Math.abs(v) > 0.05) { inp.brake = 0.7; return; }
+    inp.throttle = clamp(err * 1.6 + Math.sign(vt) * 0.15, -1, 1);
+    if (Math.sign(inp.throttle) !== Math.sign(vt)) { inp.throttle = 0; inp.brake = clamp(Math.abs(err) * 0.8, 0, 0.6); }
+  }
+
+  // direction : cap visé (sens du déplacement) → angle du volant (roues arrière directrices)
+  steerTo(inp, hd, rev) {
+    const fl = this.app.fl, h = rev ? fl.h + Math.PI : fl.h;
+    const err = wrap(hd - h);
+    inp.steer = clamp(err * 1.6, -1, 1) * (rev ? -1 : 1) * Pilot.SIGN;
+  }
+
+  input(dt) {
+    const fl = this.app.fl;
+    const inp = { throttle: 0, steer: 0, brake: 0, lift: 0, tilt: 0, spread: 0, horn: false, lookBack: false, analogSteer: false, analogLift: true };
+    if (this.done || this.hold) { inp.brake = 1; return inp; }
+    const a = this.a;
+    this.t += dt;
+    if (this.hornT > 0) { this.hornT -= dt; inp.horn = true; }
+    if (a.wait !== undefined) { inp.brake = 1; if (this.t >= a.wait) this.next(); return inp; }
+    if (a.horn && !a.path) { this.hornT = a.horn; inp.horn = true; this.next(); return inp; }
+    if (a.stop) { this.speed(inp, 0); if (Math.abs(fl.v) < 0.03 && this.t > 0.2) this.next(); return inp; }
+    if (a.lift !== undefined) {
+      const e = a.lift - fl.forkY;
+      inp.brake = 1;
+      inp.lift = Math.abs(e) < 0.006 || this.t > 12 ? 0 : clamp(e * 6, -1, 1) || 0;
+      if (Math.abs(inp.lift) < 0.15 && inp.lift) inp.lift = Math.sign(inp.lift) * 0.15;
+      if (!inp.lift) this.next();
+      return inp;
+    }
+    if (a.tilt !== undefined) {
+      const e = a.tilt * deg - fl.tilt;
+      inp.brake = 1;
+      inp.tilt = Math.abs(e) < 0.4 * deg || this.t > 6 ? 0 : clamp(e * 8, -1, 1);
+      if (!inp.tilt) this.next();
+      return inp;
+    }
+    if (a.engage) {
+      const p = this.app.data[a.engage], [dx, dz] = fwd(p.h);
+      // suivre l'axe de la palette (sens du chariot)
+      const s = Math.cos(wrap(fl.h - p.h)) > 0 ? 1 : -1, hd = Math.atan2(s * dx, s * dz);
+      const lat = (fl.x - p.x) * dz - (fl.z - p.z) * dx;   // écart latéral à l'axe
+      this.steerTo(inp, hd + clamp(lat * 0.8 * s, -0.5, 0.5), false);
+      this.speed(inp, 0.35);
+      if (fl.carried === p || (fl.engaged.has(p) && fl.insertion(fl, p) > 0.93) || this.t > 25) this.next();
+      return inp;
+    }
+    if (a.line) {
+      // recul en ligne droite
+      const [x0, z0, x1, z1] = a.line, L = Math.hypot(x1 - x0, z1 - z0);
+      const done = ((fl.x - x0) * (x1 - x0) + (fl.z - z0) * (z1 - z0)) / L >= L;
+      inp.lookBack = true;
+      if (done || this.t > 15) { this.next(); return inp; }
+      this.steerTo(inp, Math.atan2(x1 - x0, z1 - z0), true);
+      this.speed(inp, -0.6);
+      return inp;
+    }
+    if (a.path) {
+      if (a.horn && this.t < a.horn) inp.horn = true;
+      const pts = a.path, [px, pz] = this.point(a.pt);
+      // prochain point (on passe au suivant à 1,2 m, sauf le dernier)
+      while (this.idx < pts.length - 1 && Math.hypot(pts[this.idx][0] - px, pts[this.idx][1] - pz) < 1.4) this.idx++;
+      if (a.hornAt && a.hornAt.includes(this.idx) && this.hornIdx !== this.idx) { this.hornIdx = this.idx; this.hornT = 0.8; }
+      const [tx, tz] = pts[this.idx], d = Math.hypot(tx - px, tz - pz);
+      const last = this.idx === pts.length - 1;
+      inp.lookBack = !!a.rev;
+      // arrivé : le point est atteint ou dépassé
+      const h = a.rev ? fl.h + Math.PI : fl.h, [hx, hz] = fwd(h);
+      const ahead = (tx - px) * hx + (tz - pz) * hz;
+      // immobile depuis 3 s (obstacle, braquage à fond) : on passe à la suite plutôt que de rester bloqué
+      this.still = Math.abs(fl.v) < 0.03 ? (this.still || 0) + dt : 0;
+      if (last && (d < (a.tol || 0.35) || ahead < 0.02 || this.still > 3) && this.t > 0.3) {
+        if (a.align === undefined || !a.approach) { this.next(); return inp; }
+        // approche d'une palette : on finit aligné sur son axe
+        this.a = { ...a, path: null, alignOnly: true };
+        return inp;
+      }
+      let hd = Math.atan2(tx - px, tz - pz);
+      // approche d'une palette : on arrive dans son axe (le cap visé se tourne vers l'axe à l'approche)
+      if (a.align !== undefined && last && d < 3) hd = a.align + clamp(wrap(hd - a.align) * clamp(d / 3, 0, 1) * 1.6, -1.2, 1.2);
+      this.steerTo(inp, hd, a.rev);
+      const vt = (a.v || 1) * clamp(last ? d / 1.6 + 0.25 : 1, 0.2, 1) * (Math.abs(wrap(hd - h)) > 0.6 ? 0.6 : 1);
+      this.speed(inp, a.rev ? -vt : vt);
+      return inp;
+    }
+    if (a.alignOnly) { this.next(); return inp; }
+    this.next();
+    return inp;
+  }
+}
+// sens du volant : +1 si une commande positive fait tourner le chariot vers la gauche (cap qui augmente)
+Pilot.SIGN = 1;
+export { SPEC };

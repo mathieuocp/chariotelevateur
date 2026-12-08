@@ -11,7 +11,7 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   `app/tactile.js` : second paquet généré (`src/tactile.js`, poste de conduite tactile), chargé seulement
   sur écran tactile ; il écrit dans `app.input.touch`.
 - `src/main.js` (application, menus, démos, narration), `src/data.js` (fiches de sécurité, inspection),
-  `src/course.js` (étapes, phrases de la narration), `src/demos.js`, `src/explore.js` (vue 3D des pièces),
+  `src/course.js` (étapes, phrases de la narration), `src/demos.js`, `src/tour.js` (visite de l'écran et des commandes), `src/pilote.js` (Démonstration d'une mission : pilote automatique, plans par mission dans DEMO_PLANS), `src/explore.js` (vue 3D des pièces),
   `src/forklift.js`, `src/world.js`, `src/rules.js` (règles notées), `src/vr.js` (WebXR), `src/audio.js`,
   `src/narrator.js`, `src/voice-text.js` (`clean`, `forVoice`, `voiceKey`).
 - `src/cadrage.js` : cadrage commun des vues 3D (pièces, accueil), copié tel quel dans les autres formations ;
