@@ -274,7 +274,11 @@ export class CamDirector {
   //   ou du lieu de dépôt : il marche jusqu'au côté avant du chariot et cadre les fourches et la palette,
   //   à leur hauteur ; il reste là 2,5 s après la dernière commande des fourches ;
   // - il marche à la vitesse d'une personne (pas de saut) ; un palettier ou un mur le cache : il choisit
-  //   l'autre côté ou monte un peu.
+  //   l'autre côté ou monte un peu ;
+  // - règles de réalisation (voir docs/camera-direction.md du chargeur sur roues) : espace devant le chariot dans
+  //   le virage (il regarde où va le chariot), un plan dure au moins 2 s (travail) ou 0,3 s de marche dans
+  //   l'autre sens avant de changer ; au dernier mètre avant la palette ou la lisse, il passe plus de côté ;
+  //   un piéton à moins de 9 m entre dans l'image.
   operator(dt) {
     const app = this.app, fl = app.fl, cam = app.camera, u = this.user;
     if (app.camSnap || !this.op) this.op = {};
@@ -286,8 +290,11 @@ export class CamDirector {
     } else { u.yawR = u.yaw; u.pitchR = u.pitch; u.yawRV = 0; u.pitchRV = 0; }
     const spd = damp(s, 'spd', Math.abs(fl.v), 0.8, dt);
     const sp = clamp(spd / 2.5, 0, 1);
-    // ce qui se passe : marche arrière, travail des fourches
-    s.revT = fl.v < -0.15 ? 1 : fl.v > 0.15 ? 0 : (s.revT ?? 0);
+    // ce qui se passe : marche arrière, travail des fourches. Le sens de marche doit durer 0,3 s avant de changer
+    // le plan (pas de va-et-vient quand le cariste avance et recule de quelques centimètres)
+    const dirNow = fl.v < -0.15 ? 1 : fl.v > 0.15 ? 0 : (s.revT ?? 0);
+    s.dirT = dirNow !== (s.revT ?? dirNow) ? (s.dirT || 0) + dt : 0;
+    if (s.revT == null || s.dirT >= 0.3) { s.revT = dirNow; s.dirT = 0; }
     const I = app.lastInp;
     const forkNow = !!(I && (Math.abs(I.lift || 0) > 0.05 || Math.abs(I.tilt || 0) > 0.05 || Math.abs(I.spread || 0) > 0.05));
     if (forkNow) s.forkT = 2.5;
@@ -301,6 +308,9 @@ export class CamDirector {
     const lkT = fl.posture && fl.posture.mode === 'lift' && I && (I.lift || 0) > 0.05 && under ? 1 : 0;
     const lk = damp(s, 'lk', lkT, 0.7, dt);
     let wkT = Math.max(W.w, s.forkT > 0 ? 1 : 0) * (1 - clamp((Math.abs(fl.v) - 1.5) / 1.0, 0, 1));
+    // durée minimale du plan de travail : 2 s (sauf si le chariot repart vite)
+    if (wkT > 0.5) s.wkHold = 2; else s.wkHold = Math.max(0, (s.wkHold || 0) - dt);
+    if (s.wkHold > 0 && Math.abs(fl.v) < 1.2) wkT = Math.max(wkT, Math.min(1, s.wkHold));
     if (!forkNow) wkT *= 1 - s.revT;      // en marche arrière, on regarde où recule le chariot
     const wk = damp(s, 'wk', wkT, 0.9, dt);
     const rev = damp(s, 'rev', s.revT * (1 - wkT), 0.9, dt);
@@ -320,7 +330,11 @@ export class CamDirector {
     const turn = clamp(-(fl.yawRate || 0) * 0.5, -0.45, 0.45);
     const aDrive = side * lerp(0.6, 0.12, sp) + turn;
     const aRev = side * (Math.PI - 0.75);
-    const aWork = side * 1.95;            // côté avant : fourches, palette et mât de profil, un peu de face
+    // côté avant : fourches, palette et mât de profil, un peu de face ; au dernier mètre avant la palette ou
+    // la lisse, plus de côté (≈ 95°) : l'écart entre les pointes et la cible se lit comme sur un plan
+    const AT = app.approachTarget ? app.approachTarget() : null;
+    const close = damp(s, 'close', W.w > 0.5 && ((AT && AT.gap < 1.2) || (fl.carried && W.focus && W.w > 0.9)) ? 1 : 0, 0.8, dt);
+    const aWork = side * lerp(1.95, 1.65, close);
     let a = lerp(lerp(lerp(aDrive, aRev, rev), aWork, wk), (fl.peekSide || 1) * 1.15, lk);
     // le caméraman marche autour du chariot : amorti, et vitesse limitée (≈ 1 rad/s)
     const aS = s.a ?? a, aD = damp(s, 'aD', a, 1.0, dt);
@@ -328,7 +342,9 @@ export class CamDirector {
     // distance, hauteur et point regardé
     let dist = lerp(lerp(5.6 + spd * 1.4, 6.2, rev), 4.3, wk) * this.zoom;
     let hgt = lerp(lerp(2.5 + spd * 0.5 + fl.forkY * 0.3, 3.8 + fl.forkY * 0.3, rev), clamp(focus.y + 1.1, 1.7, CEIL), wk);
-    const ahead = localToWorld(fl.x, fl.z, fl.h, 0, 1.8 + spd * 1.3), behind = localToWorld(fl.x, fl.z, fl.h, 0, -2.4 - spd * 1.2);
+    // espace devant (« lead room ») : point visé sur le cap prévu dans 0,7 s, donc vers l'intérieur du virage
+    const hAhead = fl.h + clamp((fl.yawRate || 0) * 0.7, -0.5, 0.5);
+    const ahead = localToWorld(fl.x, fl.z, hAhead, 0, 1.8 + spd * 1.3), behind = localToWorld(fl.x, fl.z, fl.h, 0, -2.4 - spd * 1.2);
     let lx = lerp(lerp(ahead.x, behind.x, rev), focus.x, wk) - fl.x;
     let lz = lerp(lerp(ahead.z, behind.z, rev), focus.z, wk) - fl.z;
     let ly = lerp(lerp(0.8 + fl.forkY * 0.4, 0.6, rev), focus.y, wk);
@@ -341,6 +357,17 @@ export class CamDirector {
       lx = lerp(lx, mid.x - fl.x, lk); lz = lerp(lz, mid.z - fl.z, lk); ly = lerp(ly, (gy + 1.9 + topL) / 2, lk);
       cx = lerp(cx, fl.x, lk); cz = lerp(cz, fl.z, lk);
       dist = lerp(dist, Math.max(4.6, (topL - gy) * 1.1) * this.zoom, lk); hgt = lerp(hgt, gy + 2.2, lk);
+    }
+    // piéton à moins de 9 m (hors travail des fourches) : il entre dans l'image ; la caméra recule et monte un peu
+    // et vise entre le chariot et lui (on voit la distance qui les sépare)
+    let pn = null, pdn = 9;
+    for (const P of app.world.pedestrians || []) { const d = Math.hypot(P.x - fl.x, P.z - fl.z); if (d < pdn) { pdn = d; pn = P; } }
+    if (pn) s.pedP = { x: pn.x, z: pn.z, d: pdn };
+    const ped = damp(s, 'ped', pn && wkT < 0.5 ? 1 : 0, 1.0, dt);
+    if (ped > 0.01 && s.pedP) {
+      const P = s.pedP;
+      dist = lerp(dist, Math.max(dist, P.d * 0.8 + 3.5), ped); hgt += ped * 1.0;
+      lx = lerp(lx, (P.x - fl.x) * 0.45 + lx * 0.55, ped * 0.6); lz = lerp(lz, (P.z - fl.z) * 0.45 + lz * 0.55, ped * 0.6);
     }
     let yaw = fl.h + Math.PI + s.a + u.yaw;
     hgt = Math.max(0.9, hgt + u.pitch * dist * 0.7);
