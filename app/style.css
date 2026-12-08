@@ -3844,3 +3844,12 @@ body.auto-demo #hud::before { content: 'DÉMONSTRATION'; position: absolute; bot
 #tour .fn-ic .f { fill: #1e516d; stroke: none; }
 #tour .ti-l { font-weight: 700; font-size: 17px; line-height: 1.2; color: #1b2430; }
 @media (max-height: 500px) { #tour .tour-items { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; } #tour .tour-item { padding: 6px; gap: 3px; } #tour .fn-ic { width: 34px; height: 34px; } #tour .ti-l { font-size: 15px; } }
+/* Visite à la manette : grand dessin au centre, boutons de l'étape éclairés */
+#tour.wide .tour-card { width: min(760px, calc(100vw - 16px)); }
+#tour .tour-pad-big { display: flex; justify-content: center; margin: 2px 0 8px; padding: 8px; border-radius: 14px; background: #16212c; }
+#tour .tour-pad-big .pad-icons { width: 100%; max-height: 52vh; height: auto; }
+#tour .tour-pad-big .pbtn { transition: opacity .3s; }
+#tour .tour-pad-big .pbtn:not(.hl) { opacity: .2; }
+#tour .tour-pad-big .pbtn.hl .pd-halo { stroke: #ffd23f; stroke-width: 8; }
+@media (max-height: 500px) { #tour .tour-pad-big .pad-icons { max-height: 46vh; } }
+#tour .tour-pad-big.all .pbtn { opacity: 1; }

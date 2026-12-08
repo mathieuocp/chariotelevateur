@@ -4,8 +4,8 @@
 // Suivant : bouton, Entrée, flèche droite ou bouton du bas (A) de la manette. Passer : Échap ou bouton (B).
 // Case « Ne plus afficher » : mémorisée (store 'tourOff'). La visite se revoit depuis l'écran Pause.
 
-import { PAD_ACTIONS, PAD_BUTTONS, padMap, stickOf } from './padmap.js';
-import { fnIcon } from './manette.js';
+import { padMap, stickOf } from './padmap.js';
+import { fnIcon, padIconsSVG } from './manette.js';
 
 // Étape : [sélecteur (null = carte au centre ; tableau = zone qui englobe ces éléments), titre, phrase, commandes].
 // Le titre affiché est celui du panneau éclairé (son en-tête à l'écran), sinon le titre donné ici.
@@ -38,20 +38,19 @@ const TOUCH = [
 ];
 const PUP = [['#ctrl-card', 'Commandes', "Le pupitre fonctionne comme un vrai chariot."]];
 
-// manette : selon la disposition choisie dans les Réglages (src/padmap.js)
+// manette : le grand dessin de la manette (celui de la carte Commandes), au centre de l'écran. Les boutons de
+// l'étape clignotent, les autres s'estompent. Aucun nom de bouton : l'image sur chaque bouton dit sa fonction.
+// 5e élément de l'étape : { pad: [boutons à éclairer] } (selon la disposition choisie dans les Réglages).
 function padSteps() {
-  const b = (id) => `.pbtn[data-b="${id}"]`;
-  const m = padMap();
-  const short = { belt: 'Ceinture', engine: 'Moteur', park: 'Frein P', horn: 'Klaxon', lookBack: 'Derrière', lookLeft: 'Tête à gauche', lookRight: 'Tête à droite', camera: 'Caméra', pause: 'Pause' };
-  const item = (a) => [[PAD_BUTTONS[m[a]].mark], PAD_ACTIONS[a].icon, short[a]];
-  const steer = stickOf('steer'), forks = stickOf('forks'), sid = (s) => (s === 'gauche' ? 'ls' : 'rs');
-  const S = steer === 'gauche' ? 'G' : 'D', F = forks === 'gauche' ? 'G' : 'D';
+  const m = padMap(), sid = (s) => (s === 'gauche' ? 'ls' : 'rs');
+  const steer = sid(stickOf('steer')), forks = sid(stickOf('forks'));
   return [
-    ['#ctrl-card .pad-icons', 'Commandes', "Le bouton à utiliser clignote."],
-    [['belt', 'engine', 'park'].map((a) => b(m[a])), 'Démarrer', '', ['belt', 'engine', 'park'].map(item)],
-    [[b('rt'), b('lt'), b(sid(steer))], 'Rouler', '', [[['RT'], 'fwd', 'Avancer'], [['LT'], 'brake', 'Freiner, reculer'], [[S], 'wheel', 'Diriger']]],
-    [[b(sid(forks)), b('dpad')], 'Fourches', '', [[[F + ' ↕'], 'lift', 'Lever · descendre'], [[F + ' ↔'], 'tilt', 'Incliner'], [['←'], 'palOut', 'Écarter'], [['→'], 'palIn', 'Rapprocher']]],
-    [['horn', 'lookBack', 'lookLeft', 'lookRight', 'camera', 'pause'].map((a) => b(m[a])), 'Autres boutons', '', ['horn', 'lookBack', 'lookLeft', 'lookRight', 'camera', 'pause'].map(item)],
+    ['#ctrl-card .pad-icons', 'Commandes', "Cette petite manette reste ici, pendant la conduite. Le bouton à utiliser clignote."],
+    [null, 'La manette', "Chaque bouton porte l'image de ce qu'il fait. Prenez le temps de la regarder.", null, { pad: 'all' }],
+    [null, 'Démarrer', 'Ceinture, moteur, frein de stationnement.', null, { pad: [m.belt, m.engine, m.park] }],
+    [null, 'Rouler', 'Avancer, freiner puis reculer, diriger.', null, { pad: ['rt', 'lt', steer] }],
+    [null, 'Fourches', 'Lever, descendre, incliner. Écarter, rapprocher.', null, { pad: [forks, 'dpad'] }],
+    [null, 'Regarder et klaxonner', 'Klaxon, regarder derrière, tourner la tête, caméra, pause.', null, { pad: [m.horn, m.lookBack, m.lookLeft, m.lookRight, m.camera, m.pause] }],
   ];
 }
 
@@ -87,7 +86,7 @@ export class GuidedTour {
           <label class="tour-off"><input type="checkbox" id="tour-off"> Ne plus afficher</label>
           <button type="button" id="tour-skip" class="tour-skip">Passer la visite</button>
         </div>
-        <p class="tour-pad">Manette : bouton du bas <b>(A)</b> = Suivant</p>
+        <p class="tour-pad">Manette : bouton vert du bas = Suivant</p>
       </div>`;
     document.body.appendChild(el);
     el.querySelector('#tour-next').addEventListener('click', () => this.go(1));
@@ -158,7 +157,11 @@ export class GuidedTour {
     this.el.querySelector('#tour-t').textContent = title;
     this.el.querySelector('#tour-p').textContent = text;
     this.el.querySelector('#tour-p').hidden = !text;
-    this.el.querySelector('#tour-items').innerHTML = items ? itemsHTML(items, dev) : '';
+    const extra = this.list[this.i][4], box = this.el.querySelector('#tour-items');
+    box.innerHTML = items ? itemsHTML(items, dev) : extra && extra.pad ? `<div class="tour-pad-big">${padIconsSVG()}</div>` : '';
+    if (extra && extra.pad && extra.pad !== 'all') box.querySelectorAll('.pbtn').forEach((g) => g.classList.toggle('hl', extra.pad.includes(g.dataset.b)));
+    if (extra && extra.pad === 'all') box.firstElementChild.classList.add('all');
+    this.el.classList.toggle('wide', !!(extra && extra.pad));
     this.el.querySelector('#tour-prev').disabled = this.i === 0;
     this.el.querySelector('#tour-next').textContent = last ? 'Commencer' : 'Suivant';
     this.say = `${title}. ${text}${items ? ' ' + itemsSay(items) : ''}`;
