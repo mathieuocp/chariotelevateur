@@ -28,7 +28,7 @@ const texts = [
   // visite guidée de l'écran de conduite
   ...tourTexts(),
   ...pilotTexts(),
-  'Démonstration terminée. Voulez-vous la revoir, ou conduire vous-même ?',
+  'Démonstration terminée.',
 ];
 
 const seen = new Map();

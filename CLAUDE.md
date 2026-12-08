@@ -51,6 +51,24 @@ numéro sert aussi à forcer les navigateurs à recharger le CSS et le JavaScrip
 - `forVoice` : ne lit pas les articles de loi entre parenthèses (RSST, CSA…), retire les `**`, corrige la
   prononciation (« plus » comparatif → « plu »). Ajouter là toute nouvelle correction de prononciation.
 
+## Images d'abord (consigne du propriétaire, prioritaire)
+
+Une image claire vaut mille mots, et c'est un langage universel. Les apprenants ne lisent pas tous bien
+le français ; certains ont des difficultés en lecture. La formation est utilisée dans une école : elle
+enseigne (enseignement explicite), ce n'est pas un simple mode d'emploi.
+
+- **L'image remplace le texte** partout où elle peut le faire : interface, fiches, consignes, commandes,
+  bilans. Le texte reste pour ce qui ne se dessine pas (articles de loi, normes, définitions).
+- **Une image qui démontre** quelque chose : la situation, le geste, la pièce, le bon et le mauvais
+  exemple. Jamais un logo générique ni une icône décorative.
+- **Commandes** : montrer le dessin de la commande (manette, clavier, pupitre) avec la fonction dessinée
+  sur chaque bouton. Pas de noms de touches dans une phrase.
+- **À l'écran, seulement l'essentiel** : pas de remplissage, pas de mots superflus (« Aide du
+  simulateur », « Voici… »), pas de notes de programmeur ni de reprise des consignes du propriétaire.
+  Le titre d'une fiche = le titre de ce qu'elle montre.
+- Avant de publier, relire chaque texte affiché : peut-il devenir une image ? peut-il perdre la moitié
+  de ses mots ?
+
 ## Ton et rédaction (français du Québec)
 
 Règles générales de création (rédaction pédagogique, principes d'apprentissage, mise en page « manuel technique »,

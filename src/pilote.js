@@ -23,15 +23,15 @@ const fwd = (h) => [Math.sin(h), Math.cos(h)];
 
 // ------------------------------------------------------------------ Plans des missions
 const START = [
-  { cap: 'Avant de rouler : la ceinture, le moteur, puis le frein de stationnement.', target: '#hud-dash' },
+  { cap: 'Ceinture, moteur, frein desserré.', target: '#hud-dash' },
   { act: 'belt' }, { wait: 0.5 }, { act: 'engine' }, { wait: 0.6 }, { horn: 0.6 }, { act: 'park' }, { wait: 0.4 },
 ];
 const PICK = (key) => [
   { approach: key },
-  { cap: 'Dans l\'axe de la palette, fourches près du sol, à plat. On avance lentement.' },
+  { cap: 'Dans l\'axe de la palette. Fourches à plat, près du sol.' },
   { engage: key },
   { stop: true },
-  { cap: 'Fourches engagées à fond. On lève d\'environ 10 cm et on incline le mât vers l\'arrière.', target: '#hud-bl' },
+  { cap: 'Fourches engagées à fond. Lever de 10 cm. Mât vers l\'arrière.', target: '#hud-bl' },
   { lift: 0.13 }, { tilt: 4 },
 ];
 const LOWER = [{ stop: true }, { tilt: 0 }, { lift: 0 }, { wait: 0.3 }];
@@ -46,10 +46,10 @@ export const DEMO_PLANS = {
     const z = data.zone, cx = (z.minX + z.maxX) / 2, cz = (z.minZ + z.maxZ) / 2;
     return [
       ...START, ...PICK('p1'),
-      { cap: 'Charge basse, on roule lentement jusqu\'au carré vert.' },
+      { cap: 'Charge basse. Vitesse lente.' },
       { path: [[cx, cz]], v: 1.1, pt: 'load' },
       ...LOWER,
-      { cap: 'La palette est posée. On recule en ligne droite pour dégager les fourches.' },
+      { cap: 'Palette posée. Reculer en ligne droite.' },
       { back: 1.8 },
       ...SAFE_STOP(false),
     ];
@@ -58,11 +58,11 @@ export const DEMO_PLANS = {
     const z = data.zone, cx = (z.minX + z.maxX) / 2, cz = (z.minZ + z.maxZ) / 2, R = data.cps[0];
     return [
       ...START, ...PICK('p2'),
-      { cap: 'En marche arrière, on regarde dans le sens du déplacement.', target: '#hud-steps' },
+      { cap: 'En marche arrière : regarder derrière.', target: '#hud-steps' },
       { horn: 0.5 },
       { path: [[R.x, R.z - 0.8]], v: 0.8, rev: true, pt: 'ref' },
       { stop: true },
-      { cap: 'On tourne lentement. L\'arrière du chariot se déporte vers l\'extérieur.' },
+      { cap: 'Virage lent : l\'arrière se déporte vers l\'extérieur.' },
       { path: [[R.x + 0.6, cz - 1.2], [R.x + 2.2, cz], [cx, cz]], v: 0.8, pt: 'load' },
       ...LOWER,
       { back: 1.8 },
@@ -73,17 +73,17 @@ export const DEMO_PLANS = {
     const R = BASE_RACK, x = (R.x0 + R.x1) / 2, zr = (R.zFront + R.zBack) / 2;
     return [
       ...START, ...PICK('p3'),
-      { cap: 'On s\'arrête à la ligne blanche, devant le palettier. On ne lève jamais en roulant.' },
+      { cap: 'Arrêt à la ligne blanche. Jamais lever en roulant.' },
       { path: [[x, R.zFront - 3.2]], v: 1.1, pt: 'body' },
       { stop: true },
-      { cap: 'À l\'arrêt, on lève la palette plus haut que les lisses.', target: '#hud-bl' },
+      { cap: 'À l\'arrêt : lever plus haut que les lisses.', target: '#hud-bl' },
       { lift: R.level + 0.14 },
       { tilt: 0 },
-      { cap: 'Mât à la verticale, on avance lentement au-dessus des lisses.' },
+      { cap: 'Mât vertical. Avancer lentement.' },
       { path: [[x, zr]], v: 0.4, pt: 'load', tol: 0.12 },
       { stop: true },
       { lift: R.level - 0.12 },
-      { cap: 'La palette repose sur les lisses. On recule, puis on redescend les fourches.' },
+      { cap: 'Palette sur les lisses. Reculer, puis descendre les fourches.' },
       { back: 2.2 },
       { lift: 0.1 },
       ...SAFE_STOP(false),
@@ -94,14 +94,14 @@ export const DEMO_PLANS = {
     return [
       ...START, ...PICK('p5'),
       { back: 1.5 },
-      { cap: 'On traverse l\'allée piétonne à angle droit, lentement. On klaxonne avant l\'allée large.' },
+      { cap: 'Allée piétonne : à angle droit, lentement. Klaxonner avant l\'allée.' },
       { path: [[-13.6, -5.4], [-13.3, -2.5], [-12.6, 2.4], [-9.5, 3.4], [b.x - 2.4, 3.5], [b.x, 5.2]], v: 1.0, pt: 'body', hornAt: [2], align: 0 },
       { stop: true },
-      { cap: 'Devant l\'emplacement A3, on avance dans l\'axe et on pose la palette au sol.' },
+      { cap: 'Dans l\'axe de A3. Poser au sol.' },
       { path: [[b.x, b.z]], v: 0.45, pt: 'load', tol: 0.12 },
       ...LOWER,
       { back: 1.2 },
-      { cap: 'On retourne au stationnement « P ».' },
+      { cap: 'Retour au stationnement « P ».' },
       { path: [[b.x + 2.4, 2.9]], v: 0.7, rev: true, pt: 'body' },
       { stop: true },
       { path: [[b.x - 3, 3.4], [-12.4, 3.0], [-13.4, -0.5], [-13.8, -5.5], [-18, -7], [px, -9.4], [px, -10.8]], v: 1.2, pt: 'body', hornAt: [2] },

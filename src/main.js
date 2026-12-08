@@ -1826,7 +1826,7 @@ class App {
       el.id = 'auto-end'; el.className = 'screen hidden'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
       el.innerHTML = `<div class="modal small auto-end-card">
         <h2>Démonstration terminée</h2>
-        <p>Vous avez vu chaque tâche de la mission. À vous de faire les manœuvres.</p>
+        
         <div class="modal-actions"><button type="button" id="auto-again">Revoir</button><button type="button" id="auto-drive" class="primary">À vous de conduire ${icon('forward')}</button></div></div>`;
       document.body.appendChild(el);
       el.querySelector('#auto-again').addEventListener('click', () => this.startExercise(true));
@@ -1836,7 +1836,7 @@ class App {
     const go = el.querySelector('#auto-drive');
     go.focus({ preventScroll: true });
     if (this.padnav && this.padnav.active) this.padnav.setFocus(go);
-    this.speakPage('Démonstration terminée. Voulez-vous la revoir, ou conduire vous-même ?');
+    this.speakPage('Démonstration terminée.');
   }
 
   autoEndHide() { const el = $('#auto-end'); if (el) el.classList.add('hidden'); }
@@ -5586,9 +5586,9 @@ class App {
         <span class="free-txt"><span class="free-kick">${kick}</span><h3>${title}</h3>
         <span class="free-d">${d}</span><span class="free-go">${go} ${icon('forward')}</span></span></button>`;
     $('#ex-free').innerHTML = `<div class="choice3">
-      ${choice('data-discover', 'ex-0', '1 · Pour commencer', 'Découverte du simulateur', "Visite de l'écran et des commandes. Certaines aides n'existent pas sur un vrai chariot : elles montrent ce qui est difficile à voir.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
-      ${choice('data-goto="ex-list"', 'ex-' + (EXERCISES.findIndex((e) => e.basic === 1) >= 0 ? EXERCISES.findIndex((e) => e.basic === 1) : 1), '2 · Apprendre', 'Défis', 'Des manœuvres notées, de la plus simple à la plus difficile. Commencez par le Parcours de base.', 'Voir les défis')}
-      ${fi >= 0 ? choice(`data-ex="${fi}"`, 'ex-' + fi, '3 · Sans consigne', esc(EXERCISES[fi].title), "Circulez librement dans l'entrepôt. Le simulateur vérifie les règles et affiche un bilan.", 'Prendre les commandes') : ''}
+      ${choice('data-discover', 'ex-0', '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
+      ${choice('data-goto="ex-list"', 'ex-' + (EXERCISES.findIndex((e) => e.basic === 1) >= 0 ? EXERCISES.findIndex((e) => e.basic === 1) : 1), '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
+      ${fi >= 0 ? choice(`data-ex="${fi}"`, 'ex-' + fi, '3 · Pratiquer', esc(EXERCISES[fi].title), 'Sans consigne. Bilan à la fin.', 'Prendre les commandes') : ''}
     </div>`;
     $('[data-discover]').addEventListener('click', () => { this.sfx.init(); this.startDiscovery(); });
     $('[data-goto="ex-list"]').addEventListener('click', () => { const l = $('#ex-list'); $('#ex-defis').scrollIntoView({ behavior: this.settings.reduceMotion ? 'auto' : 'smooth', block: 'start' }); const f = l.querySelector('button'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 400); });

@@ -11,16 +11,16 @@ import { fnIcon, padIconsSVG } from './manette.js';
 // Le titre affiché est celui du panneau éclairé (son en-tête à l'écran), sinon le titre donné ici.
 // Commandes : [[touches], icône (src/manette.js), fonction] : une image par fonction, sans phrase.
 // Les commandes suivent le périphérique branché (clavier, manette, écran tactile, pupitre), une seule fois.
-const WELCOME = [null, 'Découverte du simulateur', "Plusieurs aides à l'écran n'existent pas sur un vrai chariot. Elles montrent ce qui est difficile à voir. Le chariot reste immobile pendant la visite."];
+const WELCOME = [null, 'Découverte du simulateur', "Certaines aides à l'écran n'existent pas sur un vrai chariot."];
 const SCREEN = [
-  ['#hud-steps', 'Communication', "« À faire maintenant » : la prochaine action."],
-  ['#hud-dash', 'Tableau de bord', "Ceinture, moteur, frein, vitesse. Un clic sur un voyant l'actionne."],
-  ['#hud-bl', 'État du chariot', "Équilibre et charge. Vert : ça va. Jaune ou rouge : ralentissez."],
-  ['#map-panel', 'Plan', "Où aller. Suivez la flèche."],
+  ['#hud-steps', 'Communication', "La prochaine action."],
+  ['#hud-dash', 'Tableau de bord', "Ceinture, moteur, frein, vitesse."],
+  ['#hud-bl', 'État du chariot', "Vert : ça va. Jaune ou rouge : ralentissez."],
+  ['#map-panel', 'Plan', "Suivez la flèche."],
 ];
 const END = [
-  ['#hud-tr', 'Évaluation', "Score et temps. Pause : le chariot s'arrête."],
-  [null, 'À vous de conduire', "Prenez votre temps. Aucune limite de temps."],
+  ['#hud-tr', 'Évaluation', "Score et temps."],
+  [null, 'À vous de conduire', "Aucune limite de temps."],
 ];
 const row = (code) => `#ctrl-card .crow[data-codes^="${code}"]`;
 const KB = [
@@ -45,12 +45,12 @@ function padSteps() {
   const m = padMap(), sid = (s) => (s === 'gauche' ? 'ls' : 'rs');
   const steer = sid(stickOf('steer')), forks = sid(stickOf('forks'));
   return [
-    ['#ctrl-card .pad-icons', 'Commandes', "Cette petite manette reste ici, pendant la conduite. Le bouton à utiliser clignote."],
-    [null, 'La manette', "Chaque bouton porte l'image de ce qu'il fait. Prenez le temps de la regarder.", null, { pad: 'all' }],
-    [null, 'Démarrer', 'Ceinture, moteur, frein de stationnement.', null, { pad: [m.belt, m.engine, m.park] }],
-    [null, 'Rouler', 'Avancer, freiner puis reculer, diriger.', null, { pad: ['rt', 'lt', steer] }],
-    [null, 'Fourches', 'Lever, descendre, incliner. Écarter, rapprocher.', null, { pad: [forks, 'dpad'] }],
-    [null, 'Regarder et klaxonner', 'Klaxon, regarder derrière, tourner la tête, caméra, pause.', null, { pad: [m.horn, m.lookBack, m.lookLeft, m.lookRight, m.camera, m.pause] }],
+    ['#ctrl-card .pad-icons', 'Commandes', "Le bouton à utiliser clignote."],
+    [null, 'La manette', "Chaque bouton montre ce qu'il fait.", null, { pad: 'all' }],
+    [null, 'Démarrer', '', null, { pad: [m.belt, m.engine, m.park] }],
+    [null, 'Rouler', '', null, { pad: ['rt', 'lt', steer] }],
+    [null, 'Fourches', '', null, { pad: [forks, 'dpad'] }],
+    [null, 'Regarder et klaxonner', '', null, { pad: [m.horn, m.lookBack, m.lookLeft, m.lookRight, m.camera, m.pause] }],
   ];
 }
 
