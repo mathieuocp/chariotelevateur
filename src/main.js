@@ -19,6 +19,7 @@ import { Input, KB_SPEEDS } from './input.js';
 import { Sfx } from './audio.js';
 import { PadNav } from './padnav.js';
 import { GuidedTour } from './tour.js';
+import { Pilot, hasDemo } from './pilote.js';
 import { Explorer, clampExplore } from './explore.js';
 import { PARTS, PART_CATS, INTRO } from './parts.js';
 import { VERSION } from './version.js';
@@ -1020,9 +1021,11 @@ class App {
       if (press && this.intro.t > 0.4) this.intro.t = Math.max(this.intro.t, this.intro.dur - 0.6);
       this.world.update(dt, this.fl);
       if (this.intro.t >= this.intro.dur) { this.intro = null; document.body.classList.remove('intro'); }
+    } else if (this.mode === 'play' && this.auto && this.auto.hold) {
+      // démonstration de la mission : arrêt sur image (le film est figé pendant l'explication)
     } else if (this.mode === 'play') {
       this.cabMouse.update();
-      const inp = this.input.get();
+      const inp = this.auto ? this.auto.input(dt) : this.input.get();
       this.lastInp = inp;
       this.updateHead(dt, inp.look || 0);
       lookBack = inp.lookBack;
@@ -1644,6 +1647,7 @@ class App {
     $('#brief-text').textContent = dev === 'touch' ? this.keyless(deviceText(ex.brief, dev)) : deviceText(ex.brief, dev);
     $('#brief-goals').innerHTML = ex.goals.map((g) => `<li>${esc(dev === 'touch' ? this.keyless(deviceText(g, dev)) : deviceText(g, dev))}</li>`).join('');
     this.renderDriveLevel(true);
+    $('#brief-demo').hidden = !hasDemo(ex);
     // Pratique libre : l'élève (ou l'enseignant) choisit la situation
     const sit = $('#brief-sit');
     sit.classList.toggle('hidden', !ex.free || !!ex.open);
@@ -1693,8 +1697,10 @@ class App {
     box.querySelectorAll('[data-drive]').forEach((b) => b.addEventListener('click', () => { this.driveLevel = b.dataset.drive; this.renderDriveLevel(false); }));
   }
 
-  startExercise() {
+  // auto : démonstration de la mission (pilote automatique, arrêts sur image)
+  startExercise(auto = false) {
     this.ensure3D();
+    this.autoEndHide();
     this.input.resetThrottle();
     const ex = this.ex;
     this.sfx.init();
@@ -1713,6 +1719,9 @@ class App {
     if (ex.pedestrians && situation.peds !== 'no') startPedestrians(this.world);
     this.steps = ex.steps();
     this.stepIdx = 0;
+    this.auto = auto && hasDemo(ex) ? new Pilot(this) : null;
+    document.body.classList.toggle('auto-demo', !!this.auto);
+    if (!this.auto) this.autoCaptionHide();
     this.stepStartT = 0;
     this.safety.reset();
     this.safety.active = true;
@@ -1748,7 +1757,7 @@ class App {
     this.renderControls();
     // première fois : visite guidée de l'écran (case « Ne plus afficher »)
     const force = this.tourForce; this.tourForce = false;
-    requestAnimationFrame(() => requestAnimationFrame(() => this.tour.maybeStart(force)));
+    if (!this.auto) requestAnimationFrame(() => requestAnimationFrame(() => this.tour.maybeStart(force)));
   }
 
   // Carte « Découverte du simulateur » : conduite libre, sans inspection ni consigne, avec la visite de l'écran
@@ -1760,6 +1769,77 @@ class App {
     this.tourForce = true;
     this.startExercise();
   }
+
+  // ------------------------------------------------------------- Démonstration de la mission
+  // Arrêt sur image : la phrase s'affiche (et se lit si la narration est active) ; la suite vient seule
+  // après le temps de lecture, ou tout de suite avec Continuer (Entrée, bouton du bas de la manette).
+  autoCaption(a) {
+    let el = $('#auto-cap');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'auto-cap'; el.className = 'auto-cap hidden'; el.setAttribute('role', 'status');
+      el.innerHTML = '<span class="auto-badge">Démonstration</span><p id="auto-cap-t"></p><div class="auto-cap-acts"><button type="button" id="auto-cap-stop">Arrêter</button><button type="button" id="auto-cap-go" class="primary">Continuer</button></div><i class="auto-cap-bar"></i>';
+      $('#hud').appendChild(el);
+      el.querySelector('#auto-cap-go').addEventListener('click', () => this.autoRelease(true));
+      el.querySelector('#auto-cap-stop').addEventListener('click', () => this.autoEnd());
+    }
+    $$('.auto-hl').forEach((e) => e.classList.remove('auto-hl'));
+    if (a.target) { const t = $(a.target); if (t) t.classList.add('auto-hl'); }
+    $('#auto-cap-t').textContent = a.cap;
+    el.classList.remove('hidden', 'run'); void el.offsetWidth;
+    const dur = navigator.webdriver ? 0.4 : Math.max(3.2, a.cap.length / 13 + 1.2);
+    el.style.setProperty('--auto-dur', `${dur}s`);
+    el.classList.add('run');
+    if (this.settings.narration && this.narrator) { this.narrator.prepare([a.cap]); this.narrator.sayAll([a.cap]); }
+    clearTimeout(this.autoTimer);
+    this.autoTimer = setTimeout(() => this.autoRelease(), dur * 1000);
+    const go = el.querySelector('#auto-cap-go');
+    if (this.padnav && this.padnav.active) this.padnav.setFocus(go);
+  }
+
+  // suite du film ; sans clic, la narration finit d'abord sa phrase
+  autoRelease(now) {
+    clearTimeout(this.autoTimer);
+    if (!now && this.narrator && this.narrator.speaking) { this.autoTimer = setTimeout(() => this.autoRelease(), 300); return; }
+    if (now && this.narrator) this.narrator.stop();
+    this.autoCaptionHide();
+    if (this.auto) this.auto.release();
+  }
+
+  autoCaptionHide() {
+    clearTimeout(this.autoTimer);
+    const el = $('#auto-cap');
+    if (el) el.classList.add('hidden');
+    $$('.auto-hl').forEach((e) => e.classList.remove('auto-hl'));
+  }
+
+  // fin de la démonstration : revoir, ou se lancer
+  autoEnd() {
+    this.autoCaptionHide();
+    if (this.narrator) this.narrator.stop();
+    this.auto = null;
+    document.body.classList.remove('auto-demo');
+    this.mode = 'pause';
+    let el = $('#auto-end');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'auto-end'; el.className = 'screen hidden'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+      el.innerHTML = `<div class="modal small auto-end-card">
+        <h2>Démonstration terminée</h2>
+        <p>Vous avez vu chaque tâche de la mission. À vous de faire les manœuvres.</p>
+        <div class="modal-actions"><button type="button" id="auto-again">Revoir</button><button type="button" id="auto-drive" class="primary">À vous de conduire ${icon('forward')}</button></div></div>`;
+      document.body.appendChild(el);
+      el.querySelector('#auto-again').addEventListener('click', () => this.startExercise(true));
+      el.querySelector('#auto-drive').addEventListener('click', () => this.startExercise(false));
+    }
+    this.showScreen('#auto-end');
+    const go = el.querySelector('#auto-drive');
+    go.focus({ preventScroll: true });
+    if (this.padnav && this.padnav.active) this.padnav.setFocus(go);
+    this.speakPage('Démonstration terminée. Voulez-vous la revoir, ou conduire vous-même ?');
+  }
+
+  autoEndHide() { const el = $('#auto-end'); if (el) el.classList.add('hidden'); }
 
   // ------------------------------------------------------------- Aide-mémoire des commandes
   padConnected() {
@@ -2024,6 +2104,7 @@ class App {
   }
 
   finish() {
+    if (this.auto) { this.autoEnd(); return; }
     const ex = this.ex;
     const total = this.steps.length;
     const done = Math.min(this.stepIdx, total);
@@ -4926,6 +5007,7 @@ class App {
     $('#insp-submit').addEventListener('click', () => this.submitInspection());
     $('#insp-cancel').addEventListener('click', () => this.backInspection());
     $('#brief-go').addEventListener('click', () => this.startExercise());
+    $('#brief-demo').addEventListener('click', () => this.startExercise(true));
     // la demande de session RV doit partir du clic lui-même (règle des navigateurs)
     $('#brief-vr').addEventListener('click', () => { this.vr.start(); this.startExercise(); });
     $('#brief-back').addEventListener('click', () => { this.mode = 'menu'; this.showScreen('#menu'); });
