@@ -18,6 +18,7 @@ const DEMO_HUD = { belt: '#dv-belt', speed: '#hud-dash .dd-speed', steer: '#hud-
 import { Input, KB_SPEEDS } from './input.js';
 import { Sfx } from './audio.js';
 import { PadNav } from './padnav.js';
+import { GuidedTour } from './tour.js';
 import { Explorer, clampExplore } from './explore.js';
 import { PARTS, PART_CATS, INTRO } from './parts.js';
 import { VERSION } from './version.js';
@@ -142,6 +143,7 @@ class App {
       el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); this.action(el.dataset.dv); } });
     });
     this.padnav = new PadNav(this);
+    this.tour = new GuidedTour(this, store);
     this.store = store;
     this.explorer = new Explorer(this);
     this.home3d = new HomeTurntable(this);
@@ -1498,20 +1500,19 @@ class App {
     let html = '';
     if (I.page === 0) {
       html = `<div class="insp-why">
-        <p class="insp-lead">Avant chaque quart de travail, le cariste <b>inspecte le chariot</b>. La norme CSA B335 prévoit cette inspection avant toute utilisation.</p>
+        <p class="insp-lead">Avant chaque quart de travail, <b>inspectez le chariot</b> (CSA B335).</p>
         <ul>
-          <li><b>Un chariot en bon état est la base d'une conduite sécuritaire.</b> L'inspection vérifie entre autres les freins, les fourches, le système hydraulique et les chaînes.</li>
-          <li><b>Si un point est non conforme</b>, <b>retirez le chariot du service</b>. Mettez l'étiquette « HORS SERVICE » sur le chariot et signalez la défectuosité au superviseur. Le chariot reste hors service jusqu'à sa réparation.</li>
-          <li><b>Ordre de l'inspection :</b> faites d'abord le <b>tour visuel</b> du chariot, moteur arrêté. Ensuite, faites les <b>essais au poste de conduite</b>.</li>
+          <li>Un point <b>non conforme</b> : le chariot est <b>hors service</b>. Avertissez le superviseur.</li>
+          <li>D'abord le <b>tour visuel</b>, moteur arrêté. Ensuite, les <b>essais au poste de conduite</b>.</li>
         </ul>
-        <div class="insp-how"><b>Utilisation des cartes</b>
+        <div class="insp-how"><b>Comment faire</b>
           <ol>
-            <li>Chaque carte montre <b>un dessin</b> de ce que vous voyez ou entendez pendant la vérification du point.</li>
-            <li>Regardez attentivement : <b>le dessin montre chaque défectuosité</b>. Sous la carte, choisissez <b class="good">${icon('check')} Conforme</b> ou <b class="bad">${icon('x')} Non conforme</b>.</li>
-            <li>Si le dessin n'est pas clair, <b>cliquez sur la carte</b>. Le verso donne la description. Pour revenir au dessin, cliquez de nouveau.</li>
+            <li>Regardez le <b>dessin</b> de chaque carte.</li>
+            <li>Choisissez <b class="good">${icon('check')} Conforme</b> ou <b class="bad">${icon('x')} Non conforme</b>.</li>
+            <li>Pas clair? <b>Cliquez sur la carte</b> pour lire la description.</li>
           </ol>
         </div>
-        <p class="note">Dans ce simulateur, une défectuosité est parfois cachée parmi les points. Une défectuosité manquée retire des points. Un point conforme signalé à tort retire aussi des points.</p>
+        <p class="note">Une erreur retire des points.</p>
       </div>`;
     } else if (I.page < last) {
       const cat = I.cats[I.page - 1];
@@ -1745,6 +1746,8 @@ class App {
     document.body.classList.toggle('intro', !!this.intro);
     this.runStepStart();
     this.renderControls();
+    // première fois : visite guidée de l'écran (case « Ne plus afficher »)
+    requestAnimationFrame(() => requestAnimationFrame(() => this.tour.maybeStart()));
   }
 
   // ------------------------------------------------------------- Aide-mémoire des commandes
@@ -2006,6 +2009,7 @@ class App {
   }
 
   resume() {
+    if (this.tour && this.tour.on) { this.tour.on = false; if (this.narrator) this.narrator.stop(); }
     this.mode = 'play';
     this.showScreen(null);
     this.clock.getDelta();
@@ -4095,7 +4099,7 @@ class App {
   showScreen(sel) {
     $$('.screen').forEach((s) => s.classList.add('hidden'));
     if (sel) $(sel).classList.remove('hidden');
-    if (sel && sel !== '#pause') $('#hud').classList.add('hidden');
+    if (sel && sel !== '#pause' && sel !== '#tour') $('#hud').classList.add('hidden');
     this.input.enabled = !sel;
     this.syncNav();
   }
@@ -4845,6 +4849,7 @@ class App {
         case 'camera': this.toggleCamMenu(); break;
         case 'cam-pick': this.pickCam(b.dataset.cam); break;
         case 'resume': this.resume(); break;
+        case 'visite': this.tour.start(); break;
         case 'pad-help': this.showPadHelp(); break;
         case 'mode-toggle': this.setStudent(!this.settings.student); break;
         case 'pad-close': $('#pad-help').classList.add('hidden'); break;

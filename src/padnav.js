@@ -105,6 +105,7 @@ export class PadNav {
   back() {
     const app = this.app;
     const click = (sel) => { const el = document.querySelector(sel); if (el && el.offsetParent !== null) el.click(); };
+    if (app.tour && app.tour.on) { click('#tour-skip'); if (this.current) this.current.classList.remove('padfocus'); this.current = null; return; }
     switch (app.mode) {
       case 'inspection': click('#insp-cancel'); break;
       case 'brief': click('#brief-back'); break;

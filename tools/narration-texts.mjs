@@ -6,6 +6,7 @@ import { DEMOS } from '../src/demos.js';
 import { PARTS } from '../src/parts.js';
 import { HOME_VOICE, STEPS, slideVoice, slideVoiceParts, GOLDEN_RULES, VOICE_LINES, QUIZ_INVITE, DEMO_VOICE, partVoice, touchVoice, lessonVoice, demoOpenVoice } from '../src/course.js';
 import { clean, forVoice, voiceKey } from '../src/voice-text.js';
+import { tourTexts } from '../src/tour.js';
 
 const texts = [
   HOME_VOICE,
@@ -23,6 +24,8 @@ const texts = [
   ...DEMOS.flatMap((d) => (d.stops || []).map((s) => s.say)),
   ...DEMOS.map(lessonVoice),
   ...DEMOS.map(demoOpenVoice),
+  // visite guidée de l'écran de conduite
+  ...tourTexts(),
 ];
 
 const seen = new Map();
