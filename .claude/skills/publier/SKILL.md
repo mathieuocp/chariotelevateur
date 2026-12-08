@@ -5,7 +5,7 @@ description: Publie la version en cours du simulateur — monte la version, comp
 
 # Publier le simulateur
 
-Dépôt `mathieuocp/simulateur-chariot-elevateur`, site servi par GitHub Pages depuis `main`.
+Dépôt `mathieuocp/chariotelevateur`, site servi par GitHub Pages depuis `main`.
 Argument : `minor`, `major` ou `x.y.z` (par défaut `patch`). Faire toutes les étapes : le site change
 seulement après la fusion.
 
@@ -41,7 +41,7 @@ de l'environnement. Corps de la PR (fichier) : même résumé, puis les lignes d
 
 ```bash
 git add -A && git commit -F <message> && git push -u origin "$(git branch --show-current)"
-R=mathieuocp/simulateur-chariot-elevateur; B=$(git branch --show-current)
+R=mathieuocp/chariotelevateur; B=$(git branch --show-current)
 n=$(gh api "repos/$R/pulls?head=mathieuocp:$B&state=open" --jq '.[0].number // empty')
 [ -z "$n" ] && n=$(gh api repos/$R/pulls -f title="… (x.y.z)" -f head="$B" -f base=main -F body=@<corps> --jq .number)
 ```
@@ -51,7 +51,7 @@ n=$(gh api "repos/$R/pulls?head=mathieuocp:$B&state=open" --jq '.[0].number // e
 Une seule commande en arrière-plan (`run_in_background`), pour rester disponible :
 
 ```bash
-R=mathieuocp/simulateur-chariot-elevateur; S=$(git rev-parse HEAD); n=<numéro de la PR>
+R=mathieuocp/chariotelevateur; S=$(git rev-parse HEAD); n=<numéro de la PR>
 until r=$(gh api "repos/$R/actions/runs?head_sha=$S" --jq '.workflow_runs[]|select(.name=="Tests")|"\(.status)|\(.conclusion)|\(.id)"' | head -1); [ "${r%%|*}" = completed ]; do sleep 20; done; echo "Tests : $r"
 case "$r" in *success*) ;; *) exit 1;; esac
 M=$(gh api -X PUT repos/$R/pulls/$n/merge -f merge_method=merge --jq .sha); echo "Fusion : $M"
