@@ -30,7 +30,7 @@ import { CHECKLIST, QUIZ, THEORY, DEMO_QUIZ } from './data.js';
 import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
-import { padCardHTML, padIconsSVG, guideStep, padStartHTML, padFacesHTML, deviceText } from './manette.js';
+import { padCardHTML, padIconsSVG, guideStep, deviceText } from './manette.js';
 import { padMap, PAD_BUTTONS, PAD_ACTIONS, setPadButton, setSwapSticks, resetPadMap, stickOf, buttonOf, actionOf } from './padmap.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
@@ -1747,7 +1747,18 @@ class App {
     this.runStepStart();
     this.renderControls();
     // première fois : visite guidée de l'écran (case « Ne plus afficher »)
-    requestAnimationFrame(() => requestAnimationFrame(() => this.tour.maybeStart()));
+    const force = this.tourForce; this.tourForce = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => this.tour.maybeStart(force)));
+  }
+
+  // Carte « Découverte du simulateur » : conduite libre, sans inspection ni consigne, avec la visite de l'écran
+  startDiscovery() {
+    const fi = EXERCISES.findIndex((e) => e.free && !e.open);
+    if (fi < 0) return;
+    this.ensure3D();
+    this.ex = EXERCISES[fi]; this.insp = null; this.driveLevel = 'initiation';
+    this.tourForce = true;
+    this.startExercise();
   }
 
   // ------------------------------------------------------------- Aide-mémoire des commandes
@@ -1777,25 +1788,22 @@ class App {
     } else if (pad) {
       // manette : fonctions regroupées par tâche, chaque bouton dessiné comme sur la manette
       // (le nom français au survol ; le marquage imprimé sur la manette dans la pastille)
-      html = padStartHTML() + padIconsSVG() + padFacesHTML() + '<div class="pad-cap">Le bouton à utiliser clignote. Bouton Menu ☰ : pause et liste complète des commandes.</div>';
+      // le dessin seul, en grand : la visite guidée et la consigne « À faire maintenant » nomment les boutons
+      html = padIconsSVG() + '<div class="pad-cap">Le bouton à utiliser clignote. Menu ☰ : pause.</div>';
     } else {
-      html = `<div class="ctrl-start">Pour démarrer : ${K('B')} ceinture → ${K('E')} moteur → ${K('H')} klaxon → ${K('P')} frein → ${K('W')}</div>` + [
-        ['Accélérer d\'un cran', K('W', '↑'), 'KeyW ArrowUp'],
-        ['Ralentir d\'un cran · freiner · marche arr.', K('S', '↓'), 'KeyS ArrowDown'],
-        ['Diriger', K('A', 'D') + ' ' + K('←', '→'), 'KeyA KeyD ArrowLeft ArrowRight'],
-        ['Frein', K('Espace'), 'Space'],
-        ['Lever · Descendre', K('R', 'F') + ' ou ' + K('Page préc.', 'Page suiv.'), 'KeyR KeyF PageUp PageDown'],
-        ['Incliner', K('T', 'G'), 'KeyT KeyG'],
-        ['Écarter · Rapprocher fourches', K('Y', 'U'), 'KeyY KeyU'],
+      // l'essentiel seulement (la consigne « À faire maintenant » donne la touche utile ; liste complète : Pause)
+      html = [
         ['Ceinture · Moteur · Frein P', K('B', 'E', 'P'), 'KeyB KeyE KeyP'],
-        ['Klaxon · Vue arrière', K('H', 'V'), 'KeyH KeyV'],
-        ['Tête à gauche · à droite (cabine)', K('Z', 'X'), 'KeyZ KeyX'],
-        ['Réglage fin (tenir) · Caméra', K('Maj', 'C'), 'ShiftLeft ShiftRight KeyC'],
-        ['Où suis-je ? · Faire le tour', K('O', 'L'), 'KeyO KeyL'],
-        ['Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN'],
+        ['Avancer · Ralentir, reculer', K('W', 'S'), 'KeyW KeyS ArrowUp ArrowDown'],
+        ['Diriger', K('A', 'D'), 'KeyA KeyD ArrowLeft ArrowRight'],
+        ['Freiner', K('Espace'), 'Space'],
+        ['Lever · Descendre', K('R', 'F'), 'KeyR KeyF PageUp PageDown'],
+        ['Incliner', K('T', 'G'), 'KeyT KeyG'],
+        ['Écarter · Rapprocher', K('Y', 'U'), 'KeyY KeyU'],
+        ['Klaxon · Arrière · Caméra', K('H', 'V', 'C'), 'KeyH KeyV KeyC'],
+        ...(this.ex && (this.ex.free || /quai|camion/.test(this.ex.id || '')) ? [['Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN']] : []),
         ['Pause', K('Échap'), 'Escape'],
       ].map(([l, k, codes]) => `<div class="crow" data-codes="${codes}"><span>${l}</span><span>${k}</span></div>`).join('');
-      html += '<div class="ctrl-mouse">' + icon('mouse') + ' Souris : cliquez sur la clé, le klaxon ou le frein P. Glissez les leviers.</div>';
     }
     $('#ctrl-body').innerHTML = html;
     $('#ctrl-mode').textContent = pad === 'pupitre' ? 'Pupitre' : pad ? 'Manette' : 'Clavier';
@@ -3799,7 +3807,7 @@ class App {
     g.beginPath(); g.moveTo(...tri[0]); g.lineTo(...tri[1]); g.lineTo(...tri[2]); g.closePath(); g.fill(); g.stroke();
     // roues : les roues arrière pivotent avec la direction (Ackermann, comme le modèle 3D)
     const tS = Math.tan(fl.steer || 0);
-    g.font = '700 24px system-ui, sans-serif'; g.textBaseline = 'middle';
+    g.font = '800 34px system-ui, sans-serif'; g.textBaseline = 'middle';
     for (const w of wheels) {
       const [px, pz] = P(w.x, w.z);
       const ang = w.rear && Math.abs(tS) > 1e-4 ? Math.atan(SPEC.wheelbase / (w.x - SPEC.wheelbase / tS)) : 0;
@@ -3847,13 +3855,13 @@ class App {
     g.strokeStyle = '#111'; g.lineWidth = 2.5;
     g.beginPath(); g.arc(ex, ez, 10, 0, Math.PI * 2); g.fill(); g.stroke();
     // légendes (gros caractères : lisibles de loin)
-    g.font = '700 24px system-ui, sans-serif'; g.fillStyle = '#9aa7b4'; g.textAlign = 'left';
-    g.fillText('▲ AVANT', 10, 28);
-    g.textAlign = 'right'; g.font = '700 26px system-ui, sans-serif'; g.fillStyle = '#e4e1d8';
-    g.fillText(fl.carried ? `${fl.carried.mass} kg` : 'À vide', W - 10, 28);
-    g.font = '600 24px system-ui, sans-serif'; g.fillStyle = '#9aa7b4';
+    g.font = '700 28px system-ui, sans-serif'; g.fillStyle = '#9aa7b4'; g.textAlign = 'left';
+    g.fillText('▲ AVANT', 10, 30);
+    g.textAlign = 'right'; g.font = '800 32px system-ui, sans-serif'; g.fillStyle = '#e4e1d8';
+    g.fillText(fl.carried ? `${fl.carried.mass} kg` : 'À vide', W - 10, 30);
+    g.font = '600 28px system-ui, sans-serif'; g.fillStyle = '#9aa7b4';
     g.fillText(`CG à ${mp.hc.toFixed(2).replace('.', ',')} m`, W - 10, 58);
-    g.textAlign = 'left'; g.font = '600 24px system-ui, sans-serif';
+    g.textAlign = 'left'; g.font = '600 28px system-ui, sans-serif';
     g.fillStyle = '#c9d3dd'; g.fillText('◌ au repos', 10, H - 14);
     g.fillStyle = col; g.textAlign = 'right'; g.fillText('● avec l\'inertie', W - 10, H - 14);
     g.textAlign = 'left';
@@ -3883,7 +3891,7 @@ class App {
     const high = h > 3.0;
     // en-tête : hauteur des fourches
     g.textBaseline = 'alphabetic';
-    g.font = '700 24px system-ui, sans-serif'; g.fillStyle = '#9aa7b4'; g.textAlign = 'left';
+    g.font = '700 28px system-ui, sans-serif'; g.fillStyle = '#9aa7b4'; g.textAlign = 'left';
     g.fillText('FOURCHES', 12, 28);
     g.font = '800 34px system-ui, sans-serif'; g.fillStyle = high ? '#f5b800' : '#e4e1d8'; g.textAlign = 'right';
     g.fillText(`${h.toFixed(2).replace('.', ',')} m`, W - 12, 32);
@@ -3892,13 +3900,13 @@ class App {
     const Y = (m) => y0 - m * sc;
     g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(10, y0); g.lineTo(W - 10, y0); g.stroke();
-    g.font = '600 18px system-ui, sans-serif'; g.textAlign = 'right'; g.fillStyle = '#7f8b98';
+    g.font = '600 22px system-ui, sans-serif'; g.textAlign = 'right'; g.fillStyle = '#7f8b98';
     for (const m of [0, 1.5, 4.5]) { g.fillText(m.toFixed(1).replace('.', ','), 40, Y(m) + 6); g.fillRect(44, Y(m) - 1, 8, 2); }
     // 3,0 m : la capacité baisse au-dessus (plaque)
     g.setLineDash([6, 5]); g.strokeStyle = '#78b9d9'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(44, Y(3)); g.lineTo(W - 10, Y(3)); g.stroke(); g.setLineDash([]);
     g.fillStyle = '#78b9d9'; g.fillText('3,0', 40, Y(3) + 6);
-    g.textAlign = 'right'; g.font = '600 16px system-ui, sans-serif'; g.fillText(`${capacityAt(3.01)} kg au-dessus`, W - 12, Y(3) - 7);
+    g.textAlign = 'right'; g.font = '600 20px system-ui, sans-serif'; g.fillText(`${capacityAt(3.01)} kg au-dessus`, W - 12, Y(3) - 7);
     // mât incliné autour de sa base (inclinaison arrière : le haut part vers la gauche)
     const s = Math.sin(t), co = Math.cos(t);
     const at = (along, off) => [bx - s * along + co * off, y0 - co * along - s * off];
@@ -3951,10 +3959,10 @@ class App {
     g.fillStyle = '#3a434d'; g.beginPath(); g.arc(bx - 40, y0 - 22, 22, 0, Math.PI * 2); g.fill();
     // inclinaison et écartement
     const deg = Math.round(Math.abs(t) * 180 / Math.PI);
-    g.textAlign = 'left'; g.font = '600 20px system-ui, sans-serif'; g.fillStyle = '#9aa7b4';
+    g.textAlign = 'left'; g.font = '600 26px system-ui, sans-serif'; g.fillStyle = '#9aa7b4';
     g.fillText('Inclinaison', 12, 306);
     g.fillText('Écartement', 12, 340);
-    g.textAlign = 'right'; g.font = '700 22px system-ui, sans-serif'; g.fillStyle = '#e4e1d8';
+    g.textAlign = 'right'; g.font = '800 28px system-ui, sans-serif'; g.fillStyle = '#e4e1d8';
     g.fillText(deg === 0 ? '0°' : `${deg}° ${t > 0 ? 'arrière' : 'avant'}`, W - 12, 306);
     g.fillText(`${Math.round(fx * 200)} cm`, W - 12, 340);
   }
@@ -5411,12 +5419,12 @@ class App {
       <div class="modal-actions"><button class="primary" data-act="close-rules">Compris : je commence</button></div>`;
     // Accueil de la section Conduite : ce qui attend l'apprenant, les répercussions de ses gestes, un mot d'encouragement
     const w = $('#ex-welcome');
-    if (w) w.innerHTML = `<h3>Conduite dans l'entrepôt</h3>
-      <p>La conduite libre et les défis reproduisent des situations de travail courantes. Dans l'entrepôt, chaque geste a des <b>répercussions</b>. Le simulateur observe votre conduite et présente un bilan à la fin. Chaque défi est noté sur 100. Le seuil de réussite est de ${this.settings.pass}.</p>
+    if (w) w.innerHTML = `<h3>Comment les défis sont notés</h3>
+      <p>Chaque défi est noté sur 100. Seuil de réussite : ${this.settings.pass}. Un bilan s'affiche à la fin.</p>
       <details class="fold ex-pts"><summary>Fautes graves : points retirés (${pts.length})</summary><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></details>
       <details class="fold ex-pts"><summary>Conseils : aucun point (${tips.length})</summary><ul class="rules-list">${tips.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul><p class="note">Un conseil s'affiche une seule fois par parcours. Les répétitions sont comptées dans le bilan.</p></details>
       <p class="ex-grave"><b>⚠ Fautes éliminatoires :</b> ${crit.map((r) => esc(r.label).replace(/^./, (c) => c.toLowerCase())).join(' · ')}. Une faute éliminatoire met fin au défi, comme lors d'une vraie évaluation.</p>
-      <p class="ex-luck">Conduisez prudemment.</p>`;
+`;
   }
 
   // Calculateur de stabilité (Outils de l'animateur) : mêmes équations que le simulateur
@@ -5489,14 +5497,19 @@ class App {
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"></span>
       <h3>${esc(ex.title)}</h3>
       <span class="meta"><span class="tag">${esc(ex.duration)}</span>${ex.optional ? '<span class="tag">facultatif</span>' : ''}</span></button>`;
+    // Accueil : 3 choix, dans l'ordre : découvrir l'écran, les défis (du plus simple au plus difficile), la conduite libre
     const fi = EXERCISES.findIndex((e) => e.free && !e.open);
-    if (fi >= 0) {
-      $('#ex-free').innerHTML = `<button class="card vcard free-card" data-ex="${fi}">
-        <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${fi}.jpg" alt="" loading="lazy"></span>
-        <span class="free-txt"><span class="free-kick">Sans consigne</span><h3>${esc(EXERCISES[fi].title)}</h3>
-        <span class="free-d">Circulez librement dans l'entrepôt avec les palettes, le palettier, le quai et les piétons. Le simulateur vérifie toutes les règles. Pour voir le bilan, choisissez Terminer.</span>
-        <span class="free-go">Prendre les commandes ${icon('forward')}</span></span></button>`;
-    }
+    const choice = (attrs, img, kick, title, d, go, cls = '') => `<button class="card vcard choice-card ${cls}" ${attrs}>
+        <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/${img}.jpg" alt="" loading="lazy"><span class="seen-mark" aria-label="Visite faite">✓</span></span>
+        <span class="free-txt"><span class="free-kick">${kick}</span><h3>${title}</h3>
+        <span class="free-d">${d}</span><span class="free-go">${go} ${icon('forward')}</span></span></button>`;
+    $('#ex-free').innerHTML = `<div class="choice3">
+      ${choice('data-discover', 'ex-0', '1 · Pour commencer', 'Découverte du simulateur', "Visite de l'écran et des commandes. Certaines aides n'existent pas sur un vrai chariot : elles montrent ce qui est difficile à voir.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
+      ${choice('data-goto="ex-list"', 'ex-' + (EXERCISES.findIndex((e) => e.basic === 1) >= 0 ? EXERCISES.findIndex((e) => e.basic === 1) : 1), '2 · Apprendre', 'Défis', 'Des manœuvres notées, de la plus simple à la plus difficile. Commencez par le Parcours de base.', 'Voir les défis')}
+      ${fi >= 0 ? choice(`data-ex="${fi}"`, 'ex-' + fi, '3 · Sans consigne', esc(EXERCISES[fi].title), "Circulez librement dans l'entrepôt. Le simulateur vérifie les règles et affiche un bilan.", 'Prendre les commandes') : ''}
+    </div>`;
+    $('[data-discover]').addEventListener('click', () => { this.sfx.init(); this.startDiscovery(); });
+    $('[data-goto="ex-list"]').addEventListener('click', () => { const l = $('#ex-list'); $('#ex-defis').scrollIntoView({ behavior: this.settings.reduceMotion ? 'auto' : 'smooth', block: 'start' }); const f = l.querySelector('button'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 400); });
     // Parcours de base (5 manœuvres essentielles, de la plus simple à la plus complète) avant les autres défis
     // 4 défis par catégorie : les défis marqués hidden ne sont pas proposés
     const basics = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => ex.basic).sort((a, b) => a[0].basic - b[0].basic);
