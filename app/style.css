@@ -3835,3 +3835,12 @@ body.auto-demo #hud::before { content: 'DÉMONSTRATION'; position: absolute; bot
 .auto-end-card .modal-actions { justify-content: center; }
 .auto-end-card .modal-actions button { min-height: 52px; font-size: 1.1em; }
 @media (prefers-reduced-motion: reduce) { .auto-cap.run .auto-cap-bar { animation: none; } }
+/* Visite : une image par commande (touche · image · fonction) */
+#tour .tour-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 4px 0 6px; }
+#tour .tour-item { display: grid; justify-items: center; gap: 6px; padding: 10px 8px; border-radius: 12px; background: #eef4f8; text-align: center; }
+#tour .ti-keys { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+#tour .ti-keys kbd, #tour .tk-chip { min-width: 36px; padding: 4px 8px; border-radius: 8px; border: 2px solid #1e516d; background: #fff; color: #1e516d; font: 800 18px/1.2 system-ui, sans-serif; }
+#tour .fn-ic { width: 48px; height: 48px; fill: none; stroke: #1e516d; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#tour .fn-ic .f { fill: #1e516d; stroke: none; }
+#tour .ti-l { font-weight: 700; font-size: 17px; line-height: 1.2; color: #1b2430; }
+@media (max-height: 500px) { #tour .tour-items { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; } #tour .tour-item { padding: 6px; gap: 3px; } #tour .fn-ic { width: 34px; height: 34px; } #tour .ti-l { font-size: 15px; } }

@@ -5,57 +5,63 @@
 // Case « Ne plus afficher » : mémorisée (store 'tourOff'). La visite se revoit depuis l'écran Pause.
 
 import { PAD_ACTIONS, PAD_BUTTONS, padMap, stickOf } from './padmap.js';
+import { fnIcon } from './manette.js';
 
-// Étape : [sélecteur (null = carte au centre ; tableau = zone qui englobe ces éléments), titre, phrase].
-// Les commandes sont présentées selon le périphérique branché (clavier, manette, écran tactile, pupitre),
-// une seule fois : les autres étapes ne les répètent pas.
-const WELCOME = [null, 'Découverte du simulateur', "Voici l'écran, zone par zone. Plusieurs aides affichées n'existent pas sur un vrai chariot. Elles montrent ce qui est difficile à observer : l'équilibre, la charge, le chemin à suivre. Le chariot reste immobile pendant la visite."];
+// Étape : [sélecteur (null = carte au centre ; tableau = zone qui englobe ces éléments), titre, phrase, commandes].
+// Le titre affiché est celui du panneau éclairé (son en-tête à l'écran), sinon le titre donné ici.
+// Commandes : [[touches], icône (src/manette.js), fonction] : une image par fonction, sans phrase.
+// Les commandes suivent le périphérique branché (clavier, manette, écran tactile, pupitre), une seule fois.
+const WELCOME = [null, 'Découverte du simulateur', "Plusieurs aides à l'écran n'existent pas sur un vrai chariot. Elles montrent ce qui est difficile à voir. Le chariot reste immobile pendant la visite."];
 const SCREEN = [
-  ['#hud-steps', 'Quoi faire', "Lisez toujours ce cadre. La ligne « À faire maintenant » donne la prochaine action."],
-  ['#hud-dash', 'Tableau de bord', "La ceinture, le moteur, le frein et la vitesse. Vous pouvez cliquer sur ces voyants."],
-  ['#hud-bl', 'État du chariot', "Aide du simulateur. L'équilibre et la charge, qu'on ne voit pas sur un vrai chariot. Vert : tout va bien. Jaune ou rouge : ralentissez."],
-  ['#map-panel', 'Le plan', "Aide du simulateur. Le plan montre où aller. Suivez la flèche et les points de couleur au sol."],
+  ['#hud-steps', 'Communication', "« À faire maintenant » : la prochaine action."],
+  ['#hud-dash', 'Tableau de bord', "Ceinture, moteur, frein, vitesse. Un clic sur un voyant l'actionne."],
+  ['#hud-bl', 'État du chariot', "Équilibre et charge. Vert : ça va. Jaune ou rouge : ralentissez."],
+  ['#map-panel', 'Plan', "Où aller. Suivez la flèche."],
 ];
 const END = [
-  ['#hud-tr', 'Score et pause', "Votre score et le temps. En cas de doute, appuyez sur Pause : le chariot s'arrête."],
-  [null, 'À vous de conduire', "Prenez votre temps. Il n'y a aucune limite de temps pour apprendre."],
+  ['#hud-tr', 'Évaluation', "Score et temps. Pause : le chariot s'arrête."],
+  [null, 'À vous de conduire', "Prenez votre temps. Aucune limite de temps."],
 ];
+const row = (code) => `#ctrl-card .crow[data-codes^="${code}"]`;
 const KB = [
-  ['#ctrl-card', 'Les commandes : clavier', "Cette carte rappelle les touches. Elle reste à l'écran. La touche utile clignote."],
-  ['#ctrl-card .crow[data-codes^=\"KeyB\"]', 'Démarrer', "B : ceinture. E : moteur. P : frein de stationnement. Klaxonnez avec H avant de partir."],
-  [['#ctrl-card .crow[data-codes^=\"KeyW\"]', '#ctrl-card .crow[data-codes^=\"Space\"]'], 'Rouler', "W ou flèche haut : avancer. S ou flèche bas : ralentir, puis reculer. A et D ou les flèches : diriger. Espace : freiner."],
-  [['#ctrl-card .crow[data-codes^=\"KeyR\"]', '#ctrl-card .crow[data-codes^=\"KeyY\"]'], 'Les fourches', "R : lever. F : descendre. T et G : incliner le mât. Y et U : écarter ou rapprocher les fourches."],
-  [['#ctrl-card .crow[data-codes^=\"KeyH\"]', '#ctrl-card .crow[data-codes^=\"Escape\"]'], 'Regarder', "V : regarder derrière. C : changer de caméra. Échap : pause."],
+  ['#ctrl-card', 'Commandes', "La touche à utiliser clignote."],
+  [row('KeyB'), 'Démarrer', '', [[['B'], 'belt', 'Ceinture'], [['E'], 'key', 'Moteur'], [['H'], 'horn', 'Klaxon'], [['P'], 'park', 'Frein P']]],
+  [[row('KeyW'), row('Space')], 'Rouler', '', [[['W', '↑'], 'fwd', 'Avancer'], [['S', '↓'], 'rev', 'Ralentir, reculer'], [['A', 'D'], 'wheel', 'Diriger'], [['Espace'], 'brake', 'Freiner']]],
+  [[row('KeyR'), row('KeyY')], 'Fourches', '', [[['R', 'F'], 'lift', 'Lever · descendre'], [['T', 'G'], 'tilt', 'Incliner'], [['Y', 'U'], 'spread', 'Écarter · rapprocher']]],
+  [[row('KeyH'), row('Escape')], 'Regarder', '', [[['V'], 'eye', 'Derrière'], [['C'], 'cam', 'Caméra'], [['Échap'], 'pause', 'Pause']]],
 ];
 const TOUCH = [
-  ['#tw', 'Le volant', "Posez le doigt sur le volant et tournez-le."],
-  ['#tg', 'Avancer ou reculer', "AV : avancer. N : neutre. AR : reculer."],
-  ['#tc .tk-pp', 'Les pédales', "Appuyez sur Accél. pour rouler. Appuyez sur Frein pour arrêter."],
-  ['#tc .tk-levers', 'Les fourches', "Glissez un levier vers le haut ou vers le bas : levée, inclinaison, écartement."],
+  ['#tw', 'Volant', '', [[[], 'wheel', 'Tourner avec le doigt']]],
+  ['#tg', 'Inverseur', '', [[['AV'], 'fwd', 'Avancer'], [['N'], 'neutral', 'Neutre'], [['AR'], 'rev', 'Reculer']]],
+  ['#tc .tk-pp', 'Pédales', '', [[['Accél.'], 'fwd', 'Rouler'], [['Frein'], 'brake', 'Arrêter']]],
+  ['#tc .tk-levers', 'Leviers', '', [[['Levée'], 'lift', 'Lever · descendre'], [['Incl.'], 'tilt', 'Incliner'], [['Écart.'], 'spread', 'Écarter']]],
 ];
-const PUP = [['#ctrl-card', 'Les commandes : pupitre', "Le pupitre fonctionne comme un vrai chariot. Cette carte rappelle chaque commande."]];
+const PUP = [['#ctrl-card', 'Commandes', "Le pupitre fonctionne comme un vrai chariot."]];
 
-// manette : textes tirés de la disposition choisie dans les Réglages (src/padmap.js)
-const SAY = { up: 'Flèche haut', down: 'Flèche bas', view: 'Bouton Affichage', menu: 'Bouton Menu', ls: 'Manche gauche enfoncé', rs: 'Manche droit enfoncé' };
+// manette : selon la disposition choisie dans les Réglages (src/padmap.js)
 function padSteps() {
   const b = (id) => `.pbtn[data-b="${id}"]`;
   const m = padMap();
-  const label = (a) => PAD_ACTIONS[a].label.replace(/ \(.*\)$/, '').replace(/^Cabine : /, '').toLowerCase();
-  // [boutons à éclairer, « X : klaxon. A : regarder derrière. »]
-  const group = (acts) => { const ids = acts.map((a) => m[a]); return [ids.map(b), acts.map((a) => `${SAY[m[a]] || PAD_BUTTONS[m[a]].mark} : ${label(a)}`).join('. ') + '.']; };
+  const short = { belt: 'Ceinture', engine: 'Moteur', park: 'Frein P', horn: 'Klaxon', lookBack: 'Derrière', lookLeft: 'Tête à gauche', lookRight: 'Tête à droite', camera: 'Caméra', pause: 'Pause' };
+  const item = (a) => [[PAD_BUTTONS[m[a]].mark], PAD_ACTIONS[a].icon, short[a]];
   const steer = stickOf('steer'), forks = stickOf('forks'), sid = (s) => (s === 'gauche' ? 'ls' : 'rs');
-  const [startB, startT] = group(['belt', 'engine', 'park']);
-  const [lookB, lookT] = group(['horn', 'lookBack', 'lookLeft', 'lookRight', 'camera', 'pause']);
+  const S = steer === 'gauche' ? 'G' : 'D', F = forks === 'gauche' ? 'G' : 'D';
   return [
-    ['#ctrl-card .pad-icons', 'Les commandes : manette', "Cette petite manette reste ici, dans la carte Commandes. Chaque bouton montre l'icône de sa fonction. Le bouton à utiliser clignote."],
-    [startB, 'Démarrer', startT],
-    [[b('rt'), b('lt')], 'Les gâchettes', "Gâchette droite (RT) : avancer. Appuyez doucement pour rouler lentement. Gâchette gauche (LT) : freiner. Une fois arrêté, elle fait reculer."],
-    [b(sid(steer)), 'Diriger', `Manche ${steer} : diriger le chariot, comme un volant.`],
-    [b(sid(forks)), 'Les fourches', `Manche ${forks} : vers le haut ou le bas, lever ou descendre. Vers les côtés, incliner le mât.`],
-    [b('dpad'), 'Écarter les fourches', "Pavé directionnel : flèche gauche pour écarter, flèche droite pour rapprocher."],
-    [lookB, 'Les autres boutons', lookT],
+    ['#ctrl-card .pad-icons', 'Commandes', "Le bouton à utiliser clignote."],
+    [['belt', 'engine', 'park'].map((a) => b(m[a])), 'Démarrer', '', ['belt', 'engine', 'park'].map(item)],
+    [[b('rt'), b('lt'), b(sid(steer))], 'Rouler', '', [[['RT'], 'fwd', 'Avancer'], [['LT'], 'brake', 'Freiner, reculer'], [[S], 'wheel', 'Diriger']]],
+    [[b(sid(forks)), b('dpad')], 'Fourches', '', [[[F + ' ↕'], 'lift', 'Lever · descendre'], [[F + ' ↔'], 'tilt', 'Incliner'], [['←'], 'palOut', 'Écarter'], [['→'], 'palIn', 'Rapprocher']]],
+    [['horn', 'lookBack', 'lookLeft', 'lookRight', 'camera', 'pause'].map((a) => b(m[a])), 'Autres boutons', '', ['horn', 'lookBack', 'lookLeft', 'lookRight', 'camera', 'pause'].map(item)],
   ];
 }
+
+// grille des commandes : touches · image · fonction
+export function itemsHTML(items, dev) {
+  const key = (k) => (dev === 'kb' ? `<kbd>${k}</kbd>` : `<span class="tk-chip">${k}</span>`);
+  return `<div class="tour-items">${items.map(([keys, ic, label]) => `<div class="tour-item"><span class="ti-keys">${keys.map(key).join('')}</span>${fnIcon(ic)}<span class="ti-l">${label}</span></div>`).join('')}</div>`;
+}
+// texte lu : « B : ceinture. E : moteur. »
+const itemsSay = (items) => items.map(([keys, , l]) => `${keys.length ? keys.join(' ou ') + ' : ' : ''}${l.toLowerCase()}.`).join(' ');
 
 export function tourSteps(dev) {
   const ctrl = dev === 'pad' ? padSteps() : dev === 'touch' ? TOUCH : dev === 'pupitre' ? PUP : KB;
@@ -72,6 +78,7 @@ export class GuidedTour {
         <div class="tour-n" id="tour-n"></div>
         <h3 id="tour-t"></h3>
         <p id="tour-p"></p>
+        <div id="tour-items"></div>
         <div class="tour-acts">
           <button type="button" id="tour-prev">Précédent</button>
           <button type="button" id="tour-next" class="primary">Suivant</button>
@@ -145,18 +152,31 @@ export class GuidedTour {
   }
 
   show() {
-    const [, title, text] = this.list[this.i], last = this.i === this.list.length - 1;
+    const [sel, title0, text, items] = this.list[this.i], last = this.i === this.list.length - 1;
+    const title = this.panelTitle(sel) || title0, dev = this.app.inputDevice();
     this.el.querySelector('#tour-n').textContent = `${this.i + 1} / ${this.list.length}`;
     this.el.querySelector('#tour-t').textContent = title;
     this.el.querySelector('#tour-p').textContent = text;
+    this.el.querySelector('#tour-p').hidden = !text;
+    this.el.querySelector('#tour-items').innerHTML = items ? itemsHTML(items, dev) : '';
     this.el.querySelector('#tour-prev').disabled = this.i === 0;
     this.el.querySelector('#tour-next').textContent = last ? 'Commencer' : 'Suivant';
+    this.say = `${title}. ${text}${items ? ' ' + itemsSay(items) : ''}`;
     this.place();
     const next = this.el.querySelector('#tour-next');
     next.focus({ preventScroll: true });
     const pn = this.app.padnav;
     if (pn && pn.active) pn.setFocus(next);
-    this.app.speakPage(`${title}. ${text}`);
+    this.app.speakPage(this.say);
+  }
+
+  // titre du panneau éclairé, tel qu'il s'affiche (en-tête visible du panneau)
+  panelTitle(sel) {
+    if (!sel || Array.isArray(sel)) return '';
+    const t = document.querySelector(sel), h = t && t.querySelector(':scope > .ptitle');
+    if (!h) return '';
+    const parts = [...h.children].filter((c) => c.offsetParent !== null && c.tagName === 'SPAN' && !c.id && c.textContent.trim());
+    return (parts.length ? parts[0].textContent : h.childElementCount ? '' : h.textContent).trim();
   }
 
   // projecteur sur la zone et carte placée à côté (sans la cacher)
@@ -199,4 +219,4 @@ export class GuidedTour {
   }
 }
 
-export const tourTexts = () => [...new Set(['kb', 'touch', 'pupitre', 'pad'].flatMap((d) => tourSteps(d).map(([, t, p]) => `${t}. ${p}`)))];
+export const tourTexts = () => [...new Set(['kb', 'touch', 'pupitre', 'pad'].flatMap((d) => tourSteps(d).map(([, t, p, it]) => `${t}. ${p}${it ? ' ' + itemsSay(it) : ''}`)))];
