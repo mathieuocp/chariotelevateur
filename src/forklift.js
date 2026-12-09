@@ -2368,10 +2368,17 @@ export class Forklift {
     if (world) this.lastWorld = world;
     const pivot = this.loadPivot(p, cp, rel, L);
     this.loadPivoting = !!pivot;
+    // Le chariot recule, palette appuyée par un bord : elle reste sur son appui seulement si le cariste la
+    // dépose (fourches à l'horizontale ou inclinées vers l'avant : les pointes sortent de la palette).
+    // Mât incliné vers l'arrière, c'est le talon de la palette qui frotte au sol : les pointes la retiennent,
+    // elle suit le chariot (jamais posée ni lâchée sans que le cariste la dépose).
     if (pivot && world && this.v < -0.02) {
-      if (this.placeOnSupport(world, this.tilt) || this.placeOnSupport(world, this.tilt, true)) return;
-      this.releaseLoad(world, null, true);
-      return;
+      if (this.tilt <= DEPOSIT_TILT) {
+        if (this.placeOnSupport(world, this.tilt) || this.placeOnSupport(world, this.tilt, true)) return;
+        this.releaseLoad(world, null, true);
+        return;
+      }
+      this.emitBlocked('hint', 'La palette frotte au sol : le mât est incliné vers l\'arrière. Levez un peu les fourches (R).');
     }
     // Charge qui dépasse le bout des fourches : quand son centre de gravité passe au-delà des pointes,
     // elle bascule (nez vers le bas) en pivotant sur l'arête des pointes, tout en continuant de glisser.
