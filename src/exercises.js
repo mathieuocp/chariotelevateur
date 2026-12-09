@@ -63,10 +63,13 @@ function palletInBay(p, bay) {
 }
 function forksClear(fl, p) { return !fl.carried && !fl.engaged.has(p) && Math.abs(fl.v) < 0.5; }
 
+// Liste des défis (page Conduire) : hidden = masqué de la liste, sans être supprimé ;
+// basic = rang dans le groupe Débutant (1 = premier défi).
 export const EXERCISES = [
   {
     id: 'prise-en-main',
     title: 'Prise en main',
+    hidden: true,   // retiré de la liste des défis (demande du propriétaire) ; remettre à false pour le réafficher
     level: 'Débutant',
     duration: '5–8 min',
     goals: ['Appliquer la procédure de démarrage', 'Maîtriser la direction par les roues arrière', 'Klaxonner à l\'approche des intersections', 'Traverser l\'allée piétonne avec prudence', 'Appliquer la procédure de stationnement'],
@@ -85,6 +88,7 @@ export const EXERCISES = [
   {
     id: 'slalom',
     title: 'Slalom',
+    hidden: true,   // retiré de la liste des défis (demande du propriétaire) ; remettre à false pour le réafficher
     level: 'Débutant',
     duration: '5–8 min',
     goals: ['Maîtriser le gabarit du chariot', 'Reculer en regardant dans le sens du déplacement (V)', 'Contourner les cônes sans les renverser'],
@@ -111,6 +115,7 @@ export const EXERCISES = [
   {
     id: 'sol',
     title: 'Manutention au sol',
+    hidden: true,   // retiré de la liste des défis (demande du propriétaire) ; remettre à false pour le réafficher
     level: 'Débutant',
     duration: '6–10 min',
     goals: ['Aborder la palette dans son axe', 'Engager les fourches à plat et à fond', 'Transporter la charge basse, mât incliné vers l\'arrière', 'Déposer la charge avec précision'],
@@ -451,7 +456,7 @@ export const EXERCISES = [
   },
   {
     id: 'base-2',
-    basic: 2,
+    basic: 3,
     title: 'Reculer et tourner avec la charge',
     level: 'Débutant',
     duration: '4–6 min',
@@ -483,7 +488,7 @@ export const EXERCISES = [
   },
   {
     id: 'base-3',
-    basic: 3,
+    basic: 2,
     title: 'Premier palettier',
     level: 'Débutant',
     duration: '5–8 min',
@@ -521,7 +526,7 @@ export const EXERCISES = [
   },
   {
     id: 'base-5',
-    basic: 5,
+    basic: 4,
     title: 'Ranger dans l\'entrepôt',
     level: 'Débutant',
     duration: '8–12 min',

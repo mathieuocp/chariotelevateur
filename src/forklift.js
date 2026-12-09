@@ -318,7 +318,7 @@ export class Forklift {
     }
     this.driver.position.set(0, 1.12, -0.98);
     this.driver.rotation.set(0, 0, 0);
-    this.driverLook = null; this.lookAmt = 0;
+    this.driverLook = null; this.lookAmt = 0; this.glance = 0; this.posture = null;
     if (this.driverHead) { this.driverHead.rotation.y = 0; this.driverTorso.rotation.y = 0; }
     this.bodyGroup.position.set(0, 0, 0);
     this.syncMesh();
@@ -2708,44 +2708,39 @@ export class Forklift {
     return true;
   }
 
-  // Posture du cariste (vue extérieure) : il ne garde pas la tête immobile. Il se penche hors du poste pour
-  // voir ce qui l'entoure, sans sortir du gabarit du chariot (la ceinture le retient) :
-  // - en virage : d'abord du côté intérieur (le coin de la charge ou du mât qui passe près de l'obstacle),
-  //   puis du côté extérieur (l'arrière qui balaie), puis vers l'avant, par-dessus le chariot ;
-  // - en roulant avec une charge : un côté, puis l'autre, pour voir devant la charge ;
+  // Posture du cariste (vue extérieure). Au neutre, à l'arrêt : tête immobile, regard devant. Il ne bouge que
+  // pour une raison visible, sans sortir du gabarit du chariot (la ceinture le retient) :
   // - pendant la levée d'une charge au-dessus des yeux : penché du côté choisi (peekSide), il suit la
-  //   palette des yeux jusqu'à la bonne hauteur.
+  //   palette des yeux jusqu'à la bonne hauteur (et 1,5 s après) ;
+  // - en virage, en roulant : penché du côté intérieur, tant que le volant est tourné ;
+  // - en roulant avec une charge qui cache la vue (dessus au-dessus des épaules) : penché d'un côté pour voir devant ;
+  // - le chariot passe près d'un objet (this.glance, calculé par l'application) : coup d'œil d'environ 1 s
+  //   de ce côté, puis retour.
   // Retourne { lean, yaw, mode } : lean > 0 = penché à gauche ; yaw > 0 = tête tournée à gauche.
   updatePosture(dt, loadHigh) {
-    const P = this.posture || (this.posture = { mode: '', t: 0, lean: 0, yaw: 0, liftT: 0 });
+    const P = this.posture || (this.posture = { mode: '', t: 0, lean: 0, yaw: 0, liftT: 0, bLean: 0, bYaw: 0 });
     const v = this.v || 0, st = this.steer || 0, side = this.peekSide || 1;
     if (Math.abs(this.lifting || 0) > 0.05) P.liftT = 1.5; else P.liftT = Math.max(0, P.liftT - dt);
+    const ld = this.carried, gy = this.y || 0;
+    const blocks = !!ld && (ld.baseY || 0) + (ld.height || 0.15) > gy + 1.55;
     let mode = '';
     if (this.lookAmt > 0.3 || this.tipping) mode = '';
     else if (loadHigh && Math.abs(v) < 0.4 && P.liftT > 0) mode = 'lift';
-    else if (v > 0.15 && Math.abs(st) > 0.25) mode = 'turn';
-    else if (v > 0.3 && this.carried) mode = 'load';
-    else if (v > 0.8) mode = 'drive';
-    if (mode !== P.mode) { P.mode = mode; P.t = 0; P.in = Math.sign(st) || 1; }
+    else if (v > 0.3 && Math.abs(st) > 0.35) mode = 'turn';
+    else if (v > 0.3 && blocks) mode = 'load';
+    if (mode !== P.mode) { P.mode = mode; P.t = 0; }
     P.t += dt;
     let lean = 0, yaw = 0;
-    const t = P.t;
     if (mode === 'lift') { lean = 0.42 * side; yaw = 0.3 * side; }
-    else if (mode === 'turn') {
-      // côté intérieur (1,8 s), côté extérieur (1,2 s), puis l'avant (1 s) ; et on recommence
-      if (Math.abs(st) > 0.25) P.in = Math.sign(st);
-      const c = t % 4;
-      if (c < 1.8) { lean = 0.32 * P.in; yaw = 0.55 * P.in; } else if (c < 3) { lean = -0.22 * P.in; yaw = -0.45 * P.in; }
-    } else if (mode === 'load') {
-      const c = t % 5;
-      if (c < 1.6) { lean = 0.2 * side; yaw = 0.2 * side; } else if (c >= 2.5 && c < 4.1) { lean = -0.2 * side; yaw = -0.2 * side; }
-    } else if (mode === 'drive') {
-      const c = t % 7;
-      if (c >= 3 && c < 4) yaw = 0.4; else if (c >= 6) yaw = -0.4;
-    }
+    else if (mode === 'turn') { const s = Math.sign(st); lean = 0.25 * s; yaw = 0.45 * s; }
+    else if (mode === 'load') { lean = 0.22 * side; yaw = 0.15 * side; }
     const k = Math.min(1, dt * 3);
-    P.lean += (lean - P.lean) * k;
-    P.yaw += (yaw - P.yaw) * k;
+    P.bLean += (lean - P.bLean) * k;
+    P.bYaw += (yaw - P.bYaw) * k;
+    // coup d'œil : déjà adouci (montée et retour en 0,3 s), il remplace la posture de base pendant ≈ 1 s
+    const g = this.lookAmt > 0.3 || this.tipping ? 0 : clamp(this.glance || 0, -1, 1), ag = Math.abs(g);
+    P.lean = P.bLean * (1 - ag) + 0.32 * g;
+    P.yaw = P.bYaw * (1 - ag) + 0.6 * g;
     return P;
   }
 

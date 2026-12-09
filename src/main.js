@@ -14,7 +14,7 @@ import { Safety, RULES } from './rules.js';
 import { EXERCISES, startPedestrians } from './exercises.js';
 import { DEMOS } from './demos.js';
 // Démonstrations : éléments de l'interface que les arrêts sur image entourent (src/demos.js, « target »)
-const DEMO_HUD = { belt: '#dv-belt', speed: '#hud-dash .dd-speed', steer: '#hud-dash .dd-wheel', equilibre: '#g-meter', forks: '#hud-dash .dd-fork', mast: '#mast-view', plate: '#hud-bl .st-plate', load: '#dd-load' };
+const DEMO_HUD = { belt: '#dv-belt', speed: '#hud-dash .dd-speed', steer: '#hud-dash .dd-wheel', equilibre: '#g-meter', forks: '#mast-view', mast: '#mast-view', plate: '#hud-bl .st-plate', load: '#mast-view' };
 import { Input, KB_SPEEDS } from './input.js';
 import { Sfx } from './audio.js';
 import { PadNav } from './padnav.js';
@@ -63,6 +63,7 @@ const store = {
 const MAX_RENDER_PX = 1920 * 1080;
 // Conduite sur ordinateur : largeur des colonnes de panneaux (règle R2) : 280 px à 100 %, au plus 22 % de l'écran
 const COL_MAX = 280, COL_PCT = 0.22;
+const LCOL_MAX = 380, LCOL_PCT = 0.30;   // colonne de gauche : Stabilité à deux vues (demande 62)
 // Caméras de conduite, dans l'ordre du bouton Caméra (C, bouton du haut Y). Trois vues (src/camera.js) :
 // - Vue extérieure (par défaut) : caméra qui suit le chariot (environnement, piétons, déport arrière) ;
 // - Vue cabine : les yeux du cariste (angles morts du mât et des palettiers) ;
@@ -161,6 +162,11 @@ class App {
       }
       el.addEventListener('click', () => this.action(el.dataset.dv));
       el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); this.action(el.dataset.dv); } });
+    });
+    // inverseur du tableau de bord (demande 57) : avant, neutre ou arrière au clic (ou Entrée)
+    document.querySelectorAll('#dd-dir [data-g]').forEach((el) => {
+      el.addEventListener('click', () => this.setGear(el.dataset.g));
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); this.setGear(el.dataset.g); } });
     });
     this.padnav = new PadNav(this);
     this.tour = new GuidedTour(this, store);
@@ -723,11 +729,13 @@ class App {
     return car.localToWorld(new THREE.Vector3(sx * (fl.forkX || 0.3), 0.05, 1.0));
   }
 
-  // Regard du cariste en cabine (s'ajoute à l'orientation choisie à la souris) :
-  // - en roulant en ligne droite (plus de 5 km/h), un coup d'œil à gauche ou à droite de temps en temps,
-  //   puis retour vers l'avant ;
-  // - lentement ou à l'arrêt, les yeux suivent la pointe des fourches (hauteur et côté), la tête penchée
-  //   pour voir à côté du mât.
+  // Regard du cariste en cabine (s'ajoute à l'orientation choisie à la souris). Au neutre, à l'arrêt : tête
+  // immobile, regard devant. Il ne bouge que pour une raison visible :
+  // - le chariot passe près d'un objet en roulant : coup d'œil d'environ 1 s de ce côté (updateGlance) ;
+  // - fourches ou charge au-dessus des yeux : il lève la tête pour les suivre ;
+  // - en virage, en roulant : la tête tourne vers l'intérieur du virage ;
+  // - approche lente d'une palette : il s'avance un peu pour voir les fourches entrer ;
+  // - regard automatique (Réglages, coupé par défaut) : en manœuvre lente, les yeux suivent la pointe des fourches.
   // Si l'apprenant oriente la vue lui-même, le regard automatique s'efface pendant 3 s.
   cabGaze(fl, eye, dt, back) {
     const manual = this.camYaw !== this.gzYaw || this.camPitch !== this.gzPitch;
@@ -738,25 +746,8 @@ class App {
     // gestes naturels du cariste, même sans le regard automatique : s'avancer vers la palette, suivre la levée
     const on2 = !back && !fl.tipping && !this.intro && this.mode === 'play' && !this.gzHold && !(this.vr && this.vr.active);
     this.gzL = lerp(this.gzL ?? 0, on2 ? 1 : 0, Math.min(1, dt * (on2 ? 1.2 : 6)));
-    const spd = Math.abs(fl.v);
-    // coup d'œil : 0,5 s pour tourner la tête, 0,8 s de regard, 0,7 s pour revenir
-    const straight = Math.abs(fl.steer) < 0.15 && Math.abs(fl.steerVel || 0) < 0.2;
-    this.gzNext = (this.gzNext ?? 4) - dt;
-    if (!this.gzGl && on && fl.v > 1.4 && straight && this.gzNext <= 0) {
-      this.gzSide = -(this.gzSide || 1);
-      this.gzGl = { t: 0, side: this.gzSide, amp: 0.6 + Math.random() * 0.25 };
-    }
-    let glance = 0;
-    if (this.gzGl) {
-      const G = this.gzGl;
-      G.t += dt;
-      if ((!straight || fl.v < 1 || !on) && G.t < 1.3) G.t = 1.3;            // virage ou ralentissement : retour vers l'avant
-      const e = (u) => u * u * (3 - 2 * u);
-      const k = G.t < 0.5 ? e(G.t / 0.5) : G.t < 1.3 ? 1 : G.t < 2 ? 1 - e((G.t - 1.3) / 0.7) : 0;
-      glance = G.side * G.amp * k;
-      if (G.t >= 2) { this.gzGl = null; this.gzNext = 5 + Math.random() * 4; }
-    }
-    // suivi des fourches à basse vitesse
+    const spd = Math.abs(fl.v), act = this.headAct || 0;
+    // suivi des fourches à basse vitesse (seulement en manœuvre : rien au neutre, à l'arrêt)
     const wf = 1 - clamp((spd - 0.5) / 1.0, 0, 1);
     let fy = 0, fp = 0, upK = 0;
     if (wf > 0.01) {
@@ -787,39 +778,80 @@ class App {
         if (l.z > 0 && Math.abs(l.x) < 1.5) near = Math.max(near, 1 - clamp((l.z - 1.8) / 2.2, 0, 1));
       }
     }
-    const fwd = 0.035 * this.gzL * Math.max(near * wf, fl.lifting ? 0.6 : 0, fl.carried && fl.forkY > 0.5 ? 0.4 : 0);
-    // Pointes des fourches à moins de 60 cm (2 pi) d'un obstacle (palettier, remorque, mur, palette…) : le cariste
-    // s'avance et se penche pour voir si la pointe passe. Obstacle à droite : il regarde d'abord à droite, puis
-    // à gauche ; obstacle à gauche : d'abord à gauche, puis à droite (environ 1,8 s de chaque côté).
-    this.pkT = (this.pkT ?? 0) - dt;
-    if (this.pkT <= 0) { this.pkT = 0.2; this.pkSide = this.forkNear(fl); }
-    const PK = this.peek || (this.peek = { t: 0, s: 0 });
-    if (this.pkSide && Math.abs(fl.v) < 2.0 && this.gzL > 0.5) { if (!PK.s) { PK.s = this.pkSide; PK.t = 0; } PK.t += dt; } else { PK.s = 0; PK.t = 0; }
-    const pkWant = PK.s ? (Math.floor(PK.t / 1.8) % 2 === 0 ? PK.s : -PK.s) : 0;
-    this.pkK = lerp(this.pkK ?? 0, PK.s ? 1 : 0, Math.min(1, dt * 1.5));
-    this.pkX = lerp(this.pkX ?? 0, pkWant, Math.min(1, dt * 1.6));   // passage d'un côté à l'autre en douceur
-    let pkYaw = 0, pkPitch = 0;
-    if (this.pkK > 0.01) {
-      const tp = this.forkTipWorld(fl, this.pkX);
-      const dx = tp.x - eye.x, dz = tp.z - eye.z, dy = tp.y - eye.y;
-      pkYaw = clamp(Math.atan2(Math.sin(Math.atan2(dx, dz) - fl.h), Math.cos(Math.atan2(dx, dz) - fl.h)), -0.6, 0.6);
-      pkPitch = clamp(Math.atan2(dy, Math.hypot(dx, dz)), -0.5, 0.6) - CAB_PITCH;
-    }
-    const pk = this.pkK;
-    this.gzF = lerp(this.gzF ?? 0, Math.max(fwd, 0.035 * pk), Math.min(1, dt * 1.2));
-    const tYaw = lerp((glance * (1 - wf) + fy * wf) * this.gzK, pkYaw, pk);
-    const tPitch = lerp((glance ? 0.04 * Math.abs(glance) : 0) * (1 - wf) * this.gzK + fp * wf * Math.max(this.gzK, upK * this.gzL), pkPitch, pk);
+    const fwd = 0.035 * this.gzL * Math.max(near * wf * act, fl.lifting ? 0.6 : 0, fl.carried && fl.forkY > 0.5 ? 0.4 : 0);
+    // coup d'œil vers un objet qui passe près du chariot (updateGlance) : déjà adouci, presque sans retard ;
+    // il se penche un peu de ce côté et s'avance pour voir le coin
+    const gl = back || fl.tipping ? 0 : (fl.glance || 0) * this.gzL, ag = Math.abs(gl);
+    this.gzF = lerp(this.gzF ?? 0, Math.max(fwd, 0.035 * ag), Math.min(1, dt * 1.2));
+    const tYaw = fy * wf * this.gzK * act;
+    const tPitch = fp * wf * Math.max(this.gzK * act, upK * this.gzL);
     // les yeux suivent avec un léger retard (pas de saccade)
     this.gzY = lerp(this.gzY ?? 0, tYaw, Math.min(1, dt * 3));
-    // virage : le cariste tourne la tête vers l'intérieur du virage, en même temps que le chariot
+    // virage, en roulant : le cariste tourne la tête vers l'intérieur du virage, en même temps que le chariot
     // (volant + vitesse de rotation, un peu en avance sur la trajectoire). Presque sans retard :
-    // un regard qui traîne derrière la rotation donne le mal des transports.
-    const fwdK = fl.v > 0.05 ? 1 : fl.v < -0.05 ? 0 : 0.5;
-    const turnWant = back || fl.tipping ? 0 : this.gzL * fwdK * clamp(0.35 * (fl.steer || 0) + 0.9 * (fl.yawRate || 0), -0.8, 0.8) * (1 - this.pkK);
+    // un regard qui traîne derrière la rotation donne le mal des transports. À l'arrêt, volant tourné : rien.
+    const fwdK = clamp((fl.v - 0.05) / 0.3, 0, 1);
+    const turnWant = back || fl.tipping ? 0 : this.gzL * fwdK * clamp(0.35 * (fl.steer || 0) + 0.9 * (fl.yawRate || 0), -0.8, 0.8) * (1 - ag);
     this.gzT = lerp(this.gzT ?? 0, turnWant, Math.min(1, dt * 10));
-    this.gzP = lerp(this.gzP ?? 0, tPitch, Math.min(1, dt * 2.5));
-    const lean = lerp(0.16 * wf * this.gzK * (this.gzFork || 1), 0.18 * this.pkX, pk);   // le torse se penche (la ceinture le permet)
-    return { yaw: this.gzY + this.gzT, pitch: this.gzP, lean, fwd: this.gzF };
+    this.gzP = lerp(this.gzP ?? 0, tPitch * (1 - ag) - 0.08 * ag, Math.min(1, dt * 2.5));
+    const lean = 0.16 * wf * this.gzK * act * (this.gzFork || 1) * (1 - ag) + 0.15 * gl;   // le torse se penche (la ceinture le permet)
+    return { yaw: this.gzY * (1 - ag) + 0.55 * gl + this.gzT, pitch: this.gzP, lean, fwd: this.gzF };
+  }
+
+  // Coup d'œil motivé : le chariot roule (plus de 1 km/h) et passe à moins de 70 cm d'un objet (palettier, mur,
+  // palette, piéton, cône…) sur un côté. Le cariste se penche de ce côté environ 1 s (0,3 s pour y aller,
+  // 0,45 s de regard, 0,3 s pour revenir), puis regarde devant. Seulement quand un objet APPARAÎT près d'un côté
+  // (pas de répétition le long d'un palettier), 2,5 s au moins entre deux coups d'œil. Au neutre, à l'arrêt : rien.
+  // Donne aussi headAct (0 à 1) : 1 en manœuvre (roule, lève, incline), retombe à 0 en ≈ 1 s une fois immobile.
+  updateGlance(dt, inp) {
+    const fl = this.fl, G = this.glc || (this.glc = { t: 0, side: 0, cd: 0, chk: 0, near: {} });
+    const busy = Math.abs(fl.v) > 0.08 || !!fl.lifting || Math.abs(inp.tilt || 0) > 0.05 || Math.abs(inp.spread || 0) > 0.05;
+    this.headAct = busy ? Math.min(1, (this.headAct || 0) + dt * 2) : Math.max(0, (this.headAct || 0) - dt);
+    G.cd -= dt; G.chk -= dt;
+    const rolling = Math.abs(fl.v) > 0.3 && !inp.lookBack && !fl.tipping && !this.intro;
+    if (G.chk <= 0) {
+      G.chk = 0.1;
+      const s = rolling ? this.sideNear(fl) : {};
+      for (const k of [1, -1]) {
+        if (s[k] && !G.near[k] && !G.t && G.cd <= 0) { G.side = k; G.t = 1e-6; }
+        G.near[k] = !!s[k];
+      }
+    }
+    let g = 0;
+    if (G.t) {
+      G.t += dt;
+      const e = (u) => u * u * (3 - 2 * u), T = G.t;
+      g = G.side * (T < 0.3 ? e(T / 0.3) : T < 0.75 ? 1 : T < 1.05 ? 1 - e((T - 0.75) / 0.3) : 0);
+      if (T >= 1.05) { G.t = 0; G.cd = 2.5; }
+    }
+    fl.glance = g;
+  }
+
+  // Objets à moins de 70 cm d'un côté du chariot (fourches et charge comprises), à côté et non devant :
+  // { 1: vrai si à gauche, -1: vrai si à droite }. La palette qu'on prend ou qu'on porte ne compte pas.
+  sideNear(fl) {
+    const w = this.world, out = {};
+    if (!w || !w.getObstacles) return out;
+    const gy = fl.y || 0, ld = fl.carried;
+    const hw = Math.max(0.55, ld ? (ld.w || 1.0) / 2 : 0);
+    const pts = [];
+    for (const sx of [1, -1]) for (const z of [1.6, 0.6, -0.4, -1.3]) pts.push({ sx, x: sx * hw, z, p: localToWorld(fl.x, fl.z, fl.h, sx * hw, z) });
+    for (const o of w.getObstacles(ld)) {
+      if (o.ref && (o.ref === ld || (fl.engaged && fl.engaged.has(o.ref)))) continue;
+      if (o.y1 < gy + 0.05 || o.y0 > gy + 2.2) continue;
+      const B = o.obb;
+      if (Math.hypot(B.cx - fl.x, B.cz - fl.z) > Math.hypot(B.hx, B.hz) + 3.5) continue;
+      for (const t of pts) {
+        if (out[t.sx]) continue;
+        const l = worldToLocal(B.cx, B.cz, B.h || 0, t.p.x, t.p.z);
+        const cx = clamp(l.x, -B.hx, B.hx), cz = clamp(l.z, -B.hz, B.hz);
+        if (Math.hypot(l.x - cx, l.z - cz) > 0.7) continue;
+        // point le plus proche de l'objet, dans le repère du chariot : sur le côté (pas droit devant ni derrière)
+        const q = localToWorld(B.cx, B.cz, B.h || 0, cx, cz), c = worldToLocal(fl.x, fl.z, fl.h, q.x, q.z);
+        if (c.x * t.sx > hw - 0.1) out[t.sx] = true;
+      }
+    }
+    return out;
   }
 
   // Coup d'œil automatique : un obstacle passe à moins de 60 cm (2 pi) des fourches pendant que le chariot
@@ -1079,6 +1111,7 @@ class App {
       const inp = this.auto ? this.auto.input(dt) : this.input.get();
       this.lastInp = inp;
       this.updateHead(dt, inp.look || 0);
+      this.updateGlance(dt, inp);
       lookBack = inp.lookBack;
       // une commande de conduite termine le plan de situation (la caméra revient à la vue choisie)
       if (this.director.shot && (Math.abs(inp.throttle) > 0.1 || Math.abs(inp.steer) > 0.25 || inp.lift || inp.tilt || inp.spread)) this.director.endShot();
@@ -1756,6 +1789,7 @@ class App {
 
   // auto : démonstration de la mission (pilote automatique, arrêts sur image)
   startExercise(auto = false) {
+    this.discovery = false;
     this.ensure3D();
     this.autoEndHide();
     this.input.resetThrottle();
@@ -1825,6 +1859,16 @@ class App {
     this.ex = EXERCISES[fi]; this.insp = null; this.driveLevel = 'initiation';
     this.tourForce = true;
     this.startExercise();
+    this.discovery = true;   // après startExercise : la fin de la visite ouvre le premier défi (demande 58)
+  }
+
+  // Premier défi, après la visite de la Découverte : ses consignes habituelles (inspection d'abord si elle est activée)
+  openFirstChallenge() {
+    const ex = EXERCISES.find((e) => e.id === 'base-1') || EXERCISES.find((e) => e.id === 'prise-en-main');
+    this.safety.active = false;
+    this.discovery = false;
+    this.driveLevel = null;
+    this.openExercise(ex);
   }
 
   // ------------------------------------------------------------- Démonstration de la mission
@@ -1944,9 +1988,10 @@ class App {
         [['tilt'], 'Incliner', K('T', 'G'), 'KeyT KeyG', 'forks'],
         ...(this.exUses('spread') ? [[['spread'], 'Écarter · Rapprocher', K('Y', 'U'), 'KeyY KeyU', 'forks']] : []),
         [['horn', 'eye', 'cam'], narrow ? 'Regarder' : 'Klaxon · Derrière · Vue', K('K', 'V', 'C'), 'KeyK KeyV KeyC', 'look'],
+        [['headL', 'headR'], narrow ? 'Gauche · Droite' : 'Regarder à gauche · à droite', K('Z', 'X'), 'KeyZ KeyX', 'look'],
         ...(this.exUses('dock') ? [[['dock'], 'Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN', 'dock']] : []),
         [['pause'], 'Pause', K('Échap'), 'Escape', 'look'],
-      ].map(([ic, l, k, codes, g], i, arr) => `<div class="crow g-${g}${i && arr[i - 1][4] !== g ? ' g-first' : ''}" data-codes="${codes}"><span class="c-ic">${ic.map(fnIcon).join('')}</span><span class="c-l" title="${{ Démarrer: 'Ceinture · Moteur · Frein P', Regarder: 'Klaxon · Derrière · Vue' }[l] || l}">${l.replace(/ · /g, '\u00a0· ').replace(/Frein P/g, 'Frein\u00a0P')}</span><span class="c-k">${k}</span></div>`).join('');
+      ].map(([ic, l, k, codes, g], i, arr) => `<div class="crow g-${g}${i && arr[i - 1][4] !== g ? ' g-first' : ''}" data-codes="${codes}"><span class="c-ic">${ic.map(fnIcon).join('')}</span><span class="c-l" title="${{ Démarrer: 'Ceinture · Moteur · Frein P', Regarder: 'Klaxon · Derrière · Vue', 'Gauche · Droite': 'Regarder à gauche · à droite' }[l] || l}">${l.replace(/ · /g, '\u00a0· ').replace(/Frein P/g, 'Frein\u00a0P')}</span><span class="c-k">${k}</span></div>`).join('');
     }
     $('#ctrl-body').innerHTML = html;
     // tableau de bord : retenue et niveleur seulement si l'exercice se passe au quai
@@ -2081,85 +2126,157 @@ class App {
     card.style.maxHeight = `${Math.max(120, (limit - top) / z)}px`;
   }
 
-  // Conduite sur ordinateur : trois zones fixes, jamais l'une sur l'autre.
-  //  - haut, à gauche : la consigne « À faire maintenant » (#hud-steps), et dessous l'aide aux commandes ;
-  //  - bas, au centre : le tableau de bord (#hud-dash), centré sur l'écran s'il a la place, sinon décalé
-  //    vers la gauche juste assez pour ne pas toucher la Stabilité ;
-  //  - bas, à droite : la Stabilité (#hud-bl), toujours visible.
-  //  À droite, en haut : l'évaluation (une ligne), puis le plan, réduit (mêmes proportions) pour tenir au-dessus
-  //  de la Stabilité ; s'il n'y a plus de place, le plan se retire. Les commandes se réduisent de la même façon.
+  // Conduite sur ordinateur (demande 52) : deux colonnes de même largeur et le tableau de bord, jamais l'un sur l'autre.
+  //  - colonne de gauche : « À faire maintenant » (#hud-steps) en haut ; dessous, l'aide à l'approche (#approach)
+  //    quand elle sert ; la Stabilité (#hud-bl) en bas ;
+  //  - colonne de droite : le score et ses boutons (#hud-tr), le plan (#map-panel), les Commandes (#ctrl-card) ;
+  //  - bas, au centre : le tableau de bord (#hud-dash), entre les deux colonnes (sur deux lignes s'il le faut).
+  //  À gauche, s'il manque de hauteur pendant l'aide à l'approche, la Stabilité se replie d'elle-même (son mot d'état
+  //  reste au titre) ; la déplier retire l'aide à l'approche. À droite, les Commandes se réduisent un peu ; s'il manque
+  //  encore de place, le plan se retire (le replier ou replier les Commandes lui redonne sa place).
   layoutDesk() {
-    const hud = $("#hud").getBoundingClientRect(), H = innerHeight, g = 12, m = 12;   // R2 : écart et marge de 12 px
+    const hud = $('#hud').getBoundingClientRect(), H = innerHeight, g = 12, m = 12;   // R2 : écart et marge de 12 px
     const zoom = (e) => parseFloat(getComputedStyle(e).zoom) || 1;
     const shown = (e) => !!e && e.offsetParent !== null && !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none';
     const set = (e, k, v) => { if (e.style[k] !== v) e.style[k] = v; };
-    const tr = $('#hud-tr'), map = $('#map-panel'), bl = $('#hud-bl'), dash = $('#hud-dash'), st = $('#hud-steps'), card = $('#ctrl-card');
+    const tr = $('#hud-tr'), map = $('#map-panel'), bl = $('#hud-bl'), dash = $('#hud-dash'), st = $('#hud-steps'), card = $('#ctrl-card'), ap = $('#approach');
     // R2 : une seule largeur par colonne, plafonnée pour laisser la vue 3D dominante : 280 px à 100 %,
     // jamais plus de 22 % de la largeur de l'écran. Tous les panneaux d'une colonne prennent cette largeur.
     const zh = zoom(st || tr || bl);
     const col = Math.round(Math.min(COL_MAX * zh, innerWidth * COL_PCT) / zh);
     const hudEl = $('#hud');
     if (hudEl.style.getPropertyValue('--col-w') !== `${col}px`) hudEl.style.setProperty('--col-w', `${col}px`);
-    // Stabilité repliée : elle se range sous le plan (colonne tassée vers le haut) ; sinon, en bas à droite
-    const blFold = shown(bl) && bl.classList.contains('collapsed');
-    if (bl && !blFold) { set(bl, 'top', ''); set(bl, 'bottom', ''); }
-    const blR = shown(bl) && !blFold ? bl.getBoundingClientRect() : null;
-    const blFoldH = blFold ? bl.offsetHeight * zoom(bl) + g : 0;
-    // plan : largeur de la colonne ; s'il n'a pas la hauteur voulue entre l'évaluation et la Stabilité, il se retire
-    // (replier la Stabilité lui redonne sa place)
-    if (map) {
-      const zm = zoom(map), cv = $('#minimap');
-      const top = (shown(tr) ? tr.getBoundingClientRect().bottom : hud.top + m) + g;
-      const bottom = (blR ? blR.top : H - m - blFoldH) - g;
-      set(map, 'top', `${Math.round((top - hud.top) / zm)}px`); set(map, 'bottom', 'auto');
-      set(map, 'width', `${col}px`);
-      if (!map.classList.contains('collapsed') && !map.classList.contains('no-room') && cv && cv.offsetWidth) {
-        this.mapHead = [map.offsetHeight - cv.offsetHeight, map.offsetWidth - cv.offsetWidth];
-      }
-      const [head, padX] = this.mapHead || [44, 26];
-      const need = map.classList.contains('collapsed') ? head : head + (col - padX) * 500 / 860;
-      map.classList.toggle('no-room', (bottom - top) / zm < need);
-    }
-    if (blFold) {
-      const above = shown(map) ? map.getBoundingClientRect().bottom : shown(tr) ? tr.getBoundingClientRect().bottom : hud.top + m - g;
-      set(bl, 'top', `${Math.round((above + g - hud.top) / zoom(bl))}px`); set(bl, 'bottom', 'auto');
-    }
-    // tableau de bord
+    // colonne de gauche (demande 62) : la Stabilité y montre ses deux vues, comme en Prévention ; elle est plus large
+    // (380 px à 100 %, au plus 30 % de l'écran)
+    const lcol = Math.max(col, Math.round(Math.min(LCOL_MAX * zh, innerWidth * LCOL_PCT) / zh));
+    if (hudEl.style.getPropertyValue('--col-l') !== `${lcol}px`) hudEl.style.setProperty('--col-l', `${lcol}px`);
+    const colR = hud.left + m + lcol * zh, colL = hud.right - m - col * zh;   // bord intérieur des deux colonnes
+    // tableau de bord : une ligne s'il tient entre les deux colonnes ; sinon deux lignes (boutons, puis instruments) ;
+    // sinon il passe sous une colonne, qui s'arrête au-dessus de lui
     let dR = null;
     if (dash && getComputedStyle(dash).display !== 'none') {
-      // une ligne si elle tient entre les deux colonnes ; sinon deux lignes (boutons, puis instruments) si
-      // elles y tiennent ; sinon le tableau passe sous la colonne de gauche, qui s'arrête au-dessus de lui
-      const zd = zoom(dash), L = hud.left + m, R = (blR ? blR.left : hud.right - m) - g;
-      const Lc = Math.max(shown(st) ? st.getBoundingClientRect().right : L, card && card.offsetWidth ? L + card.offsetWidth * zoom(card) : L) + g;
-      const key = `${hud.width}|${H}|${Math.round(R)}|${Math.round(Lc)}|${zd}|${dash.querySelectorAll('.dv-btn:not([hidden])').length}`;
+      const zd = zoom(dash), L = hud.left + m, R = hud.right - m, Lc = colR + g, Rc = colL - g;
+      const key = `${hud.width}|${H}|${Math.round(Lc)}|${Math.round(Rc)}|${zd}|${dash.querySelectorAll('.dv-btn:not([hidden])').length}`;
       if (key !== this.dashKey) {
         this.dashKey = key;
         dash.classList.remove('wrap'); set(dash, 'maxWidth', '');
         const w1 = dash.offsetWidth * zd;
         dash.classList.add('wrap');
         const w2 = dash.offsetWidth * zd;
-        dash.classList.toggle('wrap', !(w1 <= R - Lc) && (w2 <= R - Lc || w1 > R - L));
+        dash.classList.toggle('wrap', !(w1 <= Rc - Lc) && (w2 <= Rc - Lc || w1 > R - L));
       }
-      const w = dash.offsetWidth * zd, mid = w <= R - Lc;
-      const x = Math.max(mid ? Lc : L, Math.min(R - w, hud.left + hud.width / 2 - w / 2));
+      const w = dash.offsetWidth * zd, mid = w <= Rc - Lc;
+      const x = mid ? Math.max(Lc, Math.min(Rc - w, hud.left + hud.width / 2 - w / 2)) : Math.max(L, Math.min(R - w, hud.left + hud.width / 2 - w / 2));
       set(dash, 'left', `${Math.round((x - hud.left) / zd)}px`);
       dR = dash.getBoundingClientRect();
     }
-    this.layoutLeft();
-    // aide aux commandes : sous la consigne (et sous l'aide à l'approche si elle y est), au-dessus du tableau de bord
-    if (card && (getComputedStyle(card).display !== 'none' || card.classList.contains('no-room'))) {
-      const zc = zoom(card), ap = $('#approach');
-      let top = (shown(st) ? st.getBoundingClientRect().bottom : hud.top + m) + g;
-      if (shown(ap) && !this.apRight) top = ap.getBoundingClientRect().bottom + g;
-      set(card, 'top', `${Math.round((top - hud.top) / zc)}px`);
-      const cw = (card.offsetWidth || parseFloat(getComputedStyle(card).width) + 20) * zc;
-      const lim = dR && dR.left < hud.left + m + cw + g - 2 ? dR.top - g : H - m;   // marge de 2 px : arrondis
-      const avail = (lim - top) / zc;
+    const under = (x0, x1) => dR && dR.left < x1 + g - 2 && dR.right > x0 - g + 2;   // marge de 2 px : arrondis
+    const botL = under(hud.left + m, colR) ? dR.top - g : H - m;
+    const botR = under(colL, hud.right - m) ? dR.top - g : H - m;
+    const top0 = hud.top + m;
+
+    // ---- colonne de gauche : consigne, aide à l'approche, Stabilité (vue de dessus et vue de côté, comme en Prévention)
+    if (st && shown(st)) {
+      const zs = zoom(st), za = ap ? zoom(ap) : 1, zb = bl ? zoom(bl) : 1;
+      const apWant = !!ap && !ap.classList.contains('hidden');
+      const blOn = !!bl && bl.offsetParent !== null && getComputedStyle(bl).display !== 'none';
+      const fold = blOn && bl.classList.contains('collapsed');
+      const row = bl && bl.querySelector('.gm-row'), cv = ap && ap.querySelector('.ap-view');
+      // tailles naturelles (rien de réduit), mesurées à chaque passage
+      if (row) { row.style.width = ''; row.style.margin = ''; }
+      if (cv) { cv.style.width = ''; cv.style.margin = ''; }
+      if (ap) set(ap, 'width', `${Math.round(lcol * zh / za)}px`);
+      if (blOn) { if (fold) this.blFoldH = bl.offsetHeight * zb; else { this.blFullH = bl.offsetHeight * zb; this.gmRow = [row.offsetWidth, row.offsetHeight * zb]; } }
+      if (ap && shown(ap) && !ap.classList.contains('side')) { this.apH = ap.offsetHeight * za; this.apCv = cv ? [cv.offsetWidth, cv.offsetHeight * za] : [0, 0]; }
+      const blFull = this.blFullH || 330 * zb, blFold = this.blFoldH || 46 * zb;
+      const [rowW, rowH] = this.gmRow || [lcol - 24, 150 * zb];
+      const apFull = this.apH || lcol * zh * 0.9, [cvW, cvH] = this.apCv || [lcol - 24, (lcol - 24) * 9 / 16 * za];
+      // réductions possibles : vues de la Stabilité jusqu'à 120 px de haut, image de l'aide jusqu'à 100 px
+      const rowMin = Math.min(rowH, 120 * zb), cvMin = Math.min(cvH, 100 * za);
+      const blNeed = !blOn ? 0 : fold ? blFold : blFull, blMin = !blOn ? 0 : fold ? blFold : blFull - (rowH - rowMin);
+      const stNeed = Math.max(120 * zs, (st.scrollHeight + 2) * zs), room = botL - top0;
+      const gaps = (n) => n * g;
+      // l'aide à l'approche va dans la colonne si elle y tient (réduite au besoin) ; sinon, juste à droite de la colonne
+      const apIn = apWant && stNeed + gaps(1) + apFull - (cvH - cvMin) + (blOn ? gaps(1) + blMin : 0) <= room;
+      let over = stNeed + (apIn ? gaps(1) + apFull : 0) + (blOn ? gaps(1) + blNeed : 0) - room;
+      // d'abord l'image de l'aide, puis les vues de la Stabilité
+      let cvNew = cvH, rowNew = rowH;
+      if (over > 0 && apIn) { const d = Math.min(over, cvH - cvMin); cvNew -= d; over -= d; }
+      if (over > 0 && blOn && !fold) { const d = Math.min(over, rowH - rowMin); rowNew -= d; over -= d; }
+      if (cv && cvNew < cvH - 1) { cv.style.width = `${Math.round(cvW * cvNew / cvH)}px`; cv.style.margin = '4px auto 8px'; }
+      if (row && rowNew < rowH - 1) { row.style.width = `${Math.round(rowW * rowNew / rowH)}px`; row.style.margin = '0 auto'; }
+      const blH = blOn ? (fold ? blFold : blFull - (rowH - rowNew)) : 0, apH = apIn ? apFull - (cvH - cvNew) : 0;
+      const max = Math.max(120 * zs, room - (blOn ? blH + g : 0) - (apIn ? apH + g : 0));
+      set(st, 'maxHeight', `${Math.round(max / zs)}px`);
+      st.classList.toggle('tight', max < 210 * zs);
+      const sR = st.getBoundingClientRect();
+      let y = sR.bottom + g;
+      if (ap) {
+        ap.classList.toggle('side', apWant && !apIn);
+        if (apIn) {
+          set(ap, 'left', `${Math.round(m / za)}px`); set(ap, 'top', `${Math.round((y - hud.top) / za)}px`); set(ap, 'bottom', 'auto');
+          y += apH + g;
+        } else if (apWant) {
+          // à droite de la colonne, à la hauteur de la Stabilité, au-dessus du tableau de bord
+          const w = Math.min(lcol * zh, colL - g - (colR + g)), x = colR + g;
+          set(ap, 'width', `${Math.round(w / za)}px`);
+          const h = ap.offsetHeight * za || apFull;
+          const lim = under(x, x + w) ? dR.top - g : H - m;
+          const blTop = blOn ? botL - blH : sR.bottom + g;
+          const top = Math.max(top0, Math.min(blTop, lim - h));
+          set(ap, 'left', `${Math.round((x - hud.left) / za)}px`); set(ap, 'top', `${Math.round((top - hud.top) / za)}px`); set(ap, 'bottom', 'auto');
+        }
+      }
+      if (blOn) {
+        if (fold) { set(bl, 'top', `${Math.round((y - hud.top) / zb)}px`); set(bl, 'bottom', 'auto'); }
+        else { set(bl, 'top', ''); set(bl, 'bottom', botL < H - m ? `${Math.round((hud.bottom - botL) / zb)}px` : ''); }
+      }
+    }
+
+    // ---- colonne de droite : score, plan, Commandes
+    const topR = (shown(tr) ? tr.getBoundingClientRect().bottom : top0 - g) + g;
+    let cardTop = topR;
+    const cardOn = !!card && (getComputedStyle(card).display !== 'none' || card.classList.contains('no-room'));
+    const zc = card ? zoom(card) : 1;
+    // hauteur naturelle des Commandes (contenu à 100 %), mesurée quand le contenu ou la colonne change
+    const body = $('#ctrl-body'), title = card && card.querySelector('.ptitle');
+    let cardNat = 0;
+    if (cardOn) {
+      const kN = `${col}|${this.ctrlPad}|${body.innerHTML.length}|${card.classList.contains('collapsed')}`;
+      if (kN !== this.ctrlNatKey && getComputedStyle(card).display !== 'none') {
+        this.ctrlNatKey = kN;
+        const z0 = body.style.zoom; body.style.zoom = 1;
+        this.ctrlNat = card.classList.contains('collapsed') ? (title ? title.offsetHeight : 30) + 18 : (title ? title.offsetHeight + 12 : 30) + body.scrollHeight + 16 + 8;
+        body.style.zoom = z0;
+      }
+      cardNat = (this.ctrlNat || 200) * zc;
+    }
+    if (map) {
+      const zm = zoom(map), cv = $('#minimap');
+      set(map, 'top', `${Math.round((topR - hud.top) / zm)}px`); set(map, 'bottom', 'auto');
+      set(map, 'width', `${col}px`);
+      if (!map.classList.contains('collapsed') && !map.classList.contains('no-room') && cv && cv.offsetWidth) {
+        this.mapHead = [map.offsetHeight - cv.offsetHeight, map.offsetWidth - cv.offsetWidth];
+      }
+      const [head, padX] = this.mapHead || [44, 26];
+      const need = (map.classList.contains('collapsed') ? head : head + (col - padX) * 500 / 860) * zm;
+      // les Commandes peuvent se réduire à 85 % avant que le plan ne se retire
+      const cardMin = cardOn ? (card.classList.contains('collapsed') ? cardNat : Math.min(cardNat, Math.max(90 * zc, cardNat * 0.85))) : 0;
+      const ok = topR + need + (cardOn ? g + cardMin : 0) <= botR;
+      map.classList.toggle('no-room', !ok);
+      if (ok) {
+        // la hauteur réelle du plan l'emporte sur l'estimation (bordures, arrondis)
+        const mb = getComputedStyle(map).display !== 'none' ? map.getBoundingClientRect().bottom : 0;
+        cardTop = Math.max(topR + need, mb) + g;
+      }
+    }
+    if (card && cardOn) {
+      set(card, 'top', `${Math.round((cardTop - hud.top) / zc)}px`);
+      const avail = (botR - cardTop) / zc;
       card.classList.toggle('no-room', avail < 90);
       set(card, 'maxHeight', `${Math.round(Math.max(90, avail))}px`);
       if (card.classList.contains('no-room') || card.classList.contains('collapsed')) return;
       // le contenu se réduit pour tenir dans la place libre : jamais de barre de défilement
-      const body = $('#ctrl-body'), title = card.querySelector('.ptitle');
       const room = avail - (title ? title.offsetHeight + 12 : 30) - 16;
       const key = `${Math.round(room)}|${this.ctrlPad}|${body.innerHTML.length}`;
       if (key !== this.ctrlFitKey) {
@@ -2181,6 +2298,20 @@ class App {
     const pad = this.padConnected();
     document.body.classList.toggle('pad', pad);
     if (this.mode === 'play') this.renderControls();
+  }
+
+  // Inverseur choisi au tableau de bord (clavier et souris) : un cran dans le sens choisi, comme ↑ ou ↓ ;
+  // Neutre retire les crans. Changer de sens en roulant : le chariot s'arrête d'abord (neutre).
+  setGear(gr) {
+    if (this.mode !== 'play') return;
+    const inp = this.input, v = this.fl ? this.fl.v : 0;
+    const dir = gr === 'AV' ? 1 : gr === 'AR' ? -1 : 0;
+    const moving = Math.abs(v) > 0.15 ? Math.sign(v) : 0;
+    if (!dir || (moving && moving !== dir)) inp.kbNotch = 0;
+    else if (Math.sign(inp.kbNotch) !== dir) inp.kbNotch = dir;
+    inp.kbBrakeKey = null;
+    inp.kbThr = inp.kbNotch / KB_SPEEDS.length;
+    this.sfx.init();
   }
 
   // bouton de la pause, tel qu'imprimé sur la manette branchée (« Bouton Menu ☰ », « Bouton Options »)
@@ -2288,6 +2419,16 @@ class App {
       ${this.remediationHtml()}
       ${failed && this.safety.failed.code === 'tip' ? '<p class="note"><b>Rappel :</b> si le chariot se renverse, ne sautez pas. Restez attaché. Tenez fermement le volant. Penchez-vous du côté opposé à la chute.</p>' : ''}
 `;
+    // réussi : le défi suivant de la liste (même ordre, sans les défis masqués) devient le bouton principal
+    const acts = $('#report .modal-actions'), nx = passed ? this.nextDefi(ex) : null;
+    let nb = $('#rep-next');
+    if (nx) {
+      if (!nb) { nb = document.createElement('button'); nb.type = 'button'; nb.id = 'rep-next'; nb.className = 'primary'; acts.appendChild(nb); }
+      nb.innerHTML = `Défi suivant : ${esc(nx.title)} ${icon('forward')}`;
+      nb.onclick = () => { this.sfx.init(); this.openExercise(nx); };
+    } else if (nb) nb.remove();
+    const menuBtn = acts.querySelector('[data-act="menu"]');
+    if (menuBtn) menuBtn.classList.toggle('primary', !nx);
   }
 
   // Rétroaction -> remédiation : chaque faute renvoie à la diapositive Sécurité qui l'explique
@@ -2634,7 +2775,7 @@ class App {
     let badge = 'Mise en situation', cls = 'bad';
     if (this.demoRetenir) { badge = 'À retenir'; cls = 'good'; }
     else if (this.demoKind === 'good') { badge = 'Bonnes pratiques'; cls = 'good'; }
-    else if ((this.stopsOn && seen.length) || this.demoReplay) { badge = 'Moments charnières'; cls = 'key'; }
+    else if ((this.stopsOn && seen.length) || this.demoReplay) { badge = 'Moments clés'; cls = 'key'; }
     $('#ds-num').textContent = `Situation ${k + 1} sur ${DEMOS.length}`;
     const b = $('#ds-badge');
     if (b.textContent !== badge) { b.textContent = badge; b.className = 'ds-tag ' + cls; }
@@ -2658,8 +2799,8 @@ class App {
     parts.push({ cls: 'bad', h: 'Mise en situation', items: caps('bad', badUpto).map((t) => ({ t })) });
     // moments charnières (et conséquence)
     const stops = r > rStops ? (d.stops || []) : (r === rStops ? seen : []);
-    if (r === rStops && this.demoReplay && !seen.length) parts.push({ cls: 'key', h: 'Moments charnières', items: [{ t: DEMO_VOICE.toReplay }] });
-    else parts.push({ cls: 'key', h: 'Moments charnières', items: stops.map((x) => ({ t: short(x.say), cons: x.kind === 'consequence' })) });
+    if (r === rStops && this.demoReplay && !seen.length) parts.push({ cls: 'key', h: 'Moments clés', items: [{ t: DEMO_VOICE.toReplay }] });
+    else parts.push({ cls: 'key', h: 'Moments clés', items: stops.map((x) => ({ t: short(x.say), cons: x.kind === 'consequence' })) });
     // bonnes pratiques
     const goodUpto = r > rGood || this.demoRetenir ? Infinity : (r === rGood ? this.segIdx || 0 : -1);
     parts.push({ cls: 'good', h: 'Bonnes pratiques', items: caps('good', goodUpto).map((t) => ({ t })) });
@@ -3371,7 +3512,8 @@ class App {
     // avec le pupitre, on affiche la position de l'inverseur ; sinon le sens du déplacement
     const T = this.input.touch && document.body.classList.contains('touch') ? this.input.touch : null;
     if (T) T.refresh();
-    const d = T ? T.gearName : this.pupAbs && this.gear ? this.gear : fl.v > 0.05 ? 'AV' : fl.v < -0.05 ? 'AR' : 'N';
+    const kn = this.input.kbNotch || 0;   // clavier : le sens du cran engagé (inverseur choisi au tableau de bord)
+    const d = T ? T.gearName : this.pupAbs && this.gear ? this.gear : kn > 0 ? 'AV' : kn < 0 ? 'AR' : fl.v > 0.05 ? 'AV' : fl.v < -0.05 ? 'AR' : 'N';
     dir.textContent = d;
     dir.className = 'dir ' + (d === 'AV' ? 'f' : d === 'AR' ? 'r' : '');
     $('#g-fork').textContent = `${dec(fl.forkY, 2)} m`;
@@ -3468,7 +3610,9 @@ class App {
     const g = guideStep(text, dev);
     // pose sur des lisses ou sur un plateau, au clavier : rappeler le réglage fin (Maj)
     const fine = dev === 'kb' && /lisses|plateau/.test(text) ? ' <span class="step-say">· <kbd class="step-key">Maj</kbd> + <kbd class="step-key">F</kbd> : descente lente</span>' : '';
-    $('#step-text').innerHTML = g.html + fine;
+    // demande 53 : la consigne, puis la ligne du panneau Commandes qui correspond (même dessin, nom et touches)
+    const rows = this.stepRows(g, dev);
+    $('#step-text').innerHTML = rows ? `${g.bare}${fine}<div class="step-rows">${rows}</div>` : g.html + fine;
     const hl = new Set(g.pad);
     $$('.pad-icons').forEach((svg) => {
       svg.classList.toggle('guiding', hl.size > 0);
@@ -3481,6 +3625,43 @@ class App {
     }
     $$('#ctrl-body .ctrl-start kbd').forEach((k) => k.classList.toggle('hl', dev === 'kb' && g.keys.includes(k.textContent)));
     $$('#ctrl-body .ctrl-start .pb').forEach((c) => c.classList.toggle('hl', dev === 'pad' && hl.size > 0 && $$('.step-chip').some((x) => x.textContent === c.textContent)));
+  }
+
+  // Demande 53 : lignes du panneau Commandes pour les touches citées dans la consigne. Clavier : copie exacte de la
+  // ligne du panneau (dessin, nom, touches), les touches utiles en évidence. Manette, pupitre et tactile (pas de lignes
+  // dans leur panneau) : même rendu, avec le dessin de la fonction, son nom et la commande de l'appareil.
+  stepRows(g, dev) {
+    if (!g.items.length) return '';
+    const out = [], seen = new Set();
+    const add = (h) => { if (!seen.has(h)) { seen.add(h); out.push(h); } };
+    if (dev === 'kb') {
+      for (const it of g.items) {
+        const r = (this.ctrlRows || []).find((x) => x.codes.includes('Key' + it.k));
+        if (!r || seen.has(r.el)) continue;
+        seen.add(r.el);
+        const c = r.el.cloneNode(true);
+        c.classList.remove('g-first', 'on', 'hl');
+        c.removeAttribute('data-codes');
+        c.querySelectorAll('kbd').forEach((k) => k.classList.toggle('hl', g.keys.includes(k.textContent)));
+        out.push(c.outerHTML);
+      }
+      return out.join('');
+    }
+    const FN = { B: ['belt', 'Ceinture', 'start'], M: ['key', 'Moteur', 'start'], E: ['key', 'Moteur', 'start'], P: ['park', 'Frein P', 'start'],
+      K: ['horn', 'Klaxon', 'look'], H: ['horn', 'Klaxon', 'look'], V: ['eye', 'Regarder derrière', 'look'], C: ['cam', 'Vue', 'look'],
+      R: ['lift', 'Lever · Descendre', 'forks'], F: ['lift', 'Lever · Descendre', 'forks'], T: ['tilt', 'Incliner', 'forks'], G: ['tilt', 'Incliner', 'forks'],
+      Y: ['spread', 'Écarter · Rapprocher', 'forks'], U: ['spread', 'Écarter · Rapprocher', 'forks'], Q: ['dock', 'Quai : retenue', 'dock'], N: ['dock', 'Quai : niveleur', 'dock'] };
+    const nb = (t) => t.replace(/ · /g, '\u00a0· ').replace(/Frein P/g, 'Frein\u00a0P');
+    for (const it of g.items) {
+      const f = FN[it.k];
+      if (!f) continue;
+      const [ic, label, grp] = f;
+      let l = label, k = '';
+      if (dev === 'pad' && it.chip) { l = it.say.charAt(0).toUpperCase() + it.say.slice(1); k = it.chip; }
+      else if (dev === 'pupitre' && it.pup) k = `<span class="pad">${esc(it.pup)}</span>`;
+      add(`<div class="crow g-${grp}"><span class="c-ic">${fnIcon(ic)}</span><span class="c-l" title="${esc(label)}">${esc(nb(l))}</span>${k ? `<span class="c-k">${k}</span>` : ''}</div>`);
+    }
+    return out.join('');
   }
 
   // Prochaine destination : celle de l'étape en cours, sinon celle de la première étape suivante qui en a une
@@ -3528,7 +3709,11 @@ class App {
     if (T) this.aidLast = T;
     box.classList.toggle('hidden', !this.aidOn);
     const desk = !document.body.classList.contains('mobile') && !document.body.classList.contains('touch') && !document.body.classList.contains('demo');
-    if (!this.aidOn) { $('#hud-bl').classList.remove('aid-under'); this.aidLast = T; return; }
+    if (!this.aidOn) {
+      if (this.aidLast && desk) this.layoutDesk();   // la colonne de gauche reprend sa place
+      this.aidLast = T;
+      return;
+    }
     const { p, l, gap, da } = T || this.aidLast;
     const fl = this.fl, cm = (m) => Math.max(1, Math.round(Math.abs(m) * 100));
     // hauteur : le dessus des fourches doit passer sous le plancher (ouverture de 12 cm)
@@ -3554,24 +3739,13 @@ class App {
     } else chips.push(['info', 'Distance', `${gap.toFixed(1).replace('.', ',')} m`]);
     const html = chips.map(([c, k, v]) => `<div class="ap-chip ${c}"><small>${k}</small><b>${esc(v)}</b></div>`).join('');
     if (this.aidHtml !== html) { this.aidHtml = html; $('#ap-chips').innerHTML = html; }
-    const nm = `palette ${p.id}`;
+    const nm = p.id;
     if ($('#ap-name').textContent !== nm) $('#ap-name').textContent = nm;
     this.placeApproach(box);
-    // bureau : l'aide se place en haut à gauche ; si elle touche le panneau État du chariot, elle le cache
-    let under = false;
-    if (desk) {
-      const a = box.getBoundingClientRect(), bl = $('#hud-bl');
-      bl.classList.remove('aid-under');
-      const b = bl.getBoundingClientRect();
-      under = a.bottom + 8 > b.top && a.right + 8 > b.left && a.left - 8 < b.right;
-    }
-    $('#hud-bl').classList.toggle('aid-under', under);
   }
 
-  // Bureau, colonne de gauche : panneau État du chariot en bas (équilibre, mât et fourches, plaque de
-  // capacité) ; l'aide à l'approche en haut à gauche.
-  // Colonne de gauche : bloc Communication en haut, État du chariot en bas (bureau, tablette), aide à
-  // l'approche sous le bloc s'il y a la place, sinon à sa droite. Téléphone : bloc à droite de l'État du chariot.
+  // Colonne de gauche. Ordinateur : layoutDesk (consigne, aide à l'approche, Stabilité). Tablette : bloc
+  // Communication en haut, État du chariot en bas. Téléphone : bloc à droite de l'État du chariot.
   layoutLeft() {
     const bc = document.body.classList, st = $('#hud-steps'), bl = $('#hud-bl');
     if (bc.contains('demo') || !st || st.offsetParent === null) return;
@@ -3581,7 +3755,7 @@ class App {
     const vis = (e) => !!e && e.offsetParent !== null && !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none';
     const set = (e, k, v) => { if (e.style[k] !== v) e.style[k] = v; };
     const desk = !bc.contains('mobile') && !bc.contains('touch');
-    if (desk && bl && bl.style.top && !bl.classList.contains('collapsed')) { bl.style.top = ''; bl.style.bottom = ''; }
+    if (desk) { if (this.mode === 'play' || this.mode === 'pause') this.layoutDesk(); return; }
     if (bc.contains('in-play') && matchMedia('(max-height: 500px) and (orientation: landscape)').matches) {
       const b = vis(bl) ? bl.getBoundingClientRect() : null;
       set(st, 'left', `${Math.round(((b ? b.right : hud.left) + 8 - hud.left) / z)}px`);
@@ -3596,18 +3770,6 @@ class App {
     if (bc.contains('touch') && !bc.contains('mobile') && vis(tl) && vis(tr)) set(tl, 'top', `${Math.round((tr.getBoundingClientRect().bottom + 10 - hud.top) / zoom(tl))}px`);
     const top = st.getBoundingClientRect().top;
     let limit = vis(bl) && bl.getBoundingClientRect().left < innerWidth / 3 ? bl.getBoundingClientRect().top - 10 : H - 12;
-    const ap = $('#approach');
-    this.apRight = false;
-    if (desk) {
-      // ordinateur : la consigne garde la place des commandes dessous ; l'aide à l'approche va à sa droite
-      const dash = $('#hud-dash');
-      limit = Math.min(H * 0.62, vis(dash) ? dash.getBoundingClientRect().top - 10 : H - 12);
-      if (vis(ap)) {
-        const tr = $('#hud-tr'), aw = ap.getBoundingClientRect().width;
-        this.apRight = st.getBoundingClientRect().right + 10 + aw <= (vis(tr) ? tr.getBoundingClientRect().left : innerWidth) - 10;
-        if (!this.apRight) limit -= ap.getBoundingClientRect().height + 10;
-      } else this.apRight = true;   // prochaine apparition : à droite de la consigne s'il y a la place
-    }
     const max = Math.max(120, limit - top);
     set(st, 'maxHeight', `${Math.round(max / z)}px`);
     st.classList.toggle('tight', max < 210);
@@ -3620,19 +3782,8 @@ class App {
     const zb = parseFloat(getComputedStyle(box).zoom) || 1;
     const bc = document.body.classList;
     const bl = $('#hud-bl');
-    if (!bc.contains('mobile') && !bc.contains('touch') && !bc.contains('demo') && bl && bl.offsetParent !== null) {
-      // bureau : sous le bloc Communication (à sa droite s'il manque de place), même largeur que lui
-      // bureau : à droite de la consigne, en haut (dessous s'il manque de place ; les commandes descendent alors)
-      const zl = parseFloat(getComputedStyle(bl).zoom) || 1;
-      const st = r('#hud-steps'), tr = r('#hud-tr'), w = Math.min(bl.offsetWidth * zl, 340);
-      const was = this.apRight;
-      this.apRight = !!st && st.right + 10 + w <= (tr ? tr.left : innerWidth) - 10;
-      const x = st && this.apRight ? st.right + 10 - hud.left : 12, y = st && !this.apRight ? st.bottom + 10 - hud.top : 12;
-      const css = { left: `${Math.round(x / zb)}px`, top: `${Math.round(y / zb)}px`, bottom: 'auto', width: `${Math.round(w / zb)}px` };
-      for (const k in css) if (box.style[k] !== css[k]) box.style[k] = css[k];
-      if (was !== this.apRight || !this.apRight) this.fitControls();
-      return;
-    }
+    // ordinateur : dans la colonne de gauche, sous la consigne (layoutDesk)
+    if (!bc.contains('mobile') && !bc.contains('touch') && !bc.contains('demo')) { this.layoutDesk(); return; }
     const dash = r('#hud-dash'), H = innerHeight, gap = 10;
     if (bc.contains('touch')) {
       // tablette : en haut, au centre de l'espace entre le bloc Communication et le panneau Évaluation
@@ -3912,14 +4063,20 @@ class App {
   speakCurrent() {
     if (this.mode === 'explore') {
       if (this.explorer.quiz) return;
-      if (this.explorer.idx < 0) this.speakPage(stepOf('discover').voice); else this.explorer.say();
+      if (this.explorer.idx < 0) this.speakPage(this.stepVoice(stepOf('discover'))); else this.explorer.say();
       return;
     }
     if (this.mode !== 'menu') return;
     const t = this.currentTab || 'home';
     if (t === 'home') { this.speakPage(HOME_VOICE); return; }
     const st = stepOf(t);
-    if (st) this.speakPage(st.voice, ...this.pageMore(t));
+    if (st) this.speakPage(this.stepVoice(st), ...this.pageMore(t));
+  }
+
+  // Présentation d'une section : celle qui suit le texte affiché. Le chariot : catalogue (grand écran,
+  // présentation du chariot) ou liste des pièces (objectif et étapes).
+  stepVoice(st) {
+    return st.voiceWide && this.explorer && this.explorer.catalog() ? st.voiceWide : st.voice;
   }
 
   // Texte de la narration de ce qui est affiché : sections { h, p: [paragraphes] } (fenêtre « Texte de la narration »)
@@ -3927,18 +4084,17 @@ class App {
     const step = (t) => stepOf(t);
     const demoSec = (d) => {
       const p = [];
-      if (d.presente) p.push(d.presente);
       const bad = (d.phases || []).find((ph) => ph.kind === 'bad'), good = (d.phases || []).find((ph) => ph.kind === 'good');
       const caps = (ph) => (ph ? ph.segments.map((g) => g.cap).filter(Boolean) : []);
       if (bad) p.push({ sub: 'Mise en situation' }, ...caps(bad));
-      if (d.stops && d.stops.length) p.push({ sub: 'Moments charnières' }, ...d.stops.map((s) => s.say));
+      if (d.stops && d.stops.length) p.push({ sub: 'Moments clés' }, ...d.stops.map((s) => s.say));
       if (good) p.push({ sub: 'Bonnes pratiques de conduite' }, ...caps(good));
       if (d.lesson && d.lesson.length) p.push({ sub: 'À retenir' }, ...(d.retenir ? [d.retenir] : []), ...d.lesson);
       return { h: d.title, p };
     };
     if (this.mode === 'demo' || this.mode === 'demo-end') return { title: this.demo ? this.demo.title : 'Démonstration', sections: this.demo ? [demoSec(this.demo)] : [] };
     if (this.mode === 'explore') {
-      const sec = [{ h: step('discover').title, p: [step('discover').voice] }];
+      const sec = [{ h: step('discover').title, p: [this.stepVoice(step('discover'))] }];
       const part = this.explorer.narrText && this.explorer.narrText();
       if (part) sec.push(part);
       return { title: '2. Le chariot', sections: sec };
@@ -3953,7 +4109,7 @@ class App {
       sec.push({ h: sl.t, p: sl.kind === 'theory' ? [sl.s.d, ...(sl.s.p || []), sl.s.img].filter(Boolean) : [slideVoice(sl)] });
     }
     if (t === 'demo') DEMOS.forEach((d) => sec.push(demoSec(d)));
-    if (t === 'synth') sec.push({ h: 'Les 10 règles d\'or', p: GOLDEN_RULES.map((g) => g.v) });
+    if (t === 'synth') sec.push({ h: 'Les 10 règles d\'or', p: GOLDEN_RULES.map((g) => g.v) }, { h: 'Suis-je prêt ?', p: [VOICE_LINES.synthEnd] });
     return { title: st.practice ? st.title : `${st.n}. ${st.title}`, sections: sec };
   }
 
@@ -4814,7 +4970,7 @@ class App {
     this.narrator.stop();
     if (!this.settings.narrSlides || this.quietIntro) return;
     if (t === 'home') this.speakPage(HOME_VOICE);
-    else if (st) this.speakPage(st.voice, ...this.pageMore(t));
+    else if (st) this.speakPage(this.stepVoice(st), ...this.pageMore(t));
   }
 
   // La voix ne démarre qu'après une première action de l'utilisateur (règle des navigateurs)
@@ -4859,7 +5015,7 @@ class App {
   // Ce qui suit l'intro d'une étape : le contenu de la page (diapositive affichée, règles d'or…)
   pageMore(t) {
     if (t === 'theory' && this.theorySlides) return slideVoiceParts(this.theorySlides[this.theoryIdx || 0]);
-    if (t === 'synth') return GOLDEN_RULES.map((g) => g.v);
+    if (t === 'synth') return [...GOLDEN_RULES.map((g) => g.v), VOICE_LINES.synthEnd];
     return [];
   }
 
@@ -4988,13 +5144,19 @@ class App {
     if (!inl) return;
     const b = document.body;
     let host;
+    const pauseOpen = !!$('#pause') && !$('#pause').classList.contains('hidden');
     if (b.classList.contains('phone-ui')) host = $('#side-nav .ab-actions');
     else if (b.classList.contains('with-nav')) host = $('#nav-tools .nt-narr');
+    // conduite (demande 51) : dans « À faire maintenant », à côté du bouton Historique (rien sur le score)
+    else if (b.classList.contains('in-play') && !b.classList.contains('demo') && !pauseOpen && $('#steps-narr')) host = $('#steps-narr');
     else host = $('#narr-dock');
     const dock = $('#narr-dock');
     const dockOn = host === dock && !inl.classList.contains('hidden');
     if (dock) dock.classList.toggle('on', dockOn);
     if (inl.parentNode !== host) host.insertBefore(inl, host.firstChild);
+    // la consigne change de hauteur : la colonne de gauche se recalcule (aussi pendant la visite et la pause)
+    const inSteps = host.id === 'steps-narr' && !inl.classList.contains('hidden');
+    if (inSteps !== !!this.narrInSteps) { this.narrInSteps = inSteps; requestAnimationFrame(() => this.layoutLeft()); }
     // vue 3D du chariot : le groupe se place à gauche du panneau des pièces quand celui-ci occupe le coin
     if (dock && dockOn) {
       dock.style.right = '';
@@ -5908,6 +6070,26 @@ class App {
     calc();
   }
 
+  // Défis proposés, dans l'ordre de la liste : « Pour commencer » (défis libres ouverts : Terrain d'essai),
+  // puis Débutant (rang basic : Première palette d'abord), Intermédiaire, Avancé. Les défis hidden ne sont pas proposés.
+  defiGroups() {
+    const pick = (f) => EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => !ex.hidden && (!ex.free || ex.open) && f(ex));
+    const start = (ex) => ex.free && ex.open;
+    return [{ t: 'Pour commencer', k: 0, items: pick(start) }, ...['Débutant', 'Intermédiaire', 'Avancé'].map((lv, k) => ({
+      t: lv, k: k + 1, items: pick((ex) => !start(ex) && ex.level === lv).sort((x, y) => (x[0].basic || 99) - (y[0].basic || 99)),
+    }))].filter((g) => g.items.length);
+  }
+
+  // Premier défi (Première palette) : index dans EXERCISES
+  firstDefi() { const i = EXERCISES.findIndex((e) => e.basic === 1 && !e.hidden); return i >= 0 ? i : this.defiGroups()[0].items[0][1]; }
+
+  // Défi qui suit ex dans la liste (null : dernier défi, ou activité hors liste)
+  nextDefi(ex) {
+    const all = this.defiGroups().flatMap((g) => g.items.map(([e]) => e));
+    const k = all.indexOf(ex);
+    return k >= 0 && k < all.length - 1 ? all[k + 1] : null;
+  }
+
   buildExerciseCards() {
     // Cartes des défis (liste regroupée : Pour commencer, puis par niveau)
     const card = (ex, i) => `<button class="card vcard" data-ex="${i}">
@@ -5921,25 +6103,19 @@ class App {
         <span class="free-txt"><span class="free-kick">${kick}</span><h3>${title}</h3>
         <span class="free-d">${d}</span><span class="free-go">${go} ${icon('forward')}</span></span></button>`;
     $('#ex-free').innerHTML = `<div class="choice3">
-      ${choice('data-discover', 'ex-0', '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
-      ${choice('data-goto="ex-list"', 'ex-' + (EXERCISES.findIndex((e) => e.basic === 1) >= 0 ? EXERCISES.findIndex((e) => e.basic === 1) : 1), '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
+      ${choice('data-discover', 'decouvrir', '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
+      ${choice('data-goto="ex-list"', 'ex-' + this.firstDefi(), '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
       ${fi >= 0 ? choice(`data-ex="${fi}"`, 'ex-' + fi, '3 · Pratiquer', esc(EXERCISES[fi].title), 'Sans consigne. Bilan à la fin.', 'Conduire') : ''}
     </div>`;
-    $('[data-goto="ex-list"]').addEventListener('click', () => { const l = $('#ex-list'); $('#ex-defis').scrollIntoView({ behavior: this.settings.reduceMotion ? 'auto' : 'smooth', block: 'start' }); const f = l.querySelector('button'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 400); });
-    // Liste des défis : « Pour commencer » (visite, Prise en main, Terrain d'essai), puis par niveau ;
-    // dans Débutant, les manœuvres essentielles (basic) d'abord, dans l'ordre. Les défis hidden ne sont pas proposés.
-    const pick = (f) => EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => (!ex.free || ex.open) && f(ex));
-    const first = (ex) => ex.id === 'prise-en-main' || (ex.free && ex.open);
+    $('[data-goto="ex-list"]').addEventListener('click', () => {
+      // « Défis » mène au premier défi (Première palette) dans la liste
+      const f = $('#ex-list [data-ex="' + this.firstDefi() + '"]') || $('#ex-list button');
+      (f ? f.closest('.lvl-group') : $('#ex-defis')).scrollIntoView({ behavior: this.settings.reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      if (f) setTimeout(() => f.focus({ preventScroll: true }), 400);
+    });
+    // Liste des défis : « Pour commencer » (Terrain d'essai), puis par niveau (voir defiGroups)
     const group = (cls, t, n, html) => `<div class="lvl-group"><h4 class="lvl-t ${cls}">${t}${n ? `<span>${n} défi${n > 1 ? 's' : ''}</span>` : ''}</h4><div class="cards">${html}</div></div>`;
-    const tour = `<button class="card vcard" data-discover>
-      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${fi >= 0 ? fi : 0}.jpg" alt="" loading="lazy"></span>
-      <h3>Découverte du simulateur</h3>
-      <span class="meta"><span class="tag">Visite guidée</span></span></button>`;
-    const starts = pick(first).sort((x, y) => (x[0].free ? 1 : 0) - (y[0].free ? 1 : 0));
-    $('#ex-list').innerHTML = group('lvl-0', 'Pour commencer', 0, tour + starts.map(([ex, i]) => card(ex, i)).join('')) + ['Débutant', 'Intermédiaire', 'Avancé'].map((lv, k) => {
-      const items = pick((ex) => !first(ex) && ex.level === lv).sort((x, y) => (x[0].basic || 99) - (y[0].basic || 99));
-      return items.length ? group(`lvl-${k + 1}`, lv, items.length, items.map(([ex, i]) => card(ex, i)).join('')) : '';
-    }).join('');
+    $('#ex-list').innerHTML = this.defiGroups().map((g) => group(`lvl-${g.k}`, g.t, g.k ? g.items.length : 0, g.items.map(([ex, i]) => card(ex, i)).join(''))).join('');
     $$('[data-discover]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.startDiscovery(); }));
     this.buildRulesModal();
     $$('[data-ex]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.openExercise(EXERCISES[+b.dataset.ex]); }));

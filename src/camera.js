@@ -358,6 +358,7 @@ export class CamDirector {
   // - fourches ou charge au-dessus des yeux : il se penche vers l'avant et sur le côté du mât, et lève la tête,
   //   pour voir la palette et la lisse sous la traverse avant du protège-conducteur (pas à travers les lattes) ;
   // - le chariot reprend de la vitesse : retour doux à la position normale.
+  // - au neutre, à l'arrêt (rien ne bouge depuis ≈ 1 s) : retour à la position normale, regard devant.
   // Renvoie un décalage local (x : gauche, y : haut, z : avant, en m) et des angles de regard (rad).
   cabPosture(dt) {
     const app = this.app, fl = app.fl, s = this.cab || (this.cab = {});
@@ -374,7 +375,8 @@ export class CamDirector {
     const ld = fl.carried, top = gy + fl.forkY + (ld ? Math.min(1.2, ld.height || 0.15) : 0.1);
     const high = clamp((top - (gy + 2.07 - 0.2)) / 0.6, 0, 1);
     if (ground > 0.05 || high > 0.05) s.side = side;
-    const wG = damp(s, 'g', on ? ground * slow * (1 - high) : 0, 0.9, dt);
+    // en manœuvre seulement (headAct) : au neutre, à l'arrêt, la tête revient à sa place et y reste
+    const wG = damp(s, 'g', on ? ground * slow * (1 - high) * (app.headAct || 0) : 0, 0.9, dt);
     const wH = damp(s, 'hi', on ? high * slow : 0, 0.9, dt);
     const sd = damp(s, 'sd', s.side || 1, 0.8, dt);
     // regard vers le haut : le milieu de la charge (ou le dessus des fourches et la lisse au-dessus)

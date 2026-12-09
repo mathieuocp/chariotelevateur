@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite notés et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.99.4">
-<link rel="stylesheet" href="app/theme-clair.css?v=1.99.4">
+<link rel="stylesheet" href="app/style.css?v=1.99.5">
+<link rel="stylesheet" href="app/theme-clair.css?v=1.99.5">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -154,7 +154,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <div class="dd-inst">
     <div class="dd-sep dd-sep0"></div>
     <div class="dd-speed"><div class="dd-v"><b id="dd-v">0,0</b><small>km/h</small></div><div class="dd-thr kb-only" title="Accélérateur au clavier (crans)"><i id="dd-thr"></i></div></div>
-    <div id="dd-dir" class="dd-dir" role="img" aria-label="Inverseur : neutre" title="Inverseur : AV = avant, N = neutre, AR = arrière"><i data-g="AV">AV</i><i data-g="N" class="on">N</i><i data-g="AR">AR</i></div>
+    <div id="dd-dir" class="dd-dir" role="group" aria-label="Inverseur : neutre"><i data-g="AV" role="button" tabindex="0" title="Marche avant (un cran ; ↑ pour accélérer)" aria-label="Marche avant">AV</i><i data-g="N" class="on" role="button" tabindex="0" title="Neutre" aria-label="Neutre">N</i><i data-g="AR" role="button" tabindex="0" title="Marche arrière (un cran ; ↓ pour accélérer)" aria-label="Marche arrière">AR</i></div>
     <div class="dd-sep dd-mast"></div>
     <div class="dd-fork dd-mast" title="Hauteur des fourches (0 à 4,5 m)"><div class="dd-fbar"><i id="dd-fbar"></i><em style="bottom:66.6%"></em></div><div class="dd-g"><small>Fourches</small><b id="dd-fork">0,00 m</b></div></div>
     <div class="dd-g dd-mast" title="Inclinaison du mât"><small>Inclinaison</small><b id="dd-tilt">0°</b></div>
@@ -187,7 +187,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="progress"><div id="step-bar"></div></div>
     </div>
     <div id="comm-live" aria-live="polite"></div>
-    <button type="button" id="comm-more-btn" class="comm-more-btn" data-act="comm-more" aria-expanded="false" aria-controls="comm-more" title="Objectif et historique des consignes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Historique</span><svg class="cm-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+    <div class="comm-acts"><button type="button" id="comm-more-btn" class="comm-more-btn" data-act="comm-more" aria-expanded="false" aria-controls="comm-more" title="Objectif et historique des consignes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Historique</span><svg class="cm-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span id="steps-narr" class="steps-narr"></span></div>
     <div id="comm-more" class="comm-more" hidden>
       <div class="comm-goal"><small>Objectif · <span id="ex-title"></span></small><span id="ex-goal"></span></div>
       <div class="comm-hist"><ol id="comm-log"></ol></div>
@@ -217,7 +217,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 
 
   <div id="approach" class="panel hidden" aria-live="polite">
-    <div class="ptitle">Aide à l'approche · <span id="ap-name">palette</span></div>
+    <div class="ptitle"><span class="ap-t">Aide à l'approche</span><span id="ap-name" class="ap-name"></span></div>
     <canvas class="ap-view" width="480" height="270"></canvas>
     <div class="ap-chips" id="ap-chips"></div>
   </div>
@@ -475,7 +475,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <label class="chk"><input type="checkbox" id="opt-approach" checked> Aide à l'approche des palettes (vue des fourches et repères d'alignement)</label>
           <label class="chk"><input type="checkbox" id="opt-arrows" checked> Flèches au-dessus des charges à prendre</label>
           <label class="chk"><input type="checkbox" id="opt-cam-tag" checked> Distance à la cible affichée dans la vue 3D (par exemple « P2 · 6 m »)</label>
-          <label class="chk"><input type="checkbox" id="opt-autolook"> Regard automatique en cabine (coups d'œil sur les côtés, tête penchée vers les fourches à l'arrêt). Désactivé : vue fixe</label>
+          <label class="chk"><input type="checkbox" id="opt-autolook"> Regard automatique en cabine : en manœuvre lente, les yeux suivent la pointe des fourches. Désactivé : la tête ne bouge que pour un objet proche ou une charge haute</label>
           <label class="chk"><input type="checkbox" id="opt-glimpse"> Coup d'œil de côté quand les fourches passent à moins de 60 cm (2 pi) d'un objet (≈ 1 s, vue du côté opposé)</label>
           <label class="chk"><input type="checkbox" id="opt-invert-y"> Inverser le haut et le bas pour regarder autour avec la souris</label>
           <label class="chk"><input type="checkbox" id="opt-still"> Figer les animations des illustrations de Sécurité et d'inspection</label>
@@ -706,6 +706,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.99.4"></script>
+<script src="app/simulateur.js?v=1.99.5"></script>
 </body>
 </html>

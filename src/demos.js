@@ -6,7 +6,7 @@ import { localToWorld } from './geom.js';
 // Consignes du propriétaire : .claude/skills/formation-ecran/SKILL.md, § 3 bis.
 //
 // Séquence d'une situation (src/main.js, startDemo) :
-//   1. présentation (le film démarre pendant que le narrateur dit le titre et « presente ») ;
+//   1. présentation (le film démarre pendant que le narrateur dit le numéro, le titre et la légende d'ouverture) ;
 //   2. « Observons la situation. » : conduite risquée à vitesse réelle, en entier, en silence ;
 //   3. moments charnières : arrêts sur image (« stops ») avec un repère rouge sur l'élément qui montre que
 //      le danger approche, dans l'ordre de la chaîne de causes ; le dernier arrêt nomme la conséquence.
@@ -77,7 +77,6 @@ export const DEMOS = [
     title: 'Renversement latéral en virage',
     icon: '⚠️',
     summary: 'Virage rapide avec une charge levée, cariste sans ceinture.',
-    presente: 'Un cariste transporte une charge levée et prend un virage.',
     replay: true,
     stops: [
       { t: 0.2, target: 'belt', say: 'Le cariste conduit sans ceinture.' },
@@ -147,7 +146,6 @@ export const DEMOS = [
     title: 'Piéton dans l\'angle mort',
     icon: 'person',
     summary: 'Sortie d\'allée rapide sans klaxonner : un piéton surgit derrière le palettier.',
-    presente: 'Un cariste sort d\'une allée pendant qu\'un piéton arrive de côté.',
     replay: true,
     stops: [
       // ordre : ce que le cariste ne voit pas (dès l'entrée dans l'allée), puis le klaxon, puis la vitesse
@@ -231,7 +229,6 @@ export const DEMOS = [
     title: 'Freinage, charge haute',
     icon: 'box',
     summary: 'Déplacement avec la charge levée et mât vers l\'avant, suivi d\'un freinage brusque.',
-    presente: 'Un cariste circule avec une charge levée à 2,6 m.',
     replay: true,
     stops: [
       { t: 0.2, target: 'forks', say: 'La charge est levée à 2,6 m.' },
@@ -289,7 +286,6 @@ export const DEMOS = [
     title: 'Surcharge',
     icon: 'load',
     summary: 'Levage d\'une charge qui dépasse la capacité nominale.',
-    presente: 'Un cariste doit lever une palette de 2 900 kg.',
     replay: false,   // action lente : arrêts sur image pendant le premier passage
     stops: [
       { t: 0.6, target: 'plate', say: 'La plaque indique une capacité de 2 000 kg, alors que la charge pèse 2 900 kg.' },
@@ -344,7 +340,6 @@ export const DEMOS = [
     title: 'Marche arrière sans regarder',
     icon: 'uturn',
     summary: 'Recul rapide en regardant vers l\'avant, alors qu\'un piéton passe derrière.',
-    presente: 'Un cariste recule pendant qu\'un piéton passe derrière le chariot.',
     replay: true,
     stops: [
       { t: 0.5, target: (c) => c.fl.driver, say: 'Le cariste regarde vers l\'avant pendant qu\'il recule.' },
@@ -421,7 +416,6 @@ export const DEMOS = [
     title: 'Remorque non retenue',
     icon: 'truck',
     summary: 'Remorque non immobilisée : le camion démarre pendant que le chariot entre.',
-    presente: 'Un cariste entre dans une remorque à quai, avec le camion attelé.',
     replay: true,
     stops: [
       { t: 0.3, target: (c) => c.world.lightRed, say: 'Le voyant du quai est rouge.' },

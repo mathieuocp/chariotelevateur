@@ -9,6 +9,8 @@ export const INTRO = [
   'Les roues arrière dirigent le chariot. Pour cette raison, l\'arrière du chariot se déplace beaucoup sur le côté dans les virages.',
   'Le chariot du simulateur fonctionne au propane. La bouteille de propane est fixée à l\'arrière. D\'autres modèles fonctionnent à batterie ou au diesel. Leurs commandes sont semblables.',
 ];
+// Consigne sous la présentation du catalogue (grand écran), aussi dite par la narration de la section
+export const CATALOG_HINT = 'Choisissez une catégorie en haut de l\'écran, puis passez d\'une pièce à l\'autre avec **Suivante**. Vous pouvez aussi cliquer sur une pièce du chariot : elle s\'éclaire.';
 
 export const PART_CATS = ['Vue d\'ensemble', 'Mât et levage', 'Poste de conduite', 'Pédales et commandes', 'Signalisation et sécurité'];
 
@@ -84,7 +86,7 @@ export const PARTS = [
     safety: 'Gardez le contrôle du volant en tout temps et tournez progressivement, à basse vitesse.' },
   { id: 'klaxon', key: true, cat: 'Poste de conduite', name: 'Klaxon', view: [175, 50, 1.0], anim: 'horn',
     desc: 'Le klaxon, au centre du volant, avertit les piétons et les autres caristes de votre présence.',
-    sim: 'H (manette : {pad:horn}).',
+    sim: 'K (manette : {pad:horn}).',
     safety: 'Klaxonnez avant de démarrer, aux intersections, aux angles morts et à la sortie d\'une allée.' },
   { id: 'tableau', cat: 'Poste de conduite', name: 'Tableau de bord', view: [178, 38, 1.3],
     desc: 'Le tableau de bord regroupe les indicateurs et les voyants : niveau de carburant, température, pression d\'huile, compteur d\'heures et voyants d\'alerte.',
@@ -95,7 +97,7 @@ export const PARTS = [
     safety: 'Consultez toujours la plaque de capacité. Plus la charge monte, plus la capacité permise diminue. Si la plaque est illisible, retirez le chariot du service.' },
   { id: 'cle', cat: 'Poste de conduite', name: 'Clé de contact', view: [150, 40, 0.9], anim: 'key',
     desc: 'La clé démarre et arrête le moteur. Le premier cran met le contact ; le second actionne le démarreur.',
-    sim: 'Démarrer / arrêter le moteur : E (manette : {pad:engine}).',
+    sim: 'Démarrer / arrêter le moteur : M (manette : {pad:engine}).',
     safety: 'Lorsque vous quittez le chariot, arrêtez le moteur et retirez la clé pour empêcher toute utilisation non autorisée.' },
 
   // ------------------------------------------------------------------ Pédales et commandes

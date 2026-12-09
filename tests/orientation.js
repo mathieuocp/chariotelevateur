@@ -54,7 +54,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail
     const a = window.app;
     a.settings.inspection = false;
     a.explorer.exit();
-    document.querySelector('[data-ex="2"]').click();
+    document.querySelector('[data-ex="3"]').click();
     a.startExercise();
     a.world.clearExercise();
     // physique figée : le test fait avancer le chariot lui-même (pas fixe, sans dépendre des images)
