@@ -609,6 +609,35 @@ export class World {
     return 0;
   }
 
+  // Coupe du décor le long d'une droite (chute du chariot au bord du quai) : s = distance le long de (ux, uz)
+  // depuis (x0, z0). H[i] = hauteur du sol (le plus haut sous la largeur du chariot), plein dessous ;
+  // rects = pièces suspendues de la remorque (plancher, pare-chocs, essieux, toit), ouvertes dessous.
+  fallSection(x0, z0, ux, uz, sA, sB, ds = 0.02) {
+    const D = DOCK, d = this.dock, n = Math.ceil((sB - sA) / ds), H = new Float32Array(n);
+    const trailer = !this.open && d && d.trailer;
+    const rear = trailer ? this.trailerRearZ() : 0, front = rear - D.trailerLen;
+    const under = (x, z) => trailer && x > D.x0 && x < D.x1 && z < rear && z > front;   // sous la remorque : vide
+    for (let i = 0; i < n; i++) {
+      const s = sA + (i + 0.5) * ds;
+      let h = -Infinity;
+      for (const o of [-0.45, 0, 0.45]) {
+        const x = x0 + ux * s - uz * o, z = z0 + uz * s + ux * o;
+        h = Math.max(h, under(x, z) ? D.yard : this.groundAt(x, z));
+      }
+      H[i] = h;
+    }
+    const rects = [];
+    if (trailer && Math.abs(uz) > 0.3) {
+      const seg = (za, zb, y0, y1) => { const a = (za - z0) / uz, b = (zb - z0) / uz; rects.push([Math.min(a, b), Math.max(a, b), y0, y1]); };
+      seg(front, rear, -0.25, 0);                              // châssis-plancher
+      seg(rear - 0.41, rear - 0.29, -0.81, -0.69);             // pare-chocs arrière
+      seg(rear - 3.6, rear - 1.3, D.yard, D.yard + 1.1);       // roues et essieux
+      seg(rear - 0.12, rear, D.roof - 0.05, D.roof + 0.1);     // traverse du haut de la porte
+      seg(front, rear, D.roof, D.roof + 0.08);                 // toit
+    }
+    return { s0: sA, ds, H, rects };
+  }
+
   // Obstacles mobiles de la remorque (parois, toit) — suivent son déplacement
   trailerObstacles() {
     if (this.open) return [];

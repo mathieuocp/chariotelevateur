@@ -211,7 +211,6 @@ body.xp-quiz #xp-card { max-height: none; }
 .xp-nav { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; padding-bottom: 12px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
 .xp-nav button { width: 100%; }
 #xp-count { color: var(--muted); font-size: 13px; text-align: center; min-width: 48px; font-variant-numeric: tabular-nums; }
-#xp-anim { white-space: nowrap; min-height: 30px; }
 #xp-label { position: absolute; transform: translate(-50%, -130%); background: var(--accent); color: #111; font-weight: 800; padding: 4px 10px; border-radius: 6px; font-size: 14px; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 12px var(--shadow); }
 #xp-label::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: var(--accent); }
 #xp-help { position: absolute; bottom: 12px; left: calc((var(--nav-w) + 100% - 392px * var(--ui-scale)) / 2); transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--muted); white-space: nowrap; }
@@ -2037,8 +2036,6 @@ body.xp-catalog #xp-sheet { border-top: 6px solid var(--safety, #78b9d9); }
 #xp-sheet h2 { margin: 4px 0 14px; font-size: 2em; line-height: 1.1; text-transform: uppercase; letter-spacing: .02em; }
 #xp-sheet h4, #xp-foot h4 { margin: 12px 0 4px; font-size: .78em; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 #xp-sheet p, #xp-foot p { margin: 0 0 8px; }
-#xp-sheet .xs-sim { font-family: inherit; padding: 6px 10px; background: var(--surface-2, #eef0f2); border-left: 3px solid var(--line); }
-#xp-sheet #xp-anim { margin-top: 10px; }
 #xp-foot .xs-row { display: flex; gap: 24px; align-items: stretch; height: 100%; }
 #xp-foot .xs-text { flex: 1 1 auto; overflow: auto; }
 #xp-foot .xs-safe { padding: 10px 16px; background: rgba(217, 52, 43, .07); border-left: 5px solid #d9342b; }
@@ -2058,7 +2055,7 @@ body.xp-catalog .xp-ref { display: inline-block; min-width: 2.1em; margin-right:
 .xp-ref { display: none; }
 #xp-foot .xs-row { align-items: center; }
 #xp-foot .xs-text { align-self: stretch; }
-#xp-foot .xs-safe { align-self: center; }
+#xp-foot .xs-safe { align-self: center; max-height: 100%; overflow: auto; }
 #xp-view .xv-views button { white-space: nowrap; }
 
 /* ---------------- Planches techniques (Sécurité, règles d'or, inspection) ----------------
@@ -2786,7 +2783,7 @@ body.phone-ui #nav-toggle, body.theme-cahier.phone-ui #nav-toggle { display: gri
 body.phone-ui #nav-toggle .nt-cur, body.phone-ui #nav-toggle .nt-caret { display: none; }
 body.phone-ui #nav-toggle .nt-burger { display: block; width: 24px; height: 24px; color: var(--sae-marine); }
 body.phone-ui .ab-title { display: grid; flex: 1; min-width: 0; padding: 0 4px; line-height: 1.15; }
-body.phone-ui .ab-title small { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sae-bleu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.phone-ui .ab-title small { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sae-bleu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.phone-ui .ab-title b { font-size: 17px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.phone-ui .ab-actions { display: flex; flex: none; align-items: center; gap: 2px; }
 body.phone-ui .ab-btn { position: relative; display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--sae-marine); box-shadow: none; }
@@ -3279,8 +3276,8 @@ body.demo #hud #hud-tl, body.demo #hud #toasts, body.demo #hud #warn, body.demo 
 body.demo #hud #hud-bl { left: calc(var(--film-l) + 10px) !important; top: calc(var(--film-t) + 10px) !important; right: auto !important; bottom: auto !important; width: 300px !important;
   zoom: 1 !important; transform: scale(var(--film-z, 1)) !important; transform-origin: left top !important; padding: 10px 12px; display: block !important; }
 body.demo #hud #hud-bl .gauge-big, body.demo #hud #hud-bl .thr-row, body.demo #hud #hud-bl .gauges, body.demo #hud #hud-bl .stab, body.demo #hud #hud-bl .gm-legend, body.demo #hud #hud-bl #g-stop { display: none !important; }
-body.demo #hud #hud-dash { display: flex !important; left: calc(var(--film-l) + var(--film-w) / 2) !important; top: calc(var(--film-t) + var(--film-h) - 10px) !important; bottom: auto !important; right: auto !important;
-  zoom: 1 !important; transform: translate(-50%, -100%) scale(var(--film-z, 1)) !important; transform-origin: center bottom !important; }
+body.demo #hud #hud-dash { display: flex !important; left: var(--dash-cx, calc(var(--film-l) + var(--film-w) / 2)) !important; top: calc(var(--film-t) + var(--film-h) - 10px) !important; bottom: auto !important; right: auto !important;
+  zoom: 1 !important; transform: translate(-50%, -100%) scale(var(--dash-z, var(--film-z, 1))) !important; transform-origin: center bottom !important; }
 body.demo #hud #hud-dash .kb-only { display: none !important; }
 /* repère de l'arrêt sur image : cercle rouge SAE qui pulse */
 #demo-mark { z-index: 30; pointer-events: none; }
@@ -4261,3 +4258,32 @@ body.phone-ui.in-play #hud #hud-bl .spd-read small, body.phone-ui.in-play #hud #
 body.phone-ui.in-play #touch :is(.tw-l, .tb span, .tl span, .tg button, .tp span) { font-size: 15px !important; }
 /* ordinateur : le mode de la carte Commandes (Clavier, Manette) à 12 px au moins */
 body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-mode { font-size: 12px; }
+
+/* Taille du texte (A− / A+), 1.99.1 : le texte de lecture grossit à plein (environ 2 pt par palier) ;
+   les titres, déjà gros, grossissent peu (environ 1 pt par palier) pour ne pas pousser le contenu vers le bas.
+   Les pages sont agrandies en bloc (zoom --ui-scale de .screen) : un zoom propre aux titres compense une partie
+   de cet agrandissement. --t-big : grands titres de page ; --t-mid : titres de section et de fiche. */
+#menu, #explore {
+  --t-big: min(1, calc((1 + (var(--ui-scale, 1) - 1) * .25) / var(--ui-scale, 1)));
+  --t-mid: min(1, calc((1 + (var(--ui-scale, 1) - 1) * .5) / var(--ui-scale, 1)));
+}
+/* sous 100 % (A−), tout rapetisse à plein : min(1, …) ; au-dessus, les titres et l'en-tête grossissent peu */
+#menu .tab :is(.tab-title, .sec-head .step-num) { zoom: var(--t-big); }
+#menu .tab :is(.sec-text h3, .synth-h, .sec-title, .lvl-t, .vcard h3, .sec-head .lead, .sec-head .sec-tools) { zoom: var(--t-mid); }
+body.xp-catalog #xp-sheet h2 { zoom: var(--t-mid); }
+/* page Prévention (lecteur de démonstrations) : le texte suit le réglage A+ entier, pas la limite de 115 % de la conduite */
+body.demo-wide :is(#demo-side, #demo-strip) { --ui-scale: var(--page-scale, 1); }
+/* téléphone : hauteur des fourches en petit, sous le panneau du score (placée par updateForkBig) */
+body.phone-ui #fork-big.docked { padding: 3px 8px; }
+body.phone-ui #fork-big.docked small { font-size: 12px; }
+body.phone-ui #fork-big.docked b { font-size: 18px; }
+body.phone-ui #fork-big.docked #fb-ok { font-size: 12px; margin-top: 0; }
+/* en-tête étroit (petit écran agrandi) : le bouton passe dessous au lieu d'écraser l'objectif en colonne */
+#menu .sec-head { flex-wrap: wrap; }
+#menu .sec-head > div:not(.sec-tools):not(.sec-actions) { flex: 1 1 15em; }
+/* vignettes de Sécurité trop étroites (petit écran, texte réduit) : l'image seule, sans mot illisible */
+@container (max-width: 92px) { .sec-thumb .th-word { display: none; } }
+/* fiche d'une pièce dans la liste : un peu d'air sous l'encadré « Bonne pratique » quand la liste défile */
+.xp-detail { scroll-margin-bottom: 12px; }
+/* frise du lecteur : chaque étape garde son nom entier (Mise en situation, Moments clés, Bonnes pratiques) */
+#demo-cap .dtl-seg { min-width: max-content; }

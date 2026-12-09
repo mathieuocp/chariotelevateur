@@ -461,7 +461,6 @@ class App {
       if (e.code === 'ArrowRight' || e.code === 'KeyD') this.explorer.step(1);
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.explorer.step(-1);
       if (e.code === 'Escape') this.explorer.exit();
-      if (e.code === 'Space') { e.preventDefault(); this.explorer.toggleAnim(); }
     });
   }
 
@@ -967,6 +966,22 @@ class App {
       if (lb < 0.03) { ok = `↑ Levez de ${cm(0.06 - lb)} cm`; cls = 'bad'; }
       else if (lb > 0.3) { ok = '✓ Au-dessus des lisses'; cls = 'warn'; }
       else { ok = '✓ Au-dessus des lisses'; cls = 'ok'; }
+    }
+    // téléphone : petit encadré rangé sous le panneau du score, à droite (jamais au milieu de la vue,
+    // par-dessus le chariot) ; tablette et ordinateur : place inchangée (feuille de style)
+    let dock = '';
+    if (show && bc.contains('phone-ui')) {
+      const tr = $('#hud-tr'), hud = $('#hud');
+      if (tr && tr.offsetParent !== null) {
+        const a = tr.getBoundingClientRect(), h0 = hud.getBoundingClientRect();
+        dock = `${Math.round(a.left - h0.left)}|${Math.round(a.bottom + 6 - h0.top)}|${Math.round(a.width)}`;
+      }
+    }
+    if (dock !== (this.forkDock || '')) {
+      this.forkDock = dock;
+      box.classList.toggle('docked', !!dock);
+      const [l, t, w] = dock ? dock.split('|') : [];
+      Object.assign(box.style, dock ? { left: `${l}px`, top: `${t}px`, width: `${w}px`, right: 'auto', bottom: 'auto' } : { left: '', top: '', width: '', right: '', bottom: '' });
     }
     const key = `${show}|${dec(fl.forkY, 2)}|${ok}`;
     if (key === this.forkBigKey) return;
@@ -2185,7 +2200,7 @@ class App {
       this.sfx.ding();
       this.logPast(this.devText(s.text), 'done');
       if (this.stepIdx >= this.steps.length) {
-        if (this.ex.free) { this.data.hint = 'Conduite libre : pour voir votre bilan, choisissez Terminer, en haut à droite.'; return; }
+        if (this.ex.free) { this.data.hint = 'Pour voir votre bilan, choisissez Terminer, en haut à droite.'; return; }
         this.completed = true;
         setTimeout(() => this.mode === 'play' && this.finish(), 900);
         return;
@@ -2752,7 +2767,16 @@ class App {
     const s = document.body.style;
     s.setProperty('--film-l', `${l}px`); s.setProperty('--film-t', `${t}px`);
     s.setProperty('--film-w', `${w}px`); s.setProperty('--film-h', `${h}px`);
-    s.setProperty('--film-z', String(clamp(Math.min(w / 1150, h / hRef), 0.36, 1).toFixed(3)));
+    const z = clamp(Math.min(w / 1150, h / hRef), 0.36, 1);
+    s.setProperty('--film-z', String(z.toFixed(3)));
+    // tableau de bord du film : jamais plus large que l'écran (marge de 8 px de chaque côté, arrondis compris)
+    const dash = $('#hud-dash'), hud = $('#hud'), W = window.innerWidth;
+    const dw = dash ? dash.offsetWidth : 0;
+    const dz = dw > 0 ? Math.min(z, (W - 16) / dw) : z;
+    const ox = hud ? hud.getBoundingClientRect().left : 0;
+    const half = (dw * dz) / 2, cx = clamp(ox + l + w / 2, 8 + half, Math.max(8 + half, W - 8 - half));
+    s.setProperty('--dash-z', String(Math.floor(dz * 1000) / 1000));
+    s.setProperty('--dash-cx', `${Math.round(cx - ox)}px`);
   }
 
   // Cadrage du film d'une démonstration (vues extérieures) : le sujet au centre de la zone libre du film.
@@ -2913,7 +2937,7 @@ class App {
     if (!el) return;
     const k = DEMOS.indexOf(this.demo), n = DEMOS.length;
     const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
-    const label = { bad: 'Mise en situation', replay: 'Moments charnières', good: 'Bonnes pratiques' };
+    const label = { bad: 'Mise en situation', replay: 'Moments clés', good: 'Bonnes pratiques' };
     const { durs } = this.demoTimes();
     const ticks = (r) => (this.demoStopMarks[r] || []).map((t) => `<b class="dtl-stop" style="left:${(100 * Math.min(1, t / durs[r])).toFixed(1)}%"></b>`).join('');
     const rGood = this.demoRuns.findIndex((x) => x.kind === 'good');
@@ -5163,10 +5187,18 @@ class App {
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#pad-help').classList.contains('hidden')) { e.stopPropagation(); $('#pad-help').classList.add('hidden'); } }, true);
     this.syncNavToggle();
     $$('[data-goto]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.goto)));
-    // iPhone et iPad : au premier geste, la voix passe par Web Audio pour que son volume se règle
+    // iPhone et iPad : la voix enregistrée ne passe PAS par Web Audio (en mode silencieux, ou tant que le
+    // contexte audio est suspendu, iOS la rendait muette). Le volume se règle avec les boutons de l'appareil.
+    // Au premier geste : session audio « lecture » (Safari 16.4+, les sons jouent aussi en mode silencieux)
+    // et voix de l'appareil débloquée (énoncé vide), pour la voix de secours quand un enregistrement manque.
     const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     if (ios) {
-      const unlock = () => { this.sfx.init(); if (this.sfx.ctx) { this.narrator.useGain(this.sfx.ctx); document.removeEventListener('pointerdown', unlock, true); } };
+      const unlock = () => {
+        document.removeEventListener('pointerdown', unlock, true);
+        try { if (navigator.audioSession && 'type' in navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* non pris en charge */ }
+        try { if (window.speechSynthesis && window.SpeechSynthesisUtterance && !window.speechSynthesis.speaking) window.speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) { /* voix de l'appareil absente */ }
+        this.sfx.init();
+      };
       document.addEventListener('pointerdown', unlock, true);
     }
     document.body.addEventListener('click', (e) => {
@@ -5241,7 +5273,6 @@ class App {
         case 'xp-prev': this.explorer.step(-1); break;
         case 'xp-reset': this.explorer.resetSeen(); this.flash('Pièces remises à « non vue ».'); break;
         case 'xp-next': this.explorer.step(1); break;
-        case 'xp-anim': this.explorer.toggleAnim(); break;
         case 'xp-whole': this.explorer.toggleWhole(); break;
         case 'demo-replay': this.startDemo(this.demo); break;
         case 'demo-menu': this.quitDemo(); break;
@@ -5383,6 +5414,7 @@ class App {
     document.body.classList.toggle('compact', window.innerWidth < 1300 || coarse);
     document.documentElement.style.setProperty('--ui-scale', k);
     document.documentElement.style.setProperty('--hud-scale', Math.min(k, 1.15));
+    document.documentElement.style.setProperty('--page-scale', k);   // texte des pages (aussi la page Prévention, en mode démonstration)
     // Menu de gauche : il ne grossit pas avec le contenu. Deux paliers seulement :
     // 100 % jusqu'à 115 % (plus petit seulement si l'écran l'exige), puis une seule taille pour 130 % et 150 %.
     const nk = k < 1 ? k : k < 1.29 ? 1 : NAV_BIG;
@@ -5690,7 +5722,10 @@ class App {
     const tab = $('#tab-theory');
     const key = `${window.innerWidth}x${window.innerHeight}@${k}`;
     // plancher : le texte de la fiche n'est jamais plus petit que celui du menu de gauche (sinon, la fiche défile)
-    const zMin = Math.max(0.62, this.navTextPx() / (18 * k));
+    // A+ : le texte de lecture grossit à chaque palier (au moins 80 % de l'agrandissement demandé) ;
+    // si la fiche ne tient plus, la page défile au lieu de garder le texte petit
+    const zGrow = k > 1 ? (1 + (k - 1) * 0.8) / k : 0;
+    const zMin = Math.max(0.62, this.navTextPx() / (18 * k), zGrow);
     if (!this.secFit || this.secFit.key !== key) {
       const keep = t.innerHTML, slides = this.theorySlides.filter((x) => x.kind === 'theory' && THEORY_ILLUS[x.s.t]);
       const need = () => { let z = 1; setAll(1); while (!fits() && z - 0.04 >= zMin) { z -= 0.04; setAll(z); } return z; };

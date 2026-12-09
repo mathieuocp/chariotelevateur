@@ -55,7 +55,7 @@ jobs:
         run: |
           v=$(node -p "require('./package.json').version")
           grep -q "VERSION = '$v'" src/version.js || { echo "::error file=src/version.js::src/version.js ne contient pas la version $v"; exit 1; }
-          [ "$(grep -c "?v=$v\"" index.html)" = 2 ] || { echo "::error file=index.html::index.html doit charger style.css et simulateur.js avec ?v=$v"; exit 1; }
+          for f in app/style.css app/theme-clair.css app/simulateur.js; do grep -q "$f?v=$v\"" index.html || { echo "::error file=index.html::index.html doit charger $f avec ?v=$v"; exit 1; }; done
           echo "Version $v"
 
       - name: Test du navigateur

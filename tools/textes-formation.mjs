@@ -68,7 +68,7 @@ let cat = '';
 for (const p of PARTS) {
   if (p.cat !== cat) { cat = p.cat; L(); L(`### ${md(cat)}`); }
   L(); L(`**${md(p.name)}** : ${md(p.desc)}`);
-  if (p.safety) L(`  Sécurité : ${md(p.safety)}`);
+  if (p.safety) L(`  Bonne pratique : ${md(p.safety)}`);
 }
 L();
 if (CHECKLIST && CHECKLIST.length) {

@@ -47,7 +47,7 @@ export const STEPS = [
     voice: 'Section 1, la sécurité. Cette section montre comment reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l\'écran, ouvre un thème : cadre légal, stabilité, centre de gravité, quai, pentes, charges, énergie, circulation et levage de personnes. Une coche indique les thèmes déjà consultés.' },
   { tab: 'discover', n: 2, icon: 'chariot', title: 'Le chariot', goal: 'Connaître ses pièces',
     lead: 'Objectif : nommer les pièces essentielles du chariot et connaître leur fonction.',
-    voice: 'Section 2, le chariot. Cette section présente les pièces du chariot et leur fonction. Cliquez sur une carte pour voir les pièces de cette catégorie. Chaque pièce s\'allume sur le modèle en 3 dimensions. Une étoile marque les pièces essentielles. Pour chacune, retenez sa fonction et sa règle de sécurité.' },
+    voice: 'Section 2, le chariot. Cette section présente les pièces du chariot et leur fonction. Cliquez sur une carte pour voir les pièces de cette catégorie. Chaque pièce s\'allume sur le modèle en 3 dimensions. Une étoile marque les pièces essentielles. Pour chacune, retenez sa fonction et sa bonne pratique.' },
   { tab: 'demo', n: 3, icon: 'demos', title: 'Prévention', goal: 'Retenir les bons gestes', quiz: 'quiz-demos',
     lead: 'Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire.',
     voice: 'Section 3, la prévention. Voici des démonstrations tirées de situations réelles. Chacune montre d\'abord une conduite à risque, puis les bonnes pratiques à adopter. Choisissez une situation dans les cartes du haut.' },
@@ -124,7 +124,7 @@ export const VOICE_LINES = {
   essai: 'Bienvenue dans cette formation sur la conduite sécuritaire du chariot élévateur.',
   rules: 'Le tableau suivant présente les règles évaluées pendant la conduite. Une faute éliminatoire met fin à l\'activité. Une faute grave retire des points. Les autres règles affichent un conseil, sans retrait de points.',
 };
-export const partVoice = (p) => `${p.name}. ${p.desc} Sécurité : ${p.safety}`;
+export const partVoice = (p) => `${p.name}. ${p.desc} Bonne pratique : ${p.safety}`;
 export const touchVoice = (p) => `Touchez la pièce : ${p.name}.`;
 // après le deux-points : minuscule (« À retenir : la stabilité… »), sauf sigle ou nom propre (CSA, RSST…)
 const lowerFirst = (t) => (/^[A-ZÀ-Ý][a-zà-ÿ'’ ]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);

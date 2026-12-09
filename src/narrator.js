@@ -139,22 +139,11 @@ export class Narrator {
   setVolume(v) {
     this.volume = Math.max(0, Math.min(1, v));
     if (this.audio) this.audio.volume = this.volume;
-    if (this.gain) this.gain.gain.value = this.volume;
   }
 
-  // iPhone et iPad : le volume d'un élément audio ne se règle pas par la page (toujours 100 %).
-  // Les enregistrements passent alors par un gain Web Audio, qui lui se règle.
-  useGain(ctx) {
-    if (this.gain || !this.audio || !ctx) return;
-    try {
-      const src = ctx.createMediaElementSource(this.audio);
-      this.gain = ctx.createGain();
-      this.gain.gain.value = this.volume;
-      src.connect(this.gain);
-      this.gain.connect(ctx.destination);
-      this.gctx = ctx;
-    } catch (e) { this.gain = null; }
-  }
+  // iPhone et iPad : le volume d'un élément audio ne se règle pas par la page (boutons de l'appareil).
+  // Ne pas faire passer la voix par Web Audio (createMediaElementSource) : iOS la rend muette en mode
+  // silencieux ou tant que le contexte audio est suspendu.
 
   // Vitesse de lecture (enregistrements et voix de l'ordinateur), appliquée aussi à la phrase en cours
   setRate(r) {
@@ -212,7 +201,6 @@ export class Narrator {
       this.audio.playbackRate = this.rate;
       this.audio.defaultPlaybackRate = this.rate;
       this.audio.volume = this.volume;
-      if (this.gctx && this.gctx.state === 'suspended') this.gctx.resume();
       this.audio.play().catch(fallback);
       return;
     }

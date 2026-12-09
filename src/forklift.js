@@ -24,7 +24,7 @@ function decal(url, w, x, y, z, rotY, aspect = 202 / 512) {
   mesh.rotation.y = rotY;
   return mesh;
 }
-import { PHYS, massProps, forwardTipRatio, pivotAccel, RigidBox } from './physics.js';
+import { PHYS, massProps, forwardTipRatio, pivotAccel, RigidBox, PlaneFall } from './physics.js';
 
 // ---------------------------------------------------------------------------
 // Chariot élévateur à contrepoids, direction par les roues ARRIÈRE (comme un vrai).
@@ -494,21 +494,25 @@ export class Forklift {
     this.pedals = {};
     const padMat = m(0x1c1c1c, { roughness: 0.9 });          // patins en caoutchouc
     const armMat = m(0x2b2b2b, { roughness: 0.6, metalness: 0.4 });
-    // Frein (centre) et approche lente (gauche) : patins au bout d'un bras qui sort du bas du tableau de bord
-    // (pivot à l'avant, au ras du plancher) ; appuyer pousse le patin vers l'avant et vers le bas.
+    // Frein (centre) et approche lente (gauche) : bras qui monte d'une charnière posée sur le plancher, côté
+    // cariste, et penche vers l'avant ; le patin prolonge le bras et regarde le cariste. Comme l'accélérateur,
+    // la pédale tourne autour de sa charnière : appuyer bascule le haut vers l'avant et vers le plancher
+    // (rien ne traverse le plancher).
+    const PED_LEAN = 0.52;   // bras penché d'environ 30° vers l'avant, au repos
+    const rY = Math.cos(PED_LEAN), rZ = Math.sin(PED_LEAN);   // direction du bras (haut, avant)
     for (const [id, x] of [['pedale-approche', 0.16], ['pedale-frein', 0.03]]) { // +x = gauche du cariste
       const piv = new THREE.Group();
-      piv.position.set(x, 0.75, -0.27);
-      // bras : du pivot (bas, à l'avant) vers le dos du patin, en montant vers le cariste
-      const arm = bx(0.025, 0.02, 0.147, armMat, 0, 0.066, -0.033);
-      arm.rotation.x = 1.11;
-      // patin incliné d'environ 40° : le haut va vers l'avant, la face striée regarde le cariste et le haut
-      // (le pied pousse le patin vers l'avant et vers le bas, comme sur un vrai chariot)
+      piv.position.set(x, 0.752, -0.4);
+      const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.05, 8), armMat);
+      hinge.rotation.z = Math.PI / 2;
+      const arm = bx(0.025, 0.2, 0.02, armMat, 0, 0.1 * rY, 0.1 * rZ);
+      arm.rotation.x = PED_LEAN;
       const w = id === 'pedale-frein' ? 0.1 : 0.08;
-      const pad = bx(w, 0.1, 0.025, padMat, 0, 0.14, -0.075);
-      pad.rotation.x = 0.7;
+      // patin : dans l'axe du bras, du côté du cariste ; stries sur la face tournée vers lui
+      const pad = bx(w, 0.1, 0.025, padMat, 0, 0.15 * rY + 0.5 * 0.025, 0.15 * rZ - 0.866 * 0.025);
+      pad.rotation.x = PED_LEAN;
       for (let k = -1; k <= 1; k++) pad.add(bx(w - 0.01, 0.008, 0.008, m(0x0c0c0c), 0, k * 0.03, -0.014));   // stries
-      piv.add(arm, pad);
+      piv.add(hinge, arm, pad);
       body.add(T(id, piv));
       this.pedals[id] = piv;
     }
@@ -558,14 +562,16 @@ export class Forklift {
     this.key.add(bx(0.014, 0.06, 0.035, m(0xd4ad2a, { metalness: 0.8, emissive: 0x332200 }), 0, 0.03, 0));
     this.key.add(bx(0.045, 0.035, 0.014, m(0x1f4fa8), 0, 0.075, 0));
     body.add(T('cle', this.key));
-    // Frein de stationnement (levier à main, à gauche)
+    // Frein de stationnement (levier à main, à gauche) : derrière le tableau de bord et en dedans du montant
+    // avant du protège-conducteur ; sur toute sa course, le levier ne touche ni l'un ni l'autre
+    const PARK = [0.435, 1.18, -0.34];
     this.parkLever = new THREE.Group();
-    body.add(T('frein-park', bx(0.09, 0.06, 0.14, dark, 0.48, 1.135, -0.12)));      // support boulonné sur la caisse
-    const pivotPin = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.11, 8), m(0x888888, { metalness: 0.7 }));
+    body.add(T('frein-park', bx(0.07, 0.06, 0.14, dark, PARK[0], 1.135, PARK[2])));      // support boulonné sur la caisse
+    const pivotPin = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.09, 8), m(0x888888, { metalness: 0.7 }));
     pivotPin.rotation.z = Math.PI / 2;
-    pivotPin.position.set(0.48, 1.18, -0.12);
+    pivotPin.position.set(...PARK);
     body.add(T('frein-park', pivotPin));
-    this.parkLever.position.set(0.48, 1.18, -0.12);
+    this.parkLever.position.set(...PARK);
     // tige ronde et poignée arrondie (capsule), comme une vraie poignée de frein à main
     const parkRod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.28, 12), black);
     parkRod.position.y = 0.14;
@@ -2309,34 +2315,100 @@ export class Forklift {
     this.vib = Math.min(1, (this.vib || 0) * 0.9 + Math.abs(dy) * 40);
   }
 
+  // Silhouette de côté du chariot (repère du chariot : z avant, y haut), par tranches de 3 cm :
+  // dessous et dessus de toutes les pièces visibles (roues, châssis, mât, fourches, protège-conducteur)
+  sideProfile(extra = []) {
+    const dz = 0.03, z0 = -2.6, n = Math.ceil(5.2 / dz);
+    const lo = new Array(n).fill(Infinity), hi = new Array(n).fill(-Infinity);
+    this.root.updateMatrixWorld(true);
+    for (const e of extra) e.updateMatrixWorld(true);
+    const inv = this.root.matrixWorld.clone().invert(), M = new THREE.Matrix4(), v = new THREE.Vector3();
+    const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+    const scan = (o) => {
+      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || !shown(o)) return;
+      if (o.material && o.material.transparent) return;            // vitres, repères projetés au sol
+      M.multiplyMatrices(inv, o.matrixWorld);
+      const pos = o.geometry.attributes.position, ix = o.geometry.index;
+      const P = new Float32Array(pos.count * 2);
+      for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(M); P[2 * i] = v.y; P[2 * i + 1] = v.z; }
+      const put = (z, y) => {
+        const k = Math.floor((z - z0) / dz);
+        if (k < 0 || k >= n) return;
+        if (y < lo[k]) lo[k] = y;
+        if (y > hi[k]) hi[k] = y;
+      };
+      // arêtes des triangles échantillonnées (une grande face n'a des sommets qu'à ses coins)
+      const edge = (a, b) => {
+        const ya = P[2 * a], za = P[2 * a + 1], yb = P[2 * b], zb = P[2 * b + 1];
+        const m = Math.max(1, Math.ceil(Math.abs(zb - za) / (dz / 2)));
+        for (let j = 0; j <= m; j++) put(za + (zb - za) * j / m, ya + (yb - ya) * j / m);
+      };
+      const nt = ix ? ix.count : pos.count;
+      for (let t = 0; t + 2 < nt; t += 3) {
+        const a = ix ? ix.getX(t) : t, b = ix ? ix.getX(t + 1) : t + 1, c = ix ? ix.getX(t + 2) : t + 2;
+        edge(a, b); edge(b, c); edge(c, a);
+      }
+    };
+    this.root.traverse(scan);
+    for (const e of extra) e.traverse(scan);
+    return { z0, dz, lo, hi };
+  }
+
+  // Perte d'appui au bord du quai (ou d'une plateforme) : le chariot devient un corps rigide qui
+  // tombe et pivote sur l'arête réelle du décor (PlaneFall), dans le plan vertical de son axe.
+  // La charge reste sur les fourches (son poids compte) pendant la chute ; elle les quitte une fois le
+  // chariot immobile.
   startFall(dir, ground) {
-    this.fall = { dir, vy: 0, ground, landed: false };
+    this.pitch = 0; this.roll = 0; this.rock = 0; this.recoil = 0; this.recoilV = 0; this.bank = 0;
+    this.fall = { dir, vy: 0, ground, landed: false, frame: { x0: this.x, z0: this.z, ux: Math.sin(this.h), uz: Math.cos(this.h) } };
+    this.syncMesh();
+    this.updateCarried();
+    this.fall.body = this.fallBody({ s: 0, y: this.y || 0, th: this.slope || 0 });
     this.emit('dock_fall', { dir, speed: Math.abs(this.v) });
   }
 
+  // Corps rigide de la chute : silhouette, centre de gravité et inertie du chariot et de sa charge
+  fallBody(pose) {
+    const world = this.lastWorld, F = this.fall.frame, ground = this.fall.ground;
+    const load = this.loadInfo();
+    if (load) load.m = this.carried.mass;   // toute la charge pèse sur les fourches
+    const mp = massProps(this.forkY, load, { tilt: this.tilt });
+    let I = 0;
+    for (const q of mp.parts) I += q.m * ((q.z - mp.zc) ** 2 + (q.h - mp.hc) ** 2 + 0.3 * 0.3);
+    const body = new PlaneFall({
+      prof: this.sideProfile(this.carried ? [this.carried.mesh] : []), cg: [mp.zc, mp.hc], mass: mp.m, inertia: I,
+      pose, vs: this.v, wheels: [[0, 0.31], [-SPEC.wheelbase, 0.26]],
+      terrain: () => {
+        // grille fixe (1 cm) : l'arête du quai ne se déplace pas d'un pas à l'autre
+        const ds = 0.01, c = Math.round(body.cs / ds) * ds;
+        return world && world.fallSection ? world.fallSection(F.x0, F.z0, F.ux, F.uz, c - 4.5, c + 4.5, ds)
+          : { s0: c - 4.5, ds, H: new Float32Array(900).fill(ground), rects: [] };
+      },
+    });
+    return body;
+  }
+
   updateFall(dt, world) {
-    const f = this.fall;
+    const f = this.fall, b = f.body;
     if (!f.landed) {
-      f.vy -= PHYS.g * dt;
-      this.y += f.vy * dt;
-      this.v *= Math.max(0, 1 - 2 * dt);
-      this.x += Math.sin(this.h) * this.v * dt;
-      this.z += Math.cos(this.h) * this.v * dt;
-      // le chariot bascule du côté où il a perdu appui
-      this.slope = clamp(this.slope - f.dir * 1.6 * dt, -0.75, 0.75);
-      // coincé entre le quai et la remorque (espace étroit) ou au sol de la cour
-      const pts = [[0, 0.2], [0, -SPEC.wheelbase]].map(([lx, lz]) => localToWorld(this.x, this.z, this.h, lx, lz));
-      const narrowGap = world && world.dock && world.dock.trailer && world.dock.offset < 0.9 && this.z < -20 && this.z > -21.6;
-      const floor = narrowGap ? -0.55 : Math.max(f.ground, -1.25) + 0.3;
-      if (this.y <= floor) {
-        this.y = floor;
-        f.landed = true;
-        this.emit('impact', { speed: Math.abs(f.vy) * 1.5 });
-        void pts;
+      b.step(dt);
+      // choc : premier contact rapide (fourches ou mât qui touchent le sol de la cour, châssis sur l'arête)
+      for (const sp of b.impacts) if (sp > 1 && !f.hit) { f.hit = true; this.emit('impact', { speed: sp * 1.5 }); }
+      b.impacts.length = 0;
+      const P = b.pose(), F = f.frame;
+      this.x = F.x0 + F.ux * P.s; this.z = F.z0 + F.uz * P.s;
+      this.y = P.y; this.slope = P.th;
+      this.v = b.vs * Math.cos(P.th) + b.vy * Math.sin(P.th);
+      this.syncMesh();
+      if (b.asleep) {
+        // chariot immobile : la charge quitte les fourches et tombe seule (palette posée sur le sol de la cour)
+        f.landed = true; this.v = 0;
+        if (!f.hit) { f.hit = true; this.emit('impact', { speed: 1 }); }
+        if (this.carried && world) { this.updateCarried(); this.releaseLoad(world); }
       }
-      if (this.carried && world) this.releaseLoad(world);
     }
     this.syncMesh();
+    if (this.carried) this.updateCarried();
   }
 
   emitBlocked(type, text) {
