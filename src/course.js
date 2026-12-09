@@ -16,7 +16,13 @@ export const COURSE_CODE = '';
 // Page d'accueil : présentation lue par la narration (bouton de narration activé sur l'accueil)
 export const HOME_VOICE = 'Conduite sécuritaire du chariot élévateur. '
   + 'Conduire un chariot élévateur demande de la précision et du jugement. Cette formation fait le point sur les lois et règlements, les principes de stabilité et les pièces du chariot. Des situations reconstituées montrent les bonnes pratiques à adopter avant la pratique supervisée sur un vrai chariot. '
-  + 'Votre expérience : choisissez Ma première formation si vous n\'avez jamais conduit de chariot élévateur, ou J\'utilise déjà si vous en conduisez déjà un.';
+  + 'Le cours comprend 4 sections théoriques et une pratique au simulateur. '
+  + 'La section 1, Sécurité, présente les lois, les règlements et les règles de prévention. '
+  + 'La section 2, Le chariot, présente les pièces, leur nom et leur fonction. '
+  + 'La section 3, Prévention, montre les bonnes pratiques à adopter dans des situations à risque. '
+  + 'La section 4, Révision, propose un quiz sur l\'ensemble du cours. '
+  + 'Quand vous êtes prêt, passez au simulateur. '
+  + 'Pour commencer, choisissez votre niveau d\'expérience. Le parcours s\'adapte à votre choix, tout en couvrant l\'ensemble des notions.';
 
 // Niveaux d'expérience (choix à l'accueil). Le contenu est le même pour tous : seuls le chemin
 // et l'accompagnement changent. « À revoir » : fiches liées aux questions manquées.
