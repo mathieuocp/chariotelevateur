@@ -942,18 +942,12 @@ export class CamDirector {
       let tx = clamp(sx, 70, W - 70);
       const ty = clamp(sy, 110, H - 60), hw = (el.offsetWidth || 120) / 2 + 8, eh = el.offsetHeight || 32;
       const vis = (e) => e && e.offsetParent !== null && getComputedStyle(e).display !== 'none';
-      for (const id of ['#hud-steps', '#ctrl-card', '#approach']) {
-        const e = document.querySelector(id);
-        if (!vis(e)) continue;
-        const r = e.getBoundingClientRect();
-        if (ty > r.top && ty - eh < r.bottom && tx - hw < r.right) tx = r.right + hw;
-      }
-      for (const id of ['#hud-tr', '#map-panel', '#hud-bl']) {
-        const e = document.querySelector(id);
-        if (!vis(e)) continue;
-        const r = e.getBoundingClientRect();
-        if (ty > r.top && ty - eh < r.bottom && tx + hw > r.left) tx = r.left - hw;
-      }
+      // panneau à gauche de l'écran : l'étiquette passe à sa droite ; à droite : à sa gauche
+      // (sur téléphone, la Stabilité est à gauche)
+      const panels = ['#hud-steps', '#ctrl-card', '#approach', '#hud-tr', '#map-panel', '#hud-bl']
+        .map((id) => document.querySelector(id)).filter(vis).map((e) => e.getBoundingClientRect());
+      for (const r of panels) if (r.left + r.width / 2 < W / 2 && ty > r.top && ty - eh < r.bottom && tx - hw < r.right) tx = r.right + hw;
+      for (const r of panels) if (r.left + r.width / 2 >= W / 2 && ty > r.top && ty - eh < r.bottom && tx + hw > r.left) tx = r.left - hw;
       tx = clamp(tx, hw, W - hw);
       el.style.transform = `translate(${tx.toFixed(0)}px, ${ty.toFixed(0)}px) translate(-50%, -100%)`;
     };

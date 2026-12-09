@@ -4236,3 +4236,28 @@ body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card .crow { gap: 4px; paddi
 body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card .crow .fn-ic { width: 17px; height: 17px; }
 body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card .crow kbd { padding: 0 4px; }
 #hud #step-count:empty { display: none; }
+
+/* R1 (1.99.0, contrôle de qualité) : rayons restants ramenés à 4 px. Ces sélecteurs gagnent sur des règles
+   plus anciennes et très précises : d'où !important, limité à la propriété border-radius. */
+#hud-dash .dv, #hud-dash .dv-btn, #hud-dash .dd-thr, #hud .drawer-btn, #hud .comm-more-btn, #hud .bl-gear, #hud .gl-dot,
+#hud .map-ori, #hud #map-help, #hud #map-head, #hud #map-fix, #xp-whole, #vol-pop, #cab-tip, #hud #g-dir, #hud .cam-tag,
+#touch .tl b, #narr-ctl, .modal .version, #pause .modal button, .screen .modal button.primary, #hud kbd, #ctrl-body kbd, #step-text .step-key,
+#hud .gm-state, #hud .gm-mini, #hud #warn, #hud #step-count, #hud .icon-btn, #hud #cam-menu, #hud #cam-menu button { border-radius: var(--std-r) !important; }
+/* Pause sur écran bas (téléphone à l'horizontale) : titre et boutons sur deux colonnes, tout tient sans défiler */
+@media (max-height: 500px) {
+  #pause .modal { padding: 10px 16px 12px; width: min(620px, calc(100vw - 24px)); }
+  #pause .modal h2 { margin: 0 0 8px; font-size: 22px; }
+  #pause .modal .stack { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #pause .modal .stack button { min-height: 40px; margin: 0; padding: 6px 10px; font-size: 16px; }
+  #pause .modal .stack button.primary { grid-column: 1 / -1; }
+}
+/* Téléphone en conduite : aucun texte sous 12 px à l'écran (les panneaux y sont réduits par zoom) */
+body.phone-ui.in-play #hud #hud-steps > .ptitle span, body.phone-ui.in-play #hud #hud-steps #step-count, body.phone-ui.in-play #hud #hud-steps .comm-more-btn span { font-size: 15px; }
+body.phone-ui.in-play:not(.demo) #hud #hud-tr { width: 216px; }
+body.phone-ui.in-play:not(.demo) #hud #hud-tr .score-line > span { font-size: 18px; }
+body.phone-ui.in-play:not(.demo) #hud #hud-tr .icon-btn { font-size: 17.5px; letter-spacing: -.01em; }
+body.phone-ui.in-play #hud #hud-bl .gm-state { font-size: 21px; }
+body.phone-ui.in-play #hud #hud-bl .spd-read small, body.phone-ui.in-play #hud #hud-bl #g-dir { font-size: 20px; }
+body.phone-ui.in-play #touch :is(.tw-l, .tb span, .tl span, .tg button, .tp span) { font-size: 15px !important; }
+/* ordinateur : le mode de la carte Commandes (Clavier, Manette) à 12 px au moins */
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-mode { font-size: 12px; }

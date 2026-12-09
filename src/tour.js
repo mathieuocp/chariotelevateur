@@ -27,8 +27,8 @@ const SCREEN = [
 const END = [
   ['#hud-tr', 'Évaluation', "Votre score.", null, { voice:
     "Ici, votre score. Le simulateur vérifie les règles de sécurité pendant toute la conduite. Le bilan s'affiche à la fin." }],
-  ['#hud-tr [data-act="camera"]', 'Trois vues', "Vue extérieure, vue cabine, vue fourches.", null, { voice:
-    "Ce bouton change la vue : vue extérieure, vue cabine, puis vue fourches. La vue fourches aide à aligner les fourches avec la palette." }],
+  ['#hud-tr [data-act="camera"]', 'Trois vues', "Vue extérieure, Vue cabine, Vue fourches.", null, { voice:
+    "Ce bouton change la vue : Vue extérieure, Vue cabine, puis Vue fourches. La vue fourches aide à aligner les fourches avec la palette." }],
   [null, 'À vous de conduire', "Aucune limite de temps.", null, { voice:
     "À vous de conduire. Il n'y a aucune limite de temps. À la fin d'une manœuvre, posez les fourches au sol, à plat ou légèrement inclinées vers l'avant." }],
 ];
@@ -41,7 +41,7 @@ const KB = [
   [row('KeyB'), 'Démarrer', '', [[['B'], 'belt', 'Ceinture'], [['M'], 'key', 'Moteur'], [['P'], 'park', 'Frein de stationnement']]],
   [[row('KeyW'), row('Space')], 'Rouler', '', [[['↑'], 'fwd', 'Avancer'], [['↓'], 'rev', 'Ralentir, reculer'], [['←', '→'], 'wheel', 'Diriger'], [['Espace'], 'brake', 'Freiner']]],
   [[row('KeyR'), row('KeyY')], 'Fourches', '', [[['R', 'F'], 'lift', 'Lever · descendre'], [['T', 'G'], 'tilt', 'Incliner'], [['Y', 'U'], 'spread', 'Écarter · rapprocher']]],
-  [[row('KeyK'), row('Escape')], 'Regarder', '', [[['K'], 'horn', 'Klaxon'], [['V'], 'eye', 'Derrière'], [['C'], 'cam', 'Vue extérieure · Vue cabine · Vue fourches'], [['Échap'], 'pause', 'Pause']]],
+  [[row('KeyK'), row('Escape')], 'Regarder', '', [[['K'], 'horn', 'Klaxon'], [['V'], 'eye', 'Derrière'], [['C'], 'cam', 'Changer de vue'], [['Échap'], 'pause', 'Pause']]],
 ];
 const TOUCH = [
   ['#tw', 'Volant', '', [[[], 'wheel', 'Tourner avec le doigt']]],
@@ -220,7 +220,10 @@ export class GuidedTour {
     const [sel, title0, text, items] = this.list[this.i], last = this.i === this.list.length - 1;
     const title = this.panelTitle(sel) || title0, dev = this.app.inputDevice();
     this.el.querySelector('#tour-n').textContent = `${this.i + 1} / ${this.list.length}`;
-    this.el.querySelector('.tour-pad').textContent = `Manette : ${padLabels().next} = Suivant`;
+    // ligne de la manette : seulement si une manette est branchée
+    const tp = this.el.querySelector('.tour-pad');
+    tp.textContent = `Manette : ${padLabels().next} = Suivant`;
+    tp.style.display = this.app.padConnected && this.app.padConnected() ? '' : 'none';
     this.el.querySelector('#tour-t').textContent = title;
     this.el.querySelector('#tour-p').textContent = text;
     this.el.querySelector('#tour-p').hidden = !text;
@@ -263,7 +266,7 @@ export class GuidedTour {
   place() {
     const [sel] = this.list[this.i], spot = this.el.querySelector('.tour-spot'), card = this.el.querySelector('.tour-card');
     const W = innerWidth, H = innerHeight;
-    card.style.left = card.style.top = '';
+    card.style.left = card.style.top = card.style.width = '';
     const r = sel && this.rect(sel);
     if (!r) {
       spot.style.cssText = `left:${W / 2}px;top:${H / 2}px;width:0;height:0`;
@@ -273,13 +276,24 @@ export class GuidedTour {
     this.el.classList.remove('center');
     const m = 8;
     spot.style.cssText = `left:${r.left - m}px;top:${r.top - m}px;width:${r.width + 2 * m}px;height:${r.height + 2 * m}px`;
-    const cw = card.offsetWidth, ch = card.offsetHeight, gap = 18;
+    let cw = card.offsetWidth, ch = card.offsetHeight;
+    const gap = 18;
     // à droite, à gauche, dessous ou dessus de la zone, selon la place
     let x, y;
     if (r.right + gap + cw < W - 8) { x = r.right + gap; y = r.top; }
     else if (r.left - gap - cw > 8) { x = r.left - gap - cw; y = r.top; }
     else if (r.bottom + gap + ch < H - 8) { x = r.left; y = r.bottom + gap; }
-    else { x = r.left; y = r.top - gap - ch; }
+    else if (r.top - gap - ch > 8) { x = r.left; y = r.top - gap - ch; }
+    else {
+      // aucune place pour la carte entière (téléphone à l'horizontale) : elle se rétrécit dans la plus grande
+      // bande libre, à gauche ou à droite de la zone, pour ne jamais la cacher
+      const left = r.left - gap - 8, right = W - r.right - gap - 8, w = Math.max(left, right);
+      if (w >= 240) {
+        card.style.width = `${Math.floor(w)}px`;
+        cw = card.offsetWidth; ch = card.offsetHeight;
+        x = left >= right ? r.left - gap - cw : r.right + gap; y = r.top + r.height / 2 - ch / 2;
+      } else { x = r.left; y = r.top - gap - ch; }
+    }
     x = Math.max(8, Math.min(W - cw - 8, x)); y = Math.max(8, Math.min(H - ch - 8, y));
     card.style.left = `${x}px`; card.style.top = `${y}px`;
   }

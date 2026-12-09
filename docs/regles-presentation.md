@@ -81,9 +81,11 @@ Site du chariot élévateur : https://mathieuocp.github.io/chariotelevateur/
 - **Largeur plafonnée** : 280 px à 100 %, et jamais plus de 22 % de la largeur de l'écran. La vue 3D reste dominante.
 - **Panneaux fixes** : on ne les déplace pas (pas de glisser-déposer).
 - **Repli en un clic** : un bouton `—` / `+` au bout du titre du **Plan** et de **Stabilité** (et de Commandes).
-  - Il marche à la souris, au clavier (tabulation, puis Entrée ou Espace) et au toucher. Tout le titre sert aussi de poignée.
+  - Il marche à la souris, au toucher et au clavier : bouton qui a le focus, puis Entrée ou Espace. Tout le titre sert aussi de poignée.
+  - Espace reste le frein après un clic de souris sur un bouton : seul un bouton qui a le focus du clavier prend Espace.
   - Le choix est mémorisé sur le poste, avec les autres réglages.
   - Stabilité repliée garde son mot d'état dans le titre : Stable, Limite proche ou Risque de basculement.
+  - Stabilité repliée se range sous le plan : la colonne reste tassée vers le haut.
   - S'il manque de hauteur, le plan se retire. Replier Stabilité lui redonne sa place.
 
 ### R3. Bordures
@@ -107,10 +109,15 @@ Site du chariot élévateur : https://mathieuocp.github.io/chariotelevateur/
 - **Texte** : 16 px. Les listes compactes (carte Commandes, légendes) : 14 px au plus.
 - **Consigne** (« À faire maintenant ») : 22 px.
 - **Chiffre important** (score) : 28 px.
+- **Minimum à l'écran** : 12 px réels (taille × zoom), aussi sur téléphone. Un dessin trop petit (Stabilité sur téléphone) garde ses chiffres et retire ses légendes secondaires.
+- **Lignes de la carte Commandes** : deux lignes au plus, jamais un mot seul sur une ligne. Colonne étroite : les lignes à trois commandes prennent le nom de la tâche (Démarrer, Regarder).
 
 ### R7. Fenêtres par-dessus
 - Visite guidée, pause, bilan, quiz : la même famille que les panneaux.
 - Mêmes coins (4 px), même bordure (1 px), titre en Barlow Condensed.
+- Une fenêtre tient dans l'écran sans couper son contenu (téléphone à l'horizontale : boutons sur deux colonnes).
+- La carte de la visite guidée ne cache jamais la zone qu'elle montre : s'il manque de place, elle se rétrécit à côté.
+- La ligne « Manette : … = Suivant » s'affiche seulement si une manette est branchée.
 
 ### R8. Vérification
 - À chaque changement de présentation, une capture :
@@ -132,6 +139,7 @@ Site du chariot élévateur : https://mathieuocp.github.io/chariotelevateur/
 - Le régulateur de qualité peut encore réduire la résolution si l'image saccade.
 
 ### R11. Cohérence de l'écran de conduite et de l'aide
+- **Étiquette de la cible** (« P1 · 10 m ») : jamais derrière un panneau.
 - **Aucun indicateur en double** : un seul bloc Stabilité ; la vitesse, l'inverseur et les fourches (hauteur, inclinaison) seulement au tableau de bord.
 - **Touche C** : l'aide du clavier donne les noms officiels des vues : **Vue extérieure**, **Vue cabine**, **Vue fourches**, dans cet ordre.
 
@@ -173,6 +181,7 @@ Largeur réelle des panneaux à l'écran, en pixels de la fenêtre.
 911 × 512 = portable 1366 × 768 à 150 %. À 1920 × 1080, l'interface de conduite est à 115 % : 280 px × 1,15 = 322 px.
 
 - **R1** : coins de 4 px pour les panneaux, les boutons (barre du score, tableau de bord, plan), l'étiquette de l'étape, l'état « Stable », l'avertissement, la visite guidée et toutes les fenêtres (avant : 2, 6, 16, 20 et 999 px).
+- **Contrôle de qualité** : rayons restants ramenés à 4 px (tableau de bord, légende, boutons du plan, réglette du volume, étiquette de la cible, leviers tactiles, fenêtre Pause) ; Espace active le bouton de repli qui a le focus ; étiquette de la cible jamais derrière Stabilité sur téléphone ; Pause tient sur téléphone ; textes du téléphone à 12 px au moins.
 - **R2** : colonnes plafonnées et de même largeur ; marge, écart et marge intérieure de 12 px ; bouton `—` / `+` au titre du Plan, de Stabilité et de Commandes, mémorisé dans les réglages.
 - **R3** : plus de pointillés autour de la commande à utiliser (trait bleu plein) ; plus de bordure épaisse au-dessus de la consigne.
 - **R4** : plaque de capacité foncée, avec un filet.

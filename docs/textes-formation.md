@@ -876,9 +876,9 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Démarrer. B : ceinture. M : moteur. P : frein de stationnement.
 - Rouler. flèche haut : avancer. flèche bas : ralentir, reculer. flèche gauche ou flèche droite : diriger. Espace : freiner.
 - Fourches. R ou F : lever · descendre. T ou G : incliner. Y ou U : écarter · rapprocher.
-- Regarder. K : klaxon. V : derrière. C : vue extérieure · vue cabine · vue fourches. Échap : pause.
+- Regarder. K : klaxon. V : derrière. C : changer de vue. Échap : pause.
 - Évaluation. Ici, votre score. Le simulateur vérifie les règles de sécurité pendant toute la conduite. Le bilan s'affiche à la fin.
-- Trois vues. Ce bouton change la vue : vue extérieure, vue cabine, puis vue fourches. La vue fourches aide à aligner les fourches avec la palette.
+- Trois vues. Ce bouton change la vue : Vue extérieure, Vue cabine, puis Vue fourches. La vue fourches aide à aligner les fourches avec la palette.
 - À vous de conduire. À vous de conduire. Il n'y a aucune limite de temps. À la fin d'une manœuvre, posez les fourches au sol, à plat ou légèrement inclinées vers l'avant.
 - Volant. tourner avec le doigt.
 - Inverseur. Avant : avancer. Neutre : neutre. Arrière : reculer.
