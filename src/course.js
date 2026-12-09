@@ -134,7 +134,7 @@ export const lessonVoice = (d) => `À retenir : ${lowerFirst(d.retenir || d.less
 // Phrases fixes des démonstrations
 export const DEMO_VOICE = {
   observe: 'Observons la situation.',
-  toReplay: 'Revoyons la scène pour analyser les moments charnières.',
+  toReplay: 'Revoyons la scène pour analyser les moments clés.',
   toGood: 'La même scène, avec les bonnes pratiques de conduite.',
 };
 

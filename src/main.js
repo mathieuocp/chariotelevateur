@@ -2634,7 +2634,7 @@ class App {
     let badge = 'Mise en situation', cls = 'bad';
     if (this.demoRetenir) { badge = 'À retenir'; cls = 'good'; }
     else if (this.demoKind === 'good') { badge = 'Bonnes pratiques'; cls = 'good'; }
-    else if ((this.stopsOn && seen.length) || this.demoReplay) { badge = 'Moments charnières'; cls = 'key'; }
+    else if ((this.stopsOn && seen.length) || this.demoReplay) { badge = 'Moments clés'; cls = 'key'; }
     $('#ds-num').textContent = `Situation ${k + 1} sur ${DEMOS.length}`;
     const b = $('#ds-badge');
     if (b.textContent !== badge) { b.textContent = badge; b.className = 'ds-tag ' + cls; }
@@ -2658,8 +2658,8 @@ class App {
     parts.push({ cls: 'bad', h: 'Mise en situation', items: caps('bad', badUpto).map((t) => ({ t })) });
     // moments charnières (et conséquence)
     const stops = r > rStops ? (d.stops || []) : (r === rStops ? seen : []);
-    if (r === rStops && this.demoReplay && !seen.length) parts.push({ cls: 'key', h: 'Moments charnières', items: [{ t: DEMO_VOICE.toReplay }] });
-    else parts.push({ cls: 'key', h: 'Moments charnières', items: stops.map((x) => ({ t: short(x.say), cons: x.kind === 'consequence' })) });
+    if (r === rStops && this.demoReplay && !seen.length) parts.push({ cls: 'key', h: 'Moments clés', items: [{ t: DEMO_VOICE.toReplay }] });
+    else parts.push({ cls: 'key', h: 'Moments clés', items: stops.map((x) => ({ t: short(x.say), cons: x.kind === 'consequence' })) });
     // bonnes pratiques
     const goodUpto = r > rGood || this.demoRetenir ? Infinity : (r === rGood ? this.segIdx || 0 : -1);
     parts.push({ cls: 'good', h: 'Bonnes pratiques', items: caps('good', goodUpto).map((t) => ({ t })) });
@@ -3931,7 +3931,7 @@ class App {
       const bad = (d.phases || []).find((ph) => ph.kind === 'bad'), good = (d.phases || []).find((ph) => ph.kind === 'good');
       const caps = (ph) => (ph ? ph.segments.map((g) => g.cap).filter(Boolean) : []);
       if (bad) p.push({ sub: 'Mise en situation' }, ...caps(bad));
-      if (d.stops && d.stops.length) p.push({ sub: 'Moments charnières' }, ...d.stops.map((s) => s.say));
+      if (d.stops && d.stops.length) p.push({ sub: 'Moments clés' }, ...d.stops.map((s) => s.say));
       if (good) p.push({ sub: 'Bonnes pratiques de conduite' }, ...caps(good));
       if (d.lesson && d.lesson.length) p.push({ sub: 'À retenir' }, ...(d.retenir ? [d.retenir] : []), ...d.lesson);
       return { h: d.title, p };

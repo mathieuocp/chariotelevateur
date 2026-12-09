@@ -280,7 +280,7 @@ d) Pendant toute l'opération, **restez aux commandes** et gardez le chariot imm
 Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à l'écran : « Mise en situation » (la scène, légendes affichées), « Moments charnières » (arrêts sur image qui expliquent les causes) et « Bonnes pratiques » (la même scène, bien faite, légendes dites). La phrase en cours s'affiche en gros sous la vue 3D.
 
 - Au début de la situation : Observons la situation.
-- Vers les moments charnières : Revoyons la scène pour analyser les moments charnières.
+- Vers les moments charnières : Revoyons la scène pour analyser les moments clés.
 - Vers les bonnes pratiques : La même scène, avec les bonnes pratiques de conduite.
 
 ### 1. Renversement latéral en virage
