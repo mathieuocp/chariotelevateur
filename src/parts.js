@@ -62,7 +62,7 @@ export const PARTS = [
   { id: 'fourches', key: true, cat: 'Mât et levage', name: 'Fourches', view: [30, 20, 2.6], anim: 'lift',
     desc: 'Les fourches sont 2 bras d\'acier qui s\'engagent dans la palette. Elles doivent être entrées à fond, à plat et bien centrées.',
     sim: 'La hauteur des fourches est affichée au tableau de bord. En déplacement : environ 10 à 15 cm du sol.',
-    safety: 'Au stationnement, posez les fourches au sol. Utilisez les fourches uniquement pour les marchandises et gardez la zone libre dessous.' },
+    safety: 'Au stationnement, posez les fourches au sol, à plat ou légèrement inclinées vers l\'avant. Utilisez les fourches uniquement pour les marchandises et gardez la zone libre dessous.' },
 
   // ------------------------------------------------------------------ Poste de conduite
   { id: 'protege', key: true, cat: 'Poste de conduite', name: 'Protège-conducteur (toit)', view: [45, 35, 4.5],

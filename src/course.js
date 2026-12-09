@@ -99,7 +99,7 @@ export const GOLDEN_RULES = [
   { r: 'Dans une pente, gardez la charge du côté du haut', art: { th: 'Pentes et rampes' }, v: 'Règle 7 : dans une pente, gardez la charge du côté du haut. Circulez en ligne droite et tournez uniquement sur un sol plat.' },
   { r: 'Vérifiez que la remorque est retenue avant d\'y entrer', art: { th: 'Quai et remorque' }, v: 'Règle 8 : avant d\'entrer dans une remorque, vérifiez qu\'elle est retenue et que le voyant du quai est vert.' },
   { r: 'Aucun passager sur le chariot ni sur les fourches', art: { th: 'Levage de personnes' }, v: 'Règle 9 : circulez toujours sans passager. Pour lever une personne, utilisez uniquement une plateforme de travail approuvée.' },
-  { r: 'Stationnez : fourches au sol, frein serré, clé retirée', art: { th: 'Circulation et piétons' }, v: 'Règle 10 : pour stationner, posez les fourches au sol, serrez le frein de stationnement, arrêtez le moteur et retirez la clé. Gardez les sorties et les extincteurs dégagés.' },
+  { r: 'Stationnez : fourches au sol, frein serré, clé retirée', art: { th: 'Circulation et piétons' }, v: 'Règle 10 : pour stationner, posez les fourches au sol, à plat ou légèrement inclinées vers l\'avant. Serrez le frein de stationnement, arrêtez le moteur et retirez la clé. Gardez les sorties et les extincteurs dégagés.' },
 ];
 
 export const READY = [

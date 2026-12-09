@@ -262,7 +262,7 @@ export const THEORY = [
       "**Suivez le plan de circulation** qui sépare les piétons et les chariots. Si un piéton entre dans votre **zone de travail**, immobilisez le chariot.",
       "Derrière un autre chariot, gardez environ **3 longueurs de chariot** de distance. **Restez dans votre voie** aux intersections et dans les allées.",
       "Avant de passer sous une porte, **vérifiez la hauteur libre**. Gardez **les mains, les bras et la tête** à l'intérieur du poste de conduite.",
-      "Pour stationner, posez les **fourches au sol**, serrez le **frein de stationnement**, arrêtez le moteur et **retirez la clé**. Gardez les **sorties** et les **extincteurs** dégagés en tout temps.",
+      "Pour stationner, posez les **fourches au sol**, à plat ou légèrement inclinées vers l'avant. Serrez le **frein de stationnement**, arrêtez le moteur et **retirez la clé**. Gardez les **sorties** et les **extincteurs** dégagés en tout temps.",
     ],
     img: "L'image montre 2 bonnes pratiques. À gauche, le chariot circule avec la charge basse et klaxonne à l'intersection. À droite, le chariot est stationné hors du passage : fourches au sol, frein serré et clé retirée. L'extincteur reste dégagé." },
   { t: 'Levage de personnes', w: 'Levage',

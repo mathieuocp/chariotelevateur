@@ -11,22 +11,33 @@ import { fnIcon, padIconsSVG } from './manette.js';
 // Le titre affiché est celui du panneau éclairé (son en-tête à l'écran), sinon le titre donné ici.
 // Commandes : [[touches], icône (src/manette.js), fonction] : une image par fonction, sans phrase.
 // Les commandes suivent le périphérique branché (clavier, manette, écran tactile, pupitre), une seule fois.
-const WELCOME = [null, 'Découverte du simulateur', "Certaines aides à l'écran n'existent pas sur un vrai chariot."];
+// 5e élément { voice } : ce que la narration dit (plus complet que la phrase affichée). Sans voice : titre + phrase.
+const WELCOME = [null, 'Découverte du simulateur', "Certaines aides à l'écran n'existent pas sur un vrai chariot.", null, { voice:
+  "Bienvenue dans le simulateur. Cette visite présente chaque partie de l'écran, une à la fois. Certaines aides à l'écran n'existent pas sur un vrai chariot. Pour continuer, choisissez Suivant." }];
 const SCREEN = [
-  ['#hud-steps', 'À faire maintenant', "La prochaine action."],
-  ['#hud-dash', 'Tableau de bord', "Touchez un bouton, ou utilisez sa touche."],
-  ['#hud-bl', 'Stabilité', "Vert : stable. Jaune ou rouge : ralentissez."],
-  ['#map-panel', 'Plan', "Suivez la flèche."],
+  ['#hud-steps', 'À faire maintenant', "La prochaine action.", null, { voice:
+    "Consultez d'abord ce panneau. Il affiche la prochaine action à faire. Ici, il vous demande d'attacher votre ceinture. La touche ou le bouton à utiliser est indiqué à côté. Chaque action suivante s'affichera au même endroit, une à la fois. Pour revoir les actions déjà faites, ouvrez l'historique." }],
+  ['#hud-dash', 'Tableau de bord', "Touchez un bouton, ou utilisez sa touche.", null, { voice:
+    "Le tableau de bord montre ce qui est actif : la ceinture, le moteur, le frein de stationnement et le klaxon. Il montre aussi la vitesse, le sens de marche et la hauteur des fourches. Un bouton allumé indique une fonction active. Vous pouvez aussi commander chaque fonction ici : cliquez sur son bouton, ou appuyez sur sa touche." }],
+  ['#hud-bl', 'Stabilité', "Vert : stable. Jaune ou rouge : ralentissez.", null, { voice:
+    "Ce panneau montre la stabilité du chariot. À gauche, le chariot est vu de dessus. Le triangle relie les 2 roues avant et le pivot de l'essieu arrière. Le point montre le centre de gravité du chariot et de sa charge. Les nombres donnent la part du poids sur chaque roue. Si le point approche du bord, le triangle passe au jaune, puis au rouge. À droite, la vue de côté montre la hauteur des fourches et l'inclinaison du mât. Faites l'essai : roulez, freinez et tournez, puis observez le point." }],
+  ['#map-panel', 'Plan', "Suivez la flèche.", null, { voice:
+    "Le plan montre le chariot vu de haut. Pendant un défi, une ligne trace le chemin jusqu'au prochain objectif : suivez-la. En conduite libre, le plan n'affiche pas de ligne." }],
 ];
 const END = [
-  ['#hud-tr', 'Évaluation', "Votre score."],
-  ['#hud-tr [data-act="camera"]', 'Trois vues', "Vue extérieure, vue cabine, vue fourches."],
-  [null, 'À vous de conduire', "Aucune limite de temps."],
+  ['#hud-tr', 'Évaluation', "Votre score.", null, { voice:
+    "Ici, votre score. Le simulateur vérifie les règles de sécurité pendant toute la conduite. Le bilan s'affiche à la fin." }],
+  ['#hud-tr [data-act="camera"]', 'Trois vues', "Vue extérieure, vue cabine, vue fourches.", null, { voice:
+    "Ce bouton change la vue : vue extérieure, vue cabine, puis vue fourches. La vue fourches aide à aligner les fourches avec la palette." }],
+  [null, 'À vous de conduire', "Aucune limite de temps.", null, { voice:
+    "À vous de conduire. Il n'y a aucune limite de temps. À la fin d'une manœuvre, posez les fourches au sol, à plat ou légèrement inclinées vers l'avant." }],
 ];
 const row = (code) => `#ctrl-card .crow[data-codes^="${code}"]`;
 const KB = [
-  ['#ctrl-card', 'Commandes', "La touche à utiliser clignote."],
-  [null, 'Le clavier', "Une couleur par tâche.", null, { kb: true }],
+  ['#ctrl-card', 'Commandes', "La touche à utiliser clignote.", null, { voice:
+    "Le panneau des commandes s'adapte à l'appareil utilisé : clavier, manette ou écran tactile. La commande à utiliser maintenant clignote." }],
+  [null, 'Le clavier', "Une couleur par tâche.", null, { kb: true, voice:
+    "Voici toutes les touches du clavier. Chaque couleur regroupe une tâche. Orange : démarrer. Vert : rouler. Bleu : les fourches. Violet : regarder. Gris : le quai." }],
   [row('KeyB'), 'Démarrer', '', [[['B'], 'belt', 'Ceinture'], [['E'], 'key', 'Moteur'], [['H'], 'horn', 'Klaxon'], [['P'], 'park', 'Frein de stationnement']]],
   [[row('KeyW'), row('Space')], 'Rouler', '', [[['↑'], 'fwd', 'Avancer'], [['↓'], 'rev', 'Ralentir, reculer'], [['←', '→'], 'wheel', 'Diriger'], [['Espace'], 'brake', 'Freiner']]],
   [[row('KeyR'), row('KeyY')], 'Fourches', '', [[['R', 'F'], 'lift', 'Lever · descendre'], [['T', 'G'], 'tilt', 'Incliner'], [['Y', 'U'], 'spread', 'Écarter · rapprocher']]],
@@ -88,6 +99,7 @@ export function itemsHTML(items, dev) {
 // texte lu : « B : ceinture. E : moteur. »
 // à voix haute : symboles et abréviations en mots (la voix de synthèse lit « AV » comme un mot)
 const SAY_KEY = { '↑': 'flèche haut', '↓': 'flèche bas', '←': 'flèche gauche', '→': 'flèche droite', AV: 'Avant', AR: 'Arrière', N: 'Neutre' };
+const sayOf = ([, t, p, it, ex]) => (ex && ex.voice ? `${t}. ${ex.voice}` : `${t}. ${p}${it ? ' ' + itemsSay(it) : ''}`);
 const itemsSay = (items) => items.map(([keys, , l]) => `${keys.length ? keys.map((k) => SAY_KEY[k] || k).join(' ou ') + ' : ' : ''}${l.toLowerCase()}.`).join(' ');
 
 export function tourSteps(dev) {
@@ -201,7 +213,7 @@ export class GuidedTour {
     this.el.classList.toggle('wide', !!(extra && (extra.pad || extra.kb)));
     this.el.querySelector('#tour-prev').disabled = this.i === 0;
     this.el.querySelector('#tour-next').textContent = last ? 'Commencer' : 'Suivant';
-    this.say = `${title}. ${text}${items ? ' ' + itemsSay(items) : ''}${extra && extra.kb ? ' ' + KB_GROUPS.slice(0, 4).map(([, l]) => l).join(', ') + '.' : ''}`;
+    this.say = sayOf(this.list[this.i]);
     this.place();
     const next = this.el.querySelector('#tour-next');
     next.focus({ preventScroll: true });
@@ -259,4 +271,4 @@ export class GuidedTour {
   }
 }
 
-export const tourTexts = () => [...new Set(['kb', 'touch', 'pupitre', 'pad'].flatMap((d) => tourSteps(d).map(([, t, p, it]) => `${t}. ${p}${it ? ' ' + itemsSay(it) : ''}`)))];
+export const tourTexts = () => [...new Set(['kb', 'touch', 'pupitre', 'pad'].flatMap((d) => tourSteps(d).map(sayOf)))];

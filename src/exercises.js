@@ -24,7 +24,7 @@ const START_STEPS = [
 
 const PARK_STEPS = [
   { text: 'Retournez au stationnement « P »', dest: () => ({ ...center(ZONES.parking), label: 'P' }), check: ({ world, fl }) => { const r = fl.refPoint; return world.inRect(ZONES.parking, r.x, r.z) && Math.abs(fl.v) < 0.1; } },
-  { text: 'Posez les fourches au sol (F) et inclinez le mât vers l\'avant (G)', check: ({ fl }) => fl.forkY < 0.02 && fl.tilt < -1 * deg && !fl.carried },
+  { text: 'Posez les fourches au sol (F), à plat ou légèrement inclinées vers l\'avant (G)', check: ({ fl }) => fl.forkY < 0.02 && fl.tilt < 0.5 * deg && !fl.carried },
   { text: 'Serrez le frein de stationnement (P)', check: ({ fl }) => fl.parkBrake },
   { text: 'Arrêtez le moteur (E)', check: ({ fl }) => !fl.engineOn && fl.parkBrake },
 ];
@@ -543,7 +543,7 @@ export const EXERCISES = [
         { text: 'Déposez P5 au sol, à l\'emplacement A3 (F)', dest: toBay('bay', 'A3'), check: ({ data }) => palletInBay(data.p5, data.bay) },
         { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.p5) },
         PARK_STEPS[0],
-        { text: 'Posez les fourches au sol (F). Serrez le frein de stationnement (P). Arrêtez le moteur (E).', check: ({ fl }) => fl.forkY < 0.05 && !fl.carried && fl.parkBrake && !fl.engineOn },
+        { text: 'Posez les fourches au sol (F), à plat ou légèrement inclinées vers l\'avant. Serrez le frein de stationnement (P). Arrêtez le moteur (E).', check: ({ fl }) => fl.forkY < 0.05 && !fl.carried && fl.parkBrake && !fl.engineOn },
       ];
     },
   },
