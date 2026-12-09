@@ -4054,3 +4054,5 @@ body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash.wrap .dd-btns { gap: 5px
 #ctrl-body .crow.g-start { box-shadow: inset 3px 0 #d9822b; } #ctrl-body .crow.g-roll { box-shadow: inset 3px 0 #1f9d55; }
 #ctrl-body .crow.g-forks { box-shadow: inset 3px 0 #2a7bbf; } #ctrl-body .crow.g-look { box-shadow: inset 3px 0 #7d5ba6; }
 #ctrl-body .crow.g-dock { box-shadow: inset 3px 0 #5f6b77; }
+/* logo du SAE : ramène à la page des formations */
+a.sae-link { display: inline-block; border-radius: 4px; transition: opacity .15s; } a.sae-link:hover { opacity: .8; } a.sae-link img { display: block; }
