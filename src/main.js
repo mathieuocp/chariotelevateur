@@ -109,7 +109,7 @@ const FROZEN_MODES = new Set(['quiz', 'inspection', 'brief', 'report', 'pause', 
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, steerTurns: 1.25, steerSens: 'normal', vMax: 10, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, floorGuide: false, approach: true, arrows: true }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, steerTurns: 1.25, steerSens: 'normal', vMax: 10, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, look: 'clair', floorGuide: false, approach: true, arrows: true }, store.get('settings', {}));
     // vue Cabine fixe par défaut (le propriétaire : « la tête bouge trop ») ; une seule fois pour les réglages
     // déjà enregistrés. Le regard automatique reste offert dans les Réglages.
     if (!store.get('fixedCab', false)) { this.settings.autoLook = false; store.set('fixedCab', true); }
@@ -1566,6 +1566,8 @@ class App {
     if (!m || !list) return;
     list.style.zoom = ''; if (res) res.style.zoom = '';
     if (m.offsetParent === null || window.innerWidth <= 800 || document.body.classList.contains('mobile')) return;
+    // apparence Claire : taille de lecture gardée, la fenêtre défile
+    if (document.body.classList.contains('theme-clair')) return;
     // contenu affiché : la liste des points, ou le résultat (page 4) ; il se réduit juste assez pour que
     // la fenêtre tienne sans ascenseur (les boutons restent visibles)
     const box = res && !res.classList.contains('hidden') ? res : list;
@@ -4682,6 +4684,8 @@ class App {
     const zmin = Math.min(1, (this.navScale || 1) / (this.uiScale || 1));
     // téléphone (étroit ou bas) : la page défile plutôt que de réduire le texte jusqu'à l'illisible
     if (window.innerWidth <= 800 || window.innerHeight <= 500 || document.body.classList.contains('mobile')) return;
+    // apparence Claire : taille de lecture gardée, la page défile
+    if (document.body.classList.contains('theme-clair')) return;
     // recherche du plus grand zoom qui entre (la figure 3D s'étire avec la page : un calcul direct sous-estime)
     const fits = () => main.scrollHeight <= main.clientHeight + 1;
     if (fits()) return;
@@ -5075,6 +5079,7 @@ class App {
     $('#opt-sound').addEventListener('change', (e) => { this.settings.sound = e.target.checked; this.sfx.setMuted(!e.target.checked); this.saveSettings(); this.syncSettingsUI(); });
     $('#opt-touch').addEventListener('change', (e) => { this.settings.touch = e.target.checked; this.saveSettings(); this.applyTouch(); });
     $('#opt-scale').addEventListener('change', (e) => { this.settings.scale = e.target.value; this.saveSettings(); this.applyLook(); this.fitHome(); });
+    $('#opt-look').addEventListener('change', (e) => { this.settings.look = e.target.value; this.saveSettings(); this.secFit = null; this.applyLook(); this.fitHome(); requestAnimationFrame(() => this.fitSlideText()); });
     $('#opt-quality').addEventListener('change', (e) => { this.settings.quality = e.target.value; this.saveSettings(); this.applyQuality(); });
     $('#opt-pass').addEventListener('change', (e) => { this.settings.pass = clamp(+e.target.value || 75, 0, 100); this.saveSettings(); });
     $('#opt-steer-speed').addEventListener('change', (e) => { this.settings.steerTurns = +e.target.value || 1.25; this.saveSettings(); this.applySteer(); });
@@ -5141,6 +5146,7 @@ class App {
     $('#opt-touch').checked = this.settings.touch;
     $('#opt-quality').value = this.settings.quality;
     $('#opt-scale').value = this.settings.scale;
+    $('#opt-look').value = this.settings.look === 'classique' ? 'classique' : 'clair';
     $('#opt-pass').value = this.settings.pass;
     $('#opt-steer-speed').value = String(this.settings.steerTurns);
     $('#opt-steer-sens').value = this.settings.steerSens;
@@ -5167,6 +5173,8 @@ class App {
   applyLook() {
     document.body.classList.remove('theme-dark');
     document.body.classList.add('theme-cahier');
+    // Apparence « Clair » (app/theme-clair.css) : texte plus gros et aéré, les pages défilent au lieu de rapetisser
+    document.body.classList.toggle('theme-clair', this.settings.look !== 'classique');
     let k = parseFloat(this.settings.scale);
     if (k > 1.5) { k = 1.5; this.settings.scale = '1.5'; }   // ancien palier 175 % retiré
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
@@ -5433,6 +5441,8 @@ class App {
     if (el && !el.classList.contains('reading')) {
       el.classList.add('reading');
       requestAnimationFrame(() => {
+        // apparence Claire : la fiche ne défile pas, c'est la page qui amène l'alinéa lu au centre
+        if (document.body.classList.contains('theme-clair') && box.scrollHeight <= box.clientHeight + 1) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
         const bb = box.getBoundingClientRect(), eb = el.getBoundingClientRect();
         const z = bb.height / (box.clientHeight || 1) || 1;   // zoom de la page
         const mid = (eb.top + eb.height / 2 - bb.top) / z;
@@ -5455,6 +5465,8 @@ class App {
     // L'image prend la largeur de sa colonne ; si la hauteur manque, elle rapetisse (proportions gardées).
     const k = this.uiScale || 1, sl = $('#sec-slide');
     document.body.classList.remove('sec-stack');
+    // apparence Claire : la fiche garde sa taille de lecture et la page défile (aucune réduction)
+    if (document.body.classList.contains('theme-clair')) { $('#tab-theory').classList.remove('sec-tight'); document.body.classList.toggle('sec-stack', window.innerWidth / k <= 1000); unfit(); sl.classList.remove('sec-hug'); return; }
     // mesure avec toute la hauteur disponible ; à la fin, le cadre blanc se resserre sur son contenu
     sl.classList.remove('sec-hug');
     if (window.innerWidth / k <= 700) { document.body.classList.add('sec-stack'); unfit(); return; }

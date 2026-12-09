@@ -1,0 +1,139 @@
+/* =====================================================================================
+   Apparence « Claire » (concept) : classe theme-clair sur body, posée par applyLook()
+   (réglage « Apparence » dans les Outils ; Classique = sans cette classe).
+   Lecture de loin en classe : texte courant plus gros, interligne 1,6, plus d'air entre les blocs.
+   Couleurs du SAE : marine #1e516d / #13303f, rouge #c4313a (repères), fond clair.
+   Style technique : carré (coins de 3 px au plus), filets fins, aucune ombre.
+   Les pages défilent plutôt que de rapetisser le texte (fitHome et fitSlideText ne réduisent plus).
+   Le menu de gauche garde ses tailles (--nav-scale) : seules ses couleurs et ses filets changent.
+   ===================================================================================== */
+body.theme-clair {
+  --tc-bg: #f2f4f5;
+  --tc-card: #ffffff;
+  --tc-line: #cfd7dc;
+  --tc-line-2: #e3e8eb;
+  --tc-ink: #13303f;
+  --tc-text: #22313a;
+  --tc-soft: #51626d;
+  --tc-marine: #1e516d;
+  --tc-rouge: #c4313a;
+  --tc-sel: #e6f0f5;
+  --tc-r: 3px;
+}
+
+/* ---------- Barres de défilement fines et intégrées (toute l'interface) ---------- */
+body.theme-clair, body.theme-clair * { scrollbar-width: thin; scrollbar-color: #b3c0c8 transparent; }
+body.theme-clair ::-webkit-scrollbar { width: 10px; height: 10px; }
+body.theme-clair ::-webkit-scrollbar-track { background: transparent; }
+body.theme-clair ::-webkit-scrollbar-thumb { background: #b3c0c8; border: 3px solid transparent; background-clip: padding-box; border-radius: 6px; }
+body.theme-clair ::-webkit-scrollbar-thumb:hover { background-color: var(--tc-marine); }
+body.theme-clair ::-webkit-scrollbar-corner { background: transparent; }
+
+/* ---------- Fond et colonne de lecture ---------- */
+body.theme-clair #menu { background: var(--tc-bg); color: var(--tc-text); }
+body.theme-clair:not(.phone-ui) .menu-main { padding: 48px 56px 64px; scroll-padding-top: 24px; }
+body.theme-clair:not(.phone-ui) .menu-main > .tab, body.theme-clair:not(.phone-ui) .menu-main > .pad-hint { max-width: 1280px; }
+
+/* ---------- Texte courant : plus gros, plus aéré ---------- */
+body.theme-clair:not(.phone-ui) { --read: 21px; }
+body.theme-clair:not(.phone-ui) .menu-main :is(p, li, dd):not(.sec-head *):not(.disclaimer):not(.kicker):not(.level-h):not(.home-kicker),
+body.theme-clair:not(.phone-ui) .menu-main td,
+body.theme-clair:not(.phone-ui) .modal :is(p, li):not(.note) { line-height: 1.6; }
+body.theme-clair:not(.phone-ui) .menu-main .sec-head .lead { font-size: 21px; line-height: 1.45; color: var(--tc-soft); margin-top: 6px; }
+body.theme-clair:not(.phone-ui) #tab-home .lead { line-height: 1.6; color: var(--tc-text); }
+body.theme-clair:not(.phone-ui) .menu-main .disclaimer { font-size: 16px; line-height: 1.55; color: var(--tc-soft); }
+body.theme-clair:not(.phone-ui) .menu-main .note { line-height: 1.55; }
+body.theme-clair:not(.phone-ui) .menu-main .tag { font-size: 14px; padding: 3px 8px; border-radius: 2px; }
+body.theme-clair:not(.phone-ui) .level-h { font-size: 17px; }
+body.theme-clair:not(.phone-ui) .level-btn > span { font-size: 17px; line-height: 1.4; }
+
+/* ---------- En-tête des sections : titre fort, filet net ---------- */
+body.theme-clair:not(.phone-ui) .sec-head { margin-bottom: 28px; padding-bottom: 16px; border-bottom: 2px solid var(--tc-marine); }
+body.theme-clair:not(.phone-ui) .tab-title { color: var(--tc-ink); }
+body.theme-clair:not(.phone-ui) h3.sec-title, body.theme-clair:not(.phone-ui) .synth-h { margin-top: 40px; margin-bottom: 16px; color: var(--tc-ink); }
+body.theme-clair:not(.phone-ui) .synth-h:first-of-type { margin-top: 8px; }
+
+/* ---------- Cartes : blanches, filet fin, coins à peine arrondis, plus d'air ---------- */
+body.theme-clair :is(.card, .gold, .ready, .next-path li, .sec-thumb, .sec-slide, .level-btn, .ex-welcome, .review-card) {
+  background: var(--tc-card); border-color: var(--tc-line); border-radius: var(--tc-r); box-shadow: none; }
+body.theme-clair:not(.phone-ui) .cards { gap: 20px; }
+body.theme-clair:not(.phone-ui) .gold-grid { gap: 16px; }
+body.theme-clair:not(.phone-ui) .ready-list { display: grid; gap: 10px; }
+body.theme-clair:not(.phone-ui) .ready { padding-top: 12px; padding-bottom: 12px; }
+body.theme-clair:not(.phone-ui) .next-path { display: grid; gap: 12px; }
+body.theme-clair:not(.phone-ui) .next-path li { padding-top: 14px; padding-bottom: 14px; }
+body.theme-clair:not(.phone-ui) .next-path li > span { font-size: 19px; line-height: 1.5; }
+body.theme-clair:not(.phone-ui) .synth-cols { gap: 40px; }
+body.theme-clair:not(.phone-ui) .ex-welcome { padding: 20px 24px; border: 1px solid var(--tc-line); }
+body.theme-clair :is(.card, .gold, .level-btn, .sec-thumb):hover { border-color: var(--tc-marine); }
+body.theme-clair .sec-thumb.on { background: var(--tc-sel); border-color: var(--tc-marine); transform: none; }
+body.theme-clair :is(.th-fig, .gold-pic, .sec-thumb .th-mini, .ic-svg) { border-radius: 2px; }
+
+/* boutons : carrés, un seul accent (marine) pour l'action */
+body.theme-clair .menu-main button.primary, body.theme-clair .modal button.primary { border-radius: var(--tc-r); }
+body.theme-clair:not(.phone-ui) .menu-main button.primary.big { padding: 16px 30px; }
+
+/* ---------- Sécurité : la fiche garde sa taille de lecture, la page défile ---------- */
+@media (min-width: 1001px) {
+  body.theme-clair:not(.phone-ui) .menu-main:has(#tab-theory.active) { display: block; padding: 48px 56px 64px; }
+  body.theme-clair:not(.phone-ui) #tab-theory.active { display: block; height: auto; }
+  body.theme-clair:not(.phone-ui) #tab-theory > #theory, body.theme-clair:not(.phone-ui) #tab-theory .sec-deck { flex: none; display: flex; flex-direction: column; gap: 20px; }
+  body.theme-clair:not(.phone-ui) .sec-slide { flex: none; height: auto; max-height: none; overflow: visible; align-items: start;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto; gap: 40px; padding: 28px 32px 32px; }
+  body.theme-clair:not(.phone-ui) .sec-slide.wide { grid-template-columns: minmax(0, 1fr); }
+  /* l'image reste à l'écran pendant la lecture */
+  body.theme-clair:not(.phone-ui) .sec-slide .th-fig { position: sticky; top: 0; height: auto; max-height: none; overflow: visible; }
+  body.theme-clair:not(.phone-ui) .sec-slide .th-fig .th-svg { flex: none; height: auto; max-height: none; aspect-ratio: 240 / 160; }
+  body.theme-clair:not(.phone-ui) .sec-slide .th-fig figcaption { font-size: 18px; line-height: 1.5; padding: 10px 6px 4px; }
+  body.theme-clair:not(.phone-ui) .sec-slide .sec-text { max-height: none; overflow: visible; font-size: 1.1em; }
+  body.theme-clair:not(.phone-ui) .sec-text h3 { margin-bottom: 16px; padding-bottom: 8px; }
+  body.theme-clair:not(.phone-ui) .sec-text .th-danger { padding: 14px 18px; margin-bottom: 14px; line-height: 1.55; border-radius: 2px; }
+  body.theme-clair:not(.phone-ui) .sec-text ul > li { padding-top: 14px; padding-bottom: 14px; border-top-color: var(--tc-line-2); }
+  body.theme-clair:not(.phone-ui) .sec-text ul > li::before { top: 14px; }
+  /* vignettes : sur deux rangées au besoin, pour garder leur nom lisible */
+  body.theme-clair:not(.phone-ui) .sec-strip { grid-auto-flow: row; grid-template-columns: repeat(10, minmax(0, 1fr)); overflow: visible; gap: 10px; padding-bottom: 0; }
+}
+
+/* ---------- Fenêtres (quiz, inspection, bilans) ---------- */
+body.theme-clair .screen .modal { border-radius: var(--tc-r); border: 1px solid var(--tc-line); box-shadow: 0 2px 0 rgba(19, 48, 63, .08); }
+body.theme-clair:not(.phone-ui) .screen .modal:not(.proc-panel):not(.pad-modal):not(.wide) { padding: 36px 40px 32px; }
+body.theme-clair:not(.phone-ui) .quiz-a { gap: 12px; }
+body.theme-clair .quiz-a button { border-radius: var(--tc-r); border-color: var(--tc-line); }
+body.theme-clair .quiz-a button:hover { border-color: var(--tc-marine); background: var(--tc-sel); }
+
+/* ---------- Menu de gauche : sobre et carré (tailles inchangées, --nav-scale) ---------- */
+body.theme-clair:not(.phone-ui) #side-nav { background: #fff; box-shadow: inset -1px 0 0 var(--tc-line); }
+body.theme-clair:not(.phone-ui) #side-nav .tabs button[data-tab] { border: 0; border-bottom: 1px solid var(--tc-line-2); border-radius: 0; box-shadow: none; }
+body.theme-clair:not(.phone-ui) #side-nav .tabs button[data-tab]:hover { background: #f4f7f9; }
+body.theme-clair:not(.phone-ui) #side-nav .tabs button[data-tab].active,
+body.theme-clair:not(.phone-ui) #side-nav .tabs button[data-tab].active:hover { background: var(--tc-sel); color: var(--tc-ink); box-shadow: inset 4px 0 0 var(--tc-marine); border-bottom-color: transparent; }
+body.theme-clair:not(.phone-ui) #side-nav .nav-tools, body.theme-clair:not(.phone-ui) #side-nav .nav-foot { border-color: var(--tc-line-2); }
+
+/* ---------- Accueil : colonne de texte plus large (le texte plus gros garde des lignes pleines) ---------- */
+@media (min-width: 1001px) {
+  body.theme-clair:not(.phone-ui) #tab-home .home-intro { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+  /* l'image 3D garde une hauteur qui tient dans l'écran (la page défile, l'image reste visible) */
+  body.theme-clair:not(.phone-ui) #tab-home .home-fig { align-self: start; position: sticky; top: 0; height: auto; min-height: 0; aspect-ratio: 1 / 1.05; }
+  body.theme-clair:not(.phone-ui) #tab-home .home-actions { margin-top: 24px; }
+  body.theme-clair:not(.phone-ui) #tab-home .disclaimer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--tc-line); }
+}
+
+/* Sécurité, écran étroit ou texte très agrandi : l'image au-dessus du texte (body.sec-stack) */
+@media (min-width: 1001px) {
+  body.theme-clair.sec-stack:not(.phone-ui) .sec-slide { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  body.theme-clair.sec-stack:not(.phone-ui) .sec-slide .th-fig { position: static; max-width: 340px; }
+}
+
+/* Accueil, colonne étroite (petit écran ou texte agrandi) : l'image au-dessus du texte */
+body.theme-clair:not(.phone-ui) .menu-main { container: tcmain / inline-size; }
+@container tcmain (max-width: 900px) {
+  #tab-home .home-intro { grid-template-columns: minmax(0, 1fr) !important; gap: 20px !important; }
+  #tab-home .home-fig { order: -1; position: relative !important; aspect-ratio: auto !important; height: 300px !important; width: 100%; }
+}
+@container tcmain (max-width: 1100px) {
+  #tab-theory .sec-strip { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+  #tab-theory .sec-strip .sec-thumb .th-mini { aspect-ratio: 2 / 1; }
+}
+@container tcmain (max-width: 1100px) {
+  #tab-synth .gold-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
