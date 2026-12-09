@@ -618,7 +618,10 @@ export class Explorer {
         return [...el.querySelectorAll('p, h2, h4, .xs-text')].some((x) => x.scrollHeight > x.clientHeight + 1 || x.getBoundingClientRect().bottom > lim + 1);
       };
       if (!over()) continue;
-      let lo = base * 0.65, hi = base;
+      // A+ : le texte agrandi ne revient jamais sous la taille du palier précédent (au besoin, le cadre défile)
+      const k = this.app.uiScale || 1, zGrow = k > 1 ? (1 + (k - 1) * 0.8) / k : 0;
+      let lo = base * Math.max(0.65, zGrow), hi = base;
+      if (zGrow) { el.style.fontSize = lo + 'px'; if (over()) { const nv0 = el.querySelector('.xs-nav'); if (nv0) nv0.style.fontSize = (base * 0.8) + 'px'; continue; } }
       for (let n = 0; n < 7; n++) { const m = (lo + hi) / 2; el.style.fontSize = m + 'px'; if (over()) hi = m; else lo = m; }
       el.style.fontSize = lo + 'px';
       // boutons Précédente / Suivante : taille normale (seul le texte réduit)
@@ -679,7 +682,7 @@ export class Explorer {
       act.after(d);
       // téléphone : le nom de la pièce monte en haut du panneau, la fiche se lit dessous en faisant défiler
       if (document.body.classList.contains('mobile')) requestAnimationFrame(() => act.scrollIntoView({ block: 'start', behavior: 'smooth' }));
-      else requestAnimationFrame(() => { act.scrollIntoView({ block: 'nearest' }); d.scrollIntoView({ block: 'nearest' }); });
+      else requestAnimationFrame(() => { act.scrollIntoView({ block: 'nearest' }); d.scrollIntoView({ block: 'end' }); });   // l'encadré « Bonne pratique » entier, avec son bord du bas
     }
     this.syncProgress();
   }
@@ -985,6 +988,21 @@ export class Explorer {
     document.querySelectorAll('#xp-view [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === this.viewMode));
   }
 
+  // Ligne d'aide du bas (glisser = tourner…) : masquée si elle n'a pas la place entre le menu et le panneau
+  // de droite, ou si elle touche « Vue d'ensemble » ou les boutons du quiz (petit écran)
+  fitHelp() {
+    const h = $('#xp-help');
+    if (!h) return;
+    const key = `${innerWidth}x${innerHeight}x${this.app.uiScale}x${h.textContent.length}x${document.body.className}`;
+    if (key === this.helpKey) return;
+    this.helpKey = key;
+    h.style.visibility = '';
+    const r = h.getBoundingClientRect();
+    if (!r.width) return;
+    const hit = (s) => [...document.querySelectorAll(s)].some((e) => { if (e.offsetParent === null) return false; const q = e.getBoundingClientRect(); return q.width > 0 && r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top; });
+    if (r.left < 0 || r.right > innerWidth || hit('#side-nav, #xp-right, #xp-whole, #xp-sheet, #xp-foot, #narr-ctl')) h.style.visibility = 'hidden';
+  }
+
   updateCamera(dt) {
     const app = this.app, o = app.orbit, c = this.cam, cam = app.camera;
     const A = this.areaNow = this.area();
@@ -1014,7 +1032,11 @@ export class Explorer {
     const b = $('#xp-whole');
     if (b && !b.hidden) {
       b.style.left = `${Math.round(A.rect.l + 10)}px`; b.style.top = `${Math.round(A.rect.b - 10 - b.offsetHeight)}px`;
+      // zone 3D trop étroite (petit écran agrandi) : le bouton ne passe pas sur le panneau de droite
+      const R = $('#xp-right'), q = b.getBoundingClientRect(), rr = R && R.offsetParent !== null ? R.getBoundingClientRect() : null;
+      b.style.visibility = rr && q.right > rr.left && q.bottom > rr.top && q.top < rr.bottom ? 'hidden' : '';
     }
+    this.fitHelp();
     this.updateOcclusion(dt);
   }
 

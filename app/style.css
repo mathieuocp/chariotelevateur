@@ -2783,7 +2783,7 @@ body.phone-ui #nav-toggle, body.theme-cahier.phone-ui #nav-toggle { display: gri
 body.phone-ui #nav-toggle .nt-cur, body.phone-ui #nav-toggle .nt-caret { display: none; }
 body.phone-ui #nav-toggle .nt-burger { display: block; width: 24px; height: 24px; color: var(--sae-marine); }
 body.phone-ui .ab-title { display: grid; flex: 1; min-width: 0; padding: 0 4px; line-height: 1.15; }
-body.phone-ui .ab-title small { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sae-bleu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.phone-ui .ab-title small { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sae-bleu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.phone-ui .ab-title b { font-size: 17px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.phone-ui .ab-actions { display: flex; flex: none; align-items: center; gap: 2px; }
 body.phone-ui .ab-btn { position: relative; display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--sae-marine); box-shadow: none; }
@@ -4263,14 +4263,27 @@ body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-mode { font-size: 12px; }
    les titres, déjà gros, grossissent peu (environ 1 pt par palier) pour ne pas pousser le contenu vers le bas.
    Les pages sont agrandies en bloc (zoom --ui-scale de .screen) : un zoom propre aux titres compense une partie
    de cet agrandissement. --t-big : grands titres de page ; --t-mid : titres de section et de fiche. */
-#menu {
-  --t-big: calc((1 + (var(--ui-scale, 1) - 1) * .25) / var(--ui-scale, 1));
-  --t-mid: calc((1 + (var(--ui-scale, 1) - 1) * .5) / var(--ui-scale, 1));
+#menu, #explore {
+  --t-big: min(1, calc((1 + (var(--ui-scale, 1) - 1) * .25) / var(--ui-scale, 1)));
+  --t-mid: min(1, calc((1 + (var(--ui-scale, 1) - 1) * .5) / var(--ui-scale, 1)));
 }
+/* sous 100 % (A−), tout rapetisse à plein : min(1, …) ; au-dessus, les titres et l'en-tête grossissent peu */
 #menu .tab :is(.tab-title, .sec-head .step-num) { zoom: var(--t-big); }
-#menu .tab :is(.sec-text h3, .synth-h, .sec-title, .lvl-t) { zoom: var(--t-mid); }
+#menu .tab :is(.sec-text h3, .synth-h, .sec-title, .lvl-t, .vcard h3, .sec-head .lead, .sec-head .sec-tools) { zoom: var(--t-mid); }
+body.xp-catalog #xp-sheet h2 { zoom: var(--t-mid); }
+/* page Prévention (lecteur de démonstrations) : le texte suit le réglage A+ entier, pas la limite de 115 % de la conduite */
+body.demo-wide :is(#demo-side, #demo-strip) { --ui-scale: var(--page-scale, 1); }
 /* téléphone : hauteur des fourches en petit, sous le panneau du score (placée par updateForkBig) */
 body.phone-ui #fork-big.docked { padding: 3px 8px; }
 body.phone-ui #fork-big.docked small { font-size: 12px; }
 body.phone-ui #fork-big.docked b { font-size: 18px; }
 body.phone-ui #fork-big.docked #fb-ok { font-size: 12px; margin-top: 0; }
+/* en-tête étroit (petit écran agrandi) : le bouton passe dessous au lieu d'écraser l'objectif en colonne */
+#menu .sec-head { flex-wrap: wrap; }
+#menu .sec-head > div:not(.sec-tools):not(.sec-actions) { flex: 1 1 15em; }
+/* vignettes de Sécurité trop étroites (petit écran, texte réduit) : l'image seule, sans mot illisible */
+@container (max-width: 92px) { .sec-thumb .th-word { display: none; } }
+/* fiche d'une pièce dans la liste : un peu d'air sous l'encadré « Bonne pratique » quand la liste défile */
+.xp-detail { scroll-margin-bottom: 12px; }
+/* frise du lecteur : chaque étape garde son nom entier (Mise en situation, Moments clés, Bonnes pratiques) */
+#demo-cap .dtl-seg { min-width: max-content; }
