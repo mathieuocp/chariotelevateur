@@ -131,6 +131,8 @@ export class GuidedTour {
   maybeStart(force) {
     if (this.app.vr && this.app.vr.active) return;
     if (!force && (this.store.get('tourOff', false) || navigator.webdriver)) return;
+    // la présentation d'entrée (≈ 3 s) cache le HUD : la visite commence quand elle est finie
+    if (this.app.intro) { requestAnimationFrame(() => this.maybeStart(force)); return; }
     this.start();
   }
 
@@ -138,6 +140,10 @@ export class GuidedTour {
     const app = this.app;
     if (app.mode !== 'play' && app.mode !== 'pause') return;
     app.input.resetThrottle();
+    // la présentation d'entrée cache le HUD et se fige pendant la pause : on la termine pour que la visite montre les panneaux
+    if (app.intro) { app.intro = null; document.body.classList.remove('intro'); app.camSnap = true; if (app.updateHud) app.updateHud(); }
+    // panneau Stabilité dessiné même si le chariot n'a pas encore roulé (après la présentation d'entrée)
+    if (app.fl && !app.fl.mp && app.fl.updateStability) { try { app.fl.updateStability(0, app.world); app.updateHud(); } catch { /* le prochain pas le dessinera */ } }
     app.mode = 'pause';
     // carte des commandes repliée : ouverte pendant la visite, puis repliée de nouveau
     this.refold = !app.ctrlVisible && app.inputDevice() !== 'touch';

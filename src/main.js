@@ -4072,8 +4072,9 @@ class App {
     for (const x of [fl.forkX || 0.24, -(fl.forkX || 0.24)]) { const [px, pz] = P(x, 0.35); g.fillRect(px - 5, pz - 40, 10, 40); }
     // triangle de stabilité
     const tri = [P(t, 0), P(-t, 0), P(0, -Lr)];
-    g.fillStyle = risk > 0.85 ? 'rgba(255,90,78,.16)' : 'rgba(52,208,122,.10)';
-    g.strokeStyle = risk > 0.85 ? '#ff5a4e' : 'rgba(52,208,122,.95)'; g.lineWidth = 3;
+    // le triangle prend la couleur de l'état : vert, jaune (limite proche), rouge (risque de basculement)
+    g.fillStyle = risk > 0.85 ? 'rgba(255,90,78,.22)' : risk > 0.6 ? 'rgba(245,184,0,.18)' : 'rgba(52,208,122,.10)';
+    g.strokeStyle = risk > 0.85 ? '#ff5a4e' : risk > 0.6 ? '#f5b800' : 'rgba(52,208,122,.95)'; g.lineWidth = risk > 0.6 ? 4 : 3;
     g.beginPath(); g.moveTo(...tri[0]); g.lineTo(...tri[1]); g.lineTo(...tri[2]); g.closePath(); g.fill(); g.stroke();
     // roues : les roues arrière pivotent avec la direction (Ackermann, comme le modèle 3D)
     const tS = Math.tan(fl.steer || 0);
@@ -4135,18 +4136,10 @@ class App {
     g.fillStyle = '#c9d3dd'; g.fillText('◌ au repos', 10, H - 14);
     g.fillStyle = col; g.textAlign = 'right'; g.fillText('● avec l\'inertie', W - 10, H - 14);
     g.textAlign = 'left';
-    // barres
-    // jauges à 3 zones (mêmes seuils que le halo du point et les couleurs du tableau) : le repère blanc
-    // montre où l'on est ; vert « Stable » < 60 %, jaune « Limite proche » < 85 %, rouge au-delà
+    // état en un mot (mêmes seuils que le triangle) : vert « Stable » < 60 %, jaune « Limite proche » < 85 %, rouge au-delà
     const ZONES = [['z-ok', 'Stable'], ['z-near', 'Limite proche'], ['z-risk', 'Risque de basculement']];
-    const bar = (id, v) => {
-      const el = $('#' + id); if (!el) return;
-      const p = Math.min(100, Math.max(0, v * 100));
-      el.style.left = `${p.toFixed(1)}%`;
-      const [cls, txt] = ZONES[v > 0.85 ? 2 : v > 0.6 ? 1 : 0], row = el.closest('.gm-bar'), t = $('#' + id + '-t');
-      if (t.textContent !== txt) { t.textContent = txt; row.className = 'gm-bar ' + cls; }
-    };
-    bar('gm-lat', Math.abs(lat)); bar('gm-fwd', fwd);
+    const [zc, zt] = ZONES[risk > 0.85 ? 2 : risk > 0.6 ? 1 : 0], st = $('#gm-state');
+    if (st && st.textContent !== zt) { st.textContent = zt; st.className = 'gm-state ' + zc; }
     $('#hud-bl').classList.toggle('gm-alert', risk > 0.6);
     $('#hud-bl').classList.toggle('gm-danger', risk > 0.85);
   }
