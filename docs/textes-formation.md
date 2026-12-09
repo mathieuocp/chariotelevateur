@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.98.1. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.98.2. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -29,7 +29,7 @@ Les mots entre ** ** sont affichés en gras.
 
 ## 3. Accueil
 
-- Conduite sécuritaire du chariot élévateur. Conduire un chariot élévateur demande de la précision et de bons réflexes. Cette formation fait le point sur les règles en vigueur, le comportement de la machine et les pratiques sécuritaires au quotidien. Le cours comprend 4 sections théoriques et une pratique au simulateur. La section 1, Sécurité, présente les lois, les règlements et les règles de prévention. La section 2, Le chariot, présente les pièces, leur nom et leur fonction. La section 3, Prévention, montre les bonnes pratiques à adopter dans des situations à risque. La section 4, Révision, propose un quiz sur l'ensemble du cours. Quand vous êtes prêt, passez au simulateur. Pour commencer, choisissez votre niveau d'expérience. Le parcours s'adapte à votre choix, tout en couvrant l'ensemble des notions.
+- Conduite sécuritaire du chariot élévateur. Conduire un chariot élévateur demande de la précision, du jugement et de bonnes habitudes de travail. Le cariste observe la situation, prévoit les risques et pose les bons gestes. Cette formation fait le point sur les règles en vigueur, le comportement de la machine et les pratiques sécuritaires au quotidien. Le cours comprend 4 sections théoriques et une pratique au simulateur. La section 1, Sécurité, présente les lois, les règlements et les règles de prévention. La section 2, Le chariot, présente les pièces, leur nom et leur fonction. La section 3, Prévention, montre les bonnes pratiques à adopter dans des situations à risque. La section 4, Révision, propose un quiz sur l'ensemble du cours. Quand vous êtes prêt, passez au simulateur. Pour commencer, choisissez votre niveau d'expérience. Le parcours s'adapte à votre choix, tout en couvrant l'ensemble des notions.
 - Choix « Ma première formation » : Les sections dans l'ordre, avec la narration.
 - Choix « J'utilise déjà » : Un test de 15 questions, suivi uniquement des notions à revoir.
 
