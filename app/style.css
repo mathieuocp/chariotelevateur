@@ -2046,7 +2046,7 @@ body.xp-catalog .xp-ref { display: inline-block; min-width: 2.1em; margin-right:
 .xp-ref { display: none; }
 #xp-foot .xs-row { align-items: center; }
 #xp-foot .xs-text { align-self: stretch; }
-#xp-foot .xs-safe { align-self: center; }
+#xp-foot .xs-safe { align-self: center; max-height: 100%; overflow: auto; }
 #xp-view .xv-views button { white-space: nowrap; }
 
 /* ---------------- Planches techniques (Sécurité, règles d'or, inspection) ----------------
