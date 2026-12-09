@@ -1896,18 +1896,19 @@ class App {
     } else {
       // seulement les commandes utiles à l'exercice en cours : le dessin de la fonction, puis les touches
       // (flèches d'abord ; W, A, S, D fonctionnent aussi). La consigne « À faire maintenant » donne la touche utile.
+      // 5e élément : la tâche (même couleur que l'image du clavier) ; une ligne sépare les tâches
       html = [
-        [['belt', 'key', 'park'], 'Ceinture · Moteur · Frein P', K('B', 'E', 'P'), 'KeyB KeyE KeyP'],
-        [['fwd', 'rev'], 'Avancer · Ralentir, reculer', K('↑', '↓'), 'KeyW KeyS ArrowUp ArrowDown'],
-        [['wheel'], 'Diriger', K('←', '→'), 'KeyA KeyD ArrowLeft ArrowRight'],
-        [['brake'], 'Freiner', K('Espace'), 'Space'],
-        [['lift'], 'Lever · Descendre', K('R', 'F'), 'KeyR KeyF PageUp PageDown'],
-        [['tilt'], 'Incliner', K('T', 'G'), 'KeyT KeyG'],
-        ...(this.exUses('spread') ? [[['spread'], 'Écarter · Rapprocher', K('Y', 'U'), 'KeyY KeyU']] : []),
-        [['horn', 'eye', 'cam'], 'Klaxon · Arrière · Caméra', K('H', 'V', 'C'), 'KeyH KeyV KeyC'],
-        ...(this.exUses('dock') ? [[['dock'], 'Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN']] : []),
-        [['pause'], 'Pause', K('Échap'), 'Escape'],
-      ].map(([ic, l, k, codes]) => `<div class="crow" data-codes="${codes}"><span class="c-ic">${ic.map(fnIcon).join('')}</span><span class="c-l">${l}</span><span class="c-k">${k}</span></div>`).join('');
+        [['belt', 'key', 'park'], 'Ceinture · Moteur · Frein P', K('B', 'E', 'P'), 'KeyB KeyE KeyP', 'start'],
+        [['fwd', 'rev'], 'Avancer · Ralentir, reculer', K('↑', '↓'), 'KeyW KeyS ArrowUp ArrowDown', 'roll'],
+        [['wheel'], 'Diriger', K('←', '→'), 'KeyA KeyD ArrowLeft ArrowRight', 'roll'],
+        [['brake'], 'Freiner', K('Espace'), 'Space', 'roll'],
+        [['lift'], 'Lever · Descendre', K('R', 'F'), 'KeyR KeyF PageUp PageDown', 'forks'],
+        [['tilt'], 'Incliner', K('T', 'G'), 'KeyT KeyG', 'forks'],
+        ...(this.exUses('spread') ? [[['spread'], 'Écarter · Rapprocher', K('Y', 'U'), 'KeyY KeyU', 'forks']] : []),
+        [['horn', 'eye', 'cam'], 'Klaxon · Arrière · Caméra', K('H', 'V', 'C'), 'KeyH KeyV KeyC', 'look'],
+        ...(this.exUses('dock') ? [[['dock'], 'Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN', 'dock']] : []),
+        [['pause'], 'Pause', K('Échap'), 'Escape', 'look'],
+      ].map(([ic, l, k, codes, g], i, arr) => `<div class="crow g-${g}${i && arr[i - 1][4] !== g ? ' g-first' : ''}" data-codes="${codes}"><span class="c-ic">${ic.map(fnIcon).join('')}</span><span class="c-l">${l}</span><span class="c-k">${k}</span></div>`).join('');
     }
     $('#ctrl-body').innerHTML = html;
     // tableau de bord : retenue et niveleur seulement si l'exercice se passe au quai

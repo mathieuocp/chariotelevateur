@@ -26,6 +26,7 @@ const END = [
 const row = (code) => `#ctrl-card .crow[data-codes^="${code}"]`;
 const KB = [
   ['#ctrl-card', 'Commandes', "La touche à utiliser clignote."],
+  [null, 'Le clavier', "Une couleur par tâche.", null, { kb: true }],
   [row('KeyB'), 'Démarrer', '', [[['B'], 'belt', 'Ceinture'], [['E'], 'key', 'Moteur'], [['H'], 'horn', 'Klaxon'], [['P'], 'park', 'Frein de stationnement']]],
   [[row('KeyW'), row('Space')], 'Rouler', '', [[['↑'], 'fwd', 'Avancer'], [['↓'], 'rev', 'Ralentir, reculer'], [['←', '→'], 'wheel', 'Diriger'], [['Espace'], 'brake', 'Freiner']]],
   [[row('KeyR'), row('KeyY')], 'Fourches', '', [[['R', 'F'], 'lift', 'Lever · descendre'], [['T', 'G'], 'tilt', 'Incliner'], [['Y', 'U'], 'spread', 'Écarter · rapprocher']]],
@@ -53,6 +54,30 @@ function padSteps() {
     [null, 'Fourches', '', null, { pad: [forks, 'dpad'] }],
     [null, 'Regarder et klaxonner', '', null, { pad: [m.horn, m.lookBack, m.lookLeft, m.lookRight, m.camera, m.pause] }],
   ];
+}
+
+// image du clavier : toutes les touches utilisées, une couleur par tâche (mêmes groupes que la carte Commandes)
+const KB_GROUPS = [
+  ['start', 'Démarrer', ['B', 'E', 'P', 'H']],
+  ['roll', 'Rouler', ['↑', '↓', '←', '→', 'Espace', 'W', 'A', 'S', 'D']],
+  ['forks', 'Fourches', ['R', 'F', 'T', 'G', 'Y', 'U']],
+  ['look', 'Regarder', ['V', 'C', 'Z', 'X', 'Échap']],
+  ['dock', 'Quai', ['Q', 'N']],
+];
+export function keyboardHTML() {
+  const grp = (k) => { const g = KB_GROUPS.find((x) => x[2].includes(k)); return g ? g[0] : ''; };
+  const key = (k, w = 1) => `<span class="kk ${grp(k) ? 'g-' + grp(k) : 'off'}" style="--w:${w}">${grp(k) ? k : ''}</span>`;
+  const row = (keys, pad = 0) => `<div class="kr">${pad ? `<span class="kk gap" style="--w:${pad}"></span>` : ''}${keys.map((k) => (Array.isArray(k) ? key(...k) : key(k))).join('')}</div>`;
+  const main = [
+    row([['Échap', 1.5]]),
+    row(['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'], 0.5),
+    row(['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'], 0.8),
+    row(['Z', 'X', 'C', 'V', 'B', 'N', 'M'], 1.3),
+    row([['Espace', 6]], 3),
+  ].join('');
+  const arrows = `<div class="kb-arrows">${row([['↑', 1]], 1)}${row(['←', '↓', '→'])}</div>`;
+  const legend = KB_GROUPS.map(([id, l]) => `<span class="kl"><i class="g-${id}"></i>${l}</span>`).join('');
+  return `<div class="kb-map" role="img" aria-label="Clavier : ${KB_GROUPS.map(([, l, k]) => `${l} : ${k.join(', ')}`).join('. ')}"><div class="kb-keys"><div class="kb-main">${main}</div>${arrows}</div><div class="kb-legend">${legend}</div></div>`;
 }
 
 // grille des commandes : touches · image · fonction
@@ -170,13 +195,13 @@ export class GuidedTour {
     this.el.querySelector('#tour-p').textContent = text;
     this.el.querySelector('#tour-p').hidden = !text;
     const extra = this.list[this.i][4], box = this.el.querySelector('#tour-items');
-    box.innerHTML = items ? itemsHTML(items, dev) : extra && extra.pad ? `<div class="tour-pad-big">${padIconsSVG()}</div>` : '';
+    box.innerHTML = items ? itemsHTML(items, dev) : extra && extra.pad ? `<div class="tour-pad-big">${padIconsSVG()}</div>` : extra && extra.kb ? keyboardHTML() : '';
     if (extra && extra.pad && extra.pad !== 'all') box.querySelectorAll('.pbtn').forEach((g) => g.classList.toggle('hl', extra.pad.includes(g.dataset.b)));
     if (extra && extra.pad === 'all') box.firstElementChild.classList.add('all');
-    this.el.classList.toggle('wide', !!(extra && extra.pad));
+    this.el.classList.toggle('wide', !!(extra && (extra.pad || extra.kb)));
     this.el.querySelector('#tour-prev').disabled = this.i === 0;
     this.el.querySelector('#tour-next').textContent = last ? 'Commencer' : 'Suivant';
-    this.say = `${title}. ${text}${items ? ' ' + itemsSay(items) : ''}`;
+    this.say = `${title}. ${text}${items ? ' ' + itemsSay(items) : ''}${extra && extra.kb ? ' ' + KB_GROUPS.slice(0, 4).map(([, l]) => l).join(', ') + '.' : ''}`;
     this.place();
     const next = this.el.querySelector('#tour-next');
     next.focus({ preventScroll: true });
