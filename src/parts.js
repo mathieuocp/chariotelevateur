@@ -105,7 +105,7 @@ export const PARTS = [
     safety: 'Accélérez progressivement, surtout avec une charge, pour maintenir sa stabilité.' },
   { id: 'pedale-frein', key: true, cat: 'Pédales et commandes', name: 'Pédale de frein', view: [172, 52, 1.05], anim: 'pedal-brake',
     desc: 'C\'est la pédale du **centre**, actionnée par le pied droit.',
-    sim: 'Espace (manette : gâchette gauche, LT). Appuyer sur la direction opposée freine aussi.',
+    sim: 'Espace (manette : {pad:lt}). Appuyer sur la direction opposée freine aussi.',
     safety: 'Freinez progressivement pour garder la charge en place et préserver l\'équilibre du chariot.' },
   { id: 'pedale-approche', cat: 'Pédales et commandes', name: 'Pédale d\'approche lente', view: [172, 52, 1.05], anim: 'pedal-inch',
     desc: 'C\'est la pédale de **gauche**, présente sur les chariots à transmission automatique. Elle débraye en partie pour avancer très lentement tout en gardant un régime moteur élevé pour lever vite. Elle facilite l\'approche d\'un palettier.',

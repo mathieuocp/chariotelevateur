@@ -32,7 +32,8 @@ import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
 import { padCardHTML, padIconsSVG, guideStep, deviceText, fnIcon, setKbHand } from './manette.js';
-import { padMap, PAD_BUTTONS, PAD_ACTIONS, setPadButton, setSwapSticks, resetPadMap, stickOf, buttonOf, actionOf } from './padmap.js';
+import { padMap, PAD_BUTTONS, PAD_ACTIONS, setPadButton, setSwapSticks, resetPadMap, stickOf, buttonOf, actionOf, padFamily, setPadFamily, onPadFamily } from './padmap.js';
+import { padFamily as familyOf } from './gamepad.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
@@ -1893,7 +1894,7 @@ class App {
       // manette : fonctions regroupées par tâche, chaque bouton dessiné comme sur la manette
       // (le nom français au survol ; le marquage imprimé sur la manette dans la pastille)
       // le dessin seul, en grand : la visite guidée et la consigne « À faire maintenant » nomment les boutons
-      html = padIconsSVG() + '<div class="pad-cap">Le bouton à utiliser clignote. Menu ☰ : pause.</div>';
+      html = padIconsSVG() + `<div class="pad-cap">Le bouton à utiliser clignote. ${esc(this.pauseBtn())} : pause.</div>`;
     } else {
       // seulement les commandes utiles à l'exercice en cours : le dessin de la fonction, puis les touches
       // (flèches d'abord ; W, A, S, D fonctionnent aussi). La consigne « À faire maintenant » donne la touche utile.
@@ -2122,13 +2123,17 @@ class App {
   onPadChange(e) {
     if (e && e.gamepad && !/pupitre/i.test(e.gamepad.id)) {
       const name = e.gamepad.id.replace(/\s*\(.*\)\s*$/, '').trim() || 'Manette';
-      this.flash(e.type === 'gamepadconnected' ? `Manette connectée : ${name}. Bouton Menu ☰ : pause.` : `Manette débranchée : ${name}. Le clavier et la souris restent actifs.`);
+      if (e.type === 'gamepadconnected') setPadFamily(familyOf(e.gamepad));   // marquages Xbox ou PlayStation
+      this.flash(e.type === 'gamepadconnected' ? `Manette connectée : ${name}. ${this.pauseBtn()} : pause.` : `Manette débranchée : ${name}. Le clavier et la souris restent actifs.`);
       if (e.type !== 'gamepadconnected' && this.mode === 'play') this.pause();   // manette débranchée en conduite : pause
     }
     const pad = this.padConnected();
     document.body.classList.toggle('pad', pad);
     if (this.mode === 'play') this.renderControls();
   }
+
+  // bouton de la pause, tel qu'imprimé sur la manette branchée (« Bouton Menu ☰ », « Bouton Options »)
+  pauseBtn() { const n = buttonOf('pause').name; return n.charAt(0).toUpperCase() + n.slice(1); }
 
   // Panneau Commandes : replié ou déplié comme les autres panneaux (Tab ou ▾ / ▸ dans son titre)
   get ctrlVisible() { const c = $('#ctrl-card'); return !!c && !c.classList.contains('collapsed'); }
@@ -3401,7 +3406,7 @@ class App {
   showGuide(text) {
     const pad = this.ctrlPad;
     const dev = pad === 'pupitre' ? 'pupitre' : pad ? 'pad' : document.body.classList.contains('touch') ? 'touch' : 'kb';
-    const key = dev + '|' + text;
+    const key = dev + '|' + padFamily() + '|' + text;
     if (key === this.guideKey) return;
     this.guideKey = key;
     const g = guideStep(text, dev);
@@ -5245,6 +5250,8 @@ class App {
       this.refreshPad();
     });
     $('#pad-map').addEventListener('click', (e) => { if (e.target.closest('[data-pad-reset]')) { resetPadMap(); this.refreshPad(); } });
+    // manette PlayStation ou Xbox branchée : tous les marquages changent
+    onPadFamily(() => this.refreshPad());
     this.refreshPad();
     this.syncSettingsUI();
   }
@@ -5267,6 +5274,9 @@ class App {
       ['Pavé directionnel ↑ · ↓, au poste du quai', 'Niveleur · retenue de remorque'],
       ...Object.entries(PAD_ACTIONS).map(([a, d]) => [n(a), d.label]),
     ].map(([k, f]) => `<tr><td>${esc(k)}</td><td>${esc(f)}</td></tr>`).join('');
+    // marquages cités dans les textes fixes de la page (index.html : data-pad-mark, data-pad-name)
+    $$('[data-pad-mark]').forEach((el) => { el.textContent = PAD_BUTTONS[el.dataset.padMark].mark; });
+    $$('[data-pad-name]').forEach((el) => { el.textContent = PAD_BUTTONS[el.dataset.padName].name.replace(/^bouton /, ''); });
     const box = $('#pad-svg');
     if (box) box.innerHTML = '';
     if (!$('#pad-help').classList.contains('hidden')) this.showPadHelp();
