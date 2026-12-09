@@ -76,6 +76,27 @@ Les boutons A− / A+ agrandissent le **contenu** des pages, pas le menu de gauc
 - Ici : `applyLook()` (`src/main.js`) fixe `--ui-scale` (contenu) et `--nav-scale` (menu, `NAV_BIG` = 1,15) ;
   `#side-nav` prend `--ui-scale: var(--nav-scale)` ; `navTextPx()` donne le plancher de `fitHome()` et `fitSlideText()`.
 
+## Écriture des textes (consigne du propriétaire)
+
+Réunit les consignes du propriétaire et les deux relectures (Gemini, Perplexity), sans contradiction.
+
+- **Mandat** : l'utilisation sécuritaire, pas l'apprentissage de la conduite. Trois choses : comment la machine fonctionne, ses limites, les conditions qui rendent son usage risqué et le geste qui l'évite.
+- **Public** : des travailleurs adultes, souvent expérimentés, dont certains lisent difficilement. Le texte est une voix qui accompagne des images : chaque phrase se comprend à la première écoute.
+- **Registre** : langage clair, comme une publication gouvernementale de qualité ; vouvoiement ; français du Québec. On dit « formateur » et « participant » (pas « enseignant », « élève »).
+- **Respectueux** : des professionnels d'expérience, pas des enfants. Pas de morale, pas d'explication de l'évident.
+- **Doux et positif** : aucun mot alarmiste (accident, mort, décès, écraser, blessure grave, conséquence). On parle de situation à risque, de limite, de ce qui arrive, de bons réflexes.
+- **Une idée par phrase** (environ 9 mots en moyenne).
+- **Le sujet est l'objet visible**, pas le concept : « la roue arrière décolle », pas « la marge de stabilité diminue ».
+- **Le visible avant le mécanisme**, et le mécanisme seulement s'il aide le geste.
+- **Le geste à la fin, à l'impératif, en une phrase** : « Ralentissez avant le virage. »
+- **Le chiffre reste attaché à la grandeur qu'il mesure** : à vitesse double, la poussée vers l'extérieur est 4 fois plus forte (jamais « le chariot penche 4 fois plus »). Les valeurs et les références légales ne changent pas sans vérification.
+- **Pas d'abréviation ni de symbole dans une phrase dite** (« Accélérateur », « Avant », « flèche haut »). À l'écran, les unités restent abrégées (kg, m, km/h) et « art. » pour les articles de loi.
+- **Le vocabulaire du métier reste** : mât, tablier, dosseret, contrepoids, vérin, niveleur, retenue. Simplifier ne veut pas dire appauvrir.
+- **À l'écran, seulement l'essentiel** : les images démontrent, le texte reste court. La question à se poser : qu'est-ce que la personne voit, et que doit-elle faire ?
+
+Les textes sont dans `src/` (data.js, demos.js, parts.js, course.js, tour.js, rules.js, pilote.js) et `index.html`.
+`npm run textes` régénère `docs/textes-formation.md` (tous les textes en un document, avec ces règles en tête, pour relecture).
+
 ## Images d'abord (consigne du propriétaire, prioritaire)
 
 Une image claire vaut mille mots, et c'est un langage universel. Les apprenants ne lisent pas tous bien

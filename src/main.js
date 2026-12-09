@@ -2474,24 +2474,22 @@ class App {
     this.sideSync();
   }
 
-  // Description de la situation (colonne de gauche) : badge du temps en cours, titre, texte qui suit le film
-  // Colonne de la situation : tout ce qui a été montré dans cette situation reste écrit, par partie
-  // (conduite risquée, moments charnières, bonnes pratiques, à retenir) ; la ligne en cours est en évidence.
+  // Texte de la situation. Grand écran : bande sous le film avec l'étiquette discrète du temps en cours et la
+  // phrase en cours en gros ; le texte complet (bouton ☰) s'ouvre au-dessus de la bande. Écran plus étroit :
+  // colonne avec tout ce qui a été montré, par partie (mise en situation, moments charnières, bonnes pratiques,
+  // à retenir) ; la ligne en cours est en évidence. Pas d'étiquette « Conséquence » (dernier arrêt : texte en rouge).
   sideSync() {
     const d = this.demo;
     if (!d || !$('#demo-side')) return;
     const k = DEMOS.indexOf(d), seen = this.stopsSeen || [];
     const stopOn = this.demoHold && this.demoHold.type === 'stop';
-    let badge = 'Conduite risquée', cls = 'bad';
+    let badge = 'Mise en situation', cls = 'bad';
     if (this.demoRetenir) { badge = 'À retenir'; cls = 'good'; }
-    else if (this.demoKind === 'good') { badge = 'Bonnes pratiques de conduite'; cls = 'good'; }
-    else if (this.stopsOn && seen.length) {
-      const last = seen[seen.length - 1];
-      if (last.kind === 'consequence') { badge = 'Conséquence'; cls = 'bad'; } else { badge = 'Moments charnières'; cls = 'key'; }
-    } else if (this.demoReplay) { badge = 'Moments charnières'; cls = 'key'; }
+    else if (this.demoKind === 'good') { badge = 'Bonnes pratiques'; cls = 'good'; }
+    else if ((this.stopsOn && seen.length) || this.demoReplay) { badge = 'Moments charnières'; cls = 'key'; }
     $('#ds-num').textContent = `Situation ${k + 1} sur ${DEMOS.length}`;
     const b = $('#ds-badge');
-    if (b.textContent !== badge) { b.textContent = badge; b.className = 'ds-badge ' + cls; }
+    if (b.textContent !== badge) { b.textContent = badge; b.className = 'ds-tag ' + cls; }
     $('#ds-title').textContent = d.title;
     // parties déjà vues : d'après le passage en cours (les passages précédents sont complets)
     const runs = this.demoRuns || [], r = this.runIdx || 0;
@@ -2509,7 +2507,7 @@ class App {
     const rStops = runs.findIndex((x) => this.stopsIn(x));
     // conduite risquée
     const badUpto = r > rBad ? Infinity : (this.demoKind === 'bad' ? this.segIdx || 0 : -1);
-    parts.push({ cls: 'bad', h: 'Conduite risquée', items: caps('bad', badUpto).map((t) => ({ t })) });
+    parts.push({ cls: 'bad', h: 'Mise en situation', items: caps('bad', badUpto).map((t) => ({ t })) });
     // moments charnières (et conséquence)
     const stops = r > rStops ? (d.stops || []) : (r === rStops ? seen : []);
     if (r === rStops && this.demoReplay && !seen.length) parts.push({ cls: 'key', h: 'Moments charnières', items: [{ t: DEMO_VOICE.toReplay }] });
@@ -2521,6 +2519,13 @@ class App {
     // la ligne en cours : la dernière de la partie active
     const active = this.demoRetenir ? 'ret' : (this.demoKind === 'good' ? 'good' : (r === rStops && (seen.length || this.demoReplay) ? 'key' : 'bad'));
     const html = parts.filter((p) => p.items.length).map((p) => `<section class="dl-part ${p.cls}${p.cls === active ? ' act' : ''}"><h4>${p.h}</h4><ul>${p.items.map((it, i) => `<li class="${it.cons ? 'cons' : ''}${p.cls === active && i === p.items.length - 1 ? ' on' : ''}${p.cls === active && i === p.items.length - 1 && stopOn ? ' now' : ''}">${esc(it.t)}</li>`).join('')}</ul></section>`).join('');
+    // phrase en cours (bande sous le film) : la dernière ligne de la partie active ; moments charnières : son numéro
+    const ap = parts.find((p) => p.cls === active && p.items.length);
+    const cur = ap ? ap.items[ap.items.length - 1] : null;
+    const num = ap && ap.cls === 'key' && stops.length ? ap.items.length : 0;
+    const line = $('#ds-line');
+    const lh = cur ? `${num ? `<b class="ds-n">${num}</b>` : ''}${esc(cur.t)}` : esc(d.summary || '');
+    if (line && line.dataset.h !== lh) { line.innerHTML = lh; line.dataset.h = lh; line.classList.toggle('cons', !!(cur && cur.cons)); }
     const log = $('#ds-log');
     if (log && log.dataset.h !== html) {
       log.innerHTML = html; log.dataset.h = html;
@@ -2530,8 +2535,19 @@ class App {
     document.body.classList.toggle('demo-hold', !!stopOn);
   }
 
-  // ---------------- Mise en page : description à gauche, film à droite, lecteur sous le film
-  // (téléphone à la verticale : film en haut, lecteur, puis texte). Même cadre que la vue des pièces.
+  // Texte complet de la situation (page Prévention, grand écran) : ouvert au-dessus de la bande, ou fermé
+  demoLogToggle(on = !document.body.classList.contains('demo-logopen')) {
+    document.body.classList.toggle('demo-logopen', on);
+    const b = $('#ds-more');
+    if (b) b.setAttribute('aria-expanded', String(on));
+    const li = on && $('#ds-log li.on');
+    if (li) li.scrollIntoView({ block: 'nearest' });
+  }
+
+  // ---------------- Mise en page. Page Prévention (grand écran) : vignettes des situations en haut, film sur
+  // toute la largeur (16:9 si la hauteur le permet), bande de la phrase en cours, puis le lecteur.
+  // Écran plus étroit : description à gauche, film à droite, lecteur sous le film ; téléphone à la verticale :
+  // film en haut, lecteur, puis texte.
   layoutDemo() {
     const side = $('#demo-side'), film = $('#demo-film'), cap = $('#demo-cap');
     if (!side || !film || !cap) return;
@@ -2540,9 +2556,12 @@ class App {
     const top = phone ? Math.round($('#side-nav').getBoundingClientRect().bottom) : 0;
     const nav = this.navWidth();
     const st0 = $('#demo-strip');
-    const key = `${W}x${H}x${nav}x${top}x${this.uiScale || 1}x${cap.offsetHeight}x${this.demoPageOn()}x${st0 ? st0.offsetHeight : 0}`;
+    const key = `${W}x${H}x${nav}x${top}x${this.uiScale || 1}x${cap.offsetHeight}x${this.demoPageOn()}x${st0 ? st0.offsetHeight : 0}x${side.offsetHeight}`;
     if (key === this.demoLayoutKey) return;
     this.demoLayoutKey = key;
+    // plancher du texte de la page : la taille du texte du menu de gauche
+    const np = this.navTextPx();
+    document.body.style.setProperty('--demo-min', `${np ? np.toFixed(1) : 0}px`);
     // coordonnées dans #hud (qui peut commencer à droite du menu)
     const hr = $('#hud').getBoundingClientRect(), ox = hr.left, oy = hr.top;
     const put = (e, l, t, w, h) => Object.assign(e.style, { left: `${l - ox}px`, top: `${t - oy}px`, width: `${w}px`, height: h == null ? '' : `${h}px` });
@@ -2551,7 +2570,7 @@ class App {
     const portrait = (W <= 800 && H > W) || avail < (H - top) * 0.95;
     document.body.classList.toggle('demo-portrait', portrait);
     // lecteur étroit : la barre prend toute la largeur, les boutons passent dessous
-    const wrapCap = (w) => document.body.classList.toggle('demo-wrapcap', w < 1000);
+    const wrapCap = (w) => document.body.classList.toggle('demo-wrapcap', w === true || (w !== false && w < 1000));
     if (portrait) {
       $('#demo-strip').classList.add('hidden');
       document.body.classList.remove('demo-wide');
@@ -2574,10 +2593,23 @@ class App {
       const k = this.uiScale || 1, mx = Math.round(48 * k), mt = Math.round(22 * k), mb = Math.round(18 * k);
       x = nav + mx; aw = W - x - mx; bottom = H - mb; gap = 12;
       const cw = (aw / k - 6 * 8) / 7;
-      const ph = Math.round(clamp(Math.min(cw / 2.2, H * 0.1 / k), 34, 100));
+      const ph = Math.round(clamp(Math.min(cw / 2.2, H * 0.075 / k), 34, 100));   // vignettes basses : le film garde la place
       strip.style.setProperty('--ds-ph', `${Math.round(ph * k)}px`);
       Object.assign(strip.style, { left: `${x - ox}px`, top: `${mt - oy}px`, width: `${aw}px` });
       y0 = mt + Math.round(strip.getBoundingClientRect().height) + gap;
+    }
+    if (wide) {
+      // film sur toute la largeur, puis la bande du texte et le lecteur (leur hauteur réelle)
+      wrapCap(aw / (this.uiScale || 1) < 520);
+      put(side, x, 0, aw, null);
+      put(cap, x, 0, aw, null);
+      const sh = side.offsetHeight, ch = cap.offsetHeight;
+      const fh = Math.round(Math.max(120, Math.min(aw * 9 / 16, bottom - y0 - sh - ch - 2 * gap)));
+      put(film, x, y0, aw, fh);
+      side.style.top = `${y0 + fh + gap - oy}px`;
+      cap.style.top = `${y0 + fh + gap + sh + gap - oy}px`;
+      this.filmVars(x - ox, y0 - oy, aw, fh, 560);   // film large et bas : panneaux réglés surtout sur la largeur
+      return;
     }
     const sideW = Math.round(clamp(aw * (W < 1000 ? 0.36 : 0.33), 230, 640));
     const fl = x + sideW + gap, fw = x + aw - fl;
@@ -2592,11 +2624,11 @@ class App {
   }
 
   // Position du film pour les panneaux du chariot (tableau Équilibre, tableau de bord) : variables CSS
-  filmVars(l, t, w, h) {
+  filmVars(l, t, w, h, hRef = 760) {
     const s = document.body.style;
     s.setProperty('--film-l', `${l}px`); s.setProperty('--film-t', `${t}px`);
     s.setProperty('--film-w', `${w}px`); s.setProperty('--film-h', `${h}px`);
-    s.setProperty('--film-z', String(clamp(Math.min(w / 1150, h / 760), 0.36, 1).toFixed(3)));
+    s.setProperty('--film-z', String(clamp(Math.min(w / 1150, h / hRef), 0.36, 1).toFixed(3)));
   }
 
   // Cadrage du film d'une démonstration (vues extérieures) : le sujet au centre de la zone libre du film.
@@ -2750,7 +2782,7 @@ class App {
     if (!el) return;
     const k = DEMOS.indexOf(this.demo), n = DEMOS.length;
     const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
-    const label = { bad: 'Conduite risquée', replay: 'Moments charnières', good: 'Bonnes pratiques' };
+    const label = { bad: 'Mise en situation', replay: 'Moments charnières', good: 'Bonnes pratiques' };
     const { durs } = this.demoTimes();
     const ticks = (r) => (this.demoStopMarks[r] || []).map((t) => `<b class="dtl-stop" style="left:${(100 * Math.min(1, t / durs[r])).toFixed(1)}%"></b>`).join('');
     el.innerHTML = `<div class="dtl-trans" role="group" aria-label="Lecture">
@@ -2857,7 +2889,7 @@ class App {
   // Sortie de la démonstration : panneaux masqués, caméra rendue à tout l'écran
   demoHide() {
     ['#demo-side', '#demo-film', '#demo-mark', '#demo-cap', '#demo-strip', '#demo-go'].forEach((s) => $(s) && $(s).classList.add('hidden'));
-    document.body.classList.remove('demo-hold', 'demo-portrait', 'demo-wrapcap', 'demo-noeq', 'demo-wait', 'demo-wide');
+    document.body.classList.remove('demo-hold', 'demo-portrait', 'demo-wrapcap', 'demo-noeq', 'demo-wait', 'demo-wide', 'demo-logopen');
     this.demoArmed = false;
     this.demoHold = null; this.demoMark = null; this.demoRetenir = false;
     this.camera.aspect = innerWidth / innerHeight;
@@ -3708,7 +3740,7 @@ class App {
       if (d.presente) p.push(d.presente);
       const bad = (d.phases || []).find((ph) => ph.kind === 'bad'), good = (d.phases || []).find((ph) => ph.kind === 'good');
       const caps = (ph) => (ph ? ph.segments.map((g) => g.cap).filter(Boolean) : []);
-      if (bad) p.push({ sub: 'Conduite risquée' }, ...caps(bad));
+      if (bad) p.push({ sub: 'Mise en situation' }, ...caps(bad));
       if (d.stops && d.stops.length) p.push({ sub: 'Moments charnières' }, ...d.stops.map((s) => s.say));
       if (good) p.push({ sub: 'Bonnes pratiques de conduite' }, ...caps(good));
       if (d.lesson && d.lesson.length) p.push({ sub: 'À retenir' }, ...(d.retenir ? [d.retenir] : []), ...d.lesson);
@@ -4646,7 +4678,7 @@ class App {
         ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>'
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3"/><circle cx="5" cy="10" r="2.3"/><circle cx="19" cy="10" r="2.3"/><path d="M7 20c0-3.3 2.2-5.6 5-5.6s5 2.3 5 5.6M1.5 19c0-2.6 1.5-4.4 3.5-4.4 1 0 1.8.3 2.5.9M22.5 19c0-2.6-1.5-4.4-3.5-4.4-1 0-1.8.3-2.5.9"/></svg>';
       m.innerHTML = `${ico}<span>${this.settings.student ? 'Individuel' : 'En classe'}</span>`;
-      m.title = this.settings.student ? 'Mode individuel : l\'élève ouvre les sections dans l\'ordre. Cliquez pour passer en mode en classe.' : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
+      m.title = this.settings.student ? 'Mode individuel : le participant ouvre les sections dans l\'ordre. Cliquez pour passer en mode en classe.' : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
       m.classList.toggle('student', !!this.settings.student);
     }
     this.syncSheet();
@@ -4841,7 +4873,7 @@ class App {
     });
     const st = !!this.settings.student;
     $$('.ms-mode .ms-val').forEach((e) => { e.textContent = st ? 'Individuel' : 'En classe'; });
-    $$('.ms-mode .ms-mode-sub').forEach((e) => { e.textContent = st ? 'L\'élève ouvre les sections dans l\'ordre.' : 'Toutes les sections sont ouvertes.'; });
+    $$('.ms-mode .ms-mode-sub').forEach((e) => { e.textContent = st ? 'Le participant ouvre les sections dans l\'ordre.' : 'Toutes les sections sont ouvertes.'; });
     const k = this.uiScale || 1;
     $$('.ms-pct').forEach((e) => { e.innerHTML = `${Math.round(k * 100)}&nbsp;%`; e.classList.toggle('manual', parseFloat(this.settings.scale) > 0); });
     $$('.ms-a-down').forEach((e) => { e.disabled = k <= UI_STEPS[0] + 0.001; });
@@ -5004,6 +5036,7 @@ class App {
         case 'quiz-rules': this.startQuiz('rules', b.dataset.from || null); break;
         case 'quiz-demos': if (this.mode === 'demo' || this.mode === 'demo-end') this.quitDemo(false); this.startQuiz('demos', b.dataset.from || null); break;
         case 'demo-go': this.setDemoPaused(false); break;
+        case 'demo-log': this.demoLogToggle(); break;
         case 'help-back': {
           const f = this.helpFrom || { tab: 'home' };
           if (f.demo) this.demoPick = f.demo;
@@ -5618,7 +5651,7 @@ class App {
         <div><span>Vitesse de renversement dans ce virage</span><b>${dec(vmax, 1)} km/h</b><em>une roue avant se soulève dès ${dec(vlift, 1)} km/h · à ${kmh} km/h : ${liftRatio >= 1 && ratio < 1 ? '<b class="warn">Roue soulevée</b>' : verdict(ratio)}</em></div>
         <div><span>Basculement vers l'avant</span><b>${pct(fwd)}</b><em>freinage de ${a} m/s². À 100 %, l'arrière se soulève : ${verdict(fwd)}</em></div>
       </div>
-      <details class="calc-detail"><summary>Détail du calcul (pour l'enseignant)</summary>
+      <details class="calc-detail"><summary>Détail du calcul (pour le formateur)</summary>
       <table class="rules-table calc-parts">
         <tr><th>Pièce</th><th>Masse</th><th>Hauteur du CdG</th><th>Par rapport à l'essieu avant</th><th>Moment</th></tr>${rows}
         <tr><td><b>Centre de gravité combiné</b></td><td><b>${Math.round(mp.m)} kg</b></td><td><b>${dec(mp.hc, 2)} m</b></td><td><b>${dec(-mp.zc, 2)} m derrière</b>${Math.abs(mp.xc) > 0.005 ? ` · ${Math.abs(mp.xc * 100).toFixed(0)} cm ${mp.xc > 0 ? 'à gauche' : 'à droite'}` : ''}</td><td></td></tr>
