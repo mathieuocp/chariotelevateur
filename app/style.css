@@ -4431,3 +4431,6 @@ body.demo:not(.mobile):not(.touch) #hud #hud-dash .dv-btn { cursor: default; }
 }
 /* la hauteur des fourches est dans la vue de côté de la Stabilité : une information, une seule fois */
 @media (max-height: 500px) and (orientation: landscape) { body.mobile.in-play:not(.demo) #hud #fork-big { display: none !important; } }
+
+/* Demande 62 : hauteur, inclinaison et charge sont dans la vue de côté du panneau Stabilité ; jamais en chiffres au tableau de bord (Prévention et Conduire, tous les écrans) */
+#hud #hud-dash .dd-mast { display: none !important; }
