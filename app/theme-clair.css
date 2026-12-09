@@ -18,7 +18,7 @@ body.theme-clair {
   --tc-marine: #1e516d;
   --tc-rouge: #c4313a;
   --tc-sel: #e6f0f5;
-  --tc-r: 3px;
+  --tc-r: 4px;   /* R1 : même rayon que l'écran de conduite */
 }
 
 /* ---------- Barres de défilement fines et intégrées (toute l'interface) ---------- */

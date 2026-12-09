@@ -39,6 +39,10 @@ export class Input {
     this.driving = null;        // () => vrai pendant la conduite (fourni par l'application)
     window.addEventListener('keydown', (e) => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      // bouton qui a le focus du clavier : Espace et Entrée l'activent, sans freiner. Un bouton cliqué à la
+      // souris ou au doigt ne garde pas ce rôle : Espace reste le frein.
+      const btn = (e.code === 'Space' || e.code === 'Enter') && e.target && e.target.closest && e.target.closest('button, [role="button"]');
+      if (btn && btn !== this.pointerBtn) return;
       // hors de la conduite (menus, fiches, quiz…), le clavier garde son rôle normal : Tab déplace le focus,
       // Espace appuie sur le bouton, les flèches et PageUp/PageDown font défiler la page
       const driving = this.driving ? this.driving() : true;
@@ -51,6 +55,9 @@ export class Input {
       }
       this.keys.add(e.code);
     });
+    // dernier bouton touché à la souris ou au doigt (voir ci-dessus)
+    window.addEventListener('pointerdown', (e) => { this.pointerBtn = e.target && e.target.closest ? e.target.closest('button, [role="button"]') : null; }, true);
+    window.addEventListener('focusin', (e) => { if (e.target !== this.pointerBtn) this.pointerBtn = null; }, true);
     window.addEventListener('keyup', (e) => { this.keys.delete(e.code); if (e.code === this.kbBrakeKey) this.kbBrakeKey = null; });
     window.addEventListener('blur', () => { this.keys.clear(); this.hold = {}; this.resetThrottle(); });
   }
