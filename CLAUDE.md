@@ -112,7 +112,8 @@ enseigne (enseignement explicite), ce n'est pas un simple mode d'emploi.
 - **Une image qui démontre** quelque chose : la situation, le geste, la pièce, le bon et le mauvais
   exemple. Jamais un logo générique ni une icône décorative.
 - **Commandes** : montrer le dessin de la commande (manette, clavier, pupitre) avec la fonction dessinée
-  sur chaque bouton. Pas de noms de touches dans une phrase.
+  sur chaque bouton. Au clavier, la voix nomme aussi la touche (« Le moteur, touche M. ») : un repère
+  pour la mémoriser (décision du propriétaire, demande 70).
 - **À l'écran, seulement l'essentiel** : pas de remplissage, pas de mots superflus (« Aide du
   simulateur », « Voici… »), pas de notes de programmeur ni de reprise des consignes du propriétaire.
   Le titre d'une fiche = le titre de ce qu'elle montre.
@@ -152,6 +153,25 @@ ASD-STE100 transposé au français : `references/francais-quebec.md`).
   bas droite = Stabilité (`#hud-bl`, toujours visible, triangle coloré et un mot : Stable, Limite proche, Risque de basculement, seule plaque de capacité). Haut droite :
   évaluation sur une ligne (`#hud-tr`, sans chronomètre), puis le plan (`#map-panel`, réduit ou retiré s'il manque de place).
 - Démos : pas fixe 1/120 s (`demoStep`), le ralenti s'applique aussi à la physique des charges.
+
+## Messagerie et registre des demandes (dossier `messagerie/`)
+
+Le propriétaire préfère écouter que lire. Réponses de chat très courtes ; une seule question à la fois.
+
+- **Registre** : `messagerie/demandes.md`. Chaque demande du propriétaire y est notée **dès réception** (une ligne : état, version).
+  Une demande n'est jamais retirée : on change son état.
+- **Passation** entre conversations : `messagerie/passation.md` (à lire en entier au début d'une nouvelle conversation).
+- **Messagerie** : `messagerie/index.html`, republiée sur l'artéfact `d10c4b3b-7e7f-4930-a836-c909f2764a56`
+  (https://claude.ai/artifact/SpDmhSD4DC6nD2GuDGex4u). À chaque fois : nettoyer (pas d'archives), faire le point
+  brièvement, dire ce qui est **prêt mais pas en ligne** (numéros de demandes), puis UNE question (carte `.msg.question`).
+  Journal des dernières heures (`#journal`, version + heure + changement) : affiché, jamais lu (carte sans `data-say`).
+- **Voix** : `python3 messagerie/voix.py`, pousser, attendre le flux « Voix de la Messagerie »
+  (`.github/workflows/voix-messagerie.yml`, enregistre `messagerie/audio/*.mp3`), `git pull --no-rebase`,
+  puis republier en mode replace avec `index.html` et les MP3 référencés.
+- `messagerie/export/` est ignoré par git : les exports pour analyse ne vont jamais sur GitHub.
+- Avant de demander une publication : un contrôleur indépendant (sonnet) vérifie chaque demande « prête » sur captures
+  fraîches (1366×768 à 150 %, 1920×1080, iPhone 13 paysage). Corriger ce qu'il trouve avant de poser la question.
+- Le dépôt `agora` est un projet personnel sans rapport : ne jamais l'ajouter à une session.
 
 ## Contraintes de l'environnement cloud
 

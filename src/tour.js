@@ -29,6 +29,9 @@ const BLINK = { kb: '#ctrl-card .crow.hl', pad: '#ctrl-card .pad-icons .pbtn.hl'
 
 export function tourSteps(dev, ctx = { dock: false, free: true }) {
   const kb = dev === 'kb', pad = dev === 'pad', touch = dev === 'touch';
+  // demande 70 : au clavier, la voix nomme la touche (repère pour la mémoriser)
+  const key = (k) => (kb ? `, touche ${k}` : '');
+  const keys = (k) => (kb ? ` : touches ${k}` : '');
   const steps = [];
   // 1. Présentation
   steps.push({ id: 'intro', title: "Visite de l'écran", text: "Aides de formation : absentes d'un vrai chariot.", img: 'plan', sel: null, segs: [
@@ -54,12 +57,12 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
   } else {
     steps.push({ id: 'dash', title: 'Commandes du poste', text: 'Allumé : fonction active.', img: 'onoff', sel: '#hud-dash', segs: [
       S(null, "C'est le même tableau de bord que dans les démonstrations de Prévention."),
-      S('#dv-belt', 'La ceinture.'),
-      S('#dv-engine', 'Le moteur.'),
-      S('#dv-park', 'Le frein de stationnement.'),
-      S('#dv-horn', 'Le klaxon, pour signaler votre présence.'),
-      S('#dv-lock', 'La retenue de remorque immobilise la remorque au quai.', { need: true, when: 'dock' }),
-      S('#dv-level', 'Le niveleur de quai fait le pont entre le quai et la remorque.', { need: true, when: 'dock' }),
+      S('#dv-belt', `La ceinture${key('B')}.`),
+      S('#dv-engine', `Le moteur${key('M')}.`),
+      S('#dv-park', `Le frein de stationnement${key('P')}.`),
+      S('#dv-horn', `Le klaxon${key('K')}, pour signaler votre présence.`),
+      S('#dv-lock', `La retenue de remorque${key('Q')}, immobilise la remorque au quai.`, { need: true, when: 'dock' }),
+      S('#dv-level', `Le niveleur de quai${key('N')}, fait le pont entre le quai et la remorque.`, { need: true, when: 'dock' }),
       S('=', 'Un bouton allumé indique une fonction active.'),
       S('=', 'Pour agir, cliquez sur le bouton ou utilisez la commande qui clignote.'),
     ] });
@@ -117,17 +120,17 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
     S('#hud-tr .score-line', 'Chaque situation commence avec 100 points.'),
     S('=', 'Chaque manœuvre qui ne respecte pas les règles de sécurité retire des points.'),
     S('=', 'Ces points sont indicatifs : ils attirent votre attention sur les gestes à améliorer.'),
-    S('#mute-btn', 'Ce bouton coupe ou remet le son.'),
-    S('#hud-tr [data-act="pause"]', 'Pause arrête la conduite.'),
+    S('#mute-btn', `Ce bouton${key('J')}${kb ? ',' : ''} coupe ou remet le son.`),
+    S('#hud-tr [data-act="pause"]', `Pause${key('Échap')}${kb ? ',' : ''} arrête la conduite.`),
     S('#hud-tr .free-end', 'En conduite libre, Terminer affiche le bilan.', { need: true, when: 'free' }),
     S(null, 'Aucune limite de temps : prenez le vôtre.'),
   ] });
   // 9. Trois vues
   steps.push({ id: 'views', title: 'Trois vues', text: 'Changez de vue au besoin.', img: 'views', sel: '#hud-tr', segs: [
-    S('#hud-tr [data-act="camera"]', 'Le bouton Vue change de vue : Vue extérieure, Vue cabine, Vue fourches.'),
+    S('#hud-tr [data-act="camera"]', `Le bouton Vue${key('C')}${kb ? ',' : ''} change de vue : Vue extérieure, Vue cabine, Vue fourches.`),
     S('=', 'La Vue fourches aide à aligner les fourches.'),
-    S('#hud-tr [data-act="overview"]', 'Où suis-je ? montre le chariot et sa cible.', { need: true }),
-    S('#hud-tr [data-act="tour"]', 'Tour fait le tour du chariot.', { need: true }),
+    S('#hud-tr [data-act="overview"]', `Où suis-je ?${key('O')}${kb ? ',' : ''} montre le chariot et sa cible.`, { need: true }),
+    S('#hud-tr [data-act="tour"]', `Tour${key('L')}${kb ? ',' : ''} fait le tour du chariot.`, { need: true }),
     S(['#hud-tr [data-act="overview"]', '#hud-tr [data-act="tour"]'], 'Ces deux aides sont propres au simulateur.', { need: '#hud-tr [data-act="tour"]' }),
     S('=', 'Sur le terrain, regardez autour de vous.'),
   ] });
@@ -150,11 +153,11 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
     steps.push({ id: 'ctrl', title: 'Commandes', text: 'Une couleur par tâche.', img: 'rows', sel: '#ctrl-card', segs: [
       S(null, "Le panneau Commandes montre seulement les commandes de l'activité."),
       S('=', 'Chaque tâche a sa couleur.'),
-      S(g('start'), 'Orange pour démarrer.'),
-      S(g('roll'), 'Vert pour rouler.'),
-      S(g('forks'), 'Bleu pour les fourches.'),
-      S(g('look'), 'Violet pour regarder et klaxonner.'),
-      ...(kb ? [S('#ctrl-card .crow.g-dock', 'Turquoise pour le quai.', { need: true, when: 'dock' })] : []),
+      S(g('start'), `Orange pour démarrer${keys('B, M et P')}.`),
+      S(g('roll'), `Vert pour rouler${kb ? (ctx.hand === 'gauche' ? ' : touches W, A, S et D, et Espace pour freiner' : ' : les flèches, et Espace pour freiner') : ''}.`),
+      S(g('forks'), `Bleu pour les fourches${keys('R, F, T et G')}.`),
+      S(g('look'), `Violet pour regarder et klaxonner${keys('K, V, C, Z et X')}.`),
+      ...(kb ? [S('#ctrl-card .crow.g-dock', `Turquoise pour le quai${keys('Q et N')}.`, { need: true, when: 'dock' })] : []),
       S(BLINK[dev], 'La commande à utiliser maintenant clignote.'),
     ] });
   }
@@ -369,7 +372,7 @@ export class GuidedTour {
   // étapes dont le panneau est à l'écran ; phrases liées à un élément absent retirées
   steps() {
     const app = this.app, dev = app.inputDevice();
-    const ctx = { dock: !!this.rectsOf('#dv-lock').length || !!this.rectsOf('#ctrl-card .crow.g-dock').length, free: !!(app.ex && app.ex.free) };
+    const ctx = { dock: !!this.rectsOf('#dv-lock').length || !!this.rectsOf('#ctrl-card .crow.g-dock').length, free: !!(app.ex && app.ex.free), hand: app.settings && app.settings.hand };
     return tourSteps(dev, ctx).filter((st) => !st.sel || this.rectsOf(st.sel).length)
       .map((st) => ({ ...st, segs: st.segs.filter((s) => !s.need || this.rectsOf(s.need === true ? s.hl : s.need).length) }));
   }
@@ -642,4 +645,4 @@ export class GuidedTour {
 }
 
 // toutes les phrases dites par la visite, tous appareils et toutes variantes (enregistrement des voix, relecture)
-export const tourTexts = () => [...new Set(['kb', 'pad', 'touch', 'pupitre'].flatMap((d) => tourSteps(d, { dock: true, free: true }).flatMap((st) => st.segs.map((s) => s.say))))];
+export const tourTexts = () => [...new Set(['kb', 'kb-gauche', 'pad', 'touch', 'pupitre'].flatMap((d) => tourSteps(d.slice(0, 2) === 'kb' ? 'kb' : d, { dock: true, free: true, hand: d === 'kb-gauche' ? 'gauche' : 'droite' }).flatMap((st) => st.segs.map((s) => s.say))))];

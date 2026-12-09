@@ -1,0 +1,86 @@
+# Passation : simulateur du chariot élévateur et Messagerie (9 décembre 2026)
+
+À lire en entier au début de la nouvelle conversation, avec `CLAUDE.md`, `messagerie/demandes.md`
+et `docs/guide-maison.md` (branche `claude/guide-maison`).
+
+**Depuis le 9 décembre, tout est dans le dépôt du chariot** (dossier `messagerie/`). Le dépôt `agora` est un projet
+personnel du propriétaire, sans rapport avec les simulateurs : ne pas l'ajouter à une session.
+
+## 1. Le propriétaire
+- Formateur au SAE Kamouraska–Rivière-du-Loup. Dicte souvent à la voix : interpréter le sens.
+- Préfère écouter : les messages importants vont dans la **Messagerie** (voir 4). Réponses de chat très courtes.
+- Une seule question à la fois. Français du Québec, loi 101 (aucun mot ni touche à mnémonique anglaise),
+  registre formateur/participant (jamais « élève », « apprenant », « instructeur »).
+- Images d'abord, rien de superflu à l'écran, une information une seule fois.
+- Il veut une qualité professionnelle : rien ne doit lui échapper. Il ne doit pas avoir à redemander une chose.
+
+## 2. Les dépôts
+| Dépôt | Rôle |
+|---|---|
+| `mathieuocp/chariotelevateur` | Simulateur principal (site statique three.js + esbuild, GitHub Pages). |
+| `mathieuocp/camiongrue`, `chargeursurroues`, `pontsroulants` | Trois autres simulateurs (même famille, même style). |
+
+### Chariot : commandes utiles
+- `npm run build` → `app/simulateur.js` ; `npm run textes` → `docs/textes-formation.md` ; `npm run version:bump`.
+- README : une ligne `- **x.y.z** : …` (phrases pour le formateur) avant la version précédente ; `app/nouveautes.json` est généré.
+- Tests : `NODE_PATH=$(npm root -g) node tools/tests-paralleles.mjs [interface mobile debordements orientation narration cadrage]`.
+- Playwright : `window.app` ; `navigator.webdriver` saute l'intro et la visite ; ouvrir la visite :
+  `window.app.selectTab('ex'); document.querySelector('[data-discover]').click()`.
+- Vignettes des défis : `npm run build && NODE_PATH=$(npm root -g) node tools/vignettes-defis.mjs [id…]`.
+- Fusion d'une PR (seulement après le « oui » du propriétaire pour cette version) :
+  `gh api -X PUT repos/mathieuocp/chariotelevateur/pulls/N/merge -f merge_method=squash`.
+- Flux GitHub : « Tests », « Narration (enregistrements) » (MP3 de la narration sur main), déploiement Pages.
+  Si deux enregistrements de narration se croisent, le second échoue : relancer avec
+  `gh api -X POST repos/mathieuocp/chariotelevateur/actions/workflows/narration.yml/dispatches -f ref=main`.
+  (À corriger : ajouter un groupe `concurrency` au flux.)
+
+## 3. Façon de travailler (organisation de production)
+1. Chaque demande du propriétaire est notée **dès réception** dans `messagerie/demandes.md` (une ligne : état, version).
+2. Équipe d'agents (définitions dans `chariot/.claude/agents/`, branche `claude/guide-maison`) :
+   pédagogue, réviseur, graphiste, intégrateur, **relecteur-code** (nouveau), contrôleur, essayeur.
+   Règles : `docs/guide-maison.md` (P, R, S1–S13, T, G, C, O) et `docs/grilles/`.
+3. Une branche par lot ; agents en parallèle dans des worktrees séparés.
+4. **Fusion de branches : jamais `git checkout --ours/--theirs` sur un fichier source** (erreur du 9 déc. : le style de
+   la page Conduire a été perdu). Résoudre bloc par bloc ; seuls les fichiers générés (`app/simulateur.js`,
+   `app/nouveautes.json`, `docs/textes-formation.md`) se reprennent puis se reconstruisent. Après une fusion, vérifier
+   que chaque ligne ajoutée par chaque branche est présente (le relecteur de code le fait).
+5. Avant de demander une publication : un **contrôleur** indépendant (sonnet) sur captures fraîches (1366×768 à 150 %,
+   1920×1080, iPhone 13 paysage), demande par demande ; corriger ce qu'il trouve.
+6. Le propriétaire n'intervient que pour le devis, la validation du contenu et la publication.
+7. **Toujours dire clairement ce qui est prêt mais pas en ligne** (liste dans la Messagerie, avec les numéros de demandes).
+
+## 4. Messagerie
+- Fichier `messagerie/index.html`, artéfact `d10c4b3b-7e7f-4930-a836-c909f2764a56`
+  (https://claude.ai/artifact/SpDmhSD4DC6nD2GuDGex4u).
+- À chaque fois : nettoyer (pas d'archives), faire le point brièvement, UNE question (carte `.msg.question`).
+  Journal des dernières heures affiché, jamais lu.
+- Voix : `python3 messagerie/voix.py`, pousser, attendre le flux « Voix de la Messagerie » (il enregistre
+  `messagerie/audio/*.mp3`), `git pull --no-rebase`, puis republier en mode replace avec `index.html` et les MP3 référencés.
+- `messagerie/export/` est ignoré par git : les exports pour analyse (fichier HTML autonome avec notes pour une IA) ne vont
+  jamais sur GitHub. Script : `build-autonome.py` (à recréer au besoin : intègre CSS, JS, images et polices ; retire
+  `assets/voix` ; note cachée en commentaire HTML ; textes de la formation dans un `<script type="text/plain">`).
+
+## 5. État au 9 décembre, fin de journée
+- **En ligne : 1.99.5** (PR 169, publiée le 9 déc. après contrôle de qualité).
+- Contenu de la 1.99.5 (demandes 51–60, 62–66, 69) :
+  disposition de conduite (gauche : À faire maintenant, aide à l'approche, Stabilité ; droite : score, Plan, Commandes),
+  **Stabilité identique à Prévention avec la vue de côté du mât (demande 62, essentielle pour le propriétaire)**,
+  ligne de Commandes dans « À faire maintenant », contrôles du narrateur dans « À faire maintenant », AV/N/AR cliquables,
+  tête du cariste immobile au neutre (coups d'œil motivés), touches Z/X regarder gauche/droite, E retiré (M seulement),
+  fin de visite → « Commencer le défi » (Première palette), liste des défis réorganisée (4 par niveau ; Prise en main,
+  Slalom, Manutention au sol masqués), vignettes refaites, Prévention sans bouton ☰ ni fiche, « Moments clés »,
+  narrations alignées sur le texte affiché, narration d'accueil dictée par le propriétaire, CNESST dite lettre par lettre.
+- Écarts connus de la 1.99.5 (contrôle) : en Prévention le tableau de bord garde le Volant (repère des films) ; sur téléphone en Conduire, la Stabilité n'a pas la plaque ni « au repos / avec l'inertie » ; téléphone : carte 10 de la visite coupée à droite, en-tête « À faire maintenant / Étape 1/6 » coupé ; « Aligné : avancez lentement » affiché avant la ceinture (Première palette) ; titre « Reculer et tourner avec la charge » sur 2 lignes dans la liste.
+
+## 6. À faire ensuite (sans nouvelle consigne, pas avant que le propriétaire en donne)
+- Décisions à poser au propriétaire, une à la fois (audit de l'équipe, `docs/audit-pilote.md`) :
+  n° 10 et 11 (lire ou non les lettres des touches dans la visite et les consignes), n° 12 (formulation du positionneur
+  de fourches), n° 16 (raccourcir les narrations d'accueil et de Conduire), n° 23 (place de la navigation des pièces),
+  touche H (alias anglais du klaxon : retirer ?), taille des cartes de défis (demande 61, « plus tard »).
+- Petits défauts connus : sur iPhone à la verticale, l'avis « Tournez votre appareil » couvre la visite ; point rouge
+  coupé dans l'image du triangle (téléphone) ; à 1366 à 150 %, l'aide à l'approche sort de la colonne de gauche
+  (au-dessus du tableau de bord) ; briefing coupé à 911×512.
+- Rapport du relecteur de code (audit complet de la 1.99.4) : `messagerie/relecture-code-1.99.4.md`. Priorités : (1) GitHub Pages publie toute la racine (CLAUDE.md, docs, tools…) : flux de déploiement limité à index.html, formations.html, telecommande.html, app/, assets/ ; (2) 3D de l'accueil qui tourne sans fin (src/home3d.js:329) ; (3) mise en page recalculée à chaque image ; (4) style.css empilé (614 redéfinitions, 149 !important) ; (5) main.js d'une seule classe de 5 963 lignes ; code mort (records.js).
+- Fusionner la branche `claude/guide-maison` (guide, grilles, agents, scénario de la visite) dans main avec l'accord
+  du propriétaire : c'est la mémoire de l'équipe.
+- Ajouter un groupe `concurrency` au flux de narration.

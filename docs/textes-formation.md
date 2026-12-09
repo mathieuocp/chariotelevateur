@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.5. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.6. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -863,12 +863,12 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Historique montre l'objectif et les actions faites.
 - Avant chaque action, regardez ce panneau.
 - C'est le même tableau de bord que dans les démonstrations de Prévention.
-- La ceinture.
-- Le moteur.
-- Le frein de stationnement.
-- Le klaxon, pour signaler votre présence.
-- La retenue de remorque immobilise la remorque au quai.
-- Le niveleur de quai fait le pont entre le quai et la remorque.
+- La ceinture, touche B.
+- Le moteur, touche M.
+- Le frein de stationnement, touche P.
+- Le klaxon, touche K, pour signaler votre présence.
+- La retenue de remorque, touche Q, immobilise la remorque au quai.
+- Le niveleur de quai, touche N, fait le pont entre le quai et la remorque.
 - Un bouton allumé indique une fonction active.
 - Pour agir, cliquez sur le bouton ou utilisez la commande qui clignote.
 - La vitesse s'affiche ici, en kilomètres à l'heure.
@@ -898,23 +898,23 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Chaque situation commence avec 100 points.
 - Chaque manœuvre qui ne respecte pas les règles de sécurité retire des points.
 - Ces points sont indicatifs : ils attirent votre attention sur les gestes à améliorer.
-- Ce bouton coupe ou remet le son.
-- Pause arrête la conduite.
+- Ce bouton, touche J, coupe ou remet le son.
+- Pause, touche Échap, arrête la conduite.
 - En conduite libre, Terminer affiche le bilan.
 - Aucune limite de temps : prenez le vôtre.
-- Le bouton Vue change de vue : Vue extérieure, Vue cabine, Vue fourches.
+- Le bouton Vue, touche C, change de vue : Vue extérieure, Vue cabine, Vue fourches.
 - La Vue fourches aide à aligner les fourches.
-- Où suis-je ? montre le chariot et sa cible.
-- Tour fait le tour du chariot.
+- Où suis-je ?, touche O, montre le chariot et sa cible.
+- Tour, touche L, fait le tour du chariot.
 - Ces deux aides sont propres au simulateur.
 - Sur le terrain, regardez autour de vous.
 - Le panneau Commandes montre seulement les commandes de l'activité.
 - Chaque tâche a sa couleur.
-- Orange pour démarrer.
-- Vert pour rouler.
-- Bleu pour les fourches.
-- Violet pour regarder et klaxonner.
-- Turquoise pour le quai.
+- Orange pour démarrer : touches B, M et P.
+- Vert pour rouler : les flèches, et Espace pour freiner.
+- Bleu pour les fourches : touches R, F, T et G.
+- Violet pour regarder et klaxonner : touches K, V, C, Z et X.
+- Turquoise pour le quai : touches Q et N.
 - La commande à utiliser maintenant clignote.
 - Cette image montre le clavier en entier.
 - Chaque touche utilisée a la couleur de sa tâche.
@@ -923,6 +923,22 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Sa commande clignote dans le panneau Commandes.
 - À la fin d'une manœuvre, posez les fourches au sol, à plat ou légèrement inclinées vers l'avant.
 - Choisissez Commencer.
+- Vert pour rouler : touches W, A, S et D, et Espace pour freiner.
+- La ceinture.
+- Le moteur.
+- Le frein de stationnement.
+- Le klaxon, pour signaler votre présence.
+- La retenue de remorque, immobilise la remorque au quai.
+- Le niveleur de quai, fait le pont entre le quai et la remorque.
+- Ce bouton coupe ou remet le son.
+- Pause arrête la conduite.
+- Le bouton Vue change de vue : Vue extérieure, Vue cabine, Vue fourches.
+- Où suis-je ? montre le chariot et sa cible.
+- Tour fait le tour du chariot.
+- Orange pour démarrer.
+- Vert pour rouler.
+- Bleu pour les fourches.
+- Violet pour regarder et klaxonner.
 - Ce dessin montre la manette en entier.
 - Chaque bouton porte le dessin de sa fonction.
 - Sur écran tactile, ce bouton attache la ceinture, démarre le moteur et desserre le frein de stationnement.

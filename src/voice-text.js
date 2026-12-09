@@ -8,6 +8,8 @@ export function clean(t) {
     .replace(/≈/g, 'environ').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+const LETTRE = { A: 'a', B: 'bé', C: 'cé', D: 'dé', E: 'e', F: 'èffe', G: 'jé', H: 'ache', I: 'i', J: 'ji', K: 'ka', L: 'èle', M: 'ème', N: 'ène', O: 'o', P: 'pé', Q: 'ku', R: 'èrre', S: 'èsse', T: 'té', U: 'u', V: 'vé', W: 'double vé', X: 'ixe', Y: 'i grec', Z: 'zède' };
+
 // Pour la synthèse : unités en toutes lettres, MAJUSCULES d'insistance en minuscules
 export function forVoice(t) {
   return t
@@ -26,6 +28,8 @@ export function forVoice(t) {
     .replace(/(\d)\s*(kg|cm|mm|m)(?![\wÀ-ÿ])/g, (x, d, u) => `${d} ${{ kg: 'kilos', cm: 'centimètres', mm: 'millimètres', m: 'mètres' }[u]}`)
     // sigles dits lettre par lettre, sans pause : CNESST (la voix disait « CNES »)
     .replace(/\bCNESST\b/g, 'cé-ène-é-esse-esse-té')
+    // lettres des touches (« touche M », « touches B, M et P ») : dites par leur nom (la voix lisait « M. » « monsieur »)
+    .replace(/\b(touches?) ([A-Z](?:(?:, | et | ou )[A-Z])*)(?![\wÀ-ÿ])/g, (x, w, ls) => `${w} ${ls.replace(/[A-Z]/g, (c) => LETTRE[c])}`)
     .replace(/(?<![\wÀ-ÿ])[A-ZÀÂÇÉÈÊËÎÏÔÛÙÜ]{2,}(?![\wÀ-ÿ])/g, (w) => (/^(RSST|CSA|CSTC|ÉPI|SIMDUT|CNESST)$/.test(w) ? w : w.toLowerCase()))
     .replace(/…/g, '.');
 }
