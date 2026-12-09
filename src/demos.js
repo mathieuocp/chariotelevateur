@@ -86,14 +86,14 @@ export const DEMOS = [
       { t: 3.3, target: 'steer', say: 'Il tourne le volant trop vite.' },
       { when: (c) => c.fl.stability >= 1, target: 'equilibre', say: 'Le centre de gravité sort du triangle de stabilité.' },
       { when: (c) => c.fl.roll > 0.45, target: BODY, say: 'Le chariot bascule sur le côté.' },
-      { seg: 'after', after: 0.4, target: (c) => c.fl.driver, kind: 'consequence', say: 'Sans ceinture, le cariste est éjecté. Il risque des blessures graves.' },
+      { seg: 'after', after: 0.4, target: (c) => c.fl.driver, kind: 'consequence', say: 'Sans ceinture, le cariste est éjecté du poste de conduite.' },
     ],
     retenir: 'Ralentissez avant le virage, puis tournez progressivement.',
     lesson: [
       'Le cariste a pris le virage trop vite et a tourné brusquement. Ces 2 gestes ont causé le renversement.',
       'La stabilité en virage diminue rapidement avec la vitesse, même à une vitesse qui semble modérée. Ralentissez avant le virage. Ensuite, tournez progressivement.',
       'Une charge levée élève le centre de gravité et augmente le risque. Le chariot peut basculer en moins d\'une seconde.',
-      'Sans ceinture, le cariste est projeté hors du poste de conduite. Le protège-conducteur peut alors l\'écraser. La ceinture prévient ces blessures, souvent mortelles.',
+      'Sans ceinture, le cariste est projeté hors du poste de conduite. Le protège-conducteur peut alors le heurter. La ceinture vous retient sous le protège-conducteur, même à basse vitesse.',
       'Si le chariot se renverse, ne sautez pas. Restez attaché, tenez fermement le volant et penchez-vous du côté opposé à la chute.',
     ],
     phases: [
@@ -158,10 +158,10 @@ export const DEMOS = [
     ],
     retenir: 'À chaque intersection, ralentissez, klaxonnez et regardez.',
     lesson: [
-      'Les bouts d\'allées, les palettiers chargés et le mât créent des angles morts. Ces angles morts cachent les piétons.',
+      'Les extrémités d\'allées, les palettiers chargés et le mât créent des angles morts. Ces angles morts cachent les piétons.',
       'À chaque intersection, ralentissez, klaxonnez et regardez. Établissez un contact visuel avec le piéton.',
       'Le piéton a toujours la priorité. Les allées piétonnes et les traverses séparent les piétons des chariots.',
-      'Au Québec, plusieurs décès sont survenus quand un cariste n\'avait pas vu un piéton. Ces gestes préviennent ce risque.',
+      'Au Québec, ce type de situation est arrivé plus d\'une fois. Ces gestes préviennent ce risque.',
     ],
     phases: [
       {
@@ -435,7 +435,7 @@ export const DEMOS = [
       'Une remorque non retenue peut partir avec le camion ou avancer à chaque freinage du chariot. L\'espace entre le quai et la remorque s\'ouvre, et le chariot peut tomber.',
       'Avant d\'entrer, vérifiez que la retenue de remorque est engagée ou que les roues sont calées. Vérifiez aussi que le voyant du quai est vert et que le niveleur de quai repose sur le plancher.',
       'Avant d\'entrer, vérifiez aussi l\'état et la capacité du plancher de la remorque, l\'éclairage et la hauteur libre.',
-      'Au Québec, plusieurs événements graves sont survenus de cette façon. Le chariot est tombé entre le quai et la remorque.',
+      'Au Québec, ce type d\'événement est déjà arrivé. Le chariot est tombé entre le quai et la remorque.',
     ],
     phases: [
       {

@@ -15,7 +15,7 @@ const WELCOME = [null, 'Découverte du simulateur', "Certaines aides à l'écran
 const SCREEN = [
   ['#hud-steps', 'Communication', "La prochaine action."],
   ['#hud-dash', 'Tableau de bord', "Ceinture, moteur, frein, vitesse."],
-  ['#hud-bl', 'État du chariot', "Vert : ça va. Jaune ou rouge : ralentissez."],
+  ['#hud-bl', 'État du chariot', "Vert : tout va bien. Jaune ou rouge : ralentissez."],
   ['#map-panel', 'Plan', "Suivez la flèche."],
 ];
 const END = [
@@ -25,7 +25,7 @@ const END = [
 const row = (code) => `#ctrl-card .crow[data-codes^="${code}"]`;
 const KB = [
   ['#ctrl-card', 'Commandes', "La touche à utiliser clignote."],
-  [row('KeyB'), 'Démarrer', '', [[['B'], 'belt', 'Ceinture'], [['E'], 'key', 'Moteur'], [['H'], 'horn', 'Klaxon'], [['P'], 'park', 'Frein P']]],
+  [row('KeyB'), 'Démarrer', '', [[['B'], 'belt', 'Ceinture'], [['E'], 'key', 'Moteur'], [['H'], 'horn', 'Klaxon'], [['P'], 'park', 'Frein de stationnement']]],
   [[row('KeyW'), row('Space')], 'Rouler', '', [[['W', '↑'], 'fwd', 'Avancer'], [['S', '↓'], 'rev', 'Ralentir, reculer'], [['A', 'D'], 'wheel', 'Diriger'], [['Espace'], 'brake', 'Freiner']]],
   [[row('KeyR'), row('KeyY')], 'Fourches', '', [[['R', 'F'], 'lift', 'Lever · descendre'], [['T', 'G'], 'tilt', 'Incliner'], [['Y', 'U'], 'spread', 'Écarter · rapprocher']]],
   [[row('KeyH'), row('Escape')], 'Regarder', '', [[['V'], 'eye', 'Derrière'], [['C'], 'cam', 'Caméra'], [['Échap'], 'pause', 'Pause']]],
@@ -33,8 +33,8 @@ const KB = [
 const TOUCH = [
   ['#tw', 'Volant', '', [[[], 'wheel', 'Tourner avec le doigt']]],
   ['#tg', 'Inverseur', '', [[['AV'], 'fwd', 'Avancer'], [['N'], 'neutral', 'Neutre'], [['AR'], 'rev', 'Reculer']]],
-  ['#tc .tk-pp', 'Pédales', '', [[['Accél.'], 'fwd', 'Rouler'], [['Frein'], 'brake', 'Arrêter']]],
-  ['#tc .tk-levers', 'Leviers', '', [[['Levée'], 'lift', 'Lever · descendre'], [['Incl.'], 'tilt', 'Incliner'], [['Écart.'], 'spread', 'Écarter']]],
+  ['#tc .tk-pp', 'Pédales', '', [[['Accélérateur'], 'fwd', 'Rouler'], [['Frein'], 'brake', 'Arrêter']]],
+  ['#tc .tk-levers', 'Leviers', '', [[['Levée'], 'lift', 'Lever · descendre'], [['Inclinaison'], 'tilt', 'Incliner'], [['Écartement'], 'spread', 'Écarter']]],
 ];
 const PUP = [['#ctrl-card', 'Commandes', "Le pupitre fonctionne comme un vrai chariot."]];
 
@@ -60,7 +60,9 @@ export function itemsHTML(items, dev) {
   return `<div class="tour-items">${items.map(([keys, ic, label]) => `<div class="tour-item"><span class="ti-keys">${keys.map(key).join('')}</span>${fnIcon(ic)}<span class="ti-l">${label}</span></div>`).join('')}</div>`;
 }
 // texte lu : « B : ceinture. E : moteur. »
-const itemsSay = (items) => items.map(([keys, , l]) => `${keys.length ? keys.join(' ou ') + ' : ' : ''}${l.toLowerCase()}.`).join(' ');
+// à voix haute : symboles et abréviations en mots (la voix de synthèse lit « AV » comme un mot)
+const SAY_KEY = { '↑': 'flèche haut', '↓': 'flèche bas', '←': 'flèche gauche', '→': 'flèche droite', AV: 'Avant', AR: 'Arrière', N: 'Neutre' };
+const itemsSay = (items) => items.map(([keys, , l]) => `${keys.length ? keys.map((k) => SAY_KEY[k] || k).join(' ou ') + ' : ' : ''}${l.toLowerCase()}.`).join(' ');
 
 export function tourSteps(dev) {
   const ctrl = dev === 'pad' ? padSteps() : dev === 'touch' ? TOUCH : dev === 'pupitre' ? PUP : KB;

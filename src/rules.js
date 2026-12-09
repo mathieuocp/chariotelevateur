@@ -16,7 +16,7 @@ export const RULES = {
   stability: { label: 'Roues soulevées en virage', pts: 8, cd: 6, grave: true,
     why: 'Un virage trop rapide ou une charge trop haute a rapproché le centre de gravité du bord du triangle de stabilité. Ralentissez avant le virage. Gardez la charge basse.' },
   ejected: { label: 'Cariste éjecté', pts: 100, critical: true,
-    why: 'Pendant un choc ou un renversement, un cariste sans ceinture est projeté hors du poste de conduite. Le chariot ou le protège-conducteur peut alors l\'écraser. Bouclez toujours la ceinture avant de démarrer.' },
+    why: 'Pendant un choc ou un renversement, un cariste sans ceinture est projeté hors du poste de conduite. Le chariot ou le protège-conducteur peut alors le heurter. Bouclez toujours la ceinture avant de démarrer.' },
   forward_tip: { label: 'Basculement avant', pts: 100, critical: true,
     why: 'Une charge trop lourde ou trop haute, ou un freinage trop brusque, a fait basculer le chariot vers l\'avant. Respectez la plaque de capacité. Gardez la charge basse. Freinez progressivement.' },
   load_fall: { label: 'Chute de la charge', pts: 100, critical: true,
@@ -174,7 +174,7 @@ export class Safety {
         this.penalty('ped_hit');
         break;
       case 'ejected': this.penalty('ejected', d.kind === 'side' ? 'projeté pendant le renversement' : 'projeté par le choc'); break;
-      case 'tip': this.penalty('tip', `${fl.belt ? 'ceinture attachée' : 'sans ceinture : risque de blessures graves'}, ${d.aLat.toFixed(1).replace('.', ',')} m/s² pour une limite de ${d.aLim.toFixed(1).replace('.', ',')} m/s²`); break;
+      case 'tip': this.penalty('tip', `${fl.belt ? 'ceinture attachée' : 'sans ceinture'}, ${d.aLat.toFixed(1).replace('.', ',')} m/s² pour une limite de ${d.aLim.toFixed(1).replace('.', ',')} m/s²`); break;
       case 'wheel_lift': this.penalty('stability', 'les roues se sont soulevées'); break;
       case 'forward_tip': this.penalty('forward_tip'); break;
       case 'load_fall': this.penalty('load_fall', `chute de ${Math.max(0, d.height).toFixed(2).replace('.', ',')} m`); break;

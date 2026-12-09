@@ -13,11 +13,10 @@ export const COURSE_CODE = '';
 // Page d'accueil : présentation lue par la narration (bouton de narration activé sur l'accueil)
 export const HOME_VOICE = 'Conduite sécuritaire du chariot élévateur. '
   + 'La conduite d\'un chariot élévateur présente des risques. Le cariste doit connaître ces risques pour protéger les personnes à proximité et pour se protéger lui-même. '
-  + 'Le cours a 4 sections de théorie et une pratique au simulateur. '
+  + 'Le cours comprend 4 sections de théorie et une pratique au simulateur. '
   + 'La section 1, Sécurité, présente les lois, les règlements et les règles de conduite sécuritaire. '
   + 'La section 2, Le chariot, présente les pièces du chariot, leur nom et leur fonction. '
-  + 'La section 3, Prévention, montre la bonne façon de faire des opérations dangereuses, pour prévenir les accidents. '
-  + 'Les sections 1 à 3 se terminent par un court quiz. '
+  + 'La section 3, Prévention, montre les opérations à risque et les bons gestes. '
   + 'La section 4, Révision, a un quiz sur toutes les notions du cours. '
   + 'Quand vous êtes prêt, passez à la conduite au simulateur. '
   + 'Pour commencer, choisissez votre niveau d\'expérience. Le parcours s\'adapte à votre choix. Le contenu reste le même pour tous.';
@@ -45,19 +44,19 @@ export const STEPS = [
     // thèmes nommés dans la présentation → vignette surlignée pendant la narration (titre de la diapositive)
     cards: [['cadre légal', 'Cadre légal (Québec)'], ['stabilité', 'Stabilité'], ['centre de gravité', 'Centre de gravité'], ['quai', 'Quai et remorque'],
       ['pentes', 'Pentes et rampes'], ['charges', 'Charges spéciales'], ['énergie', 'Propane et batteries'], ['circulation', 'Circulation et piétons'], ['levage de personnes', 'Levage de personnes']],
-    voice: 'Section 1 : la sécurité. Cette section montre comment reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l\'écran, ouvre un thème : cadre légal, stabilité, centre de gravité, quai, pentes, charges, énergie, circulation et levage de personnes. Une coche indique les thèmes déjà consultés.' },
+    voice: 'Section 1, la sécurité. Cette section montre comment reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l\'écran, ouvre un thème : cadre légal, stabilité, centre de gravité, quai, pentes, charges, énergie, circulation et levage de personnes. Une coche indique les thèmes déjà consultés.' },
   { tab: 'discover', n: 2, icon: 'chariot', title: 'Le chariot', goal: 'Connaître ses pièces',
     lead: 'Objectif : nommer les pièces essentielles du chariot et connaître leur fonction.',
-    voice: 'Section 2 : le chariot. Cette section présente les pièces du chariot et leur fonction. Cliquez sur une carte pour voir les pièces de cette catégorie. Chaque pièce s\'allume sur le modèle en 3 dimensions. Une étoile marque les pièces essentielles. Pour chaque pièce essentielle, retenez sa fonction et sa règle de sécurité.' },
+    voice: 'Section 2, le chariot. Cette section présente les pièces du chariot et leur fonction. Cliquez sur une carte pour voir les pièces de cette catégorie. Chaque pièce s\'allume sur le modèle en 3 dimensions. Une étoile marque les pièces essentielles. Pour chaque pièce essentielle, retenez sa fonction et sa règle de sécurité.' },
   { tab: 'demo', n: 3, icon: 'demos', title: 'Prévention', goal: 'Retenir les bons gestes', quiz: 'quiz-demos',
     lead: 'Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire.',
-    voice: 'Section 3 : la prévention. Voici des démonstrations tirées d\'exemples vécus. Chacune présente d\'abord un exemple de conduite risquée, puis un exemple des bonnes pratiques de conduite. Choisissez une situation dans les cartes du haut.' },
+    voice: 'Section 3, la prévention. Voici des démonstrations tirées d\'exemples vécus. Chacune présente d\'abord un exemple de conduite risquée, puis un exemple des bonnes pratiques de conduite. Choisissez une situation dans les cartes du haut.' },
   { tab: 'synth', n: 4, icon: 'synthese', title: 'Révision', goal: 'Réviser et se préparer',
     lead: 'Objectif : réviser toute la matière et retenir les règles d\'or avant la conduite. Seuil de réussite : 80 %.',
-    voice: 'Section 4 : la révision. Les 10 règles d\'or résument l\'essentiel. La liste « Suis-je prêt ? » permet de vérifier votre préparation avant le simulateur et avant la conduite d\'un vrai chariot avec l\'instructeur. Ensuite, faites le quiz de révision : il contient des questions de toutes les sections. Le seuil de réussite est de 80 %. En groupe, discutez de chaque question avant d\'afficher la réponse.' },
+    voice: 'Section 4, la révision. Les 10 règles d\'or résument l\'essentiel. La liste « Suis-je prêt ? » permet de vérifier votre préparation avant le simulateur et avant la conduite d\'un vrai chariot avec l\'instructeur. Ensuite, faites le quiz de révision : il contient des questions de toutes les sections. Le seuil de réussite est de 80 %. En groupe, discutez de chaque question avant d\'afficher la réponse.' },
   { tab: 'ex', practice: true, icon: 'conduite', title: 'Conduite', goal: 'Appliquer les règles',
     lead: 'Objectif : conduire selon les règles, de l\'inspection au stationnement.',
-    voice: 'Pratique : la conduite. Les activités de conduite appliquent les règles de la théorie. Chaque activité commence par l\'inspection avant utilisation. Pendant la conduite, le simulateur vérifie les règles de sécurité et présente un bilan à la fin. Utilisez d\'abord la conduite libre pour apprendre les commandes. Ensuite, faites les défis notés par ordre de difficulté.' },
+    voice: 'Pratique, la conduite. Les activités de conduite appliquent les règles de la théorie. Chaque activité commence par l\'inspection avant utilisation. Pendant la conduite, le simulateur vérifie les règles de sécurité et présente un bilan à la fin. Utilisez d\'abord la conduite libre pour apprendre les commandes. Ensuite, faites les défis notés par ordre de difficulté.' },
 ];
 
 // nombre d'étapes de théorie (la conduite, à part, est la pratique)
@@ -123,7 +122,7 @@ export const NEXT_PATH = [
 // Autres phrases dites par la voix (toutes ici pour être préenregistrées)
 export const VOICE_LINES = {
   essai: 'Bonjour. Je suis le narrateur de la formation sur la conduite sécuritaire du chariot élévateur.',
-  rules: 'Le tableau suivant présente les règles évaluées pendant la conduite. Une faute éliminatoire cause l\'échec de l\'activité. Une faute grave retire des points. Les autres règles donnent un conseil, sans points.',
+  rules: 'Le tableau suivant présente les règles évaluées pendant la conduite. Une faute éliminatoire cause l\'échec de l\'activité. Une faute majeure retire des points. Les autres règles donnent un conseil, sans points.',
 };
 export const partVoice = (p) => `${p.name}. ${p.desc} Sécurité : ${p.safety}`;
 export const touchVoice = (p) => `Touchez la pièce : ${p.name}.`;

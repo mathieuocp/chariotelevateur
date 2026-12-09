@@ -22,16 +22,16 @@ Les mots entre ** ** sont affichés en gras.
 
 ## 3. Accueil
 
-- Conduite sécuritaire du chariot élévateur. La conduite d'un chariot élévateur présente des risques. Le cariste doit connaître ces risques pour protéger les personnes à proximité et pour se protéger lui-même. Le cours a 4 sections de théorie et une pratique au simulateur. La section 1, Sécurité, présente les lois, les règlements et les règles de conduite sécuritaire. La section 2, Le chariot, présente les pièces du chariot, leur nom et leur fonction. La section 3, Prévention, montre la bonne façon de faire des opérations dangereuses, pour prévenir les accidents. Les sections 1 à 3 se terminent par un court quiz. La section 4, Révision, a un quiz sur toutes les notions du cours. Quand vous êtes prêt, passez à la conduite au simulateur. Pour commencer, choisissez votre niveau d'expérience. Le parcours s'adapte à votre choix. Le contenu reste le même pour tous.
+- Conduite sécuritaire du chariot élévateur. La conduite d'un chariot élévateur présente des risques. Le cariste doit connaître ces risques pour protéger les personnes à proximité et pour se protéger lui-même. Le cours comprend 4 sections de théorie et une pratique au simulateur. La section 1, Sécurité, présente les lois, les règlements et les règles de conduite sécuritaire. La section 2, Le chariot, présente les pièces du chariot, leur nom et leur fonction. La section 3, Prévention, montre les opérations à risque et les bons gestes. La section 4, Révision, a un quiz sur toutes les notions du cours. Quand vous êtes prêt, passez à la conduite au simulateur. Pour commencer, choisissez votre niveau d'expérience. Le parcours s'adapte à votre choix. Le contenu reste le même pour tous.
 - Choix « » : Les sections dans l'ordre, avec la narration.
 - Choix « » : Un test de 15 questions. Ensuite, seulement ce qui est à revoir.
 
 ### Étapes du parcours (narration)
-- Sécurité : Section 1 : la sécurité. Cette section montre comment reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l'écran, ouvre un thème : cadre légal, stabilité, centre de gravité, quai, pentes, charges, énergie, circulation et levage de personnes. Une coche indique les thèmes déjà consultés.
-- Le chariot : Section 2 : le chariot. Cette section présente les pièces du chariot et leur fonction. Cliquez sur une carte pour voir les pièces de cette catégorie. Chaque pièce s'allume sur le modèle en 3 dimensions. Une étoile marque les pièces essentielles. Pour chaque pièce essentielle, retenez sa fonction et sa règle de sécurité.
-- Prévention : Section 3 : la prévention. Voici des démonstrations tirées d'exemples vécus. Chacune présente d'abord un exemple de conduite risquée, puis un exemple des bonnes pratiques de conduite. Choisissez une situation dans les cartes du haut.
-- Révision : Section 4 : la révision. Les 10 règles d'or résument l'essentiel. La liste « Suis-je prêt ? » permet de vérifier votre préparation avant le simulateur et avant la conduite d'un vrai chariot avec l'instructeur. Ensuite, faites le quiz de révision : il contient des questions de toutes les sections. Le seuil de réussite est de 80 %. En groupe, discutez de chaque question avant d'afficher la réponse.
-- Conduite : Pratique : la conduite. Les activités de conduite appliquent les règles de la théorie. Chaque activité commence par l'inspection avant utilisation. Pendant la conduite, le simulateur vérifie les règles de sécurité et présente un bilan à la fin. Utilisez d'abord la conduite libre pour apprendre les commandes. Ensuite, faites les défis notés par ordre de difficulté.
+- Sécurité : Section 1, la sécurité. Cette section montre comment reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l'écran, ouvre un thème : cadre légal, stabilité, centre de gravité, quai, pentes, charges, énergie, circulation et levage de personnes. Une coche indique les thèmes déjà consultés.
+- Le chariot : Section 2, le chariot. Cette section présente les pièces du chariot et leur fonction. Cliquez sur une carte pour voir les pièces de cette catégorie. Chaque pièce s'allume sur le modèle en 3 dimensions. Une étoile marque les pièces essentielles. Pour chaque pièce essentielle, retenez sa fonction et sa règle de sécurité.
+- Prévention : Section 3, la prévention. Voici des démonstrations tirées d'exemples vécus. Chacune présente d'abord un exemple de conduite risquée, puis un exemple des bonnes pratiques de conduite. Choisissez une situation dans les cartes du haut.
+- Révision : Section 4, la révision. Les 10 règles d'or résument l'essentiel. La liste « Suis-je prêt ? » permet de vérifier votre préparation avant le simulateur et avant la conduite d'un vrai chariot avec l'instructeur. Ensuite, faites le quiz de révision : il contient des questions de toutes les sections. Le seuil de réussite est de 80 %. En groupe, discutez de chaque question avant d'afficher la réponse.
+- Conduite : Pratique, la conduite. Les activités de conduite appliquent les règles de la théorie. Chaque activité commence par l'inspection avant utilisation. Pendant la conduite, le simulateur vérifie les règles de sécurité et présente un bilan à la fin. Utilisez d'abord la conduite libre pour apprendre les commandes. Ensuite, faites les défis notés par ordre de difficulté.
 
 ## 4. Section 1 : Sécurité (fiches)
 
@@ -51,7 +51,7 @@ g) La norme CSA B335 prévoit une **réévaluation** au moins **tous les 3 ans**
 
 ### Stabilité (vignette : Stabilité)
 
-**Encadré :** Le **renversement latéral** est une des situations les plus graves pour un cariste. Pour prévenir ce risque, **ralentissez avant chaque virage**.
+**Encadré :** Le **renversement latéral** est l'une des situations les plus risquées pour un cariste. Pour prévenir ce risque, **ralentissez avant chaque virage**.
 
 a) Le chariot repose sur 3 points d'appui : les 2 roues avant et le pivot de l'essieu arrière. Ces 3 points forment le **triangle de stabilité**.
 b) L'essieu arrière pivote en son centre. Les 2 roues arrière forment donc **un seul point d'appui : le pivot**.
@@ -113,7 +113,7 @@ d) Le troisième levier commande le positionneur de fourches. **Réglez l'écart
 
 a) Remplacez la bouteille de propane dans l'**aire prévue**, avec des gants et des lunettes. Pour chercher une fuite, utilisez de l'eau savonneuse, **jamais une flamme**.
 b) Le **monoxyde de carbone** est invisible et sans odeur. Gardez une **bonne ventilation**. **Arrêtez le moteur** au lieu de le laisser tourner au ralenti.
-c) Ce gaz cause des **maux de tête** et des **étourdissements**. Si vous avez ces signes, arrêtez le moteur, sortez à l'air frais et avertissez votre superviseur.
+c) Le monoxyde de carbone cause des **maux de tête** et des **étourdissements**. Si vous avez ces signes, arrêtez le moteur, sortez à l'air frais et avertissez votre superviseur.
 d) Rechargez la batterie au poste prévu, **bien ventilé**, avec l'**équipement de protection** contre l'acide.
 e) Une **étincelle** peut enflammer l'hydrogène. **Arrêtez le chargeur avant de brancher ou de débrancher** la batterie.
 
@@ -134,7 +134,7 @@ f) Pour stationner, posez les **fourches au sol**, serrez le **frein de stationn
 
 ### Levage de personnes (vignette : Levage)
 
-**Encadré :** Les fourches et les palettes ne sont pas conçues pour porter une personne. Une **chute de hauteur** peut causer des blessures graves ou la mort.
+**Encadré :** Les fourches et les palettes ne sont pas conçues pour porter une personne. Une **chute de hauteur** est l'une des situations les plus risquées en entrepôt.
 
 a) Le chariot est conçu pour une seule personne : le cariste. **Aucun passager n'est permis**, ni sur le chariot, ni sur les fourches.
 b) Pour lever une personne, utilisez seulement une **plateforme de travail approuvée** pour ce chariot, avec des garde-corps et **verrouillée au tablier**.
@@ -159,7 +159,7 @@ d) Pendant le levage d'une personne, **restez aux commandes**. Ne déplacez pas 
 **Bouteille de propane** : La bouteille de propane est le réservoir de carburant du moteur. Elle est couchée à l'arrière, retenue par une sangle et branchée par un raccord rapide.
   Sécurité : Remplacez la bouteille dans un endroit ventilé, avec le moteur arrêté. Portez des gants et des lunettes. Une odeur de gaz indique une fuite. Si vous sentez du gaz, ne démarrez pas. Signalez la fuite.
 
-**Roues avant (motrices)** : Les roues avant **entraînent** le chariot : ce sont les roues motrices. Elles portent presque tout le poids de la charge. Elles ne pivotent pas.
+**Roues avant (motrices)** : Les roues avant **entraînent** le chariot. Ce sont les roues motrices. Elles portent presque tout le poids de la charge. Elles ne pivotent pas.
   Sécurité : Un pneu endommagé réduit la stabilité du chariot. À l'inspection, vérifiez l'état des pneus : entailles, morceaux manquants et usure.
 
 **Roues arrière (directrices)** : Les roues arrière **dirigent** le chariot. Si vous tournez le volant, les roues arrière pivotent. L'animation montre ce mouvement. L'arrière du chariot se déplace sur le côté, et l'avant reste presque sur place.
@@ -186,7 +186,7 @@ d) Pendant le levage d'une personne, **restez aux commandes**. Ne déplacez pas 
   Sécurité : Le dosseret retient la charge du côté du poste de conduite. Ne retirez jamais le dosseret. Si la charge est plus haute que le dosseret, manœuvrez avec plus de prudence.
 
 **Positionneur de fourches** : Le positionneur de fourches est un vérin hydraulique monté sur le tablier. Il déplace les 2 fourches en même temps sur le côté, selon les ouvertures de la palette. Le troisième levier commande le positionneur.
-  Sécurité : Des fourches écartées **le plus possible** et **centrées sous la charge** rendent la charge plus stable. Un accessoire réduit la capacité du chariot. Consultez la plaque de capacité du chariot.
+  Sécurité : Des fourches écartées **à la largeur de la charge** et **centrées sous la charge** rendent la charge plus stable. Un accessoire réduit la capacité du chariot. Consultez la plaque de capacité du chariot.
 
 **Fourches** : Les fourches sont 2 bras d'acier. Elles entrent dans les ouvertures de la palette pour lever la palette. Les fourches doivent être engagées à fond, à plat et bien centrées.
   Sécurité : Si vous stationnez le chariot, posez les fourches au sol. Ne levez jamais une personne sur les fourches. Ne passez jamais sous les fourches.
@@ -203,7 +203,7 @@ d) Pendant le levage d'une personne, **restez aux commandes**. Ne déplacez pas 
   Sécurité : Réglez votre siège avant de démarrer. Restez assis pendant toute la conduite.
 
 **Ceinture de sécurité** : La ceinture ventrale est fixée au siège. C'est le « dispositif de retenue » exigé au Québec (RSST, art. 256.1). Si le chariot se renverse, la ceinture retient le cariste dans le poste de conduite.
-  Sécurité : Attachez toujours votre ceinture, même pour un court trajet. Dans plusieurs renversements mortels, le cariste ne portait pas sa ceinture.
+  Sécurité : Attachez toujours votre ceinture, même pour un court trajet. La ceinture vous retient sous le protège-conducteur, même à basse vitesse.
 
 **Volant et pommeau** : Le volant dirige les roues **arrière**. Le pommeau est un bouton tournant sur le volant. Avec le pommeau, vous tournez d'une seule main, et l'autre main reste libre pour les leviers.
   Sécurité : Pendant la conduite, gardez toujours les mains sur le volant. Tournez progressivement, à basse vitesse.
@@ -260,7 +260,7 @@ d) Pendant le levage d'une personne, **restez aux commandes**. Ne déplacez pas 
 **Extincteur** : L'extincteur est fixé à l'extérieur du montant arrière droit du protège-conducteur. C'est un extincteur portatif à poudre. Il sert à éteindre un **petit feu** qui commence, par exemple un feu de propane ou un feu électrique.
   Sécurité : À l'inspection, vérifiez que l'extincteur est **en place** et que l'aiguille du manomètre est **dans le vert**. Si le feu grossit, **éloignez-vous** et donnez l'alerte.
 
-**Point bleu** : Un projecteur dessine un point bleu au sol, à quelques mètres derrière le chariot. Certains chariots ont aussi un point bleu à l'avant. Le point bleu avertit les piétons avant qu'ils voient ou entendent le chariot.
+**Point bleu** : Un projecteur dessine un point bleu au sol, à quelques mètres derrière le chariot. Certains chariots ont aussi un point bleu à l'avant. Le point bleu avertit les piétons avant qu'ils ne voient ou entendent le chariot.
   Sécurité : Le point bleu avertit les piétons de l'approche du chariot, mais il ne remplace jamais votre regard.
 
 ### Inspection avant utilisation (liste)
@@ -284,9 +284,9 @@ d) Pendant le levage d'une personne, **restez aux commandes**. Ne déplacez pas 
 
 Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à l'écran : « Mise en situation » (la scène, légendes affichées), « Moments charnières » (arrêts sur image qui expliquent les causes) et « Bonnes pratiques » (la même scène, bien faite, légendes dites). La phrase en cours s'affiche en gros sous la vue 3D.
 
-- observe : Observons la situation.
-- toReplay : Voici maintenant une reprise qui nous permettra d'analyser les moments charnières.
-- toGood : Voici maintenant un exemple des bonnes pratiques de conduite.
+- Au début de la situation : Observons la situation.
+- Vers les moments charnières : Voici maintenant une reprise qui nous permettra d'analyser les moments charnières.
+- Vers les bonnes pratiques : Voici maintenant un exemple des bonnes pratiques de conduite.
 
 ### 1. Renversement latéral en virage
 
@@ -311,13 +311,13 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - 4. Il tourne le volant trop vite.
 - 5. Le centre de gravité sort du triangle de stabilité.
 - 6. Le chariot bascule sur le côté.
-- 7. Sans ceinture, le cariste est éjecté. Il risque des blessures graves.
+- 7. Sans ceinture, le cariste est éjecté du poste de conduite.
 
 **Analyse :**
 - Le cariste a pris le virage trop vite et a tourné brusquement. Ces 2 gestes ont causé le renversement.
 - La stabilité en virage diminue rapidement avec la vitesse, même à une vitesse qui semble modérée. Ralentissez avant le virage. Ensuite, tournez progressivement.
 - Une charge levée élève le centre de gravité et augmente le risque. Le chariot peut basculer en moins d'une seconde.
-- Sans ceinture, le cariste est projeté hors du poste de conduite. Le protège-conducteur peut alors l'écraser. La ceinture prévient ces blessures, souvent mortelles.
+- Sans ceinture, le cariste est projeté hors du poste de conduite. Le protège-conducteur peut alors le heurter. La ceinture vous retient sous le protège-conducteur, même à basse vitesse.
 - Si le chariot se renverse, ne sautez pas. Restez attaché, tenez fermement le volant et penchez-vous du côté opposé à la chute.
 
 **À retenir :** Ralentissez avant le virage, puis tournez progressivement.
@@ -347,10 +347,10 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - 4. Le chariot frappe le piéton. Le cariste n'a pas le temps de freiner.
 
 **Analyse :**
-- Les bouts d'allées, les palettiers chargés et le mât créent des angles morts. Ces angles morts cachent les piétons.
+- Les extrémités d'allées, les palettiers chargés et le mât créent des angles morts. Ces angles morts cachent les piétons.
 - À chaque intersection, ralentissez, klaxonnez et regardez. Établissez un contact visuel avec le piéton.
 - Le piéton a toujours la priorité. Les allées piétonnes et les traverses séparent les piétons des chariots.
-- Au Québec, plusieurs décès sont survenus quand un cariste n'avait pas vu un piéton. Ces gestes préviennent ce risque.
+- Au Québec, ce type de situation est arrivé plus d'une fois. Ces gestes préviennent ce risque.
 
 **À retenir :** À chaque intersection, ralentissez, klaxonnez et regardez.
 
@@ -471,7 +471,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - Une remorque non retenue peut partir avec le camion ou avancer à chaque freinage du chariot. L'espace entre le quai et la remorque s'ouvre, et le chariot peut tomber.
 - Avant d'entrer, vérifiez que la retenue de remorque est engagée ou que les roues sont calées. Vérifiez aussi que le voyant du quai est vert et que le niveleur de quai repose sur le plancher.
 - Avant d'entrer, vérifiez aussi l'état et la capacité du plancher de la remorque, l'éclairage et la hauteur libre.
-- Au Québec, plusieurs événements graves sont survenus de cette façon. Le chariot est tombé entre le quai et la remorque.
+- Au Québec, ce type d'événement est déjà arrivé. Le chariot est tombé entre le quai et la remorque.
 
 **À retenir :** Avant d'entrer, vérifiez que la remorque est retenue et que le voyant du quai est vert.
 
@@ -559,14 +559,14 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - Non, si je roule lentement et sans charge levée
 - Non, le protège-conducteur suffit pour un trajet aussi court
 - Non, si je garde un pied sur le marchepied pour sauter
-  Explication : Un renversement peut arriver à basse vitesse, en moins d'une seconde. La ceinture retient le cariste sous le protège-conducteur (RSST, art. 256.1). Sans ceinture, le cariste peut être projeté hors du poste de conduite, puis écrasé.
+  Explication : Un renversement peut arriver à basse vitesse, en moins d'une seconde. La ceinture retient le cariste sous le protège-conducteur (RSST, art. 256.1). Sans ceinture, le cariste peut être projeté hors du poste de conduite, puis heurté par le protège-conducteur.
 
 **11. Le chariot commence à se renverser sur le côté. Que faites-vous ?** (fiche : Stabilité)
 - Je saute vite du côté opposé à la chute du chariot
 - **Je reste assis, je tiens le volant et je me penche à l'opposé**
 - Je tourne le volant vers la chute pour redresser le chariot
 - Je freine à fond, puis je saute vers l'arrière du chariot
-  Explication : Si le cariste saute, le protège-conducteur ou le chariot peut l'écraser. Restez attaché, tenez fermement le volant, appuyez les pieds et penchez-vous du côté opposé à la chute.
+  Explication : Si le cariste saute, le protège-conducteur ou le chariot peut le heurter. Restez attaché, tenez fermement le volant, appuyez les pieds et penchez-vous du côté opposé à la chute.
 
 **12. Quels points forment le triangle de stabilité d'un chariot à contrepoids ?** (fiche : Stabilité)
 - Les 2 roues avant et les 2 roues arrière
@@ -862,19 +862,19 @@ Cet exercice se fait dans l'entrepôt. Des piétons circulent. Prenez la palette
 - Découverte du simulateur. Certaines aides à l'écran n'existent pas sur un vrai chariot.
 - Communication. La prochaine action.
 - Tableau de bord. Ceinture, moteur, frein, vitesse.
-- État du chariot. Vert : ça va. Jaune ou rouge : ralentissez.
+- État du chariot. Vert : tout va bien. Jaune ou rouge : ralentissez.
 - Plan. Suivez la flèche.
 - Commandes. La touche à utiliser clignote.
-- Démarrer. B : ceinture. E : moteur. H : klaxon. P : frein p.
-- Rouler. W ou ↑ : avancer. S ou ↓ : ralentir, reculer. A ou D : diriger. Espace : freiner.
+- Démarrer. B : ceinture. E : moteur. H : klaxon. P : frein de stationnement.
+- Rouler. W ou flèche haut : avancer. S ou flèche bas : ralentir, reculer. A ou D : diriger. Espace : freiner.
 - Fourches. R ou F : lever · descendre. T ou G : incliner. Y ou U : écarter · rapprocher.
 - Regarder. V : derrière. C : caméra. Échap : pause.
 - Évaluation. Score et temps.
 - À vous de conduire. Aucune limite de temps.
 - Volant. tourner avec le doigt.
-- Inverseur. AV : avancer. N : neutre. AR : reculer.
-- Pédales. Accél. : rouler. Frein : arrêter.
-- Leviers. Levée : lever · descendre. Incl. : incliner. Écart. : écarter.
+- Inverseur. Avant : avancer. Neutre : neutre. Arrière : reculer.
+- Pédales. Accélérateur : rouler. Frein : arrêter.
+- Leviers. Levée : lever · descendre. Inclinaison : incliner. Écartement : écarter.
 - Commandes. Le pupitre fonctionne comme un vrai chariot.
 - Commandes. Le bouton à utiliser clignote.
 - La manette. Chaque bouton montre ce qu'il fait.
@@ -903,4 +903,4 @@ Cet exercice se fait dans l'entrepôt. Des piétons circulent. Prenez la palette
 
 - Voulez-vous répondre à un court quiz pour vérifier vos connaissances ?
 - Bonjour. Je suis le narrateur de la formation sur la conduite sécuritaire du chariot élévateur.
-- Le tableau suivant présente les règles évaluées pendant la conduite. Une faute éliminatoire cause l'échec de l'activité. Une faute grave retire des points. Les autres règles donnent un conseil, sans points.
+- Le tableau suivant présente les règles évaluées pendant la conduite. Une faute éliminatoire cause l'échec de l'activité. Une faute majeure retire des points. Les autres règles donnent un conseil, sans points.

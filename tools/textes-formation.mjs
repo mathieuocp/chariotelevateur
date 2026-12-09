@@ -74,7 +74,8 @@ L('## 6. Section 3 : Prévention (situations animées)');
 L();
 L("Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à l'écran : « Mise en situation » (la scène, légendes affichées), « Moments charnières » (arrêts sur image qui expliquent les causes) et « Bonnes pratiques » (la même scène, bien faite, légendes dites). La phrase en cours s'affiche en gros sous la vue 3D.");
 L();
-for (const k of Object.keys(DEMO_VOICE)) li(`${k} : ${DEMO_VOICE[k]}`);
+const MOMENT = { observe: 'Au début de la situation', toReplay: 'Vers les moments charnières', toGood: 'Vers les bonnes pratiques' };
+for (const k of Object.keys(DEMO_VOICE)) li(`${MOMENT[k] || k} : ${DEMO_VOICE[k]}`);
 DEMOS.forEach((d, n) => {
   L(); L(`### ${n + 1}. ${md(d.title)}`); L();
   if (d.summary) L(`**Résumé :** ${md(d.summary)}`);
