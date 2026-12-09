@@ -3029,10 +3029,12 @@ class App {
       if (ok && this.quizKind === 'rules') this.progressSet('theoryQuiz');
       if (ok && this.quizKind === 'review') this.progressSet('review');
       if (ok && this.quizKind === 'demos') this.progressSet('demosQuiz');
-      if (ok && this.quizKind === 'placement') { this.progressSet('placement'); this.progressSet('review'); }
+      // test de positionnement : il classe la matière (pas d'échec) ; seules les questions manquées restent à revoir
+      if (this.quizKind === 'placement') { this.progressSet('placement'); this.progressSet('review'); }
       // questions manquées → fiches et films « À revoir » (même contenu, révision ciblée)
       const keys = [...new Set(Q.missed.map((q) => q.r && (q.r.startsWith('demo:') ? q.r : 'theory:' + q.r)).filter(Boolean))];
       if (keys.length) { this.progress.todo = this.progress.todo || {}; keys.forEach((k) => { this.progress.todo[k] = true; }); try { store.set('progress', this.progress); } catch (e) { /* stockage indisponible */ } this.syncSteps(); }
+      if (this.quizKind === 'placement') { this.placementResult(Q, keys); return; }
       const label = (k) => k.startsWith('demo:') ? `Film : ${(DEMOS.find((d) => 'demo:' + d.id === k) || {}).title || ''}` : `Fiche : ${k.slice(7)}`;
       const todoHtml = keys.length ? `<div class="quiz-todo"><b>À revoir</b><p>Ces éléments sont liés aux questions manquées. Ils sont aussi marqués dans les sections.</p><div class="qt-row">${keys.map((k) => `<button class="qt-item" data-todo="${esc(k)}">${esc(label(k))}</button>`).join('')}</div></div>` : '';
       // rétroaction liée à l'objectif de la section (seuil : 80 %) ; réussi : la section suivante est proposée
@@ -3075,6 +3077,41 @@ class App {
       $('#qz-next').classList.remove('hidden');
     }));
     $('#qz-next').onclick = () => { Q.i++; this.renderQuiz(); };
+  }
+
+  // Résultat du test de positionnement : tout est bon → bravo, direction la conduite ;
+  // sinon, seulement les fiches et les films liés aux questions manquées, avec leur image.
+  placementResult(Q, keys) {
+    const body = $('#quiz-body');
+    const back = (tab) => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(tab); };
+    const slideOf = (k) => (this.theorySlides || []).findIndex((sl) => sl.t === k.slice(7));
+    const pic = (k) => {
+      if (k.startsWith('demo:')) { const i = DEMOS.findIndex((d) => 'demo:' + d.id === k); return `<img src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy">`; }
+      const sl = (this.theorySlides || [])[slideOf(k)];
+      return sl ? (sl.kind === 'theory' ? THEORY_ILLUS[sl.t] || '' : sl.art || '') : '';
+    };
+    const name = (k) => (k.startsWith('demo:') ? (DEMOS.find((d) => 'demo:' + d.id === k) || {}).title || '' : k.slice(7));
+    const open = (k) => {
+      if (k.startsWith('demo:')) { back('demo'); const d = DEMOS.find((x) => 'demo:' + x.id === k); if (d) this.startDemo(d); return; }
+      back('theory');
+      const i = slideOf(k);
+      if (i >= 0) { this.theoryUser = true; this.showTheorySlide(i); }
+    };
+    if (!keys.length) {
+      body.innerHTML = `<div class="place-done">${icon('check')}<h2>Bravo !</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div><p>Toutes vos réponses sont bonnes.</p></div>
+        <div class="modal-actions"><button id="qz-close">Accueil</button><button id="qz-drive" class="primary">Aller à la conduite ${icon('forward')}</button></div>`;
+      $('#qz-close').onclick = () => back('home');
+      $('#qz-drive').onclick = () => back('ex');
+      this.speakPage(`Bravo ! ${Q.good} sur ${Q.qs.length}. Toutes vos réponses sont bonnes.`);
+      return;
+    }
+    body.innerHTML = `<h2>${Q.good} / ${Q.qs.length}</h2><p class="place-lead">À revoir : ${keys.length}</p>
+      <div class="place-grid">${keys.map((k) => `<button class="place-item" data-todo="${esc(k)}"><span class="pi-pic">${pic(k)}</span><span class="pi-t">${esc(name(k))}</span></button>`).join('')}</div>
+      <div class="modal-actions"><button id="qz-close">Plus tard</button><button id="qz-first" class="primary">Commencer ${icon('forward')}</button></div>`;
+    body.querySelectorAll('[data-todo]').forEach((b) => b.addEventListener('click', () => open(b.dataset.todo)));
+    $('#qz-first').onclick = () => open(keys[0]);
+    $('#qz-close').onclick = () => back('home');
+    this.speakPage(`${Q.good} sur ${Q.qs.length}. ${keys.length} élément${keys.length > 1 ? 's' : ''} à revoir.`);
   }
 
   // ------------------------------------------------------------- HUD
@@ -4320,7 +4357,7 @@ class App {
     if ($('#course-path')) $('#course-path').innerHTML = STEPS.map((st) => `<li data-step="${st.tab}"${st.practice ? ' class="practice"' : ''}><button data-goto="${st.tab}">${ico(st.icon)}${st.practice ? '<span class="p-tag">Pratique</span>' : ''}<span class="p-step">${st.practice ? '' : st.n + '. '}${st.title}</span><span class="p-goal">${st.goal}</span></button></li>`).join('');
     $$('#course-path [data-goto]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.goto)));
     // niveaux d'expérience (accueil)
-    $('#level-row').innerHTML = LEVELS.map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
+    $('#level-row').innerHTML = LEVELS.filter((l) => !l.hidden).map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><span class="lv-pic" aria-hidden="true"><svg class="sec-ico"><use href="#ic-chariot"/></svg><i class="lv-badge">${l.badge}</i></span><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
     $$('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
     this.syncLevel();
     for (const st of STEPS) {
@@ -4385,10 +4422,11 @@ class App {
   }
 
   syncLevel() {
+    if (this.settings.level === 'connais') { this.settings.level = 'experimente'; this.saveSettings(); }
     const lv = this.settings.level, l = levelOf(lv);
     $$('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     const p = $('#level-path'), go = $('#level-go');
-    if (p) p.textContent = l ? l.path : 'Choisissez votre niveau. Le parcours s\'adapte à votre choix. Le contenu reste le même pour tous.';
+    if (p) p.textContent = l ? l.path : 'Choisissez votre parcours.';
     if (go) { go.textContent = l ? l.start : 'Débuter la section 1'; }
     document.body.dataset.level = lv || '';
   }
@@ -4411,6 +4449,7 @@ class App {
     const T = this.progress && this.progress.todo;
     if (!T || !T[key]) return;
     delete T[key];
+    if (this.settings.level === 'experimente' && !Object.keys(T).some((k) => T[k])) this.toast('Tout est revu. La conduite est ouverte.', 'good');
     try { store.set('progress', this.progress); } catch (e) { /* stockage indisponible */ }
     this.syncTodo();
     this.syncSteps();
