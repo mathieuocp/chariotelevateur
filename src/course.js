@@ -32,7 +32,7 @@ export const LEVELS = [
     path: 'Un test de 15 questions, suivi uniquement des notions à revoir.',
     start: 'Débuter le test' },
   { id: 'connais', hidden: true, t: 'J\'utilise déjà', d: '', path: 'Un test de 15 questions, suivi uniquement des notions à revoir.', start: 'Débuter le test' },
-  { id: 'enseignant', hidden: true, t: 'Je suis enseignant', d: 'J\'anime la formation en classe.',
+  { id: 'enseignant', hidden: true, t: 'Je suis formateur', d: 'J\'anime la formation en classe.',
     path: 'Toutes les sections sont ouvertes.',
     start: 'Débuter la section 1' },
 ];

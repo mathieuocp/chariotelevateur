@@ -4678,7 +4678,7 @@ class App {
         ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>'
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3"/><circle cx="5" cy="10" r="2.3"/><circle cx="19" cy="10" r="2.3"/><path d="M7 20c0-3.3 2.2-5.6 5-5.6s5 2.3 5 5.6M1.5 19c0-2.6 1.5-4.4 3.5-4.4 1 0 1.8.3 2.5.9M22.5 19c0-2.6-1.5-4.4-3.5-4.4-1 0-1.8.3-2.5.9"/></svg>';
       m.innerHTML = `${ico}<span>${this.settings.student ? 'Individuel' : 'En classe'}</span>`;
-      m.title = this.settings.student ? 'Mode individuel : l\'élève ouvre les sections dans l\'ordre. Cliquez pour passer en mode en classe.' : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
+      m.title = this.settings.student ? 'Mode individuel : le participant ouvre les sections dans l\'ordre. Cliquez pour passer en mode en classe.' : 'Mode en classe : toutes les sections sont ouvertes. Cliquez pour passer en mode individuel.';
       m.classList.toggle('student', !!this.settings.student);
     }
     this.syncSheet();
@@ -4873,7 +4873,7 @@ class App {
     });
     const st = !!this.settings.student;
     $$('.ms-mode .ms-val').forEach((e) => { e.textContent = st ? 'Individuel' : 'En classe'; });
-    $$('.ms-mode .ms-mode-sub').forEach((e) => { e.textContent = st ? 'L\'élève ouvre les sections dans l\'ordre.' : 'Toutes les sections sont ouvertes.'; });
+    $$('.ms-mode .ms-mode-sub').forEach((e) => { e.textContent = st ? 'Le participant ouvre les sections dans l\'ordre.' : 'Toutes les sections sont ouvertes.'; });
     const k = this.uiScale || 1;
     $$('.ms-pct').forEach((e) => { e.innerHTML = `${Math.round(k * 100)}&nbsp;%`; e.classList.toggle('manual', parseFloat(this.settings.scale) > 0); });
     $$('.ms-a-down').forEach((e) => { e.disabled = k <= UI_STEPS[0] + 0.001; });
@@ -5651,7 +5651,7 @@ class App {
         <div><span>Vitesse de renversement dans ce virage</span><b>${dec(vmax, 1)} km/h</b><em>une roue avant se soulève dès ${dec(vlift, 1)} km/h · à ${kmh} km/h : ${liftRatio >= 1 && ratio < 1 ? '<b class="warn">Roue soulevée</b>' : verdict(ratio)}</em></div>
         <div><span>Basculement vers l'avant</span><b>${pct(fwd)}</b><em>freinage de ${a} m/s². À 100 %, l'arrière se soulève : ${verdict(fwd)}</em></div>
       </div>
-      <details class="calc-detail"><summary>Détail du calcul (pour l'enseignant)</summary>
+      <details class="calc-detail"><summary>Détail du calcul (pour le formateur)</summary>
       <table class="rules-table calc-parts">
         <tr><th>Pièce</th><th>Masse</th><th>Hauteur du CdG</th><th>Par rapport à l'essieu avant</th><th>Moment</th></tr>${rows}
         <tr><td><b>Centre de gravité combiné</b></td><td><b>${Math.round(mp.m)} kg</b></td><td><b>${dec(mp.hc, 2)} m</b></td><td><b>${dec(-mp.zc, 2)} m derrière</b>${Math.abs(mp.xc) > 0.005 ? ` · ${Math.abs(mp.xc * 100).toFixed(0)} cm ${mp.xc > 0 ? 'à gauche' : 'à droite'}` : ''}</td><td></td></tr>

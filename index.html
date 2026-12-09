@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite notés et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.97.24">
-<link rel="stylesheet" href="app/theme-clair.css?v=1.97.24">
+<link rel="stylesheet" href="app/style.css?v=1.97.25">
+<link rel="stylesheet" href="app/theme-clair.css?v=1.97.25">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -229,7 +229,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         <canvas id="g-meter" width="440" height="360"></canvas>
         <canvas id="mast-view" width="300" height="360" title="Vue de côté du mât (l'avant du chariot est à droite). Hauteur des fourches, inclinaison du mât et écartement des fourches. Au-dessus de 3,0 m, la capacité baisse à 1200 kg."></canvas>
       </div>
-      <p class="gm-legend"><span class="gl-dot g"></span><span class="gl-dot y"></span><span class="gl-dot r"></span> Couleur du pneu : poids sur la roue (vert = normal, rouge = très élevé). <span class="gl-dot off"></span> Pneu gris : la roue est presque soulevée.</p>
+      <p class="gm-legend"><span class="gl-dot g"></span><span class="gl-dot y"></span><span class="gl-dot r"></span> Couleur du pneu : charge sur la roue (vert = normal, rouge = très élevé). <span class="gl-dot off"></span> Gris : perte d'appui.</p>
       <div class="gm-bars">
         <div class="gm-bar"><small>Côté</small><div class="gm-track"><i id="gm-lat"></i></div><b id="gm-lat-t">0 %</b></div>
         <div class="gm-bar"><small>Avant</small><div class="gm-track"><i id="gm-fwd"></i></div><b id="gm-fwd-t">0 %</b></div>
@@ -345,7 +345,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         <div>
           <p class="home-kicker" id="course-code" hidden></p>
           <h2 class="tab-title home-title">Conduite sécuritaire du chariot élévateur</h2>
-          <p class="lead">La conduite d'un chariot élévateur est une <b>responsabilité</b>. Votre sécurité et celle des personnes autour de vous en dépendent. Cette formation présente les <b>lois et règlements</b>, les <b>principes de stabilité</b> et les <b>pièces du chariot</b>. Des situations réelles reconstituées montrent les bons gestes. La formation vous prépare à conduire un vrai chariot, sous la supervision de votre instructeur.</p>
+          <p class="lead">Conduire un chariot élévateur demande de la <b>précision</b> et du <b>jugement</b>. Cette formation fait le point sur les <b>lois et règlements</b>, les <b>principes de stabilité</b> et les <b>pièces du chariot</b>. Des situations reconstituées montrent les bons réflexes à adopter avant la pratique supervisée sur un vrai chariot.</p>
           <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
             <p class="level-h" id="level-h">Votre expérience</p>
             <div class="level-row" id="level-row"></div>
@@ -361,24 +361,24 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <span class="hf-wait" aria-hidden="true"></span>
         </figure>
       </div>
-      <p class="disclaimer">Cet outil d'apprentissage est complémentaire. Il ne remplace pas la formation théorique et la pratique supervisée exigées par l'article 256.3 du RSST. Le contenu s'inspire du RSST, de la norme CSA B335 et des publications de la CNESST. Validez ce contenu avec la politique de l'établissement. Ce document de formation est élaboré avec l'aide de l'intelligence artificielle. Code source : github.com/mathieuocp/chariotelevateur</p>
+      <p class="disclaimer">Cet outil d'apprentissage est complémentaire. Il ne remplace pas la formation théorique et la pratique supervisée exigées par l'article 256.3 du RSST. Le contenu s'appuie sur le RSST, la norme CSA B335 et les publications de la CNESST. Validez-le selon les règles de votre établissement. Outil conçu avec l'aide de l'intelligence artificielle. Code source : github.com/mathieuocp/chariotelevateur</p>
     </section>
     <section id="tab-theory" class="tab">
-      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg><div><h2 class="tab-title">1. Sécurité</h2><p class="lead">Les risques et les règles à connaître avant de s'approcher du chariot. <button class="sec-reset" id="sec-reset" title="Décocher toutes les vignettes"><svg class="i" aria-hidden="true"><use href="#i-replay"/></svg> tout décocher</button></p></div></header>
+      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg><div><h2 class="tab-title">1. Sécurité</h2><p class="lead">Les situations à risque et les règles de prévention à maîtriser avant de prendre le volant. <button class="sec-reset" id="sec-reset" title="Décocher toutes les vignettes"><svg class="i" aria-hidden="true"><use href="#i-replay"/></svg> tout décocher</button></p></div></header>
       <div id="theory"></div>
     </section>
     <section id="tab-demo" class="tab">
-      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg><div><h2 class="tab-title">3. Prévention</h2><p class="lead">Voici des démonstrations tirées d'exemples vécus. Chacune présente d'abord un exemple de <b class="bad">conduite risquée</b>, puis un exemple des <b class="good">bonnes pratiques de conduite</b>. Les situations s'inspirent de cas documentés par la CNESST.</p></div></header>
+      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg><div><h2 class="tab-title">3. Prévention</h2><p class="lead">Démonstrations tirées de situations documentées par la CNESST. Chacune montre d'abord une <b class="bad">conduite à risque</b>, puis les <b class="good">bonnes pratiques</b> à adopter.</p></div></header>
       <div id="demo-list" class="cards"></div>
     </section>
     <section id="tab-ex" class="tab">
-      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg><div><h2 class="tab-title">5. Conduite</h2><p class="lead">Trois choix : découvrir l'écran, relever les défis ou conduire librement.</p></div></header>
+      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg><div><h2 class="tab-title">Pratique : Conduite</h2><p class="lead">Trois choix : découvrir l'écran, relever les défis ou conduire librement.</p></div></header>
       <div class="ex-top"><div id="ex-free"></div></div>
       <h3 class="sec-title" id="ex-defis">Défis</h3>
       <div id="ex-welcome" class="ex-welcome"></div>
       <div id="ex-list"></div>
       <h3 class="sec-title">Procédures guidées</h3>
-      <p class="note">Pour chaque poste de l'entrepôt, remettez les étapes dans le bon ordre. Écartez les gestes dangereux.</p>
+      <p class="note">Pour chaque poste de l'entrepôt, placez les étapes dans le bon ordre et écartez les gestes à risque.</p>
       <div id="proc-list" class="cards"></div>
     </section>
     <section id="tab-synth" class="tab">
@@ -401,19 +401,19 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <h2 class="tab-title">Outils de l'animateur</h2>
       <div class="tools-top">
         <fieldset class="mode-set"><legend>Mode d'utilisation</legend>
-            <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <b>En classe</b> : l'enseignant présente. Toutes les sections sont ouvertes, dans l'ordre de son choix.</label>
-            <label class="chk"><input type="radio" name="opt-mode" value="student"> <b>Individuel</b> : l'élève progresse seul. Chaque section s'ouvre quand la précédente est terminée.</label>
+            <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <b>En classe</b> : le formateur pilote la séance. Toutes les sections sont accessibles dans l'ordre de son choix.</label>
+            <label class="chk"><input type="radio" name="opt-mode" value="student"> <b>Individuel</b> : le participant progresse à son rythme. Chaque section s'ouvre une fois la précédente terminée.</label>
             <button data-act="reset-progress">Effacer la progression</button>
           </fieldset>
         <fieldset class="mode-set"><legend>Narration</legend>
           <label class="chk"><input type="checkbox" id="opt-narr-slides"> Activer la narration (pages, diapositives et démonstrations)</label>
-          <label class="chk hidden"><input type="checkbox" id="opt-narration" checked> Activer la narration des démonstrations de situations dangereuses</label>
+          <label class="chk hidden"><input type="checkbox" id="opt-narration" checked> Activer la narration pour les démonstrations de conduites à risque</label>
           <label class="eng-vol-row">Vitesse de la narration <select id="opt-narr-rate"><option value="0.8">0,8× (lente)</option><option value="0.9">0,9×</option><option value="1">1× (normale)</option><option value="1.15">1,15×</option><option value="1.3">1,3×</option><option value="1.5">1,5× (rapide)</option></select></label>
           <label class="eng-vol-row">Voix du narrateur <select id="opt-voix"><option value="femme">Femme</option><option value="homme">Homme</option><option value="neutre">Neutre</option><option value="appareil">Voix de l'ordinateur</option></select> <button type="button" id="opt-voix-test">Écouter</button></label>
           <p class="note" id="voice-info"></p>
         </fieldset>
         <fieldset class="mode-set remote-set"><legend>Télécommande (téléphone)</legend>
-          <p class="rs-help">Pilotez la présentation avec votre téléphone : diapositives, narration, volume, taille du texte, sections et pointeur. Le code QR ne sert qu'une fois. À la connexion, comparez le code du téléphone avec le code affiché ici, puis acceptez.</p>
+          <p class="rs-help">Pilotez la présentation avec votre téléphone : diapositives, narration, volume, taille du texte, sections et pointeur. Le code QR est à usage unique. À la connexion, comparez le code affiché sur le téléphone avec celui-ci, puis acceptez.</p>
           <div class="rs-row"><button type="button" class="primary" data-act="remote-open">Afficher le code QR</button><button type="button" id="remote-off" data-act="remote-off" hidden>Déconnecter</button></div>
           <div id="remote-qr" class="hidden" aria-label="Code QR de la télécommande"></div>
           <p id="remote-status" class="rs-status" aria-live="polite"></p>
@@ -425,12 +425,12 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       </div>
       <details class="fold" open><summary>Guide de séance</summary>
         <table class="rules-table guide-table">
-          <tr><th>Section</th><th>Objectif</th><th>Durée</th><th>Comment l'animer</th></tr>
-          <tr><td>1. Sécurité</td><td>Reconnaître les risques</td><td>30–45 min</td><td>Présenter une vignette à la fois. Faire décrire l'image avant d'écouter la narration. Quand toutes les vignettes sont vues, le quiz de sécurité s'affiche.</td></tr>
-          <tr><td>2. Le chariot</td><td>Connaître ses pièces</td><td>20–30 min</td><td>Faire nommer la pièce allumée. Insister sur les pièces ★. Faire les 2 quiz : « nommer la pièce » et, au tableau interactif, « Quiz 3D : trouver la pièce ».</td></tr>
-          <tr><td>3. Prévention</td><td>Retenir les bons gestes</td><td>30 min</td><td>Avant le film, faire repérer le risque dans une situation qui paraît simple. Après le film, demander : « quel geste assure la sécurité ? ». Après la dernière scène, le quiz s'affiche.</td></tr>
-          <tr><td>4. Révision</td><td>Réviser et se préparer</td><td>25–35 min</td><td>Faire le quiz de révision : réponse seul, discussion en groupe, puis la réponse. Objectif : 80 %. Ensuite, présenter les règles d'or, « Suis-je prêt ? » et la suite de la formation.</td></tr>
-          <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>selon le groupe</td><td>Commencer par la conduite libre. Ensuite, faire les défis du niveau Débutant au niveau Avancé. Commenter le bilan.</td></tr>
+          <tr><th>Section</th><th>Objectif</th><th>Durée</th><th>Animation suggérée</th></tr>
+          <tr><td>1. Sécurité</td><td>Reconnaître les situations à risque</td><td>30–45 min</td><td>Présenter une vignette à la fois. Faire décrire l'image avant la narration. Le quiz s'affiche une fois toutes les vignettes consultées.</td></tr>
+          <tr><td>2. Le chariot</td><td>Connaître les pièces et leur rôle</td><td>20–30 min</td><td>Faire nommer la pièce allumée en insistant sur les pièces ★. Enchaîner avec « Nommer la pièce » et « Quiz 3D : trouver la pièce ».</td></tr>
+          <tr><td>3. Prévention</td><td>Retenir les bons réflexes</td><td>30 min</td><td>Avant la démonstration, faire repérer les éléments à risque. Après, demander : « Quel geste assure la sécurité ? ». Le quiz s'affiche après la dernière scène.</td></tr>
+          <tr><td>4. Révision</td><td>Valider la préparation</td><td>25–35 min</td><td>Quiz de révision : réflexion individuelle, discussion en groupe, puis réponse (seuil : 80 %). Enchaîner avec les règles d'or, « Suis-je prêt ? » et la suite du parcours.</td></tr>
+          <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>Selon le groupe</td><td>Commencer par la conduite libre, puis passer aux défis (Débutant à Avancé) et commenter le bilan.</td></tr>
         </table>
       </details>
       <details class="fold"><summary>Calculateur de stabilité</summary><div id="calc-slot-tools"></div></details>
@@ -673,7 +673,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div><h2 id="ns-title">Texte de la narration</h2><p class="ns-sub" id="ns-sub"></p></div>
       <button type="button" class="ns-close primary" data-act="narr-text-close">Fermer</button>
     </header>
-    <p class="ns-note">Cette page affiche tout le texte du narrateur pour la page à l'écran. Lisez ce texte à votre rythme si vous préférez la lecture à la narration.</p>
+    <p class="ns-note">Texte intégral de la narration pour l'écran en cours.</p>
     <div class="ns-body" id="ns-body"></div>
   </div>
 </div>
@@ -702,13 +702,13 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <nav id="m-tabbar" class="m-tabbar" aria-label="Navigation principale"><button type="button" data-tb="home"><svg class="sec-ico" aria-hidden="true"><use href="#ic-accueil"/></svg><span>Accueil</span></button><button type="button" data-tb="cours" aria-haspopup="dialog" aria-controls="nav-tabs"><svg class="sec-ico" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 9c-2.5-2-6-3-11-3v18c5 0 8.5 1 11 3 2.5-2 6-3 11-3V6c-5 0-8.5 1-11 3z"/><path d="M16 9v18"/></g></svg><span>Cours</span></button><button type="button" data-tb="discover"><svg class="sec-ico" aria-hidden="true"><use href="#ic-chariot"/></svg><span>Le chariot</span></button><button type="button" data-tb="ex"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg><span>Pratique</span></button><button type="button" data-tb="help"><svg class="sec-ico" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="5" width="9" height="9" rx="2.5"/><rect x="18" y="5" width="9" height="9" rx="2.5"/><rect x="5" y="18" width="9" height="9" rx="2.5"/><circle cx="22.5" cy="22.5" r="4.5"/></g></svg><span>Plus</span></button></nav>
 
 <!-- téléphone en portrait pendant la conduite : inviter à tourner l'appareil -->
-<div id="rotate-hint" role="status"><div class="rh-ico" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg></div><b>Tournez votre appareil à l'horizontale</b><span>En mode paysage, les commandes tactiles sont de chaque côté de l'écran.</span></div>
+<div id="rotate-hint" role="status"><div class="rh-ico" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg></div><b>Tournez votre appareil à l'horizontale</b><span>En mode paysage, les commandes tactiles se placent de chaque côté de l'écran.</span></div>
 
 <div id="loading">Chargement de la formation…</div>
 <!-- liste des phrases préenregistrées (générée par GitHub Actions : .github/workflows/narration.yml) -->
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.97.24"></script>
+<script src="app/simulateur.js?v=1.97.25"></script>
 </body>
 </html>

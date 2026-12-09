@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.97.24. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.97.25. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -11,20 +11,27 @@ Les mots entre ** ** sont affichés en gras.
 - Utilisation : en classe, projeté sur un téléviseur, avec un formateur ; ou seul, à l'ordinateur. Elle complète la formation pratique supervisée, elle ne la remplace pas.
 - Parcours : 1. Sécurité (fiches de loi et de prévention) ; 2. Le chariot (pièces et inspection) ; 3. Prévention (6 situations animées en 3D) ; 4. Révision (quiz) ; puis Conduire (simulateur).
 
-## 2. Ton voulu
+## 2. Ton voulu et règles d'écriture
 
-- **Langage clair** et simple, comme une publication gouvernementale de qualité : phrases courtes, un message par phrase, vocabulaire courant du métier, vouvoiement.
-- **Respectueux** : on s'adresse à des professionnels d'expérience, pas à des enfants. On ne fait pas la morale, on n'explique pas l'évident.
-- **Doux et positif** : pas alarmiste, pas pessimiste. Éviter les mots accident, mort, blessure grave, conséquences. Parler de prévention, de bonnes pratiques, de situations à risque.
-- **Pédagogique** (enseignement explicite) : montrer la situation, nommer la cause, donner le bon geste. Les images démontrent ; le texte reste court.
-- Français du Québec (cariste, chariot élévateur, CNESST). À l'écran, seulement l'essentiel : pas de remplissage.
-- La narration est lue par une voix de synthèse : éviter les abréviations et les symboles difficiles à dire.
+- **Mandat** : l'utilisation sécuritaire, pas l'apprentissage de la conduite. Trois choses : comment la machine fonctionne, ses limites, les conditions qui rendent son usage risqué et le geste qui l'évite.
+- **Public** : des travailleurs adultes, souvent expérimentés, dont certains lisent difficilement. Le texte est une voix qui accompagne des images : chaque phrase se comprend à la première écoute.
+- **Registre** : langage clair, comme une publication gouvernementale de qualité ; vouvoiement ; français du Québec. On dit « formateur » et « participant » (pas « enseignant », « élève »).
+- **Respectueux** : des professionnels d'expérience, pas des enfants. Pas de morale, pas d'explication de l'évident.
+- **Doux et positif** : aucun mot alarmiste (accident, mort, décès, écraser, blessure grave, conséquence). On parle de situation à risque, de limite, de ce qui arrive, de bons réflexes.
+- **Une idée par phrase** (environ 9 mots en moyenne).
+- **Le sujet est l'objet visible**, pas le concept : « la roue arrière décolle », pas « la marge de stabilité diminue ».
+- **Le visible avant le mécanisme**, et le mécanisme seulement s'il aide le geste.
+- **Le geste à la fin, à l'impératif, en une phrase** : « Ralentissez avant le virage. »
+- **Le chiffre reste attaché à la grandeur qu'il mesure** : à vitesse double, la poussée vers l'extérieur est 4 fois plus forte (jamais « le chariot penche 4 fois plus »). Les valeurs et les références légales ne changent pas sans vérification.
+- **Pas d'abréviation ni de symbole dans une phrase dite** (« Accélérateur », « Avant », « flèche haut »). À l'écran, les unités restent abrégées (kg, m, km/h) et « art. » pour les articles de loi.
+- **Le vocabulaire du métier reste** : mât, tablier, dosseret, contrepoids, vérin, niveleur, retenue. Simplifier ne veut pas dire appauvrir.
+- **À l'écran, seulement l'essentiel** : les images démontrent, le texte reste court. La question à se poser : qu'est-ce que la personne voit, et que doit-elle faire ?
 
 ## 3. Accueil
 
 - Conduite sécuritaire du chariot élévateur. Conduire un chariot élévateur demande de la précision et de bons réflexes. Cette formation fait le point sur les règles en vigueur, le comportement de la machine et les pratiques sécuritaires au quotidien. Le cours comprend 4 sections théoriques et une pratique au simulateur. La section 1, Sécurité, présente les lois, les règlements et les règles de prévention. La section 2, Le chariot, présente les pièces, leur nom et leur fonction. La section 3, Prévention, montre les bonnes pratiques à adopter dans des situations à risque. La section 4, Révision, propose un quiz sur l'ensemble du cours. Quand vous êtes prêt, passez au simulateur. Pour commencer, choisissez votre niveau d'expérience. Le parcours s'adapte à votre choix, tout en couvrant l'ensemble des notions.
-- Choix « » : Les sections dans l'ordre, avec la narration.
-- Choix « » : Un test de 15 questions, suivi uniquement des notions à revoir.
+- Choix « Ma première formation » : Les sections dans l'ordre, avec la narration.
+- Choix « J'utilise déjà » : Un test de 15 questions, suivi uniquement des notions à revoir.
 
 ### Étapes du parcours (narration)
 - Sécurité : Section 1, la sécurité. Cette section montre comment reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l'écran, ouvre un thème : cadre légal, stabilité, centre de gravité, quai, pentes, charges, énergie, circulation et levage de personnes. Une coche indique les thèmes déjà consultés.
