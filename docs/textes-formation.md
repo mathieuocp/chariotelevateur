@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.97.22. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.97.23. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -282,7 +282,7 @@ d) Pendant le levage d'une personne, **restez aux commandes**. Ne déplacez pas 
 
 ## 6. Section 3 : Prévention (situations animées)
 
-Chaque situation se déroule en trois temps, avec ces étiquettes à l'écran : « Conduite risquée » (la scène, légendes affichées), « Moments charnières » (arrêts sur image qui expliquent les causes) et « Bonnes pratiques de conduite » (la même scène, bien faite, légendes dites).
+Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à l'écran : « Mise en situation » (la scène, légendes affichées), « Moments charnières » (arrêts sur image qui expliquent les causes) et « Bonnes pratiques » (la même scène, bien faite, légendes dites). La phrase en cours s'affiche en gros sous la vue 3D.
 
 - observe : Observons la situation.
 - toReplay : Voici maintenant une reprise qui nous permettra d'analyser les moments charnières.
@@ -293,13 +293,13 @@ Chaque situation se déroule en trois temps, avec ces étiquettes à l'écran : 
 **Résumé :** Virage rapide avec une charge levée, cariste sans ceinture.
 **Présentation :** Un cariste transporte une charge levée et prend un virage.
 
-**Conduite risquée (légendes) :**
+**Mise en situation (légendes) :**
 - Le cariste transporte une charge de 800 kg, levée à 2 m.
 - Il accélère vers le virage.
 - Il tourne dans le virage.
 - Le chariot se renverse.
 
-**Bonnes pratiques de conduite (légendes) :**
+**Bonnes pratiques (légendes) :**
 - Même trajet et même charge. Le cariste porte sa ceinture. La charge est basse et inclinée vers l'arrière.
 - Il roule lentement et ralentit avant le virage.
 - Puis il tourne progressivement. Le chariot reste stable.
@@ -311,7 +311,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes à l'écran : 
 - 4. Il tourne le volant trop vite.
 - 5. Le centre de gravité sort du triangle de stabilité.
 - 6. Le chariot bascule sur le côté.
-- 7. Conséquence : sans ceinture, le cariste est éjecté. Il risque des blessures graves. (affiché comme « Conséquence »)
+- 7. Sans ceinture, le cariste est éjecté. Il risque des blessures graves.
 
 **Analyse :**
 - Le cariste a pris le virage trop vite et a tourné brusquement. Ces 2 gestes ont causé le renversement.
@@ -327,13 +327,13 @@ Chaque situation se déroule en trois temps, avec ces étiquettes à l'écran : 
 **Résumé :** Sortie d'allée rapide sans klaxonner : un piéton surgit derrière le palettier.
 **Présentation :** Un cariste sort d'une allée pendant qu'un piéton arrive de côté.
 
-**Conduite risquée (légendes) :**
+**Mise en situation (légendes) :**
 - Le chariot va sortir de l'allée. Un piéton en orange arrive de côté.
 - Vue du cariste : il sort de l'allée.
 - Il arrive à l'intersection.
 - Le chariot frappe le piéton.
 
-**Bonnes pratiques de conduite (légendes) :**
+**Bonnes pratiques (légendes) :**
 - Même situation : le chariot va sortir de l'allée, et un piéton arrive derrière le palettier.
 - Le cariste approche de l'intersection à vitesse modérée.
 - Il ralentit et klaxonne avant l'intersection.
@@ -344,7 +344,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes à l'écran : 
 - 1. Dans la situation que nous venons d'observer, le palettier cache le piéton. Le cariste ne peut pas le voir.
 - 2. Le cariste ne klaxonne pas avant l'intersection.
 - 3. Il arrive trop vite : il sort de l'allée à 11 km/h.
-- 4. Conséquence : le chariot frappe le piéton. Le cariste n'a pas le temps de freiner. (affiché comme « Conséquence »)
+- 4. Le chariot frappe le piéton. Le cariste n'a pas le temps de freiner.
 
 **Analyse :**
 - Les bouts d'allées, les palettiers chargés et le mât créent des angles morts. Ces angles morts cachent les piétons.
@@ -359,13 +359,13 @@ Chaque situation se déroule en trois temps, avec ces étiquettes à l'écran : 
 **Résumé :** Déplacement avec la charge levée et non inclinée, puis freinage d'urgence.
 **Présentation :** Un cariste circule avec une charge levée à 2,6 m.
 
-**Conduite risquée (légendes) :**
+**Mise en situation (légendes) :**
 - Une charge de 600 kg est levée à 2,6 m. Le mât est incliné vers l'avant.
 - Le cariste roule avec la charge haute.
 - Il freine brusquement.
 - La charge tombe devant le chariot.
 
-**Bonnes pratiques de conduite (légendes) :**
+**Bonnes pratiques (légendes) :**
 - Même charge et même trajet. La charge est basse, et le mât est incliné vers l'arrière.
 - Le centre de gravité reste bas.
 - Le cariste prévoit l'arrêt et freine progressivement. La charge reste en place.
@@ -375,7 +375,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes à l'écran : 
 - 2. Le mât est incliné vers l'avant. Le dosseret ne retient pas la charge.
 - 3. Le cariste roule vite avec la charge haute.
 - 4. Il freine brusquement. La charge est projetée vers l'avant.
-- 5. Conséquence : la charge de 600 kg tombe de 2,6 m. Une personne à cet endroit peut être gravement blessée. (affiché comme « Conséquence »)
+- 5. La charge de 600 kg tombe de 2,6 m. Une personne à cet endroit peut être gravement blessée.
 
 **Analyse :**
 - Une charge haute élève le centre de gravité. Au freinage, la charge est projetée vers l'avant.
@@ -389,13 +389,13 @@ Chaque situation se déroule en trois temps, avec ces étiquettes à l'écran : 
 **Résumé :** Levage d'une charge qui dépasse la capacité nominale.
 **Présentation :** Un cariste doit lever une palette de 2 900 kg.
 
-**Conduite risquée (légendes) :**
+**Mise en situation (légendes) :**
 - Une palette de 2 900 kg est au sol. Les fourches sont sous la palette.
 - Le cariste ne consulte pas la plaque de capacité.
 - Il lève la charge.
 - Le chariot bascule vers l'avant.
 
-**Bonnes pratiques de conduite (légendes) :**
+**Bonnes pratiques (légendes) :**
 - Même tâche, avec une charge dans la capacité du chariot.
 - Le cariste compare la masse de la charge à la plaque de capacité : 900 kg, pour une capacité de 2 000 kg.
 - Le cariste lève la charge progressivement, sans rouler. Le chariot reste stable.
@@ -404,7 +404,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes à l'écran : 
 - 1. La plaque de capacité indique 2 000 kg. La charge pèse 2 900 kg.
 - 2. Pendant la levée, la barre Avant monte. Le chariot devient instable.
 - 3. Les roues arrière décollent. Le volant ne dirige plus le chariot.
-- 4. Conséquence : la charge glisse des fourches, et le chariot retombe lourdement. (affiché comme « Conséquence »)
+- 4. La charge glisse des fourches, et le chariot retombe lourdement.
 
 **Analyse :**
 - La capacité nominale est inscrite sur la plaque de capacité. Cette capacité est valide pour un centre de charge précis, ici 600 mm.
@@ -418,13 +418,13 @@ Chaque situation se déroule en trois temps, avec ces étiquettes à l'écran : 
 **Résumé :** Recul rapide avec le regard vers l'avant, alors qu'un piéton passe derrière.
 **Présentation :** Un cariste recule pendant qu'un piéton passe derrière le chariot.
 
-**Conduite risquée (légendes) :**
+**Mise en situation (légendes) :**
 - Le chariot va reculer. Un piéton en orange va passer derrière le chariot.
 - Vue du cariste : il regarde vers l'avant.
 - Il recule.
 - L'arrière du chariot frappe le piéton.
 
-**Bonnes pratiques de conduite (légendes) :**
+**Bonnes pratiques (légendes) :**
 - Même situation : le chariot va reculer, et un piéton va passer derrière.
 - Vue du cariste : il se tourne et regarde dans le sens du déplacement.
 - Il recule lentement. L'alarme de recul et le point bleu avertissent les piétons.
@@ -435,7 +435,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes à l'écran : 
 - 1. Dans la situation que nous venons d'observer, le cariste regarde vers l'avant.
 - 2. Il recule trop vite.
 - 3. Le piéton passe derrière le chariot, dans l'angle mort.
-- 4. Conséquence : l'arrière du chariot frappe le piéton. Le chariot pèse plus de 3 tonnes. (affiché comme « Conséquence »)
+- 4. L'arrière du chariot frappe le piéton. Le chariot pèse plus de 3 tonnes.
 
 **Analyse :**
 - En marche arrière, le cariste doit regarder dans le sens du déplacement. Il tourne la tête et le torse vers l'arrière.
@@ -449,12 +449,12 @@ Chaque situation se déroule en trois temps, avec ces étiquettes à l'écran : 
 **Résumé :** Remorque non immobilisée : le camion démarre pendant que le chariot entre.
 **Présentation :** Un cariste entre dans une remorque à quai, avec le camion attelé.
 
-**Conduite risquée (légendes) :**
+**Mise en situation (légendes) :**
 - La remorque est à quai, et le camion est attelé.
 - Le cariste entre dans la remorque.
 - Le camion démarre. Le chariot tombe.
 
-**Bonnes pratiques de conduite (légendes) :**
+**Bonnes pratiques (légendes) :**
 - Même situation, mais la retenue de remorque est engagée. Le voyant est vert, et la remorque ne peut pas partir.
 - Le cariste entre lentement, avec les fourches basses, sur le niveleur de quai bien appuyé.
 - Il dépose la palette au fond de la remorque.
@@ -465,7 +465,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes à l'écran : 
 - 2. La retenue de remorque n'est pas engagée.
 - 3. Le cariste entre quand même dans la remorque.
 - 4. Le camionneur démarre. La remorque s'éloigne du quai.
-- 5. Conséquence : le chariot tombe entre le quai et la remorque. (affiché comme « Conséquence »)
+- 5. Le chariot tombe entre le quai et la remorque.
 
 **Analyse :**
 - Une remorque non retenue peut partir avec le camion ou avancer à chaque freinage du chariot. L'espace entre le quai et la remorque s'ouvre, et le chariot peut tomber.

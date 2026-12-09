@@ -22,7 +22,7 @@ import { localToWorld } from './geom.js';
 //   target : élément de l'interface ('belt' ceinture, 'speed' compteur, 'steer' volant, 'equilibre'
 //            tableau Équilibre, 'forks' hauteur des fourches, 'mast' vue du mât, 'plate' plaque de capacité)
 //            ou point 3D : (ctx) => objet 3D (centre de sa boîte) | [x, y, z] (piéton, charge, roue, remorque…) ;
-//   kind   : 'consequence' pour le dernier arrêt (badge « Conséquence »).
+//   kind   : 'consequence' pour le dernier arrêt (aucune étiquette affichée ; texte en rouge dans la liste).
 // equilibre: false : le tableau Équilibre n'est pas affiché dans le film (piéton, remorque).
 // Ton : positif, impersonnel (« Observons… », « nous »), une idée par phrase ; jamais « ralenti ».
 // ---------------------------------------------------------------------------
@@ -86,7 +86,7 @@ export const DEMOS = [
       { t: 3.3, target: 'steer', say: 'Il tourne le volant trop vite.' },
       { when: (c) => c.fl.stability >= 1, target: 'equilibre', say: 'Le centre de gravité sort du triangle de stabilité.' },
       { when: (c) => c.fl.roll > 0.45, target: BODY, say: 'Le chariot bascule sur le côté.' },
-      { seg: 'after', after: 0.4, target: (c) => c.fl.driver, kind: 'consequence', say: 'Conséquence : sans ceinture, le cariste est éjecté. Il risque des blessures graves.' },
+      { seg: 'after', after: 0.4, target: (c) => c.fl.driver, kind: 'consequence', say: 'Sans ceinture, le cariste est éjecté. Il risque des blessures graves.' },
     ],
     retenir: 'Ralentissez avant le virage, puis tournez progressivement.',
     lesson: [
@@ -154,7 +154,7 @@ export const DEMOS = [
       { t: 1.0, target: PED, say: 'Dans la situation que nous venons d\'observer, le palettier cache le piéton. Le cariste ne peut pas le voir.' },
       { t: 2.8, target: () => [-8.6, 0.05, 4.5], say: 'Le cariste ne klaxonne pas avant l\'intersection.' },
       { t: 4.2, target: 'speed', say: 'Il arrive trop vite : il sort de l\'allée à 11 km/h.' },
-      { seg: 'impact', after: 0.3, target: PED, kind: 'consequence', say: 'Conséquence : le chariot frappe le piéton. Le cariste n\'a pas le temps de freiner.' },
+      { seg: 'impact', after: 0.3, target: PED, kind: 'consequence', say: 'Le chariot frappe le piéton. Le cariste n\'a pas le temps de freiner.' },
     ],
     retenir: 'À chaque intersection, ralentissez, klaxonnez et regardez.',
     lesson: [
@@ -238,7 +238,7 @@ export const DEMOS = [
       { t: 0.4, target: 'mast', say: 'Le mât est incliné vers l\'avant. Le dosseret ne retient pas la charge.' },
       { t: 2.8, target: 'speed', say: 'Le cariste roule vite avec la charge haute.' },
       { t: 3.25, target: 'equilibre', say: 'Il freine brusquement. La charge est projetée vers l\'avant.' },
-      { t: 4.6, target: LOAD, kind: 'consequence', say: 'Conséquence : la charge de 600 kg tombe de 2,6 m. Une personne à cet endroit peut être gravement blessée.' },
+      { t: 4.6, target: LOAD, kind: 'consequence', say: 'La charge de 600 kg tombe de 2,6 m. Une personne à cet endroit peut être gravement blessée.' },
     ],
     retenir: 'Circulez avec la charge basse et le mât incliné vers l\'arrière.',
     lesson: [
@@ -295,7 +295,7 @@ export const DEMOS = [
       { t: 0.6, target: 'plate', say: 'La plaque de capacité indique 2 000 kg. La charge pèse 2 900 kg.' },
       { t: 3.2, target: 'equilibre', say: 'Pendant la levée, la barre Avant monte. Le chariot devient instable.' },
       { when: (c) => c.fl.pitch > 0.12, target: REAR, say: 'Les roues arrière décollent. Le volant ne dirige plus le chariot.' },
-      { t: 6.6, target: BODY, kind: 'consequence', say: 'Conséquence : la charge glisse des fourches, et le chariot retombe lourdement.' },
+      { t: 6.6, target: BODY, kind: 'consequence', say: 'La charge glisse des fourches, et le chariot retombe lourdement.' },
     ],
     retenir: 'Avant de lever, comparez la masse de la charge à la plaque de capacité.',
     lesson: [
@@ -350,7 +350,7 @@ export const DEMOS = [
       { t: 0.5, target: (c) => c.fl.driver, say: 'Dans la situation que nous venons d\'observer, le cariste regarde vers l\'avant.' },
       { t: 3.0, target: 'speed', say: 'Il recule trop vite.' },
       { t: 3.4, target: PED, say: 'Le piéton passe derrière le chariot, dans l\'angle mort.' },
-      { seg: 'impact', after: 0.3, target: PED, kind: 'consequence', say: 'Conséquence : l\'arrière du chariot frappe le piéton. Le chariot pèse plus de 3 tonnes.' },
+      { seg: 'impact', after: 0.3, target: PED, kind: 'consequence', say: 'L\'arrière du chariot frappe le piéton. Le chariot pèse plus de 3 tonnes.' },
     ],
     retenir: 'En marche arrière, regardez dans le sens du déplacement.',
     lesson: [
@@ -428,7 +428,7 @@ export const DEMOS = [
       { t: 0.5, target: () => [21.5, 0.05, -20.3], say: 'La retenue de remorque n\'est pas engagée.' },
       { t: 4.0, target: LOAD, say: 'Le cariste entre quand même dans la remorque.' },
       { t: 7.4, target: (c) => [21.5, 0, (-20.3 + c.world.trailerRearZ()) / 2], say: 'Le camionneur démarre. La remorque s\'éloigne du quai.' },
-      { t: 9.6, target: BODY, kind: 'consequence', say: 'Conséquence : le chariot tombe entre le quai et la remorque.' },
+      { t: 9.6, target: BODY, kind: 'consequence', say: 'Le chariot tombe entre le quai et la remorque.' },
     ],
     retenir: 'Avant d\'entrer, vérifiez que la remorque est retenue et que le voyant du quai est vert.',
     lesson: [

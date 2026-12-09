@@ -3871,3 +3871,42 @@ body.auto-demo #hud::before { content: 'DÉMONSTRATION'; position: absolute; bot
 .place-item .pi-pic { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 8px; background: #eef1f4; }
 .place-item .pi-pic img, .place-item .pi-pic svg { width: 100%; height: 100%; object-fit: cover; }
 .place-item .pi-t { font-weight: 700; }
+
+/* ===================== Page Prévention (1.97.23) : grande vue 3D sur toute la largeur =====================
+   Vignettes des situations en haut, film (16:9 si la hauteur le permet), bande de la phrase en cours en gros,
+   puis le lecteur. Le texte complet de la situation s'ouvre au-dessus de la bande (bouton ☰, body.demo-logopen).
+   Étiquettes discrètes (pas de badge) ; jamais plus petit que le texte du menu (--demo-min, layoutDemo). */
+#demo-side .ds-now { display: flex; align-items: baseline; gap: .8em; min-width: 0; }
+#demo-side .ds-tag { flex: none; font-family: 'Barlow Condensed', Barlow, sans-serif; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  font-size: max(var(--demo-min, 0px), calc(clamp(12px, .95vw, 19px) * var(--ui-scale, 1))); color: #8a9aa4; }
+#demo-side .ds-tag.bad { color: #c4313a; }
+#demo-side .ds-tag.key { color: #1e516d; }
+#demo-side .ds-tag.good { color: #2e7d4f; }
+body:not(.demo-wide) #demo-side .ds-now, #demo-side .ds-more { display: none; }   /* écran étroit : les titres de la liste suffisent */
+#demo-side .ds-full { display: flex; flex-direction: column; gap: inherit; min-height: 0; flex: 1 1 auto; }
+#demo-side .ds-log { font-size: max(var(--demo-min, 0px), calc(clamp(14px, 1.15vw, 23px) * var(--ui-scale, 1))); }
+/* grand écran : bande sous le film (étiquette | phrase en cours | ☰) */
+body.demo-wide #demo-side { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 16px; overflow: visible;
+  padding: 8px 10px 8px 16px; border: 1px solid var(--line); border-left: 6px solid #c4313a; border-top-width: 1px; }
+body.demo-wide #demo-side:has(.ds-tag.key) { border-left-color: #1e516d; }
+body.demo-wide #demo-side:has(.ds-tag.good) { border-left-color: #2e7d4f; }
+body.demo-wide #demo-side .ds-now { align-items: center; gap: 0 16px; }
+body.demo-wide #demo-side .ds-tag { width: 6.2em; line-height: 1.1; padding-right: 14px; border-right: 1px solid var(--line); }
+body.demo-wide #demo-side .ds-line { flex: 1 1 auto; min-width: 0; margin: 0; min-height: 2.5em; display: flex; align-items: center; font-family: Barlow, system-ui, sans-serif; font-weight: 600; line-height: 1.25; color: #13303f;
+  font-size: max(calc(var(--demo-min, 0px) * 1.25), calc(clamp(17px, 1.45vw, 30px) * (.4 + .6 * var(--ui-scale, 1)))); }
+body.demo-wide #demo-side .ds-line.cons { color: #c4313a; }
+body.demo-wide #demo-side .ds-line .ds-n { flex: none; display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; margin-right: .5em; border-radius: 50%; background: #c4313a; color: #fff; font-size: .8em; }
+body.demo-wide #demo-side .ds-more { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--line); border-radius: 0; background: #eef3f6; color: #1e516d; cursor: pointer; zoom: var(--ui-scale, 1); }
+body.demo-wide #demo-side .ds-more svg { width: 26px; height: 26px; }
+body.demo-wide #demo-side .ds-more:hover, body.demo-logopen #demo-side .ds-more { background: #1e516d; color: #fff; border-color: #1e516d; }
+body.demo-wide #demo-side .ds-full { display: none; }
+body.demo-wide.demo-logopen #demo-side .ds-full { display: flex; position: absolute; z-index: 8; right: -1px; bottom: calc(100% + 12px); width: min(46%, 640px); max-height: calc(var(--film-h, 400px) - 20px);
+  box-sizing: border-box; gap: 10px; padding: 16px 20px; background: #fff; border: 1px solid var(--line); border-top: 6px solid var(--sae-marine, #1e516d); box-shadow: 0 8px 28px rgba(19, 48, 63, .18); overflow: hidden; }
+body.demo-wide #demo-side .ds-full .ds-num { display: block; }
+body.demo-wide #demo-side .ds-full .ds-title { font-size: max(calc(var(--demo-min, 0px) * 1.2), calc(clamp(20px, 1.6vw, 32px) * var(--ui-scale, 1))); }
+/* texte de la page jamais plus petit que celui du menu : vignettes, lecteur, mention de l'arrêt sur image */
+body.demo-wide #demo-strip .ds-word { font-size: max(var(--demo-min, 0px), calc(15px * (.4 + .6 * var(--ui-scale, 1)))); }
+body.demo-wide #hud #demo-cap { font-size: max(var(--demo-min, 0px), calc(15px * var(--ui-scale, 1))); }
+body.demo-wide #demo-cap .dtl-seg span, body.demo-wide #demo-cap .dtl-time { font-size: max(var(--demo-min, 0px), 1em); }
+body.demo-wide #demo-cap .dtl-dn { display: none; }   /* la vignette active montre déjà la situation */
+body.demo-wide.demo-hold #demo-film::after { font-size: max(var(--demo-min, 0px), calc(clamp(11px, .8vw, 16px) * var(--ui-scale, 1))); }

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite notés et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.97.22">
-<link rel="stylesheet" href="app/theme-clair.css?v=1.97.22">
+<link rel="stylesheet" href="app/style.css?v=1.97.23">
+<link rel="stylesheet" href="app/theme-clair.css?v=1.97.23">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -264,16 +264,20 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
   <div id="warn" class="hidden"></div>
   <div id="toasts"></div>
 
-  <!-- Démonstrations (même cadre que la vue des pièces) : description de la situation à gauche, film à droite,
-       lecteur sous le film ; téléphone en portrait : film en haut, texte en dessous. Positions : layoutDemo(). -->
+  <!-- Démonstrations : grand écran, film sur toute la largeur, bande de texte et lecteur dessous ; écran plus étroit :
+       texte à gauche, film à droite ; téléphone en portrait : film en haut, texte en dessous. Positions : layoutDemo(). -->
   <!-- Page Prévention (écran large) : cartes des situations en haut, comme les catégories du Chariot -->
   <nav id="demo-strip" class="hidden" aria-label="Situations"></nav>
   <button id="demo-go" class="hidden" data-act="demo-go" aria-label="Lancer la situation"><span class="dg-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="dg-t">Lancer la situation</span></button>
-  <section id="demo-side" class="hidden" aria-live="polite">
-    <p class="ds-num" id="ds-num">Situation 1 sur 6</p>
-    <span class="ds-badge bad" id="ds-badge">Conduite risquée</span>
-    <h2 class="ds-title" id="ds-title"></h2>
-    <div id="ds-log" class="ds-log"></div>
+  <!-- Page Prévention (écran large) : bande sous le film, phrase en cours en gros ; le texte complet s'ouvre au-dessus (bouton ☰) -->
+  <section id="demo-side" class="hidden">
+    <div class="ds-now" aria-live="polite"><span class="ds-tag bad" id="ds-badge">Mise en situation</span><p class="ds-line" id="ds-line"></p></div>
+    <button type="button" id="ds-more" class="ds-more" data-act="demo-log" aria-expanded="false" aria-controls="ds-full" title="Tout le texte de la situation" aria-label="Tout le texte de la situation"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg></button>
+    <div id="ds-full" class="ds-full">
+      <p class="ds-num" id="ds-num">Situation 1 sur 6</p>
+      <h2 class="ds-title" id="ds-title"></h2>
+      <div id="ds-log" class="ds-log"></div>
+    </div>
   </section>
   <div id="demo-film" class="hidden" aria-hidden="true"></div>
   <!-- Arrêt sur image : repère rouge animé autour de l'élément qui montre que le danger approche -->
@@ -705,6 +709,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.97.22"></script>
+<script src="app/simulateur.js?v=1.97.23"></script>
 </body>
 </html>

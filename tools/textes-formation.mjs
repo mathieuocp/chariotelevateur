@@ -72,7 +72,7 @@ if (CHECKLIST && CHECKLIST.length) {
 
 L('## 6. Section 3 : Prévention (situations animées)');
 L();
-L("Chaque situation se déroule en trois temps, avec ces étiquettes à l'écran : « Conduite risquée » (la scène, légendes affichées), « Moments charnières » (arrêts sur image qui expliquent les causes) et « Bonnes pratiques de conduite » (la même scène, bien faite, légendes dites).");
+L("Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à l'écran : « Mise en situation » (la scène, légendes affichées), « Moments charnières » (arrêts sur image qui expliquent les causes) et « Bonnes pratiques » (la même scène, bien faite, légendes dites). La phrase en cours s'affiche en gros sous la vue 3D.");
 L();
 for (const k of Object.keys(DEMO_VOICE)) li(`${k} : ${DEMO_VOICE[k]}`);
 DEMOS.forEach((d, n) => {
@@ -82,10 +82,10 @@ DEMOS.forEach((d, n) => {
   for (const kind of ['bad', 'good']) {
     const caps = d.phases.filter((ph) => ph.kind === kind).flatMap((ph) => ph.segments.map((sg) => sg.cap).filter(Boolean));
     if (!caps.length) continue;
-    L(); L(kind === 'bad' ? '**Conduite risquée (légendes) :**' : '**Bonnes pratiques de conduite (légendes) :**');
+    L(); L(kind === 'bad' ? '**Mise en situation (légendes) :**' : '**Bonnes pratiques (légendes) :**');
     caps.forEach(li);
   }
-  if (d.stops && d.stops.length) { L(); L('**Moments charnières (narration) :**'); d.stops.forEach((s, i) => li(`${i + 1}. ${s.say}${s.kind === 'consequence' ? ' (affiché comme « Conséquence »)' : ''}`)); }
+  if (d.stops && d.stops.length) { L(); L('**Moments charnières (narration) :**'); d.stops.forEach((s, i) => li(`${i + 1}. ${s.say}`)); }
   if (d.lesson && d.lesson.length) { L(); L('**Analyse :**'); d.lesson.forEach(li); }
   if (d.retenir) { L(); L(`**À retenir :** ${md(d.retenir)}`); }
 });
