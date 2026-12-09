@@ -1,26 +1,30 @@
-// Manette de jeu (disposition Xbox) : schéma, carte des commandes et consignes. Tout suit la disposition
-// choisie dans les Réglages (src/padmap.js). Noms des boutons en français ; le marquage imprimé sur la
-// manette entre parenthèses (Loi 101).
-import { padMap, PAD_BUTTONS, PAD_ACTIONS, actionOf, buttonOf, stickOf } from './padmap.js';
+// Manette de jeu (Xbox ou PlayStation) : schéma, carte des commandes et consignes. Tout suit la disposition
+// choisie dans les Réglages (src/padmap.js) et les marquages de la manette branchée (PAD_LABELS).
+// Noms des boutons en français ; le marquage imprimé sur la manette entre parenthèses (Loi 101).
+import { padMap, PAD_BUTTONS, PAD_ACTIONS, actionOf, buttonOf, stickOf, padLabels, isPS, trigName } from './padmap.js';
 
-// Pastille d'un bouton (couleur et marquage de la manette Xbox ; nom français en info-bulle)
-const B = (k, name) => {
-  const face = { A: 'pb-a', B: 'pb-b', X: 'pb-x', Y: 'pb-y' }[k];
-  const cls = face ? `pb pb-face ${face}` : /^[LR]T$/.test(k) ? 'pb pb-trig' : /^[LR]B$/.test(k) ? 'pb pb-bump' : /^[GD]$/.test(k) ? 'pb pb-stick' : 'pb pb-misc';
-  return `<span class="${cls}" title="${name}">${k}</span>`;
+// Pastille d'un bouton, dessinée comme sur la manette branchée (Xbox : A B X Y en couleur ;
+// PlayStation : ✕ ○ □ △ de couleur sur fond foncé) ; nom français en info-bulle.
+// id : bouton (a, b, x, y, lb, rb, lt, rt, view, menu, ls, rs, up, down), 'G' / 'D' (manche) ou 'dpad'.
+const B = (id, name) => {
+  const ps = isPS();
+  const cls = /^[abxy]$/.test(id) ? `pb pb-face pb-${id}${ps ? ' pb-ps' : ''}` : /^[lr]t$/.test(id) ? 'pb pb-trig' : /^[lr]b$/.test(id) ? 'pb pb-bump'
+    : /^[GD]$/.test(id) ? 'pb pb-stick' : ps && /^(view|menu)$/.test(id) ? 'pb pb-opt' : 'pb pb-misc';
+  const mark = id === 'dpad' ? '✛' : /^[GD]$/.test(id) ? id : PAD_BUTTONS[id] ? PAD_BUTTONS[id].mark : padLabels()[id] || id;
+  return `<span class="${cls}" title="${name}">${mark}</span>`;
 };
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 // manche du volant ou des fourches : pastille G / D, nom, identifiant sur le schéma
 const stick = (role) => { const s = stickOf(role); return { mark: s === 'gauche' ? 'G' : 'D', name: `manche ${s}`, id: s === 'gauche' ? 'ls' : 'rs' }; };
-// [marquage, nom français, fonction] d'une fonction déplaçable
-const row = (a, label) => { const b = buttonOf(a); return [b.mark, b.name, label || PAD_ACTIONS[a].label]; };
+// [bouton, nom français, fonction] d'une fonction déplaçable
+const row = (a, label) => [padMap()[a], buttonOf(a).name, label || PAD_ACTIONS[a].label];
 
 export function padCardHTML(big) {
   const st = stick('steer'), fk = stick('forks');
   const groups = [
     ['Démarrer', [row('belt'), row('engine', 'Moteur'), row('park', 'Frein P (serrer · desserrer)')]],
-    ['Rouler', [['RT', 'gâchette droite (RT)', 'Avancer'], ['LT', 'gâchette gauche (LT)', 'Freiner, puis reculer'], [st.mark, st.name, 'Diriger (volant)']]],
-    ['Fourches', [[fk.mark, fk.name, 'Lever ↕ · incliner ↔'], ['✛', 'pavé directionnel', 'Écarter ← · rapprocher →']]],
+    ['Rouler', [['rt', trigName('rt'), 'Avancer'], ['lt', trigName('lt'), 'Freiner, puis reculer'], [st.mark, st.name, 'Diriger (volant)']]],
+    ['Fourches', [[fk.mark, fk.name, 'Lever ↕ · incliner ↔'], ['dpad', 'pavé directionnel', 'Écarter ← · rapprocher →']]],
     ['Autres', [row('horn'), row('lookLeft', 'Cabine : tête à gauche'), row('lookRight', 'Cabine : tête à droite'), row('lookBack', 'Regarder derrière'), row('camera'), row('overview'), row('tour', 'Faire le tour'), row('pause')]],
   ];
   return `<div class="padcard${big ? ' big' : ''}">${groups.map(([t, rows]) => `<div class="pc-group"><div class="pc-t">${t}</div>${
@@ -65,10 +69,25 @@ export const fnIcon = (k) => `<svg class="fn-ic" viewBox="0 0 24 24" aria-hidden
 const ic = (k, x, y, s, cls = '') => `<g class="pi ${cls}" transform="translate(${x - 12 * s} ${y - 12 * s}) scale(${s})">${IC[k] || ''}</g>`;
 // Chaque bouton porte l'icône de la fonction qui lui est attribuée (couleur de la fonction ; gris si libre).
 // Dessin recadré sur le haut de la manette (gâchettes, boutons, manches) : les icônes sont plus grandes.
+// Forme de la manette branchée : Xbox (manches décalés) ou PlayStation (pavé tactile, manches côte à côte en bas).
+const PS_COL = { a: '#86aef0', b: '#f0727a', x: '#ea93cc', y: '#4cc9a8' };
+const LAYOUT = {
+  xbox: {
+    body: 'M300,166 Q450,148 600,166 Q662,176 684,232 L734,384 Q748,446 702,452 Q662,456 630,402 L600,352 Q450,336 300,352 L270,402 Q238,456 198,452 Q152,446 166,384 L216,232 Q238,176 300,166 Z',
+    ls: [330, 235], rs: [515, 300], dpad: [385, 307], view: [424, 224, 16, 1.0], menu: [476, 224, 16, 1.0], extra: '',
+  },
+  ps: {
+    body: 'M300,166 Q450,150 600,166 Q662,176 684,232 L734,384 Q748,446 702,452 Q662,456 630,402 L604,378 Q450,394 296,378 L270,402 Q238,456 198,452 Q152,446 166,384 L216,232 Q238,176 300,166 Z',
+    ls: [392, 318], rs: [508, 318], dpad: [322, 242], view: [398, 196, 15, 0.95], menu: [502, 196, 15, 0.95],
+    // pavé tactile et bouton PS (sans fonction au simulateur)
+    extra: '<rect x="417" y="174" width="66" height="80" rx="12" class="pd-touch"/><circle cx="450" cy="300" r="9" class="pd-home"/>',
+  },
+};
 export function padIconsSVG() {
+  const ps = isPS(), LY = LAYOUT[ps ? 'ps' : 'xbox'], [dx, dy] = LY.dpad;
   const fn = (id) => { const a = actionOf(id); return a ? PAD_ACTIONS[a] : null; };
   const tip = (id, extra) => { const a = fn(id), n = cap(PAD_BUTTONS[id].name); return a ? `${n} : ${a.label.charAt(0).toLowerCase() + a.label.slice(1)}${extra || ''}` : `${n} : libre${extra || ''}`; };
-  const btn = (id, x, y, r, s) => { const a = fn(id); return `<g class="pbtn" data-b="${id}"><title>${tip(id, id === 'b' ? ' (retour dans les menus)' : '')}</title><circle cx="${x}" cy="${y}" r="${r + 7}" class="pd-halo"/><circle cx="${x}" cy="${y}" r="${r}" fill="${a ? a.color : '#5b6470'}" class="pd-face"/>${a ? ic(a.icon, x, y, s, a.dark ? 'dark' : '') : `<text x="${x}" y="${y + 7}" text-anchor="middle" class="pd-mark">${PAD_BUTTONS[id].mark}</text>`}</g>`; };
+  const btn = (id, x, y, r, s) => { const a = fn(id); return `<g class="pbtn" data-b="${id}"><title>${tip(id, id === 'b' ? ' (retour dans les menus)' : '')}</title><circle cx="${x}" cy="${y}" r="${r + 7}" class="pd-halo"/><circle cx="${x}" cy="${y}" r="${r}" fill="${a ? a.color : ps ? '#1d2229' : '#5b6470'}" class="pd-face"/>${a ? ic(a.icon, x, y, s, a.dark ? 'dark' : '') : `<text x="${x}" y="${y + 7}" text-anchor="middle" class="pd-mark"${ps && PS_COL[id] ? ` style="fill:${PS_COL[id]}"` : ''}>${PAD_BUTTONS[id].mark}</text>`}</g>`; };
   const bump = (id, x) => { const a = fn(id); return `<g class="pbtn" data-b="${id}"><title>${tip(id)}</title><rect x="${x - 7}" y="131" width="152" height="48" rx="22" class="pd-halo"/><rect x="${x}" y="138" width="138" height="34" rx="15" class="pd-bump" style="fill:${a ? a.color : '#5b6470'}"/>${a ? ic(a.icon, x + 69, 155, 1.3, a.dark ? 'dark' : '') : ''}</g>`; };
   const trig = (id, x, fill, k, a, name) => `<g class="pbtn" data-b="${id}"><title>${name}</title><rect x="${x - 7}" y="73" width="108" height="70" rx="25" class="pd-halo"/><rect x="${x}" y="80" width="94" height="56" rx="18" class="pd-trig" style="fill:${fill}"/>${ic(k, x + 37, 108, 1.55)}${ic(a, x + 75, 108, 0.95)}</g>`;
   // flèches ↑ ↓ de la croix : icône de la fonction attribuée, sur une pastille de sa couleur
@@ -76,17 +95,17 @@ export function padIconsSVG() {
   const stk = (id, x, y) => {
     const steer = stick('steer').id === id, k = steer ? 'wheel' : 'lift', ring = steer ? '#8a96a3' : '#d9342b';
     const a = fn(id), push = a ? ` ; enfoncé : ${a.label.charAt(0).toLowerCase() + a.label.slice(1)}` : '';
-    return `<g class="pbtn" data-b="${id}"><title>${cap(PAD_BUTTONS[id].name.replace(' enfoncé (L3)', '').replace(' enfoncé (R3)', ''))} : ${steer ? 'diriger (volant)' : 'lever, descendre (↕) et incliner (↔) les fourches'}${push}</title><circle cx="${x}" cy="${y}" r="47" class="pd-halo"/><circle cx="${x}" cy="${y}" r="40" class="pd-well" style="stroke:${ring};stroke-width:5"/><circle cx="${x}" cy="${y}" r="31" class="pd-stick"/>${ic(k, x, y, 2.0)}</g>`;
+    return `<g class="pbtn" data-b="${id}"><title>${cap(PAD_BUTTONS[id].name.replace(/ enfoncé \(.*\)$/, ''))} : ${steer ? 'diriger (volant)' : 'lever, descendre (↕) et incliner (↔) les fourches'}${push}</title><circle cx="${x}" cy="${y}" r="47" class="pd-halo"/><circle cx="${x}" cy="${y}" r="40" class="pd-well" style="stroke:${ring};stroke-width:5"/><circle cx="${x}" cy="${y}" r="31" class="pd-stick"/>${ic(k, x, y, 2.0)}</g>`;
   };
   return `<svg class="pad-icons" viewBox="190 74 520 312" role="img" aria-label="Manette : chaque bouton montre la fonction du chariot qu'il commande">
-    ${trig('lt', 288, '#c4313a', 'brake', 'left', 'Gâchette gauche (LT) : freiner, puis reculer')}
-    ${trig('rt', 518, '#23824c', 'truck', 'right', 'Gâchette droite (RT) : avancer')}
-    <path class="pd-body" d="M300,166 Q450,148 600,166 Q662,176 684,232 L734,384 Q748,446 702,452 Q662,456 630,402 L600,352 Q450,336 300,352 L270,402 Q238,456 198,452 Q152,446 166,384 L216,232 Q238,176 300,166 Z"/>
+    ${trig('lt', 288, '#c4313a', 'brake', 'left', `${cap(trigName('lt'))} : freiner, puis reculer`)}
+    ${trig('rt', 518, '#23824c', 'truck', 'right', `${cap(trigName('rt'))} : avancer`)}
+    <path class="pd-body" d="${LY.body}"/>${LY.extra}
     ${bump('lb', 262)}${bump('rb', 500)}
-    ${stk('ls', 330, 235)}${stk('rs', 515, 300)}
-    <g class="pbtn" data-b="dpad"><title>Pavé directionnel : écarter (←) et rapprocher (→) les fourches ; au poste du quai : niveleur (↑) et retenue (↓)</title><path class="pd-halo" d="M361,257 h48 v23 h50 v54 h-50 v23 h-48 v-23 h-50 v-54 h50 Z"/><path class="pd-dpad" style="fill:#23824c" d="M368,264 h34 v23 h50 v40 h-50 v23 h-34 v-23 h-50 v-40 h50 Z"/>${ic('palOut', 340, 307, 1.35)}${ic('palIn', 430, 307, 1.35)}</g>
-    ${arm('up', 385, 276)}${arm('down', 385, 338)}
-    ${btn('view', 424, 224, 16, 1.0)}${btn('menu', 476, 224, 16, 1.0)}
+    ${stk('ls', ...LY.ls)}${stk('rs', ...LY.rs)}
+    <g class="pbtn" data-b="dpad"><title>Pavé directionnel : écarter (←) et rapprocher (→) les fourches ; au poste du quai : niveleur (↑) et retenue (↓)</title><path class="pd-halo" d="M${dx - 24},${dy - 50} h48 v23 h50 v54 h-50 v23 h-48 v-23 h-50 v-54 h50 Z"/><path class="pd-dpad" style="fill:#23824c" d="M${dx - 17},${dy - 43} h34 v23 h50 v40 h-50 v23 h-34 v-23 h-50 v-40 h50 Z"/>${ic('palOut', dx - 45, dy, 1.35)}${ic('palIn', dx + 45, dy, 1.35)}</g>
+    ${arm('up', dx, dy - 31)}${arm('down', dx, dy + 31)}
+    ${btn('view', ...LY.view)}${btn('menu', ...LY.menu)}
     ${btn('y', 582, 196, 23, 1.45)}${btn('b', 626, 240, 23, 1.45)}${btn('x', 538, 240, 23, 1.45)}${btn('a', 582, 284, 23, 1.45)}
   </svg>`;
 }
@@ -100,18 +119,18 @@ function G(k) {
   const a = KEY_ACTION[k];
   if (a) {
     const id = padMap()[a], b = PAD_BUTTONS[id];
-    return { pad: [id], chip: [b.mark, b.short], say: b.name + (a === 'lookBack' ? ' maintenu' : ''), pup: PUP[k] };
+    return { pad: [id], chip: [id, b.short], say: b.name + (a === 'lookBack' ? ' maintenu' : ''), pup: PUP[k] };
   }
   const fk = stick('forks');
   const F = (say, pup) => ({ pad: [fk.id], chip: [fk.mark, cap(fk.name)], say: `${fk.name} ${say}`, pup });
   return {
-    W: { pad: ['rt'], chip: ['RT', 'Gâchette droite'], say: 'gâchette droite (RT)', pup: 'accélérateur' },
+    W: { pad: ['rt'], chip: ['rt', 'Gâchette droite'], say: trigName('rt'), pup: 'accélérateur' },
     R: F('tiré vers vous', 'levier rouge'), F: F('poussé', 'levier rouge'),
     T: F('vers la droite', 'levier bleu'), G: F('vers la gauche', 'levier bleu'),
-    Y: { pad: ['dpad'], chip: ['✛', 'Pavé directionnel'], say: 'pavé directionnel ←', pup: 'levier vert' },
-    U: { pad: ['dpad'], chip: ['✛', 'Pavé directionnel'], say: 'pavé directionnel →', pup: 'levier vert' },
-    Q: { pad: ['dpad'], chip: ['✛', 'Pavé directionnel'], say: 'pavé directionnel ↓', pup: null },
-    N: { pad: ['dpad'], chip: ['✛', 'Pavé directionnel'], say: 'pavé directionnel ↑', pup: null },
+    Y: { pad: ['dpad'], chip: ['dpad', 'Pavé directionnel'], say: 'pavé directionnel ←', pup: 'levier vert' },
+    U: { pad: ['dpad'], chip: ['dpad', 'Pavé directionnel'], say: 'pavé directionnel →', pup: 'levier vert' },
+    Q: { pad: ['dpad'], chip: ['dpad', 'Pavé directionnel'], say: 'pavé directionnel ↓', pup: null },
+    N: { pad: ['dpad'], chip: ['dpad', 'Pavé directionnel'], say: 'pavé directionnel ↑', pup: null },
   }[k];
 }
 
@@ -137,7 +156,7 @@ export function guideStep(text, dev) {
 export function padFacesHTML() {
   const short = { lookLeft: 'Tête à gauche', lookRight: 'Tête à droite', belt: 'Ceinture', engine: 'Moteur', park: 'Frein P', horn: 'Klaxon', lookBack: 'Regarder derrière', camera: 'Caméra', pause: 'Pause', overview: 'Où suis-je ?', tour: 'Faire le tour' };
   const items = ['y', 'x', 'a', 'b', 'lb', 'rb', 'up', 'down'].map((id) => [id, actionOf(id)]).filter(([, a]) => a)
-    .map(([id, a]) => [PAD_BUTTONS[id].mark, PAD_BUTTONS[id].short, short[a]]);
+    .map(([id, a]) => [id, PAD_BUTTONS[id].short, short[a]]);
   const st = stick('steer'), fk = stick('forks');
   items.push([st.mark, cap(st.name), 'Volant'], [fk.mark, cap(fk.name), 'Fourches']);
   return `<div class="pad-faces">${items.map(([k, n, f]) => `<span>${B(k, n)} ${f}</span>`).join('')}</div>`;
@@ -145,9 +164,9 @@ export function padFacesHTML() {
 
 // Séquence de démarrage à la manette (en haut de la carte des commandes)
 export function padStartHTML() {
-  const s = (a) => { const b = buttonOf(a); return `${B(b.mark, b.short)}`; };
+  const s = (a) => B(padMap()[a], buttonOf(a).short);
   const n = (a) => buttonOf(a).short.toLowerCase();
-  return `<div class="ctrl-start">Pour démarrer : ${s('belt')} ceinture (${n('belt')}) → ${s('engine')} moteur (${n('engine')}) → ${s('horn')} klaxon (${n('horn')}) → ${s('park')} desserrer le frein P (${n('park')}) → ${B('RT', 'Gâchette droite')} avancer (gâchette droite)</div>`;
+  return `<div class="ctrl-start">Pour démarrer : ${s('belt')} ceinture (${n('belt')}) → ${s('engine')} moteur (${n('engine')}) → ${s('horn')} klaxon (${n('horn')}) → ${s('park')} desserrer le frein P (${n('park')}) → ${B('rt', 'Gâchette droite')} avancer (gâchette droite)</div>`;
 }
 
 // Texte d'une consigne ou d'un briefing selon le périphérique, en texte simple : clavier = inchangé ;

@@ -7,21 +7,58 @@ const store = {
   set(k, v) { try { localStorage.setItem('chariot.' + k, JSON.stringify(v)); } catch { /* stockage indisponible */ } },
 };
 
-// Boutons qu'on peut attribuer (index de la manette « standard » du navigateur)
+// Marquages imprimés sur la manette, par famille (seule source des libellés de boutons).
+// Même disposition « standard » pour les deux : bouton du bas = A (Xbox) = ✕ (PlayStation), etc.
+// next : bouton Suivant de la visite guidée.
+export const PAD_LABELS = {
+  xbox: {
+    a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', ls: 'L3', rs: 'R3', home: 'Xbox',
+    view: '⧉', menu: '☰', viewName: 'bouton Affichage ⧉', menuName: 'bouton Menu ☰', viewShort: 'Bouton Affichage', menuShort: 'Bouton Menu',
+    next: 'bouton vert du bas',
+  },
+  ps: {
+    a: '✕', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', ls: 'L3', rs: 'R3', home: 'PS',
+    view: 'Share', menu: 'Options', viewName: 'bouton Partage (Share)', menuName: 'bouton Options', viewShort: 'Bouton Partage', menuShort: 'Bouton Options',
+    next: 'bouton ✕',
+  },
+};
+// DualSense (PS5) : le bouton Partage s'appelle Create
+PAD_LABELS.ps5 = Object.assign({}, PAD_LABELS.ps, { view: 'Create', viewName: 'bouton Créer (Create)', viewShort: 'Bouton Créer' });
+
+// Famille de la manette branchée (src/gamepad.js : padFamily) ; Xbox par défaut
+let family = 'xbox';
+const famListeners = [];
+export const padFamily = () => family;
+export const padLabels = () => PAD_LABELS[family];
+export const isPS = () => family !== 'xbox';
+export function setPadFamily(f) {
+  if (!PAD_LABELS[f] || f === family) return false;
+  family = f;
+  for (const fn of famListeners) fn(f);
+  return true;
+}
+export function onPadFamily(fn) { famListeners.push(fn); }
+
+// Boutons qu'on peut attribuer (index de la manette « standard » du navigateur) ; marquage selon la famille
+const L = (k) => padLabels()[k];
+const BTN = (idx, where, mk) => ({ idx, get mark() { return L(mk); }, get name() { return `${where} (${L(mk)})`; }, short: cap(where) });
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 export const PAD_BUTTONS = {
-  a: { idx: 0, mark: 'A', name: 'bouton du bas (A)', short: 'Bouton du bas' },
-  b: { idx: 1, mark: 'B', name: 'bouton de droite (B)', short: 'Bouton de droite' },
-  x: { idx: 2, mark: 'X', name: 'bouton de gauche (X)', short: 'Bouton de gauche' },
-  y: { idx: 3, mark: 'Y', name: 'bouton du haut (Y)', short: 'Bouton du haut' },
-  lb: { idx: 4, mark: 'LB', name: 'bouton supérieur gauche (LB)', short: 'Bouton supérieur gauche' },
-  rb: { idx: 5, mark: 'RB', name: 'bouton supérieur droit (RB)', short: 'Bouton supérieur droit' },
-  view: { idx: 8, mark: '⧉', name: 'bouton Affichage ⧉', short: 'Bouton Affichage' },
-  menu: { idx: 9, mark: '☰', name: 'bouton Menu ☰', short: 'Bouton Menu' },
+  a: BTN(0, 'bouton du bas', 'a'),
+  b: BTN(1, 'bouton de droite', 'b'),
+  x: BTN(2, 'bouton de gauche', 'x'),
+  y: BTN(3, 'bouton du haut', 'y'),
+  lb: BTN(4, 'bouton supérieur gauche', 'lb'),
+  rb: BTN(5, 'bouton supérieur droit', 'rb'),
+  view: { idx: 8, get mark() { return L('view'); }, get name() { return L('viewName'); }, get short() { return L('viewShort'); } },
+  menu: { idx: 9, get mark() { return L('menu'); }, get name() { return L('menuName'); }, get short() { return L('menuShort'); } },
   up: { idx: 12, mark: '↑', name: 'pavé directionnel ↑', short: 'Pavé directionnel ↑' },
   down: { idx: 13, mark: '↓', name: 'pavé directionnel ↓', short: 'Pavé directionnel ↓' },
-  ls: { idx: 10, mark: 'L3', name: 'manche gauche enfoncé (L3)', short: 'Manche gauche enfoncé' },
-  rs: { idx: 11, mark: 'R3', name: 'manche droit enfoncé (R3)', short: 'Manche droit enfoncé' },
+  ls: BTN(10, 'manche gauche enfoncé', 'ls'),
+  rs: BTN(11, 'manche droit enfoncé', 'rs'),
 };
+// Gâchettes (fixes) : « gâchette droite (RT) » ou « gâchette droite (R2) »
+export const trigName = (side) => `gâchette ${side === 'rt' ? 'droite' : 'gauche'} (${L(side)})`;
 
 // Fonctions qu'on peut déplacer : nom, icône du schéma, couleur de la pastille, groupe de la carte
 export const PAD_ACTIONS = {
@@ -73,10 +110,11 @@ export function buttonOf(action) { return PAD_BUTTONS[padMap()[action]]; }
 export function stickOf(role) { const sw = padMap().swapSticks; return (role === 'steer') !== sw ? 'gauche' : 'droit'; }
 
 // Jetons des textes (fiches des pièces) : {pad:belt} → « bouton supérieur gauche, LB » ;
-// {pad:steer} / {pad:forks} → « manche gauche » / « manche droit »
+// {pad:steer} / {pad:forks} → « manche gauche » / « manche droit » ; {pad:lt} → « gâchette gauche, LT »
 export function padText(t) {
   return String(t).replace(/\{pad:(\w+)\}/g, (m, k) => {
     if (k === 'steer' || k === 'forks') return `manche ${stickOf(k)}`;
+    if (k === 'lt' || k === 'rt') return trigName(k).replace(/ \(([^)]+)\)$/, ', $1');
     const b = buttonOf(k);
     return b ? b.name.replace(/ \(([^)]+)\)$/, ', $1') : m;
   });

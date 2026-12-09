@@ -1845,6 +1845,12 @@ body.pad .pad-hint { display: none; }
 .sec-head.slim .sec-ico { width: 40px; height: 40px; }
 
 .pb-stick { width: 24px; min-width: 24px; padding: 0; border-radius: 50%; background: radial-gradient(circle, #59636f 0 45%, #2a3039 47%); border: 2px solid #59636f; font-size: 10.5px; }
+.pb-face.pb-ps { background: #1d2229; font-size: 15px; font-weight: 700; } .pb-a.pb-ps { color: #86aef0; } .pb-b.pb-ps { color: #f0727a; } .pb-x.pb-ps { color: #ea93cc; } .pb-y.pb-ps { color: #4cc9a8; }
+.padcard.big .pb-face.pb-ps { font-size: 20px; }
+.pb-opt { border-radius: 9px; padding: 0 6px; height: 20px; background: #2a3039; font-size: 10px; font-weight: 700; letter-spacing: .02em; }
+.padcard.big .pb-opt { height: 26px; font-size: 12.5px; }
+.pad-icons .pd-touch { fill: #22272e; stroke: rgba(255, 255, 255, .22); stroke-width: 2; }
+.pad-icons .pd-home { fill: #16191d; stroke: rgba(255, 255, 255, .3); stroke-width: 2; }
 .padcard.big .pb-stick { width: 34px; min-width: 34px; height: 34px; }
 .padcard.big .pc-group { align-content: start; }
 body.demo:not(.touch):not(.mobile) #demo-cap { left: 356px; }

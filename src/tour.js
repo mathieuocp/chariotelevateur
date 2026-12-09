@@ -4,7 +4,7 @@
 // Suivant : bouton, Entrée, flèche droite ou bouton du bas (A) de la manette. Passer : Échap ou bouton (B).
 // Case « Ne plus afficher » : mémorisée (store 'tourOff'). La visite se revoit depuis l'écran Pause.
 
-import { padMap, stickOf } from './padmap.js';
+import { padMap, stickOf, padLabels } from './padmap.js';
 import { fnIcon, padIconsSVG } from './manette.js';
 
 // Étape : [sélecteur (null = carte au centre ; tableau = zone qui englobe ces éléments), titre, phrase, commandes].
@@ -114,7 +114,7 @@ export class GuidedTour {
           <label class="tour-off"><input type="checkbox" id="tour-off"> Ne plus afficher</label>
           <button type="button" id="tour-skip" class="tour-skip">Passer la visite</button>
         </div>
-        <p class="tour-pad">Manette : bouton vert du bas = Suivant</p>
+        <p class="tour-pad"></p>
       </div>`;
     document.body.appendChild(el);
     el.querySelector('#tour-next').addEventListener('click', () => this.go(1));
@@ -191,6 +191,7 @@ export class GuidedTour {
     const [sel, title0, text, items] = this.list[this.i], last = this.i === this.list.length - 1;
     const title = this.panelTitle(sel) || title0, dev = this.app.inputDevice();
     this.el.querySelector('#tour-n').textContent = `${this.i + 1} / ${this.list.length}`;
+    this.el.querySelector('.tour-pad').textContent = `Manette : ${padLabels().next} = Suivant`;
     this.el.querySelector('#tour-t').textContent = title;
     this.el.querySelector('#tour-p').textContent = text;
     this.el.querySelector('#tour-p').hidden = !text;
