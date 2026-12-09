@@ -2937,7 +2937,7 @@ class App {
     if (!el) return;
     const k = DEMOS.indexOf(this.demo), n = DEMOS.length;
     const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
-    const label = { bad: 'Mise en situation', replay: 'Moments charnières', good: 'Bonnes pratiques' };
+    const label = { bad: 'Mise en situation', replay: 'Moments clés', good: 'Bonnes pratiques' };
     const { durs } = this.demoTimes();
     const ticks = (r) => (this.demoStopMarks[r] || []).map((t) => `<b class="dtl-stop" style="left:${(100 * Math.min(1, t / durs[r])).toFixed(1)}%"></b>`).join('');
     const rGood = this.demoRuns.findIndex((x) => x.kind === 'good');
@@ -5414,6 +5414,7 @@ class App {
     document.body.classList.toggle('compact', window.innerWidth < 1300 || coarse);
     document.documentElement.style.setProperty('--ui-scale', k);
     document.documentElement.style.setProperty('--hud-scale', Math.min(k, 1.15));
+    document.documentElement.style.setProperty('--page-scale', k);   // texte des pages (aussi la page Prévention, en mode démonstration)
     // Menu de gauche : il ne grossit pas avec le contenu. Deux paliers seulement :
     // 100 % jusqu'à 115 % (plus petit seulement si l'écran l'exige), puis une seule taille pour 130 % et 150 %.
     const nk = k < 1 ? k : k < 1.29 ? 1 : NAV_BIG;
