@@ -16,6 +16,9 @@ def clean(t):
     t = re.sub(r'<[^>]+>', '', t)
     t = html.unescape(t)
     t = re.sub(r'[«»]', '', t)
+    # lettres des touches dites par leur nom (« touche M » se lisait « monsieur »)
+    L = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'a bé cé dé e èffe jé ache i ji ka èle ème ène o pé ku èrre èsse té u vé double-vé ixe i-grec zède'.split()))
+    t = re.sub(r'\b(touches?) ([A-Z](?:(?:, | et | ou )[A-Z])*)\b', lambda m: m.group(1) + ' ' + re.sub(r'[A-Z]', lambda c: L[c.group(0)], m.group(2)), t)
     return re.sub(r'\s+', ' ', t).strip()
 
 def fix(m):
