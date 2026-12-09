@@ -4297,8 +4297,11 @@ body .menu-main .choice-card.discover-card:not(.seen) .free-go { background: var
   50% { background-color: var(--sae-bleu-moyen, #4590b7); box-shadow: 0 0 0 8px rgba(69, 144, 183, 0); }
 }
 @media (prefers-reduced-motion: reduce) { body .menu-main .choice-card.discover-card:not(.seen) .free-go { animation: none; box-shadow: 0 0 0 3px var(--sae-bleu-clair, #78b9d9); } }
-/* liste des défis : « Pour commencer » avant les niveaux ; la notation en haut de la liste */
+/* liste des défis : « Pour commencer » avant les niveaux ; la notation, dépliant fermé, à la fin de la liste */
 .lvl-t.lvl-0::before { background: var(--sae-marine, #1e516d); }
-#ex-welcome { margin-top: 22px; scroll-margin-top: 12px; }
+#ex-defis { scroll-margin-top: 12px; }
+details#ex-welcome { margin: 4px 0 18px; padding-top: 0; padding-bottom: 0; }
+details#ex-welcome > summary { font-weight: 700; }
+details#ex-welcome[open] > summary { margin-bottom: 8px; }
 /* la flèche du bouton garde sa taille sur la carte Découverte déjà vue (.seen grossit les crochets) */
 .choice-card .free-go svg.i { width: 1.2em; height: 1.2em; stroke-width: 1.9; vertical-align: -.22em; }

@@ -5799,12 +5799,12 @@ class App {
         <div><h3>${icon('help')} Conseils : aucun point</h3><ul class="rules-list">${tips.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul></div>
       </div>
       <div class="modal-actions"><button class="primary" data-act="close-rules">Compris : je commence</button></div>`;
-    // Haut de la liste des défis : comment les défis sont notés (une seule fois sur la page)
-    const w = $('#ex-welcome');
+    // Fin de la liste des défis : dépliant « Comment les défis sont notés » (une seule fois sur la page)
+    const w = $('#ex-rules');
     if (w) w.innerHTML = `<p><b>Chaque défi est noté sur 100.</b> Seuil de réussite : ${this.settings.pass}. Un bilan s'affiche à la fin.</p>
+      <p class="ex-grave"><b>⚠ Fautes éliminatoires :</b> ${crit.map((r) => esc(r.label).replace(/^./, (c) => c.toLowerCase())).join(' · ')}. Une faute éliminatoire met fin au défi, comme lors d'une vraie évaluation.</p>
       <details class="fold ex-pts"><summary>Fautes graves : points retirés (${pts.length})</summary><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></details>
       <details class="fold ex-pts"><summary>Conseils : aucun point (${tips.length})</summary><ul class="rules-list">${tips.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul><p class="note">Un conseil s'affiche une seule fois par parcours. Les répétitions sont comptées dans le bilan.</p></details>
-      <p class="ex-grave"><b>⚠ Fautes éliminatoires :</b> ${crit.map((r) => esc(r.label).replace(/^./, (c) => c.toLowerCase())).join(' · ')}. Une faute éliminatoire met fin au défi, comme lors d'une vraie évaluation.</p>
 `;
   }
 
@@ -5889,7 +5889,7 @@ class App {
       ${choice('data-goto="ex-list"', 'ex-' + (EXERCISES.findIndex((e) => e.basic === 1) >= 0 ? EXERCISES.findIndex((e) => e.basic === 1) : 1), '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
       ${fi >= 0 ? choice(`data-ex="${fi}"`, 'ex-' + fi, '3 · Pratiquer', esc(EXERCISES[fi].title), 'Sans consigne. Bilan à la fin.', 'Conduire') : ''}
     </div>`;
-    $('[data-goto="ex-list"]').addEventListener('click', () => { const l = $('#ex-list'); $('#ex-welcome').scrollIntoView({ behavior: this.settings.reduceMotion ? 'auto' : 'smooth', block: 'start' }); const f = l.querySelector('button'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 400); });
+    $('[data-goto="ex-list"]').addEventListener('click', () => { const l = $('#ex-list'); $('#ex-defis').scrollIntoView({ behavior: this.settings.reduceMotion ? 'auto' : 'smooth', block: 'start' }); const f = l.querySelector('button'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 400); });
     // Liste des défis : « Pour commencer » (visite, Prise en main, Terrain d'essai), puis par niveau ;
     // dans Débutant, les manœuvres essentielles (basic) d'abord, dans l'ordre. Les défis hidden ne sont pas proposés.
     const pick = (f) => EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => (!ex.free || ex.open) && f(ex));
