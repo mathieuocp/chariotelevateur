@@ -113,8 +113,8 @@ export function padIconsSVG() {
 // Guidage selon le périphérique : chaque touche du clavier citée entre parenthèses dans une consigne
 // (« Attachez votre ceinture (B) ») est remplacée par la commande du périphérique actif.
 // pad : boutons à mettre en évidence sur le schéma, chip : pastille, say : nom français (Loi 101).
-const KEY_ACTION = { B: 'belt', E: 'engine', H: 'horn', P: 'park', V: 'lookBack', C: 'camera' };
-const PUP = { B: 'boucle de ceinture', E: 'clé de contact', H: 'bouton du klaxon', P: 'levier du frein de stationnement', V: 'bouton « Arrière »', C: 'bouton Caméra' };
+const KEY_ACTION = { B: 'belt', M: 'engine', K: 'horn', H: 'horn', P: 'park', V: 'lookBack', C: 'camera' };
+const PUP = { B: 'boucle de ceinture', M: 'clé de contact', K: 'bouton du klaxon', H: 'bouton du klaxon', P: 'levier du frein de stationnement', V: 'bouton « Arrière »', C: 'bouton Caméra' };
 function G(k) {
   const a = KEY_ACTION[k];
   if (a) {

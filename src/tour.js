@@ -269,7 +269,7 @@ const KB_GROUPS = (hand) => [
 ];
 // dessin de la fonction, en alternance avec la lettre sur chaque touche utilisée (pour la mémoriser)
 const KEY_IC = { B: 'belt', M: 'key', P: 'park', K: 'horn', '↑': 'fwd', '↓': 'rev', '←': 'left', '→': 'right', W: 'fwd', S: 'rev', A: 'left', D: 'right',
-  Espace: 'brake', R: 'lift', F: 'lift', T: 'tilt', G: 'tilt', Y: 'spread', U: 'spread', V: 'eye', C: 'cam', Z: 'eye', X: 'eye', 'Échap': 'pause', Q: 'dock', N: 'dock' };
+  Espace: 'brake', R: 'lift', F: 'lift', T: 'tilt', G: 'tilt', Y: 'spread', U: 'spread', V: 'eye', C: 'cam', Z: 'headL', X: 'headR', 'Échap': 'pause', Q: 'dock', N: 'dock' };
 export function keyboardHTML(hand = getKbHand()) {
   const groups = KB_GROUPS(hand);
   const grp = (k) => { const g = groups.find((x) => x[2].includes(k)); return g ? g[0] : ''; };

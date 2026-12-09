@@ -723,11 +723,13 @@ class App {
     return car.localToWorld(new THREE.Vector3(sx * (fl.forkX || 0.3), 0.05, 1.0));
   }
 
-  // Regard du cariste en cabine (s'ajoute à l'orientation choisie à la souris) :
-  // - en roulant en ligne droite (plus de 5 km/h), un coup d'œil à gauche ou à droite de temps en temps,
-  //   puis retour vers l'avant ;
-  // - lentement ou à l'arrêt, les yeux suivent la pointe des fourches (hauteur et côté), la tête penchée
-  //   pour voir à côté du mât.
+  // Regard du cariste en cabine (s'ajoute à l'orientation choisie à la souris). Au neutre, à l'arrêt : tête
+  // immobile, regard devant. Il ne bouge que pour une raison visible :
+  // - le chariot passe près d'un objet en roulant : coup d'œil d'environ 1 s de ce côté (updateGlance) ;
+  // - fourches ou charge au-dessus des yeux : il lève la tête pour les suivre ;
+  // - en virage, en roulant : la tête tourne vers l'intérieur du virage ;
+  // - approche lente d'une palette : il s'avance un peu pour voir les fourches entrer ;
+  // - regard automatique (Réglages, coupé par défaut) : en manœuvre lente, les yeux suivent la pointe des fourches.
   // Si l'apprenant oriente la vue lui-même, le regard automatique s'efface pendant 3 s.
   cabGaze(fl, eye, dt, back) {
     const manual = this.camYaw !== this.gzYaw || this.camPitch !== this.gzPitch;
@@ -738,25 +740,8 @@ class App {
     // gestes naturels du cariste, même sans le regard automatique : s'avancer vers la palette, suivre la levée
     const on2 = !back && !fl.tipping && !this.intro && this.mode === 'play' && !this.gzHold && !(this.vr && this.vr.active);
     this.gzL = lerp(this.gzL ?? 0, on2 ? 1 : 0, Math.min(1, dt * (on2 ? 1.2 : 6)));
-    const spd = Math.abs(fl.v);
-    // coup d'œil : 0,5 s pour tourner la tête, 0,8 s de regard, 0,7 s pour revenir
-    const straight = Math.abs(fl.steer) < 0.15 && Math.abs(fl.steerVel || 0) < 0.2;
-    this.gzNext = (this.gzNext ?? 4) - dt;
-    if (!this.gzGl && on && fl.v > 1.4 && straight && this.gzNext <= 0) {
-      this.gzSide = -(this.gzSide || 1);
-      this.gzGl = { t: 0, side: this.gzSide, amp: 0.6 + Math.random() * 0.25 };
-    }
-    let glance = 0;
-    if (this.gzGl) {
-      const G = this.gzGl;
-      G.t += dt;
-      if ((!straight || fl.v < 1 || !on) && G.t < 1.3) G.t = 1.3;            // virage ou ralentissement : retour vers l'avant
-      const e = (u) => u * u * (3 - 2 * u);
-      const k = G.t < 0.5 ? e(G.t / 0.5) : G.t < 1.3 ? 1 : G.t < 2 ? 1 - e((G.t - 1.3) / 0.7) : 0;
-      glance = G.side * G.amp * k;
-      if (G.t >= 2) { this.gzGl = null; this.gzNext = 5 + Math.random() * 4; }
-    }
-    // suivi des fourches à basse vitesse
+    const spd = Math.abs(fl.v), act = this.headAct || 0;
+    // suivi des fourches à basse vitesse (seulement en manœuvre : rien au neutre, à l'arrêt)
     const wf = 1 - clamp((spd - 0.5) / 1.0, 0, 1);
     let fy = 0, fp = 0, upK = 0;
     if (wf > 0.01) {
@@ -787,39 +772,80 @@ class App {
         if (l.z > 0 && Math.abs(l.x) < 1.5) near = Math.max(near, 1 - clamp((l.z - 1.8) / 2.2, 0, 1));
       }
     }
-    const fwd = 0.035 * this.gzL * Math.max(near * wf, fl.lifting ? 0.6 : 0, fl.carried && fl.forkY > 0.5 ? 0.4 : 0);
-    // Pointes des fourches à moins de 60 cm (2 pi) d'un obstacle (palettier, remorque, mur, palette…) : le cariste
-    // s'avance et se penche pour voir si la pointe passe. Obstacle à droite : il regarde d'abord à droite, puis
-    // à gauche ; obstacle à gauche : d'abord à gauche, puis à droite (environ 1,8 s de chaque côté).
-    this.pkT = (this.pkT ?? 0) - dt;
-    if (this.pkT <= 0) { this.pkT = 0.2; this.pkSide = this.forkNear(fl); }
-    const PK = this.peek || (this.peek = { t: 0, s: 0 });
-    if (this.pkSide && Math.abs(fl.v) < 2.0 && this.gzL > 0.5) { if (!PK.s) { PK.s = this.pkSide; PK.t = 0; } PK.t += dt; } else { PK.s = 0; PK.t = 0; }
-    const pkWant = PK.s ? (Math.floor(PK.t / 1.8) % 2 === 0 ? PK.s : -PK.s) : 0;
-    this.pkK = lerp(this.pkK ?? 0, PK.s ? 1 : 0, Math.min(1, dt * 1.5));
-    this.pkX = lerp(this.pkX ?? 0, pkWant, Math.min(1, dt * 1.6));   // passage d'un côté à l'autre en douceur
-    let pkYaw = 0, pkPitch = 0;
-    if (this.pkK > 0.01) {
-      const tp = this.forkTipWorld(fl, this.pkX);
-      const dx = tp.x - eye.x, dz = tp.z - eye.z, dy = tp.y - eye.y;
-      pkYaw = clamp(Math.atan2(Math.sin(Math.atan2(dx, dz) - fl.h), Math.cos(Math.atan2(dx, dz) - fl.h)), -0.6, 0.6);
-      pkPitch = clamp(Math.atan2(dy, Math.hypot(dx, dz)), -0.5, 0.6) - CAB_PITCH;
-    }
-    const pk = this.pkK;
-    this.gzF = lerp(this.gzF ?? 0, Math.max(fwd, 0.035 * pk), Math.min(1, dt * 1.2));
-    const tYaw = lerp((glance * (1 - wf) + fy * wf) * this.gzK, pkYaw, pk);
-    const tPitch = lerp((glance ? 0.04 * Math.abs(glance) : 0) * (1 - wf) * this.gzK + fp * wf * Math.max(this.gzK, upK * this.gzL), pkPitch, pk);
+    const fwd = 0.035 * this.gzL * Math.max(near * wf * act, fl.lifting ? 0.6 : 0, fl.carried && fl.forkY > 0.5 ? 0.4 : 0);
+    // coup d'œil vers un objet qui passe près du chariot (updateGlance) : déjà adouci, presque sans retard ;
+    // il se penche un peu de ce côté et s'avance pour voir le coin
+    const gl = back || fl.tipping ? 0 : (fl.glance || 0) * this.gzL, ag = Math.abs(gl);
+    this.gzF = lerp(this.gzF ?? 0, Math.max(fwd, 0.035 * ag), Math.min(1, dt * 1.2));
+    const tYaw = fy * wf * this.gzK * act;
+    const tPitch = fp * wf * Math.max(this.gzK * act, upK * this.gzL);
     // les yeux suivent avec un léger retard (pas de saccade)
     this.gzY = lerp(this.gzY ?? 0, tYaw, Math.min(1, dt * 3));
-    // virage : le cariste tourne la tête vers l'intérieur du virage, en même temps que le chariot
+    // virage, en roulant : le cariste tourne la tête vers l'intérieur du virage, en même temps que le chariot
     // (volant + vitesse de rotation, un peu en avance sur la trajectoire). Presque sans retard :
-    // un regard qui traîne derrière la rotation donne le mal des transports.
-    const fwdK = fl.v > 0.05 ? 1 : fl.v < -0.05 ? 0 : 0.5;
-    const turnWant = back || fl.tipping ? 0 : this.gzL * fwdK * clamp(0.35 * (fl.steer || 0) + 0.9 * (fl.yawRate || 0), -0.8, 0.8) * (1 - this.pkK);
+    // un regard qui traîne derrière la rotation donne le mal des transports. À l'arrêt, volant tourné : rien.
+    const fwdK = clamp((fl.v - 0.05) / 0.3, 0, 1);
+    const turnWant = back || fl.tipping ? 0 : this.gzL * fwdK * clamp(0.35 * (fl.steer || 0) + 0.9 * (fl.yawRate || 0), -0.8, 0.8) * (1 - ag);
     this.gzT = lerp(this.gzT ?? 0, turnWant, Math.min(1, dt * 10));
-    this.gzP = lerp(this.gzP ?? 0, tPitch, Math.min(1, dt * 2.5));
-    const lean = lerp(0.16 * wf * this.gzK * (this.gzFork || 1), 0.18 * this.pkX, pk);   // le torse se penche (la ceinture le permet)
-    return { yaw: this.gzY + this.gzT, pitch: this.gzP, lean, fwd: this.gzF };
+    this.gzP = lerp(this.gzP ?? 0, tPitch * (1 - ag) - 0.08 * ag, Math.min(1, dt * 2.5));
+    const lean = 0.16 * wf * this.gzK * act * (this.gzFork || 1) * (1 - ag) + 0.15 * gl;   // le torse se penche (la ceinture le permet)
+    return { yaw: this.gzY * (1 - ag) + 0.55 * gl + this.gzT, pitch: this.gzP, lean, fwd: this.gzF };
+  }
+
+  // Coup d'œil motivé : le chariot roule (plus de 1 km/h) et passe à moins de 70 cm d'un objet (palettier, mur,
+  // palette, piéton, cône…) sur un côté. Le cariste se penche de ce côté environ 1 s (0,3 s pour y aller,
+  // 0,45 s de regard, 0,3 s pour revenir), puis regarde devant. Seulement quand un objet APPARAÎT près d'un côté
+  // (pas de répétition le long d'un palettier), 2,5 s au moins entre deux coups d'œil. Au neutre, à l'arrêt : rien.
+  // Donne aussi headAct (0 à 1) : 1 en manœuvre (roule, lève, incline), retombe à 0 en ≈ 1 s une fois immobile.
+  updateGlance(dt, inp) {
+    const fl = this.fl, G = this.glc || (this.glc = { t: 0, side: 0, cd: 0, chk: 0, near: {} });
+    const busy = Math.abs(fl.v) > 0.08 || !!fl.lifting || Math.abs(inp.tilt || 0) > 0.05 || Math.abs(inp.spread || 0) > 0.05;
+    this.headAct = busy ? Math.min(1, (this.headAct || 0) + dt * 2) : Math.max(0, (this.headAct || 0) - dt);
+    G.cd -= dt; G.chk -= dt;
+    const rolling = Math.abs(fl.v) > 0.3 && !inp.lookBack && !fl.tipping && !this.intro;
+    if (G.chk <= 0) {
+      G.chk = 0.1;
+      const s = rolling ? this.sideNear(fl) : {};
+      for (const k of [1, -1]) {
+        if (s[k] && !G.near[k] && !G.t && G.cd <= 0) { G.side = k; G.t = 1e-6; }
+        G.near[k] = !!s[k];
+      }
+    }
+    let g = 0;
+    if (G.t) {
+      G.t += dt;
+      const e = (u) => u * u * (3 - 2 * u), T = G.t;
+      g = G.side * (T < 0.3 ? e(T / 0.3) : T < 0.75 ? 1 : T < 1.05 ? 1 - e((T - 0.75) / 0.3) : 0);
+      if (T >= 1.05) { G.t = 0; G.cd = 2.5; }
+    }
+    fl.glance = g;
+  }
+
+  // Objets à moins de 70 cm d'un côté du chariot (fourches et charge comprises), à côté et non devant :
+  // { 1: vrai si à gauche, -1: vrai si à droite }. La palette qu'on prend ou qu'on porte ne compte pas.
+  sideNear(fl) {
+    const w = this.world, out = {};
+    if (!w || !w.getObstacles) return out;
+    const gy = fl.y || 0, ld = fl.carried;
+    const hw = Math.max(0.55, ld ? (ld.w || 1.0) / 2 : 0);
+    const pts = [];
+    for (const sx of [1, -1]) for (const z of [1.6, 0.6, -0.4, -1.3]) pts.push({ sx, x: sx * hw, z, p: localToWorld(fl.x, fl.z, fl.h, sx * hw, z) });
+    for (const o of w.getObstacles(ld)) {
+      if (o.ref && (o.ref === ld || (fl.engaged && fl.engaged.has(o.ref)))) continue;
+      if (o.y1 < gy + 0.05 || o.y0 > gy + 2.2) continue;
+      const B = o.obb;
+      if (Math.hypot(B.cx - fl.x, B.cz - fl.z) > Math.hypot(B.hx, B.hz) + 3.5) continue;
+      for (const t of pts) {
+        if (out[t.sx]) continue;
+        const l = worldToLocal(B.cx, B.cz, B.h || 0, t.p.x, t.p.z);
+        const cx = clamp(l.x, -B.hx, B.hx), cz = clamp(l.z, -B.hz, B.hz);
+        if (Math.hypot(l.x - cx, l.z - cz) > 0.7) continue;
+        // point le plus proche de l'objet, dans le repère du chariot : sur le côté (pas droit devant ni derrière)
+        const q = localToWorld(B.cx, B.cz, B.h || 0, cx, cz), c = worldToLocal(fl.x, fl.z, fl.h, q.x, q.z);
+        if (c.x * t.sx > hw - 0.1) out[t.sx] = true;
+      }
+    }
+    return out;
   }
 
   // Coup d'œil automatique : un obstacle passe à moins de 60 cm (2 pi) des fourches pendant que le chariot
@@ -1079,6 +1105,7 @@ class App {
       const inp = this.auto ? this.auto.input(dt) : this.input.get();
       this.lastInp = inp;
       this.updateHead(dt, inp.look || 0);
+      this.updateGlance(dt, inp);
       lookBack = inp.lookBack;
       // une commande de conduite termine le plan de situation (la caméra revient à la vue choisie)
       if (this.director.shot && (Math.abs(inp.throttle) > 0.1 || Math.abs(inp.steer) > 0.25 || inp.lift || inp.tilt || inp.spread)) this.director.endShot();
@@ -1944,9 +1971,10 @@ class App {
         [['tilt'], 'Incliner', K('T', 'G'), 'KeyT KeyG', 'forks'],
         ...(this.exUses('spread') ? [[['spread'], 'Écarter · Rapprocher', K('Y', 'U'), 'KeyY KeyU', 'forks']] : []),
         [['horn', 'eye', 'cam'], narrow ? 'Regarder' : 'Klaxon · Derrière · Vue', K('K', 'V', 'C'), 'KeyK KeyV KeyC', 'look'],
+        [['headL', 'headR'], narrow ? 'Gauche · Droite' : 'Regarder à gauche · à droite', K('Z', 'X'), 'KeyZ KeyX', 'look'],
         ...(this.exUses('dock') ? [[['dock'], 'Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN', 'dock']] : []),
         [['pause'], 'Pause', K('Échap'), 'Escape', 'look'],
-      ].map(([ic, l, k, codes, g], i, arr) => `<div class="crow g-${g}${i && arr[i - 1][4] !== g ? ' g-first' : ''}" data-codes="${codes}"><span class="c-ic">${ic.map(fnIcon).join('')}</span><span class="c-l" title="${{ Démarrer: 'Ceinture · Moteur · Frein P', Regarder: 'Klaxon · Derrière · Vue' }[l] || l}">${l.replace(/ · /g, '\u00a0· ').replace(/Frein P/g, 'Frein\u00a0P')}</span><span class="c-k">${k}</span></div>`).join('');
+      ].map(([ic, l, k, codes, g], i, arr) => `<div class="crow g-${g}${i && arr[i - 1][4] !== g ? ' g-first' : ''}" data-codes="${codes}"><span class="c-ic">${ic.map(fnIcon).join('')}</span><span class="c-l" title="${{ Démarrer: 'Ceinture · Moteur · Frein P', Regarder: 'Klaxon · Derrière · Vue', 'Gauche · Droite': 'Regarder à gauche · à droite' }[l] || l}">${l.replace(/ · /g, '\u00a0· ').replace(/Frein P/g, 'Frein\u00a0P')}</span><span class="c-k">${k}</span></div>`).join('');
     }
     $('#ctrl-body').innerHTML = html;
     // tableau de bord : retenue et niveleur seulement si l'exercice se passe au quai
