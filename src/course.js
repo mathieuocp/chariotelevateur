@@ -24,18 +24,17 @@ export const HOME_VOICE = 'Conduite sécuritaire du chariot élévateur. '
 
 // Niveaux d'expérience (choix à l'accueil). Le contenu est le même pour tous : seuls le chemin
 // et l'accompagnement changent. « À revoir » : fiches liées aux questions manquées.
+// Deux choix à l'accueil. « connais » (ancien choix) suit le chemin « experimente » ; « enseignant » : menu ⚙.
 export const LEVELS = [
-  { id: 'decouvre', t: 'Je découvre', d: 'Je n\'ai jamais conduit de chariot élévateur.',
-    path: 'Faites les sections dans l\'ordre. Chaque section s\'ouvre quand la précédente est terminée. La narration vous accompagne.',
+  { id: 'decouvre', t: 'Ma première formation', d: 'Je n\'ai jamais conduit de chariot élévateur.', badge: '1',
+    path: 'Les sections dans l\'ordre, avec la narration.',
     start: 'Débuter la section 1' },
-  { id: 'connais', t: 'Je connais déjà', d: 'J\'ai déjà conduit un chariot élévateur.',
-    path: 'Chaque section commence par son quiz. Si vous manquez une question, la fiche liée est marquée « À revoir ». Lisez ces fiches pour terminer la section.',
-    start: 'Débuter le quiz Sécurité' },
-  { id: 'experimente', t: 'Je suis expérimenté', d: 'Je conduis un chariot depuis plusieurs années.',
-    path: 'Faites d\'abord le test de positionnement sur toute la matière. Ensuite, lisez les fiches marquées « À revoir ». La conduite s\'ouvre après le test réussi et les fiches lues.',
-    start: 'Débuter le test de positionnement' },
-  { id: 'enseignant', t: 'Je suis enseignant', d: 'J\'anime la formation en classe.',
-    path: 'Toutes les sections sont ouvertes. Les outils de l\'animateur sont dans le menu ⚙.',
+  { id: 'experimente', t: 'J\'utilise déjà', d: 'Je conduis déjà un chariot élévateur.', badge: '✓',
+    path: 'Un test de 15 questions. Ensuite, seulement ce qui est à revoir.',
+    start: 'Débuter le test' },
+  { id: 'connais', hidden: true, t: 'J\'utilise déjà', d: '', path: 'Un test de 15 questions. Ensuite, seulement ce qui est à revoir.', start: 'Débuter le test' },
+  { id: 'enseignant', hidden: true, t: 'Je suis enseignant', d: 'J\'anime la formation en classe.',
+    path: 'Toutes les sections sont ouvertes.',
     start: 'Débuter la section 1' },
 ];
 export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;

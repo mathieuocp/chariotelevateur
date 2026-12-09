@@ -8,7 +8,7 @@ Public : élèves en formation professionnelle (caristes), présentation en clas
 - Formation
 - Conduite sécuritaire du chariot élévateur
 - Bienvenue ! En six étapes, apprenez à conduire un chariot élévateur de façon sécuritaire, pour vous et pour les personnes autour de vous. Le simulateur permet de voir les accidents sans danger et de pratiquer avant le vrai chariot.
-- Outil d'apprentissage complémentaire : il ne remplace pas la formation théorique et la pratique supervisée exigées par l'article 256.3 du RSST. Contenu inspiré du RSST, de la norme CSA B335 et des publications de la CNESST, à valider avec la politique de l'établissement. Code source : github.com/mathieuocp/simulateur-chariot-elevateur
+- Outil d'apprentissage complémentaire : il ne remplace pas la formation théorique et la pratique supervisée exigées par l'article 256.3 du RSST. Contenu inspiré du RSST, de la norme CSA B335 et des publications de la CNESST, à valider avec la politique de l'établissement. Code source : github.com/mathieuocp/chariotelevateur
 
 ### Narration de bienvenue
 

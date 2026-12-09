@@ -99,6 +99,7 @@ const dec = (x, n) => x.toFixed(n).replace('.', ',');
 // Texte d'une fiche de la section Sécurité (titre, avertissement, alinéas)
 const theoryTextHtml = (s) => `<h3>${esc(s.t)}</h3>${s.d ? `<p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p>` : ''}<ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>`;
 const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // 150 % au plus (175 % : trop zoomé)
+const NAV_BIG = 1.15;   // taille du menu de gauche à 130 % et 150 % (la même pour les deux)
 
 // événements qui terminent la préparation de la 3D avant d'être traités (voir step3D)
 const EV_3D = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wheel'];
@@ -1826,7 +1827,7 @@ class App {
       el.id = 'auto-end'; el.className = 'screen hidden'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
       el.innerHTML = `<div class="modal small auto-end-card">
         <h2>Démonstration terminée</h2>
-        <p>Vous avez vu chaque tâche de la mission. À vous de faire les manœuvres.</p>
+        
         <div class="modal-actions"><button type="button" id="auto-again">Revoir</button><button type="button" id="auto-drive" class="primary">À vous de conduire ${icon('forward')}</button></div></div>`;
       document.body.appendChild(el);
       el.querySelector('#auto-again').addEventListener('click', () => this.startExercise(true));
@@ -1836,7 +1837,7 @@ class App {
     const go = el.querySelector('#auto-drive');
     go.focus({ preventScroll: true });
     if (this.padnav && this.padnav.active) this.padnav.setFocus(go);
-    this.speakPage('Démonstration terminée. Voulez-vous la revoir, ou conduire vous-même ?');
+    this.speakPage('Démonstration terminée.');
   }
 
   autoEndHide() { const el = $('#auto-end'); if (el) el.classList.add('hidden'); }
@@ -3029,10 +3030,12 @@ class App {
       if (ok && this.quizKind === 'rules') this.progressSet('theoryQuiz');
       if (ok && this.quizKind === 'review') this.progressSet('review');
       if (ok && this.quizKind === 'demos') this.progressSet('demosQuiz');
-      if (ok && this.quizKind === 'placement') { this.progressSet('placement'); this.progressSet('review'); }
+      // test de positionnement : il classe la matière (pas d'échec) ; seules les questions manquées restent à revoir
+      if (this.quizKind === 'placement') { this.progressSet('placement'); this.progressSet('review'); }
       // questions manquées → fiches et films « À revoir » (même contenu, révision ciblée)
       const keys = [...new Set(Q.missed.map((q) => q.r && (q.r.startsWith('demo:') ? q.r : 'theory:' + q.r)).filter(Boolean))];
       if (keys.length) { this.progress.todo = this.progress.todo || {}; keys.forEach((k) => { this.progress.todo[k] = true; }); try { store.set('progress', this.progress); } catch (e) { /* stockage indisponible */ } this.syncSteps(); }
+      if (this.quizKind === 'placement') { this.placementResult(Q, keys); return; }
       const label = (k) => k.startsWith('demo:') ? `Film : ${(DEMOS.find((d) => 'demo:' + d.id === k) || {}).title || ''}` : `Fiche : ${k.slice(7)}`;
       const todoHtml = keys.length ? `<div class="quiz-todo"><b>À revoir</b><p>Ces éléments sont liés aux questions manquées. Ils sont aussi marqués dans les sections.</p><div class="qt-row">${keys.map((k) => `<button class="qt-item" data-todo="${esc(k)}">${esc(label(k))}</button>`).join('')}</div></div>` : '';
       // rétroaction liée à l'objectif de la section (seuil : 80 %) ; réussi : la section suivante est proposée
@@ -3075,6 +3078,41 @@ class App {
       $('#qz-next').classList.remove('hidden');
     }));
     $('#qz-next').onclick = () => { Q.i++; this.renderQuiz(); };
+  }
+
+  // Résultat du test de positionnement : tout est bon → bravo, direction la conduite ;
+  // sinon, seulement les fiches et les films liés aux questions manquées, avec leur image.
+  placementResult(Q, keys) {
+    const body = $('#quiz-body');
+    const back = (tab) => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(tab); };
+    const slideOf = (k) => (this.theorySlides || []).findIndex((sl) => sl.t === k.slice(7));
+    const pic = (k) => {
+      if (k.startsWith('demo:')) { const i = DEMOS.findIndex((d) => 'demo:' + d.id === k); return `<img src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy">`; }
+      const sl = (this.theorySlides || [])[slideOf(k)];
+      return sl ? (sl.kind === 'theory' ? THEORY_ILLUS[sl.t] || '' : sl.art || '') : '';
+    };
+    const name = (k) => (k.startsWith('demo:') ? (DEMOS.find((d) => 'demo:' + d.id === k) || {}).title || '' : k.slice(7));
+    const open = (k) => {
+      if (k.startsWith('demo:')) { back('demo'); const d = DEMOS.find((x) => 'demo:' + x.id === k); if (d) this.startDemo(d); return; }
+      back('theory');
+      const i = slideOf(k);
+      if (i >= 0) { this.theoryUser = true; this.showTheorySlide(i); }
+    };
+    if (!keys.length) {
+      body.innerHTML = `<div class="place-done">${icon('check')}<h2>Bravo !</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div><p>Toutes vos réponses sont bonnes.</p></div>
+        <div class="modal-actions"><button id="qz-close">Accueil</button><button id="qz-drive" class="primary">Aller à la conduite ${icon('forward')}</button></div>`;
+      $('#qz-close').onclick = () => back('home');
+      $('#qz-drive').onclick = () => back('ex');
+      this.speakPage(`Bravo ! ${Q.good} sur ${Q.qs.length}. Toutes vos réponses sont bonnes.`);
+      return;
+    }
+    body.innerHTML = `<h2>${Q.good} / ${Q.qs.length}</h2><p class="place-lead">À revoir : ${keys.length}</p>
+      <div class="place-grid">${keys.map((k) => `<button class="place-item" data-todo="${esc(k)}"><span class="pi-pic">${pic(k)}</span><span class="pi-t">${esc(name(k))}</span></button>`).join('')}</div>
+      <div class="modal-actions"><button id="qz-close">Plus tard</button><button id="qz-first" class="primary">Commencer ${icon('forward')}</button></div>`;
+    body.querySelectorAll('[data-todo]').forEach((b) => b.addEventListener('click', () => open(b.dataset.todo)));
+    $('#qz-first').onclick = () => open(keys[0]);
+    $('#qz-close').onclick = () => back('home');
+    this.speakPage(`${Q.good} sur ${Q.qs.length}. ${keys.length} élément${keys.length > 1 ? 's' : ''} à revoir.`);
   }
 
   // ------------------------------------------------------------- HUD
@@ -4320,7 +4358,7 @@ class App {
     if ($('#course-path')) $('#course-path').innerHTML = STEPS.map((st) => `<li data-step="${st.tab}"${st.practice ? ' class="practice"' : ''}><button data-goto="${st.tab}">${ico(st.icon)}${st.practice ? '<span class="p-tag">Pratique</span>' : ''}<span class="p-step">${st.practice ? '' : st.n + '. '}${st.title}</span><span class="p-goal">${st.goal}</span></button></li>`).join('');
     $$('#course-path [data-goto]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.goto)));
     // niveaux d'expérience (accueil)
-    $('#level-row').innerHTML = LEVELS.map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
+    $('#level-row').innerHTML = LEVELS.filter((l) => !l.hidden).map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><span class="lv-pic" aria-hidden="true"><svg class="sec-ico"><use href="#ic-chariot"/></svg><i class="lv-badge">${l.badge}</i></span><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
     $$('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
     this.syncLevel();
     for (const st of STEPS) {
@@ -4385,10 +4423,11 @@ class App {
   }
 
   syncLevel() {
+    if (this.settings.level === 'connais') { this.settings.level = 'experimente'; this.saveSettings(); }
     const lv = this.settings.level, l = levelOf(lv);
     $$('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     const p = $('#level-path'), go = $('#level-go');
-    if (p) p.textContent = l ? l.path : 'Choisissez votre niveau. Le parcours s\'adapte à votre choix. Le contenu reste le même pour tous.';
+    if (p) p.textContent = l ? l.path : 'Choisissez votre parcours.';
     if (go) { go.textContent = l ? l.start : 'Débuter la section 1'; }
     document.body.dataset.level = lv || '';
   }
@@ -4411,6 +4450,7 @@ class App {
     const T = this.progress && this.progress.todo;
     if (!T || !T[key]) return;
     delete T[key];
+    if (this.settings.level === 'experimente' && !Object.keys(T).some((k) => T[k])) this.toast('Tout est revu. La conduite est ouverte.', 'good');
     try { store.set('progress', this.progress); } catch (e) { /* stockage indisponible */ }
     this.syncTodo();
     this.syncSteps();
@@ -4621,6 +4661,13 @@ class App {
     this.fitNavLabels();
   }
 
+  // taille réelle (px à l'écran) du texte des titres du menu de gauche : plancher du texte des pages
+  navTextPx() {
+    const b = $('#side-nav .tabs button[data-tab]');
+    if (!b || b.offsetParent === null) return 0;
+    return parseFloat(getComputedStyle(b).fontSize) * (b.currentCSSZoom || this.navScale || 1);
+  }
+
   fitHome() {
     this.fitNav();
     const main = $('.menu-main');
@@ -4631,7 +4678,8 @@ class App {
     home.style.zoom = '';
     // texte agrandi par l'animateur (A+) : l'accueil tient quand même dans l'écran, sans ascenseur,
     // en réduisant au plus un peu (le texte reste plus grand qu'à 100 %)
-    const zmin = 0.6;   // l'accueil tient toujours dans l'écran (pas d'ascenseur), quelle que soit la taille du texte
+    // l'accueil tient dans l'écran, mais son texte n'est jamais plus petit que celui du menu de gauche
+    const zmin = Math.min(1, (this.navScale || 1) / (this.uiScale || 1));
     // téléphone (étroit ou bas) : la page défile plutôt que de réduire le texte jusqu'à l'illisible
     if (window.innerWidth <= 800 || window.innerHeight <= 500 || document.body.classList.contains('mobile')) return;
     // recherche du plus grand zoom qui entre (la figure 3D s'étire avec la page : un calcul direct sous-estime)
@@ -5128,10 +5176,14 @@ class App {
     document.body.classList.toggle('compact', window.innerWidth < 1300 || coarse);
     document.documentElement.style.setProperty('--ui-scale', k);
     document.documentElement.style.setProperty('--hud-scale', Math.min(k, 1.15));
-    document.documentElement.style.setProperty('--page-scale', k);   // menu latéral : taille de la page, même en démonstration
+    // Menu de gauche : il ne grossit pas avec le contenu. Deux paliers seulement :
+    // 100 % jusqu'à 115 % (plus petit seulement si l'écran l'exige), puis une seule taille pour 130 % et 150 %.
+    const nk = k < 1 ? k : k < 1.29 ? 1 : NAV_BIG;
+    this.navScale = nk;
+    document.documentElement.style.setProperty('--nav-scale', nk);
     document.body.classList.toggle('big-ui', k > 1.01);
     document.body.classList.toggle('ui-xl', k >= 1.29);
-    document.body.classList.toggle('ui-xxl', k >= 1.45);   // 150 % : menu de gauche un peu plus large (les titres gardent leur taille)   // 130 % et plus : les pages commencent en haut (titres au même endroit)
+    document.body.classList.toggle('ui-xxl', k >= 1.45);
     if (this.placeNarrCtl) this.placeNarrCtl();
     this.uiScale = k;
     requestAnimationFrame(() => this.fitNav && this.fitNav());
@@ -5426,9 +5478,11 @@ class App {
     // longue (mesurée une fois pour chaque taille de fenêtre et de texte).
     const tab = $('#tab-theory');
     const key = `${window.innerWidth}x${window.innerHeight}@${k}`;
+    // plancher : le texte de la fiche n'est jamais plus petit que celui du menu de gauche (sinon, la fiche défile)
+    const zMin = Math.max(0.62, this.navTextPx() / (18 * k));
     if (!this.secFit || this.secFit.key !== key) {
       const keep = t.innerHTML, slides = this.theorySlides.filter((x) => x.kind === 'theory' && THEORY_ILLUS[x.s.t]);
-      const need = () => { let z = 1; setAll(1); while (!fits() && z > 0.7) { z -= 0.04; setAll(z); } return z; };
+      const need = () => { let z = 1; setAll(1); while (!fits() && z - 0.04 >= zMin) { z -= 0.04; setAll(z); } return z; };
       const each = () => Math.min(...slides.map((x) => { t.innerHTML = theoryTextHtml(x.s); return need(); }));
       tab.classList.remove('sec-tight');
       let tight = false, z = each();
@@ -5440,7 +5494,7 @@ class App {
     let z = this.secFit.z;
     setAll(z);
     // fiche sans image ou plus longue que prévu : réduire encore, au besoin
-    while (!fits() && z > 0.62) { z -= 0.04; setAll(z); }
+    while (!fits() && z - 0.04 >= zMin) { z -= 0.04; setAll(z); }
     this.secFitZ = z;
     sl.classList.add('sec-hug');
   }
@@ -5586,9 +5640,9 @@ class App {
         <span class="free-txt"><span class="free-kick">${kick}</span><h3>${title}</h3>
         <span class="free-d">${d}</span><span class="free-go">${go} ${icon('forward')}</span></span></button>`;
     $('#ex-free').innerHTML = `<div class="choice3">
-      ${choice('data-discover', 'ex-0', '1 · Pour commencer', 'Découverte du simulateur', "Visite de l'écran et des commandes. Certaines aides n'existent pas sur un vrai chariot : elles montrent ce qui est difficile à voir.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
-      ${choice('data-goto="ex-list"', 'ex-' + (EXERCISES.findIndex((e) => e.basic === 1) >= 0 ? EXERCISES.findIndex((e) => e.basic === 1) : 1), '2 · Apprendre', 'Défis', 'Des manœuvres notées, de la plus simple à la plus difficile. Commencez par le Parcours de base.', 'Voir les défis')}
-      ${fi >= 0 ? choice(`data-ex="${fi}"`, 'ex-' + fi, '3 · Sans consigne', esc(EXERCISES[fi].title), "Circulez librement dans l'entrepôt. Le simulateur vérifie les règles et affiche un bilan.", 'Prendre les commandes') : ''}
+      ${choice('data-discover', 'ex-0', '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
+      ${choice('data-goto="ex-list"', 'ex-' + (EXERCISES.findIndex((e) => e.basic === 1) >= 0 ? EXERCISES.findIndex((e) => e.basic === 1) : 1), '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
+      ${fi >= 0 ? choice(`data-ex="${fi}"`, 'ex-' + fi, '3 · Pratiquer', esc(EXERCISES[fi].title), 'Sans consigne. Bilan à la fin.', 'Prendre les commandes') : ''}
     </div>`;
     $('[data-discover]').addEventListener('click', () => { this.sfx.init(); this.startDiscovery(); });
     $('[data-goto="ex-list"]').addEventListener('click', () => { const l = $('#ex-list'); $('#ex-defis').scrollIntoView({ behavior: this.settings.reduceMotion ? 'auto' : 'smooth', block: 'start' }); const f = l.querySelector('button'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 400); });
