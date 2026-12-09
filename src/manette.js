@@ -37,7 +37,8 @@ const IC = {
   fwd: '<path d="M12 3l7 9h-4.5v9h-5v-9H5z" class="f"/>',
   rev: '<path d="M12 21l7-9h-4.5V3h-5v9H5z" class="f"/>',
   brake: '<circle cx="12" cy="12" r="5.5"/><path d="M5 5.5a9.5 9.5 0 0 0 0 13M19 5.5a9.5 9.5 0 0 1 0 13M12 9v3.2M12 14.6v.4"/>',
-  horn: '<path d="M3 9.5h4l6-5v15l-6-5H3z" class="f"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
+  // klaxon : un cornet (pas un haut-parleur, réservé au bouton Son)
+  horn: '<path d="M2.5 10.2h4.5v3.6H2.5z" class="f"/><path d="M7 10.2c5 0 9.5-2.2 13.5-6v15.6c-4-3.8-8.5-6-13.5-6z" class="f"/>',
   belt: '<circle cx="12" cy="5" r="2.6"/><path d="M7.5 21v-6.5a4.5 4.5 0 0 1 9 0V21M8 10.5 16.5 19"/>',
   cam: '<rect x="2.5" y="7" width="13.5" height="10" rx="2"/><path d="M16 10.5l5.5-3v9l-5.5-3z"/>',
   eye: '<path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',

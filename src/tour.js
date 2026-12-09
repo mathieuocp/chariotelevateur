@@ -3,8 +3,8 @@
 // s'éclaire à tour de rôle et la voix d'un formateur le présente. Chaque élément nommé par la voix s'éclaire à son
 // tour dans le panneau (repère secondaire), au début de la phrase qui le nomme, et le reste jusqu'au repère suivant.
 // La carte montre une image et une phrase courte, avec d'autres mots que la voix. La conduite est en pause.
-// La visite parle toujours, quel que soit le réglage de la narration des pages ; le bouton Voix de la carte la coupe
-// ou la remet (pour la visite seulement). Suivant : bouton, Entrée, flèche droite ou bouton du bas de la manette.
+// La visite parle toujours, quel que soit le réglage de la narration des pages (demande 78). Le bouton Son de la carte
+// est le bouton Son de la conduite (même réglage, touche J) : il coupe ou remet le son et la voix. Suivant : bouton, Entrée, flèche droite ou bouton du bas de la manette.
 // Passer : Échap ou bouton (B). Case « Ne plus afficher » : mémorisée (store 'tourOff'). Elle se revoit depuis l'écran Pause.
 
 import { padMap, stickOf, padLabels } from './padmap.js';
@@ -13,10 +13,12 @@ import { clean } from './voice-text.js';
 
 // ------------------------------------------------------------------ étapes
 // Étape : { title, text (phrase de la carte), img (image de la carte), sel (panneau éclairé ; tableau = plusieurs
-// zones ; null = carte au centre), wide, segs }. Segment : { hl, say, need, when } :
+// zones ; null = carte au centre), wide, segs }. Segment : { hl, say, need, when, lit } :
 //   hl : ce qui s'éclaire pendant la phrase : sélecteur (tous les éléments visibles), tableau de sélecteurs,
 //        fonction (app) → zones, null = le panneau seul, '=' = le repère précédent reste ;
-//   need : la phrase n'est dite que si l'élément est à l'écran ; when : condition (exercices du quai, conduite libre).
+//   need : la phrase n'est dite que si l'élément est à l'écran ; when : condition (exercices du quai, conduite libre) ;
+//   lit : panneaux éclairés pendant la phrase (sélecteur, tableau ; [] = aucun) ; absent = les panneaux de l'étape.
+//   La carte garde sa place pendant toute l'étape, à côté des panneaux de l'étape, sans en cacher un.
 // Le texte dit est pur (sans DOM) : tourTexts() le donne à l'enregistrement des voix (tools/narration-texts.mjs).
 const S = (hl, say, o) => ({ hl, say, ...o });
 const PAD_GROUPS = () => {
@@ -43,8 +45,9 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
     S('#step-text', "Il affiche l'action à faire maintenant."),
     S(['#step-text .step-rows', '#step-hint'], 'Le dessin montre la commande à utiliser.'),
     S('=', "Ensuite, l'action suivante s'affiche au même endroit."),
-    S('#comm-more-btn', "Historique montre l'objectif et les actions faites."),
-    S('=', 'Avant chaque action, regardez ce panneau.'),
+    // demande 74 : la liste se remonte (objectif, actions faites, messages)
+    S('#comm-log', touch ? 'Pour revoir les actions faites, faites glisser la liste.' : 'Pour revoir les actions faites, remontez la liste avec la molette.', { need: true }),
+    S(null, 'Avant chaque action, regardez ce panneau.'),
   ] });
   // 3. Tableau de bord : les commandes du poste (tactile : le bouton Prêt à rouler et le klaxon)
   if (touch) {
@@ -83,7 +86,6 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
       S('#hud-dash .dd-v', "La vitesse s'affiche ici, en kilomètres à l'heure."),
       ...(kb ? [S('#hud-dash .dd-thr', "La barre dessous montre l'accélérateur.", { need: true })] : []),
       S('#dd-dir', "L'inverseur montre le sens de marche : avant, neutre ou arrière."),
-      ...(kb ? [S('=', "Pour le choisir à la souris, cliquez sur avant, neutre ou arrière.")] : []),
       S('=', 'Surveillez la vitesse.'),
     ] });
   }
@@ -93,7 +95,6 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
     S(gm('tri'), "Le triangle de stabilité relie les roues avant et le pivot de l'essieu arrière."),
     S(gm('pt'), 'Le point est le centre de gravité du chariot et de sa charge.'),
     S('=', 'Freiner, tourner ou lever haut déplace ce point.'),
-    S('#gm-state', "Le mot d'état suit le point."),
     S('=', "Gardez le point à l'intérieur du triangle."),
   ] });
   // 6. Stabilité : les roues, le mât et la plaque
@@ -120,14 +121,14 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
     S('#hud-tr .score-line', 'Chaque situation commence avec 100 points.'),
     S('=', 'Chaque manœuvre qui ne respecte pas les règles de sécurité retire des points.'),
     S('=', 'Ces points sont indicatifs : ils attirent votre attention sur les gestes à améliorer.'),
-    S('#mute-btn', `Ce bouton${key('J')}${kb ? ',' : ''} coupe ou remet le son.`),
+    S('#mute-btn', `Ce bouton${key('J')}${kb ? ',' : ''} coupe ou remet le son et la voix.`),
     S('#hud-tr [data-act="pause"]', `Pause${key('Échap')}${kb ? ',' : ''} arrête la conduite.`),
     S('#hud-tr .free-end', 'En conduite libre, Terminer affiche le bilan.', { need: true, when: 'free' }),
     S(null, 'Aucune limite de temps : prenez le vôtre.'),
   ] });
   // 9. Trois vues
   steps.push({ id: 'views', title: 'Trois vues', text: 'Changez de vue au besoin.', img: 'views', sel: '#hud-tr', segs: [
-    S('#hud-tr [data-act="camera"]', `Le bouton Vue${key('C')}${kb ? ',' : ''} change de vue : Vue extérieure, Vue cabine, Vue fourches.`),
+    S('#hud-tr [data-act="camera"]', `Ce bouton${key('C')}${kb ? ',' : ''} passe à la vue suivante : Vue extérieure, Vue cabine, Vue fourches.`),
     S('=', 'La Vue fourches aide à aligner les fourches.'),
     S('#hud-tr [data-act="overview"]', `Où suis-je ?${key('O')}${kb ? ',' : ''} montre le chariot et sa cible.`, { need: true }),
     S('#hud-tr [data-act="tour"]', `Tour${key('L')}${kb ? ',' : ''} fait le tour du chariot.`, { need: true }),
@@ -173,10 +174,10 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
   ] });
   // 12. À vous
   steps.push({ id: 'go', title: 'À vous', text: 'Consigne ici, commande là.', img: 'arrow', sel: ['#hud-steps', touch ? '#ctx-acts' : '#ctrl-card'], segs: [
-    S('#step-text', "Votre première action s'affiche ici."),
-    touch ? S(BLINK.touch, "Sa commande s'affiche à l'écran.") : S(BLINK[dev], 'Sa commande clignote dans le panneau Commandes.'),
-    S(null, "À la fin d'une manœuvre, posez les fourches au sol, à plat ou légèrement inclinées vers l'avant."),
-    S('=', 'Choisissez Commencer.'),
+    S('#step-text', "Votre première action s'affiche ici.", { lit: '#hud-steps' }),
+    touch ? S(BLINK.touch, "Sa commande s'affiche à l'écran.", { lit: '#ctx-acts' }) : S(BLINK[dev], 'Sa commande clignote dans le panneau Commandes.', { lit: '#ctrl-card' }),
+    S(null, "À la fin d'une manœuvre, posez les fourches au sol, à plat ou légèrement inclinées vers l'avant.", { lit: [] }),
+    S('=', 'Choisissez Commencer.', { lit: [] }),
   ] });
   // phrases propres au quai ou à la conduite libre
   for (const st of steps) st.segs = st.segs.filter((s) => !s.when || ctx[s.when]);
@@ -307,14 +308,13 @@ const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-
 export class GuidedTour {
   constructor(app, store) {
     this.app = app; this.store = store; this.i = 0; this.on = false;
-    this.voice = true;   // voix de la visite (bouton Voix de la carte), pour la durée de la session
     this.holes = [];
     const el = this.el = document.createElement('div');
     el.id = 'tour'; el.className = 'screen hidden'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'tour-t');
     el.innerHTML = `<svg class="tour-dim" aria-hidden="true"><path fill-rule="evenodd"/></svg><div class="tour-rings" aria-hidden="true"></div><div class="tour-hls" aria-hidden="true"></div>
       <div class="tour-card">
         <div class="tour-top"><span class="tour-n" id="tour-n"></span>
-          <button type="button" id="tour-voice" class="tour-voice" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Voix</span></button></div>
+          <button type="button" id="tour-voice" class="tour-voice" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>Son</span></button></div>
         <h3 id="tour-t"></h3>
         <div id="tour-img" class="tour-img"></div>
         <p id="tour-p"></p>
@@ -332,11 +332,12 @@ export class GuidedTour {
     el.querySelector('#tour-next').addEventListener('click', () => this.go(1));
     el.querySelector('#tour-prev').addEventListener('click', () => this.go(-1));
     el.querySelector('#tour-skip').addEventListener('click', () => this.close());
-    el.querySelector('#tour-voice').addEventListener('click', () => this.setVoice(!this.voice));
+    el.querySelector('#tour-voice').addEventListener('click', () => this.toggleSound());
     el.querySelector('#tour-off').addEventListener('change', (e) => this.store.set('tourOff', e.target.checked));
     el.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); this.go(1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); this.go(-1); }
+      else if (e.code === 'KeyJ') { e.preventDefault(); e.stopPropagation(); this.toggleSound(); }
     });
     window.addEventListener('resize', () => { if (this.on) { this.place(); this.mark(this.seg || 0, true); } });
     this.syncVoice();
@@ -463,6 +464,7 @@ export class GuidedTour {
   // éclaire l'élément nommé par la phrase k (repère secondaire, dans le panneau éclairé)
   mark(k, now) {
     this.seg = k;
+    this.lit(k);
     const box = this.el.querySelector('.tour-hls');
     const rs = this.rectsOf(this.hlOf(k));
     while (box.children.length < rs.length) box.appendChild(document.createElement('i'));
@@ -504,11 +506,19 @@ export class GuidedTour {
     }
   }
 
-  setVoice(on) {
-    this.voice = on;
+  // voix de la visite = son de la conduite (bouton Son, touche J)
+  get voice() { return !this.app.settings || this.app.settings.sound !== false; }
+
+  toggleSound() {
+    if (this.app.setSound) this.app.setSound(!this.voice);
+    else this.soundChanged();
+  }
+
+  // le son vient d'être coupé ou remis (bouton de la carte, touche J, réglages)
+  soundChanged() {
     this.syncVoice();
     if (!this.on) return;
-    if (on) this.play(this.seg || 0);
+    if (this.voice) this.play(this.seg || 0);
     else this.play(Math.min((this.seg || 0) + 1, Math.max(0, this.segs().length - 1)));
   }
 
@@ -516,20 +526,37 @@ export class GuidedTour {
     const b = this.el.querySelector('#tour-voice');
     b.setAttribute('aria-pressed', String(this.voice));
     b.classList.toggle('off', !this.voice);
-    b.title = this.voice ? 'Couper la voix de la visite' : 'Remettre la voix de la visite';
+    b.title = this.voice ? 'Couper le son et la voix (J)' : 'Remettre le son et la voix (J)';
     b.querySelector('svg').innerHTML = this.voice ? ICO_ON : ICO_OFF;
   }
 
   // ---------------------------------------------------------------- projecteur et carte
   // zones éclairées : un trou par panneau dans le voile sombre, avec un contour ; la carte se place à côté
+  // zones (trous du voile) d'une liste de panneaux
+  holesOf(sel) {
+    const m = 8, sels = sel ? (Array.isArray(sel) ? sel : [sel]) : [];
+    return sels.map((s) => this.union(this.rectsOf(s))).filter(Boolean)
+      .map((r) => ({ x: r.left - m, y: r.top - m, w: r.width + 2 * m, h: r.height + 2 * m }));
+  }
+
+  // panneaux éclairés pendant la phrase k (demande 73) : ceux de la phrase (lit), sinon ceux de l'étape
+  lit(k) {
+    const st = this.list && this.list[this.i];
+    if (!st) return;
+    const sg = st.segs[k];
+    const sel = sg && sg.lit !== undefined ? sg.lit : st.sel;
+    const key = `${this.i}|${JSON.stringify(sel)}`;
+    if (key === this.litKey && this.holes && this.holes.length) return;
+    this.litKey = key;
+    this.setHoles(this.holesOf(sel));
+  }
+
   place() {
     const st = this.list[this.i], card = this.el.querySelector('.tour-card');
     const W = innerWidth, H = innerHeight, m = 8;
     card.style.left = card.style.top = card.style.width = '';
-    const sels = st.sel ? (Array.isArray(st.sel) ? st.sel : [st.sel]) : [];
-    const holes = sels.map((s) => this.union(this.rectsOf(s))).filter(Boolean)
-      .map((r) => ({ x: r.left - m, y: r.top - m, w: r.width + 2 * m, h: r.height + 2 * m }));
-    this.setHoles(holes);
+    const holes = this.holesOf(st.sel);
+    this.litKey = null;   // les panneaux éclairés suivent la phrase (mark)
     const r = this.union(holes.map((h) => ({ left: h.x + m, top: h.y + m, width: h.w - 2 * m, height: h.h - 2 * m })));
     this.el.classList.toggle('center', !r);
     if (!r) return;
@@ -537,10 +564,15 @@ export class GuidedTour {
     const gap = 18;
     // à droite, à gauche, dessous ou dessus de la zone, selon la place
     let x, y;
-    if (r.right + gap + cw < W - 8) { x = r.right + gap; y = r.top; }
-    else if (r.left - gap - cw > 8) { x = r.left - gap - cw; y = r.top; }
-    else if (r.bottom + gap + ch < H - 8) { x = r.left; y = r.bottom + gap; }
-    else if (r.top - gap - ch > 8) { x = r.left; y = r.top - gap - ch; }
+    // place libre : dans l'écran et sur aucun panneau éclairé de l'étape (plusieurs panneaux éloignés : au milieu)
+    const free = (px, py) => px >= 8 && py >= 8 && px + cw <= W - 8 && py + ch <= H - 8
+      && !holes.some((h) => px < h.x + h.w && px + cw > h.x && py < h.y + h.h && py + ch > h.y);
+    const cy = (py) => Math.max(8, Math.min(H - ch - 8, py)), cx = (px) => Math.max(8, Math.min(W - cw - 8, px));
+    const around = (z) => [[z.right + gap, cy(z.top)], [z.left - gap - cw, cy(z.top)], [cx(z.left), z.bottom + gap], [cx(z.left), z.top - gap - ch]];
+    const tries = [...around(r), [(W - cw) / 2, (H - ch) / 2],
+      ...holes.flatMap((h) => around({ left: h.x + m, top: h.y + m, right: h.x + h.w - m, bottom: h.y + h.h - m }))];
+    const hit = tries.find(([px, py]) => free(px, py));
+    if (hit) [x, y] = hit;
     else {
       // aucune place pour la carte entière (téléphone à l'horizontale) : elle se rétrécit dans la plus grande
       // bande libre, à gauche ou à droite de la zone, pour ne jamais la cacher

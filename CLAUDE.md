@@ -145,13 +145,20 @@ ASD-STE100 transposé au français : `references/francais-quebec.md`).
 - Commandes hydrauliques : levier rouge = levée (R/F), bleu = inclinaison (T/G), vert = positionneur de
   fourches (Y/U, pavé directionnel ← élargir / → rapprocher). Toute nouvelle commande : clavier, manette, pupitre, souris en
   cabine, tactile, RV (`src/vr.js`), aide-mémoire (`renderControls`), Outils et README.
-- **Conduite sur ordinateur : trois zones fixes** (`layoutDesk()`, `src/main.js`), jamais l'une sur l'autre :
-  haut gauche = consigne « À faire maintenant » (`#hud-steps` ; objectif et historique dans le volet `#comm-more`,
-  fermé au départ), l'aide aux commandes dessous (`#ctrl-card`, seulement les commandes de l'exercice : `exUses()`) ;
-  bas centre = tableau de bord (`#hud-dash` : boutons Ceinture, Moteur, Frein P, Klaxon, Retenue et Niveleur au quai ;
-  vitesse, inverseur AV / N / AR, fourches, inclinaison ; deux lignes si l'écran est étroit) ;
-  bas droite = Stabilité (`#hud-bl`, toujours visible, triangle coloré et un mot : Stable, Limite proche, Risque de basculement, seule plaque de capacité). Haut droite :
-  évaluation sur une ligne (`#hud-tr`, sans chronomètre), puis le plan (`#map-panel`, réduit ou retiré s'il manque de place).
+- **Conduite sur ordinateur : deux colonnes de même largeur et le tableau de bord** (`layoutDesk()`, `src/main.js`),
+  jamais l'un sur l'autre. Gauche : « À faire maintenant » en haut (`#hud-steps` : une liste qui défile à la molette,
+  barre fine aux couleurs SAE ; l'objectif en première ligne, puis les actions faites et les messages passés, du plus
+  ancien au plus récent ; en bas, en évidence, l'action en cours ; pas de bouton Historique), la Stabilité en bas
+  (`#hud-bl`, toujours visible : triangle coloré **sans mot d'état**, vue de côté du mât, seule plaque de capacité).
+  Droite : évaluation en haut (`#hud-tr`, sans chronomètre ; bouton Vue = vue suivante à chaque clic, il montre la vue
+  active), le plan dessous (`#map-panel`, réduit ou retiré s'il manque de place), les Commandes ancrées en bas
+  (`#ctrl-card`, seulement les commandes de l'exercice : `exUses()`). Bas centre : tableau de bord (`#hud-dash` :
+  Ceinture, Moteur, Gyrophare, Frein P, Klaxon, Retenue et Niveleur au quai ; vitesse, inverseur AV / N / AR ; deux
+  lignes si l'écran est étroit).
+- **Son** : un seul bouton de son par écran. Formation et Prévention : la narration (porte-voix du menu, `#voice-btn`,
+  ou `.ab-voice` sur téléphone). Conduite : le bouton Son (`#mute-btn`, touche J ; le même sur la carte de la visite)
+  coupe les bruits et la voix. La voix de la conduite (visite, démonstration d'une mission) parle toujours, même si
+  la narration des pages est coupée (`setSound`, `src/main.js`). Le klaxon a son dessin (un cornet), jamais un haut-parleur.
 - Démos : pas fixe 1/120 s (`demoStep`), le ralenti s'applique aussi à la physique des charges.
 
 ## Messagerie et registre des demandes (dossier `messagerie/`)

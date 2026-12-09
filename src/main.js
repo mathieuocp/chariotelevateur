@@ -62,8 +62,9 @@ const store = {
 // Rendu 3D : au plus l'équivalent de 1920 × 1080 pixels (règle R10, docs/regles-presentation.md)
 const MAX_RENDER_PX = 1920 * 1080;
 // Conduite sur ordinateur : largeur des colonnes de panneaux (règle R2) : 280 px à 100 %, au plus 22 % de l'écran
-const COL_MAX = 280, COL_PCT = 0.22;
-const LCOL_MAX = 380, LCOL_PCT = 0.30;   // colonne de gauche : Stabilité à deux vues (demande 62)
+// Conduite sur ordinateur : deux colonnes de même largeur (demande 75), 380 px à 100 %, au plus 30 % de l'écran
+// (la Stabilité y montre ses deux vues, demande 62)
+const COL_MAX = 380, COL_PCT = 0.30;
 // Caméras de conduite, dans l'ordre du bouton Caméra (C, bouton du haut Y). Trois vues (src/camera.js) :
 // - Vue extérieure (par défaut) : caméra qui suit le chariot (environnement, piétons, déport arrière) ;
 // - Vue cabine : les yeux du cariste (angles morts du mât et des palettiers) ;
@@ -71,9 +72,9 @@ const LCOL_MAX = 380, LCOL_PCT = 0.30;   // colonne de gauche : Stabilité à de
 // « Où suis-je ? » et « Faire le tour » restent des plans de situation. Les vues d'observateur (ensemble,
 // côtés) et la vue Accompagnée (chase) restent dans src/camera.js, hors de la liste.
 const CAMS = [
-  { id: 'operator', label: 'Vue extérieure' },
-  { id: 'cab', label: 'Vue cabine' },
-  { id: 'fork', label: 'Vue fourches' },
+  { id: 'operator', label: 'Vue extérieure', short: 'Extérieure' },
+  { id: 'cab', label: 'Vue cabine', short: 'Cabine' },
+  { id: 'fork', label: 'Vue fourches', short: 'Fourches' },
 ];
 const OBSERVER = new Set(['over', 'left', 'right', 'fork']);
 const DIRECTED = new Set(['chase', 'operator', ...OBSERVER]);   // vues calculées par CamDirector (src/camera.js)
@@ -1332,7 +1333,7 @@ class App {
   action(a) {
     this.sfx.init();
     const fl = this.fl;
-    if (a === 'mute') { this.settings.sound = !this.settings.sound; this.sfx.setMuted(!this.settings.sound); this.saveSettings(); this.syncSettingsUI(); return; }
+    if (a === 'mute') { this.setSound(!this.settings.sound); return; }
     if (this.mode === 'pause' && a === 'pause') { this.resume(); return; }
     if (a === 'controls') { if (this.mode === 'play') this.toggleControls(); return; }
     if (this.mode !== 'play') return;
@@ -1399,18 +1400,6 @@ class App {
     if (this.autoCam && this.autoCam.on) { this.autoCam.on = false; this.autoCam.userOff = true; }   // choix de l'apprenant : la caméra automatique s'efface
     this.setCam(i);
     store.set('camera3', id);
-    this.toggleCamMenu(false);
-  }
-
-  // Menu Caméra (souris, écran tactile) : courte liste des plans sous le bouton, plan actif marqué
-  toggleCamMenu(open) {
-    const m = $('#cam-menu'), btn = $('#hud-tr [data-act="camera"]');
-    if (!m) return;
-    const on = open ?? m.hidden;
-    if (on) m.innerHTML = CAMS.map((c, k) => `<button type="button" role="menuitemradio" aria-checked="${k === this.camIdx}" data-act="cam-pick" data-cam="${c.id}"${k === this.camIdx ? ' class="on"' : ''}>${esc(c.label)}</button>`).join('');
-    m.hidden = !on;
-    if (on && btn) m.style.top = `${btn.offsetTop + btn.offsetHeight + 4}px`;
-    if (btn) btn.setAttribute('aria-expanded', String(on));
   }
 
   // Tête du cariste (cabine) : bouton supérieur gauche ou droit maintenu = tourner la tête, 75° au plus.
@@ -1440,11 +1429,11 @@ class App {
     if (CAMS[i].id === 'chase') this.director.s = {};   // la vue Accompagnée part de sa place (coupe franche)
     if (CAMS[i].id === 'operator') this.director.op = null;
     this.director.o = {}; this.director.user.yaw = 0; this.director.user.pitch = 0; this.director.zoom = this.director.zoomT = 1;   // coupe franche
-    // barre du score : le mot « Vue » sous l'icône (règle R5) ; le nom de la vue actuelle au survol et pour le lecteur d'écran
-    $('#cam-label').textContent = 'Vue';
+    // barre du score (demande 76) : le bouton montre la vue active (mot court sous l'icône) ; un clic, ou la touche C,
+    // passe à la vue suivante
+    $('#cam-label').textContent = CAMS[i].short;
     const cb = $('#hud-tr [data-act="camera"]');
-    if (cb) { cb.setAttribute('aria-label', `${CAMS[i].label}. Choisir la vue`); cb.title = `${CAMS[i].label}. Choisir la vue (C : Vue extérieure, Vue cabine, Vue fourches)`; }
-    if ($('#cam-menu') && !$('#cam-menu').hidden) this.toggleCamMenu(true);
+    if (cb) { cb.setAttribute('aria-label', `${CAMS[i].label}. Vue suivante`); cb.title = `${CAMS[i].label}. Cliquez pour la vue suivante (C).`; }
     document.body.classList.toggle('cam-fork', CAMS[i].id === 'fork');
   }
 
@@ -1513,24 +1502,54 @@ class App {
     el.dataset.until = now + dur;
     const showWhy = why && (desk || level === 'critical');
     el.innerHTML = esc(text) + (showWhy ? `<small>${esc(why)}</small>` : '');
-    box.prepend(el);
-    while (box.children.length > max) box.lastChild.remove();
+    box.appendChild(el);   // du plus ancien au plus récent, comme la liste de « À faire maintenant »
+    while (box.children.length > max) box.firstChild.remove();
     this.placeToasts();
     // message échu : il passe dans l'historique du bloc Communication
     setTimeout(() => { if (el.parentNode) { el.parentNode.removeChild(el); this.logPast(text, level); } }, dur);
   }
 
-  // Historique du bloc Communication : indications réussies (done) et messages échus, le plus récent en haut
+  // Liste de « À faire maintenant » (demande 74) : l'objectif en première ligne, puis les actions faites et les
+  // messages échus, du plus ancien au plus récent. Elle défile à la molette ; le plus récent reste visible
+  // (sauf si la personne a remonté la liste pour relire).
   logPast(text, level) {
     const ol = $('#comm-log');
     if (!ol || this.mode !== 'play') return;
-    if (ol.firstChild && ol.firstChild.dataset.text === text) return;
+    if (ol.lastElementChild && ol.lastElementChild.dataset.text === text) return;
     const li = document.createElement('li');
     li.className = 'cl-' + level;
     li.dataset.text = text;
     li.innerHTML = (level === 'done' ? icon('check') + ' ' : '') + esc(text);
-    ol.prepend(li);
-    while (ol.children.length > 3) ol.lastChild.remove();   // les 3 derniers seulement : bloc moins chargé
+    ol.appendChild(li);
+    while (ol.children.length > 41) ol.children[1].remove();   // l'objectif reste ; 40 lignes au plus
+    this.logBottom();
+  }
+
+  // ramène la liste au plus récent (si la personne ne relit pas plus haut)
+  logBottom(force) {
+    const ol = $('#comm-log');
+    if (!ol) return;
+    if (!ol.dataset.watch) {
+      ol.dataset.watch = '1';
+      ol.addEventListener('scroll', () => { this.logPinned = ol.scrollTop + ol.clientHeight >= ol.scrollHeight - 6; ol.classList.toggle('cut', ol.scrollTop > 1); }, { passive: true });
+      // la molette vers le haut : la personne relit, la liste ne redescend pas d'elle-même
+      ol.addEventListener('wheel', (e) => { if (e.deltaY < 0) this.logPinned = false; }, { passive: true });
+      ol.addEventListener('touchstart', () => { this.logPinned = false; }, { passive: true });
+      // la liste rapetisse (un message arrive dessous) : le plus récent reste visible
+      if (window.ResizeObserver) new ResizeObserver(() => { if (this.logPinned !== false) this.logBottom(); }).observe(ol);
+    }
+    if (force) this.logPinned = true;
+    // l'objectif seul : son début ; sinon la ligne la plus récente
+    if (this.logPinned !== false) ol.scrollTop = ol.children.length > 1 ? ol.scrollHeight : 0;
+    ol.classList.toggle('cut', ol.scrollTop > 1);   // ligne coupée en haut : elle s'estompe
+  }
+
+  // liste vidée au début d'une activité : seulement l'objectif
+  logReset() {
+    const ol = $('#comm-log');
+    if (!ol) return;
+    [...ol.children].forEach((li) => { if (!li.classList.contains('cl-goal')) li.parentNode.removeChild(li); });
+    this.logBottom(true);
   }
 
   // Texte d'une consigne pour le périphérique actif (touche, bouton de la manette, sans touche au tactile)
@@ -1827,7 +1846,7 @@ class App {
     this.ctxKey = null; this.autoCam = null; this.floorSeen = new Set(); this.stopTxt = null; this.forkBigKey = null;
     if (this.insp && this.insp.penalties) for (const p of this.insp.penalties) this.safety.penalty(p.code, p.detail);
     $('#toasts').innerHTML = '';
-    $('#comm-log').innerHTML = '';
+    this.logReset();
     this.elapsed = 0;
     this.failT = 0;
     this.setCam(Math.max(0, CAMS.findIndex((c) => c.id === store.get('camera3', 'operator'))));
@@ -1891,7 +1910,8 @@ class App {
     const dur = navigator.webdriver ? 0.4 : Math.max(3.2, a.cap.length / 13 + 1.2);
     el.style.setProperty('--auto-dur', `${dur}s`);
     el.classList.add('run');
-    if (this.settings.narration && this.narrator) { this.narrator.prepare([a.cap]); this.narrator.sayAll([a.cap]); }
+    // conduite : la voix parle même si la narration des pages est coupée ; le bouton Son la coupe (demande 78)
+    if (this.settings.sound && this.narrator) { this.narrator.prepare([a.cap]); this.narrator.sayAll([a.cap]); }
     clearTimeout(this.autoTimer);
     this.autoTimer = setTimeout(() => this.autoRelease(), dur * 1000);
     const go = el.querySelector('#auto-cap-go');
@@ -1978,7 +1998,7 @@ class App {
       const lh = this.settings.hand === 'gauche';   // conduite de la main gauche : W A S D
       // colonne étroite (portable à 150 %) : les lignes à trois commandes prennent le nom de la tâche ;
       // les dessins et les touches montrent chaque commande, le nom complet est au survol
-      const narrow = innerWidth * COL_PCT < 250 * (this.uiScale || 1);
+      const narrow = Math.min(COL_MAX, innerWidth * COL_PCT / (this.uiScale || 1)) < 250;
       html = [
         [['belt', 'key', 'park'], narrow ? 'Démarrer' : 'Ceinture · Moteur · Frein P', K('B', 'M', 'P'), 'KeyB KeyM KeyP', 'start'],
         [['fwd', 'rev'], 'Avancer · Ralentir, reculer', lh ? K('W', 'S') : K('↑', '↓'), 'KeyW KeyS ArrowUp ArrowDown', 'roll'],
@@ -2015,7 +2035,7 @@ class App {
 
   // Tiroirs (règle R2) : chaque panneau de conduite se replie à son titre (bouton — / +, un clic), choix
   // mémorisé dans les réglages du poste. Sur tablette et petit écran, l'état du chariot et le plan démarrent repliés.
-  // Stabilité repliée : son titre garde le mot d'état (Stable, Limite proche, Risque de basculement).
+  // Stabilité repliée : son titre garde un petit triangle coloré (vert, jaune, rouge).
   initDrawers() {
     const ids = ['hud-tl', 'ctrl-card', 'hud-tr', 'hud-bl', 'map-panel'];
     const compact = document.body.classList.contains('compact'), touch = document.body.classList.contains('touch');
@@ -2126,30 +2146,29 @@ class App {
     card.style.maxHeight = `${Math.max(120, (limit - top) / z)}px`;
   }
 
-  // Conduite sur ordinateur (demande 52) : deux colonnes de même largeur et le tableau de bord, jamais l'un sur l'autre.
+  // Conduite sur ordinateur (demandes 52 et 75) : deux colonnes de même largeur et le tableau de bord, jamais l'un sur
+  // l'autre. Les deux colonnes se répondent : un panneau en haut, un panneau ancré en bas.
   //  - colonne de gauche : « À faire maintenant » (#hud-steps) en haut ; dessous, l'aide à l'approche (#approach)
   //    quand elle sert ; la Stabilité (#hud-bl) en bas ;
-  //  - colonne de droite : le score et ses boutons (#hud-tr), le plan (#map-panel), les Commandes (#ctrl-card) ;
+  //  - colonne de droite : le score et ses boutons (#hud-tr) en haut, le plan (#map-panel) dessous ; les Commandes
+  //    (#ctrl-card) en bas, comme la Stabilité à gauche ;
   //  - bas, au centre : le tableau de bord (#hud-dash), entre les deux colonnes (sur deux lignes s'il le faut).
-  //  À gauche, s'il manque de hauteur pendant l'aide à l'approche, la Stabilité se replie d'elle-même (son mot d'état
-  //  reste au titre) ; la déplier retire l'aide à l'approche. À droite, les Commandes se réduisent un peu ; s'il manque
-  //  encore de place, le plan se retire (le replier ou replier les Commandes lui redonne sa place).
+  //  À gauche, s'il manque de hauteur pendant l'aide à l'approche, la Stabilité se replie d'elle-même (un petit
+  //  triangle coloré reste au titre) ; la déplier retire l'aide à l'approche. À droite, les Commandes se réduisent un
+  //  peu ; s'il manque encore de place, le plan se retire (le replier ou replier les Commandes lui redonne sa place).
   layoutDesk() {
     const hud = $('#hud').getBoundingClientRect(), H = innerHeight, g = 12, m = 12;   // R2 : écart et marge de 12 px
     const zoom = (e) => parseFloat(getComputedStyle(e).zoom) || 1;
     const shown = (e) => !!e && e.offsetParent !== null && !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none';
     const set = (e, k, v) => { if (e.style[k] !== v) e.style[k] = v; };
     const tr = $('#hud-tr'), map = $('#map-panel'), bl = $('#hud-bl'), dash = $('#hud-dash'), st = $('#hud-steps'), card = $('#ctrl-card'), ap = $('#approach');
-    // R2 : une seule largeur par colonne, plafonnée pour laisser la vue 3D dominante : 280 px à 100 %,
-    // jamais plus de 22 % de la largeur de l'écran. Tous les panneaux d'une colonne prennent cette largeur.
+    // R2 et demande 75 : une seule largeur pour les deux colonnes, plafonnée pour laisser la vue 3D dominante.
+    // Tous les panneaux des deux colonnes prennent cette largeur.
     const zh = zoom(st || tr || bl);
-    const col = Math.round(Math.min(COL_MAX * zh, innerWidth * COL_PCT) / zh);
+    const col = Math.round(Math.min(COL_MAX * zh, innerWidth * COL_PCT) / zh), lcol = col;
     const hudEl = $('#hud');
     if (hudEl.style.getPropertyValue('--col-w') !== `${col}px`) hudEl.style.setProperty('--col-w', `${col}px`);
-    // colonne de gauche (demande 62) : la Stabilité y montre ses deux vues, comme en Prévention ; elle est plus large
-    // (380 px à 100 %, au plus 30 % de l'écran)
-    const lcol = Math.max(col, Math.round(Math.min(LCOL_MAX * zh, innerWidth * LCOL_PCT) / zh));
-    if (hudEl.style.getPropertyValue('--col-l') !== `${lcol}px`) hudEl.style.setProperty('--col-l', `${lcol}px`);
+    if (hudEl.style.getPropertyValue('--col-l') !== `${col}px`) hudEl.style.setProperty('--col-l', `${col}px`);
     const colR = hud.left + m + lcol * zh, colL = hud.right - m - col * zh;   // bord intérieur des deux colonnes
     // tableau de bord : une ligne s'il tient entre les deux colonnes ; sinon deux lignes (boutons, puis instruments) ;
     // sinon il passe sous une colonne, qui s'arrête au-dessus de lui
@@ -2209,6 +2228,7 @@ class App {
       const max = Math.max(120 * zs, room - (blOn ? blH + g : 0) - (apIn ? apH + g : 0));
       set(st, 'maxHeight', `${Math.round(max / zs)}px`);
       st.classList.toggle('tight', max < 210 * zs);
+      if (st.style.maxHeight !== this.logMaxH) { this.logMaxH = st.style.maxHeight; this.logBottom(); }
       const sR = st.getBoundingClientRect();
       let y = sR.bottom + g;
       if (ap) {
@@ -2227,13 +2247,11 @@ class App {
           set(ap, 'left', `${Math.round((x - hud.left) / za)}px`); set(ap, 'top', `${Math.round((top - hud.top) / za)}px`); set(ap, 'bottom', 'auto');
         }
       }
-      if (blOn) {
-        if (fold) { set(bl, 'top', `${Math.round((y - hud.top) / zb)}px`); set(bl, 'bottom', 'auto'); }
-        else { set(bl, 'top', ''); set(bl, 'bottom', botL < H - m ? `${Math.round((hud.bottom - botL) / zb)}px` : ''); }
-      }
+      // en bas de la colonne, repliée ou non (comme les Commandes à droite, demande 75)
+      if (blOn) { set(bl, 'top', ''); set(bl, 'bottom', botL < H - m ? `${Math.round((hud.bottom - botL) / zb)}px` : ''); }
     }
 
-    // ---- colonne de droite : score, plan, Commandes
+    // ---- colonne de droite : score et plan en haut, Commandes en bas
     const topR = (shown(tr) ? tr.getBoundingClientRect().bottom : top0 - g) + g;
     let cardTop = topR;
     const cardOn = !!card && (getComputedStyle(card).display !== 'none' || card.classList.contains('no-room'));
@@ -2271,7 +2289,10 @@ class App {
       }
     }
     if (card && cardOn) {
-      set(card, 'top', `${Math.round((cardTop - hud.top) / zc)}px`);
+      // ancrées en bas de la colonne (demande 75), au-dessus du tableau de bord s'il passe dessous ; la place libre
+      // est entre le plan et les Commandes, comme entre la consigne et la Stabilité à gauche
+      set(card, 'top', 'auto');
+      set(card, 'bottom', `${Math.round((hud.bottom - botR) / zc)}px`);
       const avail = (botR - cardTop) / zc;
       card.classList.toggle('no-room', avail < 90);
       set(card, 'maxHeight', `${Math.round(Math.max(90, avail))}px`);
@@ -2351,7 +2372,6 @@ class App {
 
   pause() {
     this.input.resetThrottle();
-    this.toggleCamMenu(false);
     if (this.mode !== 'play') return;
     this.mode = 'pause';
     this.showScreen('#pause');
@@ -3762,6 +3782,7 @@ class App {
       set(st, 'top', `${Math.round(6 / z)}px`);
       set(st, 'maxHeight', `${Math.round((H * 0.6) / z)}px`);
       st.classList.remove('tight');
+      if (st.style.maxHeight !== this.logMaxH) { this.logMaxH = st.style.maxHeight; this.logBottom(); }
       return;
     }
     set(st, 'left', ''); set(st, 'top', '');
@@ -3773,6 +3794,7 @@ class App {
     const max = Math.max(120, limit - top);
     set(st, 'maxHeight', `${Math.round(max / z)}px`);
     st.classList.toggle('tight', max < 210);
+    if (st.style.maxHeight !== this.logMaxH) { this.logMaxH = st.style.maxHeight; this.logBottom(); }
   }
 
   // Place le panneau dans une zone libre : sous le panneau en haut à gauche, sinon au-dessus du tableau de bord
@@ -4038,6 +4060,15 @@ class App {
     if (b) { b.classList.toggle('off', v === 0); b.setAttribute('aria-pressed', String(v > 0)); b.title = v > 0 ? `Son du moteur : ${pct} %. Cliquez pour couper le son.` : 'Son du moteur coupé. Cliquez pour rétablir le son.'; }
     for (const id of ['#eng-vol', '#opt-eng-vol']) { const r = $(id); if (r && document.activeElement !== r) r.value = String(pct); }
     const t = $('#opt-eng-vol-txt'); if (t) t.textContent = v > 0 ? `${pct} %` : 'coupé';
+  }
+
+  // Son de la conduite (demandes 77 et 78) : un seul bouton, Son (touche J), dans la barre du score. Il coupe les bruits
+  // du chariot et la voix de la conduite (visite de l'écran, démonstration d'une mission). Cette voix ne dépend pas
+  // de la narration des pages : elle parle même si la narration de la formation est coupée.
+  setSound(on) {
+    this.settings.sound = on; this.sfx.setMuted(!on); this.saveSettings(); this.syncSettingsUI();
+    if (this.tour && this.tour.on) this.tour.soundChanged();
+    else if (!on && this.narrator && (this.mode === 'play' || this.mode === 'pause')) this.narrator.stop();
   }
 
   // Une seule narration : le narrateur du menu (porte-voix) commande aussi les démonstrations
@@ -4375,14 +4406,11 @@ class App {
       g.fillStyle = col; g.textAlign = 'right'; g.fillText('● avec l\'inertie', W - 10, H - 14);
     }
     g.textAlign = 'left';
-    // état en un mot (mêmes seuils que le triangle) : vert « Stable » < 60 %, jaune « Limite proche » < 85 %, rouge au-delà
+    // demande 71 : pas de mot d'état, le triangle coloré suffit (vert < 60 %, jaune < 85 %, rouge au-delà).
+    // Stabilité repliée : un petit triangle de la même couleur dans le titre (nom de l'état pour le lecteur d'écran).
     const ZONES = [['z-ok', 'Stable'], ['z-near', 'Limite proche'], ['z-risk', 'Risque de basculement']];
-    const [zc, zt] = ZONES[risk > 0.85 ? 2 : risk > 0.6 ? 1 : 0], st = $('#gm-state');
-    if (st && st.textContent !== zt) {
-      st.textContent = zt; st.className = 'gm-state ' + zc;
-      const mini = $('#gm-mini');   // Stabilité repliée : le même mot d'état, dans le titre
-      if (mini) { mini.textContent = zt; mini.className = 'gm-mini ' + zc; }
-    }
+    const [zc, zt] = ZONES[risk > 0.85 ? 2 : risk > 0.6 ? 1 : 0], mini = $('#gm-mini');
+    if (mini && mini.getAttribute('aria-label') !== zt) { mini.setAttribute('aria-label', zt); mini.setAttribute('class', 'gm-mini ' + zc); }
     $('#hud-bl').classList.toggle('gm-alert', risk > 0.6);
     $('#hud-bl').classList.toggle('gm-danger', risk > 0.85);
   }
@@ -5103,7 +5131,10 @@ class App {
     const el = $('#narr-ctl');
     if (!el) return;
     const n = this.narrator, demo = this.mode === 'demo' || this.mode === 'demo-end';
-    const on = !demo && (!!n.current || (this.mode === 'menu' && !!this.settings.narrSlides));
+    // conduite : pas de commande de narration (demande 77) ; la visite et la démonstration d'une mission ont leurs
+    // boutons, et le bouton Son coupe la voix
+    const drive = this.mode === 'play' || this.mode === 'pause';
+    const on = !demo && !drive && (!!n.current || (this.mode === 'menu' && !!this.settings.narrSlides));
     const playing = !!n.current && !n.paused;
     // une seule commande de narration, toujours au même endroit : barre du haut (bureau), barre d'application
     // (téléphone) ; ailleurs (vue 3D, quiz, fenêtres), le même groupe de boutons dans le coin supérieur droit
@@ -5138,25 +5169,19 @@ class App {
 
   // Place de la commande de narration (#nc-inline) : téléphone = barre d'application, à gauche du bouton du
   // narrateur ; bureau, iPad et téléviseur = bloc d'outils en bas du menu de gauche, sur toutes les pages où le
-  // menu est affiché ; conduite (menu masqué) = coin supérieur droit (#narr-dock)
+  // menu est affiché ; ailleurs (vue 3D, quiz ; menu masqué) = coin supérieur droit (#narr-dock). En conduite : aucune.
   placeNarr() {
     const inl = $('#nc-inline');
     if (!inl) return;
     const b = document.body;
     let host;
-    const pauseOpen = !!$('#pause') && !$('#pause').classList.contains('hidden');
     if (b.classList.contains('phone-ui')) host = $('#side-nav .ab-actions');
     else if (b.classList.contains('with-nav')) host = $('#nav-tools .nt-narr');
-    // conduite (demande 51) : dans « À faire maintenant », à côté du bouton Historique (rien sur le score)
-    else if (b.classList.contains('in-play') && !b.classList.contains('demo') && !pauseOpen && $('#steps-narr')) host = $('#steps-narr');
     else host = $('#narr-dock');
     const dock = $('#narr-dock');
     const dockOn = host === dock && !inl.classList.contains('hidden');
     if (dock) dock.classList.toggle('on', dockOn);
     if (inl.parentNode !== host) host.insertBefore(inl, host.firstChild);
-    // la consigne change de hauteur : la colonne de gauche se recalcule (aussi pendant la visite et la pause)
-    const inSteps = host.id === 'steps-narr' && !inl.classList.contains('hidden');
-    if (inSteps !== !!this.narrInSteps) { this.narrInSteps = inSteps; requestAnimationFrame(() => this.layoutLeft()); }
     // vue 3D du chariot : le groupe se place à gauche du panneau des pièces quand celui-ci occupe le coin
     if (dock && dockOn) {
       dock.style.right = '';
@@ -5382,16 +5407,12 @@ class App {
       document.addEventListener('pointerdown', unlock, true);
     }
     document.body.addEventListener('click', (e) => {
-      // un clic ailleurs ferme le menu Caméra
-      if ($('#cam-menu') && !$('#cam-menu').hidden && !e.target.closest('#cam-menu, [data-act="camera"]')) this.toggleCamMenu(false);
       const b = e.target.closest('[data-act]');
       if (!b) return;
       this.sfx.init();
       const a = b.dataset.act;
       switch (a) {
-        case 'mute': case 'pause': case 'controls': case 'overview': case 'tour': this.action(a); break;
-        case 'camera': this.toggleCamMenu(); break;
-        case 'cam-pick': this.pickCam(b.dataset.cam); break;
+        case 'mute': case 'pause': case 'controls': case 'overview': case 'tour': case 'camera': this.action(a); break;
         case 'resume': this.resume(); break;
         case 'visite': this.tour.start(); break;
         case 'pad-help': this.showPadHelp(); break;
@@ -5428,7 +5449,6 @@ class App {
         case 'xp-back': this.explorer.exit(); break;
         case 'map-mode': this.setMapMode(b.dataset.mode); break;
         case 'map-legend': { const lg = $('#map-legend'), open = lg.hidden; lg.hidden = !open; b.setAttribute('aria-expanded', String(open)); $('#map-panel').classList.toggle('legend-open', open); break; }
-        case 'comm-more': { const box = $('#comm-more'), open = box.hidden; box.hidden = !open; b.setAttribute('aria-expanded', String(open)); $('#hud-steps').classList.toggle('more-open', open); requestAnimationFrame(() => { this.layoutLeft(); this.fitControls(); }); break; }
         case 'narration': this.setNarration(!this.settings.narration); break;
         case 'engine-sound': this.setEngineVol(this.settings.engineVol > 0 ? 0 : (this.engVolBefore || 0.6)); break;
         // bouton de narration : l'enseignant active ou coupe la lecture des pages et des diapositives
@@ -5481,7 +5501,7 @@ class App {
     $('#opt-eng-vol').addEventListener('input', (e) => this.setEngineVol(+e.target.value / 100));
     $('#opt-narr-slides').addEventListener('change', (e) => this.setNarrSlides(e.target.checked));
     $$('input[name="opt-mode"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) this.setStudent(r.value === 'student'); }));
-    $('#opt-sound').addEventListener('change', (e) => { this.settings.sound = e.target.checked; this.sfx.setMuted(!e.target.checked); this.saveSettings(); this.syncSettingsUI(); });
+    $('#opt-sound').addEventListener('change', (e) => this.setSound(e.target.checked));
     $('#opt-touch').addEventListener('change', (e) => { this.settings.touch = e.target.checked; this.saveSettings(); this.applyTouch(); });
     $('#opt-scale').addEventListener('change', (e) => { this.settings.scale = e.target.value; this.saveSettings(); this.applyLook(); this.fitHome(); });
     $('#opt-look').addEventListener('change', (e) => { this.settings.look = e.target.value; this.saveSettings(); this.secFit = null; this.applyLook(); this.fitHome(); requestAnimationFrame(() => this.fitSlideText()); });
