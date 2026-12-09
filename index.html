@@ -154,7 +154,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <div class="dd-inst">
     <div class="dd-sep dd-sep0"></div>
     <div class="dd-speed"><div class="dd-v"><b id="dd-v">0,0</b><small>km/h</small></div><div class="dd-thr kb-only" title="Accélérateur au clavier (crans)"><i id="dd-thr"></i></div></div>
-    <div id="dd-dir" class="dd-dir" role="img" aria-label="Inverseur : neutre" title="Inverseur : AV = avant, N = neutre, AR = arrière"><i data-g="AV">AV</i><i data-g="N" class="on">N</i><i data-g="AR">AR</i></div>
+    <div id="dd-dir" class="dd-dir" role="group" aria-label="Inverseur : neutre"><i data-g="AV" role="button" tabindex="0" title="Marche avant (un cran ; ↑ pour accélérer)" aria-label="Marche avant">AV</i><i data-g="N" class="on" role="button" tabindex="0" title="Neutre" aria-label="Neutre">N</i><i data-g="AR" role="button" tabindex="0" title="Marche arrière (un cran ; ↓ pour accélérer)" aria-label="Marche arrière">AR</i></div>
     <div class="dd-sep dd-mast"></div>
     <div class="dd-fork dd-mast" title="Hauteur des fourches (0 à 4,5 m)"><div class="dd-fbar"><i id="dd-fbar"></i><em style="bottom:66.6%"></em></div><div class="dd-g"><small>Fourches</small><b id="dd-fork">0,00 m</b></div></div>
     <div class="dd-g dd-mast" title="Inclinaison du mât"><small>Inclinaison</small><b id="dd-tilt">0°</b></div>
@@ -187,7 +187,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="progress"><div id="step-bar"></div></div>
     </div>
     <div id="comm-live" aria-live="polite"></div>
-    <button type="button" id="comm-more-btn" class="comm-more-btn" data-act="comm-more" aria-expanded="false" aria-controls="comm-more" title="Objectif et historique des consignes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Historique</span><svg class="cm-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+    <div class="comm-acts"><button type="button" id="comm-more-btn" class="comm-more-btn" data-act="comm-more" aria-expanded="false" aria-controls="comm-more" title="Objectif et historique des consignes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Historique</span><svg class="cm-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><span id="steps-narr" class="steps-narr"></span></div>
     <div id="comm-more" class="comm-more" hidden>
       <div class="comm-goal"><small>Objectif · <span id="ex-title"></span></small><span id="ex-goal"></span></div>
       <div class="comm-hist"><ol id="comm-log"></ol></div>
@@ -217,7 +217,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 
 
   <div id="approach" class="panel hidden" aria-live="polite">
-    <div class="ptitle">Aide à l'approche · <span id="ap-name">palette</span></div>
+    <div class="ptitle"><span class="ap-t">Aide à l'approche</span><span id="ap-name" class="ap-name"></span></div>
     <canvas class="ap-view" width="480" height="270"></canvas>
     <div class="ap-chips" id="ap-chips"></div>
   </div>

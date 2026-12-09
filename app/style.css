@@ -4346,3 +4346,88 @@ details#ex-welcome[open] > summary { margin-bottom: 8px; }
 
 /* Prévention, grand écran : plus de bouton ☰ ni de fiche complète de la situation (la phrase en cours suffit) */
 body.demo-wide #ds-more, body.demo-wide #ds-full { display: none !important; }
+
+/* =====================================================================================================
+   Écran de conduite, demandes 51 à 53 et 57 (positions fines : layoutDesk dans src/main.js)
+   Ordinateur : colonne de gauche = « À faire maintenant », aide à l'approche, Stabilité ;
+   colonne de droite = score et boutons, plan, Commandes. Tableau de bord en bas, entre les deux.
+   ===================================================================================================== */
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card { left: auto; right: var(--std-edge); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl { right: auto; left: var(--std-edge); }
+body:not(.mobile):not(.touch):not(.demo) #hud #approach { left: var(--std-edge); right: auto; box-sizing: border-box; padding: 10px var(--std-pad) var(--std-pad); }
+#hud #approach > .ptitle { display: flex; gap: 6px; align-items: baseline; white-space: nowrap; overflow: hidden; }
+#hud #approach > .ptitle .ap-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#hud #approach > .ptitle .ap-name { flex: none; margin-left: auto; color: var(--sae-bleu-clair, #78b9d9); }
+
+/* demande 51 : commandes de la narration dans « À faire maintenant », à côté du bouton Historique */
+#hud #hud-steps .comm-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#hud #hud-steps .comm-acts .comm-more-btn { align-self: center; }
+#hud #hud-steps .steps-narr { display: inline-flex; margin-left: auto; pointer-events: auto; }
+#hud #hud-steps .steps-narr:not(:has(#nc-inline:not(.hidden))) { display: none; }
+#hud #hud-steps .steps-narr #nc-inline { display: inline-flex; gap: 2px; padding: 0; animation: none; }
+#hud #hud-steps .steps-narr #nc-inline.hidden { display: none; }
+#hud #hud-steps .steps-narr #nc-inline :is(.nci-rate, .nci-vol) { display: none !important; }
+#hud #hud-steps .steps-narr #nc-inline button { width: 30px !important; height: 30px !important; min-width: 0; min-height: 0; padding: 0; border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: var(--std-r); background: rgba(255, 255, 255, .05); color: #c3cdd7; box-shadow: none; }
+#hud #hud-steps .steps-narr #nc-inline button svg { width: 14px !important; height: 14px !important; }
+#hud #hud-steps .steps-narr #nc-inline .nci-toggle { background: var(--sae-bleu-clair, #78b9d9); border-color: var(--sae-bleu-clair, #78b9d9); color: #13303f; }
+#hud #hud-steps .steps-narr #nc-inline button:hover { background: rgba(120, 185, 217, .25); }
+#hud #hud-steps .steps-narr #nc-inline button:disabled { opacity: .35; }
+
+/* demande 53 : la ligne du panneau Commandes, reprise dans la consigne et mise en évidence */
+#step-text .step-rows { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; font-size: 14px; font-weight: 400; text-shadow: none; }
+#step-text .step-rows .crow { display: flex; align-items: center; gap: 4px; padding: 2px 4px; line-height: 1.35; background: rgba(120, 185, 217, .22); box-shadow: inset 3px 0 0 #a9d6ee; border-radius: var(--std-r); }
+#step-text .step-rows .crow .c-ic { flex: none; display: inline-flex; gap: 1px; }
+#step-text .step-rows .crow .c-l { flex: 1 1 auto; min-width: 0; }
+#step-text .step-rows .crow .c-k { flex: none; white-space: nowrap; }
+#step-text .step-rows .fn-ic { width: 17px; height: 17px; fill: none; stroke: #a9d6ee; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#step-text .step-rows .fn-ic .f { fill: #a9d6ee; stroke: none; }
+#step-text .step-rows kbd { padding: 0 4px; font-size: 12.5px; }
+#step-text .step-rows kbd.hl { animation: guide-pulse 1s ease-in-out infinite; background: var(--accent, #78b9d9); color: #111; border-color: #2b7399; }
+#step-text .step-rows .crow .step-chip { transform: none; margin: 0; }
+#step-text .step-rows .crow .pad { color: #dce2e8; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { #step-text .step-rows kbd.hl { animation: none; } }
+/* couleur de la tâche, comme dans Commandes */
+#step-text .step-rows .crow.g-start { box-shadow: inset 3px 0 0 #d9822b; }
+#step-text .step-rows .crow.g-roll { box-shadow: inset 3px 0 0 #1f9d55; }
+#step-text .step-rows .crow.g-forks { box-shadow: inset 3px 0 0 #2a7bbf; }
+#step-text .step-rows .crow.g-look { box-shadow: inset 3px 0 0 #7d5ba6; }
+#step-text .step-rows .crow.g-dock { box-shadow: inset 3px 0 0 #0f8b8d; }
+body.phone-ui.in-play #step-text .step-rows { font-size: 15px; margin-top: 3px; }
+
+/* demande 57 : l'inverseur du tableau de bord se choisit au clic (avant, neutre, arrière) */
+#hud-dash .dd-dir i[role="button"] { cursor: pointer; pointer-events: auto; user-select: none; }
+#hud-dash .dd-dir i[role="button"]:hover { color: #fff; background: rgba(120, 185, 217, .2); }
+#hud-dash .dd-dir i[role="button"]:focus-visible { outline: 2px solid var(--std-sel); outline-offset: -2px; }
+
+/* demande 62 : colonne de gauche plus large (--col-l, layoutDesk) ; la Stabilité y est la même qu'en Prévention :
+   vue de dessus (triangle) et vue de côté (mât, fourches, hauteur de la tablette visée), mot d'état, plaque */
+body:not(.mobile):not(.touch):not(.demo) #hud :is(#hud-steps, #hud-bl, #approach) { width: var(--col-l, var(--col-w, var(--std-col-max))); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-row { display: grid; grid-template-columns: 440fr 300fr; gap: 6px; align-items: start; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl #g-meter { width: 100%; height: auto; aspect-ratio: 440 / 360; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl #mast-view { display: block !important; width: 100%; height: auto; aspect-ratio: 300 / 360; border-radius: var(--std-r); background: #161c24; border: 1px solid rgba(255, 255, 255, .08); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-legend { display: none !important; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl.collapsed .gm-row { display: none; }
+body.demo #hud #hud-bl #mast-view { border-radius: var(--std-r); }
+
+/* demande 62 : un seul tableau de bord, en Prévention et en Conduire. La hauteur des fourches, l'inclinaison et la
+   charge sont dans la Stabilité (vue de côté) : elles quittent le tableau de bord. Le gyrophare s'allume avec le moteur. */
+body:not(.mobile):not(.touch) #hud #hud-dash .dd-mast { display: none !important; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash #dv-beacon { display: grid; }
+body:not(.mobile):not(.touch) #hud #hud-dash .dv { min-width: 66px; min-height: 58px; padding: 5px 6px 4px; gap: 3px; align-content: center; border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: var(--std-r); background: rgba(255, 255, 255, .06); color: #dce2e8; filter: none; }
+body:not(.mobile):not(.touch) #hud #hud-dash .dv span { font-size: 12.5px; letter-spacing: .04em; }
+body:not(.mobile):not(.touch) #hud #hud-dash .dv.ok { color: #34d07a; border-color: rgba(52, 208, 122, .65); background: rgba(52, 208, 122, .12); }
+body:not(.mobile):not(.touch) #hud #hud-dash .dv.bad { color: #ff6b5e; border-color: rgba(255, 90, 78, .65); background: rgba(255, 90, 78, .1); }
+body:not(.mobile):not(.touch) #hud #hud-dash .dv.amber { color: #ffb300; border-color: rgba(255, 179, 0, .6); background: rgba(255, 179, 0, .1); }
+body:not(.mobile):not(.touch) #hud #hud-dash #dv-beacon { cursor: default; }
+body.demo:not(.mobile):not(.touch) #hud #hud-dash .dv-btn { cursor: default; }
+/* demande 62, téléphone à l'horizontale : la Stabilité garde ses deux vues (dessus et côté), comme en Prévention */
+@media (max-height: 500px) and (orientation: landscape) {
+  body.mobile.in-play:not(.demo) #hud #hud-bl { width: 380px !important; }
+  body.mobile.in-play:not(.demo) #hud #hud-bl .gm-row { display: grid; grid-template-columns: 440fr 300fr; gap: 6px; align-items: start; }
+  body.mobile.in-play:not(.demo) #hud #hud-bl #g-meter { width: 100%; height: auto; aspect-ratio: 440 / 360; }
+  body.mobile.in-play:not(.demo) #hud #hud-bl #mast-view { display: block !important; width: 100%; height: auto; aspect-ratio: 300 / 360; border-radius: var(--std-r); background: #161c24; border: 1px solid rgba(255, 255, 255, .08); }
+}
+/* la hauteur des fourches est dans la vue de côté de la Stabilité : une information, une seule fois */
+@media (max-height: 500px) and (orientation: landscape) { body.mobile.in-play:not(.demo) #hud #fork-big { display: none !important; } }

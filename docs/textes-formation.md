@@ -874,9 +874,8 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - La vitesse s'affiche ici, en kilomètres à l'heure.
 - La barre dessous montre l'accélérateur.
 - L'inverseur montre le sens de marche : avant, neutre ou arrière.
-- La hauteur des fourches est en mètres.
-- L'inclinaison du mât est en degrés.
-- Surveillez la vitesse et les fourches.
+- Pour le choisir à la souris, cliquez sur avant, neutre ou arrière.
+- Surveillez la vitesse.
 - Ce panneau est une aide de formation.
 - Le triangle de stabilité relie les roues avant et le pivot de l'essieu arrière.
 - Le point est le centre de gravité du chariot et de sa charge.
@@ -929,6 +928,9 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Sur écran tactile, ce bouton attache la ceinture, démarre le moteur et desserre le frein de stationnement.
 - Le klaxon est au-dessus des pédales.
 - Pour agir, touchez le bouton.
+- La hauteur des fourches est en mètres.
+- L'inclinaison du mât est en degrés.
+- Surveillez la vitesse et les fourches.
 - Le volant se tourne avec le doigt.
 - L'inverseur choisit le sens : avant, neutre ou arrière.
 - L'accélérateur est à droite, le frein à gauche.

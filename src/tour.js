@@ -38,7 +38,7 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
   steps.push({ id: 'steps', title: 'À faire maintenant', text: 'Une action à la fois.', img: 'cons', sel: '#hud-steps', segs: [
     S(null, 'Ce panneau est votre point de départ.'),
     S('#step-text', "Il affiche l'action à faire maintenant."),
-    S(['#step-hint', '#step-text .step-key', '#step-text kbd', '#step-text .step-chip', '#step-text svg'], 'Le dessin montre la commande à utiliser.'),
+    S(['#step-text .step-rows', '#step-hint'], 'Le dessin montre la commande à utiliser.'),
     S('=', "Ensuite, l'action suivante s'affiche au même endroit."),
     S('#comm-more-btn', "Historique montre l'objectif et les actions faites."),
     S('=', 'Avant chaque action, regardez ce panneau.'),
@@ -75,13 +75,13 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
       ...tail,
     ] });
   } else {
-    steps.push({ id: 'inst', title: 'Instruments', text: 'Sens de marche, vitesse, fourches.', img: 'dir', sel: '#hud-dash .dd-inst', segs: [
+    // la hauteur des fourches et l'inclinaison du mât sont dans la vue de côté de la Stabilité (carte « Roues, mât et plaque »)
+    steps.push({ id: 'inst', title: 'Instruments', text: 'Sens de marche et vitesse.', img: 'dir', sel: '#hud-dash .dd-inst', segs: [
       S('#hud-dash .dd-v', "La vitesse s'affiche ici, en kilomètres à l'heure."),
       ...(kb ? [S('#hud-dash .dd-thr', "La barre dessous montre l'accélérateur.", { need: true })] : []),
       S('#dd-dir', "L'inverseur montre le sens de marche : avant, neutre ou arrière."),
-      S('#hud-dash .dd-fork', 'La hauteur des fourches est en mètres.'),
-      S('#hud-dash .dd-g:has(#dd-tilt)', "L'inclinaison du mât est en degrés."),
-      ...tail,
+      ...(kb ? [S('=', "Pour le choisir à la souris, cliquez sur avant, neutre ou arrière.")] : []),
+      S('=', 'Surveillez la vitesse.'),
     ] });
   }
   // 5. Stabilité : le triangle
@@ -399,6 +399,7 @@ export class GuidedTour {
     if (this.refold) app.toggleControls();
     this.thumbs = null;
     this.list = this.steps();
+    this.fromDiscovery = !!app.discovery;
     this.i = 0; this.on = true;
     app.showScreen('#tour');
     this.el.querySelector('#tour-off').checked = !!this.store.get('tourOff', false);
@@ -409,7 +410,7 @@ export class GuidedTour {
   go(d) {
     const n = this.i + d;
     if (n < 0) return;
-    if (n >= this.list.length) { this.seen(); this.close(); return; }
+    if (n >= this.list.length) { this.seen(); if (this.fromDiscovery) this.firstChallenge(); else this.close(); return; }
     this.i = n; this.show();
   }
 
@@ -437,7 +438,7 @@ export class GuidedTour {
     } : null;
     el.classList.toggle('wide', !!st.wide);
     el.querySelector('#tour-prev').disabled = this.i === 0;
-    el.querySelector('#tour-next').textContent = last ? 'Commencer' : 'Suivant';
+    el.querySelector('#tour-next').textContent = last ? (this.fromDiscovery ? 'Commencer le défi' : 'Commencer') : 'Suivant';
     this.place();
     const next = el.querySelector('#tour-next');
     next.focus({ preventScroll: true });
@@ -617,6 +618,17 @@ export class GuidedTour {
   seen() {
     this.store.set('tourSeen', true);
     document.querySelectorAll('.discover-card').forEach((c) => c.classList.add('seen'));
+  }
+
+  // Visite lancée par la carte « Découverte du simulateur » (demande 58) : à la fin, le premier défi
+  // (Première palette) s'ouvre avec ses consignes, au lieu de rester dans la scène de la découverte.
+  firstChallenge() {
+    if (!this.on) return;
+    this.on = false; this.tok = null;
+    this.setHoles([]);
+    if (this.refold && this.app.ctrlVisible) this.app.toggleControls();
+    this.app.narrator && this.app.narrator.stop && this.app.narrator.stop();
+    this.app.openFirstChallenge();
   }
 
   close() {

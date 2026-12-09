@@ -40,14 +40,15 @@ Site du chariot élévateur : https://mathieuocp.github.io/chariotelevateur/
 - Les tailles en pixels de ce document sont données **à 100 %**. Elles suivent le réglage A− / A+.
 
 ### Écran de conduite (ordinateur) : deux colonnes et un tableau de bord, sans chevauchement
-- **Colonne de gauche** :
-  - « À faire maintenant » : une seule consigne, l'historique derrière un bouton ;
-  - dessous, « Commandes » : seulement les commandes de l'exercice, groupées par tâche.
+- **Colonne de gauche** (demandes 52 et 62) :
+  - « À faire maintenant » : une seule consigne et la ligne du panneau Commandes qui lui correspond ; l'historique et la narration derrière des boutons ;
+  - dessous, l'aide à l'approche, quand elle sert (à droite de la colonne si la hauteur manque) ;
+  - en bas, « Stabilité », la même qu'en Prévention : vue de dessus (triangle) et vue de côté (mât, fourches, tablette visée).
 - **Colonne de droite** :
   - en haut, la barre du score et ses six boutons (R5) ;
   - dessous, le plan ;
-  - en bas, « Stabilité ».
-- **En bas, au centre** : le tableau de bord. Ceinture, moteur, frein P et klaxon en gros boutons ; la vitesse, l'inverseur et les fourches.
+  - en bas, « Commandes » : seulement les commandes de l'exercice, groupées par tâche.
+- **En bas, au centre** : le tableau de bord, le même en Prévention et en Conduire. Ceinture, moteur, gyrophare, frein P et klaxon en gros boutons ; la vitesse et l'inverseur (avant, neutre, arrière : cliquables).
 - **Stabilité** : le triangle de stabilité change de couleur, avec un seul mot : Stable, Limite proche ou Risque de basculement. Une seule plaque de capacité.
 - **Couleurs d'état** : vert (normal), jaune (limite proche) et rouge (risque). Les mêmes seuils partout : 60 % et 85 %.
 - **Couleurs des tâches**, les mêmes dans l'image du clavier et la carte Commandes :
@@ -79,6 +80,7 @@ Site du chariot élévateur : https://mathieuocp.github.io/chariotelevateur/
 - **Marge intérieure des panneaux** : 12 px.
 - **Une largeur par colonne** : tous les panneaux d'une colonne ont la largeur de la colonne.
 - **Largeur plafonnée** : 280 px à 100 %, et jamais plus de 22 % de la largeur de l'écran. La vue 3D reste dominante.
+  Exception (demande 62) : la colonne de gauche, qui porte les deux vues de la Stabilité, va jusqu'à 380 px à 100 % et 30 % de l'écran.
 - **Panneaux fixes** : on ne les déplace pas (pas de glisser-déposer).
 - **Repli en un clic** : un bouton `—` / `+` au bout du titre du **Plan** et de **Stabilité** (et de Commandes).
   - Il marche à la souris, au toucher et au clavier : bouton qui a le focus, puis Entrée ou Espace. Tout le titre sert aussi de poignée.
@@ -140,7 +142,7 @@ Site du chariot élévateur : https://mathieuocp.github.io/chariotelevateur/
 
 ### R11. Cohérence de l'écran de conduite et de l'aide
 - **Étiquette de la cible** (« P1 · 10 m ») : jamais derrière un panneau.
-- **Aucun indicateur en double** : un seul bloc Stabilité ; la vitesse, l'inverseur et les fourches (hauteur, inclinaison) seulement au tableau de bord.
+- **Aucun indicateur en double** : un seul bloc Stabilité ; la vitesse et l'inverseur au tableau de bord ; les fourches (hauteur, inclinaison, écartement) seulement dans la vue de côté de la Stabilité (demande 62).
 - **Touche C** : l'aide du clavier donne les noms officiels des vues : **Vue extérieure**, **Vue cabine**, **Vue fourches**, dans cet ordre.
 
 ## 3. Variables CSS communes
