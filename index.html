@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite notés et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.97.25">
-<link rel="stylesheet" href="app/theme-clair.css?v=1.97.25">
+<link rel="stylesheet" href="app/style.css?v=1.97.26">
+<link rel="stylesheet" href="app/theme-clair.css?v=1.97.26">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -198,7 +198,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <div class="score-line"><span>Score</span><b id="score">100</b></div>
     <div class="score-line"><span>Temps</span><b id="timer">0:00</b></div>
     <div class="btn-row">
-      <button class="icon-btn" data-act="camera" title="Choisir la caméra (C : caméra suivante)" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg> <span id="cam-label">Vue d&#39;ensemble</span></button>
+      <button class="icon-btn" data-act="camera" title="Choisir la vue (C : vue suivante)" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg> <span id="cam-label">Vue extérieure</span></button>
       <button class="icon-btn" data-act="mute" title="Son (M)" id="mute-btn" aria-label="Son"><svg class="i" aria-hidden="true"><use href="#i-volume"/></svg></button>
       <button class="icon-btn" data-act="pause" title="Pause (Échap)" aria-label="Pause"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg></button>
     </div>
@@ -450,7 +450,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
             <tr><td><kbd>H</kbd></td><td>Klaxon</td></tr>
             <tr><td><kbd>V</kbd> (maintenir)</td><td>Vue arrière</td></tr>
             <tr><td><kbd>B</kbd> · <kbd>E</kbd> · <kbd>P</kbd></td><td>Ceinture · Moteur · Frein de stationnement</td></tr>
-            <tr><td><kbd>C</kbd></td><td>Caméra, dans l'ordre : caméraman (il tourne autour du chariot et filme l'action : derrière en roulant, devant en marche arrière, à côté des fourches quand elles travaillent), fourches (de côté, à la hauteur des fourches), cabine. Le bouton Caméra, en haut à droite, ouvre la liste des plans.</td></tr>
+            <tr><td><kbd>C</kbd></td><td>Changer de vue : vue extérieure (le chariot et ce qui l'entoure), vue cabine (les yeux du cariste), vue fourches (gros plan à la hauteur des fourches). Le bouton de la vue, en haut à droite, ouvre la liste.</td></tr>
             <tr><td><kbd>Z</kbd> · <kbd>X</kbd></td><td>Cabine : tourner la tête à gauche · à droite (maintenir ; jusqu'à 90°, en 1 s)</td></tr>
             <tr><td><kbd>O</kbd> · <kbd>L</kbd></td><td>Où suis-je ? (vue d'ensemble du chariot et de la cible) · Faire le tour du chariot avec la caméra</td></tr>
             <tr><td><kbd>Échap</kbd> · <kbd>M</kbd></td><td>Pause · Son</td></tr>
@@ -709,6 +709,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.97.25"></script>
+<script src="app/simulateur.js?v=1.97.26"></script>
 </body>
 </html>
