@@ -39,6 +39,61 @@ function damp(s, k, target, time, dt) {
 }
 const dampAngle = (s, k, target, time, dt) => { const cur = s[k] ?? target; return damp(s, k, cur + wrap(target - cur), time, dt); };
 
+// ------------------------------------------------------------- Transparence d'occlusion
+// Le décor (palettiers, murs, poteaux, pancartes, poutres…) est fusionné par matériau (world.mergeStatic) :
+// on ne peut pas rendre transparent un seul objet. On ajoute donc au shader de chaque matériau du décor un
+// cône entre la caméra (A) et le chariot (B) : les pixels du décor dans ce cône sont percés en trame fine
+// (environ 2 sur 3), l'objet devient semi-transparent. Aucun lancer de rayon ; aucun tri de transparence ;
+// les ombres ne changent pas. Le cône s'arrête avant le chariot (palette visée, lisse) et au-dessus du sol.
+const FADE = {
+  uFadeA: { value: new THREE.Vector3() },
+  uFadeB: { value: new THREE.Vector3() },
+  uFadeR: { value: 1.4 },       // rayon du cône au bout (m)
+  uFadeEnd: { value: 0.8 },     // fin du cône (fraction de A → B)
+  uFadeK: { value: 0 },         // force (0 : coupé)
+  uFadeFloor: { value: 0.04 },  // le sol et les marquages ne sont jamais percés
+};
+const FADE_VS = `
+#include <common>
+varying vec3 vFadeW;`;
+const FADE_VS_POS = `
+#include <project_vertex>
+vec4 fadeP = vec4(transformed, 1.0);
+#ifdef USE_INSTANCING
+fadeP = instanceMatrix * fadeP;
+#endif
+vFadeW = (modelMatrix * fadeP).xyz;`;
+const FADE_FS = `
+#include <common>
+uniform vec3 uFadeA; uniform vec3 uFadeB; uniform float uFadeR; uniform float uFadeEnd; uniform float uFadeK; uniform float uFadeFloor;
+varying vec3 vFadeW;
+float fadeB2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
+float fadeB4(vec2 a) { return fadeB2(0.5 * a) * 0.25 + fadeB2(a); }`;
+const FADE_FS_MAIN = `
+if (uFadeK > 0.001 && vFadeW.y > uFadeFloor) {
+  vec3 fab = uFadeB - uFadeA;
+  float ft = dot(vFadeW - uFadeA, fab) / max(dot(fab, fab), 1e-4);
+  if (ft > 0.0 && ft < uFadeEnd) {
+    float fr = uFadeR * clamp(ft / uFadeEnd, 0.22, 1.0);
+    float fd = length(vFadeW - (uFadeA + fab * ft));
+    float ff = (1.0 - smoothstep(fr * 0.55, fr, fd)) * (1.0 - smoothstep(uFadeEnd - 0.1, uFadeEnd, ft));
+    if (ff * uFadeK * 0.68 > fadeB4(gl_FragCoord.xy)) discard;
+  }
+}
+#include <clipping_planes_fragment>`;
+function patchFade(m) {
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    if (prev) prev.call(m, sh, r);
+    Object.assign(sh.uniforms, FADE);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', FADE_VS).replace('#include <project_vertex>', FADE_VS_POS);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', FADE_FS).replace('#include <clipping_planes_fragment>', FADE_FS_MAIN);
+  };
+  const key = m.customProgramCacheKey;
+  m.customProgramCacheKey = () => key.call(m) + '|fade';
+  m.needsUpdate = true;
+}
+
 export class CamDirector {
   constructor(app) {
     this.app = app;
@@ -62,7 +117,9 @@ export class CamDirector {
     if (this.shot && this.shot.kind !== 'tour') this.endShot();
   }
 
-  zoomBy(f) { this.zoom = clamp(this.zoom * f, 0.5, 2.3); this.s.occT = 0; }
+  // zoom : la valeur voulue change d'un coup, la valeur utilisée la suit avec inertie (voir smoothZoom)
+  zoomBy(f) { this.zoomT = clamp((this.zoomT ?? this.zoom) * f, 0.5, 2.3); this.s.occT = 0; }
+  smoothZoom(dt) { return damp(this, 'zoom', this.zoomT ?? this.zoom, 0.35, dt); }
 
   // ------------------------------------------------------------- Cible
   // Cible de l'étape : palette à prendre (flèche la plus proche), sinon destination de l'étape en cours
@@ -186,8 +243,172 @@ export class CamDirector {
     return { dy: 0, d: 2.0, h: 2.2 };
   }
 
+  // ------------------------------------------------------------- Transparence d'occlusion (voir FADE)
+  // Matériaux du décor : tout ce qui est dans world.root et world.exGroup, sauf le sol et les marquages
+  // (objets plats) et les matériaux déjà transparents. Un matériau partagé avec le chariot ou les piétons
+  // n'est pas touché. Refait seulement quand le décor change (nouvel exercice, terrain extérieur).
+  installFade() {
+    const w = this.app.world, n = w.root.children.length + w.exGroup.children.length * 1000;
+    if (this.fadeN === n) return;
+    this.fadeN = n;
+    const done = this.fadeDone || (this.fadeDone = new WeakSet());
+    const outside = new Set(), flat = new Map();
+    const box = new THREE.Box3(), size = new THREE.Vector3();
+    const each = (o, f) => { for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m) f(m); };
+    this.app.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      let inDecor = false;
+      for (let q = o.parent; q; q = q.parent) if (q === w.root || q === w.exGroup) { inDecor = true; break; }
+      if (!inDecor) { each(o, (m) => outside.add(m)); return; }
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); box.getSize(size);
+      const isFlat = size.y < 0.12 && box.max.y < 0.3;
+      each(o, (m) => flat.set(m, (flat.get(m) ?? true) && isFlat));
+    });
+    for (const [m, isFlat] of flat) {
+      if (isFlat || outside.has(m) || done.has(m) || m.transparent || !m.isMaterial || m.isShaderMaterial) continue;
+      done.add(m);
+      patchFade(m);
+    }
+  }
+
+  // Cône de transparence de cette image : de la caméra vers B (rayon r au bout) ; on : vue extérieure ou fourches
+  fadeTo(B, r, gap = 1.4) { this.fadeB = B; this.fadeR = r; this.fadeGap = gap; }
+
+  fadeFrame(dt, on) {
+    const app = this.app, fl = app.fl;
+    if (on) this.installFade();
+    const k = damp(this, 'fadeK', on && this.fadeB ? 1 : 0, 0.3, dt);
+    FADE.uFadeK.value = k < 0.01 ? 0 : k;
+    if (!this.fadeB) return;
+    const A = app.camera.position, B = this.fadeB;
+    FADE.uFadeA.value.copy(A);
+    FADE.uFadeB.value.copy(B);
+    const L = Math.max(0.5, A.distanceTo(B));
+    // le cône s'arrête avant B (1,4 m ou plus) : le chariot, la palette visée et la lisse restent opaques
+    FADE.uFadeEnd.value = clamp((L - (this.fadeGap || 1.4)) / L, 0, 0.95);
+    FADE.uFadeR.value = this.fadeR || 1.4;
+    FADE.uFadeFloor.value = (fl.y || 0) + 0.04;
+    this.fadeB = null;
+  }
+
+  // ------------------------------------------------------------- Bras à ressort (collision de la caméra)
+  // Volumes pleins que la caméra ne traverse pas : murs, colonnes, camion, remorque, et chaque rangée de
+  // palettier en entier (pas seulement ses montants). Les objets fins (poteaux de signalisation, pancartes,
+  // tiges) et bas (bordures) sont exclus : ils deviennent transparents s'ils cachent le chariot.
+  solids() {
+    const w = this.app.world;
+    if (this.solidSrc !== w.staticObstacles) {
+      this.solidSrc = w.staticObstacles;
+      this.solidList = w.staticObstacles.filter((o) => o.kind !== 'rack' && o.y1 > 0.9 && !(Math.max(o.obb.hx, o.obb.hz) < 0.2));
+      if (!w.open) for (const r of Object.values(RACK.rows)) {
+        const x0 = RACK.x0 - 0.15, x1 = RACK.x0 + RACK.bays * RACK.bayW + 0.15, z0 = Math.min(r.zFront, r.zBack), z1 = Math.max(r.zFront, r.zBack);
+        this.solidList.push({ obb: { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, h: 0 }, y0: 0, y1: RACK.height + 0.15, kind: 'rack' });
+      }
+    }
+    const tr = w.trailerObstacles ? w.trailerObstacles() : [];
+    return tr.length ? this.solidList.concat(tr) : this.solidList;
+  }
+
+  // Fraction du segment a → b avant d'entrer dans un volume plein grossi de r (1 : rien). Volume qui contient
+  // déjà a (pivot collé au volume) : ignoré.
+  armHit(a, b, r) {
+    let tMin = 1;
+    const lo = [0, 0, 0], hi = [0, 0, 0], p0 = [0, 0, 0], p1 = [0, 0, 0];
+    for (const o of this.solids()) {
+      const B = o.obb, c = Math.cos(B.h || 0), s = Math.sin(B.h || 0);
+      const ax = a.x - B.cx, az = a.z - B.cz, bx = b.x - B.cx, bz = b.z - B.cz;
+      p0[0] = ax * c - az * s; p0[1] = a.y; p0[2] = ax * s + az * c;
+      p1[0] = bx * c - bz * s; p1[1] = b.y; p1[2] = bx * s + bz * c;
+      lo[0] = -B.hx - r; hi[0] = B.hx + r; lo[1] = o.y0 - r; hi[1] = o.y1 + r; lo[2] = -B.hz - r; hi[2] = B.hz + r;
+      let t0 = 0, t1 = 1, hit = true;
+      for (let k = 0; k < 3 && hit; k++) {
+        const d = p1[k] - p0[k];
+        if (Math.abs(d) < 1e-9) { if (p0[k] < lo[k] || p0[k] > hi[k]) hit = false; continue; }
+        let ta = (lo[k] - p0[k]) / d, tb = (hi[k] - p0[k]) / d;
+        if (ta > tb) { const q = ta; ta = tb; tb = q; }
+        if (ta > t0) t0 = ta;
+        if (tb < t1) t1 = tb;
+        if (t0 > t1) hit = false;
+      }
+      if (hit && t0 > 1e-4 && t0 < tMin) tMin = t0;
+    }
+    return tMin;
+  }
+
+  // Bras à ressort : la caméra voulue en P, tenue par un bras depuis le pivot. Un volume plein sur le bras :
+  // la caméra se rapproche doucement du pivot (anticipé de 35 cm), puis revient doucement quand la voie est
+  // libre. Butée ferme 15 cm avant le volume : elle ne le traverse jamais.
+  springArm(s, pivot, P, dt) {
+    if (this.app.world.open && !this.app.world.staticObstacles.length) return P;
+    const L = pivot.distanceTo(P);
+    if (L < 0.05) return P;
+    const soft = this.armHit(pivot, P, 0.5), hard = this.armHit(pivot, P, 0.15);
+    const want = L * soft, cur = s.arm ?? want;
+    let d = damp(s, 'arm', want, want < cur ? 0.25 : 0.9, dt);
+    d = Math.min(d, L, Math.max(0.3, L * hard - 0.05));
+    s.armK = d / L;
+    return pivot.clone().lerp(P, d / L);
+  }
+
+  // ------------------------------------------------------------- Vue cabine : posture du cariste
+  // La tête bouge comme celle d'un cariste attaché, toujours dans le poste de conduite :
+  // - approche lente d'une palette au sol : il s'avance et se décale sur le côté du mât pour voir la pointe
+  //   des fourches et l'ouverture de la palette (alignement) ;
+  // - fourches ou charge au-dessus des yeux : il se penche vers l'avant et sur le côté du mât, et lève la tête,
+  //   pour voir la palette et la lisse sous la traverse avant du protège-conducteur (pas à travers les lattes) ;
+  // - le chariot reprend de la vitesse : retour doux à la position normale.
+  // Renvoie un décalage local (x : gauche, y : haut, z : avant, en m) et des angles de regard (rad).
+  cabPosture(dt) {
+    const app = this.app, fl = app.fl, s = this.cab || (this.cab = {});
+    const on = app.mode === 'play' && !fl.tipping && !app.intro && !(app.vr && app.vr.active);
+    const spd = Math.abs(fl.v), slow = 1 - clamp((spd - 0.35) / 0.8, 0, 1);
+    const gy = fl.y || 0;
+    let ground = 0, side = s.side || 1;
+    const T = app.approachTarget ? app.approachTarget() : null;
+    if (T && T.p.baseY - gy < 0.4 && fl.forkY < 0.5) {
+      ground = 1 - clamp((T.gap - 0.4) / 2.6, 0, 1);
+      if (Math.abs(T.l.x) > 0.05) side = T.l.x > 0 ? 1 : -1;
+    }
+    if (!fl.carried && fl.engaged && fl.engaged.size && fl.forkY < 0.5) ground = Math.max(ground, 0.8);
+    const ld = fl.carried, top = gy + fl.forkY + (ld ? Math.min(1.2, ld.height || 0.15) : 0.1);
+    const high = clamp((top - (gy + 2.07 - 0.2)) / 0.6, 0, 1);
+    if (ground > 0.05 || high > 0.05) s.side = side;
+    const wG = damp(s, 'g', on ? ground * slow * (1 - high) : 0, 0.9, dt);
+    const wH = damp(s, 'hi', on ? high * slow : 0, 0.9, dt);
+    const sd = damp(s, 'sd', s.side || 1, 0.8, dt);
+    // regard vers le haut : le milieu de la charge (ou le dessus des fourches et la lisse au-dessus)
+    const eye = new THREE.Vector3();
+    fl.cabAnchor.getWorldPosition(eye);
+    const tipW = localToWorld(fl.x, fl.z, fl.h, 0, FORK_TIP - 0.3);
+    const ty = ld ? ld.baseY + Math.min(1.2, ld.height || 0.15) * 0.5 : gy + fl.forkY + 0.35;
+    // pas plus haut que l'ouverture sous la traverse avant (au-delà, les lattes du toit cachent tout)
+    const pT = clamp(Math.atan2(ty - eye.y, Math.max(0.5, Math.hypot(tipW.x - eye.x, tipW.z - eye.z))), 0, 0.3);
+    const pitchTo = damp(s, 'pt', pT, 0.5, dt);
+    return {
+      x: sd * (0.15 * wG + 0.18 * wH),
+      y: -0.05 * wG - 0.12 * wH,
+      z: 0.12 * wG + 0.22 * wH,     // en hauteur : penché vers l'avant, la traverse avant du toit passe au-dessus du regard
+      yaw: -sd * 0.1 * wG,          // regard vers la pointe des fourches, du côté du mât
+      pitch: -0.06 * wG,
+      pitchTo, wH,                  // fourches en hauteur : regard levé vers la charge (poids wH)
+    };
+  }
+
+  // Yeux du cariste gardés dans le poste de conduite (repère du chariot, même penché) : entre les montants du
+  // protège-conducteur, sous le toit, entre le dossier et le tableau de bord.
+  cabClamp(p) {
+    const body = this.app.fl.cabAnchor.parent;
+    body.updateMatrixWorld();
+    const l = body.worldToLocal(p);
+    l.x = clamp(l.x, -0.3, 0.3); l.y = clamp(l.y, 1.85, 2.09); l.z = clamp(l.z, -1.15, -0.55);
+    p.copy(body.localToWorld(l));
+    return p;
+  }
+
   // ------------------------------------------------------------- Vue Accompagnée
   chase(dt, back) {
+    this.smoothZoom(dt);
     const app = this.app, fl = app.fl, cam = app.camera, u = this.user;
     if (app.camSnap) this.s = {};
     const s = this.s, open = app.world.open;
@@ -280,6 +501,7 @@ export class CamDirector {
   //   l'autre sens avant de changer ; au dernier mètre avant la palette ou la lisse, il passe plus de côté ;
   //   un piéton à moins de 9 m entre dans l'image.
   operator(dt) {
+    this.smoothZoom(dt);
     const app = this.app, fl = app.fl, cam = app.camera, u = this.user;
     if (app.camSnap || !this.op) this.op = {};
     const s = this.op, open = app.world.open;
@@ -339,11 +561,16 @@ export class CamDirector {
     // le caméraman marche autour du chariot : amorti, et vitesse limitée (≈ 1 rad/s)
     const aS = s.a ?? a, aD = damp(s, 'aD', a, 1.0, dt);
     s.a = aS + clamp(aD - aS, -1.0 * dt, 1.0 * dt);
+    // près d'un palettier, au pas : la caméra se rapproche doucement de la zone de travail (plan plus serré)
+    const nrT = W.w < 0.5 ? this.rackNear(fl) * (1 - clamp((spd - 0.4) / 0.8, 0, 1)) : 0;
+    const nr = damp(s, 'nr', nrT, 1.0, dt);
     // distance, hauteur et point regardé
-    let dist = lerp(lerp(5.6 + spd * 1.4, 6.2, rev), 4.3, wk) * this.zoom;
+    let dist = lerp(lerp(5.6 + spd * 1.4, 6.2, rev), 4.3, wk) * (1 - 0.18 * nr) * this.zoom;
     let hgt = lerp(lerp(2.5 + spd * 0.5 + fl.forkY * 0.3, 3.8 + fl.forkY * 0.3, rev), clamp(focus.y + 1.1, 1.7, CEIL), wk);
     // espace devant (« lead room ») : point visé sur le cap prévu dans 0,7 s, donc vers l'intérieur du virage
-    const hAhead = fl.h + clamp((fl.yawRate || 0) * 0.7, -0.5, 0.5);
+    // anticipation : le cap prévu tient compte du volant (il tourne avant le chariot) ; amorti, sans à-coup
+    const lead = damp(s, 'lead', clamp((fl.yawRate || 0) * 0.8 + (fl.steer || 0) * clamp(fl.v, -1, 1) * 0.25, -0.6, 0.6), 0.35, dt);
+    const hAhead = fl.h + lead;
     const ahead = localToWorld(fl.x, fl.z, hAhead, 0, 1.8 + spd * 1.3), behind = localToWorld(fl.x, fl.z, fl.h, 0, -2.4 - spd * 1.2);
     let lx = lerp(lerp(ahead.x, behind.x, rev), focus.x, wk) - fl.x;
     let lz = lerp(lerp(ahead.z, behind.z, rev), focus.z, wk) - fl.z;
@@ -371,24 +598,55 @@ export class CamDirector {
     }
     let yaw = fl.h + Math.PI + s.a + u.yaw;
     hgt = Math.max(0.9, hgt + u.pitch * dist * 0.7);
-    // obstacles entre la caméra et le chariot : 6 contrôles par seconde, réponse amortie
-    s.occT = (s.occT ?? 0) - dt;
-    const ctr = { x: cx, z: cz };
-    if (s.occT <= 0 || !s.occ) {
-      s.occT = 0.16;
-      s.occ = this.clear(ctr, this.keyPoints(fl), yaw, dist, hgt, u.idle > IDLE_RETURN, s.occ ? s.occ.dy : 0);
+    // bras très raccourci (palettier ou mur juste derrière) et aucun geste de l'apprenant : la caméra tourne
+    // un peu autour du chariot vers la place libre la plus proche (6 contrôles par seconde, réponse amortie)
+    s.dgT = (s.dgT ?? 0) - dt;
+    if (s.dgT <= 0) {
+      s.dgT = 0.16;
+      let best = 0;
+      if (u.idle > IDLE_RETURN && !open) {
+        const piv = new THREE.Vector3(fl.x, gy + 1.5, fl.z), at = (o) => new THREE.Vector3(fl.x + Math.sin(yaw + o) * dist, hgt, fl.z + Math.cos(yaw + o) * dist);
+        if (this.armHit(piv, at(s.dg || 0), 0.5) < 0.6) {
+          best = s.dg || 0;
+          for (const o of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) if (this.armHit(piv, at(o), 0.5) >= 0.6) { best = o; break; }
+        }
+      }
+      s.dg = best;
     }
-    yaw += damp(s, 'oy', s.occ.dy, 0.6, dt);
-    const dS = damp(s, 'd', Math.min(dist, s.occ.d), 0.5, dt);
-    let hS = damp(s, 'h', hgt + s.occ.h, 0.6, dt);
+    yaw += damp(s, 'dgS', s.dg || 0, 0.8, dt);
+    // bras raccourci par un mur ou un palettier : la caméra monte un peu (on voit par-dessus)
+    hgt += (1 - (s.armK ?? 1)) * 1.6;
+    const dS = damp(s, 'd', dist, 0.5, dt);
+    let hS = damp(s, 'h', hgt, 0.6, dt);
     if (!open) hS = Math.min(hS, CEIL);
     const B = this.bounds();
     const ox = damp(s, 'cx', cx - fl.x, 0.6, dt), oz = damp(s, 'cz', cz - fl.z, 0.6, dt);
-    cam.position.set(clamp(fl.x + ox + Math.sin(yaw) * dS, B[0], B[1]), Math.max(0.7, hS), clamp(fl.z + oz + Math.cos(yaw) * dS, B[2], B[3]));
+    // bras à ressort depuis le chariot (à mi-hauteur) : jamais à travers un mur, un palettier, la remorque
+    const pivot = new THREE.Vector3(fl.x + ox * 0.5, gy + 1.5, fl.z + oz * 0.5);
+    const P = this.springArm(s, pivot, new THREE.Vector3(fl.x + ox + Math.sin(yaw) * dS, Math.max(0.7, hS), fl.z + oz + Math.cos(yaw) * dS), dt);
+    cam.position.set(clamp(P.x, B[0], B[1]), Math.max(0.7, P.y), clamp(P.z, B[2], B[3]));
     const qx = damp(s, 'lx', lx, 0.35, dt), qy = damp(s, 'ly', ly, 0.35, dt), qz = damp(s, 'lz', lz, 0.35, dt);
     cam.lookAt(fl.x + qx, qy, fl.z + qz);
     cam.fov = 55;
+    // un palettier, un mur, un poteau ou une pancarte entre la caméra et le chariot devient transparent
+    this.fadeTo(new THREE.Vector3(fl.x + qx * 0.5, gy + 1.2 + (qy - gy - 1.2) * 0.5, fl.z + qz * 0.5), 1.5, 1.4 + 1.0 * wk);
     app.camSnap = false;
+  }
+
+  // Pointe des fourches à moins de 3 m de la face d'un palettier, chariot tourné vers lui : 0 → 1
+  rackNear(fl) {
+    if (this.app.world.open) return 0;
+    const tip = localToWorld(fl.x, fl.z, fl.h, 0, FORK_TIP);
+    let best = 0;
+    for (const r of Object.values(RACK.rows)) {
+      const x0 = RACK.x0, x1 = RACK.x0 + RACK.bays * RACK.bayW;
+      if (tip.x < x0 - 0.5 || tip.x > x1 + 0.5) continue;
+      const z0 = Math.min(r.zFront, r.zBack), z1 = Math.max(r.zFront, r.zBack);
+      const d = tip.z < z0 ? z0 - tip.z : tip.z > z1 ? tip.z - z1 : 0;
+      const facing = Math.abs(Math.cos(fl.h)) > 0.7;   // fourches vers la face (cap ≈ nord ou sud)
+      if (facing) best = Math.max(best, 1 - clamp((d - 0.5) / 2.5, 0, 1));
+    }
+    return best;
   }
 
   // ------------------------------------------------------------- Vues d'observateur
@@ -443,6 +701,7 @@ export class CamDirector {
 
   // Une vue d'observateur. id : 'left' | 'right' | 'fork' | 'over'. A : zone libre (voir fit)
   observe(dt, id, A) {
+    this.smoothZoom(dt);
     const app = this.app, fl = app.fl, cam = app.camera, u = this.user;
     if (app.camSnap || this.obsId !== id) { this.o = {}; this.obsId = id; }
     const s = this.o, open = app.world.open;
@@ -477,7 +736,8 @@ export class CamDirector {
         s.side = tryS(1) ? 1 : tryS(-1) ? -1 : 1;
       }
       yaw = yawFrom(s.side, -0.08);
-      const fy = gy + fl.forkY;
+      // hauteur des fourches suivie avec lissage (la vue monte avec elles, sans saccade)
+      const fy = damp(s, 'fy', gy + fl.forkY, 0.3, dt);
       // observateur debout (yeux à ≈ 1,75 m, 6 pi) à ≈ 4 m : il regarde les fourches d'en haut quand elles
       // sont basses ; fourches levées plus haut que ses yeux : regard presque à l'horizontale
       pitch = -clamp(Math.atan2(gy + 1.75 - fy, 4), 0.1, 0.5);
@@ -485,10 +745,22 @@ export class CamDirector {
       // tablier, pointes des fourches et avant du chariot (mât, garde au toit)
       pts.push(tip(0.3, fy - 0.1), tip(0.3, fy + 0.5), tip(1.7, fy - 0.15), tip(1.7, fy + 0.3));
       // cible proche : face de la palette ou de la lisse, à sa hauteur
+      // point de travail amorti (relatif au chariot) : il glisse d'une cible à l'autre, sans saut de cadrage
       const W = this.work();
-      if (W.focus && Math.hypot(W.focus.x - fl.x, W.focus.z - fl.z) < 5) pts.push(new THREE.Vector3(W.focus.x, W.focus.y - 0.25, W.focus.z), new THREE.Vector3(W.focus.x, W.focus.y + 0.35, W.focus.z));
-      else pts.push(tip(3.0, fy), tip(3.0, fy + 0.4));
-      if (tg && tgL.z > 0 && tgD < 4.5) pts.push(new THREE.Vector3(tg.x, tg.y, tg.z));
+      const wf = W.focus && Math.hypot(W.focus.x - fl.x, W.focus.z - fl.z) < 5 ? W.focus : null;
+      const t3 = tip(3.0, fy + 0.2);
+      const fx = damp(s, 'wx', (wf ? wf.x : t3.x) - fl.x, 0.5, dt), fz = damp(s, 'wz', (wf ? wf.z : t3.z) - fl.z, 0.5, dt);
+      const fyy = damp(s, 'wy', wf ? wf.y : fy + 0.2, 0.4, dt);
+      pts.push(new THREE.Vector3(fl.x + fx, fyy - 0.25, fl.z + fz), new THREE.Vector3(fl.x + fx, fyy + 0.35, fl.z + fz));
+      // palette à prendre, proche : toute sa face dans l'image (ouvertures et dessus de la charge)
+      const AT = app.approachTarget ? app.approachTarget() : null;
+      if (AT && AT.gap < 3) {
+        const q = AT.p, n = worldToLocal(fl.x, fl.z, fl.h, q.x, q.z);
+        const face = localToWorld(fl.x, fl.z, fl.h, n.x, n.z - 0.6);
+        pts.push(new THREE.Vector3(face.x, q.baseY, face.z), new THREE.Vector3(face.x, q.baseY + Math.min(1.2, q.height || 0.15), face.z));
+      }
+      // charge portée : on voit tout le dessus de la charge (lisse et charge au 3e niveau)
+      if (fl.carried) pts.push(tip(1.5, fl.carried.baseY + Math.min(1.2, fl.carried.height || 0.15)));
       o = { fill: 0.7, dMin: 2.8, dMax: 8, d0: 4 };
     } else {
       // vue d'ensemble : en hauteur, presque isométrique, dans le sens où va le chariot ; cadre le chariot
@@ -510,7 +782,7 @@ export class CamDirector {
     // obstacles (palettier, mur, colonne) entre la personne et le chariot : la vue tourne un peu
     let F = this.fit(pts, yaw, pitch, fov, cam.aspect, A, o);
     F.D *= this.zoom;
-    if (id !== 'over') {
+    if (id !== 'over' && id !== 'fork') {
       s.occT = (s.occT ?? 0) - dt;
       if (s.occT <= 0 || s.dy == null) {
         s.occT = 0.2;
@@ -527,19 +799,22 @@ export class CamDirector {
       const dyS = damp(s, 'dyS', s.dy, 0.6, dt);
       if (Math.abs(dyS) > 0.002) { F = this.fit(pts, yaw + dyS, pitch, fov, cam.aspect, A, o); F.D *= this.zoom; }
     }
-    const P = F.T.clone().addScaledVector(F.f, -F.D);
+    let P = F.T.clone().addScaledVector(F.f, -F.D);
     const B = this.bounds();
-    P.x = clamp(P.x, B[0], B[1]); P.z = clamp(P.z, B[2], B[3]);
     P.y = Math.max(0.5, P.y);
     if (!open && id !== 'over') P.y = Math.min(P.y, CEIL);
     // amortissement : position et point visé, relatifs au chariot (pas de retard dû au déplacement)
     const k = (v, key, t) => damp(s, key, v, t, dt);
-    const tm = id === 'fork' ? 0.35 : 0.5;
+    const tm = id === 'fork' ? 0.45 : 0.5;
     const px = k(P.x - fl.x, 'px', tm), py = k(P.y, 'py', tm), pz = k(P.z - fl.z, 'pz', tm);
     const lx = k(F.T.x - fl.x, 'lx', tm * 0.7), ly = k(F.T.y, 'ly', tm * 0.7), lz = k(F.T.z - fl.z, 'lz', tm * 0.7);
-    cam.position.set(fl.x + px, py, fl.z + pz);
+    P.set(fl.x + px, py, fl.z + pz);
+    // fourches : bras à ressort depuis le chariot, à la hauteur des fourches (ni mur, ni palettier, ni remorque)
+    if (id === 'fork') P = this.springArm(s, new THREE.Vector3(fl.x, clamp(ly, gy + 1.0, gy + 4.2), fl.z), P, dt);
+    cam.position.set(clamp(P.x, B[0], B[1]), P.y, clamp(P.z, B[2], B[3]));
     cam.lookAt(fl.x + lx, ly, fl.z + lz);
     cam.fov = fov;
+    if (id === 'fork') this.fadeTo(new THREE.Vector3(fl.x + lx, ly, fl.z + lz), 1.0);
     app.camSnap = false;
   }
 
@@ -622,6 +897,7 @@ export class CamDirector {
     const wOut = sh.t > sh.dur - sh.outT ? ease((sh.dur - sh.t) / sh.outT) : 1;
     const w = Math.min(wIn, wOut);
     const pose = sh.kind === 'tour' ? this.tourPose(sh, dt) : this.overviewPose(sh);
+    this.fadeTo(new THREE.Vector3(app.fl.x, (app.fl.y || 0) + 1.2, app.fl.z), 1.6);
     const cam = app.camera, q = this.scratch;
     q.position.copy(pose.pos); q.lookAt(pose.look);
     cam.position.lerp(pose.pos, w);
