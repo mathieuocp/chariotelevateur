@@ -99,6 +99,7 @@ const dec = (x, n) => x.toFixed(n).replace('.', ',');
 // Texte d'une fiche de la section Sécurité (titre, avertissement, alinéas)
 const theoryTextHtml = (s) => `<h3>${esc(s.t)}</h3>${s.d ? `<p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p>` : ''}<ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>`;
 const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // 150 % au plus (175 % : trop zoomé)
+const NAV_BIG = 1.15;   // taille du menu de gauche à 130 % et 150 % (la même pour les deux)
 
 // événements qui terminent la préparation de la 3D avant d'être traités (voir step3D)
 const EV_3D = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click', 'wheel'];
@@ -4660,6 +4661,13 @@ class App {
     this.fitNavLabels();
   }
 
+  // taille réelle (px à l'écran) du texte des titres du menu de gauche : plancher du texte des pages
+  navTextPx() {
+    const b = $('#side-nav .tabs button[data-tab]');
+    if (!b || b.offsetParent === null) return 0;
+    return parseFloat(getComputedStyle(b).fontSize) * (b.currentCSSZoom || this.navScale || 1);
+  }
+
   fitHome() {
     this.fitNav();
     const main = $('.menu-main');
@@ -4670,7 +4678,8 @@ class App {
     home.style.zoom = '';
     // texte agrandi par l'animateur (A+) : l'accueil tient quand même dans l'écran, sans ascenseur,
     // en réduisant au plus un peu (le texte reste plus grand qu'à 100 %)
-    const zmin = 0.6;   // l'accueil tient toujours dans l'écran (pas d'ascenseur), quelle que soit la taille du texte
+    // l'accueil tient dans l'écran, mais son texte n'est jamais plus petit que celui du menu de gauche
+    const zmin = Math.min(1, (this.navScale || 1) / (this.uiScale || 1));
     // téléphone (étroit ou bas) : la page défile plutôt que de réduire le texte jusqu'à l'illisible
     if (window.innerWidth <= 800 || window.innerHeight <= 500 || document.body.classList.contains('mobile')) return;
     // recherche du plus grand zoom qui entre (la figure 3D s'étire avec la page : un calcul direct sous-estime)
@@ -5167,10 +5176,14 @@ class App {
     document.body.classList.toggle('compact', window.innerWidth < 1300 || coarse);
     document.documentElement.style.setProperty('--ui-scale', k);
     document.documentElement.style.setProperty('--hud-scale', Math.min(k, 1.15));
-    document.documentElement.style.setProperty('--page-scale', k);   // menu latéral : taille de la page, même en démonstration
+    // Menu de gauche : il ne grossit pas avec le contenu. Deux paliers seulement :
+    // 100 % jusqu'à 115 % (plus petit seulement si l'écran l'exige), puis une seule taille pour 130 % et 150 %.
+    const nk = k < 1 ? k : k < 1.29 ? 1 : NAV_BIG;
+    this.navScale = nk;
+    document.documentElement.style.setProperty('--nav-scale', nk);
     document.body.classList.toggle('big-ui', k > 1.01);
     document.body.classList.toggle('ui-xl', k >= 1.29);
-    document.body.classList.toggle('ui-xxl', k >= 1.45);   // 150 % : menu de gauche un peu plus large (les titres gardent leur taille)   // 130 % et plus : les pages commencent en haut (titres au même endroit)
+    document.body.classList.toggle('ui-xxl', k >= 1.45);
     if (this.placeNarrCtl) this.placeNarrCtl();
     this.uiScale = k;
     requestAnimationFrame(() => this.fitNav && this.fitNav());
@@ -5465,9 +5478,11 @@ class App {
     // longue (mesurée une fois pour chaque taille de fenêtre et de texte).
     const tab = $('#tab-theory');
     const key = `${window.innerWidth}x${window.innerHeight}@${k}`;
+    // plancher : le texte de la fiche n'est jamais plus petit que celui du menu de gauche (sinon, la fiche défile)
+    const zMin = Math.max(0.62, this.navTextPx() / (18 * k));
     if (!this.secFit || this.secFit.key !== key) {
       const keep = t.innerHTML, slides = this.theorySlides.filter((x) => x.kind === 'theory' && THEORY_ILLUS[x.s.t]);
-      const need = () => { let z = 1; setAll(1); while (!fits() && z > 0.7) { z -= 0.04; setAll(z); } return z; };
+      const need = () => { let z = 1; setAll(1); while (!fits() && z - 0.04 >= zMin) { z -= 0.04; setAll(z); } return z; };
       const each = () => Math.min(...slides.map((x) => { t.innerHTML = theoryTextHtml(x.s); return need(); }));
       tab.classList.remove('sec-tight');
       let tight = false, z = each();
@@ -5479,7 +5494,7 @@ class App {
     let z = this.secFit.z;
     setAll(z);
     // fiche sans image ou plus longue que prévu : réduire encore, au besoin
-    while (!fits() && z > 0.62) { z -= 0.04; setAll(z); }
+    while (!fits() && z - 0.04 >= zMin) { z -= 0.04; setAll(z); }
     this.secFitZ = z;
     sl.classList.add('sec-hug');
   }

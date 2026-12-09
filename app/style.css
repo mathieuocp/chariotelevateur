@@ -3517,7 +3517,7 @@ body.big-ui .nav-foot .nf-logos img { max-width: 48%; height: auto; }
 /* conduite et démonstrations : le tableau de bord ne dépasse pas 115 % (la vue de l'entrepôt reste dégagée) */
 body.in-play, body.demo { --ui-scale: var(--hud-scale, 1); }
 /* page Prévention : le menu latéral garde la taille des autres pages */
-body.demo-wide #side-nav { --ui-scale: var(--page-scale, 1); }
+body.demo-wide #side-nav { --ui-scale: var(--nav-scale, 1); }
 /* outils et logos partenaires du menu : toujours à leur taille de 100 % (ils entrent dans la largeur du menu) */
 body.big-ui:not(.mobile) #side-nav #nav-tools, body.big-ui:not(.mobile) #side-nav .nav-foot { zoom: calc(1 / var(--ui-scale, 1)); }
 body.big-ui:not(.mobile) #side-nav .brand { zoom: calc(1 / var(--ui-scale, 1)); }
@@ -3790,8 +3790,10 @@ body:not(.phone-ui) #ex-list .lvl-group .vcard h3, body:not(.phone-ui) #proc-lis
    Seule exception : un titre trop long pour la largeur du menu est réduit juste assez (fitNavLabels). */
 body:not(.phone-ui):not(.mobile) #side-nav .tabs button[data-tab], body.theme-cahier:not(.phone-ui):not(.mobile) #side-nav .tabs button[data-tab] { font-size: 17.2px; }
 body.big-ui:not(.mobile) #side-nav .tabs .ico, body.big-ui:not(.mobile) #side-nav .tabs .ico .sec-ico { width: 33px; height: 33px; }
-/* 150 % : le menu s'élargit pour que « PRÉVENTION ✔ » garde la grande police (les pages se calent sur --nav-w) */
-body.ui-xxl:not(.phone-ui):not(.mobile) { --nav-w: 312px; }
+/* Menu de gauche : il ne grossit pas avec le contenu (--nav-scale : 100 % jusqu'à 115 %, puis une seule taille
+   pour 130 % et 150 %). Le zoom du menu suit --nav-scale, pas --ui-scale ; sa largeur à l'écran reste --nav-w. */
+body #side-nav, body.in-play #side-nav, body.demo #side-nav { --ui-scale: var(--nav-scale, 1); }
+body.ui-xl:not(.phone-ui):not(.mobile) { --nav-w: 288px; }
 
 /* invitation au quiz : image trop petite pour la carte → au centre de l'écran */
 .quiz-invite.qi-fixed { position: fixed; inset: 0; z-index: 60; border-radius: 0; }

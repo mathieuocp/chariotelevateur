@@ -51,6 +51,22 @@ numéro sert aussi à forcer les navigateurs à recharger le CSS et le JavaScrip
 - `forVoice` : ne lit pas les articles de loi entre parenthèses (RSST, CSA…), retire les `**`, corrige la
   prononciation (« plus » comparatif → « plu »). Ajouter là toute nouvelle correction de prononciation.
 
+## Taille du texte (A− / A+) : le menu ne grossit pas avec le contenu (consigne du propriétaire)
+
+Les boutons A− / A+ agrandissent le **contenu** des pages, pas le menu de gauche.
+
+- **Menu de gauche, deux paliers seulement** : taille normale (100 %) jusqu'au palier suivant inclus (115 %) ;
+  plus petit seulement si l'écran l'exige (taille automatique sous 100 %). À 130 % et à 150 %, le menu a
+  **une seule et même taille**, un peu plus grande (115 %). Il ne suit jamais le pourcentage au-delà.
+- **Le contenu grossit à chaque palier** (titres, paragraphes, fiches, cartes, images).
+- **Le texte du contenu n'est jamais plus petit que celui du menu.** Une page qui se réduit pour tenir dans
+  l'écran (accueil, fiches) s'arrête à la taille du menu ; s'il manque de place, la page défile.
+- Vérifier à 100 % et à 150 %, sur un grand écran (1920 × 1080) et un petit portable (1366 × 768) :
+  mesurer la taille réelle du texte (taille de police × zoom) du menu et des pages.
+- Style du menu : simple, carré, clair, sans effet à la mode (l'instructeur le veut ainsi).
+- Ici : `applyLook()` (`src/main.js`) fixe `--ui-scale` (contenu) et `--nav-scale` (menu, `NAV_BIG` = 1,15) ;
+  `#side-nav` prend `--ui-scale: var(--nav-scale)` ; `navTextPx()` donne le plancher de `fitHome()` et `fitSlideText()`.
+
 ## Images d'abord (consigne du propriétaire, prioritaire)
 
 Une image claire vaut mille mots, et c'est un langage universel. Les apprenants ne lisent pas tous bien
