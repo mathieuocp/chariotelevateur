@@ -76,6 +76,29 @@ Les boutons A− / A+ agrandissent le **contenu** des pages, pas le menu de gauc
 - Ici : `applyLook()` (`src/main.js`) fixe `--ui-scale` (contenu) et `--nav-scale` (menu, `NAV_BIG` = 1,15) ;
   `#side-nav` prend `--ui-scale: var(--nav-scale)` ; `navTextPx()` donne le plancher de `fitHome()` et `fitSlideText()`.
 
+## Écriture des textes (consigne du propriétaire)
+
+Mandat : l'**utilisation sécuritaire**, pas l'apprentissage de la conduite. Trois choses : comment la machine
+fonctionne, ses limites, les conditions qui rendent son usage risqué et le geste qui l'évite. Public : opérateurs
+adultes souvent expérimentés, certains lisent difficilement. Le texte est une voix qui accompagne des images :
+chaque phrase se comprend à la première écoute.
+
+1. **Une idée par phrase** (environ 9 mots en moyenne).
+2. **Le sujet est l'objet visible**, pas le concept : « la roue arrière décolle », pas « la marge de stabilité diminue ».
+3. **Le chiffre reste attaché à la grandeur qu'il mesure** (à vitesse double, la *poussée* vers l'extérieur est
+   4 fois plus forte ; jamais « le chariot penche 4 fois plus »). Vérifier chaque relation physique.
+4. **Le visible avant le mécanisme**, et le mécanisme seulement s'il aide le geste.
+5. **Le geste à la fin, à l'impératif, en une phrase** : « Ralentissez avant le virage. »
+6. **Aucun mot alarmiste** : accident, mort, décès, écraser, blessure grave, conséquence. On parle de situation
+   à risque, de limite, de ce qui arrive.
+7. **Pas d'abréviation ni de symbole à voix haute** (« Accélérateur », « Avant », « flèche haut »).
+8. **Le vocabulaire du métier reste** (mât, tablier, dosseret, contrepoids, vérin, niveleur, retenue…).
+   Simplifier ne veut pas dire appauvrir. La question : qu'est-ce que la personne voit, et que doit-elle faire ?
+
+Les textes sont dans `src/` (data.js, demos.js, parts.js, course.js, tour.js, rules.js). `npm run textes` régénère
+`docs/textes-formation.md` (tous les textes en un document, pour relecture). Ne jamais changer les valeurs ni les
+références légales sans vérification.
+
 ## Images d'abord (consigne du propriétaire, prioritaire)
 
 Une image claire vaut mille mots, et c'est un langage universel. Les apprenants ne lisent pas tous bien
