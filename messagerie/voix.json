@@ -1,10 +1,14 @@
 [
  {
-  "id": "bad291c39778",
-  "text": "Le point. En ligne : version 1.99.5. Prête, pas en ligne : version 1.99.6, demande 70. Au clavier, la visite nomme la touche de chaque commande. Par exemple : le moteur, touche M. Les consignes des défis gardent le nom des touches. La Messagerie et le registre des demandes sont maintenant dans le dépôt du chariot. Agora n'est plus utilisé."
+  "id": "134021a80114",
+  "text": "Le point. En ligne : version 1.99.6. La visite nomme les touches. La voix dit maintenant la lettre : touche ème, et non plus monsieur. Rien n'est prêt sans être en ligne."
  },
  {
-  "id": "58f296d3f797",
-  "text": "La question. Est-ce que je publie la version 1.99.6? Répondez-moi dans la conversation."
+  "id": "45413e53312c",
+  "text": "Pourquoi la conversation se remplit vite. Une grande partie est fixe : la description de tous les outils branchés, avant même votre premier message. Le reste vient de ce que je lis : des fichiers entiers du simulateur. Trois changements. Un : des agents lisent et cherchent pour moi, et me rapportent seulement la conclusion. Deux : un fichier de consignes plus court, avec les détails à part, lus au besoin. Trois : une conversation par lot de demandes, avec une passation courte. Ce que ça change pour vous : des conversations plus longues, moins d'oublis. Les agents prennent un peu plus de temps. De votre côté, dans les réglages de Claude, vous pouvez retirer les connecteurs et les extensions qui ne servent pas aux simulateurs. Par exemple, l'extension qui me fait écrire en style télégraphique."
+ },
+ {
+  "id": "cb1948e31489",
+  "text": "La question. Est-ce que je travaille de cette façon à partir de maintenant? Répondez-moi dans la conversation."
  }
 ]
