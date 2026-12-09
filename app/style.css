@@ -4078,8 +4078,22 @@ a.sae-link { display: inline-block; border-radius: 4px; transition: opacity .15s
 #tour .kb-hand button[aria-pressed="true"] { background: #1f9d55; border-color: #1f9d55; color: #fff; }
 @media (max-height: 500px) { #tour .kk .kl-i .fn-ic { width: 15px; height: 15px; } #tour .kb-hand, #tour .kb-hand button { font-size: 11px; } #tour .kb-hand button { padding: 2px 8px; } }
 /* visite : la carte tient toujours dans l'écran (portable à 150 %, téléphone) ; clavier plus petit sur écran bas */
-#tour .tour-card { max-height: calc(100vh - 12px); overflow-y: auto; }
+#tour .tour-card { max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); overflow-y: auto; }
 @media (max-height: 640px) { #tour.wide .tour-card { padding: 10px 16px 8px; } #tour .kk { width: calc(var(--w, 1) * 26px + (var(--w, 1) - 1) * 3px); height: 26px; font-size: 12px; }
   #tour .kk.wide { font-size: 10px; } #tour .kb-main, #tour .kb-arrows, #tour .kr { gap: 3px; } #tour .kb-map { gap: 6px; margin: 2px 0 4px; } #tour .kb-legend { font-size: 15px; } #tour .kk .kl-i .fn-ic { width: 17px; height: 17px; }
   #tour.wide #tour-p { margin-bottom: 4px; } #tour.wide h3 { margin: 2px 0 2px; } #tour.wide .tour-foot { margin-top: 6px; padding-top: 4px; } }
 @media (max-height: 500px) { #tour .kk { width: calc(var(--w, 1) * 24px + (var(--w, 1) - 1) * 3px); height: 24px; font-size: 12px; } #tour .kk.wide { font-size: 9px; } }
+/* écran bas (téléphone en paysage) : les commandes de la visite sur une seule rangée, carte plus large et moins haute,
+   pour que Précédent / Suivant restent visibles */
+@media (max-height: 500px) {
+  #tour.items .tour-card { width: min(640px, calc(100vw - 16px)); }
+  #tour.items .tour-items { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; margin: 2px 0 4px; }
+  #tour.items .tour-item { padding: 5px 4px; gap: 2px; border-radius: 10px; }
+  #tour.items .fn-ic { width: 28px; height: 28px; }
+  #tour.items .ti-l { font-size: 14px; line-height: 1.15; }
+  #tour.items .ti-keys kbd, #tour.items .tk-chip { font-size: 13px; padding: 1px 6px; min-width: 0; }
+  #tour.items h3 { margin: 0 0 2px; }
+}
+/* téléphone en paysage, écran bas (Safari avec ses barres) : le klaxon passe à gauche des pédales,
+   sinon il chevauche le panneau du score */
+@media (max-height: 360px) { #touch .tk-pedals { flex-direction: row; align-items: flex-end; } }

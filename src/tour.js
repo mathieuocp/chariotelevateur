@@ -238,6 +238,7 @@ export class GuidedTour {
     };
     else box.onclick = null;
     this.el.classList.toggle('wide', !!(extra && (extra.pad || extra.kb)));
+    this.el.classList.toggle('items', !!items);
     this.el.querySelector('#tour-prev').disabled = this.i === 0;
     this.el.querySelector('#tour-next').textContent = last ? 'Commencer' : 'Suivant';
     this.say = sayOf(this.list[this.i]);
