@@ -21,6 +21,8 @@ avec le vocabulaire officiel et le geste à la fin.
 Passer **toutes** les lignes de `docs/grilles/redaction.md` (RD1 à RD20). Recherches utiles :
 `grep -n -iE "accident|décès|écras|blessure|conséquence|bons réflexes|élève|enseignant|instructeur|voici|vous allez|jauge|caméra des fourches|touche [A-Z]" docs/textes-formation.md`.
 
+Cherchez aussi, de vous-même, les doublons : une même indication montrée deux fois dans un même contrôle ou une même zone (S11), et les réglages sans utilité pour le participant (S12). Ne vous limitez pas à la liste : signalez tout ce qu'un participant trouverait redondant.
+
 ## Format de sortie (en français)
 | Ligne | Résultat | Endroit | Texte actuel | Texte proposé |
 |---|---|---|---|---|

@@ -24,3 +24,5 @@ Références : `docs/regles-presentation.md` (standard R1 à R11, section 5 « P
 | PR17 | Sur iPhone en paysage et en portrait : aucun panneau sur le chariot, aucun bouton sur un autre, aucune carte coupée. | S8 (demandes 25, 33) |
 | PR18 | Aucun bouton superflu. | S9 (demande 28) |
 | PR19 | Une série d'images a le même cadrage, le même angle et la même taille de sujet. | S10 (demande 24) |
+| PR20 | Aucune indication répétée dans un même contrôle (étiquette qui double la ligne du temps, mot qui double l'état d'un bouton). | S11 (demandes 40, 41, 43) |
+| PR21 | Aucun réglage sans utilité pour le participant ; le son d'une démonstration s'arrête avec elle. | S12 (demande 42) |

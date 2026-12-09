@@ -22,6 +22,8 @@ Passer **toutes** les lignes de `docs/grilles/presentation.md` (PR1 à PR19), su
 1920 × 1080 à 100 % ; 1366 × 768 à 150 % (911 × 512) ; iPhone 874 × 330 et 390 × 844 ; Classique et Claire.
 Mesurer (largeurs, rayons, tailles réelles du texte) avec Playwright plutôt qu'à l'œil.
 
+Cherchez aussi, de vous-même, les doublons : une même indication montrée deux fois dans un même contrôle ou une même zone (S11), et les réglages sans utilité pour le participant (S12). Ne vous limitez pas à la liste : signalez tout ce qu'un participant trouverait redondant.
+
 ## Format de sortie (en français)
 | Ligne | Résultat | Écran et format | Mesure | Capture |
 |---|---|---|---|---|

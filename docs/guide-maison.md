@@ -124,6 +124,11 @@ Règles maison qui s'ajoutent au standard :
   bloc « Commandes du simulateur » dans les pièces) (demande 28).
 - **S10. Images en série, toutes pareilles.** Une série d'images (cartes Nos formations, vignettes) a le même cadrage,
   le même angle, la même taille de sujet et montre la version actuelle (demande 24).
+- **S11. Une information, une seule fois.** Dans un même contrôle ou une même zone, aucune indication n'est montrée deux fois
+  (une étiquette qui répète la ligne du temps, un mot « Pause » qui répète le bouton Jouer). Le réviseur et le graphiste
+  le cherchent d'eux-mêmes (demandes 40, 41, 43).
+- **S12. Pas de réglage inutile.** Un réglage n'apparaît que s'il sert au participant ; le son d'une démonstration
+  joue au bon moment et s'arrête avec elle, sans curseur à part (demande 42).
 
 ## 4. Standard technique
 
