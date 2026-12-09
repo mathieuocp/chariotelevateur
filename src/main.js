@@ -1500,7 +1500,7 @@ class App {
   // Texte sans nom de touche du clavier (écran tactile) : « (B) », « (Échap) », « touche V »…
   keyless(t) {
     return String(t)
-      .replace(/maintenez la touche V ou le bouton 👀/g, 'maintenez le bouton Arrière (œil), à côté du volant')
+      .replace(/la commande « Derrière » \(V\)/g, 'le bouton Derrière (œil), à côté du volant')
       .replace(/ dans le menu pause \(Échap\)/g, ' dans le menu pause (bouton Pause, en haut à droite)')
       .replace(/Échap, puis/g, 'Touchez Pause, puis')
       .replace(/\s*\((?:[A-Z]|Échap|Entrée|Maj|Tab|[A-Z] ou [A-Z]|[A-Z], [A-Z])\)/g, '')
@@ -1738,7 +1738,7 @@ class App {
     const ex = this.ex, box = $('#brief-drive');
     if (!box || !ex) return;
     if (fresh || !this.driveLevel) this.driveLevel = ex.basic || (!ex.open && ex.level === 'Débutant') ? 'initiation' : 'normal';
-    const L = [['initiation', 'Initiation', 'Vitesse limitée à 5 km/h, tolérances plus larges, aides : arrêt quand les fourches sont engagées à fond, levée ralentie aux bonnes hauteurs, caméra des fourches automatique.'],
+    const L = [['initiation', 'Initiation', 'Vitesse limitée à 5 km/h, tolérances plus larges, aides : arrêt quand les fourches sont engagées à fond, levée ralentie aux bonnes hauteurs, Vue fourches automatique.'],
       ['normal', 'Normal', 'Sans aide. Vitesse du chariot et tolérances habituelles.']];
     box.innerHTML = `<h4>Niveau de conduite</h4><div class="bd-row">${L.map(([id, t, d]) => `<button type="button" role="radio" aria-checked="${this.driveLevel === id}" class="bd-btn${this.driveLevel === id ? ' on' : ''}" data-drive="${id}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
       <p class="note">Certains employeurs programment ces aides pour les nouveaux caristes. Les fautes graves comptent aux deux niveaux.</p>`;
@@ -1934,10 +1934,10 @@ class App {
         [['lift'], 'Lever · Descendre', K('R', 'F'), 'KeyR KeyF PageUp PageDown', 'forks'],
         [['tilt'], 'Incliner', K('T', 'G'), 'KeyT KeyG', 'forks'],
         ...(this.exUses('spread') ? [[['spread'], 'Écarter · Rapprocher', K('Y', 'U'), 'KeyY KeyU', 'forks']] : []),
-        [['horn', 'eye', 'cam'], narrow ? 'Regarder' : 'Klaxon · Arrière · Vue', K('K', 'V', 'C'), 'KeyK KeyV KeyC', 'look'],
+        [['horn', 'eye', 'cam'], narrow ? 'Regarder' : 'Klaxon · Derrière · Vue', K('K', 'V', 'C'), 'KeyK KeyV KeyC', 'look'],
         ...(this.exUses('dock') ? [[['dock'], 'Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN', 'dock']] : []),
         [['pause'], 'Pause', K('Échap'), 'Escape', 'look'],
-      ].map(([ic, l, k, codes, g], i, arr) => `<div class="crow g-${g}${i && arr[i - 1][4] !== g ? ' g-first' : ''}" data-codes="${codes}"><span class="c-ic">${ic.map(fnIcon).join('')}</span><span class="c-l" title="${{ Démarrer: 'Ceinture · Moteur · Frein P', Regarder: 'Klaxon · Arrière · Vue' }[l] || l}">${l.replace(/ · /g, '\u00a0· ').replace(/Frein P/g, 'Frein\u00a0P')}</span><span class="c-k">${k}</span></div>`).join('');
+      ].map(([ic, l, k, codes, g], i, arr) => `<div class="crow g-${g}${i && arr[i - 1][4] !== g ? ' g-first' : ''}" data-codes="${codes}"><span class="c-ic">${ic.map(fnIcon).join('')}</span><span class="c-l" title="${{ Démarrer: 'Ceinture · Moteur · Frein P', Regarder: 'Klaxon · Derrière · Vue' }[l] || l}">${l.replace(/ · /g, '\u00a0· ').replace(/Frein P/g, 'Frein\u00a0P')}</span><span class="c-k">${k}</span></div>`).join('');
     }
     $('#ctrl-body').innerHTML = html;
     // tableau de bord : retenue et niveleur seulement si l'exercice se passe au quai
@@ -5636,7 +5636,7 @@ class App {
         <div class="sec-text">${theoryTextHtml(s)}${nav}</div>`;
     } else if (sl.kind === 'rules') {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3>
-        <p class="note">Le simulateur vérifie ces règles pendant les activités de la section Conduite. Chaque défi est noté sur 100. Chaque règle correspond à un geste sécuritaire attendu en entreprise. La colonne de droite montre les points retirés. Une faute « Échec », par exemple un renversement ou un piéton heurté, fait échouer le parcours.</p>
+        <p class="note">Le simulateur vérifie ces règles pendant la conduite. Chaque défi est noté sur 100. Chaque règle correspond à un geste sécuritaire attendu en entreprise. La colonne de droite montre les points retirés. Une faute éliminatoire, par exemple un renversement ou un piéton heurté, fait échouer le défi.</p>
         <table class="rules-table rules-2col">${Object.values(RULES).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>${r.critical ? '<b class="bad">Échec</b>' : '−' + r.pts}</td></tr>`).join('')}</table>${nav}</div>`;
     } else {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3><div id="calc-slot"></div>${nav}</div>`;

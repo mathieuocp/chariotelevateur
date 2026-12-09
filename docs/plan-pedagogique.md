@@ -1,5 +1,7 @@
 # Plan d'amélioration pédagogique — Formation : conduite sécuritaire du chariot élévateur
 
+> **Document historique, voir docs/guide-maison.md.** Ses règles ne s'appliquent plus.
+
 Analyse de la formation (version 1.34.0) et plan d'action. Cadre de référence : les 9 événements d'apprentissage de **Gagné**, les principes de **Merrill** (situations réelles, activation, démonstration, application, intégration) et les principes multimédias de **Mayer** (image + voix, segments courts, signalement, pas de redondance inutile).
 
 ## 1. Ce qui fonctionne bien

@@ -87,7 +87,7 @@ export function padIconsSVG() {
   const ps = isPS(), LY = LAYOUT[ps ? 'ps' : 'xbox'], [dx, dy] = LY.dpad;
   const fn = (id) => { const a = actionOf(id); return a ? PAD_ACTIONS[a] : null; };
   const tip = (id, extra) => { const a = fn(id), n = cap(PAD_BUTTONS[id].name); return a ? `${n} : ${a.label.charAt(0).toLowerCase() + a.label.slice(1)}${extra || ''}` : `${n} : libre${extra || ''}`; };
-  const btn = (id, x, y, r, s) => { const a = fn(id); return `<g class="pbtn" data-b="${id}"><title>${tip(id, id === 'b' ? ' (retour dans les menus)' : '')}</title><circle cx="${x}" cy="${y}" r="${r + 7}" class="pd-halo"/><circle cx="${x}" cy="${y}" r="${r}" fill="${a ? a.color : ps ? '#1d2229' : '#5b6470'}" class="pd-face"/>${a ? ic(a.icon, x, y, s, a.dark ? 'dark' : '') : `<text x="${x}" y="${y + 7}" text-anchor="middle" class="pd-mark"${ps && PS_COL[id] ? ` style="fill:${PS_COL[id]}"` : ''}>${PAD_BUTTONS[id].mark}</text>`}</g>`; };
+  const btn = (id, x, y, r, s) => { const a = fn(id); return `<g class="pbtn" data-b="${id}"><title>${tip(id, id === 'b' ? ' (retour dans les menus)' : '')}</title><circle cx="${x}" cy="${y}" r="${r + 7}" class="pd-halo"/><circle cx="${x}" cy="${y}" r="${r}" fill="${a ? a.color : ps ? '#1d2229' : '#5b6470'}" class="pd-face"/>${a ? ic(a.icon, x, y, s, a.dark ? 'dark' : '') : `<text x="${x}" y="${y + 7}" text-anchor="middle" class="pd-mark"${ps && PS_COL[id] ? ` style="fill:${PS_COL[id]}"` : PAD_BUTTONS[id].mark.length > 2 ? ' style="font-size:9px"' : ''}>${PAD_BUTTONS[id].mark}</text>`}</g>`; };
   const bump = (id, x) => { const a = fn(id); return `<g class="pbtn" data-b="${id}"><title>${tip(id)}</title><rect x="${x - 7}" y="131" width="152" height="48" rx="22" class="pd-halo"/><rect x="${x}" y="138" width="138" height="34" rx="15" class="pd-bump" style="fill:${a ? a.color : '#5b6470'}"/>${a ? ic(a.icon, x + 69, 155, 1.3, a.dark ? 'dark' : '') : ''}</g>`; };
   const trig = (id, x, fill, k, a, name) => `<g class="pbtn" data-b="${id}"><title>${name}</title><rect x="${x - 7}" y="73" width="108" height="70" rx="25" class="pd-halo"/><rect x="${x}" y="80" width="94" height="56" rx="18" class="pd-trig" style="fill:${fill}"/>${ic(k, x + 37, 108, 1.55)}${ic(a, x + 75, 108, 0.95)}</g>`;
   // flèches ↑ ↓ de la croix : icône de la fonction attribuée, sur une pastille de sa couleur
@@ -98,7 +98,7 @@ export function padIconsSVG() {
     return `<g class="pbtn" data-b="${id}"><title>${cap(PAD_BUTTONS[id].name.replace(/ enfoncé \(.*\)$/, ''))} : ${steer ? 'diriger (volant)' : 'lever, descendre (↕) et incliner (↔) les fourches'}${push}</title><circle cx="${x}" cy="${y}" r="47" class="pd-halo"/><circle cx="${x}" cy="${y}" r="40" class="pd-well" style="stroke:${ring};stroke-width:5"/><circle cx="${x}" cy="${y}" r="31" class="pd-stick"/>${ic(k, x, y, 2.0)}</g>`;
   };
   return `<svg class="pad-icons" viewBox="190 74 520 312" role="img" aria-label="Manette : chaque bouton montre la fonction du chariot qu'il commande">
-    ${trig('lt', 288, '#c4313a', 'brake', 'left', `${cap(trigName('lt'))} : freiner, puis reculer`)}
+    ${trig('lt', 288, '#da3a42', 'brake', 'left', `${cap(trigName('lt'))} : freiner, puis reculer`)}
     ${trig('rt', 518, '#23824c', 'truck', 'right', `${cap(trigName('rt'))} : avancer`)}
     <path class="pd-body" d="${LY.body}"/>${LY.extra}
     ${bump('lb', 262)}${bump('rb', 500)}

@@ -2,7 +2,7 @@
    Apparence « Claire » (concept) : classe theme-clair sur body, posée par applyLook()
    (réglage « Apparence » dans les Outils ; Classique = sans cette classe).
    Lecture de loin en classe : texte courant plus gros, interligne 1,6, plus d'air entre les blocs.
-   Couleurs du SAE : marine #1e516d / #13303f, rouge #c4313a (repères), fond clair.
+   Couleurs du SAE : marine #1e516d / #13303f, rouge #da3a42 (repères), fond clair.
    Style technique : carré (coins de 3 px au plus), filets fins, aucune ombre.
    Les pages défilent plutôt que de rapetisser le texte (fitHome et fitSlideText ne réduisent plus).
    Le menu de gauche garde ses tailles (--nav-scale) : seules ses couleurs et ses filets changent.
@@ -16,7 +16,7 @@ body.theme-clair {
   --tc-text: #22313a;
   --tc-soft: #51626d;
   --tc-marine: #1e516d;
-  --tc-rouge: #c4313a;
+  --tc-rouge: #da3a42;
   --tc-sel: #e6f0f5;
   --tc-r: 4px;   /* R1 : même rayon que l'écran de conduite */
 }

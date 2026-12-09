@@ -23,7 +23,7 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - Thème par défaut : classe `theme-cahier` sur `body` (surcharge beaucoup de styles).
 - Identité **SAE** (Service aux entreprises Kamouraska–Rivière-du-Loup, qui offre la formation) : marine `#1E516D`
   (encre, boutons, menu actif), bleu SAE `#2B7399`, bleu moyen `#4590B7`, bleu clair `#78B9D9` (ancien jaune
-  d'accent), rouge `#C4313A` (numéros, repères), gris `#BABBBD` ; variables `--sae-*` en fin de `app/style.css`.
+  d'accent), rouge `#DA3A42` (numéros, repères), gris `#BABBBD` ; variables `--sae-*` en fin de `app/style.css`.
   Logos : Pavillon de l'Avenir et SAE (`assets/logo-sae.png`). Le jaune reste pour le chariot 3D et pour les
   niveaux de risque (jauges, légendes). Le pont roulant, le chargeur sur roues et le camion-grue copient ce style.
 - Classes d'état sur `body` : `mobile` (navigateur de téléphone détecté), `touch`, `demo`, `in-play`,

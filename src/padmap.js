@@ -18,12 +18,13 @@ export const PAD_LABELS = {
   },
   ps: {
     a: '✕', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', ls: 'L3', rs: 'R3', home: 'PS',
-    view: 'Share', menu: 'Options', viewName: 'bouton Partage (Share)', menuName: 'bouton Options', viewShort: 'Bouton Partage', menuShort: 'Bouton Options',
+    view: 'Partage', menu: 'Options', viewName: 'bouton Partage (Share)', menuName: 'bouton Options', viewShort: 'Bouton Partage', menuShort: 'Bouton Options',
     next: 'bouton ✕',
   },
 };
-// DualSense (PS5) : le bouton Partage s'appelle Create
-PAD_LABELS.ps5 = Object.assign({}, PAD_LABELS.ps, { view: 'Create', viewName: 'bouton Créer (Create)', viewShort: 'Bouton Créer' });
+// DualSense (PS5) : le bouton Partage s'appelle Créer (Create)
+// Sur le schéma, le nom français remplace le marquage anglais imprimé (Loi 101) ; le marquage reste entre parenthèses dans viewName.
+PAD_LABELS.ps5 = Object.assign({}, PAD_LABELS.ps, { view: 'Créer', viewName: 'bouton Créer (Create)', viewShort: 'Bouton Créer' });
 
 // Famille de la manette branchée (src/gamepad.js : padFamily) ; Xbox par défaut
 let family = 'xbox';

@@ -37,7 +37,7 @@ const PICK = (key) => [
 const LOWER = [{ stop: true }, { tilt: 0 }, { lift: 0 }, { wait: 0.3 }];
 const SAFE_STOP = (engine) => [
   { stop: true },
-  { cap: engine ? 'Fourches au sol, à plat ou légèrement vers l\'avant. Frein serré, moteur arrêté.' : 'Fourches au sol, frein de stationnement serré.' },
+  { cap: 'Fourches au sol, à plat ou légèrement inclinées vers l\'avant. Frein de stationnement serré' + (engine ? ', moteur arrêté.' : '.') },
   { lift: 0 }, { tilt: -2 }, { act: 'park' }, ...(engine ? [{ wait: 0.4 }, { act: 'engine' }] : []), { wait: 0.6 },
 ];
 
@@ -79,7 +79,7 @@ export const DEMO_PLANS = {
       { cap: 'À l\'arrêt : lever plus haut que les lisses.', target: '#hud-bl' },
       { lift: R.level + 0.14 },
       { tilt: 0 },
-      { cap: 'Mât vertical. Avancer lentement.' },
+      { cap: 'Fourches à plat. Avancer lentement.' },
       { path: [[x, zr]], v: 0.4, pt: 'load', tol: 0.12 },
       { stop: true },
       { lift: R.level - 0.12 },

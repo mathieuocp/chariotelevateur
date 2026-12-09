@@ -1,5 +1,7 @@
 # Formation : conduite sécuritaire du chariot élévateur — contenu complet
 
+> **Document historique, voir docs/guide-maison.md.** Ses règles ne s'appliquent plus.
+
 Version 1.42.1. Tout le texte affiché ou dit par la narration, regroupé pour analyse.
 Public : élèves en formation professionnelle (caristes), présentation en classe sur téléviseur interactif. Cadre : Québec (RSST, CSA B335, CNESST).
 

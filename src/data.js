@@ -135,7 +135,7 @@ export const QUIZ = [
   { r: 'Cadre légal (Québec)', q: "Quand faites-vous l'inspection avant utilisation du chariot ?",
     a: ["Une fois par semaine, le lundi matin", "Au début de chaque quart, avant l'utilisation", "Seulement après un incident ou un bruit anormal", "À la fin du quart, pour le cariste suivant"], c: 1,
     e: "Chaque quart commence par un tour visuel suivi d'essais au poste de conduite, car une défectuosité peut être apparue au quart précédent." },
-  { r: 'Cadre légal (Québec)', q: "Un élève de 17 ans a réussi sa formation de cariste. Où son employeur peut-il l'autoriser à conduire ?",
+  { r: 'Cadre légal (Québec)', q: "Un participant de 17 ans a réussi sa formation de cariste. Où son employeur peut-il l'autoriser à conduire ?",
     a: ["Partout au Québec, car sa formation de cariste est réussie", "Dans un entrepôt, mais pas sur un chantier de construction", "Nulle part, car l'âge minimal du cariste est de 18 ans", "Sur un chantier de construction, s'il est bien supervisé"], c: 1,
     e: "Le RSST fixe l'âge minimal à 16 ans (RSST, art. 256.2). Sur un chantier de construction, l'âge minimal est de 18 ans (CSTC, art. 2.15.10). Dans tous les cas, la formation est obligatoire." },
   { r: 'Cadre légal (Québec)', q: "Vous avez pris un médicament qui cause de la somnolence. Votre quart commence. Que faites-vous ?",
@@ -185,7 +185,7 @@ export const DEMO_QUIZ = {
 // img : ce que montre l'illustration.
 export const THEORY = [
   { t: 'Cadre légal (Québec)', w: 'Loi',
-    d: "La loi exige une **formation** avant de conduire un chariot. Un cariste formé **reconnaît les situations à risque** et applique les bons réflexes.",
+    d: "La loi exige une **formation** avant de conduire un chariot. Un cariste formé **reconnaît les situations à risque** et applique de bonnes habitudes de travail.",
     p: [
       "Au Québec, la **CNESST** veille à l'application de la **Loi sur la santé et la sécurité du travail** (LSST) et de ses règlements (RSST, CSTC). Ses inspecteurs peuvent **arrêter les travaux** si une situation présente un danger (LSST, art. 186).",
       "Avant de conduire, suivez une **formation théorique et pratique** (RSST, art. 256.3). La pratique se fait **sous supervision**.",

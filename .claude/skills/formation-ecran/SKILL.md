@@ -1,6 +1,6 @@
 ---
 name: formation-ecran
-description: Démarrer et mener un projet de formation interactive ou de documentation pédagogique affichée à l'écran (TVI, téléviseur de classe, iPad, iPhone) pour la formation professionnelle au Québec. À utiliser au début de tout nouveau projet de ce type (cours, simulateur, fiches, diaporama, livre en ligne) et chaque fois qu'on rédige ou met en page un texte destiné à l'apprenant. Donne les règles de rédaction, de mise en page, la méthode de travail et les vérifications apprises sur le simulateur de chariot élévateur du Pavillon-de-l'Avenir.
+description: Démarrer et mener un projet de formation interactive ou de documentation pédagogique affichée à l'écran (TVI, téléviseur de classe, iPad, iPhone) pour la formation professionnelle au Québec. À utiliser au début de tout nouveau projet de ce type (cours, simulateur, fiches, diaporama, livre en ligne) et chaque fois qu'on rédige ou met en page un texte destiné au participant. Donne les règles de rédaction, de mise en page, la méthode de travail et les vérifications apprises sur le simulateur de chariot élévateur du Pavillon-de-l'Avenir.
 ---
 
 # Formation à l'écran — règles de création
@@ -8,9 +8,12 @@ description: Démarrer et mener un projet de formation interactive ou de documen
 Leçons tirées du simulateur de chariot élévateur (CFP Pavillon-de-l'Avenir, 75 versions en 4 jours).
 Appliquer ces règles **dès le premier jet** : elles évitent la plupart des allers-retours.
 
+> **Source unique des règles : `docs/guide-maison.md`** (chartes P, R, S, T, gabarits G, processus C).
+> Cette compétence en est le guide de démarrage. En cas de conflit, le guide maison l'emporte.
+
 ## 1. Avant d'écrire une ligne : fixer le cadre (poser ces questions une seule fois)
 
-1. **Public et contexte** : qui lit (élèves de FP, adultes, langue seconde ?), où (TVI en classe à 3–4 m,
+1. **Public et contexte** : qui lit (participants adultes, langue seconde ?), où (TVI en classe à 3–4 m,
    iPad, téléphone), en groupe ou seul.
 2. **Compétence visée** : le numéro et l'énoncé de la compétence du programme (MEQ), les critères de
    performance. Si aucun code officiel n'existe, le dire, ne pas en inventer.
@@ -34,7 +37,7 @@ Les boutons A− / A+ agrandissent le **contenu** des pages, pas le menu de gauc
   l'écran (accueil, fiches) s'arrête à la taille du menu ; s'il manque de place, la page défile.
 - Vérifier à 100 % et à 150 %, sur un grand écran (1920 × 1080) et un petit portable (1366 × 768) :
   mesurer la taille réelle du texte (taille de police × zoom) du menu et des pages.
-- Style du menu : simple, carré, clair, sans effet à la mode (l'instructeur le veut ainsi).
+- Style du menu : simple, carré, clair, sans effet à la mode (le formateur le veut ainsi).
 
 ## 1 quater. Écriture des textes (consigne du propriétaire)
 
@@ -42,9 +45,9 @@ Réunit les consignes du propriétaire et les deux relectures (Gemini, Perplexit
 
 - **Mandat** : l'utilisation sécuritaire, pas l'apprentissage de la conduite. Trois choses : comment la machine fonctionne, ses limites, les conditions qui rendent son usage risqué et le geste qui l'évite.
 - **Public** : des travailleurs adultes, souvent expérimentés, dont certains lisent difficilement. Le texte est une voix qui accompagne des images : chaque phrase se comprend à la première écoute.
-- **Registre** : langage clair, comme une publication gouvernementale de qualité ; vouvoiement ; français du Québec. On dit « formateur » et « participant » (pas « enseignant », « élève »).
+- **Registre** : langage clair, comme une publication gouvernementale de qualité ; vouvoiement ; français du Québec. On dit « formateur » et « participant » (pas « enseignant », « élève », « instructeur », « apprenant »).
 - **Respectueux** : des professionnels d'expérience, pas des enfants. Pas de morale, pas d'explication de l'évident.
-- **Doux et positif** : aucun mot alarmiste (accident, mort, décès, écraser, blessure grave, conséquence). On parle de situation à risque, de limite, de ce qui arrive, de bons réflexes.
+- **Doux et positif** : aucun mot alarmiste (accident, mort, décès, écraser, blessure grave, conséquence). On parle de situation à risque, de limite, de ce qui arrive. On parle de jugement, d'observation et de bonnes habitudes de travail (pas de « bons réflexes »).
 - **Une idée par phrase** (environ 9 mots en moyenne).
 - **Le sujet est l'objet visible**, pas le concept : « la roue arrière décolle », pas « la marge de stabilité diminue ».
 - **Le visible avant le mécanisme**, et le mécanisme seulement s'il aide le geste.
@@ -59,9 +62,9 @@ Les textes sont dans `src/` (data.js, demos.js, parts.js, course.js, tour.js, ru
 
 ## 1 bis. Images d'abord (consigne du propriétaire, prioritaire)
 
-Une image claire vaut mille mots, et c'est un langage universel. Les apprenants ne lisent pas tous bien
-le français ; certains ont des difficultés en lecture. La formation est utilisée dans une école : elle
-enseigne (enseignement explicite), ce n'est pas un simple mode d'emploi.
+Une image claire vaut mille mots, et c'est un langage universel. Les participants ne lisent pas tous bien
+le français ; certains ont des difficultés en lecture. La formation enseigne (enseignement explicite) :
+ce n'est pas un simple mode d'emploi.
 
 - **L'image remplace le texte** partout où elle peut le faire : interface, fiches, consignes, commandes,
   bilans. Le texte reste pour ce qui ne se dessine pas (articles de loi, normes, définitions).
@@ -81,7 +84,7 @@ Appliquer aussi `/ste100-writer` (ASD-STE100 transposé au français du Québec)
 
 - **Une idée par phrase.** Phrases courtes (≤ 20 mots pour une consigne, ≤ 25 pour une explication).
 - **Le pourquoi, puis l'action.** « Le chariot peut basculer vers l'avant. Avant d'entrer, vérifiez… »
-- **S'adresser à l'apprenant** : « vous », impératif pour les consignes (« Inclinez le mât… »).
+- **S'adresser au participant** : « vous », impératif pour les consignes (« Inclinez le mât… »).
 - **Un exemple concret par règle** : chiffre, situation de travail, cas réel (« une charge de 800 kg
   levée à 2 m »). L'exemple vient tout de suite après la règle.
 - **Termes techniques définis à la première occurrence**, puis toujours le même mot (pas de synonymes :
@@ -98,8 +101,8 @@ Appliquer aussi `/ste100-writer` (ASD-STE100 transposé au français du Québec)
 - **Approche par compétences** : chaque section part de l'objectif observable (« Objectif : nommer les
   pièces essentielles… ») et finit par une vérification.
 - **Enseignement explicite** : modelage (je montre) → pratique guidée (on fait ensemble) → pratique
-  autonome (tu fais). Ex. fiche de sécurité → démonstration filmée → conduite notée.
-- **Attirer l'attention plutôt que faire deviner** : pas de « Que va-t-il se passer ? » (les apprenants
+  autonome (vous faites). Ex. fiche → démonstration → Découverte du simulateur et défis → conduite libre.
+- **Attirer l'attention plutôt que faire deviner** : pas de « Que va-t-il se passer ? » (les participants
   comprennent). On montre plutôt **où regarder** pendant que le danger approche (voir § 3 bis).
 - **Rétroaction immédiate et évaluation formative** : quiz court à la fin de chaque étape, explication
   de la bonne réponse, aucune donnée nominative enregistrée.
@@ -109,48 +112,37 @@ Appliquer aussi `/ste100-writer` (ASD-STE100 transposé au français du Québec)
   plusieurs moyens d'interagir (souris, tactile, clavier, manette).
 - **Transfert** : finir par la pratique la plus proche du réel et rappeler le rôle du formateur.
 
-## 3 bis. Démonstrations tirées d'exemples vécus (consignes du propriétaire)
+## 3 bis. Démonstrations tirées d'exemples vécus (guide maison, P8)
 
-**Ton** : positif, s'adresse au groupe de façon impersonnelle (« Observons… », « Dans la situation que nous
-venons d'observer… »). Dire « conduite risquée » et « bonnes pratiques de conduite », pas « ce qu'il ne
-faut pas faire ». Synthétiser : peu de mots, une idée par phrase.
+**Ton** : positif, impersonnel, sans ton d'animateur (pas de « Voici… », « vous allez voir »). Dire « conduite risquée »
+et « bonnes pratiques de conduite », pas « ce qu'il ne faut pas faire ». Aucun mot alarmiste (R4). Une idée par phrase.
 
-**Présentation de la section** (une fois) : « Voici des démonstrations tirées d'exemples vécus. Chacune
-présente d'abord un exemple de conduite risquée, puis un exemple des bonnes pratiques de conduite. »
+**Présentation de la section** (une fois) : « Ces démonstrations sont tirées de situations réelles. Chacune montre
+d'abord une conduite à risque, puis les bonnes pratiques à adopter. »
 
-**Séquence de chaque situation** (même cadre que les pièces : description à gauche, film à droite ; le
-texte de gauche suit ce que montre le film) :
-1. **Observer en silence** : la conduite risquée joue à vitesse réelle, en entier, sans commentaire.
-   Court : dès que l'accident est terminé, on passe à l'explication (pas de temps mort).
-2. **Explication** — **seulement quand l'action est rapide** (ex. renversement) : reprise à vitesse réelle
-   avec **arrêts sur image**, annoncée ainsi : « Voici maintenant une reprise qui nous permettra d'analyser
-   les moments charnières. » Ne jamais parler de ralenti. Si la situation se déroule lentement, pas de
-   reprise : on la montre une fois, les arrêts sur image se font pendant ce passage, et l'apprenant peut
-   revenir en arrière avec le lecteur s'il veut revoir la scène. Texte des arrêts : « Dans la situation que nous venons
-   d'observer… ». À chaque arrêt, un repère visuel (cercle, flèche) **attire l'attention** sur l'élément
-   qui montre que le danger approche, dans l'ordre de la chaîne de causes. Ex. renversement : cariste
-   non attaché → vitesse trop élevée (compteur) → volant tourné trop vite → centre de gravité qui sort
-   du triangle (tableau Équilibre) → bascule → conséquence (blessures graves, rappel de la ceinture).
-   L'arrêt dure le temps de la phrase du narrateur, puis le film repart.
-3. **Conséquence** nommée clairement (dernier arrêt sur image de la reprise) : perte d'équilibre, contact, chute de charge, etc.
-4. **Bonnes pratiques de conduite** : la même situation faite correctement, jouée en entier, légendes dites.
-5. **À retenir** : le geste en une phrase, avec l'image de la bonne pratique (finir sur le bon geste).
+**Trois temps pour chaque situation** (description à gauche, film à droite ; le texte suit ce que montre le film) :
+1. **Mise en situation** : la conduite risquée joue à vitesse réelle, en entier, sans commentaire.
+2. **Moments charnières** : arrêts sur image dans l'ordre de la chaîne des causes. À chaque arrêt, un repère visuel
+   (cercle, flèche) montre **où regarder**. Ex. renversement : cariste non attaché → vitesse (compteur) → volant tourné
+   trop vite → centre de gravité qui sort du triangle de stabilité (panneau Stabilité) → roue qui décolle.
+   L'arrêt dure le temps de la phrase du narrateur. Jamais le mot « ralenti ». Si l'action est lente, les arrêts se font
+   pendant le premier passage, sans reprise.
+3. **Bonnes pratiques** : la même scène, bien faite, en entier, légendes dites. On finit sur **« À retenir »** :
+   le geste en une phrase, sur l'image de la bonne pratique.
 
 Le narrateur termine toujours sa phrase avant l'étape suivante (file d'attente, aucune coupure).
 
-## 4. Mise en page pour l'écran (TVI, iPad, téléphone)
+## 4. Mise en page pour l'écran (téléviseur de classe, ordinateur, iPad, téléphone)
 
-Style par défaut : **manuel technique / code** (norme CSA, code du bâtiment, code de l'électricité).
+Le standard est `docs/regles-presentation.md` (standard R1 à R11) et la section 3 du guide maison ; on ne le recopie pas ici.
 
-- Papier `#f6f5f1`, encre `#161718`, **un seul** accent (rouge `#a3201a`) pour les numéros et les repères.
-- Titres condensés en capitales (Barlow Condensed), texte courant en Barlow ; coins carrés ; pas d'ombre.
-- Numéros d'article (1.1, 2.3) en gros et en rouge ; filet épais sous le titre, filet mince ensuite.
-- Alinéas a), b), c) séparés par un filet mince ; interligne 1,5 ; texte courant un peu plus pâle que
-  les mots en gras.
-- Figures encadrées d'un filet, avec « Figure 2.1 a) » et une légende explicative.
-- **Taille de lecture sur TVI à 3–4 m** (écran 1920×1080) : titre ≥ 48 px, texte ≥ 24 px, légende ≥ 20 px.
-- **Téléphone** : menu déroulant des sections, zone sûre de l'iPhone, portrait **et** paysage vérifiés.
-- Éviter les bandes jaunes et noires, les grands aplats de couleur, les icônes ludiques : ça fait enfantin.
+- **Couleurs du SAE** (S6) : marine `#1e516d`, bleu `#2b7399`, bleu moyen `#4590b7`, bleu clair `#78b9d9`,
+  rouge `#da3a42`, gris `#babbbd`. Le jaune reste pour la machine 3D et les niveaux de risque.
+- **Typographie** (standard R6) : 13 / 16 / 22 / 28 px, 12 px réels au minimum ; le texte grossit avec A− / A+ (S4).
+- Coins 4 px, grille 12 px, bordure 1 px gris, un seul fond de panneau foncé, boutons de 44 px.
+- Classique par défaut ; l'apparence Claire est un choix des réglages (S3).
+- **Téléphone** : zone sûre de l'iPhone, portrait **et** paysage vérifiés.
+- Éviter les bandes jaunes et noires, les grands aplats de couleur, les icônes ludiques.
 
 ## 5. Méthode de travail (remarques dictées → version publiée)
 
@@ -160,7 +152,7 @@ Style par défaut : **manuel technique / code** (norme CSA, code du bâtiment, c
    fenêtre ; captures d'écran à regarder.
 3. **Publier à chaque série de modifications** (numéro de version qui force le rechargement du cache,
    pull request, fusion, vérification du déploiement).
-4. Garder un historique des versions dans le README (ce que l'apprenant voit de nouveau).
+4. Garder un historique des versions dans le README (ce que le participant voit de nouveau).
 
 ## 6. Vérifications du modèle 3D (erreurs typiques de l'IA)
 
@@ -178,5 +170,5 @@ d'un modèle 3D, faire une capture rapprochée de la zone et vérifier :
 
 - Copier ce dossier de compétence, `ste100-writer` et `publier` dans `.claude/skills/` du nouveau dépôt.
 - Créer le `CLAUDE.md` avec : structure, commandes de build et de test, règles de création (§ 1), ton (§ 2).
-- Reprendre le thème « manuel technique » (variables CSS du § 4) et les tests de chevauchement multi-écrans.
-- Prévoir dès le départ : narration (texte → voix), version téléphone, mode enseignant, quiz par étape.
+- Copier le bloc « STANDARD DE PRÉSENTATION » de `app/style.css` (G7) et les tests de chevauchement multi-écrans.
+- Prévoir dès le départ : narration (texte → voix), version téléphone, mode formateur, quiz par étape.
