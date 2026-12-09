@@ -5,7 +5,7 @@ import { THEORY, QUIZ, CHECKLIST } from '../src/data.js';
 import { DEMOS } from '../src/demos.js';
 import { PARTS } from '../src/parts.js';
 import { EXERCISES } from '../src/exercises.js';
-import { HOME_VOICE, STEPS, GOLDEN_RULES, VOICE_LINES, QUIZ_INVITE, DEMO_VOICE, LEVELS } from '../src/course.js';
+import { HOME_VOICE, STEPS, GOLDEN_RULES, VOICE_LINES, QUIZ_INVITE, DEMO_VOICE, LEVELS, demoOpenVoice } from '../src/course.js';
 import { tourTexts } from '../src/tour.js';
 import { pilotTexts } from '../src/pilote.js';
 import { VERSION } from '../src/version.js';
@@ -40,6 +40,7 @@ for (const lv of LEVELS.filter((x) => !x.hidden)) li(`Choix « ${md(lv.t || lv.n
 L();
 L('### Étapes du parcours (narration)');
 for (const s of STEPS) li(`${md(s.title || s.label || s.id)} : ${md(s.voice)}`);
+for (const s of STEPS.filter((x) => x.voiceWide)) li(`${md(s.title)} (grand écran, catalogue) : ${md(s.voiceWide)}`);
 L();
 
 L('## 4. Section 1 : Sécurité (fiches)');
@@ -74,7 +75,7 @@ for (const k of Object.keys(DEMO_VOICE)) li(`${MOMENT[k] || k} : ${DEMO_VOICE[k]
 DEMOS.forEach((d, n) => {
   L(); L(`### ${n + 1}. ${md(d.title)}`); L();
   if (d.summary) L(`**Résumé :** ${md(d.summary)}`);
-  if (d.presente) L(`**Présentation :** ${md(d.presente)}`);
+  L(`**Ouverture (narration) :** ${md(demoOpenVoice(d, n))}`);
   for (const kind of ['bad', 'good']) {
     const caps = d.phases.filter((ph) => ph.kind === kind).flatMap((ph) => ph.segments.map((sg) => sg.cap).filter(Boolean));
     if (!caps.length) continue;

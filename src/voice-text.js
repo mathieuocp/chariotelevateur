@@ -24,6 +24,8 @@ export function forVoice(t) {
     .replace(/(\d)\s*km\/h/g, '$1 kilomètres-heure')
     .replace(/(\d)\s*m\/s²/g, '$1 mètres par seconde carrée')
     .replace(/(\d)\s*(kg|cm|mm|m)(?![\wÀ-ÿ])/g, (x, d, u) => `${d} ${{ kg: 'kilos', cm: 'centimètres', mm: 'millimètres', m: 'mètres' }[u]}`)
+    // sigles dits lettre par lettre, sans pause : CNESST (la voix disait « CNES »)
+    .replace(/\bCNESST\b/g, 'cé-ène-é-esse-esse-té')
     .replace(/(?<![\wÀ-ÿ])[A-ZÀÂÇÉÈÊËÎÏÔÛÙÜ]{2,}(?![\wÀ-ÿ])/g, (w) => (/^(RSST|CSA|CSTC|ÉPI|SIMDUT|CNESST)$/.test(w) ? w : w.toLowerCase()))
     .replace(/…/g, '.');
 }

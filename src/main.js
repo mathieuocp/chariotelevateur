@@ -3912,14 +3912,20 @@ class App {
   speakCurrent() {
     if (this.mode === 'explore') {
       if (this.explorer.quiz) return;
-      if (this.explorer.idx < 0) this.speakPage(stepOf('discover').voice); else this.explorer.say();
+      if (this.explorer.idx < 0) this.speakPage(this.stepVoice(stepOf('discover'))); else this.explorer.say();
       return;
     }
     if (this.mode !== 'menu') return;
     const t = this.currentTab || 'home';
     if (t === 'home') { this.speakPage(HOME_VOICE); return; }
     const st = stepOf(t);
-    if (st) this.speakPage(st.voice, ...this.pageMore(t));
+    if (st) this.speakPage(this.stepVoice(st), ...this.pageMore(t));
+  }
+
+  // Présentation d'une section : celle qui suit le texte affiché. Le chariot : catalogue (grand écran,
+  // présentation du chariot) ou liste des pièces (objectif et étapes).
+  stepVoice(st) {
+    return st.voiceWide && this.explorer && this.explorer.catalog() ? st.voiceWide : st.voice;
   }
 
   // Texte de la narration de ce qui est affiché : sections { h, p: [paragraphes] } (fenêtre « Texte de la narration »)
@@ -3927,7 +3933,6 @@ class App {
     const step = (t) => stepOf(t);
     const demoSec = (d) => {
       const p = [];
-      if (d.presente) p.push(d.presente);
       const bad = (d.phases || []).find((ph) => ph.kind === 'bad'), good = (d.phases || []).find((ph) => ph.kind === 'good');
       const caps = (ph) => (ph ? ph.segments.map((g) => g.cap).filter(Boolean) : []);
       if (bad) p.push({ sub: 'Mise en situation' }, ...caps(bad));
@@ -3938,7 +3943,7 @@ class App {
     };
     if (this.mode === 'demo' || this.mode === 'demo-end') return { title: this.demo ? this.demo.title : 'Démonstration', sections: this.demo ? [demoSec(this.demo)] : [] };
     if (this.mode === 'explore') {
-      const sec = [{ h: step('discover').title, p: [step('discover').voice] }];
+      const sec = [{ h: step('discover').title, p: [this.stepVoice(step('discover'))] }];
       const part = this.explorer.narrText && this.explorer.narrText();
       if (part) sec.push(part);
       return { title: '2. Le chariot', sections: sec };
@@ -3953,7 +3958,7 @@ class App {
       sec.push({ h: sl.t, p: sl.kind === 'theory' ? [sl.s.d, ...(sl.s.p || []), sl.s.img].filter(Boolean) : [slideVoice(sl)] });
     }
     if (t === 'demo') DEMOS.forEach((d) => sec.push(demoSec(d)));
-    if (t === 'synth') sec.push({ h: 'Les 10 règles d\'or', p: GOLDEN_RULES.map((g) => g.v) });
+    if (t === 'synth') sec.push({ h: 'Les 10 règles d\'or', p: GOLDEN_RULES.map((g) => g.v) }, { h: 'Suis-je prêt ?', p: [VOICE_LINES.synthEnd] });
     return { title: st.practice ? st.title : `${st.n}. ${st.title}`, sections: sec };
   }
 
@@ -4814,7 +4819,7 @@ class App {
     this.narrator.stop();
     if (!this.settings.narrSlides || this.quietIntro) return;
     if (t === 'home') this.speakPage(HOME_VOICE);
-    else if (st) this.speakPage(st.voice, ...this.pageMore(t));
+    else if (st) this.speakPage(this.stepVoice(st), ...this.pageMore(t));
   }
 
   // La voix ne démarre qu'après une première action de l'utilisateur (règle des navigateurs)
@@ -4859,7 +4864,7 @@ class App {
   // Ce qui suit l'intro d'une étape : le contenu de la page (diapositive affichée, règles d'or…)
   pageMore(t) {
     if (t === 'theory' && this.theorySlides) return slideVoiceParts(this.theorySlides[this.theoryIdx || 0]);
-    if (t === 'synth') return GOLDEN_RULES.map((g) => g.v);
+    if (t === 'synth') return [...GOLDEN_RULES.map((g) => g.v), VOICE_LINES.synthEnd];
     return [];
   }
 

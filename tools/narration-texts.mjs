@@ -11,7 +11,7 @@ import { pilotTexts } from '../src/pilote.js';
 
 const texts = [
   HOME_VOICE,
-  ...STEPS.map((s) => s.voice),
+  ...STEPS.flatMap((s) => [s.voice, s.voiceWide]),
   ...THEORY.map((s) => slideVoice({ kind: 'theory', s })),
   ...THEORY.flatMap((s) => slideVoiceParts({ kind: 'theory', s })),
   ...PARTS.map(partVoice),
