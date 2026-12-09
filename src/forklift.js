@@ -494,21 +494,25 @@ export class Forklift {
     this.pedals = {};
     const padMat = m(0x1c1c1c, { roughness: 0.9 });          // patins en caoutchouc
     const armMat = m(0x2b2b2b, { roughness: 0.6, metalness: 0.4 });
-    // Frein (centre) et approche lente (gauche) : patins au bout d'un bras qui sort du bas du tableau de bord
-    // (pivot à l'avant, au ras du plancher) ; appuyer pousse le patin vers l'avant et vers le bas.
+    // Frein (centre) et approche lente (gauche) : bras qui monte d'une charnière posée sur le plancher, côté
+    // cariste, et penche vers l'avant ; le patin prolonge le bras et regarde le cariste. Comme l'accélérateur,
+    // la pédale tourne autour de sa charnière : appuyer bascule le haut vers l'avant et vers le plancher
+    // (rien ne traverse le plancher).
+    const PED_LEAN = 0.52;   // bras penché d'environ 30° vers l'avant, au repos
+    const rY = Math.cos(PED_LEAN), rZ = Math.sin(PED_LEAN);   // direction du bras (haut, avant)
     for (const [id, x] of [['pedale-approche', 0.16], ['pedale-frein', 0.03]]) { // +x = gauche du cariste
       const piv = new THREE.Group();
-      piv.position.set(x, 0.75, -0.27);
-      // bras : du pivot (bas, à l'avant) vers le dos du patin, en montant vers le cariste
-      const arm = bx(0.025, 0.02, 0.147, armMat, 0, 0.066, -0.033);
-      arm.rotation.x = 1.11;
-      // patin incliné d'environ 40° : le haut va vers l'avant, la face striée regarde le cariste et le haut
-      // (le pied pousse le patin vers l'avant et vers le bas, comme sur un vrai chariot)
+      piv.position.set(x, 0.752, -0.4);
+      const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.05, 8), armMat);
+      hinge.rotation.z = Math.PI / 2;
+      const arm = bx(0.025, 0.2, 0.02, armMat, 0, 0.1 * rY, 0.1 * rZ);
+      arm.rotation.x = PED_LEAN;
       const w = id === 'pedale-frein' ? 0.1 : 0.08;
-      const pad = bx(w, 0.1, 0.025, padMat, 0, 0.14, -0.075);
-      pad.rotation.x = 0.7;
+      // patin : dans l'axe du bras, du côté du cariste ; stries sur la face tournée vers lui
+      const pad = bx(w, 0.1, 0.025, padMat, 0, 0.15 * rY + 0.5 * 0.025, 0.15 * rZ - 0.866 * 0.025);
+      pad.rotation.x = PED_LEAN;
       for (let k = -1; k <= 1; k++) pad.add(bx(w - 0.01, 0.008, 0.008, m(0x0c0c0c), 0, k * 0.03, -0.014));   // stries
-      piv.add(arm, pad);
+      piv.add(hinge, arm, pad);
       body.add(T(id, piv));
       this.pedals[id] = piv;
     }
@@ -558,14 +562,16 @@ export class Forklift {
     this.key.add(bx(0.014, 0.06, 0.035, m(0xd4ad2a, { metalness: 0.8, emissive: 0x332200 }), 0, 0.03, 0));
     this.key.add(bx(0.045, 0.035, 0.014, m(0x1f4fa8), 0, 0.075, 0));
     body.add(T('cle', this.key));
-    // Frein de stationnement (levier à main, à gauche)
+    // Frein de stationnement (levier à main, à gauche) : derrière le tableau de bord et en dedans du montant
+    // avant du protège-conducteur ; sur toute sa course, le levier ne touche ni l'un ni l'autre
+    const PARK = [0.435, 1.18, -0.34];
     this.parkLever = new THREE.Group();
-    body.add(T('frein-park', bx(0.09, 0.06, 0.14, dark, 0.48, 1.135, -0.12)));      // support boulonné sur la caisse
-    const pivotPin = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.11, 8), m(0x888888, { metalness: 0.7 }));
+    body.add(T('frein-park', bx(0.07, 0.06, 0.14, dark, PARK[0], 1.135, PARK[2])));      // support boulonné sur la caisse
+    const pivotPin = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.09, 8), m(0x888888, { metalness: 0.7 }));
     pivotPin.rotation.z = Math.PI / 2;
-    pivotPin.position.set(0.48, 1.18, -0.12);
+    pivotPin.position.set(...PARK);
     body.add(T('frein-park', pivotPin));
-    this.parkLever.position.set(0.48, 1.18, -0.12);
+    this.parkLever.position.set(...PARK);
     // tige ronde et poignée arrondie (capsule), comme une vraie poignée de frein à main
     const parkRod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.28, 12), black);
     parkRod.position.y = 0.14;

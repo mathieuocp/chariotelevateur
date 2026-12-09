@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { PARTS, PART_CATS, INTRO } from './parts.js';
 import { CAT_ILLUS as CAT_ART } from './illustrations.js';   // dessins des catégories (style des vignettes Sécurité)
 
-import { padText } from './padmap.js';
 import { partVoice, touchVoice } from './course.js';
 import { SPEC, LEVER_REST, LEVER_TRAVEL } from './forklift.js';
 import { clamp } from './geom.js';
@@ -23,7 +22,7 @@ const POSE = { x: -4, z: -11, h: 0.5 };
 // Arrière-plan sombre pendant l'exploration : le chariot jaune ressort mieux que sur l'entrepôt clair
 const XP_BG = 0xf6f5f1;   // papier : le chariot est présenté comme sur une page de manuel
 const HL_COLOR = 0xffb000;
-// Durée de l'animation de chaque pièce : 2 cycles, puis arrêt (bouton « Revoir l'animation »)
+// Durée de l'animation de chaque pièce : 2 cycles à l'arrivée sur la pièce, puis arrêt (pour la revoir : pièce suivante, puis précédente)
 const ANIM_DUR = {
   lift: 12.4, tilt: 4 * Math.PI / 1.1, steer: 4 * Math.PI, horn: 3.6, belt: 6, key: 6,
   'pedal-acc': 2 * Math.PI, 'pedal-brake': 2 * Math.PI, 'pedal-inch': 2 * Math.PI, dir: 9.6, park: 6,
@@ -171,7 +170,7 @@ export class Explorer {
     this.filter = this.filter || (this.app.store && this.app.store.get('partsFilter', 'key')) || 'key';
     let html = `<div class="xp-guide">
       <p class="xp-goal"></p>
-      <ol class="xp-steps"><li>Commencez par les pièces <span class="star">★</span> <b>essentielles</b>.</li><li>Choisissez une pièce : elle <b>s'allume</b> sur le chariot.</li><li>Lisez <b>à quoi elle sert</b> et sa <b>règle de sécurité</b>.</li></ol>
+      <ol class="xp-steps"><li>Commencez par les pièces <span class="star">★</span> <b>essentielles</b>.</li><li>Choisissez une pièce : elle <b>s'allume</b> sur le chariot.</li><li>Lisez <b>à quoi elle sert</b> et sa <b>bonne pratique</b>.</li></ol>
       <span class="req" data-req="discover" hidden></span></div>
       <div class="xp-filter" role="group" aria-label="Pièces affichées"><button data-filter="key"><span class="star">★</span> Essentielles <small>${nKey}</small></button><button data-filter="all">Toutes <small>${PARTS.length}</small></button></div>`;
     for (const cat of PART_CATS) {
@@ -576,7 +575,7 @@ export class Explorer {
     if (document.fonts) document.fonts.ready.then(() => this.fitSheet());
   }
 
-  // Fiche technique de la pièce (ou présentation du chariot) et bandeau de sécurité
+  // Fiche technique de la pièce (ou présentation du chariot) et bandeau « Bonne pratique »
   fillSheet() {
     const sh = $('#xp-sheet'), ft = $('#xp-foot');
     if (!sh || !ft) return;
@@ -592,10 +591,8 @@ export class Explorer {
     }
     sh.innerHTML = `<div class="xs-ref">Réf. ${this.ref.get(this.idx)} · ${esc(p.cat)}${p.key ? ' · <span class="star">★</span> Pièce essentielle' : ''}</div>
       <h2>${esc(p.name)}</h2>
-      <h4>Fonction</h4><p>${md(p.desc)}</p>
-      ${p.sim ? `<h4>Commande au simulateur</h4><p class="xs-sim">${md(padText(p.sim))}</p>` : ''}
-      ${p.anim ? `<button data-act="xp-anim" id="xp-anim">${this.animOn ? `${icon('pause')} Arrêter l'animation` : `${icon('play')} Voir l'animation`}</button>` : ''}`;
-    ft.innerHTML = `<div class="xs-row"><div class="xs-text xs-safe"><h4>⚠ Sécurité</h4><p>${md(p.safety)}</p></div>${nav}</div>`;
+      <h4>Fonction</h4><p>${md(p.desc)}</p>`;
+    ft.innerHTML = `<div class="xs-row"><div class="xs-text xs-safe"><h4>Bonne pratique</h4><p>${md(p.safety)}</p></div>${nav}</div>`;
     this.placeSide();
     this.fitSheet();
   }
@@ -678,8 +675,7 @@ export class Explorer {
     if (act) {
       const d = document.createElement('div');
       d.className = 'xp-detail';
-      d.innerHTML = `<h4>À quoi ça sert</h4><p>${md(p.desc)}</p><div class="xp-safe"><h4>⚠ Sécurité</h4><p>${md(p.safety)}</p></div>`
-        + (p.anim ? `<button data-act="xp-anim" id="xp-anim">${icon('pause')} Arrêter l'animation</button>` : '');
+      d.innerHTML = `<h4>À quoi ça sert</h4><p>${md(p.desc)}</p><div class="xp-safe"><h4>Bonne pratique</h4><p>${md(p.safety)}</p></div>`;
       act.after(d);
       // téléphone : le nom de la pièce monte en haut du panneau, la fiche se lit dessous en faisant défiler
       if (document.body.classList.contains('mobile')) requestAnimationFrame(() => act.scrollIntoView({ block: 'start', behavior: 'smooth' }));
@@ -713,14 +709,14 @@ export class Explorer {
   }
 
   // Nouvelle pièce choisie : la voix de la pièce précédente se tait, puis, si la narration est active,
-  // la voix lit la pièce affichée (nom, rôle, règle de sécurité)
+  // la voix lit la pièce affichée (nom, rôle, bonne pratique)
   hush() {
     if (this.quiz) return;
     if (this.app.narrator.current) this.app.narrator.stop();
     this.say();
   }
 
-  // Narration de la pièce choisie (nom, rôle, règle de sécurité), si la narration est active
+  // Narration de la pièce choisie (nom, rôle, bonne pratique), si la narration est active
   say() {
     if (this.quiz) return;
     const p = PARTS[this.idx];
@@ -815,14 +811,6 @@ export class Explorer {
     this.quiz = null;
   }
 
-  toggleAnim() {
-    this.settle = null;
-    this.animOn = !this.animOn;
-    if (!this.animOn) this.restPose();
-    this.t = 0;
-    if ($('#xp-anim')) $('#xp-anim').innerHTML = this.animOn ? `${icon('pause')} Arrêter l'animation` : `${icon('play')} Revoir l'animation`;
-  }
-
   animate(dt) {
     const fl = this.app.fl, p = PARTS[this.idx];
     // retour en douceur après la fin d'une animation (fourches, mât, roues)
@@ -842,7 +830,6 @@ export class Explorer {
       this.settle = { t: 0, forkY: fl.forkY, tilt: fl.tilt, steer: fl.steer, forkX: fl.forkX };
       this.restPose();
       Object.assign(fl, { forkY: this.settle.forkY, tilt: this.settle.tilt, steer: this.settle.steer });
-      if ($('#xp-anim')) $('#xp-anim').innerHTML = `${icon('play')} Revoir l'animation`;
       return;
     }
     const wave = 0.5 - 0.5 * Math.cos(t * 2);
