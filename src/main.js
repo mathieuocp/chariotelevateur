@@ -5786,6 +5786,23 @@ class App {
   inviteQuiz(host, act, from, quiet = false) {
     if (!host) return;
     this.closeQuizInvite();
+    // la narration de la page en cours se termine d'abord : l'invitation s'affiche quand la voix se tait
+    const n = this.narrator;
+    if (n && n.enabled) {
+      let calm = 0;
+      const wait = () => {
+        if (!host.isConnected || host.offsetParent === null) { this.qiTimer = null; return; }
+        calm = n.speaking ? 0 : calm + 1;
+        if (calm >= 2) { this.qiTimer = null; this.showQuizInvite(host, act, from, quiet); return; }
+        this.qiTimer = setTimeout(wait, 300);
+      };
+      this.qiTimer = setTimeout(wait, 600);
+      return;
+    }
+    this.showQuizInvite(host, act, from, quiet);
+  }
+
+  showQuizInvite(host, act, from, quiet) {
     const el = document.createElement('div');
     el.className = 'quiz-invite';
     el.setAttribute('role', 'dialog');
@@ -5801,6 +5818,7 @@ class App {
   }
 
   closeQuizInvite() {
+    if (this.qiTimer) { clearTimeout(this.qiTimer); this.qiTimer = null; }
     $$('.quiz-invite').forEach((e) => e.parentNode.removeChild(e));
   }
 
