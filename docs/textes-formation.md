@@ -854,31 +854,88 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Stationner le chariot
 
 ### Visite guidée de l'écran de conduite et démonstrations
-- Découverte du simulateur. Bienvenue dans le simulateur. Cette visite présente chaque partie de l'écran, une à la fois. Certaines aides à l'écran n'existent pas sur un vrai chariot. Pour continuer, choisissez Suivant.
-- À faire maintenant. Consultez d'abord ce panneau. Il affiche la prochaine action à faire. Ici, il vous demande d'attacher votre ceinture. La touche ou le bouton à utiliser est indiqué à côté. Chaque action suivante s'affichera au même endroit, une à la fois. Pour revoir les actions déjà faites, ouvrez l'historique.
-- Tableau de bord. Le tableau de bord montre ce qui est actif : la ceinture, le moteur, le frein de stationnement et le klaxon. Il montre aussi la vitesse, le sens de marche et la hauteur des fourches. Un bouton allumé indique une fonction active. Vous pouvez aussi commander chaque fonction ici : cliquez sur son bouton, ou appuyez sur sa touche.
-- Stabilité. Ce panneau montre la stabilité du chariot, vu de dessus. Le triangle relie les 2 roues avant et le pivot de l'essieu arrière. Le point montre le centre de gravité du chariot et de sa charge. Il doit rester à l'intérieur du triangle. Les nombres donnent la part du poids sur chaque roue. Si le point approche du bord, le triangle passe au jaune, puis au rouge. Sous le triangle, la plaque de capacité donne la charge permise selon la hauteur. Faites l'essai : roulez, freinez et tournez, puis observez le point.
-- Plan. Le plan montre le chariot vu de haut. Pendant un défi, une ligne trace le chemin jusqu'au prochain objectif : suivez-la. En conduite libre, le plan n'affiche pas de ligne.
-- Commandes. Le panneau des commandes s'adapte à l'appareil utilisé : clavier, manette ou écran tactile. La commande à utiliser maintenant clignote.
-- Le clavier. Le clavier complet. Chaque couleur regroupe une tâche. Orange : démarrer. Vert : rouler. Bleu : les fourches. Violet : regarder et klaxonner. Turquoise : le quai.
-- Démarrer. B : ceinture. M : moteur. P : frein de stationnement.
-- Rouler. flèche haut : avancer. flèche bas : ralentir, reculer. flèche gauche ou flèche droite : diriger. Espace : freiner.
-- Fourches. R ou F : lever · descendre. T ou G : incliner. Y ou U : écarter · rapprocher.
-- Regarder. K : klaxon. V : derrière. C : changer de vue. Échap : pause.
-- Évaluation. Ici, votre score. Le simulateur vérifie les règles de sécurité pendant toute la conduite. Le bilan s'affiche à la fin.
-- Trois vues. Ce bouton change la vue : Vue extérieure, Vue cabine, puis Vue fourches. La vue fourches aide à aligner les fourches avec la palette.
-- À vous de conduire. À vous de conduire. Il n'y a aucune limite de temps. À la fin d'une manœuvre, posez les fourches au sol, à plat ou légèrement inclinées vers l'avant.
-- Volant. tourner avec le doigt.
-- Inverseur. Avant : avancer. Neutre : neutre. Arrière : reculer.
-- Pédales. Accélérateur : rouler. Frein : arrêter.
-- Leviers. Levée : lever · descendre. Inclinaison : incliner. Écartement : écarter.
-- Commandes. Le pupitre fonctionne comme un vrai chariot.
-- Commandes. Le bouton à utiliser clignote.
-- La manette. Chaque bouton montre ce qu'il fait.
-- Démarrer.
-- Rouler.
-- Fourches.
-- Regarder et klaxonner.
+- Bienvenue dans le simulateur. Cette visite présente l'écran, un panneau à la fois. Certaines aides de l'écran n'existent pas sur un vrai chariot. Elles facilitent la compréhension pendant la formation. Sur un vrai chariot, votre observation les remplace. Pour continuer, choisissez Suivant.
+- Ce panneau est votre point de départ.
+- Il affiche l'action à faire maintenant.
+- Le dessin montre la commande à utiliser.
+- Ensuite, l'action suivante s'affiche au même endroit.
+- Historique montre l'objectif et les actions faites.
+- Avant chaque action, regardez ce panneau.
+- Le tableau de bord fonctionne un peu comme celui du chariot.
+- La ceinture.
+- Le moteur.
+- Le frein de stationnement.
+- Le klaxon, pour signaler votre présence.
+- La retenue de remorque immobilise la remorque au quai.
+- Le niveleur de quai fait le pont entre le quai et la remorque.
+- Un bouton allumé indique une fonction active.
+- Pour agir, cliquez sur le bouton ou utilisez la commande qui clignote.
+- La vitesse s'affiche ici, en kilomètres à l'heure.
+- La barre dessous montre l'accélérateur.
+- L'inverseur montre le sens de marche : avant, neutre ou arrière.
+- La hauteur des fourches est en mètres.
+- L'inclinaison du mât est en degrés.
+- Surveillez la vitesse et les fourches.
+- Ce panneau est une aide de formation.
+- Le triangle de stabilité relie les roues avant et le pivot de l'essieu arrière.
+- Le point est le centre de gravité du chariot et de sa charge.
+- Freiner, tourner ou lever haut déplace ce point.
+- Le mot d'état suit le point.
+- Gardez le point à l'intérieur du triangle.
+- Les pourcentages donnent la part du poids sur chaque roue.
+- À droite, la vue de côté montre le mât et les fourches.
+- La plaque de capacité donne la charge permise.
+- Jusqu'à 3 mètres de hauteur, 2 000 kilogrammes.
+- Au-dessus, 1 200 kilogrammes.
+- Avant de lever, comparez la charge à la plaque.
+- Le plan montre l'entrepôt vu de haut.
+- Le dessin jaune, c'est votre chariot.
+- Pendant un défi, une ligne trace le chemin jusqu'au prochain objectif.
+- Les points orange sont des piétons.
+- Les bandes vertes sont les allées piétonnes.
+- Le piéton a toujours la priorité.
+- Avant de rouler, repérez les piétons.
+- Chaque situation commence avec 100 points.
+- Chaque manœuvre qui ne respecte pas les règles de sécurité retire des points.
+- Ces points sont indicatifs : ils attirent votre attention sur les gestes à améliorer.
+- Ce bouton coupe ou remet le son.
+- Pause arrête la conduite.
+- En conduite libre, Terminer affiche le bilan.
+- Aucune limite de temps : prenez le vôtre.
+- Le bouton Vue change de vue : Vue extérieure, Vue cabine, Vue fourches.
+- La Vue fourches aide à aligner les fourches.
+- Où suis-je ? montre le chariot et sa cible.
+- Tour fait le tour du chariot.
+- Ces deux aides sont propres au simulateur.
+- Sur le terrain, regardez autour de vous.
+- Le panneau Commandes montre seulement les commandes de l'activité.
+- Chaque tâche a sa couleur.
+- Orange pour démarrer.
+- Vert pour rouler.
+- Bleu pour les fourches.
+- Violet pour regarder et klaxonner.
+- Turquoise pour le quai.
+- La commande à utiliser maintenant clignote.
+- Cette image montre le clavier en entier.
+- Chaque touche utilisée a la couleur de sa tâche.
+- Si vous roulez de la main gauche, choisissez Gauche.
+- Votre première action s'affiche ici.
+- Sa commande clignote dans le panneau Commandes.
+- À la fin d'une manœuvre, posez les fourches au sol, à plat ou légèrement inclinées vers l'avant.
+- Choisissez Commencer.
+- Ce dessin montre la manette en entier.
+- Chaque bouton porte le dessin de sa fonction.
+- Sur écran tactile, ce bouton attache la ceinture, démarre le moteur et desserre le frein de stationnement.
+- Le klaxon est au-dessus des pédales.
+- Pour agir, touchez le bouton.
+- Le volant se tourne avec le doigt.
+- L'inverseur choisit le sens : avant, neutre ou arrière.
+- L'accélérateur est à droite, le frein à gauche.
+- Les leviers lèvent, inclinent et écartent les fourches.
+- Gardez un doigt près du frein.
+- Sa commande s'affiche à l'écran.
+- Le pupitre fonctionne comme un vrai chariot.
+- La commande à utiliser maintenant clignote à l'écran.
 - Ceinture, moteur, frein desserré.
 - Dans l'axe de la palette. Fourches à plat, près du sol.
 - Fourches engagées à fond. Lever de 10 cm. Mât vers l'arrière.

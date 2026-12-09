@@ -179,6 +179,15 @@ class App {
     this.initBlSettings();
     document.addEventListener('fullscreenchange', () => { this.syncFullscreenBtn(); this.fitHome(); });
     this.syncFullscreenBtn();
+    // onglet en arrière-plan : la démonstration se met en pause et aucun son du chariot ne continue
+    // (sans images, le moteur garderait son dernier régime) ; le son reprend au retour
+    document.addEventListener('visibilitychange', () => {
+      const c = this.sfx && this.sfx.ctx;
+      if (document.hidden) {
+        if (this.mode === 'demo' && !this.demoPaused && !this.demoArmed) this.setDemoPaused(true);
+        if (c && c.state === 'running') { this.sfxHidden = true; c.suspend().catch(() => {}); }
+      } else if (this.sfxHidden) { this.sfxHidden = false; this.sfx.init(); }
+    });
     window.addEventListener('resize', () => { if (this.mode === 'inspection') this.fitInsp(); if (this.mode === 'brief') this.fitBrief(); if (!$('#pad-help').classList.contains('hidden')) this.fitPadHelp(); this.applyPhoneUI(); this.placeNarr(); if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); this.fitNav(); this.demoPageCheck(); });
     // noms du menu : après le chargement des polices (leur largeur change)
     if (document.fonts) document.fonts.ready.then(() => this.fitNav());
@@ -2929,7 +2938,7 @@ class App {
 
   // Lecteur de la démonstration : une seule barre, comme un lecteur vidéo.
   //  ↺ revoir depuis le début ; ⏮ / ⏭ étape précédente / suivante (passage ou arrêt sur image) ;
-  //  ⏯ lecture / pause (Espace) ; « Bonnes pratiques » : passer directement à la bonne façon de faire.
+  //  ⏯ lecture / pause (Espace). Chaque partie de la barre (Bonnes pratiques comprise) se choisit d'un clic.
   //  La barre est divisée en passages colorés ; les petits traits rouges marquent les arrêts sur image.
   //  Reculer avant un arrêt sur image le rejoue. Flèches gauche et droite du clavier : 5 s.
   buildTimeline() {
@@ -2940,13 +2949,11 @@ class App {
     const label = { bad: 'Mise en situation', replay: 'Moments clés', good: 'Bonnes pratiques' };
     const { durs } = this.demoTimes();
     const ticks = (r) => (this.demoStopMarks[r] || []).map((t) => `<b class="dtl-stop" style="left:${(100 * Math.min(1, t / durs[r])).toFixed(1)}%"></b>`).join('');
-    const rGood = this.demoRuns.findIndex((x) => x.kind === 'good');
     el.innerHTML = `<div class="dtl-trans" role="group" aria-label="Lecture">
         <button class="dtl-btn" data-tl="replay" title="Revoir depuis le début" aria-label="Revoir">${svg('M12 5a7 7 0 1 1-6.6 4.7l1.9.7A5 5 0 1 0 12 7v3L7.5 6 12 2z')}</button>
         <button class="dtl-btn" data-tl="sprev" title="Étape précédente" aria-label="Étape précédente">${svg('M6 5h2v14H6zM20 5v14L9 12z')}</button>
         <button class="dtl-btn dtl-play" data-tl="play" title="Pause (Espace)" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button>
         <button class="dtl-btn" data-tl="snext" title="Étape suivante" aria-label="Étape suivante">${svg('M16 5h2v14h-2zM4 5v14l11-7z')}</button>
-        ${rGood >= 0 ? `<button class="dtl-good" data-tl="good" title="Passer aux bonnes pratiques">${svg('M4 5v14l8-7zM12 5v14l8-7z')}<span>Bonnes pratiques</span></button>` : ''}
       </div>
       <div class="dtl-track">
         <div class="dtl-segs">${this.demoRuns.map((run, r) => `<button class="dtl-seg ${run.kind}" data-run="${r}" style="flex:${durs[r].toFixed(2)}" title="${r + 1}. ${label[run.kind]}"><i>${ticks(r)}</i><span>${label[run.kind]}</span></button>`).join('')}</div>
@@ -2966,7 +2973,6 @@ class App {
     at('[data-tl="sprev"]', () => step(-1));
     at('[data-tl="snext"]', () => step(1));
     at('[data-tl="play"]', () => this.setDemoPaused(!this.demoPaused));
-    if (rGood >= 0) at('[data-tl="good"]', () => { this.narrator.stop(); this.startRun(rGood); this.setDemoPaused(false); });
     el.querySelectorAll('[data-run]').forEach((b) => b.addEventListener('click', () => { this.narrator.stop(); this.startRun(+b.dataset.run); this.setDemoPaused(false); }));
     const r = $('#dtl-range');
     let wasPaused = false, pending = null;
@@ -2997,8 +3003,6 @@ class App {
     this.tlState = st; this.tlEl = r;
     $$('#demo-tl .dtl-seg').forEach((b) => b.classList.toggle('on', +b.dataset.run === this.runIdx));
     $('#demo-tl').classList.toggle('paused', !!this.demoPaused);
-    const gb = $('#demo-tl [data-tl="good"]');
-    if (gb) gb.disabled = this.demoRuns[this.runIdx] && this.demoRuns[this.runIdx].kind === 'good';
   }
 
   // Pause de l'enseignant : le film ET la voix s'arrêtent là où ils sont, puis reprennent au même endroit
@@ -3790,6 +3794,15 @@ class App {
       else g.fillRect(X(p.x) - 2 * k, Z(p.z) - 2 * k, 4 * k, 4 * k);
     }
     for (const p of this.world.pedestrians) { g.fillStyle = '#ff7a00'; g.beginPath(); g.arc(X(p.x), Z(p.z), 2.8 * k, 0, Math.PI * 2); g.fill(); }
+    // repères pour la visite guidée (src/tour.js), en pixels du dessin : chariot, piétons, allée piétonne, ligne
+    {
+      const T = g.getTransform(), sc = Math.hypot(T.a, T.b), pt = (x, z) => { const q = T.transformPoint(new DOMPoint(X(x), Z(z))); return [q.x, q.y]; };
+      const wk = open ? null : [pt(ZONES.walkway.minX, ZONES.walkway.minZ), pt(ZONES.walkway.maxX, ZONES.walkway.maxZ)];
+      const d = this.nextDest();
+      this.mapMarks = { W, H, cart: [...pt(fl.x, fl.z), sx * 1.6 * 2.2 * sc], peds: this.world.pedestrians.map((p) => [...pt(p.x, p.z), 2.8 * k * sc + 8]),
+        walk: wk && [Math.min(wk[0][0], wk[1][0]), Math.min(wk[0][1], wk[1][1]), Math.max(wk[0][0], wk[1][0]), Math.max(wk[0][1], wk[1][1])],
+        line: d ? [pt(fl.x, fl.z), pt(d.x, d.z)] : null };
+    }
     // Prochaine destination : ligne pointillée depuis le chariot + cible qui pulse
     const dest = this.nextDest();
     let labelAt = null;
@@ -4141,6 +4154,8 @@ class App {
     g.beginPath(); g.moveTo(...tri[0]); g.lineTo(...tri[1]); g.lineTo(...tri[2]); g.closePath(); g.fill(); g.stroke();
     // roues : les roues arrière pivotent avec la direction (Ackermann, comme le modèle 3D)
     const tS = Math.tan(fl.steer || 0);
+    // repères pour la visite guidée (src/tour.js) : triangle, point, pourcentages des roues, en pixels du dessin
+    const marks = this.gmMarks = { W, H, tri, pcts: [], pt: null };
     g.font = small ? '800 46px system-ui, sans-serif' : '800 34px system-ui, sans-serif'; g.textBaseline = 'middle';
     for (const w of wheels) {
       const [px, pz] = P(w.x, w.z);
@@ -4162,6 +4177,8 @@ class App {
       g.textAlign = side < 0 ? 'right' : 'left';
       g.fillStyle = light ? '#c9d3dd' : c0;
       g.fillText(`${Math.round(w.f * 100)} %`, px + side * (hw + 8), pz);
+      const tw = g.measureText(`${Math.round(w.f * 100)} %`).width, x0 = px + side * (hw + 8);
+      marks.pcts.push([Math.min(x0, x0 + side * tw), pz - 22, Math.max(x0, x0 + side * tw), pz + 22]);
     }
     g.textBaseline = 'alphabetic';
     // centre de gravité au repos (cercle pointillé) et flèche de l'inertie vers le point effectif
@@ -4188,6 +4205,7 @@ class App {
     g.beginPath(); g.arc(ex, ez, 14 + 12 * Math.min(1, risk), 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
     g.strokeStyle = '#111'; g.lineWidth = 2.5;
     g.beginPath(); g.arc(ex, ez, 10, 0, Math.PI * 2); g.fill(); g.stroke();
+    marks.pt = [ex, ez, 26];
     // légendes (gros caractères : lisibles de loin)
     g.font = small ? '700 44px system-ui, sans-serif' : '700 28px system-ui, sans-serif'; g.fillStyle = '#9aa7b4'; g.textAlign = 'left';
     g.fillText('▲ AVANT', 10, small ? 44 : 30);
@@ -5298,7 +5316,7 @@ class App {
     $('#opt-invert-y').addEventListener('change', (e) => { this.settings.invertY = e.target.checked; this.saveSettings(); });
     $('#opt-still').addEventListener('change', (e) => { this.settings.stillIllus = e.target.checked; document.body.classList.toggle('still-illus', e.target.checked); this.saveSettings(); });
     $('#opt-narration').addEventListener('change', (e) => this.setNarration(e.target.checked));
-    for (const id of ['#eng-vol', '#opt-eng-vol']) $(id).addEventListener('input', (e) => this.setEngineVol(+e.target.value / 100));
+    $('#opt-eng-vol').addEventListener('input', (e) => this.setEngineVol(+e.target.value / 100));
     $('#opt-narr-slides').addEventListener('change', (e) => this.setNarrSlides(e.target.checked));
     $$('input[name="opt-mode"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) this.setStudent(r.value === 'student'); }));
     $('#opt-sound').addEventListener('change', (e) => { this.settings.sound = e.target.checked; this.sfx.setMuted(!e.target.checked); this.saveSettings(); this.syncSettingsUI(); });
