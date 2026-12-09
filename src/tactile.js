@@ -35,7 +35,7 @@ const HTML = `
     <span class="tw-l">Volant</span>
   </div>
   <div class="tk-col">
-    <button data-hold="look" class="tb look" aria-label="Regarder derrière">${icon('eye')}<span>Arrière</span></button>
+    <button data-hold="look" class="tb look" aria-label="Regarder derrière">${icon('eye')}<span>Derrière</span></button>
     <div id="tg" class="tg" role="group" aria-label="Inverseur de marche">
       <button data-g="1">AV</button><button data-g="0" class="on">N</button><button data-g="-1">AR</button>
     </div>

@@ -13,6 +13,8 @@ on:
       - 'src/demos.js'
       - 'src/parts.js'
       - 'src/course.js'
+      - 'src/tour.js'
+      - 'src/pilote.js'
       - 'src/voice-text.js'
       - 'tools/narration-texts.mjs'
       - 'tools/gen-voices.py'

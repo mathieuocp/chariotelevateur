@@ -179,6 +179,15 @@ class App {
     this.initBlSettings();
     document.addEventListener('fullscreenchange', () => { this.syncFullscreenBtn(); this.fitHome(); });
     this.syncFullscreenBtn();
+    // onglet en arrière-plan : la démonstration se met en pause et aucun son du chariot ne continue
+    // (sans images, le moteur garderait son dernier régime) ; le son reprend au retour
+    document.addEventListener('visibilitychange', () => {
+      const c = this.sfx && this.sfx.ctx;
+      if (document.hidden) {
+        if (this.mode === 'demo' && !this.demoPaused && !this.demoArmed) this.setDemoPaused(true);
+        if (c && c.state === 'running') { this.sfxHidden = true; c.suspend().catch(() => {}); }
+      } else if (this.sfxHidden) { this.sfxHidden = false; this.sfx.init(); }
+    });
     window.addEventListener('resize', () => { if (this.mode === 'inspection') this.fitInsp(); if (this.mode === 'brief') this.fitBrief(); if (!$('#pad-help').classList.contains('hidden')) this.fitPadHelp(); this.applyPhoneUI(); this.placeNarr(); if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); this.fitNav(); this.demoPageCheck(); });
     // noms du menu : après le chargement des polices (leur largeur change)
     if (document.fonts) document.fonts.ready.then(() => this.fitNav());
@@ -1500,7 +1509,7 @@ class App {
   // Texte sans nom de touche du clavier (écran tactile) : « (B) », « (Échap) », « touche V »…
   keyless(t) {
     return String(t)
-      .replace(/maintenez la touche V ou le bouton 👀/g, 'maintenez le bouton Arrière (œil), à côté du volant')
+      .replace(/la commande « Derrière » \(V\)/g, 'le bouton Derrière (œil), à côté du volant')
       .replace(/ dans le menu pause \(Échap\)/g, ' dans le menu pause (bouton Pause, en haut à droite)')
       .replace(/Échap, puis/g, 'Touchez Pause, puis')
       .replace(/\s*\((?:[A-Z]|Échap|Entrée|Maj|Tab|[A-Z] ou [A-Z]|[A-Z], [A-Z])\)/g, '')
@@ -1738,7 +1747,7 @@ class App {
     const ex = this.ex, box = $('#brief-drive');
     if (!box || !ex) return;
     if (fresh || !this.driveLevel) this.driveLevel = ex.basic || (!ex.open && ex.level === 'Débutant') ? 'initiation' : 'normal';
-    const L = [['initiation', 'Initiation', 'Vitesse limitée à 5 km/h, tolérances plus larges, aides : arrêt quand les fourches sont engagées à fond, levée ralentie aux bonnes hauteurs, caméra des fourches automatique.'],
+    const L = [['initiation', 'Initiation', 'Vitesse limitée à 5 km/h, tolérances plus larges, aides : arrêt quand les fourches sont engagées à fond, levée ralentie aux bonnes hauteurs, Vue fourches automatique.'],
       ['normal', 'Normal', 'Sans aide. Vitesse du chariot et tolérances habituelles.']];
     box.innerHTML = `<h4>Niveau de conduite</h4><div class="bd-row">${L.map(([id, t, d]) => `<button type="button" role="radio" aria-checked="${this.driveLevel === id}" class="bd-btn${this.driveLevel === id ? ' on' : ''}" data-drive="${id}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
       <p class="note">Certains employeurs programment ces aides pour les nouveaux caristes. Les fautes graves comptent aux deux niveaux.</p>`;
@@ -1934,10 +1943,10 @@ class App {
         [['lift'], 'Lever · Descendre', K('R', 'F'), 'KeyR KeyF PageUp PageDown', 'forks'],
         [['tilt'], 'Incliner', K('T', 'G'), 'KeyT KeyG', 'forks'],
         ...(this.exUses('spread') ? [[['spread'], 'Écarter · Rapprocher', K('Y', 'U'), 'KeyY KeyU', 'forks']] : []),
-        [['horn', 'eye', 'cam'], narrow ? 'Regarder' : 'Klaxon · Arrière · Vue', K('K', 'V', 'C'), 'KeyK KeyV KeyC', 'look'],
+        [['horn', 'eye', 'cam'], narrow ? 'Regarder' : 'Klaxon · Derrière · Vue', K('K', 'V', 'C'), 'KeyK KeyV KeyC', 'look'],
         ...(this.exUses('dock') ? [[['dock'], 'Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN', 'dock']] : []),
         [['pause'], 'Pause', K('Échap'), 'Escape', 'look'],
-      ].map(([ic, l, k, codes, g], i, arr) => `<div class="crow g-${g}${i && arr[i - 1][4] !== g ? ' g-first' : ''}" data-codes="${codes}"><span class="c-ic">${ic.map(fnIcon).join('')}</span><span class="c-l" title="${{ Démarrer: 'Ceinture · Moteur · Frein P', Regarder: 'Klaxon · Arrière · Vue' }[l] || l}">${l.replace(/ · /g, '\u00a0· ').replace(/Frein P/g, 'Frein\u00a0P')}</span><span class="c-k">${k}</span></div>`).join('');
+      ].map(([ic, l, k, codes, g], i, arr) => `<div class="crow g-${g}${i && arr[i - 1][4] !== g ? ' g-first' : ''}" data-codes="${codes}"><span class="c-ic">${ic.map(fnIcon).join('')}</span><span class="c-l" title="${{ Démarrer: 'Ceinture · Moteur · Frein P', Regarder: 'Klaxon · Derrière · Vue' }[l] || l}">${l.replace(/ · /g, '\u00a0· ').replace(/Frein P/g, 'Frein\u00a0P')}</span><span class="c-k">${k}</span></div>`).join('');
     }
     $('#ctrl-body').innerHTML = html;
     // tableau de bord : retenue et niveleur seulement si l'exercice se passe au quai
@@ -2929,7 +2938,7 @@ class App {
 
   // Lecteur de la démonstration : une seule barre, comme un lecteur vidéo.
   //  ↺ revoir depuis le début ; ⏮ / ⏭ étape précédente / suivante (passage ou arrêt sur image) ;
-  //  ⏯ lecture / pause (Espace) ; « Bonnes pratiques » : passer directement à la bonne façon de faire.
+  //  ⏯ lecture / pause (Espace). Chaque partie de la barre (Bonnes pratiques comprise) se choisit d'un clic.
   //  La barre est divisée en passages colorés ; les petits traits rouges marquent les arrêts sur image.
   //  Reculer avant un arrêt sur image le rejoue. Flèches gauche et droite du clavier : 5 s.
   buildTimeline() {
@@ -2940,13 +2949,11 @@ class App {
     const label = { bad: 'Mise en situation', replay: 'Moments clés', good: 'Bonnes pratiques' };
     const { durs } = this.demoTimes();
     const ticks = (r) => (this.demoStopMarks[r] || []).map((t) => `<b class="dtl-stop" style="left:${(100 * Math.min(1, t / durs[r])).toFixed(1)}%"></b>`).join('');
-    const rGood = this.demoRuns.findIndex((x) => x.kind === 'good');
     el.innerHTML = `<div class="dtl-trans" role="group" aria-label="Lecture">
         <button class="dtl-btn" data-tl="replay" title="Revoir depuis le début" aria-label="Revoir">${svg('M12 5a7 7 0 1 1-6.6 4.7l1.9.7A5 5 0 1 0 12 7v3L7.5 6 12 2z')}</button>
         <button class="dtl-btn" data-tl="sprev" title="Étape précédente" aria-label="Étape précédente">${svg('M6 5h2v14H6zM20 5v14L9 12z')}</button>
         <button class="dtl-btn dtl-play" data-tl="play" title="Pause (Espace)" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button>
         <button class="dtl-btn" data-tl="snext" title="Étape suivante" aria-label="Étape suivante">${svg('M16 5h2v14h-2zM4 5v14l11-7z')}</button>
-        ${rGood >= 0 ? `<button class="dtl-good" data-tl="good" title="Passer aux bonnes pratiques">${svg('M4 5v14l8-7zM12 5v14l8-7z')}<span>Bonnes pratiques</span></button>` : ''}
       </div>
       <div class="dtl-track">
         <div class="dtl-segs">${this.demoRuns.map((run, r) => `<button class="dtl-seg ${run.kind}" data-run="${r}" style="flex:${durs[r].toFixed(2)}" title="${r + 1}. ${label[run.kind]}"><i>${ticks(r)}</i><span>${label[run.kind]}</span></button>`).join('')}</div>
@@ -2966,7 +2973,6 @@ class App {
     at('[data-tl="sprev"]', () => step(-1));
     at('[data-tl="snext"]', () => step(1));
     at('[data-tl="play"]', () => this.setDemoPaused(!this.demoPaused));
-    if (rGood >= 0) at('[data-tl="good"]', () => { this.narrator.stop(); this.startRun(rGood); this.setDemoPaused(false); });
     el.querySelectorAll('[data-run]').forEach((b) => b.addEventListener('click', () => { this.narrator.stop(); this.startRun(+b.dataset.run); this.setDemoPaused(false); }));
     const r = $('#dtl-range');
     let wasPaused = false, pending = null;
@@ -2997,8 +3003,6 @@ class App {
     this.tlState = st; this.tlEl = r;
     $$('#demo-tl .dtl-seg').forEach((b) => b.classList.toggle('on', +b.dataset.run === this.runIdx));
     $('#demo-tl').classList.toggle('paused', !!this.demoPaused);
-    const gb = $('#demo-tl [data-tl="good"]');
-    if (gb) gb.disabled = this.demoRuns[this.runIdx] && this.demoRuns[this.runIdx].kind === 'good';
   }
 
   // Pause de l'enseignant : le film ET la voix s'arrêtent là où ils sont, puis reprennent au même endroit
@@ -3790,6 +3794,15 @@ class App {
       else g.fillRect(X(p.x) - 2 * k, Z(p.z) - 2 * k, 4 * k, 4 * k);
     }
     for (const p of this.world.pedestrians) { g.fillStyle = '#ff7a00'; g.beginPath(); g.arc(X(p.x), Z(p.z), 2.8 * k, 0, Math.PI * 2); g.fill(); }
+    // repères pour la visite guidée (src/tour.js), en pixels du dessin : chariot, piétons, allée piétonne, ligne
+    {
+      const T = g.getTransform(), sc = Math.hypot(T.a, T.b), pt = (x, z) => { const q = T.transformPoint(new DOMPoint(X(x), Z(z))); return [q.x, q.y]; };
+      const wk = open ? null : [pt(ZONES.walkway.minX, ZONES.walkway.minZ), pt(ZONES.walkway.maxX, ZONES.walkway.maxZ)];
+      const d = this.nextDest();
+      this.mapMarks = { W, H, cart: [...pt(fl.x, fl.z), sx * 1.6 * 2.2 * sc], peds: this.world.pedestrians.map((p) => [...pt(p.x, p.z), 2.8 * k * sc + 8]),
+        walk: wk && [Math.min(wk[0][0], wk[1][0]), Math.min(wk[0][1], wk[1][1]), Math.max(wk[0][0], wk[1][0]), Math.max(wk[0][1], wk[1][1])],
+        line: d ? [pt(fl.x, fl.z), pt(d.x, d.z)] : null };
+    }
     // Prochaine destination : ligne pointillée depuis le chariot + cible qui pulse
     const dest = this.nextDest();
     let labelAt = null;
@@ -4141,6 +4154,8 @@ class App {
     g.beginPath(); g.moveTo(...tri[0]); g.lineTo(...tri[1]); g.lineTo(...tri[2]); g.closePath(); g.fill(); g.stroke();
     // roues : les roues arrière pivotent avec la direction (Ackermann, comme le modèle 3D)
     const tS = Math.tan(fl.steer || 0);
+    // repères pour la visite guidée (src/tour.js) : triangle, point, pourcentages des roues, en pixels du dessin
+    const marks = this.gmMarks = { W, H, tri, pcts: [], pt: null };
     g.font = small ? '800 46px system-ui, sans-serif' : '800 34px system-ui, sans-serif'; g.textBaseline = 'middle';
     for (const w of wheels) {
       const [px, pz] = P(w.x, w.z);
@@ -4162,6 +4177,8 @@ class App {
       g.textAlign = side < 0 ? 'right' : 'left';
       g.fillStyle = light ? '#c9d3dd' : c0;
       g.fillText(`${Math.round(w.f * 100)} %`, px + side * (hw + 8), pz);
+      const tw = g.measureText(`${Math.round(w.f * 100)} %`).width, x0 = px + side * (hw + 8);
+      marks.pcts.push([Math.min(x0, x0 + side * tw), pz - 22, Math.max(x0, x0 + side * tw), pz + 22]);
     }
     g.textBaseline = 'alphabetic';
     // centre de gravité au repos (cercle pointillé) et flèche de l'inertie vers le point effectif
@@ -4188,6 +4205,7 @@ class App {
     g.beginPath(); g.arc(ex, ez, 14 + 12 * Math.min(1, risk), 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
     g.strokeStyle = '#111'; g.lineWidth = 2.5;
     g.beginPath(); g.arc(ex, ez, 10, 0, Math.PI * 2); g.fill(); g.stroke();
+    marks.pt = [ex, ez, 26];
     // légendes (gros caractères : lisibles de loin)
     g.font = small ? '700 44px system-ui, sans-serif' : '700 28px system-ui, sans-serif'; g.fillStyle = '#9aa7b4'; g.textAlign = 'left';
     g.fillText('▲ AVANT', 10, small ? 44 : 30);
@@ -5298,7 +5316,7 @@ class App {
     $('#opt-invert-y').addEventListener('change', (e) => { this.settings.invertY = e.target.checked; this.saveSettings(); });
     $('#opt-still').addEventListener('change', (e) => { this.settings.stillIllus = e.target.checked; document.body.classList.toggle('still-illus', e.target.checked); this.saveSettings(); });
     $('#opt-narration').addEventListener('change', (e) => this.setNarration(e.target.checked));
-    for (const id of ['#eng-vol', '#opt-eng-vol']) $(id).addEventListener('input', (e) => this.setEngineVol(+e.target.value / 100));
+    $('#opt-eng-vol').addEventListener('input', (e) => this.setEngineVol(+e.target.value / 100));
     $('#opt-narr-slides').addEventListener('change', (e) => this.setNarrSlides(e.target.checked));
     $$('input[name="opt-mode"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) this.setStudent(r.value === 'student'); }));
     $('#opt-sound').addEventListener('change', (e) => { this.settings.sound = e.target.checked; this.sfx.setMuted(!e.target.checked); this.saveSettings(); this.syncSettingsUI(); });
@@ -5636,7 +5654,7 @@ class App {
         <div class="sec-text">${theoryTextHtml(s)}${nav}</div>`;
     } else if (sl.kind === 'rules') {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3>
-        <p class="note">Le simulateur vérifie ces règles pendant les activités de la section Conduite. Chaque défi est noté sur 100. Chaque règle correspond à un geste sécuritaire attendu en entreprise. La colonne de droite montre les points retirés. Une faute « Échec », par exemple un renversement ou un piéton heurté, fait échouer le parcours.</p>
+        <p class="note">Le simulateur vérifie ces règles pendant la conduite. Chaque défi est noté sur 100. Chaque règle correspond à un geste sécuritaire attendu en entreprise. La colonne de droite montre les points retirés. Une faute éliminatoire, par exemple un renversement ou un piéton heurté, fait échouer le défi.</p>
         <table class="rules-table rules-2col">${Object.values(RULES).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>${r.critical ? '<b class="bad">Échec</b>' : '−' + r.pts}</td></tr>`).join('')}</table>${nav}</div>`;
     } else {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3><div id="calc-slot"></div>${nav}</div>`;
@@ -5799,13 +5817,12 @@ class App {
         <div><h3>${icon('help')} Conseils : aucun point</h3><ul class="rules-list">${tips.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul></div>
       </div>
       <div class="modal-actions"><button class="primary" data-act="close-rules">Compris : je commence</button></div>`;
-    // Accueil de la section Conduite : ce qui attend l'apprenant, les répercussions de ses gestes, un mot d'encouragement
-    const w = $('#ex-welcome');
-    if (w) w.innerHTML = `<h3>Comment les défis sont notés</h3>
-      <p>Chaque défi est noté sur 100. Seuil de réussite : ${this.settings.pass}. Un bilan s'affiche à la fin.</p>
+    // Fin de la liste des défis : dépliant « Comment les défis sont notés » (une seule fois sur la page)
+    const w = $('#ex-rules');
+    if (w) w.innerHTML = `<p><b>Chaque défi est noté sur 100.</b> Seuil de réussite : ${this.settings.pass}. Un bilan s'affiche à la fin.</p>
+      <p class="ex-grave"><b>⚠ Fautes éliminatoires :</b> ${crit.map((r) => esc(r.label).replace(/^./, (c) => c.toLowerCase())).join(' · ')}. Une faute éliminatoire met fin au défi, comme lors d'une vraie évaluation.</p>
       <details class="fold ex-pts"><summary>Fautes graves : points retirés (${pts.length})</summary><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></details>
       <details class="fold ex-pts"><summary>Conseils : aucun point (${tips.length})</summary><ul class="rules-list">${tips.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul><p class="note">Un conseil s'affiche une seule fois par parcours. Les répétitions sont comptées dans le bilan.</p></details>
-      <p class="ex-grave"><b>⚠ Fautes éliminatoires :</b> ${crit.map((r) => esc(r.label).replace(/^./, (c) => c.toLowerCase())).join(' · ')}. Une faute éliminatoire met fin au défi, comme lors d'une vraie évaluation.</p>
 `;
   }
 
@@ -5874,7 +5891,7 @@ class App {
   }
 
   buildExerciseCards() {
-    // Conduite libre : le choix par défaut, en grand ; les défis ensuite, regroupés par niveau
+    // Cartes des défis (liste regroupée : Pour commencer, puis par niveau)
     const card = (ex, i) => `<button class="card vcard" data-ex="${i}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"></span>
       <h3>${esc(ex.title)}</h3>
@@ -5888,21 +5905,24 @@ class App {
     $('#ex-free').innerHTML = `<div class="choice3">
       ${choice('data-discover', 'ex-0', '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
       ${choice('data-goto="ex-list"', 'ex-' + (EXERCISES.findIndex((e) => e.basic === 1) >= 0 ? EXERCISES.findIndex((e) => e.basic === 1) : 1), '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
-      ${fi >= 0 ? choice(`data-ex="${fi}"`, 'ex-' + fi, '3 · Pratiquer', esc(EXERCISES[fi].title), 'Sans consigne. Bilan à la fin.', 'Prendre les commandes') : ''}
+      ${fi >= 0 ? choice(`data-ex="${fi}"`, 'ex-' + fi, '3 · Pratiquer', esc(EXERCISES[fi].title), 'Sans consigne. Bilan à la fin.', 'Conduire') : ''}
     </div>`;
-    $('[data-discover]').addEventListener('click', () => { this.sfx.init(); this.startDiscovery(); });
     $('[data-goto="ex-list"]').addEventListener('click', () => { const l = $('#ex-list'); $('#ex-defis').scrollIntoView({ behavior: this.settings.reduceMotion ? 'auto' : 'smooth', block: 'start' }); const f = l.querySelector('button'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 400); });
-    // Parcours de base (5 manœuvres essentielles, de la plus simple à la plus complète) avant les autres défis
-    // 4 défis par catégorie : les défis marqués hidden ne sont pas proposés
-    const basics = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => ex.basic).sort((a, b) => a[0].basic - b[0].basic);
-    const basicHtml = basics.length ? `<div class="lvl-group"><h4 class="lvl-t lvl-1">Parcours de base<span>${basics.length} manœuvres essentielles, dans l'ordre</span></h4>
-        <div class="cards">${basics.map(([ex, i], k) => card({ ...ex, title: `${k + 1}. ${ex.title}` }, i)).join('')}</div></div>
-      <h3 class="sec-title">Activités avancées</h3>` : '';
-    $('#ex-list').innerHTML = basicHtml + ['Débutant', 'Intermédiaire', 'Avancé'].map((lv) => {
-      const items = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => (!ex.free || ex.open) && !ex.basic && ex.level === lv);
-      return items.length ? `<div class="lvl-group"><h4 class="lvl-t lvl-${lv === 'Débutant' ? 1 : lv === 'Intermédiaire' ? 2 : 3}">${lv}<span>${items.length} défi${items.length > 1 ? 's' : ''}</span></h4>
-        <div class="cards">${items.map(([ex, i]) => card(ex, i)).join('')}</div></div>` : '';
+    // Liste des défis : « Pour commencer » (visite, Prise en main, Terrain d'essai), puis par niveau ;
+    // dans Débutant, les manœuvres essentielles (basic) d'abord, dans l'ordre. Les défis hidden ne sont pas proposés.
+    const pick = (f) => EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => (!ex.free || ex.open) && f(ex));
+    const first = (ex) => ex.id === 'prise-en-main' || (ex.free && ex.open);
+    const group = (cls, t, n, html) => `<div class="lvl-group"><h4 class="lvl-t ${cls}">${t}${n ? `<span>${n} défi${n > 1 ? 's' : ''}</span>` : ''}</h4><div class="cards">${html}</div></div>`;
+    const tour = `<button class="card vcard" data-discover>
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${fi >= 0 ? fi : 0}.jpg" alt="" loading="lazy"></span>
+      <h3>Découverte du simulateur</h3>
+      <span class="meta"><span class="tag">Visite guidée</span></span></button>`;
+    const starts = pick(first).sort((x, y) => (x[0].free ? 1 : 0) - (y[0].free ? 1 : 0));
+    $('#ex-list').innerHTML = group('lvl-0', 'Pour commencer', 0, tour + starts.map(([ex, i]) => card(ex, i)).join('')) + ['Débutant', 'Intermédiaire', 'Avancé'].map((lv, k) => {
+      const items = pick((ex) => !first(ex) && ex.level === lv).sort((x, y) => (x[0].basic || 99) - (y[0].basic || 99));
+      return items.length ? group(`lvl-${k + 1}`, lv, items.length, items.map(([ex, i]) => card(ex, i)).join('')) : '';
     }).join('');
+    $$('[data-discover]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.startDiscovery(); }));
     this.buildRulesModal();
     $$('[data-ex]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.openExercise(EXERCISES[+b.dataset.ex]); }));
     $('#proc-list').innerHTML = PROCEDURES.map((pr, i) => `<button class="card vcard" data-proc="${i}">
