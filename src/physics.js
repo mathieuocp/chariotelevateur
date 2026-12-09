@@ -270,3 +270,177 @@ export class RigidBox {
     return { minX, maxX, minZ, maxZ, maxY, minY };
   }
 }
+
+// ---------------------------------------------------------------------------
+// Chute du chariot au bord d'un quai : corps rigide dans le plan vertical de son axe
+// (s = vers l'avant du chariot, y = haut), contacts par impulsions comme RigidBox.
+//  - prof : silhouette de côté du chariot dans son repère (z avant, y haut ; origine : essieu avant, au sol),
+//    par tranches de dz : dessous lo[i] et dessus hi[i] ;
+//  - terrain() : coupe du décor le long de l'axe { s0, ds, H[] (hauteur du sol, colonne pleine dessous),
+//    rects[] ([sA, sB, y0, y1] : pièces suspendues, ex. plancher de la remorque) }.
+// Deux sortes de contacts : un point du chariot entre dans le décor (fourches au sol), ou une arête du
+// décor entre dans le chariot (bord du quai sous le châssis). Le chariot pivote donc sur l'arête réelle
+// du quai, et rien ne passe au travers du quai, de la remorque ni du sol.
+// ---------------------------------------------------------------------------
+export class PlaneFall {
+  // mu : châssis sur une arête (acier sur acier) ; muGround : pointes des fourches, mât sur le sol de la cour
+  constructor({ prof, cg, mass, inertia, pose, vs = 0, vy = 0, w = 0, terrain, mu = 0.25, muGround = 0.5, wheels = [] }) {
+    this.muGround = muGround;
+    this.wheels = wheels;   // [z du moyeu, rayon] : une roue roule (presque aucun frottement), le châssis glisse
+    this.prof = prof; this.cg = cg; this.m = mass; this.I = inertia;
+    this.terrain = terrain; this.mu = mu;
+    this.th = pose.th; this.vs = vs; this.vy = vy; this.w = w;
+    const c = Math.cos(this.th), s = Math.sin(this.th);
+    // centre de gravité (monde du plan) à partir de l'origine du chariot
+    this.cs = pose.s + c * cg[0] - s * cg[1];
+    this.cy = pose.y + s * cg[0] + c * cg[1];
+    this.impacts = [];
+    this.asleep = false; this.restT = 0; this.touching = true;
+    // points du chariot : dessous et dessus de chaque tranche, faces avant et arrière
+    const P = prof, pts = [];
+    let first = -1, last = -1;
+    for (let i = 0; i < P.lo.length; i++) {
+      if (!(P.hi[i] > P.lo[i])) continue;
+      if (first < 0) first = i;
+      last = i;
+      const z = P.z0 + (i + 0.5) * P.dz;
+      pts.push([z, P.lo[i]], [z, P.hi[i]]);
+    }
+    for (const [i, z] of [[first, P.z0 + first * P.dz], [last, P.z0 + (last + 1) * P.dz]]) {
+      for (let y = P.lo[i]; y <= P.hi[i]; y += 0.05) pts.push([z, y]);
+    }
+    this.pts = pts.map(([z, y]) => [z - cg[0], y - cg[1]]);
+    this.radius = Math.max(...this.pts.map(([a, b]) => Math.hypot(a, b))) + 0.1;
+  }
+
+  // frottement au point (z, y) du chariot : roue qui roule, sinon acier qui glisse
+  muAt(z, y, mu = this.mu) {
+    for (const [zc, r] of this.wheels) if (Math.hypot(z - zc, y - r) < r + 0.03) return 0.03;
+    return mu;
+  }
+
+  // origine du chariot (essieu avant, au sol) et tangage
+  pose() {
+    const c = Math.cos(this.th), s = Math.sin(this.th), [gz, gy] = this.cg;
+    return { s: this.cs - c * gz + s * gy, y: this.cy - s * gz - c * gy, th: this.th };
+  }
+
+  // Tous les contacts actuels : { r (depuis le CdG), n (sens où le chariot est repoussé), d (profondeur) }
+  contacts(T) {
+    const out = [], c = Math.cos(this.th), s = Math.sin(this.th);
+    const { s0, ds, H, rects } = T, n = H.length;
+    const idx = (x) => Math.max(0, Math.min(n - 1, Math.floor((x - s0) / ds)));
+    // 1. point du chariot dans le décor
+    for (const [a, b] of this.pts) {
+      const rx = c * a - s * b, ry = s * a + c * b, px = this.cs + rx, py = this.cy + ry;
+      const i = idx(px);
+      if (py < H[i] - 1e-4) {
+        let best = H[i] - py, nx = 0, ny = 1;
+        for (let j = i - 1, k = 0; j >= 0 && k < 40; j--, k++) if (H[j] <= py) { const d = px - (s0 + (j + 1) * ds); if (d + 0.02 < best) { best = d; nx = -1; ny = 0; } break; }
+        for (let j = i + 1, k = 0; j < n && k < 40; j++, k++) if (H[j] <= py) { const d = s0 + j * ds - px; if (d + 0.02 < best) { best = d; nx = 1; ny = 0; } break; }
+        out.push({ rx, ry, nx, ny, d: best, mu: this.muAt(a + this.cg[0], b + this.cg[1], this.muGround) });
+      }
+      for (const [sa, sb, y0, y1] of rects) {
+        if (px <= sa || px >= sb || py <= y0 || py >= y1) continue;
+        const f = [[y1 - py, 0, 1], [py - y0, 0, -1], [px - sa, -1, 0], [sb - px, 1, 0]].sort((u, v) => u[0] - v[0])[0];
+        out.push({ rx, ry, nx: f[1], ny: f[2], d: f[0], mu: this.muAt(a + this.cg[0], b + this.cg[1], this.muGround) });
+      }
+    }
+    // 2. arête ou face du décor dans le chariot (bord du quai sous le châssis, bord du plancher de la remorque)
+    const P = this.prof, R = this.radius;
+    const probe = (px, py) => {
+      const dx = px - this.cs, dy = py - this.cy;
+      if (dx * dx + dy * dy > R * R) return;
+      const lz = c * dx + s * dy + this.cg[0], ly = -s * dx + c * dy + this.cg[1];
+      const i = Math.floor((lz - P.z0) / P.dz);
+      if (i < 0 || i >= P.lo.length || !(ly > P.lo[i] && ly < P.hi[i])) return;
+      const slope = (arr) => {
+        const a = arr[i - 1], b = arr[i + 1];
+        return (Number.isFinite(a) && Number.isFinite(b) && P.hi[i - 1] > P.lo[i - 1] && P.hi[i + 1] > P.lo[i + 1]) ? (b - a) / (2 * P.dz) : 0;
+      };
+      const sl = slope(P.lo), sh = slope(P.hi);
+      const kl = Math.hypot(sl, 1), kh = Math.hypot(sh, 1);
+      // sorties possibles : par le dessous, par le dessus, par l'avant, par l'arrière (repère du chariot)
+      const opts = [[(ly - P.lo[i]) / kl, -sl / kl, 1 / kl], [(P.hi[i] - ly) / kh, sh / kh, -1 / kh]];
+      let j = i; while (j + 1 < P.lo.length && ly > P.lo[j + 1] && ly < P.hi[j + 1]) j++;
+      opts.push([P.z0 + (j + 1) * P.dz - lz + 0.02, -1, 0]);   // sortie de côté : seulement si nettement plus courte
+      j = i; while (j - 1 >= 0 && ly > P.lo[j - 1] && ly < P.hi[j - 1]) j--;
+      opts.push([lz - (P.z0 + j * P.dz) + 0.02, 1, 0]);
+      opts.sort((u, v) => u[0] - v[0]);
+      const [d0, mz, my] = opts[0], d = mz ? d0 - 0.02 : d0;
+      out.push({ rx: dx, ry: dy, nx: c * mz - s * my, ny: s * mz + c * my, d, mu: this.muAt(lz, ly) });
+    };
+    const lo = this.cs - R, hi = this.cs + R;
+    for (let i = Math.max(0, idx(lo)); i <= Math.min(n - 1, idx(hi)); i++) {
+      const sa = s0 + i * ds;
+      probe(sa + ds / 2, H[i]);
+      if (i > 0 && Math.abs(H[i] - H[i - 1]) > 0.02) {
+        // face verticale d'une marche (mur du quai) : coin du haut et points le long de la face
+        const top = Math.max(H[i], H[i - 1]), bot = Math.min(H[i], H[i - 1]);
+        for (let y = top; y >= bot; y -= 0.04) probe(sa, y);
+      }
+    }
+    for (const [sa, sb, y0, y1] of rects) {
+      if (sb < lo || sa > hi) continue;
+      for (let x = sa; x <= sb; x += 0.04) { probe(x, y0); probe(x, y1); }
+      for (let y = y0; y <= y1; y += 0.04) { probe(sa, y); probe(sb, y); }
+    }
+    return out;
+  }
+
+  step(dt) {
+    if (this.asleep) return;
+    const sub = 4, h = dt / sub, T = this.terrain();
+    for (let k = 0; k < sub; k++) {
+      this.vy -= PHYS.g * h;
+      this.cs += this.vs * h; this.cy += this.vy * h; this.th += this.w * h;
+      this.solve(this.contacts(T));
+    }
+    if (Math.hypot(this.vs, this.vy) < 0.05 && Math.abs(this.w) < 0.08 && this.touching) {
+      this.restT += dt;
+      if (this.restT > 0.5) { this.asleep = true; this.vs = this.vy = this.w = 0; }
+    } else this.restT = 0;
+  }
+
+  solve(list) {
+    const E = 0.1, m = this.m, I = this.I;
+    this.touching = list.length > 0;
+    for (const k of list) {
+      k.tx = k.ny; k.ty = -k.nx;
+      k.rn = k.rx * k.ny - k.ry * k.nx; k.rt = k.rx * k.ty - k.ry * k.tx;
+      k.kn = 1 / (1 / m + k.rn * k.rn / I); k.kt = 1 / (1 / m + k.rt * k.rt / I);
+      const vn0 = (this.vs - this.w * k.ry) * k.nx + (this.vy + this.w * k.rx) * k.ny;
+      k.target = vn0 < -1 ? -E * vn0 : 0;
+      k.jn = 0; k.jt = 0;
+      if (vn0 < -1.2) this.impacts.push(-vn0);
+    }
+    const apply = (k, jx, jy) => { this.vs += jx / m; this.vy += jy / m; this.w += (k.rx * jy - k.ry * jx) / I; };
+    for (let it = 0; it < 10; it++) {
+      for (const k of list) {
+        const vx = this.vs - this.w * k.ry, vy = this.vy + this.w * k.rx;
+        const vn = vx * k.nx + vy * k.ny;
+        const old = k.jn;
+        k.jn = Math.max(0, old + (k.target - vn) * k.kn);
+        let dj = k.jn - old;
+        if (dj) apply(k, k.nx * dj, k.ny * dj);
+        const vx2 = this.vs - this.w * k.ry, vy2 = this.vy + this.w * k.rx;
+        const vt = vx2 * k.tx + vy2 * k.ty;
+        const oldt = k.jt, lim = k.mu * k.jn;
+        k.jt = Math.max(-lim, Math.min(lim, oldt - vt * k.kt));
+        dj = k.jt - oldt;
+        if (dj) apply(k, k.tx * dj, k.ty * dj);
+      }
+    }
+    // correction de position (linéarisée) : chaque contact ressort du décor, translation et rotation
+    let ds = 0, dy = 0, dth = 0;
+    for (let it = 0; it < 4; it++) {
+      for (const k of list) {
+        const d = k.d - ((ds - dth * k.ry) * k.nx + (dy + dth * k.rx) * k.ny);
+        if (d <= 0.002) continue;
+        const l = (d - 0.002) * 0.8 * k.kn;
+        ds += k.nx * l / m; dy += k.ny * l / m; dth += k.rn * l / I;
+      }
+    }
+    this.cs += ds; this.cy += dy; this.th += dth;
+  }
+}

@@ -24,7 +24,7 @@ function decal(url, w, x, y, z, rotY, aspect = 202 / 512) {
   mesh.rotation.y = rotY;
   return mesh;
 }
-import { PHYS, massProps, forwardTipRatio, pivotAccel, RigidBox } from './physics.js';
+import { PHYS, massProps, forwardTipRatio, pivotAccel, RigidBox, PlaneFall } from './physics.js';
 
 // ---------------------------------------------------------------------------
 // Chariot élévateur à contrepoids, direction par les roues ARRIÈRE (comme un vrai).
@@ -2315,34 +2315,100 @@ export class Forklift {
     this.vib = Math.min(1, (this.vib || 0) * 0.9 + Math.abs(dy) * 40);
   }
 
+  // Silhouette de côté du chariot (repère du chariot : z avant, y haut), par tranches de 3 cm :
+  // dessous et dessus de toutes les pièces visibles (roues, châssis, mât, fourches, protège-conducteur)
+  sideProfile(extra = []) {
+    const dz = 0.03, z0 = -2.6, n = Math.ceil(5.2 / dz);
+    const lo = new Array(n).fill(Infinity), hi = new Array(n).fill(-Infinity);
+    this.root.updateMatrixWorld(true);
+    for (const e of extra) e.updateMatrixWorld(true);
+    const inv = this.root.matrixWorld.clone().invert(), M = new THREE.Matrix4(), v = new THREE.Vector3();
+    const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+    const scan = (o) => {
+      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || !shown(o)) return;
+      if (o.material && o.material.transparent) return;            // vitres, repères projetés au sol
+      M.multiplyMatrices(inv, o.matrixWorld);
+      const pos = o.geometry.attributes.position, ix = o.geometry.index;
+      const P = new Float32Array(pos.count * 2);
+      for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(M); P[2 * i] = v.y; P[2 * i + 1] = v.z; }
+      const put = (z, y) => {
+        const k = Math.floor((z - z0) / dz);
+        if (k < 0 || k >= n) return;
+        if (y < lo[k]) lo[k] = y;
+        if (y > hi[k]) hi[k] = y;
+      };
+      // arêtes des triangles échantillonnées (une grande face n'a des sommets qu'à ses coins)
+      const edge = (a, b) => {
+        const ya = P[2 * a], za = P[2 * a + 1], yb = P[2 * b], zb = P[2 * b + 1];
+        const m = Math.max(1, Math.ceil(Math.abs(zb - za) / (dz / 2)));
+        for (let j = 0; j <= m; j++) put(za + (zb - za) * j / m, ya + (yb - ya) * j / m);
+      };
+      const nt = ix ? ix.count : pos.count;
+      for (let t = 0; t + 2 < nt; t += 3) {
+        const a = ix ? ix.getX(t) : t, b = ix ? ix.getX(t + 1) : t + 1, c = ix ? ix.getX(t + 2) : t + 2;
+        edge(a, b); edge(b, c); edge(c, a);
+      }
+    };
+    this.root.traverse(scan);
+    for (const e of extra) e.traverse(scan);
+    return { z0, dz, lo, hi };
+  }
+
+  // Perte d'appui au bord du quai (ou d'une plateforme) : le chariot devient un corps rigide qui
+  // tombe et pivote sur l'arête réelle du décor (PlaneFall), dans le plan vertical de son axe.
+  // La charge reste sur les fourches (son poids compte) pendant la chute ; elle les quitte une fois le
+  // chariot immobile.
   startFall(dir, ground) {
-    this.fall = { dir, vy: 0, ground, landed: false };
+    this.pitch = 0; this.roll = 0; this.rock = 0; this.recoil = 0; this.recoilV = 0; this.bank = 0;
+    this.fall = { dir, vy: 0, ground, landed: false, frame: { x0: this.x, z0: this.z, ux: Math.sin(this.h), uz: Math.cos(this.h) } };
+    this.syncMesh();
+    this.updateCarried();
+    this.fall.body = this.fallBody({ s: 0, y: this.y || 0, th: this.slope || 0 });
     this.emit('dock_fall', { dir, speed: Math.abs(this.v) });
   }
 
+  // Corps rigide de la chute : silhouette, centre de gravité et inertie du chariot et de sa charge
+  fallBody(pose) {
+    const world = this.lastWorld, F = this.fall.frame, ground = this.fall.ground;
+    const load = this.loadInfo();
+    if (load) load.m = this.carried.mass;   // toute la charge pèse sur les fourches
+    const mp = massProps(this.forkY, load, { tilt: this.tilt });
+    let I = 0;
+    for (const q of mp.parts) I += q.m * ((q.z - mp.zc) ** 2 + (q.h - mp.hc) ** 2 + 0.3 * 0.3);
+    const body = new PlaneFall({
+      prof: this.sideProfile(this.carried ? [this.carried.mesh] : []), cg: [mp.zc, mp.hc], mass: mp.m, inertia: I,
+      pose, vs: this.v, wheels: [[0, 0.31], [-SPEC.wheelbase, 0.26]],
+      terrain: () => {
+        // grille fixe (1 cm) : l'arête du quai ne se déplace pas d'un pas à l'autre
+        const ds = 0.01, c = Math.round(body.cs / ds) * ds;
+        return world && world.fallSection ? world.fallSection(F.x0, F.z0, F.ux, F.uz, c - 4.5, c + 4.5, ds)
+          : { s0: c - 4.5, ds, H: new Float32Array(900).fill(ground), rects: [] };
+      },
+    });
+    return body;
+  }
+
   updateFall(dt, world) {
-    const f = this.fall;
+    const f = this.fall, b = f.body;
     if (!f.landed) {
-      f.vy -= PHYS.g * dt;
-      this.y += f.vy * dt;
-      this.v *= Math.max(0, 1 - 2 * dt);
-      this.x += Math.sin(this.h) * this.v * dt;
-      this.z += Math.cos(this.h) * this.v * dt;
-      // le chariot bascule du côté où il a perdu appui
-      this.slope = clamp(this.slope - f.dir * 1.6 * dt, -0.75, 0.75);
-      // coincé entre le quai et la remorque (espace étroit) ou au sol de la cour
-      const pts = [[0, 0.2], [0, -SPEC.wheelbase]].map(([lx, lz]) => localToWorld(this.x, this.z, this.h, lx, lz));
-      const narrowGap = world && world.dock && world.dock.trailer && world.dock.offset < 0.9 && this.z < -20 && this.z > -21.6;
-      const floor = narrowGap ? -0.55 : Math.max(f.ground, -1.25) + 0.3;
-      if (this.y <= floor) {
-        this.y = floor;
-        f.landed = true;
-        this.emit('impact', { speed: Math.abs(f.vy) * 1.5 });
-        void pts;
+      b.step(dt);
+      // choc : premier contact rapide (fourches ou mât qui touchent le sol de la cour, châssis sur l'arête)
+      for (const sp of b.impacts) if (sp > 1 && !f.hit) { f.hit = true; this.emit('impact', { speed: sp * 1.5 }); }
+      b.impacts.length = 0;
+      const P = b.pose(), F = f.frame;
+      this.x = F.x0 + F.ux * P.s; this.z = F.z0 + F.uz * P.s;
+      this.y = P.y; this.slope = P.th;
+      this.v = b.vs * Math.cos(P.th) + b.vy * Math.sin(P.th);
+      this.syncMesh();
+      if (b.asleep) {
+        // chariot immobile : la charge quitte les fourches et tombe seule (palette posée sur le sol de la cour)
+        f.landed = true; this.v = 0;
+        if (!f.hit) { f.hit = true; this.emit('impact', { speed: 1 }); }
+        if (this.carried && world) { this.updateCarried(); this.releaseLoad(world); }
       }
-      if (this.carried && world) this.releaseLoad(world);
     }
     this.syncMesh();
+    if (this.carried) this.updateCarried();
   }
 
   emitBlocked(type, text) {
