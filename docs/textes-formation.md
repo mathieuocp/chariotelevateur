@@ -862,7 +862,7 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Ensuite, l'action suivante s'affiche au même endroit.
 - Historique montre l'objectif et les actions faites.
 - Avant chaque action, regardez ce panneau.
-- Le tableau de bord fonctionne un peu comme celui du chariot.
+- C'est le même tableau de bord que dans les démonstrations de Prévention.
 - La ceinture.
 - Le moteur.
 - Le frein de stationnement.
