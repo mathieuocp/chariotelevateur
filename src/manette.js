@@ -57,6 +57,8 @@ const IC = {
   tilt: '<path d="M6 21 11 3M6 21h12"/><path d="M15 6a8 8 0 0 1 3 7M18 13l-2.6-.6M18 13l1.2-2.4"/>',
   neutral: '<circle cx="12" cy="12" r="8"/><path d="M9 16V8l6 8V8"/>',
   left: '<path d="M21 12H6M11 6.5 5 12l6 5.5"/>',
+  // remorque à quai et cadenas de la retenue
+  dock: '<path d="M2.5 18.5h19M4 18.5V7h11v11.5"/><rect x="14.5" y="11" width="7" height="6" rx="1"/><path d="M16.5 11V9.5a1.5 1.5 0 0 1 3 0V11"/>',
 };
 // Icône seule d'une fonction (visite guidée : une image par commande)
 export const fnIcon = (k) => `<svg class="fn-ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k] || ''}</svg>`;

@@ -2644,9 +2644,8 @@ body.mobile #approach { display: none !important; }
 #msg-box, #mast-view, .st-plate, #hud-bl .st-t { display: none; }
 .gm-row { display: block; }
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-tl,
-body:not(.mobile):not(.touch):not(.demo) #hud-dash .dd-mast,
-body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-o { display: none !important; }
-body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-t { display: inline; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-t { display: none !important; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-o { display: inline; }
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl { width: 420px; top: auto; bottom: 12px; }
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-row { display: grid; grid-template-columns: 440fr 300fr; gap: 6px; align-items: start; }
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl #g-meter { aspect-ratio: 440 / 360; }
@@ -3910,3 +3909,132 @@ body.demo-wide #hud #demo-cap { font-size: max(var(--demo-min, 0px), calc(15px *
 body.demo-wide #demo-cap .dtl-seg span, body.demo-wide #demo-cap .dtl-time { font-size: max(var(--demo-min, 0px), 1em); }
 body.demo-wide #demo-cap .dtl-dn { display: none; }   /* la vignette active montre déjà la situation */
 body.demo-wide.demo-hold #demo-film::after { font-size: max(var(--demo-min, 0px), calc(clamp(11px, .8vw, 16px) * var(--ui-scale, 1))); }
+
+/* ===================== 1.98 : conduite sur ordinateur, trois zones fixes =====================
+   Haut, à gauche : la consigne « À faire maintenant » (#hud-steps) ; l'aide aux commandes dessous (#ctrl-card).
+   Bas, au centre : le tableau de bord (#hud-dash). Bas, à droite : la Stabilité (#hud-bl), toujours visible.
+   Haut, à droite : l'évaluation sur une ligne (#hud-tr), puis le plan (#map-panel).
+   Positions fines (plan qui rapetisse, tableau de bord décalé, commandes réduites) : layoutDesk() dans src/main.js. */
+
+/* consigne : l'objectif et l'historique sont dans un volet fermé au départ */
+#hud #hud-steps .comm-more-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 3px 10px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 2px;
+  background: rgba(255, 255, 255, .05); color: #c3cdd7; font: 600 13px/1.2 inherit; font-family: inherit; letter-spacing: .02em; cursor: pointer; pointer-events: auto; }
+#hud #hud-steps .comm-more-btn:hover, #hud #hud-steps .comm-more-btn:focus-visible { background: rgba(120, 185, 217, .18); outline: none; }
+#hud #hud-steps .comm-more-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#hud #hud-steps .comm-more-btn .cm-chev { width: 12px; height: 12px; transform: rotate(-90deg); transition: transform .15s; }
+#hud #hud-steps .comm-more-btn[aria-expanded="true"] .cm-chev { transform: none; }
+#hud #hud-steps .comm-more { display: flex; flex-direction: column; gap: 6px; min-height: 0; flex: 1 1 auto; overflow: hidden; }
+#hud #hud-steps .comm-more[hidden] { display: none; }
+@media (max-height: 500px) and (orientation: landscape) { body.in-play #hud #hud-steps .comm-more-btn { min-height: 26px; padding: 1px 8px; font-size: 11.5px; } }
+
+/* aide aux commandes : le dessin de la fonction, son nom, puis les touches */
+#ctrl-body .crow .c-ic { flex: none; display: inline-flex; gap: 1px; }
+#ctrl-body .crow .c-l { flex: 1 1 auto; min-width: 0; }
+#ctrl-body .fn-ic { width: 20px; height: 20px; fill: none; stroke: #a9d6ee; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#ctrl-body .fn-ic .f { fill: #a9d6ee; stroke: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card { left: 12px; right: auto; width: 340px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card.no-room { display: none !important; }
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card .crow { font-size: 14px; }
+
+/* évaluation : une seule ligne (score, caméra, son, pause, plans) ; le temps est au bilan */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr { left: auto; right: 12px; top: 12px; width: auto; display: flex; align-items: center; gap: 6px; padding: 6px 8px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr > .ptitle { display: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .score-line { gap: 8px; padding: 0 8px 0 4px; border-right: 1px solid rgba(255, 255, 255, .15); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .score-line b { font-size: 28px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .btn-row { display: flex; flex-wrap: nowrap; gap: 6px; margin: 0; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .btn-row .icon-btn { flex: none !important; min-height: 40px; min-width: 40px; justify-content: center; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .btn-row:not(.cam-shots) .icon-btn:first-child { max-width: 200px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .cam-shots .cs-t { display: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .free-end { margin: 0; width: auto; min-height: 40px; padding: 0 12px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr #cam-menu { top: calc(100% + 4px); left: auto; right: 0; width: 260px; }
+
+/* plan : sous l'évaluation ; légende derrière le bouton « ? » (par-dessus le plan, sans le pousser) */
+body:not(.mobile):not(.touch):not(.demo) #hud #map-panel { left: auto; right: 12px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #map-panel.no-room { display: none !important; }
+#hud #map-panel .legend { position: absolute; z-index: 3; left: 8px; right: 8px; bottom: 8px; margin: 0; padding: 8px 10px; background: rgba(20, 26, 33, .96); border: 1px solid rgba(255, 255, 255, .22); }
+#hud #map-panel .legend[hidden] { display: none !important; }
+#hud #map-panel .map-help { font: 800 15px/1 inherit; font-family: inherit; }
+#hud #map-panel.legend-open .map-help { background: var(--sae-bleu-clair, #78b9d9); color: #13303f; }
+
+/* tableau de bord : gros boutons (dessin + mot) ; inverseur AV / N / AR ; fourches et inclinaison */
+#hud-dash .dd-btns { display: flex; align-items: stretch; gap: 6px; }
+#hud-dash .dv[hidden] { display: none !important; }
+#hud-dash .dd-dir { display: inline-flex; align-items: stretch; padding: 0; gap: 0; overflow: hidden; border: 1px solid rgba(255, 255, 255, .2); background: none; }
+#hud-dash .dd-dir.f, #hud-dash .dd-dir.r { background: none; border-color: rgba(255, 255, 255, .2); }
+#hud-dash .dd-dir i { font-style: normal; padding: 4px 7px; color: rgba(220, 226, 232, .38); }
+#hud-dash .dd-dir i + i { border-left: 1px solid rgba(255, 255, 255, .12); }
+#hud-dash .dd-dir i.on { color: #fff; background: #5b636b; }
+#hud-dash .dd-dir i.on[data-g="AV"] { color: #8df0b5; background: rgba(52, 208, 122, .3); }
+#hud-dash .dd-dir i.on[data-g="AR"] { color: #a9d6ee; background: rgba(120, 185, 217, .3); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash { right: auto; bottom: 12px; transform: none; gap: 10px; padding: 6px 10px; max-width: none; }
+#hud-dash .dd-inst { display: flex; align-items: center; gap: 12px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash .dd-inst { gap: 10px; }
+/* écran étroit : les boutons sur une ligne, les instruments dessous (le tableau tient entre les deux colonnes) */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash.wrap { flex-direction: column; align-items: center; gap: 6px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash.wrap .dd-sep0 { display: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash :is(#dv-beacon, .dd-loadg, .dd-wsep, .dd-wheel) { display: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash .dv-btn { min-width: 66px; min-height: 58px; padding: 5px 6px 4px; gap: 3px; align-content: center; border: 1px solid rgba(255, 255, 255, .22); border-radius: 3px;
+  background: rgba(255, 255, 255, .06); color: #dce2e8; user-select: none; touch-action: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash .dv-btn span { font-size: 12.5px; letter-spacing: .04em; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash .dv-btn:hover, body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash .dv-btn:focus-visible { background: rgba(120, 185, 217, .2); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash .dv-btn.ok { color: #34d07a; border-color: rgba(52, 208, 122, .65); background: rgba(52, 208, 122, .12); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash .dv-btn.bad { color: #ff6b5e; border-color: rgba(255, 90, 78, .65); background: rgba(255, 90, 78, .1); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash .dv-btn.amber { color: #ffb300; border-color: rgba(255, 179, 0, .6); background: rgba(255, 179, 0, .1); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash #dv-horn.on { color: #13303f; background: #78b9d9; border-color: #78b9d9; }
+
+/* Stabilité : à droite, en bas, toujours visible (pas de repli) ; une seule plaque de capacité */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl { left: auto; right: 12px; top: auto; bottom: 12px; width: 420px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl > .ptitle { pointer-events: none; cursor: default; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl > .ptitle .bl-gear { pointer-events: auto; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl > .ptitle .drawer-btn { display: none; }
+@media (max-height: 820px) {
+  body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl { width: 360px; padding-top: 6px; padding-bottom: 8px; }
+  body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-legend { display: flex; gap: 0 10px; font-size: 11.5px; }
+  body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-bars { gap: 2px !important; }
+  body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-plate { margin-top: 4px; padding: 3px 8px; }
+}
+/* légende des pneus */
+#hud .gm-legend { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 4px 0 2px; font-size: 12.5px; line-height: 1.3; color: #c3cdd7; }
+#hud .gm-legend > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+/* jauges à 3 zones : vert « Stable », jaune « Limite proche », rouge « Risque de basculement » ; repère blanc */
+#hud .gm-bars { display: grid; grid-template-columns: 1fr !important; gap: 5px !important; margin: 4px 0 2px; }
+#hud .gm-bar { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t s" "k k"; align-items: baseline; gap: 2px 8px; }
+#hud .gm-bar small { grid-area: t; font-size: 12.5px; letter-spacing: .05em; text-transform: uppercase; color: #9fb3c3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hud .gm-bar b, #hud #hud-bl .gm-bar b { grid-area: s; min-width: 0; font-family: inherit; font-size: 15px; font-weight: 700; text-align: right; white-space: nowrap; }
+#hud .gm-bar .gm-track { grid-area: k; position: relative; height: 10px; border-radius: 2px; overflow: visible; margin: 3px 0 4px;
+  background: linear-gradient(90deg, rgba(52, 208, 122, .55) 0 60%, rgba(245, 184, 0, .6) 60% 85%, rgba(255, 90, 78, .65) 85% 100%); }
+#hud .gm-bar .gm-track i { position: absolute; top: -4px; bottom: -4px; left: 0; width: 6px !important; margin-left: -3px; border-radius: 2px; background: #fff !important; box-shadow: 0 0 0 1.5px #111; transition: left .1s; }
+#hud .gm-bar.z-ok b { color: #34d07a; }
+#hud .gm-bar.z-near b { color: #f5b800; }
+#hud .gm-bar.z-risk b { color: #ff6b5e; }
+#hud .gm-bar.z-risk .gm-track { box-shadow: 0 0 0 2px rgba(255, 90, 78, .6); }
+
+/* ===================== Prévention : bouton « Lancer la situation » au centre exact de la vue 3D =====================
+   Calque posé sur le film (variables --film-*, mesurées par layoutDemo) et centré par flexbox : le zoom du
+   bouton (texte agrandi) et la hauteur des barres n'y changent rien. */
+#demo-go-wrap { display: none; position: absolute; z-index: 6; left: var(--film-l, 0); top: var(--film-t, 0); width: var(--film-w, 0); height: var(--film-h, 0);
+  align-items: center; justify-content: center; pointer-events: none; }
+body.demo #demo-go-wrap { display: flex; }
+body #hud #demo-go { position: static; left: auto; top: auto; transform: none; margin: 0; }
+/* lecteur : une seule barre ; « Bonnes pratiques » passe directement à la bonne façon de faire */
+#demo-cap .dtl-good { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; margin-left: 4px; padding: 0 14px 0 10px; border: 0; border-radius: 999px;
+  background: #e8f3ec; color: #2e7d4f; font: 700 max(var(--demo-min, 0px), 1.1em)/1 Barlow, system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+#demo-cap .dtl-good svg { width: 18px; height: 18px; }
+#demo-cap .dtl-good:hover { background: #2e7d4f; color: #fff; }
+#demo-cap .dtl-good:disabled { opacity: .4; cursor: default; background: #e8f3ec; color: #2e7d4f; }
+@media (max-width: 1000px), (max-height: 600px) { #demo-cap .dtl-good { min-height: 32px; padding: 0 10px 0 8px; } }
+/* plan étroit (petit écran, texte agrandi) : la destination se raccourcit, les boutons du titre restent visibles */
+#hud #map-panel > .ptitle { display: flex; align-items: center; min-width: 0; }
+#hud #map-panel > .ptitle > span:first-child { flex: none; }
+#hud #map-panel .map-next { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+#hud #map-panel .map-orient, #hud #map-panel .map-help, #hud #map-panel .drawer-btn { flex: none; }
+/* messages dans la consigne : ils apparaissent sur place (pas de glissement hors du panneau) */
+#hud #hud-steps #comm-live .toast { animation: comm-in .3s ease-out; }
+@keyframes comm-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #hud #hud-steps #comm-live .toast { animation: none; } }
+/* démonstrations : la retenue et le niveleur ne sont pas des voyants du film */
+body.demo #hud-dash :is(#dv-lock, #dv-level) { display: none !important; }
+/* tableau de bord sur deux lignes : boutons un peu plus étroits (il tient entre les deux colonnes) */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash.wrap .dv-btn { min-width: 56px; padding-left: 4px; padding-right: 4px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash.wrap .dv-btn span { letter-spacing: 0; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash.wrap .dd-btns { gap: 5px; }

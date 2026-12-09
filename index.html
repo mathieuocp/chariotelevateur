@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite notés et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.97.25">
-<link rel="stylesheet" href="app/theme-clair.css?v=1.97.25">
+<link rel="stylesheet" href="app/style.css?v=1.98.0">
+<link rel="stylesheet" href="app/theme-clair.css?v=1.98.0">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -131,30 +131,35 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="hud" class="hidden">
       <div id="hud-intro">Présentation du chariot · appuyez sur une touche pour prendre les commandes</div>
   <div id="hud-tl" class="panel">
-    <div class="ptitle"><span class="hud-m">État du chariot</span><span class="hud-d">Plaque de capacité</span></div>
+    <div class="ptitle"><span>État du chariot</span></div>
     <div class="status">
       <span id="st-belt" class="ind" title="Ceinture (B)">Ceinture</span>
       <span id="st-engine" class="ind" title="Moteur (E)">Moteur</span>
       <span id="st-park" class="ind" title="Frein de stationnement (P)">Frein</span>
     </div>
-    <div class="plate" title="Plaque de capacité">
-      <b>Plaque de capacité</b>
-      <span>≤ 3,0 m : <b>2000 kg</b></span>
-      <span>&gt; 3,0 m : <b>1200 kg</b></span>
-      <span>Centre de charge : 600 mm</span>
-    </div>
   </div>
 
-  <!-- Bande du bas (écrans de bureau et téléviseurs) : voyants, vitesse, fourches -->
+  <!-- Tableau de bord (bas, au centre) : boutons du poste de conduite, vitesse, inverseur, fourches.
+       Retenue et niveleur : seulement dans les exercices du quai (exUses). Volant : démonstrations. -->
   <div id="hud-dash" class="panel">
-    <div class="dv dv-btn" id="dv-belt" role="button" tabindex="0" data-dv="belt" title="Ceinture de sécurité : cliquer pour attacher ou détacher (B)"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.6"/><path d="M7.5 21v-6.5a4.5 4.5 0 0 1 9 0V21"/><path d="M8 10.5 16.5 19"/></svg><span>Ceinture</span></div>
-    <div class="dv dv-btn" id="dv-engine" role="button" tabindex="0" data-dv="engine" title="Moteur : cliquer pour démarrer ou arrêter (E)"><svg viewBox="0 0 24 24"><circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21M18 12v3M21 12v2.5"/></svg><span>Moteur</span></div>
-    <div class="dv" id="dv-beacon" title="Gyrophare : allumé avec le moteur"><svg viewBox="0 0 24 24"><path d="M7 17v-5a5 5 0 0 1 10 0v5z"/><path d="M5 17h14v3H5z"/><path d="M12 2v2.2M4.2 5.2l1.6 1.6M19.8 5.2l-1.6 1.6"/></svg><span>Gyrophare</span></div>
-    <div class="dv dv-btn" id="dv-park" role="button" tabindex="0" data-dv="park" title="Frein de stationnement : cliquer pour serrer ou desserrer (P)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 17V7h3.5a3 3 0 0 1 0 6H9.5"/></svg><span>Frein P</span></div>
-    <div class="dd-sep"></div>
+    <div class="dd-btns" role="group" aria-label="Commandes du poste">
+      <div class="dv dv-btn" id="dv-belt" role="button" tabindex="0" data-dv="belt" title="Ceinture de sécurité : attacher ou détacher (B)"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.6"/><path d="M7.5 21v-6.5a4.5 4.5 0 0 1 9 0V21"/><path d="M8 10.5 16.5 19"/></svg><span>Ceinture</span></div>
+      <div class="dv dv-btn" id="dv-engine" role="button" tabindex="0" data-dv="engine" title="Moteur : démarrer ou arrêter (E)"><svg viewBox="0 0 24 24"><circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21M18 12v3M21 12v2.5"/></svg><span>Moteur</span></div>
+      <div class="dv" id="dv-beacon" title="Gyrophare : allumé avec le moteur"><svg viewBox="0 0 24 24"><path d="M7 17v-5a5 5 0 0 1 10 0v5z"/><path d="M5 17h14v3H5z"/><path d="M12 2v2.2M4.2 5.2l1.6 1.6M19.8 5.2l-1.6 1.6"/></svg><span>Gyrophare</span></div>
+      <div class="dv dv-btn" id="dv-park" role="button" tabindex="0" data-dv="park" title="Frein de stationnement : serrer ou desserrer (P)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 17V7h3.5a3 3 0 0 1 0 6H9.5"/></svg><span>Frein P</span></div>
+      <div class="dv dv-btn" id="dv-horn" role="button" tabindex="0" data-dv="horn" title="Klaxon : garder appuyé (H)"><svg viewBox="0 0 24 24"><use href="#i-horn"/></svg><span>Klaxon</span></div>
+      <div class="dv dv-btn" id="dv-lock" role="button" tabindex="0" data-dv="dock-lock" hidden title="Retenue de remorque du quai : engager ou libérer (Q)"><svg viewBox="0 0 24 24"><use href="#i-lock"/></svg><span>Retenue</span></div>
+      <div class="dv dv-btn" id="dv-level" role="button" tabindex="0" data-dv="dock-level" hidden title="Niveleur de quai : déployer ou relever (N)"><svg viewBox="0 0 24 24"><use href="#i-leveler"/></svg><span>Niveleur</span></div>
+    </div>
+    <div class="dd-inst">
+    <div class="dd-sep dd-sep0"></div>
     <div class="dd-speed"><div class="dd-v"><b id="dd-v">0,0</b><small>km/h</small></div><div class="dd-thr kb-only" title="Accélérateur au clavier (crans)"><i id="dd-thr"></i></div></div>
-    <span id="dd-dir" class="dd-dir">N</span>
-    <div class="dd-sep"></div>
+    <div id="dd-dir" class="dd-dir" role="img" aria-label="Inverseur : neutre" title="Inverseur : AV = avant, N = neutre, AR = arrière"><i data-g="AV">AV</i><i data-g="N" class="on">N</i><i data-g="AR">AR</i></div>
+    <div class="dd-sep dd-mast"></div>
+    <div class="dd-fork dd-mast" title="Hauteur des fourches (0 à 4,5 m)"><div class="dd-fbar"><i id="dd-fbar"></i><em style="bottom:66.6%"></em></div><div class="dd-g"><small>Fourches</small><b id="dd-fork">0,00 m</b></div></div>
+    <div class="dd-g dd-mast" title="Inclinaison du mât"><small>Inclinaison</small><b id="dd-tilt">0°</b></div>
+    <div class="dd-g dd-mast dd-loadg"><small>Charge</small><b id="dd-load">—</b></div>
+    <div class="dd-sep dd-wsep"></div>
     <div class="dd-wheel" title="Position du volant : la boule jaune (pommeau) est en haut quand les roues sont droites. Le volant fait 2 ¼ tours du centre à la butée.">
       <svg viewBox="-20 -20 40 40" aria-hidden="true"><g id="dd-wheel-g"><circle class="w-rim" r="15.5"/><path class="w-spoke" d="M-15 0H-4M4 0H15M0 4V15"/><circle class="w-hub" r="4"/><circle class="w-knob" cy="-15.5" r="3.6"/></g></svg>
       <div class="dd-g"><small>Volant</small><b id="dd-steer">Centré</b><div class="dd-sbar"><i id="dd-sbar"></i><em></em></div></div>
@@ -163,10 +168,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         <small id="dd-rw">Roues droites</small>
       </div>
     </div>
-    <div class="dd-sep dd-mast"></div>
-    <div class="dd-fork dd-mast" title="Hauteur des fourches (0 à 4,5 m)"><div class="dd-fbar"><i id="dd-fbar"></i><em style="bottom:66.6%"></em></div><div class="dd-g"><small>Fourches</small><b id="dd-fork">0,00 m</b></div></div>
-    <div class="dd-g dd-mast"><small>Inclinaison</small><b id="dd-tilt">0°</b></div>
-    <div class="dd-g dd-mast"><small>Charge</small><b id="dd-load">—</b></div>
+    </div>
   </div>
 
   <div id="ctrl-card" class="panel">
@@ -174,29 +176,27 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <div id="ctrl-body"></div>
   </div>
 
-  <!-- Bloc Communication (à gauche) : objectif de l'activité, indication à suivre maintenant, historique
-       des indications réussies et des messages (le plus récent en haut) -->
+  <!-- Consigne (haut, à gauche) : l'indication à suivre maintenant et le message actif. L'objectif et l'historique
+       (indications réussies, messages échus, le plus récent en haut) sont dans un volet fermé au départ. -->
   <div id="hud-steps" class="panel comm">
-    <div class="ptitle steps-title"><span>Communication</span><span id="step-count"></span></div>
-    <div class="comm-goal"><small>Objectif · <span id="ex-title"></span></small><span id="ex-goal"></span></div>
+    <div class="ptitle steps-title"><span>À faire maintenant</span><span id="step-count"></span></div>
     <div class="comm-now">
-      <small>À faire maintenant</small>
       <div id="step-text" aria-live="polite"></div>
       <div id="step-hint"></div>
       <div id="guide-hint" class="guide-hint" hidden aria-live="polite"></div>
       <div class="progress"><div id="step-bar"></div></div>
     </div>
-    <div class="comm-hist">
-      <div id="comm-live" aria-live="polite"></div>
-      <small class="comm-ht">Historique</small>
-      <ol id="comm-log"></ol>
+    <div id="comm-live" aria-live="polite"></div>
+    <button type="button" id="comm-more-btn" class="comm-more-btn" data-act="comm-more" aria-expanded="false" aria-controls="comm-more" title="Objectif et historique des consignes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Historique</span><svg class="cm-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+    <div id="comm-more" class="comm-more" hidden>
+      <div class="comm-goal"><small>Objectif · <span id="ex-title"></span></small><span id="ex-goal"></span></div>
+      <div class="comm-hist"><ol id="comm-log"></ol></div>
     </div>
   </div>
 
   <div id="hud-tr" class="panel">
     <div class="ptitle">Évaluation</div>
     <div class="score-line"><span>Score</span><b id="score">100</b></div>
-    <div class="score-line"><span>Temps</span><b id="timer">0:00</b></div>
     <div class="btn-row">
       <button class="icon-btn" data-act="camera" title="Choisir la caméra (C : caméra suivante)" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg> <span id="cam-label">Vue d&#39;ensemble</span></button>
       <button class="icon-btn" data-act="mute" title="Son (M)" id="mute-btn" aria-label="Son"><svg class="i" aria-hidden="true"><use href="#i-volume"/></svg></button>
@@ -223,22 +223,22 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
   </div>
 
   <div id="hud-bl" class="panel">
-    <div class="ptitle"><span class="st-t">État du chariot</span><span class="st-o">Équilibre · transfert de masse</span></div>
+    <div class="ptitle"><span class="st-t">État du chariot</span><span class="st-o">Stabilité · transfert de masse</span></div>
     <div class="gm" title="Vue de dessus. Le point montre le centre de gravité du chariot et de sa charge, déplacé par l'inertie. Le freinage, l'accélération, un virage et une charge haute déplacent ce point. Si le point sort du triangle de stabilité, le chariot bascule.">
       <div class="gm-row">
         <canvas id="g-meter" width="440" height="360"></canvas>
         <canvas id="mast-view" width="300" height="360" title="Vue de côté du mât (l'avant du chariot est à droite). Hauteur des fourches, inclinaison du mât et écartement des fourches. Au-dessus de 3,0 m, la capacité baisse à 1200 kg."></canvas>
       </div>
-      <p class="gm-legend"><span class="gl-dot g"></span><span class="gl-dot y"></span><span class="gl-dot r"></span> Couleur du pneu : charge sur la roue (vert = normal, rouge = très élevé). <span class="gl-dot off"></span> Gris : perte d'appui.</p>
+      <p class="gm-legend"><span><span class="gl-dot g"></span>Vert = appui normal</span><span><span class="gl-dot r"></span>Rouge = surcharge</span><span><span class="gl-dot off"></span>Gris = roue soulevée</span></p>
       <div class="gm-bars">
-        <div class="gm-bar"><small>Côté</small><div class="gm-track"><i id="gm-lat"></i></div><b id="gm-lat-t">0 %</b></div>
-        <div class="gm-bar"><small>Avant</small><div class="gm-track"><i id="gm-fwd"></i></div><b id="gm-fwd-t">0 %</b></div>
+        <div class="gm-bar z-ok"><small>Équilibre latéral</small><b id="gm-lat-t">Stable</b><div class="gm-track" title="Vert : stable · Jaune : limite proche · Rouge : risque de basculement"><i id="gm-lat"></i></div></div>
+        <div class="gm-bar z-ok"><small>Équilibre avant</small><b id="gm-fwd-t">Stable</b><div class="gm-track" title="Vert : stable · Jaune : limite proche · Rouge : risque de basculement"><i id="gm-fwd"></i></div></div>
       </div>
       <div class="st-plate" title="Plaque de capacité"><b>Plaque de capacité</b><span>≤ 3,0 m : <b>2000 kg</b></span><span>&gt; 3,0 m : <b>1200 kg</b></span><span>Centre de charge : 600 mm</span></div>
     </div>
     <div class="gauge-big"><svg class="spd-arc" viewBox="0 0 120 104" aria-hidden="true"><path class="arc-bg" d="M18.43 84 A48 48 0 1 1 101.57 84" pathLength="100"/><path class="arc-limit" d="M18.43 84 A48 48 0 1 1 101.57 84" pathLength="100" stroke-dasharray="0 66.7 33.3 100"/><path id="g-spd-arc" class="arc-val" d="M18.43 84 A48 48 0 1 1 101.57 84" pathLength="100" stroke-dasharray="0 100"/><line class="arc-tick" x1="86.4" y1="28.6" x2="95.4" y2="17.9"/><text class="arc-lim" x="100.5" y="13">8</text></svg><div class="spd-read"><b id="g-speed">0,0</b><small>km/h</small></div><span id="g-dir" class="dir">N</span><div class="forkbar" title="Hauteur des fourches"><span class="fb-label">Fourches</span><div id="g-forkbar"></div><span class="mark m15" style="bottom:33.3%">1,5</span><span class="mark" style="bottom:66.6%">3,0</span></div></div>
     <div id="g-stop" class="g-stop" hidden></div>
-    <div class="thr-row kb-only" title="Accélérateur au clavier : chaque appui sur ↑ ou W ajoute un cran (une vitesse). ↓ ou S retire un cran. Espace freine."><small>Accélérateur</small><div class="thr-bar"><i id="g-thr"></i></div><b id="g-thr-txt">0 %</b></div>
+    <div class="thr-row kb-only" title="Accélérateur au clavier : chaque appui sur ↑ (ou W) ajoute un cran (une vitesse). ↓ (ou S) retire un cran. Espace freine."><small>Accélérateur</small><div class="thr-bar"><i id="g-thr"></i></div><b id="g-thr-txt">0 %</b></div>
     <div class="gauges">
       <div><small>Fourches</small><b id="g-fork">0,00 m</b></div>
       <div><small>Inclinaison</small><b id="g-tilt">0°</b></div>
@@ -249,9 +249,9 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
   </div>
 
   <div id="map-panel" class="panel">
-    <div class="ptitle"><span>Plan</span><span id="map-next" class="map-next"></span><span class="map-orient" role="group" aria-label="Orientation du plan"><button id="map-head" class="map-ori" data-act="map-mode" data-mode="heading" title="Le plan tourne avec le chariot, comme un GPS. L'avant du chariot est toujours vers le haut."><svg viewBox="0 0 20 20" width="16" height="16"><path d="M10 2 L17 17 L10 13 L3 17 Z" fill="#f5b800" stroke="#7a5a00"/></svg></button><button id="map-fix" class="map-ori" data-act="map-mode" data-mode="north" title="Plan fixe : le nord est toujours en haut. La flèche N montre le nord."><svg id="map-north" viewBox="0 0 20 20" width="16" height="16"><path d="M10 1 L14 10 L10 8.5 L6 10 Z" fill="#e74c3c"/><path d="M10 19 L14 10 L10 11.5 L6 10 Z" fill="currentColor" opacity=".55"/><text x="10" y="7.2" font-size="5" font-weight="800" text-anchor="middle" fill="#fff">N</text></svg></button></span></div>
+    <div class="ptitle"><span>Plan</span><span id="map-next" class="map-next"></span><button id="map-help" class="map-ori map-help" data-act="map-legend" aria-expanded="false" aria-controls="map-legend" title="Légende du plan" aria-label="Légende du plan">?</button><span class="map-orient" role="group" aria-label="Orientation du plan"><button id="map-head" class="map-ori" data-act="map-mode" data-mode="heading" title="Le plan tourne avec le chariot, comme un GPS. L'avant du chariot est toujours vers le haut."><svg viewBox="0 0 20 20" width="16" height="16"><path d="M10 2 L17 17 L10 13 L3 17 Z" fill="#f5b800" stroke="#7a5a00"/></svg></button><button id="map-fix" class="map-ori" data-act="map-mode" data-mode="north" title="Plan fixe : le nord est toujours en haut. La flèche N montre le nord."><svg id="map-north" viewBox="0 0 20 20" width="16" height="16"><path d="M10 1 L14 10 L10 8.5 L6 10 Z" fill="#e74c3c"/><path d="M10 19 L14 10 L10 11.5 L6 10 Z" fill="currentColor" opacity=".55"/><text x="10" y="7.2" font-size="5" font-weight="800" text-anchor="middle" fill="#fff">N</text></svg></button></span></div>
     <canvas id="minimap" width="860" height="500"></canvas>
-    <div class="legend">
+    <div class="legend" id="map-legend" hidden>
       <span><i class="tri"></i>Votre chariot</span>
       <span><i style="background:#00e5ff;border-radius:50%"></i>Prochaine étape</span>
       <span><i style="background:#ff7a00;border-radius:50%"></i>Piéton</span>
@@ -268,7 +268,8 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
        texte à gauche, film à droite ; téléphone en portrait : film en haut, texte en dessous. Positions : layoutDemo(). -->
   <!-- Page Prévention (écran large) : cartes des situations en haut, comme les catégories du Chariot -->
   <nav id="demo-strip" class="hidden" aria-label="Situations"></nav>
-  <button id="demo-go" class="hidden" data-act="demo-go" aria-label="Lancer la situation"><span class="dg-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="dg-t">Lancer la situation</span></button>
+  <!-- calque posé exactement sur la vue 3D (variables --film-*) : le bouton est centré par flexbox, sans calcul -->
+  <div id="demo-go-wrap"><button id="demo-go" class="hidden" data-act="demo-go" aria-label="Lancer la situation"><span class="dg-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="dg-t">Lancer la situation</span></button></div>
   <!-- Page Prévention (écran large) : bande sous le film, phrase en cours en gros ; le texte complet s'ouvre au-dessus (bouton ☰) -->
   <section id="demo-side" class="hidden">
     <div class="ds-now" aria-live="polite"><span class="ds-tag bad" id="ds-badge">Mise en situation</span><p class="ds-line" id="ds-line"></p></div>
@@ -372,7 +373,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div id="demo-list" class="cards"></div>
     </section>
     <section id="tab-ex" class="tab">
-      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg><div><h2 class="tab-title">Pratique : Conduite</h2><p class="lead">Trois choix : découvrir l'écran, relever les défis ou conduire librement.</p></div></header>
+      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg><div><h2 class="tab-title">Pratique : Conduite</h2><p class="lead">Ce simulateur sert à pratiquer les bons réflexes et à reconnaître les situations à risque, pas à reproduire la conduite d'un vrai chariot.</p></div></header>
       <div class="ex-top"><div id="ex-free"></div></div>
       <h3 class="sec-title" id="ex-defis">Défis</h3>
       <div id="ex-welcome" class="ex-welcome"></div>
@@ -709,6 +710,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.97.25"></script>
+<script src="app/simulateur.js?v=1.98.0"></script>
 </body>
 </html>
