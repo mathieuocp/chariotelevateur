@@ -42,7 +42,7 @@ jobs:
       - run: npm ci
       - run: pip install edge-tts==7.4.2
       - name: Phrases de la narration
-        run: node tools/narration-texts.mjs > "$RUNNER_TEMP/textes.json"
+        run: npm run --silent narration-texts > "$RUNNER_TEMP/textes.json"
       - name: Enregistrements
         run: python tools/gen-voices.py "$RUNNER_TEMP/textes.json" assets/voix
       - name: Ajout au dépôt
