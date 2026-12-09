@@ -37,11 +37,11 @@ const KB = [
   ['#ctrl-card', 'Commandes', "La touche à utiliser clignote.", null, { voice:
     "Le panneau des commandes s'adapte à l'appareil utilisé : clavier, manette ou écran tactile. La commande à utiliser maintenant clignote." }],
   [null, 'Le clavier', "Une couleur par tâche.", null, { kb: true, voice:
-    "Voici toutes les touches du clavier. Chaque couleur regroupe une tâche. Orange : démarrer. Vert : rouler. Bleu : les fourches. Violet : regarder. Gris : le quai." }],
-  [row('KeyB'), 'Démarrer', '', [[['B'], 'belt', 'Ceinture'], [['M'], 'key', 'Moteur'], [['K'], 'horn', 'Klaxon'], [['P'], 'park', 'Frein de stationnement']]],
+    "Voici toutes les touches du clavier. Chaque couleur regroupe une tâche. Orange : démarrer. Vert : rouler. Bleu : les fourches. Violet : regarder et klaxonner. Turquoise : le quai." }],
+  [row('KeyB'), 'Démarrer', '', [[['B'], 'belt', 'Ceinture'], [['M'], 'key', 'Moteur'], [['P'], 'park', 'Frein de stationnement']]],
   [[row('KeyW'), row('Space')], 'Rouler', '', [[['↑'], 'fwd', 'Avancer'], [['↓'], 'rev', 'Ralentir, reculer'], [['←', '→'], 'wheel', 'Diriger'], [['Espace'], 'brake', 'Freiner']]],
   [[row('KeyR'), row('KeyY')], 'Fourches', '', [[['R', 'F'], 'lift', 'Lever · descendre'], [['T', 'G'], 'tilt', 'Incliner'], [['Y', 'U'], 'spread', 'Écarter · rapprocher']]],
-  [[row('KeyK'), row('Escape')], 'Regarder', '', [[['V'], 'eye', 'Derrière'], [['C'], 'cam', 'Changer de vue'], [['Échap'], 'pause', 'Pause']]],
+  [[row('KeyK'), row('Escape')], 'Regarder', '', [[['K'], 'horn', 'Klaxon'], [['V'], 'eye', 'Derrière'], [['C'], 'cam', 'Changer de vue'], [['Échap'], 'pause', 'Pause']]],
 ];
 const TOUCH = [
   ['#tw', 'Volant', '', [[[], 'wheel', 'Tourner avec le doigt']]],
@@ -71,10 +71,10 @@ function padSteps() {
 // Rouler : flèches (main droite, par défaut) ou W A S D (main gauche) ; l'autre jeu reste gris (il fonctionne aussi).
 const DRIVE = { droite: ['↑', '↓', '←', '→'], gauche: ['W', 'S', 'A', 'D'] };
 const KB_GROUPS = (hand) => [
-  ['start', 'Démarrer', ['B', 'M', 'P', 'K']],
+  ['start', 'Démarrer', ['B', 'M', 'P']],
   ['roll', 'Rouler', [...DRIVE[hand], 'Espace']],
   ['forks', 'Fourches', ['R', 'F', 'T', 'G', 'Y', 'U']],
-  ['look', 'Regarder', ['V', 'C', 'Z', 'X', 'Échap']],
+  ['look', 'Regarder, klaxon', ['K', 'V', 'C', 'Z', 'X', 'Échap']],
   ['dock', 'Quai', ['Q', 'N']],
 ];
 // dessin de la fonction, en alternance avec la lettre sur chaque touche utilisée (pour la mémoriser)
@@ -234,6 +234,7 @@ export class GuidedTour {
       const app = this.app; app.settings.hand = b.dataset.hand; setKbHand(app.settings.hand);
       if (app.saveSettings) app.saveSettings();
       box.innerHTML = keyboardHTML(); if (app.renderControls) app.renderControls();
+      this.el.querySelector('#tour-next').focus();   // Entrée continue la visite
     };
     else box.onclick = null;
     this.el.classList.toggle('wide', !!(extra && (extra.pad || extra.kb)));

@@ -872,11 +872,11 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Stabilité. Ce panneau montre la stabilité du chariot. À gauche, le chariot est vu de dessus. Le triangle relie les 2 roues avant et le pivot de l'essieu arrière. Le point montre le centre de gravité du chariot et de sa charge. Les nombres donnent la part du poids sur chaque roue. Si le point approche du bord, le triangle passe au jaune, puis au rouge. À droite, la vue de côté montre la hauteur des fourches et l'inclinaison du mât. Faites l'essai : roulez, freinez et tournez, puis observez le point.
 - Plan. Le plan montre le chariot vu de haut. Pendant un défi, une ligne trace le chemin jusqu'au prochain objectif : suivez-la. En conduite libre, le plan n'affiche pas de ligne.
 - Commandes. Le panneau des commandes s'adapte à l'appareil utilisé : clavier, manette ou écran tactile. La commande à utiliser maintenant clignote.
-- Le clavier. Voici toutes les touches du clavier. Chaque couleur regroupe une tâche. Orange : démarrer. Vert : rouler. Bleu : les fourches. Violet : regarder. Gris : le quai.
-- Démarrer. B : ceinture. M : moteur. K : klaxon. P : frein de stationnement.
+- Le clavier. Voici toutes les touches du clavier. Chaque couleur regroupe une tâche. Orange : démarrer. Vert : rouler. Bleu : les fourches. Violet : regarder et klaxonner. Turquoise : le quai.
+- Démarrer. B : ceinture. M : moteur. P : frein de stationnement.
 - Rouler. flèche haut : avancer. flèche bas : ralentir, reculer. flèche gauche ou flèche droite : diriger. Espace : freiner.
 - Fourches. R ou F : lever · descendre. T ou G : incliner. Y ou U : écarter · rapprocher.
-- Regarder. V : derrière. C : changer de vue. Échap : pause.
+- Regarder. K : klaxon. V : derrière. C : changer de vue. Échap : pause.
 - Évaluation. Ici, votre score. Le simulateur vérifie les règles de sécurité pendant toute la conduite. Le bilan s'affiche à la fin.
 - Trois vues. Ce bouton change la vue : vue extérieure, vue cabine, puis vue fourches. La vue fourches aide à aligner les fourches avec la palette.
 - À vous de conduire. À vous de conduire. Il n'y a aucune limite de temps. À la fin d'une manœuvre, posez les fourches au sol, à plat ou légèrement inclinées vers l'avant.
