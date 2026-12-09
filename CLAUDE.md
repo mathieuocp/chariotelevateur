@@ -8,8 +8,8 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 
 - **`docs/guide-maison.md`** : le guide maison, source unique des règles (pédagogie, rédaction, présentation,
   technique, gabarits, processus). Il l'emporte sur les autres consignes, sauf l'exactitude technique et légale.
-- **`.claude/agents/`** : l'équipe (`pedagogue`, `reviseur`, `graphiste`, `integrateur`, `controleur`, `essayeur`) ;
-  **`docs/grilles/`** : la grille de chaque rôle. Le `controleur` passe toutes les grilles avant chaque mise en ligne.
+- **`.claude/agents/`** : l'équipe (`pedagogue`, `reviseur`, `graphiste`, `integrateur`, `relecteur-code`, `controleur`, `essayeur`) ;
+  **`docs/grilles/`** : la grille de chaque rôle. Le `relecteur-code` relit le code après chaque fusion et avant chaque mise en ligne ; le `controleur` passe toutes les grilles avant chaque mise en ligne.
 - **Chaîne** : devis → scénario → production → contrôle → validation (une seule question au propriétaire) → retour d'expérience.
 - **Règle d'or** : chaque nouvelle remarque du propriétaire devient une règle du guide (avec son numéro de demande),
   puis on l'applique partout. Registre des demandes : `agora/messages/demandes.md`.
