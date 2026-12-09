@@ -16,6 +16,7 @@
     "test:cadrage": "node tests/cadrage-pieces.js",
     "test:orientation": "node tests/orientation.js",
     "test:narration": "node tests/narration-place.js",
+    "narration-texts": "esbuild tools/narration-texts.mjs --bundle --platform=node --format=esm --loader:.webp=empty --loader:.png=empty --loader:.jpg=empty --log-level=error --outfile=/tmp/narration-texts.mjs && node /tmp/narration-texts.mjs",
     "textes": "esbuild tools/textes-formation.mjs --bundle --platform=node --format=esm --loader:.webp=empty --loader:.png=empty --loader:.jpg=empty --log-level=error --outfile=/tmp/textes-formation.mjs && node /tmp/textes-formation.mjs > docs/textes-formation.md"
   },
   "dependencies": {
