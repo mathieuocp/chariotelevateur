@@ -4343,3 +4343,6 @@ details#ex-welcome[open] > summary { margin-bottom: 8px; }
 /* Texte des pages : on peut le sélectionner (copier une consigne, une définition) ; Safari demande le préfixe -webkit- */
 .menu-main, #xp-sheet, #xp-foot .xs-text, .modal, .narr-sheet .ns-box, #demo-side .ds-line, .qi-card p { -webkit-user-select: text; user-select: text; }
 .menu-main button, #xp-foot button, .modal button { -webkit-user-select: none; user-select: none; }
+
+/* Prévention, grand écran : plus de bouton ☰ ni de fiche complète de la situation (la phrase en cours suffit) */
+body.demo-wide #ds-more, body.demo-wide #ds-full { display: none !important; }

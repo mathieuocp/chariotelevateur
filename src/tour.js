@@ -53,7 +53,7 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
     ] });
   } else {
     steps.push({ id: 'dash', title: 'Commandes du poste', text: 'Allumé : fonction active.', img: 'onoff', sel: '#hud-dash', segs: [
-      S(null, 'Le tableau de bord fonctionne un peu comme celui du chariot.'),
+      S(null, "C'est le même tableau de bord que dans les démonstrations de Prévention."),
       S('#dv-belt', 'La ceinture.'),
       S('#dv-engine', 'Le moteur.'),
       S('#dv-park', 'Le frein de stationnement.'),

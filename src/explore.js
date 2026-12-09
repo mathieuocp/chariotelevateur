@@ -1,6 +1,6 @@
 import { icon } from './icons.js';
 import * as THREE from 'three';
-import { PARTS, PART_CATS, INTRO } from './parts.js';
+import { PARTS, PART_CATS, INTRO, CATALOG_HINT } from './parts.js';
 import { CAT_ILLUS as CAT_ART } from './illustrations.js';   // dessins des catégories (style des vignettes Sécurité)
 
 import { partVoice, touchVoice } from './course.js';
@@ -584,7 +584,7 @@ export class Explorer {
 </div>`;
     if (!p) {
       sh.innerHTML = `<div class="xs-ref">Catalogue des pièces</div><h2>Le chariot élévateur à contrepoids</h2>${INTRO.slice(0, 3).map((t) => `<p>${md(t)}</p>`).join('')}`;
-      ft.innerHTML = `<div class="xs-row"><div class="xs-text"><h4>Présentation</h4>${INTRO.slice(3).map((t) => `<p>${md(t)}</p>`).join('')}<p>Choisissez une catégorie en haut de l'écran, puis passez d'une pièce à l'autre avec <b>Suivante</b>. Vous pouvez aussi cliquer sur une pièce du chariot : elle s'éclaire.</p></div>${nav}</div>`;
+      ft.innerHTML = `<div class="xs-row"><div class="xs-text"><h4>Présentation</h4>${INTRO.slice(3).map((t) => `<p>${md(t)}</p>`).join('')}<p>${md(CATALOG_HINT)}</p></div>${nav}</div>`;
       this.placeSide();
       this.fitSheet();
       return;

@@ -9,6 +9,8 @@ export const INTRO = [
   'Les roues arrière dirigent le chariot. Pour cette raison, l\'arrière du chariot se déplace beaucoup sur le côté dans les virages.',
   'Le chariot du simulateur fonctionne au propane. La bouteille de propane est fixée à l\'arrière. D\'autres modèles fonctionnent à batterie ou au diesel. Leurs commandes sont semblables.',
 ];
+// Consigne sous la présentation du catalogue (grand écran), aussi dite par la narration de la section
+export const CATALOG_HINT = 'Choisissez une catégorie en haut de l\'écran, puis passez d\'une pièce à l\'autre avec **Suivante**. Vous pouvez aussi cliquer sur une pièce du chariot : elle s\'éclaire.';
 
 export const PART_CATS = ['Vue d\'ensemble', 'Mât et levage', 'Poste de conduite', 'Pédales et commandes', 'Signalisation et sécurité'];
 

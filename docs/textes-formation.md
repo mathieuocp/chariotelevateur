@@ -17,16 +17,17 @@ Les règles de rédaction (registre, ton, phrases, oral, loi 101, vocabulaire of
 
 ## 3. Accueil
 
-- Conduite sécuritaire du chariot élévateur. Conduire un chariot élévateur demande de la précision, du jugement et de bonnes habitudes de travail. Le cariste observe la situation, prévoit les risques et pose les bons gestes. Cette formation fait le point sur les règles en vigueur, le comportement de la machine et les pratiques sécuritaires au quotidien. Le cours comprend 4 sections théoriques et une pratique au simulateur. La section 1, Sécurité, présente les lois, les règlements et les règles de prévention. La section 2, Le chariot, présente les pièces, leur nom et leur fonction. La section 3, Prévention, montre les bonnes pratiques à adopter dans des situations à risque. La section 4, Révision, propose un quiz sur l'ensemble du cours. Quand vous êtes prêt, passez au simulateur. Pour commencer, choisissez votre niveau d'expérience. Le parcours s'adapte à votre choix, tout en couvrant l'ensemble des notions.
+- Conduite sécuritaire du chariot élévateur. Conduire un chariot élévateur demande de la précision et du jugement. Cette formation fait le point sur les lois et règlements, les principes de stabilité et les pièces du chariot. Des situations reconstituées montrent les bonnes pratiques à adopter avant la pratique supervisée sur un vrai chariot. Votre expérience : choisissez Ma première formation si vous n'avez jamais conduit de chariot élévateur, ou J'utilise déjà si vous en conduisez déjà un.
 - Choix « Ma première formation » : Les sections dans l'ordre, avec la narration.
 - Choix « J'utilise déjà » : Un test de 15 questions, suivi uniquement des notions à revoir.
 
 ### Étapes du parcours (narration)
-- Sécurité : Section 1, la sécurité. Cette section montre comment reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l'écran, ouvre un thème : cadre légal, stabilité, centre de gravité, quai, pentes, charges, énergie, circulation et levage de personnes. Une coche indique les thèmes déjà consultés.
-- Le chariot : Section 2, le chariot. Cette section présente les pièces du chariot et leur fonction. Cliquez sur une carte pour voir les pièces de cette catégorie. Chaque pièce s'allume sur le modèle en 3 dimensions. Une étoile marque les pièces essentielles. Pour chacune, retenez sa fonction et sa bonne pratique.
-- Prévention : Section 3, la prévention. Ces démonstrations sont tirées de situations réelles. Chacune montre d'abord une conduite à risque, puis les bonnes pratiques à adopter. Choisissez une situation dans les cartes du haut.
-- Révision : Section 4, la révision. Les 10 règles d'or résument l'essentiel. La liste « Suis-je prêt ? » permet de vérifier votre préparation avant le simulateur et avant la conduite d'un vrai chariot avec le formateur. Ensuite, faites le quiz de révision : il couvre toutes les sections. Le seuil de réussite est de 80 %. En groupe, discutez de chaque question avant d'afficher la réponse.
-- Conduite : Conduire. Ce simulateur ne cherche pas à reproduire exactement les sensations physiques ni la conduite d'un vrai chariot élévateur. Son objectif est de vous aider à reconnaître les situations à risque, à comprendre ce qui affecte la stabilité et à prendre de bonnes habitudes de travail avant la pratique supervisée. La conduite met en application les règles vues en théorie. Elle commence par l'inspection avant utilisation. Pendant la conduite, le simulateur vérifie vos manœuvres et présente un bilan à la fin. Commencez par la Découverte du simulateur : elle présente les outils à votre disposition. Ensuite, faites les défis, du plus simple au plus complexe. Pour pratiquer librement, sans objectif précis, prenez les commandes avec la conduite libre.
+- Sécurité : Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l'écran, ouvre un thème : loi, stabilité, équilibre, quai, pentes, charges, énergie, circulation et levage. Une coche indique les thèmes déjà consultés.
+- Le chariot : Section 2, Le chariot. Objectif : nommer les pièces essentielles du chariot et connaître leur fonction. Commencez par les pièces essentielles, marquées d'une étoile. Choisissez une pièce : elle s'allume sur le chariot. Lisez à quoi elle sert et sa bonne pratique.
+- Prévention : Section 3, Prévention. Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire. Chaque situation se déroule en 3 temps : mise en situation, moments clés, puis bonnes pratiques. Choisissez une situation dans les cartes du haut.
+- Révision : Section 4, Révision. Objectif : réviser toute la matière et retenir les règles d'or avant la conduite. Seuil de réussite : 80 %. Les 10 règles d'or.
+- Conduite : Conduire. Ce simulateur sert à exercer votre jugement et à reconnaître les situations à risque, pas à reproduire la conduite d'un vrai chariot. Un, découvrir : la Découverte du simulateur présente l'écran et les commandes. Choisissez Faire la visite. Deux, apprendre : les défis, du plus simple au plus difficile. Trois, pratiquer : la conduite libre, sans consigne, avec un bilan à la fin.
+- Le chariot (grand écran, catalogue) : Section 2, Le chariot. Le chariot élévateur à contrepoids. Un chariot élévateur est un véhicule de manutention. Il sert à lever, à transporter et à empiler des charges, en général sur des palettes. Le simulateur utilise le modèle le plus courant : un chariot à contrepoids, avec un cariste assis. Les 2 fourches portent la charge à l'avant. Un lourd contrepoids à l'arrière équilibre la charge. Le chariot fonctionne comme une balance, avec l'essieu avant comme pivot. Les roues arrière dirigent le chariot. Pour cette raison, l'arrière du chariot se déplace beaucoup sur le côté dans les virages. Le chariot du simulateur fonctionne au propane. La bouteille de propane est fixée à l'arrière. D'autres modèles fonctionnent à batterie ou au diesel. Leurs commandes sont semblables. Choisissez une catégorie en haut de l'écran, puis passez d'une pièce à l'autre avec **Suivante**. Vous pouvez aussi cliquer sur une pièce du chariot : elle s'éclaire.
 
 ## 4. Section 1 : Sécurité (fiches)
 
@@ -280,13 +281,13 @@ d) Pendant toute l'opération, **restez aux commandes** et gardez le chariot imm
 Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à l'écran : « Mise en situation » (la scène, légendes affichées), « Moments charnières » (arrêts sur image qui expliquent les causes) et « Bonnes pratiques » (la même scène, bien faite, légendes dites). La phrase en cours s'affiche en gros sous la vue 3D.
 
 - Au début de la situation : Observons la situation.
-- Vers les moments charnières : Revoyons la scène pour analyser les moments charnières.
+- Vers les moments charnières : Revoyons la scène pour analyser les moments clés.
 - Vers les bonnes pratiques : La même scène, avec les bonnes pratiques de conduite.
 
 ### 1. Renversement latéral en virage
 
 **Résumé :** Virage rapide avec une charge levée, cariste sans ceinture.
-**Présentation :** Un cariste transporte une charge levée et prend un virage.
+**Ouverture (narration) :** Situation 1 : Renversement latéral en virage. Le cariste transporte une charge de 800 kg, levée à 2 m.
 
 **Mise en situation (légendes) :**
 - Le cariste transporte une charge de 800 kg, levée à 2 m.
@@ -320,7 +321,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 ### 2. Piéton dans l'angle mort
 
 **Résumé :** Sortie d'allée rapide sans klaxonner : un piéton surgit derrière le palettier.
-**Présentation :** Un cariste sort d'une allée pendant qu'un piéton arrive de côté.
+**Ouverture (narration) :** Situation 2 : Piéton dans l'angle mort. Le chariot va sortir de l'allée. Un piéton en orange arrive de côté.
 
 **Mise en situation (légendes) :**
 - Le chariot va sortir de l'allée. Un piéton en orange arrive de côté.
@@ -352,7 +353,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 ### 3. Freinage, charge haute
 
 **Résumé :** Déplacement avec la charge levée et mât vers l'avant, suivi d'un freinage brusque.
-**Présentation :** Un cariste circule avec une charge levée à 2,6 m.
+**Ouverture (narration) :** Situation 3 : Freinage, charge haute. Une charge de 600 kg est levée à 2,6 m. Le mât est incliné vers l'avant.
 
 **Mise en situation (légendes) :**
 - Une charge de 600 kg est levée à 2,6 m. Le mât est incliné vers l'avant.
@@ -382,7 +383,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 ### 4. Surcharge
 
 **Résumé :** Levage d'une charge qui dépasse la capacité nominale.
-**Présentation :** Un cariste doit lever une palette de 2 900 kg.
+**Ouverture (narration) :** Situation 4 : Surcharge. Une palette de 2 900 kg est au sol. Les fourches sont engagées dessous.
 
 **Mise en situation (légendes) :**
 - Une palette de 2 900 kg est au sol. Les fourches sont engagées dessous.
@@ -411,7 +412,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 ### 5. Marche arrière sans regarder
 
 **Résumé :** Recul rapide en regardant vers l'avant, alors qu'un piéton passe derrière.
-**Présentation :** Un cariste recule pendant qu'un piéton passe derrière le chariot.
+**Ouverture (narration) :** Situation 5 : Marche arrière sans regarder. Le chariot va reculer. Un piéton en orange passe derrière.
 
 **Mise en situation (légendes) :**
 - Le chariot va reculer. Un piéton en orange passe derrière.
@@ -442,7 +443,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 ### 6. Remorque non retenue
 
 **Résumé :** Remorque non immobilisée : le camion démarre pendant que le chariot entre.
-**Présentation :** Un cariste entre dans une remorque à quai, avec le camion attelé.
+**Ouverture (narration) :** Situation 6 : Remorque non retenue. La remorque est à quai et le camion est attelé.
 
 **Mise en situation (légendes) :**
 - La remorque est à quai et le camion est attelé.
@@ -473,16 +474,16 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 ## 7. Section 4 : Révision
 
 ### Règles d'or
-- Règle 1 : inspectez le chariot avant chaque quart de travail. Signalez toute défectuosité. Un chariot défectueux reste hors service jusqu'à sa réparation.
-- Règle 2 : bouclez votre ceinture avant de démarrer. Elle vous maintient dans le poste de conduite, sous le protège-conducteur.
-- Règle 3 : pendant un déplacement, gardez la charge basse, entre 10 et 15 cm du sol, et le mât incliné vers l'arrière. Ralentissez avant chaque virage.
-- Règle 4 : à chaque intersection et à chaque angle mort, ralentissez et klaxonnez. Cédez toujours le passage aux piétons et établissez un contact visuel avant de repartir.
-- Règle 5 : regardez toujours dans le sens du déplacement. En marche arrière, tournez la tête et le torse vers l'arrière.
-- Règle 6 : respectez la capacité indiquée sur la plaque de capacité. Plus la charge monte, plus la capacité permise diminue.
-- Règle 7 : dans une pente, gardez la charge du côté du haut. Circulez en ligne droite et tournez uniquement sur un sol plat.
-- Règle 8 : avant d'entrer dans une remorque, vérifiez qu'elle est retenue et que le voyant du quai est vert.
-- Règle 9 : circulez toujours sans passager. Pour lever une personne, utilisez uniquement une plateforme de travail approuvée.
-- Règle 10 : pour stationner, posez les fourches au sol, à plat ou légèrement inclinées vers l'avant. Serrez le frein de stationnement, arrêtez le moteur et retirez la clé. Gardez les sorties et les extincteurs dégagés.
+- Règle 1. Inspectez le chariot avant chaque quart de travail.
+- Règle 2. Bouclez votre ceinture avant de démarrer.
+- Règle 3. Circulez la charge basse et ralentissez avant les virages.
+- Règle 4. Klaxonnez aux intersections et cédez le passage aux piétons.
+- Règle 5. Regardez dans le sens du déplacement.
+- Règle 6. Respectez la plaque de capacité.
+- Règle 7. Dans une pente, gardez la charge du côté du haut.
+- Règle 8. Vérifiez que la remorque est retenue avant d'y entrer.
+- Règle 9. Aucun passager sur le chariot ni sur les fourches.
+- Règle 10. Stationnez : fourches au sol, frein serré, clé retirée.
 
 ### Quiz (la bonne réponse est en gras)
 
@@ -861,7 +862,7 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Ensuite, l'action suivante s'affiche au même endroit.
 - Historique montre l'objectif et les actions faites.
 - Avant chaque action, regardez ce panneau.
-- Le tableau de bord fonctionne un peu comme celui du chariot.
+- C'est le même tableau de bord que dans les démonstrations de Prévention.
 - La ceinture.
 - Le moteur.
 - Le frein de stationnement.
@@ -957,4 +958,5 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 
 - Voulez-vous répondre à un court quiz pour vérifier vos connaissances ?
 - Bienvenue dans cette formation sur la conduite sécuritaire du chariot élévateur.
-- Le tableau suivant présente les règles évaluées pendant la conduite. Une faute éliminatoire met fin au défi. Une faute grave retire des points. Les autres règles affichent un conseil, sans retrait de points.
+- Évaluation. Chaque défi est noté sur 100. Seules les fautes graves retirent des points. Une faute éliminatoire fait échouer le défi, comme lors d'une vraie évaluation. Les autres règles donnent un conseil, sans points.
+- Suis-je prêt ? Cochez chaque énoncé qui vous décrit. Quiz de révision : 10 questions mêlées. Les questions viennent de toutes les sections. Réfléchissez d'abord seul. Ensuite, discutez en groupe. Puis, regardez la réponse et son explication.
