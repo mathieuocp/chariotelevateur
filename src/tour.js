@@ -20,6 +20,7 @@ const SCREEN = [
 ];
 const END = [
   ['#hud-tr', 'Évaluation', "Votre score."],
+  ['#hud-tr [data-act="camera"]', 'Trois vues', "Vue extérieure, vue cabine, vue fourches."],
   [null, 'À vous de conduire', "Aucune limite de temps."],
 ];
 const row = (code) => `#ctrl-card .crow[data-codes^="${code}"]`;
@@ -28,7 +29,7 @@ const KB = [
   [row('KeyB'), 'Démarrer', '', [[['B'], 'belt', 'Ceinture'], [['E'], 'key', 'Moteur'], [['H'], 'horn', 'Klaxon'], [['P'], 'park', 'Frein de stationnement']]],
   [[row('KeyW'), row('Space')], 'Rouler', '', [[['↑'], 'fwd', 'Avancer'], [['↓'], 'rev', 'Ralentir, reculer'], [['←', '→'], 'wheel', 'Diriger'], [['Espace'], 'brake', 'Freiner']]],
   [[row('KeyR'), row('KeyY')], 'Fourches', '', [[['R', 'F'], 'lift', 'Lever · descendre'], [['T', 'G'], 'tilt', 'Incliner'], [['Y', 'U'], 'spread', 'Écarter · rapprocher']]],
-  [[row('KeyH'), row('Escape')], 'Regarder', '', [[['V'], 'eye', 'Derrière'], [['C'], 'cam', 'Caméra'], [['Échap'], 'pause', 'Pause']]],
+  [[row('KeyH'), row('Escape')], 'Regarder', '', [[['V'], 'eye', 'Derrière'], [['C'], 'cam', 'Changer de vue'], [['Échap'], 'pause', 'Pause']]],
 ];
 const TOUCH = [
   ['#tw', 'Volant', '', [[[], 'wheel', 'Tourner avec le doigt']]],

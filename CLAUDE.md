@@ -16,6 +16,10 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   `src/narrator.js`, `src/voice-text.js` (`clean`, `forVoice`, `voiceKey`).
 - `src/cadrage.js` : cadrage commun des vues 3D (pièces, accueil), copié tel quel dans les autres formations ;
   vue de chaque pièce dans `SHOW` (`src/explore.js`). Test : `npm run test:cadrage`.
+- Caméras de conduite (`src/camera.js`, touche C) :
+  - **Vue extérieure** (par défaut) : suit le chariot, plan large en roulant, se rapproche au pas près d'une palette ou d'un palettier ; bras à ressort (ne traverse ni mur, ni palettier, ni remorque) ; décor entre la caméra et le chariot percé en trame (shader `FADE`, aucun lancer de rayon).
+  - **Vue cabine** : yeux du cariste, tête bornée au poste de conduite (`cabClamp`) ; au pas, s'avance et se décale près d'une palette au sol, se penche sous la traverse avant quand les fourches sont au-dessus des yeux (`cabPosture`) ; Z/X, V inchangés.
+  - **Vue fourches** : gros plan de côté, suit la hauteur des fourches avec lissage, cadre la palette et la lisse (jusqu'au 3e niveau).
 - Thème par défaut : classe `theme-cahier` sur `body` (surcharge beaucoup de styles).
 - Identité **SAE** (Service aux entreprises Kamouraska–Rivière-du-Loup, qui offre la formation) : marine `#1E516D`
   (encre, boutons, menu actif), bleu SAE `#2B7399`, bleu moyen `#4590B7`, bleu clair `#78B9D9` (ancien jaune

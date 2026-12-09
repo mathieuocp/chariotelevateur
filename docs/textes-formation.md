@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.98.0. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.98.1. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -875,8 +875,9 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Démarrer. B : ceinture. E : moteur. H : klaxon. P : frein de stationnement.
 - Rouler. flèche haut : avancer. flèche bas : ralentir, reculer. flèche gauche ou flèche droite : diriger. Espace : freiner.
 - Fourches. R ou F : lever · descendre. T ou G : incliner. Y ou U : écarter · rapprocher.
-- Regarder. V : derrière. C : caméra. Échap : pause.
+- Regarder. V : derrière. C : changer de vue. Échap : pause.
 - Évaluation. Votre score.
+- Trois vues. Vue extérieure, vue cabine, vue fourches.
 - À vous de conduire. Aucune limite de temps.
 - Volant. tourner avec le doigt.
 - Inverseur. Avant : avancer. Neutre : neutre. Arrière : reculer.

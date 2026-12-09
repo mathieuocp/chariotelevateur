@@ -58,14 +58,16 @@ const store = {
   set(k, v) { try { localStorage.setItem('chariot.' + k, JSON.stringify(v)); } catch { /* stockage indisponible */ } },
 };
 
-// Caméras de conduite, dans l'ordre du bouton Caméra (C, bouton du haut Y) : de la vue large à la cabine.
-// Les vues d'observateur (ensemble, côtés, fourches) sont calculées dans src/camera.js (observe).
-// Trois vues : le caméraman (automatique, autour du chariot), les fourches de côté (hauteur), la cabine.
-// « Où suis-je ? » et « Faire le tour » restent des plans de situation.
+// Caméras de conduite, dans l'ordre du bouton Caméra (C, bouton du haut Y). Trois vues (src/camera.js) :
+// - Vue extérieure (par défaut) : caméra qui suit le chariot (environnement, piétons, déport arrière) ;
+// - Vue cabine : les yeux du cariste (angles morts du mât et des palettiers) ;
+// - Vue fourches : gros plan de côté, à la hauteur des fourches (entrée dans la palette, dépôt sur la lisse).
+// « Où suis-je ? » et « Faire le tour » restent des plans de situation. Les vues d'observateur (ensemble,
+// côtés) et la vue Accompagnée (chase) restent dans src/camera.js, hors de la liste.
 const CAMS = [
-  { id: 'operator', label: 'Caméraman' },
-  { id: 'fork', label: 'Fourches' },
-  { id: 'cab', label: 'Cabine' },
+  { id: 'operator', label: 'Vue extérieure' },
+  { id: 'cab', label: 'Vue cabine' },
+  { id: 'fork', label: 'Vue fourches' },
 ];
 const OBSERVER = new Set(['over', 'left', 'right', 'fork']);
 const DIRECTED = new Set(['chase', 'operator', ...OBSERVER]);   // vues calculées par CamDirector (src/camera.js)
@@ -460,6 +462,7 @@ class App {
   updateCamera(dt, lookBack) {
     const cam = this.camera, fl = this.fl;
     this.camOffsetOn = false;
+    if (this.mode !== 'play') this.director.fadeFrame(dt, false);   // transparence du décor : conduite seulement
     if (this.mode === 'explore') { this.explorer.updateCamera(dt); return; }
     let mode = this.mode === 'demo' ? 'cab' : CAMS[this.camIdx].id;   // démonstrations : vue de la cabine sauf caméra prévue
     let back = lookBack;
@@ -559,9 +562,11 @@ class App {
       fl.cabAnchor.getWorldPosition(p);
       const g = this.cabGaze(fl, p, dt, back);
       const yawTarget = back ? Math.PI * 0.92 : this.camYaw + g.yaw;
-      this.curYaw = lerp(this.curYaw ?? 0, yawTarget, Math.min(1, dt * 8));
-      const yaw = fl.h + this.curYaw + (back ? 0 : fl.headYaw || 0);
-      const pitch = back ? -0.15 : clamp(this.camPitch + g.pitch, -1.1, 1.1);
+      this.curYaw = lerp(this.curYaw ?? 0, yawTarget, 1 - Math.exp(-dt * 8));
+      // posture du cariste (src/camera.js) : s'avancer vers la palette, se caler pour regarder en hauteur
+      const P = this.director.cabPosture(dt);
+      const yaw = fl.h + this.curYaw + (back ? 0 : (fl.headYaw || 0) + P.yaw);
+      const pitch = back ? -0.15 : clamp(lerp(this.camPitch + g.pitch + P.pitch, Math.max(this.camPitch + g.pitch, P.pitchTo), P.wH), -1.1, 1.1);
       // la tête tourne autour du cou : les yeux (≈ 9 cm devant l'axe) se déplacent un peu avec le regard,
       // et les épaules suivent légèrement vers le côté regardé (léger déplacement, comme un vrai cariste)
       const hy = back ? 0 : fl.headYaw || 0;
@@ -575,8 +580,9 @@ class App {
       // tête penchée vers l'arrière (regard vers le haut) : les yeux reculent un peu, autour du cou
       const up = clamp((pitch - 0.25) / 0.8, 0, 1);
       if (up > 0) { const s = localToWorld(0, 0, fl.h, 0, -0.07 * up); cam.position.x += s.x; cam.position.z += s.z; cam.position.y -= 0.02 * up; }
-      const lean = g.lean, fwd = g.fwd || 0;
+      const lean = g.lean + (back ? 0 : P.x), fwd = (g.fwd || 0) + (back ? 0 : P.z);
       if (lean || fwd) { const s = localToWorld(0, 0, fl.h, lean, fwd); cam.position.x += s.x; cam.position.z += s.z; }
+      if (!back) cam.position.y += P.y;
       // choc : courte secousse de la cabine, qui s'amortit en ≈ 0,4 s
       if (fl.impact > 0.01) {
         const k = fl.impact * 0.045;
@@ -585,7 +591,8 @@ class App {
       }
       const d = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
       if (fl.tipping) cam.position.y = Math.max(0.6, p.y);
-      cam.lookAt(p.clone().add(d));
+      else this.director.cabClamp(cam.position);   // la tête reste dans le poste de conduite
+      cam.lookAt(cam.position.clone().add(d));
       cam.fov = 65;   // proche du champ de l'oeil : plus large, tout paraît loin et le cariste se sent « au fond »
     } else if (mode === 'chase') {
       // Vue Accompagnée : voir src/camera.js
@@ -606,6 +613,8 @@ class App {
     }
     // plan de situation par-dessus la caméra choisie : présentation, « Où suis-je ? », « Faire le tour »
     const shot = this.mode === 'play' && !glimpse && this.director.applyShot(dt);
+    // décor entre la caméra et le chariot : semi-transparent (vue extérieure, vue fourches, plans de situation)
+    if (this.mode === 'play') this.director.fadeFrame(dt, !glimpse && (mode === 'operator' || mode === 'fork' || !!shot));
     // poutres et luminaires masqués quand la caméra passe au-dessus (vue d'ensemble dégagée)
     if (shot || DIRECTED.has(mode)) this.setCeiling(cam.position.y < 5.6);
     // vues extérieures : centre optique au centre de la zone libre (entre les panneaux) ; cabine : écran entier
@@ -1366,7 +1375,7 @@ class App {
     this.camYaw = 0; this.camPitch = CAB_PITCH; this.curYaw = 0;
     if (CAMS[i].id === 'chase') this.director.s = {};   // la vue Accompagnée part de sa place (coupe franche)
     if (CAMS[i].id === 'operator') this.director.op = null;
-    this.director.o = {}; this.director.user.yaw = 0; this.director.user.pitch = 0; this.director.zoom = 1;   // coupe franche
+    this.director.o = {}; this.director.user.yaw = 0; this.director.user.pitch = 0; this.director.zoom = this.director.zoomT = 1;   // coupe franche
     $('#cam-label').textContent = CAMS[i].label;
     if ($('#cam-menu') && !$('#cam-menu').hidden) this.toggleCamMenu(true);
     document.body.classList.toggle('cam-fork', CAMS[i].id === 'fork');
