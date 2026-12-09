@@ -73,7 +73,7 @@ export const DEMO_PLANS = {
     const R = BASE_RACK, x = (R.x0 + R.x1) / 2, zr = (R.zFront + R.zBack) / 2;
     return [
       ...START, ...PICK('p3'),
-      { cap: 'Arrêt à la ligne blanche. Jamais lever en roulant.' },
+      { cap: 'Arrêt à la ligne blanche. Lever uniquement à l\'arrêt.' },
       { path: [[x, R.zFront - 3.2]], v: 1.1, pt: 'body' },
       { stop: true },
       { cap: 'À l\'arrêt : lever plus haut que les lisses.', target: '#hud-bl' },
