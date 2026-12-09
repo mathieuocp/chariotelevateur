@@ -1,0 +1,88 @@
+# Registre des demandes du propriétaire
+
+Chaque demande y est notée dès qu'elle arrive, dans les mots du propriétaire résumés. Une demande n'est jamais retirée : on change son état.
+
+États :
+- **à faire** ;
+- **en cours** ;
+- **prête** : faite et testée, pas en ligne ;
+- **en ligne** ;
+- **vérifiée** : le contrôleur de qualité l'a confirmée sur des captures ;
+- **en attente** : on attend une réponse du propriétaire ou d'une autre personne.
+
+Avant chaque demande de publication, un contrôleur de qualité indépendant reprend les demandes « prêtes » une par une. Il compare la demande à des captures fraîches et signale ce qui manque.
+
+Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les autres travaux n'ont pas de numéro.
+
+| # | Reçue | Demande | Où | État | Version |
+|---|---|---|---|---|---|
+| 1 | 9 déc. | Narration du début : pas « bons réflexes », plutôt jugement, observation, bonnes habitudes de travail | chariot | en ligne | 1.98.2 |
+| 2 | 9 déc. | Narration de Conduire : d'abord la Découverte, puis les défis du plus simple au plus complexe, puis la conduite libre | chariot | en ligne | 1.98.3 |
+| 3 | 9 déc. | Enlever les barres d'équilibre latéral et avant, qui répètent le triangle | chariot | en ligne | 1.98.4 |
+| 4 | 9 déc. | Visite guidée : les panneaux ne s'affichent pas (cadre vide) | chariot | en ligne | 1.98.4 |
+| 5 | 9 déc. | Journal de la Messagerie : numéros de version, 4 ou 5 dernières lignes, liste déroulante, pas lu à voix haute | Messagerie | en ligne | — |
+| 6 | 9 déc. (demandée plusieurs fois) | Image du clavier complet : on repère où sont les touches, groupées par fonction (déplacement, fourches, démarrage…) | chariot | en ligne | 1.98.5 |
+| 7 | 9 déc. | Carte Commandes : une petite ligne entre les catégories | chariot | en ligne | 1.98.5 |
+| 8 | 9 déc. | Palette de barils posée seule au sol sous un palettier, sans que le cariste la dépose | chariot | en ligne | 1.98.5 |
+| 9 | 9 déc. | Logo du SAE : un clic ramène aux autres formations | 4 formations | en ligne | 1.98.5 |
+| 10 | 9 déc. | Narration de la visite guidée qui guide vraiment : à quoi sert chaque panneau, comment l'utiliser (consigne, tableau de bord, stabilité, plan, commandes) | chariot | en ligne | 1.98.5 |
+| 11 | 9 déc. | Fin de mission et stationnement : fourches à plat ou légèrement inclinées vers l'avant, partout dans la formation | chariot | en ligne | 1.98.5 |
+| 12 | 9 déc. | Loi 101 : pas de touches à mnémonique anglaise (H pour horn, E pour engine) | chariot | en ligne | 1.98.5 |
+| 13 | 9 déc. | Manettes PlayStation : conversion des boutons | chariot | en ligne (non testable sans vraie manette) | 1.98.5 |
+| 14 | 9 déc. | Barre du haut (score, son, pause, Terminer, vues) : design professionnel ; le bouton Terminer n'est pas centré et n'a pas la même forme | chariot | en attente (avis de Gemini) | — |
+| 15 | 9 déc. | Panneaux de largeurs différentes, coins ronds et carrés mélangés : des règles de présentation cohérentes | chariot | en attente (avis de Gemini) | — |
+| 16 | 9 déc. | Document des règles de présentation, à faire vérifier par Gemini | chariot | envoyé | — |
+| 17 | 9 déc. | Contrôle de qualité : s'assurer que toutes les demandes sont bien faites, et trouver les problèmes | méthode | en cours | — |
+| 18 | 8 déc. | Mise en cache en arrière-plan, pour un chargement plus rapide | chariot | à faire (pas encore approuvée) | — |
+| 19 | 9 déc. | Clavier : les flèches par défaut pour rouler ; W A S D pas montrées comme actives (ne pas inquiéter les non-joueurs) | chariot | en ligne | 1.98.5 |
+| 20 | 9 déc. | Clavier : petit choix optionnel droitier ou gaucher (flèches ou W A S D) ; la carte Commandes et les consignes suivent | chariot | en ligne | 1.98.5 |
+| 21 | 9 déc. | Clavier : sur chaque touche utilisée, la lettre et un beau petit dessin de la fonction en alternance, pour mémoriser | chariot | en ligne | 1.98.5 |
+| 22 | 9 déc. | Messagerie sans son sur iPhone : me guider dans les réglages | Messagerie | réglé : voix enregistrée en MP3, confirmé par le propriétaire | — |
+| 23 | 9 déc. | Qualité plus régulière : trouver des stratégies pour un produit professionnel, sans rien échapper | méthode | en cours | — |
+| 24 | 9 déc. | Nos formations : refaire les 4 images, toutes pareilles (vue de l'avant à 45°, un peu en hauteur, même taille de machine, versions actuelles) ; le chariot est trop gros et de dos, les autres trop loin | 4 formations | en ligne | 1.98.5 |
+| 25 | 9 déc. | Capture iPhone (Safari, paysage) : visite guidée, carte Inverseur coupée en bas (boutons cachés), bouton Klaxon par-dessus le panneau du score | chariot | en cours | 1.98.6 |
+| 26 | 9 déc. | Avis de Gemini sur les règles de présentation : R1 à R8 validées ; R2 colonnes plafonnées + Plan et Stabilité repliables ; R5 icône + mot partout, Terminer à place fixe ; variables CSS ; R9 pages 1240 px ; R10 3D plafonnée 1080p ; R11 pas de doublon, aide touche C | chariot (standard des 4) | prête (contrôle fait, 11 défauts corrigés) | 1.99.0 |
+| 27 | 9 déc. | Taille du texte (A− / A+) : agrandir surtout le texte courant (environ +2 points), les titres à peine (+1) ; le contenu ne doit pas descendre. Page Sécurité fautive, page Révision correcte. Une règle dans la feuille de style pour tout le contenu | chariot | publiée | 1.99.1 |
+| 28 | 9 déc. | Pièces du chariot : retirer « Commandes du simulateur » de cette catégorie, et retirer le bouton « Revoir l'animation » | chariot | publiée | 1.99.1 |
+| 29 | 9 déc. | Pédale de frein : elle bouge de haut en bas ; elle doit s'enfoncer en profondeur, pivotée comme une vraie pédale (l'accélérateur pivote à sa base), sans entrer dans le modèle | chariot | publiée | 1.99.1 |
+| 30 | 9 déc. | Une troisième pédale, jamais expliquée dans la formation : à quoi sert-elle? | chariot | publiée | 1.99.1 |
+| 31 | 9 déc. | Pièces du chariot : l'outil de navigation en bas à droite, est-ce qu'on va penser à y aller? (question) | chariot | à voir | — |
+| 32 | 9 déc. | Tests GitHub : la vérification du numéro de version échouait (3 fichiers au lieu de 2) ; tableau de bord qui dépasse de 3 px en démonstration, téléphone vertical | chariot | publiée | 1.99.1 |
+| 33 | 9 déc. | Capture iPhone : le panneau « Fourches / Hauteur OK » flotte au milieu, par-dessus le chariot | chariot | publiée | 1.99.1 |
+| 34 | 9 déc. | Conduite libre : « Conduite libre » répété dans le titre et le texte de la consigne | chariot | publiée | 1.99.1 |
+| 35 | 9 déc. | Narrateur muet sur iPhone (Safari), alors qu'on l'entendait avant ; utiliser au besoin les voix intégrées de l'iPhone | chariot | publiée | 1.99.1 |
+| 36 | 9 déc. | Pièces du chariot : l'encadré rouge « Sécurité » devient « Bonne pratique » (conseil du formateur), même encadré | chariot | publiée | 1.99.1 |
+| 37 | 9 déc. | Modèle 3D : le levier du frein de stationnement entre dans le montant du poste de commande pendant son mouvement | chariot | publiée | 1.99.1 |
+| 38 | 9 déc. | Organisation de production (guide maison, équipe d'agents, chaîne en étapes) : approuvée, appliquée d'abord au chariot élévateur | chariot | en cours | — |
+| 39 | 9 déc. | Situation « remorque non retenue » : le chariot tombe du quai mais ne bascule pas sur le bord du quai ; il bascule sur une autre surface et pénètre dans l'objet | chariot | publiée | 1.99.1 |
+| 40 | 9 déc. | Lecteur des démonstrations (Prévention) : retirer la bulle verte « Bonnes pratiques » (la ligne du temps montre déjà les parties) | chariot | publiée (1.99.2) | — |
+| 41 | 9 déc. | Lecteur des démonstrations : retirer « PAUSE » à droite (le bouton Jouer change déjà d'allure) ; garder le temps au besoin | chariot | publiée (1.99.2) | — |
+| 42 | 9 déc. | Lecteur des démonstrations : retirer le réglage du son du moteur ; le son joue au bon moment et s'arrête quand la démonstration est en pause ou finie, même en arrière-plan | chariot | publiée (1.99.2) | — |
+| 43 | 9 déc. | Règle pour l'équipe : les réviseurs doivent repérer d'eux-mêmes les doublons d'information (une même indication montrée deux fois dans un même contrôle) | méthode | à faire (guide maison) | — |
+| 44 | 9 déc. | Visite guidée : pas de narrateur ; la narration doit guider (enchaîner directives et fonctions), pas lire la carte. Texte de départ dicté par le propriétaire (fonctions propres au simulateur, panneau À faire maintenant, tableau de bord avec chaque élément mis en évidence, Stabilité, Plan avec priorité aux piétons, Commandes en surbrillance). Prendre le temps, sans surcharge. Guider surtout au début | chariot | publiée (1.99.2) | — |
+| 45 | 9 déc. | Scénario de la visite : validé ; étape 8 reformulée (100 points au départ, retraits indicatifs pour attirer l'attention sur les gestes à améliorer) ; étape 5 « Gardez le point à l'intérieur du triangle » (pas au centre) | chariot | publiée (1.99.2) | après 1.99.1 |
+| 46 | 9 déc. | Ordre des défis : groupe « Pour commencer » (Découverte, Prise en main, Terrain d'essai), puis Débutant, Intermédiaire, Avancé : approuvé | chariot | publiée (1.99.2) | 1.99.2 |
+| 47 | 9 déc. | Page Conduire : sous les trois cartes, retirer « Défis / Comment les défis sont notés / Fautes graves » et placer cette information avec la liste des défis ; les trois boutons de même taille ; « Faire la visite » en surbrillance clignotante tant que la visite n'a pas été faite une fois | chariot | publiée (1.99.2) | 1.99.2 |
+
+| 48 | 9 déc. | Équipe de production : appliquer les constats de l'audit qui ne demandent pas de décision du propriétaire (16 sur 23) | chariot | publiée (1.99.2) | 1.99.3 |
+| 49 | 9 déc. | Sécurité (et autres étapes) : « Vous avez tout consulté… quiz » doit s'afficher à la fin de la narration, pas dès l'affichage de la dernière carte | chariot | publiée | 1.99.4 |
+| 50 | 9 déc. | Impossible de sélectionner le texte des pages | chariot | publiée | 1.99.4 |
+| 51 | 9 déc. | Visite, carte Évaluation : les contrôles du narrateur (précédent, pause, suivant, arrêt) cachent le score ; les mettre dans le panneau « À faire maintenant », à côté d'Historique | chariot | publiée (1.99.5) | 1.99.5 |
+| 52 | 9 déc. | Disposition : aide à l'approche et Stabilité dans la colonne de gauche, Commandes à droite (l'aide à l'approche est en haut, mal placée) | chariot | publiée (1.99.5) | 1.99.5 |
+| 53 | 9 déc. | « À faire maintenant » : au lieu de « Appuyez sur B », reprendre la ligne du panneau Commandes à exécuter, mise en évidence | chariot | publiée (1.99.5) | 1.99.5 |
+| 54 | 9 déc. | Cariste : il bouge la tête sans raison au neutre ; il doit se pencher environ 1 s seulement quand une charge est levée haut ou qu'on passe près d'un objet, pendant qu'on avance | chariot | publiée (1.99.5) | 1.99.5 |
+| 55 | 9 déc. | Clavier : aucune touche pour regarder à gauche et à droite | chariot | publiée (1.99.5) | 1.99.5 |
+| 56 | 9 déc. | Retirer la touche E (ancien « Engine ») : seulement M pour le moteur | chariot | publiée (1.99.5) | 1.99.5 |
+| 57 | 9 déc. | Tableau de bord du bas : marche avant et marche arrière cliquables | chariot | publiée (1.99.5) | 1.99.5 |
+| 58 | 9 déc. | Fin de la visite guidée : lancer directement le premier défi (Prise en main) | chariot | publiée (1.99.5) | 1.99.5 |
+| 59 | 9 déc. | Liste des défis : retirer la carte Découverte (doublon) ; Pour commencer = Terrain d'essai ; Prise en main retirée ; Débutant = Première palette, Premier palettier, Reculer et tourner avec la charge, Ranger dans l'entrepôt ; Slalom et Manutention au sol retirés ; 4 par niveau ; premier défi = Première palette | chariot | publiée (1.99.5) | 1.99.5 |
+| 60 | 9 déc. | Images des défis (et autres) : vieilles captures, à refaire avec le chariot actuel ; consigne à l'équipe : mettre à jour les images après chaque changement graphique | chariot, méthode | publiée (1.99.5) | 1.99.5 |
+| 61 | 9 déc. | Cartes de défis un peu grosses : à revoir plus tard (rien pour l'instant) | chariot | plus tard | — |
+| 62 | 9 déc. | Conduire : rétablir la vue de côté des fourches (hauteur vs tablette) dans Stabilité, identique à Prévention (retirée en 1.99.0 sans demande) ; même tableau de bord en Prévention et Conduire ; chiffres du tableau de bord remplacés par le panneau | chariot | publiée (1.99.5) | 1.99.5 |
+| 63 | 9 déc. | Prévention : retirer le bouton ☰ en bas à droite et la fiche qui décrit la situation (aucun intérêt) | chariot | publiée (1.99.5) | 1.99.5 |
+| 64 | 9 déc. | Visite, carte 3 : le tableau de bord est celui des démonstrations de Prévention (pas « comme celui du chariot ») | chariot | publiée (1.99.5) | 1.99.5 |
+| 65 | 9 déc. | Narration : s'en tenir au texte affiché (ex. accueil, qui s'en éloigne) | chariot | publiée (1.99.5) | 1.99.5 |
+| 66 | 9 déc. | Narration : CNESST dite lettre par lettre, rapidement (la voix disait « CNES ») | chariot | publiée (1.99.5) | 1.99.5 |
+| 67 | 9 déc. | Export autonome pour analyse : ne pas le mettre sur GitHub ; notes pour l'IA seulement dans ce fichier | méthode | fait (retiré du dépôt) | — |
+| 68 | 9 déc. | Équipe : un responsable du code (répétition, lourdeur, classes, erreurs, comportements de la page) | méthode | rôle relecteur-code créé ; audit en cours | — |
+| 69 | 9 déc. | Accueil : narration = texte dicté par le propriétaire (paragraphe affiché + les 4 sections + choix du niveau) ; page inchangée | chariot | publiée (1.99.5) | 1.99.5 |
