@@ -5,7 +5,7 @@
 // Case « Ne plus afficher » : mémorisée (store 'tourOff'). La visite se revoit depuis l'écran Pause.
 
 import { padMap, stickOf } from './padmap.js';
-import { fnIcon, padIconsSVG } from './manette.js';
+import { fnIcon, padIconsSVG, getKbHand, setKbHand } from './manette.js';
 
 // Étape : [sélecteur (null = carte au centre ; tableau = zone qui englobe ces éléments), titre, phrase, commandes].
 // Le titre affiché est celui du panneau éclairé (son en-tête à l'écran), sinon le titre donné ici.
@@ -67,19 +67,29 @@ function padSteps() {
   ];
 }
 
-// image du clavier : toutes les touches utilisées, une couleur par tâche (mêmes groupes que la carte Commandes)
-const KB_GROUPS = [
+// image du clavier : toutes les touches utilisées, une couleur par tâche (mêmes groupes que la carte Commandes).
+// Rouler : flèches (main droite, par défaut) ou W A S D (main gauche) ; l'autre jeu reste gris (il fonctionne aussi).
+const DRIVE = { droite: ['↑', '↓', '←', '→'], gauche: ['W', 'S', 'A', 'D'] };
+const KB_GROUPS = (hand) => [
   ['start', 'Démarrer', ['B', 'M', 'P', 'K']],
-  ['roll', 'Rouler', ['↑', '↓', '←', '→', 'Espace', 'W', 'A', 'S', 'D']],
+  ['roll', 'Rouler', [...DRIVE[hand], 'Espace']],
   ['forks', 'Fourches', ['R', 'F', 'T', 'G', 'Y', 'U']],
   ['look', 'Regarder', ['V', 'C', 'Z', 'X', 'Échap']],
   ['dock', 'Quai', ['Q', 'N']],
 ];
-export function keyboardHTML() {
-  const grp = (k) => { const g = KB_GROUPS.find((x) => x[2].includes(k)); return g ? g[0] : ''; };
+// dessin de la fonction, en alternance avec la lettre sur chaque touche utilisée (pour la mémoriser)
+const KEY_IC = { B: 'belt', M: 'key', P: 'park', K: 'horn', '↑': 'fwd', '↓': 'rev', '←': 'left', '→': 'right', W: 'fwd', S: 'rev', A: 'left', D: 'right',
+  Espace: 'brake', R: 'lift', F: 'lift', T: 'tilt', G: 'tilt', Y: 'spread', U: 'spread', V: 'eye', C: 'cam', Z: 'eye', X: 'eye', 'Échap': 'pause', Q: 'dock', N: 'dock' };
+export function keyboardHTML(hand = getKbHand()) {
+  const groups = KB_GROUPS(hand);
+  const grp = (k) => { const g = groups.find((x) => x[2].includes(k)); return g ? g[0] : ''; };
   // clavier complet (disposition canadienne-française / QWERTY) : les touches inutilisées restent grises, avec
   // leur nom, pour qu'on repère où sont les touches utilisées
-  const key = (k, w = 1) => `<span class="kk ${grp(k) ? 'g-' + grp(k) : 'off'}${k.length > 2 ? ' wide' : ''}" style="--w:${w}">${k}</span>`;
+  const key = (k, w = 1) => {
+    const g = grp(k), ic = g && KEY_IC[k];
+    const face = ic ? `<b class="kf kl-t">${k}</b><b class="kf kl-i">${fnIcon(ic)}</b>` : k;
+    return `<span class="kk ${g ? 'g-' + g + (ic ? ' alt' : '') : 'off'}${k.length > 2 ? ' wide' : ''}" style="--w:${w}">${face}</span>`;
+  };
   const gap = (w) => `<span class="kk gap" style="--w:${w}"></span>`;
   const row = (keys) => `<div class="kr">${keys.map((k) => (k === null ? gap(0.5) : Array.isArray(k) ? (k[0] === null ? gap(k[1]) : key(...k)) : key(k))).join('')}</div>`;
   const main = [
@@ -91,13 +101,16 @@ export function keyboardHTML() {
     row([['Ctrl', 1.5], ['Alt', 1.5], ['Espace', 9], ['Alt', 1.5], ['Ctrl', 1.5]]),
   ].join('');
   const arrows = `<div class="kb-arrows">${row([[null, 1], '↑', [null, 1]])}${row(['←', '↓', '→'])}</div>`;
-  const legend = KB_GROUPS.map(([id, l]) => `<span class="kl"><i class="g-${id}"></i>${l}</span>`).join('');
-  return `<div class="kb-map" role="img" aria-label="Clavier : ${KB_GROUPS.map(([, l, k]) => `${l} : ${k.join(', ')}`).join('. ')}"><div class="kb-keys"><div class="kb-main">${main}</div>${arrows}</div><div class="kb-legend">${legend}</div></div>`;
+  const legend = groups.map(([id, l]) => `<span class="kl"><i class="g-${id}"></i>${l}</span>`).join('');
+  const hb = (h, l) => `<button type="button" data-hand="${h}" aria-pressed="${hand === h}">${l}</button>`;
+  const sw = `<div class="kb-hand"><span>Configuration optionnelle : main pour rouler</span>${hb('droite', 'Droite · flèches')}${hb('gauche', 'Gauche · W A S D')}</div>`;
+  return `<div class="kb-map"><div class="kb-keys" role="img" aria-label="Clavier : ${groups.map(([, l, k]) => `${l} : ${k.join(', ')}`).join('. ')}"><div class="kb-main">${main}</div>${arrows}</div><div class="kb-legend">${legend}</div>${sw}</div>`;
 }
 
 // grille des commandes : touches · image · fonction
 export function itemsHTML(items, dev) {
-  const key = (k) => (dev === 'kb' ? `<kbd>${k}</kbd>` : `<span class="tk-chip">${k}</span>`);
+  const lh = { '↑': 'W', '↓': 'S', '←': 'A', '→': 'D' };
+  const key = (k) => (dev === 'kb' ? `<kbd>${getKbHand() === 'gauche' && lh[k] ? lh[k] : k}</kbd>` : `<span class="tk-chip">${k}</span>`);
   return `<div class="tour-items">${items.map(([keys, ic, label]) => `<div class="tour-item"><span class="ti-keys">${keys.map(key).join('')}</span>${fnIcon(ic)}<span class="ti-l">${label}</span></div>`).join('')}</div>`;
 }
 // texte lu : « B : ceinture. M : moteur. »
@@ -214,6 +227,14 @@ export class GuidedTour {
     box.innerHTML = items ? itemsHTML(items, dev) : extra && extra.pad ? `<div class="tour-pad-big">${padIconsSVG()}</div>` : extra && extra.kb ? keyboardHTML() : '';
     if (extra && extra.pad && extra.pad !== 'all') box.querySelectorAll('.pbtn').forEach((g) => g.classList.toggle('hl', extra.pad.includes(g.dataset.b)));
     if (extra && extra.pad === 'all') box.firstElementChild.classList.add('all');
+    // choix de la main qui conduit : enregistré ; la carte Commandes et les consignes suivent
+    if (extra && extra.kb) box.onclick = (e) => {
+      const b = e.target.closest('[data-hand]'); if (!b) return;
+      const app = this.app; app.settings.hand = b.dataset.hand; setKbHand(app.settings.hand);
+      if (app.saveSettings) app.saveSettings();
+      box.innerHTML = keyboardHTML(); if (app.renderControls) app.renderControls();
+    };
+    else box.onclick = null;
     this.el.classList.toggle('wide', !!(extra && (extra.pad || extra.kb)));
     this.el.querySelector('#tour-prev').disabled = this.i === 0;
     this.el.querySelector('#tour-next').textContent = last ? 'Commencer' : 'Suivant';

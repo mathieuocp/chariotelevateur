@@ -4057,3 +4057,17 @@ body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash.wrap .dd-btns { gap: 5px
 #ctrl-body .crow.g-dock { box-shadow: inset 3px 0 #5f6b77; }
 /* logo du SAE : ramène à la page des formations */
 a.sae-link { display: inline-block; border-radius: 4px; transition: opacity .15s; } a.sae-link:hover { opacity: .8; } a.sae-link img { display: block; }
+/* image du clavier : lettre et dessin de la fonction en alternance (pour mémoriser) ; choix de la main qui conduit */
+#tour .kk.alt { position: relative; }
+#tour .kk .kf { grid-area: 1 / 1; display: grid; place-items: center; font: inherit; animation: kb-swap 4s ease-in-out infinite; }
+#tour .kk .kl-i { opacity: 0; animation-name: kb-swap-i; }
+#tour .kk .kl-i .fn-ic { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#tour .kk .kl-i .fn-ic .f { fill: #fff; stroke: none; }
+@keyframes kb-swap { 0%, 40% { opacity: 1; } 50%, 90% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes kb-swap-i { 0%, 40% { opacity: 0; } 50%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #tour .kk .kf { animation: none; } #tour .kk .kl-i { display: none; } }
+#tour .kb-hand { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; font: 600 14px Barlow, system-ui, sans-serif; color: #5b6570; }
+#tour .kb-hand span { margin-right: 4px; }
+#tour .kb-hand button { font: 700 14px Barlow, system-ui, sans-serif; padding: 5px 12px; border-radius: 4px; border: 1px solid #c9d1d9; background: #fff; color: #16181b; cursor: pointer; }
+#tour .kb-hand button[aria-pressed="true"] { background: #1f9d55; border-color: #1f9d55; color: #fff; }
+@media (max-height: 500px) { #tour .kk .kl-i .fn-ic { width: 15px; height: 15px; } #tour .kb-hand, #tour .kb-hand button { font-size: 11px; } #tour .kb-hand button { padding: 2px 8px; } }

@@ -152,8 +152,13 @@ export function padStartHTML() {
 
 // Texte d'une consigne ou d'un briefing selon le périphérique, en texte simple : clavier = inchangé ;
 // manette et pupitre = nom français de la commande ; tactile = sans nom de touche.
+// main qui conduit au clavier : droite = flèches (par défaut), gauche = W A S D
+let kbHand = 'droite';
+export const setKbHand = (h) => { kbHand = h === 'gauche' ? 'gauche' : 'droite'; };
+export const getKbHand = () => kbHand;
+const WASD = { '↑': 'W', '↓': 'S', '←': 'A', '→': 'D' };
 export function deviceText(text, dev) {
-  if (dev === 'kb') return text;
+  if (dev === 'kb') return kbHand === 'gauche' ? String(text).replace(/\(([^()]*)\)/g, (m, inner) => `(${inner.replace(/[↑↓←→]/g, (a) => WASD[a])})`) : text;
   return String(text).replace(/\s*\(([A-Z])\)/g, (m, k) => {
     const g = G(k);
     if (!g || dev === 'touch') return '';
