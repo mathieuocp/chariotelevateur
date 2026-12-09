@@ -5799,10 +5799,9 @@ class App {
         <div><h3>${icon('help')} Conseils : aucun point</h3><ul class="rules-list">${tips.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul></div>
       </div>
       <div class="modal-actions"><button class="primary" data-act="close-rules">Compris : je commence</button></div>`;
-    // Accueil de la section Conduite : ce qui attend l'apprenant, les répercussions de ses gestes, un mot d'encouragement
+    // Haut de la liste des défis : comment les défis sont notés (une seule fois sur la page)
     const w = $('#ex-welcome');
-    if (w) w.innerHTML = `<h3>Comment les défis sont notés</h3>
-      <p>Chaque défi est noté sur 100. Seuil de réussite : ${this.settings.pass}. Un bilan s'affiche à la fin.</p>
+    if (w) w.innerHTML = `<p><b>Chaque défi est noté sur 100.</b> Seuil de réussite : ${this.settings.pass}. Un bilan s'affiche à la fin.</p>
       <details class="fold ex-pts"><summary>Fautes graves : points retirés (${pts.length})</summary><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></details>
       <details class="fold ex-pts"><summary>Conseils : aucun point (${tips.length})</summary><ul class="rules-list">${tips.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul><p class="note">Un conseil s'affiche une seule fois par parcours. Les répétitions sont comptées dans le bilan.</p></details>
       <p class="ex-grave"><b>⚠ Fautes éliminatoires :</b> ${crit.map((r) => esc(r.label).replace(/^./, (c) => c.toLowerCase())).join(' · ')}. Une faute éliminatoire met fin au défi, comme lors d'une vraie évaluation.</p>
@@ -5874,7 +5873,7 @@ class App {
   }
 
   buildExerciseCards() {
-    // Conduite libre : le choix par défaut, en grand ; les défis ensuite, regroupés par niveau
+    // Cartes des défis (liste regroupée : Pour commencer, puis par niveau)
     const card = (ex, i) => `<button class="card vcard" data-ex="${i}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"></span>
       <h3>${esc(ex.title)}</h3>
@@ -5888,21 +5887,24 @@ class App {
     $('#ex-free').innerHTML = `<div class="choice3">
       ${choice('data-discover', 'ex-0', '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
       ${choice('data-goto="ex-list"', 'ex-' + (EXERCISES.findIndex((e) => e.basic === 1) >= 0 ? EXERCISES.findIndex((e) => e.basic === 1) : 1), '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
-      ${fi >= 0 ? choice(`data-ex="${fi}"`, 'ex-' + fi, '3 · Pratiquer', esc(EXERCISES[fi].title), 'Sans consigne. Bilan à la fin.', 'Prendre les commandes') : ''}
+      ${fi >= 0 ? choice(`data-ex="${fi}"`, 'ex-' + fi, '3 · Pratiquer', esc(EXERCISES[fi].title), 'Sans consigne. Bilan à la fin.', 'Conduire') : ''}
     </div>`;
-    $('[data-discover]').addEventListener('click', () => { this.sfx.init(); this.startDiscovery(); });
-    $('[data-goto="ex-list"]').addEventListener('click', () => { const l = $('#ex-list'); $('#ex-defis').scrollIntoView({ behavior: this.settings.reduceMotion ? 'auto' : 'smooth', block: 'start' }); const f = l.querySelector('button'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 400); });
-    // Parcours de base (5 manœuvres essentielles, de la plus simple à la plus complète) avant les autres défis
-    // 4 défis par catégorie : les défis marqués hidden ne sont pas proposés
-    const basics = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => ex.basic).sort((a, b) => a[0].basic - b[0].basic);
-    const basicHtml = basics.length ? `<div class="lvl-group"><h4 class="lvl-t lvl-1">Parcours de base<span>${basics.length} manœuvres essentielles, dans l'ordre</span></h4>
-        <div class="cards">${basics.map(([ex, i], k) => card({ ...ex, title: `${k + 1}. ${ex.title}` }, i)).join('')}</div></div>
-      <h3 class="sec-title">Activités avancées</h3>` : '';
-    $('#ex-list').innerHTML = basicHtml + ['Débutant', 'Intermédiaire', 'Avancé'].map((lv) => {
-      const items = EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => (!ex.free || ex.open) && !ex.basic && ex.level === lv);
-      return items.length ? `<div class="lvl-group"><h4 class="lvl-t lvl-${lv === 'Débutant' ? 1 : lv === 'Intermédiaire' ? 2 : 3}">${lv}<span>${items.length} défi${items.length > 1 ? 's' : ''}</span></h4>
-        <div class="cards">${items.map(([ex, i]) => card(ex, i)).join('')}</div></div>` : '';
+    $('[data-goto="ex-list"]').addEventListener('click', () => { const l = $('#ex-list'); $('#ex-welcome').scrollIntoView({ behavior: this.settings.reduceMotion ? 'auto' : 'smooth', block: 'start' }); const f = l.querySelector('button'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 400); });
+    // Liste des défis : « Pour commencer » (visite, Prise en main, Terrain d'essai), puis par niveau ;
+    // dans Débutant, les manœuvres essentielles (basic) d'abord, dans l'ordre. Les défis hidden ne sont pas proposés.
+    const pick = (f) => EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => (!ex.free || ex.open) && f(ex));
+    const first = (ex) => ex.id === 'prise-en-main' || (ex.free && ex.open);
+    const group = (cls, t, n, html) => `<div class="lvl-group"><h4 class="lvl-t ${cls}">${t}${n ? `<span>${n} défi${n > 1 ? 's' : ''}</span>` : ''}</h4><div class="cards">${html}</div></div>`;
+    const tour = `<button class="card vcard" data-discover>
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${fi >= 0 ? fi : 0}.jpg" alt="" loading="lazy"></span>
+      <h3>Découverte du simulateur</h3>
+      <span class="meta"><span class="tag">Visite guidée</span></span></button>`;
+    const starts = pick(first).sort((x, y) => (x[0].free ? 1 : 0) - (y[0].free ? 1 : 0));
+    $('#ex-list').innerHTML = group('lvl-0', 'Pour commencer', 0, tour + starts.map(([ex, i]) => card(ex, i)).join('')) + ['Débutant', 'Intermédiaire', 'Avancé'].map((lv, k) => {
+      const items = pick((ex) => !first(ex) && ex.level === lv).sort((x, y) => (x[0].basic || 99) - (y[0].basic || 99));
+      return items.length ? group(`lvl-${k + 1}`, lv, items.length, items.map(([ex, i]) => card(ex, i)).join('')) : '';
     }).join('');
+    $$('[data-discover]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.startDiscovery(); }));
     this.buildRulesModal();
     $$('[data-ex]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.openExercise(EXERCISES[+b.dataset.ex]); }));
     $('#proc-list').innerHTML = PROCEDURES.map((pr, i) => `<button class="card vcard" data-proc="${i}">

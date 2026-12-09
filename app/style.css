@@ -4287,3 +4287,18 @@ body.phone-ui #fork-big.docked #fb-ok { font-size: 12px; margin-top: 0; }
 .xp-detail { scroll-margin-bottom: 12px; }
 /* frise du lecteur : chaque étape garde son nom entier (Mise en situation, Moments clés, Bonnes pratiques) */
 #demo-cap .dtl-seg { min-width: max-content; }
+/* Conduite (1.99.2) : trois boutons de même taille, alignés au bas des cartes, libellé sur une ligne */
+.choice-card .free-txt { grid-template-rows: auto auto 1fr auto; align-content: stretch; }
+.choice-card .free-go { justify-self: stretch; align-self: end; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; text-align: center; margin-top: 8px; }
+/* « Faire la visite » tant que la visite n'a jamais été faite : bouton plein qui pulse doucement */
+body .menu-main .choice-card.discover-card:not(.seen) .free-go { background: var(--sae-bleu, #2b7399); border-color: var(--sae-bleu, #2b7399); color: #fff; animation: discover-pulse 2.4s ease-in-out infinite; }
+@keyframes discover-pulse {
+  0%, 100% { background-color: var(--sae-bleu, #2b7399); box-shadow: 0 0 0 0 rgba(69, 144, 183, .55); }
+  50% { background-color: var(--sae-bleu-moyen, #4590b7); box-shadow: 0 0 0 8px rgba(69, 144, 183, 0); }
+}
+@media (prefers-reduced-motion: reduce) { body .menu-main .choice-card.discover-card:not(.seen) .free-go { animation: none; box-shadow: 0 0 0 3px var(--sae-bleu-clair, #78b9d9); } }
+/* liste des défis : « Pour commencer » avant les niveaux ; la notation en haut de la liste */
+.lvl-t.lvl-0::before { background: var(--sae-marine, #1e516d); }
+#ex-welcome { margin-top: 22px; scroll-margin-top: 12px; }
+/* la flèche du bouton garde sa taille sur la carte Découverte déjà vue (.seen grossit les crochets) */
+.choice-card .free-go svg.i { width: 1.2em; height: 1.2em; stroke-width: 1.9; vertical-align: -.22em; }
