@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.97.25. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.98.0. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -38,7 +38,7 @@ Les mots entre ** ** sont affichés en gras.
 - Le chariot : Section 2, le chariot. Cette section présente les pièces du chariot et leur fonction. Cliquez sur une carte pour voir les pièces de cette catégorie. Chaque pièce s'allume sur le modèle en 3 dimensions. Une étoile marque les pièces essentielles. Pour chacune, retenez sa fonction et sa règle de sécurité.
 - Prévention : Section 3, la prévention. Voici des démonstrations tirées de situations réelles. Chacune montre d'abord une conduite à risque, puis les bonnes pratiques à adopter. Choisissez une situation dans les cartes du haut.
 - Révision : Section 4, la révision. Les 10 règles d'or résument l'essentiel. La liste « Suis-je prêt ? » permet de vérifier votre préparation avant le simulateur et avant la conduite d'un vrai chariot avec l'instructeur. Ensuite, faites le quiz de révision : il couvre toutes les sections. Le seuil de réussite est de 80 %. En groupe, discutez de chaque question avant d'afficher la réponse.
-- Conduite : Pratique, la conduite. Ces activités mettent en application les règles vues en théorie. Chaque activité commence par l'inspection avant utilisation. Pendant la conduite, le simulateur vérifie vos manœuvres et présente un bilan à la fin. Commencez par la conduite libre pour apprivoiser les commandes, puis faites les défis notés en ordre de difficulté.
+- Conduite : Pratique, la conduite. Ce simulateur ne cherche pas à reproduire exactement les sensations physiques ni la conduite d'un vrai chariot élévateur. Son objectif est de vous aider à reconnaître les situations à risque, à comprendre ce qui affecte la stabilité et à appliquer les bons réflexes avant la pratique supervisée. Ces activités mettent en application les règles vues en théorie. Chaque activité commence par l'inspection avant utilisation. Pendant la conduite, le simulateur vérifie vos manœuvres et présente un bilan à la fin. Commencez par la conduite libre pour apprivoiser les commandes, puis faites les défis notés en ordre de difficulté.
 
 ## 4. Section 1 : Sécurité (fiches)
 
@@ -867,16 +867,16 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 
 ### Visite guidée de l'écran de conduite et démonstrations
 - Découverte du simulateur. Certaines aides à l'écran n'existent pas sur un vrai chariot.
-- Communication. La prochaine action.
-- Tableau de bord. Ceinture, moteur, frein, vitesse.
-- État du chariot. Vert : tout va bien. Jaune ou rouge : ralentissez.
+- À faire maintenant. La prochaine action.
+- Tableau de bord. Touchez un bouton, ou utilisez sa touche.
+- Stabilité. Vert : stable. Jaune ou rouge : ralentissez.
 - Plan. Suivez la flèche.
 - Commandes. La touche à utiliser clignote.
 - Démarrer. B : ceinture. E : moteur. H : klaxon. P : frein de stationnement.
-- Rouler. W ou flèche haut : avancer. S ou flèche bas : ralentir, reculer. A ou D : diriger. Espace : freiner.
+- Rouler. flèche haut : avancer. flèche bas : ralentir, reculer. flèche gauche ou flèche droite : diriger. Espace : freiner.
 - Fourches. R ou F : lever · descendre. T ou G : incliner. Y ou U : écarter · rapprocher.
 - Regarder. V : derrière. C : caméra. Échap : pause.
-- Évaluation. Score et temps.
+- Évaluation. Votre score.
 - À vous de conduire. Aucune limite de temps.
 - Volant. tourner avec le doigt.
 - Inverseur. Avant : avancer. Neutre : neutre. Arrière : reculer.

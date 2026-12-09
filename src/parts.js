@@ -101,7 +101,7 @@ export const PARTS = [
   // ------------------------------------------------------------------ Pédales et commandes
   { id: 'pedale-acc', cat: 'Pédales et commandes', name: 'Pédale d\'accélérateur', view: [172, 52, 1.05], anim: 'pedal-acc',
     desc: 'C\'est la pédale de **droite**, actionnée par le pied droit. Plus vous l\'enfoncez, plus le chariot avance vite dans le sens choisi. Elle accélère aussi le moteur pour lever plus rapidement.',
-    sim: 'W ou ↑ pour avancer, S ou ↓ pour reculer : le simulateur combine l\'inverseur et l\'accélérateur (manette : gâchettes droite et gauche).',
+    sim: '↑ (ou W) pour avancer, ↓ (ou S) pour reculer : le simulateur combine l\'inverseur et l\'accélérateur (manette : gâchettes droite et gauche).',
     safety: 'Accélérez progressivement, surtout avec une charge, pour maintenir sa stabilité.' },
   { id: 'pedale-frein', key: true, cat: 'Pédales et commandes', name: 'Pédale de frein', view: [172, 52, 1.05], anim: 'pedal-brake',
     desc: 'C\'est la pédale du **centre**, actionnée par le pied droit.',
@@ -113,7 +113,7 @@ export const PARTS = [
     safety: 'Enfoncée à fond, cette pédale freine aussi le chariot. Repérez bien chaque pédale avant de rouler.' },
   { id: 'inverseur', cat: 'Pédales et commandes', name: 'Inverseur de marche', view: [160, 30, 1.0], anim: 'dir',
     desc: 'Ce petit levier sur la colonne de direction choisit le sens : poussé pour la marche avant, au centre pour le neutre, tiré pour la marche arrière.',
-    sim: 'Combiné avec l\'accélérateur dans le simulateur : W fait avancer, S fait reculer. Le sens (AV, N ou AR) s\'affiche au tableau de bord.',
+    sim: 'Combiné avec l\'accélérateur dans le simulateur : ↑ fait avancer, ↓ fait reculer. Le sens (AV, N ou AR) s\'affiche au tableau de bord.',
     safety: 'Placez l\'inverseur au neutre avant de démarrer. Changez de sens uniquement lorsque le chariot est à l\'arrêt complet.' },
   { id: 'frein-park', key: true, cat: 'Pédales et commandes', name: 'Frein de stationnement', view: [100, 30, 1.4], anim: 'park',
     desc: 'Ce levier à main immobilise le chariot à l\'arrêt, comme le frein à main d\'une voiture.',
