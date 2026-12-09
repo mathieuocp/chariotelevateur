@@ -102,7 +102,7 @@ L();
 
 L('## 8. Conduire (exercices du simulateur)');
 for (const e of EXERCISES) {
-  L(); L(`### ${md(e.title)}${e.level ? ` (${md(e.level)})` : ''}`);
+  L(); L(`### ${md(e.title)}${e.level ? ` (${md(e.level)})` : ''}${e.hidden ? ' : masqué de la liste des défis' : ''}`);
   if (e.brief) { L(); L(md(e.brief)); }
   if (e.goals && e.goals.length) { L(); e.goals.forEach(li); }
 }

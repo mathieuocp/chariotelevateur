@@ -2288,6 +2288,16 @@ class App {
       ${this.remediationHtml()}
       ${failed && this.safety.failed.code === 'tip' ? '<p class="note"><b>Rappel :</b> si le chariot se renverse, ne sautez pas. Restez attaché. Tenez fermement le volant. Penchez-vous du côté opposé à la chute.</p>' : ''}
 `;
+    // réussi : le défi suivant de la liste (même ordre, sans les défis masqués) devient le bouton principal
+    const acts = $('#report .modal-actions'), nx = passed ? this.nextDefi(ex) : null;
+    let nb = $('#rep-next');
+    if (nx) {
+      if (!nb) { nb = document.createElement('button'); nb.type = 'button'; nb.id = 'rep-next'; nb.className = 'primary'; acts.appendChild(nb); }
+      nb.innerHTML = `Défi suivant : ${esc(nx.title)} ${icon('forward')}`;
+      nb.onclick = () => { this.sfx.init(); this.openExercise(nx); };
+    } else if (nb) nb.remove();
+    const menuBtn = acts.querySelector('[data-act="menu"]');
+    if (menuBtn) menuBtn.classList.toggle('primary', !nx);
   }
 
   // Rétroaction -> remédiation : chaque faute renvoie à la diapositive Sécurité qui l'explique
@@ -5908,6 +5918,26 @@ class App {
     calc();
   }
 
+  // Défis proposés, dans l'ordre de la liste : « Pour commencer » (défis libres ouverts : Terrain d'essai),
+  // puis Débutant (rang basic : Première palette d'abord), Intermédiaire, Avancé. Les défis hidden ne sont pas proposés.
+  defiGroups() {
+    const pick = (f) => EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => !ex.hidden && (!ex.free || ex.open) && f(ex));
+    const start = (ex) => ex.free && ex.open;
+    return [{ t: 'Pour commencer', k: 0, items: pick(start) }, ...['Débutant', 'Intermédiaire', 'Avancé'].map((lv, k) => ({
+      t: lv, k: k + 1, items: pick((ex) => !start(ex) && ex.level === lv).sort((x, y) => (x[0].basic || 99) - (y[0].basic || 99)),
+    }))].filter((g) => g.items.length);
+  }
+
+  // Premier défi (Première palette) : index dans EXERCISES
+  firstDefi() { const i = EXERCISES.findIndex((e) => e.basic === 1 && !e.hidden); return i >= 0 ? i : this.defiGroups()[0].items[0][1]; }
+
+  // Défi qui suit ex dans la liste (null : dernier défi, ou activité hors liste)
+  nextDefi(ex) {
+    const all = this.defiGroups().flatMap((g) => g.items.map(([e]) => e));
+    const k = all.indexOf(ex);
+    return k >= 0 && k < all.length - 1 ? all[k + 1] : null;
+  }
+
   buildExerciseCards() {
     // Cartes des défis (liste regroupée : Pour commencer, puis par niveau)
     const card = (ex, i) => `<button class="card vcard" data-ex="${i}">
@@ -5921,25 +5951,19 @@ class App {
         <span class="free-txt"><span class="free-kick">${kick}</span><h3>${title}</h3>
         <span class="free-d">${d}</span><span class="free-go">${go} ${icon('forward')}</span></span></button>`;
     $('#ex-free').innerHTML = `<div class="choice3">
-      ${choice('data-discover', 'ex-0', '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
-      ${choice('data-goto="ex-list"', 'ex-' + (EXERCISES.findIndex((e) => e.basic === 1) >= 0 ? EXERCISES.findIndex((e) => e.basic === 1) : 1), '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
+      ${choice('data-discover', 'decouvrir', '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
+      ${choice('data-goto="ex-list"', 'ex-' + this.firstDefi(), '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
       ${fi >= 0 ? choice(`data-ex="${fi}"`, 'ex-' + fi, '3 · Pratiquer', esc(EXERCISES[fi].title), 'Sans consigne. Bilan à la fin.', 'Conduire') : ''}
     </div>`;
-    $('[data-goto="ex-list"]').addEventListener('click', () => { const l = $('#ex-list'); $('#ex-defis').scrollIntoView({ behavior: this.settings.reduceMotion ? 'auto' : 'smooth', block: 'start' }); const f = l.querySelector('button'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 400); });
-    // Liste des défis : « Pour commencer » (visite, Prise en main, Terrain d'essai), puis par niveau ;
-    // dans Débutant, les manœuvres essentielles (basic) d'abord, dans l'ordre. Les défis hidden ne sont pas proposés.
-    const pick = (f) => EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => (!ex.free || ex.open) && f(ex));
-    const first = (ex) => ex.id === 'prise-en-main' || (ex.free && ex.open);
+    $('[data-goto="ex-list"]').addEventListener('click', () => {
+      // « Défis » mène au premier défi (Première palette) dans la liste
+      const f = $('#ex-list [data-ex="' + this.firstDefi() + '"]') || $('#ex-list button');
+      (f ? f.closest('.lvl-group') : $('#ex-defis')).scrollIntoView({ behavior: this.settings.reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      if (f) setTimeout(() => f.focus({ preventScroll: true }), 400);
+    });
+    // Liste des défis : « Pour commencer » (Terrain d'essai), puis par niveau (voir defiGroups)
     const group = (cls, t, n, html) => `<div class="lvl-group"><h4 class="lvl-t ${cls}">${t}${n ? `<span>${n} défi${n > 1 ? 's' : ''}</span>` : ''}</h4><div class="cards">${html}</div></div>`;
-    const tour = `<button class="card vcard" data-discover>
-      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${fi >= 0 ? fi : 0}.jpg" alt="" loading="lazy"></span>
-      <h3>Découverte du simulateur</h3>
-      <span class="meta"><span class="tag">Visite guidée</span></span></button>`;
-    const starts = pick(first).sort((x, y) => (x[0].free ? 1 : 0) - (y[0].free ? 1 : 0));
-    $('#ex-list').innerHTML = group('lvl-0', 'Pour commencer', 0, tour + starts.map(([ex, i]) => card(ex, i)).join('')) + ['Débutant', 'Intermédiaire', 'Avancé'].map((lv, k) => {
-      const items = pick((ex) => !first(ex) && ex.level === lv).sort((x, y) => (x[0].basic || 99) - (y[0].basic || 99));
-      return items.length ? group(`lvl-${k + 1}`, lv, items.length, items.map(([ex, i]) => card(ex, i)).join('')) : '';
-    }).join('');
+    $('#ex-list').innerHTML = this.defiGroups().map((g) => group(`lvl-${g.k}`, g.t, g.k ? g.items.length : 0, g.items.map(([ex, i]) => card(ex, i)).join(''))).join('');
     $$('[data-discover]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.startDiscovery(); }));
     this.buildRulesModal();
     $$('[data-ex]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.openExercise(EXERCISES[+b.dataset.ex]); }));

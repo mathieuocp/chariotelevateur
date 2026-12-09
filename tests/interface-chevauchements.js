@@ -17,7 +17,7 @@ const SIZES = [[1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1440]
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + process.cwd() + '/index.html', { timeout: 180000 }); await p.waitForTimeout(1000);
     const scenarios = {
-      conduite: async () => { await p.evaluate(() => { const a = window.app; a.settings.inspection = false; a.selectTab('ex'); document.querySelector('[data-ex="2"]').click(); document.querySelector('#brief-go').click(); });
+      conduite: async () => { await p.evaluate(() => { const a = window.app; a.settings.inspection = false; a.selectTab('ex'); document.querySelector('[data-ex="3"]').click(); document.querySelector('#brief-go').click(); });
         await p.waitForTimeout(300);
         await p.evaluate(() => { const a = window.app; a.toast('Ralentissez : intersection, klaxonnez.', 'warn', 'Explication du message affiché pour le test.'); a.toast('Deuxième message', 'info');
           const w = document.querySelector('#warn'); w.classList.remove('hidden'); w.textContent = '⚠ Charge haute : risque de renversement';

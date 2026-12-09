@@ -705,7 +705,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 
 ## 8. Conduire (exercices du simulateur)
 
-### Prise en main (Débutant)
+### Prise en main (Débutant) : masqué de la liste des défis
 
 Suivez le parcours balisé : les points sont bleus et le point à atteindre est jaune. Les roues arrière dirigent le chariot, donc l'arrière se déporte vers l'extérieur dans les virages. Les zones jaunes « KLAXON » marquent la sortie des allées : ralentissez et klaxonnez avant l'intersection.
 
@@ -715,7 +715,7 @@ Suivez le parcours balisé : les points sont bleus et le point à atteindre est 
 - Traverser l'allée piétonne avec prudence
 - Appliquer la procédure de stationnement
 
-### Slalom (Débutant)
+### Slalom (Débutant) : masqué de la liste des défis
 
 Contournez les cônes en slalom, en marche avant, jusqu'au dernier point. Revenez ensuite en marche arrière par les points R1 à R5. En marche arrière, regardez dans le sens du déplacement en maintenant la commande « Derrière » (V).
 
@@ -723,7 +723,7 @@ Contournez les cônes en slalom, en marche avant, jusqu'au dernier point. Revene
 - Reculer en regardant dans le sens du déplacement (V)
 - Contourner les cônes sans les renverser
 
-### Manutention au sol (Débutant)
+### Manutention au sol (Débutant) : masqué de la liste des défis
 
 Prenez la palette P1 et déposez-la dans la zone verte. Approchez-vous dans l'axe de la palette, fourches à plat au ras du sol, et engagez-les à fond. Avant de circuler, levez la charge d'environ 10 à 15 cm (touche R), puis inclinez le mât vers l'arrière (touche T) pour appuyer la charge contre le dosseret. Un piéton circule dans l'allée piétonne.
 
