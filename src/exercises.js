@@ -51,7 +51,7 @@ function checkpoints(points, opts = {}) {
 
 // Parcours de base : une seule étape pour préparer le chariot, une seule pour le laisser en sécurité
 const READY = { text: 'Attachez la ceinture (B). Démarrez le moteur (M). Desserrez le frein de stationnement (P).', check: ({ fl }) => fl.belt && fl.engineOn && !fl.parkBrake };
-const SAFE_STOP = { text: 'Arrêtez le chariot. Posez les fourches au sol (F). Serrez le frein de stationnement (P).', check: ({ fl }) => fl.forkY < 0.05 && !fl.carried && fl.parkBrake && Math.abs(fl.v) < 0.1 };
+const SAFE_STOP = { text: 'Arrêtez le chariot. Posez les fourches au sol (F), à plat ou légèrement inclinées vers l\'avant. Serrez le frein de stationnement (P).', check: ({ fl }) => fl.forkY < 0.05 && !fl.carried && fl.parkBrake && Math.abs(fl.v) < 0.1 };
 const LIFT_LOW = (key, id) => ({ text: `Levez ${id} d'environ 10 cm (R). Inclinez le mât vers l'arrière (T).`, check: ({ fl, data }) => fl.carried === data[key] && data[key].baseY > 0.05 && fl.tilt > 1 * deg });
 const PICK = (key, id) => ({ text: `Engagez les fourches à fond sous la palette ${id}`, dest: toPallet(key), check: ({ fl, data }) => fl.carried === data[key] || (fl.engaged.has(data[key]) && fl.insertion(fl, data[key]) > 0.85) });
 // palette posée sur un support à la hauteur y, centre dans le rectangle r (tolérances larges)
@@ -88,7 +88,7 @@ export const EXERCISES = [
     level: 'Débutant',
     duration: '5–8 min',
     goals: ['Maîtriser le gabarit du chariot', 'Reculer en regardant dans le sens du déplacement (V)', 'Contourner les cônes sans les renverser'],
-    brief: 'Contournez les cônes en slalom, en marche avant, jusqu\'au dernier point. Revenez ensuite en marche arrière par les points R1 à R5. En marche arrière, regardez dans le sens du déplacement en maintenant la commande « Arrière » (touche V).',
+    brief: 'Contournez les cônes en slalom, en marche avant, jusqu\'au dernier point. Revenez ensuite en marche arrière par les points R1 à R5. En marche arrière, regardez dans le sens du déplacement en maintenant la commande « Derrière » (V).',
     pedestrians: false,
     setup({ world, data }) {
       // rangée de cônes à z = −12 : les points du sud restent à 3,5 m des colonnes (−6 ; −17,5) et du mur
@@ -138,7 +138,7 @@ export const EXERCISES = [
     level: 'Intermédiaire',
     duration: '8–12 min',
     goals: ['Se placer perpendiculairement au palettier', 'Lever la charge uniquement à l\'arrêt', 'Poser la palette sur les lisses sans choc', 'Redescendre les fourches avant de circuler'],
-    brief: 'Prenez la palette P2 et rangez-la à l\'emplacement A3, niveau 2 (lisses à 1,5 m). Arrêtez-vous devant l\'emplacement, levez la charge au-dessus des lisses, puis avancez lentement. Mettez les fourches à l\'horizontale et descendez la palette sur les lisses. Reculez, puis redescendez les fourches avant de circuler. Utilisez la caméra des fourches (touche C) pour vous aligner.',
+    brief: 'Prenez la palette P2 et rangez-la à l\'emplacement A3, niveau 2 (lisses à 1,5 m). Arrêtez-vous devant l\'emplacement, levez la charge au-dessus des lisses, puis avancez lentement. Mettez les fourches à plat et descendez la palette sur les lisses. Reculez, puis redescendez les fourches avant de circuler. Passez en Vue fourches (C) pour vous aligner.',
     pedestrians: true,
     setup({ world, data }) {
       data.p2 = world.addPallet({ id: 'P2', x: -2.5, z: -10.5, h: 0, mass: 820 });
@@ -189,7 +189,7 @@ export const EXERCISES = [
     duration: '8–12 min',
     goals: ['Lire la plaque de capacité', 'Choisir une charge admissible', 'Gerber une charge à 3,0 m'],
     goal: 'Rangez la bonne palette au niveau 3 de l\'emplacement A2. Lisez d\'abord la plaque de capacité.',
-    brief: 'Deux palettes sont disponibles : PA (1 700 kg) et PB (800 kg). Une seule peut aller au niveau 3 de l\'emplacement A2, où les lisses sont à 3,0 m. Consultez la plaque de capacité dans le panneau État du chariot pour choisir la bonne palette. Une charge haute réduit la stabilité : manœuvrez doucement.',
+    brief: 'Deux palettes sont disponibles : PA (1 700 kg) et PB (800 kg). Une seule peut aller au niveau 3 de l\'emplacement A2, où les lisses sont à 3,0 m. Consultez la plaque de capacité dans le panneau Stabilité pour choisir la bonne palette. Une charge haute réduit la stabilité : manœuvrez doucement.',
     pedestrians: true,
     setup({ world, data }) {
       data.pa = world.addPallet({ id: 'PA', x: -10, z: -10.5, h: 0, mass: 1700, load: 'blocks', loadH: 0.7 });
@@ -358,7 +358,7 @@ export const EXERCISES = [
     duration: '8–12 min',
     goals: ['Reconnaître un sol glissant, un carrelage et un sol inégal', 'Adapter le freinage à l\'adhérence', 'Traverser un sol inégal lentement, charge basse'],
     goal: 'Roulez sur 3 types de plancher sans faire glisser les roues, puis déposez P1 dans la zone verte.',
-    brief: 'Cette activité comporte 3 surfaces : époxy lustré et poussiéreux (faible adhérence), carrelage (vibrations sur les joints) et béton usé et inégal (inclinaison du chariot). Arrêtez-vous au point 1 sans faire glisser les roues, roulez sur le carrelage jusqu\'au point 2, puis transportez la palette P1 sur le sol inégal jusqu\'à la zone verte. Le dévers déplace le centre de gravité : surveillez la jauge d\'équilibre.',
+    brief: 'Cette activité comporte 3 surfaces : époxy lustré et poussiéreux (faible adhérence), carrelage (vibrations sur les joints) et béton usé et inégal (inclinaison du chariot). Arrêtez-vous au point 1 sans faire glisser les roues, roulez sur le carrelage jusqu\'au point 2, puis transportez la palette P1 sur le sol inégal jusqu\'à la zone verte. Le dévers déplace le centre de gravité : surveillez le triangle de stabilité.',
     pedestrians: false,
     floorZones: true,
     setup({ world, data }) {
@@ -398,7 +398,7 @@ export const EXERCISES = [
     duration: 'Libre',
     goals: ['Sentir la vitesse et observer la distance d\'arrêt', 'Suivre une ligne avec la direction par les roues arrière', 'Faire un demi-tour dans un espace réduit', 'Observer le transfert de masse en virage, à vide et avec charge'],
     goal: 'Faites les ateliers du terrain d\'essai, dans l\'ordre de votre choix.',
-    brief: 'Terrain extérieur, sans palettier ni piéton. Aucun point n\'est retiré : le simulateur affiche les règles sous forme de conseils. Essayez les 5 ateliers dans l\'ordre de votre choix. 1, Ligne : suivez la ligne jaune en huit. 2, Slalom : contournez les cônes. 3, Demi-tour : tournez dans la boîte sans sortir des lignes. 4, Freinage : roulez dans le couloir, puis freinez à la ligne rouge pour mesurer votre distance d\'arrêt. 5, Charge : levez la palette, tournez lentement et observez le triangle d\'équilibre. La bande au sol devant le chariot indique votre distance d\'arrêt selon votre vitesse.',
+    brief: 'Terrain extérieur, sans palettier ni piéton. Aucun point n\'est retiré : le simulateur affiche les règles sous forme de conseils. Essayez les 5 ateliers dans l\'ordre de votre choix. 1, Ligne : suivez la ligne jaune en huit. 2, Slalom : contournez les cônes. 3, Demi-tour : tournez dans la boîte sans sortir des lignes. 4, Freinage : roulez dans le couloir, puis freinez à la ligne rouge pour mesurer votre distance d\'arrêt. 5, Charge : levez la palette, tournez lentement et observez le triangle de stabilité. La bande au sol devant le chariot indique votre distance d\'arrêt selon votre vitesse.',
     pedestrians: false,
     free: true,
     open: true,
@@ -457,7 +457,7 @@ export const EXERCISES = [
     duration: '4–6 min',
     goals: ['Reculer avec une charge en regardant vers l\'arrière (V)', 'Tourner lentement, charge basse', 'Déposer la palette dans une zone'],
     goal: 'Prenez la palette P2, reculez jusqu\'au point R, puis déposez P2 dans la zone verte.',
-    brief: 'Prenez la palette P2, puis reculez jusqu\'au point R en regardant dans le sens du déplacement (maintenez la touche V). Tournez ensuite à droite et déposez P2 dans la zone verte. Tournez lentement, charge basse, en tenant compte du déport de l\'arrière.',
+    brief: 'Prenez la palette P2, puis reculez jusqu\'au point R en regardant dans le sens du déplacement : maintenez la commande « Derrière » (V). Tournez ensuite à droite et déposez P2 dans la zone verte. Tournez lentement, charge basse, en tenant compte du déport de l\'arrière.',
     pedestrians: false,
     open: true,
     noScore: true,
@@ -489,7 +489,7 @@ export const EXERCISES = [
     duration: '5–8 min',
     goals: ['S\'arrêter devant le palettier avant de lever', 'Lever la charge uniquement à l\'arrêt', 'Poser la palette sur les lisses sans choc', 'Redescendre les fourches avant de circuler'],
     goal: 'Prenez la palette P3 et posez-la sur les lisses du palettier.',
-    brief: 'Le palettier a une seule travée avec des lisses à 1,2 m. Prenez la palette P3 et posez-la sur les lisses. Arrêtez-vous à la ligne blanche devant le palettier, levez la palette plus haut que les lisses à l\'arrêt, puis avancez lentement. Mettez les fourches à l\'horizontale, descendez la palette, reculez et redescendez les fourches avant de circuler. Utilisez la caméra des fourches (touche C) pour voir de près.',
+    brief: 'Le palettier a une seule travée avec des lisses à 1,2 m. Prenez la palette P3 et posez-la sur les lisses. Arrêtez-vous à la ligne blanche devant le palettier, levez la palette plus haut que les lisses à l\'arrêt, puis avancez lentement. Mettez les fourches à plat, descendez la palette, reculez et redescendez les fourches avant de circuler. Passez en Vue fourches (C) pour voir de près.',
     pedestrians: false,
     open: true,
     noScore: true,

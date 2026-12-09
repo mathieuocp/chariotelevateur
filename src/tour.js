@@ -20,7 +20,7 @@ const SCREEN = [
   ['#hud-dash', 'Tableau de bord', "Touchez un bouton, ou utilisez sa touche.", null, { voice:
     "Le tableau de bord montre ce qui est actif : la ceinture, le moteur, le frein de stationnement et le klaxon. Il montre aussi la vitesse, le sens de marche et la hauteur des fourches. Un bouton allumé indique une fonction active. Vous pouvez aussi commander chaque fonction ici : cliquez sur son bouton, ou appuyez sur sa touche." }],
   ['#hud-bl', 'Stabilité', "Vert : stable. Jaune ou rouge : ralentissez.", null, { voice:
-    "Ce panneau montre la stabilité du chariot. À gauche, le chariot est vu de dessus. Le triangle relie les 2 roues avant et le pivot de l'essieu arrière. Le point montre le centre de gravité du chariot et de sa charge. Les nombres donnent la part du poids sur chaque roue. Si le point approche du bord, le triangle passe au jaune, puis au rouge. À droite, la vue de côté montre la hauteur des fourches et l'inclinaison du mât. Faites l'essai : roulez, freinez et tournez, puis observez le point." }],
+    "Ce panneau montre la stabilité du chariot, vu de dessus. Le triangle relie les 2 roues avant et le pivot de l'essieu arrière. Le point montre le centre de gravité du chariot et de sa charge. Il doit rester à l'intérieur du triangle. Les nombres donnent la part du poids sur chaque roue. Si le point approche du bord, le triangle passe au jaune, puis au rouge. Sous le triangle, la plaque de capacité donne la charge permise selon la hauteur. Faites l'essai : roulez, freinez et tournez, puis observez le point." }],
   ['#map-panel', 'Plan', "Suivez la flèche.", null, { voice:
     "Le plan montre le chariot vu de haut. Pendant un défi, une ligne trace le chemin jusqu'au prochain objectif : suivez-la. En conduite libre, le plan n'affiche pas de ligne." }],
 ];
@@ -37,7 +37,7 @@ const KB = [
   ['#ctrl-card', 'Commandes', "La touche à utiliser clignote.", null, { voice:
     "Le panneau des commandes s'adapte à l'appareil utilisé : clavier, manette ou écran tactile. La commande à utiliser maintenant clignote." }],
   [null, 'Le clavier', "Une couleur par tâche.", null, { kb: true, voice:
-    "Voici toutes les touches du clavier. Chaque couleur regroupe une tâche. Orange : démarrer. Vert : rouler. Bleu : les fourches. Violet : regarder et klaxonner. Turquoise : le quai." }],
+    "Le clavier complet. Chaque couleur regroupe une tâche. Orange : démarrer. Vert : rouler. Bleu : les fourches. Violet : regarder et klaxonner. Turquoise : le quai." }],
   [row('KeyB'), 'Démarrer', '', [[['B'], 'belt', 'Ceinture'], [['M'], 'key', 'Moteur'], [['P'], 'park', 'Frein de stationnement']]],
   [[row('KeyW'), row('Space')], 'Rouler', '', [[['↑'], 'fwd', 'Avancer'], [['↓'], 'rev', 'Ralentir, reculer'], [['←', '→'], 'wheel', 'Diriger'], [['Espace'], 'brake', 'Freiner']]],
   [[row('KeyR'), row('KeyY')], 'Fourches', '', [[['R', 'F'], 'lift', 'Lever · descendre'], [['T', 'G'], 'tilt', 'Incliner'], [['Y', 'U'], 'spread', 'Écarter · rapprocher']]],

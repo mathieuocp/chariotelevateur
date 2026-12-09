@@ -104,7 +104,7 @@ export const PARTS = [
     sim: '↑ (ou W) pour avancer, ↓ (ou S) pour reculer : le simulateur combine l\'inverseur et l\'accélérateur (manette : gâchettes droite et gauche).',
     safety: 'Accélérez progressivement, surtout avec une charge, pour maintenir sa stabilité.' },
   { id: 'pedale-frein', key: true, cat: 'Pédales et commandes', name: 'Pédale de frein', view: [172, 52, 1.05], anim: 'pedal-brake',
-    desc: 'C\'est la pédale du **centre**, actionnée par le pied droit. Le chariot a trois pédales. À gauche, la **pédale d\'approche lente** fait avancer très lentement, pour approcher une charge. À droite, l\'**accélérateur**.',
+    desc: 'Elle ralentit et arrête le chariot : plus vous l\'enfoncez, plus il freine fort. C\'est la pédale du **centre**, actionnée par le pied droit. Le chariot a trois pédales. À gauche, la **pédale d\'approche lente** fait avancer très lentement, pour approcher une charge. À droite, l\'**accélérateur**.',
     sim: 'Espace (manette : {pad:lt}). Appuyer sur la direction opposée freine aussi.',
     safety: 'Freinez progressivement pour garder la charge en place et préserver l\'équilibre du chariot.' },
   { id: 'pedale-approche', cat: 'Pédales et commandes', name: 'Pédale d\'approche lente', view: [172, 52, 1.05], anim: 'pedal-inch',

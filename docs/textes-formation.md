@@ -11,21 +11,9 @@ Les mots entre ** ** sont affichés en gras.
 - Utilisation : en classe, projeté sur un téléviseur, avec un formateur ; ou seul, à l'ordinateur. Elle complète la formation pratique supervisée, elle ne la remplace pas.
 - Parcours : 1. Sécurité (fiches de loi et de prévention) ; 2. Le chariot (pièces et inspection) ; 3. Prévention (6 situations animées en 3D) ; 4. Révision (quiz) ; puis Conduire (simulateur).
 
-## 2. Ton voulu et règles d'écriture
+## 2. Règles d'écriture
 
-- **Mandat** : l'utilisation sécuritaire, pas l'apprentissage de la conduite. Trois choses : comment la machine fonctionne, ses limites, les conditions qui rendent son usage risqué et le geste qui l'évite.
-- **Public** : des travailleurs adultes, souvent expérimentés, dont certains lisent difficilement. Le texte est une voix qui accompagne des images : chaque phrase se comprend à la première écoute.
-- **Registre** : langage clair, comme une publication gouvernementale de qualité ; vouvoiement ; français du Québec. On dit « formateur » et « participant » (pas « enseignant », « élève »).
-- **Respectueux** : des professionnels d'expérience, pas des enfants. Pas de morale, pas d'explication de l'évident.
-- **Doux et positif** : aucun mot alarmiste (accident, mort, décès, écraser, blessure grave, conséquence). On parle de situation à risque, de limite, de ce qui arrive, de bons réflexes.
-- **Une idée par phrase** (environ 9 mots en moyenne).
-- **Le sujet est l'objet visible**, pas le concept : « la roue arrière décolle », pas « la marge de stabilité diminue ».
-- **Le visible avant le mécanisme**, et le mécanisme seulement s'il aide le geste.
-- **Le geste à la fin, à l'impératif, en une phrase** : « Ralentissez avant le virage. »
-- **Le chiffre reste attaché à la grandeur qu'il mesure** : à vitesse double, la poussée vers l'extérieur est 4 fois plus forte (jamais « le chariot penche 4 fois plus »). Les valeurs et les références légales ne changent pas sans vérification.
-- **Pas d'abréviation ni de symbole dans une phrase dite** (« Accélérateur », « Avant », « flèche haut »). À l'écran, les unités restent abrégées (kg, m, km/h) et « art. » pour les articles de loi.
-- **Le vocabulaire du métier reste** : mât, tablier, dosseret, contrepoids, vérin, niveleur, retenue. Simplifier ne veut pas dire appauvrir.
-- **À l'écran, seulement l'essentiel** : les images démontrent, le texte reste court. La question à se poser : qu'est-ce que la personne voit, et que doit-elle faire ?
+Les règles de rédaction (registre, ton, phrases, oral, loi 101, vocabulaire officiel) sont dans le guide maison, `docs/guide-maison.md`, section 2 (règles R1 à R23). On ne les recopie pas ici.
 
 ## 3. Accueil
 
@@ -36,15 +24,15 @@ Les mots entre ** ** sont affichés en gras.
 ### Étapes du parcours (narration)
 - Sécurité : Section 1, la sécurité. Cette section montre comment reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l'écran, ouvre un thème : cadre légal, stabilité, centre de gravité, quai, pentes, charges, énergie, circulation et levage de personnes. Une coche indique les thèmes déjà consultés.
 - Le chariot : Section 2, le chariot. Cette section présente les pièces du chariot et leur fonction. Cliquez sur une carte pour voir les pièces de cette catégorie. Chaque pièce s'allume sur le modèle en 3 dimensions. Une étoile marque les pièces essentielles. Pour chacune, retenez sa fonction et sa bonne pratique.
-- Prévention : Section 3, la prévention. Voici des démonstrations tirées de situations réelles. Chacune montre d'abord une conduite à risque, puis les bonnes pratiques à adopter. Choisissez une situation dans les cartes du haut.
-- Révision : Section 4, la révision. Les 10 règles d'or résument l'essentiel. La liste « Suis-je prêt ? » permet de vérifier votre préparation avant le simulateur et avant la conduite d'un vrai chariot avec l'instructeur. Ensuite, faites le quiz de révision : il couvre toutes les sections. Le seuil de réussite est de 80 %. En groupe, discutez de chaque question avant d'afficher la réponse.
-- Conduite : Conduire. Ce simulateur ne cherche pas à reproduire exactement les sensations physiques ni la conduite d'un vrai chariot élévateur. Son objectif est de vous aider à reconnaître les situations à risque, à comprendre ce qui affecte la stabilité et à exercer votre jugement et votre observation avant la pratique supervisée. Ces activités mettent en application les règles vues en théorie. Chaque activité commence par l'inspection avant utilisation. Pendant la conduite, le simulateur vérifie vos manœuvres et présente un bilan à la fin. Commencez par la Découverte du simulateur : elle présente les outils à votre disposition. Ensuite, faites les défis, du plus simple au plus complexe. Pour pratiquer librement, sans objectif précis, prenez les commandes avec la conduite libre.
+- Prévention : Section 3, la prévention. Ces démonstrations sont tirées de situations réelles. Chacune montre d'abord une conduite à risque, puis les bonnes pratiques à adopter. Choisissez une situation dans les cartes du haut.
+- Révision : Section 4, la révision. Les 10 règles d'or résument l'essentiel. La liste « Suis-je prêt ? » permet de vérifier votre préparation avant le simulateur et avant la conduite d'un vrai chariot avec le formateur. Ensuite, faites le quiz de révision : il couvre toutes les sections. Le seuil de réussite est de 80 %. En groupe, discutez de chaque question avant d'afficher la réponse.
+- Conduite : Conduire. Ce simulateur ne cherche pas à reproduire exactement les sensations physiques ni la conduite d'un vrai chariot élévateur. Son objectif est de vous aider à reconnaître les situations à risque, à comprendre ce qui affecte la stabilité et à prendre de bonnes habitudes de travail avant la pratique supervisée. La conduite met en application les règles vues en théorie. Elle commence par l'inspection avant utilisation. Pendant la conduite, le simulateur vérifie vos manœuvres et présente un bilan à la fin. Commencez par la Découverte du simulateur : elle présente les outils à votre disposition. Ensuite, faites les défis, du plus simple au plus complexe. Pour pratiquer librement, sans objectif précis, prenez les commandes avec la conduite libre.
 
 ## 4. Section 1 : Sécurité (fiches)
 
 ### Cadre légal (Québec) (vignette : Loi)
 
-**Encadré :** La loi exige une **formation** avant de conduire un chariot. Un cariste formé **reconnaît les situations à risque** et applique les bons réflexes.
+**Encadré :** La loi exige une **formation** avant de conduire un chariot. Un cariste formé **reconnaît les situations à risque** et applique de bonnes habitudes de travail.
 
 a) Au Québec, la **CNESST** veille à l'application de la **Loi sur la santé et la sécurité du travail** (LSST) et de ses règlements (RSST, CSTC). Ses inspecteurs peuvent **arrêter les travaux** si une situation présente un danger (LSST, art. 186).
 b) Avant de conduire, suivez une **formation théorique et pratique** (RSST, art. 256.3). La pratique se fait **sous supervision**.
@@ -232,7 +220,7 @@ d) Pendant toute l'opération, **restez aux commandes** et gardez le chariot imm
 **Pédale d'accélérateur** : C'est la pédale de **droite**, actionnée par le pied droit. Plus vous l'enfoncez, plus le chariot avance vite dans le sens choisi. Elle accélère aussi le moteur pour lever plus rapidement.
   Bonne pratique : Accélérez progressivement, surtout avec une charge, pour maintenir sa stabilité.
 
-**Pédale de frein** : C'est la pédale du **centre**, actionnée par le pied droit. Le chariot a trois pédales. À gauche, la **pédale d'approche lente** fait avancer très lentement, pour approcher une charge. À droite, l'**accélérateur**.
+**Pédale de frein** : Elle ralentit et arrête le chariot : plus vous l'enfoncez, plus il freine fort. C'est la pédale du **centre**, actionnée par le pied droit. Le chariot a trois pédales. À gauche, la **pédale d'approche lente** fait avancer très lentement, pour approcher une charge. À droite, l'**accélérateur**.
   Bonne pratique : Freinez progressivement pour garder la charge en place et préserver l'équilibre du chariot.
 
 **Pédale d'approche lente** : C'est la pédale de **gauche**, présente sur les chariots à transmission automatique. Elle débraye en partie pour avancer très lentement tout en gardant un régime moteur élevé pour lever vite. Elle facilite l'approche d'un palettier.
@@ -293,7 +281,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 
 - Au début de la situation : Observons la situation.
 - Vers les moments charnières : Revoyons la scène pour analyser les moments charnières.
-- Vers les bonnes pratiques : Voici maintenant les bonnes pratiques de conduite.
+- Vers les bonnes pratiques : La même scène, avec les bonnes pratiques de conduite.
 
 ### 1. Renversement latéral en virage
 
@@ -357,7 +345,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - Les bouts d'allées, les palettiers chargés et le mât créent des angles morts qui cachent les piétons.
 - À chaque intersection, ralentissez, klaxonnez et regardez. Établissez un contact visuel avec le piéton avant de repartir.
 - Le piéton a toujours la priorité. Respectez les allées piétonnes et les traverses.
-- Ces réflexes simples éliminent le risque de collision aux intersections.
+- Ces habitudes simples éliminent le risque de collision aux intersections.
 
 **À retenir :** À chaque intersection, ralentissez, klaxonnez et regardez.
 
@@ -409,7 +397,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 
 **Moments charnières (narration) :**
 - 1. La plaque indique une capacité de 2 000 kg, alors que la charge pèse 2 900 kg.
-- 2. Pendant la levée, le poids dépasse la limite et l'indicateur d'équilibre monte vers l'avant.
+- 2. Pendant la levée, le point du centre de gravité atteint l'avant du triangle de stabilité.
 - 3. Les roues arrière décollent du sol : le volant ne dirige plus le chariot.
 - 4. La charge glisse des fourches et le chariot retombe lourdement.
 
@@ -673,7 +661,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - À la fin du quart, pour le cariste suivant
   Explication : Chaque quart commence par un tour visuel suivi d'essais au poste de conduite, car une défectuosité peut être apparue au quart précédent.
 
-**26. Un élève de 17 ans a réussi sa formation de cariste. Où son employeur peut-il l'autoriser à conduire ?** (fiche : Cadre légal (Québec))
+**26. Un participant de 17 ans a réussi sa formation de cariste. Où son employeur peut-il l'autoriser à conduire ?** (fiche : Cadre légal (Québec))
 - Partout au Québec, car sa formation de cariste est réussie
 - **Dans un entrepôt, mais pas sur un chantier de construction**
 - Nulle part, car l'âge minimal du cariste est de 18 ans
@@ -729,7 +717,7 @@ Suivez le parcours balisé : les points sont bleus et le point à atteindre est 
 
 ### Slalom (Débutant)
 
-Contournez les cônes en slalom, en marche avant, jusqu'au dernier point. Revenez ensuite en marche arrière par les points R1 à R5. En marche arrière, regardez dans le sens du déplacement en maintenant la commande « Arrière » (touche V).
+Contournez les cônes en slalom, en marche avant, jusqu'au dernier point. Revenez ensuite en marche arrière par les points R1 à R5. En marche arrière, regardez dans le sens du déplacement en maintenant la commande « Derrière » (V).
 
 - Maîtriser le gabarit du chariot
 - Reculer en regardant dans le sens du déplacement (V)
@@ -746,7 +734,7 @@ Prenez la palette P1 et déposez-la dans la zone verte. Approchez-vous dans l'ax
 
 ### Gerbage (Intermédiaire)
 
-Prenez la palette P2 et rangez-la à l'emplacement A3, niveau 2 (lisses à 1,5 m). Arrêtez-vous devant l'emplacement, levez la charge au-dessus des lisses, puis avancez lentement. Mettez les fourches à l'horizontale et descendez la palette sur les lisses. Reculez, puis redescendez les fourches avant de circuler. Utilisez la caméra des fourches (touche C) pour vous aligner.
+Prenez la palette P2 et rangez-la à l'emplacement A3, niveau 2 (lisses à 1,5 m). Arrêtez-vous devant l'emplacement, levez la charge au-dessus des lisses, puis avancez lentement. Mettez les fourches à plat et descendez la palette sur les lisses. Reculez, puis redescendez les fourches avant de circuler. Passez en Vue fourches (C) pour vous aligner.
 
 - Se placer perpendiculairement au palettier
 - Lever la charge uniquement à l'arrêt
@@ -763,7 +751,7 @@ Retirez la palette P3 de l'emplacement B4, niveau 2, du côté sud de l'allée. 
 
 ### Charge lourde (Avancé)
 
-Deux palettes sont disponibles : PA (1 700 kg) et PB (800 kg). Une seule peut aller au niveau 3 de l'emplacement A2, où les lisses sont à 3,0 m. Consultez la plaque de capacité dans le panneau État du chariot pour choisir la bonne palette. Une charge haute réduit la stabilité : manœuvrez doucement.
+Deux palettes sont disponibles : PA (1 700 kg) et PB (800 kg). Une seule peut aller au niveau 3 de l'emplacement A2, où les lisses sont à 3,0 m. Consultez la plaque de capacité dans le panneau Stabilité pour choisir la bonne palette. Une charge haute réduit la stabilité : manœuvrez doucement.
 
 - Lire la plaque de capacité
 - Choisir une charge admissible
@@ -814,7 +802,7 @@ Exercez-vous librement avec les palettes au sol, le palettier, le camion et les 
 
 ### Types de plancher (Intermédiaire)
 
-Cette activité comporte 3 surfaces : époxy lustré et poussiéreux (faible adhérence), carrelage (vibrations sur les joints) et béton usé et inégal (inclinaison du chariot). Arrêtez-vous au point 1 sans faire glisser les roues, roulez sur le carrelage jusqu'au point 2, puis transportez la palette P1 sur le sol inégal jusqu'à la zone verte. Le dévers déplace le centre de gravité : surveillez la jauge d'équilibre.
+Cette activité comporte 3 surfaces : époxy lustré et poussiéreux (faible adhérence), carrelage (vibrations sur les joints) et béton usé et inégal (inclinaison du chariot). Arrêtez-vous au point 1 sans faire glisser les roues, roulez sur le carrelage jusqu'au point 2, puis transportez la palette P1 sur le sol inégal jusqu'à la zone verte. Le dévers déplace le centre de gravité : surveillez le triangle de stabilité.
 
 - Reconnaître un sol glissant, un carrelage et un sol inégal
 - Adapter le freinage à l'adhérence
@@ -822,7 +810,7 @@ Cette activité comporte 3 surfaces : époxy lustré et poussiéreux (faible adh
 
 ### Terrain d'essai (Débutant)
 
-Terrain extérieur, sans palettier ni piéton. Aucun point n'est retiré : le simulateur affiche les règles sous forme de conseils. Essayez les 5 ateliers dans l'ordre de votre choix. 1, Ligne : suivez la ligne jaune en huit. 2, Slalom : contournez les cônes. 3, Demi-tour : tournez dans la boîte sans sortir des lignes. 4, Freinage : roulez dans le couloir, puis freinez à la ligne rouge pour mesurer votre distance d'arrêt. 5, Charge : levez la palette, tournez lentement et observez le triangle d'équilibre. La bande au sol devant le chariot indique votre distance d'arrêt selon votre vitesse.
+Terrain extérieur, sans palettier ni piéton. Aucun point n'est retiré : le simulateur affiche les règles sous forme de conseils. Essayez les 5 ateliers dans l'ordre de votre choix. 1, Ligne : suivez la ligne jaune en huit. 2, Slalom : contournez les cônes. 3, Demi-tour : tournez dans la boîte sans sortir des lignes. 4, Freinage : roulez dans le couloir, puis freinez à la ligne rouge pour mesurer votre distance d'arrêt. 5, Charge : levez la palette, tournez lentement et observez le triangle de stabilité. La bande au sol devant le chariot indique votre distance d'arrêt selon votre vitesse.
 
 - Sentir la vitesse et observer la distance d'arrêt
 - Suivre une ligne avec la direction par les roues arrière
@@ -840,7 +828,7 @@ La palette P1 est droit devant vous. Prenez-la et déposez-la dans le grand carr
 
 ### Reculer et tourner avec la charge (Débutant)
 
-Prenez la palette P2, puis reculez jusqu'au point R en regardant dans le sens du déplacement (maintenez la touche V). Tournez ensuite à droite et déposez P2 dans la zone verte. Tournez lentement, charge basse, en tenant compte du déport de l'arrière.
+Prenez la palette P2, puis reculez jusqu'au point R en regardant dans le sens du déplacement : maintenez la commande « Derrière » (V). Tournez ensuite à droite et déposez P2 dans la zone verte. Tournez lentement, charge basse, en tenant compte du déport de l'arrière.
 
 - Reculer avec une charge en regardant vers l'arrière (V)
 - Tourner lentement, charge basse
@@ -848,7 +836,7 @@ Prenez la palette P2, puis reculez jusqu'au point R en regardant dans le sens du
 
 ### Premier palettier (Débutant)
 
-Le palettier a une seule travée avec des lisses à 1,2 m. Prenez la palette P3 et posez-la sur les lisses. Arrêtez-vous à la ligne blanche devant le palettier, levez la palette plus haut que les lisses à l'arrêt, puis avancez lentement. Mettez les fourches à l'horizontale, descendez la palette, reculez et redescendez les fourches avant de circuler. Utilisez la caméra des fourches (touche C) pour voir de près.
+Le palettier a une seule travée avec des lisses à 1,2 m. Prenez la palette P3 et posez-la sur les lisses. Arrêtez-vous à la ligne blanche devant le palettier, levez la palette plus haut que les lisses à l'arrêt, puis avancez lentement. Mettez les fourches à plat, descendez la palette, reculez et redescendez les fourches avant de circuler. Passez en Vue fourches (C) pour voir de près.
 
 - S'arrêter devant le palettier avant de lever
 - Lever la charge uniquement à l'arrêt
@@ -869,10 +857,10 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Découverte du simulateur. Bienvenue dans le simulateur. Cette visite présente chaque partie de l'écran, une à la fois. Certaines aides à l'écran n'existent pas sur un vrai chariot. Pour continuer, choisissez Suivant.
 - À faire maintenant. Consultez d'abord ce panneau. Il affiche la prochaine action à faire. Ici, il vous demande d'attacher votre ceinture. La touche ou le bouton à utiliser est indiqué à côté. Chaque action suivante s'affichera au même endroit, une à la fois. Pour revoir les actions déjà faites, ouvrez l'historique.
 - Tableau de bord. Le tableau de bord montre ce qui est actif : la ceinture, le moteur, le frein de stationnement et le klaxon. Il montre aussi la vitesse, le sens de marche et la hauteur des fourches. Un bouton allumé indique une fonction active. Vous pouvez aussi commander chaque fonction ici : cliquez sur son bouton, ou appuyez sur sa touche.
-- Stabilité. Ce panneau montre la stabilité du chariot. À gauche, le chariot est vu de dessus. Le triangle relie les 2 roues avant et le pivot de l'essieu arrière. Le point montre le centre de gravité du chariot et de sa charge. Les nombres donnent la part du poids sur chaque roue. Si le point approche du bord, le triangle passe au jaune, puis au rouge. À droite, la vue de côté montre la hauteur des fourches et l'inclinaison du mât. Faites l'essai : roulez, freinez et tournez, puis observez le point.
+- Stabilité. Ce panneau montre la stabilité du chariot, vu de dessus. Le triangle relie les 2 roues avant et le pivot de l'essieu arrière. Le point montre le centre de gravité du chariot et de sa charge. Il doit rester à l'intérieur du triangle. Les nombres donnent la part du poids sur chaque roue. Si le point approche du bord, le triangle passe au jaune, puis au rouge. Sous le triangle, la plaque de capacité donne la charge permise selon la hauteur. Faites l'essai : roulez, freinez et tournez, puis observez le point.
 - Plan. Le plan montre le chariot vu de haut. Pendant un défi, une ligne trace le chemin jusqu'au prochain objectif : suivez-la. En conduite libre, le plan n'affiche pas de ligne.
 - Commandes. Le panneau des commandes s'adapte à l'appareil utilisé : clavier, manette ou écran tactile. La commande à utiliser maintenant clignote.
-- Le clavier. Voici toutes les touches du clavier. Chaque couleur regroupe une tâche. Orange : démarrer. Vert : rouler. Bleu : les fourches. Violet : regarder et klaxonner. Turquoise : le quai.
+- Le clavier. Le clavier complet. Chaque couleur regroupe une tâche. Orange : démarrer. Vert : rouler. Bleu : les fourches. Violet : regarder et klaxonner. Turquoise : le quai.
 - Démarrer. B : ceinture. M : moteur. P : frein de stationnement.
 - Rouler. flèche haut : avancer. flèche bas : ralentir, reculer. flèche gauche ou flèche droite : diriger. Espace : freiner.
 - Fourches. R ou F : lever · descendre. T ou G : incliner. Y ou U : écarter · rapprocher.
@@ -896,20 +884,20 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Fourches engagées à fond. Lever de 10 cm. Mât vers l'arrière.
 - Charge basse. Vitesse lente.
 - Palette posée. Reculer en ligne droite.
-- Fourches au sol, frein de stationnement serré.
+- Fourches au sol, à plat ou légèrement inclinées vers l'avant. Frein de stationnement serré.
 - En marche arrière : regarder derrière.
 - Virage lent : l'arrière se déporte vers l'extérieur.
 - Arrêt à la ligne blanche. Lever uniquement à l'arrêt.
 - À l'arrêt : lever plus haut que les lisses.
-- Mât vertical. Avancer lentement.
+- Fourches à plat. Avancer lentement.
 - Palette sur les lisses. Reculer, puis descendre les fourches.
 - Allée piétonne : à angle droit, lentement. Klaxonner avant l'allée.
 - Dans l'axe de A3. Poser au sol.
 - Retour au stationnement « P ».
-- Fourches au sol, à plat ou légèrement vers l'avant. Frein serré, moteur arrêté.
+- Fourches au sol, à plat ou légèrement inclinées vers l'avant. Frein de stationnement serré, moteur arrêté.
 
 ## 9. Autres phrases de la narration
 
 - Voulez-vous répondre à un court quiz pour vérifier vos connaissances ?
 - Bienvenue dans cette formation sur la conduite sécuritaire du chariot élévateur.
-- Le tableau suivant présente les règles évaluées pendant la conduite. Une faute éliminatoire met fin à l'activité. Une faute grave retire des points. Les autres règles affichent un conseil, sans retrait de points.
+- Le tableau suivant présente les règles évaluées pendant la conduite. Une faute éliminatoire met fin au défi. Une faute grave retire des points. Les autres règles affichent un conseil, sans retrait de points.

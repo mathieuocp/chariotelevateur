@@ -50,13 +50,13 @@ export const STEPS = [
     voice: 'Section 2, le chariot. Cette section présente les pièces du chariot et leur fonction. Cliquez sur une carte pour voir les pièces de cette catégorie. Chaque pièce s\'allume sur le modèle en 3 dimensions. Une étoile marque les pièces essentielles. Pour chacune, retenez sa fonction et sa bonne pratique.' },
   { tab: 'demo', n: 3, icon: 'demos', title: 'Prévention', goal: 'Retenir les bons gestes', quiz: 'quiz-demos',
     lead: 'Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire.',
-    voice: 'Section 3, la prévention. Voici des démonstrations tirées de situations réelles. Chacune montre d\'abord une conduite à risque, puis les bonnes pratiques à adopter. Choisissez une situation dans les cartes du haut.' },
+    voice: 'Section 3, la prévention. Ces démonstrations sont tirées de situations réelles. Chacune montre d\'abord une conduite à risque, puis les bonnes pratiques à adopter. Choisissez une situation dans les cartes du haut.' },
   { tab: 'synth', n: 4, icon: 'synthese', title: 'Révision', goal: 'Réviser et se préparer',
     lead: 'Objectif : réviser toute la matière et retenir les règles d\'or avant la conduite. Seuil de réussite : 80 %.',
-    voice: 'Section 4, la révision. Les 10 règles d\'or résument l\'essentiel. La liste « Suis-je prêt ? » permet de vérifier votre préparation avant le simulateur et avant la conduite d\'un vrai chariot avec l\'instructeur. Ensuite, faites le quiz de révision : il couvre toutes les sections. Le seuil de réussite est de 80 %. En groupe, discutez de chaque question avant d\'afficher la réponse.' },
+    voice: 'Section 4, la révision. Les 10 règles d\'or résument l\'essentiel. La liste « Suis-je prêt ? » permet de vérifier votre préparation avant le simulateur et avant la conduite d\'un vrai chariot avec le formateur. Ensuite, faites le quiz de révision : il couvre toutes les sections. Le seuil de réussite est de 80 %. En groupe, discutez de chaque question avant d\'afficher la réponse.' },
   { tab: 'ex', practice: true, icon: 'conduite', title: 'Conduite', goal: 'Appliquer les règles',
-    lead: 'Ce simulateur sert à pratiquer le jugement et l\'observation devant les situations à risque, pas à reproduire la conduite d\'un vrai chariot.',
-    voice: 'Conduire. Ce simulateur ne cherche pas à reproduire exactement les sensations physiques ni la conduite d\'un vrai chariot élévateur. Son objectif est de vous aider à reconnaître les situations à risque, à comprendre ce qui affecte la stabilité et à exercer votre jugement et votre observation avant la pratique supervisée. Ces activités mettent en application les règles vues en théorie. Chaque activité commence par l\'inspection avant utilisation. Pendant la conduite, le simulateur vérifie vos manœuvres et présente un bilan à la fin. Commencez par la Découverte du simulateur : elle présente les outils à votre disposition. Ensuite, faites les défis, du plus simple au plus complexe. Pour pratiquer librement, sans objectif précis, prenez les commandes avec la conduite libre.' },
+    lead: 'Ce simulateur sert à exercer votre jugement et à reconnaître les situations à risque, pas à reproduire la conduite d\'un vrai chariot.',
+    voice: 'Conduire. Ce simulateur ne cherche pas à reproduire exactement les sensations physiques ni la conduite d\'un vrai chariot élévateur. Son objectif est de vous aider à reconnaître les situations à risque, à comprendre ce qui affecte la stabilité et à prendre de bonnes habitudes de travail avant la pratique supervisée. La conduite met en application les règles vues en théorie. Elle commence par l\'inspection avant utilisation. Pendant la conduite, le simulateur vérifie vos manœuvres et présente un bilan à la fin. Commencez par la Découverte du simulateur : elle présente les outils à votre disposition. Ensuite, faites les défis, du plus simple au plus complexe. Pour pratiquer librement, sans objectif précis, prenez les commandes avec la conduite libre.' },
 ];
 
 // nombre d'étapes de théorie (la conduite, à part, est la pratique)
@@ -72,7 +72,7 @@ export const nextStep = (tab) => { const i = STEPS.findIndex((s) => s.tab === ta
 // Narration d'une diapositive de la section Sécurité : le danger, puis ce que montre l'image
 // (la voix complète l'écran ; elle ne relit pas la liste de règles).
 export function slideVoice(sl) {
-  if (sl.kind === 'rules') return 'Pendant la conduite, le simulateur vérifie ces règles. Chaque écart retire des points. Un écart grave, par exemple un renversement ou un piéton heurté, oblige à recommencer l\'activité.';
+  if (sl.kind === 'rules') return 'Pendant la conduite, le simulateur vérifie ces règles. Une faute grave retire des points. Une faute éliminatoire, par exemple un renversement ou un piéton heurté, fait échouer le défi.';
   if (sl.kind === 'calc') return 'Le calculateur montre l\'effet de la hauteur de la charge et de la vitesse sur la stabilité. Changez une seule valeur à la fois. Ensuite, comparez les 2 résultats.';
   const s = sl.s;
   // le titre, le danger, puis les règles à retenir (le texte sous l'image, qui explique ce qu'elle montre, reste affiché)
@@ -111,10 +111,10 @@ export const READY = [
 ];
 
 export const NEXT_PATH = [
-  { t: 'Conduite au simulateur', d: 'La conduite libre et les défis notés de la section Conduite.' },
-  { t: 'Pratique supervisée', d: 'Sur un vrai chariot, avec la supervision de l\'instructeur.' },
+  { t: 'Conduite au simulateur', d: 'La conduite libre et les défis notés de la section Conduire.' },
+  { t: 'Pratique supervisée', d: 'Sur un vrai chariot, avec la supervision du formateur.' },
   { t: 'Formation au milieu de travail', d: 'Les règles, les trajets, les charges et les chariots de votre employeur.' },
-  { t: 'Évaluation', d: 'L\'instructeur évalue vos connaissances et votre conduite.' },
+  { t: 'Évaluation', d: 'Le formateur évalue vos connaissances et votre conduite.' },
   { t: 'Autorisation', d: 'L\'employeur vous autorise à conduire ses chariots.' },
   { t: 'Réévaluation', d: 'Au moins tous les 3 ans. Aussi après un incident, une conduite non sécuritaire, un nouveau chariot ou un nouveau milieu.' },
 ];
@@ -122,7 +122,7 @@ export const NEXT_PATH = [
 // Autres phrases dites par la voix (toutes ici pour être préenregistrées)
 export const VOICE_LINES = {
   essai: 'Bienvenue dans cette formation sur la conduite sécuritaire du chariot élévateur.',
-  rules: 'Le tableau suivant présente les règles évaluées pendant la conduite. Une faute éliminatoire met fin à l\'activité. Une faute grave retire des points. Les autres règles affichent un conseil, sans retrait de points.',
+  rules: 'Le tableau suivant présente les règles évaluées pendant la conduite. Une faute éliminatoire met fin au défi. Une faute grave retire des points. Les autres règles affichent un conseil, sans retrait de points.',
 };
 export const partVoice = (p) => `${p.name}. ${p.desc} Bonne pratique : ${p.safety}`;
 export const touchVoice = (p) => `Touchez la pièce : ${p.name}.`;
@@ -135,7 +135,7 @@ export const lessonVoice = (d) => `À retenir : ${lowerFirst(d.retenir || d.less
 export const DEMO_VOICE = {
   observe: 'Observons la situation.',
   toReplay: 'Revoyons la scène pour analyser les moments charnières.',
-  toGood: 'Voici maintenant les bonnes pratiques de conduite.',
+  toGood: 'La même scène, avec les bonnes pratiques de conduite.',
 };
 
 // Présentation de la situation, dite pendant que le film démarre : numéro, titre et une phrase.

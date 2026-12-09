@@ -161,7 +161,7 @@ export const DEMOS = [
       'Les bouts d\'allées, les palettiers chargés et le mât créent des angles morts qui cachent les piétons.',
       'À chaque intersection, ralentissez, klaxonnez et regardez. Établissez un contact visuel avec le piéton avant de repartir.',
       'Le piéton a toujours la priorité. Respectez les allées piétonnes et les traverses.',
-      'Ces réflexes simples éliminent le risque de collision aux intersections.',
+      'Ces habitudes simples éliminent le risque de collision aux intersections.',
     ],
     phases: [
       {
@@ -293,7 +293,7 @@ export const DEMOS = [
     replay: false,   // action lente : arrêts sur image pendant le premier passage
     stops: [
       { t: 0.6, target: 'plate', say: 'La plaque indique une capacité de 2 000 kg, alors que la charge pèse 2 900 kg.' },
-      { t: 3.2, target: 'equilibre', say: 'Pendant la levée, le poids dépasse la limite et l\'indicateur d\'équilibre monte vers l\'avant.' },
+      { t: 3.2, target: 'equilibre', say: 'Pendant la levée, le point du centre de gravité atteint l\'avant du triangle de stabilité.' },
       { when: (c) => c.fl.pitch > 0.12, target: REAR, say: 'Les roues arrière décollent du sol : le volant ne dirige plus le chariot.' },
       { t: 6.6, target: BODY, kind: 'consequence', say: 'La charge glisse des fourches et le chariot retombe lourdement.' },
     ],
