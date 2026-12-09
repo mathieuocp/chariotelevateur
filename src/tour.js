@@ -13,13 +13,13 @@ import { fnIcon, padIconsSVG } from './manette.js';
 // Les commandes suivent le périphérique branché (clavier, manette, écran tactile, pupitre), une seule fois.
 const WELCOME = [null, 'Découverte du simulateur', "Certaines aides à l'écran n'existent pas sur un vrai chariot."];
 const SCREEN = [
-  ['#hud-steps', 'Communication', "La prochaine action."],
-  ['#hud-dash', 'Tableau de bord', "Ceinture, moteur, frein, vitesse."],
-  ['#hud-bl', 'État du chariot', "Vert : tout va bien. Jaune ou rouge : ralentissez."],
+  ['#hud-steps', 'À faire maintenant', "La prochaine action."],
+  ['#hud-dash', 'Tableau de bord', "Touchez un bouton, ou utilisez sa touche."],
+  ['#hud-bl', 'Stabilité', "Vert : stable. Jaune ou rouge : ralentissez."],
   ['#map-panel', 'Plan', "Suivez la flèche."],
 ];
 const END = [
-  ['#hud-tr', 'Évaluation', "Score et temps."],
+  ['#hud-tr', 'Évaluation', "Votre score."],
   ['#hud-tr [data-act="camera"]', 'Trois vues', "Vue extérieure, vue cabine, vue fourches."],
   [null, 'À vous de conduire', "Aucune limite de temps."],
 ];
@@ -27,7 +27,7 @@ const row = (code) => `#ctrl-card .crow[data-codes^="${code}"]`;
 const KB = [
   ['#ctrl-card', 'Commandes', "La touche à utiliser clignote."],
   [row('KeyB'), 'Démarrer', '', [[['B'], 'belt', 'Ceinture'], [['E'], 'key', 'Moteur'], [['H'], 'horn', 'Klaxon'], [['P'], 'park', 'Frein de stationnement']]],
-  [[row('KeyW'), row('Space')], 'Rouler', '', [[['W', '↑'], 'fwd', 'Avancer'], [['S', '↓'], 'rev', 'Ralentir, reculer'], [['A', 'D'], 'wheel', 'Diriger'], [['Espace'], 'brake', 'Freiner']]],
+  [[row('KeyW'), row('Space')], 'Rouler', '', [[['↑'], 'fwd', 'Avancer'], [['↓'], 'rev', 'Ralentir, reculer'], [['←', '→'], 'wheel', 'Diriger'], [['Espace'], 'brake', 'Freiner']]],
   [[row('KeyR'), row('KeyY')], 'Fourches', '', [[['R', 'F'], 'lift', 'Lever · descendre'], [['T', 'G'], 'tilt', 'Incliner'], [['Y', 'U'], 'spread', 'Écarter · rapprocher']]],
   [[row('KeyH'), row('Escape')], 'Regarder', '', [[['V'], 'eye', 'Derrière'], [['C'], 'cam', 'Changer de vue'], [['Échap'], 'pause', 'Pause']]],
 ];
@@ -118,9 +118,12 @@ export class GuidedTour {
     return r && r.width > 12 && r.height > 12 ? r : null;
   }
 
-  // étapes dont la zone est visible à l'écran (sur téléphone, certains cadres sont cachés)
+  // étapes dont la zone est visible à l'écran (sur téléphone, certains cadres sont cachés) ; seulement les
+  // commandes dont l'exercice a besoin (le positionneur de fourches n'est montré que s'il sert)
   steps() {
-    return tourSteps(this.app.inputDevice()).filter(([sel]) => !sel || this.rect(sel));
+    const spread = !this.app.exUses || this.app.exUses('spread');
+    return tourSteps(this.app.inputDevice()).filter(([sel]) => !sel || this.rect(sel))
+      .map((st) => (st[3] && !spread ? [st[0], st[1], st[2], st[3].filter((it) => it[1] !== 'spread'), ...st.slice(4)] : st));
   }
 
   // au début d'une activité de conduite : seulement si la personne ne l'a pas désactivée

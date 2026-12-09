@@ -31,7 +31,7 @@ import { CHECKLIST, QUIZ, THEORY, DEMO_QUIZ } from './data.js';
 import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
-import { padCardHTML, padIconsSVG, guideStep, deviceText } from './manette.js';
+import { padCardHTML, padIconsSVG, guideStep, deviceText, fnIcon } from './manette.js';
 import { padMap, PAD_BUTTONS, PAD_ACTIONS, setPadButton, setSwapSticks, resetPadMap, stickOf, buttonOf, actionOf } from './padmap.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
@@ -141,8 +141,18 @@ class App {
     this.input.vehicle = () => this.fl;
     this.input.driving = () => this.mode === 'play';
     this.input.onAction((a) => this.action(a));
-    // tableau de bord du bas : ceinture, moteur et frein de stationnement aussi à la souris (clic ou Entrée)
+    // tableau de bord du bas : ceinture, moteur, frein de stationnement, retenue et niveleur aussi à la souris
+    // (clic ou Entrée) ; le klaxon sonne tant que le bouton est enfoncé
     document.querySelectorAll('#hud-dash [data-dv]').forEach((el) => {
+      if (el.dataset.dv === 'horn') {
+        const hold = (on) => { this.input.hold.horn = on; el.classList.toggle('on', on); };
+        el.addEventListener('pointerdown', (e) => { e.preventDefault(); this.sfx.init(); hold(true); });
+        for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, () => hold(false));
+        el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); hold(true); } });
+        el.addEventListener('keyup', () => hold(false));
+        el.addEventListener('blur', () => hold(false));
+        return;
+      }
       el.addEventListener('click', () => this.action(el.dataset.dv));
       el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); this.action(el.dataset.dv); } });
     });
@@ -915,7 +925,8 @@ class App {
       if (fl.engineOn) acts.push(['engine', 'key', 'Moteur', 'ok']);
       if (fl.belt && fl.parkBrake && !fl.engineOn) acts.push(['belt', 'belt', 'Ceinture', 'ok']);
     }
-    if (atDock && stopped) {
+    // ordinateur : la retenue et le niveleur sont des boutons du tableau de bord
+    if (atDock && stopped && touch) {
       const w = this.world;
       acts.push(['dock-lock', 'lock', 'Retenue' + k('Q'), w.dock.locked ? 'ok' : 'dock']);
       acts.push(['dock-level', 'leveler', 'Niveleur' + k('N'), w.dock.levTarget ? 'ok' : 'dock']);
@@ -1883,35 +1894,50 @@ class App {
       // le dessin seul, en grand : la visite guidée et la consigne « À faire maintenant » nomment les boutons
       html = padIconsSVG() + '<div class="pad-cap">Le bouton à utiliser clignote. Menu ☰ : pause.</div>';
     } else {
-      // l'essentiel seulement (la consigne « À faire maintenant » donne la touche utile ; liste complète : Pause)
+      // seulement les commandes utiles à l'exercice en cours : le dessin de la fonction, puis les touches
+      // (flèches d'abord ; W, A, S, D fonctionnent aussi). La consigne « À faire maintenant » donne la touche utile.
       html = [
-        ['Ceinture · Moteur · Frein P', K('B', 'E', 'P'), 'KeyB KeyE KeyP'],
-        ['Avancer · Ralentir, reculer', K('W', 'S'), 'KeyW KeyS ArrowUp ArrowDown'],
-        ['Diriger', K('A', 'D'), 'KeyA KeyD ArrowLeft ArrowRight'],
-        ['Freiner', K('Espace'), 'Space'],
-        ['Lever · Descendre', K('R', 'F'), 'KeyR KeyF PageUp PageDown'],
-        ['Incliner', K('T', 'G'), 'KeyT KeyG'],
-        ['Écarter · Rapprocher', K('Y', 'U'), 'KeyY KeyU'],
-        ['Klaxon · Arrière · Caméra', K('H', 'V', 'C'), 'KeyH KeyV KeyC'],
-        ...(this.ex && (this.ex.free || /quai|camion/.test(this.ex.id || '')) ? [['Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN']] : []),
-        ['Pause', K('Échap'), 'Escape'],
-      ].map(([l, k, codes]) => `<div class="crow" data-codes="${codes}"><span>${l}</span><span>${k}</span></div>`).join('');
+        [['belt', 'key', 'park'], 'Ceinture · Moteur · Frein P', K('B', 'E', 'P'), 'KeyB KeyE KeyP'],
+        [['fwd', 'rev'], 'Avancer · Ralentir, reculer', K('↑', '↓'), 'KeyW KeyS ArrowUp ArrowDown'],
+        [['wheel'], 'Diriger', K('←', '→'), 'KeyA KeyD ArrowLeft ArrowRight'],
+        [['brake'], 'Freiner', K('Espace'), 'Space'],
+        [['lift'], 'Lever · Descendre', K('R', 'F'), 'KeyR KeyF PageUp PageDown'],
+        [['tilt'], 'Incliner', K('T', 'G'), 'KeyT KeyG'],
+        ...(this.exUses('spread') ? [[['spread'], 'Écarter · Rapprocher', K('Y', 'U'), 'KeyY KeyU']] : []),
+        [['horn', 'eye', 'cam'], 'Klaxon · Arrière · Caméra', K('H', 'V', 'C'), 'KeyH KeyV KeyC'],
+        ...(this.exUses('dock') ? [[['dock'], 'Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN']] : []),
+        [['pause'], 'Pause', K('Échap'), 'Escape'],
+      ].map(([ic, l, k, codes]) => `<div class="crow" data-codes="${codes}"><span class="c-ic">${ic.map(fnIcon).join('')}</span><span class="c-l">${l}</span><span class="c-k">${k}</span></div>`).join('');
     }
     $('#ctrl-body').innerHTML = html;
+    // tableau de bord : retenue et niveleur seulement si l'exercice se passe au quai
+    const dock = this.exUses('dock');
+    for (const id of ['#dv-lock', '#dv-level']) { const e = $(id); if (e) e.hidden = !dock; }
     $('#ctrl-mode').textContent = pad === 'pupitre' ? 'Pupitre' : pad ? 'Manette' : 'Clavier';
     this.ctrlRows = $$('#ctrl-body .crow[data-codes]').map((el) => ({ el, codes: el.dataset.codes.split(' ') }));
     this.guideKey = null;   // la consigne et la mise en évidence sont recalculées pour le nouveau périphérique
     requestAnimationFrame(() => this.fitControls());
   }
 
+  // Commandes dont l'exercice en cours a besoin : positionneur de fourches (spread), poste du quai (dock).
+  // La conduite libre (entrepôt) les garde toutes ; le terrain d'essai n'a ni quai ni palette hors standard.
+  exUses(what) {
+    const ex = this.ex || {};
+    const free = !!ex.free && !ex.open;
+    if (what === 'spread') return ex.id === 'positionneur' || free;
+    if (what === 'dock') return ex.id === 'quai' || (free && !!(this.world && this.world.dock && this.world.dock.trailer));
+    return true;
+  }
+
   // Tiroirs : chaque panneau de conduite se replie à son titre (bouton ▾ / ▸), choix mémorisé.
   // Sur tablette et petit écran, l'état du chariot et le plan démarrent repliés.
   initDrawers() {
-    const ids = ['hud-tl', 'ctrl-card', 'hud-steps', 'hud-tr', 'hud-bl', 'map-panel'];
-    const compact = document.body.classList.contains('compact');
+    const ids = ['hud-tl', 'ctrl-card', 'hud-tr', 'hud-bl', 'map-panel'];
+    const compact = document.body.classList.contains('compact'), touch = document.body.classList.contains('touch');
     const saved = { ...(compact ? { 'hud-tl': true, 'map-panel': true } : {}),
-      ...(document.body.classList.contains('touch') ? { 'ctrl-card': true } : {}),
-      ...(matchMedia('(max-height: 500px) and (orientation: landscape)').matches ? { 'hud-steps': true } : {}), ...(store.get('drawers', null) || {}) };
+      ...(touch ? { 'ctrl-card': true } : {}), ...(store.get('drawers', null) || {}) };
+    // ordinateur : l'évaluation est une seule ligne sans titre, et la Stabilité reste toujours visible
+    if (!touch) { saved['hud-tr'] = false; saved['hud-bl'] = false; }
     this.drawerSync = {};
     for (const id of ids) {
       const panel = $('#' + id), title = panel && panel.querySelector('.ptitle');
@@ -1997,23 +2023,86 @@ class App {
 
   fitControls() {
     const card = $('#ctrl-card'), bl = $('#hud-bl');
+    const bc = document.body.classList;
+    if (!bc.contains('mobile') && !bc.contains('touch') && !bc.contains('demo')) { if (this.mode === 'play' || this.mode === 'pause') this.layoutDesk(); return; }
+    const dash = $('#hud-dash');   // réglages de l'ordinateur retirés (démonstration, tablette)
+    if (dash && (dash.style.left || dash.classList.contains('wrap'))) { dash.style.maxWidth = ''; dash.style.left = ''; dash.classList.remove('wrap'); this.dashKey = null; }
     if (!card || !bl || card.offsetParent === null) return;
     const z = parseFloat(getComputedStyle(card).zoom) || 1;
-    const bc = document.body.classList;
-    if (!bc.contains('mobile') && !bc.contains('touch') && !bc.contains('demo')) {
-      // disposition de bureau : panneau à droite, sous l'évaluation, au-dessus du plan
-      const tr = $('#hud-tr'), map = $('#map-panel'), hud = $('#hud').getBoundingClientRect(), mbx = $('#msg-box');
-      let y = (tr && tr.offsetParent !== null ? tr.getBoundingClientRect().bottom : hud.top + 12) + 10;
-      if (mbx && mbx.offsetParent !== null) {
-        const zm = parseFloat(getComputedStyle(mbx).zoom) || 1;
-        const css = `${Math.round((y - hud.top) / zm)}px`;
-        if (mbx.style.top !== css) mbx.style.top = css;
-        y = mbx.getBoundingClientRect().bottom + 10;
+    const tl = $('#hud-tl');
+    if (tl && tl.offsetParent !== null && getComputedStyle(tl).display !== 'none') {
+      const hud = $('#hud').getBoundingClientRect();
+      card.style.top = `${(tl.getBoundingClientRect().bottom - hud.top + 10) / z}px`;
+    } else card.style.top = '';
+    const top = card.getBoundingClientRect().top;
+    const limit = bl.offsetParent !== null ? bl.getBoundingClientRect().top - 10 : window.innerHeight - 12;
+    card.style.maxHeight = `${Math.max(120, (limit - top) / z)}px`;
+  }
+
+  // Conduite sur ordinateur : trois zones fixes, jamais l'une sur l'autre.
+  //  - haut, à gauche : la consigne « À faire maintenant » (#hud-steps), et dessous l'aide aux commandes ;
+  //  - bas, au centre : le tableau de bord (#hud-dash), centré sur l'écran s'il a la place, sinon décalé
+  //    vers la gauche juste assez pour ne pas toucher la Stabilité ;
+  //  - bas, à droite : la Stabilité (#hud-bl), toujours visible.
+  //  À droite, en haut : l'évaluation (une ligne), puis le plan, réduit (mêmes proportions) pour tenir au-dessus
+  //  de la Stabilité ; s'il n'y a plus de place, le plan se retire. Les commandes se réduisent de la même façon.
+  layoutDesk() {
+    const hud = $('#hud').getBoundingClientRect(), H = innerHeight, g = 10, m = 12;
+    const zoom = (e) => parseFloat(getComputedStyle(e).zoom) || 1;
+    const shown = (e) => !!e && e.offsetParent !== null && !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none';
+    const set = (e, k, v) => { if (e.style[k] !== v) e.style[k] = v; };
+    const tr = $('#hud-tr'), map = $('#map-panel'), bl = $('#hud-bl'), dash = $('#hud-dash'), st = $('#hud-steps'), card = $('#ctrl-card');
+    const blR = shown(bl) ? bl.getBoundingClientRect() : null;
+    // plan
+    if (map) {
+      const zm = zoom(map), cv = $('#minimap');
+      const top = (shown(tr) ? tr.getBoundingClientRect().bottom : hud.top + m) + g;
+      const bottom = (blR ? blR.top : H - m) - g;
+      set(map, 'top', `${Math.round((top - hud.top) / zm)}px`); set(map, 'bottom', 'auto');
+      const wMax = blR ? (bl.offsetWidth * zoom(bl)) / zm : 420;
+      let w = wMax;
+      if (!map.classList.contains('collapsed') && !map.classList.contains('no-room') && cv && cv.offsetWidth) {
+        const head = map.offsetHeight - cv.offsetHeight, padX = map.offsetWidth - cv.offsetWidth;
+        w = Math.min(wMax, ((bottom - top) / zm - head) * 860 / 500 + padX);
+        this.mapHead = [head, padX];
+      } else if (this.mapHead) w = Math.min(wMax, ((bottom - top) / zm - this.mapHead[0]) * 860 / 500 + this.mapHead[1]);
+      map.classList.toggle('no-room', w < 190);
+      set(map, 'width', `${Math.round(Math.max(190, w))}px`);
+    }
+    // tableau de bord
+    let dR = null;
+    if (dash && getComputedStyle(dash).display !== 'none') {
+      // une ligne si elle tient entre les deux colonnes ; sinon deux lignes (boutons, puis instruments) si
+      // elles y tiennent ; sinon le tableau passe sous la colonne de gauche, qui s'arrête au-dessus de lui
+      const zd = zoom(dash), L = hud.left + m, R = (blR ? blR.left : hud.right - m) - g;
+      const Lc = Math.max(shown(st) ? st.getBoundingClientRect().right : L, card && card.offsetWidth ? L + card.offsetWidth * zoom(card) : L) + g;
+      const key = `${hud.width}|${H}|${Math.round(R)}|${Math.round(Lc)}|${zd}|${dash.querySelectorAll('.dv-btn:not([hidden])').length}`;
+      if (key !== this.dashKey) {
+        this.dashKey = key;
+        dash.classList.remove('wrap'); set(dash, 'maxWidth', '');
+        const w1 = dash.offsetWidth * zd;
+        dash.classList.add('wrap');
+        const w2 = dash.offsetWidth * zd;
+        dash.classList.toggle('wrap', !(w1 <= R - Lc) && (w2 <= R - Lc || w1 > R - L));
       }
-      card.style.top = `${(y - hud.top) / z}px`;
-      const lim = map && map.offsetParent !== null ? map.getBoundingClientRect().top - 10 : window.innerHeight - 12;
-      const avail = Math.max(120, (lim - card.getBoundingClientRect().top) / z);
-      card.style.maxHeight = `${avail}px`;
+      const w = dash.offsetWidth * zd, mid = w <= R - Lc;
+      const x = Math.max(mid ? Lc : L, Math.min(R - w, hud.left + hud.width / 2 - w / 2));
+      set(dash, 'left', `${Math.round((x - hud.left) / zd)}px`);
+      dR = dash.getBoundingClientRect();
+    }
+    this.layoutLeft();
+    // aide aux commandes : sous la consigne (et sous l'aide à l'approche si elle y est), au-dessus du tableau de bord
+    if (card && (getComputedStyle(card).display !== 'none' || card.classList.contains('no-room'))) {
+      const zc = zoom(card), ap = $('#approach');
+      let top = (shown(st) ? st.getBoundingClientRect().bottom : hud.top + m) + g;
+      if (shown(ap) && !this.apRight) top = ap.getBoundingClientRect().bottom + g;
+      set(card, 'top', `${Math.round((top - hud.top) / zc)}px`);
+      const cw = (card.offsetWidth || parseFloat(getComputedStyle(card).width) + 20) * zc;
+      const lim = dR && dR.left < hud.left + m + cw + g ? dR.top - g : H - m;
+      const avail = (lim - top) / zc;
+      card.classList.toggle('no-room', avail < 90);
+      set(card, 'maxHeight', `${Math.round(Math.max(90, avail))}px`);
+      if (card.classList.contains('no-room') || card.classList.contains('collapsed')) return;
       // le contenu se réduit pour tenir dans la place libre : jamais de barre de défilement
       const body = $('#ctrl-body'), title = card.querySelector('.ptitle');
       const room = avail - (title ? title.offsetHeight + 12 : 30) - 16;
@@ -2024,16 +2113,7 @@ class App {
         const nat = body.scrollHeight;
         body.style.zoom = nat > room ? Math.max(0.5, room / nat).toFixed(3) : 1;
       }
-      return;
     }
-    const tl = $('#hud-tl');
-    if (tl && tl.offsetParent !== null && getComputedStyle(tl).display !== 'none') {
-      const hud = $('#hud').getBoundingClientRect();
-      card.style.top = `${(tl.getBoundingClientRect().bottom - hud.top + 10) / z}px`;
-    } else card.style.top = '';
-    const top = card.getBoundingClientRect().top;
-    const limit = bl.offsetParent !== null ? bl.getBoundingClientRect().top - 10 : window.innerHeight - 12;
-    card.style.maxHeight = `${Math.max(120, (limit - top) / z)}px`;
   }
 
   onPadChange(e) {
@@ -2609,7 +2689,7 @@ class App {
     }
     if (wide) {
       // film sur toute la largeur, puis la bande du texte et le lecteur (leur hauteur réelle)
-      wrapCap(aw / (this.uiScale || 1) < 520);
+      wrapCap(aw / (this.uiScale || 1) < 760);   // lecteur étroit (texte agrandi) : la barre du temps sur sa propre ligne
       put(side, x, 0, aw, null);
       put(cap, x, 0, aw, null);
       const sh = side.offsetHeight, ch = cap.offsetHeight;
@@ -2781,11 +2861,18 @@ class App {
     this.seekDemo(Math.min(durs[r], T - starts[r]));
   }
 
-  // Lecteur de la démonstration, comme un lecteur vidéo :
-  //  ⏮ retour au début ; appuyé de nouveau aussitôt (ou déjà au début) : démonstration précédente
-  //  ⏪ / ⏩ reculer / avancer de 5 s ; ⏯ lecture / pause (Espace) ; ⏭ démonstration suivante.
+  // Étapes du lecteur : début de chaque passage et chaque arrêt sur image (un peu avant, pour qu'il se refasse)
+  demoSteps() {
+    const { starts } = this.demoTimes(), pts = [];
+    starts.forEach((t0, r) => { pts.push(t0); for (const t of this.demoStopMarks[r] || []) pts.push(Math.max(t0, t0 + t - 0.05)); });
+    return [...new Set(pts.map((t) => Math.round(t * 100) / 100))].sort((x, y) => x - y);
+  }
+
+  // Lecteur de la démonstration : une seule barre, comme un lecteur vidéo.
+  //  ↺ revoir depuis le début ; ⏮ / ⏭ étape précédente / suivante (passage ou arrêt sur image) ;
+  //  ⏯ lecture / pause (Espace) ; « Bonnes pratiques » : passer directement à la bonne façon de faire.
   //  La barre est divisée en passages colorés ; les petits traits rouges marquent les arrêts sur image.
-  //  Reculer avant un arrêt sur image le rejoue.
+  //  Reculer avant un arrêt sur image le rejoue. Flèches gauche et droite du clavier : 5 s.
   buildTimeline() {
     const el = $('#demo-tl');
     if (!el) return;
@@ -2794,12 +2881,13 @@ class App {
     const label = { bad: 'Mise en situation', replay: 'Moments charnières', good: 'Bonnes pratiques' };
     const { durs } = this.demoTimes();
     const ticks = (r) => (this.demoStopMarks[r] || []).map((t) => `<b class="dtl-stop" style="left:${(100 * Math.min(1, t / durs[r])).toFixed(1)}%"></b>`).join('');
+    const rGood = this.demoRuns.findIndex((x) => x.kind === 'good');
     el.innerHTML = `<div class="dtl-trans" role="group" aria-label="Lecture">
-        <button class="dtl-btn" data-tl="prev" title="Début de la démonstration (deux fois : démonstration précédente)" aria-label="Début, ou démonstration précédente">${svg('M6 5h2v14H6zM20 5v14L9 12z')}</button>
-        <button class="dtl-btn" data-tl="back" title="Reculer de 5 s (flèche gauche)" aria-label="Reculer de 5 secondes">${svg('M11 6v12L3 12zM21 6v12l-8-6z')}</button>
+        <button class="dtl-btn" data-tl="replay" title="Revoir depuis le début" aria-label="Revoir">${svg('M12 5a7 7 0 1 1-6.6 4.7l1.9.7A5 5 0 1 0 12 7v3L7.5 6 12 2z')}</button>
+        <button class="dtl-btn" data-tl="sprev" title="Étape précédente" aria-label="Étape précédente">${svg('M6 5h2v14H6zM20 5v14L9 12z')}</button>
         <button class="dtl-btn dtl-play" data-tl="play" title="Pause (Espace)" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg></button>
-        <button class="dtl-btn" data-tl="fwd" title="Avancer de 5 s (flèche droite)" aria-label="Avancer de 5 secondes">${svg('M13 6v12l8-6zM3 6v12l8-6z')}</button>
-        <button class="dtl-btn" data-tl="next" title="${k + 1 < n ? 'Démonstration suivante' : 'Terminer'}" aria-label="Démonstration suivante">${svg('M16 5h2v14h-2zM4 5v14l11-7z')}</button>
+        <button class="dtl-btn" data-tl="snext" title="Étape suivante" aria-label="Étape suivante">${svg('M16 5h2v14h-2zM4 5v14l11-7z')}</button>
+        ${rGood >= 0 ? `<button class="dtl-good" data-tl="good" title="Passer aux bonnes pratiques">${svg('M4 5v14l8-7zM12 5v14l8-7z')}<span>Bonnes pratiques</span></button>` : ''}
       </div>
       <div class="dtl-track">
         <div class="dtl-segs">${this.demoRuns.map((run, r) => `<button class="dtl-seg ${run.kind}" data-run="${r}" style="flex:${durs[r].toFixed(2)}" title="${r + 1}. ${label[run.kind]}"><i>${ticks(r)}</i><span>${label[run.kind]}</span></button>`).join('')}</div>
@@ -2808,17 +2896,18 @@ class App {
       <span id="dtl-time" class="dtl-time">0:00</span>
       <span class="dtl-dn" title="${esc(this.demo.title)}">Situation ${k + 1} / ${n}</span>`;
     const at = (sel, f) => el.querySelector(sel).addEventListener('click', f);
-    const go = (d) => { const i = k + d; if (i >= 0 && i < n) { this.startDemo(DEMOS[i]); return true; } return false; };
-    at('[data-tl="prev"]', () => {
-      const now = performance.now(), again = now - (this.prevTapAt || 0) < 1500;
-      this.prevTapAt = now;
-      if ((again || this.demoPos() < 1) && go(-1)) { this.prevTapAt = 0; return; }
-      this.seekGlobal(0); this.setDemoPaused(false);
-    });
-    at('[data-tl="back"]', () => this.seekGlobal(this.demoPos() - 5));
-    at('[data-tl="fwd"]', () => this.seekGlobal(this.demoPos() + 5));
+    const step = (d) => {
+      if (this.demoArmed) { this.setDemoPaused(false); return; }
+      const pos = this.demoPos(), pts = this.demoSteps();
+      const t = d < 0 ? [...pts].reverse().find((x) => x < pos - 1) : pts.find((x) => x > pos + 0.2);
+      if (t == null) { if (d > 0) { this.narrator.stop(); this.endDemo(); } else this.seekGlobal(0); return; }
+      this.seekGlobal(t);
+    };
+    at('[data-tl="replay"]', () => { if (this.demoArmed) { this.setDemoPaused(false); return; } this.seekGlobal(0); this.setDemoPaused(false); });
+    at('[data-tl="sprev"]', () => step(-1));
+    at('[data-tl="snext"]', () => step(1));
     at('[data-tl="play"]', () => this.setDemoPaused(!this.demoPaused));
-    at('[data-tl="next"]', () => { this.narrator.stop(); if (!go(1)) this.endDemo(); });
+    if (rGood >= 0) at('[data-tl="good"]', () => { this.narrator.stop(); this.startRun(rGood); this.setDemoPaused(false); });
     el.querySelectorAll('[data-run]').forEach((b) => b.addEventListener('click', () => { this.narrator.stop(); this.startRun(+b.dataset.run); this.setDemoPaused(false); }));
     const r = $('#dtl-range');
     let wasPaused = false, pending = null;
@@ -2849,6 +2938,8 @@ class App {
     this.tlState = st; this.tlEl = r;
     $$('#demo-tl .dtl-seg').forEach((b) => b.classList.toggle('on', +b.dataset.run === this.runIdx));
     $('#demo-tl').classList.toggle('paused', !!this.demoPaused);
+    const gb = $('#demo-tl [data-tl="good"]');
+    if (gb) gb.disabled = this.demoRuns[this.runIdx] && this.demoRuns[this.runIdx].kind === 'good';
   }
 
   // Pause de l'enseignant : le film ET la voix s'arrêtent là où ils sont, puis reprennent au même endroit
@@ -3237,15 +3328,22 @@ class App {
     const todo = this.mode === 'play' && !this.intro && !this.readyOnce
       ? [!fl.belt && 'dv-belt', !fl.engineOn && 'dv-engine', fl.parkBrake && 'dv-park'].filter(Boolean) : [];
     const turn = todo.length ? todo[Math.floor(performance.now() / 900) % todo.length] : null;
-    const dv = (id, cls) => { const e = $('#' + id); if (e) e.className = 'dv ' + cls + (todo.includes(id) ? ' todo' : '') + (id === turn ? ' todo-on' : ''); };
+    const dv = (id, cls) => { const e = $('#' + id); if (e) e.className = 'dv ' + (e.dataset.dv ? 'dv-btn ' : '') + cls + (todo.includes(id) ? ' todo' : '') + (id === turn ? ' todo-on' : ''); };
     dv('dv-belt', fl.belt ? 'ok' : 'bad');
     dv('dv-engine', fl.engineOn ? 'ok' : '');
     dv('dv-beacon', fl.engineOn ? 'amber blink' : '');
     dv('dv-park', fl.parkBrake ? 'amber' : '');
+    dv('dv-horn', fl.horn ? 'ok on' : '');
+    if (this.world) { dv('dv-lock', this.world.dock.locked ? 'ok' : ''); dv('dv-level', this.world.dock.levTarget ? 'ok' : ''); }
     if ($('#dd-v')) {
       $('#dd-v').textContent = dec(Math.abs(fl.speedKmh), 1);
       $('#hud-dash').classList.toggle('over', Math.abs(fl.speedKmh) > 8);
-      const dd = $('#dd-dir'); dd.textContent = d; dd.className = 'dd-dir ' + (d === 'AV' ? 'f' : d === 'AR' ? 'r' : '');
+      const dd = $('#dd-dir');
+      if (dd.dataset.g !== d) {
+        dd.dataset.g = d; dd.className = 'dd-dir ' + (d === 'AV' ? 'f' : d === 'AR' ? 'r' : '');
+        dd.querySelectorAll('i').forEach((i) => i.classList.toggle('on', i.dataset.g === d));
+        dd.setAttribute('aria-label', `Inverseur : ${d === 'AV' ? 'avant' : d === 'AR' ? 'arrière' : 'neutre'}`);
+      }
       $('#dd-fork').textContent = `${dec(fl.forkY, 2)} m`;
       $('#dd-fbar').style.height = `${Math.max(3, (fl.forkY / 4.5) * 100)}%`;
       $('#dd-tilt').textContent = $('#g-tilt').textContent;
@@ -3264,7 +3362,6 @@ class App {
     }
     if (this.mode === 'play') {
       $('#score').textContent = this.safety.score;
-      $('#timer').textContent = fmtTime(this.elapsed);
       const s = this.steps[this.stepIdx];
       $('#ex-title').textContent = this.ex.title;
       const goal = this.devText(this.ex.goal || (this.ex.free ? 'Conduisez librement. Respectez les règles de sécurité.' : String(this.ex.brief || '').split(/(?<=\.)\s/)[0]));
@@ -3401,7 +3498,8 @@ class App {
     if (desk) {
       const a = box.getBoundingClientRect(), bl = $('#hud-bl');
       bl.classList.remove('aid-under');
-      under = a.bottom + 8 > bl.getBoundingClientRect().top;
+      const b = bl.getBoundingClientRect();
+      under = a.bottom + 8 > b.top && a.right + 8 > b.left && a.left - 8 < b.right;
     }
     $('#hud-bl').classList.toggle('aid-under', under);
   }
@@ -3436,9 +3534,15 @@ class App {
     let limit = vis(bl) && bl.getBoundingClientRect().left < innerWidth / 3 ? bl.getBoundingClientRect().top - 10 : H - 12;
     const ap = $('#approach');
     this.apRight = false;
-    if (desk && vis(ap)) {
-      const ah = ap.getBoundingClientRect().height;
-      if (limit - ah - 10 - top >= 230) limit -= ah + 10; else this.apRight = true;
+    if (desk) {
+      // ordinateur : la consigne garde la place des commandes dessous ; l'aide à l'approche va à sa droite
+      const dash = $('#hud-dash');
+      limit = Math.min(H * 0.62, vis(dash) ? dash.getBoundingClientRect().top - 10 : H - 12);
+      if (vis(ap)) {
+        const tr = $('#hud-tr'), aw = ap.getBoundingClientRect().width;
+        this.apRight = st.getBoundingClientRect().right + 10 + aw <= (vis(tr) ? tr.getBoundingClientRect().left : innerWidth) - 10;
+        if (!this.apRight) limit -= ap.getBoundingClientRect().height + 10;
+      } else this.apRight = true;   // prochaine apparition : à droite de la consigne s'il y a la place
     }
     const max = Math.max(120, limit - top);
     set(st, 'maxHeight', `${Math.round(max / z)}px`);
@@ -3454,11 +3558,15 @@ class App {
     const bl = $('#hud-bl');
     if (!bc.contains('mobile') && !bc.contains('touch') && !bc.contains('demo') && bl && bl.offsetParent !== null) {
       // bureau : sous le bloc Communication (à sa droite s'il manque de place), même largeur que lui
+      // bureau : à droite de la consigne, en haut (dessous s'il manque de place ; les commandes descendent alors)
       const zl = parseFloat(getComputedStyle(bl).zoom) || 1;
-      const st = r('#hud-steps');
+      const st = r('#hud-steps'), tr = r('#hud-tr'), w = Math.min(bl.offsetWidth * zl, 340);
+      const was = this.apRight;
+      this.apRight = !!st && st.right + 10 + w <= (tr ? tr.left : innerWidth) - 10;
       const x = st && this.apRight ? st.right + 10 - hud.left : 12, y = st && !this.apRight ? st.bottom + 10 - hud.top : 12;
-      const css = { left: `${Math.round(x / zb)}px`, top: `${Math.round(y / zb)}px`, bottom: 'auto', width: `${Math.round(Math.min(bl.offsetWidth * zl, 340) / zb)}px` };
+      const css = { left: `${Math.round(x / zb)}px`, top: `${Math.round(y / zb)}px`, bottom: 'auto', width: `${Math.round(w / zb)}px` };
       for (const k in css) if (box.style[k] !== css[k]) box.style[k] = css[k];
+      if (was !== this.apRight || !this.apRight) this.fitControls();
       return;
     }
     const dash = r('#hud-dash'), H = innerHeight, gap = 10;
@@ -4028,13 +4136,17 @@ class App {
     g.fillStyle = col; g.textAlign = 'right'; g.fillText('● avec l\'inertie', W - 10, H - 14);
     g.textAlign = 'left';
     // barres
+    // jauges à 3 zones (mêmes seuils que le halo du point et les couleurs du tableau) : le repère blanc
+    // montre où l'on est ; vert « Stable » < 60 %, jaune « Limite proche » < 85 %, rouge au-delà
+    const ZONES = [['z-ok', 'Stable'], ['z-near', 'Limite proche'], ['z-risk', 'Risque de basculement']];
     const bar = (id, v) => {
       const el = $('#' + id); if (!el) return;
-      const p = Math.min(100, v * 100);
-      el.style.width = `${p}%`; el.style.background = v > 0.85 ? '#ff5a4e' : v > 0.6 ? '#f5b800' : '#34d07a';
-      $('#' + id + '-t').textContent = `${Math.round(p)} %`;
+      const p = Math.min(100, Math.max(0, v * 100));
+      el.style.left = `${p.toFixed(1)}%`;
+      const [cls, txt] = ZONES[v > 0.85 ? 2 : v > 0.6 ? 1 : 0], row = el.closest('.gm-bar'), t = $('#' + id + '-t');
+      if (t.textContent !== txt) { t.textContent = txt; row.className = 'gm-bar ' + cls; }
     };
-    bar('gm-lat', lat); bar('gm-fwd', fwd);
+    bar('gm-lat', Math.abs(lat)); bar('gm-fwd', fwd);
     $('#hud-bl').classList.toggle('gm-alert', risk > 0.6);
     $('#hud-bl').classList.toggle('gm-danger', risk > 0.85);
   }
@@ -5065,6 +5177,8 @@ class App {
         case 'level-go': this.levelGo(); break;
         case 'xp-back': this.explorer.exit(); break;
         case 'map-mode': this.setMapMode(b.dataset.mode); break;
+        case 'map-legend': { const lg = $('#map-legend'), open = lg.hidden; lg.hidden = !open; b.setAttribute('aria-expanded', String(open)); $('#map-panel').classList.toggle('legend-open', open); break; }
+        case 'comm-more': { const box = $('#comm-more'), open = box.hidden; box.hidden = !open; b.setAttribute('aria-expanded', String(open)); $('#hud-steps').classList.toggle('more-open', open); requestAnimationFrame(() => { this.layoutLeft(); this.fitControls(); }); break; }
         case 'narration': this.setNarration(!this.settings.narration); break;
         case 'engine-sound': this.setEngineVol(this.settings.engineVol > 0 ? 0 : (this.engVolBefore || 0.6)); break;
         // bouton de narration : l'enseignant active ou coupe la lecture des pages et des diapositives
