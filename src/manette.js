@@ -139,17 +139,21 @@ const escH = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
 // Consigne d'étape adaptée au périphérique. dev : 'pad' | 'pupitre' | 'touch' | 'kb'.
 // Retourne { html, pad: [boutons à mettre en évidence], keys: [touches du clavier] }.
 export function guideStep(text, dev) {
-  const keys = [], pad = [];
+  const keys = [], pad = [], items = [];
   const html = escH(text).replace(/\s*\(([A-Z])\)/g, (m, k) => {
     const g = G(k);
     keys.push(k);
+    // commande de l'appareil actif, pour la ligne reprise du panneau Commandes (demande 53)
+    items.push({ k, chip: g && g.chip ? B(g.chip[0], g.chip[1]).replace('class="pb', 'class="step-chip pb') : '', say: g ? g.say : '', pup: g ? g.pup : null, pad: g ? g.pad : [] });
     if (!g) return dev === 'kb' ? m : '';
     if (dev === 'kb') return ` <kbd class="step-key">${k}</kbd>`;
     if (dev === 'pad') { pad.push(...g.pad); return ` : ${B(g.chip[0], g.chip[1]).replace('class="pb', 'class="step-chip pb')}<span class="step-say">${escH(g.say)}</span>`; }
     if (dev === 'pupitre' && g.pup) return ` <span class="step-say">(${escH(g.pup)})</span>`;
     return '';
   });
-  return { html, pad: [...new Set(pad)], keys };
+  // consigne sans les touches : la ligne du panneau Commandes, dessous, montre la commande
+  const bare = escH(text).replace(/\s*\(([A-Z])\)/g, '');
+  return { html, bare, items, pad: [...new Set(pad)], keys };
 }
 
 // Boutons de la main droite et manches, en clair, sous le dessin de l'aide-mémoire (fonction de chaque bouton)
