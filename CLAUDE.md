@@ -4,6 +4,16 @@ Formation interactive (Pavillon de l'Avenir) : théorie de sécurité, vue 3D du
 filmées, quiz, conduite au simulateur, procédures guidées. Site statique publié par GitHub Pages depuis `main`.
 Le propriétaire dicte souvent ses retours à la voix (fautes de transcription possibles) : interpréter le sens.
 
+## Organisation de production (à lire en premier)
+
+- **`docs/guide-maison.md`** : le guide maison, source unique des règles (pédagogie, rédaction, présentation,
+  technique, gabarits, processus). Il l'emporte sur les autres consignes, sauf l'exactitude technique et légale.
+- **`.claude/agents/`** : l'équipe (`pedagogue`, `reviseur`, `graphiste`, `integrateur`, `controleur`, `essayeur`) ;
+  **`docs/grilles/`** : la grille de chaque rôle. Le `controleur` passe toutes les grilles avant chaque mise en ligne.
+- **Chaîne** : devis → scénario → production → contrôle → validation (une seule question au propriétaire) → retour d'expérience.
+- **Règle d'or** : chaque nouvelle remarque du propriétaire devient une règle du guide (avec son numéro de demande),
+  puis on l'applique partout. Registre des demandes : `agora/messages/demandes.md`.
+
 ## Structure
 
 - `index.html` : toute la structure de la page. `app/style.css` : styles. `app/simulateur.js` : paquet
@@ -54,6 +64,8 @@ numéro sert aussi à forcer les navigateurs à recharger le CSS et le JavaScrip
   changer un texte crée un nouvel enregistrement automatiquement.
 - `forVoice` : ne lit pas les articles de loi entre parenthèses (RSST, CSA…), retire les `**`, corrige la
   prononciation (« plus » comparatif → « plu »). Ajouter là toute nouvelle correction de prononciation.
+- iPhone et iPad : la voix passe par un élément audio simple, jamais par Web Audio (`createMediaElementSource`),
+  sinon elle est muette en mode silencieux (guide maison, T9).
 
 ## Apparences : Classique (par défaut) et Claire
 
@@ -80,61 +92,20 @@ Les boutons A− / A+ agrandissent le **contenu** des pages, pas le menu de gauc
 - Ici : `applyLook()` (`src/main.js`) fixe `--ui-scale` (contenu) et `--nav-scale` (menu, `NAV_BIG` = 1,15) ;
   `#side-nav` prend `--ui-scale: var(--nav-scale)` ; `navTextPx()` donne le plancher de `fitHome()` et `fitSlideText()`.
 
-## Écriture des textes (consigne du propriétaire)
+## Textes, images et ton
 
-Réunit les consignes du propriétaire et les deux relectures (Gemini, Perplexity), sans contradiction.
+Règles complètes : `docs/guide-maison.md` (sections 1 à 3 : charte pédagogique, charte de rédaction, images d'abord)
+et `/ste100-writer` (`.claude/skills/ste100-writer/references/francais-quebec.md`). Rappels techniques :
 
-- **Mandat** : l'utilisation sécuritaire, pas l'apprentissage de la conduite. Trois choses : comment la machine fonctionne, ses limites, les conditions qui rendent son usage risqué et le geste qui l'évite.
-- **Public** : des travailleurs adultes, souvent expérimentés, dont certains lisent difficilement. Le texte est une voix qui accompagne des images : chaque phrase se comprend à la première écoute.
-- **Registre** : langage clair, comme une publication gouvernementale de qualité ; vouvoiement ; français du Québec. On dit « formateur » et « participant » (pas « enseignant », « élève »).
-- **Respectueux** : des professionnels d'expérience, pas des enfants. Pas de morale, pas d'explication de l'évident.
-- **Doux et positif** : aucun mot alarmiste (accident, mort, décès, écraser, blessure grave, conséquence). On parle de situation à risque, de limite, de ce qui arrive, de bons réflexes.
-- **Une idée par phrase** (environ 9 mots en moyenne).
-- **Le sujet est l'objet visible**, pas le concept : « la roue arrière décolle », pas « la marge de stabilité diminue ».
-- **Le visible avant le mécanisme**, et le mécanisme seulement s'il aide le geste.
-- **Le geste à la fin, à l'impératif, en une phrase** : « Ralentissez avant le virage. »
-- **Le chiffre reste attaché à la grandeur qu'il mesure** : à vitesse double, la poussée vers l'extérieur est 4 fois plus forte (jamais « le chariot penche 4 fois plus »). Les valeurs et les références légales ne changent pas sans vérification.
-- **Pas d'abréviation ni de symbole dans une phrase dite** (« Accélérateur », « Avant », « flèche haut »). À l'écran, les unités restent abrégées (kg, m, km/h) et « art. » pour les articles de loi.
-- **Le vocabulaire du métier reste** : mât, tablier, dosseret, contrepoids, vérin, niveleur, retenue. Simplifier ne veut pas dire appauvrir.
-- **À l'écran, seulement l'essentiel** : les images démontrent, le texte reste court. La question à se poser : qu'est-ce que la personne voit, et que doit-elle faire ?
-
-Les textes sont dans `src/` (data.js, demos.js, parts.js, course.js, tour.js, rules.js, pilote.js) et `index.html`.
-`npm run textes` régénère `docs/textes-formation.md` (tous les textes en un document, avec ces règles en tête, pour relecture).
-
-## Images d'abord (consigne du propriétaire, prioritaire)
-
-Une image claire vaut mille mots, et c'est un langage universel. Les apprenants ne lisent pas tous bien
-le français ; certains ont des difficultés en lecture. La formation est utilisée dans une école : elle
-enseigne (enseignement explicite), ce n'est pas un simple mode d'emploi.
-
-- **L'image remplace le texte** partout où elle peut le faire : interface, fiches, consignes, commandes,
-  bilans. Le texte reste pour ce qui ne se dessine pas (articles de loi, normes, définitions).
-- **Une image qui démontre** quelque chose : la situation, le geste, la pièce, le bon et le mauvais
-  exemple. Jamais un logo générique ni une icône décorative.
-- **Commandes** : montrer le dessin de la commande (manette, clavier, pupitre) avec la fonction dessinée
-  sur chaque bouton. Pas de noms de touches dans une phrase.
-- **À l'écran, seulement l'essentiel** : pas de remplissage, pas de mots superflus (« Aide du
-  simulateur », « Voici… »), pas de notes de programmeur ni de reprise des consignes du propriétaire.
-  Le titre d'une fiche = le titre de ce qu'elle montre.
-- Avant de publier, relire chaque texte affiché : peut-il devenir une image ? peut-il perdre la moitié
-  de ses mots ?
-
-## Ton et rédaction (français du Québec)
-
-Règles générales de création (rédaction pédagogique, principes d'apprentissage, mise en page « manuel technique »,
-vérifications du modèle 3D) : `/formation-ecran` (`.claude/skills/formation-ecran/SKILL.md`).
-
-Pour tout texte destiné à l'apprenant, appliquer la commande `/ste100-writer` (`.claude/skills/ste100-writer/`,
-ASD-STE100 transposé au français : `references/francais-quebec.md`).
-
-
-- Professionnel, bref, objectif ; s'adresse directement à l'apprenant (« Inclinez le mât… », « vous »).
-- Expliquer le **pourquoi** puis l'**action**. Mettre en gras (`**…**`) les mots clés des fiches.
-- Pas de ton publicitaire, pas de « étape par étape ». La formation prépare à la conduite d'un vrai chariot.
-- Les légendes d'images expliquent ce que l'image montre.
+- Les textes sont dans `src/` (data.js, demos.js, parts.js, course.js, tour.js, rules.js, pilote.js, exercises.js) et `index.html`.
+  `npm run textes` régénère `docs/textes-formation.md` (tous les textes en un document, pour relecture).
+- Vocabulaire officiel : **Vue extérieure**, **Vue cabine**, **Vue fourches** ; « Bonne pratique » ; stationnement,
+  fourches au sol « à plat ou légèrement inclinées vers l'avant ». On dit « formateur » et « participant ».
 - **Loi 101** : noms de touches et de commandes en français (Maj, Échap, Entrée, tabulation ; manche,
   pavé directionnel, gâchette, bouton Affichage ⧉ / Menu ☰, bouton supérieur gauche / droit). Le marquage
-  imprimé sur la manette (LB, RB, L1…) seulement entre parenthèses, après le nom français.
+  imprimé sur la manette (LB, RB, L1…) seulement entre parenthèses, après le nom français. Aucune touche à mnémonique anglais.
+- Images d'abord : une image qui démontre remplace le texte partout où c'est possible ; à l'écran, seulement l'essentiel.
+- Règles générales de création (projets futurs) : `/formation-ecran` (`.claude/skills/formation-ecran/SKILL.md`).
 
 ## Interface
 
