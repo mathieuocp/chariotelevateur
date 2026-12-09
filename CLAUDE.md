@@ -149,7 +149,7 @@ ASD-STE100 transposé au français : `references/francais-quebec.md`).
   fermé au départ), l'aide aux commandes dessous (`#ctrl-card`, seulement les commandes de l'exercice : `exUses()`) ;
   bas centre = tableau de bord (`#hud-dash` : boutons Ceinture, Moteur, Frein P, Klaxon, Retenue et Niveleur au quai ;
   vitesse, inverseur AV / N / AR, fourches, inclinaison ; deux lignes si l'écran est étroit) ;
-  bas droite = Stabilité (`#hud-bl`, toujours visible, jauges à 3 zones, seule plaque de capacité). Haut droite :
+  bas droite = Stabilité (`#hud-bl`, toujours visible, triangle coloré et un mot : Stable, Limite proche, Risque de basculement, seule plaque de capacité). Haut droite :
   évaluation sur une ligne (`#hud-tr`, sans chronomètre), puis le plan (`#map-panel`, réduit ou retiré s'il manque de place).
 - Démos : pas fixe 1/120 s (`demoStep`), le ralenti s'applique aussi à la physique des charges.
 

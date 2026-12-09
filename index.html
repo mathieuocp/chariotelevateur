@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite notés et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.98.3">
-<link rel="stylesheet" href="app/theme-clair.css?v=1.98.3">
+<link rel="stylesheet" href="app/style.css?v=1.98.4">
+<link rel="stylesheet" href="app/theme-clair.css?v=1.98.4">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -230,10 +230,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         <canvas id="mast-view" width="300" height="360" title="Vue de côté du mât (l'avant du chariot est à droite). Hauteur des fourches, inclinaison du mât et écartement des fourches. Au-dessus de 3,0 m, la capacité baisse à 1200 kg."></canvas>
       </div>
       <p class="gm-legend"><span><span class="gl-dot g"></span>Vert = appui normal</span><span><span class="gl-dot r"></span>Rouge = surcharge</span><span><span class="gl-dot off"></span>Gris = roue soulevée</span></p>
-      <div class="gm-bars">
-        <div class="gm-bar z-ok"><small>Équilibre latéral</small><b id="gm-lat-t">Stable</b><div class="gm-track" title="Vert : stable · Jaune : limite proche · Rouge : risque de basculement"><i id="gm-lat"></i></div></div>
-        <div class="gm-bar z-ok"><small>Équilibre avant</small><b id="gm-fwd-t">Stable</b><div class="gm-track" title="Vert : stable · Jaune : limite proche · Rouge : risque de basculement"><i id="gm-fwd"></i></div></div>
-      </div>
+      <p id="gm-state" class="gm-state z-ok" title="Vert : stable · Jaune : limite proche · Rouge : risque de basculement">Stable</p>
       <div class="st-plate" title="Plaque de capacité"><b>Plaque de capacité</b><span>≤ 3,0 m : <b>2000 kg</b></span><span>&gt; 3,0 m : <b>1200 kg</b></span><span>Centre de charge : 600 mm</span></div>
     </div>
     <div class="gauge-big"><svg class="spd-arc" viewBox="0 0 120 104" aria-hidden="true"><path class="arc-bg" d="M18.43 84 A48 48 0 1 1 101.57 84" pathLength="100"/><path class="arc-limit" d="M18.43 84 A48 48 0 1 1 101.57 84" pathLength="100" stroke-dasharray="0 66.7 33.3 100"/><path id="g-spd-arc" class="arc-val" d="M18.43 84 A48 48 0 1 1 101.57 84" pathLength="100" stroke-dasharray="0 100"/><line class="arc-tick" x1="86.4" y1="28.6" x2="95.4" y2="17.9"/><text class="arc-lim" x="100.5" y="13">8</text></svg><div class="spd-read"><b id="g-speed">0,0</b><small>km/h</small></div><span id="g-dir" class="dir">N</span><div class="forkbar" title="Hauteur des fourches"><span class="fb-label">Fourches</span><div id="g-forkbar"></div><span class="mark m15" style="bottom:33.3%">1,5</span><span class="mark" style="bottom:66.6%">3,0</span></div></div>
@@ -710,6 +707,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.98.3"></script>
+<script src="app/simulateur.js?v=1.98.4"></script>
 </body>
 </html>

@@ -3997,17 +3997,10 @@ body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl > .ptitle .drawer-btn { di
 #hud .gm-legend { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 4px 0 2px; font-size: 12.5px; line-height: 1.3; color: #c3cdd7; }
 #hud .gm-legend > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 /* jauges à 3 zones : vert « Stable », jaune « Limite proche », rouge « Risque de basculement » ; repère blanc */
-#hud .gm-bars { display: grid; grid-template-columns: 1fr !important; gap: 5px !important; margin: 4px 0 2px; }
-#hud .gm-bar { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t s" "k k"; align-items: baseline; gap: 2px 8px; }
-#hud .gm-bar small { grid-area: t; font-size: 12.5px; letter-spacing: .05em; text-transform: uppercase; color: #9fb3c3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#hud .gm-bar b, #hud #hud-bl .gm-bar b { grid-area: s; min-width: 0; font-family: inherit; font-size: 15px; font-weight: 700; text-align: right; white-space: nowrap; }
-#hud .gm-bar .gm-track { grid-area: k; position: relative; height: 10px; border-radius: 2px; overflow: visible; margin: 3px 0 4px;
-  background: linear-gradient(90deg, rgba(52, 208, 122, .55) 0 60%, rgba(245, 184, 0, .6) 60% 85%, rgba(255, 90, 78, .65) 85% 100%); }
-#hud .gm-bar .gm-track i { position: absolute; top: -4px; bottom: -4px; left: 0; width: 6px !important; margin-left: -3px; border-radius: 2px; background: #fff !important; box-shadow: 0 0 0 1.5px #111; transition: left .1s; }
-#hud .gm-bar.z-ok b { color: #34d07a; }
-#hud .gm-bar.z-near b { color: #f5b800; }
-#hud .gm-bar.z-risk b { color: #ff6b5e; }
-#hud .gm-bar.z-risk .gm-track { box-shadow: 0 0 0 2px rgba(255, 90, 78, .6); }
+#hud .gm-state { margin: 4px 0 6px; padding: 5px 10px; border-radius: 6px; font-weight: 700; font-size: 18px; text-align: center; letter-spacing: .02em; }
+#hud .gm-state.z-ok { color: #34d07a; background: rgba(52, 208, 122, .10); }
+#hud .gm-state.z-near { color: #f5b800; background: rgba(245, 184, 0, .14); }
+#hud .gm-state.z-risk { color: #fff; background: rgba(255, 90, 78, .85); }
 
 /* ===================== Prévention : bouton « Lancer la situation » au centre exact de la vue 3D =====================
    Calque posé sur le film (variables --film-*, mesurées par layoutDemo) et centré par flexbox : le zoom du
