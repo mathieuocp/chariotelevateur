@@ -1,16 +1,19 @@
-# Règles de présentation : simulateur de chariot élévateur
+# Standard de présentation des formations
 
-Version 1.98.4. Ce document décrit les règles visuelles du site et de l'écran de conduite.
-Il sert à faire vérifier la présentation par une autre personne ou une autre IA.
+Version 1.99.0. Ce document est le **standard unique** de présentation des quatre formations :
+chariot élévateur, camion-grue, chargeur sur roues et pont roulant.
+Il remplace les règles et les propositions des versions précédentes (1.98.4).
+Une autre IA (Gemini) l'a relu : elle a validé les règles R1 à R8, tranché R2 et R5, et ajouté R9 à R11.
 
-- **Section 1** : les règles déjà en place.
-- **Section 2** : les incohérences connues, mesurées dans le code et à l'écran.
-- **Section 3** : les règles qui manquent, proposées pour corriger ces incohérences.
-- **Section 4** : ce que la personne qui vérifie doit regarder.
+- **Section 1** : le contexte et les règles générales.
+- **Section 2** : les règles R1 à R11, à appliquer partout.
+- **Section 3** : les variables CSS communes.
+- **Section 4** : ce qui a été corrigé dans le chariot élévateur (1.99.0).
+- **Section 5** : ce que la personne qui vérifie doit regarder.
 
-Site : https://mathieuocp.github.io/chariotelevateur/
+Site du chariot élévateur : https://mathieuocp.github.io/chariotelevateur/
 
-## 1. Règles en place
+## 1. Contexte et règles générales
 
 ### Public et contexte
 - **Public** : des travailleurs adultes, au Québec. Certains lisent difficilement.
@@ -27,36 +30,32 @@ Site : https://mathieuocp.github.io/chariotelevateur/
 - **Polices** : Barlow pour le texte, Barlow Condensed pour les titres.
 
 ### Deux apparences
-- **Classique** : l'apparence par défaut, foncée.
-- **Claire** : en option, dans Outils > Apparence. Elle change les pages du cours, pas l'écran de conduite.
+- **Classique** : l'apparence par défaut. Les personnes qui révisent le contenu ne voient pas l'apparence changer sans prévenir.
+- **Claire** : en option, dans les réglages (⚙, « Apparence »). Elle change les pages du cours, pas l'écran de conduite.
+- Les deux apparences suivent ce standard. Toute modification se vérifie dans les deux.
 
-### Taille du texte (réglage 100 %, 115 %, 130 %, 150 %)
-- **Menu de gauche** : il garde sa taille de 100 % à 115 %. À 130 % et à 150 %, il passe à une seule taille plus grande, ×1,15.
+### Taille du texte (réglage A− / A+)
+- **Menu de gauche** : il garde sa taille de 100 % à 115 %. À 130 % et à 150 %, il passe à une seule taille plus grande, × 1,15.
 - **Contenu** : il n'est jamais plus petit que le texte du menu. S'il manque de place, la page défile au lieu de rapetisser.
+- Les tailles en pixels de ce document sont données **à 100 %**. Elles suivent le réglage A− / A+.
 
-### Écran de conduite (ordinateur) : trois zones fixes, sans chevauchement
-- **En haut à gauche** :
+### Écran de conduite (ordinateur) : deux colonnes et un tableau de bord, sans chevauchement
+- **Colonne de gauche** :
   - « À faire maintenant » : une seule consigne, l'historique derrière un bouton ;
   - dessous, « Commandes » : seulement les commandes de l'exercice, groupées par tâche.
-- **En bas au centre** :
-  - le tableau de bord : ceinture, moteur, frein P et klaxon en gros boutons ;
-  - la vitesse, l'inverseur et les fourches.
-- **En bas à droite** : « Stabilité », toujours visible. Le triangle de stabilité change de couleur, avec un seul mot : Stable, Limite proche ou Risque de basculement. Une seule plaque de capacité.
-- **En haut à droite** :
-  - la barre du score et des boutons : vue, son, pause, Où suis-je ?, tour du chariot ;
-  - dessous, le plan.
-- **Panneaux** :
-  - fond foncé translucide `rgba(26,30,34,.9)` ;
-  - bordure grise de 1 px ;
-  - coins de 2 px ;
-  - titre en petites majuscules.
-- **Couleurs d'état** : vert (normal), jaune (limite proche) et rouge (risque). Ce sont les mêmes seuils partout : 60 % et 85 %.
+- **Colonne de droite** :
+  - en haut, la barre du score et ses six boutons (R5) ;
+  - dessous, le plan ;
+  - en bas, « Stabilité ».
+- **En bas, au centre** : le tableau de bord. Ceinture, moteur, frein P et klaxon en gros boutons ; la vitesse, l'inverseur et les fourches.
+- **Stabilité** : le triangle de stabilité change de couleur, avec un seul mot : Stable, Limite proche ou Risque de basculement. Une seule plaque de capacité.
+- **Couleurs d'état** : vert (normal), jaune (limite proche) et rouge (risque). Les mêmes seuils partout : 60 % et 85 %.
 - **Couleurs des tâches**, les mêmes dans l'image du clavier et la carte Commandes :
   - Démarrer : orange ;
   - Rouler : vert ;
   - Fourches : bleu ;
   - Regarder : violet ;
-  - Quai : gris.
+  - Quai : turquoise.
 - **Ce qui clignote** : la commande à utiliser maintenant, dans la carte Commandes et dans le tableau de bord.
 
 ### Textes
@@ -64,71 +63,132 @@ Site : https://mathieuocp.github.io/chariotelevateur/
 - **Ordre** : ce qu'on voit d'abord, puis le mécanisme. Le geste vient à la fin, à l'impératif.
 - **Mots doux** : pas de mots alarmistes.
 - **Nombres** : toujours avec leur unité. Pas d'abréviation dans ce que la narration lit.
+- **Loi 101** : aucun mot anglais à l'écran. Noms de touches en français (Maj, Échap, Entrée).
 - **Détail** : voir `docs/textes-formation.md`, section 2.
 
-## 2. Incohérences connues
+## 2. Règles R1 à R11
 
-Mesures prises le 9 décembre 2026, sur un écran de 1366 × 768 à 150 % et de 1920 × 1080 à 100 %.
+### R1. Coins
+- **4 px** pour les panneaux, les boutons, les touches, les étiquettes et les fenêtres.
+- **999 px (pilule)** seulement pour les très petites pastilles d'état (voyants, barres de progression).
+- Aucun autre rayon dans l'écran de conduite et dans les fenêtres.
 
-1. **Coins** : il y a 15 rayons différents dans le CSS (2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18 et 20 px, plus 999 px pour les pilules).
-   - Les panneaux de conduite ont des coins de 2 px.
-   - Les boutons de la barre du score et l'étiquette de la cible sont des pilules (999 px).
-   - Le mot d'état « Stable » a des coins de 6 px.
-   - Les touches de clavier dessinées ont des coins de 4 px.
-   - La fenêtre de la visite guidée a des coins de 16 px.
-   - Les boutons du tableau de bord ont des coins carrés.
-2. **Largeurs de la colonne de droite**, à 1366 × 768 et 150 % :
-   - barre du score : 509 px ;
-   - plan : 351 px ;
-   - Stabilité : 414 px.
-   Les trois panneaux ne s'alignent ni à gauche ni en largeur. La colonne de gauche est à 391 px.
-3. **Bouton « Terminer »** (conduite libre) : il est ajouté dans la barre du score. Il n'est pas centré, n'a pas la même forme que les autres boutons et allonge la barre.
-4. **Boutons de la barre du score** :
-   - « Vue extérieure » a un texte, alors que son, pause, Où suis-je ? et tour n'ont qu'une icône ;
-   - les icônes Pause et Tour du chariot ne se comprennent pas d'elles-mêmes ;
-   - les hauteurs et les largeurs varient.
-5. **Plaque de capacité** : c'est le seul bloc à fond clair dans un écran foncé.
-6. **Bordures** :
-   - les boutons du tableau de bord ont des bordures pointillées ;
-   - la consigne a une bordure supérieure épaisse et bleue ;
-   - les autres panneaux ont une bordure grise de 1 px.
-7. **Tailles de titres** : les titres des panneaux, de la consigne, de la visite guidée et du tableau de bord n'ont pas une échelle commune.
-8. **Espacements** : la marge au bord de l'écran est de 12 px, l'écart entre panneaux de 10 px, et les marges intérieures varient d'un panneau à l'autre.
-9. **Visite guidée** : sa carte blanche aux coins très arrondis ne ressemble pas aux panneaux foncés et carrés de l'écran.
+### R2. Grille et largeur des colonnes
+- **Marge au bord de l'écran** : 12 px.
+- **Écart entre panneaux** : 12 px.
+- **Marge intérieure des panneaux** : 12 px.
+- **Une largeur par colonne** : tous les panneaux d'une colonne ont la largeur de la colonne.
+- **Largeur plafonnée** : 280 px à 100 %, et jamais plus de 22 % de la largeur de l'écran. La vue 3D reste dominante.
+- **Panneaux fixes** : on ne les déplace pas (pas de glisser-déposer).
+- **Repli en un clic** : un bouton `—` / `+` au bout du titre du **Plan** et de **Stabilité** (et de Commandes).
+  - Il marche à la souris, au clavier (tabulation, puis Entrée ou Espace) et au toucher. Tout le titre sert aussi de poignée.
+  - Le choix est mémorisé sur le poste, avec les autres réglages.
+  - Stabilité repliée garde son mot d'état dans le titre : Stable, Limite proche ou Risque de basculement.
+  - S'il manque de hauteur, le plan se retire. Replier Stabilité lui redonne sa place.
 
-## 3. Règles qui manquent (proposées)
+### R3. Bordures
+- **1 px gris** pour tous les panneaux.
+- Une couleur seulement pour signaler un état : bleu pour la sélection ou la commande à utiliser ; jaune ou rouge pour une alerte.
+- Pas de pointillés, pas de bordure épaisse.
 
-- **R1. Coins** : deux rayons seulement.
-  - 4 px pour les panneaux, boutons, touches, étiquettes et fenêtres ;
-  - 999 px (pilule) réservé aux pastilles d'état très petites.
-- **R2. Grille** :
-  - marge au bord : 12 px ;
-  - écart entre panneaux : 12 px ;
-  - marge intérieure des panneaux : 12 px ;
-  - chaque colonne a une seule largeur : tous les panneaux d'une colonne ont la largeur de la colonne.
-- **R3. Bordures** :
-  - 1 px gris pour tous les panneaux ;
-  - une couleur seulement pour signaler un état (bleu : sélection ; jaune ou rouge : alerte) ;
-  - pas de pointillés.
-- **R4. Fonds** : un seul fond de panneau dans l'écran de conduite. Aucun bloc clair dans l'apparence foncée.
-- **R5. Boutons de commande** :
-  - une seule hauteur : 44 px à 100 % ;
-  - une icône et un mot court sous l'icône, pour tous, ou une icône seule pour tous ;
-  - les actions de fin, comme Terminer, dans un emplacement fixe et réservé, pas ajoutées au bout d'une barre.
-- **R6. Typographie** : une échelle de 4 tailles.
-  - titre de panneau : 13 px, majuscules ;
-  - texte : 16 px ;
-  - consigne : 22 px ;
-  - chiffre important : 28 px.
-- **R7. Fenêtres par-dessus** (visite guidée, bilan, pause) : même famille que les panneaux, soit les mêmes coins, la même bordure et le même titre.
-- **R8. Vérification** : à chaque changement, une capture à 1920 × 1080 à 100 % et à 1366 × 768 à 150 %. On compare les largeurs, les coins et les alignements avec ces règles.
+### R4. Fonds
+- Un seul fond de panneau dans l'écran de conduite : `rgba(26, 30, 34, .9)`.
+- Aucun bloc clair dans un écran foncé : la plaque de capacité aussi est foncée, avec un filet.
 
-## 4. Pour la personne qui vérifie
+### R5. Boutons de commande
+- **Une seule hauteur** : 44 px à 100 %.
+- **Un dessin et un mot court sous le dessin**, pour tous les boutons de la barre du score. Aucun bouton à dessin seul.
+  - Barre du score : Vue, Son, Pause, Où suis-je ?, Tour, Terminer.
+  - Sur ordinateur : trois colonnes, deux rangées. Sur tablette et téléphone : deux colonnes, trois rangées.
+- **Terminer** a un emplacement fixe et réservé : la dernière place de la grille. Hors conduite libre, cette place reste vide. La barre ne change jamais de taille.
 
-- **Comment voir l'écran de conduite** : ouvrez le site, choisissez la section Conduire, puis « Découverte du simulateur ». Faites aussi la visite guidée, puis un exercice.
-- **Pages à regarder** : les pages Accueil, Sécurité, Le chariot, Prévention et Révision, en Classique et en Claire.
-- **Autres incohérences à noter** : alignements, coins, tailles, couleurs, boutons qui ne se ressemblent pas, et textes trop longs ou techniques.
-- **Pour chaque incohérence, donner** :
+### R6. Typographie : une échelle de 4 tailles (à 100 %)
+- **Titre de panneau** : 13 px, majuscules. Les mots des boutons de la barre du score ont aussi 13 px.
+- **Texte** : 16 px. Les listes compactes (carte Commandes, légendes) : 14 px au plus.
+- **Consigne** (« À faire maintenant ») : 22 px.
+- **Chiffre important** (score) : 28 px.
+
+### R7. Fenêtres par-dessus
+- Visite guidée, pause, bilan, quiz : la même famille que les panneaux.
+- Mêmes coins (4 px), même bordure (1 px), titre en Barlow Condensed.
+
+### R8. Vérification
+- À chaque changement de présentation, une capture :
+  - ordinateur 1920 × 1080 à 100 % ;
+  - portable 1366 × 768 à 150 % (fenêtre de 911 × 512) ;
+  - téléphone à l'horizontale (874 × 330, tactile) et à la verticale (390 × 844).
+- Dans les deux apparences, Classique et Claire.
+- On compare les largeurs, les coins, les alignements et les textes avec ces règles. Aucun texte coupé, aucun mot anglais.
+
+### R9. Pages du cours (écran 16:9)
+- Le contenu principal est **centré**, avec une largeur d'au plus **1240 px** (à 100 %).
+- Les lignes de texte restent courtes sur grand écran. Le menu de gauche ne change pas.
+- La largeur suit le réglage A− / A+ : la longueur des lignes, en mots, reste la même.
+- Cette règle remplace l'ancienne consigne « pages alignées à gauche, Sécurité sur toute la largeur ».
+
+### R10. Rendu 3D : 1080p au plus
+- La vue 3D ne dessine jamais plus de pixels qu'un écran **1920 × 1080**, même sur un téléviseur 4K ou un écran à haute densité.
+- Les textes HTML (panneaux, pages) restent nets : seule la vue 3D est plafonnée.
+- Le régulateur de qualité peut encore réduire la résolution si l'image saccade.
+
+### R11. Cohérence de l'écran de conduite et de l'aide
+- **Aucun indicateur en double** : un seul bloc Stabilité ; la vitesse, l'inverseur et les fourches (hauteur, inclinaison) seulement au tableau de bord.
+- **Touche C** : l'aide du clavier donne les noms officiels des vues : **Vue extérieure**, **Vue cabine**, **Vue fourches**, dans cet ordre.
+
+## 3. Variables CSS communes
+
+Définies une seule fois dans `:root`, à la fin de `app/style.css` (bloc « STANDARD DE PRÉSENTATION »).
+Les pages du cours et l'écran de conduite les utilisent. Les quatre formations copient ce bloc tel quel.
+
+| Variable | Valeur | Règle |
+|---|---|---|
+| `--std-r` | 4px | R1 |
+| `--std-pill` | 999px | R1 |
+| `--std-edge`, `--std-gap`, `--std-pad` | 12px | R2 |
+| `--std-col-max` | 280px (et 22 % de l'écran au plus) | R2 |
+| `--std-line` | 1px solid #70767d | R3 |
+| `--std-sel` | #78b9d9 | R3 |
+| `--std-ok`, `--std-near`, `--std-risk` | #34d07a, #f5b800, #ff5a4e | couleurs d'état |
+| `--std-bg` | rgba(26, 30, 34, .9) | R4 |
+| `--std-btn-h` | 44px | R5 |
+| `--std-fs-title`, `--std-fs-text`, `--std-fs-cue`, `--std-fs-num` | 13px, 16px, 22px, 28px | R6 |
+| `--std-font`, `--std-font-title` | Barlow, Barlow Condensed | R6, R7 |
+| `--std-page-max` | 1240px | R9 |
+
+La largeur réelle des colonnes (`--col-w`) est calculée par `layoutDesk()` (`src/main.js`, constantes `COL_MAX` et `COL_PCT`).
+Le plafond du rendu 3D est `MAX_RENDER_PX` (`src/main.js`, `pixelRatio()`).
+L'apparence Claire reprend le même rayon (`--tc-r: 4px` dans `app/theme-clair.css`).
+
+## 4. Corrections appliquées au chariot élévateur (1.99.0)
+
+Largeur réelle des panneaux à l'écran, en pixels de la fenêtre.
+
+| Panneau | 911 × 512 avant | 911 × 512 après | 1920 × 1080 avant | 1920 × 1080 après |
+|---|---|---|---|---|
+| Colonne de gauche (consigne, commandes) | 289 | 201 (22 %) | 391 | 322 |
+| Barre du score | 464 | 201 | 622 | 322 |
+| Plan | 306 (retiré) | 201 (retiré si Stabilité est ouverte) | 483 | 322 |
+| Stabilité | 306 | 201 | 483 | 322 |
+
+911 × 512 = portable 1366 × 768 à 150 %. À 1920 × 1080, l'interface de conduite est à 115 % : 280 px × 1,15 = 322 px.
+
+- **R1** : coins de 4 px pour les panneaux, les boutons (barre du score, tableau de bord, plan), l'étiquette de l'étape, l'état « Stable », l'avertissement, la visite guidée et toutes les fenêtres (avant : 2, 6, 16, 20 et 999 px).
+- **R2** : colonnes plafonnées et de même largeur ; marge, écart et marge intérieure de 12 px ; bouton `—` / `+` au titre du Plan, de Stabilité et de Commandes, mémorisé dans les réglages.
+- **R3** : plus de pointillés autour de la commande à utiliser (trait bleu plein) ; plus de bordure épaisse au-dessus de la consigne.
+- **R4** : plaque de capacité foncée, avec un filet.
+- **R5** : six boutons identiques, dessin et mot dessous ; Terminer à une place fixe.
+- **R6** : titres 13 px, consigne 22 px, score 28 px. Le numéro de l'étape devient « 1 / 13 » pour tenir sur la ligne du titre.
+- **R7** : visite guidée et fenêtres à coins de 4 px et filet de 1 px ; plus de bande épaisse en haut de la visite.
+- **R9** : pages du cours centrées, 1240 px au plus.
+- **R10** : rendu 3D plafonné à 1920 × 1080 pixels (avant : 2,8 millions de pixels).
+- **R11** : la vue de côté du mât, qui répétait la hauteur et l'inclinaison des fourches du tableau de bord, est retirée du bloc Stabilité sur ordinateur. L'aide de la touche C, la visite guidée et la carte Commandes nomment les trois vues officielles.
+
+## 5. Pour la personne qui vérifie
+
+- **Comment voir l'écran de conduite** : ouvrez le site, choisissez la section Conduire, puis « Découverte du simulateur ». Faites aussi la visite guidée, un exercice et la conduite libre (bouton Terminer).
+- **Pages à regarder** : Accueil, Sécurité, Le chariot, Prévention et Révision, en Classique et en Claire.
+- **Repli** : repliez et dépliez le Plan et Stabilité à la souris, au clavier et au toucher ; rechargez la page : le choix reste.
+- **Pour chaque écart, donner** :
   - l'endroit ;
   - ce qui ne va pas ;
-  - la règle à appliquer.
+  - la règle (R1 à R11) à appliquer.

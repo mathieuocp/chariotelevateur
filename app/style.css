@@ -3715,8 +3715,8 @@ body.demo #hud #hud-bl .bl-gear { display: none; }
 /* crochet blanc dans la pastille verte (une règle d'image de vignette l'agrandissait sous la pastille) */
 body .sec-strip .sec-thumb .seen svg { width: 1.3em; height: 1.3em; flex: none; }
 body:not(.phone-ui) .sec-strip { overflow-y: hidden; grid-auto-columns: minmax(0, 1fr); }
-/* Pages alignées à gauche (pas centrées de gauche à droite) : le titre est toujours au même endroit.
-   Sécurité occupe toute la largeur disponible (image et texte plus grands). */
+/* Ancienne règle (pages alignées à gauche, Sécurité sur toute la largeur) : remplacée par R9 (1.99.0),
+   pages centrées à 1240 px au plus, dans le bloc « STANDARD DE PRÉSENTATION » à la fin du fichier. */
 @media (min-width: 801px) {
   body:not(.mobile):not(.phone-ui) .menu-main > .tab { margin-left: 0; margin-right: 0; }
   body:not(.mobile):not(.phone-ui) .menu-main > #tab-theory { max-width: none; }
@@ -3988,7 +3988,7 @@ body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash .dv-btn.bad { color: #ff
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash .dv-btn.amber { color: #ffb300; border-color: rgba(255, 179, 0, .6); background: rgba(255, 179, 0, .1); }
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash #dv-horn.on { color: #13303f; background: #78b9d9; border-color: #78b9d9; }
 
-/* Stabilité : à droite, en bas, toujours visible (pas de repli) ; une seule plaque de capacité */
+/* Stabilité : à droite, en bas ; une seule plaque de capacité. Repli — / + : R2, à la fin du fichier */
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl { left: auto; right: 12px; top: auto; bottom: 12px; width: 420px; }
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl > .ptitle { pointer-events: none; cursor: default; }
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl > .ptitle .bl-gear { pointer-events: auto; }
@@ -4097,3 +4097,142 @@ a.sae-link { display: inline-block; border-radius: 4px; transition: opacity .15s
 /* téléphone en paysage, écran bas (Safari avec ses barres) : le klaxon passe à gauche des pédales,
    sinon il chevauche le panneau du score */
 @media (max-height: 360px) { #touch .tk-pedals { flex-direction: row; align-items: flex-end; } }
+
+/* =====================================================================================================
+   STANDARD DE PRÉSENTATION (1.99.0) : docs/regles-presentation.md, règles R1 à R11.
+   Variables communes aux pages du cours et à l'écran de conduite. Les quatre formations (chariot élévateur,
+   camion-grue, chargeur sur roues, pont roulant) copient ce bloc tel quel ; il passe après tous les autres.
+   ===================================================================================================== */
+:root {
+  --std-r: 4px;                    /* R1 : coins des panneaux, boutons, touches, étiquettes et fenêtres */
+  --std-pill: 999px;               /* R1 : seulement les très petites pastilles d'état */
+  --std-edge: 12px;                /* R2 : marge au bord de l'écran */
+  --std-gap: 12px;                 /* R2 : écart entre panneaux */
+  --std-pad: 12px;                 /* R2 : marge intérieure des panneaux */
+  --std-col-max: 280px;            /* R2 : largeur d'une colonne à 100 % (au plus 22 % de l'écran : layoutDesk) */
+  --std-line-c: #70767d;
+  --std-line: 1px solid var(--std-line-c);   /* R3 : bordure de tous les panneaux */
+  --std-sel: #78b9d9;              /* R3 : sélection, commande à utiliser maintenant */
+  --std-ok: #34d07a;               /* couleurs d'état : normal, limite proche (60 %), risque (85 %) */
+  --std-near: #f5b800;
+  --std-risk: #ff5a4e;
+  --std-bg: rgba(26, 30, 34, .9);  /* R4 : fond unique des panneaux de conduite */
+  --std-btn-h: 44px;               /* R5 : hauteur des boutons de commande à 100 % */
+  --std-fs-title: 13px;            /* R6 : titre de panneau (majuscules) */
+  --std-fs-text: 16px;             /* R6 : texte */
+  --std-fs-cue: 22px;              /* R6 : consigne */
+  --std-fs-num: 28px;              /* R6 : chiffre important */
+  --std-font: Barlow, system-ui, sans-serif;
+  --std-font-title: 'Barlow Condensed', Barlow, system-ui, sans-serif;
+  --std-page-max: 1240px;          /* R9 : largeur du contenu des pages du cours */
+}
+
+/* ---- R1, R3, R4 : panneaux de conduite (toutes les tailles d'écran) ---- */
+body #hud .panel { background: var(--std-bg); border: var(--std-line); border-radius: var(--std-r); }
+#hud .icon-btn, #hud .comm-more-btn, #hud .drawer-btn, #hud .bl-gear, #hud .map-ori, #hud #step-count, #hud .gm-state, #hud #warn,
+#hud-dash .dv, #hud-dash .dd-dir, #hud #minimap, #hud #g-meter, #hud .bl-set, #hud .bl-set select, #ctrl-body kbd, #hud #cam-menu, #hud #cam-menu button { border-radius: var(--std-r); }
+#hud #hud-steps.comm { border-top: var(--std-line); }
+#hud-dash .dv.todo { outline: 2px solid var(--std-sel); outline-offset: 2px; border-radius: var(--std-r); }
+
+/* ---- Bouton de repli (R2) : — quand le panneau est ouvert, + quand il est replié. Souris, clavier et toucher ---- */
+#hud .drawer-btn { width: 28px; height: 28px; border-radius: var(--std-r); }
+#hud .drawer-btn svg, #hud .panel.collapsed .drawer-btn svg { width: 12px; height: 12px; transform: none; }
+#hud .drawer-btn .db-v { display: none; }
+#hud .panel.collapsed .drawer-btn .db-v { display: inline; }
+#hud .drawer-btn:focus-visible { outline: 2px solid var(--std-sel); outline-offset: 2px; }
+body.touch #hud .drawer-btn { width: 36px; height: 36px; }
+/* Stabilité repliée : le mot d'état reste dans le titre (toujours visible) */
+#hud .gm-mini { display: none; }
+#hud #hud-bl.collapsed .gm-mini { display: inline-block; margin-left: auto; padding: 1px 8px; border-radius: var(--std-r); font-size: var(--std-fs-title); font-weight: 700; letter-spacing: .02em; text-transform: none; }
+#hud .gm-mini.z-ok { color: var(--std-ok); background: rgba(52, 208, 122, .12); }
+#hud .gm-mini.z-near { color: var(--std-near); background: rgba(245, 184, 0, .14); }
+#hud .gm-mini.z-risk { color: #fff; background: rgba(255, 90, 78, .85); }
+#hud #hud-bl.collapsed .gm-mini + .bl-gear, #hud #hud-bl.collapsed .bl-gear { display: none; }
+
+/* ---- R2 : grille de l'écran de conduite sur ordinateur. Deux colonnes de même largeur (--col-w, posée par
+   layoutDesk : 280 px à 100 %, au plus 22 % de l'écran), marge 12 px, écart 12 px, marge intérieure 12 px ---- */
+body:not(.mobile):not(.touch):not(.demo) #hud :is(#hud-steps, #ctrl-card, #hud-tr, #map-panel, #hud-bl) {
+  width: var(--col-w, var(--std-col-max)); box-sizing: border-box; padding: 10px var(--std-pad) var(--std-pad); transform: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud :is(#hud-steps, #ctrl-card, #hud-tr, #map-panel, #hud-bl).collapsed { padding-bottom: 8px; padding-top: 8px; }
+body:not(.mobile):not(.touch):not(.demo) #hud :is(#hud-steps, #ctrl-card) { left: var(--std-edge); right: auto; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-steps { top: var(--std-edge); }
+body:not(.mobile):not(.touch):not(.demo) #hud :is(#hud-tr, #map-panel, #hud-bl) { right: var(--std-edge); left: auto; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr { top: var(--std-edge); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl { bottom: var(--std-edge); top: auto; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash { bottom: var(--std-edge); padding: 8px var(--std-pad); }
+/* R6 : titres de panneau 13 px en majuscules ; consigne 22 px ; texte 16 px ; chiffre important 28 px */
+body:not(.mobile):not(.touch):not(.demo) #hud .panel > .ptitle { font-size: var(--std-fs-title); letter-spacing: .08em; text-transform: uppercase; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-steps.comm #step-text { font-size: var(--std-fs-cue); line-height: 1.2; }
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card .crow { font-size: 14px; }   /* liste compacte (R6) */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-steps .comm-more-btn { font-size: var(--std-fs-title); }
+/* plan : largeur de la colonne, mêmes proportions que le dessin */
+body:not(.mobile):not(.touch):not(.demo) #hud #minimap { width: 100%; height: auto; aspect-ratio: 860 / 500; }
+
+/* ---- R5 : barre du score. Le score sur la première ligne, puis six boutons identiques (dessin et mot court
+   dessous) sur deux rangées. Terminer a sa place réservée, la dernière : elle reste vide hors conduite libre ---- */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; align-items: stretch; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .btn-row { display: contents; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .score-line { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; padding: 0 2px 6px; border: 0; border-bottom: var(--std-line); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .score-line > span { font-size: var(--std-fs-title); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #e4e1d8; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .score-line b { font-size: var(--std-fs-num); line-height: 1; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .icon-btn,
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .btn-row .icon-btn,
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .cam-shots .icon-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: auto; min-width: 0; max-width: none;
+  height: var(--std-btn-h); min-height: var(--std-btn-h); margin: 0; padding: 2px 0; border: 1px solid rgba(255, 255, 255, .22); border-radius: var(--std-r);
+  background: rgba(255, 255, 255, .06); color: #dce2e8; font: 600 var(--std-fs-title)/1.1 var(--std-font); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .icon-btn:hover, body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .icon-btn:focus-visible { background: rgba(120, 185, 217, .2); }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .icon-btn .i { width: 18px; height: 18px; flex: none; margin: 0; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .icon-btn .b-t { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .free-end { display: flex; order: 9; visibility: hidden; }
+body.free-ex:not(.mobile):not(.touch):not(.demo) #hud #hud-tr .free-end { visibility: visible; }
+
+/* ---- R4, R11 : Stabilité. Un seul fond foncé (la plaque de capacité aussi) ; la hauteur et l'inclinaison des
+   fourches sont au tableau de bord seulement (la vue de côté du mât, qui les répétait, est retirée) ---- */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl > .ptitle { pointer-events: auto; cursor: pointer; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl > .ptitle .drawer-btn { display: grid; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl #mast-view { display: none !important; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-row { grid-template-columns: 1fr; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl #g-meter { width: 100%; height: auto; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-legend { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-state { font-size: 18px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-plate, body.demo #hud #hud-bl .st-plate {
+  background: transparent; color: #e4e1d8; border: var(--std-line); border-radius: var(--std-r); font-size: 12.5px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-plate b, body.demo #hud #hud-bl .st-plate b { color: #fff; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .st-plate > b:first-child, body.demo #hud #hud-bl .st-plate > b:first-child { color: #e4e1d8; }
+
+/* ---- R7 : fenêtres par-dessus (visite guidée, pause, bilan, quiz) : mêmes coins et même bordure que les panneaux ---- */
+body .modal, body.theme-cahier .modal, body.theme-cahier.phone-ui .modal { border-radius: var(--std-r); }
+#tour .tour-card { border-radius: var(--std-r); border: var(--std-line); border-top: var(--std-line); }
+#tour .tour-card h3 { font-family: var(--std-font-title); }
+
+/* ---- R9 : pages du cours centrées, au plus 1240 px de large (lignes lisibles sur grand écran).
+   La largeur suit le réglage A− / A+ (zoom de l'écran) : la longueur des lignes reste la même. ---- */
+@media (min-width: 801px) {
+  body:not(.mobile):not(.phone-ui) #menu .menu-main > .tab,
+  body:not(.mobile):not(.phone-ui) #menu .menu-main > #tab-theory,
+  body:not(.mobile):not(.phone-ui) #menu .menu-main > #tab-home { max-width: var(--std-page-max); margin-left: auto; margin-right: auto; }
+}
+/* R5 sur tablette et téléphone : les mêmes six boutons (dessin et mot dessous), sur deux colonnes */
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; align-items: stretch; }
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr > .ptitle { display: none; }
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr .btn-row { display: contents; }
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr .score-line { grid-column: 1 / -1; margin: 0; }
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr .icon-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: auto; min-width: 0; max-width: none;
+  height: var(--std-btn-h); min-height: var(--std-btn-h); margin: 0; padding: 2px 0; border-radius: var(--std-r);
+  font: 600 var(--std-fs-title)/1.1 var(--std-font); letter-spacing: 0; white-space: nowrap; overflow: hidden; }
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr .icon-btn .i { width: 18px; height: 18px; flex: none; margin: 0; }
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr .icon-btn .b-t { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+body:is(.mobile, .touch):not(.demo) #hud #hud-tr .free-end { display: flex; order: 9; visibility: hidden; }
+body.free-ex:is(.mobile, .touch):not(.demo) #hud #hud-tr .free-end { visibility: visible; }
+/* consigne : le titre et le numéro de l'étape sur une seule ligne, dans la colonne plafonnée */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-steps #step-count { flex: none; white-space: nowrap; font-size: 12px; padding: 1px 7px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-steps #step-count .sc-w { display: none; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-steps > .ptitle > span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tour .tour-acts button, #tour .kb-hand button, #tour .tour-item { border-radius: var(--std-r); }
+/* commandes dans la colonne plafonnée : dessins un peu plus petits, le nom garde la place */
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card .crow { gap: 4px; padding: 1px 2px; line-height: 1.35; }
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card .crow .fn-ic { width: 17px; height: 17px; }
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card .crow kbd { padding: 0 4px; }
+#hud #step-count:empty { display: none; }

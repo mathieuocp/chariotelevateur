@@ -59,6 +59,10 @@ const store = {
   set(k, v) { try { localStorage.setItem('chariot.' + k, JSON.stringify(v)); } catch { /* stockage indisponible */ } },
 };
 
+// Rendu 3D : au plus l'équivalent de 1920 × 1080 pixels (règle R10, docs/regles-presentation.md)
+const MAX_RENDER_PX = 1920 * 1080;
+// Conduite sur ordinateur : largeur des colonnes de panneaux (règle R2) : 280 px à 100 %, au plus 22 % de l'écran
+const COL_MAX = 280, COL_PCT = 0.22;
 // Caméras de conduite, dans l'ordre du bouton Caméra (C, bouton du haut Y). Trois vues (src/camera.js) :
 // - Vue extérieure (par défaut) : caméra qui suit le chariot (environnement, piétons, déport arrière) ;
 // - Vue cabine : les yeux du cariste (angles morts du mât et des palettiers) ;
@@ -1225,11 +1229,12 @@ class App {
     return this.weak;
   }
 
-  // Résolution du rendu 3D : au plus ≈ 2,8 millions de pixels (un téléviseur 4K ou un iPad ne dessinent pas
-  // 8 millions de pixels par image), réduite encore par le régulateur de qualité si l'image saccade
+  // Résolution du rendu 3D (règle R10) : jamais plus de pixels qu'un écran 1920 × 1080. Un téléviseur 4K
+  // ou un iPad ne dessinent pas 8 millions de pixels par image ; les textes HTML, eux, restent nets.
+  // Le régulateur de qualité la réduit encore si l'image saccade (prScale).
   pixelRatio() {
     const dpr = window.devicePixelRatio || 1, W = window.innerWidth, H = window.innerHeight;
-    const budget = Math.sqrt(2.8e6 / Math.max(1, W * H));
+    const budget = Math.sqrt(MAX_RENDER_PX / Math.max(1, W * H));
     const cap = this.settings.quality === 'low' ? 1 : this.renderer && this.weakGPU() ? 1.25 : 2;
     return Math.max(0.6, Math.min(dpr, cap, budget) * (this.prScale || 1));
   }
@@ -1378,7 +1383,10 @@ class App {
     if (CAMS[i].id === 'chase') this.director.s = {};   // la vue Accompagnée part de sa place (coupe franche)
     if (CAMS[i].id === 'operator') this.director.op = null;
     this.director.o = {}; this.director.user.yaw = 0; this.director.user.pitch = 0; this.director.zoom = this.director.zoomT = 1;   // coupe franche
-    $('#cam-label').textContent = CAMS[i].label;
+    // barre du score : le mot « Vue » sous l'icône (règle R5) ; le nom de la vue actuelle au survol et pour le lecteur d'écran
+    $('#cam-label').textContent = 'Vue';
+    const cb = $('#hud-tr [data-act="camera"]');
+    if (cb) { cb.setAttribute('aria-label', `${CAMS[i].label}. Choisir la vue`); cb.title = `${CAMS[i].label}. Choisir la vue (C : Vue extérieure, Vue cabine, Vue fourches)`; }
     if ($('#cam-menu') && !$('#cam-menu').hidden) this.toggleCamMenu(true);
     document.body.classList.toggle('cam-fork', CAMS[i].id === 'fork');
   }
@@ -1908,7 +1916,7 @@ class App {
         [['lift'], 'Lever · Descendre', K('R', 'F'), 'KeyR KeyF PageUp PageDown', 'forks'],
         [['tilt'], 'Incliner', K('T', 'G'), 'KeyT KeyG', 'forks'],
         ...(this.exUses('spread') ? [[['spread'], 'Écarter · Rapprocher', K('Y', 'U'), 'KeyY KeyU', 'forks']] : []),
-        [['horn', 'eye', 'cam'], 'Klaxon · Arrière · Caméra', K('K', 'V', 'C'), 'KeyK KeyV KeyC', 'look'],
+        [['horn', 'eye', 'cam'], 'Klaxon · Arrière · Vue', K('K', 'V', 'C'), 'KeyK KeyV KeyC', 'look'],
         ...(this.exUses('dock') ? [[['dock'], 'Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN', 'dock']] : []),
         [['pause'], 'Pause', K('Échap'), 'Escape', 'look'],
       ].map(([ic, l, k, codes, g], i, arr) => `<div class="crow g-${g}${i && arr[i - 1][4] !== g ? ' g-first' : ''}" data-codes="${codes}"><span class="c-ic">${ic.map(fnIcon).join('')}</span><span class="c-l">${l}</span><span class="c-k">${k}</span></div>`).join('');
@@ -1933,15 +1941,17 @@ class App {
     return true;
   }
 
-  // Tiroirs : chaque panneau de conduite se replie à son titre (bouton ▾ / ▸), choix mémorisé.
-  // Sur tablette et petit écran, l'état du chariot et le plan démarrent repliés.
+  // Tiroirs (règle R2) : chaque panneau de conduite se replie à son titre (bouton — / +, un clic), choix
+  // mémorisé dans les réglages du poste. Sur tablette et petit écran, l'état du chariot et le plan démarrent repliés.
+  // Stabilité repliée : son titre garde le mot d'état (Stable, Limite proche, Risque de basculement).
   initDrawers() {
     const ids = ['hud-tl', 'ctrl-card', 'hud-tr', 'hud-bl', 'map-panel'];
     const compact = document.body.classList.contains('compact'), touch = document.body.classList.contains('touch');
+    if (!this.settings.drawers) { this.settings.drawers = store.get('drawers', null) || {}; }   // ancien emplacement du choix
     const saved = { ...(compact ? { 'hud-tl': true, 'map-panel': true } : {}),
-      ...(touch ? { 'ctrl-card': true } : {}), ...(store.get('drawers', null) || {}) };
-    // ordinateur : l'évaluation est une seule ligne sans titre, et la Stabilité reste toujours visible
-    if (!touch) { saved['hud-tr'] = false; saved['hud-bl'] = false; }
+      ...(touch ? { 'ctrl-card': true } : {}), ...this.settings.drawers };
+    // ordinateur : l'évaluation est une barre de boutons sans titre
+    if (!touch) saved['hud-tr'] = false;
     this.drawerSync = {};
     for (const id of ids) {
       const panel = $('#' + id), title = panel && panel.querySelector('.ptitle');
@@ -1949,13 +1959,14 @@ class App {
       const btn = document.createElement('button');
       btn.className = 'drawer-btn';
       // chevron : vers le bas = déplié, vers la droite = replié (même bouton, même place, au bout du titre de chaque panneau)
-      btn.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      btn.type = 'button';
+      // — quand le panneau est ouvert, + quand il est replié (le trait vertical s'affiche avec .collapsed)
+      btn.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="db-v" d="M6 2v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
       const sync = () => { const c = panel.classList.contains('collapsed'); btn.setAttribute('aria-expanded', String(!c)); btn.title = c ? 'Déplier ce panneau' : 'Replier ce panneau'; btn.setAttribute('aria-label', btn.title); };
       const toggle = () => {
         panel.classList.toggle('collapsed');
-        const st = store.get('drawers', {}) || {};
-        st[id] = panel.classList.contains('collapsed');
-        store.set('drawers', st);
+        this.settings.drawers = { ...(this.settings.drawers || {}), [id]: panel.classList.contains('collapsed') };
+        this.saveSettings();
         sync();
         requestAnimationFrame(() => { this.fitControls(); this.placeToasts(); });
       };
@@ -2051,27 +2062,32 @@ class App {
   //  À droite, en haut : l'évaluation (une ligne), puis le plan, réduit (mêmes proportions) pour tenir au-dessus
   //  de la Stabilité ; s'il n'y a plus de place, le plan se retire. Les commandes se réduisent de la même façon.
   layoutDesk() {
-    const hud = $('#hud').getBoundingClientRect(), H = innerHeight, g = 10, m = 12;
+    const hud = $("#hud").getBoundingClientRect(), H = innerHeight, g = 12, m = 12;   // R2 : écart et marge de 12 px
     const zoom = (e) => parseFloat(getComputedStyle(e).zoom) || 1;
     const shown = (e) => !!e && e.offsetParent !== null && !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none';
     const set = (e, k, v) => { if (e.style[k] !== v) e.style[k] = v; };
     const tr = $('#hud-tr'), map = $('#map-panel'), bl = $('#hud-bl'), dash = $('#hud-dash'), st = $('#hud-steps'), card = $('#ctrl-card');
+    // R2 : une seule largeur par colonne, plafonnée pour laisser la vue 3D dominante : 280 px à 100 %,
+    // jamais plus de 22 % de la largeur de l'écran. Tous les panneaux d'une colonne prennent cette largeur.
+    const zh = zoom(st || tr || bl);
+    const col = Math.round(Math.min(COL_MAX * zh, innerWidth * COL_PCT) / zh);
+    const hudEl = $('#hud');
+    if (hudEl.style.getPropertyValue('--col-w') !== `${col}px`) hudEl.style.setProperty('--col-w', `${col}px`);
     const blR = shown(bl) ? bl.getBoundingClientRect() : null;
-    // plan
+    // plan : largeur de la colonne ; s'il n'a pas la hauteur voulue entre l'évaluation et la Stabilité, il se retire
+    // (replier la Stabilité lui redonne sa place)
     if (map) {
       const zm = zoom(map), cv = $('#minimap');
       const top = (shown(tr) ? tr.getBoundingClientRect().bottom : hud.top + m) + g;
       const bottom = (blR ? blR.top : H - m) - g;
       set(map, 'top', `${Math.round((top - hud.top) / zm)}px`); set(map, 'bottom', 'auto');
-      const wMax = blR ? (bl.offsetWidth * zoom(bl)) / zm : 420;
-      let w = wMax;
+      set(map, 'width', `${col}px`);
       if (!map.classList.contains('collapsed') && !map.classList.contains('no-room') && cv && cv.offsetWidth) {
-        const head = map.offsetHeight - cv.offsetHeight, padX = map.offsetWidth - cv.offsetWidth;
-        w = Math.min(wMax, ((bottom - top) / zm - head) * 860 / 500 + padX);
-        this.mapHead = [head, padX];
-      } else if (this.mapHead) w = Math.min(wMax, ((bottom - top) / zm - this.mapHead[0]) * 860 / 500 + this.mapHead[1]);
-      map.classList.toggle('no-room', w < 190);
-      set(map, 'width', `${Math.round(Math.max(190, w))}px`);
+        this.mapHead = [map.offsetHeight - cv.offsetHeight, map.offsetWidth - cv.offsetWidth];
+      }
+      const [head, padX] = this.mapHead || [44, 26];
+      const need = map.classList.contains('collapsed') ? head : head + (col - padX) * 500 / 860;
+      map.classList.toggle('no-room', (bottom - top) / zm < need);
     }
     // tableau de bord
     let dR = null;
@@ -3374,7 +3390,8 @@ class App {
       $('#ex-title').textContent = this.ex.title;
       const goal = this.devText(this.ex.goal || (this.ex.free ? 'Conduisez librement. Respectez les règles de sécurité.' : String(this.ex.brief || '').split(/(?<=\.)\s/)[0]));
       if ($('#ex-goal').textContent !== goal) $('#ex-goal').textContent = goal;
-      $('#step-count').textContent = this.ex.free ? '' : `Étape ${Math.min(this.stepIdx + 1, this.steps.length)} / ${this.steps.length}`;
+      // « Étape » se retire quand la colonne est étroite (ordinateur) : le titre et le numéro tiennent sur une ligne
+      $('#step-count').innerHTML = this.ex.free ? '' : `<span class="sc-w">Étape </span>${Math.min(this.stepIdx + 1, this.steps.length)} / ${this.steps.length}`;
       // consigne adaptée au périphérique actif : touche du clavier, bouton de la manette (nom français,
       // pastille de couleur), commande du pupitre ; sans touche sur l'écran tactile
       let st = s ? s.text : (this.ex.free ? 'Conduite libre' : 'Défi terminé');
@@ -4147,7 +4164,11 @@ class App {
     // état en un mot (mêmes seuils que le triangle) : vert « Stable » < 60 %, jaune « Limite proche » < 85 %, rouge au-delà
     const ZONES = [['z-ok', 'Stable'], ['z-near', 'Limite proche'], ['z-risk', 'Risque de basculement']];
     const [zc, zt] = ZONES[risk > 0.85 ? 2 : risk > 0.6 ? 1 : 0], st = $('#gm-state');
-    if (st && st.textContent !== zt) { st.textContent = zt; st.className = 'gm-state ' + zc; }
+    if (st && st.textContent !== zt) {
+      st.textContent = zt; st.className = 'gm-state ' + zc;
+      const mini = $('#gm-mini');   // Stabilité repliée : le même mot d'état, dans le titre
+      if (mini) { mini.textContent = zt; mini.className = 'gm-mini ' + zc; }
+    }
     $('#hud-bl').classList.toggle('gm-alert', risk > 0.6);
     $('#hud-bl').classList.toggle('gm-danger', risk > 0.85);
   }
@@ -5313,7 +5334,7 @@ class App {
     $('#opt-steer-speed').value = String(this.settings.steerTurns);
     $('#opt-steer-sens').value = this.settings.steerSens;
     $('#opt-vmax').value = String(this.settings.vMax || 10);
-    $('#mute-btn').innerHTML = icon(this.settings.sound ? 'volume' : 'mute');
+    $('#mute-btn').innerHTML = `${icon(this.settings.sound ? 'volume' : 'mute')} <span class="b-t">Son</span>`;
   }
 
   saveSettings() { store.set('settings', this.settings); }
