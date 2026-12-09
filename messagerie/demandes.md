@@ -86,3 +86,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 67 | 9 déc. | Export autonome pour analyse : ne pas le mettre sur GitHub ; notes pour l'IA seulement dans ce fichier | méthode | fait (retiré du dépôt) | — |
 | 68 | 9 déc. | Équipe : un responsable du code (répétition, lourdeur, classes, erreurs, comportements de la page) | méthode | rôle relecteur-code créé ; audit en cours | — |
 | 69 | 9 déc. | Accueil : narration = texte dicté par le propriétaire (paragraphe affiché + les 4 sections + choix du niveau) ; page inchangée | chariot | publiée (1.99.5) | 1.99.5 |
+| 70 | 9 déc. | Décisions 10 et 11 de l'audit : lire le nom des touches (« touche B ») dans la visite et garder les touches dans les consignes, pour aider à les repérer | chariot | prête | 1.99.6 |

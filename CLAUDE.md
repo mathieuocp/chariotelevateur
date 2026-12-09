@@ -112,7 +112,8 @@ enseigne (enseignement explicite), ce n'est pas un simple mode d'emploi.
 - **Une image qui démontre** quelque chose : la situation, le geste, la pièce, le bon et le mauvais
   exemple. Jamais un logo générique ni une icône décorative.
 - **Commandes** : montrer le dessin de la commande (manette, clavier, pupitre) avec la fonction dessinée
-  sur chaque bouton. Pas de noms de touches dans une phrase.
+  sur chaque bouton. Au clavier, la voix nomme aussi la touche (« Le moteur, touche M. ») : un repère
+  pour la mémoriser (décision du propriétaire, demande 70).
 - **À l'écran, seulement l'essentiel** : pas de remplissage, pas de mots superflus (« Aide du
   simulateur », « Voici… »), pas de notes de programmeur ni de reprise des consignes du propriétaire.
   Le titre d'une fiche = le titre de ce qu'elle montre.
