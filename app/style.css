@@ -277,7 +277,7 @@ body.with-nav #side-nav { display: flex; }
 .nav-foot { margin-top: auto; display: grid; justify-items: center; padding: 0 6px 4px; }
 .nav-foot .logo-css-wrap { background: #fff; border-radius: 8px; padding: 6px 10px; }
 .nav-foot .logo-css { width: 100%; max-width: 170px; height: auto; display: block; }
-.menu-main { overflow: auto; padding: 56px 48px 48px; user-select: text; }
+.menu-main { overflow: auto; padding: 56px 48px 48px; -webkit-user-select: text; user-select: text; }
 .menu-main > .tab, .menu-main > .pad-hint { max-width: 1180px; margin-left: auto; margin-right: auto; }
 .tab-title { margin: 0 0 10px; font-size: 1.9em; }
 .lead { font-size: 1.12em; color: #c9d3dd; max-width: 60ch; margin: 0 0 22px; line-height: 1.5; }
@@ -4339,3 +4339,7 @@ details#ex-welcome > summary { font-weight: 700; }
 details#ex-welcome[open] > summary { margin-bottom: 8px; }
 /* la flèche du bouton garde sa taille sur la carte Découverte déjà vue (.seen grossit les crochets) */
 .choice-card .free-go svg.i { width: 1.2em; height: 1.2em; stroke-width: 1.9; vertical-align: -.22em; }
+
+/* Texte des pages : on peut le sélectionner (copier une consigne, une définition) ; Safari demande le préfixe -webkit- */
+.menu-main, #xp-sheet, #xp-foot .xs-text, .modal, .narr-sheet .ns-box, #demo-side .ds-line, .qi-card p { -webkit-user-select: text; user-select: text; }
+.menu-main button, #xp-foot button, .modal button { -webkit-user-select: none; user-select: none; }
