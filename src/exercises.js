@@ -17,16 +17,16 @@ const toPoint = (x, z, label) => () => ({ x, z, label });
 
 const START_STEPS = [
   { text: 'Attachez votre ceinture de sécurité (B)', check: ({ fl }) => fl.belt },
-  { text: 'Démarrez le moteur (E)', check: ({ fl }) => fl.engineOn },
-  { text: 'Klaxonnez avant de démarrer (H)', check: ({ fl }) => fl.time - fl.lastHorn < 0.5 },
+  { text: 'Démarrez le moteur (M)', check: ({ fl }) => fl.engineOn },
+  { text: 'Klaxonnez avant de démarrer (K)', check: ({ fl }) => fl.time - fl.lastHorn < 0.5 },
   { text: 'Desserrez le frein de stationnement (P)', check: ({ fl }) => !fl.parkBrake },
 ];
 
 const PARK_STEPS = [
   { text: 'Retournez au stationnement « P »', dest: () => ({ ...center(ZONES.parking), label: 'P' }), check: ({ world, fl }) => { const r = fl.refPoint; return world.inRect(ZONES.parking, r.x, r.z) && Math.abs(fl.v) < 0.1; } },
-  { text: 'Posez les fourches au sol (F) et inclinez le mât vers l\'avant (G)', check: ({ fl }) => fl.forkY < 0.02 && fl.tilt < -1 * deg && !fl.carried },
+  { text: 'Posez les fourches au sol (F), à plat ou légèrement inclinées vers l\'avant (G)', check: ({ fl }) => fl.forkY < 0.02 && fl.tilt < 0.5 * deg && !fl.carried },
   { text: 'Serrez le frein de stationnement (P)', check: ({ fl }) => fl.parkBrake },
-  { text: 'Arrêtez le moteur (E)', check: ({ fl }) => !fl.engineOn && fl.parkBrake },
+  { text: 'Arrêtez le moteur (M)', check: ({ fl }) => !fl.engineOn && fl.parkBrake },
 ];
 
 function checkpoints(points, opts = {}) {
@@ -50,7 +50,7 @@ function checkpoints(points, opts = {}) {
 }
 
 // Parcours de base : une seule étape pour préparer le chariot, une seule pour le laisser en sécurité
-const READY = { text: 'Attachez la ceinture (B). Démarrez le moteur (E). Desserrez le frein de stationnement (P).', check: ({ fl }) => fl.belt && fl.engineOn && !fl.parkBrake };
+const READY = { text: 'Attachez la ceinture (B). Démarrez le moteur (M). Desserrez le frein de stationnement (P).', check: ({ fl }) => fl.belt && fl.engineOn && !fl.parkBrake };
 const SAFE_STOP = { text: 'Arrêtez le chariot. Posez les fourches au sol (F). Serrez le frein de stationnement (P).', check: ({ fl }) => fl.forkY < 0.05 && !fl.carried && fl.parkBrake && Math.abs(fl.v) < 0.1 };
 const LIFT_LOW = (key, id) => ({ text: `Levez ${id} d'environ 10 cm (R). Inclinez le mât vers l'arrière (T).`, check: ({ fl, data }) => fl.carried === data[key] && data[key].baseY > 0.05 && fl.tilt > 1 * deg });
 const PICK = (key, id) => ({ text: `Engagez les fourches à fond sous la palette ${id}`, dest: toPallet(key), check: ({ fl, data }) => fl.carried === data[key] || (fl.engaged.has(data[key]) && fl.insertion(fl, data[key]) > 0.85) });
@@ -527,7 +527,7 @@ export const EXERCISES = [
     duration: '8–12 min',
     goals: ['Traverser l\'allée piétonne à angle droit, lentement', 'Klaxonner avant d\'entrer dans une allée', 'Tourner à 90° dans l\'allée large', 'Ranger la palette au sol dans le palettier', 'Stationner le chariot'],
     goal: 'Rangez la palette P5 à l\'emplacement A3, niveau 1, puis stationnez au « P ».',
-    brief: 'Cet exercice se déroule dans l\'entrepôt, en présence de piétons. Prenez la palette P5, traversez l\'allée piétonne à angle droit, puis ralentissez et klaxonnez (touche H) avant d\'entrer dans l\'allée large. Rangez P5 au sol à l\'emplacement A3, niveau 1, en surveillant le déport arrière dans le virage. Retournez ensuite au stationnement « P ».',
+    brief: 'Cet exercice se déroule dans l\'entrepôt, en présence de piétons. Prenez la palette P5, traversez l\'allée piétonne à angle droit, puis ralentissez et klaxonnez (touche K) avant d\'entrer dans l\'allée large. Rangez P5 au sol à l\'emplacement A3, niveau 1, en surveillant le déport arrière dans le virage. Retournez ensuite au stationnement « P ».',
     pedestrians: true,
     noScore: true,
     setup({ world, data }) {
@@ -543,7 +543,7 @@ export const EXERCISES = [
         { text: 'Déposez P5 au sol, à l\'emplacement A3 (F)', dest: toBay('bay', 'A3'), check: ({ data }) => palletInBay(data.p5, data.bay) },
         { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.p5) },
         PARK_STEPS[0],
-        { text: 'Posez les fourches au sol (F). Serrez le frein de stationnement (P). Arrêtez le moteur (E).', check: ({ fl }) => fl.forkY < 0.05 && !fl.carried && fl.parkBrake && !fl.engineOn },
+        { text: 'Posez les fourches au sol (F), à plat ou légèrement inclinées vers l\'avant. Serrez le frein de stationnement (P). Arrêtez le moteur (M).', check: ({ fl }) => fl.forkY < 0.05 && !fl.carried && fl.parkBrake && !fl.engineOn },
       ];
     },
   },

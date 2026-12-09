@@ -37,7 +37,7 @@ const PICK = (key) => [
 const LOWER = [{ stop: true }, { tilt: 0 }, { lift: 0 }, { wait: 0.3 }];
 const SAFE_STOP = (engine) => [
   { stop: true },
-  { cap: engine ? 'Fourches au sol, mât vers l\'avant, frein serré, moteur arrêté.' : 'Fourches au sol, frein de stationnement serré.' },
+  { cap: engine ? 'Fourches au sol, à plat ou légèrement vers l\'avant. Frein serré, moteur arrêté.' : 'Fourches au sol, frein de stationnement serré.' },
   { lift: 0 }, { tilt: -2 }, { act: 'park' }, ...(engine ? [{ wait: 0.4 }, { act: 'engine' }] : []), { wait: 0.6 },
 ];
 

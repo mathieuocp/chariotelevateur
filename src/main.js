@@ -31,8 +31,9 @@ import { CHECKLIST, QUIZ, THEORY, DEMO_QUIZ } from './data.js';
 import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
-import { padCardHTML, padIconsSVG, guideStep, deviceText, fnIcon } from './manette.js';
-import { padMap, PAD_BUTTONS, PAD_ACTIONS, setPadButton, setSwapSticks, resetPadMap, stickOf, buttonOf, actionOf } from './padmap.js';
+import { padCardHTML, padIconsSVG, guideStep, deviceText, fnIcon, setKbHand } from './manette.js';
+import { padMap, PAD_BUTTONS, PAD_ACTIONS, setPadButton, setSwapSticks, resetPadMap, stickOf, buttonOf, actionOf, padFamily, setPadFamily, onPadFamily } from './padmap.js';
+import { padFamily as familyOf } from './gamepad.js';
 import { CabMouse } from './cab-mouse.js';
 import { startTypo } from './typo.js';
 import { VR } from './vr.js';
@@ -111,7 +112,7 @@ const FROZEN_MODES = new Set(['quiz', 'inspection', 'brief', 'report', 'pause', 
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, steerTurns: 1.25, steerSens: 'normal', vMax: 10, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, look: 'classique', floorGuide: false, approach: true, arrows: true }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, steerTurns: 1.25, steerSens: 'normal', vMax: 10, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, look: 'classique', floorGuide: false, approach: true, arrows: true, hand: 'droite' }, store.get('settings', {}));
     // vue Cabine fixe par défaut (le propriétaire : « la tête bouge trop ») ; une seule fois pour les réglages
     // déjà enregistrés. Le regard automatique reste offert dans les Réglages.
     if (!store.get('fixedCab', false)) { this.settings.autoLook = false; store.set('fixedCab', true); }
@@ -130,6 +131,7 @@ class App {
     // (clic, touche, toucher) termine d'abord la préparation de la 3D si elle n'est pas encore faite.
     this.sfx = new Sfx();
     this.sfx.setMuted(!this.settings.sound);
+    setKbHand(this.settings.hand);
     this.narrator = new Narrator();
     this.narrator.setEnabled(true); // chaque narration est réglée à part : pages (narrSlides) et démonstrations (narration)
     this.narrator.setRate(this.settings.narrRate || 1);
@@ -1432,7 +1434,7 @@ class App {
     const touch = document.body.classList.contains('touch') || document.body.classList.contains('mobile');
     const tdev = this.inputDevice();
     if (touch && tdev === 'touch') text = this.keyless(text);
-    else if (tdev === 'pad' || tdev === 'pupitre') text = deviceText(text, tdev);
+    else if (tdev === 'pad' || tdev === 'pupitre' || tdev === 'kb') text = deviceText(text, tdev);
     const rank = { critical: 4, bad: 3, warn: 2, good: 1, info: 0 }[level] ?? 0;
     const now = performance.now();
     const max = desk ? 2 : 1;
@@ -1892,22 +1894,24 @@ class App {
       // manette : fonctions regroupées par tâche, chaque bouton dessiné comme sur la manette
       // (le nom français au survol ; le marquage imprimé sur la manette dans la pastille)
       // le dessin seul, en grand : la visite guidée et la consigne « À faire maintenant » nomment les boutons
-      html = padIconsSVG() + '<div class="pad-cap">Le bouton à utiliser clignote. Menu ☰ : pause.</div>';
+      html = padIconsSVG() + `<div class="pad-cap">Le bouton à utiliser clignote. ${esc(this.pauseBtn())} : pause.</div>`;
     } else {
       // seulement les commandes utiles à l'exercice en cours : le dessin de la fonction, puis les touches
       // (flèches d'abord ; W, A, S, D fonctionnent aussi). La consigne « À faire maintenant » donne la touche utile.
+      // 5e élément : la tâche (même couleur que l'image du clavier) ; une ligne sépare les tâches
+      const lh = this.settings.hand === 'gauche';   // conduite de la main gauche : W A S D
       html = [
-        [['belt', 'key', 'park'], 'Ceinture · Moteur · Frein P', K('B', 'E', 'P'), 'KeyB KeyE KeyP'],
-        [['fwd', 'rev'], 'Avancer · Ralentir, reculer', K('↑', '↓'), 'KeyW KeyS ArrowUp ArrowDown'],
-        [['wheel'], 'Diriger', K('←', '→'), 'KeyA KeyD ArrowLeft ArrowRight'],
-        [['brake'], 'Freiner', K('Espace'), 'Space'],
-        [['lift'], 'Lever · Descendre', K('R', 'F'), 'KeyR KeyF PageUp PageDown'],
-        [['tilt'], 'Incliner', K('T', 'G'), 'KeyT KeyG'],
-        ...(this.exUses('spread') ? [[['spread'], 'Écarter · Rapprocher', K('Y', 'U'), 'KeyY KeyU']] : []),
-        [['horn', 'eye', 'cam'], 'Klaxon · Arrière · Caméra', K('H', 'V', 'C'), 'KeyH KeyV KeyC'],
-        ...(this.exUses('dock') ? [[['dock'], 'Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN']] : []),
-        [['pause'], 'Pause', K('Échap'), 'Escape'],
-      ].map(([ic, l, k, codes]) => `<div class="crow" data-codes="${codes}"><span class="c-ic">${ic.map(fnIcon).join('')}</span><span class="c-l">${l}</span><span class="c-k">${k}</span></div>`).join('');
+        [['belt', 'key', 'park'], 'Ceinture · Moteur · Frein P', K('B', 'M', 'P'), 'KeyB KeyM KeyP', 'start'],
+        [['fwd', 'rev'], 'Avancer · Ralentir, reculer', lh ? K('W', 'S') : K('↑', '↓'), 'KeyW KeyS ArrowUp ArrowDown', 'roll'],
+        [['wheel'], 'Diriger', lh ? K('A', 'D') : K('←', '→'), 'KeyA KeyD ArrowLeft ArrowRight', 'roll'],
+        [['brake'], 'Freiner', K('Espace'), 'Space', 'roll'],
+        [['lift'], 'Lever · Descendre', K('R', 'F'), 'KeyR KeyF PageUp PageDown', 'forks'],
+        [['tilt'], 'Incliner', K('T', 'G'), 'KeyT KeyG', 'forks'],
+        ...(this.exUses('spread') ? [[['spread'], 'Écarter · Rapprocher', K('Y', 'U'), 'KeyY KeyU', 'forks']] : []),
+        [['horn', 'eye', 'cam'], 'Klaxon · Arrière · Caméra', K('K', 'V', 'C'), 'KeyK KeyV KeyC', 'look'],
+        ...(this.exUses('dock') ? [[['dock'], 'Quai : retenue · niveleur', K('Q', 'N'), 'KeyQ KeyN', 'dock']] : []),
+        [['pause'], 'Pause', K('Échap'), 'Escape', 'look'],
+      ].map(([ic, l, k, codes, g], i, arr) => `<div class="crow g-${g}${i && arr[i - 1][4] !== g ? ' g-first' : ''}" data-codes="${codes}"><span class="c-ic">${ic.map(fnIcon).join('')}</span><span class="c-l">${l}</span><span class="c-k">${k}</span></div>`).join('');
     }
     $('#ctrl-body').innerHTML = html;
     // tableau de bord : retenue et niveleur seulement si l'exercice se passe au quai
@@ -2119,13 +2123,17 @@ class App {
   onPadChange(e) {
     if (e && e.gamepad && !/pupitre/i.test(e.gamepad.id)) {
       const name = e.gamepad.id.replace(/\s*\(.*\)\s*$/, '').trim() || 'Manette';
-      this.flash(e.type === 'gamepadconnected' ? `Manette connectée : ${name}. Bouton Menu ☰ : pause.` : `Manette débranchée : ${name}. Le clavier et la souris restent actifs.`);
+      if (e.type === 'gamepadconnected') setPadFamily(familyOf(e.gamepad));   // marquages Xbox ou PlayStation
+      this.flash(e.type === 'gamepadconnected' ? `Manette connectée : ${name}. ${this.pauseBtn()} : pause.` : `Manette débranchée : ${name}. Le clavier et la souris restent actifs.`);
       if (e.type !== 'gamepadconnected' && this.mode === 'play') this.pause();   // manette débranchée en conduite : pause
     }
     const pad = this.padConnected();
     document.body.classList.toggle('pad', pad);
     if (this.mode === 'play') this.renderControls();
   }
+
+  // bouton de la pause, tel qu'imprimé sur la manette branchée (« Bouton Menu ☰ », « Bouton Options »)
+  pauseBtn() { const n = buttonOf('pause').name; return n.charAt(0).toUpperCase() + n.slice(1); }
 
   // Panneau Commandes : replié ou déplié comme les autres panneaux (Tab ou ▾ / ▸ dans son titre)
   get ctrlVisible() { const c = $('#ctrl-card'); return !!c && !c.classList.contains('collapsed'); }
@@ -3398,7 +3406,7 @@ class App {
   showGuide(text) {
     const pad = this.ctrlPad;
     const dev = pad === 'pupitre' ? 'pupitre' : pad ? 'pad' : document.body.classList.contains('touch') ? 'touch' : 'kb';
-    const key = dev + '|' + text;
+    const key = dev + '|' + padFamily() + '|' + text;
     if (key === this.guideKey) return;
     this.guideKey = key;
     const g = guideStep(text, dev);
@@ -5242,6 +5250,8 @@ class App {
       this.refreshPad();
     });
     $('#pad-map').addEventListener('click', (e) => { if (e.target.closest('[data-pad-reset]')) { resetPadMap(); this.refreshPad(); } });
+    // manette PlayStation ou Xbox branchée : tous les marquages changent
+    onPadFamily(() => this.refreshPad());
     this.refreshPad();
     this.syncSettingsUI();
   }
@@ -5264,6 +5274,9 @@ class App {
       ['Pavé directionnel ↑ · ↓, au poste du quai', 'Niveleur · retenue de remorque'],
       ...Object.entries(PAD_ACTIONS).map(([a, d]) => [n(a), d.label]),
     ].map(([k, f]) => `<tr><td>${esc(k)}</td><td>${esc(f)}</td></tr>`).join('');
+    // marquages cités dans les textes fixes de la page (index.html : data-pad-mark, data-pad-name)
+    $$('[data-pad-mark]').forEach((el) => { el.textContent = PAD_BUTTONS[el.dataset.padMark].mark; });
+    $$('[data-pad-name]').forEach((el) => { el.textContent = PAD_BUTTONS[el.dataset.padName].name.replace(/^bouton /, ''); });
     const box = $('#pad-svg');
     if (box) box.innerHTML = '';
     if (!$('#pad-help').classList.contains('hidden')) this.showPadHelp();

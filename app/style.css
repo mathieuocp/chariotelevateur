@@ -1845,6 +1845,12 @@ body.pad .pad-hint { display: none; }
 .sec-head.slim .sec-ico { width: 40px; height: 40px; }
 
 .pb-stick { width: 24px; min-width: 24px; padding: 0; border-radius: 50%; background: radial-gradient(circle, #59636f 0 45%, #2a3039 47%); border: 2px solid #59636f; font-size: 10.5px; }
+.pb-face.pb-ps { background: #1d2229; font-size: 15px; font-weight: 700; } .pb-a.pb-ps { color: #86aef0; } .pb-b.pb-ps { color: #f0727a; } .pb-x.pb-ps { color: #ea93cc; } .pb-y.pb-ps { color: #4cc9a8; }
+.padcard.big .pb-face.pb-ps { font-size: 20px; }
+.pb-opt { border-radius: 9px; padding: 0 6px; height: 20px; background: #2a3039; font-size: 10px; font-weight: 700; letter-spacing: .02em; }
+.padcard.big .pb-opt { height: 26px; font-size: 12.5px; }
+.pad-icons .pd-touch { fill: #22272e; stroke: rgba(255, 255, 255, .22); stroke-width: 2; }
+.pad-icons .pd-home { fill: #16191d; stroke: rgba(255, 255, 255, .3); stroke-width: 2; }
 .padcard.big .pb-stick { width: 34px; min-width: 34px; height: 34px; }
 .padcard.big .pc-group { align-content: start; }
 body.demo:not(.touch):not(.mobile) #demo-cap { left: 356px; }
@@ -4031,3 +4037,49 @@ body.demo #hud-dash :is(#dv-lock, #dv-level) { display: none !important; }
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash.wrap .dv-btn { min-width: 56px; padding-left: 4px; padding-right: 4px; }
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash.wrap .dv-btn span { letter-spacing: 0; }
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash.wrap .dd-btns { gap: 5px; }
+
+/* ===================== Commandes : une ligne entre les tâches ; image du clavier (visite guidée) ===================== */
+#ctrl-body .crow.g-first { border-top: 1px solid rgba(255, 255, 255, .16); margin-top: 3px; padding-top: 3px; }
+#tour .kb-map { display: grid; gap: 12px; margin: 6px 0 8px; }
+#tour .kb-keys { display: flex; align-items: flex-end; gap: 14px; justify-content: center; }
+#tour .kb-main, #tour .kb-arrows { display: grid; gap: 4px; }
+#tour .kr { display: flex; gap: 4px; }
+#tour .kk { width: calc(var(--w, 1) * 34px + (var(--w, 1) - 1) * 4px); height: 34px; border-radius: 4px; display: grid; place-items: center; flex: none;
+  font: 700 15px Barlow, system-ui, sans-serif; color: #fff; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .22); white-space: nowrap; overflow: hidden; }
+#tour .kk.wide { font-size: 12px; font-weight: 600; }
+#tour .kk.off { background: #eef1f4; color: #9aa5af; box-shadow: inset 0 -3px 0 #d6dce2; font-weight: 600; }
+#tour .kk.gap { background: none; box-shadow: none; }
+#tour .g-start { background: #d9822b; }
+#tour .g-roll { background: #1f9d55; }
+#tour .g-forks { background: #2a7bbf; }
+#tour .g-look { background: #7d5ba6; }
+#tour .g-dock { background: #0f8b8d; }
+#tour .kb-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center; font: 700 17px Barlow, system-ui, sans-serif; color: #16181b; }
+#tour .kl { display: inline-flex; align-items: center; gap: 7px; }
+#tour .kl i { width: 18px; height: 18px; border-radius: 4px; }
+@media (max-height: 500px) { #tour .kk { width: calc(var(--w, 1) * 22px + (var(--w, 1) - 1) * 3px); height: 22px; font-size: 11px; } #tour .kk.wide { font-size: 8px; } #tour .kb-legend { font-size: 14px; } }
+#ctrl-body .crow.g-start { box-shadow: inset 3px 0 #d9822b; } #ctrl-body .crow.g-roll { box-shadow: inset 3px 0 #1f9d55; }
+#ctrl-body .crow.g-forks { box-shadow: inset 3px 0 #2a7bbf; } #ctrl-body .crow.g-look { box-shadow: inset 3px 0 #7d5ba6; }
+#ctrl-body .crow.g-dock { box-shadow: inset 3px 0 #0f8b8d; }
+/* logo du SAE : ramène à la page des formations */
+a.sae-link { display: inline-block; border-radius: 4px; transition: opacity .15s; } a.sae-link:hover { opacity: .8; } a.sae-link img { display: block; }
+/* image du clavier : lettre et dessin de la fonction en alternance (pour mémoriser) ; choix de la main qui conduit */
+#tour .kk.alt { position: relative; }
+#tour .kk .kf { grid-area: 1 / 1; display: grid; place-items: center; font: inherit; animation: kb-swap 4s ease-in-out infinite; }
+#tour .kk .kl-i { opacity: 0; animation-name: kb-swap-i; }
+#tour .kk .kl-i .fn-ic { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#tour .kk .kl-i .fn-ic .f { fill: #fff; stroke: none; }
+@keyframes kb-swap { 0%, 40% { opacity: 1; } 50%, 90% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes kb-swap-i { 0%, 40% { opacity: 0; } 50%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #tour .kk .kf { animation: none; } #tour .kk .kl-i { display: none; } }
+#tour .kb-hand { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; font: 600 14px Barlow, system-ui, sans-serif; color: #5b6570; }
+#tour .kb-hand span { margin-right: 4px; }
+#tour .kb-hand button { font: 700 14px Barlow, system-ui, sans-serif; padding: 5px 12px; border-radius: 4px; border: 1px solid #c9d1d9; background: #fff; color: #16181b; cursor: pointer; }
+#tour .kb-hand button[aria-pressed="true"] { background: #1f9d55; border-color: #1f9d55; color: #fff; }
+@media (max-height: 500px) { #tour .kk .kl-i .fn-ic { width: 15px; height: 15px; } #tour .kb-hand, #tour .kb-hand button { font-size: 11px; } #tour .kb-hand button { padding: 2px 8px; } }
+/* visite : la carte tient toujours dans l'écran (portable à 150 %, téléphone) ; clavier plus petit sur écran bas */
+#tour .tour-card { max-height: calc(100vh - 12px); overflow-y: auto; }
+@media (max-height: 640px) { #tour.wide .tour-card { padding: 10px 16px 8px; } #tour .kk { width: calc(var(--w, 1) * 26px + (var(--w, 1) - 1) * 3px); height: 26px; font-size: 12px; }
+  #tour .kk.wide { font-size: 10px; } #tour .kb-main, #tour .kb-arrows, #tour .kr { gap: 3px; } #tour .kb-map { gap: 6px; margin: 2px 0 4px; } #tour .kb-legend { font-size: 15px; } #tour .kk .kl-i .fn-ic { width: 17px; height: 17px; }
+  #tour.wide #tour-p { margin-bottom: 4px; } #tour.wide h3 { margin: 2px 0 2px; } #tour.wide .tour-foot { margin-top: 6px; padding-top: 4px; } }
+@media (max-height: 500px) { #tour .kk { width: calc(var(--w, 1) * 24px + (var(--w, 1) - 1) * 3px); height: 24px; font-size: 12px; } #tour .kk.wide { font-size: 9px; } }

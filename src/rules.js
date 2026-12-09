@@ -74,7 +74,7 @@ export const RULES = {
   inspection_false: { label: 'Fausse défectuosité', pts: 2,
     why: 'Examinez bien chaque point avant de déclarer ce point non conforme.' },
   parking: { label: 'Procédure de stationnement incomplète', pts: 5,
-    why: 'Un chariot bien stationné ne gêne personne et ne peut pas bouger. Posez les fourches au sol. Inclinez le mât vers l\'avant. Serrez le frein de stationnement. Arrêtez le moteur et retirez la clé. Ne bloquez pas les sorties, les extincteurs ni les panneaux électriques.' },
+    why: 'Un chariot bien stationné ne gêne personne et ne peut pas bouger. Posez les fourches au sol, à plat ou légèrement inclinées vers l\'avant. Serrez le frein de stationnement. Arrêtez le moteur et retirez la clé. Ne bloquez pas les sorties, les extincteurs ni les panneaux électriques.' },
 };
 
 export class Safety {

@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.98.4. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.98.5. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -135,7 +135,7 @@ b) **Klaxonnez à chaque intersection** et **cédez le passage aux piétons**. S
 c) **Suivez le plan de circulation** qui sépare les piétons et les chariots. Si un piéton entre dans votre **zone de travail**, immobilisez le chariot.
 d) Derrière un autre chariot, gardez environ **3 longueurs de chariot** de distance. **Restez dans votre voie** aux intersections et dans les allées.
 e) Avant de passer sous une porte, **vérifiez la hauteur libre**. Gardez **les mains, les bras et la tête** à l'intérieur du poste de conduite.
-f) Pour stationner, posez les **fourches au sol**, serrez le **frein de stationnement**, arrêtez le moteur et **retirez la clé**. Gardez les **sorties** et les **extincteurs** dégagés en tout temps.
+f) Pour stationner, posez les **fourches au sol**, à plat ou légèrement inclinées vers l'avant. Serrez le **frein de stationnement**, arrêtez le moteur et **retirez la clé**. Gardez les **sorties** et les **extincteurs** dégagés en tout temps.
 
 **Légende de l'image :** L'image montre 2 bonnes pratiques. À gauche, le chariot circule avec la charge basse et klaxonne à l'intersection. À droite, le chariot est stationné hors du passage : fourches au sol, frein serré et clé retirée. L'extincteur reste dégagé.
 
@@ -196,7 +196,7 @@ d) Pendant toute l'opération, **restez aux commandes** et gardez le chariot imm
   Sécurité : Écartez les fourches **au maximum** et **centrez-les sous la charge** pour optimiser la stabilité. Un accessoire réduit la capacité : consultez la plaque de capacité du chariot.
 
 **Fourches** : Les fourches sont 2 bras d'acier qui s'engagent dans la palette. Elles doivent être entrées à fond, à plat et bien centrées.
-  Sécurité : Au stationnement, posez les fourches au sol. Utilisez les fourches uniquement pour les marchandises et gardez la zone libre dessous.
+  Sécurité : Au stationnement, posez les fourches au sol, à plat ou légèrement inclinées vers l'avant. Utilisez les fourches uniquement pour les marchandises et gardez la zone libre dessous.
 
 ### Poste de conduite
 
@@ -494,7 +494,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - Règle 7 : dans une pente, gardez la charge du côté du haut. Circulez en ligne droite et tournez uniquement sur un sol plat.
 - Règle 8 : avant d'entrer dans une remorque, vérifiez qu'elle est retenue et que le voyant du quai est vert.
 - Règle 9 : circulez toujours sans passager. Pour lever une personne, utilisez uniquement une plateforme de travail approuvée.
-- Règle 10 : pour stationner, posez les fourches au sol, serrez le frein de stationnement, arrêtez le moteur et retirez la clé. Gardez les sorties et les extincteurs dégagés.
+- Règle 10 : pour stationner, posez les fourches au sol, à plat ou légèrement inclinées vers l'avant. Serrez le frein de stationnement, arrêtez le moteur et retirez la clé. Gardez les sorties et les extincteurs dégagés.
 
 ### Quiz (la bonne réponse est en gras)
 
@@ -857,7 +857,7 @@ Le palettier a une seule travée avec des lisses à 1,2 m. Prenez la palette P3 
 
 ### Ranger dans l'entrepôt (Débutant)
 
-Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la palette P5, traversez l'allée piétonne à angle droit, puis ralentissez et klaxonnez (touche H) avant d'entrer dans l'allée large. Rangez P5 au sol à l'emplacement A3, niveau 1, en surveillant le déport arrière dans le virage. Retournez ensuite au stationnement « P ».
+Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la palette P5, traversez l'allée piétonne à angle droit, puis ralentissez et klaxonnez (touche K) avant d'entrer dans l'allée large. Rangez P5 au sol à l'emplacement A3, niveau 1, en surveillant le déport arrière dans le virage. Retournez ensuite au stationnement « P ».
 
 - Traverser l'allée piétonne à angle droit, lentement
 - Klaxonner avant d'entrer dans une allée
@@ -866,19 +866,20 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Stationner le chariot
 
 ### Visite guidée de l'écran de conduite et démonstrations
-- Découverte du simulateur. Certaines aides à l'écran n'existent pas sur un vrai chariot.
-- À faire maintenant. La prochaine action.
-- Tableau de bord. Touchez un bouton, ou utilisez sa touche.
-- Stabilité. Vert : stable. Jaune ou rouge : ralentissez.
-- Plan. Suivez la flèche.
-- Commandes. La touche à utiliser clignote.
-- Démarrer. B : ceinture. E : moteur. H : klaxon. P : frein de stationnement.
+- Découverte du simulateur. Bienvenue dans le simulateur. Cette visite présente chaque partie de l'écran, une à la fois. Certaines aides à l'écran n'existent pas sur un vrai chariot. Pour continuer, choisissez Suivant.
+- À faire maintenant. Consultez d'abord ce panneau. Il affiche la prochaine action à faire. Ici, il vous demande d'attacher votre ceinture. La touche ou le bouton à utiliser est indiqué à côté. Chaque action suivante s'affichera au même endroit, une à la fois. Pour revoir les actions déjà faites, ouvrez l'historique.
+- Tableau de bord. Le tableau de bord montre ce qui est actif : la ceinture, le moteur, le frein de stationnement et le klaxon. Il montre aussi la vitesse, le sens de marche et la hauteur des fourches. Un bouton allumé indique une fonction active. Vous pouvez aussi commander chaque fonction ici : cliquez sur son bouton, ou appuyez sur sa touche.
+- Stabilité. Ce panneau montre la stabilité du chariot. À gauche, le chariot est vu de dessus. Le triangle relie les 2 roues avant et le pivot de l'essieu arrière. Le point montre le centre de gravité du chariot et de sa charge. Les nombres donnent la part du poids sur chaque roue. Si le point approche du bord, le triangle passe au jaune, puis au rouge. À droite, la vue de côté montre la hauteur des fourches et l'inclinaison du mât. Faites l'essai : roulez, freinez et tournez, puis observez le point.
+- Plan. Le plan montre le chariot vu de haut. Pendant un défi, une ligne trace le chemin jusqu'au prochain objectif : suivez-la. En conduite libre, le plan n'affiche pas de ligne.
+- Commandes. Le panneau des commandes s'adapte à l'appareil utilisé : clavier, manette ou écran tactile. La commande à utiliser maintenant clignote.
+- Le clavier. Voici toutes les touches du clavier. Chaque couleur regroupe une tâche. Orange : démarrer. Vert : rouler. Bleu : les fourches. Violet : regarder et klaxonner. Turquoise : le quai.
+- Démarrer. B : ceinture. M : moteur. P : frein de stationnement.
 - Rouler. flèche haut : avancer. flèche bas : ralentir, reculer. flèche gauche ou flèche droite : diriger. Espace : freiner.
 - Fourches. R ou F : lever · descendre. T ou G : incliner. Y ou U : écarter · rapprocher.
-- Regarder. V : derrière. C : changer de vue. Échap : pause.
-- Évaluation. Votre score.
-- Trois vues. Vue extérieure, vue cabine, vue fourches.
-- À vous de conduire. Aucune limite de temps.
+- Regarder. K : klaxon. V : derrière. C : changer de vue. Échap : pause.
+- Évaluation. Ici, votre score. Le simulateur vérifie les règles de sécurité pendant toute la conduite. Le bilan s'affiche à la fin.
+- Trois vues. Ce bouton change la vue : vue extérieure, vue cabine, puis vue fourches. La vue fourches aide à aligner les fourches avec la palette.
+- À vous de conduire. À vous de conduire. Il n'y a aucune limite de temps. À la fin d'une manœuvre, posez les fourches au sol, à plat ou légèrement inclinées vers l'avant.
 - Volant. tourner avec le doigt.
 - Inverseur. Avant : avancer. Neutre : neutre. Arrière : reculer.
 - Pédales. Accélérateur : rouler. Frein : arrêter.
@@ -905,7 +906,7 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Allée piétonne : à angle droit, lentement. Klaxonner avant l'allée.
 - Dans l'axe de A3. Poser au sol.
 - Retour au stationnement « P ».
-- Fourches au sol, mât vers l'avant, frein serré, moteur arrêté.
+- Fourches au sol, à plat ou légèrement vers l'avant. Frein serré, moteur arrêté.
 
 ## 9. Autres phrases de la narration
 
