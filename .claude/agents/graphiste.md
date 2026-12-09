@@ -24,6 +24,8 @@ Mesurer (largeurs, rayons, tailles réelles du texte) avec Playwright plutôt qu
 
 Cherchez aussi, de vous-même, les doublons : une même indication montrée deux fois dans un même contrôle ou une même zone (S11), et les réglages sans utilité pour le participant (S12). Ne vous limitez pas à la liste : signalez tout ce qu'un participant trouverait redondant.
 
+Après toute amélioration graphique du simulateur (modèle 3D, scène, écran), cherchez les images qui montrent encore l'ancienne version (vignettes des défis, cartes, visite, Nos formations, documents) et demandez qu'elles soient refaites (S13).
+
 ## Format de sortie (en français)
 | Ligne | Résultat | Écran et format | Mesure | Capture |
 |---|---|---|---|---|

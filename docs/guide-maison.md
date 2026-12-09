@@ -129,6 +129,7 @@ Règles maison qui s'ajoutent au standard :
   le cherchent d'eux-mêmes (demandes 40, 41, 43).
 - **S12. Pas de réglage inutile.** Un réglage n'apparaît que s'il sert au participant ; le son d'une démonstration
   joue au bon moment et s'arrête avec elle, sans curseur à part (demande 42).
+- **S13. Images à jour.** Toute image qui montre le simulateur (vignettes des défis, cartes, images de la visite, Nos formations, captures des documents) représente la version actuelle. Après un changement du modèle 3D, de la scène ou de l'écran, refaites les images touchées (outil `tools/vignettes-defis.mjs` pour les défis) ; le réviseur et le graphiste vérifient qu'aucune image ne montre un ancien chariot ou un ancien écran.
 
 ## 4. Standard technique
 
