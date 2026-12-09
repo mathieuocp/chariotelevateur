@@ -96,8 +96,8 @@ Durée estimée (narration seule, débit posé de 140 à 150 mots par minute) : 
   [surligne : point] Le point est le centre de gravité du chariot et de sa charge.
   Freiner, tourner ou lever haut déplace ce point.
   [surligne : mot d'état] Le mot d'état suit le point.
-  Gardez le point au centre. »
-- **Carte** : image : trois petits triangles, le point au centre (vert), près du bord (jaune), dehors (rouge). Texte : « Point au centre : chariot stable. »
+  Gardez le point à l'intérieur du triangle. »
+- **Carte** : image : trois petits triangles, le point à l'intérieur (vert), près du bord (jaune), dehors (rouge). Texte : « Point dans le triangle : chariot stable. »
 - **Action** : Suivant.
 
 ## Étape 6 : Stabilité, les roues, le mât et la plaque
@@ -131,13 +131,14 @@ Durée estimée (narration seule, débit posé de 140 à 150 mots par minute) : 
 
 - **Écran** : panneau `#hud-tr`, puis le score, Son, Pause et, en conduite libre, Terminer.
 - **Narration** :
-  « [surligne : score] Le score part de 100.
-  Le simulateur vérifie les règles de sécurité pendant toute la conduite.
+  « [surligne : score] Chaque situation commence avec 100 points.
+  Chaque manœuvre qui ne respecte pas les règles de sécurité retire des points.
+  Ces points sont indicatifs : ils attirent votre attention sur les gestes à améliorer.
   [surligne : Son] Ce bouton coupe ou remet le son.
   [surligne : Pause] Pause arrête la conduite.
   [surligne : Terminer, conduite libre seulement] En conduite libre, Terminer affiche le bilan.
   Aucune limite de temps : prenez le vôtre. »
-- **Carte** : image : le score 100 et le bouton Pause. Texte : « Aucune limite de temps. »
+- **Carte** : image : le score 100 et le bouton Pause. Texte : « 100 points au départ, à titre indicatif. »
 - **Action** : Suivant.
 
 ## Étape 9 : Trois vues
