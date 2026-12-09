@@ -31,6 +31,6 @@ const rep = (file, re, by, expect) => {
 };
 const esc = old.replace(/\./g, '\\.');
 rep('src/version.js', new RegExp(`'${esc}'`, 'g'), `'${next}'`, 1);
-rep('index.html', new RegExp(`\\?v=${esc}`, 'g'), `?v=${next}`, 2);
+rep('index.html', new RegExp(`\\?v=${esc}`, 'g'), `?v=${next}`, 3);
 rep('telecommande.html', new RegExp(`\\?v=${esc}`, 'g'), `?v=${next}`, 2);
 console.log(`Version ${old} → ${next}`);
