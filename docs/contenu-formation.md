@@ -252,7 +252,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 
 - Rôle : Démarre et arrête le moteur. Tourner la clé : contact, puis démarrage.
 - Sécurité : En quittant le chariot : moteur arrêté et clé retirée pour empêcher l'utilisation par une personne non formée.
-- Dans le simulateur (non affiché) : Démarrer / arrêter le moteur : E (manette : bouton Affichage ⧉).
+- Dans le simulateur (non affiché) : Démarrer / arrêter le moteur : M (manette : bouton Affichage ⧉).
 
 ### Pédale d'accélérateur (Pédales et commandes)
 
@@ -667,7 +667,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 - Objectif : Traverser l'allée piétonne
 - Objectif : Procédure de stationnement
 - Consigne : Attachez votre ceinture de sécurité (B)
-- Consigne : Démarrez le moteur (E)
+- Consigne : Démarrez le moteur (M)
 - Consigne : Klaxonnez avant de démarrer (H)
 - Consigne : Desserrez le frein de stationnement (P)
 - Consigne : Passez par le point 1 / 9
@@ -682,7 +682,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 - Consigne : Retournez au stationnement « P »
 - Consigne : Fourches au sol et mât incliné vers l'avant (G)
 - Consigne : Serrez le frein de stationnement (P)
-- Consigne : Arrêtez le moteur (E)
+- Consigne : Arrêtez le moteur (M)
 
 #### 2. Slalom avant et arrière (Débutant, 5–8 min)
 
@@ -691,7 +691,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 - Objectif : Marche arrière en regardant dans le sens du déplacement (V)
 - Objectif : Ne renverser aucun cône
 - Consigne : Attachez votre ceinture de sécurité (B)
-- Consigne : Démarrez le moteur (E)
+- Consigne : Démarrez le moteur (M)
 - Consigne : Klaxonnez avant de démarrer (H)
 - Consigne : Desserrez le frein de stationnement (P)
 - Consigne : Slalom avant : point 1 / 6
@@ -708,7 +708,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 - Consigne : Retournez au stationnement « P »
 - Consigne : Fourches au sol et mât incliné vers l'avant (G)
 - Consigne : Serrez le frein de stationnement (P)
-- Consigne : Arrêtez le moteur (E)
+- Consigne : Arrêtez le moteur (M)
 
 #### 3. Manutention au sol (Débutant, 6–10 min)
 
@@ -718,7 +718,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 - Objectif : Transport charge basse inclinée vers l'arrière
 - Objectif : Dépose précise
 - Consigne : Attachez votre ceinture de sécurité (B)
-- Consigne : Démarrez le moteur (E)
+- Consigne : Démarrez le moteur (M)
 - Consigne : Klaxonnez avant de démarrer (H)
 - Consigne : Desserrez le frein de stationnement (P)
 - Consigne : Engagez les fourches à fond sous la palette P1
@@ -729,7 +729,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 - Consigne : Retournez au stationnement « P »
 - Consigne : Fourches au sol et mât incliné vers l'avant (G)
 - Consigne : Serrez le frein de stationnement (P)
-- Consigne : Arrêtez le moteur (E)
+- Consigne : Arrêtez le moteur (M)
 
 #### 4. Gerbage en palettier (1,5 m) (Intermédiaire, 8–12 min)
 
@@ -739,7 +739,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 - Objectif : Dépose sur les lisses sans choc
 - Objectif : Redescendre avant de circuler
 - Consigne : Attachez votre ceinture de sécurité (B)
-- Consigne : Démarrez le moteur (E)
+- Consigne : Démarrez le moteur (M)
 - Consigne : Klaxonnez avant de démarrer (H)
 - Consigne : Desserrez le frein de stationnement (P)
 - Consigne : Prenez la palette P2
@@ -749,7 +749,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 - Consigne : Retournez au stationnement « P »
 - Consigne : Fourches au sol et mât incliné vers l'avant (G)
 - Consigne : Serrez le frein de stationnement (P)
-- Consigne : Arrêtez le moteur (E)
+- Consigne : Arrêtez le moteur (M)
 
 #### 5. Dégerbage et chargement du camion (Intermédiaire, 10–14 min)
 
@@ -758,7 +758,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 - Objectif : Redescendre la charge avant de circuler
 - Objectif : Chargement latéral d'un plateau
 - Consigne : Attachez votre ceinture de sécurité (B)
-- Consigne : Démarrez le moteur (E)
+- Consigne : Démarrez le moteur (M)
 - Consigne : Klaxonnez avant de démarrer (H)
 - Consigne : Desserrez le frein de stationnement (P)
 - Consigne : Retirez P3 du palettier (emplacement B4, niveau 2)
@@ -768,7 +768,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 - Consigne : Retournez au stationnement « P »
 - Consigne : Fourches au sol et mât incliné vers l'avant (G)
 - Consigne : Serrez le frein de stationnement (P)
-- Consigne : Arrêtez le moteur (E)
+- Consigne : Arrêtez le moteur (M)
 
 #### 6. Plaque de capacité et charge lourde (Avancé, 8–12 min)
 
@@ -777,7 +777,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 - Objectif : Choisir la bonne charge
 - Objectif : Gerbage à 3,0 m
 - Consigne : Attachez votre ceinture de sécurité (B)
-- Consigne : Démarrez le moteur (E)
+- Consigne : Démarrez le moteur (M)
 - Consigne : Klaxonnez avant de démarrer (H)
 - Consigne : Desserrez le frein de stationnement (P)
 - Consigne : Choisissez la palette admissible à 3,0 m et prenez-la
@@ -786,7 +786,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 - Consigne : Retournez au stationnement « P »
 - Consigne : Fourches au sol et mât incliné vers l'avant (G)
 - Consigne : Serrez le frein de stationnement (P)
-- Consigne : Arrêtez le moteur (E)
+- Consigne : Arrêtez le moteur (M)
 
 #### 7. Quai de chargement et remorque (Avancé, 10–15 min)
 
@@ -796,7 +796,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 - Objectif : Charger une remorque sans heurter les parois
 - Objectif : Libérer le quai dans le bon ordre
 - Consigne : Attachez votre ceinture de sécurité (B)
-- Consigne : Démarrez le moteur (E)
+- Consigne : Démarrez le moteur (M)
 - Consigne : Klaxonnez avant de démarrer (H)
 - Consigne : Desserrez le frein de stationnement (P)
 - Consigne : Approchez du quai 1 et arrêtez-vous près du poste de commande (zone hachurée)
@@ -809,7 +809,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 - Consigne : Retournez au stationnement « P »
 - Consigne : Fourches au sol et mât incliné vers l'avant (G)
 - Consigne : Serrez le frein de stationnement (P)
-- Consigne : Arrêtez le moteur (E)
+- Consigne : Arrêtez le moteur (M)
 
 #### 8. Pente et rampe (Avancé, 10–15 min)
 
@@ -819,7 +819,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 - Objectif : Descendre en marche arrière avec une charge
 - Objectif : Aucun virage dans la pente
 - Consigne : Attachez votre ceinture de sécurité (B)
-- Consigne : Démarrez le moteur (E)
+- Consigne : Démarrez le moteur (M)
 - Consigne : Klaxonnez avant de démarrer (H)
 - Consigne : Desserrez le frein de stationnement (P)
 - Consigne : Prenez la palette R1 (à l'ouest de la rampe)
@@ -832,7 +832,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 - Consigne : Retournez au stationnement « P »
 - Consigne : Fourches au sol et mât incliné vers l'avant (G)
 - Consigne : Serrez le frein de stationnement (P)
-- Consigne : Arrêtez le moteur (E)
+- Consigne : Arrêtez le moteur (M)
 
 #### 9. Charges longues et instables (Avancé, 10–15 min)
 
@@ -842,7 +842,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 - Objectif : Manœuvrer en douceur avec une charge instable
 - Objectif : Freinage et virages progressifs
 - Consigne : Attachez votre ceinture de sécurité (B)
-- Consigne : Démarrez le moteur (E)
+- Consigne : Démarrez le moteur (M)
 - Consigne : Klaxonnez avant de démarrer (H)
 - Consigne : Desserrez le frein de stationnement (P)
 - Consigne : Prenez la charge longue LG au centre, bien engagée
@@ -853,7 +853,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 - Consigne : Retournez au stationnement « P »
 - Consigne : Fourches au sol et mât incliné vers l'avant (G)
 - Consigne : Serrez le frein de stationnement (P)
-- Consigne : Arrêtez le moteur (E)
+- Consigne : Arrêtez le moteur (M)
 
 #### 10. Pratique libre (Tous, Libre)
 
@@ -861,7 +861,7 @@ Bienvenue dans la formation sur la conduite sécuritaire du chariot élévateur.
 - Objectif : Pratique sans consigne
 - Objectif : Toutes les règles sont surveillées
 - Consigne : Attachez votre ceinture de sécurité (B)
-- Consigne : Démarrez le moteur (E)
+- Consigne : Démarrez le moteur (M)
 - Consigne : Klaxonnez avant de démarrer (H)
 - Consigne : Desserrez le frein de stationnement (P)
 

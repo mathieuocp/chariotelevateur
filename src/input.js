@@ -9,7 +9,7 @@ const lsStore = {
 };
 
 const ACTION_KEYS = {
-  Tab: 'controls', KeyQ: 'dock-lock', KeyN: 'dock-level', KeyB: 'belt', KeyM: 'engine', KeyE: 'engine', KeyP: 'park', KeyC: 'camera', KeyO: 'overview', KeyL: 'tour', Escape: 'pause', KeyJ: 'mute',
+  Tab: 'controls', KeyQ: 'dock-lock', KeyN: 'dock-level', KeyB: 'belt', KeyM: 'engine', KeyP: 'park', KeyC: 'camera', KeyO: 'overview', KeyL: 'tour', Escape: 'pause', KeyJ: 'mute',
 };
 
 // vitesses visées par les crans de l'accélérateur au clavier (km/h)
