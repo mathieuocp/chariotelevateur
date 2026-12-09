@@ -134,7 +134,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <div class="ptitle"><span>État du chariot</span></div>
     <div class="status">
       <span id="st-belt" class="ind" title="Ceinture (B)">Ceinture</span>
-      <span id="st-engine" class="ind" title="Moteur (E)">Moteur</span>
+      <span id="st-engine" class="ind" title="Moteur (M)">Moteur</span>
       <span id="st-park" class="ind" title="Frein de stationnement (P)">Frein</span>
     </div>
   </div>
@@ -144,10 +144,10 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
   <div id="hud-dash" class="panel">
     <div class="dd-btns" role="group" aria-label="Commandes du poste">
       <div class="dv dv-btn" id="dv-belt" role="button" tabindex="0" data-dv="belt" title="Ceinture de sécurité : attacher ou détacher (B)"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.6"/><path d="M7.5 21v-6.5a4.5 4.5 0 0 1 9 0V21"/><path d="M8 10.5 16.5 19"/></svg><span>Ceinture</span></div>
-      <div class="dv dv-btn" id="dv-engine" role="button" tabindex="0" data-dv="engine" title="Moteur : démarrer ou arrêter (E)"><svg viewBox="0 0 24 24"><circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21M18 12v3M21 12v2.5"/></svg><span>Moteur</span></div>
+      <div class="dv dv-btn" id="dv-engine" role="button" tabindex="0" data-dv="engine" title="Moteur : démarrer ou arrêter (M)"><svg viewBox="0 0 24 24"><circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21M18 12v3M21 12v2.5"/></svg><span>Moteur</span></div>
       <div class="dv" id="dv-beacon" title="Gyrophare : allumé avec le moteur"><svg viewBox="0 0 24 24"><path d="M7 17v-5a5 5 0 0 1 10 0v5z"/><path d="M5 17h14v3H5z"/><path d="M12 2v2.2M4.2 5.2l1.6 1.6M19.8 5.2l-1.6 1.6"/></svg><span>Gyrophare</span></div>
       <div class="dv dv-btn" id="dv-park" role="button" tabindex="0" data-dv="park" title="Frein de stationnement : serrer ou desserrer (P)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 17V7h3.5a3 3 0 0 1 0 6H9.5"/></svg><span>Frein P</span></div>
-      <div class="dv dv-btn" id="dv-horn" role="button" tabindex="0" data-dv="horn" title="Klaxon : garder appuyé (H)"><svg viewBox="0 0 24 24"><use href="#i-horn"/></svg><span>Klaxon</span></div>
+      <div class="dv dv-btn" id="dv-horn" role="button" tabindex="0" data-dv="horn" title="Klaxon : garder appuyé (K)"><svg viewBox="0 0 24 24"><use href="#i-horn"/></svg><span>Klaxon</span></div>
       <div class="dv dv-btn" id="dv-lock" role="button" tabindex="0" data-dv="dock-lock" hidden title="Retenue de remorque du quai : engager ou libérer (Q)"><svg viewBox="0 0 24 24"><use href="#i-lock"/></svg><span>Retenue</span></div>
       <div class="dv dv-btn" id="dv-level" role="button" tabindex="0" data-dv="dock-level" hidden title="Niveleur de quai : déployer ou relever (N)"><svg viewBox="0 0 24 24"><use href="#i-leveler"/></svg><span>Niveleur</span></div>
     </div>
@@ -199,7 +199,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <div class="score-line"><span>Score</span><b id="score">100</b></div>
     <div class="btn-row">
       <button class="icon-btn" data-act="camera" title="Choisir la caméra (C : caméra suivante)" aria-haspopup="menu" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg> <span id="cam-label">Vue d&#39;ensemble</span></button>
-      <button class="icon-btn" data-act="mute" title="Son (M)" id="mute-btn" aria-label="Son"><svg class="i" aria-hidden="true"><use href="#i-volume"/></svg></button>
+      <button class="icon-btn" data-act="mute" title="Son (J)" id="mute-btn" aria-label="Son"><svg class="i" aria-hidden="true"><use href="#i-volume"/></svg></button>
       <button class="icon-btn" data-act="pause" title="Pause (Échap)" aria-label="Pause"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg></button>
     </div>
     <div id="cam-menu" role="menu" aria-label="Caméras" hidden></div>
@@ -445,9 +445,9 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
             <tr><td><kbd>Y</kbd> · <kbd>U</kbd></td><td>Écarter · Rapprocher les fourches avec le positionneur, 3<sup>e</sup> levier</td></tr>
             <tr><td><kbd>Maj</kbd> (maintenir)</td><td>Réglage fin : levée, inclinaison et écartement plus lents. Utile pour poser une palette sur des lisses.</td></tr>
             <tr><td><kbd>Q</kbd> · <kbd>N</kbd></td><td>Au poste de commande du quai : retenue de remorque · niveleur de quai. Les boutons Retenue et Niveleur s'affichent aussi à l'écran près du poste.</td></tr>
-            <tr><td><kbd>H</kbd></td><td>Klaxon</td></tr>
+            <tr><td><kbd>K</kbd></td><td>Klaxon</td></tr>
             <tr><td><kbd>V</kbd> (maintenir)</td><td>Vue arrière</td></tr>
-            <tr><td><kbd>B</kbd> · <kbd>E</kbd> · <kbd>P</kbd></td><td>Ceinture · Moteur · Frein de stationnement</td></tr>
+            <tr><td><kbd>B</kbd> · <kbd>M</kbd> · <kbd>P</kbd></td><td>Ceinture · Moteur · Frein de stationnement</td></tr>
             <tr><td><kbd>C</kbd></td><td>Caméra, dans l'ordre : caméraman (il tourne autour du chariot et filme l'action : derrière en roulant, devant en marche arrière, à côté des fourches quand elles travaillent), fourches (de côté, à la hauteur des fourches), cabine. Le bouton Caméra, en haut à droite, ouvre la liste des plans.</td></tr>
             <tr><td><kbd>Z</kbd> · <kbd>X</kbd></td><td>Cabine : tourner la tête à gauche · à droite (maintenir ; jusqu'à 90°, en 1 s)</td></tr>
             <tr><td><kbd>O</kbd> · <kbd>L</kbd></td><td>Où suis-je ? (vue d'ensemble du chariot et de la cible) · Faire le tour du chariot avec la caméra</td></tr>

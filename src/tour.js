@@ -38,10 +38,10 @@ const KB = [
     "Le panneau des commandes s'adapte à l'appareil utilisé : clavier, manette ou écran tactile. La commande à utiliser maintenant clignote." }],
   [null, 'Le clavier', "Une couleur par tâche.", null, { kb: true, voice:
     "Voici toutes les touches du clavier. Chaque couleur regroupe une tâche. Orange : démarrer. Vert : rouler. Bleu : les fourches. Violet : regarder. Gris : le quai." }],
-  [row('KeyB'), 'Démarrer', '', [[['B'], 'belt', 'Ceinture'], [['E'], 'key', 'Moteur'], [['H'], 'horn', 'Klaxon'], [['P'], 'park', 'Frein de stationnement']]],
+  [row('KeyB'), 'Démarrer', '', [[['B'], 'belt', 'Ceinture'], [['M'], 'key', 'Moteur'], [['K'], 'horn', 'Klaxon'], [['P'], 'park', 'Frein de stationnement']]],
   [[row('KeyW'), row('Space')], 'Rouler', '', [[['↑'], 'fwd', 'Avancer'], [['↓'], 'rev', 'Ralentir, reculer'], [['←', '→'], 'wheel', 'Diriger'], [['Espace'], 'brake', 'Freiner']]],
   [[row('KeyR'), row('KeyY')], 'Fourches', '', [[['R', 'F'], 'lift', 'Lever · descendre'], [['T', 'G'], 'tilt', 'Incliner'], [['Y', 'U'], 'spread', 'Écarter · rapprocher']]],
-  [[row('KeyH'), row('Escape')], 'Regarder', '', [[['V'], 'eye', 'Derrière'], [['C'], 'cam', 'Changer de vue'], [['Échap'], 'pause', 'Pause']]],
+  [[row('KeyK'), row('Escape')], 'Regarder', '', [[['V'], 'eye', 'Derrière'], [['C'], 'cam', 'Changer de vue'], [['Échap'], 'pause', 'Pause']]],
 ];
 const TOUCH = [
   ['#tw', 'Volant', '', [[[], 'wheel', 'Tourner avec le doigt']]],
@@ -69,7 +69,7 @@ function padSteps() {
 
 // image du clavier : toutes les touches utilisées, une couleur par tâche (mêmes groupes que la carte Commandes)
 const KB_GROUPS = [
-  ['start', 'Démarrer', ['B', 'E', 'P', 'H']],
+  ['start', 'Démarrer', ['B', 'M', 'P', 'K']],
   ['roll', 'Rouler', ['↑', '↓', '←', '→', 'Espace', 'W', 'A', 'S', 'D']],
   ['forks', 'Fourches', ['R', 'F', 'T', 'G', 'Y', 'U']],
   ['look', 'Regarder', ['V', 'C', 'Z', 'X', 'Échap']],
@@ -77,16 +77,20 @@ const KB_GROUPS = [
 ];
 export function keyboardHTML() {
   const grp = (k) => { const g = KB_GROUPS.find((x) => x[2].includes(k)); return g ? g[0] : ''; };
-  const key = (k, w = 1) => `<span class="kk ${grp(k) ? 'g-' + grp(k) : 'off'}" style="--w:${w}">${grp(k) ? k : ''}</span>`;
-  const row = (keys, pad = 0) => `<div class="kr">${pad ? `<span class="kk gap" style="--w:${pad}"></span>` : ''}${keys.map((k) => (Array.isArray(k) ? key(...k) : key(k))).join('')}</div>`;
+  // clavier complet (disposition canadienne-française / QWERTY) : les touches inutilisées restent grises, avec
+  // leur nom, pour qu'on repère où sont les touches utilisées
+  const key = (k, w = 1) => `<span class="kk ${grp(k) ? 'g-' + grp(k) : 'off'}${k.length > 2 ? ' wide' : ''}" style="--w:${w}">${k}</span>`;
+  const gap = (w) => `<span class="kk gap" style="--w:${w}"></span>`;
+  const row = (keys) => `<div class="kr">${keys.map((k) => (k === null ? gap(0.5) : Array.isArray(k) ? (k[0] === null ? gap(k[1]) : key(...k)) : key(k))).join('')}</div>`;
   const main = [
-    row([['Échap', 1.5]]),
-    row(['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'], 0.5),
-    row(['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'], 0.8),
-    row(['Z', 'X', 'C', 'V', 'B', 'N', 'M'], 1.3),
-    row([['Espace', 6]], 3),
+    row([['Échap', 1.5], [null, 13.5]]),
+    row(['#', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', ['Retour', 2]]),
+    row([['Tab', 1.5], 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '^', '¸', ['<', 1.5]]),
+    row([['Verr. maj', 1.75], 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', 'È', ['Entrée', 2.25]]),
+    row([['Maj', 2.25], 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', 'É', ['Maj', 2.75]]),
+    row([['Ctrl', 1.5], ['Alt', 1.5], ['Espace', 9], ['Alt', 1.5], ['Ctrl', 1.5]]),
   ].join('');
-  const arrows = `<div class="kb-arrows">${row([['↑', 1]], 1)}${row(['←', '↓', '→'])}</div>`;
+  const arrows = `<div class="kb-arrows">${row([[null, 1], '↑', [null, 1]])}${row(['←', '↓', '→'])}</div>`;
   const legend = KB_GROUPS.map(([id, l]) => `<span class="kl"><i class="g-${id}"></i>${l}</span>`).join('');
   return `<div class="kb-map" role="img" aria-label="Clavier : ${KB_GROUPS.map(([, l, k]) => `${l} : ${k.join(', ')}`).join('. ')}"><div class="kb-keys"><div class="kb-main">${main}</div>${arrows}</div><div class="kb-legend">${legend}</div></div>`;
 }
@@ -96,7 +100,7 @@ export function itemsHTML(items, dev) {
   const key = (k) => (dev === 'kb' ? `<kbd>${k}</kbd>` : `<span class="tk-chip">${k}</span>`);
   return `<div class="tour-items">${items.map(([keys, ic, label]) => `<div class="tour-item"><span class="ti-keys">${keys.map(key).join('')}</span>${fnIcon(ic)}<span class="ti-l">${label}</span></div>`).join('')}</div>`;
 }
-// texte lu : « B : ceinture. E : moteur. »
+// texte lu : « B : ceinture. M : moteur. »
 // à voix haute : symboles et abréviations en mots (la voix de synthèse lit « AV » comme un mot)
 const SAY_KEY = { '↑': 'flèche haut', '↓': 'flèche bas', '←': 'flèche gauche', '→': 'flèche droite', AV: 'Avant', AR: 'Arrière', N: 'Neutre' };
 const sayOf = ([, t, p, it, ex]) => (ex && ex.voice ? `${t}. ${ex.voice}` : `${t}. ${p}${it ? ' ' + itemsSay(it) : ''}`);

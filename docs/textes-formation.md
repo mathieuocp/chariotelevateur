@@ -857,7 +857,7 @@ Le palettier a une seule travée avec des lisses à 1,2 m. Prenez la palette P3 
 
 ### Ranger dans l'entrepôt (Débutant)
 
-Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la palette P5, traversez l'allée piétonne à angle droit, puis ralentissez et klaxonnez (touche H) avant d'entrer dans l'allée large. Rangez P5 au sol à l'emplacement A3, niveau 1, en surveillant le déport arrière dans le virage. Retournez ensuite au stationnement « P ».
+Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la palette P5, traversez l'allée piétonne à angle droit, puis ralentissez et klaxonnez (touche K) avant d'entrer dans l'allée large. Rangez P5 au sol à l'emplacement A3, niveau 1, en surveillant le déport arrière dans le virage. Retournez ensuite au stationnement « P ».
 
 - Traverser l'allée piétonne à angle droit, lentement
 - Klaxonner avant d'entrer dans une allée
@@ -873,7 +873,7 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Plan. Le plan montre le chariot vu de haut. Pendant un défi, une ligne trace le chemin jusqu'au prochain objectif : suivez-la. En conduite libre, le plan n'affiche pas de ligne.
 - Commandes. Le panneau des commandes s'adapte à l'appareil utilisé : clavier, manette ou écran tactile. La commande à utiliser maintenant clignote.
 - Le clavier. Voici toutes les touches du clavier. Chaque couleur regroupe une tâche. Orange : démarrer. Vert : rouler. Bleu : les fourches. Violet : regarder. Gris : le quai.
-- Démarrer. B : ceinture. E : moteur. H : klaxon. P : frein de stationnement.
+- Démarrer. B : ceinture. M : moteur. K : klaxon. P : frein de stationnement.
 - Rouler. flèche haut : avancer. flèche bas : ralentir, reculer. flèche gauche ou flèche droite : diriger. Espace : freiner.
 - Fourches. R ou F : lever · descendre. T ou G : incliner. Y ou U : écarter · rapprocher.
 - Regarder. V : derrière. C : changer de vue. Échap : pause.

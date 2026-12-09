@@ -1937,7 +1937,7 @@ export class Forklift {
       if (this.time - this.blockedMsgT > 3) { this.emit('hint', { text: 'Frein de stationnement serré : desserrez-le (P).' }); this.blockedMsgT = this.time; }
       throttle = 0;
     } else if (!this.engineOn && Math.abs(input.throttle) > 0.1) {
-      if (this.time - this.blockedMsgT > 3) { this.emit('hint', { text: 'Moteur arrêté : démarrez-le (E).' }); this.blockedMsgT = this.time; }
+      if (this.time - this.blockedMsgT > 3) { this.emit('hint', { text: 'Moteur arrêté : démarrez-le (M).' }); this.blockedMsgT = this.time; }
     }
     // Bilan des forces longitudinales : a = (traction − résistances) / masse, + gravité dans la pente
     const loadMass = this.carried ? this.carried.mass : 0;

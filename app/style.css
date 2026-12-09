@@ -4035,12 +4035,13 @@ body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash.wrap .dd-btns { gap: 5px
 /* ===================== Commandes : une ligne entre les tâches ; image du clavier (visite guidée) ===================== */
 #ctrl-body .crow.g-first { border-top: 1px solid rgba(255, 255, 255, .16); margin-top: 3px; padding-top: 3px; }
 #tour .kb-map { display: grid; gap: 12px; margin: 6px 0 8px; }
-#tour .kb-keys { display: flex; align-items: flex-end; gap: 18px; justify-content: center; }
+#tour .kb-keys { display: flex; align-items: flex-end; gap: 14px; justify-content: center; }
 #tour .kb-main, #tour .kb-arrows { display: grid; gap: 4px; }
 #tour .kr { display: flex; gap: 4px; }
-#tour .kk { width: calc(var(--w, 1) * 36px + (var(--w, 1) - 1) * 4px); height: 36px; border-radius: 6px; display: grid; place-items: center;
-  font: 700 15px Barlow, system-ui, sans-serif; color: #fff; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .22); }
-#tour .kk.off { background: #e3e8ed; box-shadow: inset 0 -3px 0 #cfd6dd; }
+#tour .kk { width: calc(var(--w, 1) * 34px + (var(--w, 1) - 1) * 4px); height: 34px; border-radius: 4px; display: grid; place-items: center; flex: none;
+  font: 700 15px Barlow, system-ui, sans-serif; color: #fff; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .22); white-space: nowrap; overflow: hidden; }
+#tour .kk.wide { font-size: 12px; font-weight: 600; }
+#tour .kk.off { background: #eef1f4; color: #9aa5af; box-shadow: inset 0 -3px 0 #d6dce2; font-weight: 600; }
 #tour .kk.gap { background: none; box-shadow: none; }
 #tour .g-start { background: #d9822b; }
 #tour .g-roll { background: #1f9d55; }
@@ -4050,7 +4051,7 @@ body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash.wrap .dd-btns { gap: 5px
 #tour .kb-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center; font: 700 17px Barlow, system-ui, sans-serif; color: #16181b; }
 #tour .kl { display: inline-flex; align-items: center; gap: 7px; }
 #tour .kl i { width: 18px; height: 18px; border-radius: 4px; }
-@media (max-height: 500px) { #tour .kk { width: calc(var(--w, 1) * 26px + (var(--w, 1) - 1) * 3px); height: 26px; font-size: 12px; } #tour .kb-legend { font-size: 14px; } }
+@media (max-height: 500px) { #tour .kk { width: calc(var(--w, 1) * 22px + (var(--w, 1) - 1) * 3px); height: 22px; font-size: 11px; } #tour .kk.wide { font-size: 8px; } #tour .kb-legend { font-size: 14px; } }
 #ctrl-body .crow.g-start { box-shadow: inset 3px 0 #d9822b; } #ctrl-body .crow.g-roll { box-shadow: inset 3px 0 #1f9d55; }
 #ctrl-body .crow.g-forks { box-shadow: inset 3px 0 #2a7bbf; } #ctrl-body .crow.g-look { box-shadow: inset 3px 0 #7d5ba6; }
 #ctrl-body .crow.g-dock { box-shadow: inset 3px 0 #5f6b77; }

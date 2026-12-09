@@ -9,7 +9,7 @@ const lsStore = {
 };
 
 const ACTION_KEYS = {
-  Tab: 'controls', KeyQ: 'dock-lock', KeyN: 'dock-level', KeyB: 'belt', KeyE: 'engine', KeyP: 'park', KeyC: 'camera', KeyO: 'overview', KeyL: 'tour', Escape: 'pause', KeyM: 'mute',
+  Tab: 'controls', KeyQ: 'dock-lock', KeyN: 'dock-level', KeyB: 'belt', KeyM: 'engine', KeyE: 'engine', KeyP: 'park', KeyC: 'camera', KeyO: 'overview', KeyL: 'tour', Escape: 'pause', KeyJ: 'mute',
 };
 
 // vitesses visées par les crans de l'accélérateur au clavier (km/h)
@@ -192,7 +192,7 @@ export class Input {
     let brake = h.brake ? 1 : kbBraking ? Math.min(1, 0.3 + this.spaceT) : kbBrake;
     // pédale d'approche lente : pupitre (pédale analogique) ou souris en cabine (clic maintenu sur la pédale)
     let inch = h.inch ? 1 : 0;
-    let horn = any('KeyH') || !!h.horn;
+    let horn = any('KeyK') || any('KeyH') || !!h.horn;
     let lookBack = any('KeyV') || !!h.look;
     // cabine : tourner la tête à gauche (Z) ou à droite (X), touche maintenue
     let look = (any('KeyZ') ? 1 : 0) - (any('KeyX') ? 1 : 0);
