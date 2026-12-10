@@ -785,7 +785,7 @@ Rangez la palette P6 à l'emplacement C3, niveau 2 (lisses à 1,5 m), dans l'all
 - Déposer la charge avec précision au niveau 2
 - Ressortir en marche arrière en regardant derrière
 
-### Palettes hors standard (Intermédiaire)
+### Palettes hors standard (Intermédiaire) : masqué de la liste des défis
 
 Avec l'écartement habituel de 48 cm, les fourches ne conviennent pas à ces 2 palettes. PL est une palette large de 1,4 m à 4 longerons : écartez les fourches. PE est une palette étroite de 0,7 m : rapprochez les fourches. Arrêtez-vous devant la palette, repérez les longerons et réglez l'écartement à vide avec le 3e levier (levier vert) avant d'engager les fourches lentement.
 
@@ -809,7 +809,7 @@ Cette activité comporte 3 surfaces : époxy lustré et poussiéreux (faible adh
 - Adapter le freinage à l'adhérence
 - Traverser un sol inégal lentement, charge basse
 
-### Terrain d'essai (Débutant)
+### Terrain d'essai (Débutant) : masqué de la liste des défis
 
 Terrain extérieur, sans palettier ni piéton. Aucun point n'est retiré : le simulateur affiche les règles sous forme de conseils. Essayez les 5 ateliers dans l'ordre de votre choix. 1, Ligne : suivez la ligne jaune en huit. 2, Slalom : contournez les cônes. 3, Demi-tour : tournez dans la boîte sans sortir des lignes. 4, Freinage : roulez dans le couloir, puis freinez à la ligne rouge pour mesurer votre distance d'arrêt. 5, Charge : levez la palette, tournez lentement et observez le triangle de stabilité. La bande au sol devant le chariot indique votre distance d'arrêt selon votre vitesse.
 
@@ -844,15 +844,24 @@ Le palettier a une seule travée avec des lisses à 1,2 m. Prenez la palette P3 
 - Poser la palette sur les lisses sans choc
 - Redescendre les fourches avant de circuler
 
-### Ranger dans l'entrepôt (Débutant)
+### Ranger dans l'entrepôt (Intermédiaire)
 
-Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la palette P5, traversez l'allée piétonne à angle droit, puis ralentissez et klaxonnez (touche K) avant d'entrer dans l'allée large. Rangez P5 au sol à l'emplacement A3, niveau 1, en surveillant le déport arrière dans le virage. Retournez ensuite au stationnement « P ».
+Cet exercice se déroule dans l'entrepôt, en présence de piétons. Le défi est noté. Prenez la palette P5. Traversez l'allée piétonne à angle droit. Ralentissez et klaxonnez (touche K) avant d'entrer dans l'allée large. Surveillez le déport arrière dans le virage. Posez P5 au sol, au centre de l'emplacement A3, bien droite : l'écart permis est de 20 cm. Retournez ensuite au stationnement « P ».
 
 - Traverser l'allée piétonne à angle droit, lentement
 - Klaxonner avant d'entrer dans une allée
 - Tourner à 90° dans l'allée large
-- Ranger la palette au sol dans le palettier
+- Poser la palette au centre de l'emplacement, bien droite
 - Stationner le chariot
+
+### Tourner avec la charge (Débutant)
+
+Prenez la palette P4. Gardez la charge à environ 10 cm du sol. Passez entre les cônes des portes 1, 2 et 3. Le trajet tourne à gauche, puis à droite. Ralentissez avant chaque virage. Regardez dans le sens du virage. L'arrière du chariot se déporte vers l'extérieur. Déposez P4 dans la zone verte.
+
+- Garder la charge basse en virage
+- Ralentir avant le virage
+- Regarder dans le sens du virage
+- Passer entre les cônes sans les toucher
 
 ### Visite guidée de l'écran de conduite et démonstrations
 - Voici les panneaux qui vous accompagnent dans le simulateur.
@@ -890,6 +899,8 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Fourches au sol, à plat ou légèrement inclinées vers l'avant. Frein de stationnement serré.
 - En marche arrière : regarder derrière.
 - Virage lent : l'arrière se déporte vers l'extérieur.
+- Avant le virage : ralentir. Regarder à gauche.
+- Regarder à droite. L'arrière se déporte vers l'extérieur.
 - Arrêt à la ligne blanche. Lever uniquement à l'arrêt.
 - À l'arrêt : lever plus haut que les lisses.
 - Fourches à plat. Avancer lentement.

@@ -6178,14 +6178,14 @@ class App {
     calc();
   }
 
-  // Défis proposés, dans l'ordre de la liste : « Pour commencer » (défis libres ouverts : Terrain d'essai),
-  // puis Débutant (rang basic : Première palette d'abord), Intermédiaire, Avancé. Les défis hidden ne sont pas proposés.
+  // Défis proposés, dans l'ordre de la liste : Débutant (rang basic : Première palette d'abord), Intermédiaire,
+  // Avancé (rang rank, sinon l'ordre de EXERCISES). Les défis hidden et les conduites libres ne sont pas proposés
+  // (la conduite libre a sa carte « 3 · Pratiquer » ; le Terrain d'essai est retiré de la liste, demande 88).
   defiGroups() {
-    const pick = (f) => EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => !ex.hidden && (!ex.free || ex.open) && f(ex));
-    const start = (ex) => ex.free && ex.open;
-    return [{ t: 'Pour commencer', k: 0, items: pick(start) }, ...['Débutant', 'Intermédiaire', 'Avancé'].map((lv, k) => ({
-      t: lv, k: k + 1, items: pick((ex) => !start(ex) && ex.level === lv).sort((x, y) => (x[0].basic || 99) - (y[0].basic || 99)),
-    }))].filter((g) => g.items.length);
+    const pick = (f) => EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => !ex.hidden && !ex.free && f(ex));
+    return ['Débutant', 'Intermédiaire', 'Avancé'].map((lv, k) => ({
+      t: lv, k: k + 1, items: pick((ex) => ex.level === lv).sort((x, y) => (x[0].basic || x[0].rank || 99) - (y[0].basic || y[0].rank || 99)),
+    })).filter((g) => g.items.length);
   }
 
   // Premier défi (Première palette) : index dans EXERCISES
@@ -6199,7 +6199,7 @@ class App {
   }
 
   buildExerciseCards() {
-    // Cartes des défis (liste regroupée : Pour commencer, puis par niveau)
+    // Cartes des défis (liste regroupée par niveau)
     const card = (ex, i) => `<button class="card vcard" data-ex="${i}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"></span>
       <h3>${esc(ex.title)}</h3>
@@ -6221,7 +6221,7 @@ class App {
       (f ? f.closest('.lvl-group') : $('#ex-defis')).scrollIntoView({ behavior: this.settings.reduceMotion ? 'auto' : 'smooth', block: 'start' });
       if (f) setTimeout(() => f.focus({ preventScroll: true }), 400);
     });
-    // Liste des défis : « Pour commencer » (Terrain d'essai), puis par niveau (voir defiGroups)
+    // Liste des défis, par niveau (voir defiGroups)
     const group = (cls, t, n, html) => `<div class="lvl-group"><h4 class="lvl-t ${cls}">${t}${n ? `<span>${n} défi${n > 1 ? 's' : ''}</span>` : ''}</h4><div class="cards">${html}</div></div>`;
     $('#ex-list').innerHTML = this.defiGroups().map((g) => group(`lvl-${g.k}`, g.t, g.k ? g.items.length : 0, g.items.map(([ex, i]) => card(ex, i)).join(''))).join('');
     $$('[data-discover]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.startDiscovery(); }));

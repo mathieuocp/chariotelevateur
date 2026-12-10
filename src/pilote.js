@@ -14,7 +14,7 @@
 //   { stop: true } · { wait: s }
 import { SPEC } from './forklift.js';
 import { bayInfo, ZONES } from './world.js';
-import { BASE_RACK } from './terrain.js';
+import { BASE_RACK, TURN } from './terrain.js';
 
 const deg = Math.PI / 180;
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -69,6 +69,24 @@ export const DEMO_PLANS = {
       ...SAFE_STOP(false),
     ];
   },
+  'base-4': () => {
+    const [g1, g2, g3] = TURN.gates, Z = TURN.zone, cx = (Z.minX + Z.maxX) / 2, cz = (Z.minZ + Z.maxZ) / 2;
+    return [
+      ...START, ...PICK('p4'),
+      { cap: 'Charge basse. Vitesse lente.' },
+      { path: [[g1.x, g1.z]], v: 1.0, pt: 'ref' },
+      { stop: true },
+      { cap: 'Avant le virage : ralentir. Regarder à gauche.' },
+      { path: [[g1.x + 0.4, g1.z + 1.4], [g1.x + 1.5, g2.z - 0.4], [g2.x - 1, g2.z], [g2.x + 0.5, g2.z]], v: 0.7, pt: 'ref' },
+      { stop: true },
+      { cap: 'Regarder à droite. L\'arrière se déporte vers l\'extérieur.' },
+      { path: [[g2.x + 1.5, g2.z + 0.2], [g3.x - 0.4, g2.z + 1.5], [g3.x, g3.z - 1], [g3.x, g3.z + 0.3]], v: 0.7, pt: 'ref' },
+      { path: [[cx, cz]], v: 0.6, pt: 'load', tol: 0.15 },
+      ...LOWER,
+      { back: 1.8 },
+      ...SAFE_STOP(false),
+    ];
+  },
   'base-3': ({ data }) => {
     const R = BASE_RACK, x = (R.x0 + R.x1) / 2, zr = (R.zFront + R.zBack) / 2;
     return [
@@ -102,7 +120,7 @@ export const DEMO_PLANS = {
       ...LOWER,
       { back: 1.2 },
       { cap: 'Retour au stationnement « P ».' },
-      { path: [[b.x + 2.4, 2.9]], v: 0.7, rev: true, pt: 'body' },
+      { path: [[b.x + 2.4, 3.5]], v: 0.7, rev: true, pt: 'body' },
       { stop: true },
       { path: [[b.x - 3, 3.4], [-12.4, 3.0], [-13.4, -0.5], [-13.8, -5.5], [-18, -7], [px, -9.4], [px, -10.8]], v: 1.2, pt: 'body', hornAt: [2] },
       ...SAFE_STOP(true),
@@ -121,7 +139,7 @@ export class Pilot {
   constructor(app) {
     this.app = app;
     this.plan = DEMO_PLANS[app.ex.id]({ data: app.data, fl: app.fl, world: app.world });
-    this.i = -1; this.done = false; this.hold = null;
+    this.i = -1; this.done = false; this.hold = null; this.hornT = 0;
     this.next();
   }
 
@@ -237,7 +255,14 @@ export class Pilot {
       // approche d'une palette : on arrive dans son axe (le cap visé se tourne vers l'axe à l'approche)
       if (a.align !== undefined && last && d < 3) hd = a.align + clamp(wrap(hd - a.align) * clamp(d / 3, 0, 1) * 1.6, -1.2, 1.2);
       this.steerTo(inp, hd, a.rev);
-      const vt = (a.v || 1) * clamp(last ? d / 1.6 + 0.25 : 1, 0.2, 1) * (Math.abs(wrap(hd - h)) > 0.6 ? 0.6 : 1);
+      let vt = (a.v || 1) * clamp(last ? d / 1.6 + 0.25 : 1, 0.2, 1) * (Math.abs(wrap(hd - h)) > 0.6 ? 0.6 : 1);
+      // comme le cariste : au pas près d'un piéton (règle : 4 km/h au plus) ; klaxon avant une intersection
+      const w = this.app.world;
+      if (w.pedestrians.some((q) => Math.hypot(q.x - fl.x, q.z - fl.z) < 6)) vt = Math.min(vt, 0.85);
+      if (!w.open && fl.time - fl.lastHorn > 3 && this.hornT <= 0) {
+        const r = fl.refPoint, ax = r.x + hx * 2.5, az = r.z + hz * 2.5;
+        if (ZONES.horn.some((z) => w.inRect(z, ax, az) && !w.inRect(z, r.x, r.z))) { this.hornT = 0.6; inp.horn = true; }
+      }
       this.speed(inp, a.rev ? -vt : vt);
       return inp;
     }
