@@ -1116,3 +1116,6 @@ body.theme-nuit #nc-inline .nci-toggle:hover { background-image: none; backgroun
 /* sous-titre « Risque : … » des situations (Prévention) */
 :where(body.theme-nuit) #demo-strip .ds-risk, :where(body.theme-nuit) .vcard-risk, :where(body.theme-nuit) #demo-side .ds-risk { color: #78b9d9; }
 :where(body.theme-nuit) .vcard-risk b, :where(body.theme-nuit) #demo-side .ds-risk b { color: hsl(357 60% 80%); }
+/* Demande 109 : lecture / pause au trait, comme le porte-voix */
+body.theme-nuit #nav-tools #nc-inline .nci-toggle { background: rgba(43, 115, 153, .14); color: hsl(201 56% 80%); border: 0; }
+body.theme-nuit #nav-tools #nc-inline .nci-toggle:hover { background: rgba(120, 185, 217, .22); color: #f2f6f9; }
