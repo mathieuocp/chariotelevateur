@@ -64,7 +64,7 @@ export const STEPS = [
     voice: 'Section 4, Révision. Objectif : réviser toute la matière et retenir les règles d\'or avant la conduite. Seuil de réussite : 80 %. Les 10 règles d\'or.' },
   { tab: 'ex', practice: true, icon: 'conduite', title: 'Conduite', goal: 'Appliquer les règles',
     lead: 'Ce simulateur sert à exercer votre jugement et à reconnaître les situations à risque, pas à reproduire la conduite d\'un vrai chariot.',
-    voice: 'Conduire. Ce simulateur sert à exercer votre jugement et à reconnaître les situations à risque, pas à reproduire la conduite d\'un vrai chariot. Un, découvrir : la Découverte du simulateur présente l\'écran et les commandes. Choisissez Faire la visite. Deux, apprendre : les défis, du plus simple au plus difficile. Trois, pratiquer : la conduite libre, sans consigne, avec un bilan à la fin.' },
+    voice: 'Conduire. Il est maintenant temps d\'appliquer les règles apprises pendant la formation. Différentes épreuves vous permettent d\'expérimenter les notions vues. Commencez par la Découverte du simulateur. Elle vous mène ensuite aux défis. Vous pouvez quitter les défis pour la conduite libre. La conduite libre garde aussi une trace de votre conduite, avec un bilan à la fin. Suivez les activités dans l\'ordre, de la plus simple à la plus difficile.' },
 ];
 
 // nombre d'étapes de théorie (la conduite, à part, est la pratique)

@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.13. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.14. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -26,7 +26,7 @@ Les règles de rédaction (registre, ton, phrases, oral, loi 101, vocabulaire of
 - Le chariot : Section 2, Le chariot. Objectif : nommer les pièces essentielles du chariot et connaître leur fonction. Commencez par les pièces essentielles, marquées d'une étoile. Choisissez une pièce : elle s'allume sur le chariot. Lisez à quoi elle sert et sa bonne pratique.
 - Prévention : Section 3, Prévention. Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire. Chaque situation se déroule en 3 temps : ce qui peut arriver, les moments clés, puis le bon geste. Choisissez une situation dans les cartes du haut.
 - Révision : Section 4, Révision. Objectif : réviser toute la matière et retenir les règles d'or avant la conduite. Seuil de réussite : 80 %. Les 10 règles d'or.
-- Conduite : Conduire. Ce simulateur sert à exercer votre jugement et à reconnaître les situations à risque, pas à reproduire la conduite d'un vrai chariot. Un, découvrir : la Découverte du simulateur présente l'écran et les commandes. Choisissez Faire la visite. Deux, apprendre : les défis, du plus simple au plus difficile. Trois, pratiquer : la conduite libre, sans consigne, avec un bilan à la fin.
+- Conduite : Conduire. Il est maintenant temps d'appliquer les règles apprises pendant la formation. Différentes épreuves vous permettent d'expérimenter les notions vues. Commencez par la Découverte du simulateur. Elle vous mène ensuite aux défis. Vous pouvez quitter les défis pour la conduite libre. La conduite libre garde aussi une trace de votre conduite, avec un bilan à la fin. Suivez les activités dans l'ordre, de la plus simple à la plus difficile.
 - Le chariot (grand écran, catalogue) : Section 2, Le chariot. Le chariot élévateur à contrepoids. Un chariot élévateur est un véhicule de manutention. Il sert à lever, à transporter et à empiler des charges, en général sur des palettes. Le simulateur utilise le modèle le plus courant : un chariot à contrepoids, avec un cariste assis. Les 2 fourches portent la charge à l'avant. Un lourd contrepoids à l'arrière équilibre la charge. Le chariot fonctionne comme une balance, avec l'essieu avant comme pivot. Les roues arrière dirigent le chariot. Pour cette raison, l'arrière du chariot se déplace beaucoup sur le côté dans les virages. Le chariot du simulateur fonctionne au propane. La bouteille de propane est fixée à l'arrière. D'autres modèles fonctionnent à batterie ou au diesel. Leurs commandes sont semblables. Choisissez une catégorie en haut de l'écran, puis passez d'une pièce à l'autre avec **Suivante**. Vous pouvez aussi cliquer sur une pièce du chariot : elle s'éclaire.
 
 ## 4. Section 1 : Sécurité (fiches)
