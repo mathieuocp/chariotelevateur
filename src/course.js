@@ -28,7 +28,7 @@ export const HOME_VOICE = 'Conduite sécuritaire du chariot élévateur. '
 // et l'accompagnement changent. « À revoir » : fiches liées aux questions manquées.
 // Deux choix à l'accueil. « connais » (ancien choix) suit le chemin « experimente » ; « enseignant » : menu ⚙.
 export const LEVELS = [
-  { id: 'decouvre', t: 'Ma première formation', d: 'Je n\'ai jamais conduit de chariot élévateur.', badge: '1',
+  { id: 'decouvre', t: 'Je découvre', d: 'Je découvre le chariot élévateur, une section à la fois.', badge: '1',
     path: 'Les sections dans l\'ordre, avec la narration.',
     start: 'Débuter la section 1' },
   { id: 'experimente', t: 'J\'utilise déjà', d: 'Je conduis déjà un chariot élévateur.', badge: '✓',
