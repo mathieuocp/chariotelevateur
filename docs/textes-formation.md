@@ -859,7 +859,7 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - En haut à gauche, l'action à faire pour progresser.
 - Dessous, les commandes, regroupées par tâche.
 - Les touches à utiliser y sont.
-- Si vous roulez de la main gauche, choisissez Gauche.
+- Pour rouler, utilisez les flèches du clavier.
 - En bas à gauche, la Stabilité.
 - C'est un instrument de formation.
 - Un vrai chariot de cette taille ne l'a probablement pas.
@@ -876,7 +876,6 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - À droite, le score et le plan.
 - En bas à droite, l'aide à l'approche, quand vous arrivez près d'une palette.
 - Choisissez Commencer.
-- Et c'est parti : touche W pour avancer, touche S pour reculer.
 - Les boutons à utiliser y sont.
 - Cliquez sur ses boutons, ou utilisez la manette.
 - Attachez votre ceinture.

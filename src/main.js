@@ -31,7 +31,7 @@ import { CHECKLIST, QUIZ, THEORY, DEMO_QUIZ } from './data.js';
 import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
-import { padCardHTML, padIconsSVG, guideStep, deviceText, fnIcon, setKbHand } from './manette.js';
+import { padCardHTML, padIconsSVG, guideStep, deviceText, fnIcon } from './manette.js';
 import { padMap, PAD_BUTTONS, PAD_ACTIONS, setPadButton, setSwapSticks, resetPadMap, stickOf, buttonOf, actionOf, padFamily, setPadFamily, onPadFamily } from './padmap.js';
 import { padFamily as familyOf } from './gamepad.js';
 import { CabMouse } from './cab-mouse.js';
@@ -120,7 +120,8 @@ const FROZEN_MODES = new Set(['quiz', 'inspection', 'brief', 'report', 'pause', 
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, steerTurns: 1.25, steerSens: 'normal', vMax: 10, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, look: 'nuit', floorGuide: false, approach: true, arrows: true, hand: 'droite' }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, steerTurns: 1.25, steerSens: 'normal', vMax: 10, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, look: 'nuit', floorGuide: false, approach: true, arrows: true }, store.get('settings', {}));
+    delete this.settings.hand;   // ancien choix de la main qui conduit (retiré, demande 92) : ignoré
     // vue Cabine fixe par défaut (le propriétaire : « la tête bouge trop ») ; une seule fois pour les réglages
     // déjà enregistrés. Le regard automatique reste offert dans les Réglages.
     if (!store.get('fixedCab', false)) { this.settings.autoLook = false; store.set('fixedCab', true); }
@@ -142,7 +143,6 @@ class App {
     // (clic, touche, toucher) termine d'abord la préparation de la 3D si elle n'est pas encore faite.
     this.sfx = new Sfx();
     this.sfx.setMuted(!this.settings.sound);
-    setKbHand(this.settings.hand);
     this.narrator = new Narrator();
     this.narrator.setEnabled(true); // chaque narration est réglée à part : pages (narrSlides) et démonstrations (narration)
     this.narrator.setRate(this.settings.narrRate || 1);
@@ -2008,16 +2008,15 @@ class App {
       html = padIconsSVG() + `<div class="pad-cap">Le bouton à utiliser clignote. ${esc(this.pauseBtn())} : pause.</div>`;
     } else {
       // seulement les commandes utiles à l'exercice en cours : le dessin de la fonction, puis les touches
-      // (flèches d'abord ; W, A, S, D fonctionnent aussi). La consigne « À faire maintenant » donne la touche utile.
+      // (les flèches pour rouler). La consigne « À faire maintenant » donne la touche utile.
       // 5e élément : la tâche (même couleur que l'image du clavier) ; une ligne sépare les tâches
-      const lh = this.settings.hand === 'gauche';   // conduite de la main gauche : W A S D
       // colonne étroite (portable à 150 %) : les lignes à trois commandes prennent le nom de la tâche ;
       // les dessins et les touches montrent chaque commande, le nom complet est au survol
       const narrow = Math.min(COL_MAX, innerWidth * COL_PCT / (this.uiScale || 1)) < 250;
       html = [
         [['belt', 'key', 'park'], narrow ? 'Démarrer' : 'Ceinture · Moteur · Frein P', K('B', 'M', 'P'), 'KeyB KeyM KeyP', 'start'],
-        [['fwd', 'rev'], 'Avancer · Ralentir, reculer', lh ? K('W', 'S') : K('↑', '↓'), 'KeyW KeyS ArrowUp ArrowDown', 'roll'],
-        [['wheel'], 'Diriger', lh ? K('A', 'D') : K('←', '→'), 'KeyA KeyD ArrowLeft ArrowRight', 'roll'],
+        [['fwd', 'rev'], 'Avancer · Ralentir, reculer', K('↑', '↓'), 'KeyW KeyS ArrowUp ArrowDown', 'roll'],
+        [['wheel'], 'Diriger', K('←', '→'), 'KeyA KeyD ArrowLeft ArrowRight', 'roll'],
         [['brake'], 'Freiner', K('Espace'), 'Space', 'roll'],
         [['lift'], 'Lever · Descendre', K('R', 'F'), 'KeyR KeyF PageUp PageDown', 'forks'],
         [['tilt'], 'Incliner', K('T', 'G'), 'KeyT KeyG', 'forks'],

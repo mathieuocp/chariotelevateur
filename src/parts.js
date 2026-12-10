@@ -33,7 +33,7 @@ export const PARTS = [
     safety: 'Un pneu endommagé réduit la stabilité. À l\'inspection, vérifiez l\'état des pneus pour repérer les entailles, les morceaux manquants ou l\'usure.' },
   { id: 'roues-ar', key: true, cat: 'Vue d\'ensemble', name: 'Roues arrière (directrices)', view: [125, 4, 3.0], anim: 'steer',
     desc: 'Les roues arrière **dirigent** le chariot. Lorsque vous tournez le volant, elles pivotent : l\'arrière se déplace sur le côté tandis que l\'avant reste presque sur place.',
-    sim: 'Diriger : A / D ou ← / → (manette : {pad:steer}).',
+    sim: 'Diriger : ← / → (manette : {pad:steer}).',
     safety: 'Le chariot tourne très court et l\'arrière se déporte vers l\'extérieur du virage. Vérifiez les côtés du chariot avant de tourner.' },
 
   // ------------------------------------------------------------------ Mât et levage
@@ -82,7 +82,7 @@ export const PARTS = [
     safety: 'Attachez toujours votre ceinture, même pour un court déplacement. C\'est votre meilleure protection en cas de renversement.' },
   { id: 'volant', cat: 'Poste de conduite', name: 'Volant et pommeau', view: [165, 40, 1.4], anim: 'steer',
     desc: 'Le volant dirige les roues **arrière**. Le pommeau tournant permet de diriger d\'une main tout en gardant l\'autre libre pour les leviers.',
-    sim: 'A / D ou ← / → (manette : {pad:steer}).',
+    sim: '← / → (manette : {pad:steer}).',
     safety: 'Gardez le contrôle du volant en tout temps et tournez progressivement, à basse vitesse.' },
   { id: 'klaxon', key: true, cat: 'Poste de conduite', name: 'Klaxon', view: [175, 50, 1.0], anim: 'horn',
     desc: 'Le klaxon, au centre du volant, avertit les piétons et les autres caristes de votre présence.',
@@ -103,7 +103,7 @@ export const PARTS = [
   // ------------------------------------------------------------------ Pédales et commandes
   { id: 'pedale-acc', cat: 'Pédales et commandes', name: 'Pédale d\'accélérateur', view: [172, 52, 1.05], anim: 'pedal-acc',
     desc: 'C\'est la pédale de **droite**, actionnée par le pied droit. Plus vous l\'enfoncez, plus le chariot avance vite dans le sens choisi. Elle accélère aussi le moteur pour lever plus rapidement.',
-    sim: '↑ (ou W) pour avancer, ↓ (ou S) pour reculer : le simulateur combine l\'inverseur et l\'accélérateur (manette : gâchettes droite et gauche).',
+    sim: '↑ pour avancer, ↓ pour reculer : le simulateur combine l\'inverseur et l\'accélérateur (manette : gâchettes droite et gauche).',
     safety: 'Accélérez progressivement, surtout avec une charge, pour maintenir sa stabilité.' },
   { id: 'pedale-frein', key: true, cat: 'Pédales et commandes', name: 'Pédale de frein', view: [172, 52, 1.05], anim: 'pedal-brake',
     desc: 'Elle ralentit et arrête le chariot : plus vous l\'enfoncez, plus il freine fort. C\'est la pédale du **centre**, actionnée par le pied droit. Le chariot a trois pédales. À gauche, la **pédale d\'approche lente** fait avancer très lentement, pour approcher une charge. À droite, l\'**accélérateur**.',

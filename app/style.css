@@ -4120,7 +4120,7 @@ body:not(.mobile):not(.touch):not(.demo) #hud #hud-dash.wrap .dd-btns { gap: 5px
 #ctrl-body .crow.g-dock { box-shadow: inset 3px 0 #0f8b8d; }
 /* logo du SAE : ramène à la page des formations */
 a.sae-link { display: inline-block; border-radius: 4px; transition: opacity .15s; } a.sae-link:hover { opacity: .8; } a.sae-link img { display: block; }
-/* image du clavier : lettre et dessin de la fonction en alternance (pour mémoriser) ; choix de la main qui conduit */
+/* image du clavier : lettre et dessin de la fonction en alternance (pour mémoriser) */
 #tour .kk.alt { position: relative; }
 #tour .kk .kf { grid-area: 1 / 1; display: grid; place-items: center; font: inherit; animation: kb-swap 4s ease-in-out infinite; }
 #tour .kk .kl-i { opacity: 0; animation-name: kb-swap-i; }
@@ -4129,20 +4129,16 @@ a.sae-link { display: inline-block; border-radius: 4px; transition: opacity .15s
 @keyframes kb-swap { 0%, 40% { opacity: 1; } 50%, 90% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes kb-swap-i { 0%, 40% { opacity: 0; } 50%, 90% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #tour .kk .kf { animation: none; } #tour .kk .kl-i { display: none; } }
-#tour .kb-hand { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; font: 600 14px Barlow, system-ui, sans-serif; color: #5b6570; }
-#tour .kb-hand span { margin-right: 4px; }
-#tour .kb-hand button { font: 700 14px Barlow, system-ui, sans-serif; padding: 5px 12px; border-radius: 4px; border: 1px solid #c9d1d9; background: #fff; color: #16181b; cursor: pointer; }
-#tour .kb-hand button[aria-pressed="true"] { background: #1f9d55; border-color: #1f9d55; color: #fff; }
-/* demande 81 : choix de la main (clavier) et gestes du démarrage, dessinés */
-#tour .kb-hand button { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
-#tour .kb-hand .kh-k { display: inline-flex; gap: 2px; }
-#tour .kb-hand kbd { min-width: 1.5em; padding: 1px 4px; border: 1px solid currentColor; border-radius: 3px; font: 700 13px/1.2 Barlow, system-ui, sans-serif; text-align: center; }
+/* demande 92 : au clavier, on roule avec les flèches (dessin des quatre touches) ; demande 81 : gestes du démarrage, dessinés */
+#tour .kb-arrows { display: grid; grid-template-columns: repeat(3, 2.4em); gap: 4px; justify-content: center; padding: 4px 0; color: #5b6570; }
+#tour .kb-arrows kbd { display: grid; place-items: center; height: 2.1em; border: 1px solid currentColor; border-radius: 3px; font: 700 18px/1 Barlow, system-ui, sans-serif; }
+#tour .kb-arrows kbd:nth-child(1) { grid-area: 1 / 2; } #tour .kb-arrows kbd:nth-child(2) { grid-area: 2 / 1; } #tour .kb-arrows kbd:nth-child(3) { grid-area: 2 / 2; } #tour .kb-arrows kbd:nth-child(4) { grid-area: 2 / 3; }
 #tour .ti-start { gap: 4px; padding: 8px 6px; flex-wrap: nowrap; }
 #tour .ti-start .ti-dv { min-width: 0; padding: 6px 4px; font-size: 10.5px; letter-spacing: 0; white-space: nowrap; color: #e4e1d8; }
 #tour .ti-start .ti-dv .fn-ic { width: 28px; height: 28px; color: #78b9d9; }
 #tour .ti-start .ti-i { width: 16px; height: 16px; stroke: #78b9d9; }
 @media (max-width: 1000px) { #tour .ti-start { gap: 2px; } #tour .ti-start .ti-i { width: 10px; height: 10px; } #tour .ti-start .ti-dv { font-size: 9.5px; padding: 5px 3px; } }
-@media (max-height: 500px) { #tour .kk .kl-i .fn-ic { width: 15px; height: 15px; } #tour .kb-hand, #tour .kb-hand button { font-size: 11px; } #tour .kb-hand button { padding: 2px 8px; } }
+@media (max-height: 500px) { #tour .kk .kl-i .fn-ic { width: 15px; height: 15px; } #tour .kb-arrows kbd { font-size: 13px; } }
 /* visite : la carte tient toujours dans l'écran (portable à 150 %, téléphone) ; clavier plus petit sur écran bas */
 #tour .tour-card { max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); overflow-y: auto; }
 @media (max-height: 640px) { #tour.wide .tour-card { padding: 10px 16px 8px; } #tour .kk { width: calc(var(--w, 1) * 26px + (var(--w, 1) - 1) * 3px); height: 26px; font-size: 12px; }
@@ -4276,7 +4272,7 @@ body.free-ex:is(.mobile, .touch):not(.demo) #hud #hud-tr .free-end { visibility:
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-steps #step-count { flex: none; white-space: nowrap; font-size: 12px; padding: 1px 7px; }
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-steps #step-count .sc-w { display: none; }
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-steps > .ptitle > span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#tour .tour-acts button, #tour .kb-hand button, #tour .tour-item { border-radius: var(--std-r); }
+#tour .tour-acts button, #tour .tour-item { border-radius: var(--std-r); }
 /* commandes dans la colonne plafonnée : dessins un peu plus petits, le nom garde la place */
 body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card .crow { gap: 4px; padding: 1px 2px; line-height: 1.35; }
 body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card .crow .fn-ic { width: 17px; height: 17px; }

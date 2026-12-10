@@ -1020,9 +1020,6 @@ body:where(.theme-nuit):not(.mobile):not(.touch):not(.demo) #hud #hud-dash #dv-h
 :where(body.theme-nuit) #ctrl-body .crow.g-forks { box-shadow: rgb(42, 123, 191) 3px 0px inset; }
 :where(body.theme-nuit) #ctrl-body .crow.g-look { box-shadow: rgb(125, 91, 166) 3px 0px inset; }
 :where(body.theme-nuit) #ctrl-body .crow.g-dock { box-shadow: rgb(15, 139, 141) 3px 0px inset; }
-:where(body.theme-nuit) #tour .kb-hand { color: rgb(91, 101, 112); }
-:where(body.theme-nuit) #tour .kb-hand button { border-top-color: rgb(201, 209, 217); border-right-color: rgb(201, 209, 217); border-bottom-color: rgb(201, 209, 217); border-left-color: rgb(201, 209, 217); background-image: initial; background-color: rgb(255, 255, 255); color: rgb(22, 24, 27); }
-:where(body.theme-nuit) #tour .kb-hand button[aria-pressed="true"] { background-image: initial; background-color: rgb(31, 157, 85); border-top-color: rgb(31, 157, 85); border-right-color: rgb(31, 157, 85); border-bottom-color: rgb(31, 157, 85); border-left-color: rgb(31, 157, 85); color: rgb(255, 255, 255); }
 body:where(.theme-nuit) #hud .panel { background-image: ; background-color: ; border-top-color: ; border-right-color: ; border-bottom-color: ; border-left-color: ; }
 :where(body.theme-nuit) #hud #hud-steps.comm { border-top-color: ; }
 :where(body.theme-nuit) #hud-dash .dv.todo { outline-color: ; }
