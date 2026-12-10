@@ -223,6 +223,8 @@ function mp(what) {
 // ------------------------------------------------------------------ images des cartes
 const svgI = (d, cls = '') => `<svg class="ti-i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 // plan miniature de l'écran : les panneaux numérotés dans l'ordre de la visite
+// panneaux de l'écran de conduite (la carte de la visite n'en couvre aucun)
+const PANELS = ['#hud-steps', '#hud-bl', '#hud-tr', '#map-panel', '#ctrl-card', '#hud-dash', '#approach', '#ctx-acts', '#fork-big', '#touch .tw', '#touch .tc', '#touch .tb', '#touch .tg', '#touch .tl', '#touch .tp'];
 const PLAN = [['#hud-steps'], ['#hud-dash', '#ctx-acts'], ['#hud-bl'], ['#map-panel'], ['#hud-tr'], ['#ctrl-card', '#touch .tw', '#touch .tc']];
 function imgPlan(tour) {
   const W = innerWidth, H = innerHeight;
@@ -405,6 +407,7 @@ export class GuidedTour {
     this.list = this.steps();
     this.fromDiscovery = !!app.discovery;
     this.i = 0; this.on = true;
+    document.body.classList.add('tour-on');   // un seul bouton Son à l'écran : celui de la carte (sauf à l'étape du score)
     app.showScreen('#tour');
     this.el.querySelector('#tour-off').checked = !!this.store.get('tourOff', false);
     if (app.narrator) app.narrator.prepare(this.list.flatMap((st) => st.segs.map((s) => s.say)));
@@ -426,6 +429,8 @@ export class GuidedTour {
     tp.textContent = `Manette : ${padLabels().next} = Suivant`;
     tp.style.display = this.app.padConnected && this.app.padConnected() ? '' : 'none';
     el.querySelector('#tour-t').textContent = st.title;
+    // étape du score : la voix présente le bouton Son du score ; celui de la carte se retire (demande 77)
+    document.body.classList.toggle('tour-score', st.id === 'score');
     el.querySelector('#tour-p').textContent = st.text;
     el.querySelector('#tour-p').hidden = !st.text;
     const box = el.querySelector('#tour-img');
@@ -444,6 +449,11 @@ export class GuidedTour {
     el.querySelector('#tour-prev').disabled = this.i === 0;
     el.querySelector('#tour-next').textContent = last ? (this.fromDiscovery ? 'Commencer le défi' : 'Commencer') : 'Suivant';
     this.place();
+    // la carte change parfois de taille juste après (police, image) : nouvelle place si sa taille a changé
+    requestAnimationFrame(() => setTimeout(() => {
+      const c = el.querySelector('.tour-card');
+      if (this.on && this.placed && (Math.abs(c.offsetWidth - this.placed.w) > 2 || Math.abs(c.offsetHeight - this.placed.h) > 2)) this.place();
+    }, 60));
     const next = el.querySelector('#tour-next');
     next.focus({ preventScroll: true });
     const pn = this.app.padnav;
@@ -553,39 +563,77 @@ export class GuidedTour {
 
   place() {
     const st = this.list[this.i], card = this.el.querySelector('.tour-card');
-    const W = innerWidth, H = innerHeight, m = 8;
+    const W = innerWidth, H = innerHeight, m = 8, gap = 14;
     card.style.left = card.style.top = card.style.width = '';
+    this.unhide();
     const holes = this.holesOf(st.sel);
     this.litKey = null;   // les panneaux éclairés suivent la phrase (mark)
     const r = this.union(holes.map((h) => ({ left: h.x + m, top: h.y + m, width: h.w - 2 * m, height: h.h - 2 * m })));
     this.el.classList.toggle('center', !r);
-    if (!r) return;
+    if (!r) { this.hideUnder([]); this.placed = { w: card.offsetWidth, h: card.offsetHeight }; return; }
+    // panneaux de l'écran (éclairés ou non) : la carte n'en couvre aucun s'il existe une place libre (correction 1.99.7)
+    const lit = holes.map((h) => ({ l: h.x, t: h.y, r: h.x + h.w, b: h.y + h.h }));
+    const others = PANELS.flatMap((sel) => this.rectsOf(sel)).map((b) => ({ l: b.left - 6, t: b.top - 6, r: b.left + b.width + 6, b: b.top + b.height + 6 }))
+      .filter((o) => !lit.some((h) => o.l >= h.l - 8 && o.r <= h.r + 8 && o.t >= h.t - 8 && o.b <= h.b + 8));
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const hit = (a, x, y, w, h) => x < a.r && x + w > a.l && y < a.b && y + h > a.t;
+    const inside = (a, x, y, w, h) => a.l >= x && a.r <= x + w && a.t >= y && a.b <= y + h;
+    // balayage de l'écran : place la plus proche de la zone éclairée ; mode 0 = ne touche rien ; mode 1 = ne couvre
+    // que des panneaux non éclairés, chacun en entier (jamais un bout coupé) ; mode 2 = le moins de surface couverte
+    const scan = (w, h, mode) => {
+      let best = null;
+      const stepX = Math.max(6, W / 90), stepY = Math.max(6, H / 70);
+      for (let y = 8; y + h <= H - 8 + 0.5; y += stepY) {
+        for (let x = 8; x + w <= W - 8 + 0.5; x += stepX) {
+          if (lit.some((a) => hit(a, x, y, w, h))) continue;
+          if (mode < 2 && others.some((a) => hit(a, x, y, w, h) && (mode === 0 || !inside(a, x, y, w, h)))) continue;
+          const area = (a) => Math.max(0, Math.min(a.r, x + w) - Math.max(a.l, x)) * Math.max(0, Math.min(a.b, y + h) - Math.max(a.t, y));
+          const d = Math.hypot(x + w / 2 - cx, y + h / 2 - cy) + (mode === 1 ? others.filter((a) => hit(a, x, y, w, h)).length * 4000 : 0)
+            + (mode === 2 ? others.reduce((n, a) => n + (inside(a, x, y, w, h) ? 0 : area(a)), 0) : 0);
+          if (!best || d < best.d) best = { x, y, d, mode };
+        }
+      }
+      return best;
+    };
+    card.classList.remove('tight');
     let cw = card.offsetWidth, ch = card.offsetHeight;
-    const gap = 18;
-    // à droite, à gauche, dessous ou dessus de la zone, selon la place
+    const w0 = cw;
+    // pas de place : la carte se réduit (de 10 px en 10 px, jusqu'à 260 px de large), puis devient plus compacte
+    // (image et marges plus petites) ; ensuite seulement, elle couvre des panneaux non éclairés en entier
+    const fit = (mode, min = 260) => {
+      for (let w = w0; w >= min; w -= 10) {
+        card.style.width = w === w0 ? '' : `${w}px`; cw = card.offsetWidth; ch = card.offsetHeight;
+        if (w < w0 && (card.scrollHeight > card.clientHeight + 1 || card.scrollWidth > card.clientWidth + 1)) break;   // trop étroite : le contenu ne tient plus
+        const sp = scan(cw, ch, mode);
+        if (sp) return sp;
+      }
+      return null;
+    };
+    let spot = fit(0);
+    if (!spot) { card.classList.add('tight'); spot = fit(0) || fit(1); }
+    if (!spot) { spot = fit(2, 230); }   // téléphone : le moins possible sur les commandes, jamais sur la zone éclairée
     let x, y;
-    // place libre : dans l'écran et sur aucun panneau éclairé de l'étape (plusieurs panneaux éloignés : au milieu)
-    const free = (px, py) => px >= 8 && py >= 8 && px + cw <= W - 8 && py + ch <= H - 8
-      && !holes.some((h) => px < h.x + h.w && px + cw > h.x && py < h.y + h.h && py + ch > h.y);
-    const cy = (py) => Math.max(8, Math.min(H - ch - 8, py)), cx = (px) => Math.max(8, Math.min(W - cw - 8, px));
-    const around = (z) => [[z.right + gap, cy(z.top)], [z.left - gap - cw, cy(z.top)], [cx(z.left), z.bottom + gap], [cx(z.left), z.top - gap - ch]];
-    const tries = [...around(r), [(W - cw) / 2, (H - ch) / 2],
-      ...holes.flatMap((h) => around({ left: h.x + m, top: h.y + m, right: h.x + h.w - m, bottom: h.y + h.h - m }))];
-    const hit = tries.find(([px, py]) => free(px, py));
-    if (hit) [x, y] = hit;
-    else {
-      // aucune place pour la carte entière (téléphone à l'horizontale) : elle se rétrécit dans la plus grande
-      // bande libre, à gauche ou à droite de la zone, pour ne jamais la cacher
-      const left = r.left - gap - 8, right = W - r.right - gap - 8, w = Math.max(left, right);
-      if (w >= 240) {
-        card.style.width = `${Math.floor(w)}px`;
-        cw = card.offsetWidth; ch = card.offsetHeight;
-        x = left >= right ? r.left - gap - cw : r.right + gap; y = r.top + r.height / 2 - ch / 2;
-      } else { x = r.left; y = r.top - gap - ch; }
-    }
+    if (spot) ({ x, y } = spot);
+    else { x = r.right + gap; y = r.top; }   // dernier recours (ne devrait pas arriver)
     x = Math.max(8, Math.min(W - cw - 8, x)); y = Math.max(8, Math.min(H - ch - 8, y));
-    card.style.left = `${x}px`; card.style.top = `${y}px`;
+    card.style.left = `${Math.round(x)}px`; card.style.top = `${Math.round(y)}px`;
+    this.placed = { w: cw, h: ch };
+    if (spot && spot.mode === 2) this.hideUnder(lit);
   }
+
+  // petit écran : un panneau non éclairé que la carte couvre en partie s'efface pendant l'étape (jamais un bout coupé)
+  hideUnder(lit) {
+    const c = this.el.querySelector('.tour-card').getBoundingClientRect();
+    PANELS.forEach((sel) => document.querySelectorAll(sel).forEach((e) => {
+      const b = e.getBoundingClientRect();
+      if (b.width < 2 || !(b.left < c.right && b.right > c.left && b.top < c.bottom && b.bottom > c.top)) return;
+      if (lit.some((h) => b.left >= h.l - 8 && b.right <= h.r + 8 && b.top >= h.t - 8 && b.bottom <= h.b + 8)) return;
+      if (b.left >= c.left && b.right <= c.right && b.top >= c.top && b.bottom <= c.bottom) return;
+      e.classList.add('tour-hid');
+    }));
+  }
+
+  unhide() { document.querySelectorAll('.tour-hid').forEach((e) => e.classList.remove('tour-hid')); }
 
   // voile sombre percé (un trou par zone) ; passage en douceur d'une étape à l'autre
   setHoles(to) {
@@ -660,6 +708,8 @@ export class GuidedTour {
   firstChallenge() {
     if (!this.on) return;
     this.on = false; this.tok = null;
+    document.body.classList.remove('tour-on', 'tour-score');
+    this.unhide();
     this.setHoles([]);
     if (this.refold && this.app.ctrlVisible) this.app.toggleControls();
     this.app.narrator && this.app.narrator.stop && this.app.narrator.stop();
@@ -669,6 +719,8 @@ export class GuidedTour {
   close() {
     if (!this.on) return;
     this.on = false; this.tok = null;
+    document.body.classList.remove('tour-on', 'tour-score');
+    this.unhide();
     this.setHoles([]);
     if (this.refold && this.app.ctrlVisible) this.app.toggleControls();
     this.app.narrator && this.app.narrator.stop && this.app.narrator.stop();

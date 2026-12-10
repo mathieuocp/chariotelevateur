@@ -4412,3 +4412,55 @@ body #hud #hud-steps #comm-log { scrollbar-width: auto; scrollbar-color: auto; }
   body.in-play #hud #hud-steps #comm-log { max-height: 3.4em; }
   body.in-play #hud #hud-steps #comm-log li { font-size: 12.5px; }
 }
+
+/* Corrections 1.99.7 (contrôle) ------------------------------------------------------------------------------------ */
+/* demande 77 : pendant la visite, un seul bouton Son à l'écran : celui de la carte. À l'étape du score, celui du score
+   (éclairé, cliquable à travers le voile) et pas celui de la carte. */
+body.tour-on:not(.tour-score) #hud #mute-btn { visibility: hidden; }
+body.tour-score #tour #tour-voice { visibility: hidden; }
+body.tour-score #tour.screen { pointer-events: none; }
+body.tour-score #tour .tour-card { pointer-events: auto; }
+body.tour-score #hud #mute-btn { pointer-events: auto; }
+/* téléphone à l'horizontale : titre de « À faire maintenant » et numéro de l'étape sur une ligne ; pied de la visite
+   sur une ligne */
+@media (max-height: 500px) and (orientation: landscape) {
+  body.in-play #hud #hud-steps > .ptitle { flex-wrap: nowrap; white-space: nowrap; gap: 6px; }
+  body.in-play #hud #hud-steps > .ptitle > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  body.in-play #hud #hud-steps #step-count { flex: none; white-space: nowrap; }
+  body.in-play #hud #hud-steps #step-count .sc-w { display: none; }
+  #tour .tour-foot { flex-wrap: nowrap; gap: 8px; }
+  #tour .tour-foot :is(.tour-off, .tour-skip) { white-space: nowrap; font-size: 14px; }
+}
+/* aide à l'approche : cases lisibles sur le panneau foncé (Classique et Claire) */
+body #hud #approach .ap-chip { background: rgba(255, 255, 255, .07); border-left-color: #8a99a6; }
+body #hud #approach .ap-chip small { color: #a9bccb; }
+body #hud #approach .ap-chip b { color: #fff; }
+body #hud #approach .ap-chip.ok { border-left-color: #34d07a; }
+body #hud #approach .ap-chip.warn { border-left-color: #f5b800; }
+body #hud #approach .ap-chip.bad { border-left-color: #ff5a4e; background: rgba(255, 90, 78, .16); }
+body #hud #approach .ap-chip.info { border-left-color: #78b9d9; }
+
+/* visite : carte compacte quand la place manque (place(), src/tour.js) */
+#tour .tour-card.tight { padding: 10px 14px 8px; }
+#tour .tour-card.tight h3 { font-size: 19px; margin: 2px 0 4px; }
+#tour .tour-card.tight #tour-p { font-size: 16px; line-height: 1.35; margin-bottom: 8px; }
+#tour .tour-card.tight .tour-pad { display: none; }
+#tour .tour-card.tight .tour-acts button { min-width: 0; padding-left: 12px; padding-right: 12px; }
+#tour .tour-card.tight .tour-foot { margin-top: 6px; padding-top: 6px; }
+body.tour-on .tour-hid { visibility: hidden !important; }
+#tour .tour-card.tight .tour-acts { flex-wrap: wrap; }
+#tour .tour-card.tight .tour-acts button { flex: 1 1 auto; }
+#tour .tour-card.tight .tour-foot { gap: 6px; }
+#tour .tour-card.tight .tour-foot :is(.tour-off, .tour-skip) { white-space: nowrap; font-size: 14px; }
+#tour .tour-card.tight .tour-off { gap: 6px; }
+#tour .tour-card.tight .tour-off input { width: 18px; height: 18px; }
+#tour .tour-card.tight .tour-skip { padding: 6px 0; }
+#tour .tour-card.tight .tour-acts { gap: 6px; }
+#tour .tour-card.tight .tour-acts button { min-height: 38px; font-size: 15px; }
+#tour .tour-card.tight .tour-img { margin: 0 0 6px; }
+#tour .tour-card.tight .tour-img :is(div, span) { min-width: 0; }
+#tour .tour-card.tight .ti-row { gap: 6px; padding: 3px 6px; font-size: 14px; }
+#tour .tour-card.tight .tour-top .tour-voice { min-height: 32px; padding: 1px 6px; flex-direction: row; gap: 4px; }
+#tour .tour-card.tight .tour-top .tour-voice svg { width: 18px; height: 18px; }
+#tour .tour-card.tight .tour-img :is(svg, .fn-ic) { flex: none; }
+#tour .tour-foot :is(.tour-off, .tour-skip) { white-space: nowrap; }

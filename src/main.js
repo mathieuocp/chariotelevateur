@@ -2056,6 +2056,8 @@ class App {
       btn.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="db-v" d="M6 2v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
       const sync = () => { const c = panel.classList.contains('collapsed'); btn.setAttribute('aria-expanded', String(!c)); btn.title = c ? 'Déplier ce panneau' : 'Replier ce panneau'; btn.setAttribute('aria-label', btn.title); };
       const toggle = () => {
+        // Stabilité repliée d'elle-même pour l'aide à l'approche : la personne la déplie, elle reste dépliée
+        if (panel.classList.contains('ap-auto')) { panel.classList.remove('ap-auto'); this.apUserBl = true; }
         panel.classList.toggle('collapsed');
         this.settings.drawers = { ...(this.settings.drawers || {}), [id]: panel.classList.contains('collapsed') };
         this.saveSettings();
@@ -2199,7 +2201,9 @@ class App {
       const zs = zoom(st), za = ap ? zoom(ap) : 1, zb = bl ? zoom(bl) : 1;
       const apWant = !!ap && !ap.classList.contains('hidden');
       const blOn = !!bl && bl.offsetParent !== null && getComputedStyle(bl).display !== 'none';
-      const fold = blOn && bl.classList.contains('collapsed');
+      // aide à l'approche finie : la Stabilité repliée pour elle se déplie
+      if (bl && !apWant) { this.apUserBl = false; if (bl.classList.contains('ap-auto')) bl.classList.remove('ap-auto', 'collapsed'); }
+      let fold = blOn && bl.classList.contains('collapsed');
       const row = bl && bl.querySelector('.gm-row'), cv = ap && ap.querySelector('.ap-view');
       // tailles naturelles (rien de réduit), mesurées à chaque passage
       if (row) { row.style.width = ''; row.style.margin = ''; }
@@ -2212,12 +2216,20 @@ class App {
       const apFull = this.apH || lcol * zh * 0.9, [cvW, cvH] = this.apCv || [lcol - 24, (lcol - 24) * 9 / 16 * za];
       // réductions possibles : vues de la Stabilité jusqu'à 120 px de haut, image de l'aide jusqu'à 100 px
       const rowMin = Math.min(rowH, 120 * zb), cvMin = Math.min(cvH, 100 * za);
-      const blNeed = !blOn ? 0 : fold ? blFold : blFull, blMin = !blOn ? 0 : fold ? blFold : blFull - (rowH - rowMin);
+      let blNeed = !blOn ? 0 : fold ? blFold : blFull, blMin = !blOn ? 0 : fold ? blFold : blFull - (rowH - rowMin);
       const stNeed = Math.max(120 * zs, (st.scrollHeight + 2) * zs), room = botL - top0;
+      // la consigne peut se réduire (l'historique défile) : titre et consigne en cours restent entiers
+      const nowEl = st.querySelector('.comm-now'), ttlEl = st.querySelector('.ptitle');
+      const stMin = nowEl && ttlEl ? Math.min(stNeed, Math.max(120 * zs, (nowEl.offsetHeight + ttlEl.offsetHeight + 56) * zs)) : stNeed;
       const gaps = (n) => n * g;
       // l'aide à l'approche va dans la colonne si elle y tient (réduite au besoin) ; sinon, juste à droite de la colonne
-      const apIn = apWant && stNeed + gaps(1) + apFull - (cvH - cvMin) + (blOn ? gaps(1) + blMin : 0) <= room;
-      let over = stNeed + (apIn ? gaps(1) + apFull : 0) + (blOn ? gaps(1) + blNeed : 0) - room;
+      let apIn = apWant && stMin + gaps(1) + apFull - (cvH - cvMin) + (blOn ? gaps(1) + blMin : 0) <= room;
+      // pas assez de hauteur : la Stabilité se replie (son petit triangle reste au titre) pour garder l'aide dans la
+      // colonne, sans cacher le chariot au milieu de l'écran. La déplier (son titre) remet l'aide à côté de la colonne.
+      if (apWant && !apIn && blOn && !fold && !this.apUserBl && stMin + gaps(2) + apFull - (cvH - cvMin) + blFold <= room) {
+        bl.classList.add('collapsed', 'ap-auto'); fold = true; blNeed = blMin = blFold; apIn = true;
+      }
+      let over = (apIn ? stMin : stNeed) + (apIn ? gaps(1) + apFull : 0) + (blOn ? gaps(1) + blNeed : 0) - room;
       // d'abord l'image de l'aide, puis les vues de la Stabilité
       let cvNew = cvH, rowNew = rowH;
       if (over > 0 && apIn) { const d = Math.min(over, cvH - cvMin); cvNew -= d; over -= d; }
