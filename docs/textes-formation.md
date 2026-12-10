@@ -883,7 +883,7 @@ Prenez la palette P4. Gardez la charge à environ 10 cm du sol. Passez entre les
 - En bas, le tableau de bord.
 - Pour démarrer le chariot, cliquez sur ses boutons.
 - Au quai, deux boutons de plus : la retenue de remorque et le niveleur.
-- À droite, le score et le plan.
+- À droite, le pointage et le plan.
 - En bas à droite, l'aide à l'approche, quand vous arrivez près d'une palette.
 - Choisissez Commencer.
 - Les boutons à utiliser y sont.
