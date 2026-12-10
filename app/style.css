@@ -1970,7 +1970,8 @@ body #hud .panel.collapsed .ptitle::after { display: none; }
 .pad-icons .pd-trig, .pad-icons .pd-bump { fill: #1d2127; stroke: rgba(255, 255, 255, .25); stroke-width: 2; }
 .pad-icons .pd-well { fill: #16191d; }
 .pad-icons .pd-stick { fill: #3a414b; stroke: rgba(255, 255, 255, .2); stroke-width: 2; }
-.pad-icons .pd-dpad { fill: #1d2127; stroke: rgba(255, 255, 255, .25); stroke-width: 2; }
+.pad-icons .pd-dpad { fill: #3a414b; stroke: rgba(255, 255, 255, .3); stroke-width: 2; }
+.pad-icons .pd-tri { fill: #c9d1d9; }
 .pad-icons .pd-face { stroke: rgba(0, 0, 0, .5); stroke-width: 2; }
 .pad-icons .pi { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pad-icons .pi .f { fill: #fff; stroke: none; }
