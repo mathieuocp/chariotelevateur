@@ -236,7 +236,7 @@ class App {
         this.fl.reset(START_POSE);
         this.safety = new Safety(this.world, this.fl, (t, lvl, why) => this.toast(t, lvl, why));
         this.fl.on((type, d) => this.onFlEvent(type, d));
-        this.world.onImpact = (s) => this.sfx.thud(Math.min(1, 0.25 + s / 5));
+        this.world.onImpact = (s) => this.thud(Math.min(1, 0.25 + s / 5));
         this.world.onDockEvent = (type) => {
           if (type === 'trailer_moved' && this.mode === 'play') this.safety.penalty('trailer_moved');
         };
@@ -1473,16 +1473,24 @@ class App {
     this.pupAbs = { ...a };
   }
 
+  // Bruit d'impact : jamais pendant la préparation silencieuse d'une démonstration (repères du lecteur,
+  // situation armée à l'ouverture de Prévention) ni hors conduite ou démonstration en cours (demande 94)
+  thud(v) {
+    if (this.demoSilent || this.demoArmed) return;
+    if (this.mode !== 'play' && !(this.mode === 'demo' && !this.demoPaused)) return;
+    this.sfx.thud(v);
+  }
+
   onFlEvent(type, d) {
-    if (type === 'impact') this.sfx.thud(Math.min(1, 0.3 + d.speed / 4));
+    if (type === 'impact') this.thud(Math.min(1, 0.3 + d.speed / 4));
     if (this.mode === 'demo') {
       const ph = this.demoPhase;
       if (ph && ph.onEvent) ph.onEvent(this.demoCtx, type, d);
       return;
     }
     if (this.mode !== 'play') return;
-    if (type === 'collision' || type === 'cone' || type === 'pedestrian_hit') this.sfx.thud(Math.min(1, (d.speed || 0.4) / 2 + 0.3));
-    if (type === 'tip' || type === 'ejected') this.sfx.thud(1);
+    if (type === 'collision' || type === 'cone' || type === 'pedestrian_hit') this.thud(Math.min(1, (d.speed || 0.4) / 2 + 0.3));
+    if (type === 'tip' || type === 'ejected') this.thud(1);
     if (type === 'floor' && !(this.floorSeen || (this.floorSeen = new Set())).has(d.floor.label)) {
       this.floorSeen.add(d.floor.label);   // une fois par type de sol et par parcours
       this.toast(`Sol : ${d.floor.label}. ${d.floor.note}`, 'info');
