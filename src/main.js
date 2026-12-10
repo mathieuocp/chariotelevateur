@@ -107,8 +107,10 @@ const strong = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 // nombre décimal à la québécoise (virgule) : 2,6 km/h, 0,85 m
 const dec = (x, n) => x.toFixed(n).replace('.', ',');
 // paliers de taille de l'interface (boutons A− / A+)
-// Texte d'une fiche de la section Sécurité (titre, avertissement, alinéas)
-const theoryTextHtml = (s) => `<h3>${esc(s.t)}</h3>${s.d ? `<p class="th-danger"><span class="th-warn" aria-label="Important">⚠</span> <span>${strong(s.d)}</span></p>` : ''}<ul>${s.p.map((p) => `<li>${strong(p)}</li>`).join('')}</ul>`;
+// Points d'une fiche de la section Sécurité (demande 117) : l'introduction, puis les alinéas a), b), c)…
+const theoryPoints = (s) => [...(s.d ? [s.d] : []), ...(s.p || [])];
+// Texte d'une fiche : titre, introduction, alinéas ; data-pt = numéro du point (navigation du bas)
+const theoryTextHtml = (s) => `<h3>${esc(s.t)}</h3>${s.d ? `<p class="th-lead" data-pt="0">${strong(s.d)}</p>` : ''}<ul>${s.p.map((p, i) => `<li data-pt="${i + (s.d ? 1 : 0)}">${strong(p)}</li>`).join('')}</ul>`;
 const UI_STEPS = [0.8, 0.9, 1, 1.15, 1.3, 1.5];   // 150 % au plus (175 % : trop zoomé)
 const NAV_BIG = 1.15;   // taille du menu de gauche à 130 % et 150 % (la même pour les deux)
 
@@ -478,6 +480,9 @@ class App {
       if (this.intro && this.mode === 'play' && e.code !== 'Escape') { skipIntro(); return; }
       if (this.mode === 'demo' && e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '') && !(e.target && e.target.closest && e.target.closest('button, a') && !e.target.closest('#demo-cap'))) { e.preventDefault(); this.setDemoPaused(!this.demoPaused); return; }
       if (this.mode === 'demo' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { e.preventDefault(); this.seekGlobal(this.demoPos() + (e.code === 'ArrowLeft' ? -5 : 5)); return; }
+      // Sécurité (demande 117) : flèches gauche / droite = point précédent / suivant de la fiche
+      if (this.mode === 'menu' && this.currentTab === 'theory' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey
+        && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '') && !$('#menu').classList.contains('hidden')) { e.preventDefault(); this.theoryStep(e.code === 'ArrowLeft' ? -1 : 1); return; }
       if (this.mode !== 'explore') return;
       if (e.code === 'ArrowRight' || e.code === 'KeyD') this.explorer.step(1);
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.explorer.step(-1);
@@ -5878,8 +5883,9 @@ class App {
     this.buildCourse();
   }
 
-  // Section Sécurité : vignettes à l'horizontale (illustration + titre, cochée une fois vue),
-  // et une grande diapositive en dessous : illustration à gauche, danger et règles à droite.
+  // Section Sécurité (demande 117, comme la page du chariot) : cartes en haut (dessin + titre, cochée une fois
+  // vue ; rangée qui défile si elle est trop large), la fiche dessous (texte à gauche, dessin à droite), et en
+  // bas la zone de navigation ‹ › qui passe d'un point à l'autre, puis à la fiche suivante.
   buildTheoryDeck() {
     const mini = (body) => `<svg class="th-svg" viewBox="0 0 240 160">${body}</svg>`;
     this.theorySlides = [
@@ -5889,14 +5895,33 @@ class App {
     try { read = store.get('theoryRead', {}) || {}; } catch (e) { read = {}; }
     this.theoryRead = read;
     $('#theory').innerHTML = `<div class="sec-deck">
+      <div class="sec-strip-wrap">
       <div class="sec-strip" role="tablist">${this.theorySlides.map((sl, i) => `<button class="sec-thumb${read[sl.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(sl.t)}">
-        <span class="th-mini">${sl.kind === 'theory' ? (THEORY_ILLUS[sl.t] || '') : sl.art}</span><span class="th-word">${esc(sl.w)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
+        <span class="th-mini">${sl.kind === 'theory' ? (THEORY_ILLUS[sl.t] || '') : sl.art}</span><span class="th-word">${esc(sl.t)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
         <button class="sec-thumb sec-quiz" data-act="quiz-rules" data-from="theory" title="Quiz de la section : réviser les règles de sécurité"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
+      <button type="button" class="ss-arrow ss-l" tabindex="-1" aria-label="Fiches précédentes">${icon('back')}</button>
+      <button type="button" class="ss-arrow ss-r" tabindex="-1" aria-label="Fiches suivantes">${icon('forward')}</button>
+      </div>
       <div class="sec-slide" id="sec-slide"></div>
+      <div class="sec-foot" id="sec-foot">
+        <button type="button" class="sf-btn sf-prev" aria-label="Point précédent" title="Point précédent (flèche gauche)">${icon('back')}</button>
+        <div class="sf-body"><div class="sf-pos"></div><p class="sf-text" aria-live="polite"></p></div>
+        <button type="button" class="sf-btn sf-next primary" aria-label="Point suivant" title="Point suivant (flèche droite)">${icon('forward')}</button>
+      </div>
     </div>`;
     $$('#theory .sec-thumb[data-slide]').forEach((b) => b.addEventListener('click', () => { this.theoryUser = true; this.showTheorySlide(+b.dataset.slide); }));
+    // rangée des cartes trop large : flèches aux bords et fondu (repère qu'il y a d'autres cartes)
+    const strip = $('#theory .sec-strip');
+    strip.addEventListener('scroll', () => this.syncStrip(), { passive: true });
+    $$('#theory .ss-arrow').forEach((b) => b.addEventListener('click', () => {
+      strip.scrollBy({ left: (b.classList.contains('ss-l') ? -1 : 1) * strip.clientWidth * 0.75, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }));
+    $('#sec-foot .sf-prev').addEventListener('click', () => this.theoryStep(-1));
+    $('#sec-foot .sf-next').addEventListener('click', () => this.theoryStep(1));
     // écran tactile : glisser la fiche vers la gauche / la droite = fiche suivante / précédente
     const slide = $('#sec-slide');
+    // un point de la liste touché ou cliqué devient le point en évidence
+    slide.addEventListener('click', (e) => { const p = e.target.closest('[data-pt]'); if (p && slide.contains(p)) { this.theoryUser = true; this.setTheoryPoint(+p.dataset.pt, true); } });
     let t0 = null;
     const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
     slide.addEventListener('touchstart', (e) => {
@@ -5940,7 +5965,8 @@ class App {
     this.showTheorySlide(0);
   }
 
-  showTheorySlide(i) {
+  // pt : point de la fiche à mettre en évidence (0 = introduction ; -1 = le dernier)
+  showTheorySlide(i, pt = 0) {
     const n = this.theorySlides.length;
     i = (i + n) % n;
     this.theoryIdx = i;
@@ -5949,8 +5975,11 @@ class App {
     box.classList.toggle('wide', sl.kind !== 'theory');
     if (sl.kind === 'theory') {
       const s = sl.s;
-      box.innerHTML = `${THEORY_ILLUS[s.t] ? `<figure class="th-fig">${THEORY_ILLUS[s.t]}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>` : '<div></div>'}
-        <div class="sec-text">${theoryTextHtml(s)}${nav}</div>`;
+      // texte à gauche (deux tiers), dessin à droite (un tiers), comme le chariot sur la page du chariot
+      box.innerHTML = `<div class="sec-text">${theoryTextHtml(s)}${nav}</div>
+        ${THEORY_ILLUS[s.t] ? `<figure class="th-fig">${THEORY_ILLUS[s.t]}${s.img ? `<figcaption>${esc(s.img)}</figcaption>` : ''}</figure>` : ''}`;
+      const tx = box.querySelector('.sec-text');
+      tx.addEventListener('scroll', () => this.syncTextFade(tx), { passive: true });
     } else if (sl.kind === 'rules') {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3>
         <p class="note">Le simulateur vérifie ces règles pendant la conduite. Chaque défi est noté sur 100. Chaque règle correspond à un geste sécuritaire attendu en entreprise. La colonne de droite montre les points retirés. Un écart majeur, par exemple un renversement ou un piéton heurté, met fin au défi.</p>
@@ -5960,106 +5989,203 @@ class App {
       $('#calc-slot').appendChild(this.calcBox);
     }
     $$('#theory .sec-thumb[data-slide]').forEach((t) => { const on = +t.dataset.slide === i; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); });
-    const th = $(`#theory .sec-thumb[data-slide="${i}"]`);
-    if (th) th.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    this.showThumb(i);
+    const npt = sl.kind === 'theory' ? theoryPoints(sl.s).length : 1;
+    if (pt < 0) pt = npt - 1;
+    this.setTheoryPoint(pt);
     const shown = this.mode === 'menu' && this.currentTab === 'theory';
     const invited = shown && this.markTheoryRead(sl, true);
     requestAnimationFrame(() => this.fitSlideText());
-    if (this.theoryUser) this.speakPage(...slideVoiceParts(sl), invited ? QUIZ_INVITE : null);
+    // la voix part du point affiché (fiche précédente : son dernier point)
+    const j = sl.kind === 'theory' && !sl.s.d ? pt + 1 : pt;
+    if (this.theoryUser) this.speakPage(...slideVoiceParts(sl).slice(Math.max(0, j)), invited ? QUIZ_INVITE : null);
     else if (invited) this.speakPage(QUIZ_INVITE);
   }
 
-  // Section Sécurité : pendant la lecture, la ligne lue (titre et danger, ou alinéa) est mise en évidence,
-  // un peu plus grosse, et amenée à l'écran si elle est plus bas. Sans narration : aucune mise en évidence.
-  syncReading() {
-    const box = $('#theory .sec-text');
-    const N = this.narrator;
-    let el = null;
-    const speaking = this.settings.narrSlides && N.current && !N.paused && this.mode === 'menu' && this.currentTab === 'theory';
-    if (box && speaking && this.theorySlides) {
-      const sl = this.theorySlides[this.theoryIdx || 0];
-      const parts = slideVoiceParts(sl).map((x) => cleanVoice(x));
-      const k = parts.indexOf(N.list[N.idx]);
-      // l'avertissement en rouge (lu en premier) n'est pas surligné : seuls les alinéas a), b), c)… le sont
-      if (k > 0) el = box.querySelectorAll('ul > li')[k - 1] || null;
-    }
-    if (box) box.querySelectorAll('.reading').forEach((e) => { if (e !== el) e.classList.remove('reading'); });
-    // lecture confortable : l'alinéa lu est amené au centre du cadre (c'est le texte qui monte) ; à la fin
-    // de la fiche, quand le texte ne peut plus monter, c'est le surlignement qui descend
-    if (el && !el.classList.contains('reading')) {
-      el.classList.add('reading');
-      requestAnimationFrame(() => {
-        // apparence Claire : la fiche ne défile pas, c'est la page qui amène l'alinéa lu au centre
-        if (document.body.classList.contains('theme-clair') && box.scrollHeight <= box.clientHeight + 1) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-        const bb = box.getBoundingClientRect(), eb = el.getBoundingClientRect();
-        const z = bb.height / (box.clientHeight || 1) || 1;   // zoom de la page
-        const mid = (eb.top + eb.height / 2 - bb.top) / z;
-        const top = clamp(box.scrollTop + mid - box.clientHeight / 2, 0, box.scrollHeight - box.clientHeight);
-        if (Math.abs(top - box.scrollTop) > 2) box.scrollTo({ top, behavior: 'smooth' });
-      });
-    }
+  // carte de la fiche affichée : amenée dans la rangée (sans faire défiler la page), à l'écart des flèches
+  showThumb(i) {
+    const st = $('#theory .sec-strip'), th = $(`#theory .sec-thumb[data-slide="${i}"]`);
+    if (!st || !th) return;
+    const pad = Math.min(56, st.clientWidth * 0.08), L = th.offsetLeft - st.offsetLeft, R = L + th.offsetWidth;
+    let x = st.scrollLeft;
+    if (L - pad < x) x = Math.max(0, L - pad);
+    else if (R + pad > x + st.clientWidth) x = R + pad - st.clientWidth;
+    if (Math.abs(x - st.scrollLeft) > 1) st.scrollTo({ left: x, behavior: 'auto' });
+    this.syncStrip();
   }
 
-  // Texte de la diapositive aussi gros que possible sans défiler (lisible du fond de la classe)
+  // liste de la fiche qui défile : fondu en haut / en bas du côté où du texte est caché
+  syncTextFade(tx) {
+    if (!tx) return;
+    const scrolls = tx.scrollHeight > tx.clientHeight + 1;
+    tx.classList.toggle('more-t', scrolls && tx.scrollTop > 2);
+    tx.classList.toggle('more-b', scrolls && tx.scrollTop + tx.clientHeight < tx.scrollHeight - 2);
+  }
+
+  // rangée des cartes : flèche et fondu du côté où d'autres cartes sont cachées
+  syncStrip() {
+    const st = $('#theory .sec-strip'), w = st && st.parentElement;
+    if (!st || !w) return;
+    w.classList.toggle('more-l', st.scrollLeft > 2);
+    w.classList.toggle('more-r', st.scrollLeft + st.clientWidth < st.scrollWidth - 2);
+  }
+
+  // Zone du bas (demande 117) : le point k de la fiche affichée, mis en évidence dans la liste (comme la
+  // narration) et écrit dans la zone de navigation. voice : la voix lit ce point (si la narration est active).
+  setTheoryPoint(k, voice = false, fromVoice = false) {
+    const sl = this.theorySlides && this.theorySlides[this.theoryIdx || 0], foot = $('#sec-foot');
+    if (!sl || !foot) return;
+    foot.classList.toggle('hidden', sl.kind !== 'theory');
+    if (sl.kind !== 'theory') return;
+    const pts = theoryPoints(sl.s), n = pts.length;
+    k = clamp(k | 0, 0, n - 1);
+    this.theoryPt = k;
+    const box = $('#sec-slide .sec-text');
+    let el = null;
+    if (box) box.querySelectorAll('[data-pt]').forEach((e) => { const on = +e.dataset.pt === k; e.classList.toggle('pt-on', on); if (on) el = e; });
+    foot.querySelector('.sf-pos').innerHTML = `<b>${esc(sl.t)}</b><span>${k + 1}&nbsp;/&nbsp;${n}</span>`;
+    foot.querySelector('.sf-text').innerHTML = strong(pts[k]);
+    const i = this.theoryIdx || 0, last = this.theorySlides.length - 1;
+    foot.querySelector('.sf-prev').disabled = i === 0 && k === 0;
+    foot.querySelector('.sf-next').disabled = i === last && k === n - 1;
+    if (el && box) this.showPoint(el, box, fromVoice);
+    if (voice && this.settings.narrSlides) this.speakPage(...slideVoiceParts(sl).slice(sl.s.d ? k : k + 1));
+  }
+
+  // point suivant / précédent ; au bout de la fiche, premier point de la suivante (dernier de la précédente)
+  theoryStep(d) {
+    if (!this.theorySlides) return;
+    const i = this.theoryIdx || 0, sl = this.theorySlides[i];
+    const n = sl.kind === 'theory' ? theoryPoints(sl.s).length : 1, k = (this.theoryPt || 0) + d;
+    this.theoryUser = true;
+    if (k >= 0 && k < n) { this.setTheoryPoint(k, true); return; }
+    const j = i + (d > 0 ? 1 : -1);
+    if (j < 0 || j >= this.theorySlides.length) return;
+    this.showTheorySlide(j, d > 0 ? 0 : -1);
+  }
+
+  // le point en évidence est amené au milieu de la liste quand elle défile (c'est le texte qui monte) ;
+  // apparence Claire (la page défile) : pendant la lecture, la page amène le point lu au centre
+  showPoint(el, box, fromVoice) {
+    requestAnimationFrame(() => {
+      if (box.scrollHeight <= box.clientHeight + 1) {
+        // la page défile (Claire, fiche empilée) : le point reste visible au-dessus de la zone du bas, collée
+        // en bas de l'écran ; téléphone : la zone du bas suit la fiche, la page ne bouge pas sous le doigt
+        if (document.body.classList.contains('phone-ui')) return;
+        const f = $('#sec-foot');
+        el.style.scrollMarginBottom = ((f ? f.offsetHeight : 0) + 16) + 'px';
+        el.style.scrollMarginTop = '16px';
+        el.scrollIntoView({ block: fromVoice && document.body.classList.contains('theme-clair') ? 'center' : 'nearest', behavior: 'smooth' });
+        return;
+      }
+      const bb = box.getBoundingClientRect(), eb = el.getBoundingClientRect();
+      const z = bb.height / (box.clientHeight || 1) || 1;   // zoom de la page
+      const mid = (eb.top + eb.height / 2 - bb.top) / z;
+      const top = clamp(box.scrollTop + mid - box.clientHeight / 2, 0, box.scrollHeight - box.clientHeight);
+      if (Math.abs(top - box.scrollTop) > 2) box.scrollTo({ top, behavior: 'smooth' });
+    });
+  }
+
+  // Section Sécurité : pendant la lecture, le point lu (introduction ou alinéa) devient le point en évidence
+  // (même surlignement et même zone du bas que la navigation ‹ ›, demande 117).
+  syncReading() {
+    const N = this.narrator;
+    const speaking = this.settings.narrSlides && N.current && !N.paused && this.mode === 'menu' && this.currentTab === 'theory';
+    if (!speaking || !this.theorySlides) return;
+    const sl = this.theorySlides[this.theoryIdx || 0];
+    if (!sl || sl.kind !== 'theory') return;
+    const j = slideVoiceParts(sl).map((x) => cleanVoice(x)).indexOf(N.list[N.idx]);
+    const k = sl.s.d ? j : j - 1;
+    if (j >= 0 && k >= 0 && k !== this.theoryPt) this.setTheoryPoint(k, false, true);
+  }
+
+  // Texte de la fiche aussi gros que possible sans défiler (lisible du fond de la classe)
   fitSlideText() {
+    this.syncStrip();
     const t = $('#sec-slide .sec-text');
     if (!t || t.offsetParent === null || this.theorySlides[this.theoryIdx].kind === 'calc') return;
-    // écran étroit : la diapositive s'empile et la page défile ; taille de texte normale
-    const unfit = () => { t.style.fontSize = ''; t.style.removeProperty('--read'); const s = $('#sec-slide'); if (s) { s.style.gridTemplateColumns = ''; s.classList.remove('fit-fig'); const c = s.querySelector('figcaption'); if (c) c.style.fontSize = ''; const g = s.querySelector('.th-svg'); if (g) g.style.maxHeight = ''; } };
-    if (window.innerWidth <= 1000) { document.body.classList.remove('sec-stack'); unfit(); return; }
-    // Ordinateur (même à 150 %, fenêtre non plein écran) : jamais d'ascenseur. Image dans le tiers de gauche,
-    // texte dans les deux tiers de droite (colonnes fixes, en CSS). Le texte garde sa taille de lecture sur
-    // toutes les fiches (présentation régulière) ; il réduit seulement si la fiche ne tient pas autrement.
-    // L'image prend la largeur de sa colonne ; si la hauteur manque, elle rapetisse (proportions gardées).
-    const k = this.uiScale || 1, sl = $('#sec-slide');
-    document.body.classList.remove('sec-stack');
-    // apparence Claire : la fiche garde sa taille de lecture et la page défile (aucune réduction)
-    if (document.body.classList.contains('theme-clair')) { $('#tab-theory').classList.remove('sec-tight'); document.body.classList.toggle('sec-stack', window.innerWidth / k <= 1000); unfit(); sl.classList.remove('sec-hug'); return; }
-    // mesure avec toute la hauteur disponible ; à la fin, le cadre blanc se resserre sur son contenu
-    sl.classList.remove('sec-hug');
-    if (window.innerWidth / k <= 700) { document.body.classList.add('sec-stack'); unfit(); return; }
+    const sl = $('#sec-slide'), tab = $('#tab-theory'), foot = $('#sec-foot'), ft = foot && foot.querySelector('.sf-text');
     const fig = sl.querySelector('.th-fig'), cap = fig && fig.querySelector('figcaption'), svg = fig && fig.querySelector('.th-svg');
-    sl.style.gridTemplateColumns = '';
-    sl.classList.add('fit-fig');
+    const slides = this.theorySlides.filter((x) => x.kind === 'theory');
+    // écran étroit : la fiche s'empile et la page défile ; taille de texte normale
+    const unfit = () => { t.style.fontSize = ''; t.style.removeProperty('--read'); if (cap) cap.style.fontSize = ''; if (svg) svg.style.maxHeight = ''; tab.classList.remove('sec-tight', 'sec-tight2'); sl.classList.remove('sec-hug'); };
+    // zone du bas : hauteur du point le plus long de toutes les fiches (elle ne saute pas d'un point à l'autre)
+    const footFit = () => {
+      if (!ft) return;
+      if (ft.offsetParent === null) { ft.style.minHeight = ''; return; }
+      const key = `${window.innerWidth}x${window.innerHeight}@${this.uiScale || 1}:${document.body.className}`;
+      if (!this.secFoot || this.secFoot.key !== key) {
+        const keep = ft.innerHTML;
+        ft.style.minHeight = '';
+        let h = 0;
+        for (const x of slides) for (const p of theoryPoints(x.s)) { ft.innerHTML = strong(p); h = Math.max(h, ft.scrollHeight); }
+        ft.innerHTML = keep;
+        this.secFoot = { key, h };
+      }
+      // au plus la hauteur permise par le style (au-delà, le texte du point défile dans la zone)
+      const mx = parseFloat(getComputedStyle(ft).maxHeight);
+      ft.style.minHeight = (mx > 0 ? Math.min(this.secFoot.h, mx) : this.secFoot.h) + 'px';
+    };
+    if (window.innerWidth <= 1000) { document.body.classList.remove('sec-stack'); unfit(); if (ft) ft.style.minHeight = ''; return; }
+    const k = this.uiScale || 1;
+    // apparence Claire : la fiche garde sa taille de lecture et la page défile (aucune réduction)
+    if (document.body.classList.contains('theme-clair')) { document.body.classList.toggle('sec-stack', window.innerWidth / k <= 1000); unfit(); footFit(); return; }
+    if (window.innerWidth / k <= 700) { document.body.classList.add('sec-stack'); unfit(); footFit(); return; }
+    // Ordinateur (même à 150 %, fenêtre non plein écran) : texte dans les deux tiers de gauche, dessin dans le
+    // tiers de droite (colonnes fixes, en CSS). Le texte garde sa taille de lecture sur toutes les fiches
+    // (présentation régulière) ; il réduit seulement si la fiche ne tient pas autrement, jamais sous la taille
+    // du menu (ensuite, la liste défile et suit le point en évidence).
+    document.body.classList.remove('sec-stack');
+    sl.classList.remove('sec-hug');
+    footFit();
     const room = () => { const cs = getComputedStyle(sl); return sl.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); };
-    // image : la plus grande qui laisse la place à sa légende
+    // dessin : le plus grand qui laisse la place à sa légende
     const fitFig = () => {
       if (!svg) return;
       svg.style.maxHeight = '';
       const over = fig.scrollHeight - room();
-      if (over > 0) svg.style.maxHeight = Math.max(80, svg.getBoundingClientRect().height / (sl.getBoundingClientRect().height / (sl.offsetHeight || 1) || 1) - over) + 'px';
+      // le dessin garde au moins 62 % de la hauteur ; la légende prend le reste (et défile au besoin)
+      const h = svg.getBoundingClientRect().height / (sl.getBoundingClientRect().height / (sl.offsetHeight || 1) || 1);
+      if (over > 0) svg.style.maxHeight = Math.max(80, Math.min(h, room() * 0.62), h - over) + 'px';
     };
     const fits = () => t.scrollHeight <= t.clientHeight + 1;
     // taille du texte : em (titre) et --read (paragraphes, taille de lecture fixe en px) ; la légende suit
-    const setAll = (z) => { t.style.fontSize = z.toFixed(2) + 'em'; t.style.setProperty('--read', (18 * z).toFixed(1) + 'px'); if (cap) cap.style.fontSize = (18 * 0.88 * Math.min(1, z + 0.1)).toFixed(1) + 'px'; fitFig(); };
-    // fenêtre basse : vignettes et en-tête aplatis pour donner la hauteur au texte ; ensuite seulement, le
-    // texte réduit par petits pas (au plus petit : 0,7)
-    // Présentation régulière : toutes les fiches ont la même taille de texte, celle de la fiche la plus
-    // longue (mesurée une fois pour chaque taille de fenêtre et de texte).
-    const tab = $('#tab-theory');
+    const setAll = (z) => { t.style.fontSize = z.toFixed(2) + 'em'; t.style.setProperty('--read', (18 * z).toFixed(1) + 'px'); if (cap) cap.style.fontSize = (18 * 0.82 * Math.min(1, z + 0.1)).toFixed(1) + 'px'; fitFig(); };
     const key = `${window.innerWidth}x${window.innerHeight}@${k}`;
-    // plancher : le texte de la fiche n'est jamais plus petit que celui du menu de gauche (sinon, la fiche défile)
-    // A+ : le texte de lecture grossit à chaque palier (au moins 80 % de l'agrandissement demandé) ;
-    // si la fiche ne tient plus, la page défile au lieu de garder le texte petit
+    // A+ : le texte de lecture grossit à chaque palier (au moins 80 % de l'agrandissement demandé)
     const zGrow = k > 1 ? (1 + (k - 1) * 0.8) / k : 0;
     const zMin = Math.max(0.62, this.navTextPx() / (18 * k), zGrow);
     if (!this.secFit || this.secFit.key !== key) {
-      const keep = t.innerHTML, slides = this.theorySlides.filter((x) => x.kind === 'theory' && THEORY_ILLUS[x.s.t]);
+      const keep = t.innerHTML;
       const need = () => { let z = 1; setAll(1); while (!fits() && z - 0.04 >= zMin) { z -= 0.04; setAll(z); } return z; };
       const each = () => Math.min(...slides.map((x) => { t.innerHTML = theoryTextHtml(x.s); return need(); }));
-      tab.classList.remove('sec-tight');
-      let tight = false, z = each();
-      if (z < 1) { tab.classList.add('sec-tight'); tight = true; z = each(); }
+      // fenêtre basse, par paliers : 1) en-tête et cartes aplatis ; 2) seulement si la fiche garde moins de la
+      // moitié de la hauteur : la zone du bas garde la navigation (le point se lit, surligné, dans la liste).
+      // Entre les deux, le texte réduit un peu (jamais sous la taille du menu), puis la liste défile.
+      const deck = sl.parentElement;
+      let tight = 0, z = 1;
+      for (; tight <= 2; tight++) {
+        tab.classList.toggle('sec-tight', tight >= 1); tab.classList.toggle('sec-tight2', tight >= 2);
+        footFit(); z = each();
+        if (z >= 1 || (tight === 1 && sl.offsetHeight >= deck.clientHeight * 0.5)) break;
+      }
+      tight = Math.min(tight, 2);
       t.innerHTML = keep;
       this.secFit = { key, z, tight };
     }
-    tab.classList.toggle('sec-tight', this.secFit.tight);
+    tab.classList.toggle('sec-tight', this.secFit.tight >= 1);
+    tab.classList.toggle('sec-tight2', this.secFit.tight >= 2);
+    footFit();
     let z = this.secFit.z;
     setAll(z);
-    // fiche sans image ou plus longue que prévu : réduire encore, au besoin
     while (!fits() && z - 0.04 >= zMin) { z -= 0.04; setAll(z); }
     this.secFitZ = z;
-    sl.classList.add('sec-hug');
+    // le point en évidence garde sa marque après la mesure (le texte a été réécrit)
+    const on = t.querySelector(`[data-pt="${this.theoryPt || 0}"]`);
+    if (on) on.classList.add('pt-on');
+    // la fiche tient : le cadre se resserre sur son contenu ; sinon la liste défile (la zone du bas reste visible)
+    sl.classList.toggle('sec-hug', fits());
+    this.syncTextFade(t);
   }
 
   // une vignette vue se coche (mémorisé sur ce poste)

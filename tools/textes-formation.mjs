@@ -46,7 +46,7 @@ L();
 L('## 4. Section 1 : Sécurité (fiches)');
 for (const s of THEORY) {
   L(); L(`### ${md(s.t)}${s.w ? ` (vignette : ${md(s.w)})` : ''}`); L();
-  if (s.d) L(`**Encadré :** ${md(s.d)}`), L();
+  if (s.d) L(`**Introduction :** ${md(s.d)}`), L();
   (s.p || []).forEach((p, i) => L(`${String.fromCharCode(97 + i)}) ${md(p)}`));
   if (s.img) { L(); L(`**Légende de l'image :** ${md(s.img)}`); }
 }
