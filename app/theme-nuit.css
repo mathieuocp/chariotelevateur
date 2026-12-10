@@ -1106,3 +1106,9 @@ body.theme-nuit #tour .tour-voice { background: var(--n-card-2); border-color: v
 body.theme-nuit #tour .tour-voice.off { background: var(--n-bg-2); color: var(--n-soft); }
 body.theme-nuit #tour .kb-arrows { color: var(--n-soft); }
 body.theme-nuit #tour .ti-views figcaption { color: var(--n-text); }
+
+/* Demande 95 : survol des boutons principaux sans jaune éblouissant (bleu SAE, texte clair) */
+body.theme-nuit.theme-cahier button.primary:hover,
+body.theme-nuit.theme-cahier .free-go:hover,
+body.theme-nuit.theme-cahier .sec-head button.primary:hover,
+body.theme-nuit #nc-inline .nci-toggle:hover { background-image: none; background-color: #2b7399; border-color: #78b9d9; color: #f2f6f9; filter: none; }
