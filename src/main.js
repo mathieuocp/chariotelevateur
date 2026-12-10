@@ -2056,15 +2056,18 @@ class App {
       btn.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="db-v" d="M6 2v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
       const sync = () => { const c = panel.classList.contains('collapsed'); btn.setAttribute('aria-expanded', String(!c)); btn.title = c ? 'Déplier ce panneau' : 'Replier ce panneau'; btn.setAttribute('aria-label', btn.title); };
       const toggle = () => {
-        // Stabilité repliée d'elle-même pour l'aide à l'approche : la personne la déplie, elle reste dépliée
-        if (panel.classList.contains('ap-auto')) { panel.classList.remove('ap-auto'); this.apUserBl = true; }
+        // Commandes ou Stabilité repliées d'elles-mêmes faute de place (layoutDesk) : le panneau que la personne déplie
+        // reste ouvert ; l'autre se replie à sa place s'il le faut
+        panel.classList.remove('auto-fold');
         panel.classList.toggle('collapsed');
+        if (!panel.classList.contains('collapsed') && (id === 'ctrl-card' || id === 'hud-bl')) this.deskPref = id === 'ctrl-card' ? 'ctrl' : 'bl';
         this.settings.drawers = { ...(this.settings.drawers || {}), [id]: panel.classList.contains('collapsed') };
         this.saveSettings();
         sync();
         requestAnimationFrame(() => { this.fitControls(); this.placeToasts(); });
       };
       this.drawerSync[id] = toggle;
+      (this.drawerBtnSync = this.drawerBtnSync || {})[id] = sync;
       btn.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
       // tout le titre sert de poignée (plus facile à toucher sur un écran tactile)
       title.addEventListener('click', (e) => { if (!e.target.closest('button')) toggle(); });
@@ -2148,16 +2151,17 @@ class App {
     card.style.maxHeight = `${Math.max(120, (limit - top) / z)}px`;
   }
 
-  // Conduite sur ordinateur (demandes 52 et 75) : deux colonnes de même largeur et le tableau de bord, jamais l'un sur
-  // l'autre. Les deux colonnes se répondent : un panneau en haut, un panneau ancré en bas.
-  //  - colonne de gauche : « À faire maintenant » (#hud-steps) en haut ; dessous, l'aide à l'approche (#approach)
-  //    quand elle sert ; la Stabilité (#hud-bl) en bas ;
-  //  - colonne de droite : le score et ses boutons (#hud-tr) en haut, le plan (#map-panel) dessous ; les Commandes
-  //    (#ctrl-card) en bas, comme la Stabilité à gauche ;
+  // Conduite sur ordinateur (demandes 52, 75 et 82) : deux colonnes de même largeur et le tableau de bord, jamais l'un
+  // sur l'autre.
+  //  - colonne de gauche : « À faire maintenant » (#hud-steps) en haut, les Commandes (#ctrl-card) juste dessous, la
+  //    Stabilité (#hud-bl) ancrée en bas ;
+  //  - colonne de droite : le score et ses boutons (#hud-tr) en haut, le plan (#map-panel) dessous, l'aide à
+  //    l'approche (#approach) ancrée en bas quand elle sert (sinon la place reste vide : rien ne bouge) ;
   //  - bas, au centre : le tableau de bord (#hud-dash), entre les deux colonnes (sur deux lignes s'il le faut).
-  //  À gauche, s'il manque de hauteur pendant l'aide à l'approche, la Stabilité se replie d'elle-même (un petit
-  //  triangle coloré reste au titre) ; la déplier retire l'aide à l'approche. À droite, les Commandes se réduisent un
-  //  peu ; s'il manque encore de place, le plan se retire (le replier ou replier les Commandes lui redonne sa place).
+  //  À gauche, s'il manque de hauteur : d'abord la liste « À faire maintenant » rapetisse (elle défile), puis les vues
+  //  de la Stabilité et le contenu des Commandes se réduisent un peu ; ensuite les Commandes se replient d'elles-mêmes
+  //  (bouton +). Déplier les Commandes replie alors la Stabilité, et l'inverse (deskPref : le dernier panneau déplié
+  //  reste ouvert). À droite : l'image de l'aide à l'approche se réduit, puis le plan se retire le temps de l'aide.
   layoutDesk() {
     const hud = $('#hud').getBoundingClientRect(), H = innerHeight, g = 12, m = 12;   // R2 : écart et marge de 12 px
     const zoom = (e) => parseFloat(getComputedStyle(e).zoom) || 1;
@@ -2167,11 +2171,11 @@ class App {
     // R2 et demande 75 : une seule largeur pour les deux colonnes, plafonnée pour laisser la vue 3D dominante.
     // Tous les panneaux des deux colonnes prennent cette largeur.
     const zh = zoom(st || tr || bl);
-    const col = Math.round(Math.min(COL_MAX * zh, innerWidth * COL_PCT) / zh), lcol = col;
+    const col = Math.round(Math.min(COL_MAX * zh, innerWidth * COL_PCT) / zh);
     const hudEl = $('#hud');
     if (hudEl.style.getPropertyValue('--col-w') !== `${col}px`) hudEl.style.setProperty('--col-w', `${col}px`);
     if (hudEl.style.getPropertyValue('--col-l') !== `${col}px`) hudEl.style.setProperty('--col-l', `${col}px`);
-    const colR = hud.left + m + lcol * zh, colL = hud.right - m - col * zh;   // bord intérieur des deux colonnes
+    const colR = hud.left + m + col * zh, colL = hud.right - m - col * zh;   // bord intérieur des deux colonnes
     // tableau de bord : une ligne s'il tient entre les deux colonnes ; sinon deux lignes (boutons, puis instruments) ;
     // sinon il passe sous une colonne, qui s'arrête au-dessus de lui
     let dR = null;
@@ -2196,128 +2200,129 @@ class App {
     const botR = under(colL, hud.right - m) ? dR.top - g : H - m;
     const top0 = hud.top + m;
 
-    // ---- colonne de gauche : consigne, aide à l'approche, Stabilité (vue de dessus et vue de côté, comme en Prévention)
+    // ---- colonne de gauche : consigne, Commandes, Stabilité (vue de dessus et vue de côté, comme en Prévention)
     if (st && shown(st)) {
-      const zs = zoom(st), za = ap ? zoom(ap) : 1, zb = bl ? zoom(bl) : 1;
-      const apWant = !!ap && !ap.classList.contains('hidden');
+      const zs = zoom(st), zb = bl ? zoom(bl) : 1, zc = card ? zoom(card) : 1;
       const blOn = !!bl && bl.offsetParent !== null && getComputedStyle(bl).display !== 'none';
-      // aide à l'approche finie : la Stabilité repliée pour elle se déplie
-      if (bl && !apWant) { this.apUserBl = false; if (bl.classList.contains('ap-auto')) bl.classList.remove('ap-auto', 'collapsed'); }
-      let fold = blOn && bl.classList.contains('collapsed');
-      const row = bl && bl.querySelector('.gm-row'), cv = ap && ap.querySelector('.ap-view');
-      // tailles naturelles (rien de réduit), mesurées à chaque passage
+      const cardOn = !!card && (getComputedStyle(card).display !== 'none' || card.classList.contains('no-room'));
+      const auto = (e) => e.classList.contains('auto-fold');
+      // replié par la personne (bouton −, mémorisé) : il reste replié
+      const userFoldBl = blOn && bl.classList.contains('collapsed') && !auto(bl);
+      const userFoldCard = cardOn && card.classList.contains('collapsed') && !auto(card);
+      const row = bl && bl.querySelector('.gm-row');
       if (row) { row.style.width = ''; row.style.margin = ''; }
-      if (cv) { cv.style.width = ''; cv.style.margin = ''; }
-      if (ap) set(ap, 'width', `${Math.round(lcol * zh / za)}px`);
-      if (blOn) { if (fold) this.blFoldH = bl.offsetHeight * zb; else { this.blFullH = bl.offsetHeight * zb; this.gmRow = [row.offsetWidth, row.offsetHeight * zb]; } }
-      if (ap && shown(ap) && !ap.classList.contains('side')) { this.apH = ap.offsetHeight * za; this.apCv = cv ? [cv.offsetWidth, cv.offsetHeight * za] : [0, 0]; }
-      const blFull = this.blFullH || 330 * zb, blFold = this.blFoldH || 46 * zb;
-      const [rowW, rowH] = this.gmRow || [lcol - 24, 150 * zb];
-      const apFull = this.apH || lcol * zh * 0.9, [cvW, cvH] = this.apCv || [lcol - 24, (lcol - 24) * 9 / 16 * za];
-      // réductions possibles : vues de la Stabilité jusqu'à 120 px de haut, image de l'aide jusqu'à 100 px
-      const rowMin = Math.min(rowH, 120 * zb), cvMin = Math.min(cvH, 100 * za);
-      let blNeed = !blOn ? 0 : fold ? blFold : blFull, blMin = !blOn ? 0 : fold ? blFold : blFull - (rowH - rowMin);
-      const stNeed = Math.max(120 * zs, (st.scrollHeight + 2) * zs), room = botL - top0;
-      // la consigne peut se réduire (l'historique défile) : titre et consigne en cours restent entiers
-      const nowEl = st.querySelector('.comm-now'), ttlEl = st.querySelector('.ptitle');
-      const stMin = nowEl && ttlEl ? Math.min(stNeed, Math.max(120 * zs, (nowEl.offsetHeight + ttlEl.offsetHeight + 56) * zs)) : stNeed;
-      const gaps = (n) => n * g;
-      // l'aide à l'approche va dans la colonne si elle y tient (réduite au besoin) ; sinon, juste à droite de la colonne
-      let apIn = apWant && stMin + gaps(1) + apFull - (cvH - cvMin) + (blOn ? gaps(1) + blMin : 0) <= room;
-      // pas assez de hauteur : la Stabilité se replie (son petit triangle reste au titre) pour garder l'aide dans la
-      // colonne, sans cacher le chariot au milieu de l'écran. La déplier (son titre) remet l'aide à côté de la colonne.
-      if (apWant && !apIn && blOn && !fold && !this.apUserBl && stMin + gaps(2) + apFull - (cvH - cvMin) + blFold <= room) {
-        bl.classList.add('collapsed', 'ap-auto'); fold = true; blNeed = blMin = blFold; apIn = true;
-      }
-      let over = (apIn ? stMin : stNeed) + (apIn ? gaps(1) + apFull : 0) + (blOn ? gaps(1) + blNeed : 0) - room;
-      // d'abord l'image de l'aide, puis les vues de la Stabilité
-      let cvNew = cvH, rowNew = rowH;
-      if (over > 0 && apIn) { const d = Math.min(over, cvH - cvMin); cvNew -= d; over -= d; }
-      if (over > 0 && blOn && !fold) { const d = Math.min(over, rowH - rowMin); rowNew -= d; over -= d; }
-      if (cv && cvNew < cvH - 1) { cv.style.width = `${Math.round(cvW * cvNew / cvH)}px`; cv.style.margin = '4px auto 8px'; }
-      if (row && rowNew < rowH - 1) { row.style.width = `${Math.round(rowW * rowNew / rowH)}px`; row.style.margin = '0 auto'; }
-      const blH = blOn ? (fold ? blFold : blFull - (rowH - rowNew)) : 0, apH = apIn ? apFull - (cvH - cvNew) : 0;
-      const max = Math.max(120 * zs, room - (blOn ? blH + g : 0) - (apIn ? apH + g : 0));
-      set(st, 'maxHeight', `${Math.round(max / zs)}px`);
-      st.classList.toggle('tight', max < 210 * zs);
-      if (st.style.maxHeight !== this.logMaxH) { this.logMaxH = st.style.maxHeight; this.logBottom(); }
-      const sR = st.getBoundingClientRect();
-      let y = sR.bottom + g;
-      if (ap) {
-        ap.classList.toggle('side', apWant && !apIn);
-        if (apIn) {
-          set(ap, 'left', `${Math.round(m / za)}px`); set(ap, 'top', `${Math.round((y - hud.top) / za)}px`); set(ap, 'bottom', 'auto');
-          y += apH + g;
-        } else if (apWant) {
-          // à droite de la colonne, à la hauteur de la Stabilité, au-dessus du tableau de bord
-          const w = Math.min(lcol * zh, colL - g - (colR + g)), x = colR + g;
-          set(ap, 'width', `${Math.round(w / za)}px`);
-          const h = ap.offsetHeight * za || apFull;
-          const lim = under(x, x + w) ? dR.top - g : H - m;
-          const blTop = blOn ? botL - blH : sR.bottom + g;
-          const top = Math.max(top0, Math.min(blTop, lim - h));
-          set(ap, 'left', `${Math.round((x - hud.left) / za)}px`); set(ap, 'top', `${Math.round((top - hud.top) / za)}px`); set(ap, 'bottom', 'auto');
+      // hauteurs naturelles (rien de réduit), mesurées quand le panneau est ouvert, gardées quand il est replié
+      if (blOn) { if (bl.classList.contains('collapsed')) this.blFoldH = bl.offsetHeight * zb; else { this.blFullH = bl.offsetHeight * zb; this.gmRow = [row.offsetWidth, row.offsetHeight * zb]; } }
+      const body = $('#ctrl-body'), title = card && card.querySelector('.ptitle');
+      if (cardOn && getComputedStyle(card).display !== 'none') {
+        if (card.classList.contains('collapsed')) this.ctrlFoldH = card.offsetHeight / zc;
+        else {
+          const kN = `${col}|${this.ctrlPad}|${body.innerHTML.length}`;
+          if (kN !== this.ctrlNatKey) {
+            this.ctrlNatKey = kN;
+            const z0 = body.style.zoom; body.style.zoom = 1;
+            this.ctrlNat = (title ? title.offsetHeight + 12 : 30) + body.scrollHeight + 16 + 8;
+            body.style.zoom = z0;
+          }
         }
       }
-      // en bas de la colonne, repliée ou non (comme les Commandes à droite, demande 75)
+      const blFull = this.blFullH || 330 * zb, blFold = this.blFoldH || 46 * zb;
+      const [rowW, rowH] = this.gmRow || [col - 24, 150 * zb];
+      const rowMin = Math.min(rowH, 64 * zb);   // vues de la Stabilité : jusqu'à 64 px de haut (petit écran)
+      const cardFull = (this.ctrlNat || 200) * zc, cardFold = (this.ctrlFoldH || 46) * zc;
+      // Commandes ouvertes : au moins 60 % de leur hauteur (contenu réduit à 80 % au plus, puis la liste défile)
+      const cardMin = Math.min(cardFull, Math.max(140 * zc, cardFull * 0.6));
+      // la consigne peut se réduire (l'historique défile) : titre et consigne en cours restent entiers
+      // (titre, messages en cours, consigne en cours, marges et écarts du panneau)
+      const nowEl = st.querySelector('.comm-now'), ttlEl = st.querySelector('.ptitle'), liveEl = $('#comm-live');
+      const stMin = Math.max(120 * zs, nowEl && ttlEl ? (nowEl.offsetHeight + ttlEl.offsetHeight + (liveEl ? liveEl.offsetHeight + 6 : 0) + 34) * zs : 200 * zs);
+      const room = botL - top0;
+      // ouvert ou replié : Commandes d'abord repliées s'il manque de place, sauf si la personne vient de les déplier.
+      // Un panneau replié faute de place se rouvre seulement avec 24 px de marge (pas de va-et-vient d'une consigne à l'autre).
+      const spare = (e, open) => (open && e.classList.contains('auto-fold') ? 24 : 0);
+      const fits = (cOpen, bOpen) => stMin + (cardOn ? g + (cOpen ? cardMin : cardFold) + spare(card, cOpen) : 0)
+        + (blOn ? g + (bOpen ? blFull - (rowH - rowMin) : blFold) + spare(bl, bOpen) : 0) <= room;
+      const cCan = cardOn && !userFoldCard, bCan = blOn && !userFoldBl;
+      const tries = this.deskPref === 'ctrl' ? [[cCan, bCan], [cCan, false], [false, bCan], [false, false]] : [[cCan, bCan], [false, bCan], [cCan, false], [false, false]];
+      const [cOpen, bOpen] = tries.find(([c, b]) => fits(c, b)) || [false, false];
+      const fold = (e, open, can) => {
+        if (!can) return;
+        const was = e.classList.contains('collapsed');
+        if (open && was) e.classList.remove('collapsed', 'auto-fold');
+        else if (!open && !was) e.classList.add('collapsed', 'auto-fold');
+        else return;
+        if (this.drawerBtnSync && this.drawerBtnSync[e.id]) this.drawerBtnSync[e.id]();
+      };
+      if (cardOn) fold(card, cOpen, cCan);
+      if (blOn) fold(bl, bOpen, bCan);
+      const cardIsOpen = cardOn && !card.classList.contains('collapsed'), blIsOpen = blOn && !bl.classList.contains('collapsed');
+      // place restante : la consigne garde une hauteur fixe (les Commandes ne bougent pas quand le texte change),
+      // au plus 45 % de la colonne ; ce qui reste est entre les Commandes et la Stabilité
+      let cardH = !cardOn ? 0 : cardIsOpen ? cardFull : cardFold, blH = !blOn ? 0 : blIsOpen ? blFull : blFold;
+      const fixed = () => (cardOn ? g + cardH : 0) + (blOn ? g + blH : 0);
+      let over = stMin + fixed() - room;
+      // d'abord les vues de la Stabilité, puis le contenu des Commandes
+      let rowNew = rowH;
+      if (over > 0 && blIsOpen) { const d = Math.min(over, rowH - rowMin); rowNew -= d; blH -= d; over -= d; }
+      if (over > 0 && cardIsOpen) { const d = Math.min(over, cardFull - cardMin); cardH -= d; over -= d; }
+      if (row && rowNew < rowH - 1) { row.style.width = `${Math.round(rowW * rowNew / rowH)}px`; row.style.margin = '0 auto'; }
+      const stH = Math.max(stMin, Math.min(room - fixed(), Math.max(stMin, room * 0.45)));
+      set(st, 'height', `${Math.round(stH / zs)}px`); set(st, 'maxHeight', `${Math.round(stH / zs)}px`);
+      st.classList.toggle('tight', stH < 210 * zs);
+      if (st.style.maxHeight !== this.logMaxH) { this.logMaxH = st.style.maxHeight; this.logBottom(); }
+      const sBot = top0 + stH;
+      if (card && cardOn) {
+        // juste sous la consigne ; le contenu se réduit pour tenir dans sa place (jamais de barre de défilement)
+        const cTop = sBot + g, lim = (blOn ? botL - blH - g : botL);
+        set(card, 'top', `${Math.round((cTop - hud.top) / zc)}px`); set(card, 'bottom', 'auto');
+        const avail = (lim - cTop) / zc;
+        card.classList.toggle('no-room', avail < (cardIsOpen ? 90 : cardFold / zc) - 2);   // 2 px : arrondis
+        set(card, 'maxHeight', `${Math.round(Math.max(cardFold / zc, avail))}px`);
+        if (cardIsOpen && !card.classList.contains('no-room')) {
+          // le contenu se réduit jusqu'à 80 % pour tenir dans sa place ; au-delà, la liste défile (texte lisible)
+          const roomC = Math.min(avail, cardH / zc) - (title ? title.offsetHeight + 12 : 30) - 16;
+          const key = `${Math.round(roomC)}|${this.ctrlPad}|${body.innerHTML.length}`;
+          if (key !== this.ctrlFitKey) {
+            this.ctrlFitKey = key;
+            body.style.zoom = 1;
+            const nat = body.scrollHeight;
+            body.style.zoom = nat > roomC ? Math.max(0.8, roomC / nat).toFixed(3) : 1;
+          }
+        }
+      }
+      // en bas de la colonne, repliée ou non
       if (blOn) { set(bl, 'top', ''); set(bl, 'bottom', botL < H - m ? `${Math.round((hud.bottom - botL) / zb)}px` : ''); }
     }
 
-    // ---- colonne de droite : score et plan en haut, Commandes en bas
+    // ---- colonne de droite : score et plan en haut, aide à l'approche en bas
     const topR = (shown(tr) ? tr.getBoundingClientRect().bottom : top0 - g) + g;
-    let cardTop = topR;
-    const cardOn = !!card && (getComputedStyle(card).display !== 'none' || card.classList.contains('no-room'));
-    const zc = card ? zoom(card) : 1;
-    // hauteur naturelle des Commandes (contenu à 100 %), mesurée quand le contenu ou la colonne change
-    const body = $('#ctrl-body'), title = card && card.querySelector('.ptitle');
-    let cardNat = 0;
-    if (cardOn) {
-      const kN = `${col}|${this.ctrlPad}|${body.innerHTML.length}|${card.classList.contains('collapsed')}`;
-      if (kN !== this.ctrlNatKey && getComputedStyle(card).display !== 'none') {
-        this.ctrlNatKey = kN;
-        const z0 = body.style.zoom; body.style.zoom = 1;
-        this.ctrlNat = card.classList.contains('collapsed') ? (title ? title.offsetHeight : 30) + 18 : (title ? title.offsetHeight + 12 : 30) + body.scrollHeight + 16 + 8;
-        body.style.zoom = z0;
-      }
-      cardNat = (this.ctrlNat || 200) * zc;
-    }
+    const apOn = !!ap && !ap.classList.contains('hidden');
+    const za = ap ? zoom(ap) : 1, cv = ap && ap.querySelector('.ap-view');
+    if (cv) { cv.style.width = ''; cv.style.margin = ''; }
+    if (ap) set(ap, 'width', `${Math.round(col * zh / za)}px`);
+    if (apOn && shown(ap)) { this.apH = ap.offsetHeight * za; this.apCv = cv ? [cv.offsetWidth, cv.offsetHeight * za] : [0, 0]; }
+    const apFull = this.apH || col * zh * 0.9, [cvW, cvH] = this.apCv || [col - 24, (col - 24) * 9 / 16 * za];
+    const cvMin = Math.min(cvH, 100 * za);
+    let apH = apOn ? apFull : 0;
     if (map) {
-      const zm = zoom(map), cv = $('#minimap');
+      const zm = zoom(map), mcv = $('#minimap');
       set(map, 'top', `${Math.round((topR - hud.top) / zm)}px`); set(map, 'bottom', 'auto');
       set(map, 'width', `${col}px`);
-      if (!map.classList.contains('collapsed') && !map.classList.contains('no-room') && cv && cv.offsetWidth) {
-        this.mapHead = [map.offsetHeight - cv.offsetHeight, map.offsetWidth - cv.offsetWidth];
+      if (!map.classList.contains('collapsed') && !map.classList.contains('no-room') && mcv && mcv.offsetWidth) {
+        this.mapHead = [map.offsetHeight - mcv.offsetHeight, map.offsetWidth - mcv.offsetWidth];
       }
       const [head, padX] = this.mapHead || [44, 26];
       const need = (map.classList.contains('collapsed') ? head : head + (col - padX) * 500 / 860) * zm;
-      // les Commandes peuvent se réduire à 85 % avant que le plan ne se retire
-      const cardMin = cardOn ? (card.classList.contains('collapsed') ? cardNat : Math.min(cardNat, Math.max(90 * zc, cardNat * 0.85))) : 0;
-      const ok = topR + need + (cardOn ? g + cardMin : 0) <= botR;
-      map.classList.toggle('no-room', !ok);
-      if (ok) {
-        // la hauteur réelle du plan l'emporte sur l'estimation (bordures, arrondis)
-        const mb = getComputedStyle(map).display !== 'none' ? map.getBoundingClientRect().bottom : 0;
-        cardTop = Math.max(topR + need, mb) + g;
-      }
+      // le plan garde sa taille ; l'image de l'aide à l'approche se réduit d'abord, puis le plan se retire le temps de l'aide
+      let over = topR + need + (apOn ? g + apH : 0) - botR;
+      if (over > 0 && apOn) { const d = Math.min(over, cvH - cvMin); apH -= d; over -= d; }
+      map.classList.toggle('no-room', over > 0);
+      if (over > 0 && apOn) apH = Math.min(apFull, botR - topR);
     }
-    if (card && cardOn) {
-      // ancrées en bas de la colonne (demande 75), au-dessus du tableau de bord s'il passe dessous ; la place libre
-      // est entre le plan et les Commandes, comme entre la consigne et la Stabilité à gauche
-      set(card, 'top', 'auto');
-      set(card, 'bottom', `${Math.round((hud.bottom - botR) / zc)}px`);
-      const avail = (botR - cardTop) / zc;
-      card.classList.toggle('no-room', avail < 90);
-      set(card, 'maxHeight', `${Math.round(Math.max(90, avail))}px`);
-      if (card.classList.contains('no-room') || card.classList.contains('collapsed')) return;
-      // le contenu se réduit pour tenir dans la place libre : jamais de barre de défilement
-      const room = avail - (title ? title.offsetHeight + 12 : 30) - 16;
-      const key = `${Math.round(room)}|${this.ctrlPad}|${body.innerHTML.length}`;
-      if (key !== this.ctrlFitKey) {
-        this.ctrlFitKey = key;
-        body.style.zoom = 1;
-        const nat = body.scrollHeight;
-        body.style.zoom = nat > room ? Math.max(0.5, room / nat).toFixed(3) : 1;
-      }
+    if (ap && apOn) {
+      if (apH < apFull - 1 && cv) { const h = Math.max(cvMin, cvH - (apFull - apH)); cv.style.width = `${Math.round(cvW * h / cvH)}px`; cv.style.margin = '4px auto 8px'; }
+      set(ap, 'left', ''); set(ap, 'right', ''); set(ap, 'top', '');   // marges de la grille (CSS), comme la Stabilité
+      set(ap, 'bottom', botR < H - m ? `${Math.round((hud.bottom - botR) / za)}px` : '');
     }
   }
 
@@ -3733,6 +3738,7 @@ class App {
 
   updateApproach() {
     const box = $('#approach');
+    if (this.apDemo) return;   // visite guidée : exemple affiché (approachDemo)
     const on = this.mode === 'play' && !this.intro && this.settings.approach !== false && !(this.vr && this.vr.active);
     const T = on ? this.approachTarget() : null;
     // hystérésis : l'aide reste 1,5 s après la perte de la cible (pas de clignotement)
@@ -3742,7 +3748,7 @@ class App {
     box.classList.toggle('hidden', !this.aidOn);
     const desk = !document.body.classList.contains('mobile') && !document.body.classList.contains('touch') && !document.body.classList.contains('demo');
     if (!this.aidOn) {
-      if (this.aidLast && desk) this.layoutDesk();   // la colonne de gauche reprend sa place
+      if (this.aidLast && desk) this.layoutDesk();   // le plan reprend sa place s'il s'était retiré
       this.aidLast = T;
       return;
     }
@@ -3776,7 +3782,7 @@ class App {
     this.placeApproach(box);
   }
 
-  // Colonne de gauche. Ordinateur : layoutDesk (consigne, aide à l'approche, Stabilité). Tablette : bloc
+  // Colonne de gauche. Ordinateur : layoutDesk (consigne, Commandes, Stabilité). Tablette : bloc
   // Communication en haut, État du chariot en bas. Téléphone : bloc à droite de l'État du chariot.
   layoutLeft() {
     const bc = document.body.classList, st = $('#hud-steps'), bl = $('#hud-bl');
@@ -3816,7 +3822,7 @@ class App {
     const zb = parseFloat(getComputedStyle(box).zoom) || 1;
     const bc = document.body.classList;
     const bl = $('#hud-bl');
-    // ordinateur : dans la colonne de gauche, sous la consigne (layoutDesk)
+    // ordinateur : en bas de la colonne de droite, sous le plan (layoutDesk)
     if (!bc.contains('mobile') && !bc.contains('touch') && !bc.contains('demo')) { this.layoutDesk(); return; }
     const dash = r('#hud-dash'), H = innerHeight, gap = 10;
     if (bc.contains('touch')) {
@@ -3825,7 +3831,7 @@ class App {
       const y = hud.top + 12;
       const ww = Math.round(Math.min(280, innerWidth * 0.26));
       const cx = ((st ? st.right : hud.left) + (tr ? tr.left : hud.right)) / 2;
-      const css = { left: Math.round((cx - ww / 2 - hud.left) / zb) + 'px', top: Math.round((y - hud.top) / zb) + 'px', bottom: 'auto', width: Math.round(ww / zb) + 'px' };
+      const css = { left: Math.round((cx - ww / 2 - hud.left) / zb) + 'px', right: 'auto', top: Math.round((y - hud.top) / zb) + 'px', bottom: 'auto', width: Math.round(ww / zb) + 'px' };
       for (const k in css) if (box.style[k] !== css[k]) box.style[k] = css[k];
       return;
     }
@@ -3846,6 +3852,38 @@ class App {
       css = { left: px(cx - w / 2 - hud.left), top: 'auto', bottom: px(hud.bottom - (dash ? dash.top : H - 12) + gap), width: px(w) };
     }
     for (const k in css) if (box.style[k] !== css[k]) box.style[k] = css[k];
+  }
+
+  // Ordinateur, petit écran (demande 82) : panneau de gauche gardé ouvert quand Commandes et Stabilité ne tiennent pas
+  // ensemble ('ctrl' ou 'bl' ; la visite guidée ouvre celui qu'elle présente)
+  deskFocus(p) {
+    const v = p === 'ctrl' ? 'ctrl' : 'bl', bc = document.body.classList;
+    // le panneau voulu, s'il s'était replié faute de place, se rouvre (l'autre se replie au besoin)
+    const e = $(v === 'ctrl' ? '#ctrl-card' : '#hud-bl');
+    const reopen = !!e && e.classList.contains('auto-fold');
+    if (reopen) { e.classList.remove('collapsed', 'auto-fold'); if (this.drawerBtnSync && this.drawerBtnSync[e.id]) this.drawerBtnSync[e.id](); }
+    if (this.deskPref === v && !reopen) return;
+    this.deskPref = v;
+    if (!bc.contains('mobile') && !bc.contains('touch') && !bc.contains('demo') && (this.mode === 'play' || this.mode === 'pause')) this.layoutDesk();
+  }
+
+  // Visite guidée (demande 81) : l'aide à l'approche s'affiche à sa place avec un exemple, le temps de la visite
+  approachDemo(on) {
+    const box = $('#approach');
+    if (!box || !!this.apDemo === !!on) return;
+    this.apDemo = !!on; this.aidHtml = null;
+    const bc = document.body.classList, desk = !bc.contains('mobile') && !bc.contains('touch') && !bc.contains('demo');
+    if (on) {
+      $('#ap-chips').innerHTML = [['ok', 'Hauteur', '✓ Bonne'], ['ok', 'Centrage', '✓ Centré'], ['ok', 'Angle', '✓ Dans l\'axe'], ['info', 'Distance', '1,4 m']]
+        .map(([c, k, v]) => `<div class="ap-chip ${c}"><small>${k}</small><b>${v}</b></div>`).join('');
+      $('#ap-name').textContent = '';
+      box.classList.remove('hidden');
+      if (desk) this.layoutDesk(); else this.placeApproach(box);
+      try { this.renderApproach(); } catch { /* image des fourches au prochain affichage */ }
+    } else {
+      box.classList.add('hidden'); this.aidOn = false; this.aidLast = null;
+      if (desk) this.layoutDesk();
+    }
   }
 
   // Vue des fourches dans le panneau : caméra sur le tablier, au ras des fourches, vers l'avant
