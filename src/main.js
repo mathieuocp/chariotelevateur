@@ -1214,7 +1214,7 @@ class App {
     r.setScissorTest(false);
     r.setViewport(0, 0, innerWidth, H);
     const cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha();
-    r.setClearColor(0xf6f5f1, 1);   // marges du catalogue : papier beige, comme les autres pages
+    r.setClearColor(document.body.classList.contains('theme-nuit') ? 0x12161c : 0xf6f5f1, 1);   // marges du catalogue : papier beige, comme les autres pages (Nuit : fond foncé)
     r.clear();
     r.setClearColor(cc, ca);
     const x = Math.round(b.left), y = Math.round(H - b.bottom), w = Math.round(b.width), h = Math.round(b.height);
@@ -3029,7 +3029,7 @@ class App {
     r.setScissorTest(false);
     r.setViewport(0, 0, innerWidth, H);
     const cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha();
-    r.setClearColor(0xe9eef2, 1);
+    r.setClearColor(document.body.classList.contains('theme-nuit') ? 0x12161c : 0xe9eef2, 1);
     r.clear();
     r.setClearColor(cc, ca);
     const x = Math.round(b.left), y = Math.round(H - b.bottom), w = Math.round(b.width), h = Math.round(b.height);
@@ -5588,7 +5588,7 @@ class App {
     $('#opt-touch').checked = this.settings.touch;
     $('#opt-quality').value = this.settings.quality;
     $('#opt-scale').value = this.settings.scale;
-    $('#opt-look').value = this.settings.look === 'clair' ? 'clair' : 'classique';
+    $('#opt-look').value = ['clair', 'nuit'].includes(this.settings.look) ? this.settings.look : 'classique';
     $('#opt-pass').value = this.settings.pass;
     $('#opt-steer-speed').value = String(this.settings.steerTurns);
     $('#opt-steer-sens').value = this.settings.steerSens;
@@ -5617,6 +5617,9 @@ class App {
     document.body.classList.add('theme-cahier');
     // Apparence « Claire » (app/theme-clair.css) : texte plus gros et aéré, les pages défilent au lieu de rapetisser
     document.body.classList.toggle('theme-clair', this.settings.look === 'clair');   // choisie dans les réglages ; Classique par défaut
+    // Apparence « Nuit » (app/theme-nuit.css) : fond foncé, mêmes tailles que Classique
+    document.body.classList.toggle('theme-nuit', this.settings.look === 'nuit');
+    document.documentElement.style.colorScheme = this.settings.look === 'nuit' ? 'dark' : '';
     let k = parseFloat(this.settings.scale);
     if (k > 1.5) { k = 1.5; this.settings.scale = '1.5'; }   // ancien palier 175 % retiré
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;

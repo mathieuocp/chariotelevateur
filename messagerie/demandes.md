@@ -96,4 +96,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 77 | 9 déc. | Son : trop de boutons de haut-parleur (score, plan, formation, Prévention) ; réorganiser en un seul endroit cohérent | chariot | prête | 1.99.7 |
 | 78 | 9 déc. | Simulateur : la narration démarre toujours en conduite (consignes non écrites), même si elle était coupée dans la formation | chariot | prête | 1.99.7 |
 | 79 | 9 déc. | Trois façons de suivre la formation, choisies au départ : observation seulement (aucune carte, aucune voix), lecture (bulle de texte aux arrêts sur image), narration (voix). Aussi en Prévention, pour le formateur qui montre une séquence sans commentaire | chariot | en attente (formulation à valider) | — |
-| 80 | 10 déc. | Apparence Nuit (fond foncé, repose les yeux) dans la formation du chariot, en plus de Classique et Claire | chariot | en cours | 1.99.8 |
+| 80 | 10 déc. | Apparence Nuit (fond foncé, repose les yeux) dans la formation du chariot, en plus de Classique et Claire | chariot | prête | 1.99.8 |
