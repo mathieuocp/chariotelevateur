@@ -290,6 +290,8 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 
 <!-- ===================== NAVIGATION (menu et vue 3D du chariot) ===================== -->
 <aside id="side-nav" class="menu-nav">
+  <!-- Menu escamotable (bureau, iPad, téléviseur) : rentré, il reste un rail étroit avec les dessins des sections -->
+  <button type="button" id="nav-fold" class="nav-fold" aria-expanded="true" aria-controls="nav-tabs" aria-label="Rentrer le menu" title="Rentrer le menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M9 4v16"/><path class="nf-chev" d="m16 9-3 3 3 3"/></svg></button>
   <div class="brand">
     <p class="brand-sae"><small>Formation offerte par</small><a class="sae-link" href="formations.html" title="Toutes les formations du SAE"><img class="logo-sae" src="assets/logo-sae.webp" width="540" height="106" decoding="async" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE) : toutes les formations"></a></p>
     <div class="brand-title">Conduite sécuritaire du chariot élévateur <small class="app-version brand-ver" title="Version"></small></div>
@@ -483,7 +485,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
             <select id="opt-scale"><option value="auto">Automatique (selon l'écran)</option><option value="1">Normale (poste de travail)</option><option value="1.25">Grande (téléviseur interactif)</option><option value="1.5">Très grande (téléviseur vu de loin)</option></select>
           </label>
           <label class="chk">Apparence
-            <select id="opt-look"><option value="classique">Classique</option><option value="clair">Claire (gros texte aéré)</option><option value="nuit">Nuit (fond foncé)</option></select>
+            <select id="opt-look"><option value="nuit">Nuit (fond foncé, par défaut)</option><option value="classique">Classique</option><option value="clair">Claire (gros texte aéré)</option></select>
           </label>
           <label class="chk">Qualité graphique
             <select id="opt-quality"><option value="high">Élevée (ombres)</option><option value="low">Basse (postes moins puissants)</option></select>

@@ -55,10 +55,11 @@ numéro sert aussi à forcer les navigateurs à recharger le CSS et le JavaScrip
 - `forVoice` : ne lit pas les articles de loi entre parenthèses (RSST, CSA…), retire les `**`, corrige la
   prononciation (« plus » comparatif → « plu »). Ajouter là toute nouvelle correction de prononciation.
 
-## Apparences : Classique (par défaut), Claire et Nuit
+## Apparences : Nuit (par défaut), Classique et Claire
 
-- **Classique** reste l'apparence par défaut : les personnes qui révisent le contenu ne doivent pas voir
-  l'apparence changer sans prévenir. **Claire** se choisit dans les réglages (⚙, « Apparence »), mémorisée sur le poste.
+- **Nuit** est l'apparence par défaut (décision du propriétaire, demande 90). **Classique** et **Claire** se choisissent
+  dans les réglages (⚙, « Apparence »), mémorisées sur le poste. Un choix fait dans les réglages est gardé
+  (`settings.lookChosen`) ; un ancien « classique » enregistré sans choix (ancienne valeur par défaut) passe à Nuit.
 - Claire = `app/theme-clair.css` (chargé après `app/style.css`, actif seulement avec `body.theme-clair`) :
   texte plus gros et aéré, couleurs SAE, cartes blanches à filet fin, coins presque carrés, barres de défilement
   fines ; les pages défilent au lieu de rapetisser (`fitSlideText`, `fitHome`, `fitInsp` sortent tôt).
@@ -81,6 +82,11 @@ Les boutons A− / A+ agrandissent le **contenu** des pages, pas le menu de gauc
 - Vérifier à 100 % et à 150 %, sur un grand écran (1920 × 1080) et un petit portable (1366 × 768) :
   mesurer la taille réelle du texte (taille de police × zoom) du menu et des pages.
 - Style du menu : simple, carré, clair, sans effet à la mode (l'instructeur le veut ainsi).
+- **Menu escamotable** (demande 91, bureau, iPad, téléviseur ; pas le téléphone) : le bouton du coin haut gauche
+  (`#nav-fold`, « Rentrer le menu » / « Ouvrir le menu », `aria-expanded`) le rentre en **rail étroit** (`body.nav-rail`,
+  `--nav-w` = 64 px × `--nav-scale`) : dessins des sections, section active marquée, infobulle = nom ; outils en colonne
+  (narration, plein écran, A+, A−, réglages) ; la narration va au coin supérieur droit (`#narr-dock`). Choix mémorisé
+  (`navRail`), `setNavRail()` (`src/main.js`). Aucun raccourci clavier. La conduite cache le menu comme avant.
 - Ici : `applyLook()` (`src/main.js`) fixe `--ui-scale` (contenu) et `--nav-scale` (menu, `NAV_BIG` = 1,15) ;
   `#side-nav` prend `--ui-scale: var(--nav-scale)` ; `navTextPx()` donne le plancher de `fitHome()` et `fitSlideText()`.
 

@@ -118,11 +118,14 @@ const FROZEN_MODES = new Set(['quiz', 'inspection', 'brief', 'report', 'pause', 
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, steerTurns: 1.25, steerSens: 'normal', vMax: 10, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, look: 'classique', floorGuide: false, approach: true, arrows: true, hand: 'droite' }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, steerTurns: 1.25, steerSens: 'normal', vMax: 10, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, look: 'nuit', floorGuide: false, approach: true, arrows: true, hand: 'droite' }, store.get('settings', {}));
     // vue Cabine fixe par défaut (le propriétaire : « la tête bouge trop ») ; une seule fois pour les réglages
     // déjà enregistrés. Le regard automatique reste offert dans les Réglages.
     if (!store.get('fixedCab', false)) { this.settings.autoLook = false; store.set('fixedCab', true); }
     if (!store.get('mapPath', false)) { this.settings.floorGuide = false; store.set('mapPath', true); }
+    // Apparence Nuit par défaut (demande 90). Les réglages enregistrés gardaient « classique » même sans choix
+    // (ancienne valeur par défaut) : seule une apparence choisie dans les réglages (lookChosen) est gardée.
+    if (!this.settings.lookChosen && this.settings.look !== 'clair') this.settings.look = 'nuit';
     this.settings.narrSlides = false;   // narration des pages coupée à l'ouverture : l'enseignant l'active au besoin
     this.settings.narration = this.settings.narrSlides;   // un seul réglage de narration (menu et démonstrations)
     this.mode = 'menu';
@@ -4710,6 +4713,24 @@ class App {
     if (this.narrator) this.syncNarrCtl();
   }
 
+  // Menu de gauche escamotable (demande 91) : rentré, il reste un rail étroit avec les dessins des sections
+  // (infobulle = nom de la section). Le même bouton, au même endroit (coin haut gauche), le ressort.
+  // Le contenu prend la place libérée : mises en page recalculées après la transition (événement resize).
+  setNavRail(on, save = true) {
+    document.body.classList.toggle('nav-rail', on);
+    const btn = $('#nav-fold'), lbl = on ? 'Ouvrir le menu' : 'Rentrer le menu';
+    btn.setAttribute('aria-expanded', String(!on)); btn.setAttribute('aria-label', lbl); btn.title = lbl;
+    $$('#side-nav .tabs button[data-tab]').forEach((t) => {
+      const name = [...t.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+      if (on) t.title = name; else t.removeAttribute('title');
+    });
+    if (!save) return;
+    store.set('navRail', on);
+    this.placeNarr();
+    clearTimeout(this.railT);
+    this.railT = setTimeout(() => window.dispatchEvent(new Event('resize')), 200);
+  }
+
   navWidth() {
     if (!document.body.classList.contains('with-nav') || document.body.classList.contains('phone-ui')) return 0;
     return $('#side-nav').getBoundingClientRect().right;
@@ -4721,7 +4742,7 @@ class App {
   fitNavLabels() {
     const L = $$('#side-nav .tabs button[data-tab]').filter((b) => b.offsetParent !== null);
     L.forEach((b) => { b.style.fontSize = ''; });
-    if (!L.length || document.body.classList.contains('phone-ui')) return;
+    if (!L.length || document.body.classList.contains('phone-ui') || document.body.classList.contains('nav-rail')) return;   // menu rentré : noms cachés
     let fs = parseFloat(getComputedStyle(L[0]).fontSize);
     // fin du texte (mesurée) au-delà du début de la marge réservée au crochet
     const over = () => L.some((b) => {
@@ -5441,6 +5462,9 @@ class App {
     // Échap ferme le schéma de la manette
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#pad-help').classList.contains('hidden')) { e.stopPropagation(); $('#pad-help').classList.add('hidden'); } }, true);
     this.syncNavToggle();
+    // bureau, iPad, téléviseur : menu de gauche escamotable (rail étroit), choix mémorisé sur le poste
+    $('#nav-fold').addEventListener('click', () => this.setNavRail(!document.body.classList.contains('nav-rail')));
+    this.setNavRail(!!store.get('navRail', false), false);
     $$('[data-goto]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.goto)));
     // iPhone et iPad : la voix enregistrée ne passe PAS par Web Audio (en mode silencieux, ou tant que le
     // contexte audio est suspendu, iOS la rendait muette). Le volume se règle avec les boutons de l'appareil.
@@ -5554,7 +5578,7 @@ class App {
     $('#opt-sound').addEventListener('change', (e) => this.setSound(e.target.checked));
     $('#opt-touch').addEventListener('change', (e) => { this.settings.touch = e.target.checked; this.saveSettings(); this.applyTouch(); });
     $('#opt-scale').addEventListener('change', (e) => { this.settings.scale = e.target.value; this.saveSettings(); this.applyLook(); this.fitHome(); });
-    $('#opt-look').addEventListener('change', (e) => { this.settings.look = e.target.value; this.saveSettings(); this.secFit = null; this.applyLook(); this.fitHome(); requestAnimationFrame(() => this.fitSlideText()); });
+    $('#opt-look').addEventListener('change', (e) => { this.settings.look = e.target.value; this.settings.lookChosen = true; this.saveSettings(); this.secFit = null; this.applyLook(); this.fitHome(); requestAnimationFrame(() => this.fitSlideText()); });
     $('#opt-quality').addEventListener('change', (e) => { this.settings.quality = e.target.value; this.saveSettings(); this.applyQuality(); });
     $('#opt-pass').addEventListener('change', (e) => { this.settings.pass = clamp(+e.target.value || 75, 0, 100); this.saveSettings(); });
     $('#opt-steer-speed').addEventListener('change', (e) => { this.settings.steerTurns = +e.target.value || 1.25; this.saveSettings(); this.applySteer(); });
@@ -5626,7 +5650,7 @@ class App {
     $('#opt-touch').checked = this.settings.touch;
     $('#opt-quality').value = this.settings.quality;
     $('#opt-scale').value = this.settings.scale;
-    $('#opt-look').value = ['clair', 'nuit'].includes(this.settings.look) ? this.settings.look : 'classique';
+    $('#opt-look').value = ['clair', 'classique'].includes(this.settings.look) ? this.settings.look : 'nuit';
     $('#opt-pass').value = this.settings.pass;
     $('#opt-steer-speed').value = String(this.settings.steerTurns);
     $('#opt-steer-sens').value = this.settings.steerSens;
@@ -5654,7 +5678,7 @@ class App {
     document.body.classList.remove('theme-dark');
     document.body.classList.add('theme-cahier');
     // Apparence « Claire » (app/theme-clair.css) : texte plus gros et aéré, les pages défilent au lieu de rapetisser
-    document.body.classList.toggle('theme-clair', this.settings.look === 'clair');   // choisie dans les réglages ; Classique par défaut
+    document.body.classList.toggle('theme-clair', this.settings.look === 'clair');   // choisie dans les réglages ; Nuit par défaut
     // Apparence « Nuit » (app/theme-nuit.css) : fond foncé, mêmes tailles que Classique
     document.body.classList.toggle('theme-nuit', this.settings.look === 'nuit');
     document.documentElement.style.colorScheme = this.settings.look === 'nuit' ? 'dark' : '';
