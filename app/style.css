@@ -4578,3 +4578,9 @@ body.nav-rail:not(.phone-ui) #nav-tools button { margin-left: auto; margin-right
 body.phone-ui .sec-strip { grid-auto-columns: 148px; gap: 10px; }
 body.phone-ui .sec-strip .sec-thumb .th-word { display: block !important; font-size: 13px; line-height: 1.2; white-space: normal; text-align: center;
   display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.4em; }
+/* Demande 116 : téléphone, moins d'espace entre les vignettes et la fiche */
+body.phone-ui .sec-strip .sec-thumb .th-word { min-height: 0; }
+body.phone-ui .sec-strip .sec-thumb { padding-bottom: 4px; gap: 3px; }
+body.phone-ui .sec-deck { gap: 6px; }
+body.phone-ui .sec-strip { padding-bottom: 0; }
+body.phone-ui .sec-slide { padding-top: 6px; }
