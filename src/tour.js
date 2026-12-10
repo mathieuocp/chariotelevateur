@@ -68,18 +68,11 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
       S('=', "Et c'est parti : appuyez sur l'accélérateur."),
     ] });
   } else {
-    const go = kb ? "Et c'est parti : flèche haut pour avancer, flèche bas pour reculer."
-      : pad ? "Et c'est parti : gâchette droite pour avancer, gâchette gauche pour freiner et reculer."
-        : "Et c'est parti : choisissez le sens, puis appuyez sur l'accélérateur.";
     steps.push({ id: 'dash', title: 'Tableau de bord', text: '', img: 'start', sel: '#hud-dash', segs: [
       S(null, 'En bas, le tableau de bord.'),
-      S('=', kb ? 'Cliquez sur ses boutons pour démarrer.' : pad ? 'Cliquez sur ses boutons, ou utilisez la manette.' : 'Utilisez le pupitre, ou cliquez sur ses boutons.'),
-      S('#dv-belt', `Attachez votre ceinture${key('B')}.`),
-      S('#dv-engine', `Lancez le moteur${key('M')}.`),
-      S('#dv-park', `Desserrez le frein de stationnement${key('P')}.`),
-      S('#dv-horn', `Donnez un coup de klaxon${key('K')}.`),
-      S(['#dd-dir', '#hud-dash .dd-v'], go),
-      S(['#dv-lock', '#dv-level'], kb ? 'Au quai, la retenue de remorque, touche Q, et le niveleur, touche N.' : 'Au quai, deux boutons de plus : la retenue de remorque et le niveleur.', { need: '#dv-lock', when: 'dock' }),
+      // demande 93 : une seule phrase pour démarrer, sans nommer chaque touche
+      S(['#dv-belt', '#dv-engine', '#dv-park', '#dv-horn'], pad ? 'Pour démarrer le chariot, cliquez sur ses boutons, ou utilisez la manette.' : dev === 'pupitre' ? 'Pour démarrer le chariot, utilisez le pupitre, ou cliquez sur ses boutons.' : 'Pour démarrer le chariot, cliquez sur ses boutons.'),
+      S(['#dv-lock', '#dv-level'], 'Au quai, deux boutons de plus : la retenue de remorque et le niveleur.', { need: '#dv-lock', when: 'dock' }),
     ] });
   }
   // 5. Score et plan (une phrase)

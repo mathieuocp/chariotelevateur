@@ -866,24 +866,13 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Le point montre le transfert de masse, dans un virage ou quand la charge monte.
 - Regardez-la souvent, surtout quand vous levez une charge.
 - En bas, le tableau de bord.
-- Cliquez sur ses boutons pour démarrer.
-- Attachez votre ceinture, touche B.
-- Lancez le moteur, touche M.
-- Desserrez le frein de stationnement, touche P.
-- Donnez un coup de klaxon, touche K.
-- Et c'est parti : flèche haut pour avancer, flèche bas pour reculer.
-- Au quai, la retenue de remorque, touche Q, et le niveleur, touche N.
+- Pour démarrer le chariot, cliquez sur ses boutons.
+- Au quai, deux boutons de plus : la retenue de remorque et le niveleur.
 - À droite, le score et le plan.
 - En bas à droite, l'aide à l'approche, quand vous arrivez près d'une palette.
 - Choisissez Commencer.
 - Les boutons à utiliser y sont.
-- Cliquez sur ses boutons, ou utilisez la manette.
-- Attachez votre ceinture.
-- Lancez le moteur.
-- Desserrez le frein de stationnement.
-- Donnez un coup de klaxon.
-- Et c'est parti : gâchette droite pour avancer, gâchette gauche pour freiner et reculer.
-- Au quai, deux boutons de plus : la retenue de remorque et le niveleur.
+- Pour démarrer le chariot, cliquez sur ses boutons, ou utilisez la manette.
 - Les commandes sont à l'écran : le volant, les pédales et les leviers.
 - Ce panneau, c'est la Stabilité.
 - Touchez Prêt à rouler.
@@ -892,8 +881,7 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Et c'est parti : appuyez sur l'accélérateur.
 - En haut, l'aide à l'approche, quand vous arrivez près d'une palette.
 - La commande à utiliser clignote.
-- Utilisez le pupitre, ou cliquez sur ses boutons.
-- Et c'est parti : choisissez le sens, puis appuyez sur l'accélérateur.
+- Pour démarrer le chariot, utilisez le pupitre, ou cliquez sur ses boutons.
 - Ceinture, moteur, frein desserré.
 - Dans l'axe de la palette. Fourches à plat, près du sol.
 - Fourches engagées à fond. Lever de 10 cm. Mât vers l'arrière.
