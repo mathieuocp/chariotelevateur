@@ -4432,9 +4432,10 @@ body.phone-ui.in-play #step-text .step-rows { font-size: 15px; margin-top: 3px; 
 /* demande 62 : colonne de gauche plus large (--col-l, layoutDesk) ; la Stabilité y est la même qu'en Prévention :
    vue de dessus (triangle) et vue de côté (mât, fourches, hauteur de la tablette visée), mot d'état, plaque */
 body:not(.mobile):not(.touch):not(.demo) #hud :is(#hud-steps, #hud-bl, #approach) { width: var(--col-l, var(--col-w, var(--std-col-max))); }
-body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-row { display: grid; grid-template-columns: 440fr 300fr; gap: 6px; align-items: start; }
-body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl #g-meter { width: 100%; height: auto; aspect-ratio: 440 / 360; }
-body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl #mast-view { display: block !important; width: 100%; height: auto; aspect-ratio: 300 / 360; border-radius: var(--std-r); background: #161c24; border: 1px solid rgba(255, 255, 255, .08); }
+/* demande 121 : canevas 10 % plus étroits (stabCanvases, src/main.js) : même hauteur, même taille de texte */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-row { display: grid; grid-template-columns: 396fr 264fr; gap: 6px; align-items: start; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl #g-meter { width: 100%; height: auto; aspect-ratio: 396 / 360; }
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl #mast-view { display: block !important; width: 100%; height: auto; aspect-ratio: 264 / 360; border-radius: var(--std-r); background: #161c24; border: 1px solid rgba(255, 255, 255, .08); }
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl .gm-legend { display: none !important; }
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl.collapsed .gm-row { display: none; }
 body.demo #hud #hud-bl #mast-view { border-radius: var(--std-r); }
