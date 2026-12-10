@@ -1,5 +1,5 @@
 {
- "version": "1.99.16",
+ "version": "1.99.18",
  "genere": "2026-12-10",
  "sections": [
   "Accueil et parcours",
@@ -1320,8 +1320,8 @@
    "endroit": "Sécurité · Fiche « Centre de gravité » · Légende de l'image",
    "fichier": "src/data.js",
    "ligne": 218,
-   "texte": "L'image montre le centre de gravité qui monte avec les fourches. Si le mât est incliné vers l'avant, le centre de gravité avance vers l'essieu avant. La ligne rouge indique la limite de basculement. Circulez donc avec la charge basse et le mât incliné vers l'arrière.",
-   "source": "L'image montre le centre de gravité qui monte avec les fourches. Si le mât est incliné vers l'avant, le centre de gravité avance vers l'essieu avant. La ligne rouge indique la limite de basculement. Circulez donc avec la charge basse et le mât incliné vers l'arrière.",
+   "texte": "L'image montre le centre de gravité qui monte avec les fourches. Si le mât est incliné vers l'avant, le centre de gravité avance vers l'essieu avant. La ligne rouge indique la limite de basculement. Circulez donc avec une charge basse et le mât incliné vers l'arrière.",
+   "source": "L'image montre le centre de gravité qui monte avec les fourches. Si le mât est incliné vers l'avant, le centre de gravité avance vers l'essieu avant. La ligne rouge indique la limite de basculement. Circulez donc avec une charge basse et le mât incliné vers l'arrière.",
    "guillemet": "\"",
    "rang": 0,
    "nombre": 1
@@ -1853,8 +1853,8 @@
    "endroit": "Sécurité · Fiche « Circulation et piétons » · Légende de l'image",
    "fichier": "src/data.js",
    "ligne": 267,
-   "texte": "L'image montre 2 bonnes pratiques. À gauche, le chariot circule avec la charge basse et klaxonne à l'intersection. À droite, le chariot est stationné hors du passage : fourches au sol, frein serré et clé retirée. L'extincteur reste dégagé.",
-   "source": "L'image montre 2 bonnes pratiques. À gauche, le chariot circule avec la charge basse et klaxonne à l'intersection. À droite, le chariot est stationné hors du passage : fourches au sol, frein serré et clé retirée. L'extincteur reste dégagé.",
+   "texte": "L'image montre 2 bonnes pratiques. À gauche, le chariot circule avec une charge basse et klaxonne à l'intersection. À droite, le chariot est stationné hors du passage : fourches au sol, frein serré et clé retirée. L'extincteur reste dégagé.",
+   "source": "L'image montre 2 bonnes pratiques. À gauche, le chariot circule avec une charge basse et klaxonne à l'intersection. À droite, le chariot est stationné hors du passage : fourches au sol, frein serré et clé retirée. L'extincteur reste dégagé.",
    "guillemet": "\"",
    "rang": 0,
    "nombre": 1
@@ -3339,8 +3339,8 @@
    "endroit": "Le chariot · Pièce « Vérins d'inclinaison » · Bonne pratique",
    "fichier": "src/parts.js",
    "ligne": 53,
-   "texte": "Transportez toujours la charge avec le mât incliné vers l'arrière. Inclinez une charge levée vers l'avant uniquement au-dessus du point de dépôt, chariot immobile.",
-   "source": "Transportez toujours la charge avec le mât incliné vers l\\'arrière. Inclinez une charge levée vers l\\'avant uniquement au-dessus du point de dépôt, chariot immobile.",
+   "texte": "Transportez toujours une charge avec le mât incliné vers l'arrière. Inclinez une charge levée vers l'avant uniquement au-dessus du point de dépôt, chariot immobile.",
+   "source": "Transportez toujours une charge avec le mât incliné vers l\\'arrière. Inclinez une charge levée vers l\\'avant uniquement au-dessus du point de dépôt, chariot immobile.",
    "guillemet": "'",
    "rang": 0,
    "nombre": 1
@@ -5400,8 +5400,8 @@
    "endroit": "Prévention · Situation 3 · Résumé",
    "fichier": "src/demos.js",
    "ligne": 234,
-   "texte": "Déplacement avec la charge levée et mât vers l'avant, suivi d'un freinage brusque.",
-   "source": "Déplacement avec la charge levée et mât vers l\\'avant, suivi d\\'un freinage brusque.",
+   "texte": "Déplacement avec une charge levée et le mât vers l'avant, suivi d'un freinage brusque.",
+   "source": "Déplacement avec une charge levée et le mât vers l\\'avant, suivi d\\'un freinage brusque.",
    "guillemet": "'",
    "rang": 0,
    "nombre": 1
@@ -5472,8 +5472,8 @@
    "endroit": "Prévention · Situation 3 · À retenir",
    "fichier": "src/demos.js",
    "ligne": 243,
-   "texte": "Circulez avec la charge basse et le mât incliné vers l'arrière.",
-   "source": "Circulez avec la charge basse et le mât incliné vers l\\'arrière.",
+   "texte": "Circulez avec une charge basse et le mât incliné vers l'arrière.",
+   "source": "Circulez avec une charge basse et le mât incliné vers l\\'arrière.",
    "guillemet": "'",
    "rang": 0,
    "nombre": 1
@@ -5508,8 +5508,8 @@
    "endroit": "Prévention · Situation 3 · Analyse 3",
    "fichier": "src/demos.js",
    "ligne": 247,
-   "texte": "Circulez avec la charge basse, entre 10 et 15 cm du sol, le mât incliné vers l'arrière, et anticipez vos arrêts.",
-   "source": "Circulez avec la charge basse, entre 10 et 15 cm du sol, le mât incliné vers l\\'arrière, et anticipez vos arrêts.",
+   "texte": "Circulez avec une charge basse, entre 10 et 15 cm du sol, le mât incliné vers l'arrière, et anticipez vos arrêts.",
+   "source": "Circulez avec une charge basse, entre 10 et 15 cm du sol, le mât incliné vers l\\'arrière, et anticipez vos arrêts.",
    "guillemet": "'",
    "rang": 0,
    "nombre": 1
@@ -6338,8 +6338,8 @@
    "endroit": "Révision · Règles d'or · n° 3 · Règle",
    "fichier": "src/course.js",
    "ligne": 102,
-   "texte": "Circulez la charge basse et ralentissez avant les virages",
-   "source": "Circulez la charge basse et ralentissez avant les virages",
+   "texte": "Circulez avec une charge basse et ralentissez avant les virages",
+   "source": "Circulez avec une charge basse et ralentissez avant les virages",
    "guillemet": "'",
    "rang": 0,
    "nombre": 1
@@ -9955,8 +9955,8 @@
    "endroit": "Conduire · Défi « Manutention au sol » · Objectifs 3",
    "fichier": "src/exercises.js",
    "ligne": 127,
-   "texte": "Transporter la charge basse, mât incliné vers l'arrière",
-   "source": "Transporter la charge basse, mât incliné vers l\\'arrière",
+   "texte": "Transporter une charge basse, mât incliné vers l'arrière",
+   "source": "Transporter une charge basse, mât incliné vers l\\'arrière",
    "guillemet": "'",
    "rang": 0,
    "nombre": 1
@@ -12022,8 +12022,8 @@
    "endroit": "Conduire · Défi « Première palette » · Objectifs 3",
    "fichier": "src/exercises.js",
    "ligne": 442,
-   "texte": "Transporter la charge basse",
-   "source": "Transporter la charge basse",
+   "texte": "Transporter une charge basse",
+   "source": "Transporter une charge basse",
    "guillemet": "'",
    "rang": 0,
    "nombre": 1
@@ -13234,8 +13234,8 @@
    "endroit": "Conduire · Règles notées · « Chute de la charge » · Explication",
    "fichier": "src/rules.js",
    "ligne": 23,
-   "texte": "Au freinage, l'inertie de la charge a dépassé le frottement entre la palette et les fourches. La charge a glissé, puis elle est tombée. Transportez la charge basse, avec le mât incliné vers l'arrière. Freinez progressivement.",
-   "source": "Au freinage, l\\'inertie de la charge a dépassé le frottement entre la palette et les fourches. La charge a glissé, puis elle est tombée. Transportez la charge basse, avec le mât incliné vers l\\'arrière. Freinez progressivement.",
+   "texte": "Au freinage, l'inertie de la charge a dépassé le frottement entre la palette et les fourches. La charge a glissé, puis elle est tombée. Transportez une charge basse, avec le mât incliné vers l'arrière. Freinez progressivement.",
+   "source": "Au freinage, l\\'inertie de la charge a dépassé le frottement entre la palette et les fourches. La charge a glissé, puis elle est tombée. Transportez une charge basse, avec le mât incliné vers l\\'arrière. Freinez progressivement.",
    "guillemet": "'",
    "rang": 0,
    "nombre": 1

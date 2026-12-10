@@ -215,7 +215,7 @@ export const THEORY = [
       "Avant de circuler, **inclinez le mât vers l'arrière** pour appuyer la charge contre le dosseret. Inclinez le mât vers l'avant **uniquement au-dessus du point de dépôt**, chariot immobile.",
       "Gardez toujours la zone libre sous une charge levée. **Assurez-vous que personne ne passe ou ne reste dessous**.",
     ],
-    img: "L'image montre le centre de gravité qui monte avec les fourches. Si le mât est incliné vers l'avant, le centre de gravité avance vers l'essieu avant. La ligne rouge indique la limite de basculement. Circulez donc avec la charge basse et le mât incliné vers l'arrière." },
+    img: "L'image montre le centre de gravité qui monte avec les fourches. Si le mât est incliné vers l'avant, le centre de gravité avance vers l'essieu avant. La ligne rouge indique la limite de basculement. Circulez donc avec une charge basse et le mât incliné vers l'arrière." },
   { t: 'Quai et remorque', w: 'Quai',
     d: "Une remorque **retenue** reste collée au quai. Sans retenue, elle peut s'éloigner et ouvrir un **espace** devant le chariot.",
     p: [
@@ -264,7 +264,7 @@ export const THEORY = [
       "Avant de passer sous une porte, **vérifiez la hauteur libre**. Gardez **les mains, les bras et la tête** à l'intérieur du poste de conduite.",
       "Pour stationner, posez les **fourches au sol**, à plat ou légèrement inclinées vers l'avant. Serrez le **frein de stationnement**, arrêtez le moteur et **retirez la clé**. Gardez les **sorties** et les **extincteurs** dégagés en tout temps.",
     ],
-    img: "L'image montre 2 bonnes pratiques. À gauche, le chariot circule avec la charge basse et klaxonne à l'intersection. À droite, le chariot est stationné hors du passage : fourches au sol, frein serré et clé retirée. L'extincteur reste dégagé." },
+    img: "L'image montre 2 bonnes pratiques. À gauche, le chariot circule avec une charge basse et klaxonne à l'intersection. À droite, le chariot est stationné hors du passage : fourches au sol, frein serré et clé retirée. L'extincteur reste dégagé." },
   { t: 'Levage de personnes', w: 'Levage',
     d: "Les fourches et les palettes servent uniquement aux marchandises. Pour travailler en hauteur en toute sécurité, une **plateforme approuvée** est obligatoire.",
     p: [

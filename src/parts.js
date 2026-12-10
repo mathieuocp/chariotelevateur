@@ -50,7 +50,7 @@ export const PARTS = [
   { id: 'verins-incl', cat: 'Mât et levage', name: 'Vérins d\'inclinaison', view: [60, 18, 2.2], anim: 'tilt',
     desc: 'Les 2 vérins hydrauliques d\'inclinaison, un de chaque côté, relient le châssis au mât. L\'inclinaison vers l\'arrière appuie la charge contre le dosseret ; l\'inclinaison vers l\'avant sert à déposer la charge.',
     sim: 'Incliner vers l\'arrière / l\'avant : T / G (manette : {pad:forks} ↔).',
-    safety: 'Transportez toujours la charge avec le mât incliné vers l\'arrière. Inclinez une charge levée vers l\'avant uniquement au-dessus du point de dépôt, chariot immobile.' },
+    safety: 'Transportez toujours une charge avec le mât incliné vers l\'arrière. Inclinez une charge levée vers l\'avant uniquement au-dessus du point de dépôt, chariot immobile.' },
   { id: 'tablier', cat: 'Mât et levage', name: 'Tablier (porte-fourches)', view: [10, 15, 2.6], anim: 'lift',
     desc: 'Le tablier est la plaque horizontale qui monte et descend le long du mât. Les fourches y sont accrochées et leur écartement s\'y règle.',
     safety: 'Avant de prendre une palette, ajustez l\'écartement des fourches selon sa largeur et vérifiez que les goupilles de blocage sont bien engagées.' },
