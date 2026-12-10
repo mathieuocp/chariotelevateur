@@ -41,7 +41,7 @@ import { CamDirector } from './camera.js';
 import { Rumble } from './rumble.js';
 import { slideVoiceParts } from './course.js';
 import { clean as cleanVoice } from './voice-text.js';
-import { HOME_VOICE, STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, demoOpenVoice, DEMO_VOICE, GOLDEN_RULES, READY, NEXT_PATH, COURSE_CODE, LEVELS, levelOf } from './course.js';
+import { HOME_VOICE, HOME_TABS, STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, demoOpenVoice, DEMO_VOICE, GOLDEN_RULES, READY, NEXT_PATH, COURSE_CODE, LEVELS, levelOf } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
 // la clé et les leviers (cliquables à la souris)
@@ -4177,7 +4177,7 @@ class App {
     }
     if (this.mode !== 'menu') return;
     const t = this.currentTab || 'home';
-    if (t === 'home') { this.speakPage(HOME_VOICE); return; }
+    if (t === 'home') { this.speakPage(...HOME_VOICE); return; }
     const st = stepOf(t);
     if (st) this.speakPage(this.stepVoice(st), ...this.pageMore(t));
   }
@@ -4209,7 +4209,7 @@ class App {
       return { title: '2. Le chariot', sections: sec };
     }
     const t = this.currentTab || 'home';
-    if (t === 'home') return { title: 'Accueil', sections: [{ h: 'Présentation', p: [HOME_VOICE] }] };
+    if (t === 'home') return { title: 'Accueil', sections: [{ h: 'Présentation', p: [HOME_VOICE.join(' ')] }] };
     const st = step(t);
     if (!st) return { title: 'Outils', sections: [] };
     const sec = [{ h: st.practice ? st.title : `${st.n}. ${st.title}`, p: [st.voice] }];
@@ -5105,7 +5105,7 @@ class App {
     if (this.mode === 'demo') return;
     this.narrator.stop();
     if (!this.settings.narrSlides || this.quietIntro) return;
-    if (t === 'home') this.speakPage(HOME_VOICE);
+    if (t === 'home') this.speakPage(...HOME_VOICE);
     else if (st) this.speakPage(this.stepVoice(st), ...this.pageMore(t));
   }
 
@@ -5134,7 +5134,10 @@ class App {
     this.narrHLT = setInterval(() => {
       const N = this.narrator, txt = N.current && N.list[N.idx];
       let el = null;
-      if (txt && this.currentTab === 'theory' && txt.toLowerCase() === tv) {
+      // Accueil (demande 114) : la section que la voix présente s'éclaire dans le menu
+      const hk = txt && (!this.currentTab || this.currentTab === 'home') ? HOME_VOICE.indexOf(txt) : -1;
+      if (hk >= 0 && HOME_TABS[hk]) el = $(`#side-nav .tabs button[data-tab="${HOME_TABS[hk]}"]`);
+      else if (txt && this.currentTab === 'theory' && txt.toLowerCase() === tv) {
         const pos = N.progress() * tv.length;
         const k = marks.findIndex((m, j) => pos >= m.at - 2 && pos < endAt(j));
         if (k >= 0) el = $(`#theory .sec-thumb[data-slide="${marks[k].i}"]`);

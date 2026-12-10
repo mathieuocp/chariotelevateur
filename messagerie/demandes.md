@@ -129,3 +129,5 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 110 | 10 déc. | Menu rentré (rail) : outils (narration, plein écran, lecture / pause, A+ A−, réglages) mal alignés ; les aligner | chariot | prête (tous les outils centrés sur le rail) | 1.99.19 |
 | 111 | 10 déc. | Retirer la page d'édition des textes (crainte de modifications volontaires du contenu) | chariot | prête (page retirée du site ; branche de corrections supprimée) | 1.99.19 |
 | 112 | 10 déc. | Accueil : « Ma première formation / Je n'ai jamais conduit » trop négatif ; dire « Je découvre » | chariot | prête (« Je découvre » : « Je découvre le chariot élévateur, une section à la fois. ») | 1.99.20 |
+| 113 | 10 déc. | Accueil : réécrire le mot de bienvenue et la narration (attention constante, stabilité, lois et règlements, pièces du chariot, bonnes et moins bonnes pratiques, quiz, mise en pratique en défis de conduite au bas du menu) | chariot | prête | 1.99.21 |
+| 114 | 10 déc. | Accueil : pendant la narration, la présentation s'anime (chaque section du menu mise en évidence quand la voix en parle) ; jamais sans narration | chariot | prête | 1.99.21 |

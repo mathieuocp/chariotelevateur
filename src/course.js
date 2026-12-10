@@ -13,16 +13,18 @@ export const COURSE_TITLE = 'Conduite sécuritaire du chariot élévateur';
 // Code du cours (ministère), affiché au-dessus du titre à l'accueil et sous le titre du menu ; vide = rien d'affiché
 export const COURSE_CODE = '';
 
-// Page d'accueil : présentation lue par la narration (bouton de narration activé sur l'accueil)
-export const HOME_VOICE = 'Conduite sécuritaire du chariot élévateur. '
-  + 'Conduire un chariot élévateur demande de la précision et du jugement. Cette formation fait le point sur les lois et règlements, les principes de stabilité et les pièces du chariot. Des situations reconstituées montrent les bonnes pratiques à adopter avant la pratique supervisée sur un vrai chariot. '
-  + 'Le cours comprend 4 sections théoriques et une pratique au simulateur. '
-  + 'La section 1, Sécurité, présente les lois, les règlements et les règles de prévention. '
-  + 'La section 2, Le chariot, présente les pièces, leur nom et leur fonction. '
-  + 'La section 3, Prévention, montre les bonnes pratiques à adopter dans des situations à risque. '
-  + 'La section 4, Révision, propose un quiz sur l\'ensemble du cours. '
-  + 'Quand vous êtes prêt, passez au simulateur. '
-  + 'Pour commencer, choisissez votre niveau d\'expérience. Le parcours s\'adapte à votre choix, tout en couvrant l\'ensemble des notions.';
+// Page d'accueil : présentation lue par la narration (bouton de narration activé sur l'accueil), en parties :
+// pendant chaque partie, la section nommée s'éclaire dans le menu (HOME_TABS, même ordre ; demandes 113, 114).
+export const HOME_VOICE = [
+  'Conduite sécuritaire du chariot élévateur. Conduire un chariot élévateur demande une attention constante. Il faut aussi bien connaître les principes de stabilité. Cette formation vous guide, une section à la fois.',
+  'Section 1, Sécurité : les lois, les règlements et les règles de prévention.',
+  'Section 2, Le chariot : ses pièces, leur nom et leur fonction.',
+  'Section 3, Prévention : de bonnes et de moins bonnes pratiques, dans des situations reconstituées.',
+  'Section 4, Révision : des quiz pour vérifier vos apprentissages.',
+  'Enfin, au bas du menu, la Conduite. Vous mettez le tout en pratique avec des défis de conduite, au simulateur.',
+  'Pour commencer, choisissez votre expérience.',
+];
+export const HOME_TABS = [null, 'theory', 'discover', 'demo', 'synth', 'ex', null];
 
 // Niveaux d'expérience (choix à l'accueil). Le contenu est le même pour tous : seuls le chemin
 // et l'accompagnement changent. « À revoir » : fiches liées aux questions manquées.
