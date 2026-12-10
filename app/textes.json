@@ -1,5 +1,5 @@
 {
- "version": "1.99.15",
+ "version": "1.99.16",
  "genere": "2026-12-10",
  "sections": [
   "Accueil et parcours",
@@ -14793,9 +14793,9 @@
   {
    "id": "tour.js:GuidedTour:a80fc993",
    "section": "Visite guidée",
-   "endroit": "Visite guidée · ligne 287",
+   "endroit": "Visite guidée · ligne 289",
    "fichier": "src/tour.js",
-   "ligne": 287,
+   "ligne": 289,
    "texte": "Commencer le défi",
    "source": "Commencer le défi",
    "guillemet": "'",
@@ -14805,9 +14805,9 @@
   {
    "id": "tour.js:GuidedTour:3908f6bc",
    "section": "Visite guidée",
-   "endroit": "Visite guidée · ligne 287",
+   "endroit": "Visite guidée · ligne 289",
    "fichier": "src/tour.js",
-   "ligne": 287,
+   "ligne": 289,
    "texte": "Commencer",
    "source": "Commencer",
    "guillemet": "'",
@@ -14818,9 +14818,9 @@
   {
    "id": "tour.js:GuidedTour:9ecf00bf",
    "section": "Visite guidée",
-   "endroit": "Visite guidée · ligne 287",
+   "endroit": "Visite guidée · ligne 289",
    "fichier": "src/tour.js",
-   "ligne": 287,
+   "ligne": 289,
    "texte": "Suivant",
    "source": "Suivant",
    "guillemet": "'",
@@ -14831,9 +14831,9 @@
   {
    "id": "tour.js:GuidedTour:d855fff3",
    "section": "Visite guidée",
-   "endroit": "Visite guidée · ligne 376",
+   "endroit": "Visite guidée · ligne 378",
    "fichier": "src/tour.js",
-   "ligne": 376,
+   "ligne": 378,
    "texte": "Couper le son et la voix (J)",
    "source": "Couper le son et la voix (J)",
    "guillemet": "'",
@@ -14843,9 +14843,9 @@
   {
    "id": "tour.js:GuidedTour:e5f533c9",
    "section": "Visite guidée",
-   "endroit": "Visite guidée · ligne 376",
+   "endroit": "Visite guidée · ligne 378",
    "fichier": "src/tour.js",
-   "ligne": 376,
+   "ligne": 378,
    "texte": "Remettre le son et la voix (J)",
    "source": "Remettre le son et la voix (J)",
    "guillemet": "'",

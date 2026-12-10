@@ -4545,3 +4545,10 @@ body.tour-on .tour-hid { visibility: hidden !important; }
 #tour .tour-card.tight .tour-top .tour-voice svg { width: 18px; height: 18px; }
 #tour .tour-card.tight .tour-img :is(svg, .fn-ic) { flex: none; }
 #tour .tour-foot :is(.tour-off, .tour-skip) { white-space: nowrap; }
+
+/* Demande 102 : « À faire maintenant » montre l'objectif et la consigne en cours, sans l'historique des messages */
+/* demande 106 : au bureau, une seule consigne : ni objectif ni historique */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-steps #comm-log { display: none; }
+#hud #hud-steps #comm-log li:not(.cl-goal) { display: none; }
+/* demande 102 : la manette garde sa taille d'avant (colonne 15 % plus large), centrée dans un cadre plus serré */
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card .pad-icons { width: 117.6%; margin: 2px -8.8% 0; max-width: none; }

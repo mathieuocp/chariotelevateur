@@ -64,7 +64,7 @@ const MAX_RENDER_PX = 1920 * 1080;
 // Conduite sur ordinateur : largeur des colonnes de panneaux (règle R2) : 280 px à 100 %, au plus 22 % de l'écran
 // Conduite sur ordinateur : deux colonnes de même largeur (demande 75), 380 px à 100 %, au plus 30 % de l'écran
 // (la Stabilité y montre ses deux vues, demande 62)
-const COL_MAX = 380, COL_PCT = 0.30;
+const COL_MAX = 320, COL_PCT = 0.26;   // demande 102 : colonnes moins larges, texte de même taille
 // Caméras de conduite, dans l'ordre du bouton Vue (C, bouton du haut Y). Quatre vues (src/camera.js) :
 // - Vue poursuite (par défaut) : derrière le chariot, en hauteur, à l'épaule du cariste ; stable (demande 84) ;
 // - Vue cabine : les yeux du cariste (angles morts du mât et des palettiers) ;
@@ -1514,7 +1514,7 @@ class App {
     else if (tdev === 'pad' || tdev === 'pupitre' || tdev === 'kb') text = deviceText(text, tdev);
     const rank = { critical: 4, bad: 3, warn: 2, good: 1, info: 0 }[level] ?? 0;
     const now = performance.now();
-    const max = desk ? 2 : 1;
+    const max = 1;   // demande 103 : un seul message à la fois, le plus important
     const live = [...box.children].filter((c) => c.dataset.until > now);
     if (live.length >= max && live.every((c) => +c.dataset.rank > rank)) return;
     if (live.some((c) => c.dataset.text === text)) return;
@@ -1851,7 +1851,7 @@ class App {
     ex.setup({ world: this.world, fl: this.fl, data: this.data, situation });
     if (ex.pedestrians && situation.peds !== 'no') startPedestrians(this.world);
     this.steps = ex.steps();
-    this.stepIdx = 0;
+    this.stepIdx = 0; this.destClick = -1;
     this.auto = auto && hasDemo(ex) ? new Pilot(this) : null;
     document.body.classList.toggle('auto-demo', !!this.auto);
     if (!this.auto) this.autoCaptionHide();
@@ -2250,7 +2250,7 @@ class App {
       }
       const blFull = this.blFullH || 330 * zb, blFold = this.blFoldH || 46 * zb;
       const [rowW, rowH] = this.gmRow || [col - 24, 150 * zb];
-      const rowMin = Math.min(rowH, 64 * zb);   // vues de la Stabilité : jusqu'à 64 px de haut (petit écran)
+      const rowMin = Math.min(rowH, 100 * zb);   // vues de la Stabilité : 100 px au moins, sinon elle se replie (lisible)
       const cardFull = (this.ctrlNat || 200) * zc, cardFold = (this.ctrlFoldH || 46) * zc;
       // Commandes ouvertes : au moins 60 % de leur hauteur (contenu réduit à 80 % au plus, puis la liste défile)
       const cardMin = Math.min(cardFull, Math.max(140 * zc, cardFull * 0.6));
@@ -2265,7 +2265,9 @@ class App {
       const fits = (cOpen, bOpen) => stMin + (cardOn ? g + (cOpen ? cardMin : cardFold) + spare(card, cOpen) : 0)
         + (blOn ? g + (bOpen ? blFull - (rowH - rowMin) : blFold) + spare(bl, bOpen) : 0) <= room;
       const cCan = cardOn && !userFoldCard, bCan = blOn && !userFoldBl;
-      const tries = this.deskPref === 'ctrl' ? [[cCan, bCan], [cCan, false], [false, bCan], [false, false]] : [[cCan, bCan], [false, bCan], [cCan, false], [false, false]];
+      // demande 105 : manette branchée, le dessin des Commandes guide la personne : il a priorité sur la Stabilité
+      const pref = this.deskPref || (this.ctrlPad ? 'ctrl' : 'bl');
+      const tries = pref === 'ctrl' ? [[cCan, bCan], [cCan, false], [false, bCan], [false, false]] : [[cCan, bCan], [false, bCan], [cCan, false], [false, false]];
       const [cOpen, bOpen] = tries.find(([c, b]) => fits(c, b)) || [false, false];
       const fold = (e, open, can) => {
         if (!can) return;
@@ -2288,7 +2290,10 @@ class App {
       if (over > 0 && blIsOpen) { const d = Math.min(over, rowH - rowMin); rowNew -= d; blH -= d; over -= d; }
       if (over > 0 && cardIsOpen) { const d = Math.min(over, cardFull - cardMin); cardH -= d; over -= d; }
       if (row && rowNew < rowH - 1) { row.style.width = `${Math.round(rowW * rowNew / rowH)}px`; row.style.margin = '0 auto'; }
-      const stH = Math.max(stMin, Math.min(room - fixed(), Math.max(stMin, room * 0.45)));
+      // demande 103 : plus d'historique ; la hauteur suit le contenu (titre, objectif, place d'un message, consigne)
+      const goalEl = st.querySelector('#comm-log .cl-goal');
+      const natH = nowEl && ttlEl ? (ttlEl.offsetHeight + (goalEl && goalEl.offsetParent ? goalEl.offsetHeight + 6 : 0) + Math.max(liveEl ? liveEl.offsetHeight : 0, 46) + nowEl.offsetHeight + 34) * zs : stMin;
+      const stH = Math.max(stMin, Math.min(room - fixed(), natH));
       set(st, 'height', `${Math.round(stH / zs)}px`); set(st, 'maxHeight', `${Math.round(stH / zs)}px`);
       st.classList.toggle('tight', stH < 210 * zs);
       if (st.style.maxHeight !== this.logMaxH) { this.logMaxH = st.style.maxHeight; this.logBottom(); }
@@ -2308,7 +2313,8 @@ class App {
             this.ctrlFitKey = key;
             body.style.zoom = 1;
             const nat = body.scrollHeight;
-            body.style.zoom = nat > roomC ? Math.max(0.8, roomC / nat).toFixed(3) : 1;
+            // dessin de la manette ou du pupitre : il peut se réduire davantage (une image reste lisible)
+            body.style.zoom = nat > roomC ? Math.max(this.ctrlPad ? 0.5 : 0.8, roomC / nat).toFixed(3) : 1;
           }
         }
       }
@@ -2394,6 +2400,11 @@ class App {
     const s = this.steps[this.stepIdx];
     if (!s) return;
     this.data.hint = '';
+    // demande 101 : un clic quand le chariot arrive à la destination de l'étape (avant même qu'elle soit réussie)
+    if (s.dest && this.destClick !== this.stepIdx) {
+      const d = s.dest(this.ctx());
+      if (d && Math.hypot(this.fl.x - d.x, this.fl.z - d.z) < 3) { this.destClick = this.stepIdx; this.sfx.click(); }
+    }
     if (s.check(this.ctx())) {
       if (s.onDone) s.onDone(this.ctx());
       this.stepIdx++;
@@ -3642,7 +3653,14 @@ class App {
       const fl = this.fl;
       if (fl.blockNote && fl.time - fl.blockNoteT < 10) st = fl.blockNote; else fl.blockNote = null;
       if (this.padConnected() !== this.ctrlPad) this.renderControls();
-      this.showGuide(st);
+      // demande 107 : défis Débutant, étape avec une destination, chariot prêt et immobile, loin du but :
+      // la commande pour avancer s'allume (gâchette droite, ligne Avancer du clavier)
+      let go = false;
+      if (s && s.dest && this.ex.level === 'Débutant' && fl.engineOn && !fl.parkBrake && Math.abs(fl.v) < 0.05) {
+        const d = s.dest(this.ctx());
+        go = !!d && Math.hypot(fl.x - d.x, fl.z - d.z) > 3;
+      }
+      this.showGuide(st, go);
       const hd = this.inputDevice(), hraw = this.data.hint || '';
       const ht = hd === 'touch' ? this.keyless(hraw) : deviceText(hraw, hd);
       if ($('#step-hint').textContent !== ht) $('#step-hint').textContent = ht;
@@ -3662,19 +3680,21 @@ class App {
 
   // Consigne de l'étape selon le périphérique, et mise en évidence de la commande à utiliser
   // (bouton qui clignote sur le schéma de la manette, ligne et touche surlignées au clavier)
-  showGuide(text) {
+  showGuide(text, go = false) {
     const pad = this.ctrlPad;
     const dev = pad === 'pupitre' ? 'pupitre' : pad ? 'pad' : document.body.classList.contains('touch') ? 'touch' : 'kb';
-    const key = dev + '|' + padFamily() + '|' + text;
+    const open = this.ctrlVisible;   // demande 105 : Commandes ouvertes, la consigne ne répète pas la commande
+    const key = dev + '|' + padFamily() + '|' + open + '|' + go + '|' + text;
     if (key === this.guideKey) return;
     this.guideKey = key;
     const g = guideStep(text, dev);
     // pose sur des lisses ou sur un plateau, au clavier : rappeler le réglage fin (Maj)
     const fine = dev === 'kb' && /lisses|plateau/.test(text) ? ' <span class="step-say">· <kbd class="step-key">Maj</kbd> + <kbd class="step-key">F</kbd> : descente lente</span>' : '';
     // demande 53 : la consigne, puis la ligne du panneau Commandes qui correspond (même dessin, nom et touches)
-    const rows = this.stepRows(g, dev);
-    $('#step-text').innerHTML = rows ? `${g.bare}${fine}<div class="step-rows">${rows}</div>` : g.html + fine;
+    const rows = open ? '' : this.stepRows(g, dev);
+    $('#step-text').innerHTML = rows ? `${g.bare}${fine}<div class="step-rows">${rows}</div>` : (open ? g.bare : g.html) + fine;
     const hl = new Set(g.pad);
+    if (go) { const a = guideStep('(W)', dev); a.pad.forEach((b) => hl.add(b)); g.keys = [...g.keys, ...a.keys]; }
     $$('.pad-icons').forEach((svg) => {
       svg.classList.toggle('guiding', hl.size > 0);
       svg.querySelectorAll('.pbtn[data-b]').forEach((b) => b.classList.toggle('hl', hl.has(b.dataset.b)));

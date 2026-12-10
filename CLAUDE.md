@@ -181,9 +181,13 @@ ASD-STE100 transposé au français : `references/francais-quebec.md`).
   fourches (Y/U, pavé directionnel ← élargir / → rapprocher). Toute nouvelle commande : clavier, manette, pupitre, souris en
   cabine, tactile, RV (`src/vr.js`), aide-mémoire (`renderControls`), Outils et README.
 - **Conduite sur ordinateur : deux colonnes de même largeur et le tableau de bord** (`layoutDesk()`, `src/main.js`),
-  jamais l'un sur l'autre (demande 82). Gauche : « À faire maintenant » en haut (`#hud-steps`, hauteur fixe : une liste qui
-  défile à la molette, barre fine aux couleurs SAE ; l'objectif en première ligne, puis les actions faites et les messages
-  passés, du plus ancien au plus récent ; en bas, en évidence, l'action en cours ; pas de bouton Historique), les Commandes
+  jamais l'un sur l'autre (demande 82). Colonnes 15 % moins larges qu'avant (`COL_MAX` 320, `COL_PCT` 0,26 ; demande 102),
+  texte de même taille ; la manette garde sa taille d'avant, centrée dans le cadre plus serré. Gauche : « À faire maintenant »
+  en haut (`#hud-steps`, demande 106 : **une seule consigne**, courte ; ni objectif ni historique ; un seul message à la fois,
+  le plus important ; hauteur selon le contenu). **Une seule indication** (demande 105) : Commandes ouvertes, la commande
+  s'allume sur le dessin et la consigne ne la répète pas ; Commandes repliées, la consigne montre la commande. Défis Débutant
+  (demande 107) : étape avec destination, chariot prêt et immobile : la commande pour avancer s'allume. Manette branchée :
+  les Commandes ont priorité sur la Stabilité quand la place manque. Les Commandes
   juste dessous (`#ctrl-card`, seulement les commandes de l'exercice : `exUses()`), la Stabilité ancrée en bas (`#hud-bl`,
   toujours visible : triangle coloré **sans mot d'état**, vue de côté du mât, seule plaque de capacité). S'il manque de
   place (911 × 512 = portable 1366 × 768 à 150 %) : la liste rapetisse, puis les vues de la Stabilité et les Commandes se
@@ -194,7 +198,9 @@ ASD-STE100 transposé au français : `references/francais-quebec.md`).
   près d'une palette ; sinon la place reste vide ; s'il manque de place, son image se réduit puis le plan se retire le temps
   de l'aide). Bas centre : tableau de bord (`#hud-dash` : Ceinture, Moteur, Gyrophare, Frein P, Klaxon, Retenue et Niveleur
   au quai ; vitesse, inverseur AV / N / AR ; deux lignes si l'écran est étroit).
-- **Visite guidée** (`src/tour.js`, demande 81) : six étapes au plus, dans l'ordre de l'écran (À faire maintenant,
+- **Visite guidée** (`src/tour.js`, demande 81) : lancée par la carte Découverte ; au début d'un défi, une seule fois pour qui
+  commence par un défi (`tourShown`, demande 104), jamais à chaque défi. Clic sonore à l'arrivée dans la zone de destination
+  d'une étape (`sfx.click()`, demande 101). Six étapes au plus, dans l'ordre de l'écran (À faire maintenant,
   Commandes, Stabilité, tableau de bord et démarrage, score et plan, aide à l'approche montrée avec un exemple :
   `approachDemo()`). Carte : titre + image ou une ligne ; la voix porte le reste, une phrase courte par élément.
 - **Son** : un seul bouton de son par écran. Formation et Prévention : la narration (porte-voix du menu, `#voice-btn`,
