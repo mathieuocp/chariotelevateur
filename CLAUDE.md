@@ -55,14 +55,18 @@ numéro sert aussi à forcer les navigateurs à recharger le CSS et le JavaScrip
 - `forVoice` : ne lit pas les articles de loi entre parenthèses (RSST, CSA…), retire les `**`, corrige la
   prononciation (« plus » comparatif → « plu »). Ajouter là toute nouvelle correction de prononciation.
 
-## Apparences : Classique (par défaut) et Claire
+## Apparences : Classique (par défaut), Claire et Nuit
 
 - **Classique** reste l'apparence par défaut : les personnes qui révisent le contenu ne doivent pas voir
   l'apparence changer sans prévenir. **Claire** se choisit dans les réglages (⚙, « Apparence »), mémorisée sur le poste.
 - Claire = `app/theme-clair.css` (chargé après `app/style.css`, actif seulement avec `body.theme-clair`) :
   texte plus gros et aéré, couleurs SAE, cartes blanches à filet fin, coins presque carrés, barres de défilement
   fines ; les pages défilent au lieu de rapetisser (`fitSlideText`, `fitHome`, `fitInsp` sortent tôt).
-- Toute modification de style se vérifie dans les deux apparences.
+- Nuit = `app/theme-nuit.css` (chargé après `theme-clair.css`, actif seulement avec `body.theme-nuit`) : fond foncé
+  (#12161c), cartes #1d242e, texte #e3e8ee, accents bleu clair SAE, mêmes tailles que Classique. Première partie
+  **générée** par `node tools/theme-nuit.js` à partir de `app/style.css` (relancer après un changement de couleurs) ;
+  retouches à la main en fin de fichier. Illustrations : fond papier adouci (`brightness`). La conduite (HUD) ne change pas.
+- Toute modification de style se vérifie dans les trois apparences.
 
 ## Taille du texte (A− / A+) : le menu ne grossit pas avec le contenu (consigne du propriétaire)
 
