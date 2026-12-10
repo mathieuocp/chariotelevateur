@@ -113,7 +113,7 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 94 | 10 déc. | Prévention : un bruit d'impact du chariot se fait entendre en ouvrant la section | chariot | en ligne | 1.99.11 |
 | 95 | 10 déc. | Fin d'une situation de Prévention : le bouton « Démonstration suivante » devient jaune éblouissant au survol ; le remplacer par une couleur sobre | chariot | en ligne | 1.99.12 |
 | 96 | 10 déc. | Textes trop complexes ; titres des situations de Prévention à revoir (« Freinage, charge haute » : dire le bon geste, ex. freiner avec la charge basse) ; revoir le choix de présentation | chariot | en ligne | 1.99.13 |
-| 97 | 10 déc. | Permettre au formateur de modifier lui-même les textes de la formation ; version pour les participants, sans modification, pour réviser avant la formation (demande de la direction) | chariot | en ligne (éditeur.html : clé personnelle ; corrections en brouillon sur la branche corrections-textes) | 1.99.15 |
+| 97 | 10 déc. | Permettre au formateur de modifier lui-même les textes de la formation ; version pour les participants, sans modification, pour réviser avant la formation (demande de la direction) | chariot | retirée (demande 111) | 1.99.15 |
 | 98 | 10 déc. | Accueil de Conduire : nouvelle narration (appliquer les règles apprises, commencer par la Découverte du simulateur puis les défis, conduite libre avec trace, suivre la progression) | chariot | en ligne | 1.99.14 |
 | 99 | 10 déc. | « Score » en haut de l'écran de conduite et dans la visite : mettre le terme français (« Pointage ») | chariot | en ligne | 1.99.14 |
 | 100 | 10 déc. | Évaluation et bilan : harmoniser « Fautes éliminatoires / graves » avec « écarts » (écart majeur, écart important) | chariot | en ligne | 1.99.15 |
@@ -127,3 +127,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 108 | 10 déc. | Déplacer « Replacer les étapes dans l'ordre » (procédures guidées) de Conduire vers Révision ; page Révision : les deux activités en haut (étapes en ordre ; quiz de révision), puis un accordéon (Suis-je prêt?, 10 règles d'or, etc.) | chariot | en cours | 1.99.19 |
 | 109 | 10 déc. | Bouton de narration : l'icône affichée quand la narration joue n'a aucun rapport avec les autres ; la retravailler | chariot | prête (lecture / pause au trait, fond léger comme le porte-voix) | 1.99.19 |
 | 110 | 10 déc. | Menu rentré (rail) : outils (narration, plein écran, lecture / pause, A+ A−, réglages) mal alignés ; les aligner | chariot | prête (tous les outils centrés sur le rail) | 1.99.19 |
+| 111 | 10 déc. | Retirer la page d'édition des textes (crainte de modifications volontaires du contenu) | chariot | prête (page retirée du site ; branche de corrections supprimée) | 1.99.19 |
