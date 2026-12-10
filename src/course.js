@@ -99,7 +99,7 @@ export function slideVoiceParts(sl) {
 const GOLDEN_LIST = [
   { r: 'Inspectez le chariot avant chaque quart de travail', art: { insp: 'fourches' } },
   { r: 'Bouclez votre ceinture avant de démarrer', art: { insp: 'ceinture' } },
-  { r: 'Circulez la charge basse et ralentissez avant les virages', art: { th: 'Stabilité' } },
+  { r: 'Circulez avec une charge basse et ralentissez avant les virages', art: { th: 'Stabilité' } },
   { r: 'Klaxonnez aux intersections et cédez le passage aux piétons', art: { img: 'demo-1' } },
   { r: 'Regardez dans le sens du déplacement', art: { img: 'demo-4' } },
   { r: 'Respectez la plaque de capacité', art: { insp: 'plaque' } },

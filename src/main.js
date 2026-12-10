@@ -2457,7 +2457,7 @@ class App {
     const score = this.safety.score;
     const failed = !!this.safety.failed;
     const passed = !failed && (allDone || ex.free) && score >= this.settings.pass;
-    if (passed && !ex.free) this.progressSet('drive');
+    if (passed && !ex.free) { this.progressSet('drive'); this.progressSet('defis', ex.id); this.markDefis(); }
     this.mode = 'report';
     this.fl.engineOn = false;
     this.safety.active = false;
@@ -5034,6 +5034,7 @@ class App {
 
   resetProgress() {
     this.progress = {};
+    this.markDefis();
     this.theoryRead = {};
     this.stepsSeen = {};
     this.explorer.resetSeen();
@@ -6212,10 +6213,22 @@ class App {
     return k >= 0 && k < all.length - 1 ? all[k + 1] : null;
   }
 
+  // Cases cochées des défis réussis, mises à jour sans reconstruire la liste
+  markDefis() {
+    const D = this.progress.defis || {};
+    $$('#ex-list .defi-card').forEach((b) => b.classList.toggle('seen', !!D[(EXERCISES[+b.dataset.ex] || {}).id]));
+    $$('#ex-list .lvl-group').forEach((g) => {
+      const n = g.querySelectorAll('.defi-card').length, w = g.querySelectorAll('.defi-card.seen').length, sp = g.querySelector('.lvl-t span');
+      if (sp) sp.textContent = w ? `✓ ${w} / ${n}` : `${n} défi${n > 1 ? 's' : ''}`;
+    });
+  }
+
   buildExerciseCards() {
     // Cartes des défis (liste regroupée par niveau)
-    const card = (ex, i) => `<button class="card vcard" data-ex="${i}">
-      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"></span>
+    // défi réussi : case cochée sur l'image (demande 105), gardée sur ce poste (progress.defis)
+    const won = (ex) => !!(this.progress.defis && this.progress.defis[ex.id]);
+    const card = (ex, i) => `<button class="card vcard defi-card${won(ex) ? ' seen' : ''}" data-ex="${i}">
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"><span class="seen-mark" aria-label="Défi réussi">✓</span></span>
       <h3>${esc(ex.title)}</h3>
       <span class="meta"><span class="tag">${esc(ex.duration)}</span>${ex.optional ? '<span class="tag">facultatif</span>' : ''}</span></button>`;
     // Accueil : 3 choix, dans l'ordre : découvrir l'écran, les défis (du plus simple au plus difficile), la conduite libre
@@ -6236,8 +6249,8 @@ class App {
       if (f) setTimeout(() => f.focus({ preventScroll: true }), 400);
     });
     // Liste des défis, par niveau (voir defiGroups)
-    const group = (cls, t, n, html) => `<div class="lvl-group"><h4 class="lvl-t ${cls}">${t}${n ? `<span>${n} défi${n > 1 ? 's' : ''}</span>` : ''}</h4><div class="cards">${html}</div></div>`;
-    $('#ex-list').innerHTML = this.defiGroups().map((g) => group(`lvl-${g.k}`, g.t, g.k ? g.items.length : 0, g.items.map(([ex, i]) => card(ex, i)).join(''))).join('');
+    const group = (cls, t, n, w, html) => `<div class="lvl-group"><h4 class="lvl-t ${cls}">${t}${n ? `<span>${w ? `✓ ${w} / ${n}` : `${n} défi${n > 1 ? 's' : ''}`}</span>` : ''}</h4><div class="cards">${html}</div></div>`;
+    $('#ex-list').innerHTML = this.defiGroups().map((g) => group(`lvl-${g.k}`, g.t, g.k ? g.items.length : 0, g.items.filter(([ex]) => won(ex)).length, g.items.map(([ex, i]) => card(ex, i)).join(''))).join('');
     $$('[data-discover]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.startDiscovery(); }));
     this.buildRulesModal();
     $$('[data-ex]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.openExercise(EXERCISES[+b.dataset.ex]); }));

@@ -20,7 +20,7 @@ export const RULES = {
   forward_tip: { label: 'Basculement avant', pts: 100, critical: true,
     why: 'Une charge trop lourde ou trop haute, ou un freinage trop brusque, a fait basculer le chariot vers l\'avant. Respectez la plaque de capacité. Gardez la charge basse. Freinez progressivement.' },
   load_fall: { label: 'Chute de la charge', pts: 100, critical: true,
-    why: 'Au freinage, l\'inertie de la charge a dépassé le frottement entre la palette et les fourches. La charge a glissé, puis elle est tombée. Transportez la charge basse, avec le mât incliné vers l\'arrière. Freinez progressivement.' },
+    why: 'Au freinage, l\'inertie de la charge a dépassé le frottement entre la palette et les fourches. La charge a glissé, puis elle est tombée. Transportez une charge basse, avec le mât incliné vers l\'arrière. Freinez progressivement.' },
   collision_rack: { label: 'Choc contre le palettier', pts: 10, cd: 2, grave: true,
     why: 'Un montant ou une lisse endommagé peut causer l\'effondrement du palettier. Signalez chaque choc, même léger.' },
   collision_struct: { label: 'Choc contre une structure', pts: 10, cd: 2, grave: true,

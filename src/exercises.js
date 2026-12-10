@@ -124,7 +124,7 @@ export const EXERCISES = [
     hidden: true,   // retiré de la liste des défis (demande du propriétaire) ; remettre à false pour le réafficher
     level: 'Débutant',
     duration: '6–10 min',
-    goals: ['Aborder la palette dans son axe', 'Engager les fourches à plat et à fond', 'Transporter la charge basse, mât incliné vers l\'arrière', 'Déposer la charge avec précision'],
+    goals: ['Aborder la palette dans son axe', 'Engager les fourches à plat et à fond', 'Transporter une charge basse, mât incliné vers l\'arrière', 'Déposer la charge avec précision'],
     brief: 'Prenez la palette P1 et déposez-la dans la zone verte. Approchez-vous dans l\'axe de la palette, fourches à plat au ras du sol, et engagez-les à fond. Avant de circuler, levez la charge d\'environ 10 à 15 cm (touche R), puis inclinez le mât vers l\'arrière (touche T) pour appuyer la charge contre le dosseret. Un piéton circule dans l\'allée piétonne.',
     pedestrians: true,
     setup({ world, data }) {
@@ -439,7 +439,7 @@ export const EXERCISES = [
     title: 'Première palette',
     level: 'Débutant',
     duration: '3–5 min',
-    goals: ['Approcher la palette dans son axe', 'Engager les fourches à fond', 'Transporter la charge basse', 'Déposer la palette dans une zone'],
+    goals: ['Approcher la palette dans son axe', 'Engager les fourches à fond', 'Transporter une charge basse', 'Déposer la palette dans une zone'],
     goal: 'Prenez la palette P1 et déposez-la dans le grand carré vert.',
     brief: 'La palette P1 est droit devant vous. Prenez-la et déposez-la dans le grand carré vert, 6 m plus loin. L\'espace est dégagé et sans piéton. Avancez lentement, engagez les fourches à fond avant de lever et gardez la charge à environ 10 cm du sol pendant le déplacement.',
     pedestrians: false,
