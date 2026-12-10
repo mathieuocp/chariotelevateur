@@ -1123,8 +1123,6 @@ class App {
       if (press && this.intro.t > 0.4) this.intro.t = Math.max(this.intro.t, this.intro.dur - 0.6);
       this.world.update(dt, this.fl);
       if (this.intro.t >= this.intro.dur) { this.intro = null; document.body.classList.remove('intro'); }
-    } else if (this.mode === 'play' && this.auto && this.auto.hold) {
-      // démonstration de la mission : arrêt sur image (le film est figé pendant l'explication)
     } else if (this.mode === 'play') {
       this.cabMouse.update();
       const inp = this.auto ? this.auto.input(dt) : this.input.get();
@@ -1355,6 +1353,9 @@ class App {
     if (this.mode === 'pause' && a === 'pause') { this.resume(); return; }
     if (a === 'controls') { if (this.mode === 'play') this.toggleControls(); return; }
     if (this.mode !== 'play') return;
+    // démonstration d'une mission : le pilote conduit seul (demande 119). Clavier, manette, pupitre, souris,
+    // tactile, RV et tableau de bord : seules la vue, la pause et le son restent ; le reste est ignoré.
+    if (this.auto && !this.autoActing && !['camera', 'overview', 'tour', 'pause'].includes(a)) return;
     switch (a) {
       case 'belt':
         // une fois bouclée, la ceinture reste bouclée : on ne la détache qu'à l'arrêt, frein de stationnement serré
@@ -1919,8 +1920,9 @@ class App {
   }
 
   // ------------------------------------------------------------- Démonstration de la mission
-  // Arrêt sur image : la phrase s'affiche (et se lit si la narration est active) ; la suite vient seule
-  // après le temps de lecture, ou tout de suite avec Continuer (Entrée, bouton du bas de la manette).
+  // Explication d'un geste : la phrase s'affiche et se dit ; le chariot repart après une courte respiration,
+  // pendant que la voix parle (demande 118 : plus de temps mort). La phrase suivante attend la fin de celle-ci
+  // (voix, ou temps de lecture si le son est coupé). Continuer (Entrée, bouton du bas de la manette) l'abrège.
   autoCaption(a) {
     let el = $('#auto-cap');
     if (!el) {
@@ -1928,35 +1930,57 @@ class App {
       el.id = 'auto-cap'; el.className = 'auto-cap hidden'; el.setAttribute('role', 'status');
       el.innerHTML = '<span class="auto-badge">Démonstration</span><p id="auto-cap-t"></p><div class="auto-cap-acts"><button type="button" id="auto-cap-stop">Arrêter</button><button type="button" id="auto-cap-go" class="primary">Continuer</button></div><i class="auto-cap-bar"></i>';
       $('#hud').appendChild(el);
-      el.querySelector('#auto-cap-go').addEventListener('click', () => this.autoRelease(true));
+      el.querySelector('#auto-cap-go').addEventListener('click', () => this.autoRelease());
       el.querySelector('#auto-cap-stop').addEventListener('click', () => this.autoEnd());
     }
     $$('.auto-hl').forEach((e) => e.classList.remove('auto-hl'));
     if (a.target) { const t = $(a.target); if (t) t.classList.add('auto-hl'); }
     $('#auto-cap-t').textContent = a.cap;
+    // en haut, entre les deux colonnes : le chariot reste visible pendant que la phrase est dite
+    const box = (s) => { const e = $(s); return e && e.offsetParent ? e.getBoundingClientRect() : null; };
+    const L = box('#hud-steps'), R = box('#hud-tr');
+    let x0 = L ? L.right + 10 : 20, x1 = R ? R.left - 10 : innerWidth - 20;
+    if (x1 - x0 < 280) { x0 = 20; x1 = innerWidth - 20; }
+    const w = Math.min(640, x1 - x0);
+    el.style.left = `${Math.round((x0 + x1) / 2)}px`;
+    el.style.width = `${Math.round(w)}px`;
+    el.classList.toggle('narrow', w < 440);
     el.classList.remove('hidden', 'run'); void el.offsetWidth;
-    const dur = navigator.webdriver ? 0.4 : Math.max(3.2, a.cap.length / 13 + 1.2);
+    // temps de lecture (son coupé) : environ 15 caractères par seconde
+    const dur = navigator.webdriver ? 0.2 : Math.max(1.8, a.cap.length / 15);
+    const now = performance.now();
+    this.autoCapEnd = now + dur * 1000;
+    this.autoCapMax = now + (dur + 8) * 1000;   // filet : une voix qui ne finit pas ne bloque pas la démonstration
+    this.autoCapIdle = 0;
     el.style.setProperty('--auto-dur', `${dur}s`);
     el.classList.add('run');
     // conduite : la voix parle même si la narration des pages est coupée ; le bouton Son la coupe (demande 78)
     if (this.settings.sound && this.narrator) { this.narrator.prepare([a.cap]); this.narrator.sayAll([a.cap]); }
-    clearTimeout(this.autoTimer);
-    this.autoTimer = setTimeout(() => this.autoRelease(), dur * 1000);
     const go = el.querySelector('#auto-cap-go');
     if (this.padnav && this.padnav.active) this.padnav.setFocus(go);
   }
 
-  // suite du film ; sans clic, la narration finit d'abord sa phrase
-  autoRelease(now) {
-    clearTimeout(this.autoTimer);
-    if (!now && this.narrator && this.narrator.speaking) { this.autoTimer = setTimeout(() => this.autoRelease(), 300); return; }
-    if (now && this.narrator) this.narrator.stop();
+  // La phrase en cours est-elle encore dite ou lue ? Une fois finie, elle s'efface un peu plus tard.
+  autoBusy() {
+    const el = $('#auto-cap');
+    if (!el || el.classList.contains('hidden')) return false;
+    const now = performance.now();
+    const busy = now < this.autoCapMax && (now < this.autoCapEnd || !!(this.narrator && this.narrator.speaking));
+    if (busy) this.autoCapIdle = 0;
+    else if (!this.autoCapIdle) this.autoCapIdle = now;
+    else if (now - this.autoCapIdle > 1500) this.autoCaptionHide();
+    return busy;
+  }
+
+  // Continuer : la phrase s'arrête, la démonstration enchaîne
+  autoRelease() {
+    if (this.narrator) this.narrator.stop();
     this.autoCaptionHide();
     if (this.auto) this.auto.release();
   }
 
   autoCaptionHide() {
-    clearTimeout(this.autoTimer);
+    this.autoCapEnd = this.autoCapMax = 0;
     const el = $('#auto-cap');
     if (el) el.classList.add('hidden');
     $$('.auto-hl').forEach((e) => e.classList.remove('auto-hl'));
@@ -2368,7 +2392,7 @@ class App {
   // Inverseur choisi au tableau de bord (clavier et souris) : un cran dans le sens choisi, comme ↑ ou ↓ ;
   // Neutre retire les crans. Changer de sens en roulant : le chariot s'arrête d'abord (neutre).
   setGear(gr) {
-    if (this.mode !== 'play') return;
+    if (this.mode !== 'play' || this.auto) return;
     const inp = this.input, v = this.fl ? this.fl.v : 0;
     const dir = gr === 'AV' ? 1 : gr === 'AR' ? -1 : 0;
     const moving = Math.abs(v) > 0.15 ? Math.sign(v) : 0;
