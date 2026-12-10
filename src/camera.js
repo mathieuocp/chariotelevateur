@@ -1043,7 +1043,7 @@ export class CamDirector {
     if (kind === 'overview' && this.shot && this.shot.kind === 'overview') { this.endShot(); return; }
     const fl = app.fl;
     const dur = kind === 'intro' ? (app.intro ? app.intro.dur : 3.2) : kind === 'tour' ? 9 : 4.5;
-    this.shot = { kind, t: 0, dur, inT: kind === 'intro' ? 0 : 0.9, outT: kind === 'intro' ? 1.3 : 0.9, a0: fl.h + Math.PI + this.user.yaw, s: {} };
+    this.shot = { kind, t: 0, dur, inT: kind === 'intro' ? 0 : 0.9, outT: kind === 'intro' ? 0.8 : 0.9, a0: fl.h + Math.PI + this.user.yaw, s: {} };
   }
 
   endShot() {
@@ -1069,6 +1069,38 @@ export class CamDirector {
     const B = this.bounds();
     const pos = new THREE.Vector3(clamp(mx + rx * R, B[0] + 1, B[1] - 1), Math.min(H, 26), clamp(mz + rz * R, B[2] + 1, B[3] - 1));
     return { pos, look: new THREE.Vector3(mx, 0.4, mz), fov: 55 };
+  }
+
+  // Arrivée dans le défi (demande 102) : un seul mouvement doux, toujours dans le même sens. On découvre d'abord la
+  // scène de haut, de trois quarts arrière (le chariot et ce qu'il y a devant lui : la cible), puis la caméra tourne
+  // lentement autour du chariot en descendant, jusqu'à la place de la vue poursuite. Pas de coupe, pas de plongée.
+  introPose(sh) {
+    const fl = this.app.fl, tg = this.target(), open = this.app.world.open, B = this.bounds();
+    const k = clamp(sh.t / Math.max(0.1, sh.dur - sh.outT * 0.5), 0, 1);
+    const e = k * k * (3 - 2 * k);                       // départ et arrivée en douceur
+    const h = fl.h, sn = Math.sin(h), cs = Math.cos(h), gy = fl.y || 0;
+    const s = sh.s;
+    // côté de départ choisi une fois : celui où la caméra a le plus de place (loin des murs)
+    if (s.side == null) {
+      const room = (sg) => {
+        const a = sg * 1.0, bx = -sn * Math.cos(a) + -cs * Math.sin(a), bz = sn * Math.sin(a) + -cs * Math.cos(a);
+        const x = fl.x + bx * 9, z = fl.z + bz * 9;
+        return Math.min(x - B[0], B[1] - x, z - B[2], B[3] - z);
+      };
+      s.side = room(-1) > 3 || room(-1) >= room(1) ? -1 : 1;   // de préférence du côté de l'épaule (vue poursuite) : mouvement d'un seul sens
+    }
+    const a = s.side * 1.0 * (1 - e);                    // de 57° sur le côté jusqu'à l'arrière
+    const bx = -sn * Math.cos(a) + -cs * Math.sin(a), bz = sn * Math.sin(a) + -cs * Math.cos(a);
+    const d = lerp(open ? 9 : 7, PURSUIT.back, e), H = lerp(open ? 6.2 : 5.2, PURSUIT.h, e);
+    const off = PURSUIT.side * e;                        // le décalage d'épaule arrive avec la fin du mouvement
+    const px = fl.x + bx * d + cs * off, pz = fl.z + bz * d - sn * off;
+    const pos = new THREE.Vector3(clamp(px, B[0] + 0.5, B[1] - 0.5), gy + Math.min(H, open ? 40 : CEIL - 0.2), clamp(pz, B[2] + 0.5, B[3] - 0.5));
+    // regard : d'abord la scène devant le chariot (vers la cible, à 12 m au plus), puis juste devant le chariot
+    let fx = sn, fz = cs, far = 4;
+    if (tg) { const dx = tg.x - fl.x, dz = tg.z - fl.z, L = Math.hypot(dx, dz); if (L > 1) { fx = dx / L; fz = dz / L; far = Math.min(5, L * 0.5); } }   // le chariot reste dans l'image
+    const near = 3;
+    const lx = fl.x + lerp(fx * far, sn * near, e), lz = fl.z + lerp(fz * far, cs * near, e);
+    return { pos, look: new THREE.Vector3(lx, gy + lerp(0.3, 1.0, e), lz), fov: lerp(60, 55, e) };
   }
 
   // Faire le tour : un tour complet autour du chariot, à hauteur d'homme, comme un cariste qui fait le tour
@@ -1098,7 +1130,7 @@ export class CamDirector {
     const wIn = sh.inT > 0 ? ease(sh.t / sh.inT) : 1;
     const wOut = sh.t > sh.dur - sh.outT ? ease((sh.dur - sh.t) / sh.outT) : 1;
     const w = Math.min(wIn, wOut);
-    const pose = sh.kind === 'tour' ? this.tourPose(sh, dt) : this.overviewPose(sh);
+    const pose = sh.kind === 'tour' ? this.tourPose(sh, dt) : sh.kind === 'intro' ? this.introPose(sh) : this.overviewPose(sh);
     this.fadeTo(new THREE.Vector3(app.fl.x, (app.fl.y || 0) + 1.2, app.fl.z), 1.6);
     const cam = app.camera, q = this.scratch;
     q.position.copy(pose.pos); q.lookAt(pose.look);

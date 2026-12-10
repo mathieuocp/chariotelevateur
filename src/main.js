@@ -1880,10 +1880,10 @@ class App {
     document.body.classList.remove('demo'); this.demoHide();
     this.showScreen(null);
     $('#hud').classList.remove('hidden');
-    // présentation (≈ 3 s) : vue du haut du chariot et de la cible, puis la caméra se place ;
+    // arrivée (3 s, demande 102) : la scène de trois quarts arrière, puis un seul mouvement jusqu'à la vue poursuite ;
     // une touche, un clic ou une commande l'abrège
     const skipIntro = (this.vr && this.vr.active) || navigator.webdriver || this.settings.reduceMotion;
-    this.intro = skipIntro ? null : { t: 0, dur: 3.4 };
+    this.intro = skipIntro ? null : { t: 0, dur: 3.0 };   // demande 102 : arrivée douce, ≈ 2 s de prise de contact
     if (this.intro) this.director.startShot('intro');
     document.body.classList.toggle('intro', !!this.intro);
     this.runStepStart();
