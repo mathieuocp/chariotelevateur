@@ -10,7 +10,7 @@ import { tourTexts } from '../src/tour.js';
 import { pilotTexts } from '../src/pilote.js';
 
 const texts = [
-  HOME_VOICE,
+  ...HOME_VOICE,
   ...STEPS.flatMap((s) => [s.voice, s.voiceWide]),
   ...THEORY.map((s) => slideVoice({ kind: 'theory', s })),
   ...THEORY.flatMap((s) => slideVoiceParts({ kind: 'theory', s })),

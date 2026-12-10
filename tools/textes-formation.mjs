@@ -35,7 +35,7 @@ L();
 
 L('## 3. Accueil');
 L();
-li(HOME_VOICE);
+HOME_VOICE.forEach((t) => li(t));
 for (const lv of LEVELS.filter((x) => !x.hidden)) li(`Choix « ${md(lv.t || lv.name || lv.label || lv.title)} » : ${md(lv.desc || lv.sub || '')} ${md(lv.path || '')}`);
 L();
 L('### Étapes du parcours (narration)');

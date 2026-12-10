@@ -4570,3 +4570,6 @@ body.nav-rail:not(.phone-ui) #nav-tools button { margin-left: auto; margin-right
 #nav-tools #nc-inline .nci-toggle { background: rgba(43, 115, 153, .14); color: var(--sae-bleu, #2B7399); border: 0; box-shadow: none; }
 #nav-tools #nc-inline .nci-toggle svg.i { fill: none; stroke: currentColor; stroke-width: 2; width: 24px; height: 24px; }
 #nav-tools #nc-inline .nci-toggle:hover { background: rgba(43, 115, 153, .26); color: var(--sae-marine, #1E516D); }
+
+/* Demande 114 : accueil, la section que la voix présente s'éclaire dans le menu (comme au survol, plus visible) */
+#side-nav .tabs button[data-tab].narr-hl { background: rgba(120, 185, 217, .22); box-shadow: inset 4px 0 0 var(--sae-bleu-clair, #78b9d9), 0 0 0 2px var(--sae-bleu-clair, #78b9d9); transition: background .3s, box-shadow .3s; }
