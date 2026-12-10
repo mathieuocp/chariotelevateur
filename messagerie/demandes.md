@@ -108,3 +108,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 89 | 10 déc. | Défis : nouveau défi Débutant pour apprendre à tourner (avant « Reculer et tourner avec la charge ») ; « Ranger dans l'entrepôt » passe en Intermédiaire (plus difficile au besoin) ; « Palettes hors standard » retiré | chariot | en cours | 1.99.10 |
 | 90 | 10 déc. | L'apparence Nuit devient l'apparence par défaut | chariot | en cours | 1.99.10 |
 | 91 | 10 déc. | Menu de gauche escamotable : le rentrer et le ressortir facilement, toujours au même endroit (rassurant) | chariot | en cours | 1.99.10 |
+| 92 | 10 déc. | Retirer le choix droitier / gaucher et toute mention de W A S D (visite, réglages, Commandes, clavier) : seulement les flèches | chariot | en cours | 1.99.10 |
