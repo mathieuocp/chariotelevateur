@@ -170,13 +170,14 @@ ASD-STE100 transposé au français : `references/francais-quebec.md`).
   fourches (Y/U, pavé directionnel ← élargir / → rapprocher). Toute nouvelle commande : clavier, manette, pupitre, souris en
   cabine, tactile, RV (`src/vr.js`), aide-mémoire (`renderControls`), Outils et README.
 - **Conduite sur ordinateur : deux colonnes de même largeur et le tableau de bord** (`layoutDesk()`, `src/main.js`),
-  jamais l'un sur l'autre (demande 82). Gauche : « À faire maintenant » en haut (`#hud-steps`, hauteur fixe : une liste qui
+  jamais l'un sur l'autre (demande 82). Largeur : 342 px au plus, 27 % de l'écran (`COL_MAX`, `COL_PCT`, demande 121) ;
+  canevas de la Stabilité plus étroits sur ordinateur (`stabCanvases`) : le dessin rétrécit, jamais le texte. Gauche : « À faire maintenant » en haut (`#hud-steps`, hauteur fixe : une liste qui
   défile à la molette, barre fine aux couleurs SAE ; l'objectif en première ligne, puis les actions faites et les messages
   passés, du plus ancien au plus récent ; en bas, en évidence, l'action en cours ; pas de bouton Historique), les Commandes
   juste dessous (`#ctrl-card`, seulement les commandes de l'exercice : `exUses()`), la Stabilité ancrée en bas (`#hud-bl`,
   toujours visible : triangle coloré **sans mot d'état**, vue de côté du mât, seule plaque de capacité). S'il manque de
-  place (911 × 512 = portable 1366 × 768 à 150 %) : la liste rapetisse, puis les vues de la Stabilité et les Commandes se
-  réduisent (puis leur liste défile), puis les Commandes se replient d'elles-mêmes (`auto-fold`, bouton +) ; en dernier
+  place (911 × 512 = portable 1366 × 768 à 150 %) : la liste rapetisse, puis la liste des Commandes défile (texte jamais
+  réduit), puis les vues de la Stabilité se réduisent, puis les Commandes se replient d'elles-mêmes (`auto-fold`, bouton +) ; en dernier
   recours la Stabilité se replie. Le panneau que la personne déplie reste ouvert, l'autre se replie (`deskPref`,
   `deskFocus()`). Droite : évaluation en haut (`#hud-tr`, sans chronomètre ; bouton Vue = vue suivante à chaque clic, il
   montre la vue active), le plan dessous (`#map-panel`, il garde sa taille), l'aide à l'approche ancrée en bas (`#approach`,
