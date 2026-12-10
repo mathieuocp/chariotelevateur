@@ -7,13 +7,14 @@
 // est le bouton Son de la conduite (même réglage, touche J) : il coupe ou remet le son et la voix. Suivant : bouton, Entrée, flèche droite ou bouton du bas de la manette.
 // Passer : Échap ou bouton (B). Case « Ne plus afficher » : mémorisée (store 'tourOff'). Elle se revoit depuis l'écran Pause.
 
-import { padMap, stickOf, padLabels } from './padmap.js';
-import { fnIcon, padIconsSVG, getKbHand, setKbHand } from './manette.js';
+import { padLabels } from './padmap.js';
+import { fnIcon, getKbHand, setKbHand } from './manette.js';
 import { clean } from './voice-text.js';
 
 // ------------------------------------------------------------------ étapes
 // Étape : { title, text (phrase de la carte), img (image de la carte), sel (panneau éclairé ; tableau = plusieurs
-// zones ; null = carte au centre), wide, segs }. Segment : { hl, say, need, when, lit } :
+// zones ; null = carte au centre), focus (ordinateur, petit écran : panneau gardé ouvert, 'ctrl' ou 'bl'), segs }.
+// Segment : { hl, say, need, when, lit } :
 //   hl : ce qui s'éclaire pendant la phrase : sélecteur (tous les éléments visibles), tableau de sélecteurs,
 //        fonction (app) → zones, null = le panneau seul, '=' = le repère précédent reste ;
 //   need : la phrase n'est dite que si l'élément est à l'écran ; when : condition (exercices du quai, conduite libre) ;
@@ -21,163 +22,75 @@ import { clean } from './voice-text.js';
 //   La carte garde sa place pendant toute l'étape, à côté des panneaux de l'étape, sans en cacher un.
 // Le texte dit est pur (sans DOM) : tourTexts() le donne à l'enregistrement des voix (tools/narration-texts.mjs).
 const S = (hl, say, o) => ({ hl, say, ...o });
-const PAD_GROUPS = () => {
-  const m = padMap(), sid = (s) => (s === 'gauche' ? 'ls' : 'rs');
-  return { start: [m.belt, m.engine, m.park], roll: ['rt', 'lt', sid(stickOf('steer'))], forks: [sid(stickOf('forks')), 'dpad'],
-    look: [m.horn, m.lookBack, m.lookLeft, m.lookRight, m.camera] };
-};
-const padHl = (g) => () => PAD_GROUPS()[g].map((b) => `#ctrl-card .pad-icons .pbtn[data-b="${b}"]`);
+const GO = 'Choisissez Commencer.';   // dernière phrase de la visite (à la dernière étape affichée)
 const BLINK = { kb: '#ctrl-card .crow.hl', pad: '#ctrl-card .pad-icons .pbtn.hl', touch: '#ctx-acts [data-a="ready"]', pupitre: '#ctrl-card' };
+// tous les panneaux de la conduite (ouverture de la visite)
+const ALL = ['#hud-steps', '#ctrl-card', '#hud-bl', '#hud-dash', '#hud-tr', '#map-panel', '#approach', '#ctx-acts', '#touch .tw', '#touch .tc'];
 
 export function tourSteps(dev, ctx = { dock: false, free: true }) {
   const kb = dev === 'kb', pad = dev === 'pad', touch = dev === 'touch';
   // demande 70 : au clavier, la voix nomme la touche (repère pour la mémoriser)
   const key = (k) => (kb ? `, touche ${k}` : '');
-  const keys = (k) => (kb ? ` : touches ${k}` : '');
+  const left = kb && ctx.hand === 'gauche';
   const steps = [];
-  // 1. Présentation
-  steps.push({ id: 'intro', title: "Visite de l'écran", text: "Aides de formation : absentes d'un vrai chariot.", img: 'plan', sel: null, segs: [
-    S(null, "Bienvenue dans le simulateur. Cette visite présente l'écran, un panneau à la fois. Certaines aides de l'écran n'existent pas sur un vrai chariot. Elles facilitent la compréhension pendant la formation. Sur un vrai chariot, votre observation les remplace. Pour continuer, choisissez Suivant."),
+  // Demande 81 : six panneaux au plus, une phrase courte par élément, rien d'évident. La carte : un titre et une
+  // image (ou une ligne) ; la voix porte le reste.
+  // 1. À faire maintenant (ouverture : tous les panneaux s'éclairent)
+  steps.push({ id: 'steps', title: 'À faire maintenant', text: '', img: 'plan', sel: '#hud-steps', segs: [
+    S(null, 'Voici les panneaux qui vous accompagnent dans le simulateur.', { lit: ALL }),
+    S('#step-text', "En haut à gauche, l'action à faire pour progresser."),
   ] });
-  // 2. À faire maintenant
-  steps.push({ id: 'steps', title: 'À faire maintenant', text: 'Une action à la fois.', img: 'cons', sel: '#hud-steps', segs: [
-    S(null, 'Ce panneau est votre point de départ.'),
-    S('#step-text', "Il affiche l'action à faire maintenant."),
-    S(['#step-text .step-rows', '#step-hint'], 'Le dessin montre la commande à utiliser.'),
-    S('=', "Ensuite, l'action suivante s'affiche au même endroit."),
-    // demande 74 : la liste se remonte (objectif, actions faites, messages)
-    S('#comm-log', touch ? 'Pour revoir les actions faites, faites glisser la liste.' : 'Pour revoir les actions faites, remontez la liste avec la molette.', { need: true }),
-    S(null, 'Avant chaque action, regardez ce panneau.'),
-  ] });
-  // 3. Tableau de bord : les commandes du poste (tactile : le bouton Prêt à rouler et le klaxon)
+  // 2. Commandes (tactile : à l'écran)
   if (touch) {
-    steps.push({ id: 'dash', title: 'Commandes du poste', text: 'Allumé : fonction active.', img: 'onoff', sel: ['#ctx-acts', '#touch [data-hold="horn"]'], segs: [
-      S('#ctx-acts [data-a="ready"]', 'Sur écran tactile, ce bouton attache la ceinture, démarre le moteur et desserre le frein de stationnement.'),
-      S('#touch [data-hold="horn"]', 'Le klaxon est au-dessus des pédales.'),
-      S(null, 'Un bouton allumé indique une fonction active.'),
-      S('=', 'Pour agir, touchez le bouton.'),
+    steps.push({ id: 'ctrl', title: 'Commandes', text: 'Volant, pédales, leviers.', img: null, sel: ['#touch .tw', '#touch .tc'], segs: [
+      S(['#tw', '#tc'], 'Les commandes sont à l\'écran : le volant, les pédales et les leviers.'),
     ] });
   } else {
-    steps.push({ id: 'dash', title: 'Commandes du poste', text: 'Allumé : fonction active.', img: 'onoff', sel: '#hud-dash', segs: [
-      S(null, "C'est le même tableau de bord que dans les démonstrations de Prévention."),
-      S('#dv-belt', `La ceinture${key('B')}.`),
-      S('#dv-engine', `Le moteur${key('M')}.`),
-      S('#dv-park', `Le frein de stationnement${key('P')}.`),
-      S('#dv-horn', `Le klaxon${key('K')}, pour signaler votre présence.`),
-      S('#dv-lock', `La retenue de remorque${key('Q')}, immobilise la remorque au quai.`, { need: true, when: 'dock' }),
-      S('#dv-level', `Le niveleur de quai${key('N')}, fait le pont entre le quai et la remorque.`, { need: true, when: 'dock' }),
-      S('=', 'Un bouton allumé indique une fonction active.'),
-      S('=', 'Pour agir, cliquez sur le bouton ou utilisez la commande qui clignote.'),
+    steps.push({ id: 'ctrl', title: 'Commandes', text: kb ? '' : 'Une couleur par tâche.', img: kb ? 'hand' : null, sel: '#ctrl-card', focus: 'ctrl', segs: [
+      S(null, 'Dessous, les commandes, regroupées par tâche.'),
+      kb ? S('#ctrl-card .crow .c-k', 'Les touches à utiliser y sont.') : S(BLINK[dev], pad ? 'Les boutons à utiliser y sont.' : 'La commande à utiliser clignote.'),
+      ...(kb ? [S('=', 'Si vous roulez de la main gauche, choisissez Gauche.')] : []),
     ] });
   }
-  // 4. Tableau de bord : les instruments (tactile : dans le panneau Stabilité)
-  const tail = [S('=', 'Surveillez la vitesse et les fourches.')];
+  // 3. Stabilité
+  steps.push({ id: 'bl', title: 'Stabilité', text: 'Aide de formation.', img: 'tri', sel: '#hud-bl', focus: 'bl', segs: [
+    S(null, touch ? "Ce panneau, c'est la Stabilité." : 'En bas à gauche, la Stabilité.'),
+    S('=', "C'est un instrument de formation."),
+    S('=', "Un vrai chariot de cette taille ne l'a probablement pas."),
+    S(gm('pt'), 'Le point montre le transfert de masse, dans un virage ou quand la charge monte.'),
+    S('=', 'Regardez-la souvent, surtout quand vous levez une charge.'),
+  ] });
+  // 4. Tableau de bord : démarrer, puis rouler (tactile : le bouton Prêt à rouler)
   if (touch) {
-    steps.push({ id: 'inst', title: 'Instruments', text: 'Sens de marche, vitesse, fourches.', img: 'dir', sel: '#hud-bl', segs: [
-      S('#hud-bl .gauge-big .spd-read', "La vitesse s'affiche ici, en kilomètres à l'heure."),
-      S('#g-dir', "L'inverseur montre le sens de marche : avant, neutre ou arrière."),
-      S('#hud-bl .gauges > div:nth-child(1)', 'La hauteur des fourches est en mètres.'),
-      S('#hud-bl .gauges > div:nth-child(2)', "L'inclinaison du mât est en degrés."),
-      ...tail,
+    steps.push({ id: 'dash', title: 'Démarrer', text: '', img: 'start', sel: '#ctx-acts', segs: [
+      S('#ctx-acts [data-a="ready"]', 'Touchez Prêt à rouler.'),
+      S('=', 'Ce bouton attache la ceinture, démarre le moteur et desserre le frein de stationnement.'),
+      S('=', 'Un coup de klaxon.'),
+      S('=', "Et c'est parti : appuyez sur l'accélérateur."),
     ] });
   } else {
-    // la hauteur des fourches et l'inclinaison du mât sont dans la vue de côté de la Stabilité (carte « Roues, mât et plaque »)
-    steps.push({ id: 'inst', title: 'Instruments', text: 'Sens de marche et vitesse.', img: 'dir', sel: '#hud-dash .dd-inst', segs: [
-      S('#hud-dash .dd-v', "La vitesse s'affiche ici, en kilomètres à l'heure."),
-      ...(kb ? [S('#hud-dash .dd-thr', "La barre dessous montre l'accélérateur.", { need: true })] : []),
-      S('#dd-dir', "L'inverseur montre le sens de marche : avant, neutre ou arrière."),
-      S('=', 'Surveillez la vitesse.'),
+    const go = kb ? (left ? "Et c'est parti : touche W pour avancer, touche S pour reculer." : "Et c'est parti : flèche haut pour avancer, flèche bas pour reculer.")
+      : pad ? "Et c'est parti : gâchette droite pour avancer, gâchette gauche pour freiner et reculer."
+        : "Et c'est parti : choisissez le sens, puis appuyez sur l'accélérateur.";
+    steps.push({ id: 'dash', title: 'Tableau de bord', text: '', img: 'start', sel: '#hud-dash', segs: [
+      S(null, 'En bas, le tableau de bord.'),
+      S('=', kb ? 'Cliquez sur ses boutons pour démarrer.' : pad ? 'Cliquez sur ses boutons, ou utilisez la manette.' : 'Utilisez le pupitre, ou cliquez sur ses boutons.'),
+      S('#dv-belt', `Attachez votre ceinture${key('B')}.`),
+      S('#dv-engine', `Lancez le moteur${key('M')}.`),
+      S('#dv-park', `Desserrez le frein de stationnement${key('P')}.`),
+      S('#dv-horn', `Donnez un coup de klaxon${key('K')}.`),
+      S(['#dd-dir', '#hud-dash .dd-v'], go),
+      S(['#dv-lock', '#dv-level'], kb ? 'Au quai, la retenue de remorque, touche Q, et le niveleur, touche N.' : 'Au quai, deux boutons de plus : la retenue de remorque et le niveleur.', { need: '#dv-lock', when: 'dock' }),
     ] });
   }
-  // 5. Stabilité : le triangle
-  steps.push({ id: 'tri', title: 'Triangle de stabilité', text: 'Point dans le triangle : chariot stable.', img: 'tri', sel: '#hud-bl', segs: [
-    S(null, 'Ce panneau est une aide de formation.'),
-    S(gm('tri'), "Le triangle de stabilité relie les roues avant et le pivot de l'essieu arrière."),
-    S(gm('pt'), 'Le point est le centre de gravité du chariot et de sa charge.'),
-    S('=', 'Freiner, tourner ou lever haut déplace ce point.'),
-    S('=', "Gardez le point à l'intérieur du triangle."),
+  // 5. Score et plan (une phrase)
+  steps.push({ id: 'right', title: 'Score et plan', text: '100 points au départ.', img: null, sel: ['#hud-tr', '#map-panel'], segs: [
+    S(['#hud-tr .score-line', '#minimap', '#map-panel.collapsed > .ptitle'], 'À droite, le score et le plan.'),
   ] });
-  // 6. Stabilité : les roues, le mât et la plaque
-  steps.push({ id: 'plate', title: 'Roues, mât et plaque', text: 'Plus haut, moins lourd.', img: 'plate', sel: '#hud-bl', segs: [
-    S(gm('pcts'), 'Les pourcentages donnent la part du poids sur chaque roue.'),
-    S('#mast-view', 'À droite, la vue de côté montre le mât et les fourches.', { need: true }),
-    S('#hud-bl .st-plate', 'La plaque de capacité donne la charge permise.', { need: true }),
-    S('=', 'Jusqu\'à 3 mètres de hauteur, 2 000 kilogrammes.', { need: '#hud-bl .st-plate' }),
-    S('=', 'Au-dessus, 1 200 kilogrammes.', { need: '#hud-bl .st-plate' }),
-    S('=', 'Avant de lever, comparez la charge à la plaque.'),
-  ] });
-  // 7. Plan (le chariot y est dessiné en jaune, vu de dessus : pas un triangle)
-  steps.push({ id: 'map', title: 'Plan', text: 'Priorité au piéton, toujours.', img: 'ped', sel: '#map-panel', segs: [
-    S(null, "Le plan montre l'entrepôt vu de haut."),
-    S(mp('cart'), "Le dessin jaune, c'est votre chariot."),
-    S(mp('line'), 'Pendant un défi, une ligne trace le chemin jusqu\'au prochain objectif.'),
-    S(mp('ped'), 'Les points orange sont des piétons.'),
-    S(mp('walk'), 'Les bandes vertes sont les allées piétonnes.'),
-    S('=', 'Le piéton a toujours la priorité.'),
-    S('=', 'Avant de rouler, repérez les piétons.'),
-  ] });
-  // 8. Évaluation
-  steps.push({ id: 'score', title: 'Évaluation', text: '100 points au départ, à titre indicatif.', img: 'score', sel: '#hud-tr', segs: [
-    S('#hud-tr .score-line', 'Chaque situation commence avec 100 points.'),
-    S('=', 'Chaque manœuvre qui ne respecte pas les règles de sécurité retire des points.'),
-    S('=', 'Ces points sont indicatifs : ils attirent votre attention sur les gestes à améliorer.'),
-    S('#mute-btn', `Ce bouton${key('J')}${kb ? ',' : ''} coupe ou remet le son et la voix.`),
-    S('#hud-tr [data-act="pause"]', `Pause${key('Échap')}${kb ? ',' : ''} arrête la conduite.`),
-    S('#hud-tr .free-end', 'En conduite libre, Terminer affiche le bilan.', { need: true, when: 'free' }),
-    S(null, 'Aucune limite de temps : prenez le vôtre.'),
-  ] });
-  // 9. Trois vues
-  steps.push({ id: 'views', title: 'Trois vues', text: 'Changez de vue au besoin.', img: 'views', sel: '#hud-tr', segs: [
-    S('#hud-tr [data-act="camera"]', `Ce bouton${key('C')}${kb ? ',' : ''} passe à la vue suivante : Vue extérieure, Vue cabine, Vue fourches.`),
-    S('=', 'La Vue fourches aide à aligner les fourches.'),
-    S('#hud-tr [data-act="overview"]', `Où suis-je ?${key('O')}${kb ? ',' : ''} montre le chariot et sa cible.`, { need: true }),
-    S('#hud-tr [data-act="tour"]', `Tour${key('L')}${kb ? ',' : ''} fait le tour du chariot.`, { need: true }),
-    S(['#hud-tr [data-act="overview"]', '#hud-tr [data-act="tour"]'], 'Ces deux aides sont propres au simulateur.', { need: '#hud-tr [data-act="tour"]' }),
-    S('=', 'Sur le terrain, regardez autour de vous.'),
-  ] });
-  // 10. Commandes
-  if (touch) {
-    steps.push({ id: 'ctrl', title: 'Commandes', text: 'Commandes à l\'écran.', img: null, sel: ['#touch .tw', '#touch .tc'], segs: [
-      S('#tw', 'Le volant se tourne avec le doigt.'),
-      S('#tg', "L'inverseur choisit le sens : avant, neutre ou arrière."),
-      S('#tc .tk-pp', "L'accélérateur est à droite, le frein à gauche."),
-      S('#tc .tk-levers', 'Les leviers lèvent, inclinent et écartent les fourches.'),
-      S('=', 'Gardez un doigt près du frein.'),
-    ] });
-  } else if (dev === 'pupitre') {
-    steps.push({ id: 'ctrl', title: 'Commandes', text: 'Comme un vrai chariot.', img: null, sel: '#ctrl-card', segs: [
-      S(null, 'Le pupitre fonctionne comme un vrai chariot.'),
-      S('=', "La commande à utiliser maintenant clignote à l'écran."),
-    ] });
-  } else {
-    const g = (k) => (pad ? padHl(k) : `#ctrl-card .crow.g-${k}`);
-    steps.push({ id: 'ctrl', title: 'Commandes', text: 'Une couleur par tâche.', img: 'rows', sel: '#ctrl-card', segs: [
-      S(null, "Le panneau Commandes montre seulement les commandes de l'activité."),
-      S('=', 'Chaque tâche a sa couleur.'),
-      S(g('start'), `Orange pour démarrer${keys('B, M et P')}.`),
-      S(g('roll'), `Vert pour rouler${kb ? (ctx.hand === 'gauche' ? ' : touches W, A, S et D, et Espace pour freiner' : ' : les flèches, et Espace pour freiner') : ''}.`),
-      S(g('forks'), `Bleu pour les fourches${keys('R, F, T et G')}.`),
-      S(g('look'), `Violet pour regarder et klaxonner${keys('K, V, C, Z et X')}.`),
-      ...(kb ? [S('#ctrl-card .crow.g-dock', `Turquoise pour le quai${keys('Q et N')}.`, { need: true, when: 'dock' })] : []),
-      S(BLINK[dev], 'La commande à utiliser maintenant clignote.'),
-    ] });
-  }
-  // 11. Le clavier, ou la manette (carte large, l'image seule)
-  if (kb) steps.push({ id: 'kb', title: 'Le clavier', text: '', img: 'kb', sel: null, wide: true, segs: [
-    S(null, 'Cette image montre le clavier en entier.'),
-    S('=', 'Chaque touche utilisée a la couleur de sa tâche.'),
-    S('=', 'Si vous roulez de la main gauche, choisissez Gauche.'),
-  ] });
-  if (pad) steps.push({ id: 'pad', title: 'La manette', text: '', img: 'pad', sel: null, wide: true, segs: [
-    S(null, 'Ce dessin montre la manette en entier.'),
-    S('=', 'Chaque bouton porte le dessin de sa fonction.'),
-  ] });
-  // 12. À vous
-  steps.push({ id: 'go', title: 'À vous', text: 'Consigne ici, commande là.', img: 'arrow', sel: ['#hud-steps', touch ? '#ctx-acts' : '#ctrl-card'], segs: [
-    S('#step-text', "Votre première action s'affiche ici.", { lit: '#hud-steps' }),
-    touch ? S(BLINK.touch, "Sa commande s'affiche à l'écran.", { lit: '#ctx-acts' }) : S(BLINK[dev], 'Sa commande clignote dans le panneau Commandes.', { lit: '#ctrl-card' }),
-    S(null, "À la fin d'une manœuvre, posez les fourches au sol, à plat ou légèrement inclinées vers l'avant.", { lit: [] }),
-    S('=', 'Choisissez Commencer.', { lit: [] }),
+  // 6. Aide à l'approche (montrée avec un exemple pendant la visite : approachDemo)
+  steps.push({ id: 'ap', title: "Aide à l'approche", text: 'Hauteur, centrage, angle, distance.', img: null, sel: '#approach', demo: true, segs: [
+    S(null, touch ? "En haut, l'aide à l'approche, quand vous arrivez près d'une palette." : "En bas à droite, l'aide à l'approche, quand vous arrivez près d'une palette."),
+    S('=', GO),
   ] });
   // phrases propres au quai ou à la conduite libre
   for (const st of steps) st.segs = st.segs.filter((s) => !s.when || ctx[s.when]);
@@ -203,29 +116,12 @@ function gm(what) {
     return [cv];
   };
 }
-function mp(what) {
-  return (app) => {
-    const m = app.mapMarks, cv = document.querySelector('#minimap');
-    if (!m) return [];
-    const inside = ([x, y]) => x > 0 && y > 0 && x < m.W && y < m.H;
-    const circ = ([x, y, r]) => [x - r, y - r, x + r, y + r];
-    if (what === 'cart') return toCss(cv, m.W, m.H, [circ(m.cart)], true);
-    if (what === 'ped') {
-      const p = m.peds.filter(inside).sort((a, b) => Math.hypot(a[0] - m.cart[0], a[1] - m.cart[1]) - Math.hypot(b[0] - m.cart[0], b[1] - m.cart[1]))[0];
-      return p ? toCss(cv, m.W, m.H, [circ(p)], true) : [];
-    }
-    if (what === 'walk' && m.walk) return toCss(cv, m.W, m.H, [[m.walk[0] - 4, m.walk[1] - 4, m.walk[2] + 4, m.walk[3] + 4]]);
-    if (what === 'line' && m.line) { const [[a, b], [c, d]] = m.line; return toCss(cv, m.W, m.H, [[Math.min(a, c) - 10, Math.min(b, d) - 10, Math.max(a, c) + 10, Math.max(b, d) + 10]]); }
-    return [];
-  };
-}
-
 // ------------------------------------------------------------------ images des cartes
 const svgI = (d, cls = '') => `<svg class="ti-i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 // plan miniature de l'écran : les panneaux numérotés dans l'ordre de la visite
 // panneaux de l'écran de conduite (la carte de la visite n'en couvre aucun)
 const PANELS = ['#hud-steps', '#hud-bl', '#hud-tr', '#map-panel', '#ctrl-card', '#hud-dash', '#approach', '#ctx-acts', '#fork-big', '#touch .tw', '#touch .tc', '#touch .tb', '#touch .tg', '#touch .tl', '#touch .tp'];
-const PLAN = [['#hud-steps'], ['#hud-dash', '#ctx-acts'], ['#hud-bl'], ['#map-panel'], ['#hud-tr'], ['#ctrl-card', '#touch .tw', '#touch .tc']];
+const PLAN = [['#hud-steps'], ['#ctrl-card', '#touch .tw', '#touch .tc'], ['#hud-bl'], ['#hud-dash', '#ctx-acts'], ['#hud-tr', '#map-panel'], ['#approach']];
 function imgPlan(tour) {
   const W = innerWidth, H = innerHeight;
   let n = 0;
@@ -236,72 +132,27 @@ function imgPlan(tour) {
   const r = boxes.map(({ rs, n: k }) => rs.map((b, j) => `<rect x="${b.left}" y="${b.top}" width="${b.width}" height="${b.height}" rx="${W / 160}"/>${j ? '' : `<circle cx="${b.left + b.width / 2}" cy="${b.top + b.height / 2}" r="${W / 46}"/><text x="${b.left + b.width / 2}" y="${b.top + b.height / 2}" font-size="${W / 30}" dy=".35em">${k}</text>`}`).join('')).join('');
   return `<svg class="ti-plan" viewBox="0 0 ${W} ${H}" role="img" aria-label="Plan de l'écran : les panneaux, dans l'ordre de la visite">${r}</svg>`;
 }
+const ARROW = svgI('<path d="M4 12h14M13 6l6 6-6 6"/>');
 const IMG = {
   plan: (t) => imgPlan(t),
-  cons: () => `<div class="ti-cons">${fnIcon('belt')}<b>Attachez votre ceinture</b></div>`,
-  onoff: () => `<div class="ti-onoff"><span class="ti-dv">${fnIcon('key')}<small>Moteur</small></span><span class="ti-to">${svgI('<path d="M4 12h14M13 6l6 6-6 6"/>')}</span><span class="ti-dv on">${fnIcon('key')}<small>Moteur</small></span></div>`,
-  dir: () => '<div class="ti-dir" role="img" aria-label="Inverseur : avant"><i class="on">Avant</i><i>Neutre</i><i>Arrière</i></div>',
   tri: () => {
     const one = (x, px, py, c) => `<g transform="translate(${x} 0)"><path d="M10 12H90L50 92Z" fill="${c}22" stroke="${c}" stroke-width="4" stroke-linejoin="round"/><circle cx="${px}" cy="${py}" r="9" fill="${c}" stroke="#16181b" stroke-width="2.5"/></g>`;
     return `<svg class="ti-tri" viewBox="0 0 330 104" role="img" aria-label="Point dans le triangle, près du bord, puis dehors">${one(0, 50, 40, '#1f9d55')}${one(115, 70, 50, '#d9a400')}${one(230, 94, 66, '#da3a42')}</svg>`;
   },
-  plate: () => '<div class="ti-plate"><b>Plaque de capacité</b><span>≤ 3,0 m : <b>2 000 kg</b></span><span>&gt; 3,0 m : <b>1 200 kg</b></span><span>Centre de charge : 600 mm</span></div>',
-  ped: () => `<svg class="ti-ped" viewBox="0 0 300 120" role="img" aria-label="Plan : un piéton sur l'allée verte, le chariot arrêté devant">
-    <rect width="300" height="120" rx="6" fill="#2a333d"/><rect y="22" width="300" height="30" fill="#2e9e4f"/>
-    <circle cx="150" cy="37" r="9" fill="#ff7a00"/>
-    <g transform="translate(150 92)"><rect x="-12" y="-12" width="24" height="26" fill="#f5b800" stroke="#111" stroke-width="1.5"/><rect x="-12" y="10" width="24" height="10" fill="#3a3f45"/><rect x="-10" y="-16" width="20" height="4" fill="#7d848c"/><rect x="-7" y="-30" width="3" height="15" fill="#d8dde2"/><rect x="4" y="-30" width="3" height="15" fill="#d8dde2"/></g>
-    <path d="M128 58h44" stroke="#da3a42" stroke-width="4" stroke-linecap="round"/></svg>`,
-  score: () => `<div class="ti-score"><span class="ti-sc"><small>Score</small><b>100</b></span><span class="ti-dv">${fnIcon('pause')}<small>Pause</small></span></div>`,
-  views: (t) => t.viewThumbs(),
-  rows: () => `<div class="ti-rows">${[['start', ['belt', 'key', 'park'], 'Démarrer', true], ['roll', ['fwd', 'wheel', 'brake'], 'Rouler'], ['forks', ['lift', 'tilt'], 'Fourches'], ['look', ['horn', 'eye', 'cam'], 'Regarder']]
-    .map(([g, ics, l, on]) => `<div class="ti-row g-${g}${on ? ' blink' : ''}"><span>${ics.map(fnIcon).join('')}</span><b>${l}</b></div>`).join('')}</div>`,
-  arrow: (t) => {
-    const touch = t.app.inputDevice() === 'touch', [ic, l] = touch ? ['key', 'Prêt à rouler'] : ['belt', 'Ceinture'];
-    return `<div class="ti-arrow"><span class="ti-cons sm">${fnIcon('belt')}<b>Attachez votre ceinture</b></span>${svgI('<path d="M4 12h14M13 6l6 6-6 6"/>', 'ti-go')}<span class="ti-row g-start blink"><span>${fnIcon(ic)}</span><b>${l}</b></span></div>`;
+  // démarrer : les gestes dans l'ordre (tactile : Prêt à rouler fait les trois premiers)
+  start: (t) => {
+    const touch = t.app.inputDevice() === 'touch';
+    const items = touch ? [['key', 'Prêt à rouler'], ['horn', 'Klaxon'], ['fwd', 'Avancer']]
+      : [['belt', 'Ceinture'], ['key', 'Moteur'], ['park', 'Frein P'], ['horn', 'Klaxon'], ['fwd', 'Avancer']];
+    return `<div class="ti-onoff ti-start" role="img" aria-label="${items.map(([, l]) => l).join(', ')}">${items.map(([i, l]) => `<span class="ti-dv">${fnIcon(i)}<small>${l}</small></span>`).join(ARROW)}</div>`;
   },
-  kb: () => keyboardHTML(),
-  pad: () => `<div class="tour-pad-big all">${padIconsSVG()}</div>`,
+  // clavier : la main qui roule (flèches ou W A S D), enregistrée ; la carte Commandes et la voix suivent
+  hand: () => {
+    const h = getKbHand();
+    const hb = (v, l, ks) => `<button type="button" data-hand="${v}" aria-pressed="${h === v}"><span class="kh-k">${ks.map((k) => `<kbd>${k}</kbd>`).join('')}</span>${l}</button>`;
+    return `<div class="kb-hand"><span>Main pour rouler</span>${hb('droite', 'Droite', ['↑', '↓', '←', '→'])}${hb('gauche', 'Gauche', ['W', 'S', 'A', 'D'])}</div>`;
+  },
 };
-
-// image du clavier : toutes les touches utilisées, une couleur par tâche (mêmes groupes que la carte Commandes).
-// Rouler : flèches (main droite, par défaut) ou W A S D (main gauche) ; l'autre jeu reste gris (il fonctionne aussi).
-const DRIVE = { droite: ['↑', '↓', '←', '→'], gauche: ['W', 'S', 'A', 'D'] };
-const KB_GROUPS = (hand) => [
-  ['start', 'Démarrer', ['B', 'M', 'P']],
-  ['roll', 'Rouler', [...DRIVE[hand], 'Espace']],
-  ['forks', 'Fourches', ['R', 'F', 'T', 'G', 'Y', 'U']],
-  ['look', 'Regarder, klaxon', ['K', 'V', 'C', 'Z', 'X', 'Échap']],
-  ['dock', 'Quai', ['Q', 'N']],
-];
-// dessin de la fonction, en alternance avec la lettre sur chaque touche utilisée (pour la mémoriser)
-const KEY_IC = { B: 'belt', M: 'key', P: 'park', K: 'horn', '↑': 'fwd', '↓': 'rev', '←': 'left', '→': 'right', W: 'fwd', S: 'rev', A: 'left', D: 'right',
-  Espace: 'brake', R: 'lift', F: 'lift', T: 'tilt', G: 'tilt', Y: 'spread', U: 'spread', V: 'eye', C: 'cam', Z: 'headL', X: 'headR', 'Échap': 'pause', Q: 'dock', N: 'dock' };
-export function keyboardHTML(hand = getKbHand()) {
-  const groups = KB_GROUPS(hand);
-  const grp = (k) => { const g = groups.find((x) => x[2].includes(k)); return g ? g[0] : ''; };
-  // clavier complet (disposition canadienne-française / QWERTY) : les touches inutilisées restent grises, avec
-  // leur nom, pour qu'on repère où sont les touches utilisées
-  const key = (k, w = 1) => {
-    const g = grp(k), ic = g && KEY_IC[k];
-    const face = ic ? `<b class="kf kl-t">${k}</b><b class="kf kl-i">${fnIcon(ic)}</b>` : k;
-    return `<span class="kk ${g ? 'g-' + g + (ic ? ' alt' : '') : 'off'}${k.length > 2 ? ' wide' : ''}" style="--w:${w}">${face}</span>`;
-  };
-  const gap = (w) => `<span class="kk gap" style="--w:${w}"></span>`;
-  const row = (keys) => `<div class="kr">${keys.map((k) => (k === null ? gap(0.5) : Array.isArray(k) ? (k[0] === null ? gap(k[1]) : key(...k)) : key(k))).join('')}</div>`;
-  const main = [
-    row([['Échap', 1.5], [null, 13.5]]),
-    row(['#', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', ['Retour', 2]]),
-    row([['Tab', 1.5], 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '^', '¸', ['<', 1.5]]),
-    row([['Verr. maj', 1.75], 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', 'È', ['Entrée', 2.25]]),
-    row([['Maj', 2.25], 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', 'É', ['Maj', 2.75]]),
-    row([['Ctrl', 1.5], ['Alt', 1.5], ['Espace', 9], ['Alt', 1.5], ['Ctrl', 1.5]]),
-  ].join('');
-  const arrows = `<div class="kb-arrows">${row([[null, 1], '↑', [null, 1]])}${row(['←', '↓', '→'])}</div>`;
-  const legend = groups.map(([id, l]) => `<span class="kl"><i class="g-${id}"></i>${l}</span>`).join('');
-  const hb = (h, l) => `<button type="button" data-hand="${h}" aria-pressed="${hand === h}">${l}</button>`;
-  const sw = `<div class="kb-hand"><span>Configuration optionnelle : main pour rouler</span>${hb('droite', 'Droite · flèches')}${hb('gauche', 'Gauche · W A S D')}</div>`;
-  return `<div class="kb-map"><div class="kb-keys" role="img" aria-label="Clavier : ${groups.map(([, l, k]) => `${l} : ${k.join(', ')}`).join('. ')}"><div class="kb-main">${main}</div>${arrows}</div><div class="kb-legend">${legend}</div>${sw}</div>`;
-}
 
 const ICO_ON = '<path d="M3 9.5h4l6-5v15l-6-5H3z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>';
 const ICO_OFF = '<path d="M3 9.5h4l6-5v15l-6-5H3z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>';
@@ -376,8 +227,12 @@ export class GuidedTour {
   steps() {
     const app = this.app, dev = app.inputDevice();
     const ctx = { dock: !!this.rectsOf('#dv-lock').length || !!this.rectsOf('#ctrl-card .crow.g-dock').length, free: !!(app.ex && app.ex.free), hand: app.settings && app.settings.hand };
-    return tourSteps(dev, ctx).filter((st) => !st.sel || this.rectsOf(st.sel).length)
+    const list = tourSteps(dev, ctx).filter((st) => !st.sel || this.rectsOf(st.sel).length)
       .map((st) => ({ ...st, segs: st.segs.filter((s) => !s.need || this.rectsOf(s.need === true ? s.hl : s.need).length) }));
+    // aide à l'approche absente (téléphone) : « Choisissez Commencer » passe à la dernière étape affichée
+    const last = list[list.length - 1];
+    if (last && !list.some((st) => st.segs.some((s) => s.say === GO))) last.segs = [...last.segs, S('=', GO)];
+    return list;
   }
 
   // au début d'une activité de conduite : seulement si la personne ne l'a pas désactivée
@@ -400,14 +255,17 @@ export class GuidedTour {
     if (app.fl && !app.fl.mp && app.fl.updateStability) { try { app.fl.updateStability(0, app.world); } catch { /* le prochain pas le dessinera */ } }
     try { if (app.updateHud) app.updateHud(); } catch { /* panneaux dessinés au prochain pas */ }
     app.mode = 'pause';
-    // carte des commandes repliée : ouverte pendant la visite, puis repliée de nouveau
-    this.refold = !app.ctrlVisible && app.inputDevice() !== 'touch';
+    // carte des commandes repliée par la personne : ouverte pendant la visite, puis repliée de nouveau
+    const cc = document.querySelector('#ctrl-card');
+    this.prefWas = app.deskPref || 'bl';
+    this.refold = !app.ctrlVisible && app.inputDevice() !== 'touch' && !!cc && !cc.classList.contains('auto-fold');
     if (this.refold) app.toggleControls();
-    this.thumbs = null;
+    // l'aide à l'approche s'affiche à sa place, avec un exemple, pendant toute la visite (demande 81)
+    if (app.approachDemo && app.settings.approach !== false) app.approachDemo(true);
     this.list = this.steps();
     this.fromDiscovery = !!app.discovery;
     this.i = 0; this.on = true;
-    document.body.classList.add('tour-on');   // un seul bouton Son à l'écran : celui de la carte (sauf à l'étape du score)
+    document.body.classList.add('tour-on');   // un seul bouton Son à l'écran : celui de la carte
     app.showScreen('#tour');
     this.el.querySelector('#tour-off').checked = !!this.store.get('tourOff', false);
     if (app.narrator) app.narrator.prepare(this.list.flatMap((st) => st.segs.map((s) => s.say)));
@@ -429,8 +287,6 @@ export class GuidedTour {
     tp.textContent = `Manette : ${padLabels().next} = Suivant`;
     tp.style.display = this.app.padConnected && this.app.padConnected() ? '' : 'none';
     el.querySelector('#tour-t').textContent = st.title;
-    // étape du score : la voix présente le bouton Son du score ; celui de la carte se retire (demande 77)
-    document.body.classList.toggle('tour-score', st.id === 'score');
     el.querySelector('#tour-p').textContent = st.text;
     el.querySelector('#tour-p').hidden = !st.text;
     const box = el.querySelector('#tour-img');
@@ -438,14 +294,18 @@ export class GuidedTour {
     box.hidden = !box.innerHTML;
     box.className = `tour-img tim-${st.img || 'none'}`;
     // choix de la main qui conduit : enregistré ; la carte Commandes et les consignes suivent
-    box.onclick = st.img === 'kb' ? (e) => {
+    box.onclick = st.img === 'hand' ? (e) => {
       const b = e.target.closest('[data-hand]'); if (!b) return;
       const app = this.app; app.settings.hand = b.dataset.hand; setKbHand(app.settings.hand);
       if (app.saveSettings) app.saveSettings();
-      box.innerHTML = keyboardHTML(); if (app.renderControls) app.renderControls();
+      box.innerHTML = IMG.hand(this); if (app.renderControls) app.renderControls();
+      // la voix du tableau de bord nomme les touches de la main choisie (flèches ou W et S)
+      const i = this.i; this.list = this.steps(); this.i = Math.min(i, this.list.length - 1);
+      if (app.narrator) app.narrator.prepare(this.list.flatMap((x) => x.segs.map((sg) => sg.say)));
       el.querySelector('#tour-next').focus();   // Entrée continue la visite
     } : null;
-    el.classList.toggle('wide', !!st.wide);
+    // ordinateur, petit écran : le panneau présenté reste ouvert (Commandes ou Stabilité, layoutDesk)
+    if (this.app.deskFocus) this.app.deskFocus(st.focus || this.prefWas);
     el.querySelector('#tour-prev').disabled = this.i === 0;
     el.querySelector('#tour-next').textContent = last ? (this.fromDiscovery ? 'Commencer le défi' : 'Commencer') : 'Suivant';
     this.place();
@@ -664,37 +524,12 @@ export class GuidedTour {
     step();
   }
 
-  // trois vues en vignettes, prises dans la scène au moment de la visite (Vue extérieure, Vue cabine, Vue fourches)
-  viewThumbs() {
-    const app = this.app, labels = ['Vue extérieure', 'Vue cabine', 'Vue fourches'];
-    if (!this.thumbs) {
-      this.thumbs = [];
-      const r = app.renderer, cam = app.camera, keep = app.camIdx, asp = cam && cam.aspect;
-      try {
-        const w = 320, h = 180;
-        for (let k = 0; k < 3; k++) {
-          app.setCam(k);
-          for (let n = 0; n < 4; n++) app.updateCamera(0.5, false);
-          cam.aspect = r.domElement.width / r.domElement.height; cam.clearViewOffset(); cam.updateProjectionMatrix();
-          r.render(app.scene, cam);
-          const c = document.createElement('canvas'); c.width = w; c.height = h;
-          const src = r.domElement, sw = src.width, sh = src.height, sa = w / h;
-          // recadrage au centre de l'image (mêmes proportions que la vignette)
-          const cw = Math.min(sw, sh * sa), chh = cw / sa;
-          c.getContext('2d').drawImage(src, (sw - cw) / 2, (sh - chh) / 2, cw, chh, 0, 0, w, h);
-          this.thumbs.push(c.toDataURL('image/jpeg', 0.82));
-        }
-      } catch { this.thumbs = []; }
-      try {
-        cam.aspect = asp; cam.updateProjectionMatrix();
-        app.setCam(keep); app.camSnap = true;
-        for (let n = 0; n < 4; n++) app.updateCamera(0.5, false);
-        app.frozenKey = null;   // l'image figée de la pause est redessinée avec la vue choisie
-      } catch { /* la vue reprend au prochain pas */ }
-    }
-    const fig = (inner, k) => `<figure>${inner}<figcaption>${labels[k]}</figcaption></figure>`;
-    if (this.thumbs.length !== 3) return `<div class="ti-views">${labels.map((l, k) => fig('<span class="ti-noimg"></span>', k)).join('')}</div>`;
-    return `<div class="ti-views">${this.thumbs.map((u, k) => fig(`<img src="${u}" alt="">`, k)).join('')}</div>`;
+  // fin de la visite : Commandes repliées de nouveau si la personne les avait repliées, exemple d'aide retiré
+  restore() {
+    const app = this.app;
+    if (app.approachDemo) app.approachDemo(false);
+    if (this.refold && app.ctrlVisible) app.toggleControls();
+    if (app.deskFocus) app.deskFocus(this.prefWas);
   }
 
   // visite écoutée jusqu'au bout : crochet vert sur la carte Découverte
@@ -708,10 +543,10 @@ export class GuidedTour {
   firstChallenge() {
     if (!this.on) return;
     this.on = false; this.tok = null;
-    document.body.classList.remove('tour-on', 'tour-score');
+    document.body.classList.remove('tour-on');
     this.unhide();
     this.setHoles([]);
-    if (this.refold && this.app.ctrlVisible) this.app.toggleControls();
+    this.restore();
     this.app.narrator && this.app.narrator.stop && this.app.narrator.stop();
     this.app.openFirstChallenge();
   }
@@ -719,10 +554,10 @@ export class GuidedTour {
   close() {
     if (!this.on) return;
     this.on = false; this.tok = null;
-    document.body.classList.remove('tour-on', 'tour-score');
+    document.body.classList.remove('tour-on');
     this.unhide();
     this.setHoles([]);
-    if (this.refold && this.app.ctrlVisible) this.app.toggleControls();
+    this.restore();
     this.app.narrator && this.app.narrator.stop && this.app.narrator.stop();
     this.app.resume();
   }

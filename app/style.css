@@ -4071,6 +4071,15 @@ a.sae-link { display: inline-block; border-radius: 4px; transition: opacity .15s
 #tour .kb-hand span { margin-right: 4px; }
 #tour .kb-hand button { font: 700 14px Barlow, system-ui, sans-serif; padding: 5px 12px; border-radius: 4px; border: 1px solid #c9d1d9; background: #fff; color: #16181b; cursor: pointer; }
 #tour .kb-hand button[aria-pressed="true"] { background: #1f9d55; border-color: #1f9d55; color: #fff; }
+/* demande 81 : choix de la main (clavier) et gestes du démarrage, dessinés */
+#tour .kb-hand button { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+#tour .kb-hand .kh-k { display: inline-flex; gap: 2px; }
+#tour .kb-hand kbd { min-width: 1.5em; padding: 1px 4px; border: 1px solid currentColor; border-radius: 3px; font: 700 13px/1.2 Barlow, system-ui, sans-serif; text-align: center; }
+#tour .ti-start { gap: 4px; padding: 8px 6px; flex-wrap: nowrap; }
+#tour .ti-start .ti-dv { min-width: 0; padding: 6px 4px; font-size: 10.5px; letter-spacing: 0; white-space: nowrap; color: #e4e1d8; }
+#tour .ti-start .ti-dv .fn-ic { width: 28px; height: 28px; color: #78b9d9; }
+#tour .ti-start .ti-i { width: 16px; height: 16px; stroke: #78b9d9; }
+@media (max-width: 1000px) { #tour .ti-start { gap: 2px; } #tour .ti-start .ti-i { width: 10px; height: 10px; } #tour .ti-start .ti-dv { font-size: 9.5px; padding: 5px 3px; } }
 @media (max-height: 500px) { #tour .kk .kl-i .fn-ic { width: 15px; height: 15px; } #tour .kb-hand, #tour .kb-hand button { font-size: 11px; } #tour .kb-hand button { padding: 2px 8px; } }
 /* visite : la carte tient toujours dans l'écran (portable à 150 %, téléphone) ; clavier plus petit sur écran bas */
 #tour .tour-card { max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); overflow-y: auto; }
@@ -4291,13 +4300,20 @@ details#ex-welcome[open] > summary { margin-bottom: 8px; }
 body.demo-wide #ds-more, body.demo-wide #ds-full { display: none !important; }
 
 /* =====================================================================================================
-   Écran de conduite, demandes 51 à 53 et 57 (positions fines : layoutDesk dans src/main.js)
-   Ordinateur : colonne de gauche = « À faire maintenant », aide à l'approche, Stabilité ;
-   colonne de droite = score et boutons, plan, Commandes. Tableau de bord en bas, entre les deux.
+   Écran de conduite, demandes 51 à 53, 57 et 82 (positions fines : layoutDesk dans src/main.js)
+   Ordinateur : colonne de gauche = « À faire maintenant », Commandes, Stabilité ;
+   colonne de droite = score et boutons, plan, aide à l'approche (en bas). Tableau de bord en bas, entre les deux.
    ===================================================================================================== */
-body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card { left: auto; right: var(--std-edge); }
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card { left: var(--std-edge); right: auto; }
 body:not(.mobile):not(.touch):not(.demo) #hud #hud-bl { right: auto; left: var(--std-edge); }
-body:not(.mobile):not(.touch):not(.demo) #hud #approach { left: var(--std-edge); right: auto; box-sizing: border-box; padding: 10px var(--std-pad) var(--std-pad); }
+body:not(.mobile):not(.touch):not(.demo) #hud #approach { left: auto; right: var(--std-edge); top: auto; bottom: var(--std-edge); box-sizing: border-box; padding: 10px var(--std-pad) var(--std-pad); }
+/* demande 82 : « À faire maintenant » a une hauteur fixe (layoutDesk) ; la liste remplit la place et défile,
+   l'action en cours reste en bas */
+body:not(.mobile):not(.touch):not(.demo) #hud #hud-steps #comm-log { flex: 1 1 auto; max-height: none; }
+/* Commandes : sous la consigne ; s'il manque de place, la liste défile (barre fine, comme « À faire maintenant ») */
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card:not(.collapsed) { display: flex; flex-direction: column; }
+body:not(.mobile):not(.touch):not(.demo) #hud #ctrl-card #ctrl-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto;
+  scrollbar-width: thin; scrollbar-color: rgba(120, 185, 217, .55) transparent; }
 #hud #approach > .ptitle { display: flex; gap: 6px; align-items: baseline; white-space: nowrap; overflow: hidden; }
 #hud #approach > .ptitle .ap-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 #hud #approach > .ptitle .ap-name { flex: none; margin-left: auto; color: var(--sae-bleu-clair, #78b9d9); }
@@ -4416,11 +4432,7 @@ body #hud #hud-steps #comm-log { scrollbar-width: auto; scrollbar-color: auto; }
 /* Corrections 1.99.7 (contrôle) ------------------------------------------------------------------------------------ */
 /* demande 77 : pendant la visite, un seul bouton Son à l'écran : celui de la carte. À l'étape du score, celui du score
    (éclairé, cliquable à travers le voile) et pas celui de la carte. */
-body.tour-on:not(.tour-score) #hud #mute-btn { visibility: hidden; }
-body.tour-score #tour #tour-voice { visibility: hidden; }
-body.tour-score #tour.screen { pointer-events: none; }
-body.tour-score #tour .tour-card { pointer-events: auto; }
-body.tour-score #hud #mute-btn { pointer-events: auto; }
+body.tour-on #hud #mute-btn { visibility: hidden; }
 /* téléphone à l'horizontale : titre de « À faire maintenant » et numéro de l'étape sur une ligne ; pied de la visite
    sur une ligne */
 @media (max-height: 500px) and (orientation: landscape) {
