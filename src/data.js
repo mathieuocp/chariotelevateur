@@ -179,13 +179,12 @@ export const DEMO_QUIZ = {
     e: "Une remorque non retenue peut partir avec le camion ou avancer à chaque freinage du chariot. Avant d'entrer, vérifiez que la retenue est engagée ou que les roues sont calées, et que le voyant du quai est vert." },
 };
 
-// d : le danger à retenir ; p : les règles ; img : ce que montre l'illustration à côté.
 // Contenu de la section Sécurité : phrases complètes, adressées à l'apprenant (« vous »),
-// courtes et lisibles de loin. d : le risque (affiché avec l'icône ⚠) ; p : ce que vous devez faire ;
-// img : ce que montre l'illustration.
+// courtes et lisibles de loin. d : l'introduction de la fiche (ce qu'on voit, l'idée de la fiche ; premier
+// point de la zone de navigation, demande 117) ; p : ce que vous devez faire ; img : ce que montre l'illustration.
 export const THEORY = [
   { t: 'Cadre légal (Québec)', w: 'Loi',
-    d: "La loi exige une **formation** avant de conduire un chariot. Un cariste formé **reconnaît les situations à risque** et applique de bonnes habitudes de travail.",
+    d: "La loi exige une **formation** avant de conduire un chariot. Le cariste formé **reconnaît les situations à risque**.",
     p: [
       "Au Québec, la **CNESST** veille à l'application de la **Loi sur la santé et la sécurité du travail** (LSST) et de ses règlements (RSST, CSTC). Ses inspecteurs peuvent **arrêter les travaux** si une situation présente un danger (LSST, art. 186).",
       "Avant de conduire, suivez une **formation théorique et pratique** (RSST, art. 256.3). La pratique se fait **sous supervision**.",
@@ -197,7 +196,7 @@ export const THEORY = [
     ],
     img: "Les 3 images montrent les exigences de la loi. La carte de cariste atteste la formation reçue. La ceinture est attachée. La norme CSA B335 encadre la formation et l'inspection." },
   { t: 'Stabilité', w: 'Stabilité',
-    d: "Le **renversement latéral** est l'une des situations les plus critiques en chariot élévateur. Pour garder le contrôle, **ralentissez avant chaque virage**.",
+    d: "Dans un virage, le chariot peut **basculer sur le côté**. Une **conduite douce** le garde sur ses roues.",
     p: [
       "Le chariot repose sur 3 points d'appui : les 2 roues avant et le pivot de l'essieu arrière. Ces 3 points forment le **triangle de stabilité**.",
       "L'essieu arrière pivote en son centre. Les 2 roues arrière agissent donc comme **un seul point d'appui : le pivot**.",
@@ -207,7 +206,7 @@ export const THEORY = [
     ],
     img: "L'image montre le chariot vu de dessus. Dans une conduite douce en S, le centre de gravité, en jaune, bouge légèrement mais reste dans le triangle de stabilité. Dans un virage brusque, il glisse vers l'extérieur. S'il sort du triangle, le chariot bascule." },
   { t: 'Centre de gravité', w: 'Équilibre',
-    d: "Une charge **basse et dans la capacité** du chariot assure sa stabilité. Plus la charge est haute, lourde ou avancée, plus la **marge de stabilité** diminue.",
+    d: "Une charge **basse** et **dans la capacité** du chariot le garde stable. Une charge haute, lourde ou avancée **rend le chariot moins stable**.",
     p: [
       "Une charge levée fait **monter le centre de gravité**. Un mât incliné vers l'avant le fait **avancer**. **Levez et abaissez la charge uniquement à l'arrêt**.",
       "Dans un virage pris **2 fois plus vite**, la force qui pousse le chariot vers l'extérieur est **4 fois plus grande**. **Ralentissez avant chaque virage**.",
@@ -227,7 +226,7 @@ export const THEORY = [
     ],
     img: "L'image montre les vérifications à faire avant d'entrer. Le crochet rouge retient la remorque. La cale jaune bloque les roues. Le niveleur repose sur le plancher de la remorque. Le voyant est vert : la voie est sécuritaire." },
   { t: 'Pentes et rampes', w: 'Pentes',
-    d: "Dans une pente, gardez toujours la charge **du côté du haut**. Orientée vers le bas, la charge peut **glisser des fourches** ou faire basculer le chariot vers l'avant.",
+    d: "Dans une pente, la charge tend à **glisser vers le bas**. Du côté du haut, elle reste **appuyée contre le dosseret**.",
     p: [
       "Avec une charge, **gardez la charge du côté du haut de la pente** : **montez en marche avant et descendez en marche arrière**.",
       "À vide, **faites l'inverse** : gardez les fourches orientées vers le bas de la pente. Montez en marche arrière et descendez en marche avant.",
@@ -236,7 +235,7 @@ export const THEORY = [
     ],
     img: "L'image montre un chariot chargé dans une pente. Les fourches restent du côté du haut. Le chariot monte en marche avant et descend en marche arrière. La charge reste bien appuyée contre le dosseret." },
   { t: 'Charges spéciales', w: 'Charges',
-    d: "Une charge longue ou instable demande une **vigilance accrue**. Dans les virages, les extrémités d'une **charge longue** débordent loin sur les côtés. Une **pile mal retenue** peut se renverser.",
+    d: "Dans un virage, une **charge longue** déborde loin sur les côtés. Une **pile sans retenue** peut glisser ou tomber.",
     p: [
       "Dans les virages, **surveillez les 2 extrémités** d'une charge longue. **Passez au centre des portes**. Au besoin, demandez l'aide d'un signaleur.",
       "Si une charge est mal empilée ou sans pellicule étirable, elle est **instable**. **Refaites la charge ou attachez-la** avant de la déplacer.",
@@ -245,7 +244,7 @@ export const THEORY = [
     ],
     img: "À gauche, dans un virage, une charge longue déborde loin sur les côtés. Le chariot passe au centre de la porte. À droite, la pile de boîtes n'a pas de pellicule étirable : elle oscille et risque de tomber." },
   { t: 'Propane et batteries', w: 'Énergie',
-    d: "Le propane et l'hydrogène dégagé lors de la recharge d'une batterie sont des **gaz inflammables**. Le moteur au propane produit aussi du **monoxyde de carbone**, un gaz toxique.",
+    d: "Le propane et l'hydrogène dégagé pendant la recharge d'une batterie sont des **gaz inflammables**. Le moteur au propane produit aussi du **monoxyde de carbone**, un gaz toxique.",
     p: [
       "Remplacez la bouteille de propane dans l'**aire prévue**, en portant des gants et des lunettes. Pour détecter une fuite, utilisez uniquement de l'eau savonneuse ou un détecteur, **jamais une flamme**.",
       "Le **monoxyde de carbone** est invisible et sans odeur. Assurez-vous d'avoir une **bonne ventilation** et **arrêtez le moteur** plutôt que de le laisser tourner au ralenti.",
@@ -255,7 +254,7 @@ export const THEORY = [
     ],
     img: "Les images montrent les 2 sources d'énergie du chariot. La bouteille de propane se remplace dans l'aire prévue. La batterie se recharge dans un poste ventilé. Les bulles représentent l'hydrogène, un gaz très inflammable." },
   { t: 'Circulation et piétons', w: 'Circulation',
-    d: "La charge peut limiter votre champ de vision. Une **conduite attentive** protège les **piétons**.",
+    d: "La charge peut **cacher la vue** devant le chariot. Une **conduite attentive** protège les **piétons**.",
     p: [
       "Gardez la **charge basse**, entre 10 et 15 cm du sol, et le mât incliné vers l'arrière. **Respectez la limite de vitesse**.",
       "**Klaxonnez à chaque intersection** et **cédez le passage aux piétons**. Si la charge bloque votre vue, circulez en marche arrière.",
@@ -266,7 +265,7 @@ export const THEORY = [
     ],
     img: "L'image montre 2 bonnes pratiques. À gauche, le chariot circule avec une charge basse et klaxonne à l'intersection. À droite, le chariot est stationné hors du passage : fourches au sol, frein serré et clé retirée. L'extincteur reste dégagé." },
   { t: 'Levage de personnes', w: 'Levage',
-    d: "Les fourches et les palettes servent uniquement aux marchandises. Pour travailler en hauteur en toute sécurité, une **plateforme approuvée** est obligatoire.",
+    d: "Les fourches et les palettes portent **seulement des marchandises**. Pour travailler en hauteur, une personne a besoin d'un **équipement conçu pour elle**.",
     p: [
       "Le chariot est conçu pour une seule personne : le cariste. **Circulez toujours sans passager**, ni sur le chariot, ni sur les fourches.",
       "Pour lever une personne, utilisez uniquement une **plateforme de travail approuvée** pour ce chariot, munie de garde-corps et **verrouillée au tablier**.",

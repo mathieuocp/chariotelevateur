@@ -4584,3 +4584,85 @@ body.phone-ui .sec-strip .sec-thumb { padding-bottom: 4px; gap: 3px; }
 body.phone-ui .sec-deck { gap: 6px; }
 body.phone-ui .sec-strip { padding-bottom: 0; }
 body.phone-ui .sec-slide { padding-top: 6px; }
+
+/* ===== Demande 117 : page Sécurité comme la page du chariot =====
+   Cartes en haut (famille des cartes du chariot : dessin 2:1, titre en capitales condensées, toujours
+   lisible ; rangée qui défile avec flèches et fondu si elle est trop large), fiche dessous (texte aux deux
+   tiers à gauche, dessin au tiers de droite), zone du bas : point en cours et navigation ‹ ›. */
+#theory .sec-strip-wrap { position: relative; flex: none; min-width: 0; }
+#theory .sec-strip { position: relative; display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(var(--thumb-w, 112px), 1fr);
+  gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 4px; scrollbar-width: none; overscroll-behavior-x: contain; }
+#theory .sec-strip::-webkit-scrollbar { display: none; }
+#theory .sec-strip .sec-thumb { display: grid; grid-template-rows: auto auto; gap: 5px; align-content: start; padding: 5px 5px 7px; border-radius: 0; font-size: 1em; text-align: center; container-type: normal; }
+#theory .sec-strip .sec-thumb .th-mini, #tab-theory.sec-tight .sec-strip .sec-thumb .th-mini { aspect-ratio: 2 / 1; }
+#theory .sec-strip .sec-thumb .th-word { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-height: 2.2em; overflow: hidden;
+  font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 700; text-transform: uppercase; font-size: 15px; line-height: 1.1; letter-spacing: .01em;
+  white-space: normal; overflow-wrap: normal; hyphens: none; text-align: center; align-self: center; }
+#theory .sec-strip .sec-thumb .seen { top: 8px; right: 8px; }
+#theory .sec-strip .sec-thumb.on { box-shadow: inset 0 -5px 0 var(--sae-bleu, #2b7399); transform: none; }
+/* flèches et fondu : seulement du côté où d'autres cartes sont cachées */
+#theory .ss-arrow { position: absolute; top: 0; bottom: 4px; z-index: 2; display: none; place-items: center; width: 40px; padding: 0; border: 1px solid var(--line);
+  border-radius: 0; background: var(--card-bg); color: var(--accent-ink, #1e516d); cursor: pointer; }
+#theory .ss-arrow svg { width: 22px; height: 22px; }
+#theory .ss-l { left: 0; }
+#theory .ss-r { right: 0; }
+#theory .sec-strip-wrap.more-l .ss-l, #theory .sec-strip-wrap.more-r .ss-r { display: grid; }
+#theory .sec-strip-wrap.more-r .sec-strip { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 90px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 90px), transparent); }
+#theory .sec-strip-wrap.more-l .sec-strip { -webkit-mask-image: linear-gradient(90deg, transparent, #000 90px); mask-image: linear-gradient(90deg, transparent, #000 90px); }
+#theory .sec-strip-wrap.more-l.more-r .sec-strip { -webkit-mask-image: linear-gradient(90deg, transparent, #000 90px, #000 calc(100% - 90px), transparent); mask-image: linear-gradient(90deg, transparent, #000 90px, #000 calc(100% - 90px), transparent); }
+
+/* fiche : texte (deux tiers) à gauche, dessin (un tiers) à droite */
+#theory .sec-slide:not(.wide), body:not(.sec-stack) #theory .sec-slide.fit-fig:not(.wide) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+#theory .sec-slide .th-fig { grid-column: 2; grid-row: 1; height: auto; max-height: 100%; align-self: start; width: 100%; }
+#theory .sec-slide .th-fig .th-svg { flex: none; width: 100%; height: auto; aspect-ratio: 240 / 160; }
+#theory .sec-slide .sec-text { grid-column: 1; grid-row: 1; }
+#theory .sec-slide .sec-text > h3:first-child { margin-top: 0; padding-top: 0; }
+/* introduction de la fiche (ancien encadré ⚠) : l'idée de la fiche, premier point de la navigation */
+#theory .th-lead { margin: 0 0 8px; padding: 8px 12px; border-left: 4px solid var(--sae-bleu, #2b7399); background: transparent; color: var(--text); font-weight: 600; line-height: 1.45; }
+#theory [data-pt] { cursor: pointer; border-radius: 2px; transition: background .2s, box-shadow .2s; }
+/* point en évidence : même surlignement que la narration (narr-hl) */
+#theory .sec-text [data-pt].pt-on, body.theme-cahier #theory .sec-text [data-pt].pt-on { background: var(--sel-bg); box-shadow: 0 0 0 3px var(--sae-bleu-clair, #78b9d9); color: var(--text); }
+body.theme-cahier #theory .sec-text ul > li.pt-on { padding-right: 8px; }
+
+/* zone du bas : ‹ point en cours › */
+#theory .sec-foot { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: stretch; gap: 14px; padding: 10px 12px; background: var(--card-bg); border: 1px solid var(--line); border-top: 3px solid var(--sae-bleu, #2b7399); }
+#theory .sec-foot.hidden { display: none; }
+#theory .sf-btn { display: grid; place-items: center; width: 64px; min-height: 56px; padding: 0; border-radius: 0; }
+#theory .sf-btn svg { width: 30px; height: 30px; }
+#theory .sf-btn:disabled { opacity: .35; cursor: default; }
+#theory .sf-body { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+#theory .sf-pos { display: flex; gap: 12px; align-items: baseline; font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+#theory .sf-pos span { font-variant-numeric: tabular-nums; color: var(--accent-ink, #1e516d); }
+#theory .sf-text, body:not(.phone-ui) .menu-main #theory .sf-text { margin: 0; font-size: var(--read, 18px); line-height: 1.45; color: var(--text); }
+body:not(.phone-ui) #theory .sf-text { max-height: 4.4em; overflow-y: auto; scrollbar-width: thin; }
+
+/* fenêtre basse : cartes moins hautes (le titre reste), zone du bas plus serrée */
+#tab-theory.sec-tight #theory .sec-strip .sec-thumb .th-mini { aspect-ratio: 5 / 2; }
+#tab-theory.sec-tight #theory .sec-foot { padding: 6px 10px; }
+#tab-theory.sec-tight #theory .sf-btn { min-height: 44px; }
+
+/* empilé (écran étroit, texte agrandi, téléphone) : cartes, texte, dessin, navigation */
+@media (max-width: 1000px) {
+  #theory .sec-slide:not(.wide) { grid-template-columns: minmax(0, 1fr); }
+  #theory .sec-slide .th-fig { grid-column: 1; grid-row: 2; max-width: 560px; }
+}
+body.sec-stack #theory .sec-slide:not(.wide) { grid-template-columns: minmax(0, 1fr); }
+body.sec-stack #theory .sec-slide .th-fig { grid-column: 1; grid-row: 2; max-width: 560px; }
+body.phone-ui #theory .sec-strip { --thumb-w: 132px; grid-auto-columns: var(--thumb-w); gap: 10px; scroll-snap-type: x proximity; }
+body.phone-ui #theory .sec-strip .sec-thumb .th-word { font-size: 14px; }
+body.phone-ui #theory .ss-arrow { display: none !important; }
+body.phone-ui #theory .sec-foot { gap: 10px; padding: 8px; }
+body.phone-ui #theory .sf-btn { width: 52px; min-height: 52px; }
+body.phone-ui #theory .sf-text { font-size: 15px; }
+/* dessin : il garde sa taille ; la légende prend la place qui reste et défile au besoin */
+body:not(.sec-stack) #theory .sec-slide .th-fig { display: flex; flex-direction: column; overflow: hidden; max-height: 100%; }
+body:not(.sec-stack) #theory .sec-slide .th-fig figcaption { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+/* fenêtre basse : la zone du bas garde la navigation et la position ; le point se lit, surligné, dans la liste */
+#tab-theory.sec-tight2 #theory .sf-text { display: none; }
+#tab-theory.sec-tight2 #theory .sf-pos { font-size: 17px; justify-content: center; }
+#tab-theory.sec-tight .sec-head .lead { display: none; }
+body:not(.phone-ui) #theory .sec-foot { position: sticky; bottom: 0; z-index: 3; }
+/* liste de la fiche qui défile (fenêtre basse) : fondu du côté où du texte est caché */
+#theory .sec-text.more-b { -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent); }
+#theory .sec-text.more-t { -webkit-mask-image: linear-gradient(transparent, #000 40px); mask-image: linear-gradient(transparent, #000 40px); }
+#theory .sec-text.more-t.more-b { -webkit-mask-image: linear-gradient(transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(transparent, #000 40px, #000 calc(100% - 40px), transparent); }

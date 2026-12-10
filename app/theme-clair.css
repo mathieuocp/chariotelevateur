@@ -90,8 +90,9 @@ body.theme-clair:not(.phone-ui) .menu-main button.primary.big { padding: 16px 30
   body.theme-clair:not(.phone-ui) .sec-text .th-danger { padding: 14px 18px; margin-bottom: 14px; line-height: 1.55; border-radius: 2px; }
   body.theme-clair:not(.phone-ui) .sec-text ul > li { padding-top: 14px; padding-bottom: 14px; border-top-color: var(--tc-line-2); }
   body.theme-clair:not(.phone-ui) .sec-text ul > li::before { top: 14px; }
-  /* vignettes : sur deux rangées au besoin, pour garder leur nom lisible */
-  body.theme-clair:not(.phone-ui) .sec-strip { grid-auto-flow: row; grid-template-columns: repeat(10, minmax(0, 1fr)); overflow: visible; gap: 10px; padding-bottom: 0; }
+  /* cartes : sur deux rangées au besoin (la page défile), pour garder leur titre lisible (demande 117) */
+  body.theme-clair:not(.phone-ui) #theory .sec-strip { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); overflow: visible; gap: 10px; padding-bottom: 0; -webkit-mask-image: none; mask-image: none; }
+  body.theme-clair:not(.phone-ui) #theory .ss-arrow { display: none; }
 }
 
 /* ---------- Fenêtres (quiz, inspection, bilans) ---------- */
@@ -129,10 +130,6 @@ body.theme-clair:not(.phone-ui) .menu-main { container: tcmain / inline-size; }
 @container tcmain (max-width: 900px) {
   #tab-home .home-intro { grid-template-columns: minmax(0, 1fr) !important; gap: 20px !important; }
   #tab-home .home-fig { order: -1; position: relative !important; aspect-ratio: auto !important; height: 300px !important; width: 100%; }
-}
-@container tcmain (max-width: 1100px) {
-  #tab-theory .sec-strip { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
-  #tab-theory .sec-strip .sec-thumb .th-mini { aspect-ratio: 2 / 1; }
 }
 @container tcmain (max-width: 1100px) {
   #tab-synth .gold-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
