@@ -231,7 +231,7 @@ export const DEMOS = [
     title: 'Charge basse, freinage en douceur',
     risk: 'chute de la charge',
     icon: 'box',
-    summary: 'Déplacement avec la charge levée et mât vers l\'avant, suivi d\'un freinage brusque.',
+    summary: 'Déplacement avec une charge levée et le mât vers l\'avant, suivi d\'un freinage brusque.',
     replay: true,
     stops: [
       { t: 0.2, target: 'forks', say: 'La charge est levée à 2,6 m.' },
@@ -240,11 +240,11 @@ export const DEMOS = [
       { t: 3.25, target: 'equilibre', say: 'Il freine brusquement et la charge est projetée vers l\'avant.' },
       { t: 4.6, target: LOAD, kind: 'consequence', say: 'La charge de 600 kg tombe de 2,6 m dans la zone de circulation.' },
     ],
-    retenir: 'Circulez avec la charge basse et le mât incliné vers l\'arrière.',
+    retenir: 'Circulez charge basse et mât incliné vers l\'arrière.',
     lesson: [
       'Une charge haute élève le centre de gravité et devient très instable au freinage.',
       'Le mât incliné vers l\'arrière appuie la charge contre le dosseret. Elle reste alors sur les fourches.',
-      'Circulez avec la charge basse, entre 10 et 15 cm du sol, le mât incliné vers l\'arrière, et anticipez vos arrêts.',
+      'Circulez charge basse, entre 10 et 15 cm du sol, mât incliné vers l\'arrière, et anticipez vos arrêts.',
     ],
     phases: [
       {

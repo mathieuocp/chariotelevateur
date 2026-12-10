@@ -67,7 +67,7 @@ c) Une charge trop lourde ou un **freinage brusque** peut **soulever l'arrière 
 d) Avant de circuler, **inclinez le mât vers l'arrière** pour appuyer la charge contre le dosseret. Inclinez le mât vers l'avant **uniquement au-dessus du point de dépôt**, chariot immobile.
 e) Gardez toujours la zone libre sous une charge levée. **Assurez-vous que personne ne passe ou ne reste dessous**.
 
-**Légende de l'image :** L'image montre le centre de gravité qui monte avec les fourches. Si le mât est incliné vers l'avant, le centre de gravité avance vers l'essieu avant. La ligne rouge indique la limite de basculement. Circulez donc avec la charge basse et le mât incliné vers l'arrière.
+**Légende de l'image :** L'image montre le centre de gravité qui monte avec les fourches. Si le mât est incliné vers l'avant, le centre de gravité avance vers l'essieu avant. La ligne rouge indique la limite de basculement. Circulez donc charge basse et mât incliné vers l'arrière.
 
 ### Quai et remorque (vignette : Quai)
 
@@ -126,7 +126,7 @@ d) Derrière un autre chariot, gardez environ **3 longueurs de chariot** de dist
 e) Avant de passer sous une porte, **vérifiez la hauteur libre**. Gardez **les mains, les bras et la tête** à l'intérieur du poste de conduite.
 f) Pour stationner, posez les **fourches au sol**, à plat ou légèrement inclinées vers l'avant. Serrez le **frein de stationnement**, arrêtez le moteur et **retirez la clé**. Gardez les **sorties** et les **extincteurs** dégagés en tout temps.
 
-**Légende de l'image :** L'image montre 2 bonnes pratiques. À gauche, le chariot circule avec la charge basse et klaxonne à l'intersection. À droite, le chariot est stationné hors du passage : fourches au sol, frein serré et clé retirée. L'extincteur reste dégagé.
+**Légende de l'image :** L'image montre 2 bonnes pratiques. À gauche, le chariot circule charge basse et klaxonne à l'intersection. À droite, le chariot est stationné hors du passage : fourches au sol, frein serré et clé retirée. L'extincteur reste dégagé.
 
 ### Levage de personnes (vignette : Levage)
 
@@ -173,7 +173,7 @@ d) Pendant toute l'opération, **restez aux commandes** et gardez le chariot imm
   Bonne pratique : À l'inspection, vérifiez que la tension est égale des 2 côtés, qu'aucun maillon n'est étiré ou tordu et que les chaînes sont bien lubrifiées.
 
 **Vérins d'inclinaison** : Les 2 vérins hydrauliques d'inclinaison, un de chaque côté, relient le châssis au mât. L'inclinaison vers l'arrière appuie la charge contre le dosseret ; l'inclinaison vers l'avant sert à déposer la charge.
-  Bonne pratique : Transportez toujours la charge avec le mât incliné vers l'arrière. Inclinez une charge levée vers l'avant uniquement au-dessus du point de dépôt, chariot immobile.
+  Bonne pratique : Transportez toujours une charge avec le mât incliné vers l'arrière. Inclinez une charge levée vers l'avant uniquement au-dessus du point de dépôt, chariot immobile.
 
 **Tablier (porte-fourches)** : Le tablier est la plaque horizontale qui monte et descend le long du mât. Les fourches y sont accrochées et leur écartement s'y règle.
   Bonne pratique : Avant de prendre une palette, ajustez l'écartement des fourches selon sa largeur et vérifiez que les goupilles de blocage sont bien engagées.
@@ -355,7 +355,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 ### 3. Charge basse, freinage en douceur
 
 **Risque :** chute de la charge
-**Résumé :** Déplacement avec la charge levée et mât vers l'avant, suivi d'un freinage brusque.
+**Résumé :** Déplacement avec une charge levée et le mât vers l'avant, suivi d'un freinage brusque.
 **Ouverture (narration) :** Situation 3 : Charge basse, freinage en douceur. Une charge de 600 kg est levée à 2,6 m. Le mât est incliné vers l'avant.
 
 **Ce qui peut arriver (légendes) :**
@@ -379,9 +379,9 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 **Analyse :**
 - Une charge haute élève le centre de gravité et devient très instable au freinage.
 - Le mât incliné vers l'arrière appuie la charge contre le dosseret. Elle reste alors sur les fourches.
-- Circulez avec la charge basse, entre 10 et 15 cm du sol, le mât incliné vers l'arrière, et anticipez vos arrêts.
+- Circulez charge basse, entre 10 et 15 cm du sol, mât incliné vers l'arrière, et anticipez vos arrêts.
 
-**À retenir :** Circulez avec la charge basse et le mât incliné vers l'arrière.
+**À retenir :** Circulez charge basse et mât incliné vers l'arrière.
 
 ### 4. Respecter la plaque de capacité
 
@@ -482,7 +482,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 ### Règles d'or
 - Règle 1. Inspectez le chariot avant chaque quart de travail.
 - Règle 2. Bouclez votre ceinture avant de démarrer.
-- Règle 3. Circulez la charge basse et ralentissez avant les virages.
+- Règle 3. Circulez avec une charge basse et ralentissez avant les virages.
 - Règle 4. Klaxonnez aux intersections et cédez le passage aux piétons.
 - Règle 5. Regardez dans le sens du déplacement.
 - Règle 6. Respectez la plaque de capacité.
@@ -736,7 +736,7 @@ Prenez la palette P1 et déposez-la dans la zone verte. Approchez-vous dans l'ax
 
 - Aborder la palette dans son axe
 - Engager les fourches à plat et à fond
-- Transporter la charge basse, mât incliné vers l'arrière
+- Transporter une charge basse, mât incliné vers l'arrière
 - Déposer la charge avec précision
 
 ### Gerbage (Intermédiaire)
@@ -830,7 +830,7 @@ La palette P1 est droit devant vous. Prenez-la et déposez-la dans le grand carr
 
 - Approcher la palette dans son axe
 - Engager les fourches à fond
-- Transporter la charge basse
+- Transporter une charge basse
 - Déposer la palette dans une zone
 
 ### Reculer et tourner avec la charge (Débutant)
