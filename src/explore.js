@@ -21,6 +21,7 @@ const deg = Math.PI / 180;
 const POSE = { x: -4, z: -11, h: 0.5 };
 // Arrière-plan sombre pendant l'exploration : le chariot jaune ressort mieux que sur l'entrepôt clair
 const XP_BG = 0xf6f5f1;   // papier : le chariot est présenté comme sur une page de manuel
+const XP_BG_NUIT = 0x1a2029;   // apparence Nuit : fond foncé (app/theme-nuit.css)
 const HL_COLOR = 0xffb000;
 // Durée de l'animation de chaque pièce : 2 cycles à l'arrivée sur la pièce, puis arrêt (pour la revoir : pièce suivante, puis précédente)
 const ANIM_DUR = {
@@ -301,7 +302,7 @@ export class Explorer {
     this.isolateMaterials(true);
     const sc = app.scene;
     if (!this.savedBg) this.savedBg = { bg: sc.background, fog: sc.fog };
-    sc.background = new THREE.Color(XP_BG);
+    sc.background = new THREE.Color(document.body.classList.contains('theme-nuit') ? XP_BG_NUIT : XP_BG);
     sc.fog = null;
     // Chariot seul, comme une illustration de manuel : ni décor, ni plateau ; seulement une ombre légère au sol
     // Déjà ouvert (quiz des pièces lancé depuis la vue 3D, retour de section) : garder la liste d'origine,
