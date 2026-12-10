@@ -1160,7 +1160,8 @@ export class CamDirector {
     const camId = app.camId ? app.camId() : '';
     const wide = !!(this.shot && this.shot.kind !== 'tour');
     const on = app.mode === 'play' && !(app.vr && app.vr.active) && camId !== 'fork' && (wide || app.settings.camTag !== false);
-    const tg = on ? this.target() : null;
+    // demande 120 : la distance affichée est celle de l'aide à l'approche (stopTarget, src/main.js)
+    const tg = on ? (app.stopTarget ? app.stopTarget() : null) : null;
     const W = innerWidth, H = innerHeight;
     const place = (el, x, y, z, edge) => {
       const v = this.v.set(x, y, z).project(cam);
@@ -1186,10 +1187,9 @@ export class CamDirector {
       el.style.transform = `translate(${tx.toFixed(0)}px, ${ty.toFixed(0)}px) translate(-50%, -100%)`;
     };
     if (tg) {
-      const tip = localToWorld(fl.x, fl.z, fl.h, 0, FORK_TIP);
-      // palette : distance jusqu'à sa face (comme l'aide à l'approche)
-      const d = Math.max(0, Math.hypot(tg.x - tip.x, tg.z - tip.z) - (tg.face || 0));
-      if (d < 0.3 && !wide) this.tagT.hidden = true;
+      const d = Math.max(0, tg.d);
+      // fourches engagées dans la palette : l'aide à l'approche montre l'engagement (en %), plus de distance
+      if (tg.engaged && !wide) this.tagT.hidden = true;
       else {
         const txt = `${tg.label} · ${d >= 10 ? Math.round(d) : d.toFixed(1).replace('.', ',')} m`;
         if (this.tagT.textContent !== txt) this.tagT.textContent = txt;

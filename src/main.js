@@ -64,7 +64,7 @@ const MAX_RENDER_PX = 1920 * 1080;
 // Conduite sur ordinateur : largeur des colonnes de panneaux (règle R2) : 280 px à 100 %, au plus 22 % de l'écran
 // Conduite sur ordinateur : deux colonnes de même largeur (demande 75), 380 px à 100 %, au plus 30 % de l'écran
 // (la Stabilité y montre ses deux vues, demande 62)
-const COL_MAX = 380, COL_PCT = 0.30;
+const COL_MAX = 342, COL_PCT = 0.27;   // demande 121 : colonnes 10 % plus étroites (380 px et 30 % avant)
 // Caméras de conduite, dans l'ordre du bouton Vue (C, bouton du haut Y). Quatre vues (src/camera.js) :
 // - Vue poursuite (par défaut) : derrière le chariot, en hauteur, à l'épaule du cariste ; stable (demande 84) ;
 // - Vue cabine : les yeux du cariste (angles morts du mât et des palettiers) ;
@@ -1123,8 +1123,6 @@ class App {
       if (press && this.intro.t > 0.4) this.intro.t = Math.max(this.intro.t, this.intro.dur - 0.6);
       this.world.update(dt, this.fl);
       if (this.intro.t >= this.intro.dur) { this.intro = null; document.body.classList.remove('intro'); }
-    } else if (this.mode === 'play' && this.auto && this.auto.hold) {
-      // démonstration de la mission : arrêt sur image (le film est figé pendant l'explication)
     } else if (this.mode === 'play') {
       this.cabMouse.update();
       const inp = this.auto ? this.auto.input(dt) : this.input.get();
@@ -1355,6 +1353,9 @@ class App {
     if (this.mode === 'pause' && a === 'pause') { this.resume(); return; }
     if (a === 'controls') { if (this.mode === 'play') this.toggleControls(); return; }
     if (this.mode !== 'play') return;
+    // démonstration d'une mission : le pilote conduit seul (demande 119). Clavier, manette, pupitre, souris,
+    // tactile, RV et tableau de bord : seules la vue, la pause et le son restent ; le reste est ignoré.
+    if (this.auto && !this.autoActing && !['camera', 'overview', 'tour', 'pause'].includes(a)) return;
     switch (a) {
       case 'belt':
         // une fois bouclée, la ceinture reste bouclée : on ne la détache qu'à l'arrêt, frein de stationnement serré
@@ -1919,8 +1920,9 @@ class App {
   }
 
   // ------------------------------------------------------------- Démonstration de la mission
-  // Arrêt sur image : la phrase s'affiche (et se lit si la narration est active) ; la suite vient seule
-  // après le temps de lecture, ou tout de suite avec Continuer (Entrée, bouton du bas de la manette).
+  // Explication d'un geste : la phrase s'affiche et se dit ; le chariot repart après une courte respiration,
+  // pendant que la voix parle (demande 118 : plus de temps mort). La phrase suivante attend la fin de celle-ci
+  // (voix, ou temps de lecture si le son est coupé). Continuer (Entrée, bouton du bas de la manette) l'abrège.
   autoCaption(a) {
     let el = $('#auto-cap');
     if (!el) {
@@ -1928,35 +1930,57 @@ class App {
       el.id = 'auto-cap'; el.className = 'auto-cap hidden'; el.setAttribute('role', 'status');
       el.innerHTML = '<span class="auto-badge">Démonstration</span><p id="auto-cap-t"></p><div class="auto-cap-acts"><button type="button" id="auto-cap-stop">Arrêter</button><button type="button" id="auto-cap-go" class="primary">Continuer</button></div><i class="auto-cap-bar"></i>';
       $('#hud').appendChild(el);
-      el.querySelector('#auto-cap-go').addEventListener('click', () => this.autoRelease(true));
+      el.querySelector('#auto-cap-go').addEventListener('click', () => this.autoRelease());
       el.querySelector('#auto-cap-stop').addEventListener('click', () => this.autoEnd());
     }
     $$('.auto-hl').forEach((e) => e.classList.remove('auto-hl'));
     if (a.target) { const t = $(a.target); if (t) t.classList.add('auto-hl'); }
     $('#auto-cap-t').textContent = a.cap;
+    // en haut, entre les deux colonnes : le chariot reste visible pendant que la phrase est dite
+    const box = (s) => { const e = $(s); return e && e.offsetParent ? e.getBoundingClientRect() : null; };
+    const L = box('#hud-steps'), R = box('#hud-tr');
+    let x0 = L ? L.right + 10 : 20, x1 = R ? R.left - 10 : innerWidth - 20;
+    if (x1 - x0 < 280) { x0 = 20; x1 = innerWidth - 20; }
+    const w = Math.min(640, x1 - x0);
+    el.style.left = `${Math.round((x0 + x1) / 2)}px`;
+    el.style.width = `${Math.round(w)}px`;
+    el.classList.toggle('narrow', w < 440);
     el.classList.remove('hidden', 'run'); void el.offsetWidth;
-    const dur = navigator.webdriver ? 0.4 : Math.max(3.2, a.cap.length / 13 + 1.2);
+    // temps de lecture (son coupé) : environ 15 caractères par seconde
+    const dur = navigator.webdriver ? 0.2 : Math.max(1.8, a.cap.length / 15);
+    const now = performance.now();
+    this.autoCapEnd = now + dur * 1000;
+    this.autoCapMax = now + (dur + 8) * 1000;   // filet : une voix qui ne finit pas ne bloque pas la démonstration
+    this.autoCapIdle = 0;
     el.style.setProperty('--auto-dur', `${dur}s`);
     el.classList.add('run');
     // conduite : la voix parle même si la narration des pages est coupée ; le bouton Son la coupe (demande 78)
     if (this.settings.sound && this.narrator) { this.narrator.prepare([a.cap]); this.narrator.sayAll([a.cap]); }
-    clearTimeout(this.autoTimer);
-    this.autoTimer = setTimeout(() => this.autoRelease(), dur * 1000);
     const go = el.querySelector('#auto-cap-go');
     if (this.padnav && this.padnav.active) this.padnav.setFocus(go);
   }
 
-  // suite du film ; sans clic, la narration finit d'abord sa phrase
-  autoRelease(now) {
-    clearTimeout(this.autoTimer);
-    if (!now && this.narrator && this.narrator.speaking) { this.autoTimer = setTimeout(() => this.autoRelease(), 300); return; }
-    if (now && this.narrator) this.narrator.stop();
+  // La phrase en cours est-elle encore dite ou lue ? Une fois finie, elle s'efface un peu plus tard.
+  autoBusy() {
+    const el = $('#auto-cap');
+    if (!el || el.classList.contains('hidden')) return false;
+    const now = performance.now();
+    const busy = now < this.autoCapMax && (now < this.autoCapEnd || !!(this.narrator && this.narrator.speaking));
+    if (busy) this.autoCapIdle = 0;
+    else if (!this.autoCapIdle) this.autoCapIdle = now;
+    else if (now - this.autoCapIdle > 1500) this.autoCaptionHide();
+    return busy;
+  }
+
+  // Continuer : la phrase s'arrête, la démonstration enchaîne
+  autoRelease() {
+    if (this.narrator) this.narrator.stop();
     this.autoCaptionHide();
     if (this.auto) this.auto.release();
   }
 
   autoCaptionHide() {
-    clearTimeout(this.autoTimer);
+    this.autoCapEnd = this.autoCapMax = 0;
     const el = $('#auto-cap');
     if (el) el.classList.add('hidden');
     $$('.auto-hl').forEach((e) => e.classList.remove('auto-hl'));
@@ -2164,6 +2188,7 @@ class App {
     const card = $('#ctrl-card'), bl = $('#hud-bl');
     const bc = document.body.classList;
     if (!bc.contains('mobile') && !bc.contains('touch') && !bc.contains('demo')) { if (this.mode === 'play' || this.mode === 'pause') this.layoutDesk(); return; }
+    this.stabCanvases(false);
     const dash = $('#hud-dash');   // réglages de l'ordinateur retirés (démonstration, tablette)
     if (dash && (dash.style.left || dash.classList.contains('wrap'))) { dash.style.maxWidth = ''; dash.style.left = ''; dash.classList.remove('wrap'); this.dashKey = null; }
     if (!card || !bl || card.offsetParent === null) return;
@@ -2185,11 +2210,22 @@ class App {
   //  - colonne de droite : le score et ses boutons (#hud-tr) en haut, le plan (#map-panel) dessous, l'aide à
   //    l'approche (#approach) ancrée en bas quand elle sert (sinon la place reste vide : rien ne bouge) ;
   //  - bas, au centre : le tableau de bord (#hud-dash), entre les deux colonnes (sur deux lignes s'il le faut).
-  //  À gauche, s'il manque de hauteur : d'abord la liste « À faire maintenant » rapetisse (elle défile), puis les vues
-  //  de la Stabilité et le contenu des Commandes se réduisent un peu ; ensuite les Commandes se replient d'elles-mêmes
+  //  À gauche, s'il manque de hauteur : d'abord la liste « À faire maintenant » rapetisse (elle défile), puis la liste
+  //  des Commandes défile (texte de même taille), puis les vues de la Stabilité se réduisent ; ensuite les Commandes se replient d'elles-mêmes
   //  (bouton +). Déplier les Commandes replie alors la Stabilité, et l'inverse (deskPref : le dernier panneau déplié
   //  reste ouvert). À droite : l'image de l'aide à l'approche se réduit, puis le plan se retire le temps de l'aide.
+  // Demande 121 : colonnes 10 % plus étroites, textes des dessins de la Stabilité de même taille. Sur ordinateur, les
+  // deux canevas ont 10 % de pixels de moins en largeur (même hauteur) : le dessin rétrécit, pas le texte.
+  // Téléphone, tablette, Prévention : largeur d'origine.
+  stabCanvases(desk) {
+    for (const [id, w] of [['#g-meter', desk ? 396 : 440], ['#mast-view', desk ? 264 : 300]]) {
+      const c = $(id);
+      if (c && c.width !== w) { c.width = w; this.mastKey = null; }
+    }
+  }
+
   layoutDesk() {
+    this.stabCanvases(true);
     const hud = $('#hud').getBoundingClientRect(), H = innerHeight, g = 12, m = 12;   // R2 : écart et marge de 12 px
     const zoom = (e) => parseFloat(getComputedStyle(e).zoom) || 1;
     const shown = (e) => !!e && e.offsetParent !== null && !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none';
@@ -2257,7 +2293,7 @@ class App {
       const [rowW, rowH] = this.gmRow || [col - 24, 150 * zb];
       const rowMin = Math.min(rowH, 64 * zb);   // vues de la Stabilité : jusqu'à 64 px de haut (petit écran)
       const cardFull = (this.ctrlNat || 200) * zc, cardFold = (this.ctrlFoldH || 46) * zc;
-      // Commandes ouvertes : au moins 60 % de leur hauteur (contenu réduit à 80 % au plus, puis la liste défile)
+      // Commandes ouvertes : au moins 60 % de leur hauteur (la liste défile, texte de même taille)
       const cardMin = Math.min(cardFull, Math.max(140 * zc, cardFull * 0.6));
       // la consigne peut se réduire (l'historique défile) : titre et consigne en cours restent entiers
       // (titre, messages en cours, consigne en cours, marges et écarts du panneau)
@@ -2288,10 +2324,11 @@ class App {
       let cardH = !cardOn ? 0 : cardIsOpen ? cardFull : cardFold, blH = !blOn ? 0 : blIsOpen ? blFull : blFold;
       const fixed = () => (cardOn ? g + cardH : 0) + (blOn ? g + blH : 0);
       let over = stMin + fixed() - room;
-      // d'abord les vues de la Stabilité, puis le contenu des Commandes
+      // demande 121 : d'abord la liste des Commandes (elle défile, texte de même taille), puis les vues de la
+      // Stabilité (leur texte est déjà petit : elles se réduisent en dernier)
       let rowNew = rowH;
-      if (over > 0 && blIsOpen) { const d = Math.min(over, rowH - rowMin); rowNew -= d; blH -= d; over -= d; }
       if (over > 0 && cardIsOpen) { const d = Math.min(over, cardFull - cardMin); cardH -= d; over -= d; }
+      if (over > 0 && blIsOpen) { const d = Math.min(over, rowH - rowMin); rowNew -= d; blH -= d; over -= d; }
       if (row && rowNew < rowH - 1) { row.style.width = `${Math.round(rowW * rowNew / rowH)}px`; row.style.margin = '0 auto'; }
       const stH = Math.max(stMin, Math.min(room - fixed(), Math.max(stMin, room * 0.45)));
       set(st, 'height', `${Math.round(stH / zs)}px`); set(st, 'maxHeight', `${Math.round(stH / zs)}px`);
@@ -2305,17 +2342,8 @@ class App {
         const avail = (lim - cTop) / zc;
         card.classList.toggle('no-room', avail < (cardIsOpen ? 90 : cardFold / zc) - 2);   // 2 px : arrondis
         set(card, 'maxHeight', `${Math.round(Math.max(cardFold / zc, avail))}px`);
-        if (cardIsOpen && !card.classList.contains('no-room')) {
-          // le contenu se réduit jusqu'à 80 % pour tenir dans sa place ; au-delà, la liste défile (texte lisible)
-          const roomC = Math.min(avail, cardH / zc) - (title ? title.offsetHeight + 12 : 30) - 16;
-          const key = `${Math.round(roomC)}|${this.ctrlPad}|${body.innerHTML.length}`;
-          if (key !== this.ctrlFitKey) {
-            this.ctrlFitKey = key;
-            body.style.zoom = 1;
-            const nat = body.scrollHeight;
-            body.style.zoom = nat > roomC ? Math.max(0.8, roomC / nat).toFixed(3) : 1;
-          }
-        }
+        // demande 121 : le contenu garde sa taille de texte ; s'il manque de place, la liste défile
+        if (body && body.style.zoom && body.style.zoom !== '1') { body.style.zoom = 1; this.ctrlFitKey = null; }
       }
       // en bas de la colonne, repliée ou non
       if (blOn) { set(bl, 'top', ''); set(bl, 'bottom', botL < H - m ? `${Math.round((hud.bottom - botL) / zb)}px` : ''); }
@@ -2368,7 +2396,7 @@ class App {
   // Inverseur choisi au tableau de bord (clavier et souris) : un cran dans le sens choisi, comme ↑ ou ↓ ;
   // Neutre retire les crans. Changer de sens en roulant : le chariot s'arrête d'abord (neutre).
   setGear(gr) {
-    if (this.mode !== 'play') return;
+    if (this.mode !== 'play' || this.auto) return;
     const inp = this.input, v = this.fl ? this.fl.v : 0;
     const dir = gr === 'AV' ? 1 : gr === 'AR' ? -1 : 0;
     const moving = Math.abs(v) > 0.15 ? Math.sign(v) : 0;
@@ -3769,6 +3797,57 @@ class App {
     return best;
   }
 
+  // Demande 120 : UNE seule distance, la même partout (étiquette au-dessus de la cible, aide à l'approche), qui arrive
+  // à 0 là où il faut s'arrêter.
+  //  - palette à prendre : de la pointe des fourches à la face de la palette (milieu du côté où entrent les fourches) ;
+  //  - charge à déposer : du centre de la palette portée au centre de l'emplacement (lisses, zone, plateau).
+  //    Un point d'arrêt prévu juste devant l'emplacement (« Arrêtez-vous devant le palettier ») ne crée pas de
+  //    second compteur : la distance va jusqu'à l'emplacement lui-même ;
+  //  - autre destination : de la pointe des fourches au point visé.
+  faceDist(p) {
+    const fl = this.fl, tip = localToWorld(fl.x, fl.z, fl.h, 0, SPEC.forkHeelZ + SPEC.forkLen);
+    // face du côté du chariot ; pointes déjà passées sous la palette : 0
+    const ux = Math.sin(p.h), uz = Math.cos(p.h), s = (fl.x - p.x) * ux + (fl.z - p.z) * uz >= 0 ? 1 : -1;
+    const fx = p.x + s * ux * PALLET.D / 2, fz = p.z + s * uz * PALLET.D / 2;
+    if ((tip.x - fx) * s * ux + (tip.z - fz) * s * uz <= 0) return 0;
+    return Math.hypot(tip.x - fx, tip.z - fz);
+  }
+
+  stopTarget() {
+    if (this.mode !== 'play' || !this.steps) return null;
+    const fl = this.fl, ctx = this.ctx(), N = this.steps.length;
+    const destAt = (k) => { const st = this.steps[k]; return st && st.dest ? st.dest(ctx) : null; };
+    let k0 = this.stepIdx, d = null;
+    for (; k0 < N && !(d = destAt(k0)); k0++);
+    if (!d) return null;
+    const later = k0 !== this.stepIdx, st = this.steps[k0];
+    if (!fl.carried) {
+      let pals = st.targets ? st.targets(ctx) : this.world.pallets.filter((p) => !p.fallen && Math.hypot(p.x - d.x, p.z - d.z) < 1.5);
+      pals = pals.filter((p) => p && !p.carried && !p.fallen && !p.falling);
+      if (pals.length) {
+        const p = pals.reduce((a, b) => (this.faceDist(a) <= this.faceDist(b) ? a : b));
+        return { x: p.x, z: p.z, top: p.baseY + p.height, label: p.id || d.label || 'Palette', d: this.faceDist(p), engaged: fl.engaged.has(p), p, later };
+      }
+    }
+    // palette portée, ou engagée avant d'être levée (pas celle qu'on vient de déposer) : on compte jusqu'à
+    // l'endroit où la déposer
+    if (fl.carried) this.lastCarried = fl.carried;
+    const eng = fl.engaged && fl.engaged.size ? fl.engaged.values().next().value : null;
+    const P = fl.carried || (eng && eng !== this.lastCarried ? eng : null);
+    if (P) {
+      // point d'arrêt devant l'emplacement : la destination suivante, à moins de 6 m, est celle qui compte
+      for (let k = k0 + 1; k < Math.min(N, k0 + 4); k++) {
+        const q = destAt(k);
+        if (!q) continue;
+        if (Math.hypot(q.x - d.x, q.z - d.z) < 6) d = q;
+        break;
+      }
+      return { x: d.x, z: d.z, top: (d.y ?? 0) + 1.6, label: d.label || 'Destination', d: Math.hypot(P.x - d.x, P.z - d.z), later };
+    }
+    const tip = localToWorld(fl.x, fl.z, fl.h, 0, SPEC.forkHeelZ + SPEC.forkLen);
+    return { x: d.x, z: d.z, top: (d.y ?? 0) + 1.2, label: d.label || 'Destination', d: Math.hypot(d.x - tip.x, d.z - tip.z), later };
+  }
+
   updateApproach() {
     const box = $('#approach');
     if (this.apDemo) return;   // visite guidée : exemple affiché (approachDemo)
@@ -3807,7 +3886,7 @@ class App {
     if (fl.engaged.has(p) || gap < 0) {
       const pc = Math.round(clamp(fl.insertion(fl, p) / Math.min(SPEC.forkLen, PALLET.D), 0, 1) * 100);
       chips.push([pc >= 90 ? 'ok' : 'warn', 'Engagement', pc >= 90 ? '✓ À fond' : `${pc} %`]);
-    } else chips.push(['info', 'Distance', `${gap.toFixed(1).replace('.', ',')} m`]);
+    } else chips.push(['info', 'Distance', `${this.faceDist(p).toFixed(1).replace('.', ',')} m`]);   // même mesure que l'étiquette (stopTarget)
     const html = chips.map(([c, k, v]) => `<div class="ap-chip ${c}"><small>${k}</small><b>${esc(v)}</b></div>`).join('');
     if (this.aidHtml !== html) { this.aidHtml = html; $('#ap-chips').innerHTML = html; }
     const nm = p.id;
@@ -4107,7 +4186,9 @@ class App {
     if (dest && labelAt && dest.label) {
       g.save();
       g.globalAlpha = dest.later ? 0.7 : 1;
-      g.font = `bold ${15 * k}px system-ui, sans-serif`;
+      // demande 121 : plan 10 % plus étroit sur ordinateur, étiquette de même taille à l'écran
+      const bc = document.body.classList, fk = !bc.contains('mobile') && !bc.contains('touch') && !bc.contains('demo') ? (380 - 26) / (COL_MAX - 26) : 1;
+      g.font = `bold ${15 * k * fk}px system-ui, sans-serif`;
       g.textAlign = 'center'; g.textBaseline = 'bottom';
       g.lineWidth = 3 * k; g.strokeStyle = 'rgba(0,0,0,.8)'; g.fillStyle = '#00e5ff';
       const ly = Math.max(18 * k, labelAt.y - 13 * k);
@@ -4118,7 +4199,9 @@ class App {
     // Titre de la carte : prochain point et distance ; boussole qui tourne en mode « chariot en haut »
     const info = $('#map-next');
     if (info) {
-      const txt = dest ? `➜ ${dest.label || 'cible'} · ${Math.round(Math.hypot(dest.x - fl.x, dest.z - fl.z))} m${dest.later ? ' (ensuite)' : ''}` : '';
+      // demande 120 : la même distance que l'étiquette au-dessus de la cible et l'aide à l'approche (stopTarget)
+      const T = this.stopTarget();
+      const txt = T ? `➜ ${T.label} · ${T.d >= 10 ? Math.round(T.d) : Math.max(0, T.d).toFixed(1).replace('.', ',')} m${T.later ? ' (ensuite)' : ''}` : '';
       if (info.textContent !== txt) info.textContent = txt;
     }
     const north = $('#map-north');
@@ -4367,7 +4450,8 @@ class App {
     if (!c || !mp || c.offsetParent === null) return;
     const g = c.getContext('2d'), W = c.width, H = c.height;
     // petit affichage (téléphone) : chiffres et mots plus gros, légendes secondaires retirées (texte de 12 px au moins)
-    const cw = c.getBoundingClientRect().width, small = cw > 0 && cw < 160;
+    // (seuil à la même échelle qu'avec 440 pixels de large : canevas plus étroit sur ordinateur, demande 121)
+    const cw = c.getBoundingClientRect().width, small = cw > 0 && cw / W < 160 / 440;
     const G = 9.81, lat = fl.latAcc / (fl.aTipLimit || fl.aLatLimit || 1), fwd = Math.max(0, fl.fwdRatio || 0);
     const risk = Math.max(lat, fwd);
     const col = risk > 0.85 ? '#ff5a4e' : risk > 0.6 ? '#f5b800' : '#34d07a';
@@ -4477,10 +4561,14 @@ class App {
     g.beginPath(); g.arc(ex, ez, 10, 0, Math.PI * 2); g.fill(); g.stroke();
     marks.pt = [ex, ez, 26];
     // légendes (gros caractères : lisibles de loin)
-    g.font = small ? '700 44px system-ui, sans-serif' : '700 28px system-ui, sans-serif'; g.fillStyle = '#9aa7b4'; g.textAlign = 'left';
-    g.fillText('▲ AVANT', 10, small ? 44 : 30);
-    g.textAlign = 'right'; g.font = small ? '800 44px system-ui, sans-serif' : '800 32px system-ui, sans-serif'; g.fillStyle = '#e4e1d8';
-    g.fillText(fl.carried ? `${fl.carried.mass} kg` : 'À vide', W - 10, small ? 44 : 30);
+    const fA = small ? '700 44px system-ui, sans-serif' : '700 28px system-ui, sans-serif', fM = small ? '800 44px system-ui, sans-serif' : '800 32px system-ui, sans-serif';
+    const mTxt = fl.carried ? `${fl.carried.mass} kg` : 'À vide';
+    g.font = fM; const wM = g.measureText(mTxt).width;
+    g.font = fA; g.fillStyle = '#9aa7b4'; g.textAlign = 'left';
+    // canevas étroit (demande 121) : si les deux ne tiennent pas sur la ligne, la flèche seule montre l'avant
+    g.fillText(20 + g.measureText('▲ AVANT').width + 12 + wM <= W ? '▲ AVANT' : '▲', 10, small ? 44 : 30);
+    g.textAlign = 'right'; g.font = fM; g.fillStyle = '#e4e1d8';
+    g.fillText(mTxt, W - 10, small ? 44 : 30);
     if (!small) {
       g.font = '600 28px system-ui, sans-serif'; g.fillStyle = '#9aa7b4';
       g.fillText(`CG à ${mp.hc.toFixed(2).replace('.', ',')} m`, W - 10, 66);
@@ -4505,15 +4593,23 @@ class App {
     const g = c.getContext('2d'), W = c.width, H = c.height;
     const h = fl.forkY || 0, t = fl.tilt || 0, fx = fl.forkX || SPEC.forkX;
     const near = this.mastObstacles();
-    const key = [h.toFixed(3), t.toFixed(3), fx.toFixed(3), fl.carried ? fl.carried.mass : 0, near.map((o) => [o.d, o.y0, o.y1].map((v) => v.toFixed(2)).join(',')).join(';')].join('|');
+    // demande 122 : palettes dessinées à l'échelle, à leur vraie place (profondeur sur les fourches, hauteur)
+    const pals = this.mastPallets();
+    const key = [h.toFixed(3), t.toFixed(3), fx.toFixed(3), fl.carried ? fl.carried.mass : 0, near.map((o) => [o.d, o.y0, o.y1].map((v) => v.toFixed(2)).join(',')).join(';'),
+      pals.map((q) => [q.z0, q.y, q.hgt].map((v) => v.toFixed(3)).join(',') + (q.carried ? 'c' : '')).join(';')].join('|');
     if (key === this.mastKey) return;
     this.mastKey = key;
     g.clearRect(0, 0, W, H);
     const high = h > 3.0;
     // en-tête : hauteur des fourches
     g.textBaseline = 'alphabetic';
-    g.font = '700 28px system-ui, sans-serif'; g.fillStyle = '#9aa7b4'; g.textAlign = 'left';
-    g.fillText('FOURCHES', 12, 28);
+    // demande 121 : dessin plus étroit, texte de même taille. Le mot « FOURCHES » devient un dessin : une fourche
+    // (talon et lame) et une flèche haut-bas, puis la hauteur
+    g.strokeStyle = '#9aa7b4'; g.fillStyle = '#9aa7b4'; g.lineWidth = 4; g.lineCap = 'butt';
+    g.beginPath(); g.moveTo(14, 6); g.lineTo(14, 30); g.lineTo(42, 30); g.stroke();
+    g.lineWidth = 2.5; g.beginPath(); g.moveTo(26, 9); g.lineTo(26, 23); g.stroke();
+    g.beginPath(); g.moveTo(21, 12); g.lineTo(26, 5); g.lineTo(31, 12); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(21, 20); g.lineTo(26, 27); g.lineTo(31, 20); g.closePath(); g.fill();
     g.font = '800 34px system-ui, sans-serif'; g.fillStyle = high ? '#f5b800' : '#e4e1d8'; g.textAlign = 'right';
     g.fillText(`${h.toFixed(2).replace('.', ',')} m`, W - 12, 32);
     // échelle 0 à 4,5 m
@@ -4543,21 +4639,40 @@ class App {
     const heel = at(h * sc, 8), tip = at(h * sc, 8 + L);
     g.strokeStyle = high ? '#f5b800' : '#e4e1d8'; g.lineWidth = 7; g.lineCap = 'butt';
     g.beginPath(); g.moveTo(...at(h * sc + 30, 8)); g.lineTo(...heel); g.lineTo(...tip); g.stroke();
-    // charge portée
-    if (fl.carried) {
-      g.save(); g.translate(...heel); g.rotate(-t);
-      g.fillStyle = 'rgba(200,147,90,.85)'; g.strokeStyle = '#7a5530'; g.lineWidth = 2;
-      const cw = PALLET.D * sc, chh = Math.max(6, (fl.carried.height || 1) * sc);
-      g.fillRect(2, -chh - 3, cw, chh); g.strokeRect(2, -chh - 3, cw, chh);
-      g.fillStyle = '#1a1206'; g.font = '700 14px system-ui, sans-serif'; g.textAlign = 'center';
-      g.fillText(`${fl.carried.mass} kg`, 2 + cw / 2, -chh / 2 + 2);
-      g.restore();
+    // palettes (demande 122) : la palette portée, celle où les fourches sont engagées (posée sur les lisses, au sol)
+    // et celle qu'on approche. Plancher et charge à l'échelle, à leur profondeur réelle par rapport au talon des
+    // fourches : on voit si la palette est rendue au fond de l'emplacement (entre les lisses).
+    const pal = (x0, yb, q) => {
+      const D = PALLET.D * sc, dk = Math.max(5, PALLET.DECK * sc), lh = Math.max(0, q.hgt - PALLET.DECK) * sc;
+      if (lh > 0) {
+        const ld = Math.min(PALLET.D, q.ld) * sc, lx = x0 + (D - ld) / 2;
+        g.fillStyle = 'rgba(200,147,90,.9)'; g.strokeStyle = '#7a5530'; g.lineWidth = 2;
+        g.fillRect(lx, yb - dk - lh, ld, lh); g.strokeRect(lx, yb - dk - lh, ld, lh);
+      }
+      // plancher vu de côté : planche du dessus, blocs, planche du dessous
+      g.fillStyle = '#c9a26b'; g.strokeStyle = '#6b4a26'; g.lineWidth = 1.5;
+      g.fillRect(x0, yb - dk, D, dk * 0.3); g.strokeRect(x0, yb - dk, D, dk * 0.3);
+      g.fillRect(x0, yb - dk * 0.25, D, dk * 0.25);
+      for (const u of [0, 0.5, 1]) { const bw = Math.max(4, 0.14 * sc), bxx = x0 + u * (D - bw); g.fillRect(bxx, yb - dk * 0.7, bw, dk * 0.45); g.strokeRect(bxx, yb - dk * 0.7, bw, dk * 0.45); }
+      if (q.carried && lh > 20) {
+        g.fillStyle = '#1a1206'; g.font = '700 14px system-ui, sans-serif'; g.textAlign = 'center';
+        g.fillText(`${q.mass} kg`, x0 + D / 2, yb - dk - lh / 2 + 5);
+      }
+    };
+    for (const q of pals) {
+      const off = 8 + (q.z0 - SPEC.forkHeelZ) * sc;   // face arrière de la palette, depuis le talon des fourches
+      if (q.carried) {
+        // sur les fourches : suit l'inclinaison du mât
+        g.save(); g.translate(...at(h * sc, 0)); g.rotate(-t);
+        pal(off, -4, q);
+        g.restore();
+      } else pal(bx + off, Y(q.y), q);
     }
     // obstacles devant les pointes (lisse, montant, mur, palette…) : bloc à leur hauteur et à leur distance,
     // pour voir à quelle profondeur sont les fourches. Même échelle que la hauteur.
     const tipX = tip[0], pxm = sc;
     for (const o of near) {
-      const x0 = Math.min(W - 16, tipX + Math.max(-L, o.d * pxm)), x1 = Math.min(W - 4, x0 + Math.max(5, o.depth * pxm));
+      const x0 = Math.min(W - 16, tipX + Math.max(-L, o.d * pxm)), x1 = Math.min(W - 4, x0 + Math.max(8, o.depth * pxm));
       let ya = Y(Math.min(SPEC.maxFork + 0.3, o.y1)), yb = Y(Math.max(0, o.y0));
       if (yb - ya < 6) { const m = (ya + yb) / 2; ya = m - 3; yb = m + 3; }   // lisse mince : bloc lisible
       const close = o.d < 0.6;
@@ -4571,9 +4686,8 @@ class App {
       const xl = Math.min(W - 16, tipX + Math.max(-L, d * pxm));
       g.setLineDash([5, 4]); g.strokeStyle = d < 0.6 ? '#ff7a1a' : '#78b9d9'; g.lineWidth = 2;
       g.beginPath(); g.moveTo(xl, 46); g.lineTo(xl, y0); g.stroke(); g.setLineDash([]);
-      g.font = '700 22px system-ui, sans-serif'; g.textAlign = 'right';
-      g.fillStyle = d < 0.6 ? '#ff9a4a' : '#9fd0ea';
-      g.fillText(d <= 0 ? 'Pointes engagées' : `Pointes : ${Math.round(d * 100)} cm`, W - 12, 58);
+      // demande 120 : plus de « Pointes : x cm » (second compteur) ; la seule distance est celle de l'étiquette
+      // et de l'aide à l'approche. Ici, le dessin suffit : la palette, les lisses et cette ligne, à l'échelle.
     }
     g.lineCap = 'butt';
     // roue avant (repère au sol)
@@ -4581,11 +4695,31 @@ class App {
     // inclinaison et écartement
     const deg = Math.round(Math.abs(t) * 180 / Math.PI);
     g.textAlign = 'left'; g.font = '600 26px system-ui, sans-serif'; g.fillStyle = '#9aa7b4';
-    g.fillText('Inclinaison', 12, 306);
+    g.fillText('Mât', 12, 306);
     g.fillText('Écartement', 12, 340);
     g.textAlign = 'right'; g.font = '800 28px system-ui, sans-serif'; g.fillStyle = '#e4e1d8';
     g.fillText(deg === 0 ? '0°' : `${deg}° ${t > 0 ? 'arrière' : 'avant'}`, W - 12, 306);
     g.fillText(`${Math.round(fx * 200)} cm`, W - 12, 340);
+  }
+
+  // Palettes de la vue de côté (demande 122) : portée, engagée (posée ou en train d'être prise) ou approchée
+  // (dans l'axe, à 1,5 m au plus des pointes). z0 : face arrière (côté chariot) dans le repère du chariot ;
+  // y : dessous de la palette par rapport au sol du chariot ; hgt : plancher et charge.
+  mastPallets() {
+    const fl = this.fl, w = this.world;
+    if (!w || this.mode !== 'play') return [];
+    const T = this.approachTarget(), set = new Set();
+    if (fl.carried) set.add(fl.carried);
+    if (fl.engaged) for (const p of fl.engaged) set.add(p);
+    if (T && T.gap <= 1.5) set.add(T.p);
+    const out = [];
+    for (const p of set) {
+      if (!p || p.fallen || p.falling) continue;
+      const l = worldToLocal(fl.x, fl.z, fl.h, p.x, p.z);
+      if (Math.abs(angleDiffMod180(fl.h, p.h)) > 0.7 || l.z < 0) continue;
+      out.push({ p, z0: l.z - PALLET.D / 2, y: p.baseY - (fl.y || 0), hgt: p.height || PALLET.DECK, ld: p.load === 'boxes' || !p.load ? 1.1 : 1.15, mass: p.mass, carried: p === fl.carried });
+    }
+    return out;
   }
 
   // Obstacles dans le couloir des fourches (largeur des fourches + 10 cm de chaque côté), devant les
@@ -4595,9 +4729,9 @@ class App {
     const fl = this.fl, w = this.world;
     if (!w || !w.getObstacles || this.mode !== 'play') return [];
     const tipZ = SPEC.forkHeelZ + SPEC.forkLen, half = (fl.forkX || SPEC.forkX) + 0.16, gy = fl.y || 0;
-    const out = [];
+    const out = [], skip = new Set(this.mastPallets().map((q) => q.p));   // palettes dessinées comme palettes
     for (const o of w.getObstacles(fl.carried)) {
-      if (o.kind === 'cone' || (o.ref && (o.ref === fl.carried || (fl.engaged && fl.engaged.has(o.ref))))) continue;
+      if (o.kind === 'cone' || (o.ref && (o.ref === fl.carried || (fl.engaged && fl.engaged.has(o.ref)) || (skip && skip.has(o.ref))))) continue;
       const B = o.obb;
       if (Math.hypot(B.cx - fl.x, B.cz - fl.z) > Math.hypot(B.hx, B.hz) + tipZ + 1.5) continue;
       // contour de l'obstacle dans le repère du chariot, coupé à la bande des fourches (|x| ≤ half) : seule la

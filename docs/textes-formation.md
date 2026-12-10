@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.24. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.25. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -904,23 +904,23 @@ Prenez la palette P4. Gardez la charge à environ 10 cm du sol. Passez entre les
 - La commande à utiliser clignote.
 - Pour démarrer le chariot, utilisez le pupitre, ou cliquez sur ses boutons.
 - Ceinture, moteur, frein desserré.
-- Dans l'axe de la palette. Fourches à plat, près du sol.
-- Fourches engagées à fond. Lever de 10 cm. Mât vers l'arrière.
+- Dans l'axe de la palette, fourches à plat.
+- Fourches à fond. Lever de 10 cm, mât vers l'arrière.
 - Charge basse. Vitesse lente.
-- Palette posée. Reculer en ligne droite.
-- Fourches au sol, à plat ou légèrement inclinées vers l'avant. Frein de stationnement serré.
+- Reculer en ligne droite.
+- Fourches au sol, à plat. Frein de stationnement serré.
 - En marche arrière : regarder derrière.
-- Virage lent à gauche : l'arrière se déporte vers l'extérieur.
+- Virage lent : l'arrière se déporte vers l'extérieur.
 - Avant le virage : ralentir. Regarder à gauche.
 - Regarder à droite. L'arrière se déporte vers l'extérieur.
-- Arrêt à la ligne blanche. Lever uniquement à l'arrêt.
-- À l'arrêt : lever plus haut que les lisses.
+- Arrêt à la ligne blanche. Lever à l'arrêt.
+- Lever plus haut que les lisses.
 - Fourches à plat. Avancer lentement.
-- Palette sur les lisses. Reculer, puis descendre les fourches.
+- Palette posée. Reculer, puis descendre.
 - Allée piétonne : à angle droit, lentement. Klaxonner avant l'allée.
 - Dans l'axe de A3. Poser au sol.
 - Retour au stationnement « P ».
-- Fourches au sol, à plat ou légèrement inclinées vers l'avant. Frein de stationnement serré, moteur arrêté.
+- Fourches au sol, à plat. Frein de stationnement serré, moteur arrêté.
 
 ## 9. Autres phrases de la narration
 

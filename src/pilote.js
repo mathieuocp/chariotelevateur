@@ -1,9 +1,11 @@
 // Démonstration d'une mission (bouton « Démonstration » du briefing, après l'inspection) : un pilote
 // automatique conduit le vrai chariot dans la vraie activité. Les étapes se valident comme pour l'apprenant ;
-// des arrêts sur image (cap) expliquent les gestes importants. Seulement les tâches de la mission.
+// de courtes phrases (cap) expliquent les gestes importants. Seulement les tâches de la mission.
+// Rythme (demande 118) : la phrase s'affiche et se dit, le chariot repart après une courte respiration (LEAD) ;
+// la voix explique le geste pendant qu'il se fait. Une phrase attend seulement la fin de la précédente.
 //
 // Plan : liste d'actions, jouées dans l'ordre (voir DEMO_PLANS) :
-//   { cap: 'phrase', target: '#sélecteur' }  arrêt sur image avec explication (cadre de l'interface éclairé)
+//   { cap: 'phrase', target: '#sélecteur' }  explication (cadre de l'interface éclairé), dite pendant la suite
 //   { act: 'belt' | 'engine' | 'park' }      geste au poste (comme la touche)
 //   { horn: s }                               klaxon pendant s secondes
 //   { lift: y } · { tilt: degrés }            fourches (hauteur en m) · inclinaison du mât
@@ -24,21 +26,21 @@ const fwd = (h) => [Math.sin(h), Math.cos(h)];
 // ------------------------------------------------------------------ Plans des missions
 const START = [
   { cap: 'Ceinture, moteur, frein desserré.', target: '#hud-dash' },
-  { act: 'belt' }, { wait: 0.5 }, { act: 'engine' }, { wait: 0.6 }, { horn: 0.6 }, { act: 'park' }, { wait: 0.4 },
+  { act: 'belt' }, { wait: 0.4 }, { act: 'engine' }, { wait: 0.5 }, { horn: 0.5 }, { act: 'park' }, { wait: 0.3 },
 ];
 const PICK = (key) => [
   { approach: key },
-  { cap: 'Dans l\'axe de la palette. Fourches à plat, près du sol.' },
+  { cap: 'Dans l\'axe de la palette, fourches à plat.' },
   { engage: key },
   { stop: true },
-  { cap: 'Fourches engagées à fond. Lever de 10 cm. Mât vers l\'arrière.', target: '#hud-bl' },
+  { cap: 'Fourches à fond. Lever de 10 cm, mât vers l\'arrière.', target: '#hud-bl' },
   { lift: 0.13 }, { tilt: 4 },
 ];
-const LOWER = [{ stop: true }, { tilt: 0 }, { lift: 0 }, { wait: 0.3 }];
+const LOWER = [{ stop: true }, { tilt: 0 }, { lift: 0 }];
 const SAFE_STOP = (engine) => [
   { stop: true },
-  { cap: 'Fourches au sol, à plat ou légèrement inclinées vers l\'avant. Frein de stationnement serré' + (engine ? ', moteur arrêté.' : '.') },
-  { lift: 0 }, { tilt: -2 }, { act: 'park' }, ...(engine ? [{ wait: 0.4 }, { act: 'engine' }] : []), { wait: 0.6 },
+  { cap: 'Fourches au sol, à plat. Frein de stationnement serré' + (engine ? ', moteur arrêté.' : '.') },
+  { lift: 0 }, { tilt: -2 }, { act: 'park' }, ...(engine ? [{ wait: 0.4 }, { act: 'engine' }] : []), { wait: 0.3 },
 ];
 
 export const DEMO_PLANS = {
@@ -49,7 +51,7 @@ export const DEMO_PLANS = {
       { cap: 'Charge basse. Vitesse lente.' },
       { path: [[cx, cz]], v: 1.1, pt: 'load' },
       ...LOWER,
-      { cap: 'Palette posée. Reculer en ligne droite.' },
+      { cap: 'Reculer en ligne droite.' },
       { back: 1.8 },
       ...SAFE_STOP(false),
     ];
@@ -62,7 +64,7 @@ export const DEMO_PLANS = {
       { horn: 0.5 },
       { path: [[R.x, R.z - 0.8]], v: 0.8, rev: true, pt: 'ref' },
       { stop: true },
-      { cap: 'Virage lent à gauche : l\'arrière se déporte vers l\'extérieur.' },
+      { cap: 'Virage lent : l\'arrière se déporte vers l\'extérieur.' },
       { path: [[R.x + 0.6, cz - 1.2], [R.x + 2.2, cz], [cx, cz]], v: 0.8, pt: 'load' },
       ...LOWER,
       { back: 1.8 },
@@ -91,17 +93,17 @@ export const DEMO_PLANS = {
     const R = BASE_RACK, x = (R.x0 + R.x1) / 2, zr = (R.zFront + R.zBack) / 2;
     return [
       ...START, ...PICK('p3'),
-      { cap: 'Arrêt à la ligne blanche. Lever uniquement à l\'arrêt.' },
+      { cap: 'Arrêt à la ligne blanche. Lever à l\'arrêt.' },
       { path: [[x, R.zFront - 3.2]], v: 1.1, pt: 'body' },
       { stop: true },
-      { cap: 'À l\'arrêt : lever plus haut que les lisses.', target: '#hud-bl' },
+      { cap: 'Lever plus haut que les lisses.', target: '#hud-bl' },
       { lift: R.level + 0.14 },
       { tilt: 0 },
       { cap: 'Fourches à plat. Avancer lentement.' },
       { path: [[x, zr]], v: 0.4, pt: 'load', tol: 0.12 },
       { stop: true },
       { lift: R.level - 0.12 },
-      { cap: 'Palette sur les lisses. Reculer, puis descendre les fourches.' },
+      { cap: 'Palette posée. Reculer, puis descendre.' },
       { back: 2.2 },
       { lift: 0.1 },
       ...SAFE_STOP(false),
@@ -139,17 +141,22 @@ export class Pilot {
   constructor(app) {
     this.app = app;
     this.plan = DEMO_PLANS[app.ex.id]({ data: app.data, fl: app.fl, world: app.world });
-    this.i = -1; this.done = false; this.hold = null; this.hornT = 0;
+    this.i = -1; this.done = false; this.hornT = 0;
     this.next();
   }
 
   next() {
-    this.i++; this.t = 0; this.sub = 0; this.idx = 0; this.hornIdx = -1; this.still = 0;
+    this.i++; this.t = 0; this.sub = 0; this.idx = 0; this.hornIdx = -1; this.still = 0; this.stall = 0; this.prev = undefined;
     this.a = this.plan[this.i];
     if (!this.a) { this.done = true; return; }
     const a = this.a, fl = this.app.fl;
-    if (a.cap) { this.hold = a; this.app.autoCaption(a); return; }
-    if (a.act) { this.app.action(a.act); return this.next(); }
+    if (a.cap) { this.shown = false; this.showCap(); return; }
+    if (a.act) {
+      // geste au poste : l'application ignore les commandes de la personne pendant la démonstration (demande 119)
+      this.app.autoActing = true;
+      try { this.app.action(a.act); } finally { this.app.autoActing = false; }
+      return this.next();
+    }
     if (a.back) { const [fx, fz] = fwd(fl.h); this.a = { ...a, line: [fl.x, fl.z, fl.x - fx * a.back, fl.z - fz * a.back] }; }
     if (a.approach) {
       // point à 3 m devant la palette, dans son axe, du côté du chariot
@@ -159,8 +166,22 @@ export class Pilot {
     }
   }
 
-  // fin d'un arrêt sur image (appelé par l'application)
-  release() { if (this.hold) { this.hold = null; this.next(); } }
+  // phrase affichée dès que la précédente est finie (voix ou temps de lecture)
+  showCap() {
+    if (this.shown || this.app.autoBusy()) return;
+    this.app.autoCaption(this.a);
+    this.shown = true; this.t = 0;
+  }
+
+  // Continuer (appelé par l'application) : la démonstration enchaîne sans attendre
+  release() { if (this.a && this.a.cap && this.shown) this.next(); }
+
+  // la valeur commandée ne bouge plus depuis 0,4 s (butée, palette posée) ; eps : vitesse minimale par seconde
+  stalled(v, dt, eps) {
+    this.stall = this.prev !== undefined && Math.abs(v - this.prev) < eps * dt ? this.stall + dt : 0;
+    this.prev = v;
+    return this.stall > 0.4;
+  }
 
   // point du chariot qui suit le trajet
   point(pt) {
@@ -189,25 +210,35 @@ export class Pilot {
   input(dt) {
     const fl = this.app.fl;
     const inp = { throttle: 0, steer: 0, brake: 0, lift: 0, tilt: 0, spread: 0, horn: false, lookBack: false, analogSteer: false, analogLift: true };
-    if (this.done || this.hold) { inp.brake = 1; return inp; }
+    this.app.autoBusy();   // efface la phrase finie
+    if (this.done) { inp.brake = 1; return inp; }
     const a = this.a;
     this.t += dt;
     if (this.hornT > 0) { this.hornT -= dt; inp.horn = true; }
+    if (a.cap) {
+      inp.brake = 1;
+      this.showCap();
+      if (this.shown && this.t >= (a.lead !== undefined ? a.lead : Pilot.LEAD)) this.next();
+      return inp;
+    }
     if (a.wait !== undefined) { inp.brake = 1; if (this.t >= a.wait) this.next(); return inp; }
     if (a.horn && !a.path) { this.hornT = a.horn; inp.horn = true; this.next(); return inp; }
     if (a.stop) { this.speed(inp, 0); if (Math.abs(fl.v) < 0.03 && this.t > 0.2) this.next(); return inp; }
     if (a.lift !== undefined) {
       const e = a.lift - fl.forkY;
       inp.brake = 1;
-      inp.lift = Math.abs(e) < 0.006 || this.t > 12 ? 0 : clamp(e * 6, -1, 1) || 0;
-      if (Math.abs(inp.lift) < 0.15 && inp.lift) inp.lift = Math.sign(inp.lift) * 0.15;
+      // fourches arrêtées (palette posée sur les lisses, fourches encore dans les ouvertures) : on passe à la suite
+      // au lieu d'attendre 12 s (demande 118)
+      inp.lift = Math.abs(e) < 0.006 || this.t > 12 || this.stalled(fl.forkY, dt, 0.01) ? 0 : clamp(e * 8, -1, 1) || 0;
+      if (Math.abs(inp.lift) < 0.25 && inp.lift) inp.lift = Math.sign(inp.lift) * 0.25;
       if (!inp.lift) this.next();
       return inp;
     }
     if (a.tilt !== undefined) {
       const e = a.tilt * deg - fl.tilt;
       inp.brake = 1;
-      inp.tilt = Math.abs(e) < 0.4 * deg || this.t > 6 ? 0 : clamp(e * 8, -1, 1);
+      inp.tilt = Math.abs(e) < 0.4 * deg || this.t > 6 || this.stalled(fl.tilt, dt, 0.2 * deg) ? 0 : clamp(e * 12, -1, 1);
+      if (Math.abs(inp.tilt) < 0.4 && inp.tilt) inp.tilt = Math.sign(inp.tilt) * 0.4;
       if (!inp.tilt) this.next();
       return inp;
     }
@@ -217,8 +248,10 @@ export class Pilot {
       const s = Math.cos(wrap(fl.h - p.h)) > 0 ? 1 : -1, hd = Math.atan2(s * dx, s * dz);
       const lat = (fl.x - p.x) * dz - (fl.z - p.z) * dx;   // écart latéral à l'axe
       this.steerTo(inp, hd + clamp(lat * 0.8 * s, -0.5, 0.5), false);
-      this.speed(inp, 0.35);
-      if (fl.carried === p || (fl.engaged.has(p) && fl.insertion(fl, p) > 0.93) || this.t > 25) this.next();
+      const inside = fl.engaged.has(p);
+      this.speed(inp, inside ? 0.35 : 0.6);
+      // engagées à fond : 0,9 m (l'aide du niveau Initiation arrête l'avance à ce seuil : fl.noFwd)
+      if (fl.carried === p || (inside && (fl.insertion(fl, p) > 0.9 || fl.noFwd)) || this.t > 15) this.next();
       return inp;
     }
     if (a.line) {
@@ -271,6 +304,8 @@ export class Pilot {
     return inp;
   }
 }
+// respiration entre une phrase et le geste qu'elle annonce (s)
+Pilot.LEAD = 0.5;
 // sens du volant : +1 si une commande positive fait tourner le chariot vers la gauche (cap qui augmente)
 Pilot.SIGN = 1;
 export { SPEC };
