@@ -1,4 +1,5 @@
-// Caméra « Accompagnée » et plans de situation (simulateur de conduite).
+// Caméras de conduite : Vue poursuite (pursuit), Vue fourches (forkView), Vue cinéma (operator), posture de la
+// Vue cabine ; plans de situation. Ci-dessous, la vue « Accompagnée » (chase), gardée hors de la liste.
 //
 // Le caméraman marche avec le cariste : il se tient derrière le chariot, un peu en hauteur, et montre ce
 // que le cariste veut voir.
@@ -17,7 +18,7 @@
 // Plans : présentation au départ (vue du haut du chariot et de la cible, puis la caméra se place),
 // « Où suis-je ? » (vue d'ensemble du chariot et de la cible), « Faire le tour » (un tour complet du chariot).
 import * as THREE from 'three';
-import { RACK } from './world.js';
+import { RACK, DOCK } from './world.js';
 import { localToWorld, worldToLocal, clamp, lerp } from './geom.js';
 
 const TAU = Math.PI * 2;
@@ -27,6 +28,13 @@ const FORK_TIP = 1.6;          // pointe des fourches, en avant du centre du cha
 const SIDE = 1.25;             // vue de travail : angle depuis l'arrière (≈ 70°, presque de côté)
 const CEIL = 5.8;              // sous les luminaires (6,15 m) de l'entrepôt
 const IDLE_RETURN = 4;         // s sans geste avant le retour derrière le chariot
+// Vue poursuite : derrière le chariot (back, depuis son centre), en hauteur (h, au-dessus du sol), décalée du
+// côté gauche du cariste (side, +x local) : vue de trois quarts arrière, le regard passe à côté du mât et voit
+// le flanc de la charge portée (de plus près dans l'axe, le mât et le protège-conducteur la cachent)
+const PURSUIT = { back: 5.2, h: 3.9, side: 2.8 };
+// Vue fourches : caméra à dist (au moins) de l'axe du chariot, back en arrière du point visé (presque de
+// profil) ; fov : champ vertical
+const FORKV = { dist: 2.6, back: 0.3, fov: 46 };
 
 // Amortissement critique (sans dépassement) d'une valeur s[k] vers target ; time ≈ temps de réponse (s)
 function damp(s, k, target, time, dt) {
@@ -272,7 +280,7 @@ export class CamDirector {
     }
   }
 
-  // Cône de transparence de cette image : de la caméra vers B (rayon r au bout) ; on : vue extérieure ou fourches
+  // Cône de transparence de cette image : de la caméra vers B (rayon r au bout) ; on : vues poursuite, fourches, cinéma
   fadeTo(B, r, gap = 1.4) { this.fadeB = B; this.fadeR = r; this.fadeGap = gap; }
 
   fadeFrame(dt, on) {
@@ -300,7 +308,10 @@ export class CamDirector {
     const w = this.app.world;
     if (this.solidSrc !== w.staticObstacles) {
       this.solidSrc = w.staticObstacles;
-      this.solidList = w.staticObstacles.filter((o) => o.kind !== 'rack' && o.y1 > 0.9 && !(Math.max(o.obb.hx, o.obb.hz) < 0.2));
+      this.solidList = w.staticObstacles.filter((o) => o.kind !== 'rack' && o.y1 > 0.9 && !(Math.max(o.obb.hx, o.obb.hz) < 0.2))
+        // clôture du terrain : un mur sans hauteur pour la caméra (elle ne passe ni au-dessus ni derrière ;
+        // vue de l'extérieur, poteaux et lisses traversaient l'image)
+        .map((o) => (o.label === 'clôture' ? { ...o, y1: 30 } : o));
       if (!w.open) for (const r of Object.values(RACK.rows)) {
         const x0 = RACK.x0 - 0.15, x1 = RACK.x0 + RACK.bays * RACK.bayW + 0.15, z0 = Math.min(r.zFront, r.zBack), z1 = Math.max(r.zFront, r.zBack);
         this.solidList.push({ obb: { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, h: 0 }, y0: 0, y1: RACK.height + 0.15, kind: 'rack' });
@@ -486,7 +497,7 @@ export class CamDirector {
     app.camSnap = false;
   }
 
-  // ------------------------------------------------------------- Vue Caméraman
+  // ------------------------------------------------------------- Vue cinéma (l'ancienne vue extérieure, « Caméraman »)
   // Caméra automatique (comme un caméraman, ou la « caméra intelligente » des jeux vidéo) : il se déplace
   // AUTOUR du chariot pour filmer le centre d'intérêt, sans coupe :
   // - en roulant : il suit derrière, de trois quarts ; plus le chariot va vite, plus il est loin et
@@ -605,26 +616,37 @@ export class CamDirector {
     s.dgT = (s.dgT ?? 0) - dt;
     if (s.dgT <= 0) {
       s.dgT = 0.16;
-      let best = 0;
-      if (u.idle > IDLE_RETURN && !open) {
+      // Demande 83 : la caméra oscillait sans arrêt, chariot arrêté dans une allée. Cause : quand la place
+      // tournée (dg = ±0,3) était libre, le contrôle remettait dg à 0 ; à 0, le palettier bloquait de nouveau,
+      // et dg repartait à ±0,3, sans fin. Maintenant : on garde la place tant qu'elle est libre ; retour
+      // derrière seulement si la place derrière est nettement libre (hystérésis) ; à l'arrêt, plus de nouveau
+      // choix une fois la caméra placée.
+      let best = s.dg || 0;
+      const still = Math.abs(fl.v) < 0.05 && !forkNow;
+      s.stillT = still ? (s.stillT || 0) + 0.16 : 0;
+      if (u.idle > IDLE_RETURN && !open && s.stillT < 1.5) {
         const piv = new THREE.Vector3(fl.x, gy + 1.5, fl.z), at = (o) => new THREE.Vector3(fl.x + Math.sin(yaw + o) * dist, hgt, fl.z + Math.cos(yaw + o) * dist);
-        if (this.armHit(piv, at(s.dg || 0), 0.5) < 0.6) {
-          best = s.dg || 0;
+        if (this.armHit(piv, at(best), 0.5) >= 0.6) {
+          if (best !== 0 && this.armHit(piv, at(0), 0.5) >= 0.85) best = 0;
+        } else {
           for (const o of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) if (this.armHit(piv, at(o), 0.5) >= 0.6) { best = o; break; }
         }
-      }
+      } else if (u.idle <= IDLE_RETURN) best = 0;
       s.dg = best;
     }
     yaw += damp(s, 'dgS', s.dg || 0, 0.8, dt);
-    // bras raccourci par un mur ou un palettier : la caméra monte un peu (on voit par-dessus)
-    hgt += (1 - (s.armK ?? 1)) * 1.6;
     const dS = damp(s, 'd', dist, 0.5, dt);
-    let hS = damp(s, 'h', hgt, 0.6, dt);
-    if (!open) hS = Math.min(hS, CEIL);
-    const B = this.bounds();
     const ox = damp(s, 'cx', cx - fl.x, 0.6, dt), oz = damp(s, 'cz', cz - fl.z, 0.6, dt);
     // bras à ressort depuis le chariot (à mi-hauteur) : jamais à travers un mur, un palettier, la remorque
     const pivot = new THREE.Vector3(fl.x + ox * 0.5, gy + 1.5, fl.z + oz * 0.5);
+    // bras raccourci par un mur ou un palettier : la caméra monte un peu (on voit par-dessus). La montée se
+    // calcule sur la place voulue AVANT de monter (demande 83) : avant, elle dépendait du bras réellement
+    // raccourci, qui dépendait de la hauteur ; la caméra montait, se libérait, redescendait, sans fin.
+    const base = new THREE.Vector3(fl.x + ox + Math.sin(yaw) * dS, Math.max(0.7, hgt), fl.z + oz + Math.cos(yaw) * dS);
+    hgt += damp(s, 'raise', open ? 0 : (1 - this.armHit(pivot, base, 0.5)) * 1.6, 0.8, dt);
+    let hS = damp(s, 'h', hgt, 0.6, dt);
+    if (!open) hS = Math.min(hS, CEIL);
+    const B = this.bounds();
     const P = this.springArm(s, pivot, new THREE.Vector3(fl.x + ox + Math.sin(yaw) * dS, Math.max(0.7, hS), fl.z + oz + Math.cos(yaw) * dS), dt);
     cam.position.set(clamp(P.x, B[0], B[1]), Math.max(0.7, P.y), clamp(P.z, B[2], B[3]));
     const qx = damp(s, 'lx', lx, 0.35, dt), qy = damp(s, 'ly', ly, 0.35, dt), qz = damp(s, 'lz', lz, 0.35, dt);
@@ -632,6 +654,184 @@ export class CamDirector {
     cam.fov = 55;
     // un palettier, un mur, un poteau ou une pancarte entre la caméra et le chariot devient transparent
     this.fadeTo(new THREE.Vector3(fl.x + qx * 0.5, gy + 1.2 + (qy - gy - 1.2) * 0.5, fl.z + qz * 0.5), 1.5, 1.4 + 1.0 * wk);
+    app.camSnap = false;
+  }
+
+  // Caméra gardée dans le bâtiment ; chariot dans la remorque (ou à son entrée) : la caméra peut y entrer, entre
+  // ses parois (les vues poursuite et fourches suivent le chariot jusqu'au fond de la remorque)
+  keepInside(P) {
+    const B = this.bounds(), w = this.app.world, fl = this.app.fl;
+    const inTr = !w.open && w.dock && w.dock.trailer && w.inTrailer && w.inTrailer(fl.x, fl.z - 2.5);
+    if (inTr && P.z < B[2]) {
+      const front = w.trailerRearZ() - DOCK.trailerLen + 0.3;
+      P.x = clamp(P.x, DOCK.inX0 + 0.15, DOCK.inX1 - 0.15);
+      P.z = Math.max(P.z, front);
+      P.y = Math.min(P.y, (fl.y || 0) + DOCK.roof - 0.2);
+      return P;
+    }
+    P.x = clamp(P.x, B[0], B[1]); P.z = clamp(P.z, B[2], B[3]);
+    return P;
+  }
+
+  // ------------------------------------------------------------- Vue poursuite (vue par défaut, demande 84)
+  // Derrière le chariot et en hauteur, nettement décalée sur le côté (trois quarts arrière) : on voit DEVANT le
+  // chariot à côté du mât (la palette, la charge, le bout des fourches). Volontairement simple et stable :
+  // - la caméra suit le cap du chariot avec un lissage doux ; sa position suit le chariot sans retard ;
+  // - aucun plan qui change tout seul, aucun rapprochement automatique : à l'arrêt, elle est immobile ;
+  // - fourches levées : elle monte un peu et regarde plus haut (la charge et la lisse restent dans l'image) ;
+  // - plafond bas (remorque) : elle descend sous le toit ; mur, palettier ou clôture derrière : le bras raccourcit
+  //   doucement (pas de rebond : la longueur voulue ne dépend jamais de la position obtenue).
+  // Glisser : tourner autour du chariot (retour derrière après 4 s) ; molette, pincer : plus près, plus loin.
+  pursuit(dt) {
+    this.smoothZoom(dt);
+    const app = this.app, fl = app.fl, cam = app.camera, u = this.user;
+    if (app.camSnap || !this.pu) this.pu = {};
+    const s = this.pu, open = app.world.open, snap = s.yaw == null;
+    u.idle += dt;
+    if (u.idle > IDLE_RETURN) {
+      u.yaw = damp(u, 'yawR', 0, 1.0, dt); u.pitch = damp(u, 'pitchR', 0, 1.0, dt);
+      if (Math.abs(u.yaw) < 0.003) u.yaw = 0;
+    } else { u.yawR = u.yaw; u.pitchR = u.pitch; u.yawRV = 0; u.pitchRV = 0; }
+    const gy = fl.y || 0, z = this.zoom;
+    // dessus de ce qu'on doit voir : les fourches, ou le dessus de la charge portée
+    const ld = fl.carried, top = fl.forkY + (ld ? Math.min(1.2, ld.height || 0.15) : 0.1);
+    const fy = damp(s, 'fy', top, 0.5, dt);
+    const lift = clamp(fy - 1.6, 0, 3);              // fourches au-dessus de ≈ 1,6 m : la vue monte avec elles
+    // cap lissé (≈ 0,4 s) : la caméra reste derrière le chariot dans les virages, sans à-coup
+    const yaw = dampAngle(s, 'yaw', fl.h + u.yaw, 0.4, dt);
+    const back = PURSUIT.back * z;
+    let side = PURSUIT.side;
+    let h = gy + PURSUIT.h + lift * 0.45 + u.pitch * 2.2;
+    // plafond bas au-dessus du chariot (toit de la remorque) : la caméra reste dessous
+    const roofA = new THREE.Vector3(fl.x, gy + 1.9, fl.z), roofB = new THREE.Vector3(fl.x, h + 0.3, fl.z);
+    const rt = open ? 1 : this.armHit(roofA, roofB, 0.15);
+    const cap = rt < 1 ? roofA.y + (roofB.y - roofA.y) * rt - 0.3 : Infinity;
+    h = clamp(h, gy + 1.6, Math.min(cap, open ? 40 : CEIL));
+    const hS = Math.min(damp(s, 'h', h, 0.6, dt), cap);
+    // place voulue : derrière (back) et sur le côté (side) du chariot, dans l'axe du cap lissé
+    const sn = Math.sin(yaw), cs = Math.cos(yaw);
+    const loc = (lx, lz) => ({ x: fl.x + lx * cs + lz * sn, z: fl.z - lx * sn + lz * cs });
+    // peu de place derrière (palettier, mur) : le bras raccourcit ; la caméra s'écarte un peu plus sur le côté
+    // et monte un peu, pour voir à côté du protège-conducteur plutôt qu'au travers. Calculé sur la place
+    // voulue (pas sur la place obtenue) : aucun rebond.
+    const p0 = loc(side, 0), c0 = loc(side, -back);
+    const room = open ? 1 : this.armHit(new THREE.Vector3(p0.x, hS, p0.z), new THREE.Vector3(c0.x, hS, c0.z), 0.5);
+    const tight = damp(s, 'tight', 1 - clamp((room - 0.4) / 0.5, 0, 1), 0.6, dt);
+    if (snap) { s.tight = 1 - clamp((room - 0.4) / 0.5, 0, 1); s.tightV = 0; }
+    side += tight * 0.45;
+    // paroi sur le côté (remorque, allée étroite) : le décalage s'arrête 35 cm avant elle
+    if (!open) {
+      const ctr = loc(0, 0), sp = loc(side + 0.35, 0);
+      const lat = this.armHit(new THREE.Vector3(ctr.x, hS, ctr.z), new THREE.Vector3(sp.x, hS, sp.z), 0.15);
+      side = Math.min(side, Math.max(0, (side + 0.35) * lat - 0.35));
+    }
+    side = damp(s, 'side', side, 0.6, dt);
+    if (snap) { s.side = side; s.sideV = 0; }
+    const hT = Math.min(hS + tight * 0.5, cap);
+    const c = loc(side, -back), pv = loc(side, 0);
+    const pivot = new THREE.Vector3(pv.x, hT, pv.z);
+    const P = this.springArm(s, pivot, new THREE.Vector3(c.x, hT, c.z), dt);
+    cam.position.copy(this.keepInside(P));
+    // point visé : devant les fourches, presque dans l'axe (le chariot reste au milieu de l'image)
+    const lk = loc(side * 0.05, FORK_TIP + 2.6);
+    const ly = damp(s, 'ly', gy + 0.55 + lift * 0.75 + Math.max(0, fy - 0.6) * 0.15, 0.5, dt);
+    if (snap) { s.ly = ly; s.lyV = 0; }
+    cam.lookAt(lk.x, ly, lk.z);
+    cam.fov = 58;
+    // décor entre la caméra et le chariot (rare : poteau, pancarte) : semi-transparent
+    const tp = loc(0, 0.6);
+    this.fadeTo(new THREE.Vector3(tp.x, gy + 1.2, tp.z), 1.2, 1.4);
+    app.camSnap = false;
+  }
+
+  // ------------------------------------------------------------- Vue fourches (demande 86)
+  // Ce que le cariste doit juger : le bout des fourches qui se pose (au sol, sur la lisse), la hauteur des
+  // fourches par rapport à la lisse ou au sol, l'écart entre la pointe et la palette ou la lisse. Vue choisie :
+  // de côté, RASANTE : à la hauteur du dessous des fourches, regard à l'horizontale, presque de profil (≈ 6° vers
+  //   l'avant), à 2,6 m au moins. L'horizon de l'image est alors à la hauteur des fourches : une lisse vue sous
+  //   cette ligne est plus basse que la palette, quelle que soit sa distance (repère tracé : ligne « Fourches ») ;
+  //   fourches au sol : caméra à 22 cm, on voit la pointe toucher le sol ;
+  // - de profil, l'écart pointe → face de la palette ou de la lisse se lit comme sur un plan, et la lisse se
+  //   voit en coupe (sa hauteur par rapport aux fourches et à la palette) ;
+  // - l'alignement de côté (centrage dans la palette ou entre les montants) se lit dans l'aide à l'approche
+  //   (caméra sur le tablier) et dans la vue poursuite : cette vue ne cherche pas à le montrer ;
+  // - cadrage FIXE autour des fourches (pas de recadrage automatique qui fait « pomper » le zoom) : seule la
+  //   hauteur suit les fourches, avec lissage ; le point visé glisse vers la cible quand elle est proche.
+  // Côté choisi à l'entrée dans la vue (le côté dégagé) ; il change seulement en roulant, si l'autre côté
+  // est nettement plus dégagé. À l'arrêt, la caméra est immobile.
+  forkView(dt) {
+    this.smoothZoom(dt);
+    const app = this.app, fl = app.fl, cam = app.camera, u = this.user;
+    if (app.camSnap || !this.fv) this.fv = {};
+    const s = this.fv, open = app.world.open, first = s.fy == null;
+    u.idle += dt;
+    if (u.idle > IDLE_RETURN) {
+      u.yaw = damp(u, 'yawR', 0, 1.0, dt); u.pitch = damp(u, 'pitchR', 0, 1.0, dt);
+      if (Math.abs(u.yaw) < 0.003) u.yaw = 0;
+    } else { u.yawR = u.yaw; u.pitchR = u.pitch; u.yawRV = 0; u.pitchRV = 0; }
+    const gy = fl.y || 0;
+    // dessus des fourches (lissé) : la vue monte et descend avec elles
+    const fTop = gy + fl.forkY + 0.045;
+    const fy = damp(s, 'fy', fTop, 0.25, dt);
+    // point regardé (z local) : un peu devant la pointe ; cible proche (palette, lisse) : entre la pointe et sa face
+    // cadre : du talon des fourches à un peu au-delà de la face de la cible (palette, lisse), sinon de la pointe
+    let gap = 0.3;
+    const AT = app.approachTarget ? app.approachTarget() : null;
+    if (AT && AT.gap < 2.5) gap = clamp(AT.gap, 0, 2);
+    else {
+      const tg = fl.carried ? this.target() : null;
+      if (tg) {
+        const l = worldToLocal(fl.x, fl.z, fl.h, tg.x, tg.z);
+        if (l.z > 0 && Math.abs(l.x) < 2 && l.z < FORK_TIP + 3.5) gap = clamp(l.z - FORK_TIP - (fl.carried ? 0.55 : 0), 0, 2);
+      }
+    }
+    const gS = damp(s, 'gap', gap, 0.6, dt);
+    if (first) { s.gap = gap; s.gapV = 0; }
+    const heel = 0.5, far = FORK_TIP + gS + 0.35;
+    const lzS = (heel + far) / 2;
+    // distance : le cadre (talon → cible) tient dans la zone libre de l'écran ; elle ne change qu'avec l'écart
+    const D = clamp(FORKV.dist + (far - heel - 1.45) * 0.9, FORKV.dist, 4.2) * this.zoom;
+    // hauteur de la caméra : celle du dessous des fourches (donc du dessous de la palette portée), regard à
+    // l'horizontale. Tout ce qui paraît au-dessus de la ligne d'horizon est plus haut que les fourches, tout ce
+    // qui paraît dessous est plus bas, quelle que soit la distance : la lisse sous la ligne = la palette passe.
+    // Fourches près du sol : caméra à 22 cm, un peu au-dessus (on voit la pointe se poser).
+    const ld = fl.carried, under = ld ? ld.baseY - (gy + fl.forkY) : 0;   // dessous de la palette portée
+    const fBot = fy - 0.045 + under, lowCam = gy + 0.22;
+    s.level = fBot + 0.02 >= lowCam && Math.abs(u.pitch) < 0.02;
+    const camY = Math.max(lowCam, fBot + 0.02) + u.pitch * 1.5;
+    const cz = lzS - FORKV.back;                                     // presque de profil (≈ 6° vers l'avant)
+    const at = (sd, zz = cz) => { const w = localToWorld(fl.x, fl.z, fl.h, sd * D, zz); return new THREE.Vector3(w.x, camY, w.z); };
+    const pivOf = () => at(0);
+    // côté dégagé : à l'entrée ; ensuite, seulement en roulant et avec une nette différence (pas de va-et-vient)
+    s.sideT = (s.sideT ?? 0) - dt;
+    if (s.side == null || (s.sideT <= 0 && Math.abs(fl.v) > 0.3 && !open)) {
+      s.sideT = 0.5;
+      const pv = pivOf();
+      const free = (sd) => (open ? 1 : this.armHit(pv, at(sd), 0.3));
+      if (s.side == null) { const l = free(1), r = free(-1); s.side = r > l + 0.05 ? -1 : 1; }
+      else if (free(s.side) < 0.4 && free(-s.side) > 0.9) { s.side = -s.side; s.cut = true; }
+    }
+    // changement de côté : coupe franche (comme au montage), pas de balayage rapide autour des fourches
+    if (s.cut) { s.cut = false; s.sd = s.side > 0 ? 0 : Math.PI; s.sdV = 0; s.arm = null; s.armV = 0; }
+    const sd = dampAngle(s, 'sd', s.side > 0 ? 0 : Math.PI, 0.8, dt);
+    // pas de place sur le côté (remorque, allée encombrée : moins de ≈ 1,6 m) : la caméra passe devant la
+    // charge, contre la paroi, 35 cm au-dessus des fourches, et regarde la pointe des fourches de trois quarts.
+    // Calculé sur la place voulue (pas sur la place obtenue) : aucun va-et-vient.
+    const room = open ? 1 : this.armHit(pivOf(), at(s.side), 0.3);
+    const tight = damp(s, 'tight', 1 - clamp((room - 0.45) / 0.3, 0, 1), 0.5, dt);
+    if (first) { s.tight = 1 - clamp((room - 0.45) / 0.3, 0, 1); s.tightV = 0; }
+    if (tight > 0.05) s.level = false;
+    const czT = lerp(cz, far + 0.5, tight), yT = lerp(camY, fBot + 0.4, tight);
+    const ang = sd + u.yaw, lx = Math.cos(ang) * D, lzOff = -Math.sin(ang) * D;
+    const w = localToWorld(fl.x, fl.z, fl.h, lx, czT + lzOff);
+    const pw = localToWorld(fl.x, fl.z, fl.h, 0, czT), pivot = new THREE.Vector3(pw.x, yT, pw.z);
+    const P = this.springArm(s, pivot, new THREE.Vector3(w.x, yT, w.z), dt);
+    cam.position.copy(this.keepInside(P));
+    const lp = localToWorld(fl.x, fl.z, fl.h, 0, lerp(lzS, FORK_TIP - 0.1, tight));
+    cam.lookAt(lp.x, s.level ? P.y : Math.min(P.y, fy - 0.05), lp.z);
+    cam.fov = FORKV.fov;
+    // décor entre la caméra et les fourches (montant de palettier, poteau) : semi-transparent
+    this.fadeTo(new THREE.Vector3(lp.x, fy, lp.z), 1.0, 0.9);
     app.camSnap = false;
   }
 
@@ -920,9 +1120,9 @@ export class CamDirector {
       const el = this.tags = document.createElement('div');
       el.id = 'cam-tags';
       el.setAttribute('aria-hidden', 'true');
-      el.innerHTML = '<span class="cam-tag tg"></span><span class="cam-tag me">Vous</span>';
+      el.innerHTML = '<span class="cam-tag tg"></span><span class="cam-tag me">Vous</span><span class="fork-level" hidden><b>Hauteur des fourches</b></span>';
       hud.prepend(el);
-      this.tagT = el.firstChild; this.tagMe = el.lastChild;
+      this.tagT = el.children[0]; this.tagMe = el.children[1]; this.tagLv = el.children[2];
     }
     const fl = app.fl, cam = app.camera;
     const camId = app.camId ? app.camId() : '';
@@ -966,6 +1166,18 @@ export class CamDirector {
     } else this.tagT.hidden = true;
     if (on && wide) place(this.tagMe, fl.x, 3.0 + fl.forkY * 0.3, fl.z, false);
     else this.tagMe.hidden = true;
+    // Vue fourches, caméra à la hauteur des fourches : ligne d'horizon = hauteur du dessous des fourches
+    const lv = app.mode === 'play' && camId === 'fork' && !this.shot && !(app.vr && app.vr.active) && this.fv && this.fv.level;
+    if (lv) {
+      const d = cam.getWorldDirection(this.v);
+      d.y = 0; d.normalize().multiplyScalar(60).add(cam.position);
+      d.project(cam);
+      const y = (1 - d.y) / 2 * H;
+      this.tagLv.hidden = !(y > 40 && y < H - 40);
+      this.tagLv.style.transform = `translateY(${y.toFixed(0)}px)`;
+      const A = app.freeArea ? app.freeArea(0) : null;
+      if (A) this.tagLv.firstChild.style.left = `${Math.max(8, A.cx - A.fw * W / 2 + 12).toFixed(0)}px`;
+    } else this.tagLv.hidden = true;
   }
 
   // ------------------------------------------------------------- Démonstrations : cadrage du film

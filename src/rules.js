@@ -185,7 +185,7 @@ export class Safety {
       case 'bad_engage': this.penalty('bad_engage'); this.notify(d.text, 'info'); break;
       case 'spread_load': this.penalty('spread_load'); this.notify(d.text, 'info'); break;
       case 'mast_blocked':
-      case 'hint': if (this.active) this.advise(d.text); else this.notify(d.text, 'info'); break;
+      case 'hint': if (this.active && !d.force) this.advise(d.text); else this.notify(d.text, 'info'); break;
       case 'picked': this.notify(`Palette ${d.pallet.id} soulevée (${d.pallet.mass} kg)`, 'good'); break;
       case 'placed': this.notify(`Palette ${d.pallet.id} déposée`, 'good'); break;
     }

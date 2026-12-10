@@ -17,9 +17,11 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - `src/cadrage.js` : cadrage commun des vues 3D (pièces, accueil), copié tel quel dans les autres formations ;
   vue de chaque pièce dans `SHOW` (`src/explore.js`). Test : `npm run test:cadrage`.
 - Caméras de conduite (`src/camera.js`, touche C) :
-  - **Vue extérieure** (par défaut) : suit le chariot, plan large en roulant, se rapproche au pas près d'une palette ou d'un palettier ; bras à ressort (ne traverse ni mur, ni palettier, ni remorque) ; décor entre la caméra et le chariot percé en trame (shader `FADE`, aucun lancer de rayon).
+  - Ordre du bouton Vue (C) : Poursuite → Cabine → Fourches → Cinéma (`CAMS`, `src/main.js` ; choix mémorisé sous `camera4`).
+  - **Vue poursuite** (par défaut, `pursuit()`) : derrière le chariot (4,8 m) et en hauteur (2,9 m), décalée de 1 m à gauche (épaule du cariste) pour voir à côté du mât ; suit le cap avec un lissage doux, aucun plan automatique : à l'arrêt, immobile. Peu de place derrière : s'écarte un peu et monte ; paroi sur le côté : décalage réduit ; plafond bas (remorque) : reste dessous. Bras à ressort ; décor percé en trame (shader `FADE`, aucun lancer de rayon).
   - **Vue cabine** : yeux du cariste, tête bornée au poste de conduite (`cabClamp`) ; au pas, s'avance et se décale près d'une palette au sol, se penche sous la traverse avant quand les fourches sont au-dessus des yeux (`cabPosture`) ; Z/X, V inchangés.
-  - **Vue fourches** : gros plan de côté, suit la hauteur des fourches avec lissage, cadre la palette et la lisse (jusqu'au 3e niveau).
+  - **Vue fourches** (`forkView()`) : de côté, presque de profil, caméra à la hauteur du dessous des fourches (ou de la palette portée), regard à l'horizontale : l'horizon = hauteur des fourches (ligne rouge « Hauteur des fourches ») ; fourches au sol : caméra à 22 cm. Cadre fixe du talon des fourches à la cible ; côté choisi à l'entrée. Pas de place sur le côté (remorque) : passe devant la charge, de trois quarts.
+  - **Vue cinéma** (`operator()`, l'ancienne vue extérieure) : plans qui bougent autour du chariot, se rapproche au pas près d'une palette ou d'un palettier. Réglages qui ne dépendent jamais de la place obtenue (sinon : oscillation, demande 83).
 - Thème par défaut : classe `theme-cahier` sur `body` (surcharge beaucoup de styles).
 - Identité **SAE** (Service aux entreprises Kamouraska–Rivière-du-Loup, qui offre la formation) : marine `#1E516D`
   (encre, boutons, menu actif), bleu SAE `#2B7399`, bleu moyen `#4590B7`, bleu clair `#78B9D9` (ancien jaune
@@ -55,10 +57,11 @@ numéro sert aussi à forcer les navigateurs à recharger le CSS et le JavaScrip
 - `forVoice` : ne lit pas les articles de loi entre parenthèses (RSST, CSA…), retire les `**`, corrige la
   prononciation (« plus » comparatif → « plu »). Ajouter là toute nouvelle correction de prononciation.
 
-## Apparences : Classique (par défaut), Claire et Nuit
+## Apparences : Nuit (par défaut), Classique et Claire
 
-- **Classique** reste l'apparence par défaut : les personnes qui révisent le contenu ne doivent pas voir
-  l'apparence changer sans prévenir. **Claire** se choisit dans les réglages (⚙, « Apparence »), mémorisée sur le poste.
+- **Nuit** est l'apparence par défaut (décision du propriétaire, demande 90). **Classique** et **Claire** se choisissent
+  dans les réglages (⚙, « Apparence »), mémorisées sur le poste. Un choix fait dans les réglages est gardé
+  (`settings.lookChosen`) ; un ancien « classique » enregistré sans choix (ancienne valeur par défaut) passe à Nuit.
 - Claire = `app/theme-clair.css` (chargé après `app/style.css`, actif seulement avec `body.theme-clair`) :
   texte plus gros et aéré, couleurs SAE, cartes blanches à filet fin, coins presque carrés, barres de défilement
   fines ; les pages défilent au lieu de rapetisser (`fitSlideText`, `fitHome`, `fitInsp` sortent tôt).
@@ -81,6 +84,11 @@ Les boutons A− / A+ agrandissent le **contenu** des pages, pas le menu de gauc
 - Vérifier à 100 % et à 150 %, sur un grand écran (1920 × 1080) et un petit portable (1366 × 768) :
   mesurer la taille réelle du texte (taille de police × zoom) du menu et des pages.
 - Style du menu : simple, carré, clair, sans effet à la mode (l'instructeur le veut ainsi).
+- **Menu escamotable** (demande 91, bureau, iPad, téléviseur ; pas le téléphone) : le bouton du coin haut gauche
+  (`#nav-fold`, « Rentrer le menu » / « Ouvrir le menu », `aria-expanded`) le rentre en **rail étroit** (`body.nav-rail`,
+  `--nav-w` = 64 px × `--nav-scale`) : dessins des sections, section active marquée, infobulle = nom ; outils en colonne
+  (narration, plein écran, A+, A−, réglages) ; la narration va au coin supérieur droit (`#narr-dock`). Choix mémorisé
+  (`navRail`), `setNavRail()` (`src/main.js`). Aucun raccourci clavier. La conduite cache le menu comme avant.
 - Ici : `applyLook()` (`src/main.js`) fixe `--ui-scale` (contenu) et `--nav-scale` (menu, `NAV_BIG` = 1,15) ;
   `#side-nav` prend `--ui-scale: var(--nav-scale)` ; `navTextPx()` donne le plancher de `fitHome()` et `fitSlideText()`.
 

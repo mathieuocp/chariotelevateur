@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.9. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.10. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -785,7 +785,7 @@ Rangez la palette P6 à l'emplacement C3, niveau 2 (lisses à 1,5 m), dans l'all
 - Déposer la charge avec précision au niveau 2
 - Ressortir en marche arrière en regardant derrière
 
-### Palettes hors standard (Intermédiaire)
+### Palettes hors standard (Intermédiaire) : masqué de la liste des défis
 
 Avec l'écartement habituel de 48 cm, les fourches ne conviennent pas à ces 2 palettes. PL est une palette large de 1,4 m à 4 longerons : écartez les fourches. PE est une palette étroite de 0,7 m : rapprochez les fourches. Arrêtez-vous devant la palette, repérez les longerons et réglez l'écartement à vide avec le 3e levier (levier vert) avant d'engager les fourches lentement.
 
@@ -809,7 +809,7 @@ Cette activité comporte 3 surfaces : époxy lustré et poussiéreux (faible adh
 - Adapter le freinage à l'adhérence
 - Traverser un sol inégal lentement, charge basse
 
-### Terrain d'essai (Débutant)
+### Terrain d'essai (Débutant) : masqué de la liste des défis
 
 Terrain extérieur, sans palettier ni piéton. Aucun point n'est retiré : le simulateur affiche les règles sous forme de conseils. Essayez les 5 ateliers dans l'ordre de votre choix. 1, Ligne : suivez la ligne jaune en huit. 2, Slalom : contournez les cônes. 3, Demi-tour : tournez dans la boîte sans sortir des lignes. 4, Freinage : roulez dans le couloir, puis freinez à la ligne rouge pour mesurer votre distance d'arrêt. 5, Charge : levez la palette, tournez lentement et observez le triangle de stabilité. La bande au sol devant le chariot indique votre distance d'arrêt selon votre vitesse.
 
@@ -829,7 +829,7 @@ La palette P1 est droit devant vous. Prenez-la et déposez-la dans le grand carr
 
 ### Reculer et tourner avec la charge (Débutant)
 
-Prenez la palette P2, puis reculez jusqu'au point R en regardant dans le sens du déplacement : maintenez la commande « Derrière » (V). Tournez ensuite à droite et déposez P2 dans la zone verte. Tournez lentement, charge basse, en tenant compte du déport de l'arrière.
+Prenez la palette P2, puis reculez jusqu'au point R en regardant dans le sens du déplacement : maintenez la commande « Derrière » (V). Tournez ensuite à gauche et déposez P2 dans la zone verte. Tournez lentement, charge basse, en tenant compte du déport de l'arrière.
 
 - Reculer avec une charge en regardant vers l'arrière (V)
 - Tourner lentement, charge basse
@@ -844,47 +844,44 @@ Le palettier a une seule travée avec des lisses à 1,2 m. Prenez la palette P3 
 - Poser la palette sur les lisses sans choc
 - Redescendre les fourches avant de circuler
 
-### Ranger dans l'entrepôt (Débutant)
+### Ranger dans l'entrepôt (Intermédiaire)
 
-Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la palette P5, traversez l'allée piétonne à angle droit, puis ralentissez et klaxonnez (touche K) avant d'entrer dans l'allée large. Rangez P5 au sol à l'emplacement A3, niveau 1, en surveillant le déport arrière dans le virage. Retournez ensuite au stationnement « P ».
+Cet exercice se déroule dans l'entrepôt, en présence de piétons. Le défi est noté. Prenez la palette P5. Traversez l'allée piétonne à angle droit. Ralentissez et klaxonnez (touche K) avant d'entrer dans l'allée large. Surveillez le déport arrière dans le virage. Posez P5 au sol, au centre de l'emplacement A3, bien droite : l'écart permis est de 20 cm. Retournez ensuite au stationnement « P ».
 
 - Traverser l'allée piétonne à angle droit, lentement
 - Klaxonner avant d'entrer dans une allée
 - Tourner à 90° dans l'allée large
-- Ranger la palette au sol dans le palettier
+- Poser la palette au centre de l'emplacement, bien droite
 - Stationner le chariot
+
+### Tourner avec la charge (Débutant)
+
+Prenez la palette P4. Gardez la charge à environ 10 cm du sol. Passez entre les cônes des portes 1, 2 et 3. Le trajet tourne à gauche, puis à droite. Ralentissez avant chaque virage. Regardez dans le sens du virage. L'arrière du chariot se déporte vers l'extérieur. Déposez P4 dans la zone verte.
+
+- Garder la charge basse en virage
+- Ralentir avant le virage
+- Regarder dans le sens du virage
+- Passer entre les cônes sans les toucher
 
 ### Visite guidée de l'écran de conduite et démonstrations
 - Voici les panneaux qui vous accompagnent dans le simulateur.
 - En haut à gauche, l'action à faire pour progresser.
 - Dessous, les commandes, regroupées par tâche.
 - Les touches à utiliser y sont.
-- Si vous roulez de la main gauche, choisissez Gauche.
+- Pour rouler, utilisez les flèches du clavier.
 - En bas à gauche, la Stabilité.
 - C'est un instrument de formation.
 - Un vrai chariot de cette taille ne l'a probablement pas.
 - Le point montre le transfert de masse, dans un virage ou quand la charge monte.
 - Regardez-la souvent, surtout quand vous levez une charge.
 - En bas, le tableau de bord.
-- Cliquez sur ses boutons pour démarrer.
-- Attachez votre ceinture, touche B.
-- Lancez le moteur, touche M.
-- Desserrez le frein de stationnement, touche P.
-- Donnez un coup de klaxon, touche K.
-- Et c'est parti : flèche haut pour avancer, flèche bas pour reculer.
-- Au quai, la retenue de remorque, touche Q, et le niveleur, touche N.
+- Pour démarrer le chariot, cliquez sur ses boutons.
+- Au quai, deux boutons de plus : la retenue de remorque et le niveleur.
 - À droite, le score et le plan.
 - En bas à droite, l'aide à l'approche, quand vous arrivez près d'une palette.
 - Choisissez Commencer.
-- Et c'est parti : touche W pour avancer, touche S pour reculer.
 - Les boutons à utiliser y sont.
-- Cliquez sur ses boutons, ou utilisez la manette.
-- Attachez votre ceinture.
-- Lancez le moteur.
-- Desserrez le frein de stationnement.
-- Donnez un coup de klaxon.
-- Et c'est parti : gâchette droite pour avancer, gâchette gauche pour freiner et reculer.
-- Au quai, deux boutons de plus : la retenue de remorque et le niveleur.
+- Pour démarrer le chariot, cliquez sur ses boutons, ou utilisez la manette.
 - Les commandes sont à l'écran : le volant, les pédales et les leviers.
 - Ce panneau, c'est la Stabilité.
 - Touchez Prêt à rouler.
@@ -893,8 +890,7 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Et c'est parti : appuyez sur l'accélérateur.
 - En haut, l'aide à l'approche, quand vous arrivez près d'une palette.
 - La commande à utiliser clignote.
-- Utilisez le pupitre, ou cliquez sur ses boutons.
-- Et c'est parti : choisissez le sens, puis appuyez sur l'accélérateur.
+- Pour démarrer le chariot, utilisez le pupitre, ou cliquez sur ses boutons.
 - Ceinture, moteur, frein desserré.
 - Dans l'axe de la palette. Fourches à plat, près du sol.
 - Fourches engagées à fond. Lever de 10 cm. Mât vers l'arrière.
@@ -902,7 +898,9 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Palette posée. Reculer en ligne droite.
 - Fourches au sol, à plat ou légèrement inclinées vers l'avant. Frein de stationnement serré.
 - En marche arrière : regarder derrière.
-- Virage lent : l'arrière se déporte vers l'extérieur.
+- Virage lent à gauche : l'arrière se déporte vers l'extérieur.
+- Avant le virage : ralentir. Regarder à gauche.
+- Regarder à droite. L'arrière se déporte vers l'extérieur.
 - Arrêt à la ligne blanche. Lever uniquement à l'arrêt.
 - À l'arrêt : lever plus haut que les lisses.
 - Fourches à plat. Avancer lentement.

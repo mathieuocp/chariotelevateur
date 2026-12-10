@@ -143,7 +143,7 @@ Site du chariot élévateur : https://mathieuocp.github.io/chariotelevateur/
 ### R11. Cohérence de l'écran de conduite et de l'aide
 - **Étiquette de la cible** (« P1 · 10 m ») : jamais derrière un panneau.
 - **Aucun indicateur en double** : un seul bloc Stabilité ; la vitesse et l'inverseur au tableau de bord ; les fourches (hauteur, inclinaison, écartement) seulement dans la vue de côté de la Stabilité (demande 62).
-- **Touche C** : l'aide du clavier donne les noms officiels des vues : **Vue extérieure**, **Vue cabine**, **Vue fourches**, dans cet ordre.
+- **Touche C** : l'aide du clavier donne les noms officiels des vues : **Vue poursuite**, **Vue cabine**, **Vue fourches**, **Vue cinéma**, dans cet ordre.
 
 ## 3. Variables CSS communes
 

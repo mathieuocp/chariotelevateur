@@ -31,7 +31,7 @@ import { CHECKLIST, QUIZ, THEORY, DEMO_QUIZ } from './data.js';
 import { inspectionArt } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
-import { padCardHTML, padIconsSVG, guideStep, deviceText, fnIcon, setKbHand } from './manette.js';
+import { padCardHTML, padIconsSVG, guideStep, deviceText, fnIcon } from './manette.js';
 import { padMap, PAD_BUTTONS, PAD_ACTIONS, setPadButton, setSwapSticks, resetPadMap, stickOf, buttonOf, actionOf, padFamily, setPadFamily, onPadFamily } from './padmap.js';
 import { padFamily as familyOf } from './gamepad.js';
 import { CabMouse } from './cab-mouse.js';
@@ -65,19 +65,21 @@ const MAX_RENDER_PX = 1920 * 1080;
 // Conduite sur ordinateur : deux colonnes de même largeur (demande 75), 380 px à 100 %, au plus 30 % de l'écran
 // (la Stabilité y montre ses deux vues, demande 62)
 const COL_MAX = 380, COL_PCT = 0.30;
-// Caméras de conduite, dans l'ordre du bouton Caméra (C, bouton du haut Y). Trois vues (src/camera.js) :
-// - Vue extérieure (par défaut) : caméra qui suit le chariot (environnement, piétons, déport arrière) ;
+// Caméras de conduite, dans l'ordre du bouton Vue (C, bouton du haut Y). Quatre vues (src/camera.js) :
+// - Vue poursuite (par défaut) : derrière le chariot, en hauteur, à l'épaule du cariste ; stable (demande 84) ;
 // - Vue cabine : les yeux du cariste (angles morts du mât et des palettiers) ;
-// - Vue fourches : gros plan de côté, à la hauteur des fourches (entrée dans la palette, dépôt sur la lisse).
+// - Vue fourches : de côté, rasante, à la hauteur des fourches (pointe, lisse, sol) (demande 86) ;
+// - Vue cinéma : caméra automatique qui tourne autour du chariot et se rapproche au travail (demande 85).
 // « Où suis-je ? » et « Faire le tour » restent des plans de situation. Les vues d'observateur (ensemble,
 // côtés) et la vue Accompagnée (chase) restent dans src/camera.js, hors de la liste.
 const CAMS = [
-  { id: 'operator', label: 'Vue extérieure', short: 'Extérieure' },
+  { id: 'pursuit', label: 'Vue poursuite', short: 'Poursuite' },
   { id: 'cab', label: 'Vue cabine', short: 'Cabine' },
   { id: 'fork', label: 'Vue fourches', short: 'Fourches' },
+  { id: 'operator', label: 'Vue cinéma', short: 'Cinéma' },
 ];
-const OBSERVER = new Set(['over', 'left', 'right', 'fork']);
-const DIRECTED = new Set(['chase', 'operator', ...OBSERVER]);   // vues calculées par CamDirector (src/camera.js)
+const OBSERVER = new Set(['over', 'left', 'right']);
+const DIRECTED = new Set(['chase', 'operator', 'pursuit', 'fork', ...OBSERVER]);   // vues calculées par CamDirector (src/camera.js)
 // 8 coins d'une boîte (Box3)
 // Boîte des seules pièces visibles d'un objet (sans les aides invisibles), dans le repère de l'objet
 // lui-même : 8 coins en coordonnées du monde (boîte serrée même si l'objet est tourné ou couché)
@@ -118,11 +120,15 @@ const FROZEN_MODES = new Set(['quiz', 'inspection', 'brief', 'report', 'pause', 
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, steerTurns: 1.25, steerSens: 'normal', vMax: 10, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, look: 'classique', floorGuide: false, approach: true, arrows: true, hand: 'droite' }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, steerTurns: 1.25, steerSens: 'normal', vMax: 10, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, look: 'nuit', floorGuide: false, approach: true, arrows: true }, store.get('settings', {}));
+    delete this.settings.hand;   // ancien choix de la main qui conduit (retiré, demande 92) : ignoré
     // vue Cabine fixe par défaut (le propriétaire : « la tête bouge trop ») ; une seule fois pour les réglages
     // déjà enregistrés. Le regard automatique reste offert dans les Réglages.
     if (!store.get('fixedCab', false)) { this.settings.autoLook = false; store.set('fixedCab', true); }
     if (!store.get('mapPath', false)) { this.settings.floorGuide = false; store.set('mapPath', true); }
+    // Apparence Nuit par défaut (demande 90). Les réglages enregistrés gardaient « classique » même sans choix
+    // (ancienne valeur par défaut) : seule une apparence choisie dans les réglages (lookChosen) est gardée.
+    if (!this.settings.lookChosen && this.settings.look !== 'clair') this.settings.look = 'nuit';
     this.settings.narrSlides = false;   // narration des pages coupée à l'ouverture : l'enseignant l'active au besoin
     this.settings.narration = this.settings.narrSlides;   // un seul réglage de narration (menu et démonstrations)
     this.mode = 'menu';
@@ -137,7 +143,6 @@ class App {
     // (clic, touche, toucher) termine d'abord la préparation de la 3D si elle n'est pas encore faite.
     this.sfx = new Sfx();
     this.sfx.setMuted(!this.settings.sound);
-    setKbHand(this.settings.hand);
     this.narrator = new Narrator();
     this.narrator.setEnabled(true); // chaque narration est réglée à part : pages (narrSlides) et démonstrations (narration)
     this.narrator.setRate(this.settings.narrRate || 1);
@@ -618,8 +623,16 @@ class App {
     } else if (mode === 'chase') {
       // Vue Accompagnée : voir src/camera.js
       this.director.chase(dt, back);
+    } else if (mode === 'pursuit') {
+      // Vue poursuite : derrière le chariot, à l'épaule du cariste (src/camera.js)
+      this.setCeiling(true);
+      this.director.pursuit(dt);
+    } else if (mode === 'fork') {
+      // Vue fourches : de côté, rasante, à la hauteur des fourches (src/camera.js)
+      this.setCeiling(true);
+      this.director.forkView(dt);
     } else if (mode === 'operator') {
-      // Vue Caméraman : caméra automatique qui tourne autour du chariot (src/camera.js)
+      // Vue cinéma : caméra automatique qui tourne autour du chariot (src/camera.js)
       this.director.operator(dt);
     } else if (OBSERVER.has(mode)) {
       // Vues d'observateur : voir src/camera.js
@@ -634,8 +647,8 @@ class App {
     }
     // plan de situation par-dessus la caméra choisie : présentation, « Où suis-je ? », « Faire le tour »
     const shot = this.mode === 'play' && !glimpse && this.director.applyShot(dt);
-    // décor entre la caméra et le chariot : semi-transparent (vue extérieure, vue fourches, plans de situation)
-    if (this.mode === 'play') this.director.fadeFrame(dt, !glimpse && (mode === 'operator' || mode === 'fork' || !!shot));
+    // décor entre la caméra et le chariot : semi-transparent (vues poursuite, fourches et cinéma, plans de situation)
+    if (this.mode === 'play') this.director.fadeFrame(dt, !glimpse && (mode === 'operator' || mode === 'pursuit' || mode === 'fork' || !!shot));
     // poutres et luminaires masqués quand la caméra passe au-dessus (vue d'ensemble dégagée)
     if (shot || DIRECTED.has(mode)) this.setCeiling(cam.position.y < 5.6);
     // vues extérieures : centre optique au centre de la zone libre (entre les panneaux) ; cabine : écran entier
@@ -931,7 +944,7 @@ class App {
   updateAutoCam(dt, T, beam) {
     const fl = this.fl;
     const on = (this.easy || document.body.classList.contains('touch')) && this.settings.autoForkCam !== false
-      && !(this.vr && this.vr.active) && !this.director.shot && !this.intro && CAMS[this.camIdx].id !== 'operator';
+      && !(this.vr && this.vr.active) && !this.director.shot && !this.intro && !['operator', 'pursuit'].includes(CAMS[this.camIdx].id);
     let want = false;
     if (on) {
       if (T && T.gap < 2.2 && Math.abs(fl.v) < 1.5 && Math.abs(T.l.x) < 0.6) want = true;
@@ -1377,7 +1390,7 @@ class App {
         if (fn) { this.action(fn); break; }
         const cid = CAMS[this.camIdx].id;
         if (cid !== 'cab') this.zoomCam(a === 'dpad-up' ? 0.85 : 1.18);
-        else this.toast('Pavé directionnel ↑ ↓ : rapprochez ou éloignez la caméra dans les vues extérieures (bouton du haut, Y).', 'info');
+        else this.toast('Pavé directionnel ↑ ↓ : rapprochez ou éloignez la caméra dans les vues poursuite, fourches et cinéma (bouton du haut, Y).', 'info');
         break;
       }
       case 'dock-lock':
@@ -1399,7 +1412,7 @@ class App {
     if (i < 0) return;
     if (this.autoCam && this.autoCam.on) { this.autoCam.on = false; this.autoCam.userOff = true; }   // choix de l'apprenant : la caméra automatique s'efface
     this.setCam(i);
-    store.set('camera3', id);
+    store.set('camera4', id);   // camera4 : la Vue poursuite devient la vue par défaut pour tous (demande 84)
   }
 
   // Tête du cariste (cabine) : bouton supérieur gauche ou droit maintenu = tourner la tête, 75° au plus.
@@ -1422,12 +1435,14 @@ class App {
   }
 
 
-  // Changer de caméra : Caméraman, Vue d'ensemble, Côté gauche, Côté droit, Fourches (de côté), Cabine, Accompagnée
+  // Changer de caméra : Poursuite, Cabine, Fourches, Cinéma (CAMS)
   setCam(i) {
     this.camIdx = i;
     this.camYaw = 0; this.camPitch = CAB_PITCH; this.curYaw = 0;
     if (CAMS[i].id === 'chase') this.director.s = {};   // la vue Accompagnée part de sa place (coupe franche)
     if (CAMS[i].id === 'operator') this.director.op = null;
+    if (CAMS[i].id === 'pursuit') this.director.pu = null;
+    if (CAMS[i].id === 'fork') this.director.fv = null;
     this.director.o = {}; this.director.user.yaw = 0; this.director.user.pitch = 0; this.director.zoom = this.director.zoomT = 1;   // coupe franche
     // barre du score (demande 76) : le bouton montre la vue active (mot court sous l'icône) ; un clic, ou la touche C,
     // passe à la vue suivante
@@ -1849,7 +1864,7 @@ class App {
     this.logReset();
     this.elapsed = 0;
     this.failT = 0;
-    this.setCam(Math.max(0, CAMS.findIndex((c) => c.id === store.get('camera3', 'operator'))));
+    this.setCam(Math.max(0, CAMS.findIndex((c) => c.id === store.get('camera4', 'pursuit'))));
     this.director.reset();
     this.camSnap = true;
     if (this.input.touch) this.input.touch.reset();
@@ -1993,16 +2008,15 @@ class App {
       html = padIconsSVG() + `<div class="pad-cap">Le bouton à utiliser clignote. ${esc(this.pauseBtn())} : pause.</div>`;
     } else {
       // seulement les commandes utiles à l'exercice en cours : le dessin de la fonction, puis les touches
-      // (flèches d'abord ; W, A, S, D fonctionnent aussi). La consigne « À faire maintenant » donne la touche utile.
+      // (les flèches pour rouler). La consigne « À faire maintenant » donne la touche utile.
       // 5e élément : la tâche (même couleur que l'image du clavier) ; une ligne sépare les tâches
-      const lh = this.settings.hand === 'gauche';   // conduite de la main gauche : W A S D
       // colonne étroite (portable à 150 %) : les lignes à trois commandes prennent le nom de la tâche ;
       // les dessins et les touches montrent chaque commande, le nom complet est au survol
       const narrow = Math.min(COL_MAX, innerWidth * COL_PCT / (this.uiScale || 1)) < 250;
       html = [
         [['belt', 'key', 'park'], narrow ? 'Démarrer' : 'Ceinture · Moteur · Frein P', K('B', 'M', 'P'), 'KeyB KeyM KeyP', 'start'],
-        [['fwd', 'rev'], 'Avancer · Ralentir, reculer', lh ? K('W', 'S') : K('↑', '↓'), 'KeyW KeyS ArrowUp ArrowDown', 'roll'],
-        [['wheel'], 'Diriger', lh ? K('A', 'D') : K('←', '→'), 'KeyA KeyD ArrowLeft ArrowRight', 'roll'],
+        [['fwd', 'rev'], 'Avancer · Ralentir, reculer', K('↑', '↓'), 'KeyW KeyS ArrowUp ArrowDown', 'roll'],
+        [['wheel'], 'Diriger', K('←', '→'), 'KeyA KeyD ArrowLeft ArrowRight', 'roll'],
         [['brake'], 'Freiner', K('Espace'), 'Space', 'roll'],
         [['lift'], 'Lever · Descendre', K('R', 'F'), 'KeyR KeyF PageUp PageDown', 'forks'],
         [['tilt'], 'Incliner', K('T', 'G'), 'KeyT KeyG', 'forks'],
@@ -4710,6 +4724,24 @@ class App {
     if (this.narrator) this.syncNarrCtl();
   }
 
+  // Menu de gauche escamotable (demande 91) : rentré, il reste un rail étroit avec les dessins des sections
+  // (infobulle = nom de la section). Le même bouton, au même endroit (coin haut gauche), le ressort.
+  // Le contenu prend la place libérée : mises en page recalculées après la transition (événement resize).
+  setNavRail(on, save = true) {
+    document.body.classList.toggle('nav-rail', on);
+    const btn = $('#nav-fold'), lbl = on ? 'Ouvrir le menu' : 'Rentrer le menu';
+    btn.setAttribute('aria-expanded', String(!on)); btn.setAttribute('aria-label', lbl); btn.title = lbl;
+    $$('#side-nav .tabs button[data-tab]').forEach((t) => {
+      const name = [...t.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+      if (on) t.title = name; else t.removeAttribute('title');
+    });
+    if (!save) return;
+    store.set('navRail', on);
+    this.placeNarr();
+    clearTimeout(this.railT);
+    this.railT = setTimeout(() => window.dispatchEvent(new Event('resize')), 200);
+  }
+
   navWidth() {
     if (!document.body.classList.contains('with-nav') || document.body.classList.contains('phone-ui')) return 0;
     return $('#side-nav').getBoundingClientRect().right;
@@ -4721,7 +4753,7 @@ class App {
   fitNavLabels() {
     const L = $$('#side-nav .tabs button[data-tab]').filter((b) => b.offsetParent !== null);
     L.forEach((b) => { b.style.fontSize = ''; });
-    if (!L.length || document.body.classList.contains('phone-ui')) return;
+    if (!L.length || document.body.classList.contains('phone-ui') || document.body.classList.contains('nav-rail')) return;   // menu rentré : noms cachés
     let fs = parseFloat(getComputedStyle(L[0]).fontSize);
     // fin du texte (mesurée) au-delà du début de la marge réservée au crochet
     const over = () => L.some((b) => {
@@ -5441,6 +5473,9 @@ class App {
     // Échap ferme le schéma de la manette
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#pad-help').classList.contains('hidden')) { e.stopPropagation(); $('#pad-help').classList.add('hidden'); } }, true);
     this.syncNavToggle();
+    // bureau, iPad, téléviseur : menu de gauche escamotable (rail étroit), choix mémorisé sur le poste
+    $('#nav-fold').addEventListener('click', () => this.setNavRail(!document.body.classList.contains('nav-rail')));
+    this.setNavRail(!!store.get('navRail', false), false);
     $$('[data-goto]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.goto)));
     // iPhone et iPad : la voix enregistrée ne passe PAS par Web Audio (en mode silencieux, ou tant que le
     // contexte audio est suspendu, iOS la rendait muette). Le volume se règle avec les boutons de l'appareil.
@@ -5554,7 +5589,7 @@ class App {
     $('#opt-sound').addEventListener('change', (e) => this.setSound(e.target.checked));
     $('#opt-touch').addEventListener('change', (e) => { this.settings.touch = e.target.checked; this.saveSettings(); this.applyTouch(); });
     $('#opt-scale').addEventListener('change', (e) => { this.settings.scale = e.target.value; this.saveSettings(); this.applyLook(); this.fitHome(); });
-    $('#opt-look').addEventListener('change', (e) => { this.settings.look = e.target.value; this.saveSettings(); this.secFit = null; this.applyLook(); this.fitHome(); requestAnimationFrame(() => this.fitSlideText()); });
+    $('#opt-look').addEventListener('change', (e) => { this.settings.look = e.target.value; this.settings.lookChosen = true; this.saveSettings(); this.secFit = null; this.applyLook(); this.fitHome(); requestAnimationFrame(() => this.fitSlideText()); });
     $('#opt-quality').addEventListener('change', (e) => { this.settings.quality = e.target.value; this.saveSettings(); this.applyQuality(); });
     $('#opt-pass').addEventListener('change', (e) => { this.settings.pass = clamp(+e.target.value || 75, 0, 100); this.saveSettings(); });
     $('#opt-steer-speed').addEventListener('change', (e) => { this.settings.steerTurns = +e.target.value || 1.25; this.saveSettings(); this.applySteer(); });
@@ -5626,7 +5661,7 @@ class App {
     $('#opt-touch').checked = this.settings.touch;
     $('#opt-quality').value = this.settings.quality;
     $('#opt-scale').value = this.settings.scale;
-    $('#opt-look').value = ['clair', 'nuit'].includes(this.settings.look) ? this.settings.look : 'classique';
+    $('#opt-look').value = ['clair', 'classique'].includes(this.settings.look) ? this.settings.look : 'nuit';
     $('#opt-pass').value = this.settings.pass;
     $('#opt-steer-speed').value = String(this.settings.steerTurns);
     $('#opt-steer-sens').value = this.settings.steerSens;
@@ -5654,7 +5689,7 @@ class App {
     document.body.classList.remove('theme-dark');
     document.body.classList.add('theme-cahier');
     // Apparence « Claire » (app/theme-clair.css) : texte plus gros et aéré, les pages défilent au lieu de rapetisser
-    document.body.classList.toggle('theme-clair', this.settings.look === 'clair');   // choisie dans les réglages ; Classique par défaut
+    document.body.classList.toggle('theme-clair', this.settings.look === 'clair');   // choisie dans les réglages ; Nuit par défaut
     // Apparence « Nuit » (app/theme-nuit.css) : fond foncé, mêmes tailles que Classique
     document.body.classList.toggle('theme-nuit', this.settings.look === 'nuit');
     document.documentElement.style.colorScheme = this.settings.look === 'nuit' ? 'dark' : '';
@@ -6143,14 +6178,14 @@ class App {
     calc();
   }
 
-  // Défis proposés, dans l'ordre de la liste : « Pour commencer » (défis libres ouverts : Terrain d'essai),
-  // puis Débutant (rang basic : Première palette d'abord), Intermédiaire, Avancé. Les défis hidden ne sont pas proposés.
+  // Défis proposés, dans l'ordre de la liste : Débutant (rang basic : Première palette d'abord), Intermédiaire,
+  // Avancé (rang rank, sinon l'ordre de EXERCISES). Les défis hidden et les conduites libres ne sont pas proposés
+  // (la conduite libre a sa carte « 3 · Pratiquer » ; le Terrain d'essai est retiré de la liste, demande 88).
   defiGroups() {
-    const pick = (f) => EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => !ex.hidden && (!ex.free || ex.open) && f(ex));
-    const start = (ex) => ex.free && ex.open;
-    return [{ t: 'Pour commencer', k: 0, items: pick(start) }, ...['Débutant', 'Intermédiaire', 'Avancé'].map((lv, k) => ({
-      t: lv, k: k + 1, items: pick((ex) => !start(ex) && ex.level === lv).sort((x, y) => (x[0].basic || 99) - (y[0].basic || 99)),
-    }))].filter((g) => g.items.length);
+    const pick = (f) => EXERCISES.map((ex, i) => [ex, i]).filter(([ex]) => !ex.hidden && !ex.free && f(ex));
+    return ['Débutant', 'Intermédiaire', 'Avancé'].map((lv, k) => ({
+      t: lv, k: k + 1, items: pick((ex) => ex.level === lv).sort((x, y) => (x[0].basic || x[0].rank || 99) - (y[0].basic || y[0].rank || 99)),
+    })).filter((g) => g.items.length);
   }
 
   // Premier défi (Première palette) : index dans EXERCISES
@@ -6164,7 +6199,7 @@ class App {
   }
 
   buildExerciseCards() {
-    // Cartes des défis (liste regroupée : Pour commencer, puis par niveau)
+    // Cartes des défis (liste regroupée par niveau)
     const card = (ex, i) => `<button class="card vcard" data-ex="${i}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"></span>
       <h3>${esc(ex.title)}</h3>
@@ -6186,7 +6221,7 @@ class App {
       (f ? f.closest('.lvl-group') : $('#ex-defis')).scrollIntoView({ behavior: this.settings.reduceMotion ? 'auto' : 'smooth', block: 'start' });
       if (f) setTimeout(() => f.focus({ preventScroll: true }), 400);
     });
-    // Liste des défis : « Pour commencer » (Terrain d'essai), puis par niveau (voir defiGroups)
+    // Liste des défis, par niveau (voir defiGroups)
     const group = (cls, t, n, html) => `<div class="lvl-group"><h4 class="lvl-t ${cls}">${t}${n ? `<span>${n} défi${n > 1 ? 's' : ''}</span>` : ''}</h4><div class="cards">${html}</div></div>`;
     $('#ex-list').innerHTML = this.defiGroups().map((g) => group(`lvl-${g.k}`, g.t, g.k ? g.items.length : 0, g.items.map(([ex, i]) => card(ex, i)).join(''))).join('');
     $$('[data-discover]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.startDiscovery(); }));

@@ -1,5 +1,5 @@
 import { ZONES, START_POSE, bayInfo, DOCK, RAMP, PLATFORM } from './world.js';
-import { START as T_START, SLALOM, UTURN, LOADPAD, BASE_RACK, BASE_TRUCK } from './terrain.js';
+import { START as T_START, SLALOM, UTURN, LOADPAD, BASE_RACK, BASE_TRUCK, TURN } from './terrain.js';
 
 // ---------------------------------------------------------------------------
 // Exercices pratiques. Chaque exercice : setup(ctx) puis une suite d'étapes
@@ -303,6 +303,7 @@ export const EXERCISES = [
   {
     id: 'positionneur',
     title: 'Palettes hors standard',
+    hidden: true,   // retiré de la liste des défis (demande 89) ; remettre à false pour le réafficher
     level: 'Intermédiaire',
     duration: '8–12 min',
     goals: ['Repérer les longerons avant d\'engager les fourches', 'Écarter et rapprocher les fourches avec le positionneur (3e levier)', 'Régler l\'écartement à vide uniquement', 'Centrer les fourches dans les ouvertures pour stabiliser la charge'],
@@ -399,6 +400,7 @@ export const EXERCISES = [
   {
     id: 'terrain',
     title: 'Terrain d\'essai',
+    hidden: true,   // retiré de la liste des défis (demande 88) ; remettre à false pour le réafficher
     level: 'Débutant',
     duration: 'Libre',
     goals: ['Sentir la vitesse et observer la distance d\'arrêt', 'Suivre une ligne avec la direction par les roues arrière', 'Faire un demi-tour dans un espace réduit', 'Observer le transfert de masse en virage, à vide et avec charge'],
@@ -437,11 +439,11 @@ export const EXERCISES = [
     pedestrians: false,
     open: true,
     noScore: true,
-    start: { x: 10, z: -20, h: 0 },
+    start: { x: 10, z: -19, h: 0 },
     setup({ world, data }) {
       world.dockReset({ trailer: false, locked: false, leveler: 0 });
-      data.p1 = world.addPallet({ id: 'P1', x: 10, z: -14.5, h: 0, mass: 500 });
-      data.zone = world.addTargetZone(8, 12, -8.5, -4.5, 'DÉPÔT');
+      data.p1 = world.addPallet({ id: 'P1', x: 10, z: -13.5, h: 0, mass: 500 });
+      data.zone = world.addTargetZone(8, 12, -7.5, -3.5, 'DÉPÔT');
     },
     steps() {
       return [
@@ -456,23 +458,23 @@ export const EXERCISES = [
   },
   {
     id: 'base-2',
-    basic: 3,
+    basic: 4,
     title: 'Reculer et tourner avec la charge',
     level: 'Débutant',
     duration: '4–6 min',
     goals: ['Reculer avec une charge en regardant vers l\'arrière (V)', 'Tourner lentement, charge basse', 'Déposer la palette dans une zone'],
     goal: 'Prenez la palette P2, reculez jusqu\'au point R, puis déposez P2 dans la zone verte.',
-    brief: 'Prenez la palette P2, puis reculez jusqu\'au point R en regardant dans le sens du déplacement : maintenez la commande « Derrière » (V). Tournez ensuite à droite et déposez P2 dans la zone verte. Tournez lentement, charge basse, en tenant compte du déport de l\'arrière.',
+    brief: 'Prenez la palette P2, puis reculez jusqu\'au point R en regardant dans le sens du déplacement : maintenez la commande « Derrière » (V). Tournez ensuite à gauche et déposez P2 dans la zone verte. Tournez lentement, charge basse, en tenant compte du déport de l\'arrière.',
     pedestrians: false,
     open: true,
     noScore: true,
-    start: { x: 10, z: -20, h: 0 },
+    start: { x: 10, z: -18.5, h: 0 },
     setup({ world, data }) {
       world.dockReset({ trailer: false, locked: false, leveler: 0 });
-      data.p2 = world.addPallet({ id: 'P2', x: 10, z: -13.5, h: 0, mass: 650, load: 'drums', loadH: 0.85, color: 0x27ae60 });
-      data.cps = [world.addCheckpoint(10, -19, 'R')];
+      data.p2 = world.addPallet({ id: 'P2', x: 10, z: -12, h: 0, mass: 650, load: 'drums', loadH: 0.85, color: 0x27ae60 });
+      data.cps = [world.addCheckpoint(10, -17.5, 'R')];
       data.cpOffset = 0;
-      data.zone = world.addTargetZone(14, 18.5, -19, -13.5, 'DÉPÔT');
+      data.zone = world.addTargetZone(14, 18.5, -17.5, -12, 'DÉPÔT');
     },
     steps() {
       return [
@@ -480,7 +482,7 @@ export const EXERCISES = [
         PICK('p2', 'P2'),
         LIFT_LOW('p2', 'P2'),
         ...checkpoints([0], { reverse: true, text: () => 'Reculez avec P2 jusqu\'au point R. Regardez vers l\'arrière (V).' }),
-        { text: 'Tournez à droite. Déposez P2 dans la zone verte (F).', dest: toZone('zone', 'Dépôt'), check: ({ data }) => palletOn(data.p2, data.zone, 0) },
+        { text: 'Tournez à gauche. Déposez P2 dans la zone verte (F).', dest: toZone('zone', 'Dépôt'), check: ({ data }) => palletOn(data.p2, data.zone, 0) },
         { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.p2) },
         SAFE_STOP,
       ];
@@ -526,15 +528,14 @@ export const EXERCISES = [
   },
   {
     id: 'base-5',
-    basic: 4,
+    rank: 1,   // premier défi du groupe Intermédiaire (demande 89)
     title: 'Ranger dans l\'entrepôt',
-    level: 'Débutant',
+    level: 'Intermédiaire',
     duration: '8–12 min',
-    goals: ['Traverser l\'allée piétonne à angle droit, lentement', 'Klaxonner avant d\'entrer dans une allée', 'Tourner à 90° dans l\'allée large', 'Ranger la palette au sol dans le palettier', 'Stationner le chariot'],
-    goal: 'Rangez la palette P5 à l\'emplacement A3, niveau 1, puis stationnez au « P ».',
-    brief: 'Cet exercice se déroule dans l\'entrepôt, en présence de piétons. Prenez la palette P5, traversez l\'allée piétonne à angle droit, puis ralentissez et klaxonnez (touche K) avant d\'entrer dans l\'allée large. Rangez P5 au sol à l\'emplacement A3, niveau 1, en surveillant le déport arrière dans le virage. Retournez ensuite au stationnement « P ».',
+    goals: ['Traverser l\'allée piétonne à angle droit, lentement', 'Klaxonner avant d\'entrer dans une allée', 'Tourner à 90° dans l\'allée large', 'Poser la palette au centre de l\'emplacement, bien droite', 'Stationner le chariot'],
+    goal: 'Rangez la palette P5 au centre de l\'emplacement A3, niveau 1, puis stationnez au « P ».',
+    brief: 'Cet exercice se déroule dans l\'entrepôt, en présence de piétons. Le défi est noté. Prenez la palette P5. Traversez l\'allée piétonne à angle droit. Ralentissez et klaxonnez (touche K) avant d\'entrer dans l\'allée large. Surveillez le déport arrière dans le virage. Posez P5 au sol, au centre de l\'emplacement A3, bien droite : l\'écart permis est de 20 cm. Retournez ensuite au stationnement « P ».',
     pedestrians: true,
-    noScore: true,
     setup({ world, data }) {
       data.p5 = world.addPallet({ id: 'P5', x: -13, z: -6.8, h: Math.PI / 2, mass: 600 });
       data.bay = world.addBayHighlight('A', 2, 0, 'A3 – niv. 1');
@@ -545,10 +546,60 @@ export const EXERCISES = [
         PICK('p5', 'P5'),
         LIFT_LOW('p5', 'P5'),
         { text: 'Entrez dans l\'allée large. Arrêtez-vous devant l\'emplacement A3.', dest: ({ data }) => ({ x: data.bay.x, z: 4.5, label: 'A3' }), check: ({ fl, data }) => fl.carried === data.p5 && Math.abs(fl.x - data.bay.x) < 1.5 && fl.z > 2.3 && fl.z < 6.5 },
-        { text: 'Déposez P5 au sol, à l\'emplacement A3 (F)', dest: toBay('bay', 'A3'), check: ({ data }) => palletInBay(data.p5, data.bay) },
+        { text: 'Déposez P5 au sol, au centre de l\'emplacement A3 (F)', dest: toBay('bay', 'A3'),
+          check: ({ data }) => {
+            const p = data.p5, b = data.bay;
+            if (!palletInBay(p, b)) return false;
+            // dépose précise : centrée à 20 cm près, palette droite (5° au plus)
+            const ok = Math.abs(p.x - b.x) <= 0.2 && Math.abs(Math.sin(p.h - b.face)) <= Math.sin(5 * deg);
+            if (!ok) data.hint = 'P5 n\'est pas au centre de A3. Levez P5 (R), placez-la au centre, puis reposez-la (F).';
+            return ok;
+          } },
         { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.p5) },
         PARK_STEPS[0],
         { text: 'Posez les fourches au sol (F), à plat ou légèrement inclinées vers l\'avant. Serrez le frein de stationnement (P). Arrêtez le moteur (M).', check: ({ fl }) => fl.forkY < 0.05 && !fl.carried && fl.parkBrake && !fl.engineOn },
+      ];
+    },
+  },
+  {
+    id: 'base-4',
+    basic: 3,
+    title: 'Tourner avec la charge',
+    level: 'Débutant',
+    duration: '4–6 min',
+    goals: ['Garder la charge basse en virage', 'Ralentir avant le virage', 'Regarder dans le sens du virage', 'Passer entre les cônes sans les toucher'],
+    goal: 'Prenez la palette P4. Passez les portes 1, 2 et 3. Déposez P4 dans la zone verte.',
+    brief: 'Prenez la palette P4. Gardez la charge à environ 10 cm du sol. Passez entre les cônes des portes 1, 2 et 3. Le trajet tourne à gauche, puis à droite. Ralentissez avant chaque virage. Regardez dans le sens du virage. L\'arrière du chariot se déporte vers l\'extérieur. Déposez P4 dans la zone verte.',
+    pedestrians: false,
+    open: true,
+    noScore: true,
+    start: TURN.start,
+    setup({ world, data }) {
+      world.dockReset({ trailer: false, locked: false, leveler: 0 });
+      data.p4 = world.addPallet({ id: 'P4', x: TURN.pallet.x, z: TURN.pallet.z, h: 0, mass: 600, load: 'blocks', loadH: 0.7 });
+      // portes : un cône de chaque côté du point, à 2 m
+      data.cps = TURN.gates.map((g, i) => {
+        for (const s of [-2, 2]) world.addCone(g.ax === 'x' ? g.x + s : g.x, g.ax === 'z' ? g.z + s : g.z);
+        return world.addCheckpoint(g.x, g.z, i + 1);
+      });
+      data.cpOffset = 0;
+      const Z = TURN.zone;
+      data.zone = world.addTargetZone(Z.minX, Z.maxX, Z.minZ, Z.maxZ, 'DÉPÔT');
+    },
+    steps() {
+      const low = (text) => (i) => text[i];
+      return [
+        READY,
+        PICK('p4', 'P4'),
+        LIFT_LOW('p4', 'P4'),
+        ...checkpoints([0, 1, 2], { text: low([
+          'Avancez lentement. Passez la porte 1.',
+          'Ralentissez. Regardez à gauche. Tournez à gauche vers la porte 2.',
+          'Ralentissez. Regardez à droite. Tournez à droite vers la porte 3.',
+        ]) }),
+        { text: 'Déposez P4 dans la zone verte (F).', dest: toZone('zone', 'Dépôt'), check: ({ data }) => palletOn(data.p4, data.zone, 0) },
+        { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.p4) },
+        SAFE_STOP,
       ];
     },
   },

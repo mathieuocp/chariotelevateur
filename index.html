@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite notés et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.99.9">
-<link rel="stylesheet" href="app/theme-clair.css?v=1.99.9">
-<link rel="stylesheet" href="app/theme-nuit.css?v=1.99.9">
+<link rel="stylesheet" href="app/style.css?v=1.99.10">
+<link rel="stylesheet" href="app/theme-clair.css?v=1.99.10">
+<link rel="stylesheet" href="app/theme-nuit.css?v=1.99.10">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -197,7 +197,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <div class="ptitle">Évaluation</div>
     <div class="score-line"><span>Score</span><b id="score">100</b></div>
     <div class="btn-row">
-      <button class="icon-btn" data-act="camera" title="Vue suivante (C) : Vue extérieure, Vue cabine, Vue fourches"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg> <span id="cam-label" class="b-t">Extérieure</span></button>
+      <button class="icon-btn" data-act="camera" title="Vue suivante (C) : Vue poursuite, Vue cabine, Vue fourches, Vue cinéma"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg> <span id="cam-label" class="b-t">Poursuite</span></button>
       <button class="icon-btn" data-act="mute" title="Son (J)" id="mute-btn" aria-label="Son"><svg class="i" aria-hidden="true"><use href="#i-volume"/></svg> <span class="b-t">Son</span></button>
       <button class="icon-btn" data-act="pause" title="Pause (Échap)" aria-label="Pause"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg> <span class="b-t">Pause</span></button>
     </div>
@@ -232,7 +232,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     </div>
     <div class="gauge-big"><svg class="spd-arc" viewBox="0 0 120 104" aria-hidden="true"><path class="arc-bg" d="M18.43 84 A48 48 0 1 1 101.57 84" pathLength="100"/><path class="arc-limit" d="M18.43 84 A48 48 0 1 1 101.57 84" pathLength="100" stroke-dasharray="0 66.7 33.3 100"/><path id="g-spd-arc" class="arc-val" d="M18.43 84 A48 48 0 1 1 101.57 84" pathLength="100" stroke-dasharray="0 100"/><line class="arc-tick" x1="86.4" y1="28.6" x2="95.4" y2="17.9"/><text class="arc-lim" x="100.5" y="13">8</text></svg><div class="spd-read"><b id="g-speed">0,0</b><small>km/h</small></div><span id="g-dir" class="dir">N</span><div class="forkbar" title="Hauteur des fourches"><span class="fb-label">Fourches</span><div id="g-forkbar"></div><span class="mark m15" style="bottom:33.3%">1,5</span><span class="mark" style="bottom:66.6%">3,0</span></div></div>
     <div id="g-stop" class="g-stop" hidden></div>
-    <div class="thr-row kb-only" title="Accélérateur au clavier : chaque appui sur ↑ (ou W) ajoute un cran (une vitesse). ↓ (ou S) retire un cran. Espace freine."><small>Accélérateur</small><div class="thr-bar"><i id="g-thr"></i></div><b id="g-thr-txt">0 %</b></div>
+    <div class="thr-row kb-only" title="Accélérateur au clavier : chaque appui sur ↑ ajoute un cran (une vitesse). ↓ retire un cran. Espace freine."><small>Accélérateur</small><div class="thr-bar"><i id="g-thr"></i></div><b id="g-thr-txt">0 %</b></div>
     <div class="gauges">
       <div><small>Fourches</small><b id="g-fork">0,00 m</b></div>
       <div><small>Inclinaison</small><b id="g-tilt">0°</b></div>
@@ -290,6 +290,8 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 
 <!-- ===================== NAVIGATION (menu et vue 3D du chariot) ===================== -->
 <aside id="side-nav" class="menu-nav">
+  <!-- Menu escamotable (bureau, iPad, téléviseur) : rentré, il reste un rail étroit avec les dessins des sections -->
+  <button type="button" id="nav-fold" class="nav-fold" aria-expanded="true" aria-controls="nav-tabs" aria-label="Rentrer le menu" title="Rentrer le menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M9 4v16"/><path class="nf-chev" d="m16 9-3 3 3 3"/></svg></button>
   <div class="brand">
     <p class="brand-sae"><small>Formation offerte par</small><a class="sae-link" href="formations.html" title="Toutes les formations du SAE"><img class="logo-sae" src="assets/logo-sae.webp" width="540" height="106" decoding="async" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE) : toutes les formations"></a></p>
     <div class="brand-title">Conduite sécuritaire du chariot élévateur <small class="app-version brand-ver" title="Version"></small></div>
@@ -395,8 +397,8 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <h2 class="tab-title">Outils de l'animateur</h2>
       <div class="tools-top">
         <fieldset class="mode-set"><legend>Mode d'utilisation</legend>
-            <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <b>En classe</b> : le formateur pilote la séance. Toutes les sections sont accessibles dans l'ordre de son choix.</label>
-            <label class="chk"><input type="radio" name="opt-mode" value="student"> <b>Individuel</b> : le participant progresse à son rythme. Chaque section s'ouvre une fois la précédente terminée.</label>
+            <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <span><b>En classe</b> : le formateur pilote la séance. Toutes les sections sont accessibles dans l'ordre de son choix.</span></label>
+            <label class="chk"><input type="radio" name="opt-mode" value="student"> <span><b>Individuel</b> : le participant progresse à son rythme. Chaque section s'ouvre une fois la précédente terminée.</span></label>
             <button data-act="reset-progress">Effacer la progression</button>
           </fieldset>
         <fieldset class="mode-set"><legend>Narration</legend>
@@ -432,9 +434,9 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         <div>
           <details class="fold keys-fold"><summary>Commandes au clavier</summary>
           <table class="keys">
-            <tr><td><kbd>W</kbd> ou <kbd>↑</kbd></td><td>Accélérer d'un cran. Chaque cran donne une vitesse : 0,5 · 1,5 · 3 · 5 · 7 km/h (niveau Initiation : 5 km/h au plus). Le cran reste en position : la vitesse reste la même sans tenir la touche.</td></tr>
-            <tr><td><kbd>S</kbd> ou <kbd>↓</kbd></td><td>Ralentir d'un cran. Sans cran, en roulant : freiner tant que la touche est enfoncée. À l'arrêt : marche arrière (3 crans).</td></tr>
-            <tr><td><kbd>A</kbd> ou <kbd>←</kbd> · <kbd>D</kbd> ou <kbd>→</kbd></td><td>Diriger avec les roues arrière</td></tr>
+            <tr><td><kbd>↑</kbd></td><td>Accélérer d'un cran. Chaque cran donne une vitesse : 0,5 · 1,5 · 3 · 5 · 7 km/h (niveau Initiation : 5 km/h au plus). Le cran reste en position : la vitesse reste la même sans tenir la touche.</td></tr>
+            <tr><td><kbd>↓</kbd></td><td>Ralentir d'un cran. Sans cran, en roulant : freiner tant que la touche est enfoncée. À l'arrêt : marche arrière (3 crans).</td></tr>
+            <tr><td><kbd>←</kbd> · <kbd>→</kbd></td><td>Diriger avec les roues arrière</td></tr>
             <tr><td><kbd>Espace</kbd></td><td>Frein de service : le freinage augmente pendant environ 0,7 s. Les crans reviennent à zéro.</td></tr>
             <tr><td><kbd>R</kbd> · <kbd>F</kbd> ou <kbd>Page préc.</kbd> · <kbd>Page suiv.</kbd></td><td>Lever · Descendre les fourches</td></tr>
             <tr><td><kbd>T</kbd> · <kbd>G</kbd></td><td>Incliner le mât vers l'arrière · l'avant</td></tr>
@@ -444,11 +446,11 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
             <tr><td><kbd>K</kbd></td><td>Klaxon</td></tr>
             <tr><td><kbd>V</kbd> (maintenir)</td><td>Vue arrière</td></tr>
             <tr><td><kbd>B</kbd> · <kbd>M</kbd> · <kbd>P</kbd></td><td>Ceinture · Moteur · Frein de stationnement</td></tr>
-            <tr><td><kbd>C</kbd></td><td>Changer de vue, dans l'ordre : <b>Vue extérieure</b> (elle suit le chariot), <b>Vue cabine</b> (les yeux du cariste), <b>Vue fourches</b> (de côté, à la hauteur des fourches). Le bouton de la vue, en haut à droite, ouvre la liste des vues.</td></tr>
+            <tr><td><kbd>C</kbd></td><td>Changer de vue, dans l'ordre : <b>Vue poursuite</b> (derrière le chariot, à l'épaule du cariste), <b>Vue cabine</b> (les yeux du cariste), <b>Vue fourches</b> (de côté, à la hauteur des fourches), <b>Vue cinéma</b> (la caméra tourne autour du chariot). Le bouton de la vue, en haut à droite, montre la vue active ; un clic passe à la suivante.</td></tr>
             <tr><td><kbd>Z</kbd> · <kbd>X</kbd></td><td>Cabine : tourner la tête à gauche · à droite (maintenir ; jusqu'à 90°, en 1 s)</td></tr>
             <tr><td><kbd>O</kbd> · <kbd>L</kbd></td><td>Où suis-je ? (vue d'ensemble du chariot et de la cible) · Faire le tour du chariot avec la caméra</td></tr>
             <tr><td><kbd>Échap</kbd> · <kbd>J</kbd></td><td>Pause · Son</td></tr>
-            <tr><td>Souris (glisser)</td><td>Regarder autour en vue cabine · tourner autour du chariot dans les vues extérieures (retour à la vue prévue après 4 s) · molette = zoom. Sur écran tactile : glisser un doigt sur la vue, pincer pour le zoom.</td></tr>
+            <tr><td>Souris (glisser)</td><td>Regarder autour en vue cabine · tourner autour du chariot dans les autres vues (retour à la vue prévue après 4 s) · molette = zoom. Sur écran tactile : glisser un doigt sur la vue, pincer pour le zoom.</td></tr>
           </table></details>
         </div>
         <div>
@@ -483,7 +485,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
             <select id="opt-scale"><option value="auto">Automatique (selon l'écran)</option><option value="1">Normale (poste de travail)</option><option value="1.25">Grande (téléviseur interactif)</option><option value="1.5">Très grande (téléviseur vu de loin)</option></select>
           </label>
           <label class="chk">Apparence
-            <select id="opt-look"><option value="classique">Classique</option><option value="clair">Claire (gros texte aéré)</option><option value="nuit">Nuit (fond foncé)</option></select>
+            <select id="opt-look"><option value="nuit">Nuit (fond foncé, par défaut)</option><option value="classique">Classique</option><option value="clair">Claire (gros texte aéré)</option></select>
           </label>
           <label class="chk">Qualité graphique
             <select id="opt-quality"><option value="high">Élevée (ombres)</option><option value="low">Basse (postes moins puissants)</option></select>
@@ -703,6 +705,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.99.9"></script>
+<script src="app/simulateur.js?v=1.99.10"></script>
 </body>
 </html>

@@ -15,7 +15,7 @@ Les maisons d'édition règlent ce problème avec trois choses :
 Un seul document, commun aux cinq simulateurs. Il regroupe ce qui est aujourd'hui dispersé :
 
 - **Charte pédagogique** : public (adultes, pas des joueurs), registre formateur/participant, une idée par phrase, le geste à la fin. On apprend en faisant : découverte, puis défis du plus simple au plus complexe, puis conduite libre.
-- **Charte de rédaction** : français du Québec, loi 101 (aucune touche ni aucun mot anglais), pas d'abréviation à l'oral, vocabulaire officiel (Vue extérieure, Vue cabine, Vue fourches ; « Bonne pratique »).
+- **Charte de rédaction** : français du Québec, loi 101 (aucune touche ni aucun mot anglais), pas d'abréviation à l'oral, vocabulaire officiel (Vue poursuite, Vue cabine, Vue fourches, Vue cinéma ; « Bonne pratique »).
 - **Standard de présentation** : les règles R1 à R11 validées par Gemini, images d'abord, tailles de texte, Classique par défaut.
 - **Standard technique** : 3D plafonnée à 1080p, son qui fonctionne sur iPhone, tests automatiques, numéros de version.
 - **Gabarits** : la visite guidée, le clavier, la carte Commandes, la manette, la Messagerie, la page Nos formations.

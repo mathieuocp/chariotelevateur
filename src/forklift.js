@@ -1578,7 +1578,9 @@ export class Forklift {
     if (includeLoad && this.carried) {
       const p = this.carried;
       const L = this.carriedLocal;
-      const c = localToWorld(pose.x, pose.z, pose.h, L.lx, L.lz);
+      // la charge est là où elle est sur les fourches, glissement compris : sinon une charge qui a glissé
+      // vers l'avant (freinage, choc) dépasse sa boîte de collision et entre dans les lisses (demande 87)
+      const c = localToWorld(pose.x, pose.z, pose.h, L.lx, L.lz + (this.loadSlide || 0));
       const base = gy + forkY + LOAD_Y;
       const hw = (p.w || PALLET.W) / 2;
       res.push({ name: 'load', obb: makeOBB(c.x, c.z, hw, PALLET.D / 2, pose.h + L.dh), y0: base, y1: base + p.height });
@@ -2235,8 +2237,14 @@ export class Forklift {
         const note = miss === 'back'
           ? 'La palette repose seulement sur la lisse avant : elle est mal posée et peut tomber dans le palettier. Reculez pour retirer les fourches. La prochaine fois, avancez jusqu\'à ce que la palette soit au-dessus des deux lisses avant de descendre.'
           : 'La palette repose seulement sur la lisse du fond : elle est mal posée et peut tomber dans l\'allée. Reculez pour retirer les fourches. La prochaine fois, placez la palette au-dessus des deux lisses, sans trop l\'enfoncer.';
-        this.blockNote = note; this.blockNoteT = this.time;
-        this.emitBlocked('hint', note);
+        // consigne courte (« À faire maintenant ») ; l'explication complète va dans la liste des messages
+        this.blockNote = miss === 'back'
+          ? 'La palette repose seulement sur la lisse avant. Reculez pour retirer les fourches.'
+          : 'La palette repose seulement sur la lisse du fond. Reculez pour retirer les fourches.';
+        this.blockNoteT = this.time;
+        // explication complète dans la liste des messages, toujours (pas filtrée comme un simple conseil)
+        this.lifting = 0; this.blockedMsgT = this.time;
+        this.emit('hint', { text: note, force: true });
         this.releaseLoad(world, null, true);
       } else if (this.forkTopMaxUnder(nY, nT, Math.max(LOAD_MIN_REL, L.lz - 0.5)) <= support + PALLET.POCKET_TOP + 0.002) {
         p.baseY = support;
@@ -2423,7 +2431,7 @@ export class Forklift {
   updateCarried(dt = 0, world = null) {
     if (!this.carried) return;
     const p = this.carried, L = this.carriedLocal;
-    this.updateLoadSlide(dt);
+    this.updateLoadSlide(dt, world);
     if (p.unstable && dt > 0 && world) {
       this.updateUnstable(dt);
       if (p.unstable.drop) { p.unstable.drop = false; this.releaseLoad(world, p.unstable.push); return; }
@@ -2636,7 +2644,7 @@ export class Forklift {
   }
 
   // Glissement de la palette sur les fourches (frottement de Coulomb)
-  updateLoadSlide(dt) {
+  updateLoadSlide(dt, world = null) {
     if (!dt || !this.carried) return;
     const g = PHYS.g, mu = PHYS.muLoad;
     const t = this.tilt - (this.sway || 0) - (this.rock || 0);   // > 0 = inclinaison arrière (retient la charge)
@@ -2648,8 +2656,25 @@ export class Forklift {
     let acc = drive - Math.sign(this.slideVel || 1) * grip * 0.9;
     this.slideVel += acc * dt;
     if (this.slideVel < 0 && this.loadSlide <= 0) this.slideVel = 0;
+    const prev = this.loadSlide;
     this.loadSlide = Math.max(0, this.loadSlide + this.slideVel * dt);
+    // la charge qui glisse vers l'avant bute sur ce qui est devant elle (lisse, montant, mur, autre palette) :
+    // elle s'arrête au contact, elle ne passe jamais au travers (demande 87)
+    if (world && this.loadSlide > prev && this.loadHits(world)) { this.loadSlide = prev; this.slideVel = 0; }
     if (this.slideVel > 0.4 && !this.slideWarned) { this.slideWarned = true; this.emit('load_slide', {}); }
+  }
+
+  // Vrai si la charge portée (à sa place sur les fourches, glissement compris) touche un obstacle fixe
+  // ou une autre palette. Même règle que collide() : un appui sous la charge n'est pas un choc.
+  loadHits(world) {
+    const ld = this.parts({ x: this.x, z: this.z, h: this.h }, this.forkY, this.tilt).find((q) => q.name === 'load');
+    if (!ld) return false;
+    for (const o of world.getObstacles(this.carried)) {
+      if (o.kind === 'pedestrian' || o.kind === 'cone') continue;
+      if (!yOverlap(ld.y0, ld.y1, o.y0, o.y1) || o.y1 <= this.carried.baseY + 0.01) continue;
+      if (obbOverlap(ld.obb, o.obb)) return true;
+    }
+    return false;
   }
 
   // Charge instable (empilage haut, non filmé) : oscille et tombe si l'accélération latérale

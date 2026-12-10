@@ -41,6 +41,7 @@ const SHOTS = {
   libre: { pose: { x: -18, z: -12, h: 0.5 }, cam: { x: -24, y: 3.6, z: -16.5 }, at: { x: -15, y: 1, z: -6 } },
   'base-1': { near: 3.2 },
   'base-2': { dest: 'Dépôt', near: 4, carry: 'P2', lift: 0.25 },
+  'base-4': { pose: { x: 6.4, z: -10, h: 0.52 }, carry: 'P4', lift: 0.13, side: 5, back: 4.5, up: 3.4, at: [0.5, 2.5] },
   'base-3': { dest: 'Lisses', near: 3.2, carry: 'P3', lift: 1.35, side: 5.5, back: 4.5, look: 0.6 },
   'base-5': { dest: 'A3', nth: 1, near: 3.4, dir: [0, 1], carry: 'P5', lift: 0.25, side: -5.5, back: 1.5, up: 2.6, look: 0.5 },
   terrain: { near: 0, back: 7, up: 3.4 },

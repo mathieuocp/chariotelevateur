@@ -8,7 +8,7 @@
 // Passer : Échap ou bouton (B). Case « Ne plus afficher » : mémorisée (store 'tourOff'). Elle se revoit depuis l'écran Pause.
 
 import { padLabels } from './padmap.js';
-import { fnIcon, getKbHand, setKbHand } from './manette.js';
+import { fnIcon } from './manette.js';
 import { clean } from './voice-text.js';
 
 // ------------------------------------------------------------------ étapes
@@ -31,7 +31,6 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
   const kb = dev === 'kb', pad = dev === 'pad', touch = dev === 'touch';
   // demande 70 : au clavier, la voix nomme la touche (repère pour la mémoriser)
   const key = (k) => (kb ? `, touche ${k}` : '');
-  const left = kb && ctx.hand === 'gauche';
   const steps = [];
   // Demande 81 : six panneaux au plus, une phrase courte par élément, rien d'évident. La carte : un titre et une
   // image (ou une ligne) ; la voix porte le reste.
@@ -46,10 +45,10 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
       S(['#tw', '#tc'], 'Les commandes sont à l\'écran : le volant, les pédales et les leviers.'),
     ] });
   } else {
-    steps.push({ id: 'ctrl', title: 'Commandes', text: kb ? '' : 'Une couleur par tâche.', img: kb ? 'hand' : null, sel: '#ctrl-card', focus: 'ctrl', segs: [
+    steps.push({ id: 'ctrl', title: 'Commandes', text: kb ? '' : 'Une couleur par tâche.', img: kb ? 'arrows' : null, sel: '#ctrl-card', focus: 'ctrl', segs: [
       S(null, 'Dessous, les commandes, regroupées par tâche.'),
       kb ? S('#ctrl-card .crow .c-k', 'Les touches à utiliser y sont.') : S(BLINK[dev], pad ? 'Les boutons à utiliser y sont.' : 'La commande à utiliser clignote.'),
-      ...(kb ? [S('=', 'Si vous roulez de la main gauche, choisissez Gauche.')] : []),
+      ...(kb ? [S('=', 'Pour rouler, utilisez les flèches du clavier.')] : []),
     ] });
   }
   // 3. Stabilité
@@ -69,18 +68,11 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
       S('=', "Et c'est parti : appuyez sur l'accélérateur."),
     ] });
   } else {
-    const go = kb ? (left ? "Et c'est parti : touche W pour avancer, touche S pour reculer." : "Et c'est parti : flèche haut pour avancer, flèche bas pour reculer.")
-      : pad ? "Et c'est parti : gâchette droite pour avancer, gâchette gauche pour freiner et reculer."
-        : "Et c'est parti : choisissez le sens, puis appuyez sur l'accélérateur.";
     steps.push({ id: 'dash', title: 'Tableau de bord', text: '', img: 'start', sel: '#hud-dash', segs: [
       S(null, 'En bas, le tableau de bord.'),
-      S('=', kb ? 'Cliquez sur ses boutons pour démarrer.' : pad ? 'Cliquez sur ses boutons, ou utilisez la manette.' : 'Utilisez le pupitre, ou cliquez sur ses boutons.'),
-      S('#dv-belt', `Attachez votre ceinture${key('B')}.`),
-      S('#dv-engine', `Lancez le moteur${key('M')}.`),
-      S('#dv-park', `Desserrez le frein de stationnement${key('P')}.`),
-      S('#dv-horn', `Donnez un coup de klaxon${key('K')}.`),
-      S(['#dd-dir', '#hud-dash .dd-v'], go),
-      S(['#dv-lock', '#dv-level'], kb ? 'Au quai, la retenue de remorque, touche Q, et le niveleur, touche N.' : 'Au quai, deux boutons de plus : la retenue de remorque et le niveleur.', { need: '#dv-lock', when: 'dock' }),
+      // demande 93 : une seule phrase pour démarrer, sans nommer chaque touche
+      S(['#dv-belt', '#dv-engine', '#dv-park', '#dv-horn'], pad ? 'Pour démarrer le chariot, cliquez sur ses boutons, ou utilisez la manette.' : dev === 'pupitre' ? 'Pour démarrer le chariot, utilisez le pupitre, ou cliquez sur ses boutons.' : 'Pour démarrer le chariot, cliquez sur ses boutons.'),
+      S(['#dv-lock', '#dv-level'], 'Au quai, deux boutons de plus : la retenue de remorque et le niveleur.', { need: '#dv-lock', when: 'dock' }),
     ] });
   }
   // 5. Score et plan (une phrase)
@@ -146,12 +138,8 @@ const IMG = {
       : [['belt', 'Ceinture'], ['key', 'Moteur'], ['park', 'Frein P'], ['horn', 'Klaxon'], ['fwd', 'Avancer']];
     return `<div class="ti-onoff ti-start" role="img" aria-label="${items.map(([, l]) => l).join(', ')}">${items.map(([i, l]) => `<span class="ti-dv">${fnIcon(i)}<small>${l}</small></span>`).join(ARROW)}</div>`;
   },
-  // clavier : la main qui roule (flèches ou W A S D), enregistrée ; la carte Commandes et la voix suivent
-  hand: () => {
-    const h = getKbHand();
-    const hb = (v, l, ks) => `<button type="button" data-hand="${v}" aria-pressed="${h === v}"><span class="kh-k">${ks.map((k) => `<kbd>${k}</kbd>`).join('')}</span>${l}</button>`;
-    return `<div class="kb-hand"><span>Main pour rouler</span>${hb('droite', 'Droite', ['↑', '↓', '←', '→'])}${hb('gauche', 'Gauche', ['W', 'S', 'A', 'D'])}</div>`;
-  },
+  // clavier : on roule avec les flèches
+  arrows: () => `<div class="kb-arrows" role="img" aria-label="Flèches du clavier : avancer, reculer, tourner">${['↑', '←', '↓', '→'].map((k) => `<kbd>${k}</kbd>`).join('')}</div>`,
 };
 
 const ICO_ON = '<path d="M3 9.5h4l6-5v15l-6-5H3z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>';
@@ -226,7 +214,7 @@ export class GuidedTour {
   // étapes dont le panneau est à l'écran ; phrases liées à un élément absent retirées
   steps() {
     const app = this.app, dev = app.inputDevice();
-    const ctx = { dock: !!this.rectsOf('#dv-lock').length || !!this.rectsOf('#ctrl-card .crow.g-dock').length, free: !!(app.ex && app.ex.free), hand: app.settings && app.settings.hand };
+    const ctx = { dock: !!this.rectsOf('#dv-lock').length || !!this.rectsOf('#ctrl-card .crow.g-dock').length, free: !!(app.ex && app.ex.free) };
     const list = tourSteps(dev, ctx).filter((st) => !st.sel || this.rectsOf(st.sel).length)
       .map((st) => ({ ...st, segs: st.segs.filter((s) => !s.need || this.rectsOf(s.need === true ? s.hl : s.need).length) }));
     // aide à l'approche absente (téléphone) : « Choisissez Commencer » passe à la dernière étape affichée
@@ -293,17 +281,6 @@ export class GuidedTour {
     box.innerHTML = st.img && IMG[st.img] ? IMG[st.img](this) : '';
     box.hidden = !box.innerHTML;
     box.className = `tour-img tim-${st.img || 'none'}`;
-    // choix de la main qui conduit : enregistré ; la carte Commandes et les consignes suivent
-    box.onclick = st.img === 'hand' ? (e) => {
-      const b = e.target.closest('[data-hand]'); if (!b) return;
-      const app = this.app; app.settings.hand = b.dataset.hand; setKbHand(app.settings.hand);
-      if (app.saveSettings) app.saveSettings();
-      box.innerHTML = IMG.hand(this); if (app.renderControls) app.renderControls();
-      // la voix du tableau de bord nomme les touches de la main choisie (flèches ou W et S)
-      const i = this.i; this.list = this.steps(); this.i = Math.min(i, this.list.length - 1);
-      if (app.narrator) app.narrator.prepare(this.list.flatMap((x) => x.segs.map((sg) => sg.say)));
-      el.querySelector('#tour-next').focus();   // Entrée continue la visite
-    } : null;
     // ordinateur, petit écran : le panneau présenté reste ouvert (Commandes ou Stabilité, layoutDesk)
     if (this.app.deskFocus) this.app.deskFocus(st.focus || this.prefWas);
     el.querySelector('#tour-prev').disabled = this.i === 0;
@@ -564,4 +541,4 @@ export class GuidedTour {
 }
 
 // toutes les phrases dites par la visite, tous appareils et toutes variantes (enregistrement des voix, relecture)
-export const tourTexts = () => [...new Set(['kb', 'kb-gauche', 'pad', 'touch', 'pupitre'].flatMap((d) => tourSteps(d.slice(0, 2) === 'kb' ? 'kb' : d, { dock: true, free: true, hand: d === 'kb-gauche' ? 'gauche' : 'droite' }).flatMap((st) => st.segs.map((s) => s.say))))];
+export const tourTexts = () => [...new Set(['kb', 'pad', 'touch', 'pupitre'].flatMap((d) => tourSteps(d, { dock: true, free: true }).flatMap((st) => st.segs.map((s) => s.say))))];

@@ -99,3 +99,14 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 80 | 10 déc. | Apparence Nuit (fond foncé, repose les yeux) dans la formation du chariot, en plus de Classique et Claire | chariot | en ligne | 1.99.8 |
 | 81 | 10 déc. | Visite guidée beaucoup trop longue et trop explicite : la refaire en peu d'étapes, à partir du texte dicté (À faire maintenant en haut à gauche ; Commandes dessous ; Stabilité en bas à gauche, aide de formation à consulter en levant et en tournant ; tableau de bord du bas : ceinture, moteur, frein, klaxon, puis les flèches pour avancer ; à droite le score et le plan ; l'aide à l'approche en bas à droite) | chariot | en ligne | 1.99.9 |
 | 82 | 10 déc. | Disposition : Commandes sous « À faire maintenant » (gauche), Stabilité en bas à gauche ; l'aide à l'approche de la palette en bas à droite, à la place de Commandes | chariot | en ligne | 1.99.9 |
+| 83 | 10 déc. | Vue extérieure : la caméra oscille sans arrêt gauche-droite (chariot arrêté entre deux palettiers) ; elle doit rester stable | chariot | en ligne | 1.99.10 |
+| 84 | 10 déc. | Nouvelle vue de poursuite, simple et stable : derrière et en hauteur, un peu décalée sur le côté pour voir devant le chariot (palette, charge) malgré le mât | chariot | en ligne | 1.99.10 |
+| 85 | 10 déc. | Garder l'actuelle vue extérieure comme vue « cinéma », réparée | chariot | en ligne | 1.99.10 |
+| 86 | 10 déc. | Vue fourches à revoir : voir le bout des fourches se poser, la hauteur, et juger la distance entre deux objets pour passer la palette au bon endroit (proposer un meilleur angle) | chariot | en ligne | 1.99.10 |
+| 87 | 10 déc. | Bogue de contact : en conduite libre, allée large, la boîte L1 traverse les lisses orange du palettier | chariot | en ligne | 1.99.10 |
+| 88 | 10 déc. | Conduire : retirer « Pour commencer / Terrain d'essai » sous les trois cartes ; la liste des défis commence par Débutant ; le bouton Défis mène au premier défi Débutant | chariot | en ligne | 1.99.10 |
+| 89 | 10 déc. | Défis : nouveau défi Débutant pour apprendre à tourner (avant « Reculer et tourner avec la charge ») ; « Ranger dans l'entrepôt » passe en Intermédiaire (plus difficile au besoin) ; « Palettes hors standard » retiré | chariot | en ligne | 1.99.10 |
+| 90 | 10 déc. | L'apparence Nuit devient l'apparence par défaut | chariot | en ligne | 1.99.10 |
+| 91 | 10 déc. | Menu de gauche escamotable : le rentrer et le ressortir facilement, toujours au même endroit (rassurant) | chariot | en ligne | 1.99.10 |
+| 92 | 10 déc. | Retirer le choix droitier / gaucher et toute mention de W A S D (visite, réglages, Commandes, clavier) : seulement les flèches | chariot | en ligne | 1.99.10 |
+| 93 | 10 déc. | Visite, tableau de bord : ne plus nommer chaque touche ; une phrase : cliquez sur ses boutons pour démarrer le chariot | chariot | en ligne | 1.99.10 |
