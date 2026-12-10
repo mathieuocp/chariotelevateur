@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.6. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.7. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -860,7 +860,7 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Il affiche l'action à faire maintenant.
 - Le dessin montre la commande à utiliser.
 - Ensuite, l'action suivante s'affiche au même endroit.
-- Historique montre l'objectif et les actions faites.
+- Pour revoir les actions faites, remontez la liste avec la molette.
 - Avant chaque action, regardez ce panneau.
 - C'est le même tableau de bord que dans les démonstrations de Prévention.
 - La ceinture, touche B.
@@ -874,13 +874,11 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - La vitesse s'affiche ici, en kilomètres à l'heure.
 - La barre dessous montre l'accélérateur.
 - L'inverseur montre le sens de marche : avant, neutre ou arrière.
-- Pour le choisir à la souris, cliquez sur avant, neutre ou arrière.
 - Surveillez la vitesse.
 - Ce panneau est une aide de formation.
 - Le triangle de stabilité relie les roues avant et le pivot de l'essieu arrière.
 - Le point est le centre de gravité du chariot et de sa charge.
 - Freiner, tourner ou lever haut déplace ce point.
-- Le mot d'état suit le point.
 - Gardez le point à l'intérieur du triangle.
 - Les pourcentages donnent la part du poids sur chaque roue.
 - À droite, la vue de côté montre le mât et les fourches.
@@ -898,11 +896,11 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Chaque situation commence avec 100 points.
 - Chaque manœuvre qui ne respecte pas les règles de sécurité retire des points.
 - Ces points sont indicatifs : ils attirent votre attention sur les gestes à améliorer.
-- Ce bouton, touche J, coupe ou remet le son.
+- Ce bouton, touche J, coupe ou remet le son et la voix.
 - Pause, touche Échap, arrête la conduite.
 - En conduite libre, Terminer affiche le bilan.
 - Aucune limite de temps : prenez le vôtre.
-- Le bouton Vue, touche C, change de vue : Vue extérieure, Vue cabine, Vue fourches.
+- Ce bouton, touche C, passe à la vue suivante : Vue extérieure, Vue cabine, Vue fourches.
 - La Vue fourches aide à aligner les fourches.
 - Où suis-je ?, touche O, montre le chariot et sa cible.
 - Tour, touche L, fait le tour du chariot.
@@ -930,9 +928,9 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Le klaxon, pour signaler votre présence.
 - La retenue de remorque, immobilise la remorque au quai.
 - Le niveleur de quai, fait le pont entre le quai et la remorque.
-- Ce bouton coupe ou remet le son.
+- Ce bouton coupe ou remet le son et la voix.
 - Pause arrête la conduite.
-- Le bouton Vue change de vue : Vue extérieure, Vue cabine, Vue fourches.
+- Ce bouton passe à la vue suivante : Vue extérieure, Vue cabine, Vue fourches.
 - Où suis-je ? montre le chariot et sa cible.
 - Tour fait le tour du chariot.
 - Orange pour démarrer.
@@ -941,6 +939,7 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Prenez la p
 - Violet pour regarder et klaxonner.
 - Ce dessin montre la manette en entier.
 - Chaque bouton porte le dessin de sa fonction.
+- Pour revoir les actions faites, faites glisser la liste.
 - Sur écran tactile, ce bouton attache la ceinture, démarre le moteur et desserre le frein de stationnement.
 - Le klaxon est au-dessus des pédales.
 - Pour agir, touchez le bouton.
