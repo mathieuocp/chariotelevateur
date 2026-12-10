@@ -80,17 +80,17 @@ export const QUIZ_INVITE = 'Voulez-vous répondre à un court quiz pour vérifie
 export const stepOf = (tab) => STEPS.find((s) => s.tab === tab) || null;
 export const nextStep = (tab) => { const i = STEPS.findIndex((s) => s.tab === tab); return i >= 0 && i < STEPS.length - 1 ? STEPS[i + 1] : null; };
 
-// Narration d'une diapositive de la section Sécurité : le titre, l'encadré, puis les alinéas, dans l'ordre de l'écran.
+// Narration d'une diapositive de la section Sécurité : le titre, l'introduction, puis les alinéas, dans l'ordre de l'écran.
 export function slideVoice(sl) {
   if (sl.kind === 'rules') return 'Pendant la conduite, le simulateur vérifie ces règles. Un écart important retire des points. Un écart majeur, par exemple un renversement ou un piéton heurté, met fin au défi.';
   if (sl.kind === 'calc') return 'Le calculateur montre l\'effet de la hauteur de la charge et de la vitesse sur la stabilité. Changez une seule valeur à la fois. Ensuite, comparez les 2 résultats.';
   const s = sl.s;
-  // le titre, le danger, puis les règles à retenir (le texte sous l'image, qui explique ce qu'elle montre, reste affiché)
+  // le titre, l'introduction, puis les règles à retenir (le texte sous l'image, qui explique ce qu'elle montre, reste affiché)
   return `${s.t}. ${s.d ? s.d + ' ' : ''}${(s.p || []).join(' ')}`;
 }
 
-// Même texte que slideVoice, en parties : titre et danger, puis chaque alinéa (une partie = une ligne
-// mise en évidence pendant la lecture). Les autres diapositives restent d'un seul bloc.
+// Même texte que slideVoice, en parties : titre et introduction, puis chaque alinéa (une partie = un point
+// de la fiche, mis en évidence pendant la lecture et dans la zone de navigation du bas, demande 117). Les autres diapositives restent d'un seul bloc.
 export function slideVoiceParts(sl) {
   if (sl.kind !== 'theory') return [slideVoice(sl)];
   const s = sl.s;
