@@ -132,3 +132,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 113 | 10 déc. | Accueil : réécrire le mot de bienvenue et la narration (attention constante, stabilité, lois et règlements, pièces du chariot, bonnes et moins bonnes pratiques, quiz, mise en pratique en défis de conduite au bas du menu) | chariot | prête | 1.99.21 |
 | 114 | 10 déc. | Accueil : pendant la narration, la présentation s'anime (chaque section du menu mise en évidence quand la voix en parle) ; jamais sans narration | chariot | prête | 1.99.21 |
 | 115 | 11 déc. | iPhone portrait, Sécurité : vignettes des fiches trop petites, sans texte ; les agrandir et afficher leur titre | chariot | prête (vignettes de 148 px avec leur titre) | 1.99.22 |
+| 116 | 11 déc. | Téléphone, Sécurité : réduire l'espace vide entre les vignettes et la fiche | chariot | prête (≈ 30 px de moins) | 1.99.23 |
