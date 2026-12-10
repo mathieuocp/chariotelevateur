@@ -1,14 +1,10 @@
 [
  {
-  "id": "134021a80114",
-  "text": "Le point. En ligne : version 1.99.6. La visite nomme les touches. La voix dit maintenant la lettre : touche ème, et non plus monsieur. Rien n'est prêt sans être en ligne."
+  "id": "ea7b36540e34",
+  "text": "Le point. En ligne : version 1.99.6. Prête, pas en ligne : version 1.99.7, demandes 71 à 78. Plus de mot d'état dans Stabilité. Une liste À faire maintenant qui défile, sans Historique. Deux colonnes de même largeur, Commandes en bas à droite. Le bouton Vue change de vue à chaque clic. Un seul bouton Son par écran. La voix démarre toujours en conduite. Le contrôleur a trouvé cinq défauts : ils sont corrigés. La carte de la visite ne cache plus les panneaux. En cours : l'apparence Nuit, demande 80. En attente : les trois façons de suivre la formation, demande 79."
  },
  {
-  "id": "45413e53312c",
-  "text": "Pourquoi la conversation se remplit vite. Une grande partie est fixe : la description de tous les outils branchés, avant même votre premier message. Le reste vient de ce que je lis : des fichiers entiers du simulateur. Trois changements. Un : des agents lisent et cherchent pour moi, et me rapportent seulement la conclusion. Deux : un fichier de consignes plus court, avec les détails à part, lus au besoin. Trois : une conversation par lot de demandes, avec une passation courte. Ce que ça change pour vous : des conversations plus longues, moins d'oublis. Les agents prennent un peu plus de temps. De votre côté, dans les réglages de Claude, vous pouvez retirer les connecteurs et les extensions qui ne servent pas aux simulateurs. Par exemple, l'extension qui me fait écrire en style télégraphique."
- },
- {
-  "id": "cb1948e31489",
-  "text": "La question. Est-ce que je travaille de cette façon à partir de maintenant? Répondez-moi dans la conversation."
+  "id": "4a31bf7ac9fb",
+  "text": "La question. Est-ce que je publie la version 1.99.7? Répondez-moi dans la conversation."
  }
 ]
