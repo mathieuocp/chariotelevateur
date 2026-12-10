@@ -4,6 +4,8 @@ name: Voix de la Messagerie
 on:
   push:
     paths: ['messagerie/voix.json']
+    # branche des corrections du formateur (editeur.html) : jamais d'enregistrement
+    branches-ignore: ['corrections-textes']
   workflow_dispatch:
 permissions:
   contents: write

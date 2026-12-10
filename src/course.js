@@ -79,7 +79,7 @@ export const nextStep = (tab) => { const i = STEPS.findIndex((s) => s.tab === ta
 
 // Narration d'une diapositive de la section Sécurité : le titre, l'encadré, puis les alinéas, dans l'ordre de l'écran.
 export function slideVoice(sl) {
-  if (sl.kind === 'rules') return 'Pendant la conduite, le simulateur vérifie ces règles. Une faute grave retire des points. Une faute éliminatoire, par exemple un renversement ou un piéton heurté, fait échouer le défi.';
+  if (sl.kind === 'rules') return 'Pendant la conduite, le simulateur vérifie ces règles. Un écart important retire des points. Un écart majeur, par exemple un renversement ou un piéton heurté, met fin au défi.';
   if (sl.kind === 'calc') return 'Le calculateur montre l\'effet de la hauteur de la charge et de la vitesse sur la stabilité. Changez une seule valeur à la fois. Ensuite, comparez les 2 résultats.';
   const s = sl.s;
   // le titre, le danger, puis les règles à retenir (le texte sous l'image, qui explique ce qu'elle montre, reste affiché)

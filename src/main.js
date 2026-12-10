@@ -1825,7 +1825,7 @@ class App {
     const L = [['initiation', 'Initiation', 'Vitesse limitée à 5 km/h, tolérances plus larges, aides : arrêt quand les fourches sont engagées à fond, levée ralentie aux bonnes hauteurs, Vue fourches automatique.'],
       ['normal', 'Normal', 'Sans aide. Vitesse du chariot et tolérances habituelles.']];
     box.innerHTML = `<h4>Niveau de conduite</h4><div class="bd-row">${L.map(([id, t, d]) => `<button type="button" role="radio" aria-checked="${this.driveLevel === id}" class="bd-btn${this.driveLevel === id ? ' on' : ''}" data-drive="${id}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
-      <p class="note">Certains employeurs programment ces aides pour les nouveaux caristes. Les fautes graves comptent aux deux niveaux.</p>`;
+      <p class="note">Certains employeurs programment ces aides pour les nouveaux caristes. Les écarts importants comptent aux deux niveaux.</p>`;
     box.querySelectorAll('[data-drive]').forEach((b) => b.addEventListener('click', () => { this.driveLevel = b.dataset.drive; this.renderDriveLevel(false); }));
   }
 
@@ -2459,7 +2459,7 @@ class App {
     this.safety.active = false;
     this.showScreen('#report');
     const rows = this.safety.items.map((i) => `<tr><td>${fmtTime(i.t)}</td><td><b>${esc(i.label)}</b>${i.n > 1 ? ` (×${i.n})` : ''}${i.detail ? ' : ' + esc(i.detail) : ''}<div class="rep-why">${esc(i.why)}</div></td><td>${i.advice ? 'Conseil' : '−' + i.pts}</td></tr>`).join('');
-    const reason = failed ? `Faute grave : ${esc(this.safety.failed.label)}` : !allDone && !ex.free ? 'Activité inachevée' : score < this.settings.pass ? `Pointage inférieur au seuil (${this.settings.pass})` : '';
+    const reason = failed ? `Écart majeur : ${esc(this.safety.failed.label)}` : !allDone && !ex.free ? 'Activité inachevée' : score < this.settings.pass ? `Pointage inférieur au seuil (${this.settings.pass})` : '';
     $('#report-body').innerHTML = `
       <div class="rep-head">
         <div>
@@ -2473,8 +2473,8 @@ class App {
           ${reason ? `<div class="note">${reason}</div>` : ''}
         </div>
       </div>
-      <h3>Fautes graves et conseils (${this.safety.items.length})</h3>
-      ${rows ? `<table class="rep-table"><tr><th>Temps</th><th>Description</th><th>Points</th></tr>${rows}</table><p class="note">Seules les fautes graves retirent des points. Les autres règles donnent un conseil.</p>` : '<p class="good">Aucune faute ni conseil. La conduite respecte les règles de sécurité.</p>'}
+      <h3>Écarts et conseils (${this.safety.items.length})</h3>
+      ${rows ? `<table class="rep-table"><tr><th>Temps</th><th>Description</th><th>Points</th></tr>${rows}</table><p class="note">Seuls les écarts importants retirent des points. Les autres règles donnent un conseil.</p>` : '<p class="good">Aucun écart ni conseil. La conduite respecte les règles de sécurité.</p>'}
       ${this.remediationHtml()}
       ${failed && this.safety.failed.code === 'tip' ? '<p class="note"><b>Rappel :</b> si le chariot se renverse, ne sautez pas. Restez attaché. Tenez fermement le volant. Penchez-vous du côté opposé à la chute.</p>' : ''}
 `;
@@ -5934,7 +5934,7 @@ class App {
         <div class="sec-text">${theoryTextHtml(s)}${nav}</div>`;
     } else if (sl.kind === 'rules') {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3>
-        <p class="note">Le simulateur vérifie ces règles pendant la conduite. Chaque défi est noté sur 100. Chaque règle correspond à un geste sécuritaire attendu en entreprise. La colonne de droite montre les points retirés. Une faute éliminatoire, par exemple un renversement ou un piéton heurté, fait échouer le défi.</p>
+        <p class="note">Le simulateur vérifie ces règles pendant la conduite. Chaque défi est noté sur 100. Chaque règle correspond à un geste sécuritaire attendu en entreprise. La colonne de droite montre les points retirés. Un écart majeur, par exemple un renversement ou un piéton heurté, met fin au défi.</p>
         <table class="rules-table rules-2col">${Object.values(RULES).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>${r.critical ? '<b class="bad">Échec</b>' : '−' + r.pts}</td></tr>`).join('')}</table>${nav}</div>`;
     } else {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3><div id="calc-slot"></div>${nav}</div>`;
@@ -6110,16 +6110,16 @@ class App {
     $('#rules-body').innerHTML = `<h2>Évaluation</h2>
       <p class="lead">Chaque défi est noté sur 100. Seuls les écarts importants retirent des points. Un <b class="bad">écart majeur</b> met fin au défi, comme lors d'une vraie évaluation. Les autres règles donnent un conseil, sans points. Seuil de réussite : ${this.settings.pass} sur 100.</p>
       <div class="rules-cols">
-        <div><h3 class="bad">${icon('x')} Fautes éliminatoires : échec</h3><ul class="rules-list">${crit.map((r) => `<li><b>${esc(r.label)}</b></li>`).join('')}</ul>
-          <h3>− Fautes graves : points retirés</h3><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></div>
+        <div><h3 class="bad">${icon('x')} Écarts majeurs : fin du défi</h3><ul class="rules-list">${crit.map((r) => `<li><b>${esc(r.label)}</b></li>`).join('')}</ul>
+          <h3>− Écarts importants : points retirés</h3><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></div>
         <div><h3>${icon('help')} Conseils : aucun point</h3><ul class="rules-list">${tips.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul></div>
       </div>
       <div class="modal-actions"><button class="primary" data-act="close-rules">Compris : je commence</button></div>`;
     // Fin de la liste des défis : dépliant « Comment les défis sont notés » (une seule fois sur la page)
     const w = $('#ex-rules');
     if (w) w.innerHTML = `<p><b>Chaque défi est noté sur 100.</b> Seuil de réussite : ${this.settings.pass}. Un bilan s'affiche à la fin.</p>
-      <p class="ex-grave"><b>⚠ Fautes éliminatoires :</b> ${crit.map((r) => esc(r.label).replace(/^./, (c) => c.toLowerCase())).join(' · ')}. Une faute éliminatoire met fin au défi, comme lors d'une vraie évaluation.</p>
-      <details class="fold ex-pts"><summary>Fautes graves : points retirés (${pts.length})</summary><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></details>
+      <p class="ex-grave"><b>⚠ Écarts majeurs :</b> ${crit.map((r) => esc(r.label).replace(/^./, (c) => c.toLowerCase())).join(' · ')}. Un écart majeur met fin au défi, comme lors d'une vraie évaluation.</p>
+      <details class="fold ex-pts"><summary>Écarts importants : points retirés (${pts.length})</summary><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></details>
       <details class="fold ex-pts"><summary>Conseils : aucun point (${tips.length})</summary><ul class="rules-list">${tips.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul><p class="note">Un conseil s'affiche une seule fois par parcours. Les répétitions sont comptées dans le bilan.</p></details>
 `;
   }
