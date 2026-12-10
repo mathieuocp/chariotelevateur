@@ -682,7 +682,6 @@ button.vcard:hover .vcard-play, button.vcard:focus-visible .vcard-play { transfo
 .gold-pic svg, .gold-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .gold-n { position: absolute; top: 2px; left: 2px; width: 1.7em; height: 1.7em; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #111; font-weight: 800; font-size: .95em; }
 .gold-r { font-weight: 700; line-height: 1.25; font-size: min(1em, calc(100cqi / 11)); }
-.synth-cols { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; }
 .ready-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ready-list li { display: flex; gap: 6px; }
 .ready { flex: 1; display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px 12px; background: var(--card-bg); border: 1px solid var(--line); border-radius: 10px; color: var(--text); font: inherit; }
@@ -696,7 +695,7 @@ button.vcard:hover .vcard-play, button.vcard:focus-visible .vcard-play { transfo
 .next-path li::before { content: counter(np); grid-row: span 2; align-self: center; width: 1.7em; height: 1.7em; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); font-weight: 800; }
 .next-path b { line-height: 1.2; }
 .next-path span { color: var(--text-2); font-size: .9em; }
-@media (max-width: 1000px) { .gold-grid { grid-template-columns: repeat(2, 1fr); } .synth-cols { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .gold-grid { grid-template-columns: repeat(2, 1fr); } }
 
 /* menu de gauche : 7 entrées + logo tiennent même dans une fenêtre basse */@media (max-height: 800px) { .tabs button { padding: 7px 10px; } .brand { margin-bottom: 4px; } .nav-foot .logo-css { max-width: 140px; } }
 @media (max-height: 660px) { .tabs button { padding: 5px 10px; font-size: .98em; } .brand-title { display: none; } }
@@ -1772,9 +1771,6 @@ body.theme-cahier #side-nav .tabs button.visited .step-n { color: #aeb4ba; }
 body.theme-cahier #side-nav .tabs button.active.visited .step-n { color: #1e516d; }
 
 /* Révision : quiz de révision en tête, à côté de sa consigne */
-.review-row { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 20px; align-items: center; margin: 0 0 18px; }
-.review-row .review-note { margin: 0; color: var(--text-2); font-size: 1.05em; line-height: 1.5; }
-@media (max-width: 800px) { .review-row { grid-template-columns: 1fr; } }
 /* Le chariot : les deux quiz des pièces, sous la liste */
 .xp-quizzes { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
 .xp-quizzes button { padding: 8px 6px; font-size: 13px; font-weight: 700; line-height: 1.2; }
@@ -3713,14 +3709,30 @@ body:not(.sec-stack) #sec-slide.fit-fig { align-items: start; }
 body:not(.sec-stack) #sec-slide.fit-fig .sec-text { padding-top: 0; margin-top: 0; }
 body:not(.sec-stack) #sec-slide.fit-fig .sec-text > h3:first-child, body:not(.sec-stack) #sec-slide.fit-fig .sec-text > h2:first-child { margin-top: 0; padding-top: 0; line-height: 1; }
 #tab-theory.sec-tight .sec-thumb .th-mini { aspect-ratio: 2 / 1; }
-/* Révision : règles d'or d'abord ; le quiz de révision, compact, sous « Suis-je prêt ? » */
-#tab-synth .synth-cols .review-row { grid-template-columns: minmax(170px, 230px) 1fr; gap: 14px; margin: 12px 0 0; }
-#tab-synth .synth-cols .review-card { display: grid; grid-template-columns: 64px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 10px 12px; }
-#tab-synth .synth-cols .review-card .vcard-pic { grid-row: 1 / span 2; height: 64px; width: 64px; min-height: 0; aspect-ratio: auto; margin: 0; }
-#tab-synth .synth-cols .review-card .vcard-pic .sec-ico { width: 40px; height: 40px; }
-#tab-synth .synth-cols .review-card h3 { margin: 0; padding: 0; font-size: 1.15em; }
-#tab-synth .synth-cols .review-card .meta { margin: 4px 0 0; padding: 0; }
-#tab-synth .synth-cols .review-note { font-size: .95em; line-height: 1.4; }
+/* Révision (demande 108) : en haut, deux activités côte à côte (étapes en ordre, quiz de révision) ;
+   dessous, trois volets repliés (Suis-je prêt ?, règles d'or, Et après ?) */
+#tab-synth .rev-acts { display: grid; grid-template-columns: minmax(0, 3fr) minmax(220px, 1fr); grid-template-rows: auto auto auto; column-gap: 28px; row-gap: 8px; align-items: start; margin: 4px 0 20px; }
+/* titre, phrase, cartes : mêmes rangées dans les deux blocs (les cartes s'alignent en haut) */
+#tab-synth .rev-act { min-width: 0; display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 8px; align-content: start; }
+#tab-synth .rev-act .synth-h { margin: 0; }
+#tab-synth .rev-note { margin: 0 0 4px; color: var(--text-2); line-height: 1.4; }
+#tab-synth #proc-list.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-self: start; }
+/* texte agrandi (130 % et plus) sur un écran moyen : les postes passent sur deux rangées */
+@media (max-width: 1700px) { body.ui-xl #tab-synth #proc-list.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#tab-synth .rev-go { display: grid; gap: 10px; align-content: start; }
+#tab-synth .rev-quiz .review-card { width: 100%; margin: 0; }
+#tab-synth .rev-quiz .review-card .vcard-pic { aspect-ratio: 16 / 9; height: auto; min-height: 0; }
+#tab-synth .rev-quiz .review-note { margin: 2px 0 0; color: var(--text-2); font-size: .9em; line-height: 1.4; }
+#tab-synth details.rev-fold { margin: 0 0 8px; }
+#tab-synth details.rev-fold > summary { font-size: 1.1em; }
+#tab-synth details.rev-fold[open] { padding-bottom: 14px; }
+#tab-synth .rev-fold .gold-grid { margin: 8px 0 0; }
+@media (max-width: 1000px) {
+  #tab-synth .rev-acts { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 22px; }
+  #tab-synth .rev-act { grid-row: auto; grid-template-rows: none; }
+  #tab-synth .rev-quiz .review-card { max-width: 360px; }
+}
+@media (max-width: 600px) { #tab-synth #proc-list.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------------- Page Prévention (grand écran) : cartes des situations en haut, comme Le chariot ---------------- */
 #demo-strip { position: absolute; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; box-sizing: border-box; pointer-events: auto; }
@@ -3760,7 +3772,7 @@ body.demo-wide #demo-side { gap: calc(10px * var(--ui-scale, 1)); }
 #tab-help > .help-back:hover { background: var(--sae-marine, #1e516d); color: #fff; }
 #tab-help > .help-back .i { width: 18px; height: 18px; }
 /* Conduite : 4 défis par catégorie, sur une seule ligne (écran large) */
-body:not(.phone-ui) #ex-list .lvl-group .cards, body:not(.phone-ui) #proc-list.cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+body:not(.phone-ui) #ex-list .lvl-group .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 body:not(.phone-ui) #ex-list .lvl-group .vcard h3, body:not(.phone-ui) #proc-list .vcard h3 { font-size: 1.05em; }
 /* Menu de gauche : les titres grossissent avec le pourcentage choisi (85 → 150 %), sans saut ni recul.
    Le menu est agrandi par zoom (--ui-scale) : une taille fixe ici donne 17 px × le pourcentage à l'écran.

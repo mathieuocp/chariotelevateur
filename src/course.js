@@ -60,8 +60,9 @@ export const STEPS = [
     voice: 'Section 3, Prévention. Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire. Chaque situation se déroule en 3 temps : ce qui peut arriver, les moments clés, puis le bon geste. Choisissez une situation dans les cartes du haut.' },
   { tab: 'synth', n: 4, icon: 'synthese', title: 'Révision', goal: 'Réviser et se préparer',
     lead: 'Objectif : réviser toute la matière et retenir les règles d\'or avant la conduite. Seuil de réussite : 80 %.',
-    // suivi des 10 règles d'or (GOLDEN_RULES.v), puis de VOICE_LINES.synthEnd (Suis-je prêt ? et quiz)
-    voice: 'Section 4, Révision. Objectif : réviser toute la matière et retenir les règles d\'or avant la conduite. Seuil de réussite : 80 %. Les 10 règles d\'or.' },
+    // suivi des deux activités (VOICE_LINES.synthActs) et de « Suis-je prêt ? » (VOICE_LINES.synthReady) ;
+    // les règles d'or se lisent à l'ouverture de leur volet (VOICE_LINES.synthGold, puis GOLDEN_RULES.v)
+    voice: 'Section 4, Révision. Objectif : réviser toute la matière et retenir les règles d\'or avant la conduite. Seuil de réussite : 80 %.' },
   { tab: 'ex', practice: true, icon: 'conduite', title: 'Conduite', goal: 'Appliquer les règles',
     lead: 'Ce simulateur sert à exercer votre jugement et à reconnaître les situations à risque, pas à reproduire la conduite d\'un vrai chariot.',
     voice: 'Conduire. Il est maintenant temps d\'appliquer les règles apprises pendant la formation. Différentes épreuves vous permettent d\'expérimenter les notions vues. Commencez par la Découverte du simulateur. Elle vous mène ensuite aux défis. Vous pouvez quitter les défis pour la conduite libre. La conduite libre garde aussi une trace de votre conduite, avec un bilan à la fin. Suivez les activités dans l\'ordre, de la plus simple à la plus difficile.' },
@@ -133,8 +134,10 @@ export const VOICE_LINES = {
   essai: 'Bienvenue dans cette formation sur la conduite sécuritaire du chariot élévateur.',
   // fenêtre « Évaluation » (le seuil de réussite, réglable, reste affiché seulement)
   rules: 'Évaluation. Chaque défi est noté sur 100. Seuls les écarts importants retirent des points. Un écart majeur met fin au défi, comme lors d\'une vraie évaluation. Les autres règles donnent un conseil, sans points.',
-  // Révision, après les règles d'or : « Suis-je prêt ? », puis la carte du quiz et sa note
-  synthEnd: 'Suis-je prêt ? Cochez chaque énoncé qui vous décrit. Quiz de révision : 10 questions mêlées. Les questions viennent de toutes les sections. Réfléchissez d\'abord seul. Ensuite, discutez en groupe. Puis, regardez la réponse et son explication.',
+  // Révision : les deux activités du haut, puis le volet « Suis-je prêt ? » et celui des règles d'or
+  synthActs: 'Deux activités de révision. Remettre les étapes en ordre : choisissez un poste. Placez les étapes dans le bon ordre. Écartez les gestes à risque. Quiz de révision : 10 questions de toutes les sections. Réfléchissez d\'abord seul. Ensuite, discutez en groupe. Puis, regardez la réponse et son explication.',
+  synthReady: 'Suis-je prêt ? Ouvrez ce volet. Cochez chaque énoncé qui vous décrit.',
+  synthGold: 'Les 10 règles d\'or.',
 };
 export const partVoice = (p) => `${p.name}. ${p.desc} Bonne pratique : ${p.safety}`;
 export const touchVoice = (p) => `Touchez la pièce : ${p.name}.`;

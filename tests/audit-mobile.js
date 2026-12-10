@@ -37,7 +37,7 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
       fiche: () => p.evaluate(() => { window.app.settings.inspection = true; document.querySelector(`[data-ex="${window.app.EXERCISES.findIndex((e) => e.id === 'gerbage')}"]`).click(); }),
       inspection: () => p.evaluate(() => { const s = document.querySelector('#insp-submit'); if (s) s.click(); }),
       conduite: () => p.evaluate(() => { const a = window.app; a.settings.inspection = false; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('ex'); document.querySelector(`[data-ex="${a.EXERCISES.findIndex((e) => e.id === 'gerbage')}"]`).click(); document.querySelector('#brief-go').click(); }),
-      procedure: () => p.evaluate(() => { const a = window.app; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('ex'); document.querySelector('[data-proc="0"]').click(); }),
+      procedure: () => p.evaluate(() => { const a = window.app; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('synth'); document.querySelector('[data-proc="0"]').click(); }),
       outils: () => p.evaluate(() => { const a = window.app; a.closeProcedure(); a.selectTab('help'); }),
       menuSections: () => p.evaluate(() => { window.app.selectTab('home'); document.querySelector('#nav-toggle').click(); }),
       options: () => p.evaluate(() => { document.querySelector('[data-nav-close]').click(); document.querySelector('#ab-more').click(); }),
