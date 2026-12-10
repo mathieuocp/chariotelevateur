@@ -116,3 +116,10 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 97 | 10 déc. | Permettre au formateur de modifier lui-même les textes de la formation ; version pour les participants, sans modification, pour réviser avant la formation (demande de la direction) | chariot | en cours (éditeur : clé personnelle ; corrections en brouillon, intégrées à la version suivante) | 1.99.14 |
 | 98 | 10 déc. | Accueil de Conduire : nouvelle narration (appliquer les règles apprises, commencer par la Découverte du simulateur puis les défis, conduite libre avec trace, suivre la progression) | chariot | en ligne | 1.99.14 |
 | 99 | 10 déc. | « Score » en haut de l'écran de conduite et dans la visite : mettre le terme français (« Pointage ») | chariot | en ligne | 1.99.14 |
+| 100 | 10 déc. | Conduite : un clic sonore quand on arrive à une destination (nouvelle étape) | chariot | en ligne | 1.99.15 |
+| 101 | 10 déc. | Conduite : colonnes environ 15 % moins larges, texte de même taille ; la manette garde sa taille, centrée dans un cadre plus serré | chariot | en ligne | 1.99.15 |
+| 102 | 10 déc. | « À faire maintenant » : trop de messages affichés ; montrer seulement le plus important | chariot | en ligne | 1.99.15 |
+| 103 | 10 déc. | La visite guidée ne se lance plus à chaque défi : seulement à la Découverte du simulateur | chariot | en ligne | 1.99.15 |
+| 104 | 10 déc. | Une seule indication : la commande s'allume sur la manette, la consigne ne la répète pas | chariot | en ligne | 1.99.15 |
+| 105 | 10 déc. | « À faire maintenant » trop bavard : une consigne unique et simple | chariot | en ligne | 1.99.15 |
+| 106 | 10 déc. | Défis Débutant : guider en allumant la commande à utiliser (ex. accélérateur pour avancer vers la palette) | chariot | en ligne | 1.99.15 |

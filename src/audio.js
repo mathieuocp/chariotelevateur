@@ -144,6 +144,8 @@ export class Sfx {
   }
 
   ding() { this.tone(880, 0.25); setTimeout(() => this.tone(1320, 0.3), 120); }
+  // clic d'arrivée à une destination (demande 100) : bref et net
+  click() { this.tone(1800, 0.05, 'square', 0.09); setTimeout(() => this.tone(2400, 0.06, 'square', 0.07), 60); }
   buzz() { this.tone(140, 0.35, 'square', 0.12); }
   alarm() { this.tone(1500, 0.12, 'square', 0.06); }
 
