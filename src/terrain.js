@@ -22,6 +22,13 @@ export const PARK = { minX: -27.4, maxX: -24.6, minZ: -22.6, maxZ: -17.4 };
 // et un camion à plateau chargé par le côté ouest (chariot orienté +x). Beaucoup d'espace autour.
 export const BASE_RACK = { x0: 10.4, x1: 13.6, zFront: 19.6, zBack: 20.7, level: 1.2, height: 2.7 };
 export const BASE_TRUCK = { minX: 15.8, maxX: 18.3, minZ: -2, maxZ: 7.5, y: 1.3 };
+// Défi « Tourner avec la charge » : départ, palette, 3 portes (point au centre, cône de chaque côté à 2 m),
+// virage à gauche (vers +x) entre les portes 1 et 2, à droite (vers +z) entre 2 et 3, puis zone de dépôt.
+export const TURN = {
+  start: { x: 6, z: -21.5, h: 0 }, pallet: { x: 6, z: -17.5 },
+  gates: [{ x: 6, z: -14, ax: 'x' }, { x: 10, z: -11, ax: 'z' }, { x: 13, z: -7, ax: 'x' }],
+  zone: { minX: 11.5, maxX: 14.5, minZ: -5.5, maxZ: -2.5 },
+};
 const SPEED_LIMIT = 8;
 
 export function fig8Points(n = 160) {
