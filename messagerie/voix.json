@@ -1,18 +1,14 @@
 [
  {
-  "id": "cd54024e17de",
-  "text": "Le point. En ligne : version 1.99.18. L'arrivée dans un défi est plus douce : un seul mouvement, du trois quarts arrière jusqu'à la vue de conduite. À la fin d'un défi, poser les fourches et serrer le frein sont deux étapes. Seule la commande à faire reste en évidence. Sur le dessin de la manette, la croix ressemble à la vraie. Un œil montre où regarder. Les gâchettes ont une flèche vers le haut pour avancer, et vers le bas pour reculer."
+  "id": "9b5e91d6837b",
+  "text": "Le point. En ligne : version 1.99.25. Rien n'est en attente de publication. La démonstration d'une mission ne s'arrête plus à chaque phrase. Le premier défi dure environ 37 secondes au lieu de 90. Pendant la démonstration, les commandes sont grisées et sans effet. Vue, Son, Pause et Arrêter restent actifs. À l'approche d'une palette, une seule distance s'affiche, la même partout. Les deux colonnes de la conduite sont 10 % plus étroites. Le texte garde sa taille. Dans la Stabilité, la vue de côté dessine toujours la palette et sa charge."
  },
  {
-  "id": "4eb94fd3a219",
-  "text": "Aussi en ligne. Rien n'est en attente de publication. Les défis réussis portent une coche verte, avec le compte par niveau. Les consignes générales disent avec une charge basse , et non avec la charge basse . À discuter plus tard : le bouton B de la manette, demande 104."
+  "id": "28dc170294dc",
+  "text": "Aussi en ligne depuis hier. La page de correction des textes est retirée. Les corrections passent par notre conversation. Rien n'est intégré automatiquement. La page Sécurité est refaite sur le modèle du Chariot. L'accueil a son nouveau texte. Pendant la narration, la section présentée s'allume dans le menu. La page Révision commence par deux activités : remettre les étapes en ordre, et le quiz."
  },
  {
-  "id": "dea5124d3af3",
-  "text": "La page de correction des textes. Elle est en ligne. Son adresse : celle de la formation, suivie de éditeur point h t m l . Vos corrections restent en brouillon. La formation et la voix ne changent pas tout de suite. La page le dit en haut."
- },
- {
-  "id": "f480f1d61433",
-  "text": "La question. Voulez-vous que vos corrections de textes soient intégrées automatiquement chaque soir, vers 17 h? Répondez-moi dans la conversation."
+  "id": "f6f4951c8e6e",
+  "text": "La question. Pour les défis, voulez-vous des étoiles, par exemple trois étoiles pour un défi sans écart? Répondez-moi dans la conversation."
  }
 ]
