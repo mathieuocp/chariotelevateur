@@ -203,6 +203,7 @@ Le propriétaire préfère écouter que lire. Réponses de chat très courtes ; 
 - **Messagerie** : `messagerie/index.html`, republiée sur l'artéfact `d10c4b3b-7e7f-4930-a836-c909f2764a56`
   (https://claude.ai/artifact/SpDmhSD4DC6nD2GuDGex4u). À chaque fois : nettoyer (pas d'archives), faire le point
   brièvement, dire ce qui est **prêt mais pas en ligne** (numéros de demandes), puis UNE question (carte `.msg.question`).
+  En haut, sous le titre : **date et heure de publication** (heure du Québec), pour distinguer l'ancienne de la nouvelle.
   Journal des dernières heures (`#journal`, version + heure + changement) : affiché, jamais lu (carte sans `data-say`).
 - **Voix** : `python3 messagerie/voix.py`, pousser, attendre le flux « Voix de la Messagerie »
   (`.github/workflows/voix-messagerie.yml`, enregistre `messagerie/audio/*.mp3`), `git pull --no-rebase`,
