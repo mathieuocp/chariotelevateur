@@ -111,7 +111,24 @@ Réunit les consignes du propriétaire et les deux relectures (Gemini, Perplexit
 - **À l'écran, seulement l'essentiel** : les images démontrent, le texte reste court. La question à se poser : qu'est-ce que la personne voit, et que doit-elle faire ?
 
 Les textes sont dans `src/` (data.js, demos.js, parts.js, course.js, tour.js, rules.js, pilote.js) et `index.html`.
-`npm run textes` régénère `docs/textes-formation.md` (tous les textes en un document, avec ces règles en tête, pour relecture).
+`npm run textes` régénère `docs/textes-formation.md` (tous les textes en un document, avec ces règles en tête, pour relecture)
+et `app/textes.json` (liste pour l'éditeur du formateur, `tools/textes-editeur.mjs`). Relancer après tout changement de texte.
+
+## Éditeur des textes du formateur (demande 97)
+
+- `editeur.html` (racine, publiée mais liée de nulle part, `noindex`) : le formateur corrige lui-même les textes
+  (`app/textes.json` : identifiant, section, endroit, fichier, ligne, texte, chaîne exacte de la source).
+- « Enregistrer » écrit `corrections/textes.json` sur la branche **`corrections-textes`** (créée depuis `main` au besoin),
+  par l'API REST de GitHub, avec la **clé personnelle** du formateur (jeton à accès précis, ce dépôt seulement,
+  « Contents » en lecture et écriture), gardée seulement dans son navigateur (bouton « Oublier la clé »). Sans clé valide,
+  GitHub refuse : les participants qui ont l'adresse ne peuvent rien modifier. Jamais d'écriture sur `main`.
+- **Période d'édition** : les corrections s'accumulent sur la branche ; rien n'est publié, la voix n'est pas réenregistrée.
+  Cette branche ne déclenche ni la narration, ni les tests, ni GitHub Pages (`main` seulement ; `voix-messagerie.yml`
+  l'exclut).
+- **Intégration** (version suivante, avec l'accord du propriétaire) : `node tools/appliquer-corrections.mjs` (lit la branche ;
+  ou un fichier, `--essai` pour voir sans écrire) remplace chaque texte « avant » par « après » dans sa source et signale
+  ce qui n'est plus trouvé ; puis `npm run build && npm run textes`, `/publier` (la voix s'enregistre une seule fois après la
+  fusion). Ensuite, vider la liste sur la branche : `corrections/textes.json` = `{"format":1,"corrections":[]}`.
 
 ## Images d'abord (consigne du propriétaire, prioritaire)
 
