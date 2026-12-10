@@ -34,6 +34,8 @@ header img { height: 34px; background: #fff; padding: 3px 6px; border-radius: 2p
 header h1 { font: 700 22px/1.1 'Barlow Condensed', Barlow, sans-serif; margin: 0; letter-spacing: .01em; }
 header .etat { color: var(--doux); font-size: 14px; }
 header .etat b { color: var(--texte); }
+header .avis-voix { flex-basis: 100%; margin: 0; font-size: 15px; color: var(--doux); }
+header .avis-voix b { color: var(--texte); }
 header .outils { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 #n-modif { display: inline-block; min-width: 1.6em; padding: 0 5px; margin-left: 4px; border-radius: 2px; background: rgba(255,255,255,.2); }
 
@@ -105,6 +107,7 @@ dialog .boutons { display: flex; gap: 10px; justify-content: flex-end; margin-to
     <button type="button" id="b-apparence" aria-pressed="false">Apparence claire</button>
     <button type="button" id="b-cle" hidden>Oublier la clé</button>
   </span>
+  <p class="avis-voix"><b>La formation en ligne et la voix ne changent pas tout de suite.</b> Vos corrections restent en brouillon. Elles sont intégrées en une seule fois, à la fin de la journée, avec le nouvel enregistrement de la voix.</p>
 </header>
 <main>
   <nav aria-label="Sections">
@@ -423,7 +426,7 @@ dialog .boutons { display: flex; gap: 10px; justify-content: flex-end; margin-to
       if (!ok) return;
       b.disabled = true; b.firstChild.textContent = 'Enregistrement… ';
       return brancheExiste().then(function () { return ecrire(false); }).then(function (n) {
-        message(n > 1 ? n + ' textes enregistrés. Ils seront intégrés à la prochaine version.' : 'Texte enregistré. Il sera intégré à la prochaine version.');
+        message(n > 1 ? n + ' textes enregistrés. Ils seront intégrés à la fin de la journée, avec la voix.' : 'Texte enregistré. Il sera intégré à la fin de la journée, avec la voix.');
         rendre();
       }).catch(function (e) {
         message(e.message || 'Enregistrement impossible.', true);
