@@ -3037,6 +3037,11 @@ body:not(.phone-ui) #side-nav .tabs button, body.theme-cahier:not(.phone-ui) #si
 #cam-tags .cam-tag.edge[data-dir="g"]::before { content: '◀ '; }
 #cam-tags .cam-tag.edge[data-dir="d"]::before { content: '▶ '; }
 #cam-tags .cam-tag[hidden] { display: none; }
+/* Vue fourches : ligne de repère à la hauteur des fourches (horizon de la caméra rasante), demande 86 */
+#cam-tags .fork-level { position: absolute; left: 0; right: 0; top: 0; height: 0; border-top: 2px dashed var(--sae-rouge, #da3a42); opacity: 0.85; }
+#cam-tags .fork-level b { position: absolute; left: 0; bottom: 3px; white-space: nowrap; font: 600 13px/1.2 inherit; font-size: calc(13px * var(--ui-scale, 1));
+  color: #fff; background: var(--sae-rouge, #da3a42); padding: 1px 7px 2px; border-radius: 4px; }
+#cam-tags .fork-level[hidden] { display: none; }
 #hud-tr .cam-shots { margin-top: 6px; }
 #hud-tr .cam-shots .icon-btn { flex: 1; white-space: nowrap; }
 body.intro #hud-tr .cam-shots { visibility: hidden; }
