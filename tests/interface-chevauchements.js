@@ -25,7 +25,7 @@ const SIZES = [[1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1440]
           const q = a.world.pallets.find((x) => !x.carried && x.baseY < 0.05);
           if (q) { const fl = a.fl; fl.h = q.h; fl.x = q.x - Math.sin(q.h) * 3.6; fl.z = q.z - Math.cos(q.h) * 3.6; fl.v = 0; } }); },
       'démo': async () => { await p.evaluate(() => { const a = window.app; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('demo'); document.querySelector('[data-demo="2"]').click(); }); },
-      'procédure': async () => { await p.evaluate(() => { const a = window.app; a.quitDemo(); a.selectTab('ex'); document.querySelector('[data-proc="0"]').click(); }); },
+      'procédure': async () => { await p.evaluate(() => { const a = window.app; a.quitDemo(); a.selectTab('synth'); document.querySelector('[data-proc="0"]').click(); }); },
       'vue 3D': async () => { await p.evaluate(() => { const a = window.app; a.closeProcedure(); a.selectTab('discover'); }); },
     };
     for (const [name, go] of Object.entries(scenarios)) {

@@ -367,7 +367,7 @@ class App {
     else if (ov === 'more') this.setSheetOpen(false);
     else if (ov === 'quiz') { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(this.quizFrom || this.quizHome()); }
     else if (ov === 'demo') this.quitDemo();
-    else if (ov === 'proc') { this.closeProcedure(); this.selectTab(this.currentTab || 'ex'); }
+    else if (ov === 'proc') { this.closeProcedure(); this.selectTab(this.currentTab || 'synth'); }
     else if (ov === 'xq') this.explorer.start(null);
     else if (ov === 'drive') { if (this.mode === 'pause') this.narrator.stop(); this.mode = 'menu'; this.resetIdle(); this.showScreen('#menu'); }
   }
@@ -3312,7 +3312,7 @@ class App {
     this.fl.driver.visible = true;
   }
 
-  // ------------------------------------------------------------- Procédures guidées
+  // ------------------------------------------------------------- Remettre les étapes en ordre (page Révision)
   startProcedure(pr) {
     this.ensure3D();
     const st = this.world.stations[pr.station];
@@ -4218,7 +4218,7 @@ class App {
       sec.push({ h: sl.t, p: sl.kind === 'theory' ? [sl.s.d, ...(sl.s.p || []), sl.s.img].filter(Boolean) : [slideVoice(sl)] });
     }
     if (t === 'demo') DEMOS.forEach((d) => sec.push(demoSec(d)));
-    if (t === 'synth') sec.push({ h: 'Les 10 règles d\'or', p: GOLDEN_RULES.map((g) => g.v) }, { h: 'Suis-je prêt ?', p: [VOICE_LINES.synthEnd] });
+    if (t === 'synth') sec.push({ h: 'Activités de révision', p: [VOICE_LINES.synthActs] }, { h: 'Suis-je prêt ?', p: [VOICE_LINES.synthReady] }, { h: 'Les 10 règles d\'or', p: [VOICE_LINES.synthGold, ...GOLDEN_RULES.map((g) => g.v)] });
     return { title: st.practice ? st.title : `${st.n}. ${st.title}`, sections: sec };
   }
 
@@ -4896,7 +4896,8 @@ class App {
     this.syncVoiceBtn();
   }
 
-  // Étape 5 : règles d'or (images déjà vues : rappel), « Suis-je prêt ? », et la suite sur un vrai chariot
+  // Révision : en haut, les deux activités (étapes en ordre, quiz) ; dessous, trois volets repliés :
+  // « Suis-je prêt ? », règles d'or (images déjà vues : rappel), la suite sur un vrai chariot
   buildSynth() {
     const art = (a) => (a.insp ? inspectionArt(a.insp, false) : a.th ? (THEORY_ILLUS[a.th] || '') : `<img src="assets/cartes/${a.img}.jpg" alt="" loading="lazy">`);
     $('#gold-grid').innerHTML = GOLDEN_RULES.map((g, i) => `<button class="gold" data-gold="${i}"><span class="gold-pic">${art(g.art)}</span><span class="gold-n">${i + 1}</span><span class="gold-r">${strong(g.r)}</span></button>`).join('');
@@ -4916,6 +4917,16 @@ class App {
     }));
     $$('#ready-list [data-goto-step]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.gotoStep)));
     $('#next-path').innerHTML = NEXT_PATH.map((n) => `<li><b>${esc(n.t)}</b><span>${esc(n.d)}</span></li>`).join('');
+    // volet des règles d'or : à l'ouverture, la narration les lit (la règle lue est surlignée)
+    $('#fold-gold').addEventListener('toggle', (e) => {
+      if (e.target.open && this.currentTab === 'synth') this.speakPage(VOICE_LINES.synthGold, ...GOLDEN_RULES.map((g) => g.v));
+    });
+    // Remettre les étapes en ordre : une carte par poste de l'entrepôt (demande 108 : activité de révision)
+    $('#proc-list').innerHTML = PROCEDURES.map((pr, i) => `<button class="card vcard" data-proc="${i}">
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/proc-${i}.jpg" alt="" loading="lazy"></span>
+      <h3>${esc(pr.title)}</h3>
+      <span class="meta"><span class="tag">${esc(pr.duration)}</span><span class="tag">${pr.steps.length} étapes</span></span></button>`).join('');
+    $$('[data-proc]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.startProcedure(PROCEDURES[+b.dataset.proc]); }));
   }
 
   // Ce qu'il faut faire pour terminer chaque étape (mode individuel)
@@ -5140,7 +5151,7 @@ class App {
   // Ce qui suit l'intro d'une étape : le contenu de la page (diapositive affichée, règles d'or…)
   pageMore(t) {
     if (t === 'theory' && this.theorySlides) return slideVoiceParts(this.theorySlides[this.theoryIdx || 0]);
-    if (t === 'synth') return [...GOLDEN_RULES.map((g) => g.v), VOICE_LINES.synthEnd];
+    if (t === 'synth') return [VOICE_LINES.synthActs, VOICE_LINES.synthReady];
     return [];
   }
 
@@ -6254,11 +6265,6 @@ class App {
     $$('[data-discover]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.startDiscovery(); }));
     this.buildRulesModal();
     $$('[data-ex]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.openExercise(EXERCISES[+b.dataset.ex]); }));
-    $('#proc-list').innerHTML = PROCEDURES.map((pr, i) => `<button class="card vcard" data-proc="${i}">
-      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/proc-${i}.jpg" alt="" loading="lazy"></span>
-      <h3>${esc(pr.title)}</h3>
-      <span class="meta"><span class="tag">${esc(pr.duration)}</span><span class="tag">${pr.steps.length} étapes</span></span></button>`).join('');
-    $$('[data-proc]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.startProcedure(PROCEDURES[+b.dataset.proc]); }));
   }
 }
 
