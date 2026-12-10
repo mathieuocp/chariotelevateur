@@ -157,6 +157,8 @@ export class FloorGuide {
         else hint = diff > 0 ? '↶ Tournez le volant vers la gauche.' : '↷ Tournez le volant vers la droite.';
         // « Reculez » seulement près de la face (≤ 1 m) et si les fourches n'entreront pas (> 13 cm ou > 7,5°)
         if (state !== 'ok' && along > -1.0 && along < 0.3 && (Math.abs(lat) > 0.13 || Math.abs(ang) > 7.5 * deg)) hint = 'Reculez, puis réalignez-vous sur la ligne.';
+        // chariot pas prêt à rouler (moteur arrêté, frein de stationnement serré) : aucune consigne d'approche
+        if (!fl.engineOn || fl.parkBrake) hint = '';
       }
     }
     // Trajet long : itinéraire par les allées (A*), qui contourne palettiers, murs et palettes et traverse

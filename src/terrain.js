@@ -25,9 +25,10 @@ export const BASE_TRUCK = { minX: 15.8, maxX: 18.3, minZ: -2, maxZ: 7.5, y: 1.3 
 // Défi « Tourner avec la charge » : départ, palette, 3 portes (point au centre, cône de chaque côté à 2 m),
 // virage à gauche (vers +x) entre les portes 1 et 2, à droite (vers +z) entre 2 et 3, puis zone de dépôt.
 export const TURN = {
-  start: { x: 6, z: -21.5, h: 0 }, pallet: { x: 6, z: -17.5 },
-  gates: [{ x: 6, z: -14, ax: 'x' }, { x: 10, z: -11, ax: 'z' }, { x: 13, z: -7, ax: 'x' }],
-  zone: { minX: 11.5, maxX: 14.5, minZ: -5.5, maxZ: -2.5 },
+  // départ à 5,5 m de la clôture : la vue poursuite a toute sa place derrière le chariot
+  start: { x: 6, z: -18.5, h: 0 }, pallet: { x: 6, z: -15 },
+  gates: [{ x: 6, z: -11.5, ax: 'x' }, { x: 10, z: -8.5, ax: 'z' }, { x: 13, z: -4.5, ax: 'x' }],
+  zone: { minX: 11.5, maxX: 14.5, minZ: -3, maxZ: 0 },
 };
 const SPEED_LIMIT = 8;
 

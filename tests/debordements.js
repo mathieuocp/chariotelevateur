@@ -25,7 +25,7 @@ const SIZES = [[1261, 632], [1366, 768], [1920, 1080], 'iPad (gen 7)'];
       conduite: () => menu('ex'),
       outils: () => menu('help'),
       'quiz': () => p.evaluate(() => { const a = window.app; a.selectTab('synth'); document.querySelector('#tab-synth [data-act="quiz-review"]').click(); }),
-      'inspection 1': () => p.evaluate(() => { const a = window.app; document.querySelector('#qz-close')?.click(); a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('ex'); a.settings.inspection = true; document.querySelector('[data-ex="9"]').click(); }),
+      'inspection 1': () => p.evaluate(() => { const a = window.app; document.querySelector('#qz-close')?.click(); a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('ex'); a.settings.inspection = true; a.openExercise(a.EXERCISES[9]); }),
       'inspection 2': () => p.evaluate(() => document.querySelector('#insp-submit').click()),
       'inspection 3': () => p.evaluate(() => { document.querySelectorAll('#inspection .choice button:first-child').forEach((x) => x.click()); document.querySelector('#insp-submit').click(); }),
       'inspection 4': () => p.evaluate(() => { document.querySelectorAll('#inspection .choice button:first-child').forEach((x) => x.click()); document.querySelector('#insp-submit').click(); }),

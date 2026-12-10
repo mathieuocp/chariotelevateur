@@ -62,7 +62,7 @@ export const DEMO_PLANS = {
       { horn: 0.5 },
       { path: [[R.x, R.z - 0.8]], v: 0.8, rev: true, pt: 'ref' },
       { stop: true },
-      { cap: 'Virage lent : l\'arrière se déporte vers l\'extérieur.' },
+      { cap: 'Virage lent à gauche : l\'arrière se déporte vers l\'extérieur.' },
       { path: [[R.x + 0.6, cz - 1.2], [R.x + 2.2, cz], [cx, cz]], v: 0.8, pt: 'load' },
       ...LOWER,
       { back: 1.8 },

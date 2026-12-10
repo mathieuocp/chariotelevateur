@@ -439,11 +439,11 @@ export const EXERCISES = [
     pedestrians: false,
     open: true,
     noScore: true,
-    start: { x: 10, z: -20, h: 0 },
+    start: { x: 10, z: -19, h: 0 },
     setup({ world, data }) {
       world.dockReset({ trailer: false, locked: false, leveler: 0 });
-      data.p1 = world.addPallet({ id: 'P1', x: 10, z: -14.5, h: 0, mass: 500 });
-      data.zone = world.addTargetZone(8, 12, -8.5, -4.5, 'DÉPÔT');
+      data.p1 = world.addPallet({ id: 'P1', x: 10, z: -13.5, h: 0, mass: 500 });
+      data.zone = world.addTargetZone(8, 12, -7.5, -3.5, 'DÉPÔT');
     },
     steps() {
       return [
@@ -464,17 +464,17 @@ export const EXERCISES = [
     duration: '4–6 min',
     goals: ['Reculer avec une charge en regardant vers l\'arrière (V)', 'Tourner lentement, charge basse', 'Déposer la palette dans une zone'],
     goal: 'Prenez la palette P2, reculez jusqu\'au point R, puis déposez P2 dans la zone verte.',
-    brief: 'Prenez la palette P2, puis reculez jusqu\'au point R en regardant dans le sens du déplacement : maintenez la commande « Derrière » (V). Tournez ensuite à droite et déposez P2 dans la zone verte. Tournez lentement, charge basse, en tenant compte du déport de l\'arrière.',
+    brief: 'Prenez la palette P2, puis reculez jusqu\'au point R en regardant dans le sens du déplacement : maintenez la commande « Derrière » (V). Tournez ensuite à gauche et déposez P2 dans la zone verte. Tournez lentement, charge basse, en tenant compte du déport de l\'arrière.',
     pedestrians: false,
     open: true,
     noScore: true,
-    start: { x: 10, z: -20, h: 0 },
+    start: { x: 10, z: -18.5, h: 0 },
     setup({ world, data }) {
       world.dockReset({ trailer: false, locked: false, leveler: 0 });
-      data.p2 = world.addPallet({ id: 'P2', x: 10, z: -13.5, h: 0, mass: 650, load: 'drums', loadH: 0.85, color: 0x27ae60 });
-      data.cps = [world.addCheckpoint(10, -19, 'R')];
+      data.p2 = world.addPallet({ id: 'P2', x: 10, z: -12, h: 0, mass: 650, load: 'drums', loadH: 0.85, color: 0x27ae60 });
+      data.cps = [world.addCheckpoint(10, -17.5, 'R')];
       data.cpOffset = 0;
-      data.zone = world.addTargetZone(14, 18.5, -19, -13.5, 'DÉPÔT');
+      data.zone = world.addTargetZone(14, 18.5, -17.5, -12, 'DÉPÔT');
     },
     steps() {
       return [
@@ -482,7 +482,7 @@ export const EXERCISES = [
         PICK('p2', 'P2'),
         LIFT_LOW('p2', 'P2'),
         ...checkpoints([0], { reverse: true, text: () => 'Reculez avec P2 jusqu\'au point R. Regardez vers l\'arrière (V).' }),
-        { text: 'Tournez à droite. Déposez P2 dans la zone verte (F).', dest: toZone('zone', 'Dépôt'), check: ({ data }) => palletOn(data.p2, data.zone, 0) },
+        { text: 'Tournez à gauche. Déposez P2 dans la zone verte (F).', dest: toZone('zone', 'Dépôt'), check: ({ data }) => palletOn(data.p2, data.zone, 0) },
         { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.p2) },
         SAFE_STOP,
       ];

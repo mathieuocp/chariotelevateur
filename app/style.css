@@ -325,6 +325,10 @@ details.fold li { margin: 6px 0; }
 .help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .keys td { padding: 3px 8px 3px 0; font-size: 13px; }
 .chk { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+/* Mode d'utilisation : bouton radio en haut, texte en un seul bloc à côté (pas un mot par colonne) */
+.mode-set .chk:has(input[type="radio"]) { align-items: flex-start; }
+.mode-set .chk input[type="radio"] { flex: none; margin-top: .4em; }
+.mode-set .chk > span { flex: 1; min-width: 0; }
 h3 { margin: 6px 0; }
 
 .modal { width: min(680px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--panel-solid); border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px; box-shadow: 0 20px 60px var(--shadow); user-select: text; }
@@ -3798,7 +3802,7 @@ body.nav-rail:not(.phone-ui) #nav-tools .nt-sep { display: none !important; }
 body.nav-rail:not(.phone-ui) #nav-tools .nt-narr { order: 1; } body.nav-rail:not(.phone-ui) #nav-tools .nt-row-2 { order: 2; }
 body.nav-rail:not(.phone-ui) #nav-tools #nc-inline:not(.hidden) { width: auto; padding: 2px; }
 body.nav-rail:not(.phone-ui) #nav-tools #nc-inline > :not(.nci-toggle) { display: none !important; }
-body.nav-rail:not(.phone-ui) #nav-tools .tt-font { display: inline-flex; flex-direction: column-reverse; }
+body.nav-rail:not(.phone-ui) #nav-tools .tt-font { display: inline-flex; flex-direction: column; }  /* même ordre que le menu ouvert : A− puis A+ */
 body.nav-rail:not(.phone-ui) #nav-tools .tt-a-down i { margin-top: calc(var(--tt) / 2 - 9px); } body.nav-rail:not(.phone-ui) #nav-tools .tt-a-up i { margin-top: calc(var(--tt) / 2 - 12px); }
 /* fenêtre basse (portable, 1366 × 768 à 150 %) : rail plus serré (dessins plus petits, outils plus petits), sans défilement */
 @media (max-height: 820px) {

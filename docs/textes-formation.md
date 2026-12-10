@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.9. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.10. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -829,7 +829,7 @@ La palette P1 est droit devant vous. Prenez-la et déposez-la dans le grand carr
 
 ### Reculer et tourner avec la charge (Débutant)
 
-Prenez la palette P2, puis reculez jusqu'au point R en regardant dans le sens du déplacement : maintenez la commande « Derrière » (V). Tournez ensuite à droite et déposez P2 dans la zone verte. Tournez lentement, charge basse, en tenant compte du déport de l'arrière.
+Prenez la palette P2, puis reculez jusqu'au point R en regardant dans le sens du déplacement : maintenez la commande « Derrière » (V). Tournez ensuite à gauche et déposez P2 dans la zone verte. Tournez lentement, charge basse, en tenant compte du déport de l'arrière.
 
 - Reculer avec une charge en regardant vers l'arrière (V)
 - Tourner lentement, charge basse
@@ -898,7 +898,7 @@ Prenez la palette P4. Gardez la charge à environ 10 cm du sol. Passez entre les
 - Palette posée. Reculer en ligne droite.
 - Fourches au sol, à plat ou légèrement inclinées vers l'avant. Frein de stationnement serré.
 - En marche arrière : regarder derrière.
-- Virage lent : l'arrière se déporte vers l'extérieur.
+- Virage lent à gauche : l'arrière se déporte vers l'extérieur.
 - Avant le virage : ralentir. Regarder à gauche.
 - Regarder à droite. L'arrière se déporte vers l'extérieur.
 - Arrêt à la ligne blanche. Lever uniquement à l'arrêt.

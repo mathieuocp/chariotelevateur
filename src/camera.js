@@ -29,8 +29,9 @@ const SIDE = 1.25;             // vue de travail : angle depuis l'arrière (≈ 
 const CEIL = 5.8;              // sous les luminaires (6,15 m) de l'entrepôt
 const IDLE_RETURN = 4;         // s sans geste avant le retour derrière le chariot
 // Vue poursuite : derrière le chariot (back, depuis son centre), en hauteur (h, au-dessus du sol), décalée du
-// côté gauche du cariste (side, +x local) : le regard passe à côté du mât
-const PURSUIT = { back: 4.8, h: 2.9, side: 1.0 };
+// côté gauche du cariste (side, +x local) : vue de trois quarts arrière, le regard passe à côté du mât et voit
+// le flanc de la charge portée (de plus près dans l'axe, le mât et le protège-conducteur la cachent)
+const PURSUIT = { back: 5.2, h: 3.9, side: 2.8 };
 // Vue fourches : caméra à dist (au moins) de l'axe du chariot, back en arrière du point visé (presque de
 // profil) ; fov : champ vertical
 const FORKV = { dist: 2.6, back: 0.3, fov: 46 };
@@ -307,7 +308,10 @@ export class CamDirector {
     const w = this.app.world;
     if (this.solidSrc !== w.staticObstacles) {
       this.solidSrc = w.staticObstacles;
-      this.solidList = w.staticObstacles.filter((o) => o.kind !== 'rack' && o.y1 > 0.9 && !(Math.max(o.obb.hx, o.obb.hz) < 0.2));
+      this.solidList = w.staticObstacles.filter((o) => o.kind !== 'rack' && o.y1 > 0.9 && !(Math.max(o.obb.hx, o.obb.hz) < 0.2))
+        // clôture du terrain : un mur sans hauteur pour la caméra (elle ne passe ni au-dessus ni derrière ;
+        // vue de l'extérieur, poteaux et lisses traversaient l'image)
+        .map((o) => (o.label === 'clôture' ? { ...o, y1: 30 } : o));
       if (!w.open) for (const r of Object.values(RACK.rows)) {
         const x0 = RACK.x0 - 0.15, x1 = RACK.x0 + RACK.bays * RACK.bayW + 0.15, z0 = Math.min(r.zFront, r.zBack), z1 = Math.max(r.zFront, r.zBack);
         this.solidList.push({ obb: { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2, h: 0 }, y0: 0, y1: RACK.height + 0.15, kind: 'rack' });
@@ -670,12 +674,12 @@ export class CamDirector {
   }
 
   // ------------------------------------------------------------- Vue poursuite (vue par défaut, demande 84)
-  // Derrière le chariot et en hauteur, décalée sur le côté comme l'épaule du cariste : on voit DEVANT le
+  // Derrière le chariot et en hauteur, nettement décalée sur le côté (trois quarts arrière) : on voit DEVANT le
   // chariot à côté du mât (la palette, la charge, le bout des fourches). Volontairement simple et stable :
   // - la caméra suit le cap du chariot avec un lissage doux ; sa position suit le chariot sans retard ;
   // - aucun plan qui change tout seul, aucun rapprochement automatique : à l'arrêt, elle est immobile ;
   // - fourches levées : elle monte un peu et regarde plus haut (la charge et la lisse restent dans l'image) ;
-  // - plafond bas (remorque) : elle descend sous le toit ; mur ou palettier derrière : le bras raccourcit
+  // - plafond bas (remorque) : elle descend sous le toit ; mur, palettier ou clôture derrière : le bras raccourcit
   //   doucement (pas de rebond : la longueur voulue ne dépend jamais de la position obtenue).
   // Glisser : tourner autour du chariot (retour derrière après 4 s) ; molette, pincer : plus près, plus loin.
   pursuit(dt) {
@@ -728,8 +732,8 @@ export class CamDirector {
     const pivot = new THREE.Vector3(pv.x, hT, pv.z);
     const P = this.springArm(s, pivot, new THREE.Vector3(c.x, hT, c.z), dt);
     cam.position.copy(this.keepInside(P));
-    // point visé : devant les fourches, du côté de la caméra (le regard passe à côté du mât)
-    const lk = loc(side * 0.45, FORK_TIP + 2.6);
+    // point visé : devant les fourches, presque dans l'axe (le chariot reste au milieu de l'image)
+    const lk = loc(side * 0.05, FORK_TIP + 2.6);
     const ly = damp(s, 'ly', gy + 0.55 + lift * 0.75 + Math.max(0, fy - 0.6) * 0.15, 0.5, dt);
     if (snap) { s.ly = ly; s.lyV = 0; }
     cam.lookAt(lk.x, ly, lk.z);

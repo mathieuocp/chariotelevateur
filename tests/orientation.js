@@ -306,11 +306,12 @@ const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail
   await p.screenshot({ path: `${OUT}/orientation-equilibre-virage-gauche.png` });
 
   // ---------------------------------------------------------------- 3. Terrain d'essai : textes au sol et afficheur de vitesse
-  const tIdx = await p.evaluate(() => { const b = [...document.querySelectorAll('[data-ex]')].find((x) => /Terrain d/.test(x.textContent)); return b ? b.dataset.ex : null; });
+  // le Terrain d'essai n'est plus dans la liste des défis : ouvert directement
+  const tIdx = await p.evaluate(() => { const i = window.app.EXERCISES.findIndex((e) => e.id === 'terrain'); return i >= 0 ? i : null; });
   if (tIdx !== null) {
     await p.evaluate((i) => {
       const a = window.app;
-      document.querySelector(`[data-ex="${i}"]`).click();
+      a.openExercise(a.EXERCISES[i]);
       a.fl.update = a.fl._upd;
       a.startExercise();
       a.fl.update = () => a.fl.syncMesh();

@@ -2237,8 +2237,14 @@ export class Forklift {
         const note = miss === 'back'
           ? 'La palette repose seulement sur la lisse avant : elle est mal posée et peut tomber dans le palettier. Reculez pour retirer les fourches. La prochaine fois, avancez jusqu\'à ce que la palette soit au-dessus des deux lisses avant de descendre.'
           : 'La palette repose seulement sur la lisse du fond : elle est mal posée et peut tomber dans l\'allée. Reculez pour retirer les fourches. La prochaine fois, placez la palette au-dessus des deux lisses, sans trop l\'enfoncer.';
-        this.blockNote = note; this.blockNoteT = this.time;
-        this.emitBlocked('hint', note);
+        // consigne courte (« À faire maintenant ») ; l'explication complète va dans la liste des messages
+        this.blockNote = miss === 'back'
+          ? 'La palette repose seulement sur la lisse avant. Reculez pour retirer les fourches.'
+          : 'La palette repose seulement sur la lisse du fond. Reculez pour retirer les fourches.';
+        this.blockNoteT = this.time;
+        // explication complète dans la liste des messages, toujours (pas filtrée comme un simple conseil)
+        this.lifting = 0; this.blockedMsgT = this.time;
+        this.emit('hint', { text: note, force: true });
         this.releaseLoad(world, null, true);
       } else if (this.forkTopMaxUnder(nY, nT, Math.max(LOAD_MIN_REL, L.lz - 0.5)) <= support + PALLET.POCKET_TOP + 0.002) {
         p.baseY = support;
