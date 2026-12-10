@@ -111,3 +111,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 92 | 10 déc. | Retirer le choix droitier / gaucher et toute mention de W A S D (visite, réglages, Commandes, clavier) : seulement les flèches | chariot | en ligne | 1.99.10 |
 | 93 | 10 déc. | Visite, tableau de bord : ne plus nommer chaque touche ; une phrase : cliquez sur ses boutons pour démarrer le chariot | chariot | en ligne | 1.99.10 |
 | 94 | 10 déc. | Prévention : un bruit d'impact du chariot se fait entendre en ouvrant la section | chariot | en ligne | 1.99.11 |
+| 95 | 10 déc. | Fin d'une situation de Prévention : le bouton « Démonstration suivante » devient jaune éblouissant au survol ; le remplacer par une couleur sobre | chariot | en ligne | 1.99.12 |
