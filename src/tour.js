@@ -227,7 +227,9 @@ export class GuidedTour {
   // force : carte « Découverte du simulateur »
   maybeStart(force) {
     if (this.app.vr && this.app.vr.active) return;
-    if (!force && (this.store.get('tourOff', false) || navigator.webdriver)) return;
+    // demande 104 : au début d'un défi, la visite ne revient pas (une seule fois pour qui commence par un défi)
+    if (!force && (this.store.get('tourOff', false) || this.store.get('tourShown', false) || navigator.webdriver)) return;
+    this.store.set('tourShown', true);
     // la présentation d'entrée (≈ 3 s) cache le HUD : la visite commence quand elle est finie
     if (this.app.intro) { requestAnimationFrame(() => this.maybeStart(force)); return; }
     this.start();
