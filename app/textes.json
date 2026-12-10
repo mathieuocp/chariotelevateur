@@ -1,5 +1,5 @@
 {
- "version": "1.99.13",
+ "version": "1.99.14",
  "genere": "2026-12-10",
  "sections": [
   "Accueil et parcours",
@@ -691,8 +691,8 @@
    "endroit": "Accueil et parcours · Section « Conduite » · Narration",
    "fichier": "src/course.js",
    "ligne": 67,
-   "texte": "Conduire. Ce simulateur sert à exercer votre jugement et à reconnaître les situations à risque, pas à reproduire la conduite d'un vrai chariot. Un, découvrir : la Découverte du simulateur présente l'écran et les commandes. Choisissez Faire la visite. Deux, apprendre : les défis, du plus simple au plus difficile. Trois, pratiquer : la conduite libre, sans consigne, avec un bilan à la fin.",
-   "source": "Conduire. Ce simulateur sert à exercer votre jugement et à reconnaître les situations à risque, pas à reproduire la conduite d\\'un vrai chariot. Un, découvrir : la Découverte du simulateur présente l\\'écran et les commandes. Choisissez Faire la visite. Deux, apprendre : les défis, du plus simple au plus difficile. Trois, pratiquer : la conduite libre, sans consigne, avec un bilan à la fin.",
+   "texte": "Conduire. Il est maintenant temps d'appliquer les règles apprises pendant la formation. Différentes épreuves vous permettent d'expérimenter les notions vues. Commencez par la Découverte du simulateur. Elle vous mène ensuite aux défis. Vous pouvez quitter les défis pour la conduite libre. La conduite libre garde aussi une trace de votre conduite, avec un bilan à la fin. Suivez les activités dans l'ordre, de la plus simple à la plus difficile.",
+   "source": "Conduire. Il est maintenant temps d\\'appliquer les règles apprises pendant la formation. Différentes épreuves vous permettent d\\'expérimenter les notions vues. Commencez par la Découverte du simulateur. Elle vous mène ensuite aux défis. Vous pouvez quitter les défis pour la conduite libre. La conduite libre garde aussi une trace de votre conduite, avec un bilan à la fin. Suivez les activités dans l\\'ordre, de la plus simple à la plus difficile.",
    "guillemet": "'",
    "rang": 0,
    "nombre": 1
@@ -14605,11 +14605,11 @@
   {
    "id": "TOUR.kb.4.title",
    "section": "Visite guidée",
-   "endroit": "Visite guidée · Visite de l'écran · Étape 5 « Score et plan » · clavier · Titre",
+   "endroit": "Visite guidée · Visite de l'écran · Étape 5 « Pointage et plan » · clavier · Titre",
    "fichier": "src/tour.js",
    "ligne": 79,
-   "texte": "Score et plan",
-   "source": "Score et plan",
+   "texte": "Pointage et plan",
+   "source": "Pointage et plan",
    "guillemet": "'",
    "rang": 0,
    "nombre": 1
@@ -14617,7 +14617,7 @@
   {
    "id": "TOUR.kb.4.text",
    "section": "Visite guidée",
-   "endroit": "Visite guidée · Visite de l'écran · Étape 5 « Score et plan » · clavier · Texte",
+   "endroit": "Visite guidée · Visite de l'écran · Étape 5 « Pointage et plan » · clavier · Texte",
    "fichier": "src/tour.js",
    "ligne": 79,
    "texte": "100 points au départ.",
@@ -14629,11 +14629,11 @@
   {
    "id": "TOUR.kb.4.segs.0",
    "section": "Visite guidée",
-   "endroit": "Visite guidée · Visite de l'écran · Étape 5 « Score et plan » · clavier · Phrase 1",
+   "endroit": "Visite guidée · Visite de l'écran · Étape 5 « Pointage et plan » · clavier · Phrase 1",
    "fichier": "src/tour.js",
    "ligne": 80,
-   "texte": "À droite, le score et le plan.",
-   "source": "À droite, le score et le plan.",
+   "texte": "À droite, le pointage et le plan.",
+   "source": "À droite, le pointage et le plan.",
    "guillemet": "'",
    "rang": 0,
    "nombre": 1
@@ -15181,13 +15181,13 @@
    "ailleurs": true
   },
   {
-   "id": "index.html:Texte:77eb0235",
+   "id": "index.html:Texte:24d6a870",
    "section": "Page",
    "endroit": "Page · Texte · ligne 198",
    "fichier": "index.html",
    "ligne": 198,
-   "texte": "Score",
-   "source": "Score",
+   "texte": "Pointage",
+   "source": "Pointage",
    "guillemet": "html",
    "rang": 0,
    "nombre": 1

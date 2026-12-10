@@ -144,7 +144,7 @@ export class VR {
     const lamp = (x, on, txt) => { g.fillStyle = on ? '#34d07a' : '#ff5a4e'; g.beginPath(); g.arc(x, 112, 11, 0, 7); g.fill(); g.fillStyle = '#e8edf2'; g.fillText(txt, x + 20, 122); };
     lamp(440, fl.belt, 'Ceinture'); lamp(640, fl.engineOn, 'Moteur'); lamp(820, !fl.parkBrake, fl.parkBrake ? 'Frein P serré' : 'Frein P libre');
     // score et temps
-    if (app.safety) { g.fillStyle = '#f5b800'; g.font = 'bold 40px sans-serif'; g.fillText(`Score ${app.safety.score}`, 440, 186); g.fillStyle = '#c3cdd7'; g.font = '34px sans-serif'; g.fillText(fmt(app.elapsed || 0), 700, 186); }
+    if (app.safety) { g.fillStyle = '#f5b800'; g.font = 'bold 40px sans-serif'; g.fillText(`Pointage ${app.safety.score}`, 440, 186); g.fillStyle = '#c3cdd7'; g.font = '34px sans-serif'; g.fillText(fmt(app.elapsed || 0), 700, 186); }
     // consigne en cours (et indice)
     const st = app.steps && app.steps[app.stepIdx];
     const text = st ? vrKeys(st.text) : 'Activité terminée';
