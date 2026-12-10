@@ -2459,7 +2459,7 @@ class App {
     this.safety.active = false;
     this.showScreen('#report');
     const rows = this.safety.items.map((i) => `<tr><td>${fmtTime(i.t)}</td><td><b>${esc(i.label)}</b>${i.n > 1 ? ` (×${i.n})` : ''}${i.detail ? ' : ' + esc(i.detail) : ''}<div class="rep-why">${esc(i.why)}</div></td><td>${i.advice ? 'Conseil' : '−' + i.pts}</td></tr>`).join('');
-    const reason = failed ? `Faute grave : ${esc(this.safety.failed.label)}` : !allDone && !ex.free ? 'Activité inachevée' : score < this.settings.pass ? `Score inférieur au seuil (${this.settings.pass})` : '';
+    const reason = failed ? `Faute grave : ${esc(this.safety.failed.label)}` : !allDone && !ex.free ? 'Activité inachevée' : score < this.settings.pass ? `Pointage inférieur au seuil (${this.settings.pass})` : '';
     $('#report-body').innerHTML = `
       <div class="rep-head">
         <div>

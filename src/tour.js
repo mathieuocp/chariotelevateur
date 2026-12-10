@@ -76,8 +76,8 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
     ] });
   }
   // 5. Score et plan (une phrase)
-  steps.push({ id: 'right', title: 'Score et plan', text: '100 points au départ.', img: null, sel: ['#hud-tr', '#map-panel'], segs: [
-    S(['#hud-tr .score-line', '#minimap', '#map-panel.collapsed > .ptitle'], 'À droite, le score et le plan.'),
+  steps.push({ id: 'right', title: 'Pointage et plan', text: '100 points au départ.', img: null, sel: ['#hud-tr', '#map-panel'], segs: [
+    S(['#hud-tr .score-line', '#minimap', '#map-panel.collapsed > .ptitle'], 'À droite, le pointage et le plan.'),
   ] });
   // 6. Aide à l'approche (montrée avec un exemple pendant la visite : approachDemo)
   steps.push({ id: 'ap', title: "Aide à l'approche", text: 'Hauteur, centrage, angle, distance.', img: null, sel: '#approach', demo: true, segs: [

@@ -748,7 +748,7 @@ export class Explorer {
       this.overview();
       $('#xp-label').textContent = '';
       Q.answered = false;
-      $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
+      $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length} · Pointage : ${Q.good}</div>
         <h2>Touchez la pièce&nbsp;: <span class="xq-target">${esc(PARTS[i].name)}</span></h2>
         <p class="note">Touchez-la directement sur le chariot. Glisser = tourner autour, molette = zoom.</p>
         <div class="xp-nav"><button id="xq-skip">Je ne sais pas</button></div>
@@ -765,7 +765,7 @@ export class Explorer {
     const other = PARTS.filter((x) => x !== p && x.cat !== p.cat).sort(() => Math.random() - 0.5);
     const opts = [p, ...[...same, ...other].slice(0, 3)].sort(() => Math.random() - 0.5);
     Q.answered = false;
-    $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length} · Score : ${Q.good}</div>
+    $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length} · Pointage : ${Q.good}</div>
       <h2>Quelle est cette pièce ?</h2>
       <p class="note">Tournez autour du chariot (glisser) et zoomez (molette) pour bien l'observer.</p>
       <div class="xq-opts">${opts.map((o) => `<button data-xq="${PARTS.indexOf(o)}">${esc(o.name)}</button>`).join('')}</div>
