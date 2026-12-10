@@ -65,19 +65,21 @@ const MAX_RENDER_PX = 1920 * 1080;
 // Conduite sur ordinateur : deux colonnes de même largeur (demande 75), 380 px à 100 %, au plus 30 % de l'écran
 // (la Stabilité y montre ses deux vues, demande 62)
 const COL_MAX = 380, COL_PCT = 0.30;
-// Caméras de conduite, dans l'ordre du bouton Caméra (C, bouton du haut Y). Trois vues (src/camera.js) :
-// - Vue extérieure (par défaut) : caméra qui suit le chariot (environnement, piétons, déport arrière) ;
+// Caméras de conduite, dans l'ordre du bouton Vue (C, bouton du haut Y). Quatre vues (src/camera.js) :
+// - Vue poursuite (par défaut) : derrière le chariot, en hauteur, à l'épaule du cariste ; stable (demande 84) ;
 // - Vue cabine : les yeux du cariste (angles morts du mât et des palettiers) ;
-// - Vue fourches : gros plan de côté, à la hauteur des fourches (entrée dans la palette, dépôt sur la lisse).
+// - Vue fourches : de côté, rasante, à la hauteur des fourches (pointe, lisse, sol) (demande 86) ;
+// - Vue cinéma : caméra automatique qui tourne autour du chariot et se rapproche au travail (demande 85).
 // « Où suis-je ? » et « Faire le tour » restent des plans de situation. Les vues d'observateur (ensemble,
 // côtés) et la vue Accompagnée (chase) restent dans src/camera.js, hors de la liste.
 const CAMS = [
-  { id: 'operator', label: 'Vue extérieure', short: 'Extérieure' },
+  { id: 'pursuit', label: 'Vue poursuite', short: 'Poursuite' },
   { id: 'cab', label: 'Vue cabine', short: 'Cabine' },
   { id: 'fork', label: 'Vue fourches', short: 'Fourches' },
+  { id: 'operator', label: 'Vue cinéma', short: 'Cinéma' },
 ];
-const OBSERVER = new Set(['over', 'left', 'right', 'fork']);
-const DIRECTED = new Set(['chase', 'operator', ...OBSERVER]);   // vues calculées par CamDirector (src/camera.js)
+const OBSERVER = new Set(['over', 'left', 'right']);
+const DIRECTED = new Set(['chase', 'operator', 'pursuit', 'fork', ...OBSERVER]);   // vues calculées par CamDirector (src/camera.js)
 // 8 coins d'une boîte (Box3)
 // Boîte des seules pièces visibles d'un objet (sans les aides invisibles), dans le repère de l'objet
 // lui-même : 8 coins en coordonnées du monde (boîte serrée même si l'objet est tourné ou couché)
@@ -618,8 +620,16 @@ class App {
     } else if (mode === 'chase') {
       // Vue Accompagnée : voir src/camera.js
       this.director.chase(dt, back);
+    } else if (mode === 'pursuit') {
+      // Vue poursuite : derrière le chariot, à l'épaule du cariste (src/camera.js)
+      this.setCeiling(true);
+      this.director.pursuit(dt);
+    } else if (mode === 'fork') {
+      // Vue fourches : de côté, rasante, à la hauteur des fourches (src/camera.js)
+      this.setCeiling(true);
+      this.director.forkView(dt);
     } else if (mode === 'operator') {
-      // Vue Caméraman : caméra automatique qui tourne autour du chariot (src/camera.js)
+      // Vue cinéma : caméra automatique qui tourne autour du chariot (src/camera.js)
       this.director.operator(dt);
     } else if (OBSERVER.has(mode)) {
       // Vues d'observateur : voir src/camera.js
@@ -634,8 +644,8 @@ class App {
     }
     // plan de situation par-dessus la caméra choisie : présentation, « Où suis-je ? », « Faire le tour »
     const shot = this.mode === 'play' && !glimpse && this.director.applyShot(dt);
-    // décor entre la caméra et le chariot : semi-transparent (vue extérieure, vue fourches, plans de situation)
-    if (this.mode === 'play') this.director.fadeFrame(dt, !glimpse && (mode === 'operator' || mode === 'fork' || !!shot));
+    // décor entre la caméra et le chariot : semi-transparent (vues poursuite, fourches et cinéma, plans de situation)
+    if (this.mode === 'play') this.director.fadeFrame(dt, !glimpse && (mode === 'operator' || mode === 'pursuit' || mode === 'fork' || !!shot));
     // poutres et luminaires masqués quand la caméra passe au-dessus (vue d'ensemble dégagée)
     if (shot || DIRECTED.has(mode)) this.setCeiling(cam.position.y < 5.6);
     // vues extérieures : centre optique au centre de la zone libre (entre les panneaux) ; cabine : écran entier
@@ -931,7 +941,7 @@ class App {
   updateAutoCam(dt, T, beam) {
     const fl = this.fl;
     const on = (this.easy || document.body.classList.contains('touch')) && this.settings.autoForkCam !== false
-      && !(this.vr && this.vr.active) && !this.director.shot && !this.intro && CAMS[this.camIdx].id !== 'operator';
+      && !(this.vr && this.vr.active) && !this.director.shot && !this.intro && !['operator', 'pursuit'].includes(CAMS[this.camIdx].id);
     let want = false;
     if (on) {
       if (T && T.gap < 2.2 && Math.abs(fl.v) < 1.5 && Math.abs(T.l.x) < 0.6) want = true;
@@ -1377,7 +1387,7 @@ class App {
         if (fn) { this.action(fn); break; }
         const cid = CAMS[this.camIdx].id;
         if (cid !== 'cab') this.zoomCam(a === 'dpad-up' ? 0.85 : 1.18);
-        else this.toast('Pavé directionnel ↑ ↓ : rapprochez ou éloignez la caméra dans les vues extérieures (bouton du haut, Y).', 'info');
+        else this.toast('Pavé directionnel ↑ ↓ : rapprochez ou éloignez la caméra dans les vues poursuite, fourches et cinéma (bouton du haut, Y).', 'info');
         break;
       }
       case 'dock-lock':
@@ -1399,7 +1409,7 @@ class App {
     if (i < 0) return;
     if (this.autoCam && this.autoCam.on) { this.autoCam.on = false; this.autoCam.userOff = true; }   // choix de l'apprenant : la caméra automatique s'efface
     this.setCam(i);
-    store.set('camera3', id);
+    store.set('camera4', id);   // camera4 : la Vue poursuite devient la vue par défaut pour tous (demande 84)
   }
 
   // Tête du cariste (cabine) : bouton supérieur gauche ou droit maintenu = tourner la tête, 75° au plus.
@@ -1422,12 +1432,14 @@ class App {
   }
 
 
-  // Changer de caméra : Caméraman, Vue d'ensemble, Côté gauche, Côté droit, Fourches (de côté), Cabine, Accompagnée
+  // Changer de caméra : Poursuite, Cabine, Fourches, Cinéma (CAMS)
   setCam(i) {
     this.camIdx = i;
     this.camYaw = 0; this.camPitch = CAB_PITCH; this.curYaw = 0;
     if (CAMS[i].id === 'chase') this.director.s = {};   // la vue Accompagnée part de sa place (coupe franche)
     if (CAMS[i].id === 'operator') this.director.op = null;
+    if (CAMS[i].id === 'pursuit') this.director.pu = null;
+    if (CAMS[i].id === 'fork') this.director.fv = null;
     this.director.o = {}; this.director.user.yaw = 0; this.director.user.pitch = 0; this.director.zoom = this.director.zoomT = 1;   // coupe franche
     // barre du score (demande 76) : le bouton montre la vue active (mot court sous l'icône) ; un clic, ou la touche C,
     // passe à la vue suivante
@@ -1849,7 +1861,7 @@ class App {
     this.logReset();
     this.elapsed = 0;
     this.failT = 0;
-    this.setCam(Math.max(0, CAMS.findIndex((c) => c.id === store.get('camera3', 'operator'))));
+    this.setCam(Math.max(0, CAMS.findIndex((c) => c.id === store.get('camera4', 'pursuit'))));
     this.director.reset();
     this.camSnap = true;
     if (this.input.touch) this.input.touch.reset();

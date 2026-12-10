@@ -17,9 +17,11 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 - `src/cadrage.js` : cadrage commun des vues 3D (pièces, accueil), copié tel quel dans les autres formations ;
   vue de chaque pièce dans `SHOW` (`src/explore.js`). Test : `npm run test:cadrage`.
 - Caméras de conduite (`src/camera.js`, touche C) :
-  - **Vue extérieure** (par défaut) : suit le chariot, plan large en roulant, se rapproche au pas près d'une palette ou d'un palettier ; bras à ressort (ne traverse ni mur, ni palettier, ni remorque) ; décor entre la caméra et le chariot percé en trame (shader `FADE`, aucun lancer de rayon).
+  - Ordre du bouton Vue (C) : Poursuite → Cabine → Fourches → Cinéma (`CAMS`, `src/main.js` ; choix mémorisé sous `camera4`).
+  - **Vue poursuite** (par défaut, `pursuit()`) : derrière le chariot (4,8 m) et en hauteur (2,9 m), décalée de 1 m à gauche (épaule du cariste) pour voir à côté du mât ; suit le cap avec un lissage doux, aucun plan automatique : à l'arrêt, immobile. Peu de place derrière : s'écarte un peu et monte ; paroi sur le côté : décalage réduit ; plafond bas (remorque) : reste dessous. Bras à ressort ; décor percé en trame (shader `FADE`, aucun lancer de rayon).
   - **Vue cabine** : yeux du cariste, tête bornée au poste de conduite (`cabClamp`) ; au pas, s'avance et se décale près d'une palette au sol, se penche sous la traverse avant quand les fourches sont au-dessus des yeux (`cabPosture`) ; Z/X, V inchangés.
-  - **Vue fourches** : gros plan de côté, suit la hauteur des fourches avec lissage, cadre la palette et la lisse (jusqu'au 3e niveau).
+  - **Vue fourches** (`forkView()`) : de côté, presque de profil, caméra à la hauteur du dessous des fourches (ou de la palette portée), regard à l'horizontale : l'horizon = hauteur des fourches (ligne rouge « Hauteur des fourches ») ; fourches au sol : caméra à 22 cm. Cadre fixe du talon des fourches à la cible ; côté choisi à l'entrée. Pas de place sur le côté (remorque) : passe devant la charge, de trois quarts.
+  - **Vue cinéma** (`operator()`, l'ancienne vue extérieure) : plans qui bougent autour du chariot, se rapproche au pas près d'une palette ou d'un palettier. Réglages qui ne dépendent jamais de la place obtenue (sinon : oscillation, demande 83).
 - Thème par défaut : classe `theme-cahier` sur `body` (surcharge beaucoup de styles).
 - Identité **SAE** (Service aux entreprises Kamouraska–Rivière-du-Loup, qui offre la formation) : marine `#1E516D`
   (encre, boutons, menu actif), bleu SAE `#2B7399`, bleu moyen `#4590B7`, bleu clair `#78B9D9` (ancien jaune

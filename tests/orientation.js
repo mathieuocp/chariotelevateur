@@ -90,7 +90,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail
     a.world.addPallet({ id: 'G', x: L.x, z: L.z, h: H0, mass: 500 });
     a.world.addPallet({ id: 'D', x: R.x, z: R.z, h: H0, mass: 500, load: 'drums', loadH: 0.85 });
   }, { X0, Z0, H0 });
-  for (const id of ['cab', 'operator']) {
+  for (const id of ['cab', 'pursuit', 'operator']) {
     await p.evaluate((id) => { const a = window.app; a.camIdx = a.camList().indexOf(id); a.camYaw = 0; a.curYaw = 0; a.camSnap = true; a.orbit.yaw = 0.6; a.orbit.pitch = 0.9; }, id);
     await p.waitForTimeout(900);
     const r = await p.evaluate(() => { const a = window.app, g = a.world.pallets.find((q) => q.id === 'G'), d = a.world.pallets.find((q) => q.id === 'D'); return { g: window.__ndc(g.x, 0.6, g.z), d: window.__ndc(d.x, 0.6, d.z) }; });
