@@ -1955,7 +1955,10 @@ class App {
     el.style.setProperty('--auto-dur', `${dur}s`);
     el.classList.add('run');
     // conduite : la voix parle même si la narration des pages est coupée ; le bouton Son la coupe (demande 78)
-    if (this.settings.sound && this.narrator) { this.narrator.prepare([a.cap]); this.narrator.sayAll([a.cap]); }
+    // demande 124 : la voix commente le geste (say) ; au clavier, elle nomme aussi les touches (kb)
+    const spoken = (this.inputDevice() === 'kb' && a.kb) || a.say || a.cap;
+    this.autoCapMax = now + (Math.max(dur, spoken.length / 12) + 8) * 1000;
+    if (this.settings.sound && this.narrator) { this.narrator.prepare([spoken]); this.narrator.sayAll([spoken]); }
     const go = el.querySelector('#auto-cap-go');
     if (this.padnav && this.padnav.active) this.padnav.setFocus(go);
   }
@@ -2490,7 +2493,21 @@ class App {
     const score = this.safety.score;
     const failed = !!this.safety.failed;
     const passed = !failed && (allDone || ex.free) && score >= this.settings.pass;
-    if (passed && !ex.free) { this.progressSet('drive'); this.progressSet('defis', ex.id); this.markDefis(); }
+    // étoiles (demande 123) : 1 = réussi, 2 = 85 et plus, 3 = 95 et plus ; on garde le meilleur résultat
+    const stars = passed && !ex.free ? starsFor(score) : 0;
+    const best0 = defiStars(this.progress, ex.id);
+    const lvl = this.defiGroups().find((g) => g.items.some(([e]) => e === ex));
+    const lvlStars = (pr) => (lvl ? lvl.items.reduce((t, [e]) => t + defiStars(pr, e.id), 0) : 0);
+    const lvlBefore = lvlStars(this.progress);
+    if (passed && !ex.free) {
+      this.progressSet('drive');
+      this.progress.defis = this.progress.defis || {};
+      this.progress.defis[ex.id] = Math.max(best0, stars);
+      try { store.set('progress', this.progress); } catch (e) { /* stockage indisponible */ }
+      this.markDefis();
+    }
+    const lvlMax = lvl ? lvl.items.length * 3 : 0, lvlNow = lvlStars(this.progress);
+    const lvlDone = lvl && lvlNow === lvlMax && lvlBefore < lvlMax;
     this.mode = 'report';
     this.fl.engineOn = false;
     this.safety.active = false;
@@ -2507,9 +2524,11 @@ class App {
         <div style="text-align:right">
           <div class="rep-score">${score}<small style="font-size:18px">/100</small></div>
           <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? 'RÉUSSI' : 'À REPRENDRE'}</div>
+          ${stars ? `<div class="rep-stars" aria-label="${stars} étoile${stars > 1 ? 's' : ''} sur 3">${starRow(stars)}</div>${stars > best0 && best0 ? '<div class="note">Nouveau record</div>' : ''}${stars < 3 ? `<div class="note">${stars === 1 ? '2 étoiles : 85 points' : '3 étoiles : 95 points'}</div>` : ''}` : ''}
           ${reason ? `<div class="note">${reason}</div>` : ''}
         </div>
       </div>
+      ${lvlDone ? `<div class="lvl-reward"><span class="lvl-medal" aria-hidden="true">★</span><div><b>Niveau ${esc(lvl.t)} terminé</b><div>${lvlMax} étoiles sur ${lvlMax}</div></div></div>` : ''}
       <h3>Écarts et conseils (${this.safety.items.length})</h3>
       ${rows ? `<table class="rep-table"><tr><th>Temps</th><th>Description</th><th>Points</th></tr>${rows}</table><p class="note">Seuls les écarts importants retirent des points. Les autres règles donnent un conseil.</p>` : '<p class="good">Aucun écart ni conseil. La conduite respecte les règles de sécurité.</p>'}
       ${this.remediationHtml()}
@@ -6490,19 +6509,26 @@ class App {
   // Cases cochées des défis réussis, mises à jour sans reconstruire la liste
   markDefis() {
     const D = this.progress.defis || {};
-    $$('#ex-list .defi-card').forEach((b) => b.classList.toggle('seen', !!D[(EXERCISES[+b.dataset.ex] || {}).id]));
+    $$('#ex-list .defi-card').forEach((b) => {
+      const k = defiStars(this.progress, (EXERCISES[+b.dataset.ex] || {}).id);
+      b.classList.toggle('seen', k > 0);
+      const st = b.querySelector('.defi-stars'); if (st) { st.innerHTML = starRow(k); st.setAttribute('aria-label', `${k} étoile${k > 1 ? 's' : ''} sur 3`); }
+    });
     $$('#ex-list .lvl-group').forEach((g) => {
-      const n = g.querySelectorAll('.defi-card').length, w = g.querySelectorAll('.defi-card.seen').length, sp = g.querySelector('.lvl-t span');
-      if (sp) sp.textContent = w ? `✓ ${w} / ${n}` : `${n} défi${n > 1 ? 's' : ''}`;
+      const cards = [...g.querySelectorAll('.defi-card')], n = cards.length * 3;
+      const w = cards.reduce((t, b) => t + defiStars(this.progress, (EXERCISES[+b.dataset.ex] || {}).id), 0);
+      const sp = g.querySelector('.lvl-t span');
+      if (sp) sp.textContent = `★ ${w} / ${n}`;
+      g.classList.toggle('lvl-full', n > 0 && w === n);
     });
   }
 
   buildExerciseCards() {
     // Cartes des défis (liste regroupée par niveau)
     // défi réussi : case cochée sur l'image (demande 105), gardée sur ce poste (progress.defis)
-    const won = (ex) => !!(this.progress.defis && this.progress.defis[ex.id]);
+    const won = (ex) => defiStars(this.progress, ex.id);
     const card = (ex, i) => `<button class="card vcard defi-card${won(ex) ? ' seen' : ''}" data-ex="${i}">
-      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"><span class="seen-mark" aria-label="Défi réussi">✓</span></span>
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"><span class="defi-stars" aria-label="${won(ex)} étoile${won(ex) > 1 ? 's' : ''} sur 3">${starRow(won(ex))}</span></span>
       <h3>${esc(ex.title)}</h3>
       <span class="meta"><span class="tag">${esc(ex.duration)}</span>${ex.optional ? '<span class="tag">facultatif</span>' : ''}</span></button>`;
     // Accueil : 3 choix, dans l'ordre : découvrir l'écran, les défis (du plus simple au plus difficile), la conduite libre
@@ -6523,13 +6549,18 @@ class App {
       if (f) setTimeout(() => f.focus({ preventScroll: true }), 400);
     });
     // Liste des défis, par niveau (voir defiGroups)
-    const group = (cls, t, n, w, html) => `<div class="lvl-group"><h4 class="lvl-t ${cls}">${t}${n ? `<span>${w ? `✓ ${w} / ${n}` : `${n} défi${n > 1 ? 's' : ''}`}</span>` : ''}</h4><div class="cards">${html}</div></div>`;
-    $('#ex-list').innerHTML = this.defiGroups().map((g) => group(`lvl-${g.k}`, g.t, g.k ? g.items.length : 0, g.items.filter(([ex]) => won(ex)).length, g.items.map(([ex, i]) => card(ex, i)).join(''))).join('');
+    const group = (cls, t, n, w, html) => `<div class="lvl-group${n && w === n ? ' lvl-full' : ''}"><h4 class="lvl-t ${cls}">${t}${n ? `<span>★ ${w} / ${n}</span>` : ''}</h4><div class="cards">${html}</div></div>`;
+    $('#ex-list').innerHTML = this.defiGroups().map((g) => group(`lvl-${g.k}`, g.t, g.k ? g.items.length * 3 : 0, g.items.reduce((t, [ex]) => t + won(ex), 0), g.items.map(([ex, i]) => card(ex, i)).join(''))).join('');
     $$('[data-discover]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.startDiscovery(); }));
     this.buildRulesModal();
     $$('[data-ex]').forEach((b) => b.addEventListener('click', () => { this.sfx.init(); this.openExercise(EXERCISES[+b.dataset.ex]); }));
   }
 }
+
+// Étoiles des défis (demande 123) : 3 par défi ; ancienne coche (true) = 1 étoile
+function starsFor(score) { return score >= 95 ? 3 : score >= 85 ? 2 : 1; }
+function defiStars(progress, id) { const v = progress && progress.defis && progress.defis[id]; return v === true ? 1 : +v || 0; }
+function starRow(k) { return [0, 1, 2].map((i) => `<i class="${i < k ? 'on' : 'off'}">★</i>`).join(''); }
 
 window.addEventListener('DOMContentLoaded', () => {
   try {
