@@ -106,3 +106,5 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 87 | 10 déc. | Bogue de contact : en conduite libre, allée large, la boîte L1 traverse les lisses orange du palettier | chariot | en cours | 1.99.10 |
 | 88 | 10 déc. | Conduire : retirer « Pour commencer / Terrain d'essai » sous les trois cartes ; la liste des défis commence par Débutant ; le bouton Défis mène au premier défi Débutant | chariot | en cours | 1.99.10 |
 | 89 | 10 déc. | Défis : nouveau défi Débutant pour apprendre à tourner (avant « Reculer et tourner avec la charge ») ; « Ranger dans l'entrepôt » passe en Intermédiaire (plus difficile au besoin) ; « Palettes hors standard » retiré | chariot | en cours | 1.99.10 |
+| 90 | 10 déc. | L'apparence Nuit devient l'apparence par défaut | chariot | en cours | 1.99.10 |
+| 91 | 10 déc. | Menu de gauche escamotable : le rentrer et le ressortir facilement, toujours au même endroit (rassurant) | chariot | en cours | 1.99.10 |
