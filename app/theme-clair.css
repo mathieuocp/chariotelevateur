@@ -63,7 +63,7 @@ body.theme-clair:not(.phone-ui) .ready { padding-top: 12px; padding-bottom: 12px
 body.theme-clair:not(.phone-ui) .next-path { display: grid; gap: 12px; }
 body.theme-clair:not(.phone-ui) .next-path li { padding-top: 14px; padding-bottom: 14px; }
 body.theme-clair:not(.phone-ui) .next-path li > span { font-size: 19px; line-height: 1.5; }
-body.theme-clair:not(.phone-ui) .synth-cols { gap: 40px; }
+body.theme-clair:not(.phone-ui) #tab-synth .rev-acts { gap: 40px; }
 body.theme-clair:not(.phone-ui) .ex-welcome { padding: 20px 24px; border: 1px solid var(--tc-line); }
 body.theme-clair :is(.card, .gold, .level-btn, .sec-thumb):hover { border-color: var(--tc-marine); }
 body.theme-clair .sec-thumb.on { background: var(--tc-sel); border-color: var(--tc-marine); transform: none; }

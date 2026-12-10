@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.18. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.19. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -18,14 +18,14 @@ Les règles de rédaction (registre, ton, phrases, oral, loi 101, vocabulaire of
 ## 3. Accueil
 
 - Conduite sécuritaire du chariot élévateur. Conduire un chariot élévateur demande de la précision et du jugement. Cette formation fait le point sur les lois et règlements, les principes de stabilité et les pièces du chariot. Des situations reconstituées montrent les bonnes pratiques à adopter avant la pratique supervisée sur un vrai chariot. Le cours comprend 4 sections théoriques et une pratique au simulateur. La section 1, Sécurité, présente les lois, les règlements et les règles de prévention. La section 2, Le chariot, présente les pièces, leur nom et leur fonction. La section 3, Prévention, montre les bonnes pratiques à adopter dans des situations à risque. La section 4, Révision, propose un quiz sur l'ensemble du cours. Quand vous êtes prêt, passez au simulateur. Pour commencer, choisissez votre niveau d'expérience. Le parcours s'adapte à votre choix, tout en couvrant l'ensemble des notions.
-- Choix « Ma première formation » : Les sections dans l'ordre, avec la narration.
+- Choix « Je découvre » : Les sections dans l'ordre, avec la narration.
 - Choix « J'utilise déjà » : Un test de 15 questions, suivi uniquement des notions à revoir.
 
 ### Étapes du parcours (narration)
 - Sécurité : Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l'écran, ouvre un thème : loi, stabilité, équilibre, quai, pentes, charges, énergie, circulation et levage. Une coche indique les thèmes déjà consultés.
 - Le chariot : Section 2, Le chariot. Objectif : nommer les pièces essentielles du chariot et connaître leur fonction. Commencez par les pièces essentielles, marquées d'une étoile. Choisissez une pièce : elle s'allume sur le chariot. Lisez à quoi elle sert et sa bonne pratique.
 - Prévention : Section 3, Prévention. Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire. Chaque situation se déroule en 3 temps : ce qui peut arriver, les moments clés, puis le bon geste. Choisissez une situation dans les cartes du haut.
-- Révision : Section 4, Révision. Objectif : réviser toute la matière et retenir les règles d'or avant la conduite. Seuil de réussite : 80 %. Les 10 règles d'or.
+- Révision : Section 4, Révision. Objectif : réviser toute la matière et retenir les règles d'or avant la conduite. Seuil de réussite : 80 %.
 - Conduite : Conduire. Il est maintenant temps d'appliquer les règles apprises pendant la formation. Différentes épreuves vous permettent d'expérimenter les notions vues. Commencez par la Découverte du simulateur. Elle vous mène ensuite aux défis. Vous pouvez quitter les défis pour la conduite libre. La conduite libre garde aussi une trace de votre conduite, avec un bilan à la fin. Suivez les activités dans l'ordre, de la plus simple à la plus difficile.
 - Le chariot (grand écran, catalogue) : Section 2, Le chariot. Le chariot élévateur à contrepoids. Un chariot élévateur est un véhicule de manutention. Il sert à lever, à transporter et à empiler des charges, en général sur des palettes. Le simulateur utilise le modèle le plus courant : un chariot à contrepoids, avec un cariste assis. Les 2 fourches portent la charge à l'avant. Un lourd contrepoids à l'arrière équilibre la charge. Le chariot fonctionne comme une balance, avec l'essieu avant comme pivot. Les roues arrière dirigent le chariot. Pour cette raison, l'arrière du chariot se déplace beaucoup sur le côté dans les virages. Le chariot du simulateur fonctionne au propane. La bouteille de propane est fixée à l'arrière. D'autres modèles fonctionnent à batterie ou au diesel. Leurs commandes sont semblables. Choisissez une catégorie en haut de l'écran, puis passez d'une pièce à l'autre avec **Suivante**. Vous pouvez aussi cliquer sur une pièce du chariot : elle s'éclaire.
 
@@ -921,4 +921,6 @@ Prenez la palette P4. Gardez la charge à environ 10 cm du sol. Passez entre les
 - Voulez-vous répondre à un court quiz pour vérifier vos connaissances ?
 - Bienvenue dans cette formation sur la conduite sécuritaire du chariot élévateur.
 - Évaluation. Chaque défi est noté sur 100. Seuls les écarts importants retirent des points. Un écart majeur met fin au défi, comme lors d'une vraie évaluation. Les autres règles donnent un conseil, sans points.
-- Suis-je prêt ? Cochez chaque énoncé qui vous décrit. Quiz de révision : 10 questions mêlées. Les questions viennent de toutes les sections. Réfléchissez d'abord seul. Ensuite, discutez en groupe. Puis, regardez la réponse et son explication.
+- Deux activités de révision. Remettre les étapes en ordre : choisissez un poste. Placez les étapes dans le bon ordre. Écartez les gestes à risque. Quiz de révision : 10 questions de toutes les sections. Réfléchissez d'abord seul. Ensuite, discutez en groupe. Puis, regardez la réponse et son explication.
+- Suis-je prêt ? Ouvrez ce volet. Cochez chaque énoncé qui vous décrit.
+- Les 10 règles d'or.

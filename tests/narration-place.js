@@ -32,7 +32,7 @@ const SIZES = process.env.SIZES ? JSON.parse(process.env.SIZES) : [[1366, 768], 
       securite: () => p.evaluate(() => window.app.selectTab('theory')),
       chariot: () => p.evaluate(() => window.app.selectTab('discover')),
       quiz: () => p.evaluate(() => { const a = window.app; a.explorer.exit('synth'); document.querySelector('#tab-synth [data-act="quiz-review"]').click(); }),
-      procedure: () => p.evaluate(() => { const a = window.app; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('ex'); document.querySelector('[data-proc="0"]').click(); }),
+      procedure: () => p.evaluate(() => { const a = window.app; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('synth'); document.querySelector('[data-proc="0"]').click(); }),
     };
     const tops = [];
     for (const [k, go] of Object.entries(pages)) {
