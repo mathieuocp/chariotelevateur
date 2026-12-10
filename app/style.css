@@ -4548,3 +4548,13 @@ body.tour-on .tour-hid { visibility: hidden !important; }
 #tour .tour-card.tight .tour-top .tour-voice svg { width: 18px; height: 18px; }
 #tour .tour-card.tight .tour-img :is(svg, .fn-ic) { flex: none; }
 #tour .tour-foot :is(.tour-off, .tour-skip) { white-space: nowrap; }
+
+/* Demande 110 : menu rentré, tous les outils sur un même axe vertical (centre du rail), sans filet de côté */
+body.nav-rail:not(.phone-ui) #nav-tools > *, body.nav-rail:not(.phone-ui) #nav-tools .nt-row, body.nav-rail:not(.phone-ui) #nav-tools .nt-grp,
+body.nav-rail:not(.phone-ui) #nav-tools .tt-font, body.nav-rail:not(.phone-ui) #nav-tools #nc-inline:not(.hidden) {
+  align-items: center; justify-content: center; justify-self: stretch; width: 100%; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; border-left: 0; border-right: 0; }
+body.nav-rail:not(.phone-ui) #nav-tools button { margin-left: auto; margin-right: auto; }
+/* Demande 109 : lecture / pause de la narration, même famille que les autres outils (dessin au trait, fond léger) */
+#nav-tools #nc-inline .nci-toggle { background: rgba(43, 115, 153, .14); color: var(--sae-bleu, #2B7399); border: 0; box-shadow: none; }
+#nav-tools #nc-inline .nci-toggle svg.i { fill: none; stroke: currentColor; stroke-width: 2; width: 24px; height: 24px; }
+#nav-tools #nc-inline .nci-toggle:hover { background: rgba(43, 115, 153, .26); color: var(--sae-marine, #1E516D); }
