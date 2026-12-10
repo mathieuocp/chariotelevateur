@@ -4573,3 +4573,8 @@ body.nav-rail:not(.phone-ui) #nav-tools button { margin-left: auto; margin-right
 
 /* Demande 114 : accueil, la section que la voix présente s'éclaire dans le menu (comme au survol, plus visible) */
 #side-nav .tabs button[data-tab].narr-hl { background: rgba(120, 185, 217, .22); box-shadow: inset 4px 0 0 var(--sae-bleu-clair, #78b9d9), 0 0 0 2px var(--sae-bleu-clair, #78b9d9); transition: background .3s, box-shadow .3s; }
+
+/* Demande 115 : téléphone, vignettes des fiches plus grandes, avec leur titre (deux lignes au plus) */
+body.phone-ui .sec-strip { grid-auto-columns: 148px; gap: 10px; }
+body.phone-ui .sec-strip .sec-thumb .th-word { display: block !important; font-size: 13px; line-height: 1.2; white-space: normal; text-align: center;
+  display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.4em; }
