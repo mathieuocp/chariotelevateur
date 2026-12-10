@@ -134,8 +134,8 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 115 | 11 déc. | iPhone portrait, Sécurité : vignettes des fiches trop petites, sans texte ; les agrandir et afficher leur titre | chariot | prête (vignettes de 148 px avec leur titre) | 1.99.22 |
 | 116 | 11 déc. | Téléphone, Sécurité : réduire l'espace vide entre les vignettes et la fiche | chariot | prête (≈ 30 px de moins) | 1.99.23 |
 | 117 | 11 déc. | Sécurité : refaire la page sur le modèle de la page Le chariot (cartes en haut plus grandes, toujours titrées, même à 150 % et sur téléphone ; texte à gauche 2/3, dessin à droite 1/3 ; en bas, zone descriptive avec navigation gauche-droite qui fait défiler chaque point de chaque carte) ; revoir le rôle de l'encadré mis en évidence (introduction ou conclusion des points) | chariot | prête (encadré = introduction, sans ⚠ ; navigation ‹ › point par point) | 1.99.24 |
-| 118 | 11 déc. | Démonstration d'une mission : trop de temps entre les étapes (surtout entre la 1re et la 2e du premier défi) ; rendre plus fluide ; vérifier le rôle de la narration | chariot | prête | 1.99.25 |
-| 119 | 11 déc. | Pendant la démonstration : griser les éléments cliquables (commandes bloquées) pour montrer qu'on ne peut pas intervenir | chariot | prête | 1.99.25 |
-| 120 | 11 déc. | Approche du palettier : deux compteurs de distance successifs (le premier arrive à 0, un second apparaît) ; n'en garder qu'un | chariot | prête | 1.99.25 |
-| 121 | 11 déc. | Conduite : réduire de 10 % la largeur des colonnes gauche et droite, sans réduire la taille des caractères | chariot | prête | 1.99.25 |
-| 122 | 11 déc. | Stabilité, vue de côté des fourches : dessiner la palette (et la charge) portée, toujours, pour juger la profondeur sur le palettier | chariot | prête | 1.99.25 |
+| 118 | 11 déc. | Démonstration d'une mission : trop de temps entre les étapes (surtout entre la 1re et la 2e du premier défi) ; rendre plus fluide ; vérifier le rôle de la narration | chariot | en ligne | 1.99.25 |
+| 119 | 11 déc. | Pendant la démonstration : griser les éléments cliquables (commandes bloquées) pour montrer qu'on ne peut pas intervenir | chariot | en ligne | 1.99.25 |
+| 120 | 11 déc. | Approche du palettier : deux compteurs de distance successifs (le premier arrive à 0, un second apparaît) ; n'en garder qu'un | chariot | en ligne | 1.99.25 |
+| 121 | 11 déc. | Conduite : réduire de 10 % la largeur des colonnes gauche et droite, sans réduire la taille des caractères | chariot | en ligne | 1.99.25 |
+| 122 | 11 déc. | Stabilité, vue de côté des fourches : dessiner la palette (et la charge) portée, toujours, pour juger la profondeur sur le palettier | chariot | en ligne | 1.99.25 |
