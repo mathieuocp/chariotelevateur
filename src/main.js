@@ -2394,6 +2394,10 @@ class App {
     const s = this.steps[this.stepIdx];
     if (!s) return;
     this.data.hint = '';
+    // fourches posées mais mât penché vers l'arrière : dire le geste qui manque (demande 101)
+    if (/Posez les fourches au sol/.test(s.text) && this.fl.forkY < 0.05 && !this.fl.carried && this.fl.tilt >= Math.PI / 180) {
+      this.data.hint = 'Les fourches penchent vers l\'arrière. Inclinez le mât vers l\'avant (G).';
+    }
     if (s.check(this.ctx())) {
       if (s.onDone) s.onDone(this.ctx());
       this.stepIdx++;
