@@ -57,7 +57,7 @@ export const STEPS = [
     voiceWide: ['Section 2, Le chariot. Le chariot élévateur à contrepoids.', ...INTRO, CATALOG_HINT].join(' ') },
   { tab: 'demo', n: 3, icon: 'demos', title: 'Prévention', goal: 'Retenir les bons gestes', quiz: 'quiz-demos',
     lead: 'Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire.',
-    voice: 'Section 3, Prévention. Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire. Chaque situation se déroule en 3 temps : mise en situation, moments clés, puis bonnes pratiques. Choisissez une situation dans les cartes du haut.' },
+    voice: 'Section 3, Prévention. Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire. Chaque situation se déroule en 3 temps : ce qui peut arriver, les moments clés, puis le bon geste. Choisissez une situation dans les cartes du haut.' },
   { tab: 'synth', n: 4, icon: 'synthese', title: 'Révision', goal: 'Réviser et se préparer',
     lead: 'Objectif : réviser toute la matière et retenir les règles d\'or avant la conduite. Seuil de réussite : 80 %.',
     // suivi des 10 règles d'or (GOLDEN_RULES.v), puis de VOICE_LINES.synthEnd (Suis-je prêt ? et quiz)
@@ -105,7 +105,7 @@ const GOLDEN_LIST = [
   { r: 'Respectez la plaque de capacité', art: { insp: 'plaque' } },
   { r: 'Dans une pente, gardez la charge du côté du haut', art: { th: 'Pentes et rampes' } },
   { r: 'Vérifiez que la remorque est retenue avant d\'y entrer', art: { th: 'Quai et remorque' } },
-  { r: 'Aucun passager sur le chariot ni sur les fourches', art: { th: 'Levage de personnes' } },
+  { r: '**Circulez seul** : sans passager, ni sur le chariot, ni sur les fourches', art: { th: 'Levage de personnes' } },
   { r: 'Stationnez : fourches au sol, frein serré, clé retirée', art: { th: 'Circulation et piétons' } },
 ];
 // la voix dit la règle telle qu'elle est écrite sur la carte, précédée de son numéro
@@ -132,7 +132,7 @@ export const NEXT_PATH = [
 export const VOICE_LINES = {
   essai: 'Bienvenue dans cette formation sur la conduite sécuritaire du chariot élévateur.',
   // fenêtre « Évaluation » (le seuil de réussite, réglable, reste affiché seulement)
-  rules: 'Évaluation. Chaque défi est noté sur 100. Seules les fautes graves retirent des points. Une faute éliminatoire fait échouer le défi, comme lors d\'une vraie évaluation. Les autres règles donnent un conseil, sans points.',
+  rules: 'Évaluation. Chaque défi est noté sur 100. Seuls les écarts importants retirent des points. Un écart majeur met fin au défi, comme lors d\'une vraie évaluation. Les autres règles donnent un conseil, sans points.',
   // Révision, après les règles d'or : « Suis-je prêt ? », puis la carte du quiz et sa note
   synthEnd: 'Suis-je prêt ? Cochez chaque énoncé qui vous décrit. Quiz de révision : 10 questions mêlées. Les questions viennent de toutes les sections. Réfléchissez d\'abord seul. Ensuite, discutez en groupe. Puis, regardez la réponse et son explication.',
 };
@@ -146,8 +146,8 @@ export const lessonVoice = (d) => `À retenir : ${lowerFirst(d.retenir || d.less
 // Phrases fixes des démonstrations
 export const DEMO_VOICE = {
   observe: 'Observons la situation.',
-  toReplay: 'Revoyons la scène pour analyser les moments clés.',
-  toGood: 'La même scène, avec les bonnes pratiques de conduite.',
+  toReplay: 'Voyons ce qui a mené à cette situation.',
+  toGood: 'La même scène, avec le bon geste.',
 };
 
 // Présentation de la situation, dite pendant que le film démarre : numéro et titre (comme la carte), puis

@@ -3735,6 +3735,12 @@ body:not(.sec-stack) #sec-slide.fit-fig .sec-text > h3:first-child, body:not(.se
 #demo-strip .seen { position: absolute; top: 5px; right: 5px; display: none; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--sae-bleu, #2b7399); color: #fff; }
 #demo-strip .seen svg { width: 13px; height: 13px; }
 #demo-strip .read .seen { display: grid; }
+/* sous-titre « Risque : … » des situations (vignettes, cartes, en-tête du lecteur) : sobre, couleurs SAE */
+#demo-strip .ds-risk { display: block; font-family: Barlow, system-ui, sans-serif; font-weight: 500; font-size: max(var(--demo-min, 0px), calc(13px * (.4 + .6 * var(--ui-scale, 1)))); line-height: 1.15; color: var(--sae-bleu, #2b7399); }
+.vcard-risk { margin: .25em 0 0; font-size: .9em; line-height: 1.25; font-weight: 500; color: var(--sae-bleu, #2b7399); }
+.vcard-risk b, #demo-side .ds-risk b { font-weight: 700; color: var(--sae-rouge, #da3a42); }
+#demo-side .ds-risk { margin: -.3em 0 0; font-size: max(var(--demo-min, 0px), calc(clamp(14px, 1.1vw, 22px) * var(--ui-scale, 1))); line-height: 1.25; font-weight: 500; color: var(--sae-marine, #1e516d); }
+#demo-side .ds-risk:empty { display: none; }
 body.demo-wide #demo-side { border-radius: 0; box-shadow: none; border: 1px solid var(--line); border-top: 6px solid var(--sae-marine, #1e516d); padding: 20px 24px; }
 body.demo-wide #demo-film { border-radius: 0; }
 body.demo-wide #hud #demo-cap { border-radius: 0; box-shadow: none; }
@@ -4333,8 +4339,9 @@ body.phone-ui #fork-big.docked #fb-ok { font-size: 12px; margin-top: 0; }
 @container (max-width: 92px) { .sec-thumb .th-word { display: none; } }
 /* fiche d'une pièce dans la liste : un peu d'air sous l'encadré « Bonne pratique » quand la liste défile */
 .xp-detail { scroll-margin-bottom: 12px; }
-/* frise du lecteur : chaque étape garde son nom entier (Mise en situation, Moments clés, Bonnes pratiques) */
+/* frise du lecteur : chaque étape garde son nom entier (Ce qui peut arriver, Les moments clés, Le bon geste), un peu d'air entre les noms */
 #demo-cap .dtl-seg { min-width: max-content; }
+#demo-cap .dtl-seg span { padding-right: .7em; }
 /* Conduite (1.99.2) : trois boutons de même taille, alignés au bas des cartes, libellé sur une ligne */
 .choice-card .free-txt { grid-template-rows: auto auto 1fr auto; align-content: stretch; }
 .choice-card .free-go { justify-self: stretch; align-self: end; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; text-align: center; margin-top: 8px; }

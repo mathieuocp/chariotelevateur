@@ -20,7 +20,7 @@ const texts = [
   ...Object.values(VOICE_LINES),
   QUIZ_INVITE,
   ...Object.values(DEMO_VOICE),
-  // démonstrations : présentation, légendes, arrêts sur image (moments charnières), à retenir
+  // démonstrations : présentation, légendes, arrêts sur image (moments clés), à retenir
   ...DEMOS.flatMap((d) => d.phases.flatMap((ph) => ph.segments.map((sg) => sg.cap).filter(Boolean))),
   ...DEMOS.flatMap((d) => (d.stops || []).map((s) => s.say)),
   ...DEMOS.map(lessonVoice),

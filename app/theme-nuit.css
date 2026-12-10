@@ -1112,3 +1112,7 @@ body.theme-nuit.theme-cahier button.primary:hover,
 body.theme-nuit.theme-cahier .free-go:hover,
 body.theme-nuit.theme-cahier .sec-head button.primary:hover,
 body.theme-nuit #nc-inline .nci-toggle:hover { background-image: none; background-color: #2b7399; border-color: #78b9d9; color: #f2f6f9; filter: none; }
+
+/* sous-titre « Risque : … » des situations (Prévention) */
+:where(body.theme-nuit) #demo-strip .ds-risk, :where(body.theme-nuit) .vcard-risk, :where(body.theme-nuit) #demo-side .ds-risk { color: #78b9d9; }
+:where(body.theme-nuit) .vcard-risk b, :where(body.theme-nuit) #demo-side .ds-risk b { color: hsl(357 60% 80%); }

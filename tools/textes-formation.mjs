@@ -68,21 +68,22 @@ if (CHECKLIST && CHECKLIST.length) {
 
 L('## 6. Section 3 : Prévention (situations animées)');
 L();
-L("Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à l'écran : « Mise en situation » (la scène, légendes affichées), « Moments charnières » (arrêts sur image qui expliquent les causes) et « Bonnes pratiques » (la même scène, bien faite, légendes dites). La phrase en cours s'affiche en gros sous la vue 3D.");
+L("Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à l'écran : « Ce qui peut arriver » (la scène, légendes affichées, puis la transition « Voyons ce qui a mené à cette situation. »), « Les moments clés » (arrêts sur image qui expliquent les causes) et « Le bon geste » (la même scène, bien faite, légendes dites). Le titre de chaque situation nomme le bon geste ; le sous-titre « Risque : … » nomme le risque. La phrase en cours s'affiche en gros sous la vue 3D.");
 L();
-const MOMENT = { observe: 'Au début de la situation', toReplay: 'Vers les moments charnières', toGood: 'Vers les bonnes pratiques' };
+const MOMENT = { observe: 'Au début de la situation', toReplay: 'Transition vers les moments clés', toGood: 'Vers le bon geste' };
 for (const k of Object.keys(DEMO_VOICE)) li(`${MOMENT[k] || k} : ${DEMO_VOICE[k]}`);
 DEMOS.forEach((d, n) => {
   L(); L(`### ${n + 1}. ${md(d.title)}`); L();
+  if (d.risk) L(`**Risque :** ${md(d.risk)}`);
   if (d.summary) L(`**Résumé :** ${md(d.summary)}`);
   L(`**Ouverture (narration) :** ${md(demoOpenVoice(d, n))}`);
   for (const kind of ['bad', 'good']) {
     const caps = d.phases.filter((ph) => ph.kind === kind).flatMap((ph) => ph.segments.map((sg) => sg.cap).filter(Boolean));
     if (!caps.length) continue;
-    L(); L(kind === 'bad' ? '**Mise en situation (légendes) :**' : '**Bonnes pratiques (légendes) :**');
+    L(); L(kind === 'bad' ? '**Ce qui peut arriver (légendes) :**' : '**Le bon geste (légendes) :**');
     caps.forEach(li);
   }
-  if (d.stops && d.stops.length) { L(); L('**Moments charnières (narration) :**'); d.stops.forEach((s, i) => li(`${i + 1}. ${s.say}`)); }
+  if (d.stops && d.stops.length) { L(); L('**Les moments clés (narration) :**'); d.stops.forEach((s, i) => li(`${i + 1}. ${s.say}`)); }
   if (d.lesson && d.lesson.length) { L(); L('**Analyse :**'); d.lesson.forEach(li); }
   if (d.retenir) { L(); L(`**À retenir :** ${md(d.retenir)}`); }
 });

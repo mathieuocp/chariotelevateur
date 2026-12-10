@@ -112,3 +112,5 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 93 | 10 déc. | Visite, tableau de bord : ne plus nommer chaque touche ; une phrase : cliquez sur ses boutons pour démarrer le chariot | chariot | en ligne | 1.99.10 |
 | 94 | 10 déc. | Prévention : un bruit d'impact du chariot se fait entendre en ouvrant la section | chariot | en ligne | 1.99.11 |
 | 95 | 10 déc. | Fin d'une situation de Prévention : le bouton « Démonstration suivante » devient jaune éblouissant au survol ; le remplacer par une couleur sobre | chariot | en ligne | 1.99.12 |
+| 96 | 10 déc. | Textes trop complexes ; titres des situations de Prévention à revoir (« Freinage, charge haute » : dire le bon geste, ex. freiner avec la charge basse) ; revoir le choix de présentation | chariot | en ligne | 1.99.13 |
+| 97 | 10 déc. | Permettre au formateur de modifier lui-même les textes de la formation ; version pour les participants, sans modification, pour réviser avant la formation (demande de la direction) | chariot | en cours (éditeur : clé personnelle ; corrections en brouillon, intégrées à la version suivante) | 1.99.14 |

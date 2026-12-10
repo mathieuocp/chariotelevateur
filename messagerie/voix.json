@@ -1,10 +1,14 @@
 [
  {
-  "id": "c2c508b4c5e7",
-  "text": "Le point. En ligne : version 1.99.10, demandes 83 à 93. Quatre vues de conduite : Poursuite, Cabine, Fourches et Cinéma. La caméra ne bouge plus à l'arrêt. Les charges ne traversent plus les lisses. Nouveau défi Débutant : Tourner avec la charge. Nuit par défaut. Le menu de gauche se rentre. Seulement les flèches au clavier. Rien n'est prêt sans être en ligne."
+  "id": "3058b3e915f2",
+  "text": "Le point. En ligne : version 1.99.12. Prévention ne fait plus de bruit d'impact à l'ouverture. En Nuit, les boutons passent au bleu au survol. En cours : la relecture du ton que vous m'avez fournie, demande 96. Les situations de Prévention auront pour titre le bon geste, avec une ligne Risque dessous. Ce sera la version 1.99.13."
  },
  {
-  "id": "8b34b76f76ae",
-  "text": "La question. La vue Poursuite est maintenant de trois quarts arrière, bien décalée sur le côté, pour voir la charge. Est-ce que ce décalage vous convient? Répondez-moi dans la conversation."
+  "id": "b56a02e28f63",
+  "text": "La proposition : une page d'édition. Une page réservée au formateur montre tous les textes de la formation, classés par section. On clique sur un texte, on le corrige, on enregistre. La formation est à jour environ une minute plus tard. La voix est enregistrée de nouveau, toute seule. Pour enregistrer, il faut une clé personnelle, créée une seule fois avec mon aide. Sans cette clé, personne ne peut rien changer. Les participants reçoivent simplement l'adresse de la formation. Ils peuvent tout consulter et réviser avant de venir, mais rien modifier. C'est toujours la version la plus récente."
+ },
+ {
+  "id": "417e0d361625",
+  "text": "La question. Est-ce que je fais cette page d'édition pour le formateur? Répondez-moi dans la conversation."
  }
 ]
