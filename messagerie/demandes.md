@@ -139,5 +139,5 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 120 | 11 déc. | Approche du palettier : deux compteurs de distance successifs (le premier arrive à 0, un second apparaît) ; n'en garder qu'un | chariot | en ligne | 1.99.25 |
 | 121 | 11 déc. | Conduite : réduire de 10 % la largeur des colonnes gauche et droite, sans réduire la taille des caractères | chariot | en ligne | 1.99.25 |
 | 122 | 11 déc. | Stabilité, vue de côté des fourches : dessiner la palette (et la charge) portée, toujours, pour juger la profondeur sur le palettier | chariot | en ligne | 1.99.25 |
-| 123 | 10 déc. | Défis : 3 étoiles par défi (réussi, 85, 95 points), 12 par niveau, récompense au niveau terminé | prête | 1.99.26 |
-| 124 | 10 déc. | Démonstration : narration qui nomme les touches et commente les bons gestes (forme positive, rappel) | prête | 1.99.26 |
+| 123 | 10 déc. | Défis : 3 étoiles par défi (réussi, 85, 95 points), 12 par niveau, récompense au niveau terminé | en ligne | 1.99.26 |
+| 124 | 10 déc. | Démonstration : narration qui nomme les touches et commente les bons gestes (forme positive, rappel) | en ligne | 1.99.26 |
