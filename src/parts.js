@@ -94,7 +94,7 @@ export const PARTS = [
   { id: 'plaque', key: true, cat: 'Poste de conduite', name: 'Plaque de capacité', view: [175, 50, 1.0],
     desc: 'La plaque de capacité indique la charge **maximale** selon la hauteur de levée et le centre de charge. Sur ce chariot, la capacité est de 2 000 kg jusqu\'à 3,0 m et de 1 200 kg au-delà, pour un centre de charge de 600 mm.',
     sim: 'Elle est reproduite en haut à gauche de l\'écran pendant la conduite.',
-    safety: 'Consultez toujours la plaque de capacité. Plus la charge monte, plus la capacité permise diminue. Si la plaque est illisible, retirez le chariot du service.' },
+    safety: 'Consultez toujours la plaque de capacité. Plus la charge monte, plus la capacité permise diminue. La plaque doit rester lisible. Sinon, signalez-le et laissez le chariot hors service.' },
   { id: 'cle', cat: 'Poste de conduite', name: 'Clé de contact', view: [150, 40, 0.9], anim: 'key',
     desc: 'La clé démarre et arrête le moteur. Le premier cran met le contact ; le second actionne le démarreur.',
     sim: 'Démarrer / arrêter le moteur : M (manette : {pad:engine}).',
@@ -132,7 +132,7 @@ export const PARTS = [
   { id: 'levier-aux', key: true, cat: 'Pédales et commandes', name: 'Levier du positionneur', view: [200, 35, 1.2], anim: 'lever-aux',
     desc: 'C\'est le troisième levier, de couleur verte. Il commande le **positionneur de fourches** : poussé, il **écarte** les fourches ; tiré, il les **rapproche**, directement depuis le siège.',
     sim: 'Y pour écarter, U pour rapprocher (manette : pavé directionnel ← et →).',
-    safety: 'Réglez l\'écartement **à vide**, avant d\'engager les fourches dans la palette. Utilisez le positionneur uniquement pour ajuster les fourches, jamais pour serrer une charge.' },
+    safety: 'Réglez l\'écartement **à vide**, avant d\'engager les fourches dans la palette. Utilisez le positionneur uniquement pour ajuster l\'écartement des fourches.' },
 
   // ------------------------------------------------------------------ Signalisation et sécurité
   { id: 'gyrophare', cat: 'Signalisation et sécurité', name: 'Gyrophare', view: [200, 32, 2.4], anim: 'beacon',

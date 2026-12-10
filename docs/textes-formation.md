@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.10. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.13. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -24,7 +24,7 @@ Les règles de rédaction (registre, ton, phrases, oral, loi 101, vocabulaire of
 ### Étapes du parcours (narration)
 - Sécurité : Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l'écran, ouvre un thème : loi, stabilité, équilibre, quai, pentes, charges, énergie, circulation et levage. Une coche indique les thèmes déjà consultés.
 - Le chariot : Section 2, Le chariot. Objectif : nommer les pièces essentielles du chariot et connaître leur fonction. Commencez par les pièces essentielles, marquées d'une étoile. Choisissez une pièce : elle s'allume sur le chariot. Lisez à quoi elle sert et sa bonne pratique.
-- Prévention : Section 3, Prévention. Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire. Chaque situation se déroule en 3 temps : mise en situation, moments clés, puis bonnes pratiques. Choisissez une situation dans les cartes du haut.
+- Prévention : Section 3, Prévention. Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire. Chaque situation se déroule en 3 temps : ce qui peut arriver, les moments clés, puis le bon geste. Choisissez une situation dans les cartes du haut.
 - Révision : Section 4, Révision. Objectif : réviser toute la matière et retenir les règles d'or avant la conduite. Seuil de réussite : 80 %. Les 10 règles d'or.
 - Conduite : Conduire. Ce simulateur sert à exercer votre jugement et à reconnaître les situations à risque, pas à reproduire la conduite d'un vrai chariot. Un, découvrir : la Découverte du simulateur présente l'écran et les commandes. Choisissez Faire la visite. Deux, apprendre : les défis, du plus simple au plus difficile. Trois, pratiquer : la conduite libre, sans consigne, avec un bilan à la fin.
 - Le chariot (grand écran, catalogue) : Section 2, Le chariot. Le chariot élévateur à contrepoids. Un chariot élévateur est un véhicule de manutention. Il sert à lever, à transporter et à empiler des charges, en général sur des palettes. Le simulateur utilise le modèle le plus courant : un chariot à contrepoids, avec un cariste assis. Les 2 fourches portent la charge à l'avant. Un lourd contrepoids à l'arrière équilibre la charge. Le chariot fonctionne comme une balance, avec l'essieu avant comme pivot. Les roues arrière dirigent le chariot. Pour cette raison, l'arrière du chariot se déplace beaucoup sur le côté dans les virages. Le chariot du simulateur fonctionne au propane. La bouteille de propane est fixée à l'arrière. D'autres modèles fonctionnent à batterie ou au diesel. Leurs commandes sont semblables. Choisissez une catégorie en haut de l'écran, puis passez d'une pièce à l'autre avec **Suivante**. Vous pouvez aussi cliquer sur une pièce du chariot : elle s'éclaire.
@@ -71,7 +71,7 @@ e) Gardez toujours la zone libre sous une charge levée. **Assurez-vous que pers
 
 ### Quai et remorque (vignette : Quai)
 
-**Encadré :** Sans **retenue**, la remorque peut s'éloigner du quai. Le chariot risque alors de tomber dans l'**espace ouvert**.
+**Encadré :** Une remorque **retenue** reste collée au quai. Sans retenue, elle peut s'éloigner et ouvrir un **espace** devant le chariot.
 
 a) Avant d'entrer, vérifiez que la remorque est **retenue ou calée** et que **le voyant du quai est vert**.
 b) Vérifiez que **le niveleur de quai est bien appuyé** et que le **plancher de la remorque est en bon état**.
@@ -99,7 +99,7 @@ d) Stationnez toujours sur un sol plat. Si le chariot doit absolument rester dan
 a) Dans les virages, **surveillez les 2 extrémités** d'une charge longue. **Passez au centre des portes**. Au besoin, demandez l'aide d'un signaleur.
 b) Si une charge est mal empilée ou sans pellicule étirable, elle est **instable**. **Refaites la charge ou attachez-la** avant de la déplacer.
 c) **Tout accessoire réduit la capacité** du chariot. Utilisez uniquement un **accessoire approuvé** par le fabricant et fiez-vous à la plaque de capacité modifiée.
-d) Le troisième levier commande le positionneur de fourches. **Réglez l'écartement à vide**, fourches **centrées sous la charge**. Utilisez le positionneur uniquement pour ajuster les fourches, **jamais** pour serrer une charge.
+d) Le troisième levier commande le positionneur de fourches. **Réglez l'écartement à vide**, fourches **centrées sous la charge**. Utilisez le positionneur uniquement pour ajuster l'écartement des fourches.
 
 **Légende de l'image :** À gauche, dans un virage, une charge longue déborde loin sur les côtés. Le chariot passe au centre de la porte. À droite, la pile de boîtes n'a pas de pellicule étirable : elle oscille et risque de tomber.
 
@@ -211,7 +211,7 @@ d) Pendant toute l'opération, **restez aux commandes** et gardez le chariot imm
   Bonne pratique : Si un voyant d'alerte s'allume, immobilisez le chariot dans un endroit sécuritaire et signalez le problème.
 
 **Plaque de capacité** : La plaque de capacité indique la charge **maximale** selon la hauteur de levée et le centre de charge. Sur ce chariot, la capacité est de 2 000 kg jusqu'à 3,0 m et de 1 200 kg au-delà, pour un centre de charge de 600 mm.
-  Bonne pratique : Consultez toujours la plaque de capacité. Plus la charge monte, plus la capacité permise diminue. Si la plaque est illisible, retirez le chariot du service.
+  Bonne pratique : Consultez toujours la plaque de capacité. Plus la charge monte, plus la capacité permise diminue. La plaque doit rester lisible. Sinon, signalez-le et laissez le chariot hors service.
 
 **Clé de contact** : La clé démarre et arrête le moteur. Le premier cran met le contact ; le second actionne le démarreur.
   Bonne pratique : Lorsque vous quittez le chariot, arrêtez le moteur et retirez la clé pour empêcher toute utilisation non autorisée.
@@ -240,7 +240,7 @@ d) Pendant toute l'opération, **restez aux commandes** et gardez le chariot imm
   Bonne pratique : Inclinez une charge levée vers l'avant uniquement au-dessus du point de dépôt, chariot immobile, pour garder le centre de gravité dans la zone stable.
 
 **Levier du positionneur** : C'est le troisième levier, de couleur verte. Il commande le **positionneur de fourches** : poussé, il **écarte** les fourches ; tiré, il les **rapproche**, directement depuis le siège.
-  Bonne pratique : Réglez l'écartement **à vide**, avant d'engager les fourches dans la palette. Utilisez le positionneur uniquement pour ajuster les fourches, jamais pour serrer une charge.
+  Bonne pratique : Réglez l'écartement **à vide**, avant d'engager les fourches dans la palette. Utilisez le positionneur uniquement pour ajuster l'écartement des fourches.
 
 ### Signalisation et sécurité
 
@@ -278,36 +278,37 @@ d) Pendant toute l'opération, **restez aux commandes** et gardez le chariot imm
 
 ## 6. Section 3 : Prévention (situations animées)
 
-Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à l'écran : « Mise en situation » (la scène, légendes affichées), « Moments charnières » (arrêts sur image qui expliquent les causes) et « Bonnes pratiques » (la même scène, bien faite, légendes dites). La phrase en cours s'affiche en gros sous la vue 3D.
+Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à l'écran : « Ce qui peut arriver » (la scène, légendes affichées, puis la transition « Voyons ce qui a mené à cette situation. »), « Les moments clés » (arrêts sur image qui expliquent les causes) et « Le bon geste » (la même scène, bien faite, légendes dites). Le titre de chaque situation nomme le bon geste ; le sous-titre « Risque : … » nomme le risque. La phrase en cours s'affiche en gros sous la vue 3D.
 
 - Au début de la situation : Observons la situation.
-- Vers les moments charnières : Revoyons la scène pour analyser les moments clés.
-- Vers les bonnes pratiques : La même scène, avec les bonnes pratiques de conduite.
+- Transition vers les moments clés : Voyons ce qui a mené à cette situation.
+- Vers le bon geste : La même scène, avec le bon geste.
 
-### 1. Renversement latéral en virage
+### 1. Ralentir avant le virage
 
+**Risque :** renversement latéral
 **Résumé :** Virage rapide avec une charge levée, cariste sans ceinture.
-**Ouverture (narration) :** Situation 1 : Renversement latéral en virage. Le cariste transporte une charge de 800 kg, levée à 2 m.
+**Ouverture (narration) :** Situation 1 : Ralentir avant le virage. Le cariste transporte une charge de 800 kg, levée à 2 m.
 
-**Mise en situation (légendes) :**
+**Ce qui peut arriver (légendes) :**
 - Le cariste transporte une charge de 800 kg, levée à 2 m.
 - Il accélère vers le virage.
 - Il tourne brusquement.
 - Le chariot se renverse.
 
-**Bonnes pratiques (légendes) :**
+**Le bon geste (légendes) :**
 - Même trajet et même charge. Le cariste porte sa ceinture. La charge est basse et inclinée vers l'arrière.
 - Il roule lentement et ralentit avant le virage.
 - Il tourne progressivement. Le chariot reste stable.
 
-**Moments charnières (narration) :**
-- 1. Le cariste conduit sans ceinture.
+**Les moments clés (narration) :**
+- 1. La ceinture n'est pas attachée.
 - 2. La charge est levée à 2 m : le centre de gravité est haut.
 - 3. Il arrive trop vite dans le virage.
 - 4. Il tourne le volant brusquement.
 - 5. Le centre de gravité sort du triangle de stabilité.
 - 6. Le chariot bascule sur le côté.
-- 7. Sans retenue, le cariste est éjecté hors de la zone protégée par le toit.
+- 7. Sans ceinture, le cariste sort de la zone protégée par le toit.
 
 **Analyse :**
 - La vitesse élevée et le virage brusque ont provoqué le renversement.
@@ -318,27 +319,28 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 
 **À retenir :** Ralentissez avant le virage, puis tournez progressivement.
 
-### 2. Piéton dans l'angle mort
+### 2. Ralentir, klaxonner, regarder
 
-**Résumé :** Sortie d'allée rapide sans klaxonner : un piéton surgit derrière le palettier.
-**Ouverture (narration) :** Situation 2 : Piéton dans l'angle mort. Le chariot va sortir de l'allée. Un piéton en orange arrive de côté.
+**Risque :** piéton caché par le palettier
+**Résumé :** Une sortie d'allée, un piéton caché derrière le palettier.
+**Ouverture (narration) :** Situation 2 : Ralentir, klaxonner, regarder. Le chariot va sortir de l'allée. Un piéton en orange arrive de côté.
 
-**Mise en situation (légendes) :**
+**Ce qui peut arriver (légendes) :**
 - Le chariot va sortir de l'allée. Un piéton en orange arrive de côté.
 - Vue du cariste : il sort de l'allée.
 - Il arrive à l'intersection.
 - Le chariot heurte le piéton.
 
-**Bonnes pratiques (légendes) :**
+**Le bon geste (légendes) :**
 - Même situation : le chariot va sortir de l'allée pendant qu'un piéton arrive derrière le palettier.
 - Le cariste approche de l'intersection à vitesse modérée.
 - Il ralentit et klaxonne avant l'intersection.
 - Le piéton s'arrête. Le cariste établit un contact visuel et cède le passage.
 - La voie est libre. Le cariste repart prudemment.
 
-**Moments charnières (narration) :**
+**Les moments clés (narration) :**
 - 1. Le palettier cache le piéton. Le cariste ne peut pas le voir.
-- 2. Le cariste ne klaxonne pas avant l'intersection.
+- 2. Aucun coup de klaxon avant l'intersection.
 - 3. Il sort de l'allée trop vite, à 11 km/h.
 - 4. Le cariste n'a pas le temps de freiner et le chariot heurte le piéton.
 
@@ -350,23 +352,24 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 
 **À retenir :** À chaque intersection, ralentissez, klaxonnez et regardez.
 
-### 3. Freinage, charge haute
+### 3. Charge basse, freinage en douceur
 
+**Risque :** chute de la charge
 **Résumé :** Déplacement avec la charge levée et mât vers l'avant, suivi d'un freinage brusque.
-**Ouverture (narration) :** Situation 3 : Freinage, charge haute. Une charge de 600 kg est levée à 2,6 m. Le mât est incliné vers l'avant.
+**Ouverture (narration) :** Situation 3 : Charge basse, freinage en douceur. Une charge de 600 kg est levée à 2,6 m. Le mât est incliné vers l'avant.
 
-**Mise en situation (légendes) :**
+**Ce qui peut arriver (légendes) :**
 - Une charge de 600 kg est levée à 2,6 m. Le mât est incliné vers l'avant.
 - Le cariste roule avec la charge haute.
 - Il freine brusquement.
 - La charge tombe devant le chariot.
 
-**Bonnes pratiques (légendes) :**
+**Le bon geste (légendes) :**
 - Même charge et même trajet. La charge est basse et le mât est incliné vers l'arrière.
 - Le centre de gravité reste bas.
 - Le cariste anticipe l'arrêt et freine progressivement. La charge reste bien en place.
 
-**Moments charnières (narration) :**
+**Les moments clés (narration) :**
 - 1. La charge est levée à 2,6 m.
 - 2. Le mât est incliné vers l'avant : le dosseret ne retient pas la charge.
 - 3. Le cariste roule vite avec la charge haute.
@@ -375,28 +378,29 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 
 **Analyse :**
 - Une charge haute élève le centre de gravité et devient très instable au freinage.
-- Sans inclinaison vers l'arrière, la charge n'est pas appuyée contre le dosseret et peut glisser des fourches.
+- Le mât incliné vers l'arrière appuie la charge contre le dosseret. Elle reste alors sur les fourches.
 - Circulez avec la charge basse, entre 10 et 15 cm du sol, le mât incliné vers l'arrière, et anticipez vos arrêts.
 
 **À retenir :** Circulez avec la charge basse et le mât incliné vers l'arrière.
 
-### 4. Surcharge
+### 4. Respecter la plaque de capacité
 
+**Risque :** basculement vers l'avant
 **Résumé :** Levage d'une charge qui dépasse la capacité nominale.
-**Ouverture (narration) :** Situation 4 : Surcharge. Une palette de 2 900 kg est au sol. Les fourches sont engagées dessous.
+**Ouverture (narration) :** Situation 4 : Respecter la plaque de capacité. Une palette de 2 900 kg est au sol. Les fourches sont engagées dessous.
 
-**Mise en situation (légendes) :**
+**Ce qui peut arriver (légendes) :**
 - Une palette de 2 900 kg est au sol. Les fourches sont engagées dessous.
-- Le cariste ne consulte pas la plaque de capacité.
+- La plaque de capacité n'est pas consultée.
 - Il lève la charge.
 - Le chariot bascule vers l'avant.
 
-**Bonnes pratiques (légendes) :**
+**Le bon geste (légendes) :**
 - Même tâche, avec une charge dans la capacité du chariot.
 - Le cariste vérifie la plaque de capacité : 900 kg, pour une capacité de 2 000 kg.
 - Il lève la charge progressivement, à l'arrêt. Le chariot reste stable.
 
-**Moments charnières (narration) :**
+**Les moments clés (narration) :**
 - 1. La plaque indique une capacité de 2 000 kg, alors que la charge pèse 2 900 kg.
 - 2. Pendant la levée, le point du centre de gravité atteint l'avant du triangle de stabilité.
 - 3. Les roues arrière décollent du sol : le volant ne dirige plus le chariot.
@@ -405,29 +409,30 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 **Analyse :**
 - La plaque de capacité indique la charge maximale pour un centre de charge précis, ici 600 mm.
 - Au-delà de cette limite, le centre de gravité passe devant l'essieu avant : les roues arrière décollent, ce qui fait perdre la direction et le freinage.
-- Si une charge dépasse la capacité du chariot, utilisez un équipement adapté. N'ajoutez jamais de contrepoids et ne faites monter personne à l'arrière.
+- Si une charge dépasse la capacité du chariot, utilisez un équipement adapté. Gardez le contrepoids d'origine, sans poids ni personne ajouté à l'arrière.
 
 **À retenir :** Avant de lever, comparez la masse de la charge à la plaque de capacité.
 
-### 5. Marche arrière sans regarder
+### 5. Regarder dans le sens du déplacement
 
-**Résumé :** Recul rapide en regardant vers l'avant, alors qu'un piéton passe derrière.
-**Ouverture (narration) :** Situation 5 : Marche arrière sans regarder. Le chariot va reculer. Un piéton en orange passe derrière.
+**Risque :** piéton derrière le chariot
+**Résumé :** Un recul pendant qu'un piéton passe derrière le chariot.
+**Ouverture (narration) :** Situation 5 : Regarder dans le sens du déplacement. Le chariot va reculer. Un piéton en orange passe derrière.
 
-**Mise en situation (légendes) :**
+**Ce qui peut arriver (légendes) :**
 - Le chariot va reculer. Un piéton en orange passe derrière.
 - Vue du cariste : il regarde vers l'avant.
 - Il recule.
 - L'arrière du chariot heurte le piéton.
 
-**Bonnes pratiques (légendes) :**
+**Le bon geste (légendes) :**
 - Même situation : le chariot va reculer pendant qu'un piéton passe derrière.
 - Vue du cariste : il se tourne et regarde dans le sens du déplacement.
 - Il recule lentement. L'alarme de recul et le point bleu signalent sa manœuvre.
 - Un piéton approche. Le cariste s'arrête et lui cède le passage.
 - La voie est libre. Le cariste reprend lentement sa manœuvre.
 
-**Moments charnières (narration) :**
+**Les moments clés (narration) :**
 - 1. Le cariste regarde vers l'avant pendant qu'il recule.
 - 2. Il recule trop vite.
 - 3. Le piéton passe derrière le chariot, hors du champ de vision du cariste.
@@ -440,26 +445,27 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 
 **À retenir :** En marche arrière, regardez dans le sens du déplacement.
 
-### 6. Remorque non retenue
+### 6. Remorque retenue, voyant vert
 
+**Risque :** chute entre le quai et la remorque
 **Résumé :** Remorque non immobilisée : le camion démarre pendant que le chariot entre.
-**Ouverture (narration) :** Situation 6 : Remorque non retenue. La remorque est à quai et le camion est attelé.
+**Ouverture (narration) :** Situation 6 : Remorque retenue, voyant vert. La remorque est à quai et le camion est attelé.
 
-**Mise en situation (légendes) :**
+**Ce qui peut arriver (légendes) :**
 - La remorque est à quai et le camion est attelé.
 - Le cariste entre dans la remorque.
 - Le camion démarre. Le chariot tombe dans l'espace ouvert.
 
-**Bonnes pratiques (légendes) :**
+**Le bon geste (légendes) :**
 - Même situation, mais la retenue de remorque est engagée. Le voyant est vert : la remorque est immobilisée.
 - Le cariste entre lentement, fourches basses, sur le niveleur bien appuyé.
 - Il dépose la palette au fond de la remorque.
 - Il sort en marche arrière. Le camion peut repartir seulement une fois le niveleur relevé et la retenue libérée.
 
-**Moments charnières (narration) :**
+**Les moments clés (narration) :**
 - 1. Le voyant du quai est rouge.
 - 2. La retenue de remorque n'est pas engagée.
-- 3. Le cariste entre quand même dans la remorque.
+- 3. Le cariste entre dans la remorque.
 - 4. Le camionneur démarre et la remorque s'éloigne du quai.
 - 5. Le chariot tombe entre le quai et la remorque.
 
@@ -482,7 +488,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - Règle 6. Respectez la plaque de capacité.
 - Règle 7. Dans une pente, gardez la charge du côté du haut.
 - Règle 8. Vérifiez que la remorque est retenue avant d'y entrer.
-- Règle 9. Aucun passager sur le chariot ni sur les fourches.
+- Règle 9. **Circulez seul** : sans passager, ni sur le chariot, ni sur les fourches.
 - Règle 10. Stationnez : fourches au sol, frein serré, clé retirée.
 
 ### Quiz (la bonne réponse est en gras)
@@ -555,7 +561,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - Non, si je roule lentement et sans charge levée
 - Non, le protège-conducteur suffit pour un trajet aussi court
 - Non, si je garde un pied sur le marchepied pour sauter
-  Explication : Un renversement peut survenir à basse vitesse, en moins d'une seconde. La ceinture vous maintient sous le protège-conducteur (RSST, art. 256.1) et empêche l'éjection hors du poste de conduite.
+  Explication : Un renversement peut survenir à basse vitesse, en moins d'une seconde. La ceinture vous maintient sous le protège-conducteur (RSST, art. 256.1) et vous garde dans le poste de conduite.
 
 **11. Le chariot commence à se renverser sur le côté. Que faites-vous ?** (fiche : Stabilité)
 - Je saute vite du côté opposé à la chute du chariot
@@ -611,7 +617,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - **Je signale le problème et je laisse ce chariot hors service**
 - Je pompe la pédale plusieurs fois, puis je commence
 - J'utilise le chariot seulement à vide jusqu'à la réparation
-  Explication : Un chariot défectueux doit être signalé, étiqueté et retiré du service jusqu'à sa réparation par une personne qualifiée.
+  Explication : Signalez le problème et étiquetez le chariot. Il reste hors service jusqu'à sa réparation par une personne qualifiée.
 
 **19. Vous quittez le chariot pour votre pause. Quelle procédure est complète ?** (fiche : Circulation et piétons)
 - Fourches à 1 m pour qu'on les voie, frein serré, clé retirée
@@ -629,10 +635,10 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 
 **21. Un collègue vous demande un trajet jusqu'à l'autre bout de l'entrepôt, debout sur le chariot. Que répondez-vous ?** (fiche : Levage de personnes)
 - Oui, s'il se tient bien au protège-conducteur
-- **Non, aucun passager n'est permis sur un chariot**
+- **Je refuse : le chariot est conçu pour le cariste seul**
 - Oui, sur les fourches, si je roule à basse vitesse
 - Oui, s'il a lui aussi sa formation de cariste
-  Explication : Le chariot est conçu pour une seule personne : le cariste. Un passager n'a aucun point d'appui sécuritaire et risque de tomber.
+  Explication : Le chariot est conçu pour une seule personne : le cariste. Seul le poste de conduite offre un siège, une ceinture et la protection du toit.
 
 **22. Vous transportez une botte de madriers de 4,2 m et vous devez passer une porte. Que faites-vous ?** (fiche : Charges spéciales)
 - Je passe vite pour ne pas bloquer le passage
@@ -811,7 +817,7 @@ Cette activité comporte 3 surfaces : époxy lustré et poussiéreux (faible adh
 
 ### Terrain d'essai (Débutant) : masqué de la liste des défis
 
-Terrain extérieur, sans palettier ni piéton. Aucun point n'est retiré : le simulateur affiche les règles sous forme de conseils. Essayez les 5 ateliers dans l'ordre de votre choix. 1, Ligne : suivez la ligne jaune en huit. 2, Slalom : contournez les cônes. 3, Demi-tour : tournez dans la boîte sans sortir des lignes. 4, Freinage : roulez dans le couloir, puis freinez à la ligne rouge pour mesurer votre distance d'arrêt. 5, Charge : levez la palette, tournez lentement et observez le triangle de stabilité. La bande au sol devant le chariot indique votre distance d'arrêt selon votre vitesse.
+Terrain extérieur, sans palettier ni piéton. Ici, pas de pointage : le simulateur donne des conseils. Essayez les 5 ateliers dans l'ordre de votre choix. 1, Ligne : suivez la ligne jaune en huit. 2, Slalom : contournez les cônes. 3, Demi-tour : tournez dans la boîte sans sortir des lignes. 4, Freinage : roulez dans le couloir, puis freinez à la ligne rouge pour mesurer votre distance d'arrêt. 5, Charge : levez la palette, tournez lentement et observez le triangle de stabilité. La bande au sol devant le chariot indique votre distance d'arrêt selon votre vitesse.
 
 - Sentir la vitesse et observer la distance d'arrêt
 - Suivre une ligne avec la direction par les roues arrière
@@ -914,5 +920,5 @@ Prenez la palette P4. Gardez la charge à environ 10 cm du sol. Passez entre les
 
 - Voulez-vous répondre à un court quiz pour vérifier vos connaissances ?
 - Bienvenue dans cette formation sur la conduite sécuritaire du chariot élévateur.
-- Évaluation. Chaque défi est noté sur 100. Seules les fautes graves retirent des points. Une faute éliminatoire fait échouer le défi, comme lors d'une vraie évaluation. Les autres règles donnent un conseil, sans points.
+- Évaluation. Chaque défi est noté sur 100. Seuls les écarts importants retirent des points. Un écart majeur met fin au défi, comme lors d'une vraie évaluation. Les autres règles donnent un conseil, sans points.
 - Suis-je prêt ? Cochez chaque énoncé qui vous décrit. Quiz de révision : 10 questions mêlées. Les questions viennent de toutes les sections. Réfléchissez d'abord seul. Ensuite, discutez en groupe. Puis, regardez la réponse et son explication.

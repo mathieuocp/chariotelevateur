@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite notés et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.99.12">
-<link rel="stylesheet" href="app/theme-clair.css?v=1.99.12">
-<link rel="stylesheet" href="app/theme-nuit.css?v=1.99.12">
+<link rel="stylesheet" href="app/style.css?v=1.99.13">
+<link rel="stylesheet" href="app/theme-clair.css?v=1.99.13">
+<link rel="stylesheet" href="app/theme-nuit.css?v=1.99.13">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -266,11 +266,12 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
   <div id="demo-go-wrap"><button id="demo-go" class="hidden" data-act="demo-go" aria-label="Lancer la situation"><span class="dg-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="dg-t">Lancer la situation</span></button></div>
   <!-- Page Prévention (écran large) : bande sous le film, phrase en cours en gros ; le texte complet s'ouvre au-dessus (bouton ☰) -->
   <section id="demo-side" class="hidden">
-    <div class="ds-now" aria-live="polite"><span class="ds-tag bad" id="ds-badge">Mise en situation</span><p class="ds-line" id="ds-line"></p></div>
+    <div class="ds-now" aria-live="polite"><span class="ds-tag bad" id="ds-badge">Ce qui peut arriver</span><p class="ds-line" id="ds-line"></p></div>
     <button type="button" id="ds-more" class="ds-more" data-act="demo-log" aria-expanded="false" aria-controls="ds-full" title="Tout le texte de la situation" aria-label="Tout le texte de la situation"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg></button>
     <div id="ds-full" class="ds-full">
       <p class="ds-num" id="ds-num">Situation 1 sur 6</p>
       <h2 class="ds-title" id="ds-title"></h2>
+      <p class="ds-risk" id="ds-risk"></p>
       <div id="ds-log" class="ds-log"></div>
     </div>
   </section>
@@ -364,7 +365,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div id="theory"></div>
     </section>
     <section id="tab-demo" class="tab">
-      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg><div><h2 class="tab-title">3. Prévention</h2><p class="lead">Démonstrations tirées de situations documentées par la CNESST. Chacune montre d'abord une <b class="bad">conduite à risque</b>, puis les <b class="good">bonnes pratiques</b> à adopter.</p></div></header>
+      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg><div><h2 class="tab-title">3. Prévention</h2><p class="lead">Démonstrations tirées de situations documentées par la CNESST. Chacune montre d'abord une <b class="bad">conduite à risque</b>, puis <b class="good">le bon geste</b>.</p></div></header>
       <div id="demo-list" class="cards"></div>
     </section>
     <section id="tab-ex" class="tab">
@@ -705,6 +706,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.99.12"></script>
+<script src="app/simulateur.js?v=1.99.13"></script>
 </body>
 </html>

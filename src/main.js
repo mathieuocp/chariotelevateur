@@ -2824,21 +2824,23 @@ class App {
 
   // Texte de la situation. Grand écran : bande sous le film avec l'étiquette discrète du temps en cours et la
   // phrase en cours en gros ; le texte complet (bouton ☰) s'ouvre au-dessus de la bande. Écran plus étroit :
-  // colonne avec tout ce qui a été montré, par partie (mise en situation, moments charnières, bonnes pratiques,
+  // colonne avec tout ce qui a été montré, par partie (ce qui peut arriver, les moments clés, le bon geste,
   // à retenir) ; la ligne en cours est en évidence. Pas d'étiquette « Conséquence » (dernier arrêt : texte en rouge).
   sideSync() {
     const d = this.demo;
     if (!d || !$('#demo-side')) return;
     const k = DEMOS.indexOf(d), seen = this.stopsSeen || [];
     const stopOn = this.demoHold && this.demoHold.type === 'stop';
-    let badge = 'Mise en situation', cls = 'bad';
+    let badge = 'Ce qui peut arriver', cls = 'bad';
     if (this.demoRetenir) { badge = 'À retenir'; cls = 'good'; }
-    else if (this.demoKind === 'good') { badge = 'Bonnes pratiques'; cls = 'good'; }
-    else if ((this.stopsOn && seen.length) || this.demoReplay) { badge = 'Moments clés'; cls = 'key'; }
+    else if (this.demoKind === 'good') { badge = 'Le bon geste'; cls = 'good'; }
+    else if ((this.stopsOn && seen.length) || this.demoReplay) { badge = 'Les moments clés'; cls = 'key'; }
     $('#ds-num').textContent = `Situation ${k + 1} sur ${DEMOS.length}`;
     const b = $('#ds-badge');
     if (b.textContent !== badge) { b.textContent = badge; b.className = 'ds-tag ' + cls; }
     $('#ds-title').textContent = d.title;
+    const rk = $('#ds-risk');
+    if (rk) rk.innerHTML = d.risk ? `<b>Risque :</b> ${esc(d.risk)}` : '';
     // parties déjà vues : d'après le passage en cours (les passages précédents sont complets)
     const runs = this.demoRuns || [], r = this.runIdx || 0;
     const caps = (kind, upto) => {
@@ -2855,19 +2857,19 @@ class App {
     const rStops = runs.findIndex((x) => this.stopsIn(x));
     // conduite risquée
     const badUpto = r > rBad ? Infinity : (this.demoKind === 'bad' ? this.segIdx || 0 : -1);
-    parts.push({ cls: 'bad', h: 'Mise en situation', items: caps('bad', badUpto).map((t) => ({ t })) });
-    // moments charnières (et conséquence)
+    parts.push({ cls: 'bad', h: 'Ce qui peut arriver', items: caps('bad', badUpto).map((t) => ({ t })) });
+    // les moments clés (et conséquence)
     const stops = r > rStops ? (d.stops || []) : (r === rStops ? seen : []);
-    if (r === rStops && this.demoReplay && !seen.length) parts.push({ cls: 'key', h: 'Moments clés', items: [{ t: DEMO_VOICE.toReplay }] });
-    else parts.push({ cls: 'key', h: 'Moments clés', items: stops.map((x) => ({ t: short(x.say), cons: x.kind === 'consequence' })) });
-    // bonnes pratiques
+    if (r === rStops && this.demoReplay && !seen.length) parts.push({ cls: 'key', h: 'Les moments clés', items: [{ t: DEMO_VOICE.toReplay }] });
+    else parts.push({ cls: 'key', h: 'Les moments clés', items: stops.map((x) => ({ t: short(x.say), cons: x.kind === 'consequence' })) });
+    // le bon geste
     const goodUpto = r > rGood || this.demoRetenir ? Infinity : (r === rGood ? this.segIdx || 0 : -1);
-    parts.push({ cls: 'good', h: 'Bonnes pratiques', items: caps('good', goodUpto).map((t) => ({ t })) });
+    parts.push({ cls: 'good', h: 'Le bon geste', items: caps('good', goodUpto).map((t) => ({ t })) });
     if (this.demoRetenir && d.retenir) parts.push({ cls: 'ret', h: 'À retenir', items: [{ t: d.retenir }] });
     // la ligne en cours : la dernière de la partie active
     const active = this.demoRetenir ? 'ret' : (this.demoKind === 'good' ? 'good' : (r === rStops && (seen.length || this.demoReplay) ? 'key' : 'bad'));
     const html = parts.filter((p) => p.items.length).map((p) => `<section class="dl-part ${p.cls}${p.cls === active ? ' act' : ''}"><h4>${p.h}</h4><ul>${p.items.map((it, i) => `<li class="${it.cons ? 'cons' : ''}${p.cls === active && i === p.items.length - 1 ? ' on' : ''}${p.cls === active && i === p.items.length - 1 && stopOn ? ' now' : ''}">${esc(it.t)}</li>`).join('')}</ul></section>`).join('');
-    // phrase en cours (bande sous le film) : la dernière ligne de la partie active ; moments charnières : son numéro
+    // phrase en cours (bande sous le film) : la dernière ligne de la partie active ; moments clés : son numéro
     const ap = parts.find((p) => p.cls === active && p.items.length);
     const cur = ap ? ap.items[ap.items.length - 1] : null;
     const num = ap && ap.cls === 'key' && stops.length ? ap.items.length : 0;
@@ -3138,7 +3140,7 @@ class App {
 
   // Lecteur de la démonstration : une seule barre, comme un lecteur vidéo.
   //  ↺ revoir depuis le début ; ⏮ / ⏭ étape précédente / suivante (passage ou arrêt sur image) ;
-  //  ⏯ lecture / pause (Espace). Chaque partie de la barre (Bonnes pratiques comprise) se choisit d'un clic.
+  //  ⏯ lecture / pause (Espace). Chaque partie de la barre (Le bon geste compris) se choisit d'un clic.
   //  La barre est divisée en passages colorés ; les petits traits rouges marquent les arrêts sur image.
   //  Reculer avant un arrêt sur image le rejoue. Flèches gauche et droite du clavier : 5 s.
   buildTimeline() {
@@ -3146,7 +3148,7 @@ class App {
     if (!el) return;
     const k = DEMOS.indexOf(this.demo), n = DEMOS.length;
     const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
-    const label = { bad: 'Mise en situation', replay: 'Moments clés', good: 'Bonnes pratiques' };
+    const label = { bad: 'Ce qui peut arriver', replay: 'Les moments clés', good: 'Le bon geste' };
     const { durs } = this.demoTimes();
     const ticks = (r) => (this.demoStopMarks[r] || []).map((t) => `<b class="dtl-stop" style="left:${(100 * Math.min(1, t / durs[r])).toFixed(1)}%"></b>`).join('');
     el.innerHTML = `<div class="dtl-trans" role="group" aria-label="Lecture">
@@ -4189,11 +4191,11 @@ class App {
       const p = [];
       const bad = (d.phases || []).find((ph) => ph.kind === 'bad'), good = (d.phases || []).find((ph) => ph.kind === 'good');
       const caps = (ph) => (ph ? ph.segments.map((g) => g.cap).filter(Boolean) : []);
-      if (bad) p.push({ sub: 'Mise en situation' }, ...caps(bad));
-      if (d.stops && d.stops.length) p.push({ sub: 'Moments clés' }, ...d.stops.map((s) => s.say));
-      if (good) p.push({ sub: 'Bonnes pratiques de conduite' }, ...caps(good));
+      if (bad) p.push({ sub: 'Ce qui peut arriver' }, ...caps(bad), DEMO_VOICE.toReplay);
+      if (d.stops && d.stops.length) p.push({ sub: 'Les moments clés' }, ...d.stops.map((s) => s.say));
+      if (good) p.push({ sub: 'Le bon geste' }, ...caps(good));
       if (d.lesson && d.lesson.length) p.push({ sub: 'À retenir' }, ...(d.retenir ? [d.retenir] : []), ...d.lesson);
-      return { h: d.title, p };
+      return { h: d.title + (d.risk ? ` (risque : ${d.risk})` : ''), p };
     };
     if (this.mode === 'demo' || this.mode === 'demo-end') return { title: this.demo ? this.demo.title : 'Démonstration', sections: this.demo ? [demoSec(this.demo)] : [] };
     if (this.mode === 'explore') {
@@ -4893,7 +4895,7 @@ class App {
   // Étape 5 : règles d'or (images déjà vues : rappel), « Suis-je prêt ? », et la suite sur un vrai chariot
   buildSynth() {
     const art = (a) => (a.insp ? inspectionArt(a.insp, false) : a.th ? (THEORY_ILLUS[a.th] || '') : `<img src="assets/cartes/${a.img}.jpg" alt="" loading="lazy">`);
-    $('#gold-grid').innerHTML = GOLDEN_RULES.map((g, i) => `<button class="gold" data-gold="${i}"><span class="gold-pic">${art(g.art)}</span><span class="gold-n">${i + 1}</span><span class="gold-r">${esc(g.r)}</span></button>`).join('');
+    $('#gold-grid').innerHTML = GOLDEN_RULES.map((g, i) => `<button class="gold" data-gold="${i}"><span class="gold-pic">${art(g.art)}</span><span class="gold-n">${i + 1}</span><span class="gold-r">${strong(g.r)}</span></button>`).join('');
     $$('#gold-grid .gold').forEach((b) => b.addEventListener('click', () => {
       $$('#gold-grid .gold').forEach((x) => x.classList.toggle('on', x === b));
       this.speakPage(GOLDEN_RULES[+b.dataset.gold].v);
@@ -5840,14 +5842,14 @@ class App {
     // cartes illustrées : une image tirée du simulateur, un titre, une phrase (lisible de loin)
     $('#demo-list').innerHTML = DEMOS.map((d, i) => `<button class="card vcard" data-demo="${i}" data-demo-id="${d.id}" title="${esc(d.summary)}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">${icon('play')}</i><i class="seen" aria-hidden="true">${icon('check')}</i></span>
-      <h3>${i + 1}. ${esc(d.title)}</h3></button>`).join('')
+      <h3>${i + 1}. ${esc(d.title)}</h3>${d.risk ? `<p class="vcard-risk"><b>Risque :</b> ${esc(d.risk)}</p>` : ''}</button>`).join('')
       + `<button class="card vcard demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz de prévention">
       <span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="seen" aria-hidden="true">${icon('check')}</i></span>
       <h3>Quiz de prévention</h3></button>`;
     // page Prévention (grand écran) : les mêmes situations en bandeau, comme les catégories du Chariot
     $('#demo-strip').innerHTML = DEMOS.map((d, i) => `<button class="ds-card" data-demo="${i}" data-demo-id="${d.id}" title="${esc(d.summary)}">
       <span class="ds-pic"><img src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="seen" aria-hidden="true">${icon('check')}</i></span>
-      <span class="ds-word"><b>${i + 1}</b> ${esc(d.title)}</span></button>`).join('')
+      <span class="ds-word"><b>${i + 1}</b> ${esc(d.title)}</span>${d.risk ? `<span class="ds-risk">Risque : ${esc(d.risk)}</span>` : ''}</button>`).join('')
       + `<button class="ds-card ds-quiz demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz de prévention">
       <span class="ds-pic ds-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="seen" aria-hidden="true">${icon('check')}</i></span>
       <span class="ds-word">Quiz</span></button>`;
@@ -6106,7 +6108,7 @@ class App {
     const crit = all.filter((r) => r.critical), pts = all.filter((r) => r.grave).sort((a, b) => b.pts - a.pts);
     const tips = all.filter((r) => !r.critical && !r.grave);
     $('#rules-body').innerHTML = `<h2>Évaluation</h2>
-      <p class="lead">Chaque défi est noté sur 100. Seules les fautes graves retirent des points. Une <b class="bad">faute éliminatoire</b> fait échouer le défi, comme lors d'une vraie évaluation. Les autres règles donnent un conseil, sans points. Seuil de réussite : ${this.settings.pass} sur 100.</p>
+      <p class="lead">Chaque défi est noté sur 100. Seuls les écarts importants retirent des points. Un <b class="bad">écart majeur</b> met fin au défi, comme lors d'une vraie évaluation. Les autres règles donnent un conseil, sans points. Seuil de réussite : ${this.settings.pass} sur 100.</p>
       <div class="rules-cols">
         <div><h3 class="bad">${icon('x')} Fautes éliminatoires : échec</h3><ul class="rules-list">${crit.map((r) => `<li><b>${esc(r.label)}</b></li>`).join('')}</ul>
           <h3>− Fautes graves : points retirés</h3><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></div>
