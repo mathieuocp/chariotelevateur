@@ -24,7 +24,7 @@ const START_STEPS = [
 
 const PARK_STEPS = [
   { text: 'Retournez au stationnement « P »', dest: () => ({ ...center(ZONES.parking), label: 'P' }), check: ({ world, fl }) => { const r = fl.refPoint; return world.inRect(ZONES.parking, r.x, r.z) && Math.abs(fl.v) < 0.1; } },
-  { text: 'Posez les fourches au sol (F), à plat ou légèrement inclinées vers l\'avant (G)', check: ({ fl }) => fl.forkY < 0.02 && fl.tilt < 0.5 * deg && !fl.carried },
+  { text: 'Posez les fourches au sol (F), à plat ou légèrement inclinées vers l\'avant (G)', check: ({ fl }) => fl.forkY < 0.02 && fl.tilt < 1 * deg && !fl.carried },
   { text: 'Serrez le frein de stationnement (P)', check: ({ fl }) => fl.parkBrake },
   { text: 'Arrêtez le moteur (M)', check: ({ fl }) => !fl.engineOn && fl.parkBrake },
 ];
@@ -51,7 +51,13 @@ function checkpoints(points, opts = {}) {
 
 // Parcours de base : une seule étape pour préparer le chariot, une seule pour le laisser en sécurité
 const READY = { text: 'Attachez la ceinture (B). Démarrez le moteur (M). Desserrez le frein de stationnement (P).', check: ({ fl }) => fl.belt && fl.engineOn && !fl.parkBrake };
-const SAFE_STOP = { text: 'Arrêtez le chariot. Posez les fourches au sol (F), à plat ou légèrement inclinées vers l\'avant. Serrez le frein de stationnement (P).', check: ({ fl }) => fl.forkY < 0.05 && !fl.carried && fl.parkBrake && Math.abs(fl.v) < 0.1 };
+// Arrêt sûr en deux étapes (demande 101) : une seule commande à la fois en évidence ; la consigne passe au frein
+// dès que les fourches sont posées. « À plat » : 1° vers l'arrière au plus (aiguille de la vue de côté).
+const FORKS_DOWN = ({ fl }) => fl.forkY < 0.05 && !fl.carried && fl.tilt < 1 * deg;
+const SAFE_STOP = [
+  { text: 'Arrêtez le chariot. Posez les fourches au sol (F), à plat ou légèrement inclinées vers l\'avant (G).', check: (c) => FORKS_DOWN(c) && Math.abs(c.fl.v) < 0.1 },
+  { text: 'Serrez le frein de stationnement (P).', check: ({ fl }) => fl.parkBrake && Math.abs(fl.v) < 0.1 },
+];
 const LIFT_LOW = (key, id) => ({ text: `Levez ${id} d'environ 10 cm (R). Inclinez le mât vers l'arrière (T).`, check: ({ fl, data }) => fl.carried === data[key] && data[key].baseY > 0.05 && fl.tilt > 1 * deg });
 const PICK = (key, id) => ({ text: `Engagez les fourches à fond sous la palette ${id}`, dest: toPallet(key), check: ({ fl, data }) => fl.carried === data[key] || (fl.engaged.has(data[key]) && fl.insertion(fl, data[key]) > 0.85) });
 // palette posée sur un support à la hauteur y, centre dans le rectangle r (tolérances larges)
@@ -452,7 +458,7 @@ export const EXERCISES = [
         LIFT_LOW('p1', 'P1'),
         { text: 'Avancez. Déposez P1 dans le carré vert (F).', dest: toZone('zone', 'Dépôt'), check: ({ data }) => palletOn(data.p1, data.zone, 0) },
         { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.p1) },
-        SAFE_STOP,
+        ...SAFE_STOP,
       ];
     },
   },
@@ -484,7 +490,7 @@ export const EXERCISES = [
         ...checkpoints([0], { reverse: true, text: () => 'Reculez avec P2 jusqu\'au point R. Regardez vers l\'arrière (V).' }),
         { text: 'Tournez à gauche. Déposez P2 dans la zone verte (F).', dest: toZone('zone', 'Dépôt'), check: ({ data }) => palletOn(data.p2, data.zone, 0) },
         { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.p2) },
-        SAFE_STOP,
+        ...SAFE_STOP,
       ];
     },
   },
@@ -522,7 +528,7 @@ export const EXERCISES = [
         { text: 'Avancez lentement. Descendez P3 sur les lisses (F).', dest: () => ({ x, z: (R.zFront + R.zBack) / 2, y: R.level, ux: 0, uz: 1, half: (R.zBack - R.zFront) / 2, label: 'Lisses' }),
           check: ({ data }) => palletOn(data.p3, data.rack, R.level) },
         { text: 'Reculez. Ensuite, descendez les fourches près du sol (F).', check: ({ fl, data }) => forksClear(fl, data.p3) && fl.forkY < 0.3 },
-        SAFE_STOP,
+        ...SAFE_STOP,
       ];
     },
   },
@@ -599,7 +605,7 @@ export const EXERCISES = [
         ]) }),
         { text: 'Déposez P4 dans la zone verte (F).', dest: toZone('zone', 'Dépôt'), check: ({ data }) => palletOn(data.p4, data.zone, 0) },
         { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.p4) },
-        SAFE_STOP,
+        ...SAFE_STOP,
       ];
     },
   },
