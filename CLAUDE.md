@@ -125,6 +125,14 @@ Relancer après tout changement de texte.
 La page d'édition des textes (demande 97) a été retirée à la demande du propriétaire : aucune page publiée ne doit
 permettre de modifier le contenu. Les corrections de textes passent par la conversation avec Claude.
 
+**Éditeur du formateur (demande 128)** : page privée sur claude.ai, jamais sur le site : artéfact « Corrections des textes »
+`2ab6a4a5-c409-4e2a-8183-d616d9d1fd2e` (https://claude.ai/artifact/6GvDKW5sPqgsNT5mHHtLj7). Le propriétaire la partage avec
+le formateur (droit de contribuer). Source : `tools/editeur-formateur/page.html.txt` (extension .txt : GitHub Pages ne la sert pas
+comme page). Textes : `npm run textes:formateur -- <dossier hors du dépôt>` écrit `textes.json` (section → carte → paragraphe),
+à republier avec la page (publish_files) après un changement de textes. Corrections : collection `corrections` de la base
+(db_list) ; chaque document donne `id` (chemin dans les données, ex. `THEORY.1.p.0`), `original`, `texte`. Pour les intégrer :
+remplacer le texte dans `src/`, puis mettre `etat: 'intégrée'` sur le document (db_write).
+
 ## Images d'abord (consigne du propriétaire, prioritaire)
 
 Une image claire vaut mille mots, et c'est un langage universel. Les apprenants ne lisent pas tous bien

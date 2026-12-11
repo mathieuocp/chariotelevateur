@@ -4718,3 +4718,11 @@ body.phone-ui #side-nav .foot-ver, body.nav-rail:not(.phone-ui) #side-nav .foot-
   #tab-synth .rev-quiz .review-card { max-width: none; }
 }
 @media (max-width: 600px) { #tab-synth .rev-go { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Demande 130 : lecture guidée (le point choisi reste net, les autres pâlissent un peu) ; points plus espacés */
+#theory .sec-text [data-pt] { transition: background .2s, box-shadow .2s, opacity .25s; }
+#theory .sec-text.reading [data-pt]:not(.pt-on) { opacity: .55; }
+#theory .sec-text.reading [data-pt]:not(.pt-on):hover { opacity: .8; }
+@media (prefers-reduced-motion: reduce) { #theory .sec-text [data-pt] { transition: none; } }
+#theory .sec-text ul > li { margin-block: .5em; padding-block: .35em; }
+#theory .th-lead { margin-bottom: 14px; }

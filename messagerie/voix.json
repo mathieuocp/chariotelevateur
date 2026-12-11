@@ -1,14 +1,18 @@
 [
  {
-  "id": "9b5e91d6837b",
-  "text": "Le point. En ligne : version 1.99.25. Rien n'est en attente de publication. La démonstration d'une mission ne s'arrête plus à chaque phrase. Le premier défi dure environ 37 secondes au lieu de 90. Pendant la démonstration, les commandes sont grisées et sans effet. Vue, Son, Pause et Arrêter restent actifs. À l'approche d'une palette, une seule distance s'affiche, la même partout. Les deux colonnes de la conduite sont 10 % plus étroites. Le texte garde sa taille. Dans la Stabilité, la vue de côté dessine toujours la palette et sa charge."
+  "id": "32dbd9dc5e3f",
+  "text": "Le point. En ligne : version 1.99.28. Rien n'est en attente de publication. Les défis donnent jusqu'à trois étoiles. La démonstration commente les bons gestes. Chaque fiche de la Sécurité se termine par une synthèse. Les cartes Quiz sont retirées : le quiz se propose à la fin. En mode individuel, le menu montre les points de progression. Un quiz réussi vaut dix points."
  },
  {
-  "id": "28dc170294dc",
-  "text": "Aussi en ligne depuis hier. La page de correction des textes est retirée. Les corrections passent par notre conversation. Rien n'est intégré automatiquement. La page Sécurité est refaite sur le modèle du Chariot. L'accueil a son nouveau texte. Pendant la narration, la section présentée s'allume dans le menu. La page Révision commence par deux activités : remettre les étapes en ordre, et le quiz."
+  "id": "37c67358e78c",
+  "text": "L'éditeur sur téléphone. L'éditeur est prêt. C'est une page privée sur Claude, pas sur le site de la formation. Le formateur choisit la section, puis la carte. Il touche le paragraphe à corriger. Il corrige au clavier, ou il dicte avec le micro du clavier de son téléphone. Puis il touche Enregistrer. Ensuite, vous me dites : intègre les corrections. Je les applique et je publie. Le site ne change jamais tout seul."
  },
  {
-  "id": "f6f4951c8e6e",
-  "text": "La question. Pour les défis, voulez-vous des étoiles, par exemple trois étoiles pour un défi sans écart? Répondez-moi dans la conversation."
+  "id": "4d977951bc54",
+  "text": "Qui peut y entrer. Au départ, vous seul pouvez ouvrir la page. Le lien seul ne suffit pas : une autre personne voit un refus. Pour donner l'accès au formateur, ouvrez la page sur Claude. Touchez Partager. Ajoutez son adresse courriel. Choisissez le droit qui permet de contribuer, et non seulement de voir. Une personne qui peut seulement voir ne peut rien enregistrer. Pour retirer l'accès, revenez dans Partager et retirez son nom."
+ },
+ {
+  "id": "eff683f0363d",
+  "text": "La question. Le formateur a-t-il un compte Claude, dans la même organisation que vous? Répondez-moi dans la conversation."
  }
 ]
