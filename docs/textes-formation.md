@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.37. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.38. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -34,14 +34,14 @@ Les règles de rédaction (registre, ton, phrases, oral, loi 101, vocabulaire of
 
 ### Cadre légal (Québec) (vignette : Loi)
 
-**Introduction :** La loi exige une **formation** avant de conduire un chariot. Le cariste formé **reconnaît les situations à risque**.
+**Introduction :** La loi exige que les caristes suivent une **formation**. Elle forme des caristes capables de **reconnaître les situations à risque**.
 
-a) Au Québec, la **CNESST** veille à l'application de la **Loi sur la santé et la sécurité du travail** (LSST) et de ses règlements (RSST, CSTC). Ses inspecteurs peuvent **arrêter les travaux** si une situation présente un danger (LSST, art. 186).
-b) Avant de conduire, suivez une **formation théorique et pratique** (RSST, art. 256.3). La pratique se fait **sous supervision**.
-c) Le cariste doit avoir **au moins 16 ans** (RSST, art. 256.2). Sur un **chantier de construction**, l'âge minimal est de **18 ans** (CSTC, art. 2.15.10).
-d) **Attachez toujours votre ceinture** (RSST, art. 256.1). En cas de renversement, la ceinture vous maintient à l'intérieur du **poste de conduite**.
-e) L'**employeur** forme les caristes et entretient les chariots (LSST, art. 51). Le **cariste** inspecte son chariot avant utilisation et **signale** toute défectuosité (LSST, art. 49).
-f) Conduisez seulement lorsque vous êtes pleinement vigilant. Si la fatigue, l'alcool, une drogue ou un médicament réduit votre vigilance, **avertissez votre superviseur** et laissez le chariot à l'arrêt.
+a) Au Québec, la **CNESST** veille à l'application de la **Loi sur la santé et la sécurité du travail** (LSST) et de ses règlements (RSST, CSTC). En présence d'une **situation dangereuse**, ses inspecteurs peuvent **ordonner l'arrêt des travaux** (LSST, art. 186).
+b) Avant de conduire un chariot, vous devez avoir suivi une **formation théorique** et effectué la **pratique sous la supervision** d'un formateur (RSST, art. 256.3).
+c) La conduite d'un chariot est permise dès **16 ans**, dans certaines situations (RSST, art. 256.2). Sur un **chantier de construction**, l'âge minimal est de **18 ans** (CSTC, art. 2.15.10).
+d) À bord du chariot, **attachez toujours votre ceinture** (RSST, art. 256.1). En cas de renversement, elle vous protège et vous garde à l'intérieur du **poste de conduite**.
+e) La sécurité du chariot est une **responsabilité partagée**. L'**employeur** forme les caristes et entretient les chariots (LSST, art. 51). Le **cariste** inspecte son chariot et **signale toute défectuosité** à l'employeur (LSST, art. 49).
+f) Vous êtes fatigué, ou vous avez consommé de l'alcool, une drogue ou un médicament qui réduit votre vigilance ? **Laissez le chariot à l'arrêt** et **avisez votre superviseur**.
 g) La norme CSA B335 prévoit une **réévaluation** au moins **tous les 3 ans** ainsi qu'après un incident.
 
 **À retenir (encadré du bas) :** Formé, ceinture attachée, chariot inspecté, esprit vigilant : voilà la base. Vous connaissez maintenant vos obligations. Continuons avec la stabilité.
@@ -50,12 +50,12 @@ g) La norme CSA B335 prévoit une **réévaluation** au moins **tous les 3 ans**
 
 ### Stabilité (vignette : Stabilité)
 
-**Introduction :** Dans un virage, le chariot peut **basculer sur le côté**. Une **conduite douce** le garde sur ses roues.
+**Introduction :** Conduire un chariot élévateur diffère de conduire une voiture : les **roues arrière dirigent**. Le chariot demande une **conduite douce** et des **virages lents**.
 
-a) Le chariot repose sur 3 points d'appui : les 2 roues avant et le **pivot** au centre de l'essieu arrière. Ces 3 points forment le **triangle de stabilité**.
+a) Le chariot repose sur 3 points d'appui : les 2 roues avant et le **pivot** de l'essieu arrière. Même avec 2 roues à l'arrière, en virage, il réagit comme s'il n'avait **qu'une seule roue au centre**, sur le pivot. Ces 3 points forment le **triangle de stabilité**.
 b) Le chariot demeure stable tant que le **centre de gravité reste à l'intérieur de ce triangle**.
-c) Un sol inégal, un trou ou une pente déplace le centre de gravité vers le bord du triangle. Sur ces surfaces, **ralentissez**.
-d) Les roues arrière dirigent le chariot. En virage, **l'arrière se déporte** vers l'extérieur. Avant de tourner, assurez-vous que la zone autour du chariot est **libre de tout piéton**.
+c) Un sol inégal, un trou ou une pente déplace le centre de gravité vers les bords du triangle. Sur ces surfaces, **ralentissez**.
+d) Ce sont les **roues arrière qui dirigent** le chariot. En virage, **l'arrière se déporte** de côté. Avant de tourner, assurez-vous que la zone autour du chariot est **libre de tout piéton**.
 
 **À retenir (encadré du bas) :** Une conduite douce garde le centre de gravité dans le triangle. Vous savez maintenant ce qui garde le chariot sur ses roues. Voyons l'effet de la charge.
 
@@ -63,9 +63,9 @@ d) Les roues arrière dirigent le chariot. En virage, **l'arrière se déporte**
 
 ### Centre de gravité (vignette : Équilibre)
 
-**Introduction :** Une charge **basse** et **dans la capacité** du chariot le garde stable. Une charge haute, lourde ou avancée **rend le chariot moins stable**.
+**Introduction :** Pendant vos déplacements, gardez le **centre de gravité le plus bas possible**. Une charge **basse** et **dans la capacité** du chariot assure un déplacement sécuritaire. Une charge haute et lourde rend le chariot **moins stable**.
 
-a) Une charge levée fait **monter le centre de gravité**. Un mât incliné vers l'avant le fait **avancer**. **Levez et abaissez la charge uniquement à l'arrêt**.
+a) Deux éléments déplacent le centre de gravité : la **hauteur de la charge** et l'**inclinaison du mât**. Une charge haute fait **monter** le centre de gravité. Un mât incliné vers l'avant le fait **avancer**. **Levez et abaissez la charge uniquement à l'arrêt**.
 b) Dans un virage pris **2 fois plus vite**, la force qui pousse le chariot vers l'extérieur est **4 fois plus grande**. **Ralentissez avant chaque virage**.
 c) Une charge trop lourde ou un **freinage brusque** peut **soulever l'arrière du chariot**.
 d) Avant de circuler, **inclinez le mât vers l'arrière** pour appuyer la charge contre le dosseret. Inclinez le mât vers l'avant **uniquement au-dessus du point de dépôt**, chariot immobile.
@@ -104,14 +104,14 @@ d) Stationnez toujours sur un sol plat. Si le chariot doit absolument rester dan
 
 ### Charges spéciales (vignette : Charges)
 
-**Introduction :** Dans un virage, une **charge longue** déborde loin sur les côtés. Une **pile sans retenue** peut glisser ou tomber.
+**Introduction :** Dans un virage, une **charge longue** demande beaucoup d'espace : elle déborde loin sur les côtés. Une **pile sans retenue** peut glisser ou tomber.
 
-a) Dans les virages, **surveillez les 2 extrémités** d'une charge longue. **Passez au centre des portes**. Au besoin, demandez l'aide d'un signaleur.
-b) Si une charge est mal empilée ou sans pellicule étirable, elle est **instable**. **Refaites la charge ou attachez-la** avant de la déplacer.
+a) Avant un virage avec une charge large ou longue, assurez-vous qu'elle est **bien équilibrée**. **Passez bien au centre** des portes et des allées, entre les cadres.
+b) Une charge mal empilée ou sans pellicule étirable peut devenir **instable**. Au besoin, **refaites la charge** autrement ou **attachez-la** avant de la déplacer.
 c) **Tout accessoire réduit la capacité** du chariot. Utilisez uniquement un **accessoire approuvé** par le fabricant et fiez-vous à la plaque de capacité modifiée.
-d) Le troisième levier commande le positionneur de fourches. **Réglez l'écartement à vide**, fourches **centrées sous la charge**. Utilisez le positionneur uniquement pour ajuster l'écartement des fourches.
+d) Pour une charge spéciale, vous aurez probablement besoin du **troisième levier** : il commande le positionneur de fourches. **Réglez l'écartement à vide** et **centrez les fourches sous la charge**. Utilisez le positionneur seulement pour ajuster l'écartement des fourches, jamais pour serrer un objet.
 
-**À retenir (encadré du bas) :** Surveillez les extrémités, stabilisez la pile, respectez la plaque de capacité. Chaque charge a ses particularités, et vous savez les reconnaître. Voyons l'énergie du chariot.
+**À retenir (encadré du bas) :** Équilibrez la charge, stabilisez la pile, respectez la plaque de capacité. Chaque charge a ses particularités, et vous savez les reconnaître. Voyons l'énergie du chariot.
 
 **Légende de l'image :** À gauche, dans un virage, une charge longue déborde loin sur les côtés. Le chariot passe au centre de la porte. À droite, la pile de boîtes n'a pas de pellicule étirable : elle oscille et risque de tomber.
 
