@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite notés et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.99.26">
-<link rel="stylesheet" href="app/theme-clair.css?v=1.99.26">
-<link rel="stylesheet" href="app/theme-nuit.css?v=1.99.26">
+<link rel="stylesheet" href="app/style.css?v=1.99.27">
+<link rel="stylesheet" href="app/theme-clair.css?v=1.99.27">
+<link rel="stylesheet" href="app/theme-nuit.css?v=1.99.27">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -295,7 +295,8 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
   <button type="button" id="nav-fold" class="nav-fold" aria-expanded="true" aria-controls="nav-tabs" aria-label="Rentrer le menu" title="Rentrer le menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M9 4v16"/><path class="nf-chev" d="m16 9-3 3 3 3"/></svg></button>
   <div class="brand">
     <p class="brand-sae"><small>Formation offerte par</small><a class="sae-link" href="formations.html" title="Toutes les formations du SAE"><img class="logo-sae" src="assets/logo-sae.webp" width="540" height="106" decoding="async" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE) : toutes les formations"></a></p>
-    <div class="brand-title">Conduite sécuritaire du chariot élévateur <small class="app-version brand-ver" title="Version"></small></div>
+    <div class="brand-title">Conduite sécuritaire du chariot élévateur</div>
+    <p class="brand-prog" id="brand-prog" hidden></p>
   </div>
   <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-tabs" title="Choisir une section" aria-label="Menu des sections"><svg class="nt-burger i" aria-hidden="true"><use href="#i-menu"/></svg><span class="nt-cur"></span><svg class="nt-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button type="button" class="ab-title" title="Revenir en haut de la page"><small class="ab-kicker">Chariot élévateur</small><b class="ab-sec"></b></button>
@@ -327,6 +328,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <div class="nt-narr"><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Commandes de la narration"><button type="button" class="nci-prev" title="Partie précédente" aria-label="Partie précédente"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i i-pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="i i-play" aria-hidden="true"><use href="#i-play"/></svg></button><button type="button" class="nci-next" title="Partie suivante" aria-label="Partie suivante"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration : cliquez pour changer la vitesse" aria-label="Vitesse de la narration">1×</button><label class="nci-vol" title="Volume de la narration"><svg class="nci-vol-ico i" aria-hidden="true"><use href="#i-volume"/></svg><input type="range" class="nci-vol-in" min="0" max="100" step="5" value="100" aria-label="Volume de la narration"></label><button type="button" class="nci-stop" title="Couper la narration : elle reste coupée jusqu'à ce que vous la réactiviez" aria-label="Couper la narration"><svg class="i" aria-hidden="true"><use href="#i-stop"/></svg></button></span></div>
   </div>
   <div class="nav-foot">
+    <p class="foot-ver"><span class="app-version"></span></p>
     <small>En collaboration avec</small>
     <span class="nf-logos"><img class="logo-pavillon" src="assets/logo-pavillon-avenir-fonce.webp" width="540" height="213" decoding="async" alt="Pavillon de l'Avenir, Centre de formation professionnelle"><img class="logo-css" src="assets/logo-css-kamouraska-riviere-du-loup.webp" width="540" height="213" decoding="async" alt="Centre de services scolaire de Kamouraska–Rivière-du-Loup, Québec"></span>
   </div>
@@ -710,6 +712,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.99.26"></script>
+<script src="app/simulateur.js?v=1.99.27"></script>
 </body>
 </html>

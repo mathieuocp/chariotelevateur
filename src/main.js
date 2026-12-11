@@ -5223,8 +5223,28 @@ class App {
     this.flashT = setTimeout(() => el.classList.remove('on'), 4000);
   }
 
+  // Demande 126 : ressources consultées (les crochets de réussite), en haut du menu, en mode individuel seulement :
+  // fiches de la Sécurité, pièces du chariot, films de Prévention, quiz réussis, défis réussis
+  syncProg() {
+    const el = $('#brand-prog');
+    if (!el) return;
+    const P = this.progress || {};
+    const slides = this.theorySlides || THEORY.map((s) => ({ t: s.t }));
+    const seenParts = this.explorer && this.explorer.seen ? PARTS.filter((p) => this.explorer.seen.has(p.id)).length : 0;
+    const defis = this.defiGroups().flatMap((g) => g.items);
+    const quiz = ['theoryQuiz', 'partsQuiz', 'demosQuiz', 'review'];
+    const n = slides.filter((sl) => this.theoryRead && this.theoryRead[sl.t]).length + seenParts
+      + DEMOS.filter((d) => P.demos && P.demos[d.id]).length + quiz.filter((k) => P[k]).length
+      + defis.filter(([ex]) => P.defis && P.defis[ex.id]).length;
+    const total = slides.length + PARTS.length + DEMOS.length + quiz.length + defis.length;
+    el.hidden = !this.settings.student;
+    el.innerHTML = `<b>✓ ${n}&nbsp;/&nbsp;${total}</b> ressources consultées`;
+    el.title = 'Ressources consultées : fiches de sécurité, pièces du chariot, films, quiz et défis réussis';
+  }
+
   syncSteps() {
     const P = this.progress || {};
+    this.syncProg();
     this.syncTodo();
     $$('#demo-list [data-demo-id], #demo-strip [data-demo-id]').forEach((c) => c.classList.toggle('read', !!(P.demos && P.demos[c.dataset.demoId])));
     $$('.demo-quiz-card').forEach((c) => c.classList.toggle('read', !!P.demosQuiz));
@@ -6050,8 +6070,7 @@ class App {
     $('#theory').innerHTML = `<div class="sec-deck">
       <div class="sec-strip-wrap">
       <div class="sec-strip" role="tablist">${this.theorySlides.map((sl, i) => `<button class="sec-thumb${read[sl.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(sl.t)}">
-        <span class="th-mini">${sl.kind === 'theory' ? (THEORY_ILLUS[sl.t] || '') : sl.art}</span><span class="th-word">${esc(sl.t)}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
-        <button class="sec-thumb sec-quiz" data-act="quiz-rules" data-from="theory" title="Quiz de la section : réviser les règles de sécurité"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
+        <span class="th-mini">${sl.kind === 'theory' ? (THEORY_ILLUS[sl.t] || '') : sl.art}</span><span class="th-word">${esc(sl.t).replace(/ et /g, ' et\u00a0')}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}</div>
       <button type="button" class="ss-arrow ss-l" tabindex="-1" aria-label="Fiches précédentes">${icon('back')}</button>
       <button type="button" class="ss-arrow ss-r" tabindex="-1" aria-label="Fiches suivantes">${icon('forward')}</button>
       </div>
@@ -6197,7 +6216,7 @@ class App {
     let el = null;
     if (box) box.querySelectorAll('[data-pt]').forEach((e) => { const on = +e.dataset.pt === k; e.classList.toggle('pt-on', on); if (on) el = e; });
     foot.querySelector('.sf-pos').innerHTML = `<b>${esc(sl.t)}</b><span>${k + 1}&nbsp;/&nbsp;${n}</span>`;
-    foot.querySelector('.sf-text').innerHTML = strong(pts[k]);
+    foot.querySelector('.sf-text').innerHTML = strong(sl.s.r || pts[k]);
     const i = this.theoryIdx || 0, last = this.theorySlides.length - 1;
     foot.querySelector('.sf-prev').disabled = i === 0 && k === 0;
     foot.querySelector('.sf-next').disabled = i === last && k === n - 1;
@@ -6271,7 +6290,7 @@ class App {
         const keep = ft.innerHTML;
         ft.style.minHeight = '';
         let h = 0;
-        for (const x of slides) for (const p of theoryPoints(x.s)) { ft.innerHTML = strong(p); h = Math.max(h, ft.scrollHeight); }
+        for (const x of slides) for (const p of (x.s.r ? [x.s.r] : theoryPoints(x.s))) { ft.innerHTML = strong(p); h = Math.max(h, ft.scrollHeight); }
         ft.innerHTML = keep;
         this.secFoot = { key, h };
       }
@@ -6351,6 +6370,7 @@ class App {
     const th = $(`#theory .sec-thumb[data-slide="${this.theorySlides.indexOf(sl)}"]`);
     if (th) th.classList.add('read');
     if (this.settings.student) this.syncSteps();
+    this.syncProg();
     if (!allBefore && this.allTheoryRead()) { this.inviteQuiz($('#sec-slide .th-fig') || $('#sec-slide'), 'quiz-rules', 'theory', quiet); return true; }
     return false;
   }

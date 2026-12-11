@@ -48,6 +48,7 @@ for (const s of THEORY) {
   L(); L(`### ${md(s.t)}${s.w ? ` (vignette : ${md(s.w)})` : ''}`); L();
   if (s.d) L(`**Introduction :** ${md(s.d)}`), L();
   (s.p || []).forEach((p, i) => L(`${String.fromCharCode(97 + i)}) ${md(p)}`));
+  if (s.r) { L(); L(`**À retenir (encadré du bas) :** ${md(s.r)}`); }
   if (s.img) { L(); L(`**Légende de l'image :** ${md(s.img)}`); }
 }
 L();
