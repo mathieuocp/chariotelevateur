@@ -1,18 +1,18 @@
 [
  {
-  "id": "32dbd9dc5e3f",
-  "text": "Le point. En ligne : version 1.99.28. Rien n'est en attente de publication. Les défis donnent jusqu'à trois étoiles. La démonstration commente les bons gestes. Chaque fiche de la Sécurité se termine par une synthèse. Les cartes Quiz sont retirées : le quiz se propose à la fin. En mode individuel, le menu montre les points de progression. Un quiz réussi vaut dix points."
+  "id": "00abeeac1caf",
+  "text": "Le point. En ligne : version 1.99.33. Rien n'est en attente de publication. Le test de classement couvre toute la matière : 26 questions, puis les 16 pièces du chariot. Sur téléphone, la barre du haut est retirée. En bas : Cours, Pratique, Narration et Options. Les réglages sont rangés en six sections. Les options de mise au point sont dans la section Avancé. La narration de l'accueil suit maintenant le texte de la page. Elle présente aussi les deux choix : Je découvre, et J'utilise déjà."
  },
  {
-  "id": "37c67358e78c",
-  "text": "L'éditeur sur téléphone. L'éditeur est prêt. C'est une page privée sur Claude, pas sur le site de la formation. Le formateur choisit la section, puis la carte. Il touche le paragraphe à corriger. Il corrige au clavier, ou il dicte avec le micro du clavier de son téléphone. Puis il touche Enregistrer. Ensuite, vous me dites : intègre les corrections. Je les applique et je publie. Le site ne change jamais tout seul."
+  "id": "9a56d908c88b",
+  "text": "Les images dont vous parlez. Je crois que ce sont les pictogrammes de l'échelle de Perkins. Son nom anglais : AI Assessment Scale. Ses auteurs : Perkins, Furze, Roe et MacVaugh. Elle a cinq niveaux. Un : sans IA. Deux : l'IA aide à planifier. Trois : collaboration avec l'IA. Quatre : l'IA fait le travail, sous la direction d'une personne. Cinq : exploration. Elle est faite pour les travaux des élèves. Mais on l'utilise aussi pour déclarer comment un document a été créé. Sa licence permet l'usage à l'école, sans but commercial, en nommant les auteurs. Au Québec, l'UQAC et l'UQTR ont aussi leurs pictogrammes de niveaux d'utilisation de l'IA."
  },
  {
-  "id": "4d977951bc54",
-  "text": "Qui peut y entrer. Au départ, vous seul pouvez ouvrir la page. Le lien seul ne suffit pas : une autre personne voit un refus. Pour donner l'accès au formateur, ouvrez la page sur Claude. Touchez Partager. Ajoutez son adresse courriel. Choisissez le droit qui permet de contribuer, et non seulement de voir. Une personne qui peut seulement voir ne peut rien enregistrer. Pour retirer l'accès, revenez dans Partager et retirez son nom."
+  "id": "4dd61d16a233",
+  "text": "Le bon niveau pour la formation. Ici, l'IA a écrit le code et la première version des textes. Vous dirigez tout : vous choisissez, vous vérifiez, vous corrigez. Le contenu s'appuie sur le RSST, la norme CSA et la CNESST. Le niveau le plus honnête est donc le niveau quatre : créé par l'IA, sous la direction et la validation d'un formateur. Le niveau trois, collaboration, conviendrait si vous aviez écrit une bonne partie des textes vous-même. Pour l'instant, l'accueil montre un pictogramme simple : IA , avec les mots Créé avec l'aide de l'IA . Il est placé dans l'avertissement, au bas de la page. La signature reste claire : les logos du SAE, du Pavillon-de-l'Avenir et du centre de services scolaire sont sur chaque page."
  },
  {
-  "id": "eff683f0363d",
-  "text": "La question. Le formateur a-t-il un compte Claude, dans la même organisation que vous? Répondez-moi dans la conversation."
+  "id": "fc9525b5f2c7",
+  "text": "La question. Voulez-vous que le pictogramme affiche le niveau quatre de l'échelle de Perkins, avec le nom des auteurs? Répondez-moi dans la conversation."
  }
 ]

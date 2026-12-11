@@ -152,5 +152,6 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 133 | 11 déc. | Accueil : « présente les lois, les règlements, les pièces du chariot, ainsi que des mises en situation (situations à risque et bonnes pratiques) » au lieu de « bonnes et moins bonnes pratiques » | en ligne | 1.99.32 |
 | 134 | 11 déc. | Téléphone : barre du bas épurée (Accueil = menu des sections, Chariot retiré, Pratique gardée, narrateur et options courantes en bas, options avancées en bas à droite) ; retirer le menu du haut à droite | en ligne | 1.99.32 |
 | 135 | 11 déc. | Réglages (animateur) : retirer les options de développement ou sensibles, regrouper en sections, présentation plus standard | en ligne | 1.99.32 |
-| 136 | 11 déc. | Narration de l'accueil : suivre le texte affiché ; présenter les sections brièvement ; la plateforme s'adapte (Je découvre / J'utilise déjà = test de classement, nombre de questions) | prête | 1.99.33 |
-| 137 | 11 déc. | Pictogramme « créé avec l'IA » dans l'avertissement du bas de l'accueil ; rapport dans la Messagerie : quel niveau et quelle icône | prête | 1.99.33 |
+| 136 | 11 déc. | Narration de l'accueil : suivre le texte affiché ; présenter les sections brièvement ; la plateforme s'adapte (Je découvre / J'utilise déjà = test de classement, nombre de questions) | en ligne | 1.99.33 |
+| 137 | 11 déc. | Pictogramme « créé avec l'IA » dans l'avertissement du bas de l'accueil ; rapport dans la Messagerie : quel niveau et quelle icône | en ligne | 1.99.33 |
+| 138 | 11 déc. | Pictogramme : « Créé avec l'IA · Certifié par le formateur » ; question sur les droits et la rémunération | prête | 1.99.34 |
