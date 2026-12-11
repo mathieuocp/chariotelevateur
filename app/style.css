@@ -4726,3 +4726,37 @@ body.phone-ui #side-nav .foot-ver, body.nav-rail:not(.phone-ui) #side-nav .foot-
 @media (prefers-reduced-motion: reduce) { #theory .sec-text [data-pt] { transition: none; } }
 #theory .sec-text ul > li { margin-block: .5em; padding-block: .35em; }
 #theory .th-lead { margin-bottom: 14px; }
+
+/* Téléphone (demande 134) : la barre du bas porte tout : Cours (menu des sections), Pratique, Narration, Options.
+   Plus de barre en haut tant que la barre du bas est visible (elle revient dans les fenêtres sans barre du bas). */
+body.phone-ui.with-nav:not(.demo):not(.xp-quiz):not(:has(.screen:not(#menu):not(.hidden))):not(:has(#nc-inline:not(.hidden))) { --ab-h: 0px; }
+body.phone-ui.with-nav:not(.demo):not(.xp-quiz):not(:has(.screen:not(#menu):not(.hidden))):not(:has(#nc-inline:not(.hidden))) #side-nav .ab-title, body.phone-ui.with-nav:not(.demo):not(.xp-quiz):not(:has(.screen:not(#menu):not(.hidden))):not(:has(#nc-inline:not(.hidden))) #side-nav .ab-actions, body.phone-ui.with-nav:not(.demo):not(.xp-quiz):not(:has(.screen:not(#menu):not(.hidden))) #nav-toggle { display: none !important; }
+body.phone-ui.with-nav:not(.demo):not(.xp-quiz):not(:has(.screen:not(#menu):not(.hidden))):not(:has(#nc-inline:not(.hidden))) #side-nav::before { border-bottom: 0; }
+/* pendant la narration, la barre du haut revient avec seulement les commandes de la voix (précédent, pause, suivant) */
+body.phone-ui.with-nav:not(.demo):not(.xp-quiz):not(:has(.screen:not(#menu):not(.hidden))) #side-nav .ab-actions > .ab-btn { display: none !important; }
+.m-tabbar .tb-voice { position: relative; }
+.m-tabbar .tb-voice:not(.off) { color: var(--sae-bleu); font-weight: 600; }
+.m-tabbar .tb-voice.off .talk-w1, .m-tabbar .tb-voice.off .talk-w2 { opacity: 0; }
+.m-tabbar .tb-voice.speaking .talk-w1 { animation: vw-pulse 1s ease-in-out infinite; }
+.m-tabbar .tb-voice.speaking .talk-w2 { animation: vw-pulse 1s ease-in-out .2s infinite; }
+.m-tabbar button.open { color: var(--sae-bleu); }
+body.theme-nuit .m-tabbar { --tb-bg: #1d242e; }
+
+/* Réglages (demande 135) : six sections repliables, présentation standard */
+#tab-help .set-sec { margin: 0 0 8px; }
+#tab-help .set-sec > summary { font-size: 1.1em; font-weight: 700; padding: 12px 14px; }
+#tab-help .set-body { display: flex; flex-direction: column; gap: 10px; padding: 6px 14px 14px; }
+#tab-help .set-body > .mode-set { margin: 0; }
+#tab-help .set-body > .chk, #tab-help .set-body > label { margin: 0; }
+#tab-help .set-body > .fold { margin: 0; }
+#tab-help .set-adv > summary { color: var(--muted); }
+#tab-help .set-sec:not([open]) + .set-sec { margin-top: 0; }
+/* la narration a son bouton dans la barre du bas (demande 134) */
+#m-sheet .ms-voice { display: none; }
+#tab-help .set-body fieldset { min-width: 0; }
+#tab-help .set-body select { max-width: 100%; }
+body.phone-ui #tab-help .set-body { padding: 4px 4px 10px; }
+body.phone-ui #tab-help .set-sec > summary { padding: 12px 8px; }
+body.phone-ui #tab-help .set-body label:has(> select) > select { display: block; margin: 4px 0 0; }
+body.phone-ui #tab-help .set-body label:has(> select) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+body.phone-ui #tab-help .set-body label:has(> select) > select { flex: 1 1 100%; width: 100%; min-width: 0; }

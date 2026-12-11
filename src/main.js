@@ -5446,7 +5446,7 @@ class App {
     // une seule commande de narration, toujours au même endroit : barre du haut (bureau), barre d'application
     // (téléphone) ; ailleurs (vue 3D, quiz, fenêtres), le même groupe de boutons dans le coin supérieur droit
     el.classList.add('hidden');
-    $$('.voice-btn, .ab-voice').forEach((b) => b.classList.toggle('speaking', playing));
+    $$('.voice-btn, .ab-voice, .tb-voice').forEach((b) => b.classList.toggle('speaking', playing));
     el.classList.toggle('paused', !playing);
     const tip = n.paused ? 'Reprendre la voix' : n.current ? 'Mettre la voix en pause' : 'Lire la page';
     const lab = n.paused ? 'Reprendre' : n.current ? 'Pause' : 'Lire';
@@ -5554,6 +5554,7 @@ class App {
     document.body.classList.toggle('sheet-open', on);
     sh.hidden = !on;
     if (more) more.setAttribute('aria-expanded', String(on));
+    const tbm = $('#m-tabbar [data-tb="more"]'); if (tbm) { tbm.setAttribute('aria-expanded', String(on)); tbm.classList.toggle('open', on); }
     if (on) { this.syncSheet(); sh.tabIndex = -1; sh.focus({ preventScroll: true }); }
     else if (was && more && sh.contains(document.activeElement)) more.focus({ preventScroll: true });
   }
@@ -5561,7 +5562,7 @@ class App {
   syncSheet() {
     const on = !!this.settings.narrSlides;
     $$('.ms-voice').forEach((b) => b.setAttribute('aria-checked', String(on)));
-    $$('.ab-voice').forEach((b) => {
+    $$('.ab-voice, .tb-voice').forEach((b) => {
       b.classList.toggle('off', !on);
       b.setAttribute('aria-pressed', String(on));
       b.title = on ? 'Narration activée. Touchez pour la couper.' : 'Narration coupée. Touchez pour l\'activer.';
@@ -5605,7 +5606,8 @@ class App {
     if (pg) { pg.setAttribute('aria-valuenow', String(pct)); pg.firstElementChild.style.width = `${pct}%`; }
     // barre d'onglets : Accueil, Cours (étapes 1, 3, 4), Le chariot, Pratique, Plus (outils)
     const t = act ? act.dataset.tab : this.currentTab;
-    const tb = t === 'home' ? 'home' : t === 'discover' ? 'discover' : t === 'ex' ? 'ex' : t === 'help' ? 'help' : 'cours';
+    // barre d'onglets du téléphone (demande 134) : Cours (menu des sections), Pratique, Narration, Options
+    const tb = t === 'ex' ? 'ex' : t === 'help' ? 'more' : 'cours';
     $$('#m-tabbar [data-tb]').forEach((b) => { const on = b.dataset.tb === tb; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     this.syncLargeTitle();
   }
@@ -5675,6 +5677,8 @@ class App {
     $$('#m-sheet [data-sheet-close]').forEach((b) => b.addEventListener('click', () => this.setSheetOpen(false)));
     $$('#m-tabbar [data-tb]').forEach((b) => b.addEventListener('click', (e) => {
       const tb = b.dataset.tb;
+      if (tb === 'voice') { e.stopPropagation(); this.setNarrSlides(!this.settings.narrSlides); return; }
+      if (tb === 'more') { e.stopPropagation(); this.setNavOpen(false); this.setSheetOpen(!document.body.classList.contains('sheet-open')); return; }
       this.setSheetOpen(false);
       if (tb === 'cours') { e.stopPropagation(); this.setNavOpen(!document.body.classList.contains('nav-open')); return; }
       this.setNavOpen(false);
