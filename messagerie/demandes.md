@@ -159,7 +159,7 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 140 | 11 déc. | Messagerie : s'inspirer de la nouvelle messagerie du projet Visite 360 (plus efficace) | en ligne | messagerie |
 | 141 | 11 déc. | Licence Creative Commons BY-NC-SA 4.0 (réutilisation gratuite, obligation de nommer l'auteur, sans usage commercial) | en attente (nom à inscrire) | — |
 | 142 | 11 déc. | Accueil : narration = le texte affiché, sans couper ; les sections clignotent pendant la lecture sans arrêter ; « Conduire » renommé « Simulateur » (simulateur de conduite sécuritaire) ; pictogrammes IA tout en bas de la page, comme une note de bas de page | en ligne | 1.99.36 |
-| 143 | 11 déc. | Reporter les modifications (ton, textes, interface) sur les autres formations ; livraison prochaine du chariot | reçue | — |
+| 143 | 11 déc. | Reporter les modifications (ton, textes, interface) sur les autres formations ; livraison prochaine du chariot | guide rédigé (`docs/signature-formation.md`) ; transpositions à venir : pont roulant, chargeur sur roues, camion-grue | — |
 | 144 | 11 déc. | Sécurité : la présentation nomme les cartes par leur titre affiché, la carte nommée s'éclaire au même moment ; ensuite lecture du texte, puis « appuyez sur Suivant » | en ligne | 1.99.37 |
 | 145 | 11 déc. | Stabilité : triangle (2 roues avant, essieu arrière) mis en évidence quand la voix le nomme, et présenté même sans voix ; puis centre de gravité ; petit volant qui tourne avec les roues arrière, le centre de gravité se déplace | en ligne | 1.99.37 |
 | 146 | 11 déc. | Sécurité : le cadre bleu du point en évidence perd son côté droit (caché par la zone de défilement) | en ligne | 1.99.37 |
