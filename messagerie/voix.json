@@ -1,18 +1,34 @@
 [
  {
-  "id": "00abeeac1caf",
-  "text": "Le point. En ligne : version 1.99.33. Rien n'est en attente de publication. Le test de classement couvre toute la matière : 26 questions, puis les 16 pièces du chariot. Sur téléphone, la barre du haut est retirée. En bas : Cours, Pratique, Narration et Options. Les réglages sont rangés en six sections. Les options de mise au point sont dans la section Avancé. La narration de l'accueil suit maintenant le texte de la page. Elle présente aussi les deux choix : Je découvre, et J'utilise déjà."
+  "id": "984a1e51fe06",
+  "text": "23 heures 30. Le point. En ligne : version 1.99.33. Le test de classement couvre toute la matière : 26 questions, puis les 16 pièces du chariot. Sur téléphone, la barre du haut est retirée. En bas : Cours, Pratique, Narration et Options. Les réglages sont rangés en six sections. Les options de mise au point sont dans la section Avancé. La narration de l'accueil suit maintenant le texte de la page. Elle présente aussi les deux choix : Je découvre, et J'utilise déjà."
  },
  {
-  "id": "9a56d908c88b",
-  "text": "Les images dont vous parlez. Je crois que ce sont les pictogrammes de l'échelle de Perkins. Son nom anglais : AI Assessment Scale. Ses auteurs : Perkins, Furze, Roe et MacVaugh. Elle a cinq niveaux. Un : sans IA. Deux : l'IA aide à planifier. Trois : collaboration avec l'IA. Quatre : l'IA fait le travail, sous la direction d'une personne. Cinq : exploration. Elle est faite pour les travaux des élèves. Mais on l'utilise aussi pour déclarer comment un document a été créé. Sa licence permet l'usage à l'école, sans but commercial, en nommant les auteurs. Au Québec, l'UQAC et l'UQTR ont aussi leurs pictogrammes de niveaux d'utilisation de l'IA."
+  "id": "35521f01bdb1",
+  "text": "23 heures 30. Les images dont vous parlez. Je crois que ce sont les pictogrammes de l'échelle de Perkins. Son nom anglais : AI Assessment Scale. Elle a cinq niveaux. Un : sans IA. Deux : l'IA aide à planifier. Trois : collaboration avec l'IA. Quatre : l'IA fait le travail, sous la direction d'une personne. Cinq : exploration. Au Québec, l'UQAC et l'UQTR ont aussi leurs pictogrammes de niveaux d'utilisation de l'IA."
  },
  {
-  "id": "4dd61d16a233",
-  "text": "Le bon niveau pour la formation. Ici, l'IA a écrit le code et la première version des textes. Vous dirigez tout : vous choisissez, vous vérifiez, vous corrigez. Le contenu s'appuie sur le RSST, la norme CSA et la CNESST. Le niveau le plus honnête est donc le niveau quatre : créé par l'IA, sous la direction et la validation d'un formateur. Le niveau trois, collaboration, conviendrait si vous aviez écrit une bonne partie des textes vous-même. Pour l'instant, l'accueil montre un pictogramme simple : IA , avec les mots Créé avec l'aide de l'IA . Il est placé dans l'avertissement, au bas de la page. La signature reste claire : les logos du SAE, du Pavillon-de-l'Avenir et du centre de services scolaire sont sur chaque page."
+  "id": "a0454dd9192f",
+  "text": "23 heures 30. Le bon niveau pour la formation. Ici, l'IA a écrit le code et la première version des textes. Vous dirigez tout : vous choisissez, vous vérifiez, vous corrigez. Le niveau le plus honnête est donc le niveau quatre : créé par l'IA, sous la direction et la validation d'un formateur."
  },
  {
-  "id": "fc9525b5f2c7",
-  "text": "La question. Voulez-vous que le pictogramme affiche le niveau quatre de l'échelle de Perkins, avec le nom des auteurs? Répondez-moi dans la conversation."
+  "id": "f91c207d88ef",
+  "text": "23 heures 30. Question : le niveau de l'IA. Voulez-vous que le pictogramme affiche le niveau quatre de l'échelle de Perkins?"
+ },
+ {
+  "id": "bed590c2929c",
+  "text": "23 heures 45. Vérifié par le formateur. En ligne : version 1.99.35. Au bas de l'accueil, deux pictogrammes : Créé avec l'IA, et Vérifié par le formateur, avec un sceau de qualité et un crochet. Les pictogrammes sont à gauche, le texte à droite. L'adresse complète du code est remplacée par un lien : Code source. À 150 pour cent, plus aucun mot ne reste seul sur sa ligne."
+ },
+ {
+  "id": "dfcf81df2db2",
+  "text": "23 heures 45. Vos droits sur la formation. Ce n'est pas un avis juridique. Au Canada, ce qu'un employé crée dans son travail appartient en général à l'employeur, sauf entente contraire. Votre syndicat ou votre convention collective peut le confirmer. Pour être payé sans vendre l'outil : demandez du temps libéré ou une compensation au centre de services, ou offrez des ateliers sur votre démarche. Une licence Creative Commons, sans usage commercial, garde l'outil gratuit et oblige les autres à vous nommer."
+ },
+ {
+  "id": "fc0f5543dda7",
+  "text": "23 heures 45. Une messagerie plus claire. La messagerie suit maintenant le modèle de la Visite 360. Chaque message porte sa date et son heure. Le plus récent est en haut. Le bouton Jouer lit seulement les messages que vous n'avez pas encore écoutés. Les autres sont rangés plus bas."
+ },
+ {
+  "id": "6f7f207d511a",
+  "text": "23 heures 45. La question. Voulez-vous que j'ajoute une licence Creative Commons, sans usage commercial, au bas de l'accueil, après en avoir parlé à votre direction? Répondez-moi dans la conversation."
  }
 ]

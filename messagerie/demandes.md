@@ -155,4 +155,8 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 136 | 11 déc. | Narration de l'accueil : suivre le texte affiché ; présenter les sections brièvement ; la plateforme s'adapte (Je découvre / J'utilise déjà = test de classement, nombre de questions) | en ligne | 1.99.33 |
 | 137 | 11 déc. | Pictogramme « créé avec l'IA » dans l'avertissement du bas de l'accueil ; rapport dans la Messagerie : quel niveau et quelle icône | en ligne | 1.99.33 |
 | 138 | 11 déc. | Pictogramme : « Créé avec l'IA · Certifié par le formateur » ; question sur les droits et la rémunération | en ligne | 1.99.34 |
-| 139 | 11 déc. | Avertissement de l'accueil plus élégant à 150 % (lien GitHub seul sur sa ligne) ; « Vérifié par le formateur » avec un sceau de qualité | prête | 1.99.35 |
+| 139 | 11 déc. | Avertissement de l'accueil plus élégant à 150 % (lien GitHub seul sur sa ligne) ; « Vérifié par le formateur » avec un sceau de qualité | en ligne | 1.99.35 |
+| 140 | 11 déc. | Messagerie : s'inspirer de la nouvelle messagerie du projet Visite 360 (plus efficace) | en ligne | messagerie |
+| 141 | 11 déc. | Licence Creative Commons BY-NC-SA 4.0 (réutilisation gratuite, obligation de nommer l'auteur, sans usage commercial) | en attente (nom à inscrire) | — |
+| 142 | 11 déc. | Accueil : narration = le texte affiché, sans couper ; les sections clignotent pendant la lecture sans arrêter ; « Conduire » renommé « Simulateur » (simulateur de conduite sécuritaire) ; pictogrammes IA tout en bas de la page, comme une note de bas de page | prête | 1.99.36 |
+| 143 | 11 déc. | Reporter les modifications (ton, textes, interface) sur les autres formations ; livraison prochaine du chariot | reçue | — |

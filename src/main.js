@@ -41,7 +41,7 @@ import { CamDirector } from './camera.js';
 import { Rumble } from './rumble.js';
 import { slideVoiceParts } from './course.js';
 import { clean as cleanVoice } from './voice-text.js';
-import { HOME_VOICE, HOME_TABS, STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, demoOpenVoice, DEMO_VOICE, GOLDEN_RULES, READY, NEXT_PATH, COURSE_CODE, LEVELS, levelOf } from './course.js';
+import { HOME_VOICE, HOME_MARKS, STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, demoOpenVoice, DEMO_VOICE, GOLDEN_RULES, READY, NEXT_PATH, COURSE_CODE, LEVELS, levelOf } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
 // la clé et les leviers (cliquables à la souris)
@@ -5327,13 +5327,18 @@ class App {
     const marks = (theory.cards || []).map(([w, t]) => ({ at: tv.indexOf(w), i: slides.findIndex((s) => s.t === t) })).filter((m) => m.at >= 0 && m.i >= 0);
     const endAt = (k) => (k + 1 < marks.length ? marks[k + 1].at : (tv.indexOf('.', marks[k].at) + 1 || tv.length));
     const golds = GOLDEN_RULES.map((g) => cleanVoice(g.v));
+    const hv = cleanVoice(HOME_VOICE[0]).toLowerCase();
+    const hmarks = HOME_MARKS.map(([w, tab]) => ({ at: hv.indexOf(w), tab })).filter((m) => m.at >= 0);
     this.narrHLT = setInterval(() => {
       const N = this.narrator, txt = N.current && N.list[N.idx];
       let el = null;
       // Accueil (demande 114) : la section que la voix présente s'éclaire dans le menu
-      const hk = txt && (!this.currentTab || this.currentTab === 'home') ? HOME_VOICE.indexOf(txt) : -1;
-      if (hk >= 0 && HOME_TABS[hk]) el = $(`#side-nav .tabs button[data-tab="${HOME_TABS[hk]}"]`);
-      else if (txt && this.currentTab === 'theory' && txt.toLowerCase() === tv) {
+      if (txt && (!this.currentTab || this.currentTab === 'home') && txt === HOME_VOICE[0]) {
+        // position estimée dans le texte : la section nommée s'éclaire jusqu'au mot repère suivant
+        const pos = N.progress() * hv.length;
+        const k = hmarks.findIndex((m, j) => pos >= m.at - 2 && (j + 1 >= hmarks.length ? pos < hv.length - 1 : pos < hmarks[j + 1].at));
+        if (k >= 0) el = $(`#side-nav .tabs button[data-tab="${hmarks[k].tab}"]`);
+      } else if (txt && this.currentTab === 'theory' && txt.toLowerCase() === tv) {
         const pos = N.progress() * tv.length;
         const k = marks.findIndex((m, j) => pos >= m.at - 2 && pos < endAt(j));
         if (k >= 0) el = $(`#theory .sec-thumb[data-slide="${marks[k].i}"]`);

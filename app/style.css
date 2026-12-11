@@ -4776,3 +4776,7 @@ body.theme-nuit .disclaimer .aib-human { color: #7fd1a0; --seal-in: #12161c; }
 body.phone-ui #tab-home .disclaimer { flex-direction: column; align-items: flex-start; }
 body.phone-ui .disclaimer .ai-badge { flex-direction: row; flex-wrap: wrap; gap: 6px 16px; }
 #tab-home .disclaimer > p { text-wrap: pretty; }
+
+/* Accueil (demande 142) : l'avertissement et les pictogrammes IA tout en bas de la page, comme une note de bas de page */
+#tab-home.active { display: flex; flex-direction: column; min-height: 100%; }
+#tab-home.active > .disclaimer { margin-top: auto; }

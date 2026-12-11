@@ -13,18 +13,14 @@ export const COURSE_TITLE = 'Conduite sécuritaire du chariot élévateur';
 // Code du cours (ministère), affiché au-dessus du titre à l'accueil et sous le titre du menu ; vide = rien d'affiché
 export const COURSE_CODE = '';
 
-// Page d'accueil : présentation lue par la narration (bouton de narration activé sur l'accueil), en parties :
-// pendant chaque partie, la section nommée s'éclaire dans le menu (HOME_TABS, même ordre ; demandes 113, 114).
+// Page d'accueil : présentation lue par la narration (bouton de narration activé sur l'accueil), en deux parties.
+// La première est le texte affiché, lu d'un trait (demande 142) : pendant la lecture, chaque section nommée
+// s'éclaire dans le menu (HOME_MARKS : mot repère → section), sans arrêter la voix. La seconde présente les deux choix.
 export const HOME_VOICE = [
-  'Conduite sécuritaire du chariot élévateur. Conduire un chariot élévateur demande une attention constante et une bonne connaissance des principes de stabilité.',
-  'Section 1, Sécurité : les lois et les règlements.',
-  'Section 2, Le chariot : les pièces du chariot et leur rôle.',
-  'Section 3, Prévention : des mises en situation. Vous voyez des situations à risque et les bonnes pratiques à adopter.',
-  'Section 4, Révision : des quiz vérifient vos apprentissages.',
-  'À la fin, la Conduite : vous mettez le tout en pratique avec des défis de conduite, au simulateur.',
+  'Conduite sécuritaire du chariot élévateur. Conduire un chariot élévateur demande une attention constante et une bonne connaissance des principes de stabilité. Cette formation présente les lois et les règlements, les pièces du chariot, ainsi que des mises en situation : des situations à risque et les bonnes pratiques à adopter. Des quiz vérifient vos apprentissages. À la fin, vous mettez le tout en pratique avec des défis de conduite, au simulateur.',
   'La formation s\'adapte à votre besoin. Choisissez « Je découvre » pour suivre toute la formation, une section à la fois. Choisissez « J\'utilise déjà » pour faire un test de classement : 26 questions, puis les 16 pièces du chariot. Ensuite, vous revoyez seulement les notions manquées.',
 ];
-export const HOME_TABS = [null, 'theory', 'discover', 'demo', 'synth', 'ex', null];
+export const HOME_MARKS = [['lois', 'theory'], ['pièces', 'discover'], ['mises en situation', 'demo'], ['quiz', 'synth'], ['défis de conduite', 'ex']];
 
 // Niveaux d'expérience (choix à l'accueil). Le contenu est le même pour tous : seuls le chemin
 // et l'accompagnement changent. « À revoir » : fiches liées aux questions manquées.
@@ -65,7 +61,7 @@ export const STEPS = [
     // suivi des deux activités (VOICE_LINES.synthActs) et de « Suis-je prêt ? » (VOICE_LINES.synthReady) ;
     // les règles d'or se lisent à l'ouverture de leur volet (VOICE_LINES.synthGold, puis GOLDEN_RULES.v)
     voice: 'Section 4, Révision. Objectif : réviser toute la matière et retenir les règles d\'or avant la conduite. Seuil de réussite : 80 %.' },
-  { tab: 'ex', practice: true, icon: 'conduite', title: 'Conduite', goal: 'Appliquer les règles',
+  { tab: 'ex', practice: true, icon: 'conduite', title: 'Simulateur', goal: 'Appliquer les règles',
     lead: 'Ce simulateur sert à exercer votre jugement et à reconnaître les situations à risque, pas à reproduire la conduite d\'un vrai chariot.',
     voice: 'Conduire. Il est maintenant temps d\'appliquer les règles apprises pendant la formation. Différentes épreuves vous permettent d\'expérimenter les notions vues. Commencez par la Découverte du simulateur. Elle vous mène ensuite aux défis. Vous pouvez quitter les défis pour la conduite libre. La conduite libre garde aussi une trace de votre conduite, avec un bilan à la fin. Suivez les activités dans l\'ordre, de la plus simple à la plus difficile.' },
 ];
