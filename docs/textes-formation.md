@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.32. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.33. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -17,13 +17,13 @@ Les règles de rédaction (registre, ton, phrases, oral, loi 101, vocabulaire of
 
 ## 3. Accueil
 
-- Conduite sécuritaire du chariot élévateur. Conduire un chariot élévateur demande une attention constante. Il faut aussi bien connaître les principes de stabilité. Cette formation vous guide, une section à la fois.
-- Section 1, Sécurité : les lois, les règlements et les règles de prévention.
-- Section 2, Le chariot : ses pièces, leur nom et leur fonction.
-- Section 3, Prévention : des mises en situation : des situations à risque et les bonnes pratiques à adopter.
-- Section 4, Révision : des quiz pour vérifier vos apprentissages.
-- Enfin, au bas du menu, la Conduite. Vous mettez le tout en pratique avec des défis de conduite, au simulateur.
-- Pour commencer, choisissez votre expérience.
+- Conduite sécuritaire du chariot élévateur. Conduire un chariot élévateur demande une attention constante et une bonne connaissance des principes de stabilité.
+- Section 1, Sécurité : les lois et les règlements.
+- Section 2, Le chariot : les pièces du chariot et leur rôle.
+- Section 3, Prévention : des mises en situation. Vous voyez des situations à risque et les bonnes pratiques à adopter.
+- Section 4, Révision : des quiz vérifient vos apprentissages.
+- À la fin, la Conduite : vous mettez le tout en pratique avec des défis de conduite, au simulateur.
+- La formation s'adapte à votre besoin. Choisissez « Je découvre » pour suivre toute la formation, une section à la fois. Choisissez « J'utilise déjà » pour faire un test de classement : 26 questions, puis les 16 pièces du chariot. Ensuite, vous revoyez seulement les notions manquées.
 - Choix « Je découvre » : Les sections dans l'ordre, avec la narration.
 - Choix « J'utilise déjà » : Un test sur toute la matière : 26 questions, puis les 16 pièces du chariot. Ensuite, seulement les notions à revoir.
 
