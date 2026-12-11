@@ -122,7 +122,7 @@ const FROZEN_MODES = new Set(['quiz', 'inspection', 'brief', 'report', 'pause', 
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, pass: 75, steerTurns: 1.25, steerSens: 'normal', vMax: 10, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, look: 'nuit', floorGuide: false, approach: true, arrows: true }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, readFocus: true, pass: 75, steerTurns: 1.25, steerSens: 'normal', vMax: 10, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, look: 'nuit', floorGuide: false, approach: true, arrows: true }, store.get('settings', {}));
     delete this.settings.hand;   // ancien choix de la main qui conduit (retiré, demande 92) : ignoré
     // vue Cabine fixe par défaut (le propriétaire : « la tête bouge trop ») ; une seule fois pour les réglages
     // déjà enregistrés. Le regard automatique reste offert dans les Réglages.
@@ -5789,6 +5789,7 @@ class App {
     $('#opt-arrows').addEventListener('change', (e) => { this.settings.arrows = e.target.checked; this.saveSettings(); });
     $('#opt-cam-tag').addEventListener('change', (e) => { this.settings.camTag = e.target.checked; this.saveSettings(); });
     $('#opt-invert-y').addEventListener('change', (e) => { this.settings.invertY = e.target.checked; this.saveSettings(); });
+    $('#opt-focus').addEventListener('change', (e) => { this.settings.readFocus = e.target.checked; this.saveSettings(); const t = $('#sec-slide .sec-text'); if (t) t.classList.toggle('reading', e.target.checked && !!this.theoryFocus); });
     $('#opt-still').addEventListener('change', (e) => { this.settings.stillIllus = e.target.checked; document.body.classList.toggle('still-illus', e.target.checked); this.saveSettings(); });
     $('#opt-narration').addEventListener('change', (e) => this.setNarration(e.target.checked));
     $('#opt-eng-vol').addEventListener('input', (e) => this.setEngineVol(+e.target.value / 100));
@@ -5864,6 +5865,7 @@ class App {
     $('#opt-arrows').checked = this.settings.arrows !== false;
     $('#opt-cam-tag').checked = this.settings.camTag !== false;
     $('#opt-still').checked = !!this.settings.stillIllus;
+    $('#opt-focus').checked = this.settings.readFocus !== false;
     document.body.classList.toggle('still-illus', !!this.settings.stillIllus);
     $('#opt-sound').checked = this.settings.sound;
     $('#opt-touch').checked = this.settings.touch;
@@ -6076,7 +6078,10 @@ class App {
         <button type="button" class="sf-btn sf-next primary" aria-label="Point suivant" title="Point suivant (flèche droite)">${icon('forward')}</button>
       </div>
     </div>`;
-    $$('#theory .sec-thumb[data-slide]').forEach((b) => b.addEventListener('click', () => { this.theoryUser = true; this.showTheorySlide(+b.dataset.slide); }));
+    $$('#theory .sec-thumb[data-slide]').forEach((b) => b.addEventListener('click', () => { this.theoryUser = true; this.theoryFocus = false; this.showTheorySlide(+b.dataset.slide); }));
+    // la personne fait défiler la liste elle-même : tout le texte reprend le même éclairage (demande 130)
+    const unfocus = () => { if (!this.theoryFocus) return; this.theoryFocus = false; const t = $('#sec-slide .sec-text'); if (t) t.classList.remove('reading'); };
+    ['wheel', 'touchmove'].forEach((ev) => $('#theory').addEventListener(ev, (e) => { if (e.target.closest('#sec-slide')) unfocus(); }, { passive: true }));
     // rangée des cartes trop large : flèches aux bords et fondu (repère qu'il y a d'autres cartes)
     const strip = $('#theory .sec-strip');
     strip.addEventListener('scroll', () => this.syncStrip(), { passive: true });
@@ -6210,6 +6215,8 @@ class App {
     const box = $('#sec-slide .sec-text');
     let el = null;
     if (box) box.querySelectorAll('[data-pt]').forEach((e) => { const on = +e.dataset.pt === k; e.classList.toggle('pt-on', on); if (on) el = e; });
+    if (voice || fromVoice) this.theoryFocus = true;
+    if (box) box.classList.toggle('reading', !!this.theoryFocus && this.settings.readFocus !== false);
     foot.querySelector('.sf-pos').innerHTML = `<b>${esc(sl.t)}</b><span>${k + 1}&nbsp;/&nbsp;${n}</span>`;
     foot.querySelector('.sf-text').innerHTML = strong(sl.s.r || pts[k]);
     const i = this.theoryIdx || 0, last = this.theorySlides.length - 1;
@@ -6225,6 +6232,7 @@ class App {
     const i = this.theoryIdx || 0, sl = this.theorySlides[i];
     const n = sl.kind === 'theory' ? theoryPoints(sl.s).length : 1, k = (this.theoryPt || 0) + d;
     this.theoryUser = true;
+    this.theoryFocus = true;
     if (k >= 0 && k < n) { this.setTheoryPoint(k, true); return; }
     const j = i + (d > 0 ? 1 : -1);
     if (j < 0 || j >= this.theorySlides.length) return;
