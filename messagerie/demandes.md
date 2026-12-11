@@ -147,4 +147,5 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 128 | 11 déc. | Éditeur de textes pour le formateur, sur téléphone (section → carte → paragraphe, dictée, Enregistrer), accès réservé ; réexpliquer l'accès | prête | artéfact |
 | 129 | 11 déc. | Éditeur : formateur autonome (accès par courriel, ses corrections vont en ligne sans le propriétaire) | en attente (réponse) | — |
 | 130 | 11 déc. | Sécurité : lecture guidée (paragraphe choisi en évidence, autres pâlis ; défilement = tout égal), option dans les réglages, points plus espacés | en ligne | 1.99.29 |
-| 131 | 11 déc. | Mode individuel : quiz refusé = section suivante ouverte quand même ; le quiz est reproposé à chaque retour dans la section (Non = rester sur la page) ; idem pour toutes les sections | prête | 1.99.30 |
+| 131 | 11 déc. | Mode individuel : quiz refusé = section suivante ouverte quand même ; le quiz est reproposé à chaque retour dans la section (Non = rester sur la page) ; idem pour toutes les sections | en ligne | 1.99.30 |
+| 132 | 11 déc. | Test de classement (J'utilise déjà) : couvrir toute la matière (chaque fiche, chaque film, les pièces) | prête | 1.99.31 |

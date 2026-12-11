@@ -3459,9 +3459,13 @@ class App {
     const demoQ = () => DEMOS.filter((d) => DEMO_QUIZ[d.id]).map((d) => ({ r: 'demo:' + d.id, ...DEMO_QUIZ[d.id] }));
     let count = 10;
     if (kind === 'placement') {
-      // test de positionnement (niveau expérimenté) : toute la matière, 15 questions
-      base = [...shuffle(QUIZ).slice(0, 12), ...shuffle(demoQ()).slice(0, 3)];
-      count = 15;
+      // test de positionnement (niveau expérimenté) : toute la matière (demande 132) : chaque fiche
+      // de sécurité (2 questions, 3 pour les plus longues) et chaque film ; les pièces suivent (quiz 3D)
+      const per = { 'Cadre légal (Québec)': 3, 'Circulation et piétons': 3 };
+      const bySheet = {};
+      QUIZ.forEach((q) => { (bySheet[q.r] = bySheet[q.r] || []).push(q); });
+      base = [...Object.entries(bySheet).flatMap(([r, qs]) => shuffle(qs).slice(0, per[r] || 2)), ...demoQ()];
+      count = base.length;
     } else if (kind === 'review') {
       // quiz de révision : questions de sécurité et des accidents mêlées
       base = [...shuffle(QUIZ).slice(0, 7), ...shuffle(demoQ()).slice(0, 3)];
@@ -3554,17 +3558,21 @@ class App {
       const i = slideOf(k);
       if (i >= 0) { this.theoryUser = true; this.showTheorySlide(i); }
     };
+    // partie 2 du test : les 16 pièces essentielles, dans la vue 3D (tant que ce quiz n'est pas réussi)
+    const parts = !(this.progress && this.progress.partsQuiz);
+    const goParts = () => { back('discover'); this.explorer.startQuiz(PARTS.filter((p) => p.key).length); };
     if (!keys.length) {
       body.innerHTML = `<div class="place-done">${icon('check')}<h2>Bravo !</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div><p>Toutes vos réponses sont bonnes.</p></div>
-        <div class="modal-actions"><button id="qz-close">Accueil</button><button id="qz-drive" class="primary">Aller à la conduite ${icon('forward')}</button></div>`;
+        <div class="modal-actions"><button id="qz-close">Accueil</button>${parts ? `<button id="qz-parts" class="primary">${icon('forward')} Partie 2 : les pièces</button>` : `<button id="qz-drive" class="primary">Aller à la conduite ${icon('forward')}</button>`}</div>`;
       $('#qz-close').onclick = () => back('home');
-      $('#qz-drive').onclick = () => back('ex');
+      if (parts) $('#qz-parts').onclick = goParts; else $('#qz-drive').onclick = () => back('ex');
       this.speakPage(`Bravo ! ${Q.good} sur ${Q.qs.length}. Toutes vos réponses sont bonnes.`);
       return;
     }
     body.innerHTML = `<h2>${Q.good} / ${Q.qs.length}</h2><p class="place-lead">À revoir : ${keys.length}</p>
       <div class="place-grid">${keys.map((k) => `<button class="place-item" data-todo="${esc(k)}"><span class="pi-pic">${pic(k)}</span><span class="pi-t">${esc(name(k))}</span></button>`).join('')}</div>
-      <div class="modal-actions"><button id="qz-close">Plus tard</button><button id="qz-first" class="primary">Commencer ${icon('forward')}</button></div>`;
+      <div class="modal-actions"><button id="qz-close">Plus tard</button>${parts ? `<button id="qz-parts">Partie 2 : les pièces</button>` : ''}<button id="qz-first" class="primary">Revoir ${icon('forward')}</button></div>`;
+    if (parts) $('#qz-parts').onclick = goParts;
     body.querySelectorAll('[data-todo]').forEach((b) => b.addEventListener('click', () => open(b.dataset.todo)));
     $('#qz-first').onclick = () => open(keys[0]);
     $('#qz-close').onclick = () => back('home');
@@ -5182,7 +5190,7 @@ class App {
     const place = this.settings.level === 'experimente' && P.placement;
     switch (tab) {
       case 'theory': return { done: (!!P.theoryQuiz || !!place) && !tT, text: `réussir le quiz de la section${P.theoryQuiz || place ? ' ✔' : ''}${todo(tT)}` };
-      case 'discover': return { done: !!P.partsQuiz || !!place, text: `réussir le quiz des pièces (80 %)${P.partsQuiz ? ' ✔' : ''}` };
+      case 'discover': return { done: !!P.partsQuiz, text: `réussir le quiz des pièces (80 %)${P.partsQuiz ? ' ✔' : ''}` };
       case 'demo': {
         const seen = Object.keys(P.demos || {}).length;
         return { done: (!!P.demosQuiz || !!place || seen >= DEMOS.length) && !tD, text: `réussir le quiz de prévention ou regarder les ${DEMOS.length} films${P.demosQuiz ? ' ✔' : ''}${todo(tD)}` };
@@ -5198,7 +5206,7 @@ class App {
     // expérimenté : la théorie est ouverte ; la conduite s'ouvre après le test de positionnement et les fiches revues
     if (this.settings.level === 'experimente') {
       if (tab !== 'ex') return true;
-      return !!(this.progress && this.progress.placement) && !this.todoList().length;
+      return !!(this.progress && this.progress.placement && this.progress.partsQuiz) && !this.todoList().length;
     }
     const i = STEPS.findIndex((s) => s.tab === tab);
     if (i <= 0) return true;

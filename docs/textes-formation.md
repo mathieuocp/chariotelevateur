@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.26. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.31. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -25,7 +25,7 @@ Les règles de rédaction (registre, ton, phrases, oral, loi 101, vocabulaire of
 - Enfin, au bas du menu, la Conduite. Vous mettez le tout en pratique avec des défis de conduite, au simulateur.
 - Pour commencer, choisissez votre expérience.
 - Choix « Je découvre » : Les sections dans l'ordre, avec la narration.
-- Choix « J'utilise déjà » : Un test de 15 questions, suivi uniquement des notions à revoir.
+- Choix « J'utilise déjà » : Un test sur toute la matière : 26 questions, puis les 16 pièces du chariot. Ensuite, seulement les notions à revoir.
 
 ### Étapes du parcours (narration)
 - Sécurité : Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l'écran, ouvre un thème : loi, stabilité, équilibre, quai, pentes, charges, énergie, circulation et levage. Une coche indique les thèmes déjà consultés.

@@ -803,7 +803,8 @@ export class Explorer {
     const Q = this.quiz;
     const ok = Q.good / Q.pool.length >= 0.8;
     if (ok) this.app.progressSet('partsQuiz');
-    const nx = ok ? this.app.nextSection('discover') : null;
+    const app = this.app, exp = app.settings.student && app.settings.level === 'experimente';
+    const nx = ok ? (exp ? (app.unlocked('ex') ? { tab: 'ex', title: 'la conduite' } : null) : app.nextSection('discover')) : null;
     this.hlVisible = false;
     this.setHighlight(null);
     $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Identification des pièces</div>
@@ -813,7 +814,8 @@ export class Explorer {
       <div class="xp-nav"><button id="xq-again">${icon('replay')} Recommencer</button>${nx ? `<button data-act="xp-back">Retour aux pièces</button><button class="primary" id="xq-nextsec">Section suivante : ${esc(nx.title)} ${icon('forward')}</button>` : `<button class="primary" data-act="xp-back">Retour aux pièces</button>`}</div>`;
     if (nx) $('#xq-nextsec').addEventListener('click', () => { this.quiz = null; this.app.selectTab(nx.tab); });
     const touch = Q.touch;
-    $('#xq-again').addEventListener('click', () => this.startQuiz(10, touch));
+    const n = Q.pool.length;
+    $('#xq-again').addEventListener('click', () => this.startQuiz(n, touch));
     this.quiz = null;
   }
 
