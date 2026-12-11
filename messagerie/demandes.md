@@ -158,5 +158,5 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 139 | 11 déc. | Avertissement de l'accueil plus élégant à 150 % (lien GitHub seul sur sa ligne) ; « Vérifié par le formateur » avec un sceau de qualité | en ligne | 1.99.35 |
 | 140 | 11 déc. | Messagerie : s'inspirer de la nouvelle messagerie du projet Visite 360 (plus efficace) | en ligne | messagerie |
 | 141 | 11 déc. | Licence Creative Commons BY-NC-SA 4.0 (réutilisation gratuite, obligation de nommer l'auteur, sans usage commercial) | en attente (nom à inscrire) | — |
-| 142 | 11 déc. | Accueil : narration = le texte affiché, sans couper ; les sections clignotent pendant la lecture sans arrêter ; « Conduire » renommé « Simulateur » (simulateur de conduite sécuritaire) ; pictogrammes IA tout en bas de la page, comme une note de bas de page | prête | 1.99.36 |
+| 142 | 11 déc. | Accueil : narration = le texte affiché, sans couper ; les sections clignotent pendant la lecture sans arrêter ; « Conduire » renommé « Simulateur » (simulateur de conduite sécuritaire) ; pictogrammes IA tout en bas de la page, comme une note de bas de page | en ligne | 1.99.36 |
 | 143 | 11 déc. | Reporter les modifications (ton, textes, interface) sur les autres formations ; livraison prochaine du chariot | reçue | — |
