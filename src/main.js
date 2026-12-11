@@ -4982,6 +4982,7 @@ class App {
       if (this.mode === 'demo' || this.mode === 'demo-end') this.quitDemo(false);
       if (this.mode !== 'explore' || document.body.classList.contains('xp-quiz')) this.explorer.start(null);
       this.enterStep(t);
+      this.reInviteQuiz(t);
       return;
     }
     // depuis la vue 3D : on la quitte et on ouvre directement la section choisie
@@ -4999,6 +5000,7 @@ class App {
       this.enterStep(t);
       const st = stepOf(t);
       if (st && !this.quietIntro) this.speakPage(st.voice, ...this.pageMore(t));
+      this.reInviteQuiz(t);
       return;
     }
     if (this.mode === 'demo' || this.mode === 'demo-end') this.quitDemo(false);
@@ -5017,6 +5019,7 @@ class App {
       requestAnimationFrame(() => this.fitSlideText());
       // la vignette affichée est vue seulement maintenant (pas au chargement de la page)
       if (this.theorySlides) this.markTheoryRead(this.theorySlides[this.theoryIdx || 0], true);
+      this.reInviteQuiz(t);
     }
   }
 
@@ -5155,10 +5158,16 @@ class App {
     const nSl = this.theorySlides ? this.theorySlides.length : 8;
     const seen = Object.keys(P.demos || {}).length;
     switch (tab) {
-      case 'theory': return { done: read >= nSl && !!P.theoryQuiz, text: `voir les ${nSl} vignettes (${read}/${nSl}) et réussir le quiz de la section${P.theoryQuiz ? ' ✔' : ''}` };
-      case 'discover': return { done: !!P.partsQuiz, text: `réussir le quiz des pièces (80 %)${P.partsQuiz ? ' ✔' : ''}` };
+      case 'theory': return { done: read >= nSl || !!P.theoryQuiz, text: `voir les ${nSl} vignettes (${read}/${nSl})` };
+      case 'discover': {
+        const key = PARTS.filter((p) => p.key), sk = key.filter((p) => this.explorer && this.explorer.seen && this.explorer.seen.has(p.id)).length;
+        return { done: !!P.partsQuiz || sk >= key.length, text: `voir les ${key.length} pièces essentielles (${sk}/${key.length})` };
+      }
       case 'demo': return { done: seen >= DEMOS.length, text: `regarder les ${DEMOS.length} films jusqu'au bout (${seen}/${DEMOS.length})` };
-      case 'synth': return { done: !!P.review, text: `réussir le quiz de révision (80 %)${P.review ? ' ✔' : ''}` };
+      case 'synth': {
+        const np = PROCEDURES.filter((pr) => P.procs && P.procs[pr.title]).length;
+        return { done: !!P.review || np >= PROCEDURES.length, text: `remettre les étapes en ordre aux ${PROCEDURES.length} postes (${np}/${PROCEDURES.length}) ou réussir le quiz de révision (80 %)` };
+      }
       case 'ex': return { done: !!P.drive, text: `réussir un défi de conduite${P.drive ? ' ✔' : ''}` };
       default: return { done: true, text: '' };
     }
@@ -6392,7 +6401,7 @@ class App {
     if (n && n.enabled) {
       let calm = 0;
       const wait = () => {
-        if (!host.isConnected || host.offsetParent === null) { this.qiTimer = null; return; }
+        if (!host.isConnected || (host !== document.body && host.offsetParent === null)) { this.qiTimer = null; return; }
         calm = n.speaking ? 0 : calm + 1;
         if (calm >= 2) { this.qiTimer = null; this.showQuizInvite(host, act, from, quiet); return; }
         this.qiTimer = setTimeout(wait, 300);
@@ -6412,10 +6421,21 @@ class App {
       <div class="qi-acts"><button class="primary" data-act="${act}" data-from="${from}">Commencer le quiz</button><button class="qi-later">Plus tard</button></div></div>`;
     el.addEventListener('click', (e) => { if (e.target.closest('[data-act]') || e.target.closest('.qi-later')) this.closeQuizInvite(); });
     host.appendChild(el);
+    if (host === document.body) el.classList.add('qi-fixed');
     // image trop petite (téléphone) : la carte s'affiche au centre de l'écran, entière
     const card = el.querySelector('.qi-card');
     if (card && card.scrollHeight + 24 > el.clientHeight) el.classList.add('qi-fixed');
     if (!quiet) this.speakPage(QUIZ_INVITE);
+  }
+
+  // Demande 131 (mode individuel) : à chaque retour dans une section entièrement consultée dont le quiz n'est pas fait,
+  // le quiz est proposé de nouveau. « Plus tard » : la personne reste sur la page.
+  reInviteQuiz(t) {
+    if (!this.settings.student) return;
+    const P = this.progress || {};
+    if (t === 'theory' && this.allTheoryRead() && !P.theoryQuiz) this.inviteQuiz($('#sec-slide .th-fig') || $('#sec-slide'), 'quiz-rules', 'theory');
+    else if (t === 'demo' && DEMOS.every((d) => P.demos && P.demos[d.id]) && !P.demosQuiz) this.inviteQuiz(document.body, 'quiz-demos', 'demo');
+    else if (t === 'discover' && !P.partsQuiz && this.explorer && PARTS.every((p) => !p.key || this.explorer.seen.has(p.id))) setTimeout(() => { if (this.mode === 'explore' && !this.explorer.quiz) this.inviteQuiz($('#explore'), 'xq-start', 'discover'); }, 800);
   }
 
   closeQuizInvite() {
