@@ -36,7 +36,7 @@ body.theme-clair:not(.phone-ui) .menu-main > .tab, body.theme-clair:not(.phone-u
 
 /* ---------- Texte courant : plus gros, plus aéré ---------- */
 body.theme-clair:not(.phone-ui) { --read: 21px; }
-body.theme-clair:not(.phone-ui) .menu-main :is(p, li, dd):not(.sec-head *):not(.disclaimer):not(.kicker):not(.level-h):not(.home-kicker),
+body.theme-clair:not(.phone-ui) .menu-main :is(p, li, dd):not(.sec-head *):not(.disclaimer):not(.disclaimer *):not(.kicker):not(.level-h):not(.home-kicker),
 body.theme-clair:not(.phone-ui) .menu-main td,
 body.theme-clair:not(.phone-ui) .modal :is(p, li):not(.note) { line-height: 1.6; }
 body.theme-clair:not(.phone-ui) .menu-main .sec-head .lead { font-size: 21px; line-height: 1.45; color: var(--tc-soft); margin-top: 6px; }

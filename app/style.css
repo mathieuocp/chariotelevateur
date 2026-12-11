@@ -3528,7 +3528,7 @@ body.xp-catalog #xp-top { display: grid; gap: 8px; background: transparent; }
    16 px × taille de l'interface (24 px à l'écran à 150 %), Barlow 500, interligne 1,5. Les titres, les
    en-têtes des sections, les boutons et les petites mentions gardent leur propre taille. */
 :root { --read: 18px; }
-body:not(.phone-ui) .menu-main :is(p, li, dd):not(.sec-head *):not(.disclaimer):not(.kicker):not(.level-h):not(.home-kicker),
+body:not(.phone-ui) .menu-main :is(p, li, dd):not(.sec-head *):not(.disclaimer):not(.disclaimer *):not(.kicker):not(.level-h):not(.home-kicker),
 body:not(.phone-ui) .menu-main td,
 body:not(.phone-ui) .modal :is(p, li):not(.note) { font-size: var(--read); line-height: 1.5; }
 body:not(.phone-ui) #tab-home .lead { font-size: calc(var(--read) * 1.1); }
@@ -4761,14 +4761,18 @@ body.phone-ui #tab-help .set-body label:has(> select) > select { display: block;
 body.phone-ui #tab-help .set-body label:has(> select) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 body.phone-ui #tab-help .set-body label:has(> select) > select { flex: 1 1 100%; width: 100%; min-width: 0; }
 
-/* Pictogramme « Créé avec l'aide de l'IA » dans l'avertissement de l'accueil (demande 137) */
-.disclaimer .ai-badge { float: left; display: inline-flex; align-items: center; gap: 6px; margin: 2px 12px 4px 0; padding: 4px 8px 4px 4px; border: 1px solid currentColor; border-radius: 8px; font-size: .85em; font-weight: 600; line-height: 1.15; color: var(--sae-bleu, #2b7399); }
-.disclaimer .ai-badge svg { width: 30px; height: 30px; flex: none; }
-.disclaimer::after { content: ''; display: block; clear: both; }
-body.theme-nuit .disclaimer .ai-badge { color: #78b9d9; }
-
-/* « Créé avec l'IA · Certifié par l'humain » (demande 138) */
-.disclaimer .ai-badge { gap: 0; padding: 0; }
-.disclaimer .ai-badge .aib-part { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; }
-.disclaimer .ai-badge .aib-human { border-left: 1px solid currentColor; color: var(--good-ink, #157041); }
-body.theme-nuit .disclaimer .ai-badge .aib-human { color: #7fd1a0; }
+/* Avertissement de l'accueil (demandes 137 à 139) : pictogrammes à gauche, texte à droite ;
+   « Créé avec l'IA » et « Vérifié par le formateur » (sceau de qualité). Petit écran : pictogrammes au-dessus. */
+#tab-home .disclaimer { display: flex; align-items: center; gap: 10px 18px; }
+#tab-home .disclaimer > p { margin: 0; flex: 1; min-width: 0; }
+.disclaimer .ai-badge { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.disclaimer .aib-part { display: flex; align-items: center; gap: 8px; font-size: .95em; font-weight: 600; line-height: 1.15; white-space: nowrap; color: var(--sae-bleu, #2b7399); }
+.disclaimer .aib-part svg { width: 28px; height: 28px; flex: none; }
+.disclaimer .aib-human { color: var(--good-ink, #157041); }
+body.theme-nuit .disclaimer .aib-part { color: #78b9d9; }
+body.theme-nuit .disclaimer .aib-human { color: #7fd1a0; --seal-in: #12161c; }
+.disclaimer .src-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+@media (max-width: 700px) { #tab-home .disclaimer { flex-direction: column; align-items: flex-start; } .disclaimer .ai-badge { flex-direction: row; flex-wrap: wrap; gap: 6px 16px; } }
+body.phone-ui #tab-home .disclaimer { flex-direction: column; align-items: flex-start; }
+body.phone-ui .disclaimer .ai-badge { flex-direction: row; flex-wrap: wrap; gap: 6px 16px; }
+#tab-home .disclaimer > p { text-wrap: pretty; }
