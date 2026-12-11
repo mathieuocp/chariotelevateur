@@ -94,7 +94,7 @@ export function slideVoice(sl) {
 export function slideVoiceParts(sl) {
   if (sl.kind !== 'theory') return [slideVoice(sl)];
   const s = sl.s;
-  return [`${s.t}. ${s.d || ''}`.trim(), ...(s.p || [])];
+  return [`${s.t}. ${s.d || ''}`.trim(), ...(s.p || []), ...(s.r ? [s.r] : [])];
 }
 
 // Étape 5 : les règles d'or (chacune illustrée par une image déjà vue pendant la formation),

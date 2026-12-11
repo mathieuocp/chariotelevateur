@@ -4690,3 +4690,18 @@ body:not(.phone-ui) #theory .sec-foot { position: sticky; bottom: 0; z-index: 3;
 .lvl-group.lvl-full .lvl-t span { background: #f5b301; color: #1d242e; border-radius: 6px; padding: 0 8px; }
 .lvl-reward { display: flex; align-items: center; gap: 14px; margin: 12px 0; padding: 12px 16px; border: 2px solid #f5b301; border-radius: 8px; background: rgba(245,179,1,.12); font-size: 1.15em; }
 .lvl-medal { font: 900 44px/1 system-ui, sans-serif; color: #f5b301; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+
+/* Demande 125 : cartes de la Sécurité plus étroites (les 9 tiennent sur une ligne), dessin qui remplit la vignette */
+#theory .sec-strip { grid-auto-columns: minmax(var(--thumb-w, 94px), 1fr); }
+#theory .sec-strip .sec-thumb .th-mini, #tab-theory.sec-tight .sec-strip .sec-thumb .th-mini { aspect-ratio: 5 / 3; }
+#tab-theory.sec-tight #theory .sec-strip .sec-thumb .th-mini { aspect-ratio: 2 / 1; }
+
+/* Demande 126 : progression en haut du menu (mode individuel), version en bas */
+#side-nav .brand-prog { display: block; margin-top: 4px; font-size: 14px; font-weight: 600; letter-spacing: .02em; text-transform: none; color: #9fd3ee; }
+#side-nav .brand-prog[hidden] { display: none; }
+#side-nav .brand-prog b { color: #7fd1a0; font-weight: 800; }
+body.theme-cahier:not(.theme-nuit) #side-nav .brand-prog { color: var(--sae-bleu, #2b7399); }
+body.theme-cahier:not(.theme-nuit) #side-nav .brand-prog b { color: #1f7a45; }
+#side-nav .foot-ver { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .03em; opacity: .75; text-align: center; }
+body.phone-ui #side-nav .foot-ver, body.nav-rail:not(.phone-ui) #side-nav .foot-ver { display: none; }
+#side-nav .brand .brand-prog { margin: 4px 0 0; line-height: 1.3; }

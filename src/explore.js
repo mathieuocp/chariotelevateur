@@ -693,6 +693,7 @@ export class Explorer {
     if (this.seen.has(p.id)) return;
     this.seen.add(p.id);
     if (this.app.store) this.app.store.set('partsSeen', [...this.seen]);
+    if (this.app.syncProg) this.app.syncProg();
     const b = document.querySelector(`.xp-item[data-part="${PARTS.indexOf(p)}"]`);
     if (b) b.classList.add('seen');
     this.syncProgress();
