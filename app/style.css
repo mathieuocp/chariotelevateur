@@ -4760,3 +4760,9 @@ body.phone-ui #tab-help .set-sec > summary { padding: 12px 8px; }
 body.phone-ui #tab-help .set-body label:has(> select) > select { display: block; margin: 4px 0 0; }
 body.phone-ui #tab-help .set-body label:has(> select) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 body.phone-ui #tab-help .set-body label:has(> select) > select { flex: 1 1 100%; width: 100%; min-width: 0; }
+
+/* Pictogramme « Créé avec l'aide de l'IA » dans l'avertissement de l'accueil (demande 137) */
+.disclaimer .ai-badge { float: left; display: inline-flex; align-items: center; gap: 6px; margin: 2px 12px 4px 0; padding: 4px 8px 4px 4px; border: 1px solid currentColor; border-radius: 8px; font-size: .85em; font-weight: 600; line-height: 1.15; color: var(--sae-bleu, #2b7399); }
+.disclaimer .ai-badge svg { width: 30px; height: 30px; flex: none; }
+.disclaimer::after { content: ''; display: block; clear: both; }
+body.theme-nuit .disclaimer .ai-badge { color: #78b9d9; }
