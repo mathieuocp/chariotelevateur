@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.39. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.40. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -117,13 +117,13 @@ d) Pour une charge spéciale, vous aurez probablement besoin du **troisième lev
 
 ### Propane et batteries (vignette : Énergie)
 
-**Introduction :** Le propane et l'hydrogène dégagé pendant la recharge d'une batterie sont des **gaz inflammables**. Le moteur au propane produit aussi du **monoxyde de carbone**, un gaz toxique.
+**Introduction :** La bouteille de propane et la batterie en recharge dégagent des **gaz inflammables** : le propane et l'hydrogène. Le moteur au propane produit aussi du **monoxyde de carbone**, un gaz toxique.
 
-a) Remplacez la bouteille de propane dans l'**aire prévue**, en portant des gants et des lunettes. Pour détecter une fuite, utilisez uniquement de l'eau savonneuse ou un détecteur, **jamais une flamme**.
-b) Le **monoxyde de carbone** est invisible et sans odeur. Assurez-vous d'avoir une **bonne ventilation** et **arrêtez le moteur** plutôt que de le laisser tourner au ralenti.
-c) Ce gaz provoque des **maux de tête** et des **étourdissements**. Si vous ressentez ces signes, arrêtez le moteur, sortez à l'air frais et avertissez votre superviseur.
-d) Rechargez la batterie au poste prévu, **bien ventilé**, avec l'**équipement de protection** contre l'acide.
-e) Une **étincelle** peut enflammer l'hydrogène. **Arrêtez toujours le chargeur avant de brancher ou de débrancher** la batterie.
+a) Remplacez la bouteille de propane dans l'**aire prévue à cet effet**. Portez des **gants** et des **lunettes de sécurité**. Pour détecter une fuite, utilisez une **solution savonneuse** ou un détecteur, **jamais une flamme**.
+b) Le **monoxyde de carbone** est invisible et sans odeur. Assurez-vous d'avoir une **bonne ventilation**. **Coupez le moteur** plutôt que de le laisser tourner au ralenti : faites-le tourner seulement lorsque c'est nécessaire.
+c) Le monoxyde de carbone peut causer des **maux de tête** et des **étourdissements**. Si vous ressentez ces signes, coupez le moteur, sortez à l'air frais et avisez votre supérieur.
+d) Rechargez et remplacez la batterie au **poste prévu** : un endroit **bien ventilé**, muni de l'**équipement de protection** contre l'acide.
+e) Une **étincelle** peut enflammer l'hydrogène. **Coupez toujours le chargeur avant de brancher ou de débrancher** la batterie.
 
 **À retenir (encadré du bas) :** Aire prévue, bonne ventilation, chargeur arrêté avant de brancher. Vous savez maintenant manipuler l'énergie du chariot en sécurité. Place à la circulation.
 
@@ -133,12 +133,12 @@ e) Une **étincelle** peut enflammer l'hydrogène. **Arrêtez toujours le charge
 
 **Introduction :** La charge peut **cacher la vue** devant le chariot. Une **conduite attentive** protège les **piétons**.
 
-a) Gardez la **charge basse**, entre 10 et 15 cm du sol. **Respectez la limite de vitesse**.
-b) **Klaxonnez à chaque intersection** et **cédez le passage aux piétons**. Si la charge bloque votre vue, circulez en marche arrière.
+a) Maintenez la **charge basse**, entre 10 et 15 cm du sol. **Respectez les limites de vitesse**.
+b) **Klaxonnez aux intersections**. **Cédez le passage aux piétons** en tout temps. Si la charge bloque votre vue, circulez en marche arrière.
 c) **Suivez le plan de circulation** qui sépare les piétons et les chariots. Si un piéton entre dans votre **zone de travail**, immobilisez le chariot.
 d) Derrière un autre chariot, gardez environ **3 longueurs de chariot** de distance. **Restez dans votre voie** aux intersections et dans les allées.
 e) Avant de passer sous une porte, **vérifiez la hauteur libre**. Gardez **les mains, les bras et la tête** à l'intérieur du poste de conduite.
-f) Pour stationner, posez les **fourches au sol**, à plat ou légèrement inclinées vers l'avant. Serrez le **frein de stationnement**, arrêtez le moteur et **retirez la clé**. Gardez les **sorties** et les **extincteurs** dégagés en tout temps.
+f) Pour stationner, posez les **fourches au sol**, à plat ou légèrement inclinées vers l'avant. Serrez le **frein de stationnement**, arrêtez le moteur et **retirez la clé**. Maintenez les **sorties** et les **extincteurs** dégagés en tout temps.
 
 **À retenir (encadré du bas) :** Charge basse, klaxon aux intersections, piétons en priorité, stationnement complet. Votre attention protège les gens autour de vous. Dernière fiche : le levage de personnes.
 
@@ -146,12 +146,12 @@ f) Pour stationner, posez les **fourches au sol**, à plat ou légèrement incli
 
 ### Levage de personnes (vignette : Levage)
 
-**Introduction :** Les fourches et les palettes portent **seulement des marchandises**. Pour travailler en hauteur, une personne a besoin d'un **équipement conçu pour elle**.
+**Introduction :** Pour lever une personne, équipez le chariot d'un **équipement conçu à cette fin**. Les fourches et les palettes servent **uniquement à déplacer des marchandises**.
 
-a) Le chariot est conçu pour une seule personne : le cariste. **Circulez toujours sans passager**, ni sur le chariot, ni sur les fourches.
+a) Le chariot est conçu pour une seule personne : le cariste. **Circulez toujours seul**, sans passager sur le chariot ni sur les fourches.
 b) Pour lever une personne, utilisez uniquement une **plateforme de travail approuvée** pour ce chariot, munie de garde-corps et **verrouillée au tablier**.
-c) La personne attache son **harnais au point d'ancrage** de la plateforme pour rester retenue en cas de perte d'équilibre.
-d) Pendant toute l'opération, **restez aux commandes** et gardez le chariot immobile.
+c) La personne dans la plateforme attache son **harnais au point d'ancrage**, pour rester retenue en cas de perte d'équilibre.
+d) **Restez aux commandes** pendant toute l'opération de levage et gardez le chariot immobile.
 
 **À retenir (encadré du bas) :** Les fourches portent des marchandises ; une personne monte seulement dans une plateforme approuvée, harnais attaché. Vous avez maintenant l'essentiel des règles de sécurité. Bravo !
 
