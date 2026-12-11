@@ -143,4 +143,5 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 124 | 10 déc. | Démonstration : narration qui nomme les touches et commente les bons gestes (forme positive, rappel) | en ligne | 1.99.26 |
 | 125 | 11 déc. | Sécurité : encadré du bas = synthèse encourageante par fiche, sans répétition ; retirer la tuile Quiz ; cartes plus étroites, toutes sur une ligne | en ligne | 1.99.27 |
 | 126 | 11 déc. | Menu : progression (ressources consultées, crochets) en haut à la place de la version ; version en bas ; seulement en mode individuel | en ligne | 1.99.27 |
-| 127 | 11 déc. | Retirer les cartes Quiz (quiz proposé quand tout est vu) ; compteur : documentation seulement, quiz = 10 points ; Révision : carte Quiz de même taille, retirer la note du bas | prête | 1.99.28 |
+| 127 | 11 déc. | Retirer les cartes Quiz (quiz proposé quand tout est vu) ; compteur : documentation seulement, quiz = 10 points ; Révision : carte Quiz de même taille, retirer la note du bas | en ligne | 1.99.28 |
+| 128 | 11 déc. | Éditeur de textes pour le formateur, sur téléphone (section → carte → paragraphe, dictée, Enregistrer), accès réservé ; réexpliquer l'accès | prête | artéfact |
