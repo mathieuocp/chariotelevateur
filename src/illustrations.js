@@ -142,7 +142,7 @@ export const THEORY_ILLUS = {
       <path d="M15 66 H55 M15 75 H55 M35 66 V84 M45 75 V84" stroke="${INK}" stroke-width=".7"/>
       <path d="M18 70.5 H31 M38 70.5 H52 M18 79.5 H31 M38 79.5 H42 M48 79.5 H52" stroke="${GRY}" stroke-width=".6"/>`)}`, 'Les trois exigences : formation du cariste, ceinture bouclée, norme CSA B335'),
 
-  'Stabilité': svg(`
+  'Stabilité': svg(`<g class="th-stab">
     ${txt(4, 12, 'Vue de dessus', { size: 7, fill: GRY })}
     ${lines(4, 25, ['Triangle de', 'stabilité'], { size: 8.5, weight: 700 }, 10)}
     <path d="M120 2 V146" stroke="${GRY}" stroke-width=".6" ${AXIS}/>
@@ -162,17 +162,22 @@ export const THEORY_ILLUS = {
       <path d="M44 134 Q42 108 26.5 97.7" stroke="${BLU}" stroke-width="1.3" fill="none"/>${head(24, 96, -18, -12, BLU, 5)}
       ${lines(4, 145, ['Virage à', 'gauche'], { size: 7.5, fill: BLU, weight: 700, upper: false }, 9)}
     </g>
-    <path d="M67 50 L173 50 L120 126.5 Z" fill="${GRN}" fill-opacity=".1" stroke="${INK}" stroke-width="1.4" stroke-linejoin="miter"/>
-    <path d="M65.5 48.5 h3 v3 h-3 Z M171.5 48.5 h3 v3 h-3 Z" fill="${INK}"/>
+    <g class="th-tri"><path class="th-tri-line" pathLength="100" d="M67 50 L173 50 L120 126.5 Z" fill="${GRN}" fill-opacity=".1" stroke="${INK}" stroke-width="1.4" stroke-linejoin="miter"/>
+    <path class="th-tri-pts" d="M65.5 48.5 h3 v3 h-3 Z M171.5 48.5 h3 v3 h-3 Z" fill="${INK}"/></g>
     ${leader(60, 57, 50, 66)}${txt(8, 72, 'Roue avant', { size: 7 })}
     <circle cx="120" cy="126.5" r="3.6" fill="${WHT}" stroke="${INK}" stroke-width="1.1"/><path d="M115 126.5 H125 M120 121.5 V131.5" stroke="${INK}" stroke-width=".7"/>
     ${txt(120, 148, 'Pivot de l\'essieu arrière', { size: 7, anchor: 'middle' })}
     ${txt(120, 157, '(1 seul appui)', { size: 7, anchor: 'middle', fill: GRY })}
-    <g class="th-cg" transform="translate(120 72)">${cgSym(6, YEL)}</g>
+    <g class="th-cgin"><g class="th-cg" transform="translate(120 72)">${cgSym(6, YEL)}</g>
     <g transform="translate(185 83)">${cgSym(4)}</g>
-    ${lines(192, 82, ['Centre de', 'gravité'], { size: 7 }, 8)}
+    ${lines(192, 82, ['Centre de', 'gravité'], { size: 7 }, 8)}</g>
+    <g transform="translate(214 36)"><g class="th-wheel">
+      <circle r="13" fill="none" stroke="${INK}" stroke-width="2.6"/><circle r="3" fill="${INK}"/>
+      <path d="M0 -3 V-12 M-2.6 1.5 L-10.4 6 M2.6 1.5 L10.4 6" stroke="${INK}" stroke-width="2"/>
+      <circle cx="0" cy="-13" r="2" fill="${RED}"/></g></g>
+    ${txt(214, 60, 'Volant', { size: 7, anchor: 'middle' })}
     <g class="th-soft">${okBox(180, 101, 9)}${lines(180, 120, ['Conduite', 'douce en S :', 'stable'], { size: 7.5, fill: GRN, weight: 700, upper: false }, 9)}</g>
-    <g class="th-hard">${noBox(180, 101, 9)}${lines(180, 120, ['Virage', 'brusque :', 'il bascule'], { size: 7.5, fill: RED, weight: 700, upper: false }, 9)}</g>`, 'Triangle de stabilité et centre de gravité : petits mouvements en S, puis virage brusque'),
+    <g class="th-hard">${noBox(180, 101, 9)}${lines(180, 120, ['Virage', 'brusque :', 'il bascule'], { size: 7.5, fill: RED, weight: 700, upper: false }, 9)}</g></g>`, 'Triangle de stabilité et centre de gravité : petits mouvements en S, puis virage brusque'),
 
   'Centre de gravité': svg(`
     ${ground(0, 240, 140)}
