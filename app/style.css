@@ -4780,3 +4780,35 @@ body.phone-ui .disclaimer .ai-badge { flex-direction: row; flex-wrap: wrap; gap:
 /* Accueil (demande 142) : l'avertissement et les pictogrammes IA tout en bas de la page, comme une note de bas de page */
 #tab-home.active { display: flex; flex-direction: column; min-height: 100%; }
 #tab-home.active > .disclaimer { margin-top: auto; }
+/* demande 146 : cadre du point en évidence tracé à l intérieur : jamais coupé par la zone de défilement */
+#theory .sec-text [data-pt].pt-on, body.theme-cahier #theory .sec-text [data-pt].pt-on { box-shadow: inset 0 0 0 3px var(--sae-bleu-clair, #78b9d9); }
+
+/* Stabilité (demande 145) : cycle de 16 s. 1) le triangle se trace et ses 3 appuis clignotent ; 2) le centre de gravité
+   apparaît ; 3) le volant tourne avec les roues arrière : petits coups en S (le centre bouge un peu), puis virage brusque
+   (il sort du triangle). Le point lu ou choisi éclaire la partie du dessin dont il parle (figure[data-pt]). */
+.th-stab .th-tri-line { stroke-dasharray: 100; animation: s-tri 16s ease-in-out infinite; }
+@keyframes s-tri { 0% { stroke-dashoffset: 100; fill-opacity: 0; } 11% { stroke-dashoffset: 0; fill-opacity: 0; } 15%, 100% { stroke-dashoffset: 0; fill-opacity: .1; } }
+.th-stab .th-tri-pts { animation: s-pts 16s ease-in-out infinite; }
+@keyframes s-pts { 0%, 14%, 100% { opacity: 1; } 3%, 9% { opacity: .2; } 6%, 12% { opacity: 1; } }
+.th-stab .th-cgin { animation: s-cgin 16s ease-in-out infinite; }
+@keyframes s-cgin { 0%, 15% { opacity: 0; } 20%, 100% { opacity: 1; } }
+.th-stab .th-steer { animation: s-steer 16s ease-in-out infinite; }
+@keyframes s-steer { 0%, 25%, 100% { transform: rotate(0); } 31% { transform: rotate(-10deg); } 37.75% { transform: rotate(10deg); } 44.5% { transform: rotate(-10deg); } 51.25% { transform: rotate(10deg); } 56.5%, 62.5% { transform: rotate(0); } 68.5%, 85% { transform: rotate(28deg); } 92.5% { transform: rotate(0); } }
+.th-stab .th-wheel { animation: s-wheel 16s ease-in-out infinite; }
+@keyframes s-wheel { 0%, 25%, 100% { transform: rotate(0); } 31% { transform: rotate(-40deg); } 37.75% { transform: rotate(40deg); } 44.5% { transform: rotate(-40deg); } 51.25% { transform: rotate(40deg); } 56.5%, 62.5% { transform: rotate(0); } 68.5%, 85% { transform: rotate(-200deg); } 92.5% { transform: rotate(0); } }
+.th-stab .th-cg { animation: s-cg 16s ease-in-out infinite; }
+@keyframes s-cg { 0%, 25%, 100% { transform: translate(120px, 72px); } 31.75% { transform: translate(113px, 72px); } 38.5% { transform: translate(127px, 72px); } 45.25% { transform: translate(113px, 72px); } 52% { transform: translate(127px, 72px); } 57.25%, 64% { transform: translate(120px, 72px); } 76%, 86.5% { transform: translate(163px, 72px); } 95.5% { transform: translate(120px, 72px); } }
+.th-stab .th-cg circle { animation: s-cgc 16s ease-in-out infinite; }
+@keyframes s-cgc { 0%, 70% { fill: #f5b800; } 74.5%, 88% { fill: #c62828; } 94%, 100% { fill: #f5b800; } }
+.th-stab .th-turn { animation: s-turn 16s ease-in-out infinite; }
+@keyframes s-turn { 0%, 64% { opacity: 0; } 68.5%, 86.5% { opacity: 1; } 91%, 100% { opacity: 0; } }
+.th-stab .th-soft { animation: s-soft 16s ease-in-out infinite; }
+@keyframes s-soft { 0%, 22% { opacity: 0; } 25%, 58% { opacity: 1; } 62.5%, 100% { opacity: 0; } }
+.th-stab .th-hard { animation: s-hard 16s ease-in-out infinite; }
+@keyframes s-hard { 0%, 65.5% { opacity: 0; } 71.5%, 89.5% { opacity: 1; } 94%, 100% { opacity: 0; } }
+/* point 1 (les 3 appuis, le triangle) : le triangle ressort ; point 2 (centre de gravité dans le triangle) : le centre ressort ;
+   point 4 (les roues arrière dirigent) : le volant et les roues arrière ressortent */
+.th-fig[data-pt="1"] .th-stab .th-tri-line { stroke: #2b7399; stroke-width: 2.6; fill-opacity: .22; }
+.th-fig[data-pt="2"] .th-stab .th-cg circle { stroke: #2b7399; stroke-width: 2; }
+.th-fig[data-pt="4"] .th-stab .th-wheel circle:first-child, .th-fig[data-pt="4"] .th-stab .th-steer path:first-child { stroke: #2b7399; stroke-width: 2.4; }
+body.theme-nuit .th-fig[data-pt="1"] .th-stab .th-tri-line { stroke: #78b9d9; }

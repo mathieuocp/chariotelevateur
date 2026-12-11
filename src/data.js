@@ -205,7 +205,7 @@ export const THEORY = [
       "Les roues arrière dirigent le chariot. En virage, **l'arrière se déporte** vers l'extérieur. Avant de tourner, assurez-vous que la zone autour du chariot est **libre de tout piéton**.",
     ],
     r: "Une conduite douce garde le centre de gravité dans le triangle. Vous savez maintenant ce qui garde le chariot sur ses roues. Voyons l'effet de la charge.",
-    img: "L'image montre le chariot vu de dessus. Dans une conduite douce en S, le centre de gravité, en jaune, bouge légèrement mais reste dans le triangle de stabilité. Dans un virage brusque, il glisse vers l'extérieur. S'il sort du triangle, le chariot bascule." },
+    img: "L'image montre le chariot vu de dessus. Le triangle de stabilité se trace, puis le centre de gravité apparaît, en jaune. Le volant tourne, et les roues arrière tournent avec lui. Dans une conduite douce en S, le centre de gravité bouge un peu mais reste dans le triangle. Dans un virage brusque, il glisse vers l'extérieur. S'il sort du triangle, le chariot bascule." },
   { t: 'Centre de gravité', w: 'Équilibre',
     d: "Une charge **basse** et **dans la capacité** du chariot le garde stable. Une charge haute, lourde ou avancée **rend le chariot moins stable**.",
     p: [

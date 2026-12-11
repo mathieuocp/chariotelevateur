@@ -5354,7 +5354,8 @@ class App {
 
   // Ce qui suit l'intro d'une étape : le contenu de la page (diapositive affichée, règles d'or…)
   pageMore(t) {
-    if (t === 'theory' && this.theorySlides) return slideVoiceParts(this.theorySlides[this.theoryIdx || 0]);
+    // Sécurité (demande 144) : la fiche affichée, puis l'invitation à passer à la suite
+    if (t === 'theory' && this.theorySlides) { const i = this.theoryIdx || 0; return [...slideVoiceParts(this.theorySlides[i]), ...(i < this.theorySlides.length - 1 ? [VOICE_LINES.theoryNext] : [])]; }
     if (t === 'synth') return [VOICE_LINES.synthActs, VOICE_LINES.synthReady];
     return [];
   }
@@ -6196,7 +6197,7 @@ class App {
     requestAnimationFrame(() => this.fitSlideText());
     // la voix part du point affiché (fiche précédente : son dernier point)
     const j = sl.kind === 'theory' && !sl.s.d ? pt + 1 : pt;
-    if (this.theoryUser) this.speakPage(...slideVoiceParts(sl).slice(Math.max(0, j)), invited ? QUIZ_INVITE : null);
+    if (this.theoryUser) this.speakPage(...slideVoiceParts(sl).slice(Math.max(0, j)), invited ? QUIZ_INVITE : (i < this.theorySlides.length - 1 ? VOICE_LINES.theoryNext : null));
     else if (invited) this.speakPage(QUIZ_INVITE);
   }
 
@@ -6241,6 +6242,7 @@ class App {
     const box = $('#sec-slide .sec-text');
     let el = null;
     if (box) box.querySelectorAll('[data-pt]').forEach((e) => { const on = +e.dataset.pt === k; e.classList.toggle('pt-on', on); if (on) el = e; });
+    const fig = $('#sec-slide .th-fig'); if (fig) fig.dataset.pt = String(k);   // demande 145 : le dessin suit le point lu
     if (voice || fromVoice) this.theoryFocus = true;
     if (box) box.classList.toggle('reading', !!this.theoryFocus && this.settings.readFocus !== false);
     foot.querySelector('.sf-pos').innerHTML = `<b>${esc(sl.t)}</b><span>${k + 1}&nbsp;/&nbsp;${n}</span>`;
@@ -6600,7 +6602,7 @@ class App {
     $('#ex-free').innerHTML = `<div class="choice3">
       ${choice('data-discover', 'decouvrir', '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
       ${choice('data-goto="ex-list"', 'ex-' + this.firstDefi(), '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
-      ${fi >= 0 ? choice(`data-ex="${fi}"`, 'ex-' + fi, '3 · Pratiquer', esc(EXERCISES[fi].title), 'Sans consigne. Bilan à la fin.', 'Conduire') : ''}
+      ${fi >= 0 ? choice(`data-ex="${fi}"`, 'ex-' + fi, '3 · Pratiquer', esc(EXERCISES[fi].title), 'Sans consigne. Bilan à la fin.', 'Simulateur') : ''}
     </div>`;
     $('[data-goto="ex-list"]').addEventListener('click', () => {
       // « Défis » mène au premier défi (Première palette) dans la liste

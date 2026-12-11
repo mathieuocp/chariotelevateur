@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.36. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.37. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -23,11 +23,11 @@ Les règles de rédaction (registre, ton, phrases, oral, loi 101, vocabulaire of
 - Choix « J'utilise déjà » : Un test sur toute la matière : 26 questions, puis les 16 pièces du chariot. Ensuite, seulement les notions à revoir.
 
 ### Étapes du parcours (narration)
-- Sécurité : Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l'écran, ouvre un thème : loi, stabilité, équilibre, quai, pentes, charges, énergie, circulation et levage. Une coche indique les thèmes déjà consultés.
+- Sécurité : Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l'écran, ouvre un thème : Cadre légal. Stabilité. Centre de gravité. Quai et remorque. Pentes et rampes. Charges spéciales. Propane et batteries. Circulation et piétons. Levage de personnes. Une coche indique les thèmes déjà consultés.
 - Le chariot : Section 2, Le chariot. Objectif : nommer les pièces essentielles du chariot et connaître leur fonction. Commencez par les pièces essentielles, marquées d'une étoile. Choisissez une pièce : elle s'allume sur le chariot. Lisez à quoi elle sert et sa bonne pratique.
 - Prévention : Section 3, Prévention. Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire. Chaque situation se déroule en 3 temps : ce qui peut arriver, les moments clés, puis le bon geste. Choisissez une situation dans les cartes du haut.
 - Révision : Section 4, Révision. Objectif : réviser toute la matière et retenir les règles d'or avant la conduite. Seuil de réussite : 80 %.
-- Simulateur : Conduire. Il est maintenant temps d'appliquer les règles apprises pendant la formation. Différentes épreuves vous permettent d'expérimenter les notions vues. Commencez par la Découverte du simulateur. Elle vous mène ensuite aux défis. Vous pouvez quitter les défis pour la conduite libre. La conduite libre garde aussi une trace de votre conduite, avec un bilan à la fin. Suivez les activités dans l'ordre, de la plus simple à la plus difficile.
+- Simulateur : Simulateur de conduite sécuritaire. Il est maintenant temps d'appliquer les règles apprises pendant la formation. Différentes épreuves vous permettent d'expérimenter les notions vues. Commencez par la Découverte du simulateur. Elle vous mène ensuite aux défis. Vous pouvez quitter les défis pour la conduite libre. La conduite libre garde aussi une trace de votre conduite, avec un bilan à la fin. Suivez les activités dans l'ordre, de la plus simple à la plus difficile.
 - Le chariot (grand écran, catalogue) : Section 2, Le chariot. Le chariot élévateur à contrepoids. Un chariot élévateur est un véhicule de manutention. Il sert à lever, à transporter et à empiler des charges, en général sur des palettes. Le simulateur utilise le modèle le plus courant : un chariot à contrepoids, avec un cariste assis. Les 2 fourches portent la charge à l'avant. Un lourd contrepoids à l'arrière équilibre la charge. Le chariot fonctionne comme une balance, avec l'essieu avant comme pivot. Les roues arrière dirigent le chariot. Pour cette raison, l'arrière du chariot se déplace beaucoup sur le côté dans les virages. Le chariot du simulateur fonctionne au propane. La bouteille de propane est fixée à l'arrière. D'autres modèles fonctionnent à batterie ou au diesel. Leurs commandes sont semblables. Choisissez une catégorie en haut de l'écran, puis passez d'une pièce à l'autre avec **Suivante**. Vous pouvez aussi cliquer sur une pièce du chariot : elle s'éclaire.
 
 ## 4. Section 1 : Sécurité (fiches)
@@ -59,7 +59,7 @@ d) Les roues arrière dirigent le chariot. En virage, **l'arrière se déporte**
 
 **À retenir (encadré du bas) :** Une conduite douce garde le centre de gravité dans le triangle. Vous savez maintenant ce qui garde le chariot sur ses roues. Voyons l'effet de la charge.
 
-**Légende de l'image :** L'image montre le chariot vu de dessus. Dans une conduite douce en S, le centre de gravité, en jaune, bouge légèrement mais reste dans le triangle de stabilité. Dans un virage brusque, il glisse vers l'extérieur. S'il sort du triangle, le chariot bascule.
+**Légende de l'image :** L'image montre le chariot vu de dessus. Le triangle de stabilité se trace, puis le centre de gravité apparaît, en jaune. Le volant tourne, et les roues arrière tournent avec lui. Dans une conduite douce en S, le centre de gravité bouge un peu mais reste dans le triangle. Dans un virage brusque, il glisse vers l'extérieur. S'il sort du triangle, le chariot bascule.
 
 ### Centre de gravité (vignette : Équilibre)
 
@@ -962,6 +962,7 @@ Prenez la palette P4. Gardez la charge à environ 10 cm du sol. Passez entre les
 ## 9. Autres phrases de la narration
 
 - Voulez-vous répondre à un court quiz pour vérifier vos connaissances ?
+- Appuyez sur Suivant pour continuer.
 - Bienvenue dans cette formation sur la conduite sécuritaire du chariot élévateur.
 - Évaluation. Chaque défi est noté sur 100. Seuls les écarts importants retirent des points. Un écart majeur met fin au défi, comme lors d'une vraie évaluation. Les autres règles donnent un conseil, sans points.
 - Deux activités de révision. Remettre les étapes en ordre : choisissez un poste. Placez les étapes dans le bon ordre. Écartez les gestes à risque. Quiz de révision : 10 questions de toutes les sections. Réfléchissez d'abord seul. Ensuite, discutez en groupe. Puis, regardez la réponse et son explication.

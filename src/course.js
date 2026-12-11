@@ -44,9 +44,10 @@ export const STEPS = [
     lead: 'Objectif : reconnaître les situations à risque et appliquer les règles de prévention.',
     // thèmes nommés dans la présentation → vignette surlignée pendant la narration (titre de la diapositive)
     // (les mots sont ceux écrits sous les vignettes)
-    cards: [['loi', 'Cadre légal (Québec)'], ['stabilité', 'Stabilité'], ['équilibre', 'Centre de gravité'], ['quai', 'Quai et remorque'],
-      ['pentes', 'Pentes et rampes'], ['charges', 'Charges spéciales'], ['énergie', 'Propane et batteries'], ['circulation', 'Circulation et piétons'], ['levage', 'Levage de personnes']],
-    voice: 'Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l\'écran, ouvre un thème : loi, stabilité, équilibre, quai, pentes, charges, énergie, circulation et levage. Une coche indique les thèmes déjà consultés.' },
+    // demande 144 : la voix dit le titre écrit sous chaque vignette, dans l'ordre affiché
+    cards: [['cadre légal', 'Cadre légal (Québec)'], ['stabilité', 'Stabilité'], ['centre de gravité', 'Centre de gravité'], ['quai et remorque', 'Quai et remorque'],
+      ['pentes et rampes', 'Pentes et rampes'], ['charges spéciales', 'Charges spéciales'], ['propane et batteries', 'Propane et batteries'], ['circulation et piétons', 'Circulation et piétons'], ['levage de personnes', 'Levage de personnes']],
+    voice: 'Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l\'écran, ouvre un thème : Cadre légal. Stabilité. Centre de gravité. Quai et remorque. Pentes et rampes. Charges spéciales. Propane et batteries. Circulation et piétons. Levage de personnes. Une coche indique les thèmes déjà consultés.' },
   { tab: 'discover', n: 2, icon: 'chariot', title: 'Le chariot', goal: 'Connaître ses pièces',
     lead: 'Objectif : nommer les pièces essentielles du chariot et connaître leur fonction.',
     // liste des pièces (téléphone, tablette, petite fenêtre) : l'objectif et les 3 étapes écrites au-dessus de la liste
@@ -63,7 +64,7 @@ export const STEPS = [
     voice: 'Section 4, Révision. Objectif : réviser toute la matière et retenir les règles d\'or avant la conduite. Seuil de réussite : 80 %.' },
   { tab: 'ex', practice: true, icon: 'conduite', title: 'Simulateur', goal: 'Appliquer les règles',
     lead: 'Ce simulateur sert à exercer votre jugement et à reconnaître les situations à risque, pas à reproduire la conduite d\'un vrai chariot.',
-    voice: 'Conduire. Il est maintenant temps d\'appliquer les règles apprises pendant la formation. Différentes épreuves vous permettent d\'expérimenter les notions vues. Commencez par la Découverte du simulateur. Elle vous mène ensuite aux défis. Vous pouvez quitter les défis pour la conduite libre. La conduite libre garde aussi une trace de votre conduite, avec un bilan à la fin. Suivez les activités dans l\'ordre, de la plus simple à la plus difficile.' },
+    voice: 'Simulateur de conduite sécuritaire. Il est maintenant temps d\'appliquer les règles apprises pendant la formation. Différentes épreuves vous permettent d\'expérimenter les notions vues. Commencez par la Découverte du simulateur. Elle vous mène ensuite aux défis. Vous pouvez quitter les défis pour la conduite libre. La conduite libre garde aussi une trace de votre conduite, avec un bilan à la fin. Suivez les activités dans l\'ordre, de la plus simple à la plus difficile.' },
 ];
 
 // nombre d'étapes de théorie (la conduite, à part, est la pratique)
@@ -119,7 +120,7 @@ export const READY = [
 ];
 
 export const NEXT_PATH = [
-  { t: 'Conduite au simulateur', d: 'La conduite libre et les défis notés de la section Conduire.' },
+  { t: 'Conduite au simulateur', d: 'La conduite libre et les défis notés du simulateur.' },
   { t: 'Pratique supervisée', d: 'Sur un vrai chariot, avec la supervision du formateur.' },
   { t: 'Formation au milieu de travail', d: 'Les règles, les trajets, les charges et les chariots de votre employeur.' },
   { t: 'Évaluation', d: 'Le formateur évalue vos connaissances et votre conduite.' },
@@ -129,6 +130,7 @@ export const NEXT_PATH = [
 
 // Autres phrases dites par la voix (toutes ici pour être préenregistrées)
 export const VOICE_LINES = {
+  theoryNext: 'Appuyez sur Suivant pour continuer.',
   essai: 'Bienvenue dans cette formation sur la conduite sécuritaire du chariot élévateur.',
   // fenêtre « Évaluation » (le seuil de réussite, réglable, reste affiché seulement)
   rules: 'Évaluation. Chaque défi est noté sur 100. Seuls les écarts importants retirent des points. Un écart majeur met fin au défi, comme lors d\'une vraie évaluation. Les autres règles donnent un conseil, sans points.',
