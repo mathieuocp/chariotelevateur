@@ -209,10 +209,13 @@ Le propriétaire préfère écouter que lire. Réponses de chat très courtes ; 
   Une demande n'est jamais retirée : on change son état.
 - **Passation** entre conversations : `messagerie/passation.md` (à lire en entier au début d'une nouvelle conversation).
 - **Messagerie** : `messagerie/index.html`, republiée sur l'artéfact `d10c4b3b-7e7f-4930-a836-c909f2764a56`
-  (https://claude.ai/artifact/SpDmhSD4DC6nD2GuDGex4u). À chaque fois : nettoyer (pas d'archives), faire le point
-  brièvement, dire ce qui est **prêt mais pas en ligne** (numéros de demandes), puis UNE question (carte `.msg.question`).
-  En haut, sous le titre : **date et heure de publication** (heure du Québec), pour distinguer l'ancienne de la nouvelle.
-  Journal des dernières heures (`#journal`, version + heure + changement) : affiché, jamais lu (carte sans `data-say`).
+  (https://claude.ai/artifact/SpDmhSD4DC6nD2GuDGex4u). Modèle de la Visite 360 (demande 140) : les messages sont une liste
+  JSON (`<script type="application/json" id="msgs">`, du plus ancien au plus récent), chacun avec sa date et son heure du
+  Québec (`t`), un titre (`h`), des paragraphes courts (`p`) ; `q: 1` = question, `ans: 1` = question répondue. Le plus récent
+  s'affiche en haut ; « Jouer » lit seulement les messages pas encore écoutés (mémorisés sur l'appareil) ; les écoutés vont dans
+  « Messages précédents ». Pour écrire : **ajouter** des messages à la fin (ne pas réécrire les anciens), marquer `ans: 1` sur une
+  question répondue, finir par UNE question ; dire ce qui est **prêt mais pas en ligne**. Garder une vingtaine de messages au plus.
+  Journal du projet (`#journal`, version + heure + changement) : replié, jamais lu.
 - **Voix** : `python3 messagerie/voix.py`, pousser, attendre le flux « Voix de la Messagerie »
   (`.github/workflows/voix-messagerie.yml`, enregistre `messagerie/audio/*.mp3`), `git pull --no-rebase`,
   puis republier en mode replace avec `index.html` et les MP3 référencés.

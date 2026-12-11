@@ -4,327 +4,221 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Messagerie</title>
-<meta name="claude:search" content="Page de messages à écouter : un bouton Jouer lit chaque carte à voix haute, à la vitesse choisie. Messages de Claude sur les formations en cours.">
+<meta name="claude:search" content="Page de messages à écouter, réservée au simulateur de chariot élévateur : chaque message porte sa date et son heure, le plus récent en haut. Le bouton Jouer lit seulement les messages pas encore écoutés ; la question en attente est mise en évidence.">
 <style>
 /*
-VOICE: chaleureuse, parlée, phrases courtes : une lettre qu'on écoute plutôt qu'on lit.
-IDEA: une boîte vocale illustrée : chaque carte est un message, la voix la lit, la carte s'allume.
-PICTURE: les vraies captures du prototype, grandes, sous chaque message.
-COLOUR and TYPE: fond sombre #15141a (repos des yeux), texte clair #e9e5de, corail #ff5f45 pour l'action; police système, gros caractères.
-LAYOUT: une colonne de 760px, lecteur fixe en bas avec un grand bouton Jouer.
+VOICE: chaleureuse, parlée, phrases courtes : une boîte vocale.
+IDEA: une boîte vocale propre au simulateur : le plus récent en haut, l'heure sur chaque message, « Nouveau » sur ce qui n'est pas écouté.
+PICTURE: la pile de messages horodatés, la question en attente en tête.
+COLOUR and TYPE: fond sombre #12161c, bandeau marine SAE #1e516d, rouge SAE #da3a42 pour le nouveau et l'action ; gros caractères système.
+LAYOUT: une colonne de 760px, lecteur fixe en bas.
 */
-:root{color-scheme:dark;--bg:#15141a;--ink:#e9e5de;--soft:#a39eae;--line:#2d2b35;--card:#1e1d25;--acc:#e8553d;--now:#2b1f1c;--btn:#3a3746}
+:root{color-scheme:dark;--bg:#12161c;--ink:#e8ebf0;--soft:#a2aab8;--line:#2a3340;--card:#1a212b;--acc:#da3a42;--now:#2c2124;--btn:#2f4357;--proj:#1e516d}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:120px}
-main{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,56px) 18px}
-.top{display:flex;align-items:center;gap:.6rem;font-weight:750;margin-bottom:1.6rem}
-.logo{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,var(--acc) 0 32%,transparent 34%),radial-gradient(circle,transparent 0 56%,var(--acc) 58% 70%,transparent 72%)}
-h1{font-size:clamp(2rem,6vw,3rem);line-height:1.05;letter-spacing:-.03em;margin:0 0 .6rem;text-wrap:balance}
-.date{color:var(--soft);margin:0 0 1.8rem}
-.msg{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;margin:0 0 18px;transition:background .3s,border-color .3s,box-shadow .3s}
-.msg.now{background:var(--now);border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,95,69,.18)}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:130px}
+main{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,44px) 18px}
+.proj{display:flex;align-items:center;gap:12px;background:var(--proj);border-radius:18px;padding:14px 18px;margin-bottom:20px}
+.proj svg{flex:none;width:44px;height:44px}
+.proj b{display:block;font-size:1.2rem;line-height:1.2}.proj small{color:#cfe3ef;font-size:.9rem}
+.upd{margin:0 0 6px;font-size:1.05rem}.upd b{color:#fff}
+.howto{margin:0 0 22px;color:var(--soft);font-size:1rem}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 22px;margin:0 0 16px;transition:background .3s,border-color .3s}
+.msg.heard{opacity:.8}
+.msg.now{background:var(--now);border-color:var(--acc);opacity:1}
 .head{display:flex;gap:14px;align-items:flex-start}
-.play1{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--btn);color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center}
-.play1:focus-visible,#play:focus-visible,.speed button:focus-visible,.link:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.play1{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--btn);color:#fff;font-size:20px;cursor:pointer}
 .msg.now .play1{background:var(--acc)}
-.quote{margin:0;color:var(--soft);font-size:1rem;font-style:italic}
-.msg h2{margin:.1rem 0 0;font-size:1.35rem;line-height:1.2;letter-spacing:-.01em}
-.msg p.t{margin:.9rem 0 0;font-size:1.12rem}
-.msg img{display:block;width:100%;height:auto;margin-top:16px;border-radius:14px;border:1px solid var(--line)}
-.tag{display:inline-block;font-size:.8rem;font-weight:700;padding:.15rem .6rem;border-radius:999px;margin-top:.8rem}
-.ok{background:#1f3522;color:#9fd8a6}.todo{background:#3a2e17;color:#f0c879}
-.link{display:inline-block;margin-top:14px;padding:.7rem 1.2rem;border-radius:999px;background:var(--btn);color:#fff;text-decoration:none;font-weight:700}
-.voicebox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin:0 0 22px}
-.voicebox label{font-weight:750;display:block;margin-bottom:8px}
-.vrow{display:flex;gap:8px;flex-wrap:wrap}
-#voice{flex:1;min-width:0;min-height:48px;font:inherit;font-size:16px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
-#try{min-height:48px;padding:0 18px;border:0;border-radius:12px;background:var(--btn);color:#fff;font:inherit;font-weight:700;cursor:pointer}
-#vnote{margin:8px 0 0;color:var(--soft);font-size:.9rem;line-height:1.4}
-.choices{margin:.9rem 0 0;padding-left:1.3rem;font-size:1.12rem}
-.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(21,20,26,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
-.bar .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:14px}
-#play{flex:none;min-height:60px;padding:0 1.6rem;border:0;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-weight:800;font-size:1.1rem;cursor:pointer;box-shadow:0 10px 24px -10px var(--acc)}
-#status{flex:1;color:var(--soft);font-size:.95rem;line-height:1.3}
-.speed{display:flex;gap:4px;align-items:center}
-#rate{min-width:3.4em;text-align:center;font-weight:750;font-variant-numeric:tabular-nums}
-.speed button{min-width:48px;min-height:44px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-size:.9rem;cursor:pointer}
-.speed button{font-size:1.3rem;font-weight:700}
-@media(min-width:1320px){.voicebox{position:fixed;left:20px;top:20px;width:220px;padding:8px 10px;font-size:13px;border-radius:14px}.voicebox label{font-size:12px;color:var(--soft)}.voicebox .vrow{flex-wrap:nowrap;gap:6px;margin-top:4px}#voice{font-size:13px;min-height:34px;padding:0 6px}#try{min-height:34px;width:34px;padding:0}}
-@media(max-width:600px){body{font-size:17px}.msg{padding:18px}#status{display:none}.bar .in{justify-content:space-between}}
-@media(prefers-reduced-motion:reduce){.msg{transition:none}}
-.answer{margin-top:18px;padding-top:18px;border-top:1px dashed var(--line);display:grid;gap:10px}
-#mic{min-height:64px;border:0;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-size:1.15rem;font-weight:800;cursor:pointer}
-#mic[aria-pressed="true"]{background:var(--ink);animation:pulse 1.4s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(255,95,69,.25)}}
-#reply{width:100%;font:inherit;font-size:1.1rem;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;resize:vertical;color:var(--ink);background:var(--card)}
-.arow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-#send{min-height:52px;padding:0 1.4rem;border:0;border-radius:999px;background:var(--btn);color:#fff;font:inherit;font-weight:800;cursor:pointer}
-#send:disabled{opacity:.45;cursor:default}
-#anote{color:var(--soft);font-size:.95rem}
-#mic:focus-visible,#send:focus-visible,#reply:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media(prefers-reduced-motion:reduce){#mic[aria-pressed="true"]{animation:none}}
-.ico{margin-right:.15em}
-.paliers{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.paliers li{background:var(--now);border:1px solid #5a3a33;border-radius:14px;padding:10px;font-size:.95rem;font-weight:650;line-height:1.25}
-.paliers b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;margin-bottom:6px}
-@media(max-width:600px){.paliers{grid-template-columns:1fr 1fr}}
-.old{margin-top:28px}
-.old summary{cursor:pointer;font-weight:750;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:14px}
-.old summary:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-.question{border:2px solid var(--acc)}
-.msg p.big{font-size:1.35rem;font-weight:700;line-height:1.4}
-#gate{position:fixed;inset:0;z-index:20;display:grid;place-content:center;gap:14px;text-align:center;background:rgba(21,20,26,.94);backdrop-filter:blur(6px);padding:24px}
-#gate[hidden]{display:none}
-#gate button{min-height:84px;padding:0 2.4rem;border:0;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-size:1.5rem;font-weight:800;cursor:pointer;box-shadow:0 14px 30px -12px var(--acc)}
-#gate button:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
-#gate p{margin:0;color:var(--soft)}
-.journal{list-style:none;margin:14px 0 0;padding:0 6px 0 0;max-height:16em;overflow-y:auto;font-size:18px;line-height:1.45}
+.when{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.95rem;color:var(--soft)}
+.when b{color:var(--ink);font-size:1.05rem}
+.new{background:var(--acc);color:#fff;font-weight:800;font-size:.8rem;padding:1px 9px;border-radius:999px}
+.ans{background:#1f3522;color:#9fd8a6;font-weight:700;font-size:.8rem;padding:1px 9px;border-radius:999px}
+.msg h2{margin:.15rem 0 0;font-size:1.3rem;line-height:1.25}
+.msg p.t{margin:.8rem 0 0;font-size:1.1rem}
+.msg.question{border:2px solid var(--acc)}
+.msg.question h2{color:#ffb3b6}
+.msg p.big{font-size:1.25rem;font-weight:700;line-height:1.4}
+details.old{margin-top:26px}
+details.old summary{cursor:pointer;font-weight:750;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:14px}
+.journal{list-style:none;margin:12px 0 0;padding:0;font-size:16px;line-height:1.45}
 .journal li{padding:7px 0;border-top:1px solid var(--line)}
 .journal li:first-child{border-top:0}
-.journal b{margin-right:6px}
-.stamp{font-size:20px;color:var(--ink,inherit)}
-.jv{display:inline-block;min-width:4.6em;margin-right:10px;padding:1px 8px;border-radius:8px;background:var(--line);font-weight:700;font-variant-numeric:tabular-nums;text-align:center}
+.jv{display:inline-block;min-width:4.4em;margin-right:8px;padding:1px 8px;border-radius:8px;background:var(--line);font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(18,22,28,.96);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+.bar .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:14px}
+#play{flex:none;min-height:60px;padding:0 1.5rem;border:0;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
+#status{flex:1;color:var(--soft);font-size:.95rem;line-height:1.3}
+.speed{display:flex;gap:4px;align-items:center}
+.speed button{min-width:48px;min-height:44px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-size:1.3rem;font-weight:700;cursor:pointer}
+#rate{min-width:3.4em;text-align:center;font-weight:750}
+button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#gate{position:fixed;inset:0;z-index:20;display:grid;place-content:center;gap:14px;text-align:center;background:rgba(18,22,28,.94);padding:24px}
+#gate[hidden]{display:none}
+#gate button{min-height:84px;padding:0 2.4rem;border:0;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-size:1.5rem;font-weight:800;cursor:pointer}
+#gate p{margin:0;color:var(--soft)}
+@media(max-width:600px){#status{display:none}.bar .in{justify-content:space-between}.msg{padding:16px 18px}}
+@media(prefers-reduced-motion:reduce){.msg{transition:none}}
 </style>
 </head>
 <body>
 <main>
-  <div class="top"><span class="logo" aria-hidden="true"></span> Messagerie</div>
-  <h1>L'IA et la formation</h1>
-  <p class="date stamp">Publiée le <b>10 décembre 2026, à 23 h 30</b></p>
-  <p class="date">Appuyez sur « Jouer » en bas de l'écran.</p>
-
-  <section class="voicebox" aria-label="Choix de la voix">
-    <label for="voice">Votre voix</label>
-    <div class="vrow">
-      <select id="voice"></select>
-      <button id="try" type="button" aria-label="Essayer la voix" title="Essayer">▶</button>
-    </div>
-    <p id="vnote" hidden></p>
-  </section>
-
-  <article class="msg" data-say data-audio="00abeeac1caf">
-    <div class="head"><button class="play1" aria-label="Écouter ce message">▶</button>
-      <div><h2>Le point</h2></div></div>
-    <p class="t">En ligne : version 1.99.33. Rien n'est en attente de publication.</p>
-    <p class="t">Le test de classement couvre toute la matière : 26 questions, puis les 16 pièces du chariot.</p>
-    <p class="t">Sur téléphone, la barre du haut est retirée. En bas : Cours, Pratique, Narration et Options.</p>
-    <p class="t">Les réglages sont rangés en six sections. Les options de mise au point sont dans la section Avancé.</p>
-    <p class="t">La narration de l'accueil suit maintenant le texte de la page. Elle présente aussi les deux choix : Je découvre, et J'utilise déjà.</p>
-  </article>
-
-  <article class="msg" data-say data-audio="9a56d908c88b">
-    <div class="head"><button class="play1" aria-label="Écouter ce message">▶</button>
-      <div><h2>Les images dont vous parlez</h2></div></div>
-    <p class="t">Je crois que ce sont les pictogrammes de l'échelle de Perkins. Son nom anglais : AI Assessment Scale. Ses auteurs : Perkins, Furze, Roe et MacVaugh.</p>
-    <p class="t">Elle a cinq niveaux. Un : sans IA. Deux : l'IA aide à planifier. Trois : collaboration avec l'IA. Quatre : l'IA fait le travail, sous la direction d'une personne. Cinq : exploration.</p>
-    <p class="t">Elle est faite pour les travaux des élèves. Mais on l'utilise aussi pour déclarer comment un document a été créé.</p>
-    <p class="t">Sa licence permet l'usage à l'école, sans but commercial, en nommant les auteurs.</p>
-    <p class="t">Au Québec, l'UQAC et l'UQTR ont aussi leurs pictogrammes de niveaux d'utilisation de l'IA.</p>
-  </article>
-
-  <article class="msg" data-say data-audio="4dd61d16a233">
-    <div class="head"><button class="play1" aria-label="Écouter ce message">▶</button>
-      <div><h2>Le bon niveau pour la formation</h2></div></div>
-    <p class="t">Ici, l'IA a écrit le code et la première version des textes. Vous dirigez tout : vous choisissez, vous vérifiez, vous corrigez. Le contenu s'appuie sur le RSST, la norme CSA et la CNESST.</p>
-    <p class="t">Le niveau le plus honnête est donc le niveau quatre : créé par l'IA, sous la direction et la validation d'un formateur.</p>
-    <p class="t">Le niveau trois, collaboration, conviendrait si vous aviez écrit une bonne partie des textes vous-même.</p>
-    <p class="t">Pour l'instant, l'accueil montre un pictogramme simple : « IA », avec les mots « Créé avec l'aide de l'IA ». Il est placé dans l'avertissement, au bas de la page.</p>
-    <p class="t">La signature reste claire : les logos du SAE, du Pavillon-de-l'Avenir et du centre de services scolaire sont sur chaque page.</p>
-  </article>
-
-  <article class="msg">
-    <div class="head"><div><h2>Journal des dernières heures</h2></div></div>
-    <ul id="journal" class="journal" aria-label="Journal, le plus récent en bas">
-      <li><span class="jv">1.99.29</span><b>10 déc.</b> En ligne : lecture guidée de la Sécurité.</li>
-      <li><span class="jv">1.99.30</span><b>10 déc.</b> En ligne : le quiz ne bloque plus la suite.</li>
-      <li><span class="jv">1.99.31</span><b>10 déc.</b> En ligne : test de classement sur toute la matière.</li>
-      <li><span class="jv">1.99.32</span><b>10 déc.</b> En ligne : texte d'accueil, barre du téléphone, réglages en sections.</li>
-      <li><span class="jv">1.99.33</span><b>10 déc. 23 h 20</b> En ligne : narration de l'accueil, pictogramme IA.</li>
+  <div class="proj"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 31V19h9l3 6h5v6"/><path d="M33 13v18M33 31h6"/><circle cx="16" cy="32" r="2.6"/><circle cx="27" cy="32" r="2.6"/></g></svg><div><b>Projet : Simulateur de chariot élévateur</b><small>SAE Kamouraska–Rivière-du-Loup · cette page ne parle que de ce projet</small></div></div>
+  <p class="upd" id="upd"></p>
+  <p class="howto">Le plus récent est en haut. « Jouer » lit seulement ce que vous n'avez pas encore écouté.</p>
+  <div id="list"></div>
+  <details class="old" id="olddet"><summary>Messages précédents (déjà écoutés)</summary><div id="old"></div></details>
+  <details class="old"><summary>Journal du projet</summary>
+    <ul class="journal" id="journal">
+      <li><span class="jv">1.99.29</span><b>10 déc.</b> Lecture guidée de la Sécurité.</li>
+      <li><span class="jv">1.99.30</span><b>10 déc.</b> Le quiz ne bloque plus la suite.</li>
+      <li><span class="jv">1.99.31</span><b>10 déc.</b> Test de classement sur toute la matière.</li>
+      <li><span class="jv">1.99.32</span><b>10 déc.</b> Texte d'accueil, barre du téléphone, réglages en sections.</li>
+      <li><span class="jv">1.99.33</span><b>10 déc., 23 h 20</b> Narration de l'accueil, pictogramme IA.</li>
+      <li><span class="jv">1.99.34</span><b>10 déc., 23 h 30</b> Certifié par le formateur.</li>
+      <li><span class="jv">1.99.35</span><b>10 déc., 23 h 40</b> Avertissement de l'accueil ; vérifié par le formateur.</li>
+      <li><span class="jv">msg</span><b>10 déc., 23 h 45</b> Messagerie : heure sur chaque message, lecture des nouveaux seulement.</li>
     </ul>
-  </article>
-
-  <article class="msg question" data-say data-audio="fc9525b5f2c7">
-    <div class="head"><button class="play1" aria-label="Écouter ce message">▶</button>
-      <div><h2>La question</h2></div></div>
-    <p class="t big">Voulez-vous que le pictogramme affiche le niveau quatre de l'échelle de Perkins, avec le nom des auteurs?</p>
-    <p class="t">Répondez-moi dans la conversation.</p>
-  </article>
-
+  </details>
 </main>
 
-<div id="gate" hidden><button type="button">▶ Écouter le message</button><p>Votre navigateur attend un premier geste avant de parler.</p></div>
+<div id="gate" hidden><button type="button">▶ Écouter</button><p>Appuyez pour entendre les nouveaux messages.</p></div>
 
 <div class="bar" role="region" aria-label="Lecteur">
   <div class="in">
     <button id="play">▶ Jouer</button>
-    <div id="status">Tout le message, du début à la fin.</div>
-    <div class="speed" role="group" aria-label="Vitesse de lecture">
-      <button id="slower" aria-label="Un peu moins vite">−</button><output id="rate" aria-live="polite">1,1×</output><button id="faster" aria-label="Un peu plus vite">+</button>
-    </div>
+    <div id="status"></div>
+    <div class="speed" role="group" aria-label="Vitesse"><button id="slower" aria-label="Moins vite">−</button><output id="rate">1,1×</output><button id="faster" aria-label="Plus vite">+</button></div>
   </div>
 </div>
 
+<!-- Les messages, du plus ancien au plus récent. Heure du Québec, écrite telle quelle.
+     q : question ; ans : question déjà répondue ; a : enregistrement (audio/<a>.mp3), écrit par messagerie/voix.py.
+     Pour ajouter un message : une entrée à la fin, puis python3 messagerie/voix.py. -->
+<script type="application/json" id="msgs">
+[
+ {"id": "m1", "t": "2026-12-10T23:30", "h": "Le point", "p": ["En ligne : version 1.99.33. Le test de classement couvre toute la matière : 26 questions, puis les 16 pièces du chariot.", "Sur téléphone, la barre du haut est retirée. En bas : Cours, Pratique, Narration et Options.", "Les réglages sont rangés en six sections. Les options de mise au point sont dans la section Avancé.", "La narration de l'accueil suit maintenant le texte de la page. Elle présente aussi les deux choix : Je découvre, et J'utilise déjà."], "a": "984a1e51fe06"},
+ {"id": "m2", "t": "2026-12-10T23:30", "h": "Les images dont vous parlez", "p": ["Je crois que ce sont les pictogrammes de l'échelle de Perkins. Son nom anglais : AI Assessment Scale.", "Elle a cinq niveaux. Un : sans IA. Deux : l'IA aide à planifier. Trois : collaboration avec l'IA. Quatre : l'IA fait le travail, sous la direction d'une personne. Cinq : exploration.", "Au Québec, l'UQAC et l'UQTR ont aussi leurs pictogrammes de niveaux d'utilisation de l'IA."], "a": "35521f01bdb1"},
+ {"id": "m3", "t": "2026-12-10T23:30", "h": "Le bon niveau pour la formation", "p": ["Ici, l'IA a écrit le code et la première version des textes. Vous dirigez tout : vous choisissez, vous vérifiez, vous corrigez.", "Le niveau le plus honnête est donc le niveau quatre : créé par l'IA, sous la direction et la validation d'un formateur."], "a": "a0454dd9192f"},
+ {"id": "m4", "t": "2026-12-10T23:30", "q": 1, "ans": 1, "h": "Question : le niveau de l'IA", "p": ["Voulez-vous que le pictogramme affiche le niveau quatre de l'échelle de Perkins?"], "a": "f91c207d88ef"},
+ {"id": "m5", "t": "2026-12-10T23:45", "h": "Vérifié par le formateur", "p": ["En ligne : version 1.99.35.", "Au bas de l'accueil, deux pictogrammes : Créé avec l'IA, et Vérifié par le formateur, avec un sceau de qualité et un crochet.", "Les pictogrammes sont à gauche, le texte à droite. L'adresse complète du code est remplacée par un lien : Code source.", "À 150 pour cent, plus aucun mot ne reste seul sur sa ligne."], "a": "bed590c2929c"},
+ {"id": "m6", "t": "2026-12-10T23:45", "h": "Vos droits sur la formation", "p": ["Ce n'est pas un avis juridique. Au Canada, ce qu'un employé crée dans son travail appartient en général à l'employeur, sauf entente contraire.", "Votre syndicat ou votre convention collective peut le confirmer.", "Pour être payé sans vendre l'outil : demandez du temps libéré ou une compensation au centre de services, ou offrez des ateliers sur votre démarche.", "Une licence Creative Commons, sans usage commercial, garde l'outil gratuit et oblige les autres à vous nommer."], "a": "dfcf81df2db2"},
+ {"id": "m7", "t": "2026-12-10T23:45", "h": "Une messagerie plus claire", "p": ["La messagerie suit maintenant le modèle de la Visite 360.", "Chaque message porte sa date et son heure. Le plus récent est en haut.", "Le bouton Jouer lit seulement les messages que vous n'avez pas encore écoutés. Les autres sont rangés plus bas."], "a": "fc0f5543dda7"},
+ {"id": "m8", "t": "2026-12-10T23:45", "q": 1, "h": "La question", "p": ["Voulez-vous que j'ajoute une licence Creative Commons, sans usage commercial, au bas de l'accueil, après en avoir parlé à votre direction?", "Répondez-moi dans la conversation."], "a": "6f7f207d511a"}
+]
+</script>
+
 <script>
 {
-  const synth = window.speechSynthesis;
-  const cards = [...document.querySelectorAll('[data-say]')];
-  const fresh = cards.filter((c) => !c.closest('.old')); // « Jouer » lit seulement le nouveau message
-  const status = document.getElementById('status');
-  const play = document.getElementById('play');
-  let rate = 1.1, queue = [], playing = false, paused = false, again = 0, heard = false;
+const MSGS = JSON.parse(document.getElementById('msgs').textContent);
+const $ = (s) => document.querySelector(s);
+const KEY = 'msgchariot-ecoutes';
+// première visite : ce qui était déjà sur l'ancienne page compte comme écouté
+const DEJA = ['m1', 'm2', 'm3', 'm4'];
+let heard = new Set(DEJA); try { const v = localStorage.getItem(KEY); if (v) heard = new Set(JSON.parse(v).concat(DEJA)); } catch (_) {}
+const saveHeard = () => { try { localStorage.setItem(KEY, JSON.stringify([...heard])); } catch (_) {} };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const parts = (iso) => { const [d, h] = iso.split('T'); const [y, mo, da] = d.split('-').map(Number); const [hh, mm] = h.split(':').map(Number); return { y, mo, da, hh, mm, wd: new Date(Date.UTC(y, mo - 1, da)).getUTCDay() }; };
+const dayTxt = (iso) => { const p = parts(iso); return `${JOURS[p.wd]} ${p.da} ${MOIS[p.mo - 1]}`; };
+const hourTxt = (iso) => { const p = parts(iso); return `${p.hh} h ${String(p.mm).padStart(2, '0')}`; };
+const last = MSGS[MSGS.length - 1];
+$('#upd').innerHTML = `Dernier message : <b>${esc(dayTxt(last.t))}, ${esc(hourTxt(last.t))}</b> (heure du Québec)`;
 
-  // Le texte lu : la citation, le titre et le message, découpés en phrases (les longues lectures se coupent sur certains navigateurs).
-  const textOf = (c) => [c.querySelector('.quote')?.textContent, c.querySelector('h2')?.textContent + '.', ...[...c.querySelectorAll('.t')].map((p) => p.textContent)]
-    .filter(Boolean).join(' ').replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '');
-  const sentences = (t) => t.replace(/«|»/g, '').split(/(?<=[.!?:])\s+/).map((s) => s.trim()).filter(Boolean);
-
-  // Voix : les voix naturelles (Edge : « Online (Natural) ») d'abord, le français du Québec avant les autres.
-  const sel = document.getElementById('voice');
-  const KEY = 'messages-voix';
-  const soft = (v) => /natural|online|neural|premium|enhanced|google/i.test(v.name);
-  const rank = (v) => (soft(v) ? 0 : 10) + (/fr[-_]CA/i.test(v.lang) ? 0 : /^fr/i.test(v.lang) ? 1 : 5);
-  let list = [];
-  function fillVoices() {
-    if (!synth) return;
-    const all = synth.getVoices();
-    if (!all.length) return;
-    const fr = all.filter((v) => /^fr/i.test(v.lang));
-    list = (fr.length ? fr : all).slice().sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
-    let saved = null; try { saved = localStorage.getItem(KEY); } catch {}
-    sel.innerHTML = '';
-    for (const v of list) {
-      const o = document.createElement('option');
-      o.value = v.name;
-      const name = v.name.replace(/^Microsoft\s+/, '').replace(/\s*Online \(Natural\)/, '').replace(/\s*-\s*French.*$/, '');
-      o.textContent = `${name} · ${v.lang}${soft(v) ? ' · douce' : ''}`;
-      sel.appendChild(o);
-    }
-    sel.value = list.some((v) => v.name === saved) ? saved : list[0].name;
-  }
-  function voice() { return list.find((v) => v.name === sel.value) || null; }
-  sel.addEventListener('change', () => { try { localStorage.setItem(KEY, sel.value); } catch {} });
-  function mark(c) {
-    cards.forEach((x) => x.classList.toggle('now', x === c));
-    if (c) c.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
-  }
-  // Voix enregistrée (messages/audio, une par carte) : elle fonctionne aussi dans l'application Claude sur iPhone.
-  // Si un fichier manque, on revient à la voix de l'appareil.
-  const snd = new Audio(); snd.preload = 'auto';
-  let audioOK = cards.length > 0 && cards.every((c) => c.dataset.audio);
-  if (audioOK) document.querySelector('.voicebox').hidden = true;
-  const qOf = (c) => (audioOK && c.dataset.audio ? [{ card: c, file: `audio/${c.dataset.audio}.mp3` }] : sentences(textOf(c)).map((text) => ({ card: c, text })));
-  function next() {
-    const item = queue.shift();
-    if (item && item.file) {
-      if (item.card !== document.querySelector('.msg.now')) mark(item.card);
-      status.textContent = item.card.querySelector('h2').textContent;
-      heard = false;
-      snd.onended = () => { if (playing && !paused) next(); };
-      snd.onerror = () => { audioOK = false; document.querySelector('.voicebox').hidden = false; queue.unshift(...qOf(item.card)); next(); };
-      snd.src = item.file; snd.playbackRate = rate;
-      snd.play().then(() => { heard = true; }).catch((e) => { if (e && e.name === 'NotAllowedError') blocked(); });
-      return;
-    }
-    if (!item) {
-      // La question se répète jusqu'à ce que vous appuyiez sur Pause.
-      const q = document.querySelector('.msg.question');
-      if (!q) { stop('Fin du message. Appuyez sur Jouer pour réécouter.'); return; }
-      status.textContent = 'Je répète la question dans un instant. Appuyez sur Pause pour arrêter.';
-      clearTimeout(again);
-      again = setTimeout(() => {
-        if (!playing || paused) return;
-        queue = qOf(q);
-        next();
-      }, 5000);
-      return;
-    }
-    if (item.card !== document.querySelector('.msg.now')) mark(item.card);
-    const u = new SpeechSynthesisUtterance(item.text);
-    u.rate = rate;
-    const v = voice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'fr-CA';
-    u.onend = () => { if (playing && !paused) next(); };
-    u.onerror = (e) => {
-      if (e.error === 'not-allowed') { blocked(); return; }
-      if (playing && !paused) next();
-    };
-    heard = false; u.onstart = () => (heard = true);
-    status.textContent = item.card.querySelector('h2').textContent;
-    synth.speak(u);
-  }
-  function start(from) {
-    if (!synth && !audioOK) { status.textContent = 'La lecture à voix haute n\'est pas offerte sur cet appareil.'; return; }
-    if (synth && (synth.speaking || synth.pending)) synth.cancel();   // iPhone : annuler juste avant de parler avale la phrase
-    queue = fresh.slice(from).flatMap((c) => qOf(c));
-    playing = true; paused = false;
-    play.textContent = '❚❚ Pause';
-    next();
-  }
-  function startOne(c) {
-    if (!synth && !audioOK) return start(0);
-    if (synth && (synth.speaking || synth.pending)) synth.cancel();
-    queue = qOf(c);
-    playing = true; paused = false; play.textContent = '❚❚ Pause';
-    next();
-  }
-  function stop(msg) {
-    clearTimeout(again);
-    playing = false; paused = false; synth && synth.cancel(); snd.pause();
-    play.textContent = '▶ Jouer'; mark(null);
-    status.textContent = msg || 'En pause.';
-  }
-  play.addEventListener('click', () => {
-    if (!playing) return start(0);
-    if (!paused) { paused = true; if (synth) synth.pause(); snd.pause(); play.textContent = '▶ Reprendre'; status.textContent = 'En pause.'; }
-    else {
-      paused = false; play.textContent = '❚❚ Pause';
-      if (snd.src && !snd.ended && snd.currentTime > 0) { snd.play(); return; }
-      if (synth) synth.resume();
-      if (!synth || !synth.speaking) next();
-    }
-  });
-  cards.forEach((c) => c.querySelector('.play1').addEventListener('click', () => startOne(c)));
-  // Vitesse : 1,1 par défaut, par petits pas de 0,05, gardée pour la prochaine fois. Elle s'applique dès la phrase suivante.
-  const out = document.getElementById('rate');
-  try { const r = parseFloat(localStorage.getItem('messages-vitesse')); if (r >= 0.7 && r <= 1.6) rate = r; } catch {}
-  const showRate = () => (out.textContent = rate.toFixed(2).replace(/0$/, '').replace('.', ',') + '×');
-  const setRate = (d) => {
-    rate = Math.min(1.6, Math.max(0.7, Math.round((rate + d) * 100) / 100));
-    showRate(); snd.playbackRate = rate;
-    try { localStorage.setItem('messages-vitesse', rate); } catch {}
-  };
-  document.getElementById('slower').addEventListener('click', () => setRate(-0.05));
-  document.getElementById('faster').addEventListener('click', () => setRate(0.05));
-  showRate();
-  document.getElementById('try').addEventListener('click', () => {
-    if (!synth) return;
-    stop('Essai de la voix.');
-    const u = new SpeechSynthesisUtterance('Bonjour. Voici la voix qui vous lira mes messages. Elle vous plaît?');
-    const v = voice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'fr-CA';
-    u.rate = rate; synth.speak(u);
-  });
-  // Au chargement, le message se lit tout seul. Si le navigateur bloque le son, un grand bouton apparaît.
-  const gate = document.getElementById('gate');
-  function blocked() {
-    stop('Appuyez sur Écouter pour commencer.');
-    gate.hidden = false; gate.querySelector('button').focus();
-  }
-  gate.querySelector('button').addEventListener('click', () => { gate.hidden = true; start(0); });
-  // iPhone et iPad : Apple refuse la voix sans un toucher ; on montre tout de suite le bouton Écouter
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const can = !!synth || audioOK;
-  if (can && ios) { fillVoices(); blocked(); }
-  else if (can) setTimeout(() => {
-    fillVoices(); start(0);
-    setTimeout(() => { if (playing && !heard) blocked(); }, 1800);
-  }, 900);
-  if (synth) { fillVoices(); synth.onvoiceschanged = fillVoices; setTimeout(fillVoices, 600); }
-  else if (!audioOK) status.textContent = 'La lecture à voix haute n\'est pas offerte sur cet appareil.';
+let playing = false, paused = false;
+function card(m) {
+  const isNew = !heard.has(m.id);
+  return `<article class="msg${m.q ? ' question' : ''}${isNew ? '' : ' heard'}" data-id="${m.id}">
+    <div class="head"><button class="play1" aria-label="Écouter ce message">▶</button><div>
+      <div class="when"><b>${esc(hourTxt(m.t))}</b><span>${esc(dayTxt(m.t))}</span>${isNew ? '<span class="new">Nouveau</span>' : ''}${m.ans ? '<span class="ans">Répondue</span>' : ''}</div>
+      <h2>${esc(m.h)}</h2></div></div>
+    ${m.p.map((t) => `<p class="t${m.q && !m.ans ? ' big' : ''}">${esc(t)}</p>`).join('')}</article>`;
+}
+function render() {
+  const desc = MSGS.slice().reverse();
+  const open = desc.filter((m) => m.q && !m.ans);
+  const fresh = desc.filter((m) => !open.includes(m) && !heard.has(m.id));
+  const rest = desc.filter((m) => !open.includes(m) && heard.has(m.id));
+  const top = open.concat(fresh);
+  if (!fresh.length && rest.length) top.push(rest.shift());
+  $('#list').innerHTML = top.map(card).join('');
+  $('#old').innerHTML = rest.map(card).join('');
+  $('#olddet').hidden = !rest.length;
+  const n = MSGS.filter((m) => !heard.has(m.id)).length;
+  $('#play').textContent = playing ? (paused ? '▶ Reprendre' : '❚❚ Pause') : n ? `▶ Jouer les nouveaux (${n})` : '▶ Réécouter le dernier';
+  if (!playing) $('#status').textContent = n ? `${n} message${n > 1 ? 's' : ''} pas encore écouté${n > 1 ? 's' : ''}.` : 'Tout est écouté.';
 }
 
-
-// journal : on arrive sur les dernières modifications (en bas) ; on remonte pour voir les précédentes
-{ const jl = document.getElementById('journal'); if (jl) jl.scrollTop = jl.scrollHeight; }
+// Voix enregistrée (audio/<a>.mp3) : elle fonctionne aussi dans l'application Claude sur iPhone.
+// Si un fichier manque, la voix de l'appareil lit le texte.
+const synth = window.speechSynthesis;
+const snd = new Audio(); snd.preload = 'auto';
+let rate = 1.1, queue = [], started = false;
+try { const r = parseFloat(localStorage.getItem('messages-vitesse')); if (r >= .7 && r <= 1.6) rate = r; } catch (_) {}
+const pickVoice = () => { const v = synth ? synth.getVoices() : []; const fr = v.filter((x) => /^fr/i.test(x.lang));
+  return fr.find((x) => /fr[-_]CA/i.test(x.lang) && /natural|online|neural|google/i.test(x.name)) || fr.find((x) => /fr[-_]CA/i.test(x.lang)) || fr[0] || null; };
+const speakText = (m) => { const p = parts(m.t); return [`${p.hh} heures ${p.mm || ''}.`, m.h + '.', ...m.p].join(' '); };
+const sentences = (t) => t.replace(/«|»/g, '').split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+const itemsOf = (m) => [...(m.a ? [{ id: m.id, file: `audio/${m.a}.mp3`, m }] : sentences(speakText(m)).map((text) => ({ id: m.id, text }))), { id: m.id, end: 1 }];
+function mark(id) {
+  document.querySelectorAll('.msg').forEach((x) => x.classList.toggle('now', x.dataset.id === id));
+  const el = id && document.querySelector(`.msg[data-id="${id}"]`);
+  if (el) { const d = el.closest('details'); if (d) d.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+}
+function blocked() { stop(); $('#gate').hidden = false; $('#gate button').focus(); }
+function stop() { playing = false; paused = false; queue = []; if (synth) synth.cancel(); snd.pause(); mark(null); render(); }
+function next() {
+  const it = queue.shift();
+  if (!it) { playing = false; mark(null); render(); return; }
+  if (it.end) { heard.add(it.id); saveHeard(); next(); return; }
+  const cur = document.querySelector('.msg.now');
+  if (!cur || cur.dataset.id !== it.id) mark(it.id);
+  const m = MSGS.find((x) => x.id === it.id);
+  $('#status').textContent = m ? m.h : '';
+  if (it.file) {
+    snd.onended = () => { if (playing && !paused) next(); };
+    snd.onerror = () => { queue.unshift(...sentences(speakText(it.m)).map((text) => ({ id: it.id, text }))); next(); };
+    snd.src = it.file; snd.playbackRate = rate;
+    snd.play().then(() => { started = true; }).catch((e) => { if (e && e.name === 'NotAllowedError') blocked(); });
+    return;
+  }
+  if (!synth) { next(); return; }
+  const u = new SpeechSynthesisUtterance(it.text); u.rate = rate;
+  const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'fr-CA';
+  u.onstart = () => { started = true; };
+  u.onend = () => { if (playing && !paused) next(); };
+  u.onerror = (e) => { if (e.error === 'not-allowed') { blocked(); return; } if (playing && !paused) next(); };
+  synth.speak(u);
+}
+function start(list) {
+  if (synth && (synth.speaking || synth.pending)) synth.cancel();
+  snd.pause();
+  queue = list.flatMap(itemsOf);
+  playing = true; paused = false; $('#play').textContent = '❚❚ Pause'; next();
+}
+const freshOrLast = () => { const f = MSGS.filter((m) => !heard.has(m.id)); return f.length ? f : [last]; };
+$('#play').addEventListener('click', () => {
+  if (!playing) return start(freshOrLast());
+  if (!paused) { paused = true; if (synth) synth.pause(); snd.pause(); $('#play').textContent = '▶ Reprendre'; }
+  else {
+    paused = false; $('#play').textContent = '❚❚ Pause';
+    if (snd.src && !snd.ended && snd.currentTime > 0 && !snd.error) { snd.play(); return; }
+    if (synth) synth.resume();
+    if (!synth || !synth.speaking) next();
+  }
+});
+document.addEventListener('click', (e) => { const b = e.target.closest('.play1'); if (!b) return; start([MSGS.find((x) => x.id === b.closest('.msg').dataset.id)]); });
+const out = $('#rate'), show = () => (out.textContent = rate.toFixed(2).replace(/0$/, '').replace('.', ',') + '×');
+const setR = (d) => { rate = Math.min(1.6, Math.max(.7, Math.round((rate + d) * 100) / 100)); show(); snd.playbackRate = rate; try { localStorage.setItem('messages-vitesse', rate); } catch (_) {} };
+$('#slower').addEventListener('click', () => setR(-.05)); $('#faster').addEventListener('click', () => setR(.05));
+$('#gate button').addEventListener('click', () => { $('#gate').hidden = true; start(freshOrLast()); });
+show(); render();
+// Les nouveaux messages se lisent tout seuls ; si le navigateur bloque le son (iPhone), un grand bouton apparaît.
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (MSGS.some((m) => !heard.has(m.id))) {
+  if (ios) blocked();
+  else setTimeout(() => { start(freshOrLast()); setTimeout(() => { if (playing && !started) blocked(); }, 1800); }, 900);
+}
+}
 </script>
 </body>
 </html>
