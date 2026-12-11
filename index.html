@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite notés et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.99.31">
-<link rel="stylesheet" href="app/theme-clair.css?v=1.99.31">
-<link rel="stylesheet" href="app/theme-nuit.css?v=1.99.31">
+<link rel="stylesheet" href="app/style.css?v=1.99.32">
+<link rel="stylesheet" href="app/theme-clair.css?v=1.99.32">
+<link rel="stylesheet" href="app/theme-nuit.css?v=1.99.32">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -324,7 +324,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
        Toujours au même endroit, sur toutes les pages : mode, narration, plein écran ; taille du texte, texte de la narration, réglages. -->
   <div class="nav-tools" id="nav-tools" role="toolbar" aria-label="Outils de présentation">
     <div class="nt-row nt-row-1"><button type="button" id="mode-badge" class="mode-badge" data-act="mode-toggle" title="Mode d'utilisation : cliquez pour changer">En classe</button><span class="nt-grp"><button class="voice-btn off" data-act="voice" id="voice-btn" aria-pressed="false" title="Écouter la narration : une voix lit les diapositives et les pages" aria-label="Narration"><svg class="talk-ico i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.3v3.4c0 .6.4 1 1 1h2.2l7.8 4.3V5L6.2 9.3H4c-.6 0-1 .4-1 1z"/><path d="M6.6 14.7 8 19.2h2.1l-1-4.5"/><path class="talk-w1" d="M17 9.6a3.2 3.2 0 0 1 0 4.8"/><path class="talk-w2" d="M19.6 7a6.6 6.6 0 0 1 0 10"/></svg></button><span class="nt-sep" aria-hidden="true"></span><button class="fs-btn" data-act="fullscreen" title="Plein écran (F11)" aria-label="Plein écran"></button></span></div>
-    <div class="nt-row nt-row-2"><span class="tt-font" role="group" aria-label="Taille du texte"><button type="button" class="tt-a tt-a-down" data-act="font-down" title="Texte plus petit" aria-label="Texte plus petit"><span aria-hidden="true">A</span><i aria-hidden="true">−</i></button><button type="button" class="tt-pct" data-act="font-reset" title="Taille du texte : cliquez pour revenir à la taille automatique" aria-label="Taille du texte">100&nbsp;%</button><button type="button" class="tt-a tt-a-up" data-act="font-up" title="Texte plus gros" aria-label="Texte plus gros"><span aria-hidden="true">A</span><i aria-hidden="true">+</i></button></span><span class="nt-grp"><button type="button" class="narr-text-btn" data-act="narr-text" title="Texte de la narration : lire à votre rythme" aria-label="Texte de la narration"><svg class="i" aria-hidden="true"><use href="#i-text"/></svg></button><span class="nt-sep" aria-hidden="true"></span><button class="gear-btn" data-goto="help" title="Outils de l'animateur et paramètres" aria-label="Outils et paramètres"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></button></span></div>
+    <div class="nt-row nt-row-2"><span class="tt-font" role="group" aria-label="Taille du texte"><button type="button" class="tt-a tt-a-down" data-act="font-down" title="Texte plus petit" aria-label="Texte plus petit"><span aria-hidden="true">A</span><i aria-hidden="true">−</i></button><button type="button" class="tt-pct" data-act="font-reset" title="Taille du texte : cliquez pour revenir à la taille automatique" aria-label="Taille du texte">100&nbsp;%</button><button type="button" class="tt-a tt-a-up" data-act="font-up" title="Texte plus gros" aria-label="Texte plus gros"><span aria-hidden="true">A</span><i aria-hidden="true">+</i></button></span><span class="nt-grp"><button type="button" class="narr-text-btn" data-act="narr-text" title="Texte de la narration : lire à votre rythme" aria-label="Texte de la narration"><svg class="i" aria-hidden="true"><use href="#i-text"/></svg></button><span class="nt-sep" aria-hidden="true"></span><button class="gear-btn" data-goto="help" title="Réglages" aria-label="Réglages"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></button></span></div>
     <div class="nt-narr"><span id="nc-inline" class="nc-inline hidden" role="group" aria-label="Commandes de la narration"><button type="button" class="nci-prev" title="Partie précédente" aria-label="Partie précédente"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button><button type="button" class="nci-toggle" title="Mettre la voix en pause" aria-label="Pause"><svg class="i i-pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="i i-play" aria-hidden="true"><use href="#i-play"/></svg></button><button type="button" class="nci-next" title="Partie suivante" aria-label="Partie suivante"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button><button type="button" class="nci-rate" title="Vitesse de la narration : cliquez pour changer la vitesse" aria-label="Vitesse de la narration">1×</button><label class="nci-vol" title="Volume de la narration"><svg class="nci-vol-ico i" aria-hidden="true"><use href="#i-volume"/></svg><input type="range" class="nci-vol-in" min="0" max="100" step="5" value="100" aria-label="Volume de la narration"></label><button type="button" class="nci-stop" title="Couper la narration : elle reste coupée jusqu'à ce que vous la réactiviez" aria-label="Couper la narration"><svg class="i" aria-hidden="true"><use href="#i-stop"/></svg></button></span></div>
   </div>
   <div class="nav-foot">
@@ -344,7 +344,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
         <div>
           <p class="home-kicker" id="course-code" hidden></p>
           <h2 class="tab-title home-title">Conduite sécuritaire du chariot élévateur</h2>
-          <p class="lead">Conduire un chariot élévateur demande une <b>attention constante</b> et une bonne connaissance des <b>principes de stabilité</b>. Cette formation présente les <b>lois et règlements</b>, les <b>pièces du chariot</b>, et de bonnes et de moins bonnes pratiques. Des <b>quiz</b> vérifient vos apprentissages. À la fin, vous mettez le tout en pratique avec des <b>défis de conduite</b>, au simulateur.</p>
+          <p class="lead">Conduire un chariot élévateur demande une <b>attention constante</b> et une bonne connaissance des <b>principes de stabilité</b>. Cette formation présente les <b>lois et règlements</b>, les <b>pièces du chariot</b>, ainsi que des <b>mises en situation</b> : des situations à risque et les bonnes pratiques à adopter. Des <b>quiz</b> vérifient vos apprentissages. À la fin, vous mettez le tout en pratique avec des <b>défis de conduite</b>, au simulateur.</p>
           <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
             <p class="level-h" id="level-h">Votre expérience</p>
             <div class="level-row" id="level-row"></div>
@@ -399,33 +399,22 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <details class="fold rev-fold" id="fold-next"><summary>Et après&nbsp;?</summary><ol class="next-path" id="next-path"></ol></details>
     </section>
     <section id="tab-help" class="tab">
-      <button type="button" class="help-back" data-act="help-back" title="Revenir à la page précédente" aria-label="Revenir à la page précédente"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg> Retour</button>
-      <h2 class="tab-title">Outils de l'animateur</h2>
-      <div class="tools-top">
-        <fieldset class="mode-set"><legend>Mode d'utilisation</legend>
+<button type="button" class="help-back" data-act="help-back" title="Revenir à la page précédente" aria-label="Revenir à la page précédente"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg> Retour</button>
+<h2 class="tab-title">Réglages</h2>
+<details class="fold set-sec" open><summary>Séance</summary>
+<div class="set-body">
+<fieldset class="mode-set"><legend>Mode d'utilisation</legend>
             <label class="chk"><input type="radio" name="opt-mode" value="teacher" checked> <span><b>En classe</b> : le formateur pilote la séance. Toutes les sections sont accessibles dans l'ordre de son choix.</span></label>
             <label class="chk"><input type="radio" name="opt-mode" value="student"> <span><b>Individuel</b> : le participant progresse à son rythme. Chaque section s'ouvre une fois la précédente terminée.</span></label>
             <button data-act="reset-progress">Effacer la progression</button>
           </fieldset>
-        <fieldset class="mode-set"><legend>Narration</legend>
-          <label class="chk"><input type="checkbox" id="opt-narr-slides"> Activer la narration (pages, diapositives et démonstrations)</label>
-          <label class="chk hidden"><input type="checkbox" id="opt-narration" checked> Activer la narration pour les démonstrations de conduites à risque</label>
-          <label class="eng-vol-row">Vitesse de la narration <select id="opt-narr-rate"><option value="0.8">0,8× (lente)</option><option value="0.9">0,9×</option><option value="1">1× (normale)</option><option value="1.15">1,15×</option><option value="1.3">1,3×</option><option value="1.5">1,5× (rapide)</option></select></label>
-          <label class="eng-vol-row">Voix du narrateur <select id="opt-voix"><option value="femme">Femme</option><option value="homme">Homme</option><option value="neutre">Neutre</option><option value="appareil">Voix de l'ordinateur</option></select> <button type="button" id="opt-voix-test">Écouter</button></label>
-          <p class="note" id="voice-info"></p>
-        </fieldset>
-        <fieldset class="mode-set remote-set"><legend>Télécommande (téléphone)</legend>
+<fieldset class="mode-set remote-set"><legend>Télécommande (téléphone)</legend>
           <p class="rs-help">Pilotez la présentation avec votre téléphone : diapositives, narration, volume, taille du texte, sections et pointeur. Le code QR est à usage unique. À la connexion, comparez le code affiché sur le téléphone avec celui-ci, puis acceptez.</p>
           <div class="rs-row"><button type="button" class="primary" data-act="remote-open">Afficher le code QR</button><button type="button" id="remote-off" data-act="remote-off" hidden>Déconnecter</button></div>
           <div id="remote-qr" class="hidden" aria-label="Code QR de la télécommande"></div>
           <p id="remote-status" class="rs-status" aria-live="polite"></p>
         </fieldset>
-        <fieldset class="mode-set chg-set"><legend>Nouveautés de la version <span id="chg-ver"></span></legend>
-          <div id="chg-now" class="chg-text"></div>
-          <details id="chg-old" class="chg-old hidden"><summary>Versions précédentes</summary><div class="chg-text"></div></details>
-        </fieldset>
-      </div>
-      <details class="fold" open><summary>Guide de séance</summary>
+<details class="fold"><summary>Guide de séance</summary>
         <table class="rules-table guide-table">
           <tr><th>Section</th><th>Objectif</th><th>Durée</th><th>Animation suggérée</th></tr>
           <tr><td>1. Sécurité</td><td>Reconnaître les situations à risque</td><td>30–45 min</td><td>Présenter une vignette à la fois. Faire décrire l'image avant la narration. Le quiz s'affiche une fois toutes les vignettes consultées.</td></tr>
@@ -435,10 +424,50 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>Selon le groupe</td><td>Commencer par la conduite libre, puis passer aux défis (Débutant à Avancé) et commenter le bilan.</td></tr>
         </table>
       </details>
-      <details class="fold"><summary>Calculateur de stabilité</summary><div id="calc-slot-tools"></div></details>
-      <div class="help-grid">
-        <div>
-          <details class="fold keys-fold"><summary>Commandes au clavier</summary>
+</div></details>
+<details class="fold set-sec"><summary>Narration et son</summary>
+<div class="set-body">
+<fieldset class="mode-set"><legend>Narration</legend>
+          <label class="chk"><input type="checkbox" id="opt-narr-slides"> Activer la narration (pages, diapositives et démonstrations)</label>
+          <label class="chk hidden"><input type="checkbox" id="opt-narration" checked> Activer la narration pour les démonstrations de conduites à risque</label>
+          <label class="eng-vol-row">Vitesse de la narration <select id="opt-narr-rate"><option value="0.8">0,8× (lente)</option><option value="0.9">0,9×</option><option value="1">1× (normale)</option><option value="1.15">1,15×</option><option value="1.3">1,3×</option><option value="1.5">1,5× (rapide)</option></select></label>
+          <label class="eng-vol-row">Voix du narrateur <select id="opt-voix"><option value="femme">Femme</option><option value="homme">Homme</option><option value="neutre">Neutre</option><option value="appareil">Voix de l'ordinateur</option></select> <button type="button" id="opt-voix-test">Écouter</button></label>
+          <p class="note" id="voice-info"></p>
+        </fieldset>
+<fieldset class="mode-set"><legend>Son</legend>
+<label class="chk"><input type="checkbox" id="opt-sound" checked> Son</label>
+<label class="chk eng-vol-row">Volume du moteur <input type="range" id="opt-eng-vol" min="0" max="100" step="5"> <span id="opt-eng-vol-txt"></span></label>
+</fieldset>
+</div></details>
+<details class="fold set-sec"><summary>Affichage</summary>
+<div class="set-body">
+<label class="chk">Apparence
+            <select id="opt-look"><option value="nuit">Nuit (fond foncé, par défaut)</option><option value="classique">Classique</option><option value="clair">Claire (gros texte aéré)</option></select>
+          </label>
+<label class="chk">Taille de l'interface
+            <select id="opt-scale"><option value="auto">Automatique (selon l'écran)</option><option value="1">Normale (poste de travail)</option><option value="1.25">Grande (téléviseur interactif)</option><option value="1.5">Très grande (téléviseur vu de loin)</option></select>
+          </label>
+<label class="chk">Qualité graphique
+            <select id="opt-quality"><option value="high">Élevée (ombres)</option><option value="low">Basse (postes moins puissants)</option></select>
+          </label>
+<label class="chk"><input type="checkbox" id="opt-focus"> Lecture guidée : le paragraphe choisi reste net, les autres pâlissent (Sécurité)</label>
+<label class="chk"><input type="checkbox" id="opt-still"> Figer les animations des illustrations de Sécurité et d'inspection</label>
+</div></details>
+<details class="fold set-sec"><summary>Aides à la conduite</summary>
+<div class="set-body">
+<label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque activité</label>
+<label class="chk"><input type="checkbox" id="opt-floor-guide" checked> Guidage au sol : trajectoire vers la prochaine destination et alignement devant les palettes</label>
+<label class="chk"><input type="checkbox" id="opt-approach" checked> Aide à l'approche des palettes (vue des fourches et repères d'alignement)</label>
+<label class="chk"><input type="checkbox" id="opt-arrows" checked> Flèches au-dessus des charges à prendre</label>
+<label class="chk"><input type="checkbox" id="opt-cam-tag" checked> Distance à la cible affichée dans la vue 3D (par exemple « P2 · 6 m »)</label>
+<label class="chk">Seuil de réussite des défis <input type="number" id="opt-pass" min="0" max="100" value="75" style="width:4em"> sur 100</label>
+<label class="chk">Vitesse maximale en marche avant (marche arrière : 80 %)
+            <select id="opt-vmax"><option value="10">10 km/h (normale)</option><option value="11">11 km/h</option><option value="13">13 km/h</option><option value="15">15 km/h</option><option value="17">17 km/h</option><option value="19">19 km/h</option></select>
+          </label>
+</div></details>
+<details class="fold set-sec"><summary>Commandes</summary>
+<div class="set-body">
+<details class="fold keys-fold"><summary>Commandes au clavier</summary>
           <table class="keys">
             <tr><td><kbd>↑</kbd></td><td>Accélérer d'un cran. Chaque cran donne une vitesse : 0,5 · 1,5 · 3 · 5 · 7 km/h (niveau Initiation : 5 km/h au plus). Le cran reste en position : la vitesse reste la même sans tenir la touche.</td></tr>
             <tr><td><kbd>↓</kbd></td><td>Ralentir d'un cran. Sans cran, en roulant : freiner tant que la touche est enfoncée. À l'arrêt : marche arrière (3 crans).</td></tr>
@@ -458,63 +487,45 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
             <tr><td><kbd>Échap</kbd> · <kbd>J</kbd></td><td>Pause · Son</td></tr>
             <tr><td>Souris (glisser)</td><td>Regarder autour en vue cabine · tourner autour du chariot dans les autres vues (retour à la vue prévue après 4 s) · molette = zoom. Sur écran tactile : glisser un doigt sur la vue, pincer pour le zoom.</td></tr>
           </table></details>
-        </div>
-        <div>
-          <details class="fold keys-fold"><summary>Manette</summary>
+<details class="fold keys-fold"><summary>Manette</summary>
           <p class="note">Les parenthèses donnent le marquage imprimé sur les manettes Xbox et PlayStation.</p>
           <p><button type="button" data-act="pad-help"><svg class="i" aria-hidden="true"><use href="#i-gamepad"/></svg> Commandes de la manette</button></p>
           <table class="keys">
             <tbody id="pad-keys"></tbody>
             <tr><td>Dans les menus</td><td>Pavé directionnel ou manche = se déplacer · bouton du bas (<span data-pad-mark="a">A</span>) = valider · bouton de droite (<span data-pad-mark="b">B</span>) = retour · boutons supérieurs = changer de section</td></tr>
           </table></details>
-          <details class="fold keys-fold"><summary>Écran tactile (tablette, téléphone)</summary>
+<details class="fold keys-fold pad-map-fold"><summary>Manette : disposition des boutons</summary>
+          <p class="note">Choisissez le bouton de chaque fonction. Si le bouton sert déjà, les deux fonctions échangent leur bouton. Les gâchettes (avancer, freiner) et le pavé directionnel ne changent pas.</p>
+          <div id="pad-map"></div>
+          </details>
+<label class="chk">Sensibilité du manche de direction (manette)
+            <select id="opt-steer-sens"><option value="doux">Douce : très précise près du centre</option><option value="normal">Normale</option><option value="vif">Vive</option><option value="direct">Directe : proportionnelle au manche</option></select>
+          </label>
+<label class="chk">Vitesse de rotation du volant (au plus)
+            <select id="opt-steer-speed"><option value="0.75">0,8 tour par seconde (lente)</option><option value="1">1,1 tour par seconde</option><option value="1.25">1,4 tour par seconde (normale)</option><option value="1.5">1,65 tour par seconde</option><option value="1.75">1,9 tour par seconde</option><option value="2">2,2 tours par seconde (rapide)</option></select>
+          </label>
+<details class="fold keys-fold"><summary>Écran tactile (tablette, téléphone)</summary>
           <table class="keys">
             <tr><td>Pouce gauche</td><td>Volant : tournez-le en rond ou glissez le doigt à gauche ou à droite. Relâché, il garde sa position 0,4 s, puis revient doucement au centre. À côté : inverseur AV · N · AR et bouton Arrière (regarder derrière).</td></tr>
             <tr><td>Pouce droit</td><td>Leviers : rouge = levée, bleu = inclinaison, vert = positionneur (tirer vers soi = lever, incliner vers l'arrière, rapprocher). Pédales : frein et accélérateur. Klaxon au-dessus des pédales.</td></tr>
             <tr><td>Boutons au centre</td><td>Ils s'affichent seulement quand ils servent : Prêt à rouler (ceinture, moteur, frein desserré), Frein P et Moteur à l'arrêt, Retenue et Niveleur au poste du quai.</td></tr>
             <tr><td>En haut à droite</td><td>Vue, son, Pause. En conduite libre : Terminer (bilan).</td></tr>
           </table></details>
-          <h3>Réglages</h3>
-          <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque activité</label>
-          <label class="chk"><input type="checkbox" id="opt-floor-guide" checked> Guidage au sol : trajectoire vers la prochaine destination et alignement devant les palettes</label>
-          <label class="chk"><input type="checkbox" id="opt-approach" checked> Aide à l'approche des palettes (vue des fourches et repères d'alignement)</label>
-          <label class="chk"><input type="checkbox" id="opt-arrows" checked> Flèches au-dessus des charges à prendre</label>
-          <label class="chk"><input type="checkbox" id="opt-cam-tag" checked> Distance à la cible affichée dans la vue 3D (par exemple « P2 · 6 m »)</label>
-          <label class="chk"><input type="checkbox" id="opt-autolook"> Regard automatique en cabine : en manœuvre lente, les yeux suivent la pointe des fourches. Désactivé : la tête ne bouge que pour un objet proche ou une charge haute</label>
-          <label class="chk"><input type="checkbox" id="opt-glimpse"> Coup d'œil de côté quand les fourches passent à moins de 60 cm (2 pi) d'un objet (≈ 1 s, vue du côté opposé)</label>
-          <label class="chk"><input type="checkbox" id="opt-invert-y"> Inverser le haut et le bas pour regarder autour avec la souris</label>
-          <label class="chk"><input type="checkbox" id="opt-focus"> Lecture guidée : le paragraphe choisi reste net, les autres pâlissent (Sécurité)</label>
-          <label class="chk"><input type="checkbox" id="opt-still"> Figer les animations des illustrations de Sécurité et d'inspection</label>
-          <label class="chk eng-vol-row">Volume du moteur <input type="range" id="opt-eng-vol" min="0" max="100" step="5"> <span id="opt-eng-vol-txt"></span></label>
-          <label class="chk"><input type="checkbox" id="opt-sound" checked> Son</label>
-          <label class="chk"><input type="checkbox" id="opt-touch"> Forcer les commandes tactiles</label>
-          <label class="chk">Taille de l'interface
-            <select id="opt-scale"><option value="auto">Automatique (selon l'écran)</option><option value="1">Normale (poste de travail)</option><option value="1.25">Grande (téléviseur interactif)</option><option value="1.5">Très grande (téléviseur vu de loin)</option></select>
-          </label>
-          <label class="chk">Apparence
-            <select id="opt-look"><option value="nuit">Nuit (fond foncé, par défaut)</option><option value="classique">Classique</option><option value="clair">Claire (gros texte aéré)</option></select>
-          </label>
-          <label class="chk">Qualité graphique
-            <select id="opt-quality"><option value="high">Élevée (ombres)</option><option value="low">Basse (postes moins puissants)</option></select>
-          </label>
-          <details class="fold keys-fold pad-map-fold"><summary>Manette : disposition des boutons</summary>
-          <p class="note">Choisissez le bouton de chaque fonction. Si le bouton sert déjà, les deux fonctions échangent leur bouton. Les gâchettes (avancer, freiner) et le pavé directionnel ne changent pas.</p>
-          <div id="pad-map"></div>
-          </details>
-          <label class="chk">Vitesse de rotation du volant (au plus)
-            <select id="opt-steer-speed"><option value="0.75">0,8 tour par seconde (lente)</option><option value="1">1,1 tour par seconde</option><option value="1.25">1,4 tour par seconde (normale)</option><option value="1.5">1,65 tour par seconde</option><option value="1.75">1,9 tour par seconde</option><option value="2">2,2 tours par seconde (rapide)</option></select>
-          </label>
-          <label class="chk">Vitesse maximale en marche avant (marche arrière : 80 %)
-            <select id="opt-vmax"><option value="10">10 km/h (normale)</option><option value="11">11 km/h</option><option value="13">13 km/h</option><option value="15">15 km/h</option><option value="17">17 km/h</option><option value="19">19 km/h</option></select>
-          </label>
-          <label class="chk">Sensibilité du manche de direction (manette)
-            <select id="opt-steer-sens"><option value="doux">Douce : très précise près du centre</option><option value="normal">Normale</option><option value="vif">Vive</option><option value="direct">Directe : proportionnelle au manche</option></select>
-          </label>
-          <label class="chk">Seuil de réussite des défis <input type="number" id="opt-pass" min="0" max="100" value="75" style="width:4em"> sur 100</label>
-        </div>
-      </div>
-      <div id="pup-panel" class="pup-panel"></div>
-    </section>
+<label class="chk"><input type="checkbox" id="opt-touch"> Forcer les commandes tactiles</label>
+<label class="chk"><input type="checkbox" id="opt-invert-y"> Inverser le haut et le bas pour regarder autour avec la souris</label>
+</div></details>
+<details class="fold set-sec set-adv"><summary>Avancé</summary>
+<div class="set-body">
+<label class="chk"><input type="checkbox" id="opt-autolook"> Regard automatique en cabine : en manœuvre lente, les yeux suivent la pointe des fourches. Désactivé : la tête ne bouge que pour un objet proche ou une charge haute</label>
+<label class="chk"><input type="checkbox" id="opt-glimpse"> Coup d'œil de côté quand les fourches passent à moins de 60 cm (2 pi) d'un objet (≈ 1 s, vue du côté opposé)</label>
+<details class="fold"><summary>Manette et pupitre : détection et assignation</summary><div id="pup-panel" class="pup-panel"></div></details>
+<details class="fold"><summary>Calculateur de stabilité</summary><div id="calc-slot-tools"></div></details>
+<fieldset class="mode-set chg-set"><legend>Nouveautés de la version <span id="chg-ver"></span></legend>
+          <div id="chg-now" class="chg-text"></div>
+          <details id="chg-old" class="chg-old hidden"><summary>Versions précédentes</summary><div class="chg-text"></div></details>
+        </fieldset>
+</div></details>
+</section>
     </main>
   </div>
 </div>
@@ -702,7 +713,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 </div>
 
 <!-- téléphone : barre d'onglets en bas (Accueil, Cours, Le chariot, Pratique, Plus) -->
-<nav id="m-tabbar" class="m-tabbar" aria-label="Navigation principale"><button type="button" data-tb="home"><svg class="sec-ico" aria-hidden="true"><use href="#ic-accueil"/></svg><span>Accueil</span></button><button type="button" data-tb="cours" aria-haspopup="dialog" aria-controls="nav-tabs"><svg class="sec-ico" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 9c-2.5-2-6-3-11-3v18c5 0 8.5 1 11 3 2.5-2 6-3 11-3V6c-5 0-8.5 1-11 3z"/><path d="M16 9v18"/></g></svg><span>Cours</span></button><button type="button" data-tb="discover"><svg class="sec-ico" aria-hidden="true"><use href="#ic-chariot"/></svg><span>Le chariot</span></button><button type="button" data-tb="ex"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg><span>Pratique</span></button><button type="button" data-tb="help"><svg class="sec-ico" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="5" width="9" height="9" rx="2.5"/><rect x="18" y="5" width="9" height="9" rx="2.5"/><rect x="5" y="18" width="9" height="9" rx="2.5"/><circle cx="22.5" cy="22.5" r="4.5"/></g></svg><span>Plus</span></button></nav>
+<nav id="m-tabbar" class="m-tabbar" aria-label="Navigation principale"><button type="button" data-tb="cours" aria-haspopup="dialog" aria-controls="nav-tabs"><svg class="sec-ico" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 9c-2.5-2-6-3-11-3v18c5 0 8.5 1 11 3 2.5-2 6-3 11-3V6c-5 0-8.5 1-11 3z"/><path d="M16 9v18"/></g></svg><span>Cours</span></button><button type="button" data-tb="ex"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg><span>Pratique</span></button><button type="button" data-tb="voice" class="tb-voice off" aria-pressed="false"><svg class="sec-ico talk-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.3v3.4c0 .6.4 1 1 1h2.2l7.8 4.3V5L6.2 9.3H4c-.6 0-1 .4-1 1z"/><path d="M6.6 14.7 8 19.2h2.1l-1-4.5"/><path class="talk-w1" d="M17 9.6a3.2 3.2 0 0 1 0 4.8"/><path class="talk-w2" d="M19.6 7a6.6 6.6 0 0 1 0 10"/></g></svg><span>Narration</span></button><button type="button" data-tb="more" aria-haspopup="dialog" aria-controls="m-sheet" aria-expanded="false"><svg class="sec-ico" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 9h22M5 16h22M5 23h22"/><circle cx="11" cy="9" r="2.6" fill="var(--tb-bg, #fafbfc)"/><circle cx="21" cy="16" r="2.6" fill="var(--tb-bg, #fafbfc)"/><circle cx="14" cy="23" r="2.6" fill="var(--tb-bg, #fafbfc)"/></g></svg><span>Options</span></button></nav>
 
 <!-- téléphone en portrait pendant la conduite : inviter à tourner l'appareil -->
 <div id="rotate-hint" role="status"><div class="rh-ico" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg></div><b>Tournez votre appareil à l'horizontale</b><span>En mode paysage, les commandes tactiles se placent de chaque côté de l'écran.</span></div>
@@ -712,6 +723,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.99.31"></script>
+<script src="app/simulateur.js?v=1.99.32"></script>
 </body>
 </html>

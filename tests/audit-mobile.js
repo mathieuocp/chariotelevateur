@@ -39,8 +39,8 @@ const url = 'file://' + path.resolve(__dirname, '..', 'index.html');
       conduite: () => p.evaluate(() => { const a = window.app; a.settings.inspection = false; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('ex'); document.querySelector(`[data-ex="${a.EXERCISES.findIndex((e) => e.id === 'gerbage')}"]`).click(); document.querySelector('#brief-go').click(); }),
       procedure: () => p.evaluate(() => { const a = window.app; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('synth'); document.querySelector('[data-proc="0"]').click(); }),
       outils: () => p.evaluate(() => { const a = window.app; a.closeProcedure(); a.selectTab('help'); }),
-      menuSections: () => p.evaluate(() => { window.app.selectTab('home'); document.querySelector('#nav-toggle').click(); }),
-      options: () => p.evaluate(() => { document.querySelector('[data-nav-close]').click(); document.querySelector('#ab-more').click(); }),
+      menuSections: () => p.evaluate(() => { window.app.selectTab('home'); document.querySelector('#m-tabbar [data-tb="cours"]').click(); }),
+      options: () => p.evaluate(() => { document.querySelector('[data-nav-close]').click(); document.querySelector('#m-tabbar [data-tb="more"]').click(); }),
     };
     for (const [k, go] of Object.entries(pages)) {
       try { await go(); } catch (e) { report.push(`${name} ${k} : ERREUR ${e.message.split('\n')[0]}`); fail++; continue; }

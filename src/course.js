@@ -19,7 +19,7 @@ export const HOME_VOICE = [
   'Conduite sécuritaire du chariot élévateur. Conduire un chariot élévateur demande une attention constante. Il faut aussi bien connaître les principes de stabilité. Cette formation vous guide, une section à la fois.',
   'Section 1, Sécurité : les lois, les règlements et les règles de prévention.',
   'Section 2, Le chariot : ses pièces, leur nom et leur fonction.',
-  'Section 3, Prévention : de bonnes et de moins bonnes pratiques, dans des situations reconstituées.',
+  'Section 3, Prévention : des mises en situation : des situations à risque et les bonnes pratiques à adopter.',
   'Section 4, Révision : des quiz pour vérifier vos apprentissages.',
   'Enfin, au bas du menu, la Conduite. Vous mettez le tout en pratique avec des défis de conduite, au simulateur.',
   'Pour commencer, choisissez votre expérience.',

@@ -148,4 +148,7 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 129 | 11 déc. | Éditeur : formateur autonome (accès par courriel, ses corrections vont en ligne sans le propriétaire) | en attente (réponse) | — |
 | 130 | 11 déc. | Sécurité : lecture guidée (paragraphe choisi en évidence, autres pâlis ; défilement = tout égal), option dans les réglages, points plus espacés | en ligne | 1.99.29 |
 | 131 | 11 déc. | Mode individuel : quiz refusé = section suivante ouverte quand même ; le quiz est reproposé à chaque retour dans la section (Non = rester sur la page) ; idem pour toutes les sections | en ligne | 1.99.30 |
-| 132 | 11 déc. | Test de classement (J'utilise déjà) : couvrir toute la matière (chaque fiche, chaque film, les pièces) | prête | 1.99.31 |
+| 132 | 11 déc. | Test de classement (J'utilise déjà) : couvrir toute la matière (chaque fiche, chaque film, les pièces) | en ligne | 1.99.31 |
+| 133 | 11 déc. | Accueil : « présente les lois, les règlements, les pièces du chariot, ainsi que des mises en situation (situations à risque et bonnes pratiques) » au lieu de « bonnes et moins bonnes pratiques » | prête | 1.99.32 |
+| 134 | 11 déc. | Téléphone : barre du bas épurée (Accueil = menu des sections, Chariot retiré, Pratique gardée, narrateur et options courantes en bas, options avancées en bas à droite) ; retirer le menu du haut à droite | prête | 1.99.32 |
+| 135 | 11 déc. | Réglages (animateur) : retirer les options de développement ou sensibles, regrouper en sections, présentation plus standard | prête | 1.99.32 |
