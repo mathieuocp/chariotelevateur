@@ -157,3 +157,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 138 | 11 déc. | Pictogramme : « Créé avec l'IA · Certifié par le formateur » ; question sur les droits et la rémunération | en ligne | 1.99.34 |
 | 139 | 11 déc. | Avertissement de l'accueil plus élégant à 150 % (lien GitHub seul sur sa ligne) ; « Vérifié par le formateur » avec un sceau de qualité | en ligne | 1.99.35 |
 | 140 | 11 déc. | Messagerie : s'inspirer de la nouvelle messagerie du projet Visite 360 (plus efficace) | en ligne | messagerie |
+| 141 | 11 déc. | Licence Creative Commons BY-NC-SA 4.0 (réutilisation gratuite, obligation de nommer l'auteur, sans usage commercial) | en attente (nom à inscrire) | — |
