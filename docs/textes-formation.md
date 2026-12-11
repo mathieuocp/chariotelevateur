@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.38. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.39. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -67,9 +67,9 @@ d) Ce sont les **roues arrière qui dirigent** le chariot. En virage, **l'arriè
 
 a) Deux éléments déplacent le centre de gravité : la **hauteur de la charge** et l'**inclinaison du mât**. Une charge haute fait **monter** le centre de gravité. Un mât incliné vers l'avant le fait **avancer**. **Levez et abaissez la charge uniquement à l'arrêt**.
 b) Dans un virage pris **2 fois plus vite**, la force qui pousse le chariot vers l'extérieur est **4 fois plus grande**. **Ralentissez avant chaque virage**.
-c) Une charge trop lourde ou un **freinage brusque** peut **soulever l'arrière du chariot**.
-d) Avant de circuler, **inclinez le mât vers l'arrière** pour appuyer la charge contre le dosseret. Inclinez le mât vers l'avant **uniquement au-dessus du point de dépôt**, chariot immobile.
-e) Gardez toujours la zone libre sous une charge levée. **Assurez-vous que personne ne passe ou ne reste dessous**.
+c) Une charge trop lourde ou un **freinage brusque** peut **soulever l'arrière du chariot**. Un **freinage régulier et en douceur** arrête le chariot sans soulever l'arrière.
+d) Avant de circuler, **inclinez le mât vers l'arrière** pour appuyer la charge contre le dosseret. Inclinez le mât vers l'avant **uniquement au-dessus d'un point de dépôt**, chariot immobile.
+e) Lorsque vous levez une charge, **assurez-vous que personne ne passe sous la charge**.
 
 **À retenir (encadré du bas) :** Charge basse, mât vers l'arrière, levée à l'arrêt, virages lents : ces réflexes gardent le chariot stable. Prochaine étape : le quai.
 
@@ -77,13 +77,13 @@ e) Gardez toujours la zone libre sous une charge levée. **Assurez-vous que pers
 
 ### Quai et remorque (vignette : Quai)
 
-**Introduction :** Une remorque **retenue** reste collée au quai. Sans retenue, elle peut s'éloigner et ouvrir un **espace** devant le chariot.
+**Introduction :** Une remorque à quai doit toujours être **retenue par une cale**. Sinon, elle peut **se déplacer** et ouvrir un espace devant le chariot.
 
-a) Avant d'entrer, vérifiez que la remorque est **retenue ou calée** et que **le voyant du quai est vert**.
-b) Vérifiez que **le niveleur de quai est bien appuyé** et que le **plancher de la remorque est en bon état**.
-c) Chaque freinage pousse la remorque vers l'avant. À l'intérieur, **roulez lentement** et **freinez progressivement**.
-d) Une remorque dételée repose à l'avant sur ses **béquilles** et peut **basculer vers l'avant**. Avant d'entrer, vérifiez qu'une **chandelle** soutient l'avant de la remorque.
-e) Si aucune remorque n'est au quai, **gardez une distance sécuritaire du bord**.
+a) Avant d'entrer, vérifiez que des **cales** sont placées devant les roues de la remorque et que **le voyant du quai est vert**.
+b) Observez le **niveleur de quai** : il doit être **bien appuyé sur le plancher de la remorque**, et ce plancher doit être **en bon état**.
+c) Chaque freinage produit une force, transmise du chariot à la remorque. Dans la remorque, **roulez lentement** et **freinez progressivement**.
+d) Si la remorque est **dételée**, assurez-vous qu'une **chandelle de soutien** est placée à l'avant, pour éviter qu'elle **bascule**.
+e) Si la porte du quai est ouverte et qu'aucune remorque n'est au quai, **gardez une distance sécuritaire du bord**.
 
 **À retenir (encadré du bas) :** Remorque retenue, voyant vert, niveleur appuyé, freinage doux. Avec ces vérifications, vous entrez dans la remorque en confiance. Passons aux pentes.
 
@@ -91,12 +91,12 @@ e) Si aucune remorque n'est au quai, **gardez une distance sécuritaire du bord*
 
 ### Pentes et rampes (vignette : Pentes)
 
-**Introduction :** Dans une pente, la charge tend à **glisser vers le bas**. Du côté du haut, elle reste **appuyée contre le dosseret**.
+**Introduction :** Dans une pente, déplacer une charge demande une **manutention particulière** : la charge tend à **glisser vers le bas**.
 
-a) Avec une charge, **gardez la charge du côté du haut de la pente** : **montez en marche avant et descendez en marche arrière**.
-b) À vide, **faites l'inverse** : gardez les fourches orientées vers le bas de la pente. Montez en marche arrière et descendez en marche avant.
-c) **Circulez toujours en ligne droite dans une pente.** Attendez d'être sur un sol plat pour tourner, car un virage ou un trajet en diagonale peut faire basculer le chariot sur le côté.
-d) Stationnez toujours sur un sol plat. Si le chariot doit absolument rester dans une pente, posez les fourches au sol, serrez le frein et **calez les roues**.
+a) Avec une charge, gardez-la **du côté du haut de la pente** : **montez en marche avant** et **descendez en marche arrière**.
+b) À vide, gardez le **contrepoids du côté du haut** : **montez en marche arrière** et **descendez en marche avant**.
+c) **Circulez en ligne droite dans une pente.** Tournez seulement lorsque vous avez rejoint un sol plat : un virage ou un trajet en diagonale peut faire basculer le chariot sur le côté.
+d) Stationnez le chariot sur un **sol plat**. Si vous devez absolument le laisser dans une pente, **déposez les fourches au sol**, **serrez le frein de stationnement** et **calez les roues**.
 
 **À retenir (encadré du bas) :** Charge du côté du haut, trajet en ligne droite, virage sur le plat. Vous savez maintenant aborder une pente. Voyons les charges spéciales.
 
