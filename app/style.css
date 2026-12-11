@@ -4705,3 +4705,16 @@ body.theme-cahier:not(.theme-nuit) #side-nav .brand-prog b { color: #1f7a45; }
 #side-nav .foot-ver { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .03em; opacity: .75; text-align: center; }
 body.phone-ui #side-nav .foot-ver, body.nav-rail:not(.phone-ui) #side-nav .foot-ver { display: none; }
 #side-nav .brand .brand-prog { margin: 4px 0 0; line-height: 1.3; }
+
+/* Demande 127 : Prévention sans carte Quiz (6 situations) ; Révision : carte du quiz de la même taille que les postes */
+#demo-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (min-width: 1001px) {
+  #tab-synth .rev-acts { grid-template-columns: minmax(0, 4fr) minmax(0, 1fr); column-gap: 10px; }
+}
+#tab-synth .rev-go, #tab-synth .rev-quiz .review-card { height: 100%; }
+#tab-synth .rev-quiz .review-card { align-content: start; }
+@media (max-width: 1000px) {
+  #tab-synth .rev-go { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; height: auto; }
+  #tab-synth .rev-quiz .review-card { max-width: none; }
+}
+@media (max-width: 600px) { #tab-synth .rev-go { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
