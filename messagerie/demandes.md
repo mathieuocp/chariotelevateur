@@ -141,5 +141,6 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 122 | 11 déc. | Stabilité, vue de côté des fourches : dessiner la palette (et la charge) portée, toujours, pour juger la profondeur sur le palettier | chariot | en ligne | 1.99.25 |
 | 123 | 10 déc. | Défis : 3 étoiles par défi (réussi, 85, 95 points), 12 par niveau, récompense au niveau terminé | en ligne | 1.99.26 |
 | 124 | 10 déc. | Démonstration : narration qui nomme les touches et commente les bons gestes (forme positive, rappel) | en ligne | 1.99.26 |
-| 125 | 11 déc. | Sécurité : encadré du bas = synthèse encourageante par fiche, sans répétition ; retirer la tuile Quiz ; cartes plus étroites, toutes sur une ligne | prête | 1.99.27 |
-| 126 | 11 déc. | Menu : progression (ressources consultées, crochets) en haut à la place de la version ; version en bas ; seulement en mode individuel | prête | 1.99.27 |
+| 125 | 11 déc. | Sécurité : encadré du bas = synthèse encourageante par fiche, sans répétition ; retirer la tuile Quiz ; cartes plus étroites, toutes sur une ligne | en ligne | 1.99.27 |
+| 126 | 11 déc. | Menu : progression (ressources consultées, crochets) en haut à la place de la version ; version en bas ; seulement en mode individuel | en ligne | 1.99.27 |
+| 127 | 11 déc. | Retirer les cartes Quiz (quiz proposé quand tout est vu) ; compteur : documentation seulement, quiz = 10 points ; Révision : carte Quiz de même taille, retirer la note du bas | prête | 1.99.28 |

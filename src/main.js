@@ -3393,6 +3393,7 @@ class App {
     const seq = P.done.map((i) => `<li>${esc(pr.steps[i].t)}</li>`).join('');
     if (finished) {
       const passed = score >= this.settings.pass && P.trapErr === 0;
+      if (passed) this.progressSet('procs', pr.title);
       body.innerHTML = `<div class="proc-head"><h2>${icon(pr.icon)} ${esc(pr.title)}</h2><span class="proc-score">${score}/100</span></div>
         <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? 'RÉUSSI' : 'À REPRENDRE'}</div>
         <p>${P.order} étape(s) choisie(s) hors séquence · ${P.trapErr} geste(s) dangereux choisi(s).${P.trapErr ? ' Un geste dangereux oblige à reprendre la procédure.' : ''}</p>
@@ -5224,22 +5225,22 @@ class App {
   }
 
   // Demande 126 : ressources consultées (les crochets de réussite), en haut du menu, en mode individuel seulement :
-  // fiches de la Sécurité, pièces du chariot, films de Prévention, quiz réussis, défis réussis
+  // documentation seulement (demande 127) : fiches, pièces, films, postes de la Révision (1 point chacun), quiz (10 points)
   syncProg() {
     const el = $('#brand-prog');
     if (!el) return;
     const P = this.progress || {};
     const slides = this.theorySlides || THEORY.map((s) => ({ t: s.t }));
     const seenParts = this.explorer && this.explorer.seen ? PARTS.filter((p) => this.explorer.seen.has(p.id)).length : 0;
-    const defis = this.defiGroups().flatMap((g) => g.items);
-    const quiz = ['theoryQuiz', 'partsQuiz', 'demosQuiz', 'review'];
+    const quiz = ['theoryQuiz', 'partsQuiz', 'demosQuiz', 'review'], QZ = 10;
     const n = slides.filter((sl) => this.theoryRead && this.theoryRead[sl.t]).length + seenParts
-      + DEMOS.filter((d) => P.demos && P.demos[d.id]).length + quiz.filter((k) => P[k]).length
-      + defis.filter(([ex]) => P.defis && P.defis[ex.id]).length;
-    const total = slides.length + PARTS.length + DEMOS.length + quiz.length + defis.length;
+      + DEMOS.filter((d) => P.demos && P.demos[d.id]).length
+      + PROCEDURES.filter((pr) => P.procs && P.procs[pr.title]).length
+      + quiz.filter((k) => P[k]).length * QZ;
+    const total = slides.length + PARTS.length + DEMOS.length + PROCEDURES.length + quiz.length * QZ;
     el.hidden = !this.settings.student;
-    el.innerHTML = `<b>✓ ${n}&nbsp;/&nbsp;${total}</b> ressources consultées`;
-    el.title = 'Ressources consultées : fiches de sécurité, pièces du chariot, films, quiz et défis réussis';
+    el.innerHTML = `<b>✓ ${n}&nbsp;/&nbsp;${total}</b> points de progression`;
+    el.title = 'Progression : 1 point par fiche, pièce, film ou poste réussi ; 10 points par quiz réussi';
   }
 
   syncSteps() {
@@ -6039,17 +6040,11 @@ class App {
     // cartes illustrées : une image tirée du simulateur, un titre, une phrase (lisible de loin)
     $('#demo-list').innerHTML = DEMOS.map((d, i) => `<button class="card vcard" data-demo="${i}" data-demo-id="${d.id}" title="${esc(d.summary)}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">${icon('play')}</i><i class="seen" aria-hidden="true">${icon('check')}</i></span>
-      <h3>${i + 1}. ${esc(d.title)}</h3>${d.risk ? `<p class="vcard-risk"><b>Risque :</b> ${esc(d.risk)}</p>` : ''}</button>`).join('')
-      + `<button class="card vcard demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz de prévention">
-      <span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="seen" aria-hidden="true">${icon('check')}</i></span>
-      <h3>Quiz de prévention</h3></button>`;
+      <h3>${i + 1}. ${esc(d.title)}</h3>${d.risk ? `<p class="vcard-risk"><b>Risque :</b> ${esc(d.risk)}</p>` : ''}</button>`).join('');
     // page Prévention (grand écran) : les mêmes situations en bandeau, comme les catégories du Chariot
     $('#demo-strip').innerHTML = DEMOS.map((d, i) => `<button class="ds-card" data-demo="${i}" data-demo-id="${d.id}" title="${esc(d.summary)}">
       <span class="ds-pic"><img src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="seen" aria-hidden="true">${icon('check')}</i></span>
-      <span class="ds-word"><b>${i + 1}</b> ${esc(d.title)}</span>${d.risk ? `<span class="ds-risk">Risque : ${esc(d.risk)}</span>` : ''}</button>`).join('')
-      + `<button class="ds-card ds-quiz demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz de prévention">
-      <span class="ds-pic ds-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="seen" aria-hidden="true">${icon('check')}</i></span>
-      <span class="ds-word">Quiz</span></button>`;
+      <span class="ds-word"><b>${i + 1}</b> ${esc(d.title)}</span>${d.risk ? `<span class="ds-risk">Risque : ${esc(d.risk)}</span>` : ''}</button>`).join('');
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => this.startDemo(DEMOS[+b.dataset.demo])));
     this.buildStabilityCalc();
     this.buildTheoryDeck();
