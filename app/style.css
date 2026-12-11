@@ -4766,3 +4766,9 @@ body.phone-ui #tab-help .set-body label:has(> select) > select { flex: 1 1 100%;
 .disclaimer .ai-badge svg { width: 30px; height: 30px; flex: none; }
 .disclaimer::after { content: ''; display: block; clear: both; }
 body.theme-nuit .disclaimer .ai-badge { color: #78b9d9; }
+
+/* « Créé avec l'IA · Certifié par l'humain » (demande 138) */
+.disclaimer .ai-badge { gap: 0; padding: 0; }
+.disclaimer .ai-badge .aib-part { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; }
+.disclaimer .ai-badge .aib-human { border-left: 1px solid currentColor; color: var(--good-ink, #157041); }
+body.theme-nuit .disclaimer .ai-badge .aib-human { color: #7fd1a0; }

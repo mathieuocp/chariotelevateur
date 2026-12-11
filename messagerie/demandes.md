@@ -154,3 +154,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 135 | 11 déc. | Réglages (animateur) : retirer les options de développement ou sensibles, regrouper en sections, présentation plus standard | en ligne | 1.99.32 |
 | 136 | 11 déc. | Narration de l'accueil : suivre le texte affiché ; présenter les sections brièvement ; la plateforme s'adapte (Je découvre / J'utilise déjà = test de classement, nombre de questions) | en ligne | 1.99.33 |
 | 137 | 11 déc. | Pictogramme « créé avec l'IA » dans l'avertissement du bas de l'accueil ; rapport dans la Messagerie : quel niveau et quelle icône | en ligne | 1.99.33 |
+| 138 | 11 déc. | Pictogramme : « Créé avec l'IA · Certifié par le formateur » ; question sur les droits et la rémunération | prête | 1.99.34 |
