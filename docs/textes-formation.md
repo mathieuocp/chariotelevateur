@@ -888,33 +888,33 @@ Prenez la palette P4 et gardez la charge à environ 10 cm du sol. Passez entre l
 - Passer entre les cônes sans les toucher
 
 ### Visite guidée de l'écran de conduite et démonstrations
-- Voici les panneaux qui vous accompagnent dans le simulateur.
-- En haut à gauche, l'action à faire pour progresser.
-- Dessous, les commandes, regroupées par tâche.
-- Les touches à utiliser y sont.
+- Ces panneaux vous accompagnent pendant la conduite.
+- En haut à gauche, ce panneau indique l'action à faire pour progresser.
+- Juste dessous, le panneau Commandes regroupe les commandes par tâche.
+- Il montre les touches à utiliser.
 - Pour rouler, utilisez les flèches du clavier.
-- En bas à gauche, la Stabilité.
-- C'est un instrument de formation.
-- Un vrai chariot de cette taille ne l'a probablement pas.
+- En bas à gauche, le panneau Stabilité montre l'équilibre du chariot.
+- Cet instrument sert à la formation.
+- Un vrai chariot de cette taille n'a probablement pas cet instrument.
 - Le point montre le transfert de masse, dans un virage ou quand la charge monte.
-- Regardez-la souvent, surtout quand vous levez une charge.
-- En bas, le tableau de bord.
-- Pour démarrer le chariot, cliquez sur ses boutons.
-- Au quai, deux boutons de plus : la retenue de remorque et le niveleur.
-- À droite, le pointage et le plan.
-- En bas à droite, l'aide à l'approche, quand vous arrivez près d'une palette.
+- Consultez ce panneau souvent, surtout quand vous levez une charge ou que vous tournez.
+- En bas, le tableau de bord montre l'état du chariot.
+- Pour démarrer le chariot, cliquez sur les boutons du tableau de bord.
+- Au quai, deux boutons s'ajoutent : la retenue de remorque et le niveleur.
+- À droite, vous voyez le pointage et le plan.
+- En bas à droite, l'aide à l'approche apparaît quand vous arrivez près d'une palette.
 - Choisissez Commencer.
-- Les boutons à utiliser y sont.
-- Pour démarrer le chariot, cliquez sur ses boutons, ou utilisez la manette.
+- Il montre les boutons à utiliser.
+- Pour démarrer le chariot, cliquez sur les boutons du tableau de bord, ou utilisez la manette.
 - Les commandes sont à l'écran : le volant, les pédales et les leviers.
-- Ce panneau, c'est la Stabilité.
+- Ce panneau montre l'équilibre du chariot : c'est la Stabilité.
 - Touchez Prêt à rouler.
 - Ce bouton attache la ceinture, démarre le moteur et desserre le frein de stationnement.
-- Un coup de klaxon.
-- Et c'est parti : appuyez sur l'accélérateur.
-- En haut, l'aide à l'approche, quand vous arrivez près d'une palette.
+- Donnez ensuite un coup de klaxon.
+- Appuyez enfin sur l'accélérateur pour avancer.
+- En haut, l'aide à l'approche apparaît quand vous arrivez près d'une palette.
 - La commande à utiliser clignote.
-- Pour démarrer le chariot, utilisez le pupitre, ou cliquez sur ses boutons.
+- Pour démarrer le chariot, utilisez le pupitre, ou cliquez sur les boutons du tableau de bord.
 - Ceinture, moteur, frein desserré.
 - Regardez le cariste. Il attache sa ceinture, démarre le moteur et desserre le frein. Un coup de klaxon, puis il part.
 - Regardez le cariste. Il attache sa ceinture, touche B. Il démarre le moteur, touche M. Il desserre le frein, touche P. Un coup de klaxon, touche K, puis il part.

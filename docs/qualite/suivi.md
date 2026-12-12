@@ -33,8 +33,8 @@ au moment de l'extraction ; `index.html:L228` = ligne de `index.html`.
 | 5 | Quiz de révision et test de classement | `data.js` : QUIZ (q, a, e) | réécrit |
 | 6 | Simulateur : défis | `exercises.js` : brief, goals, consignes d'étapes (`text`), aides (`hint`) | réécrit |
 | 7 | Règles notées et messages de conduite | `rules.js` : RULES (label, why) et messages ; `main.js` : bilan, messages de conduite ; `forklift.js`, `floors.js` : conseils d'approche et de sol | réécrit |
-| 8 | Visite guidée | `tour.js` : étapes (`say`, titres) | ▶ en cours |
-| 9 | Démonstration d'une mission (pilote) | `pilote.js` : DEMO_PLANS (`say`, `kb`…) | à faire |
+| 8 | Visite guidée | `tour.js` : étapes (`say`, titres) | réécrit |
+| 9 | Démonstration d'une mission (pilote) | `pilote.js` : DEMO_PLANS (`say`, `kb`…) | ▶ en cours |
 | 10 | Interface et aides | `index.html` (pages, aide-mémoire, réglages) ; `main.js` (pages construites, test de classement, réglages) ; `explore.js`, `illustrations.js`, `vr.js`, `guide.js` | à faire |
 
 ## Notes
@@ -50,6 +50,7 @@ au moment de l'extraction ; `index.html:L228` = ligne de `index.html`.
 | lot 5 | 2026-12-12 | tout | 1597 | 9,8 | 3 % | 8,0 | 6,5 | 4,0 | 6,0 | 6,0 | **30,4** | | |
 | lot 6 | 2026-12-12 | tout | 1584 | 9,9 | 2 % | 8,0 | 6,5 | 3,9 | 6,0 | 5,9 | **30,3** | | |
 | lot 7 (extraction élargie : 975 textes) | 2026-12-12 | tout | 1614 | 10,0 | 2 % | | | | | | **30,9** | | |
+| lot 8 | 2026-12-12 | tout | 1614 | 10,0 | 2 % | | | | | | **32,5** | | |
 
 ## Critique initiale (2026-12-12, `docs/qualite/critiques/2026-12-12-initiale.md`, section 1)
 
@@ -60,8 +61,8 @@ Note : **66,2 / 100** (A 28,2 ; B1 6, B2 6, B3 5, B4 7, B5 8, B6 6). Les numéro
 | 1 | Transitions d'animateur (« Voyons l'effet de la charge », « Passons aux pentes », « Place à… ») | 2 | fait : transitions retirées de l'encadré du bas (gabarit « une phrase neutre, ou rien ») |
 | 2 | « Bravo ! » (fin de Levage de personnes) | 2 | fait : « Vous connaissez maintenant les principales règles de sécurité. » (pas « essentielles » : style IA) |
 | 3 | Bilan nominal des fiches (« Charge basse, mât vers l'arrière… ») | 2 | fait : les 9 encadrés du bas sont des phrases à l'impératif |
-| 4 | Fragments de la visite (« En bas à gauche, la Stabilité. ») | 8 | à faire |
-| 5 | Référent absent (« Les touches à utiliser y sont. ») | 8 | à faire |
+| 4 | Fragments de la visite (« En bas à gauche, la Stabilité. ») | 8 | fait : chaque phrase de la visite a un verbe (« le panneau Stabilité montre l'équilibre du chariot ») |
+| 5 | Référent absent (« Les touches à utiliser y sont. ») | 8 | fait : « Il montre les touches à utiliser. » ; « Un vrai chariot de cette taille n'a probablement pas cet instrument. » ; « les boutons du tableau de bord » |
 | 6 | Pronom ambigu (« Elle forme des caristes… », Cadre légal) | 2 | fait : « Cette formation vous apprend à… » |
 | 7 | « assurez-vous » | 2, 3 | fait (fiches et pièces : « vérifiez », « regardez autour du chariot ») |
 | 8 | « uniquement » | 2, 3, 6 | fait partout (« seulement ») |
@@ -73,7 +74,7 @@ Note : **66,2 / 100** (A 28,2 ; B1 6, B2 6, B3 5, B4 7, B5 8, B6 6). Les numéro
 | 14 | « Bonne pratique : Commencez » (majuscule après le deux-points) | 3 | fait (`partVoice` met la minuscule). Refusé : retirer « Bonne pratique » de la voix, car l'encadré affiché porte ce titre et chaque pièce s'écoute seule |
 | 15 | Détail qui dramatise (« qui pèse plus de 3 tonnes ») | 4 | fait |
 | B | Barrière : « cale » contre l'image de la retenue de remorque ; écartement des fourches (« au maximum » / « selon sa largeur ») | 2, 3 | cale : fait (Quai et remorque : « retenue de remorque ou cales », comme l'image qui montre les deux) ; écartement : fait (Tablier, Positionneur : « selon les ouvertures de la palette, le plus écartées possible et centrées », comme la règle notée `spread_load`) |
-| — | Fragments des bilans et démos (« Un coup de klaxon. », « Aucun coup de klaxon avant l'intersection. ») | 4, 7, 8 | démos et bilans faits ; visite au lot 8 |
+| — | Fragments des bilans et démos (« Un coup de klaxon. », « Aucun coup de klaxon avant l'intersection. ») | 4, 7, 8 | fait (démos, bilans, visite) |
 | — | « Il est maintenant temps… Différentes épreuves vous permettent… » (voix du Simulateur) | 1 | fait (lot 1) |
 | — | « kilomètres-heure » dit par la voix | 2 | fait : `forVoice` dit « kilomètres à l'heure » |
 
@@ -99,6 +100,7 @@ Note : **66,2 / 100** (A 28,2 ; B1 6, B2 6, B3 5, B4 7, B5 8, B6 6). Les numéro
 - **« Bravo ! »** du test de classement réussi → titre « Test réussi ».
 - **Libellés des écarts** du bilan (« Sans ceinture », « Excès de vitesse (> 8 km/h) »…) : gardés, ce sont des étiquettes de tableau (demande 100).
 - **Extraction** : `floors.js`, `forklift.js`, `world.js`, `physics.js` ajoutés (conseils d'approche de la palette, notes des sols).
+- **Visite** : « Et c'est parti » → « Appuyez enfin sur l'accélérateur pour avancer. » ; « Voici les panneaux… » → « Ces panneaux vous accompagnent pendant la conduite. ». Un segment par élément mis en évidence, comme avant.
 - **Présentation d'une section au futur** (gabarit de la grille) : « Vous y appliquerez… », « vous appliquerez ces notions ».
 - Les fiches dictées par le formateur (demandes 147 à 151) gardent toutes leurs idées : seules la langue, la
   construction et les liens changent.
