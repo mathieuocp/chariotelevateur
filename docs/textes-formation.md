@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.45. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.47. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -100,7 +100,7 @@ d) Stationnez le chariot sur un **sol plat** : dans une pente, le frein seul ne 
 
 **À retenir (encadré du bas) :** Gardez la charge du côté du haut, circulez en ligne droite et tournez sur le plat.
 
-**Légende de l'image :** L'image montre un chariot chargé dans une pente. Les fourches restent du côté du haut : le chariot monte en marche avant et descend en marche arrière. La charge reste appuyée contre le dosseret.
+**Légende de l'image :** L'image montre un chariot dans une pente. Chargé, il garde la charge du côté du haut : il monte en marche avant et descend en marche arrière. À vide, il garde le contrepoids du côté du haut : il monte en marche arrière et descend en marche avant. Pour le stationnement, les fourches descendent au sol et une cale bloque la roue.
 
 ### Charges spéciales (vignette : Charges)
 

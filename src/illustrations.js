@@ -235,18 +235,32 @@ export const THEORY_ILLUS = {
     ${hatchUnder(0, 150, 240, 74, { d: 5, step: 4.2 })}
     <path d="M0 150 L240 74" stroke="${INK}" stroke-width="1.5"/>
     ${ground(0, 240, 150, { d: 4, step: 4 })}
-    <!-- le chariot reste tourné vers le haut de la pente (charge du côté du haut) : il monte en avançant
-         (flèche derrière lui, qui le pousse vers le haut), puis redescend en reculant (flèche devant,
-         qui le pousse vers le bas) ; seule la flèche et la ligne de la phase en cours sont visibles -->
-    <g class="th-climb">
-      <g transform="translate(46 141) rotate(-17.6) scale(.72)">${forklift({ forkY: 4 })}</g>
-      <g class="th-up">${arrow(4, 141, 26, 134, { c: BLU, w: 1.6, s: 6 })}</g>
-      <g class="th-down">${arrow(180, 79, 158, 86, { c: BLU, w: 1.6, s: 6 })}</g>
+    <!-- demande 168 : la scène suit le point lu.
+         Point 1 (chargé) : le chariot, charge du côté du haut, monte en avançant puis redescend en reculant.
+         Point 2 (à vide) : le chariot, contrepoids du côté du haut, monte en reculant puis redescend en avançant.
+         Point 4 (stationner) : les fourches descendent au sol, puis une cale bloque la roue arrière. -->
+    <g class="th-sl-load">
+      <g class="th-climb">
+        <g transform="translate(46 141) rotate(-17.6) scale(.72)">${forklift({ forkY: 4, forkCls: 'th-sl-fork' })}
+          <path class="th-sl-chock" d="M-3 0 H9 L6 -7 Z" fill="${YEL}" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/></g>
+        <g class="th-up">${arrow(4, 141, 26, 134, { c: BLU, w: 1.6, s: 6 })}</g>
+        <g class="th-down">${arrow(180, 79, 158, 86, { c: BLU, w: 1.6, s: 6 })}</g>
+      </g>
+      ${txt(4, 15, 'Charge du côté du haut', { size: 8.5, weight: 700, ls: 0.06 })}
+      ${txt(4, 31, '▲ Montée : marche avant', { size: 8.5, fill: BLU, weight: 700, upper: false, ls: 0, cls: 'th-up' })}
+      ${txt(4, 42, '▼ Descente : marche arrière', { size: 8.5, fill: BLU, weight: 700, upper: false, ls: 0, cls: 'th-down' })}
     </g>
-    ${txt(4, 15, 'Charge du côté du haut', { size: 8.5, weight: 700, ls: 0.06 })}
-    <path d="M4 19 H140" stroke="${INK}" stroke-width=".7"/>
-    ${txt(4, 31, '▲ Montée : marche avant', { size: 8.5, fill: BLU, weight: 700, upper: false, ls: 0, cls: 'th-up' })}
-    ${txt(4, 42, '▼ Descente : marche arrière', { size: 8.5, fill: BLU, weight: 700, upper: false, ls: 0, cls: 'th-down' })}`, 'Chariot chargé qui monte une rampe, charge du côté du haut'),
+    <g class="th-sl-empty">
+      <g class="th-climb-e">
+        <g transform="translate(120 123.5) rotate(-17.6) scale(-.72 .72)">${forklift({ forkY: 4, load: false })}</g>
+        <g class="th-eup">${arrow(126, 103, 148, 96, { c: BLU, w: 1.6, s: 6 })}</g>
+        <g class="th-edown">${arrow(26, 133, 4, 140, { c: BLU, w: 1.6, s: 6 })}</g>
+      </g>
+      ${txt(4, 15, 'À vide : contrepoids du côté du haut', { size: 8.5, weight: 700, ls: 0.06 })}
+      ${txt(4, 31, '▲ Montée : marche arrière', { size: 8.5, fill: BLU, weight: 700, upper: false, ls: 0, cls: 'th-eup' })}
+      ${txt(4, 42, '▼ Descente : marche avant', { size: 8.5, fill: BLU, weight: 700, upper: false, ls: 0, cls: 'th-edown' })}
+    </g>
+    <path d="M4 19 H140" stroke="${INK}" stroke-width=".7"/>`, 'Chariot dans une rampe : chargé, la charge reste du côté du haut ; à vide, le contrepoids reste du côté du haut'),
 
   'Charges spéciales': svg(`
     ${txt(4, 12, 'Charge longue', { size: 8, weight: 700 })}

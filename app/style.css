@@ -4891,3 +4891,19 @@ body.theme-nuit.demo #demo-cap #dtl-range::-webkit-slider-thumb { background: #7
 body.theme-nuit.demo #demo-cap #dtl-range::-moz-range-thumb { background: #78b9d9; border-color: #12161c; }
 body.theme-nuit.demo #demo-cap .dtl-stop { background: #da3a42; box-shadow: 0 0 0 2px #1d242e; }
 body.theme-nuit.demo #demo-cap .dtl-seg.replay i { background: linear-gradient(#5d6b78, #5d6b78) center / 100% 2px no-repeat; }
+/* illustrations de la Sécurité : toucher l'image rejoue l'animation (demande 162) */
+.th-fig[data-tap] .th-svg { cursor: pointer; }
+/* Pentes et rampes (demande 168) : la scène suit le point lu, une seule fois ; au repos, le chariot chargé au bas de la rampe */
+.th-svg .th-climb, .th-svg .th-up, .th-svg .th-down { animation: none; }
+.th-svg g.th-down, .th-svg g.th-edown { opacity: 0; }
+.th-svg .th-sl-empty, .th-svg .th-sl-chock { display: none; }
+.th-fig[data-pt="2"] .th-svg .th-sl-load { display: none; }
+.th-fig[data-pt="2"] .th-svg .th-sl-empty { display: inline; }
+.th-fig[data-pt="1"] .th-svg .th-climb, .th-fig[data-pt="2"] .th-svg .th-climb-e { animation: th-climb 9s ease-in-out; }
+.th-fig[data-pt="1"] .th-svg .th-up, .th-fig[data-pt="2"] .th-svg .th-eup { animation: th-phase-up 9s linear; }
+.th-fig[data-pt="1"] .th-svg .th-down, .th-fig[data-pt="2"] .th-svg .th-edown { animation: th-phase-down 9s linear; }
+.th-fig[data-pt="4"] .th-svg .th-sl-fork { animation: th-sl-fork 2s ease-in-out .3s both; }
+.th-fig[data-pt="4"] .th-svg .th-sl-chock { display: inline; animation: th-sl-chock 1s ease-out 2.4s both; }
+@keyframes th-sl-fork { from { transform: translate(0, 0); } to { transform: translate(0, 4px); } }
+@keyframes th-sl-chock { from { opacity: 0; transform: translate(-8px, 0); } to { opacity: 1; transform: translate(0, 0); } }
+body.still-illus .th-fig[data-pt="4"] .th-svg .th-sl-fork { transform: translate(0, 4px); }
