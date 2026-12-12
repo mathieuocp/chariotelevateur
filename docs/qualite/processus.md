@@ -29,6 +29,12 @@ tels quels ; seuls `docs/qualite/suivi.md` et `tools/qualite/extraire.mjs` sont 
    après chaque lot, avec la ligne du lot cochée dans `suivi.md`.
 5. **Critiquer** : un agent critique neuf note la partie B sur 60, applique les barrières, et liste les
    corrections par id. Ses notes et sa liste sont copiées dans `suivi.md`.
+   **Un angle par tour** (un regard neuf trouve d'autres défauts qu'une relecture répétée) :
+   tour 1 = phrase et norme (OQLF, construction, cohésion) ; tour 2 = l'oreille (texte lu à voix haute,
+   compris du premier coup) ; tour 3 = deux lecteurs simulés (un participant qui lit difficilement doit tout
+   comprendre ; un travailleur de 20 ans d'expérience doit trouver le texte crédible). Chaque tour note
+   toute la grille, mais cherche d'abord par son angle. Après trois tours, les gains rapetissent et le texte
+   risque de glisser (idée perdue, texte fade) : la direction tranche.
 6. **Corriger** chaque point de la liste ; un point refusé est noté avec sa raison (jamais ignoré en silence).
 7. **Recommencer** 5 et 6 jusqu'à : note ≥ 90, aucun critère B < 8, aucune barrière. Trois tours au plus par
    lot ; au-delà, la direction tranche et note la décision.
