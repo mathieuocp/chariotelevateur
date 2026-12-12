@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.47. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.52. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -272,7 +272,7 @@ d) **Restez aux commandes** pendant tout le levage et gardez le chariot immobile
   Bonne pratique : En marche arrière, regardez toujours dans le sens du déplacement. L'alarme de recul avertit les piétons, mais seul votre regard vous montre où ils sont.
 
 **Extincteur** : L'extincteur portatif à poudre est fixé au montant arrière droit. Il sert à maîtriser un **début de feu**, par exemple un feu de propane ou un feu d'origine électrique.
-  Bonne pratique : À l'inspection, vérifiez que l'extincteur est **en place** et que l'aiguille du manomètre est **dans le vert**. Si un feu prend de l'ampleur, **éloignez-vous** et donnez l'alerte.
+  Bonne pratique : À l'inspection, vérifiez que l'extincteur est **en place** et que l'aiguille du manomètre est **dans le vert**. Hors du vert, l'extincteur n'est pas assez chargé. Son examen complet se fait lors de l'entretien périodique prévu par l'employeur : l'étiquette donne la date du dernier examen. Si un feu prend de l'ampleur, **éloignez-vous** et donnez l'alerte.
 
 **Point bleu** : Un projecteur dessine ce point bleu au sol, à quelques mètres du chariot. Le point signale l'approche du chariot avant que les piétons le voient ou l'entendent.
   Bonne pratique : Gardez votre regard dans le sens du déplacement. Le point bleu avertit les piétons, mais seul votre regard vous montre leur position.
