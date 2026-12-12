@@ -48,6 +48,13 @@ function voixMinutes(repo) {
 // Critères : v = volet, d = demande du propriétaire, s = source ou raison, test(repo) → { ok: true|false|null, note }
 // ok null = information (pas de jugement), ok 'na' = ne s'applique pas
 const CRITERES = [
+  // Structure : les mêmes sections que le chariot (demande 211 : le chargeur n'en avait que 3)
+  { v: 'Structure', d: 211, t: 'Section Prévention (films de démonstration)', s: 'chariot : section 3',
+    test: (r) => ({ ok: /data-tab="demo"/.test(read(r, 'index.html')), note: '' }) },
+  { v: 'Structure', d: 211, t: 'Quatre sections numérotées, puis le Simulateur', s: 'Sécurité, la machine, Prévention, Révision',
+    test: (r) => { const nav = (read(r, 'index.html').match(/<aside[^>]*id="side-nav"[\s\S]*?<\/aside>/) || [''])[0]; const n = (nav.match(/data-tab="(theory|discover|demo|synth)"/g) || []).length; return { ok: n === 4, note: n === 4 ? '' : `${n} section(s)` }; } },
+  { v: 'Structure', d: 211, t: 'Films de Prévention', s: 'chariot : 6', info: true,
+    test: (r) => { const t = read(r, 'src/demos.js'); return { ok: null, note: t ? String((t.match(/^\s{2,4}id: '/gm) || []).length) : '0' }; } },
   // Exactitude : aucune valeur sans source
   { v: 'Exactitude', d: 172, t: 'Aucune distance chiffrée après un contact avec une ligne', s: 'CNESST : aucune distance publiée',
     test: (r) => { const n = count(shown(r), /(au moins|sur au moins|moins de)\s*\**\s*10\s*m\b/i); return { ok: n === 0, note: n ? `${n} mention(s) de 10 m` : '' }; } },
