@@ -246,7 +246,7 @@ republier. Mettre la Messagerie à jour à chaque échange qui change une questi
   « Messages précédents ». Pour écrire : **ajouter** des messages à la fin (ne pas réécrire les anciens), retirer chaque question
   répondue (vérifier d'abord la version en ligne de l'artéfact : une autre conversation a pu y écrire), finir par UNE question ; dire ce qui est **prêt mais pas en ligne**. Garder une vingtaine de messages au plus.
   **Trois parties** (demande 169) : chaque message porte sa partie, `k: 'fait'` (ce qui est fait), `k: 'reste'` (ce qui reste à faire
-  ou ce qui est suggéré) ou `q: 1` (question) ; la page les regroupe dans cet ordre sous un titre, la voix dit « Fait. », « À faire. », « Question. ».
+  ou ce qui est suggéré) ou `q: 1` (question) ; la page les regroupe dans cet ordre sous un titre, la voix dit « Fait. », « À faire. », « Question. ». Plusieurs conversations écrivent dans la Messagerie : lire la version en ligne avant de publier, garder ses messages et prendre un numéro plus grand que tous ceux en ligne.
   Journal du projet (`#journal`, version + heure + changement) : replié, jamais lu.
 - **Voix** : `python3 messagerie/voix.py`, pousser, attendre le flux « Voix de la Messagerie »
   (`.github/workflows/voix-messagerie.yml`, enregistre `messagerie/audio/*.mp3`), `git pull --no-rebase`,
