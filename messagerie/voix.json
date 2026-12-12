@@ -4,10 +4,6 @@
   "text": "16 heures 35. Ceci vient d'être fait. Sources et licence du chariot. Les Réglages du chariot ont une nouvelle section : Sources et licence. Elle donne les lois et les règlements avec leurs articles, la norme CSA B335, les guides de la CNESST et l'Office québécois de la langue française. La licence et votre nom sont aussi au bas de l'accueil. Les trois autres formations suivront."
  },
  {
-  "id": "4a363af8f8b1",
-  "text": "16 heures 35. Ceci vient d'être fait. Inventaire de vos questions oubliées. J'ai relu vos quatorze conversations sur les formations, depuis le 30 novembre. J'ai trouvé environ dix questions restées sans réponse. Plusieurs autres étaient déjà réglées ailleurs : je les ai retirées. Je vous les pose ici, une à la fois. Quand vous répondez, je passe à la suivante."
- },
- {
   "id": "fc0c2cfb92ac",
   "text": "16 heures 50. Ceci vient d'être fait. Vos deux réponses sont appliquées. L'extincteur n'est pas ajouté à la liste d'inspection : aucun texte officiel ne l'exige pour le chariot. La fiche de l'extincteur dit maintenant : à l'inspection, vérifiez que l'aiguille est dans le vert. L'examen complet se fait lors de l'entretien périodique prévu par l'employeur. L'étiquette donne la date du dernier examen. Au chargeur, le nom reste chargeur sur roues. La fiche de la machine ajoute une phrase : Les textes officiels l'appellent aussi chargeuse ou chargeuse frontale. Chariot 1.99.52 et chargeur 0.9.2."
  },
@@ -20,10 +16,6 @@
   "text": "17 heures. Ceci vient d'être fait. Camion-grue : aucune distance après un contact. Après un contact avec une ligne électrique, aucun document officiel ne donne de distance. Le camion-grue disait au moins 10 mètres. Il dit maintenant : faites reculer tout le monde loin du camion-grue, de la charge et des câbles. La distance à garder avant d'approcher une ligne reste : 3 mètres sous 125 000 volts. Elle vient du règlement et de la fiche Tolérance zéro de la CNESST. Version 0.8.26, en ligne dans quelques minutes."
  },
  {
-  "id": "08f83d30ed86",
-  "text": "17 heures. Ceci vient d'être fait. La Messagerie est remise à jour. Les messages récents s'affichaient en bas, après les vieux messages. Le plus récent est maintenant en haut de chaque partie. Les vieux messages, déjà réglés, sont retirés."
- },
- {
   "id": "bb3377d27c76",
   "text": "17 heures. Ceci vient d'être fait. Vitesse et distance : sans chiffre inventé. Au chariot, aucun document ne donne 4 kilomètres-heure près d'un piéton, ni 3 longueurs de chariot. Ces chiffres sont retirés. Près d'un piéton, le texte dit : roulez lentement, au pas. Derrière un autre chariot : gardez assez de distance pour freiner. À 12 kilomètres-heure, un chariot a besoin de 7 à 8 mètres pour s'arrêter. Ce chiffre vient d'une publication de la CNESST. La charge reste le plus bas possible, à environ 10 à 15 centimètres : c'est un repère. Le bouton B de la manette reste libre en conduite. Dans les menus, il sert à revenir."
  },
@@ -32,11 +24,19 @@
   "text": "17 heures. Ce qui reste à faire. En cours. Chariot : l'inspection passe de 15 à 9 points, selon votre réponse. Chaque point reste relié aux documents de la CNESST. Chargeur : les thèmes de Sécurité passent de 11 à 9. Camion-grue : un plan plus serré sur les leviers. Films de Prévention, dans les quatre formations : chaque plan doit montrer l'essentiel."
  },
  {
-  "id": "3e52a0b9e965",
-  "text": "17 heures. Ce qui reste à faire. Les questions qui attendent encore. Je vous les poserai une à la fois. Contrôleur imprimé en 3D : le levier vert, et la place du pédalier. Fichier Excel du camion-grue : l'onglet Contexte et consignes. Pont roulant : montrer le bon geste en premier, ou le risque d'abord, comme au chariot. Cinq vieilles branches du chariot à supprimer : vous seul pouvez le faire."
+  "id": "c0116cda77d8",
+  "text": "17 heures 5. Ceci vient d'être fait. Vos réponses sont notées. Contrôleur imprimé en 3D : il est gardé pour plus tard, en bas de la liste des choses à faire. Pont roulant : on montre le risque d'abord, puis le bon geste, comme au chariot. On continue ainsi."
  },
  {
-  "id": "16b3668df3d4",
-  "text": "17 heures. Une question vous attend. Question : des étoiles aux défis du chariot. Au simulateur du chariot, chaque défi donne une note sur 100. Les petits contacts lents ne retirent déjà aucun point. Je propose d'ajouter de 1 à 3 étoiles par défi, selon la note. Le participant voit ainsi ses progrès d'un coup d'œil. Est-ce que j'ajoute les étoiles aux défis? Avez-vous d'autres demandes, ou d'autres questions?"
+  "id": "f6aaf1945ff0",
+  "text": "17 heures 5. Ce qui reste à faire. Les cinq vieilles branches du chariot. Dans GitHub, ouvrez le dépôt chariotelevateur, puis la page Branches. Supprimez ces cinq branches : claude/clever-brahmagupta-hcn3tc claude/gallant-meitner-bfef6z claude/loving-mendel-mcgqdg claude/vibrant-curie-58q060 claude/vibrant-mccarthy-j2uya4 Leur contenu est déjà dans le site. Rien ne se perd. Gardez ces trois branches : elles servent au travail en cours. claude/funny-dirac-1oaquo, claude/inspection-9 et claude/festive-tesla-cv6iaq."
+ },
+ {
+  "id": "318f6c217d92",
+  "text": "17 heures 5. Ce qui reste à faire. Les questions qui attendent encore. Je vous les poserai une à la fois. Chariot : des étoiles aux défis du simulateur. Pont roulant : regrouper les petites corrections et publier une seule fois par série."
+ },
+ {
+  "id": "3f421e291a93",
+  "text": "17 heures 5. Une question vous attend. Question : le fichier Excel du camion-grue. Vous avez un fichier Excel qui contient tous les textes d'une formation. Il sert à les faire relire par Copilot. Son onglet Contexte et consignes donne à Copilot les règles d'écriture de la formation. Le fichier du pont roulant a été refait avec les textes à jour. Celui du camion-grue contient encore les anciens textes, ceux de la version 0.8.15. Le site est maintenant à la version 0.8.26. Est-ce que je refais le fichier Excel du camion-grue, avec les textes à jour et l'onglet Contexte et consignes? Avez-vous d'autres demandes, ou d'autres questions?"
  }
 ]
