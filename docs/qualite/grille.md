@@ -4,7 +4,8 @@ Commune aux quatre formations : chariot élévateur, pont roulant, chargeur sur 
 Copier ce fichier tel quel dans `docs/qualite/` de chaque dépôt. Une seule grille, une seule cible.
 
 **Note sur 100 = partie A (automatique, 40) + partie B (jury, 60).**
-**Cible : 85 / 100 pour chaque formation, aucun critère B sous 7 / 10, écart de 5 points au plus entre les quatre.**
+**Cible : 90 / 100 pour chaque formation, aucun critère B sous 8 / 10, écart de 5 points au plus entre les quatre** (demande 154 ; 85 au départ).
+Une formation qui atteint la cible est publiée aussitôt, sans attendre les autres.
 
 ## Le diagnostic de départ (12 décembre 2026)
 

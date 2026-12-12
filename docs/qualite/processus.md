@@ -30,12 +30,12 @@ tels quels ; seuls `docs/qualite/suivi.md` et `tools/qualite/extraire.mjs` sont 
 5. **Critiquer** : un agent critique neuf note la partie B sur 60, applique les barrières, et liste les
    corrections par id. Ses notes et sa liste sont copiées dans `suivi.md`.
 6. **Corriger** chaque point de la liste ; un point refusé est noté avec sa raison (jamais ignoré en silence).
-7. **Recommencer** 5 et 6 jusqu'à : note ≥ 85, aucun critère B < 7, aucune barrière. Trois tours au plus par
+7. **Recommencer** 5 et 6 jusqu'à : note ≥ 90, aucun critère B < 8, aucune barrière. Trois tours au plus par
    lot ; au-delà, la direction tranche et note la décision.
 8. **Harmoniser** : quand les quatre formations ont atteint la cible, un critique unique note les quatre
    ensemble (mêmes yeux, même jour) ; écart de 5 points au plus.
-9. **Valider** : échantillon avant / après (10 phrases par formation) dans la Messagerie ; une question au propriétaire.
-10. **Publier** (`/publier` dans chaque dépôt) après le « oui ».
+9. **Publier** (`/publier` dans le dépôt) dès que la formation atteint la cible (décision du propriétaire, demande 154), puis
+   échantillon avant / après (10 phrases) dans la Messagerie.
 
 ## Ne pas perdre le fil (consigne du propriétaire)
 

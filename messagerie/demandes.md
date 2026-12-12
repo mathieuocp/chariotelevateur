@@ -170,3 +170,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 151 | 11 déc. | Fiches Propane et batteries, Circulation et piétons, Levage de personnes : réécrire selon la dictée | en ligne | 1.99.40 |
 | 152 | 12 déc. | Qualité des phrases (manuel technique, OQLF, BDL, langage clair, analyse façon Antidote) : processus de révision répété, note par formation, liste de corrections, même niveau pour les quatre formations ; faire avancer pont roulant, chargeur sur roues, camion-grue | toutes | en cours (`docs/qualite/`) | — |
 | 153 | 12 déc. | Les agents ne perdent jamais le fil (état écrit dans `docs/qualite/suivi.md`, reprise après relance) ; ajouter un agent critique indépendant | toutes | en cours | — |
+| 154 | 12 déc. | Cible de qualité des textes : 90/100 (aucun critère du jury sous 8) ; publier chaque formation dès qu'elle atteint ce niveau | toutes | en cours | — |
