@@ -24,8 +24,10 @@ def clean(t):
 out = []
 for g in msgs:
     hh, mm = map(int, g['t'].split('T')[1].split(':'))
-    say = 'Question.' if g.get('q') else {'reste': 'À faire.'}.get(g.get('k'), 'Fait.')
-    text = ' '.join([f'{hh} heures {mm or ""}.'.replace(' .', '.'), say, clean(g['h']) + '.'] + [clean(p) for p in g['p']])
+    # demande 191 : la voix annonce la partie, et la question finit par une invitation
+    say = 'Une question vous attend.' if g.get('q') else {'reste': 'Ce qui reste à faire.'}.get(g.get('k'), "Ceci vient d'être fait.")
+    fin = ["Avez-vous d'autres demandes, ou d'autres questions?"] if g.get('q') else []
+    text = ' '.join([f'{hh} heures {mm or ""}.'.replace(' .', '.'), say, clean(g['h']) + '.'] + [clean(p) for p in g['p']] + fin)
     vid = hashlib.sha1(text.encode()).hexdigest()[:12]
     g['a'] = vid
     out.append({'id': vid, 'text': text})

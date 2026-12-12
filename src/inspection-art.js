@@ -1,5 +1,5 @@
 // Dessins de l'inspection avant utilisation : un par point de vérification, en version conforme
-// ou défectueuse. La défectuosité est dessinée sans être nommée : c'est à l'élève de la repérer.
+// ou défectueuse. La défectuosité est dessinée sans être nommée : c'est au participant de la repérer.
 // Style : dessin technique de manuel d'utilisation (traits d'encre, angles droits, hachures du sol).
 // Repère : viewBox 200 × 130, sol à y = 118.
 
@@ -166,17 +166,6 @@ const ART = {
     : `${strap('M64 15 V66')}<rect x="58" y="34" width="12" height="8" fill="${STEEL}" stroke="${INK}" stroke-width="1.1"/>`}`);
   },
 
-  // tuyau d'échappement sous l'arrière du chariot ; défectuosité : fissure, suie et fumée
-  echappement: (bad, u) => svg(`${ground(u)}
-    ${truck(52)}
-    <path d="M58 96 H24 Q14 96 14 106" stroke="${INK}" stroke-width="7" fill="none"/>
-    <path d="M58 96 H24 Q14 96 14 106" stroke="${STEEL}" stroke-width="4.4" fill="none"/>
-    <rect x="28" y="90" width="22" height="12" fill="${STEEL}" stroke="${INK}" stroke-width="1.1"/>
-    ${tag('ÉCHAPPEMENT', 4, 40)}${lead(22, 42.5, 36, 90)}
-    ${bad ? `<ellipse cx="22" cy="95" rx="9" ry="6.5" fill="#3a3936" opacity=".8"/>
-      <path d="M20 92 L23 95 L20.5 97.5 L24 100" stroke="${PAPER}" stroke-width="1.4" fill="none"/>
-      <path class="ic-smell" d="M16 86 q4 -5 0 -10 q-4 -5 0 -10 M26 86 q4 -5 0 -10 q-4 -5 0 -10" stroke="${MUTE}" stroke-width="1.6" fill="none"/>` : ''}`),
-
   plaque: (bad) => svg(`
     <rect x="20" y="10" width="160" height="110" fill="${Y}" stroke="${INK}" stroke-width="1.5"/>
     <path d="M24 14 H176 V116 H24 Z" fill="none" stroke="${INK}" stroke-width=".6"/>
@@ -286,7 +275,21 @@ const ART = {
     <rect x="160" y="6" width="36" height="18" fill="${INK}"/><text x="178" y="19" fill="${Y}" font-size="11" font-weight="800" text-anchor="middle">R</text>`),
 };
 
-export function inspectionArt(id, bad) {
-  const f = ART[id];
-  return f ? f(!!bad, `${id}-${bad ? 'd' : 'c'}`) : '';
+// Cartes de l'inspection (CHECKLIST, src/data.js) → dessins. Une carte qui réunit plusieurs vérifications
+// a un dessin par défectuosité possible (variante v) ; la variante est tirée au hasard pour chaque carte,
+// conforme ou non : le dessin choisi ne trahit pas la réponse.
+const CARDS = {
+  fuites: ['fuites', 'niveaux'],
+  fourches: ['fourches', 'chaines'],
+  ceinture: ['ceinture', 'protege'],
+  freins: ['freins', 'direction'],
+  feux: ['klaxon', 'feux'],
+};
+
+export function inspectionViews(id) { return (CARDS[id] || [id]).length; }
+
+export function inspectionArt(id, bad, v = 0) {
+  const views = CARDS[id] || [id], key = views[v % views.length];
+  const f = ART[key];
+  return f ? f(!!bad, `${key}-${bad ? 'd' : 'c'}`) : '';
 }

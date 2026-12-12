@@ -97,6 +97,7 @@ Les boutons A− / A+ agrandissent le **contenu** des pages, pas le menu de gauc
 
 Réunit les consignes du propriétaire et les deux relectures (Gemini, Perplexity), sans contradiction.
 
+- **Priorité : la qualité des textes, égale dans les quatre formations** (demande 200). Le propriétaire est satisfait du ton actuel : on le garde, sans changer le vocabulaire pour rien. Le but : un texte facile à comprendre, qui a du sens, cohérent avec les images et la narration, et branché sur le marché du travail. L'**intention** est bienveillante, pas le ton : les consignes restent directes. La conversation « Qualité rédactionnelle » veille à cette qualité dans les quatre formations. On ne passe plus par Copilot ni par les fichiers Excel de textes.
 - **Mandat** : l'utilisation sécuritaire, pas l'apprentissage de la conduite. Trois choses : comment la machine fonctionne, ses limites, les conditions qui rendent son usage risqué et le geste qui l'évite.
 - **Public** : des travailleurs adultes, souvent expérimentés, dont certains lisent difficilement. Le texte est une voix qui accompagne des images : chaque phrase se comprend à la première écoute.
 - **Registre** : langage clair, comme une publication gouvernementale de qualité ; vouvoiement ; français du Québec. On dit « formateur » et « participant » (pas « enseignant », « élève »).
@@ -120,6 +121,9 @@ Réunit les consignes du propriétaire et les deux relectures (Gemini, Perplexit
 - **Le sujet est l'objet visible**, pas le concept : « la roue arrière décolle », pas « la marge de stabilité diminue ».
 - **Le visible avant le mécanisme**, et le mécanisme seulement s'il aide le geste.
 - **Le geste à la fin, à l'impératif, en une phrase** : « Ralentissez avant le virage. »
+- **Chaque fait vient d'une source consultée** (demande 187, les quatre formations) : une exigence, une valeur, une fréquence ou un article
+  se vérifie dans `docs/sources/` (titre et page) ou dans le texte officiel. Sans source, on ne l'écrit pas comme une exigence : on dit qui
+  décide (l'employeur, le fabricant) ou on le retire. Les textes suivent aussi les consignes du formateur, transmises par le propriétaire.
 - **Le chiffre reste attaché à la grandeur qu'il mesure** : à vitesse double, la poussée vers l'extérieur est 4 fois plus forte (jamais « le chariot penche 4 fois plus »). Les valeurs et les références légales ne changent pas sans vérification.
 - **Pas d'abréviation ni de symbole dans une phrase dite** (« Accélérateur », « Avant », « flèche haut »). À l'écran, les unités restent abrégées (kg, m, km/h) et « art. » pour les articles de loi.
 - **Le vocabulaire du métier reste** : mât, tablier, dosseret, contrepoids, vérin, niveleur, retenue. Simplifier ne veut pas dire appauvrir.
@@ -243,7 +247,7 @@ republier. Mettre la Messagerie à jour à chaque échange qui change une questi
   « Messages précédents ». Pour écrire : **ajouter** des messages à la fin (ne pas réécrire les anciens), retirer chaque question
   répondue (vérifier d'abord la version en ligne de l'artéfact : une autre conversation a pu y écrire), finir par UNE question ; dire ce qui est **prêt mais pas en ligne**. Garder une vingtaine de messages au plus.
   **Trois parties** (demande 169) : chaque message porte sa partie, `k: 'fait'` (ce qui est fait), `k: 'reste'` (ce qui reste à faire
-  ou ce qui est suggéré) ou `q: 1` (question) ; la page les regroupe dans cet ordre sous un titre, la voix dit « Fait. », « À faire. », « Question. ».
+  ou ce qui est suggéré) ou `q: 1` (question) ; la page les regroupe dans cet ordre sous un titre, la voix dit « Fait. », « À faire. », « Question. ». **Chaque fois** qu'il y a un résultat ou une question pour le propriétaire (demande 191) : mettre la Messagerie à jour et la republier **avant** de répondre dans le chat, puis lui dire de la faire jouer. La voix annonce « Ceci vient d'être fait. », « Ce qui reste à faire. », « Une question vous attend. » et finit la question par « Avez-vous d'autres demandes, ou d'autres questions? ». Une seule question à la fois ; le plus récent en haut de chaque partie ; heure réelle du Québec. Plusieurs conversations écrivent dans la Messagerie : lire la version en ligne avant de publier, garder ses messages et prendre un numéro plus grand que tous ceux en ligne.
   Journal du projet (`#journal`, version + heure + changement) : replié, jamais lu.
 - **Voix** : `python3 messagerie/voix.py`, pousser, attendre le flux « Voix de la Messagerie »
   (`.github/workflows/voix-messagerie.yml`, enregistre `messagerie/audio/*.mp3`), `git pull --no-rebase`,

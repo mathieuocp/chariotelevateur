@@ -245,7 +245,7 @@ export const DEMOS = [
     lesson: [
       'Une charge haute élève le centre de gravité. Au freinage, la charge glisse facilement vers l\'avant.',
       'Le mât incliné vers l\'arrière appuie la charge contre le dosseret. Elle reste alors sur les fourches.',
-      'Circulez avec une charge basse, entre 10 et 15 cm du sol, et le mât incliné vers l\'arrière. Prévoyez vos arrêts pour freiner en douceur.',
+      'Circulez avec une charge basse, le plus bas possible, à environ 10 à 15 cm du sol, et le mât incliné vers l\'arrière. Prévoyez vos arrêts pour freiner en douceur.',
     ],
     phases: [
       {
