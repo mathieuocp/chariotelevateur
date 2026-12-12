@@ -34,8 +34,8 @@ au moment de l'extraction ; `index.html:L228` = ligne de `index.html`.
 | 6 | Simulateur : défis | `exercises.js` : brief, goals, consignes d'étapes (`text`), aides (`hint`) | réécrit |
 | 7 | Règles notées et messages de conduite | `rules.js` : RULES (label, why) et messages ; `main.js` : bilan, messages de conduite ; `forklift.js`, `floors.js` : conseils d'approche et de sol | réécrit |
 | 8 | Visite guidée | `tour.js` : étapes (`say`, titres) | réécrit |
-| 9 | Démonstration d'une mission (pilote) | `pilote.js` : DEMO_PLANS (`say`, `kb`…) | ▶ en cours |
-| 10 | Interface et aides | `index.html` (pages, aide-mémoire, réglages) ; `main.js` (pages construites, test de classement, réglages) ; `explore.js`, `illustrations.js`, `vr.js`, `guide.js` | à faire |
+| 9 | Démonstration d'une mission (pilote) | `pilote.js` : DEMO_PLANS (`cap`, `say`, `kb`) | réécrit |
+| 10 | Interface et aides | `index.html` (pages, aide-mémoire, réglages) ; `main.js` (pages construites, test de classement, réglages) ; `explore.js`, `illustrations.js`, `vr.js`, `guide.js` | ▶ en cours |
 
 ## Notes
 
@@ -51,6 +51,7 @@ au moment de l'extraction ; `index.html:L228` = ligne de `index.html`.
 | lot 6 | 2026-12-12 | tout | 1584 | 9,9 | 2 % | 8,0 | 6,5 | 3,9 | 6,0 | 5,9 | **30,3** | | |
 | lot 7 (extraction élargie : 975 textes) | 2026-12-12 | tout | 1614 | 10,0 | 2 % | | | | | | **30,9** | | |
 | lot 8 | 2026-12-12 | tout | 1614 | 10,0 | 2 % | | | | | | **32,5** | | |
+| lot 9 | 2026-12-12 | tout | 1598 | 10,1 | 2 % | | | | | | **32,9** | | |
 
 ## Critique initiale (2026-12-12, `docs/qualite/critiques/2026-12-12-initiale.md`, section 1)
 
@@ -101,6 +102,7 @@ Note : **66,2 / 100** (A 28,2 ; B1 6, B2 6, B3 5, B4 7, B5 8, B6 6). Les numéro
 - **Libellés des écarts** du bilan (« Sans ceinture », « Excès de vitesse (> 8 km/h) »…) : gardés, ce sont des étiquettes de tableau (demande 100).
 - **Extraction** : `floors.js`, `forklift.js`, `world.js`, `physics.js` ajoutés (conseils d'approche de la palette, notes des sols).
 - **Visite** : « Et c'est parti » → « Appuyez enfin sur l'accélérateur pour avancer. » ; « Voici les panneaux… » → « Ces panneaux vous accompagnent pendant la conduite. ». Un segment par élément mis en évidence, comme avant.
+- **Pilote** : les légendes à l'écran deviennent de courtes phrases au présent, sujet « il » (le cariste) ; « Voilà une conduite… » → « Cette conduite respecte les règles. » ; « Regardez le cariste. » retiré (la scène le montre).
 - **Présentation d'une section au futur** (gabarit de la grille) : « Vous y appliquerez… », « vous appliquerez ces notions ».
 - Les fiches dictées par le formateur (demandes 147 à 151) gardent toutes leurs idées : seules la langue, la
   construction et les liens changent.

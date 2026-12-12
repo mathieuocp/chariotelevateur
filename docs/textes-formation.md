@@ -915,49 +915,49 @@ Prenez la palette P4 et gardez la charge à environ 10 cm du sol. Passez entre l
 - En haut, l'aide à l'approche apparaît quand vous arrivez près d'une palette.
 - La commande à utiliser clignote.
 - Pour démarrer le chariot, utilisez le pupitre, ou cliquez sur les boutons du tableau de bord.
-- Ceinture, moteur, frein desserré.
-- Regardez le cariste. Il attache sa ceinture, démarre le moteur et desserre le frein. Un coup de klaxon, puis il part.
-- Regardez le cariste. Il attache sa ceinture, touche B. Il démarre le moteur, touche M. Il desserre le frein, touche P. Un coup de klaxon, touche K, puis il part.
-- Dans l'axe de la palette, fourches à plat.
+- Il attache sa ceinture, démarre et desserre le frein.
+- Le cariste attache sa ceinture, démarre le moteur et desserre le frein. Il donne un coup de klaxon, puis il part.
+- Le cariste attache sa ceinture, touche B. Il démarre le moteur, touche M, et desserre le frein, touche P. Il donne un coup de klaxon, touche K, puis il part.
+- Il s'aligne sur la palette, fourches à plat.
 - Il s'arrête bien en face de la palette, fourches à plat. Il avance lentement, tout droit, jusqu'au fond des ouvertures, sans pousser la palette.
 - Il s'arrête bien en face de la palette, fourches à plat. Il avance lentement, flèche du haut, tout droit, jusqu'au fond des ouvertures, sans pousser la palette.
-- Fourches à fond. Lever de 10 cm, mât vers l'arrière.
+- Il lève de 10 cm, puis incline le mât vers l'arrière.
 - Le chariot reste immobile. Un geste à la fois : il lève la palette d'environ 10 centimètres, puis il incline le mât vers l'arrière.
 - Le chariot reste immobile. Un geste à la fois : il lève la palette d'environ 10 centimètres, touche R, puis il incline le mât vers l'arrière, touche T.
-- Charge basse. Vitesse lente.
+- Il roule lentement, charge basse.
 - Il circule avec la charge basse, à vitesse lente. Il regarde dans le sens où il roule.
-- Reculer en ligne droite.
-- Arrêté, il pose la palette au sol. Il recule en ligne droite, en regardant derrière lui.
-- Arrêté, il pose la palette au sol. Il recule en ligne droite, flèche du bas, en regardant derrière lui.
-- Fourches au sol, à plat. Frein de stationnement serré.
-- Pour finir, il pose les fourches au sol, à plat, et serre le frein de stationnement. Voilà une conduite qui respecte les règles.
-- Pour finir, il pose les fourches au sol, touche F, à plat, touche G. Il serre le frein de stationnement, touche P. Voilà une conduite qui respecte les règles.
-- En marche arrière : regarder derrière.
-- Avant de reculer, un coup de klaxon. Il se tourne et regarde derrière lui pendant toute la marche arrière.
-- Virage lent : l'arrière se déporte vers l'extérieur.
+- Il recule en ligne droite.
+- Chariot arrêté, il pose la palette au sol. Il recule en ligne droite, en regardant derrière lui.
+- Chariot arrêté, il pose la palette au sol. Il recule en ligne droite, flèche du bas, en regardant derrière lui.
+- Il pose les fourches au sol et serre le frein.
+- Pour finir, il pose les fourches au sol, à plat, et serre le frein de stationnement. Cette conduite respecte les règles.
+- Pour finir, il pose les fourches au sol, touche F, à plat, touche G. Il serre le frein de stationnement, touche P. Cette conduite respecte les règles.
+- En marche arrière, il regarde derrière.
+- Avant de reculer, il donne un coup de klaxon. Il se tourne et regarde derrière lui pendant toute la marche arrière.
+- Il tourne lentement : l'arrière se déporte.
 - Il tourne lentement. L'arrière du chariot se déporte vers l'extérieur du virage : il garde de l'espace de ce côté.
-- Avant le virage : ralentir. Regarder à gauche.
+- Il ralentit et regarde à gauche.
 - Avant le virage, il ralentit. Il regarde à gauche, là où il va tourner.
-- Regarder à droite. L'arrière se déporte vers l'extérieur.
-- Même chose à droite. Il tourne doucement : l'arrière se déporte vers l'extérieur.
-- Arrêt à la ligne blanche. Lever à l'arrêt.
+- Il regarde à droite et tourne doucement.
+- Au virage suivant, il ralentit et regarde à droite. Il tourne doucement : l'arrière se déporte vers l'extérieur.
+- Il s'arrête à la ligne blanche, puis il lève.
 - Il roule avec la charge basse jusqu'à la ligne blanche, et il s'arrête. Il lève la charge seulement à l'arrêt.
-- Lever plus haut que les lisses.
+- Il lève plus haut que les lisses.
 - Chariot immobile, il lève la palette un peu plus haut que les lisses.
 - Chariot immobile, il lève la palette un peu plus haut que les lisses, touche R.
-- Fourches à plat. Avancer lentement.
-- Il remet les fourches à plat. Puis il avance très lentement, jusqu'à ce que la palette couvre les deux lisses.
-- Palette posée. Reculer, puis descendre.
+- Fourches à plat, il avance lentement.
+- Il remet les fourches à plat. Il avance ensuite très lentement, jusqu'à ce que la palette couvre les deux lisses.
+- Il recule, puis il descend les fourches.
 - La palette repose sur les lisses. Il recule tout droit, puis il descend les fourches, chariot arrêté.
-- Allée piétonne : à angle droit, lentement. Klaxonner avant l'allée.
-- Il traverse l'allée des piétons à angle droit, lentement. Un coup de klaxon avant d'y entrer.
-- Dans l'axe de A3. Poser au sol.
+- Il traverse l'allée piétonne à angle droit, puis klaxonne.
+- Il traverse l'allée des piétons à angle droit, lentement. Avant d'entrer dans l'allée large, il donne un coup de klaxon.
+- Il s'aligne sur A3 et pose la palette.
 - Il s'aligne bien en face de l'emplacement A3. Il avance lentement, puis il pose la palette au sol.
-- Retour au stationnement « P ».
-- Il recule pour sortir de l'emplacement. Puis il retourne au stationnement, les fourches basses.
-- Fourches au sol, à plat. Frein de stationnement serré, moteur arrêté.
-- Pour finir, il pose les fourches au sol, à plat, et serre le frein de stationnement. Il arrête le moteur. Voilà une conduite qui respecte les règles.
-- Pour finir, il pose les fourches au sol, touche F, à plat, touche G. Il serre le frein de stationnement, touche P. Il arrête le moteur, touche M. Voilà une conduite qui respecte les règles.
+- Il retourne au stationnement « P ».
+- Il recule pour sortir de l'emplacement, puis il retourne au stationnement, les fourches basses.
+- Il pose les fourches au sol et serre le frein, puis arrête le moteur.
+- Pour finir, il pose les fourches au sol, à plat, et serre le frein de stationnement. Il arrête le moteur. Cette conduite respecte les règles.
+- Pour finir, il pose les fourches au sol, touche F, à plat, touche G. Il serre le frein de stationnement, touche P. Il arrête le moteur, touche M. Cette conduite respecte les règles.
 
 ## 9. Autres phrases de la narration
 
