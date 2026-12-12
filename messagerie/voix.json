@@ -66,5 +66,17 @@
  {
   "id": "a9c9c45a7c38",
   "text": "18 heures 28. Ce qui reste à faire. Quand lancer une nouvelle conversation. Je ne vois pas la longueur exacte de ma mémoire de travail : je ne peux donc pas afficher un compteur fiable. Quand elle se remplit, la conversation est résumée automatiquement. Les détails anciens se perdent alors un peu. Cette conversation a déjà été résumée une fois. Bonne pratique : lancez une nouvelle conversation à chaque grand sujet, ou après un résumé. Le fichier de passation fait le pont : la nouvelle conversation le lit d'abord et reprend là où on en est. Je viens de mettre la passation à jour. C'est donc un bon moment pour lancer une nouvelle conversation sur le chariot, quand vous voudrez. Désormais, je vous le suggérerai moi-même au bon moment, dans la Messagerie."
+ },
+ {
+  "id": "48157aea63b4",
+  "text": "18 heures 36. Ceci vient d'être fait. La Messagerie devient un tableau de bord. En haut de la page, un tableau de bord reste en place pendant que les messages défilent dessous. Une tuile par formation montre sa version et deux jauges. La première : la part des décisions du chariot appliquées. La seconde : la note de qualité des textes, avec un trait blanc à la cible de 90. Dessous, deux colonnes. À gauche, le travail en cours de chaque conversation, mis à jour en direct. À droite, la liste à venir, dans l'ordre de priorité. La prochaine tâche est en bleu. Le bouton Réduire replie le tableau de bord en une ligne. La page garde votre choix."
+ },
+ {
+  "id": "2debffe54786",
+  "text": "18 heures 36. Ceci vient d'être fait. La visite 360 : une conversation à part. Vous avez raison. La visite 360 de votre collègue est un autre projet : ouvrez une nouvelle conversation pour elle. Choisissez son propre dépôt au départ, s'il existe. Sinon, demandez à la nouvelle conversation d'en créer un. Ainsi, chaque conversation garde en mémoire seulement son projet. Les consignes du chariot ne se mêlent pas à celles de la visite, et l'inverse. Dans la nouvelle conversation, décrivez d'abord le besoin de votre collègue, en quelques phrases. La conversation vous posera ses questions une à une."
+ },
+ {
+  "id": "c014e9d3e5dc",
+  "text": "18 heures 36. Une question vous attend. Question : le tableau de bord. Le tableau de bord vous convient-il? Voulez-vous y voir autre chose, par exemple les demandes de chaque formation, ou la date de la dernière publication? Avez-vous d'autres demandes, ou d'autres questions?"
  }
 ]

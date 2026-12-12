@@ -10,6 +10,11 @@ chacune suivie d'un arrêt de lecture (demande 205).
   panneau **Travail en cours** lu en direct dans la base `travaux` (db_write, voir CLAUDE.md). Numéros : la conversation
   « Qualité rédactionnelle » (session_01Ex1Y164vbojwvqGHrVMnHv) prend m80+ ; la conversation du chariot a pris jusqu'à m91 :
   prendre m100+ et toujours lire la version en ligne avant de publier.
+- **Tableau de bord de la Messagerie** (demande 209) : en haut, fixe. Tuiles des formations (version, parité, note des textes) :
+  JSON `projets` de la page, remplacé document par document par la base `projets` (db_write, même id : chariot, chargeur, pont,
+  camion). Liste « À venir » : JSON `afaire`, remplacée par la base `afaire` (`fait: true` ou `retire: true` la retire ;
+  `suivant: 1` = prochaine tâche ; `plustard: 1` = en bas). « En cours » : base `travaux`. Mettre ces bases à jour à chaque
+  changement : pas besoin de republier la page pour ça.
 - **Trois autres formations** : la conversation « Qualité rédactionnelle » les mène (pont 0.9.18, chargeur 0.9.4, camion-grue 0.8.28).
   Série 2 en cours : 10 m après contact au camion-grue (data.js:340), licence + Sources et licence + note de l'auteur, règle 200,
   inspection, zoom. Puis : ton CNESST « raison technique » dans leurs CLAUDE.md, commandes communes (175).
