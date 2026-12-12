@@ -74,9 +74,10 @@ CAT_NOMS = {
 def typo(t):
     """Erreurs de typographie québécoise (OQLF) sur le texte brut affiché."""
     e = []
-    for m in re.finditer(r'\S[:;?!](?=\s|$)', t):
+    # OQLF : espace insécable avant le deux-points seulement ; aucune espace exigée avant ; ? ! (références-oqlf.md, § 5)
+    for m in re.finditer(r'\S:(?=\s|$)', t):
         if not re.search(r'https?$|\d$', t[max(0, m.start() - 6):m.start() + 1]):
-            e.append(f'espace manquante avant « {m.group(0)[-1]} »')
+            e.append('espace manquante avant « : »')
     for m in re.finditer(r'"[^"]+"', t):
         e.append('guillemets anglais " "')
     for m in re.finditer(r'«(?![\s  ])|(?<![\s  ])»', t):
