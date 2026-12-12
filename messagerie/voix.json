@@ -28,10 +28,6 @@
   "text": "17 heures 5. Ceci vient d'être fait. Vos réponses sont notées. Contrôleur imprimé en 3D : il est gardé pour plus tard, en bas de la liste des choses à faire. Pont roulant : on montre le risque d'abord, puis le bon geste, comme au chariot. On continue ainsi."
  },
  {
-  "id": "f6aaf1945ff0",
-  "text": "17 heures 5. Ce qui reste à faire. Les cinq vieilles branches du chariot. Dans GitHub, ouvrez le dépôt chariotelevateur, puis la page Branches. Supprimez ces cinq branches : claude/clever-brahmagupta-hcn3tc claude/gallant-meitner-bfef6z claude/loving-mendel-mcgqdg claude/vibrant-curie-58q060 claude/vibrant-mccarthy-j2uya4 Leur contenu est déjà dans le site. Rien ne se perd. Gardez ces trois branches : elles servent au travail en cours. claude/funny-dirac-1oaquo, claude/inspection-9 et claude/festive-tesla-cv6iaq."
- },
- {
   "id": "318f6c217d92",
   "text": "17 heures 5. Ce qui reste à faire. Les questions qui attendent encore. Je vous les poserai une à la fois. Chariot : des étoiles aux défis du simulateur. Pont roulant : regrouper les petites corrections et publier une seule fois par série."
  },
@@ -46,5 +42,9 @@
  {
   "id": "02db9760805a",
   "text": "17 heures 5. Ce qui reste à faire. Accessibilité : deux petits ajouts invisibles. Premier ajout : sur le téléphone, permettre d'agrandir les pages théoriques avec deux doigts. Ce geste reste bloqué pendant la conduite, pour ne pas gêner les commandes tactiles. Deuxième ajout : marquer dans le code la zone principale et le menu. Un lecteur d'écran va ainsi directement au contenu. La mise en page ne change pas. Je les ajoute à la prochaine publication, puis aux trois autres formations, sauf si vous préférez autrement."
+ },
+ {
+  "id": "df57302b9d4f",
+  "text": "17 heures 8. Ce qui reste à faire. Supprimer les cinq vieilles branches, pas à pas. Rassurez-vous : supprimer ces branches ne change rien au site. Leur contenu est déjà dans la version en ligne. Tout ce que vous voyez dans la branche est une vieille copie du projet. Un. Ouvrez cette adresse : github.com/mathieuocp/chariotelevateur/branches/all Deux. Dans la case de recherche en haut de la liste, écrivez brahmagupta. Trois. Au bout de la ligne de la branche, à droite, cliquez sur la petite corbeille. Si GitHub demande de confirmer, confirmez. Quatre. Refaites la même chose avec meitner, mendel, curie et mccarthy. Les noms exacts : claude/clever-brahmagupta-hcn3tc, claude/gallant-meitner-bfef6z, claude/loving-mendel-mcgqdg, claude/vibrant-curie-58q060, claude/vibrant-mccarthy-j2uya4. Gardez claude/funny-dirac-1oaquo, claude/inspection-9 et claude/festive-tesla-cv6iaq : elles servent au travail en cours. En cas d'erreur, juste après la suppression, GitHub affiche un bouton Restore. Il remet la branche telle quelle."
  }
 ]
