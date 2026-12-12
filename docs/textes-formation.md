@@ -296,10 +296,10 @@ d) **Restez aux commandes** pendant tout le levage et gardez le chariot immobile
 
 ## 6. Section 3 : Prévention (situations animées)
 
-Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à l'écran : « Ce qui peut arriver » (la scène, légendes affichées, puis la transition « Voyons ce qui a mené à cette situation. »), « Les moments clés » (arrêts sur image qui expliquent les causes) et « Le bon geste » (la même scène, bien faite, légendes dites). Le titre de chaque situation nomme le bon geste ; le sous-titre « Risque : … » nomme le risque. La phrase en cours s'affiche en gros sous la vue 3D.
+Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à l'écran : « Ce qui peut arriver » (la scène, légendes affichées, puis la transition « La scène reprend et montre ce qui a mené à cette situation. »), « Les moments clés » (arrêts sur image qui expliquent les causes) et « Le bon geste » (la même scène, bien faite, légendes dites). Le titre de chaque situation nomme le bon geste ; le sous-titre « Risque : … » nomme le risque. La phrase en cours s'affiche en gros sous la vue 3D.
 
-- Au début de la situation : Observons la situation.
-- Transition vers les moments clés : Voyons ce qui a mené à cette situation.
+- Au début de la situation : Observez la situation.
+- Transition vers les moments clés : La scène reprend et montre ce qui a mené à cette situation.
 - Vers le bon geste : La même scène, avec le bon geste.
 
 ### 1. Ralentir avant le virage
@@ -315,24 +315,24 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - Le chariot se renverse.
 
 **Le bon geste (légendes) :**
-- Même trajet et même charge. Le cariste porte sa ceinture. La charge est basse et inclinée vers l'arrière.
+- Le trajet et la charge sont les mêmes. Le cariste porte sa ceinture. La charge est basse, et le mât est incliné vers l'arrière.
 - Il roule lentement et ralentit avant le virage.
 - Il tourne progressivement. Le chariot reste stable.
 
 **Les moments clés (narration) :**
 - 1. La ceinture n'est pas attachée.
 - 2. La charge est levée à 2 m : le centre de gravité est haut.
-- 3. Il arrive trop vite dans le virage.
+- 3. Le cariste arrive trop vite dans le virage.
 - 4. Il tourne le volant brusquement.
 - 5. Le centre de gravité sort du triangle de stabilité.
 - 6. Le chariot bascule sur le côté.
 - 7. Sans ceinture, le cariste sort de la zone protégée par le toit.
 
 **Analyse :**
-- La vitesse élevée et le virage brusque ont provoqué le renversement.
-- En virage, la stabilité diminue très vite avec la vitesse. Ralentissez avant de tourner, puis braquez progressivement.
+- Le chariot roulait trop vite, et le cariste a tourné brusquement : le chariot s'est renversé.
+- En virage, le chariot perd vite sa stabilité quand la vitesse augmente. Ralentissez avant de tourner, puis braquez progressivement.
 - Une charge levée fait monter le centre de gravité : le chariot peut alors basculer en moins d'une seconde.
-- La ceinture vous maintient à l'intérieur du poste de conduite, sous la protection du toit.
+- La ceinture vous retient dans le poste de conduite, sous le protège-conducteur.
 - Si le chariot bascule, restez attaché, tenez fermement le volant et penchez-vous du côté opposé à la chute.
 
 **À retenir :** Ralentissez avant le virage, puis tournez progressivement.
@@ -357,16 +357,16 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - La voie est libre. Le cariste repart prudemment.
 
 **Les moments clés (narration) :**
-- 1. Le palettier cache le piéton. Le cariste ne peut pas le voir.
-- 2. Aucun coup de klaxon avant l'intersection.
+- 1. Le palettier cache le piéton : le cariste ne peut pas le voir.
+- 2. Le cariste arrive à l'intersection sans klaxonner.
 - 3. Il sort de l'allée trop vite, à 11 km/h.
-- 4. Le cariste n'a pas le temps de freiner et le chariot heurte le piéton.
+- 4. Le cariste n'a pas le temps de freiner, et le chariot heurte le piéton.
 
 **Analyse :**
 - Les bouts d'allées, les palettiers chargés et le mât créent des angles morts qui cachent les piétons.
 - À chaque intersection, ralentissez, klaxonnez et regardez. Établissez un contact visuel avec le piéton avant de repartir.
 - Le piéton a toujours la priorité. Respectez les allées piétonnes et les traverses.
-- Ces habitudes simples éliminent le risque de collision aux intersections.
+- Avec ces gestes, le piéton et le cariste se voient à temps.
 
 **À retenir :** À chaque intersection, ralentissez, klaxonnez et regardez.
 
@@ -391,13 +391,13 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - 1. La charge est levée à 2,6 m.
 - 2. Le mât est incliné vers l'avant : le dosseret ne retient pas la charge.
 - 3. Le cariste roule vite avec la charge haute.
-- 4. Il freine brusquement et la charge est projetée vers l'avant.
+- 4. Il freine brusquement : la charge glisse vers l'avant.
 - 5. La charge de 600 kg tombe de 2,6 m dans la zone de circulation.
 
 **Analyse :**
-- Une charge haute élève le centre de gravité et devient très instable au freinage.
+- Une charge haute élève le centre de gravité. Au freinage, elle bascule facilement vers l'avant.
 - Le mât incliné vers l'arrière appuie la charge contre le dosseret. Elle reste alors sur les fourches.
-- Circulez avec une charge basse, entre 10 et 15 cm du sol, le mât incliné vers l'arrière, et anticipez vos arrêts.
+- Circulez avec une charge basse, entre 10 et 15 cm du sol, et le mât incliné vers l'arrière. Prévoyez vos arrêts pour freiner en douceur.
 
 **À retenir :** Circulez avec une charge basse et le mât incliné vers l'arrière.
 
@@ -410,12 +410,12 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 **Ce qui peut arriver (légendes) :**
 - Une palette de 2 900 kg est au sol. Les fourches sont engagées dessous.
 - La plaque de capacité n'est pas consultée.
-- Il lève la charge.
+- Le cariste lève la charge.
 - Le chariot bascule vers l'avant.
 
 **Le bon geste (légendes) :**
-- Même tâche, avec une charge dans la capacité du chariot.
-- Le cariste vérifie la plaque de capacité : 900 kg, pour une capacité de 2 000 kg.
+- Même tâche, avec une charge qui respecte la capacité du chariot.
+- Le cariste consulte la plaque : la charge pèse 900 kg, et la capacité est de 2 000 kg.
 - Il lève la charge progressivement, à l'arrêt. Le chariot reste stable.
 
 **Les moments clés (narration) :**
@@ -426,8 +426,8 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 
 **Analyse :**
 - La plaque de capacité indique la charge maximale pour un centre de charge précis, ici 600 mm.
-- Au-delà de cette limite, le centre de gravité passe devant l'essieu avant : les roues arrière décollent, ce qui fait perdre la direction et le freinage.
-- Si une charge dépasse la capacité du chariot, utilisez un équipement adapté. Gardez le contrepoids d'origine, sans poids ni personne ajouté à l'arrière.
+- Au-delà de cette limite, le centre de gravité passe devant l'essieu avant. Les roues arrière décollent : le cariste perd alors la direction et le freinage.
+- Si une charge dépasse la capacité du chariot, utilisez un équipement adapté. Gardez le contrepoids d'origine, sans ajouter de poids ni de personne à l'arrière.
 
 **À retenir :** Avant de lever, comparez la masse de la charge à la plaque de capacité.
 
@@ -440,7 +440,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 **Ce qui peut arriver (légendes) :**
 - Le chariot va reculer. Un piéton en orange passe derrière.
 - Vue du cariste : il regarde vers l'avant.
-- Il recule.
+- Il recule en regardant vers l'avant.
 - L'arrière du chariot heurte le piéton.
 
 **Le bon geste (légendes) :**
@@ -454,11 +454,11 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - 1. Le cariste regarde vers l'avant pendant qu'il recule.
 - 2. Il recule trop vite.
 - 3. Le piéton passe derrière le chariot, hors du champ de vision du cariste.
-- 4. L'arrière du chariot, qui pèse plus de 3 tonnes, heurte le piéton.
+- 4. L'arrière du chariot heurte le piéton.
 
 **Analyse :**
 - En marche arrière, tournez la tête et le torse pour regarder dans le sens du déplacement.
-- L'alarme de recul et le point bleu avertissent les piétons, tout en restant des compléments à votre vigilance.
+- L'alarme de recul et le point bleu avertissent les piétons, mais ils complètent votre vigilance sans la remplacer.
 - Reculez lentement et immobilisez le chariot dès qu'un piéton s'approche.
 
 **À retenir :** En marche arrière, regardez dans le sens du déplacement.
@@ -488,10 +488,10 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - 5. Le chariot tombe entre le quai et la remorque.
 
 **Analyse :**
-- Une remorque non retenue peut partir avec le camion ou avancer à chaque freinage du chariot, ce qui ouvre un espace entre le quai et la remorque.
-- Avant d'entrer, vérifiez que la retenue est engagée ou les roues calées, que le voyant est vert et que le niveleur repose solidement sur le plancher.
-- Vérifiez aussi l'état et la capacité du plancher, l'éclairage et la hauteur libre.
-- Ces vérifications rapides préviennent l'une des situations les plus critiques au quai de chargement.
+- Une remorque non retenue peut partir avec le camion ou avancer à chaque freinage du chariot. Un espace s'ouvre alors entre le quai et la remorque.
+- Avant d'entrer, vérifiez que la retenue est engagée ou que les roues sont calées. Vérifiez aussi que le voyant est vert et que le niveleur repose solidement sur le plancher.
+- Contrôlez ensuite l'état et la capacité du plancher, l'éclairage et la hauteur libre.
+- Ces vérifications prennent quelques secondes et gardent le chariot sur un plancher stable.
 
 **À retenir :** Avant d'entrer, vérifiez que la remorque est retenue et que le voyant du quai est vert.
 
