@@ -18,8 +18,12 @@ CODE = re.compile(r'^[\w.#\[\]=:>~ -]*$|function|=>|\bvar\b|\bconst\b|px\b|rgba?
 
 def chaines(chemin):
     src = open(chemin, encoding='utf-8', errors='replace').read()
+    # commentaires retirés (en gardant les sauts de ligne pour les numéros)
+    src = re.sub(r'/\*[\s\S]*?\*/', lambda m: '\n' * m.group(0).count('\n'), src)
+    src = re.sub(r'(?m)^\s*//.*$|(?<=[;,{}()\]])\s*//[^\n"\'`]*$', '', src)
     for m in re.finditer(r'"((?:[^"\\\n]|\\.){12,})"|\'((?:[^\'\\\n]|\\.){12,})\'|`((?:[^`\\]|\\.){12,})`', src):
         s = next(g for g in m.groups() if g is not None)
+        s = s.replace("\\'", "'").replace('\\"', '"').replace('\\n', ' ').replace('\\u00a0', ' ').replace('\\u202f', ' ')
         ligne = src.count('\n', 0, m.start()) + 1
         for morceau in re.split(r'<[^>]+>|\$\{[^}]*\}', s):
             yield ligne, morceau
