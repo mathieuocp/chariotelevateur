@@ -97,6 +97,7 @@ Les boutons A− / A+ agrandissent le **contenu** des pages, pas le menu de gauc
 
 Réunit les consignes du propriétaire et les deux relectures (Gemini, Perplexity), sans contradiction.
 
+- **Priorité : la qualité des textes, égale dans les quatre formations** (demande 200). Le propriétaire est satisfait du ton actuel : on le garde, sans changer le vocabulaire pour rien. Le but : un texte facile à comprendre, qui a du sens, cohérent avec les images et la narration, et branché sur le marché du travail. L'**intention** est bienveillante, pas le ton : les consignes restent directes. La conversation « Qualité rédactionnelle » veille à cette qualité dans les quatre formations. On ne passe plus par Copilot ni par les fichiers Excel de textes.
 - **Mandat** : l'utilisation sécuritaire, pas l'apprentissage de la conduite. Trois choses : comment la machine fonctionne, ses limites, les conditions qui rendent son usage risqué et le geste qui l'évite.
 - **Public** : des travailleurs adultes, souvent expérimentés, dont certains lisent difficilement. Le texte est une voix qui accompagne des images : chaque phrase se comprend à la première écoute.
 - **Registre** : langage clair, comme une publication gouvernementale de qualité ; vouvoiement ; français du Québec. On dit « formateur » et « participant » (pas « enseignant », « élève »).

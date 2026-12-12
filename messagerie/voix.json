@@ -28,10 +28,6 @@
   "text": "17 heures 5. Ceci vient d'être fait. Vos réponses sont notées. Contrôleur imprimé en 3D : il est gardé pour plus tard, en bas de la liste des choses à faire. Pont roulant : on montre le risque d'abord, puis le bon geste, comme au chariot. On continue ainsi."
  },
  {
-  "id": "3f421e291a93",
-  "text": "17 heures 5. Une question vous attend. Question : le fichier Excel du camion-grue. Vous avez un fichier Excel qui contient tous les textes d'une formation. Il sert à les faire relire par Copilot. Son onglet Contexte et consignes donne à Copilot les règles d'écriture de la formation. Le fichier du pont roulant a été refait avec les textes à jour. Celui du camion-grue contient encore les anciens textes, ceux de la version 0.8.15. Le site est maintenant à la version 0.8.26. Est-ce que je refais le fichier Excel du camion-grue, avec les textes à jour et l'onglet Contexte et consignes? Avez-vous d'autres demandes, ou d'autres questions?"
- },
- {
   "id": "348b43ba0427",
   "text": "17 heures 5. Ceci vient d'être fait. Accessibilité : la formation du chariot est déjà en bon état. Les normes s'appellent WCAG, les règles d'accessibilité du W3C. Au Québec, le gouvernement a son propre standard, le SGQRI 008, basé sur ces règles. Il vise les ministères et organismes. Votre établissement peut vous dire s'il s'applique à lui. J'ai passé l'accueil, la théorie et les réglages dans l'outil de vérification axe, sur les règles WCAG de niveau AA. Il n'y a aucune erreur de contraste, d'image sans description ou de bouton sans nom. La page est déclarée en français. Les annonces sont lues par les lecteurs d'écran, et les animations se calment pour les personnes qui le demandent. Vous avez raison : la conduite demande la vue. Mais la théorie sert aussi aux personnes qui lisent difficilement ou qui voient moins bien. La narration et les boutons A plus et A moins les aident déjà."
  },
@@ -54,5 +50,9 @@
  {
   "id": "06c7c5bd5e24",
   "text": "17 heures 20. Ce qui reste à faire. Garder les quatre formations au même niveau. Jusqu'ici, la vérification entre les formations se faisait à la main, par des messages entre conversations. Ce n'était pas un tour systématique. J'ai demandé à la conversation des trois autres formations de faire ce tour à la fin de chaque série. Elle relit les demandes marquées pour les quatre formations dans le registre du chariot. Elle applique ensuite celles qui manquent au pont roulant, au chargeur et au camion-grue. Je vous donnerai le résultat de ce tour dans la Messagerie."
+ },
+ {
+  "id": "14eaf0ec9736",
+  "text": "17 heures 23. Ceci vient d'être fait. La qualité des textes est une priorité. Oui, on peut le dire : la qualité des textes est une priorité de la rédaction, égale dans les quatre formations. C'est maintenant écrit dans les consignes du projet. Le ton actuel est gardé, sans changer le vocabulaire pour rien. L'intention est bienveillante ; les consignes restent directes. Le but : un texte facile à comprendre, qui a du sens, cohérent avec les images et la narration, et branché sur le marché du travail. La conversation Qualité rédactionnelle reste responsable de cette qualité dans les quatre formations. Elle a reçu votre message. Le fichier Excel du camion-grue et la relecture par Copilot sont abandonnés."
  }
 ]
