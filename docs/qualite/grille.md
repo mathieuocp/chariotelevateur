@@ -64,3 +64,26 @@ Chaque note s'appuie sur des exemples cités (id du texte + phrase).
 
 Le titre, le libellé d'un bouton et l'étiquette d'un schéma restent nominaux et courts : la grille B1
 ne s'applique pas à eux.
+
+## Gabarits par type de texte (critique initiale du 12 décembre)
+
+| Type | Gabarit |
+|---|---|
+| Fiche de pièce | « Le/La [pièce] [verbe : sert à, retient, soutient…] [quoi]. » puis, s'il y a lieu, le geste à l'impératif. |
+| Fiche de sécurité, vignette, cas | Titre = le bon geste ; sous-titre « Risque : … » ; phrase visible (ce qu'on voit), phrase cause, geste à l'impératif. |
+| Film, démonstration, légende | Phrases complètes au présent, sujet visible : « Le cariste lève la charge à 2 m. » La troisième personne seulement dans les scènes ; « vous » pour toute consigne. |
+| Transition, message, bilan | Une phrase neutre, ou rien. Mots exclus : voyons, voilà, voici, bravo, c'est parti, à vous de jouer, mission réussie, super. |
+| Présentation d'une section | Au futur : « Vous y verrez… ». Une phrase par idée, sans liste de sigles. |
+
+## Sources externes (CNESST, normes, manuels de fabricant)
+
+Garder les faits et les valeurs ; réécrire le ton. « Conséquences fatales », « écrasé », « mort » deviennent la
+situation et le geste. Un « Ne… jamais » devient un geste positif, sauf citation légale exacte.
+
+## Contrôles de cohérence avant le jury
+
+- aucune phrase en double mot pour mot dans une même formation (hors refrains voulus) ;
+- les chiffres d'une même formation concordent d'une fiche à l'autre (angle, distance, capacité) ;
+- aucun pronom ni adjectif ambigu dans une règle de sécurité (« la plus grande » : portée ou capacité ?) ;
+- le terme du texte est celui que l'image montre (retenue de remorque ≠ cale) ;
+- rien de lu à voix haute n'est un sigle non épelé, un symbole (°, ×, m³, →) ou une référence d'article : la référence va entre parenthèses, que la voix ne lit pas (`forVoice`).
