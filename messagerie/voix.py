@@ -24,7 +24,8 @@ def clean(t):
 out = []
 for g in msgs:
     hh, mm = map(int, g['t'].split('T')[1].split(':'))
-    text = ' '.join([f'{hh} heures {mm or ""}.'.replace(' .', '.'), clean(g['h']) + '.'] + [clean(p) for p in g['p']])
+    say = 'Question.' if g.get('q') else {'reste': 'À faire.'}.get(g.get('k'), 'Fait.')
+    text = ' '.join([f'{hh} heures {mm or ""}.'.replace(' .', '.'), say, clean(g['h']) + '.'] + [clean(p) for p in g['p']])
     vid = hashlib.sha1(text.encode()).hexdigest()[:12]
     g['a'] = vid
     out.append({'id': vid, 'text': text})
