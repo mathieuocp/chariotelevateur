@@ -38,5 +38,13 @@
  {
   "id": "3f421e291a93",
   "text": "17 heures 5. Une question vous attend. Question : le fichier Excel du camion-grue. Vous avez un fichier Excel qui contient tous les textes d'une formation. Il sert à les faire relire par Copilot. Son onglet Contexte et consignes donne à Copilot les règles d'écriture de la formation. Le fichier du pont roulant a été refait avec les textes à jour. Celui du camion-grue contient encore les anciens textes, ceux de la version 0.8.15. Le site est maintenant à la version 0.8.26. Est-ce que je refais le fichier Excel du camion-grue, avec les textes à jour et l'onglet Contexte et consignes? Avez-vous d'autres demandes, ou d'autres questions?"
+ },
+ {
+  "id": "348b43ba0427",
+  "text": "17 heures 5. Ceci vient d'être fait. Accessibilité : la formation du chariot est déjà en bon état. Les normes s'appellent WCAG, les règles d'accessibilité du W3C. Au Québec, le gouvernement a son propre standard, le SGQRI 008, basé sur ces règles. Il vise les ministères et organismes. Votre établissement peut vous dire s'il s'applique à lui. J'ai passé l'accueil, la théorie et les réglages dans l'outil de vérification axe, sur les règles WCAG de niveau AA. Il n'y a aucune erreur de contraste, d'image sans description ou de bouton sans nom. La page est déclarée en français. Les annonces sont lues par les lecteurs d'écran, et les animations se calment pour les personnes qui le demandent. Vous avez raison : la conduite demande la vue. Mais la théorie sert aussi aux personnes qui lisent difficilement ou qui voient moins bien. La narration et les boutons A plus et A moins les aident déjà."
+ },
+ {
+  "id": "02db9760805a",
+  "text": "17 heures 5. Ce qui reste à faire. Accessibilité : deux petits ajouts invisibles. Premier ajout : sur le téléphone, permettre d'agrandir les pages théoriques avec deux doigts. Ce geste reste bloqué pendant la conduite, pour ne pas gêner les commandes tactiles. Deuxième ajout : marquer dans le code la zone principale et le menu. Un lecteur d'écran va ainsi directement au contenu. La mise en page ne change pas. Je les ajoute à la prochaine publication, puis aux trois autres formations, sauf si vous préférez autrement."
  }
 ]
