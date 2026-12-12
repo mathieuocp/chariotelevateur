@@ -2030,7 +2030,7 @@ class App {
     const K = (...k) => k.map((x) => `<kbd>${x}</kbd>`).join(' ');
     let html;
     if (pad === 'pupitre') {
-      html = '<div class="ctrl-start">Pour démarrer : bouclez la ceinture, tournez la clé sur Marche, klaxonnez, desserrez le frein P, placez l\'inverseur sur Avant, puis accélérez.</div>' + [
+      html = '<div class="ctrl-start">Pour démarrer, bouclez la ceinture et tournez la clé sur Marche. Klaxonnez, desserrez le frein P, placez l\'inverseur sur Avant, puis accélérez.</div>' + [
         ['Avancer · Reculer', 'Inverseur + accélérateur'],
         ['Diriger', 'Volant'],
         ['Freiner', 'Pédale de frein'],
@@ -5856,8 +5856,8 @@ class App {
     const n = (a) => { const b = buttonOf(a).name; return b.charAt(0).toUpperCase() + b.slice(1); };
     const st = stickOf('steer'), fk = stickOf('forks');
     $('#pad-keys').innerHTML = [
-      ['Gâchette droite · gauche', 'Avancer (8 km/h au plus ; 5 km/h au niveau Initiation) · Freiner, puis reculer après l\'arrêt'],
-      [`Manche ${st}`, 'Direction (volant ; au niveau Initiation, le manche relâché remet les roues droites)'],
+      ['Gâchette droite · gauche', 'Avancer : 8 km/h au plus, 5 km/h au niveau Initiation · Freiner, puis reculer après l\'arrêt'],
+      [`Manche ${st}`, 'Direction, comme un volant. Au niveau Initiation, le manche relâché remet les roues droites'],
       [`Manche ${fk} ↕ · ↔`, 'Levée : tirez vers vous pour lever, poussez pour descendre · Inclinaison : à droite vers l\'arrière, à gauche vers l\'avant'],
       ['Pavé directionnel ← · →', 'Écarter · Rapprocher les fourches'],
       ['Pavé directionnel ↑ · ↓, au poste du quai', 'Niveleur · retenue de remorque'],
@@ -6489,7 +6489,7 @@ class App {
     const box = this.calcBox = document.createElement('div');
     box.className = 'calc';
     box.innerHTML = `
-      <p class="note"><b>Utilité :</b> cet outil facultatif sert aux démonstrations en classe. Il répond à des questions comme « jusqu'à quelle vitesse puis-je prendre ce virage avec la charge à 3 m ? ». Il répond aussi à « cette charge fait-elle lever l'arrière du chariot si je freine ? ». Seuls les verdicts comptent. Il n'est pas nécessaire de comprendre les calculs.</p>
+      <p class="note"><b>Utilité :</b> cet outil facultatif sert aux démonstrations en classe. Il répond à des questions comme « jusqu'à quelle vitesse puis-je prendre ce virage avec la charge à 3 m ? ». Il montre aussi si une charge fait lever l'arrière du chariot au freinage. Seuls les verdicts comptent. Il n'est pas nécessaire de comprendre les calculs.</p>
       <p class="note"><b>Utilisation :</b> changez une seule valeur à la fois, par exemple la hauteur des fourches. Ensuite, regardez les 2 résultats encadrés : la <b>vitesse maximale dans le virage</b> et le <b>basculement vers l'avant</b>. Chaque résultat affiche Stable, Limite ou BASCULEMENT. Les autres champs peuvent garder leur valeur par défaut.</p>
       <div class="calc-in">
         <label>Masse de la charge (kg)<input type="number" id="c-m" value="800" min="0" max="3500" step="50"></label>

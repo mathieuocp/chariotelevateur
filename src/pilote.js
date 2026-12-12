@@ -34,7 +34,7 @@ const PICK = (key) => [
   { cap: 'Il s\'aligne sur la palette, fourches à plat.', say: 'Il s\'arrête bien en face de la palette, fourches à plat. Il avance lentement, tout droit, jusqu\'au fond des ouvertures, sans pousser la palette.', kb: 'Il s\'arrête bien en face de la palette, fourches à plat. Il avance lentement, flèche du haut, tout droit, jusqu\'au fond des ouvertures, sans pousser la palette.' },
   { engage: key },
   { stop: true },
-  { cap: 'Il lève de 10 cm, puis incline le mât vers l\'arrière.', say: 'Le chariot reste immobile. Un geste à la fois : il lève la palette d\'environ 10 centimètres, puis il incline le mât vers l\'arrière.', kb: 'Le chariot reste immobile. Un geste à la fois : il lève la palette d\'environ 10 centimètres, touche R, puis il incline le mât vers l\'arrière, touche T.', target: '#hud-bl' },
+  { cap: 'Il lève de 10 cm, puis incline le mât vers l\'arrière.', say: 'Le chariot reste immobile. Un geste à la fois : il lève la palette d\'environ 10 centimètres, puis il incline le mât vers l\'arrière.', kb: 'Le chariot reste immobile. Il fait un geste à la fois. Il lève la palette d\'environ 10 centimètres, touche R, puis il incline le mât vers l\'arrière, touche T.', target: '#hud-bl' },
   { lift: 0.13 }, { tilt: 4 },
 ];
 const LOWER = [{ stop: true }, { tilt: 0 }, { lift: 0 }];
@@ -42,7 +42,7 @@ const SAFE_STOP = (engine) => [
   { stop: true },
   { cap: 'Il pose les fourches au sol et serre le frein' + (engine ? ', puis arrête le moteur.' : '.'),
     say: 'Pour finir, il pose les fourches au sol, à plat, et serre le frein de stationnement.' + (engine ? ' Il arrête le moteur.' : '') + ' Cette conduite respecte les règles.',
-    kb: 'Pour finir, il pose les fourches au sol, touche F, à plat, touche G. Il serre le frein de stationnement, touche P.' + (engine ? ' Il arrête le moteur, touche M.' : '') + ' Cette conduite respecte les règles.' },
+    kb: 'Pour finir, il descend les fourches au sol, touche F, puis il les met à plat, touche G. Il serre le frein de stationnement, touche P.' + (engine ? ' Il arrête le moteur, touche M.' : '') + ' Cette conduite respecte les règles.' },
   { lift: 0 }, { tilt: -2 }, { act: 'park' }, ...(engine ? [{ wait: 0.4 }, { act: 'engine' }] : []), { wait: 0.3 },
 ];
 
@@ -102,7 +102,7 @@ export const DEMO_PLANS = {
       { cap: 'Il lève plus haut que les lisses.', say: 'Chariot immobile, il lève la palette un peu plus haut que les lisses.', kb: 'Chariot immobile, il lève la palette un peu plus haut que les lisses, touche R.', target: '#hud-bl' },
       { lift: R.level + 0.14 },
       { tilt: 0 },
-      { cap: 'Fourches à plat, il avance lentement.', say: 'Il remet les fourches à plat. Il avance ensuite très lentement, jusqu\'à ce que la palette couvre les deux lisses.' },
+      { cap: 'Fourches à plat, il avance lentement.', say: 'Il remet les fourches à plat. Il avance ensuite très lentement, jusqu\'à ce que la palette couvre les 2 lisses.' },
       { path: [[x, zr]], v: 0.4, pt: 'load', tol: 0.12 },
       { stop: true },
       { lift: R.level - 0.12 },

@@ -148,7 +148,7 @@ export const DEMOS = [
     title: 'Ralentir, klaxonner, regarder',
     risk: 'piéton caché par le palettier',
     icon: 'person',
-    summary: 'Une sortie d\'allée, un piéton caché derrière le palettier.',
+    summary: 'Le chariot sort d\'une allée, et un piéton est caché derrière le palettier.',
     replay: true,
     stops: [
       // ordre : ce que le cariste ne voit pas (dès l'entrée dans l'allée), puis le klaxon, puis la vitesse
@@ -232,7 +232,7 @@ export const DEMOS = [
     title: 'Charge basse, freinage en douceur',
     risk: 'chute de la charge',
     icon: 'box',
-    summary: 'Déplacement avec une charge levée et le mât vers l\'avant, suivi d\'un freinage brusque.',
+    summary: 'Le chariot roule avec la charge levée et le mât vers l\'avant, puis freine brusquement.',
     replay: true,
     stops: [
       { t: 0.2, target: 'forks', say: 'La charge est levée à 2,6 m.' },
@@ -290,7 +290,7 @@ export const DEMOS = [
     title: 'Respecter la plaque de capacité',
     risk: 'basculement vers l\'avant',
     icon: 'load',
-    summary: 'Levage d\'une charge qui dépasse la capacité nominale.',
+    summary: 'Le cariste lève une charge qui dépasse la capacité nominale.',
     replay: true,
     stops: [
       { t: 0.6, target: 'plate', say: 'La plaque indique une capacité de 2 000 kg, alors que la charge pèse 2 900 kg.' },
@@ -301,7 +301,7 @@ export const DEMOS = [
     retenir: 'Avant de lever, comparez la masse de la charge à la plaque de capacité.',
     lesson: [
       'La plaque de capacité indique la charge maximale pour un centre de charge précis, ici 600 mm.',
-      'Au-delà de cette limite, le centre de gravité passe devant l\'essieu avant. Les roues arrière décollent : le cariste perd alors la direction et le freinage.',
+      'Au-delà de cette limite, le centre de gravité passe devant l\'essieu avant. Les roues arrière, qui dirigent le chariot, décollent du sol : le cariste perd la direction.',
       'Si une charge dépasse la capacité du chariot, utilisez un chariot de plus grande capacité. Gardez le contrepoids d\'origine, sans ajouter de poids ni de personne à l\'arrière.',
     ],
     phases: [
@@ -345,7 +345,7 @@ export const DEMOS = [
     title: 'Regarder dans le sens du déplacement',
     risk: 'piéton derrière le chariot',
     icon: 'uturn',
-    summary: 'Un recul pendant qu\'un piéton passe derrière le chariot.',
+    summary: 'Le chariot recule pendant qu\'un piéton passe derrière lui.',
     replay: true,
     stops: [
       { t: 0.5, target: (c) => c.fl.driver, say: 'Le cariste regarde vers l\'avant pendant qu\'il recule.' },
@@ -356,7 +356,7 @@ export const DEMOS = [
     retenir: 'En marche arrière, regardez dans le sens du déplacement.',
     lesson: [
       'En marche arrière, tournez la tête et le torse pour regarder dans le sens du déplacement.',
-      'L\'alarme de recul et le point bleu avertissent les piétons, mais ils complètent votre vigilance sans la remplacer.',
+      'L\'alarme de recul et le point bleu avertissent les piétons. Seul votre regard vous montre le piéton derrière le chariot.',
       'Reculez lentement et immobilisez le chariot dès qu\'un piéton s\'approche.',
     ],
     phases: [

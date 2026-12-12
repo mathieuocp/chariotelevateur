@@ -1,6 +1,6 @@
 # Suivi de la qualité des textes — chariot élévateur
 
-> **Pour reprendre : lire ce fichier, puis le lot marqué ▶ (tour 1 corrigé : attendre la critique du tour 2).** Avant : `CLAUDE.md`, `docs/qualite/processus.md`,
+> **Pour reprendre : lire ce fichier, puis le lot marqué ▶ (tour 2 corrigé : attendre la critique du tour 3).** Avant : `CLAUDE.md`, `docs/qualite/processus.md`,
 > `docs/qualite/grille.md`, `messagerie/demandes.md`. Ne pas refaire un lot coché.
 > Branche de travail : `claude/festive-tesla-cv6iaq` (pas de pull request, pas de fusion, pas de changement de version).
 
@@ -57,6 +57,8 @@ au moment de l'extraction ; `index.html:L228` = ligne de `index.html`.
 | tour 1, P0 (barrières) | 2026-12-12 | tout | 1603 | 10,1 | 2 % | 8,0 | 6,7 | 5,1 | 7,8 | 6,4 | **34,0** | | |
 | tour 1, P1 à P3 (+ demande 157) | 2026-12-12 | tout | 1613 | 10,1 | 2 % | 8,0 | 6,8 | 4,9 | 8,0 | 6,6 | **34,3** | | |
 | tour 1, balayage (extraction élargie : 1229 textes) | 2026-12-12 | tout | 1965 | 10,0 | 2 % | 8,0 | 7,1 | 5,0 | 8,0 | 6,3 | **34,4** | | |
+| critique tour 2 | 2026-12-12 | tout (jury, angle : l'oreille) | 1965 | 10,0 | 2 % | 8,0 | 7,1 | 5,0 | 8,0 | 6,3 | **34,4** | 51 | 85,4 |
+| tour 2, corrections (T2-01 à T2-34, phrases longues, symboles) | 2026-12-12 | tout | 2006 | 9,8 | 0 % | 8,0 | 7,9 | 5,1 | 8,0 | 6,6 | **35,6** | | |
 
 ## Critique initiale (2026-12-12, `docs/qualite/critiques/2026-12-12-initiale.md`, section 1)
 
@@ -191,6 +193,75 @@ un point mot pour mot.
 | 73 | P3 | `course.js:HOME_VOICE.0` (et accueil `index.html`) | refusé : texte affiché dicté par le propriétaire (demande 142) ; proposition notée aux Points ouverts |
 | 74 | P3 | `docs/qualite/suivi.md` | fait (Décisions et Points ouverts mis à jour) |
 
+## Tour 2 — corrections (critique `docs/qualite/critiques/tour-2.md`, 85,4 / 100, refusé : 2 barrières)
+
+**Terminé** : 33 points faits, 1 point traité par la voix seulement (T2-05, texte dicté), 0 refusé. Barrières 3 levées.
+Partie A : 34,4 → **35,6** (A2 7,1 → 7,9 ; A3 5,0 → 5,1 ; A5 6,3 → 6,6). Attendre la critique du tour 3.
+
+### Barrières (texte ≠ image)
+
+| # | Id | Constat | Traitement |
+|---|---|---|---|
+| B3-5 | `data.js:THEORY[Quai et remorque].img` | « crochet rouge » ; le dessin de la retenue est jaune (`illustrations.js` l. 214) | levée : la légende suit le dessin (juste : une retenue de quai est souvent jaune) : « La retenue de remorque, numéro 1, accroche le pare-chocs de la remorque. » Captures Nuit, Classique, Claire vérifiées. |
+| B3-6 | `data.js:THEORY[Levage de personnes].img` | « sangle rouge » ; la longe est un trait noir en pointillé (l. 340) | levée : « La longe, en pointillé, relie le harnais au point d'ancrage de la plateforme. » Captures des trois apparences vérifiées. |
+
+### Points de la critique (34)
+
+| # | Id | État |
+|---|---|---|
+| T2-01 | Quai et remorque, img | fait (barrière B3-5) |
+| T2-02 | Levage de personnes, img | fait (barrière B3-6) |
+| T2-03 | Circulation et piétons, p.e | fait : « Un bras ou une main qui dépasse peut être coincé contre une structure. » |
+| T2-04 | `PARTS[positionneur].desc` | fait : « Il déplace les 2 fourches… Le troisième levier commande le positionneur. » |
+| T2-05 | `HOME_VOICE.1` (texte dicté, demande 142) | voix seulement : `forVoice` ajoute une virgule après « « Je découvre » » et « « J'utilise déjà » » (pause : le nom s'entend comme un nom) ; mots et affichage inchangés. Question au propriétaire (Points ouverts). |
+| T2-06 | `PARTS[plaque].desc` « 3,0 m » | fait dans `forVoice` : « 3,0 m » se dit « 3 mètres » (règle `(\d),0` devant une unité) ; affichage inchangé. |
+| T2-07 | Cadre légal p.g, img « CSA B335 » | fait dans `forVoice` : « CSA bé 335 » (« la norme CSA bé trois cent trente-cinq ») ; affichage inchangé. |
+| T2-08 | `DEMO_VOICE.toGood` | fait : « La scène reprend, cette fois avec le bon geste. » |
+| T2-09 | `DEMOS[surcharge].lesson.1` « perd … le freinage » | fait : « Les roues arrière, qui dirigent le chariot, décollent du sol : le cariste perd la direction. » Sources : aucune ne dit que le freinage se perd (`docs/sources` : recherche « frein », « freinage », « roues arrière ») ; sur un chariot à contrepoids, les roues avant motrices (et freinées) restent au sol, les roues arrière dirigent (fiche Stabilité, d ; `PARTS[roues-ar]`). Concorde avec `stops.2` (« le volant ne dirige plus le chariot »). |
+| T2-10 | `RULES.slope_empty.why` | fait : « Sans charge, le contrepoids est la partie la plus lourde du chariot. Gardez-le du côté du haut de la pente : montez en marche arrière et descendez en marche avant. » Règle : CNESST, *Pour ne rien oublier concernant la sécurité des chariots élévateurs*, p. 21, ch. 5 (`securite-des-chariots-elevateurs.txt` l. 932-935 : « le chariot qui n'est pas chargé doit être conduit avec le dispositif porte-charge dans le sens de la descente ») ; raison : même formulation que la fiche Pentes, b (« contrepoids du côté du haut »). |
+| T2-11 | `RULES.collision_truck.why` | fait : « Un choc peut déplacer le camion ou faire tomber une charge du plateau. » (camion à plateau de l'exercice Camion ; même raison que le choc contre le palettier) |
+| T2-12 | `RULES.inspection_false.why` | fait (+ « sans raison ») |
+| T2-13 | `PROCEDURES[propane].steps.1.why` | fait : « Avant de descendre du chariot, vérifiez qu'il est immobile et sans charge levée. » |
+| T2-14 | `DEMOS[recul].lesson.1` | fait : « … avertissent les piétons. Seul votre regard vous montre le piéton derrière le chariot. » |
+| T2-15 | `EXERCISES[base-4].brief` | fait : « Dans le virage, l'arrière du chariot se déporte vers l'extérieur. » |
+| T2-16 | 6 pièces dites, double deux-points | fait : roues-av, positionneur, marchepied, pedale-acc, gyrophare, plaque coupées en deux phrases (« Bonne pratique : » gardé, D17) |
+| T2-17 | `tour.js:touch.étape4.0` | fait : « Touchez le bouton Prêt à rouler. » |
+| T2-18 | Levage de personnes, d | fait : « utilisez un équipement conçu à cette fin » |
+| T2-19 | `GOLDEN_LIST.8` | fait : « **Circulez seul** : aucun passager sur le chariot ni sur les fourches » |
+| T2-20 | `PARTS[extincteur].desc` | fait |
+| T2-21 | 4 résumés de démonstrations | fait (phrases avec verbe) |
+| T2-22 | `PARTS[chaines].safety`, `PARTS[fourches].desc` | fait (raison ajoutée : rupture de chaîne et chute de la charge ; charge sur toute la longueur des fourches) |
+| T2-23 | `cab-mouse.js` « au point mort » | fait : « au neutre » (terme de `CHECKLIST[hydraulique]`) |
+| T2-24 | `PROCEDURES[accessoires].steps.3.t` | fait ; valeurs 150 % et 60 % gardées |
+| T2-25 | `QUIZ.29.e` | fait |
+| T2-26 | `PARTS[levier-incl].safety` | fait : « triangle de stabilité » |
+| T2-27 | `QUIZ.7.e` | fait (LSST développée) |
+| T2-28 | Propane et batteries, r | fait (« brancher ou de débrancher ») |
+| T2-29 | `DEMO_QUIZ.renversement.e` | fait (« risque de renversement ») |
+| T2-30 | Charges spéciales, p.a | fait (« loin des montants », mot du dessin) |
+| T2-31 | `RULES.ped_speed.why` | fait (« à 4 km/h au plus » ; valeur gardée) |
+| T2-32 | `RULES.tip.why` | fait (« du côté opposé à la chute », comme `PARTS[toit]`) |
+| T2-33 | `pilote.js` (fin de mission) | fait : « il descend les fourches au sol, touche F, puis il les met à plat, touche G » |
+| T2-34 | graphie des nombres | fait dans l'écran signalé (`pilote.js` : « les 2 lisses ») ; règle : chiffres pour une quantité technique, lettres en début de phrase (« Deux palettes vous attendent » reste). |
+| — | `RULES.cone.why` (B5, sans raison) | fait : « En virage, le contrepoids se déporte vers l'extérieur et peut accrocher un obstacle. » |
+| — | débuts répétés | fait : propane steps.8 (« Elle place aussi… »), `slideVoice.rules`, `main.js` (calculateur) |
+
+### Partie A (phrases longues, symboles)
+
+- Phrases de plus de 20 mots : 33 → 2. Coupées en deux phrases ou resserrées : note du formateur (Révision), pupitre, marchepied,
+  pilote (texte8), Palettes hors standard, infobulles (Équilibre, roues arrière, aide-mémoire), Pentes d, plaque, QUIZ.28.e, QUIZ.13.e,
+  DEMO_QUIZ.remorque.e, NEXT_PATH (réévaluation), Stabilité img, Levage b, mât, tableau de bord, inverseur, base-2, base-3,
+  `RULES.stability`, démarrage (pupitre), calibration.
+- Gardées : `THEORY[Centre de gravité].p.b` (21 mots, description citée en exemple par la critique : cause et effet ensemble) ;
+  `main.js:L5786` (dialogue de confirmation, 22 mots avec le titre). Avertissement de l'outil (`index.html:L363`) coupé, article 256.3 gardé.
+- Postes de la Révision : `PROCEDURES[accessoires].steps.3.t` en deux phrases (valeurs 150 % et 60 % gardées).
+- Parenthèses longues retirées : infobulles et réglages (`index.html` 228, 312, 460, 485, 486, 488, 520, 672 ; `main.js` aide de la
+  manette ; `cab-mouse.js` approche lente et inclinaison).
+- Gardés : « km/h » (unités abrégées à l'écran, CLAUDE.md), flèches des touches (dessin de la touche), « AV, N, AR » et « MIN, MAX »
+  (inscriptions visibles sur le bouton et sur la jauge), « Ctrl+Maj+R ».
+- A3 (nominalisations et passifs d'état) : ce sont surtout des termes du métier (« la capacité », « la ceinture », « l'écartement »)
+  et des états visibles (D15) ; gardés.
+
 ## Décisions
 
 - **Mesure sans les libellés** : `extraire.mjs` retire par défaut les textes sans ponctuation finale de 8 mots au plus
@@ -254,4 +325,7 @@ un point mot pour mot.
 - Inscriptions MIN / MAX de la jauge : gardées comme étiquettes ; à confirmer.
 - Défis masqués (Prise en main, Slalom, Manutention au sol, Palettes hors standard, Terrain d'essai) : non réécrits (D17).
 - Étapes des postes de la Révision à l'infinitif (cartes) : à confirmer (D2 vise les consignes).
-- Note jury B : la critique du tour 2 doit donner la note sur 100 (cible 90, aucun critère sous 8).
+- Accueil, deuxième phrase (texte dicté, demande 142 ; critique tour 2, T2-05) : à l'oreille, « « Je découvre » présente… » s'entend
+  « Je découvre présente… ». Une pause est ajoutée par la voix seulement (`forVoice`). Proposition pour le texte affiché et dit :
+  « Le parcours « Je découvre » présente toute la formation… Le parcours « J'utilise déjà » commence par un test… ». Garder la pause seule ?
+- Note jury B : la critique du tour 3 doit donner la note sur 100 (cible 90, aucun critère sous 8).

@@ -26,6 +26,13 @@ export function forVoice(t) {
     // km/h se lit « kilomètres à l'heure » (et non « kilomètres-heure », critique du 12 décembre)
     .replace(/(\d)\s*km\/h/g, '$1 kilomètres à l\'heure')
     .replace(/(\d)\s*m\/s²/g, '$1 mètres par seconde carrée')
+    // « 3,0 m » (valeur de la plaque, affichée telle quelle) se dit « 3 mètres », pas « trois virgule zéro mètres »
+    .replace(/(\d),0(?=\s*(?:kg|cm|mm|m)(?![\wÀ-ÿ]))/g, '$1')
+    // norme dite hors parenthèses (Cadre légal) : « CSA bé 335 », pas « CSA B335 » lu d'un bloc
+    .replace(/\bCSA B335\b/g, 'CSA bé 335')
+    // accueil (texte dicté, demande 142) : une pause après le nom du choix, pour l'entendre comme un nom
+    // (« Je découvre », présente… ; « J'utilise déjà », commence…). L'affichage ne change pas.
+    .replace(/(« (?:Je découvre|J'utilise déjà) »)(?= [a-zà-ÿ])/g, '$1,')
     .replace(/(\d)\s*(kg|cm|mm|m)(?![\wÀ-ÿ])/g, (x, d, u) => `${d} ${{ kg: 'kilos', cm: 'centimètres', mm: 'millimètres', m: 'mètres' }[u]}`)
     // sigles dits lettre par lettre, sans pause : CNESST (la voix disait « CNES »)
     .replace(/\bCNESST\b/g, 'cé-ène-é-esse-esse-té')

@@ -79,7 +79,7 @@ export const nextStep = (tab) => { const i = STEPS.findIndex((s) => s.tab === ta
 
 // Narration d'une diapositive de la section Sécurité : le titre, l'introduction, puis les alinéas, dans l'ordre de l'écran.
 export function slideVoice(sl) {
-  if (sl.kind === 'rules') return 'Pendant la conduite, le simulateur vérifie ces règles. Un écart important retire des points. Un écart majeur met fin au défi : par exemple, un renversement ou un piéton heurté.';
+  if (sl.kind === 'rules') return 'Pendant la conduite, le simulateur vérifie ces règles. Un écart important retire des points. Le défi s\'arrête après un écart majeur, par exemple un renversement ou un piéton heurté.';
   if (sl.kind === 'calc') return 'Le calculateur montre l\'effet de la hauteur de la charge et de la vitesse sur la stabilité. Changez une seule valeur à la fois, puis comparez les deux résultats.';
   const s = sl.s;
   // le titre, l'introduction, puis les règles à retenir (le texte sous l'image, qui explique ce qu'elle montre, reste affiché)
@@ -105,7 +105,7 @@ const GOLDEN_LIST = [
   { r: 'Respectez la plaque de capacité', art: { insp: 'plaque' } },
   { r: 'Dans une pente, gardez la charge du côté du haut', art: { th: 'Pentes et rampes' } },
   { r: 'Vérifiez que la remorque est retenue avant d\'y entrer', art: { th: 'Quai et remorque' } },
-  { r: '**Circulez seul** : sans passager, ni sur le chariot, ni sur les fourches', art: { th: 'Levage de personnes' } },
+  { r: '**Circulez seul** : aucun passager sur le chariot ni sur les fourches', art: { th: 'Levage de personnes' } },
   { r: 'Stationnez : fourches au sol, frein serré, clé retirée', art: { th: 'Circulation et piétons' } },
 ];
 // la voix dit la règle telle qu'elle est écrite sur la carte, précédée de son numéro
@@ -125,7 +125,7 @@ export const NEXT_PATH = [
   { t: 'Formation au milieu de travail', d: 'Les règles, les trajets, les charges et les chariots de votre employeur.' },
   { t: 'Évaluation', d: 'Le formateur évalue vos connaissances et votre conduite.' },
   { t: 'Autorisation', d: 'L\'employeur vous autorise à conduire ses chariots.' },
-  { t: 'Réévaluation', d: 'Au moins tous les 3 ans. Elle a lieu aussi après un incident, une conduite non sécuritaire, ou un changement de chariot ou de milieu de travail.' },
+  { t: 'Réévaluation', d: 'Au moins tous les 3 ans. Elle a lieu aussi après un incident ou une conduite non sécuritaire. Un changement de chariot ou de milieu de travail la demande aussi.' },
 ];
 
 // Autres phrases dites par la voix (toutes ici pour être préenregistrées)
@@ -151,7 +151,7 @@ export const lessonVoice = (d) => `À retenir : ${lowerFirst(d.retenir || d.less
 export const DEMO_VOICE = {
   observe: 'Observez la situation.',
   toReplay: 'La scène reprend et montre ce qui a mené à cette situation.',
-  toGood: 'La même scène, avec le bon geste.',
+  toGood: 'La scène reprend, cette fois avec le bon geste.',
 };
 
 // Présentation de la situation, dite pendant que le film démarre : numéro et titre (comme la carte), puis

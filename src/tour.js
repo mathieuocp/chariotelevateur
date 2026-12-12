@@ -62,7 +62,7 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
   // 4. Tableau de bord : démarrer, puis rouler (tactile : le bouton Prêt à rouler)
   if (touch) {
     steps.push({ id: 'dash', title: 'Démarrer', text: '', img: 'start', sel: '#ctx-acts', segs: [
-      S('#ctx-acts [data-a="ready"]', 'Touchez Prêt à rouler.'),
+      S('#ctx-acts [data-a="ready"]', 'Touchez le bouton Prêt à rouler.'),
       S('=', 'Ce bouton attache la ceinture, démarre le moteur et desserre le frein de stationnement.'),
       S('=', 'Donnez ensuite un coup de klaxon.'),
       S('=', "Appuyez enfin sur l'accélérateur pour avancer."),

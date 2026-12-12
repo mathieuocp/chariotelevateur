@@ -13,11 +13,11 @@ const PARTS = {
   ceinture: { tip: 'Ceinture : cliquez pour l\'attacher ou la détacher', tap: 'belt' },
   'frein-park': { tip: 'Frein de stationnement : cliquez pour le serrer ou le desserrer', tap: 'park' },
   klaxon: { tip: 'Klaxon : maintenez le clic', hold: 'horn' },
-  'pedale-approche': { tip: 'Pédale d\'approche lente : maintenez le clic pour avancer très lentement (l\'accélérateur garde le moteur haut)', hold: 'inch' },
+  'pedale-approche': { tip: 'Pédale d\'approche lente : maintenez le clic pour avancer très lentement. L\'accélérateur garde le moteur haut.', hold: 'inch' },
   'pedale-frein': { tip: 'Pédale de frein : maintenez le clic pour freiner', hold: 'brake' },
   'levier-levee': { tip: 'Levier de levée : glissez vers vous pour lever, vers l\'avant pour descendre (ou utilisez la molette)', axis: 'lift' },
   'levier-aux': { tip: 'Levier du positionneur : glissez vers l\'avant pour écarter les fourches, vers vous pour les rapprocher (ou utilisez la molette)', axis: 'spread' },
-  'levier-incl': { tip: 'Levier d\'inclinaison : glissez vers vous pour incliner le mât vers l\'arrière, vers l\'avant pour l\'incliner vers l\'avant (ou utilisez la molette)', axis: 'tilt' },
+  'levier-incl': { tip: 'Levier d\'inclinaison : glissez vers vous pour incliner le mât vers l\'arrière, vers l\'avant pour l\'incliner vers l\'avant. La molette fait aussi ce geste.', axis: 'tilt' },
 };
 
 // Levier tenu à la souris : point mort large (petits mouvements sans effet), puis réponse progressive
@@ -31,9 +31,9 @@ function leverValue(dy) {
   return Math.sign(dy) * (0.15 + 0.85 * t * t);
 }
 function leverTip(axis, v) {
-  if (!v) return axis === 'lift' ? 'Levier de levée au point mort : glissez vers vous pour lever, vers l\'avant pour descendre'
-    : axis === 'spread' ? 'Positionneur de fourches au point mort : glissez vers l\'avant pour écarter, vers vous pour rapprocher'
-    : 'Levier d\'inclinaison au point mort : glissez vers vous pour incliner vers l\'arrière, vers l\'avant pour incliner vers l\'avant';
+  if (!v) return axis === 'lift' ? 'Levier de levée au neutre : glissez vers vous pour lever, vers l\'avant pour descendre'
+    : axis === 'spread' ? 'Positionneur de fourches au neutre : glissez vers l\'avant pour écarter, vers vous pour rapprocher'
+    : 'Levier d\'inclinaison au neutre : glissez vers vous pour incliner vers l\'arrière, vers l\'avant pour incliner vers l\'avant';
   const pct = `${Math.round(Math.abs(v) * 100)} %`;
   if (axis === 'lift') return v > 0 ? `▲ Lever les fourches · ${pct}` : `▼ Descendre les fourches · ${pct}`;
   if (axis === 'spread') return v > 0 ? `→← Rapprocher les fourches · ${pct}` : `←→ Écarter les fourches · ${pct}`;

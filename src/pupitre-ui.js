@@ -31,7 +31,7 @@ export class PupitreUI {
       <p class="note">Manette Xbox, PlayStation ou compatible, branchée en USB ou en Bluetooth. Le navigateur ne la signale qu'après <b>un premier appui sur un de ses boutons</b>, une fois la page ouverte.</p>
       <p id="pad-status" class="pup-status"></p>
       <h3>Pupitre de commande physique</h3>
-      <p class="note">Pour un pupitre fabriqué à l'école (volant, pédales, leviers…) branché en USB. Microcontrôleur prévu : <b>ESP32-S3</b> (vu comme une manette USB, sans pilote). Voir le dossier <code>pupitre/</code> du projet sur GitHub : cahier des charges, liste des pièces et micrologiciel. Le pupitre est reconnu par son nom (« Pupitre chariot CFP » pour le micrologiciel fourni) ; pour un autre appareil, inscrivez une partie de son nom ci-dessous. Une manette Xbox reste utilisable en parallèle.</p>
+      <p class="note">Pour un pupitre fabriqué à l'école (volant, pédales, leviers…) branché en USB. Microcontrôleur prévu : <b>ESP32-S3</b> (vu comme une manette USB, sans pilote). Voir le dossier <code>pupitre/</code> du projet sur GitHub : cahier des charges, liste des pièces et micrologiciel. Le pupitre est reconnu par son nom, « Pupitre chariot CFP » pour le micrologiciel fourni. Pour un autre appareil, inscrivez une partie de son nom ci-dessous. Une manette Xbox reste utilisable en parallèle.</p>
       <label class="chk"><input type="checkbox" id="pup-enabled"> Utiliser le pupitre de commande</label>
       <label class="chk">Nom de l'appareil contient (facultatif) <input type="text" id="pup-match" placeholder="ex. : Leonardo" style="width:14em"></label>
       <p id="pup-status" class="pup-status"></p>
@@ -103,7 +103,7 @@ export class PupitreUI {
         this.calib[a.id] = { min: v, max: v, rest: v };
       }
       $('#pup-calib').textContent = '✔ Terminer la calibration';
-      $('#pup-help').innerHTML = '<b class="warn">Calibration en cours.</b> Les commandes étaient au repos au moment du clic (pédales relâchées, leviers au centre, volant droit). Maintenant, <b>bougez chaque pédale, chaque levier et le volant à fond dans tous les sens</b>, puis cliquez sur « Terminer la calibration ».';
+      $('#pup-help').innerHTML = '<b class="warn">Calibration en cours.</b> Les commandes étaient au repos au moment du clic : pédales relâchées, leviers au centre, volant droit. <b>Bougez maintenant chaque pédale, chaque levier et le volant à fond dans tous les sens</b>. Cliquez ensuite sur « Terminer la calibration ».';
     } else {
       for (const [id, c] of Object.entries(this.calib)) {
         const a = this.p.cfg.axes[id];
