@@ -216,7 +216,7 @@ export const THEORY = [
       "Pendant la levée, **gardez la zone sous la charge libre de toute personne**. Une charge mal retenue peut tomber des fourches.",
     ],
     r: "Gardez la charge basse et le mât incliné vers l'arrière, levez à l'arrêt et tournez lentement : le chariot reste stable.",
-    img: "Sur l'image, le centre de gravité monte quand les fourches lèvent la charge. La ligne rouge passe par l'essieu avant : c'est l'axe de basculement. Quand la charge monte, le centre de gravité s'éloigne du sol et le chariot devient moins stable." },
+    img: "La ligne rouge passe par l'essieu avant : c'est l'axe de basculement. Quand les fourches lèvent la charge, le centre de gravité monte et le chariot devient moins stable. À vitesse double, la poussée vers l'extérieur est 4 fois plus forte. Au freinage brusque, l'arrière se soulève. Pour circuler, le mât s'incline vers l'arrière. Une personne sous la charge levée s'éloigne." },
   { t: 'Quai et remorque', w: 'Quai',
     d: "Au quai, une remorque doit toujours être **immobilisée** par la **retenue de remorque** ou par des **cales**. Sinon, elle peut **se déplacer** et ouvrir un espace devant le chariot.",
     p: [
@@ -227,7 +227,7 @@ export const THEORY = [
       "Si la porte du quai est ouverte et que le quai est vide, **restez loin du bord**. Une roue trop près du bord peut faire tomber le chariot du quai.",
     ],
     r: "Avant d'entrer, vérifiez la retenue, le voyant vert et le niveleur. Dans la remorque, freinez en douceur.",
-    img: "L'image montre les vérifications à faire avant d'entrer. La retenue de remorque, numéro 1, accroche le pare-chocs de la remorque. La cale jaune bloque les roues. Le niveleur repose sur le plancher de la remorque. Le voyant vert indique que le chariot peut entrer." },
+    img: "L'image montre les vérifications à faire avant d'entrer. La retenue de remorque, numéro 1, accroche le pare-chocs de la remorque. La cale jaune bloque les roues. Le voyant passe au vert : le chariot peut entrer. Le niveleur se pose sur le plancher de la remorque, puis le chariot entre lentement. Une remorque dételée repose sur une chandelle. Sans remorque, le bord du quai est à découvert." },
   { t: 'Pentes et rampes', w: 'Pentes',
     d: "Dans une pente, la charge tend à **glisser vers le bas**. Le sens de marche dépend donc de la **position de la charge**.",
     p: [
@@ -247,7 +247,7 @@ export const THEORY = [
       "Pour une charge spéciale, vous aurez souvent besoin du **troisième levier**, qui commande le positionneur de fourches. **Réglez l'écartement à vide**, puis **centrez les fourches sous la charge**. Le positionneur sert seulement à régler l'écartement des fourches, pas à serrer un objet.",
     ],
     r: "Équilibrez la charge, stabilisez la pile et respectez la plaque de capacité.",
-    img: "À gauche, vue de dessus, une charge longue est plus large que la porte : ses deux bouts frappent les montants. À droite, la pile de boîtes n'a pas de pellicule étirable : elle oscille et peut tomber." },
+    img: "À gauche, vue de dessus, une charge longue est plus large que la porte : ses deux bouts frappent les montants. Le positionneur écarte ensuite les fourches. À droite, la pile de boîtes n'a pas de pellicule étirable : elle oscille. La pellicule l'enveloppe, et la pile reste stable." },
   { t: 'Propane et batteries', w: 'Énergie',
     d: "La bouteille de propane et la batterie en recharge dégagent des **gaz inflammables** : le propane et l'hydrogène. Le moteur au propane produit aussi du **monoxyde de carbone**, un gaz toxique.",
     p: [
@@ -258,7 +258,7 @@ export const THEORY = [
       "Une **étincelle** peut enflammer l'hydrogène. **Coupez toujours le chargeur avant de brancher ou de débrancher** la batterie.",
     ],
     r: "Travaillez dans l'aire prévue, gardez une bonne ventilation et arrêtez le chargeur avant de brancher ou de débrancher.",
-    img: "Les images montrent les 2 sources d'énergie du chariot. La bouteille de propane se remplace dans l'aire prévue, et la batterie se recharge dans un poste ventilé. Les bulles représentent l'hydrogène, un gaz très inflammable." },
+    img: "Les images montrent les 2 sources d'énergie du chariot. La bouteille de propane se remplace dans l'aire prévue : son robinet se ferme. La batterie se recharge dans un poste ventilé. Les bulles représentent l'hydrogène, un gaz très inflammable. Une étincelle jaillit à la prise ; le chargeur s'éteint, puis la prise se débranche sans étincelle." },
   { t: 'Circulation et piétons', w: 'Circulation',
     d: "La charge peut **cacher la vue** devant le chariot. Conduisez avec attention pour **protéger les piétons**.",
     p: [
@@ -270,7 +270,7 @@ export const THEORY = [
       "Pour stationner, posez les **fourches au sol**, à plat ou légèrement inclinées vers l'avant. Serrez le **frein de stationnement**, arrêtez le moteur et **retirez la clé**. Gardez les **sorties** et les **extincteurs** dégagés en tout temps.",
     ],
     r: "Gardez la charge basse, klaxonnez aux intersections, laissez passer les piétons et stationnez fourches au sol.",
-    img: "L'image montre 2 bonnes pratiques. À gauche, le chariot circule avec une charge basse et klaxonne à l'intersection. À droite, le chariot est stationné hors du passage, fourches au sol, frein serré et clé retirée. L'extincteur reste dégagé." },
+    img: "L'image montre 2 bonnes pratiques. À gauche, le chariot circule avec une charge basse et klaxonne à l'intersection. Quand un piéton entre dans la zone, le chariot s'immobilise. À droite, le chariot est stationné hors du passage, fourches au sol, frein serré et clé retirée. L'extincteur reste dégagé." },
   { t: 'Levage de personnes', w: 'Levage',
     d: "Les fourches et les palettes servent **seulement à déplacer des marchandises**. Pour lever une personne, utilisez un **équipement conçu à cette fin**.",
     p: [

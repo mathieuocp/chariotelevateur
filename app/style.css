@@ -4907,3 +4907,108 @@ body.theme-nuit.demo #demo-cap .dtl-seg.replay i { background: linear-gradient(#
 @keyframes th-sl-fork { from { transform: translate(0, 0); } to { transform: translate(0, 4px); } }
 @keyframes th-sl-chock { from { opacity: 0; transform: translate(-8px, 0); } to { opacity: 1; transform: translate(0, 0); } }
 body.still-illus .th-fig[data-pt="4"] .th-svg .th-sl-fork { transform: translate(0, 4px); }
+/* Centre de gravité (demande 168) : la scène suit le point lu, une seule fois */
+.th-svg .th-lift, .th-svg .th-cgup { animation: none; }
+.th-svg .th-cgt, .th-svg .th-cg-man { display: none; }
+.th-fig:not([data-pt="2"]):not([data-pt="3"]):not([data-pt="4"]):not([data-pt="5"]) .th-svg .th-cgt0,
+.th-fig[data-pt="2"] .th-svg .th-cgt2, .th-fig[data-pt="3"] .th-svg .th-cgt3, .th-fig[data-pt="4"] .th-svg .th-cgt4,
+.th-fig[data-pt="5"] .th-svg .th-cgt5, .th-fig[data-pt="5"] .th-svg .th-cg-man { display: inline; }
+.th-fig[data-pt="1"] .th-svg .th-lift { animation: th-lift 6s ease-in-out; }
+.th-fig[data-pt="1"] .th-svg .th-cgup { animation: th-cgup 6s ease-in-out; }
+.th-fig[data-pt="2"] .th-svg .th-cgv2 { animation: th-fadein 1s ease-out 1.5s both; }
+.th-svg .th-cg-tip { transform-box: view-box; transform-origin: 110px 140px; }
+.th-fig[data-pt="3"] .th-svg .th-cg-tip { animation: th-cg-tip 5s ease-in-out; }
+@keyframes th-cg-tip { 0%, 20% { transform: rotate(0); } 32%, 60% { transform: rotate(5deg); } 80%, 100% { transform: rotate(0); } }
+.th-svg .th-lift { transform-box: view-box; }
+.th-fig[data-pt="4"] .th-svg .th-lift { transform-box: fill-box; transform-origin: 0% 100%; animation: th-tiltback 2s ease-in-out .3s both; }
+.th-fig[data-pt="4"] .th-svg .th-cgup { animation: th-cgback 2s ease-in-out .3s both; }
+@keyframes th-tiltback { from { transform: rotate(0); } to { transform: rotate(-6deg); } }
+@keyframes th-cgback { from { transform: translate(0, 0); } to { transform: translate(-3px, 0); } }
+.th-fig[data-pt="5"] .th-svg .th-lift { animation: th-lift5 9s ease-in-out both; }
+.th-fig[data-pt="5"] .th-svg .th-cgup { animation: th-cgup5 9s ease-in-out both; }
+.th-fig[data-pt="5"] .th-svg .th-cg-man { animation: th-cg-man 9s ease-in-out both; }
+.th-fig[data-pt="5"] .th-svg .th-cg-x { animation: th-cg-x 9s linear both; }
+@keyframes th-lift5 { 0% { transform: translate(0, 0); } 18%, 100% { transform: translate(0, -46px); } }
+@keyframes th-cgup5 { 0% { transform: translate(0, 0); } 18%, 100% { transform: translate(0, -18px); } }
+@keyframes th-cg-man { 0%, 22% { opacity: 0; transform: translate(70px, 0); } 38%, 70% { opacity: 1; transform: translate(0, 0); } 92% { opacity: 1; transform: translate(70px, 0); } 100% { opacity: 0; transform: translate(70px, 0); } }
+@keyframes th-cg-x { 0%, 40% { opacity: 0; } 44%, 50%, 58%, 66% { opacity: 1; } 47%, 54%, 62% { opacity: .2; } 70%, 100% { opacity: 0; } }
+@keyframes th-fadein { from { opacity: 0; } to { opacity: 1; } }
+/* Quai et remorque (demande 168) : la scène suit le point lu, une seule fois ; au repos, remorque retenue, voyant vert */
+.th-svg .th-leveler, .th-svg .th-dock-red, .th-svg .th-dock-green { animation: none; }
+.th-svg .th-dock-red { opacity: .18; }
+.th-svg .th-q-fl, .th-svg .th-q-jack, .th-svg .th-q-edge { display: none; }
+.th-fig[data-pt="1"] .th-svg .th-q-ret { animation: th-q-ret 6s ease-out both; }
+.th-fig[data-pt="1"] .th-svg .th-q-cale { animation: th-q-cale 6s ease-out both; }
+.th-fig[data-pt="1"] .th-svg .th-dock-red { animation: th-q-red 6s linear both; }
+.th-fig[data-pt="1"] .th-svg .th-dock-green { animation: th-q-green 6s linear both; }
+@keyframes th-q-ret { 0%, 8% { transform: translate(0, 9px); } 35%, 100% { transform: translate(0, 0); } }
+@keyframes th-q-cale { 0%, 35% { transform: translate(16px, 0); opacity: 0; } 60%, 100% { transform: translate(0, 0); opacity: 1; } }
+@keyframes th-q-red { 0%, 70% { opacity: 1; } 75%, 100% { opacity: .18; } }
+@keyframes th-q-green { 0%, 70% { opacity: .18; } 75%, 100% { opacity: 1; } }
+.th-fig[data-pt="2"] .th-svg .th-leveler { animation: th-q-lev 4s ease-in-out both; }
+@keyframes th-q-lev { 0%, 15% { transform: rotate(-35deg); } 80%, 100% { transform: rotate(0); } }
+.th-fig[data-pt="3"] .th-svg .th-q-fl { display: inline; animation: th-q-fl 8s cubic-bezier(.3, 0, .2, 1) both; }
+@keyframes th-q-fl { 0%, 5% { transform: translate(0, 0); } 30% { transform: translate(50px, 0); } 45% { transform: translate(82px, 3px); } 100% { transform: translate(150px, 3px); } }
+.th-fig[data-pt="4"] .th-svg .th-q-jack { display: inline; animation: th-q-jack 3s ease-out both; }
+@keyframes th-q-jack { 0% { transform: translate(0, -16px); opacity: 0; } 50%, 100% { transform: translate(0, 0); opacity: 1; } }
+.th-fig[data-pt="5"] .th-svg .th-q-trl { animation: th-q-trl 6s ease-in both; }
+.th-fig[data-pt="5"] .th-svg .th-q-edge { display: inline; animation: th-blinkin 6s linear both; }
+@keyframes th-q-trl { 0%, 10% { transform: translate(0, 0); opacity: 1; } 70% { transform: translate(140px, 0); opacity: 1; } 75%, 100% { transform: translate(140px, 0); opacity: 0; } }
+@keyframes th-blinkin { 0%, 70% { opacity: 0; } 76%, 88%, 100% { opacity: 1; } 82%, 94% { opacity: .3; } }
+.th-fig[data-pt="5"] .th-svg .th-leveler { animation: th-q-levdown 6s ease-in both; }
+@keyframes th-q-levdown { 0%, 62% { transform: rotate(0); } 72%, 100% { transform: rotate(14deg); } }
+/* Charges spéciales (demande 168) : la scène suit le point lu, une seule fois */
+.th-svg .th-swing, .th-svg .th-hit, .th-svg .th-wobble { animation: none; }
+.th-svg .th-cs-film { display: none; }
+.th-fig[data-pt="1"] .th-svg .th-swing { animation: th-swing 5s ease-in-out; }
+.th-fig[data-pt="1"] .th-svg .th-hit { animation: th-hit 5s ease-in-out; }
+.th-fig[data-pt="2"] .th-svg .th-wobble { animation: th-wobble 2.2s ease-in-out 3; }
+.th-fig[data-pt="2"] .th-svg .th-cs-film { display: inline; animation: th-fadein 1.2s ease-out 6.8s both; }
+.th-fig[data-pt="4"] .th-svg .th-cs-t1 { animation: th-cs-t1 4s ease-in-out both; }
+.th-fig[data-pt="4"] .th-svg .th-cs-t2 { animation: th-cs-t2 4s ease-in-out both; }
+@keyframes th-cs-t1 { 0%, 15% { transform: translate(0, 0); } 60%, 100% { transform: translate(0, -5px); } }
+@keyframes th-cs-t2 { 0%, 15% { transform: translate(0, 0); } 60%, 100% { transform: translate(0, 5px); } }
+.th-svg .th-cs-good { display: none; }
+.th-fig[data-pt="2"] .th-svg .th-cs-good { display: inline; animation: th-fadein 1.2s ease-out 6.8s both; }
+.th-fig[data-pt="2"] .th-svg .th-cs-bad { animation: th-fadeout .6s ease-in 6.8s both; }
+@keyframes th-fadeout { from { opacity: 1; } to { opacity: 0; } }
+/* Propane et batteries (demande 168) : la scène suit le point lu, une seule fois ; l'autre moitié s'estompe */
+.th-svg .th-bubble, .th-svg .th-bubble.b2 { animation: none; opacity: 0; }
+.th-svg .th-pb-chg { display: none; }
+.th-svg .th-pb-l, .th-svg .th-pb-r { transition: opacity .6s; }
+.th-fig:is([data-pt="1"], [data-pt="2"], [data-pt="3"]) .th-svg .th-pb-r, .th-fig:is([data-pt="4"], [data-pt="5"]) .th-svg .th-pb-l { opacity: .3; }
+.th-svg .th-pb-valve { transform-box: fill-box; transform-origin: 50% 50%; }
+.th-fig[data-pt="1"] .th-svg .th-pb-valve { animation: th-pb-valve 3s ease-in-out .5s both; }
+@keyframes th-pb-valve { from { transform: rotate(0); } to { transform: rotate(90deg); } }
+.th-fig[data-pt="4"] .th-svg .th-bubble { animation: th-bubble 2.4s ease-out 4; }
+.th-fig[data-pt="4"] .th-svg .th-bubble.b2 { animation: th-bubble 2.4s ease-out 1.2s 4; }
+.th-fig[data-pt="5"] .th-svg .th-pb-chg { display: inline; }
+.th-fig[data-pt="5"] .th-svg .th-pb-spark { animation: th-pb-spark 8s linear both; }
+.th-fig[data-pt="5"] .th-svg .th-pb-on { animation: th-pb-on 8s linear both; }
+.th-fig[data-pt="5"] .th-svg .th-pb-plug { animation: th-pb-plug 8s ease-in-out both; }
+@keyframes th-pb-spark { 0%, 8% { opacity: 0; } 10%, 16%, 22% { opacity: 1; } 13%, 19% { opacity: .2; } 26%, 100% { opacity: 0; } }
+@keyframes th-pb-on { 0%, 45% { fill: #2e7d4f; } 50%, 100% { fill: #babbbd; } }
+@keyframes th-pb-plug { 0%, 60% { transform: translate(0, 0); } 85%, 100% { transform: translate(0, -9px); } }
+/* Circulation et piétons (demande 168) : la scène suit le point lu, une seule fois */
+.th-svg .th-horn, .th-svg .th-road { animation: none; }
+.th-svg .th-cp-man { display: none; }
+.th-svg .th-cp-l { transition: opacity .6s; }
+.th-fig[data-pt="6"] .th-svg .th-cp-l { opacity: .3; }
+.th-fig[data-pt="1"] .th-svg .th-road { animation: th-road 1.2s linear 5; }
+.th-fig[data-pt="2"] .th-svg .th-road { animation: th-road 1.2s linear 4; }
+.th-fig[data-pt="2"] .th-svg .th-horn { animation: th-blink 1s ease-in-out 4; }
+.th-fig[data-pt="3"] .th-svg .th-road { animation: th-road 1.2s ease-out 2; }
+.th-fig[data-pt="3"] .th-svg .th-cp-man { display: inline; animation: th-cp-man 2.4s ease-out both; }
+@keyframes th-cp-man { 0%, 30% { opacity: 0; transform: translate(14px, 0); } 100% { opacity: 1; transform: translate(0, 0); } }
+.th-fig[data-pt="3"] .th-svg .th-cp-dim { opacity: 0; }
+/* Levage de personnes (demande 168) : la scène suit le point lu, une seule fois */
+.th-fig[data-pt="1"] .th-svg .th-lp-no { animation: th-blink 1s ease-in-out .2s 3; }
+.th-svg .th-lp-lock { transform-box: fill-box; transform-origin: 50% 50%; }
+.th-fig[data-pt="2"] .th-svg .th-lp-lock { animation: th-lp-pulse 1.2s ease-in-out .2s 3; }
+@keyframes th-lp-pulse { 50% { transform: scale(1.8); } }
+.th-fig[data-pt="3"] .th-svg .th-lp-longe { animation: th-lp-longe 3s ease-out both; }
+@keyframes th-lp-longe { 0%, 20% { opacity: 0; transform: translate(-6px, 4px); } 70%, 100% { opacity: 1; transform: translate(0, 0); } }
+/* Cadre légal (demande 168) : le crochet se trace au point de la formation, la ceinture se boucle au point de la ceinture */
+.th-svg .th-draw, .th-svg .th-buckle { animation: none; }
+.th-fig[data-pt="2"] .th-svg .th-draw { animation: th-draw 3s ease-in-out both; }
+.th-fig[data-pt="4"] .th-svg .th-buckle { animation: th-buckle 3s ease-in-out both; }
