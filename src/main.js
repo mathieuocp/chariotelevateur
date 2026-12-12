@@ -6226,6 +6226,49 @@ class App {
 
   // Zone du bas (demande 117) : le point k de la fiche affichée, mis en évidence dans la liste (comme la
   // narration) et écrit dans la zone de navigation. voice : la voix lit ce point (si la narration est active).
+  // Animations des illustrations (demandes 162, 168) : elles jouent quand elles apparaissent (nouvelle fiche, ou partie du dessin
+  // liée au point que la voix lit), au moins 5 s, puis finissent leur cycle et restent immobiles.
+  // Toucher l'image les rejoue toutes (force).
+  runIllus(fig, force = false) {
+    if (!fig || !fig.getAnimations) return;
+    const known = this.illusIt || (this.illusIt = new WeakMap());
+    requestAnimationFrame(() => {
+      // une animation finie n'est plus rendue par getAnimations : la figure garde la liste des siennes
+      const first = !fig.illusAnims, mine = fig.illusAnims || (fig.illusAnims = new Set());
+      const all = fig.getAnimations({ subtree: true });
+      let an = force ? [...new Set([...all, ...[...mine].filter((a) => a.playState !== 'idle' && a.effect && fig.contains(a.effect.target))])] : all.filter((a) => !known.has(a));
+      all.forEach((a) => mine.add(a));
+      // animations encore en attente (point suivant lu pendant le délai) : elles partent avec les nouvelles
+      for (const a of this.illusPend || []) if (a.playState === 'paused' && a.effect && fig.contains(a.effect.target) && !an.includes(a)) an.push(a);
+      if (!an.length) return;
+      this.illusPend = an;
+      clearTimeout(this.illusT); clearTimeout(this.illusGo);
+      // demande 168 : dessin immobile d'abord (3 s à l'ouverture de la fiche, 0,8 s à un nouveau point), puis l'animation
+      const wait = force ? 0 : first ? 3000 : 800;
+      let T = 0;
+      for (const a of an) {
+        if (!known.has(a)) known.set(a, a.effect.getTiming().iterations);
+        const it = known.get(a), t = a.effect.getTiming();
+        a.effect.updateTiming({ iterations: it });
+        a.currentTime = 0;
+        if (wait) a.pause(); else a.play();
+        T = Math.max(T, (t.delay || 0) + (+t.duration || 0) * (it === Infinity ? 1 : it));
+      }
+      const go = () => {
+        if (wait) an.forEach((a) => { if (a.playState === 'paused') a.play(); });
+        // boucles : après le temps prévu, chacune termine le cycle en cours et s'arrête (fin de cycle = dessin au repos)
+        this.illusT = setTimeout(() => {
+          for (const a of fig.getAnimations({ subtree: true })) {
+            if (known.get(a) !== Infinity || a.playState !== 'running') continue;
+            a.effect.updateTiming({ iterations: (a.effect.getComputedTiming().currentIteration || 0) + 1 });
+          }
+        }, Math.max(T, 5000));
+      };
+      if (wait) this.illusGo = setTimeout(go, wait); else go();
+    });
+  }
+
+
   setTheoryPoint(k, voice = false, fromVoice = false) {
     const sl = this.theorySlides && this.theorySlides[this.theoryIdx || 0], foot = $('#sec-foot');
     if (!sl || !foot) return;
@@ -6238,6 +6281,10 @@ class App {
     let el = null;
     if (box) box.querySelectorAll('[data-pt]').forEach((e) => { const on = +e.dataset.pt === k; e.classList.toggle('pt-on', on); if (on) el = e; });
     const fig = $('#sec-slide .th-fig'); if (fig) fig.dataset.pt = String(k);   // demande 145 : le dessin suit le point lu
+    if (fig) {
+      if (!fig.dataset.tap) { fig.dataset.tap = '1'; fig.title = 'Toucher l\'image pour revoir l\'animation'; fig.addEventListener('click', () => this.runIllus(fig, true)); }
+      this.runIllus(fig);
+    }
     if (voice || fromVoice) this.theoryFocus = true;
     if (box) box.classList.toggle('reading', !!this.theoryFocus && this.settings.readFocus !== false);
     foot.querySelector('.sf-pos').innerHTML = `<b>${esc(sl.t)}</b><span>${k + 1}&nbsp;/&nbsp;${n}</span>`;

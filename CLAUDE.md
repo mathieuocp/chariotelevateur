@@ -217,16 +217,20 @@ ASD-STE100 transposé au français : `references/francais-quebec.md`).
 
 Le propriétaire préfère écouter que lire. Réponses de chat très courtes ; une seule question à la fois.
 
+**Questions au propriétaire (demande 167, règle permanente)** : toute question passe par la Messagerie. Elle y reste tant
+qu'il n'a pas répondu, et la réponse de chat la rappelle. Dès qu'il répond (dans n'importe quelle conversation), la retirer et
+republier. Mettre la Messagerie à jour à chaque échange qui change une question ou l'état d'une demande.
+
 - **Registre** : `messagerie/demandes.md`. Chaque demande du propriétaire y est notée **dès réception** (une ligne : état, version).
   Une demande n'est jamais retirée : on change son état.
 - **Passation** entre conversations : `messagerie/passation.md` (à lire en entier au début d'une nouvelle conversation).
 - **Messagerie** : `messagerie/index.html`, republiée sur l'artéfact `d10c4b3b-7e7f-4930-a836-c909f2764a56`
   (https://claude.ai/artifact/SpDmhSD4DC6nD2GuDGex4u). Modèle de la Visite 360 (demande 140) : les messages sont une liste
   JSON (`<script type="application/json" id="msgs">`, du plus ancien au plus récent), chacun avec sa date et son heure du
-  Québec (`t`), un titre (`h`), des paragraphes courts (`p`) ; `q: 1` = question, `ans: 1` = question répondue. Le plus récent
+  Québec (`t`), un titre (`h`), des paragraphes courts (`p`) ; `q: 1` = question en attente ; une question **répondue est retirée** (avec son enregistrement), jamais gardée (demande 166). Le plus récent
   s'affiche en haut ; « Jouer » lit seulement les messages pas encore écoutés (mémorisés sur l'appareil) ; les écoutés vont dans
-  « Messages précédents ». Pour écrire : **ajouter** des messages à la fin (ne pas réécrire les anciens), marquer `ans: 1` sur une
-  question répondue, finir par UNE question ; dire ce qui est **prêt mais pas en ligne**. Garder une vingtaine de messages au plus.
+  « Messages précédents ». Pour écrire : **ajouter** des messages à la fin (ne pas réécrire les anciens), retirer chaque question
+  répondue (vérifier d'abord la version en ligne de l'artéfact : une autre conversation a pu y écrire), finir par UNE question ; dire ce qui est **prêt mais pas en ligne**. Garder une vingtaine de messages au plus.
   Journal du projet (`#journal`, version + heure + changement) : replié, jamais lu.
 - **Voix** : `python3 messagerie/voix.py`, pousser, attendre le flux « Voix de la Messagerie »
   (`.github/workflows/voix-messagerie.yml`, enregistre `messagerie/audio/*.mp3`), `git pull --no-rebase`,

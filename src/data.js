@@ -237,7 +237,7 @@ export const THEORY = [
       "Stationnez le chariot sur un **sol plat** : dans une pente, le frein seul ne retient pas toujours le chariot. Pour le laisser dans une pente, **déposez les fourches au sol**, **serrez le frein de stationnement** et **calez les roues**.",
     ],
     r: "Gardez la charge du côté du haut, circulez en ligne droite et tournez sur le plat.",
-    img: "L'image montre un chariot chargé dans une pente. Les fourches restent du côté du haut : le chariot monte en marche avant et descend en marche arrière. La charge reste appuyée contre le dosseret." },
+    img: "L'image montre un chariot dans une pente. Chargé, il garde la charge du côté du haut : il monte en marche avant et descend en marche arrière. À vide, il garde le contrepoids du côté du haut : il monte en marche arrière et descend en marche avant. Pour le stationnement, les fourches descendent au sol et une cale bloque la roue." },
   { t: 'Charges spéciales', w: 'Charges',
     d: "Dans un virage, une **charge longue** demande beaucoup d'espace, car elle déborde loin sur les côtés. Une **pile mal attachée** peut glisser ou tomber. Vérifiez la charge avant de la déplacer.",
     p: [
