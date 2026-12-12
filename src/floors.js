@@ -25,7 +25,7 @@ export const FLOORS = {
   },
   inegal: {
     id: 'inegal', label: 'Béton usé et inégal', mu: 0.7, roll: 0.03, vib: 0.01,
-    note: 'Le sol inégal fait pencher le chariot d\'un côté à l\'autre. La stabilité du chariot diminue. Roulez lentement, la charge basse.',
+    note: 'Le sol inégal fait pencher le chariot d\'un côté à l\'autre : le chariot devient moins stable. Roulez lentement, avec la charge basse.',
     // ondulations et dénivelés de ± 2 cm : le chariot tangue et penche, ce qui déplace le centre de gravité
     h: (x, z) => 0.011 * Math.sin(0.9 * x + 0.4 * z) * Math.cos(0.7 * z - 0.3 * x)
       + 0.012 * Math.sin(2.1 * x + 1.6 * z + 1) + 0.006 * Math.sin(3.7 * z - 2.9 * x + 2),

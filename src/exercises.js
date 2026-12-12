@@ -50,7 +50,7 @@ function checkpoints(points, opts = {}) {
 }
 
 // Parcours de base : une seule étape pour préparer le chariot, une seule pour le laisser en sécurité
-const READY = { text: 'Attachez la ceinture (B). Démarrez le moteur (M). Desserrez le frein de stationnement (P).', check: ({ fl }) => fl.belt && fl.engineOn && !fl.parkBrake };
+const READY = { text: 'Attachez la ceinture (B), démarrez le moteur (M), puis desserrez le frein de stationnement (P).', check: ({ fl }) => fl.belt && fl.engineOn && !fl.parkBrake };
 // Arrêt sûr en deux étapes (demande 101) : une seule commande à la fois en évidence ; la consigne passe au frein
 // dès que les fourches sont posées. « À plat » : 1° vers l'arrière au plus (aiguille de la vue de côté).
 const FORKS_DOWN = ({ fl }) => fl.forkY < 0.05 && !fl.carried && fl.tilt < 1 * deg;
@@ -58,7 +58,7 @@ const SAFE_STOP = [
   { text: 'Arrêtez le chariot. Posez les fourches au sol (F), à plat ou légèrement inclinées vers l\'avant (G).', check: (c) => FORKS_DOWN(c) && Math.abs(c.fl.v) < 0.1 },
   { text: 'Serrez le frein de stationnement (P).', check: ({ fl }) => fl.parkBrake && Math.abs(fl.v) < 0.1 },
 ];
-const LIFT_LOW = (key, id) => ({ text: `Levez ${id} d'environ 10 cm (R). Inclinez le mât vers l'arrière (T).`, check: ({ fl, data }) => fl.carried === data[key] && data[key].baseY > 0.05 && fl.tilt > 1 * deg });
+const LIFT_LOW = (key, id) => ({ text: `Levez ${id} de 10 à 15 cm (R), puis inclinez le mât vers l'arrière (T).`, check: ({ fl, data }) => fl.carried === data[key] && data[key].baseY > 0.05 && fl.tilt > 1 * deg });
 const PICK = (key, id) => ({ text: `Engagez les fourches à fond sous la palette ${id}`, dest: toPallet(key), check: ({ fl, data }) => fl.carried === data[key] || (fl.engaged.has(data[key]) && fl.insertion(fl, data[key]) > 0.85) });
 // palette posée sur un support à la hauteur y, centre dans le rectangle r (tolérances larges)
 function palletOn(p, r, y) { return palletIn(p, r) && Math.abs(p.baseY - y) < 0.05; }
@@ -125,7 +125,7 @@ export const EXERCISES = [
     level: 'Débutant',
     duration: '6–10 min',
     goals: ['Aborder la palette dans son axe', 'Engager les fourches à plat et à fond', 'Transporter une charge basse, mât incliné vers l\'arrière', 'Déposer la charge avec précision'],
-    brief: 'Prenez la palette P1 et déposez-la dans la zone verte. Approchez-vous dans l\'axe de la palette, fourches à plat au ras du sol, et engagez-les à fond. Avant de circuler, levez la charge d\'environ 10 à 15 cm (touche R), puis inclinez le mât vers l\'arrière (touche T) pour appuyer la charge contre le dosseret. Un piéton circule dans l\'allée piétonne.',
+    brief: 'Prenez la palette P1 et déposez-la dans la zone verte. Approchez-vous dans l\'axe de la palette, fourches à plat au ras du sol, et engagez-les à fond. Avant de circuler, levez la charge d\'environ 10 à 15 cm (touche R). Inclinez ensuite le mât vers l\'arrière (touche T) : la charge s\'appuie contre le dosseret. Un piéton circule dans l\'allée piétonne.',
     pedestrians: true,
     setup({ world, data }) {
       data.p1 = world.addPallet({ id: 'P1', x: -12, z: -10.5, h: 0, mass: 650 });
@@ -148,8 +148,8 @@ export const EXERCISES = [
     title: 'Gerbage',
     level: 'Intermédiaire',
     duration: '8–12 min',
-    goals: ['Se placer perpendiculairement au palettier', 'Lever la charge uniquement à l\'arrêt', 'Poser la palette sur les lisses sans choc', 'Redescendre les fourches avant de circuler'],
-    brief: 'Prenez la palette P2 et rangez-la à l\'emplacement A3, niveau 2 (lisses à 1,5 m). Arrêtez-vous devant l\'emplacement, levez la charge au-dessus des lisses, puis avancez lentement. Mettez les fourches à plat et descendez la palette sur les lisses. Reculez, puis redescendez les fourches avant de circuler. Passez en Vue fourches (C) pour vous aligner.',
+    goals: ['Se placer perpendiculairement au palettier', 'Lever la charge seulement à l\'arrêt', 'Poser la palette sur les lisses sans choc', 'Redescendre les fourches avant de circuler'],
+    brief: 'Prenez la palette P2 et rangez-la à l\'emplacement A3, niveau 2 (lisses à 1,5 m). Arrêtez-vous devant l\'emplacement, levez la charge au-dessus des lisses, puis avancez lentement. Mettez les fourches à plat et descendez la palette sur les lisses. Reculez, puis redescendez les fourches avant de circuler. Pour vous aligner, passez en Vue fourches (C).',
     pedestrians: true,
     setup({ world, data }) {
       data.p2 = world.addPallet({ id: 'P2', x: -2.5, z: -10.5, h: 0, mass: 820 });
@@ -172,7 +172,7 @@ export const EXERCISES = [
     level: 'Intermédiaire',
     duration: '10–14 min',
     goals: ['Retirer une palette d\'un palettier', 'Redescendre la charge avant de circuler', 'Charger un camion à plateau par le côté'],
-    brief: 'Retirez la palette P3 de l\'emplacement B4, niveau 2, du côté sud de l\'allée. Redescendez la charge à 10 à 15 cm du sol, puis déposez-la sur le plateau du camion, à l\'est (hauteur de 1,3 m). Des cales de roue immobilisent le camion.',
+    brief: 'Retirez la palette P3 de l\'emplacement B4, niveau 2, du côté sud de l\'allée. Redescendez la charge entre 10 et 15 cm du sol. Déposez-la ensuite sur le plateau du camion, à l\'est, à 1,3 m de hauteur. Des cales de roue immobilisent le camion.',
     pedestrians: true,
     setup({ world, data }) {
       const b = bayInfo('B', 3, 1);
@@ -186,7 +186,7 @@ export const EXERCISES = [
       return [
         ...START_STEPS,
         { text: 'Retirez P3 de l\'emplacement B4, niveau 2', dest: toBay('bayB', 'B4'), check: ({ fl, data }) => fl.carried === data.p3 },
-        { text: 'Reculez et redescendez la charge à 10 à 15 cm du sol (F)', check: ({ fl, data }) => fl.carried === data.p3 && data.p3.baseY < 0.3 && fl.z > 1.5 + 1.2 },
+        { text: 'Reculez et redescendez la charge entre 10 et 15 cm du sol (F)', check: ({ fl, data }) => fl.carried === data.p3 && data.p3.baseY < 0.3 && fl.z > 1.5 + 1.2 },
         { text: 'Déposez P3 sur le plateau du camion', dest: toPoint(19.25, -11, 'Camion'), check: ({ data }) => palletIn(data.p3, data.zone) && Math.abs(data.p3.baseY - 1.3) < 0.03 },
         { text: 'Reculez et redescendez les fourches (F)', check: ({ fl, data }) => forksClear(fl, data.p3) && fl.forkY < 0.3 },
         ...PARK_STEPS,
@@ -200,7 +200,7 @@ export const EXERCISES = [
     duration: '8–12 min',
     goals: ['Lire la plaque de capacité', 'Choisir une charge admissible', 'Gerber une charge à 3,0 m'],
     goal: 'Rangez la bonne palette au niveau 3 de l\'emplacement A2. Lisez d\'abord la plaque de capacité.',
-    brief: 'Deux palettes sont disponibles : PA (1 700 kg) et PB (800 kg). Une seule peut aller au niveau 3 de l\'emplacement A2, où les lisses sont à 3,0 m. Consultez la plaque de capacité dans le panneau Stabilité pour choisir la bonne palette. Une charge haute réduit la stabilité : manœuvrez doucement.',
+    brief: 'Deux palettes vous attendent : PA, de 1 700 kg, et PB, de 800 kg. Une seule peut aller au niveau 3 de l\'emplacement A2, où les lisses sont à 3,0 m. Consultez la plaque de capacité dans le panneau Stabilité pour choisir la bonne palette. Une charge haute réduit la stabilité : manœuvrez doucement.',
     pedestrians: true,
     setup({ world, data }) {
       data.pa = world.addPallet({ id: 'PA', x: -10, z: -10.5, h: 0, mass: 1700, load: 'blocks', loadH: 0.7 });
@@ -224,7 +224,7 @@ export const EXERCISES = [
     optional: true,
     duration: '10–15 min',
     goals: ['Engager la retenue de remorque jusqu\'au voyant vert', 'Déployer le niveleur de quai', 'Charger une remorque sans heurter les parois', 'Libérer le quai dans le bon ordre'],
-    brief: 'Chargez les palettes Q1 et Q2 dans la remorque du quai 1, sur le mur sud-est. Arrêtez-vous au poste de commande, engagez la retenue de remorque (touche Q) et attendez le voyant vert. Déployez ensuite le niveleur de quai (touche N), puis entrez lentement, fourches basses. Une fois terminé, ressortez, relevez le niveleur de quai et libérez la remorque.',
+    brief: 'Chargez les palettes Q1 et Q2 dans la remorque du quai 1, sur le mur sud-est. Arrêtez-vous au poste de commande, engagez la retenue de remorque (touche Q) et attendez le voyant vert. Déployez ensuite le niveleur de quai (touche N), puis entrez lentement, fourches basses. Une fois le chargement terminé, ressortez, relevez le niveleur de quai et libérez la remorque.',
     pedestrians: true,
     setup({ world, data }) {
       world.dockReset({ trailer: true, locked: false, leveler: 0 });
@@ -259,7 +259,7 @@ export const EXERCISES = [
     duration: '10–15 min',
     goals: ['Garder la charge du côté du haut de la pente', 'Monter en marche avant avec une charge', 'Descendre en marche arrière avec une charge', 'Circuler en ligne droite dans la pente'],
     goal: 'Montez la rampe avec la charge, puis redescendez-la, en ligne droite et lentement.',
-    brief: 'La rampe au nord-est a une pente de 7,5 % et mène à une plateforme. Avec une charge, gardez-la du côté du haut : montez en marche avant et descendez en marche arrière. Circulez lentement et en ligne droite. Si vous relâchez l\'accélérateur, le chariot roule vers le bas : soyez prêt à freiner.',
+    brief: 'La rampe au nord-est a une pente de 7,5 % et mène à une plateforme. Avec une charge, gardez-la du côté du haut : montez en marche avant et descendez en marche arrière. Circulez lentement et en ligne droite. Si vous relâchez l\'accélérateur, le chariot roule vers le bas : préparez-vous à freiner.',
     pedestrians: false,
     setup({ world, data }) {
       const zc = (RAMP.z0 + RAMP.z1) / 2;
@@ -312,9 +312,9 @@ export const EXERCISES = [
     hidden: true,   // retiré de la liste des défis (demande 89) ; remettre à false pour le réafficher
     level: 'Intermédiaire',
     duration: '8–12 min',
-    goals: ['Repérer les longerons avant d\'engager les fourches', 'Écarter et rapprocher les fourches avec le positionneur (3e levier)', 'Régler l\'écartement à vide uniquement', 'Centrer les fourches dans les ouvertures pour stabiliser la charge'],
+    goals: ['Repérer les longerons avant d\'engager les fourches', 'Écarter et rapprocher les fourches avec le positionneur (3e levier)', 'Régler l\'écartement seulement à vide', 'Centrer les fourches dans les ouvertures pour stabiliser la charge'],
     goal: 'Réglez l\'écartement des fourches, puis prenez la palette large PL et la palette étroite PE.',
-    brief: 'Avec l\'écartement habituel de 48 cm, les fourches ne conviennent pas à ces 2 palettes. PL est une palette large de 1,4 m à 4 longerons : écartez les fourches. PE est une palette étroite de 0,7 m : rapprochez les fourches. Arrêtez-vous devant la palette, repérez les longerons et réglez l\'écartement à vide avec le 3e levier (levier vert) avant d\'engager les fourches lentement.',
+    brief: 'Avec l\'écartement habituel de 48 cm, les fourches ne conviennent pas à ces 2 palettes. PL est une palette large de 1,4 m à 4 longerons : écartez les fourches. PE est une palette étroite de 0,7 m : rapprochez les fourches. Arrêtez-vous devant la palette et repérez les longerons. Réglez l\'écartement à vide avec le 3e levier (levier vert), puis engagez lentement les fourches.',
     pedestrians: false,
     setup({ world, data }) {
       data.pl = world.addPallet({ id: 'PL', x: -10, z: -10.5, h: 0, mass: 700, width: 1.4, stringers: [-0.67, -0.2, 0.2, 0.67], loadH: 0.8 });
@@ -370,7 +370,7 @@ export const EXERCISES = [
     duration: '8–12 min',
     goals: ['Reconnaître un sol glissant, un carrelage et un sol inégal', 'Adapter le freinage à l\'adhérence', 'Traverser un sol inégal lentement, charge basse'],
     goal: 'Roulez sur 3 types de plancher sans faire glisser les roues, puis déposez P1 dans la zone verte.',
-    brief: 'Cette activité comporte 3 surfaces : époxy lustré et poussiéreux (faible adhérence), carrelage (vibrations sur les joints) et béton usé et inégal (inclinaison du chariot). Arrêtez-vous au point 1 sans faire glisser les roues, roulez sur le carrelage jusqu\'au point 2, puis transportez la palette P1 sur le sol inégal jusqu\'à la zone verte. Le dévers déplace le centre de gravité : surveillez le triangle de stabilité.',
+    brief: 'Cette activité comporte 3 surfaces. L\'époxy lustré et poussiéreux adhère peu. Le carrelage vibre sur les joints. Le béton usé et inégal incline le chariot. Arrêtez-vous au point 1 sans faire glisser les roues. Roulez ensuite sur le carrelage jusqu\'au point 2. Transportez enfin la palette P1 sur le sol inégal, jusqu\'à la zone verte. Sur ce béton, le centre de gravité se déplace d\'un côté à l\'autre : surveillez le triangle de stabilité.',
     pedestrians: false,
     floorZones: true,
     setup({ world, data }) {
@@ -411,7 +411,7 @@ export const EXERCISES = [
     duration: 'Libre',
     goals: ['Sentir la vitesse et observer la distance d\'arrêt', 'Suivre une ligne avec la direction par les roues arrière', 'Faire un demi-tour dans un espace réduit', 'Observer le transfert de masse en virage, à vide et avec charge'],
     goal: 'Faites les ateliers du terrain d\'essai, dans l\'ordre de votre choix.',
-    brief: 'Terrain extérieur, sans palettier ni piéton. Ici, pas de pointage : le simulateur donne des conseils. Essayez les 5 ateliers dans l\'ordre de votre choix. 1, Ligne : suivez la ligne jaune en huit. 2, Slalom : contournez les cônes. 3, Demi-tour : tournez dans la boîte sans sortir des lignes. 4, Freinage : roulez dans le couloir, puis freinez à la ligne rouge pour mesurer votre distance d\'arrêt. 5, Charge : levez la palette, tournez lentement et observez le triangle de stabilité. La bande au sol devant le chariot indique votre distance d\'arrêt selon votre vitesse.',
+    brief: 'Ce terrain extérieur est libre de palettiers et de piétons. Le simulateur y donne des conseils, sans points. Essayez les 5 ateliers dans l\'ordre de votre choix. 1, Ligne : suivez la ligne jaune en huit. 2, Slalom : contournez les cônes. 3, Demi-tour : tournez dans la boîte sans sortir des lignes. 4, Freinage : roulez dans le couloir, puis freinez à la ligne rouge pour mesurer votre distance d\'arrêt. 5, Charge : levez la palette, tournez lentement et observez le triangle de stabilité. La bande au sol devant le chariot indique votre distance d\'arrêt selon votre vitesse.',
     pedestrians: false,
     free: true,
     open: true,
@@ -441,7 +441,7 @@ export const EXERCISES = [
     duration: '3–5 min',
     goals: ['Approcher la palette dans son axe', 'Engager les fourches à fond', 'Transporter une charge basse', 'Déposer la palette dans une zone'],
     goal: 'Prenez la palette P1 et déposez-la dans le grand carré vert.',
-    brief: 'La palette P1 est droit devant vous. Prenez-la et déposez-la dans le grand carré vert, 6 m plus loin. L\'espace est dégagé et sans piéton. Avancez lentement, engagez les fourches à fond avant de lever et gardez la charge à environ 10 cm du sol pendant le déplacement.',
+    brief: 'La palette P1 est droit devant vous. Prenez-la et déposez-la dans le grand carré vert, 6 m plus loin. L\'espace est dégagé et sans piéton. Avancez lentement et engagez les fourches à fond avant de lever. Pendant le déplacement, gardez la charge entre 10 et 15 cm du sol.',
     pedestrians: false,
     open: true,
     noScore: true,
@@ -456,7 +456,7 @@ export const EXERCISES = [
         READY,
         PICK('p1', 'P1'),
         LIFT_LOW('p1', 'P1'),
-        { text: 'Avancez. Déposez P1 dans le carré vert (F).', dest: toZone('zone', 'Dépôt'), check: ({ data }) => palletOn(data.p1, data.zone, 0) },
+        { text: 'Avancez, puis déposez P1 dans le carré vert (F).', dest: toZone('zone', 'Dépôt'), check: ({ data }) => palletOn(data.p1, data.zone, 0) },
         { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.p1) },
         ...SAFE_STOP,
       ];
@@ -470,7 +470,7 @@ export const EXERCISES = [
     duration: '4–6 min',
     goals: ['Reculer avec une charge en regardant vers l\'arrière (V)', 'Tourner lentement, charge basse', 'Déposer la palette dans une zone'],
     goal: 'Prenez la palette P2, reculez jusqu\'au point R, puis déposez P2 dans la zone verte.',
-    brief: 'Prenez la palette P2, puis reculez jusqu\'au point R en regardant dans le sens du déplacement : maintenez la commande « Derrière » (V). Tournez ensuite à gauche et déposez P2 dans la zone verte. Tournez lentement, charge basse, en tenant compte du déport de l\'arrière.',
+    brief: 'Prenez la palette P2, puis reculez jusqu\'au point R. Regardez dans le sens du déplacement : maintenez la commande « Derrière » (V). Tournez ensuite à gauche et déposez P2 dans la zone verte. Tournez lentement, charge basse, en tenant compte du déport de l\'arrière.',
     pedestrians: false,
     open: true,
     noScore: true,
@@ -487,8 +487,8 @@ export const EXERCISES = [
         READY,
         PICK('p2', 'P2'),
         LIFT_LOW('p2', 'P2'),
-        ...checkpoints([0], { reverse: true, text: () => 'Reculez avec P2 jusqu\'au point R. Regardez vers l\'arrière (V).' }),
-        { text: 'Tournez à gauche. Déposez P2 dans la zone verte (F).', dest: toZone('zone', 'Dépôt'), check: ({ data }) => palletOn(data.p2, data.zone, 0) },
+        ...checkpoints([0], { reverse: true, text: () => 'Reculez avec P2 jusqu\'au point R, en regardant vers l\'arrière (V).' }),
+        { text: 'Tournez à gauche, puis déposez P2 dans la zone verte (F).', dest: toZone('zone', 'Dépôt'), check: ({ data }) => palletOn(data.p2, data.zone, 0) },
         { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.p2) },
         ...SAFE_STOP,
       ];
@@ -500,9 +500,9 @@ export const EXERCISES = [
     title: 'Premier palettier',
     level: 'Débutant',
     duration: '5–8 min',
-    goals: ['S\'arrêter devant le palettier avant de lever', 'Lever la charge uniquement à l\'arrêt', 'Poser la palette sur les lisses sans choc', 'Redescendre les fourches avant de circuler'],
+    goals: ['S\'arrêter devant le palettier avant de lever', 'Lever la charge seulement à l\'arrêt', 'Poser la palette sur les lisses sans choc', 'Redescendre les fourches avant de circuler'],
     goal: 'Prenez la palette P3 et posez-la sur les lisses du palettier.',
-    brief: 'Le palettier a une seule travée avec des lisses à 1,2 m. Prenez la palette P3 et posez-la sur les lisses. Arrêtez-vous à la ligne blanche devant le palettier, levez la palette plus haut que les lisses à l\'arrêt, puis avancez lentement. Mettez les fourches à plat, descendez la palette, reculez et redescendez les fourches avant de circuler. Passez en Vue fourches (C) pour voir de près.',
+    brief: 'Le palettier a une seule travée avec des lisses à 1,2 m. Prenez la palette P3 et posez-la sur les lisses. Arrêtez-vous à la ligne blanche devant le palettier. À l\'arrêt, levez la palette plus haut que les lisses, puis avancez lentement. Mettez les fourches à plat, descendez la palette, reculez et redescendez les fourches avant de circuler. Passez en Vue fourches (C) pour voir de près.',
     pedestrians: false,
     open: true,
     noScore: true,
@@ -522,12 +522,12 @@ export const EXERCISES = [
         READY,
         PICK('p3', 'P3'),
         LIFT_LOW('p3', 'P3'),
-        { text: 'Roulez jusqu\'à la ligne blanche. Arrêtez-vous devant le palettier.', dest: toPoint(x, R.zFront - 3.2, 'Arrêt'),
+        { text: 'Roulez jusqu\'à la ligne blanche et arrêtez-vous devant le palettier.', dest: toPoint(x, R.zFront - 3.2, 'Arrêt'),
           check: ({ fl, data }) => fl.carried === data.p3 && Math.abs(fl.x - x) < 1.0 && fl.z > R.zFront - 4.6 && fl.z < R.zFront - 1.75 && Math.abs(fl.v) < 0.1 },
         { text: 'À l\'arrêt, levez P3 plus haut que les lisses, à environ 1,3 m (R)', check: ({ fl, data }) => fl.carried === data.p3 && data.p3.baseY > R.level + 0.06 },
-        { text: 'Avancez lentement. Descendez P3 sur les lisses (F).', dest: () => ({ x, z: (R.zFront + R.zBack) / 2, y: R.level, ux: 0, uz: 1, half: (R.zBack - R.zFront) / 2, label: 'Lisses' }),
+        { text: 'Avancez lentement, puis descendez P3 sur les lisses (F).', dest: () => ({ x, z: (R.zFront + R.zBack) / 2, y: R.level, ux: 0, uz: 1, half: (R.zBack - R.zFront) / 2, label: 'Lisses' }),
           check: ({ data }) => palletOn(data.p3, data.rack, R.level) },
-        { text: 'Reculez. Ensuite, descendez les fourches près du sol (F).', check: ({ fl, data }) => forksClear(fl, data.p3) && fl.forkY < 0.3 },
+        { text: 'Reculez, puis descendez les fourches près du sol (F).', check: ({ fl, data }) => forksClear(fl, data.p3) && fl.forkY < 0.3 },
         ...SAFE_STOP,
       ];
     },
@@ -540,7 +540,7 @@ export const EXERCISES = [
     duration: '8–12 min',
     goals: ['Traverser l\'allée piétonne à angle droit, lentement', 'Klaxonner avant d\'entrer dans une allée', 'Tourner à 90° dans l\'allée large', 'Poser la palette au centre de l\'emplacement, bien droite', 'Stationner le chariot'],
     goal: 'Rangez la palette P5 au centre de l\'emplacement A3, niveau 1, puis stationnez au « P ».',
-    brief: 'Cet exercice se déroule dans l\'entrepôt, en présence de piétons. Le défi est noté. Prenez la palette P5. Traversez l\'allée piétonne à angle droit. Ralentissez et klaxonnez (touche K) avant d\'entrer dans l\'allée large. Surveillez le déport arrière dans le virage. Posez P5 au sol, au centre de l\'emplacement A3, bien droite : l\'écart permis est de 20 cm. Retournez ensuite au stationnement « P ».',
+    brief: 'Ce défi noté se déroule dans l\'entrepôt, en présence de piétons. Prenez la palette P5. Traversez l\'allée piétonne à angle droit. Ralentissez et klaxonnez (touche K) avant d\'entrer dans l\'allée large. Surveillez le déport arrière dans le virage. Posez P5 au sol, au centre de l\'emplacement A3, bien droite : l\'écart permis est de 20 cm. Retournez ensuite au stationnement « P ».',
     pedestrians: true,
     setup({ world, data }) {
       data.p5 = world.addPallet({ id: 'P5', x: -13, z: -6.8, h: Math.PI / 2, mass: 600 });
@@ -551,7 +551,7 @@ export const EXERCISES = [
         ...START_STEPS,
         PICK('p5', 'P5'),
         LIFT_LOW('p5', 'P5'),
-        { text: 'Entrez dans l\'allée large. Arrêtez-vous devant l\'emplacement A3.', dest: ({ data }) => ({ x: data.bay.x, z: 4.5, label: 'A3' }), check: ({ fl, data }) => fl.carried === data.p5 && Math.abs(fl.x - data.bay.x) < 1.5 && fl.z > 2.3 && fl.z < 6.5 },
+        { text: 'Entrez dans l\'allée large et arrêtez-vous devant l\'emplacement A3.', dest: ({ data }) => ({ x: data.bay.x, z: 4.5, label: 'A3' }), check: ({ fl, data }) => fl.carried === data.p5 && Math.abs(fl.x - data.bay.x) < 1.5 && fl.z > 2.3 && fl.z < 6.5 },
         { text: 'Déposez P5 au sol, au centre de l\'emplacement A3 (F)', dest: toBay('bay', 'A3'),
           check: ({ data }) => {
             const p = data.p5, b = data.bay;
@@ -575,7 +575,7 @@ export const EXERCISES = [
     duration: '4–6 min',
     goals: ['Garder la charge basse en virage', 'Ralentir avant le virage', 'Regarder dans le sens du virage', 'Passer entre les cônes sans les toucher'],
     goal: 'Prenez la palette P4. Passez les portes 1, 2 et 3. Déposez P4 dans la zone verte.',
-    brief: 'Prenez la palette P4. Gardez la charge à environ 10 cm du sol. Passez entre les cônes des portes 1, 2 et 3. Le trajet tourne à gauche, puis à droite. Ralentissez avant chaque virage. Regardez dans le sens du virage. L\'arrière du chariot se déporte vers l\'extérieur. Déposez P4 dans la zone verte.',
+    brief: 'Prenez la palette P4 et gardez la charge entre 10 et 15 cm du sol. Passez entre les cônes des portes 1, 2 et 3 : le trajet tourne à gauche, puis à droite. Avant chaque virage, ralentissez et regardez dans le sens du virage. Dans le virage, l\'arrière du chariot se déporte vers l\'extérieur. Déposez ensuite P4 dans la zone verte.',
     pedestrians: false,
     open: true,
     noScore: true,
@@ -599,9 +599,9 @@ export const EXERCISES = [
         PICK('p4', 'P4'),
         LIFT_LOW('p4', 'P4'),
         ...checkpoints([0, 1, 2], { text: low([
-          'Avancez lentement. Passez la porte 1.',
-          'Ralentissez. Regardez à gauche. Tournez à gauche vers la porte 2.',
-          'Ralentissez. Regardez à droite. Tournez à droite vers la porte 3.',
+          'Avancez lentement et passez la porte 1.',
+          'Ralentissez, regardez à gauche, puis tournez vers la porte 2.',
+          'Ralentissez, regardez à droite, puis tournez vers la porte 3.',
         ]) }),
         { text: 'Déposez P4 dans la zone verte (F).', dest: toZone('zone', 'Dépôt'), check: ({ data }) => palletOn(data.p4, data.zone, 0) },
         { text: 'Reculez pour dégager les fourches', check: ({ fl, data }) => forksClear(fl, data.p4) },

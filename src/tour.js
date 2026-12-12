@@ -36,8 +36,8 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
   // image (ou une ligne) ; la voix porte le reste.
   // 1. À faire maintenant (ouverture : tous les panneaux s'éclairent)
   steps.push({ id: 'steps', title: 'À faire maintenant', text: '', img: 'plan', sel: '#hud-steps', segs: [
-    S(null, 'Voici les panneaux qui vous accompagnent dans le simulateur.', { lit: ALL }),
-    S('#step-text', "En haut à gauche, l'action à faire pour progresser."),
+    S(null, 'Ces panneaux vous accompagnent pendant la conduite.', { lit: ALL }),
+    S('#step-text', "En haut à gauche, ce panneau indique l'action à faire pour progresser."),
   ] });
   // 2. Commandes (tactile : à l'écran)
   if (touch) {
@@ -46,42 +46,42 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
     ] });
   } else {
     steps.push({ id: 'ctrl', title: 'Commandes', text: kb ? '' : 'Une couleur par tâche.', img: kb ? 'arrows' : null, sel: '#ctrl-card', focus: 'ctrl', segs: [
-      S(null, 'Dessous, les commandes, regroupées par tâche.'),
-      kb ? S('#ctrl-card .crow .c-k', 'Les touches à utiliser y sont.') : S(BLINK[dev], pad ? 'Les boutons à utiliser y sont.' : 'La commande à utiliser clignote.'),
+      S(null, 'Juste dessous, le panneau Commandes regroupe les commandes par tâche.'),
+      kb ? S('#ctrl-card .crow .c-k', 'Il montre les touches à utiliser.') : S(BLINK[dev], pad ? 'Il montre les boutons à utiliser.' : 'La commande à utiliser clignote.'),
       ...(kb ? [S('=', 'Pour rouler, utilisez les flèches du clavier.')] : []),
     ] });
   }
   // 3. Stabilité
   steps.push({ id: 'bl', title: 'Stabilité', text: 'Aide de formation.', img: 'tri', sel: '#hud-bl', focus: 'bl', segs: [
-    S(null, touch ? "Ce panneau, c'est la Stabilité." : 'En bas à gauche, la Stabilité.'),
-    S('=', "C'est un instrument de formation."),
-    S('=', "Un vrai chariot de cette taille ne l'a probablement pas."),
-    S(gm('pt'), 'Le point montre le transfert de masse, dans un virage ou quand la charge monte.'),
-    S('=', 'Regardez-la souvent, surtout quand vous levez une charge.'),
+    S(null, touch ? "Ce panneau montre l'équilibre du chariot : c'est la Stabilité." : "En bas à gauche, le panneau Stabilité montre l'équilibre du chariot."),
+    S('=', 'Cet instrument sert à la formation.'),
+    S('=', "Un vrai chariot de cette taille n'a probablement pas cet instrument."),
+    S(gm('pt'), 'Le point montre le centre de gravité. Il bouge dans un virage ou quand la charge monte.'),
+    S('=', 'Consultez ce panneau souvent, surtout quand vous levez une charge ou que vous tournez.'),
   ] });
   // 4. Tableau de bord : démarrer, puis rouler (tactile : le bouton Prêt à rouler)
   if (touch) {
     steps.push({ id: 'dash', title: 'Démarrer', text: '', img: 'start', sel: '#ctx-acts', segs: [
-      S('#ctx-acts [data-a="ready"]', 'Touchez Prêt à rouler.'),
+      S('#ctx-acts [data-a="ready"]', 'Touchez le bouton Prêt à rouler.'),
       S('=', 'Ce bouton attache la ceinture, démarre le moteur et desserre le frein de stationnement.'),
-      S('=', 'Un coup de klaxon.'),
-      S('=', "Et c'est parti : appuyez sur l'accélérateur."),
+      S('=', 'Donnez ensuite un coup de klaxon.'),
+      S('=', "Appuyez enfin sur l'accélérateur pour avancer."),
     ] });
   } else {
     steps.push({ id: 'dash', title: 'Tableau de bord', text: '', img: 'start', sel: '#hud-dash', segs: [
-      S(null, 'En bas, le tableau de bord.'),
+      S(null, "En bas, le tableau de bord montre l'état du chariot."),
       // demande 93 : une seule phrase pour démarrer, sans nommer chaque touche
-      S(['#dv-belt', '#dv-engine', '#dv-park', '#dv-horn'], pad ? 'Pour démarrer le chariot, cliquez sur ses boutons, ou utilisez la manette.' : dev === 'pupitre' ? 'Pour démarrer le chariot, utilisez le pupitre, ou cliquez sur ses boutons.' : 'Pour démarrer le chariot, cliquez sur ses boutons.'),
-      S(['#dv-lock', '#dv-level'], 'Au quai, deux boutons de plus : la retenue de remorque et le niveleur.', { need: '#dv-lock', when: 'dock' }),
+      S(['#dv-belt', '#dv-engine', '#dv-park', '#dv-horn'], pad ? 'Pour démarrer le chariot, cliquez sur les boutons du tableau de bord, ou utilisez la manette.' : dev === 'pupitre' ? 'Pour démarrer le chariot, utilisez le pupitre, ou cliquez sur les boutons du tableau de bord.' : 'Pour démarrer le chariot, cliquez sur les boutons du tableau de bord.'),
+      S(['#dv-lock', '#dv-level'], 'Au quai, deux boutons s\'ajoutent : la retenue de remorque et le niveleur.', { need: '#dv-lock', when: 'dock' }),
     ] });
   }
   // 5. Score et plan (une phrase)
   steps.push({ id: 'right', title: 'Pointage et plan', text: '100 points au départ.', img: null, sel: ['#hud-tr', '#map-panel'], segs: [
-    S(['#hud-tr .score-line', '#minimap', '#map-panel.collapsed > .ptitle'], 'À droite, le pointage et le plan.'),
+    S(['#hud-tr .score-line', '#minimap', '#map-panel.collapsed > .ptitle'], 'À droite, vous voyez le pointage et le plan.'),
   ] });
   // 6. Aide à l'approche (montrée avec un exemple pendant la visite : approachDemo)
   steps.push({ id: 'ap', title: "Aide à l'approche", text: 'Hauteur, centrage, angle, distance.', img: null, sel: '#approach', demo: true, segs: [
-    S(null, touch ? "En haut, l'aide à l'approche, quand vous arrivez près d'une palette." : "En bas à droite, l'aide à l'approche, quand vous arrivez près d'une palette."),
+    S(null, touch ? "En haut, l'aide à l'approche apparaît quand vous arrivez près d'une palette." : "En bas à droite, l'aide à l'approche apparaît quand vous arrivez près d'une palette."),
     S('=', GO),
   ] });
   // phrases propres au quai ou à la conduite libre

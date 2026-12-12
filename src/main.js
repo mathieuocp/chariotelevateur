@@ -924,7 +924,7 @@ class App {
     if (easy && !fl.carried) for (const p of fl.engaged) if (fl.insertion(fl, p) > 0.9) full = p;
     if (full && !fl.noFwd) {
       if (fl.v > 0) { fl.v = 0; fl.thrEff = 0; }
-      this.toast('Fourches engagées à fond. Levez la palette.', 'good');
+      this.toast('Les fourches sont engagées à fond. Levez la palette.', 'good');
     }
     fl.noFwd = !!full;
     // index de hauteur (Initiation) : la levée ralentit aux ouvertures de la palette visée et au-dessus des lisses
@@ -1360,7 +1360,7 @@ class App {
       case 'belt':
         // une fois bouclée, la ceinture reste bouclée : on ne la détache qu'à l'arrêt, frein de stationnement serré
         // (une touche ou un bouton pressé par erreur ne la détache pas pendant la conduite)
-        if (fl.belt && (!fl.parkBrake || Math.abs(fl.v) > 0.05)) { this.toast('Ceinture bouclée. Pour la détacher : arrêtez le chariot et serrez le frein de stationnement.', 'info'); break; }
+        if (fl.belt && (!fl.parkBrake || Math.abs(fl.v) > 0.05)) { this.toast('La ceinture est bouclée. Pour la détacher, arrêtez le chariot et serrez le frein de stationnement.', 'info'); break; }
         fl.belt = !fl.belt; this.toast(fl.belt ? 'Ceinture attachée' : 'Ceinture détachée', fl.belt ? 'good' : 'info'); break;
       case 'engine':
         if (!fl.engineOn && !fl.parkBrake) this.toast('Avant de démarrer, serrez le frein de stationnement.', 'info');
@@ -1405,7 +1405,7 @@ class App {
         if (Math.hypot(fl.x - P.x, fl.z - (P.z + 2)) > 6) { this.toast('Approchez-vous du poste de commande du quai 1.', 'info'); break; }
         if (Math.abs(fl.v) > 0.1) { this.toast('Avant d\'utiliser le poste de commande, arrêtez le chariot.', 'info'); break; }
         if (a === 'dock-lock') this.toast(w.dockToggleLock() ? 'Retenue de remorque engagée : le voyant vert autorise l\'entrée.' : 'Retenue de remorque libérée : le voyant passe au rouge.', 'good');
-        else if (!w.dock.trailer) this.toast('Aucune remorque à quai.', 'info');
+        else if (!w.dock.trailer) this.toast('Aucune remorque n\'est à quai.', 'info');
         else this.toast(w.dockToggleLeveler() ? 'Niveleur de quai : la lèvre se déploie sur la remorque.' : 'Niveleur de quai : la lèvre se replie.', 'good');
         break;
       }
@@ -1468,7 +1468,7 @@ class App {
     if (a.belt !== p.belt) { fl.belt = a.belt; if (p.belt !== undefined) this.toast(a.belt ? 'Ceinture attachée' : 'Ceinture détachée', a.belt ? 'good' : 'info'); }
     if (a.engine !== p.engine) { if (a.engine && !fl.engineOn && !fl.parkBrake && p.engine !== undefined) this.toast('Avant de démarrer, serrez le frein de stationnement.', 'info'); fl.engineOn = a.engine; }
     if (a.park !== p.park) {
-      if (a.park && Math.abs(fl.v) > 0.5) this.toast('Ne serrez pas le frein de stationnement en mouvement. Arrêtez d\'abord le chariot.', 'bad');
+      if (a.park && Math.abs(fl.v) > 0.5) this.toast('Arrêtez d\'abord le chariot, puis serrez le frein de stationnement.', 'bad');
       fl.parkBrake = a.park;
     }
     if (inp.gear === 'N' && inp.accelPedal > 0.3 && fl.engineOn && !this.gearHintT) {
@@ -1501,7 +1501,7 @@ class App {
       this.floorSeen.add(d.floor.label);   // une fois par type de sol et par parcours
       this.toast(`Sol : ${d.floor.label}. ${d.floor.note}`, 'info');
     }
-    if (type === 'skid') this.toast('Les roues glissent. Relâchez un peu le frein. Sur ce sol, freinez plus tôt et plus progressivement.', 'warn');
+    if (type === 'skid') this.toast('Les roues glissent : relâchez un peu le frein. Sur ce sol, freinez plus tôt et plus progressivement.', 'warn');
   }
 
   // Un seul emplacement de message (deux au bureau). Priorité : faute éliminatoire > faute grave >
@@ -1661,7 +1661,7 @@ class App {
       for (const it of CHECKLIST.filter((c) => c.cat === cat)) {
         const a = I.answers[it.id], bad = it.id === I.defect;
         html += `<div class="ic${a ? ' answered' : ''}" data-id="${it.id}">
-          <div class="ic-flip" role="button" tabindex="0" title="Cliquer pour retourner la carte"><div class="ic-in">
+          <div class="ic-flip" role="button" tabindex="0" title="Cliquez pour retourner la carte"><div class="ic-in">
             <div class="ic-face ic-front">${inspectionArt(it.id, bad)}<b>${esc(it.label)}</b><span class="ic-turn"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Retourner</span></div>
             <div class="ic-face ic-back"><b>${esc(it.label)}</b><p>${esc(bad ? it.bad : it.ok)}</p><span class="ic-turn"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Voir le dessin</span></div>
           </div></div>
@@ -1754,7 +1754,7 @@ class App {
     if (def && I.answers[def.id] === 'bad') {
       msg = `<div class="insp-verdict good"><b>${icon('check')} Bonne détection :</b> « ${esc(def.bad)} »<br>Le cariste <b>retire le chariot du service</b>, met l'étiquette « HORS SERVICE » et signale la défectuosité au superviseur. Pour l'activité, vous utilisez un autre chariot, conforme.</div>`;
     } else if (def) {
-      msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Il fallait retirer ce chariot du service. Pénalité : ${RULES.inspection_missed.pts} points. Pour l'activité, vous utilisez un chariot conforme.</div>`;
+      msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Ce chariot doit être retiré du service. Pénalité : ${RULES.inspection_missed.pts} points. Pour l'activité, vous utilisez un chariot conforme.</div>`;
     } else {
       msg = '<div class="insp-verdict good"><b>✔ Aucune défectuosité aujourd\'hui.</b> Vous pouvez utiliser le chariot.</div>';
     }
@@ -1828,7 +1828,7 @@ class App {
     const ex = this.ex, box = $('#brief-drive');
     if (!box || !ex) return;
     if (fresh || !this.driveLevel) this.driveLevel = ex.basic || (!ex.open && ex.level === 'Débutant') ? 'initiation' : 'normal';
-    const L = [['initiation', 'Initiation', 'Vitesse limitée à 5 km/h, tolérances plus larges, aides : arrêt quand les fourches sont engagées à fond, levée ralentie aux bonnes hauteurs, Vue fourches automatique.'],
+    const L = [['initiation', 'Initiation', 'La vitesse est limitée à 5 km/h et les tolérances sont plus larges. Des aides arrêtent le chariot quand les fourches sont engagées à fond, ralentissent la levée et passent en Vue fourches.'],
       ['normal', 'Normal', 'Sans aide. Vitesse du chariot et tolérances habituelles.']];
     box.innerHTML = `<h4>Niveau de conduite</h4><div class="bd-row">${L.map(([id, t, d]) => `<button type="button" role="radio" aria-checked="${this.driveLevel === id}" class="bd-btn${this.driveLevel === id ? ' on' : ''}" data-drive="${id}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
       <p class="note">Certains employeurs programment ces aides pour les nouveaux caristes. Les écarts importants comptent aux deux niveaux.</p>`;
@@ -2030,7 +2030,7 @@ class App {
     const K = (...k) => k.map((x) => `<kbd>${x}</kbd>`).join(' ');
     let html;
     if (pad === 'pupitre') {
-      html = '<div class="ctrl-start">Pour démarrer : boucler la ceinture → clé sur MARCHE → klaxon → desserrer le frein P → inverseur sur AVANT → accélérateur</div>' + [
+      html = '<div class="ctrl-start">Pour démarrer, bouclez la ceinture et tournez la clé sur Marche. Klaxonnez, desserrez le frein P, placez l\'inverseur sur Avant, puis accélérez.</div>' + [
         ['Avancer · Reculer', 'Inverseur + accélérateur'],
         ['Diriger', 'Volant'],
         ['Freiner', 'Pédale de frein'],
@@ -2038,7 +2038,7 @@ class App {
         ['Lever · Descendre', 'Levier rouge'],
         ['Incliner', 'Levier bleu'],
         ['Klaxon', 'Bouton du volant'],
-        ['Vue arrière', 'Bouton « Arrière »'],
+        ['Regarder derrière', 'Bouton « Derrière »'],
         ['Caméra · Précis · Pause', 'Boutons du tableau'],
       ].map(([l, k]) => `<div class="crow"><span>${l}</span><span class="pad">${k}</span></div>`).join('');
     } else if (pad) {
@@ -2530,9 +2530,9 @@ class App {
       </div>
       ${lvlDone ? `<div class="lvl-reward"><span class="lvl-medal" aria-hidden="true">★</span><div><b>Niveau ${esc(lvl.t)} terminé</b><div>${lvlMax} étoiles sur ${lvlMax}</div></div></div>` : ''}
       <h3>Écarts et conseils (${this.safety.items.length})</h3>
-      ${rows ? `<table class="rep-table"><tr><th>Temps</th><th>Description</th><th>Points</th></tr>${rows}</table><p class="note">Seuls les écarts importants retirent des points. Les autres règles donnent un conseil.</p>` : '<p class="good">Aucun écart ni conseil. La conduite respecte les règles de sécurité.</p>'}
+      ${rows ? `<table class="rep-table"><tr><th>Temps</th><th>Description</th><th>Points</th></tr>${rows}</table><p class="note">Seuls les écarts importants retirent des points. Les autres règles donnent seulement un conseil.</p>` : '<p class="good">La conduite respecte les règles de sécurité, sans écart ni conseil.</p>'}
       ${this.remediationHtml()}
-      ${failed && this.safety.failed.code === 'tip' ? '<p class="note"><b>Rappel :</b> si le chariot se renverse, ne sautez pas. Restez attaché. Tenez fermement le volant. Penchez-vous du côté opposé à la chute.</p>' : ''}
+      ${failed && this.safety.failed.code === 'tip' ? '<p class="note"><b>Rappel :</b> si le chariot se renverse, restez assis et attaché, sans sauter. Tenez fermement le volant et penchez-vous du côté opposé à la chute.</p>' : ''}
 `;
     // réussi : le défi suivant de la liste (même ordre, sans les défis masqués) devient le bouton principal
     const acts = $('#report .modal-actions'), nx = passed ? this.nextDefi(ex) : null;
@@ -3396,7 +3396,7 @@ class App {
       if (passed) this.progressSet('procs', pr.title);
       body.innerHTML = `<div class="proc-head"><h2>${icon(pr.icon)} ${esc(pr.title)}</h2><span class="proc-score">${score}/100</span></div>
         <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? 'RÉUSSI' : 'À REPRENDRE'}</div>
-        <p>${P.order} étape(s) choisie(s) hors séquence · ${P.trapErr} geste(s) dangereux choisi(s).${P.trapErr ? ' Un geste dangereux oblige à reprendre la procédure.' : ''}</p>
+        <p>Étapes choisies hors séquence : ${P.order}. Gestes à risque choisis : ${P.trapErr}.${P.trapErr ? ' Un geste à risque oblige à reprendre la procédure.' : ''}</p>
         <div class="proc-sub">Procédure complète</div><ol class="proc-seq">${seq}</ol>
         <div class="modal-actions"><button id="pr-again">Recommencer</button><button id="pr-close" class="primary">Menu</button></div>`;
       $('#pr-again').onclick = () => this.startProcedure(pr);
@@ -3428,7 +3428,7 @@ class App {
         P.fb = { cls: 'good', html: `<b class="good">Bonne étape.</b> ${esc(s.why)}` };
       } else {
         P.order++;
-        P.fb = { cls: 'bad', html: '<b class="bad">Étape prématurée (−5).</b> Une autre étape vient avant celle-ci. Relisez la situation et trouvez la première étape.' };
+        P.fb = { cls: 'bad', html: '<b class="bad">Cette étape vient trop tôt (−5 points).</b> Une autre étape la précède : relisez la situation et trouvez la première étape.' };
       }
     }
     this.renderProcedure();
@@ -3503,7 +3503,7 @@ class App {
       const nextSt = this.nextSection({ rules: 'theory', demos: 'demo', review: 'synth' }[this.quizKind]);
       body.innerHTML = `<h2>${solo ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? `${icon('check')} Objectif atteint` : `${icon('replay')} Objectif pas encore atteint`} (${pct} %).</p>
-        <p>${ok ? (keys.length ? `Lisez d'abord les éléments « À revoir ». ${this.nextStepHint()}` : this.nextStepHint()) : (solo ? 'Revoyez les points manqués. Ensuite, refaites le quiz.' : 'Revoyez ensemble les points manqués. Ensuite, refaites le quiz.')}</p>${todoHtml}
+        <p>${ok ? (keys.length ? `Lisez d'abord les éléments « À revoir ». ${this.nextStepHint()}` : this.nextStepHint()) : (solo ? 'Revoyez les points manqués, puis refaites le quiz.' : 'Revoyez ensemble les points manqués, puis refaites le quiz.')}</p>${todoHtml}
         <div class="modal-actions"><button id="qz-again">Recommencer</button>${from ? `<button id="qz-back">Revoir la section</button>` : ''}${ok && nextSt ? `<button id="qz-close">Terminer</button><button id="qz-nextsec" class="primary">Section suivante : ${esc(nextSt.title)} ${icon('forward')}</button>` : `<button id="qz-close" class="primary">Terminer</button>`}</div>`;
       if ($('#qz-nextsec')) $('#qz-nextsec').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(nextSt.tab); };
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, from);
@@ -3558,15 +3558,15 @@ class App {
       const i = slideOf(k);
       if (i >= 0) { this.theoryUser = true; this.showTheorySlide(i); }
     };
-    // partie 2 du test : les 16 pièces essentielles, dans la vue 3D (tant que ce quiz n'est pas réussi)
+    // partie 2 du test : les 16 pièces clés, dans la vue 3D (tant que ce quiz n'est pas réussi)
     const parts = !(this.progress && this.progress.partsQuiz);
     const goParts = () => { back('discover'); this.explorer.startQuiz(PARTS.filter((p) => p.key).length); };
     if (!keys.length) {
-      body.innerHTML = `<div class="place-done">${icon('check')}<h2>Bravo !</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div><p>Toutes vos réponses sont bonnes.</p></div>
+      body.innerHTML = `<div class="place-done">${icon('check')}<h2>Test réussi</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div><p>Toutes vos réponses sont bonnes.</p></div>
         <div class="modal-actions"><button id="qz-close">Accueil</button>${parts ? `<button id="qz-parts" class="primary">${icon('forward')} Partie 2 : les pièces</button>` : `<button id="qz-drive" class="primary">Aller à la conduite ${icon('forward')}</button>`}</div>`;
       $('#qz-close').onclick = () => back('home');
       if (parts) $('#qz-parts').onclick = goParts; else $('#qz-drive').onclick = () => back('ex');
-      this.speakPage(`Bravo ! ${Q.good} sur ${Q.qs.length}. Toutes vos réponses sont bonnes.`);
+      this.speakPage(`Test réussi : ${Q.good} sur ${Q.qs.length}. Toutes vos réponses sont bonnes.`);
       return;
     }
     body.innerHTML = `<h2>${Q.good} / ${Q.qs.length}</h2><p class="place-lead">À revoir : ${keys.length}</p>
@@ -3695,7 +3695,7 @@ class App {
       $('#score').textContent = this.safety.score;
       const s = this.steps[this.stepIdx];
       $('#ex-title').textContent = this.ex.title;
-      const goal = this.devText(this.ex.goal || (this.ex.free ? 'Conduisez librement. Respectez les règles de sécurité.' : String(this.ex.brief || '').split(/(?<=\.)\s/)[0]));
+      const goal = this.devText(this.ex.goal || (this.ex.free ? 'Conduisez librement, en respectant les règles de sécurité.' : String(this.ex.brief || '').split(/(?<=\.)\s/)[0]));
       if ($('#ex-goal').textContent !== goal) $('#ex-goal').textContent = goal;
       // « Étape » se retire quand la colonne est étroite (ordinateur) : le titre et le numéro tiennent sur une ligne
       $('#step-count').innerHTML = this.ex.free ? '' : `<span class="sc-w">Étape </span>${Math.min(this.stepIdx + 1, this.steps.length)} / ${this.steps.length}`;
@@ -4454,8 +4454,8 @@ class App {
     el.textContent = this.narrator.kind === 'appareil'
       ? 'La voix de l\'ordinateur lit tous les textes. Elle change d\'un appareil à l\'autre.'
       : n
-      ? `Voix préenregistrée : voix neuronale du Québec, vitesse 1,1. ${n} phrases sont enregistrées. Quand le contenu change, un nouvel enregistrement est fait automatiquement. Pour un texte pas encore enregistré, la voix de l'ordinateur lit le texte.`
-      : 'Voix préenregistrée pas encore générée. En attendant, la voix de l\'ordinateur lit le texte.';
+      ? `Voix préenregistrée : voix neuronale du Québec, vitesse 1,1. ${n} phrases sont enregistrées. Quand le contenu change, un nouvel enregistrement est fait automatiquement. Pour un texte qui n'a pas d'enregistrement, la voix de l'ordinateur lit le texte.`
+      : 'Voix préenregistrée à venir. En attendant, la voix de l\'ordinateur lit le texte.';
   }
 
   // Orientation du plan : 'heading' (tourne avec le chariot) ou 'north' (fixe, nord en haut)
@@ -5050,7 +5050,7 @@ class App {
       const head = document.querySelector(`#tab-${st.tab} .sec-head`);
       if (!head) continue;
       // Sécurité : vrai bouton « Tout décocher », à droite de l'en-tête (pour recommencer avec un nouveau groupe)
-      const extra = st.tab === 'theory' ? `<div class="sec-tools"><button class="sec-reset" id="sec-reset" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
+      const extra = st.tab === 'theory' ? `<div class="sec-tools"><button class="sec-reset" id="sec-reset" title="Pour un nouveau groupe, remettez toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
       head.classList.toggle('teal', !!st.n && st.n % 2 === 0);
       // la conduite est à part : c'est la pratique, après les étapes de théorie
       const num = st.practice ? '' : `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span>`;
@@ -5146,7 +5146,7 @@ class App {
     const T = this.progress && this.progress.todo;
     if (!T || !T[key]) return;
     delete T[key];
-    if (this.settings.level === 'experimente' && !Object.keys(T).some((k) => T[k])) this.toast('Tout est revu. La conduite est ouverte.', 'good');
+    if (this.settings.level === 'experimente' && !Object.keys(T).some((k) => T[k])) this.toast('Toutes les notions sont revues : le simulateur est ouvert.', 'good');
     try { store.set('progress', this.progress); } catch (e) { /* stockage indisponible */ }
     this.syncTodo();
     this.syncSteps();
@@ -5169,7 +5169,7 @@ class App {
       case 'theory': return { done: read >= nSl || !!P.theoryQuiz, text: `voir les ${nSl} vignettes (${read}/${nSl})` };
       case 'discover': {
         const key = PARTS.filter((p) => p.key), sk = key.filter((p) => this.explorer && this.explorer.seen && this.explorer.seen.has(p.id)).length;
-        return { done: !!P.partsQuiz || sk >= key.length, text: `voir les ${key.length} pièces essentielles (${sk}/${key.length})` };
+        return { done: !!P.partsQuiz || sk >= key.length, text: `voir les ${key.length} pièces clés (${sk}/${key.length})` };
       }
       case 'demo': return { done: seen >= DEMOS.length, text: `regarder les ${DEMOS.length} films jusqu'au bout (${seen}/${DEMOS.length})` };
       case 'synth': {
@@ -5856,9 +5856,9 @@ class App {
     const n = (a) => { const b = buttonOf(a).name; return b.charAt(0).toUpperCase() + b.slice(1); };
     const st = stickOf('steer'), fk = stickOf('forks');
     $('#pad-keys').innerHTML = [
-      ['Gâchette droite · gauche', 'Avancer (8 km/h au plus ; 5 km/h au niveau Initiation) · Freiner, puis reculer après l\'arrêt'],
-      [`Manche ${st}`, 'Direction (volant ; niveau Initiation : manche relâché = roues droites)'],
-      [`Manche ${fk} ↕ · ↔`, 'Levée (tirer vers vous = lever, pousser = descendre) · Inclinaison (à droite = vers l\'arrière, à gauche = vers l\'avant)'],
+      ['Gâchette droite · gauche', 'Avancer : 8 km/h au plus, 5 km/h au niveau Initiation · Freiner, puis reculer après l\'arrêt'],
+      [`Manche ${st}`, 'Direction, comme un volant. Au niveau Initiation, le manche relâché remet les roues droites'],
+      [`Manche ${fk} ↕ · ↔`, 'Levée : tirez vers vous pour lever, poussez pour descendre · Inclinaison : à droite vers l\'arrière, à gauche vers l\'avant'],
       ['Pavé directionnel ← · →', 'Écarter · Rapprocher les fourches'],
       ['Pavé directionnel ↑ · ↓, au poste du quai', 'Niveleur · retenue de remorque'],
       ...Object.entries(PAD_ACTIONS).map(([a, d]) => [n(a), d.label]),
@@ -6489,14 +6489,14 @@ class App {
     const box = this.calcBox = document.createElement('div');
     box.className = 'calc';
     box.innerHTML = `
-      <p class="note"><b>Utilité :</b> cet outil facultatif sert aux démonstrations en classe. Il répond à des questions comme « jusqu'à quelle vitesse puis-je prendre ce virage avec la charge à 3 m ? ». Il répond aussi à « cette charge fait-elle lever l'arrière du chariot si je freine ? ». Seuls les verdicts comptent. Il n'est pas nécessaire de comprendre les calculs.</p>
+      <p class="note"><b>Utilité :</b> cet outil facultatif sert aux démonstrations en classe. Il répond à des questions comme « jusqu'à quelle vitesse puis-je prendre ce virage avec la charge à 3 m ? ». Il montre aussi si une charge fait lever l'arrière du chariot au freinage. Seuls les verdicts comptent. Il n'est pas nécessaire de comprendre les calculs.</p>
       <p class="note"><b>Utilisation :</b> changez une seule valeur à la fois, par exemple la hauteur des fourches. Ensuite, regardez les 2 résultats encadrés : la <b>vitesse maximale dans le virage</b> et le <b>basculement vers l'avant</b>. Chaque résultat affiche Stable, Limite ou BASCULEMENT. Les autres champs peuvent garder leur valeur par défaut.</p>
       <div class="calc-in">
         <label>Masse de la charge (kg)<input type="number" id="c-m" value="800" min="0" max="3500" step="50"></label>
         <label>Hauteur des fourches (m)<input type="number" id="c-h" value="0.15" min="0" max="4.5" step="0.05"></label>
         <label>Centre de la charge devant le talon (mm)<input type="number" id="c-lc" value="600" min="300" max="1400" step="50"></label>
-        <label>Décalage latéral de la charge (cm, + = gauche)<input type="number" id="c-lx" value="0" min="-50" max="50" step="5"></label>
-        <label>Inclinaison du mât (°, + = arrière)<input type="number" id="c-t" value="0" min="-6" max="10" step="1"></label>
+        <label>Décalage latéral de la charge (cm, positif vers la gauche)<input type="number" id="c-lx" value="0" min="-50" max="50" step="5"></label>
+        <label>Inclinaison du mât (degrés, positif vers l\'arrière)<input type="number" id="c-t" value="0" min="-6" max="10" step="1"></label>
         <label>Contrepoids derrière l'essieu avant (m)<input type="number" id="c-cw" value="1.85" min="1.2" max="2.4" step="0.05"></label>
         <label>Vitesse (km/h)<input type="number" id="c-v" value="8" min="0" max="15" step="0.5"></label>
         <label>Rayon du virage (m)<input type="number" id="c-r" value="3" min="0.5" max="30" step="0.5"></label>

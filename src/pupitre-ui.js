@@ -31,12 +31,12 @@ export class PupitreUI {
       <p class="note">Manette Xbox, PlayStation ou compatible, branchée en USB ou en Bluetooth. Le navigateur ne la signale qu'après <b>un premier appui sur un de ses boutons</b>, une fois la page ouverte.</p>
       <p id="pad-status" class="pup-status"></p>
       <h3>Pupitre de commande physique</h3>
-      <p class="note">Pour un pupitre fabriqué à l'école (volant, pédales, leviers…) branché en USB. Microcontrôleur prévu : <b>ESP32-S3</b> (vu comme une manette USB, sans pilote). Voir le dossier <code>pupitre/</code> du projet sur GitHub : cahier des charges, liste des pièces et micrologiciel. Le pupitre est reconnu par son nom (« Pupitre chariot CFP » pour le micrologiciel fourni) ; pour un autre appareil, inscrivez une partie de son nom ci-dessous. Une manette Xbox reste utilisable en parallèle.</p>
+      <p class="note">Pour un pupitre fabriqué à l'école (volant, pédales, leviers…) branché en USB. Microcontrôleur prévu : <b>ESP32-S3</b> (vu comme une manette USB, sans pilote). Voir le dossier <code>pupitre/</code> du projet sur GitHub : cahier des charges, liste des pièces et micrologiciel. Le pupitre est reconnu par son nom, « Pupitre chariot CFP » pour le micrologiciel fourni. Pour un autre appareil, inscrivez une partie de son nom ci-dessous. Une manette Xbox reste utilisable en parallèle.</p>
       <label class="chk"><input type="checkbox" id="pup-enabled"> Utiliser le pupitre de commande</label>
       <label class="chk">Nom de l'appareil contient (facultatif) <input type="text" id="pup-match" placeholder="ex. : Leonardo" style="width:14em"></label>
       <p id="pup-status" class="pup-status"></p>
       <div class="hist-actions">
-        <button id="pup-calib" class="primary">${icon('target')} Calibrer les axes</button>
+        <button id="pup-calib" class="primary">${icon('target')} Étalonner les axes</button>
         <button data-pup="preset">Préréglage du micrologiciel fourni (ESP32-S3)</button>
         <button data-pup="export">${icon('download')} Exporter la configuration</button>
         <button data-pup="import">${icon('folder')} Importer une configuration</button>
@@ -67,7 +67,7 @@ export class PupitreUI {
         case 'assign': this.startAssign(tr.dataset.k, tr.dataset.id); break;
         case 'inv': { const a = this.p.cfg.axes[tr.dataset.id]; a.inv = !a.inv; this.p.save(); break; }
         case 'preset':
-          if (confirm('Rétablir le préréglage du micrologiciel fourni ? Les assignations et la calibration actuelles seront remplacées.')) { this.p.reset(); $('#pup-enabled').checked = true; $('#pup-match').value = ''; }
+          if (confirm('Rétablir le préréglage du micrologiciel fourni ? Les assignations et l\'étalonnage actuels seront remplacés.')) { this.p.reset(); $('#pup-enabled').checked = true; $('#pup-match').value = ''; }
           break;
         case 'export': download('configuration-pupitre-chariot.json', JSON.stringify(this.p.cfg, null, 2), 'application/json'); break;
         case 'import': $('#pup-file').click(); break;
@@ -102,8 +102,8 @@ export class PupitreUI {
         const v = gp.axes[c.i];
         this.calib[a.id] = { min: v, max: v, rest: v };
       }
-      $('#pup-calib').textContent = '✔ Terminer la calibration';
-      $('#pup-help').innerHTML = '<b class="warn">Calibration en cours.</b> Les commandes étaient au repos au moment du clic (pédales relâchées, leviers au centre, volant droit). Maintenant, <b>bougez chaque pédale, chaque levier et le volant à fond dans tous les sens</b>, puis cliquez sur « Terminer la calibration ».';
+      $('#pup-calib').textContent = '✔ Terminer l\'étalonnage';
+      $('#pup-help').innerHTML = '<b class="warn">Étalonnage en cours.</b> Les commandes étaient au repos au moment du clic : pédales relâchées, leviers au centre, volant droit. <b>Bougez maintenant chaque pédale, chaque levier et le volant à fond dans tous les sens</b>. Cliquez ensuite sur « Terminer l\'étalonnage ».';
     } else {
       for (const [id, c] of Object.entries(this.calib)) {
         const a = this.p.cfg.axes[id];
@@ -116,8 +116,8 @@ export class PupitreUI {
       }
       this.p.save();
       this.calib = null;
-      $('#pup-calib').innerHTML = `${icon('target')} Calibrer les axes`;
-      $('#pup-help').innerHTML = '<b class="good">Calibration enregistrée.</b> Vérifiez dans le tableau : pédales relâchées = 0 %, enfoncées = 100 % ; volant et leviers au centre = 0.';
+      $('#pup-calib').innerHTML = `${icon('target')} Étalonner les axes`;
+      $('#pup-help').innerHTML = '<b class="good">Étalonnage enregistré.</b> Vérifiez dans le tableau : pédales relâchées à 0 %, enfoncées à 100 % ; volant et leviers au centre à 0.';
     }
   }
 
@@ -136,7 +136,7 @@ export class PupitreUI {
     const isPup = !!this.p.find();
     st.innerHTML = isPup ? `✔ Pupitre détecté : <b>${esc(gp.id)}</b> (${gp.axes.length} axes, ${gp.buttons.length} boutons)`
       : gp ? `Appareil non standard : <b>${esc(gp.id)}</b>, utilisé comme manette de jeu. Pour l'utiliser comme pupitre, inscrivez une partie de son nom ci-dessus.`
-      : 'Aucun pupitre détecté. Branchez-le en USB puis appuyez sur un de ses boutons (exigence du navigateur).';
+      : 'Aucun pupitre détecté. Branchez-le en USB, puis appuyez sur un de ses boutons (exigence du navigateur).';
     st.className = 'pup-status ' + (isPup ? 'good' : gp ? '' : 'bad');
     if (!gp) return;
     // assignation automatique : première entrée qui change franchement
@@ -145,7 +145,7 @@ export class PupitreUI {
       if (performance.now() - as.t > 10000) { this.assigning = null; $('#pup-help').textContent = 'Assignation annulée (aucun mouvement détecté).'; }
       else if (as.kind === 'axis') {
         const i = gp.axes.findIndex((v, k) => Math.abs(v - as.axes[k]) > 0.5);
-        if (i >= 0) { this.p.cfg.axes[as.id].i = i; this.p.save(); this.assigning = null; $('#pup-help').innerHTML = `<b class="good">Axe ${i} assigné.</b> Pensez à calibrer.`; }
+        if (i >= 0) { this.p.cfg.axes[as.id].i = i; this.p.save(); this.assigning = null; $('#pup-help').innerHTML = `<b class="good">Axe ${i} assigné.</b> Pensez à étalonner les axes.`; }
       } else {
         const i = gp.buttons.findIndex((b, k) => b.pressed !== as.buttons[k]);
         if (i >= 0) { this.p.cfg.buttons[as.id] = i; this.p.save(); this.assigning = null; $('#pup-help').innerHTML = `<b class="good">Bouton ${i} assigné.</b>`; }

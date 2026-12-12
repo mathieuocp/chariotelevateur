@@ -1,0 +1,828 @@
+                Le pont roulant et ses
+                accessoires
+
+
+         Henri Bernard, ingénieur sr. en prévention-inspection
+         Service du génie-conseil
+
+
+
+
+Nom de l’unité
+                                             1
+Possibilité sur 2 lignes
+   Plan de présentation
+
+   •        Description du pont roulant et des appareils similaires;
+   •        Les accidents lors de levage;
+   •        Les bonnes pratiques lors de l’utilisation du pont roulant.
+   •        La règlementation québécoise sur les ponts roulants et la norme CSA
+            B167;
+   •        L’inspection périodique du pont roulant et la fréquence de celle-ci;
+   •        Description de quelques accessoires de levage et correspondance avec
+            les normes ASME ( non référencées par la RSST );
+
+Nom de l’unité
+                                               2
+Possibilité sur 2 lignes
+   Description du pont roulant et des appareils similaires
+   Définition d’un pont roulant (En-15001):
+
+   Appareil de levage à charge suspendue, comportant au minimum une poutre essentiellement horizontale, fixe ou pouvant
+   se déplacer le long de voies de roulement et sur lequel est monté au moins un mécanisme de levage.
+
+   Note: Les structures de bâtiments sur lesquelles sont montés des mécanismes de levage ne sont pas considérées comme
+   des appareils de levage.
+
+
+
+
+Nom de l’unité
+                                                             3
+Possibilité sur 2 lignes
+                                                                         Source: Henri Bernard ing.
+   Description du pont roulant et des appareils similaires
+
+           • Pont posé (Top running):
+           Pont assis sur les rails ou chemin de
+           roulement.
+
+           • Pont suspendu (Underrunning ou
+             underhung):
+           Pont suspendu sous la structure; les poutres
+           de la structure servent de chemin de
+           roulement.
+
+
+
+Nom de l’unité
+                                              4
+                                                   Source: INRS ED6105 Ponts Roulants page 20
+Possibilité sur 2 lignes
+     Description du pont roulant et des appareils similaires
+                                                               Rails et chariot pour câble plat
+Composition d’un pont roulant mono-                          Feston (guirlande) d’alimentation
+                                                               Chemin de roulement et rail de
+poutre (déposé-top running)                                                          roulement
+
+
+
+
+                                                                                                     Moteur de traction
+                                                                                                                 Treuil
+                                                                                                                Moufle
+                                                                                                              Crochet
+                                                                                                  Commande à distance
+
+                                                                                                                                       Source: CNESST
+
+
+
+
+                               Pare-chocs
+                               Balais de rail
+                               Roues motrices et porteuses
+                               Sommier
+
+  Nom de l’unité
+  Possibilité sur 2 lignes
+                                                                 5                                         Déplacement du pont
+Source: ADEI SAS                                                                                          Source: INRS ponts roulants ED6105
+                                                                                                          page 22
+   Description du pont roulant et des appareils similaires
+
+                                                                                         Potence murale
+
+Potence autoportante
+
+
+
+
+                                                                   Source: Henri Bernard ing.
+               Source: ADEI SAS
+Nom de l’unité
+                                                               6
+Possibilité sur 2 lignes
+                                  Source: Henri Bernard ing.
+   Description du pont roulant et des appareils similaires
+                           Monorail                                     Portique ( Autoroute 25)
+
+
+
+
+                                                         Sources: Henri Bernard ing.
+Nom de l’unité                    Source: ADEI SAS
+                                                     7
+Possibilité sur 2 lignes
+   Les accidents lors de levage
+
+
+
+
+                           Les statistiques
+
+
+Nom de l’unité
+                                   8
+Possibilité sur 2 lignes
+   Les accidents lors de levage
+     Les statistiques acceptées par la CNESST
+                                     250   Nombre d'accidents par année, appareils de levage à charges suspendues
+
+
+                                     200                                                                        191
+                                                                                173
+                                               166
+
+                                                                                                145
+                                     150
+                Nombre d'accidents
+
+
+
+
+                                                               128
+
+
+                                     100
+
+
+
+                                      50
+
+
+
+                                       0
+                                               2019            2020             2021            2022            2023
+                                                                               Année
+
+
+Nom de l’unité
+                                                                               9
+Possibilité sur 2 lignes
+   Les accidents lors de levage
+
+                                      Décès recensés par la CNESST, appareils de levage charges suspendues
+                           6
+
+
+                           5
+
+
+                           4
+
+
+                           3
+
+
+                           2
+
+
+                           1
+
+
+                           0
+                               2020           2021            2022           2023            2024            TOTAL
+
+
+
+
+Nom de l’unité
+                                                                     10
+Possibilité sur 2 lignes
+   Les accidents lors de l’entretien du pont roulant
+
+                                            Description de l'accident
+                                            ✓ Un travailleur est mortellement écrasé à la tête
+                                              lorsqu’un pont roulant sur lequel il travaille est
+                                              frappé par un second pont se déplaçant sur le
+                                              même chemin de roulement (Métallurgie Castech
+                                              inc., Thetford Mines, 2015)
+
+                                            ✓ L’appareil sur lequel il se trouve est déplacé sur une
+                                              distance de 4,6 mètres à la suite de l’impact. Une
+                                              poutrelle de toit se trouve à une distance de 1,3m
+                                              derrière lui et n’offre que 9 centimètres de
+                                              dégagement entre celle-ci et le dessus du chariot du
+                           Source: CNESST     pont roulant à l’endroit où il se tient.
+Nom de l’unité
+                                               11
+Possibilité sur 2 lignes
+   Les accidents lors de l’entretien du pont roulant
+
+
+
+
+                 Source: CNESST
+
+
+
+
+                                  Source: CNESST
+Nom de l’unité
+                                                   12
+Possibilité sur 2 lignes
+     Les accidents lors de levage
+
+Description de l'accident
+✓ Un opérateur de table de coupe
+  s’apprête à déplacer une plaque
+  pour la ranger, à l’aide d’une
+  potence munie d’un palan et une
+  pince de levage;
+✓ La plaque est horizontale.              Source: CNESST
+
+  L’opérateur place la pince sur la
+  plaque et actionne le palan.
+✓ La plaque pivote vers la verticale et
+  se décroche de la pince; bascule
+  vers l’opérateur et le happe.                                 Source: CNESST
+
+                                                                                 Coussinet marques
+
+
+
+
+                                                                                                 Coussinet marques
+
+  Nom de l’unité
+                                                           13
+  Possibilité sur 2 lignes
+                 Les accidents lors de levage
+Avis Danger
+DC900- 239
+
+
+
+
+              Avis Danger
+              DC900- 239
+
+
+
+
+              Nom de l’unité
+                                           14
+              Possibilité sur 2 lignes
+   Les accidents lors de levage
+
+Description de l’accident
+
+Le 8 juillet 2021, un travailleur effectue la tâche de signalisation au grutier pour le
+chargement des équipements de coffrage sur un camion semi-remorque à plateau. À la
+suite du chargement des étais de coffrage, le travailleur attache, à l’aide de deux élingues
+synthétiques, une charge composée de huit panneaux de coffrage. Cette charge est
+soulevée et est transportée à l’aide d’une grue à tour jusqu’au point de dépôt, situé sur le
+camion semi-remorque à plateau. Au moment de descendre la charge, celle-ci chute des
+élingues sur lesquelles elle prenait appui. Elle percute le plateau du camion semi-remorque,
+ce qui entraîne la projection de deux panneaux de coffrage qui happent le travailleur se
+trouvant alors à proximité. Celui-ci est propulsé dans les airs pour ensuite chuter au sol à
+l’arrière du camion semi-remorque à plateau.
+
+
+
+
+Nom de l’unité
+                                               15
+Possibilité sur 2 lignes
+   Les accidents lors de levage
+
+   Abrégé des causes
+
+   ➢ La rotation de la charge lors de sa chute, combinée à l’impact sur le camion semi-
+     remorque à plateau, entraîne la projection de deux panneaux de coffrage en direction du
+     travailleur.
+
+   ➢ Une méthode d’élingage inappropriée et approximative entraîne le glissement d’une des
+     élingues et provoque la chute de la charge.
+
+   ➢ La gestion de la manutention des panneaux de coffrage en pile sur le chantier est
+     déficiente.
+
+
+
+
+Nom de l’unité
+                                              16
+Possibilité sur 2 lignes
+   Les bonnes pratiques lors de l’utilisation du pont roulant
+
+
+
+
+                           Gréage levage, Publication du Québec, page 13-14-15
+
+Nom de l’unité
+                                                        17
+Possibilité sur 2 lignes
+     Les bonnes pratiques lors de l’utilisation du pont roulant
+Voici quelques éléments importants:
+     •      Ne pas utiliser un pont roulant si vous n'avez pas reçu une formation pour l’utiliser.
+
+     •      Faire une inspection opérationnelle du pont roulant avant le début des activités, et inscrire les résultats
+            dans le carnet de bord quotidien.
+
+     •      Toujours utiliser le klaxon lorsque vous débutez un levage de charge ou lorsque vous déplacez une
+            charge près d’un autre travailleur.
+
+     •      Connaître le poids des charges à soulever, ne pas dépasser la capacité maximale d’utilisation (CMU)de
+            levage du pont
+
+     •      La stabilité de la charge empilée ne doit pas être compromise durant le déplacement, il important d’unifier
+            la charge avant de faire le gréage,
+
+
+
+
+  Nom de l’unité
+                                                                 18
+  Possibilité sur 2 lignes
+    Les bonnes pratiques lors de l’utilisation du pont roulant
+Voici quelques éléments importants:
+    •      Assurez-vous que les accessoires de levages sont en bon état avant de les utiliser, ne pas oublier de
+           porter vos EPI, ex: gants pour inspecter les élingues de câbles.
+
+    •      Les accessoires de levage doivent être placés dans un râtelier pour mieux les trouver et cela évite de les
+           laisser au sol ou l’on pourrait circuler dessus et les endommager.
+
+    •      Choisir les élingues et autres accessoires de la bonne dimension pour effectuer un levage stable, sans à-
+           coups pour éviter le balancement de la charge.
+
+    •      Des élingues attachées avec des angles inférieurs à 45°, (l’angle idéal étant 60°), par rapport à
+           l’horizontale ne devraient pas être utilisées.
+
+
+
+
+ Nom de l’unité
+                                                              19
+ Possibilité sur 2 lignes
+    Les bonnes pratiques lors de l’utilisation du pont roulant
+Voici quelques éléments importants:
+    •      Il est important d’éliminer le danger de glissement des élingues synthétiques en mode panier, en
+           changeant de mode (ex: double enroulement) ou en les attachant directement avec la charge avec des
+           crochets et des points d’ancrage prévus sur celle-ci.
+
+    •      Éviter de manipuler des charges de grandes dimensions dans des endroits restreints ou encombrés de
+           matériel, il y a des dangers de coincement.
+
+    •      Ne pas utiliser d’élingues synthétiques dans des milieux acides ou caustiques, celles-ci vont se dégrader
+           rapidement.
+
+    •      On doit protéger les élingues des coins abrasifs ou tranchants en utilisant des protections entre l’élingue
+           et la charge.
+
+
+
+
+ Nom de l’unité
+                                                               20
+ Possibilité sur 2 lignes
+    Les bonnes pratiques lors de l’utilisation du pont roulant
+Voici quelques éléments importants:
+
+    •      Interdiction de laisser une charge suspendue sans surveillance.
+
+    •      La température environnante affecte la CMU des élingues consulter le fabricant particulièrement lors que
+           les températures sont élevées (chaîne 265°C max, synthétiques 95°C max) .
+
+    •      Dans une attache par étranglement, le point d’étranglement doit seulement se trouver sur le corps de
+           l’élingue, et non sur un joint du revêtement ou un embout.
+
+    •      Ne pas lever une charge dont le poids est supérieur à la CMU inscrite sur le palonnier ou un autre
+           accessoire du genre, aimant, ventouse, pince de levage, élingue, etc.
+
+
+
+
+ Nom de l’unité
+                                                             21
+ Possibilité sur 2 lignes
+   Les bonnes pratiques lors de l’utilisation du pont roulant
+
+   • Toutes les élingues doivent être identifiées avec des plaques d’identifications
+     (tag), pour connaître la capacité en fonction de la méthode et de l’angle
+     d’utilisation. Le poids de la charge ne doit pas dépassé cette capacité (CMU).
+   • Surveiller le déplacement de la charge et le déroulement du câble de levage.
+   • Les serre-câbles ne doivent pas être utilisés pour la fabrication d’élingues.
+
+
+
+
+Nom de l’unité
+                                            22
+Possibilité sur 2 lignes
+   La règlementation québécoise sur les ponts roulants
+   et la norme CSAB 167
+
+
+
+
+Nom de l’unité
+                             23
+Possibilité sur 2 lignes
+   La règlementation québécoise sur les ponts roulants
+   et la norme CSAB 167
+
+   Le Règlement sur la santé et la sécurité du travail (RSST)
+   Les articles concernant les appareils de levage, donc pour les ponts roulants:
+   •        La mise à l’essai une fois l’installation complétée, art. 245 1°;
+   •        L’entretien, les inspections, art 245 5°;
+   •        Les réparations, art 245 6°;
+   •        Les modifications, art 245 7°;
+   •        Solidité et bon état des accessoires. art. 246;
+   •        Être chargé au-delà de sa charge nominale, mouvement brusque, art. 248.
+
+Nom de l’unité
+                                                   24
+Possibilité sur 2 lignes
+       La règlementation québécoise sur les ponts roulants
+       et la norme CSAB 167
+  Le RSST suite:
+Les articles concernant les appareils de levage, donc pour les ponts roulants
+(suite):
+•         L’indication de la charge nominale, art. 249;
+•         Conformité des ponts roulants doubles poutres, art. 254; (CSAB167-64)
+•         Formation, art. 254.1;
+•         Manutention, linguet de sécurité, art. 255;
+•         Klaxon et frein de levage, art. 259;
+•         Levage de travailleur, interdiction, art. 261;
+•         Charge non visible, utilisation d’un signaleur, art 253.
+    Nom de l’unité
+                                                    25
+    Possibilité sur 2 lignes
+   La règlementation québécoise sur les ponts roulants
+   et la norme CSAB 167
+
+   La LSST peut être utilisée, par un inspecteur, dans les cas où
+   aucun article de la RSST ne couvre un aspect observé et qu’un
+   danger existe.
+   Par exemple il n’y a pas de butées de fin de courses sur le chemin de roulement (poutre) d’une
+   potence, avec l’article 51 7 °de la LSST celui-ci peut alors exigé comme mesure corrective son
+   installation en s’appuyant sur la norme CSAB167 en vigueur, puisque qu’ici la norme CSAB167-64
+   ne couvre pas les potences.
+
+
+
+
+Nom de l’unité
+                                                   26
+Possibilité sur 2 lignes
+   La règlementation québécoise sur les ponts roulants
+   et la norme CSAB 167
+
+   Autre exemple
+
+
+   Un autre exemple est sur un pont roulant mono-poutre sur lequel les freins de translation sont trop
+   puissants, ce qui occasionne des arrêts trop rapides (sec) du pont roulant, c’est avec la LSST (51 7°)
+   qu’il pourra référé à la norme CSAB167 en vigueur. Cette norme décrira les exigences pour une
+   problématique de conception, comme un pont roulant mono-poutre décélérant trop rapidement à
+   cause de freins mal ajustés.
+
+
+
+
+Nom de l’unité
+                                                    27
+Possibilité sur 2 lignes
+   La règlementation québécoise sur les ponts roulants
+   et la norme CSAB 167
+
+   La CSA B167 la version en vigueur (2016) : Cette norme énonce
+   les exigences minimales relatives à la conception, à l’inspection, à
+   la mise à l’essai, à l’entretien (incluant les modifications et les
+   mises à niveau) et à l’utilisation sécuritaire des appareils de
+   levage, notamment :
+   •        Ponts roulants;
+   •        Potences;
+   •        Grues portiques et potences murales;
+   •        Monorails;
+   •        Palans et autres équipements de levage présentant des caractéristiques
+            semblables à celles des appareils énumérés ci-dessus.
+
+Nom de l’unité
+                                                28
+Possibilité sur 2 lignes
+   La règlementation québécoise sur les ponts roulants
+   et la norme CSAB 167
+     Cette norme ne traite pas:
+     •         Des accessoires de levage et du gréage à part en faire mention dans la
+               section de la formation;
+     •         De tous les autres équipements couverts par une norme spécifique, (grue
+               mobile, grue à tour, …);
+     •         Des appareils de levage de charge unique et continuellement guidée (p. ex.:,
+               treuil de vanne d’un barrage);
+     •         Des structures portantes, notamment les chemins de roulement d’appareils de
+               levage, autres que pour la confirmation de l’intégrité structurale et la
+               conformité aux exigences pertinentes des codes.
+
+
+
+Nom de l’unité
+                                                  29
+Possibilité sur 2 lignes
+   La règlementation québécoise sur les ponts roulants
+   et la norme CSAB 167
+   La responsabilité de l’employeur et firmes externes de services
+   en ponts roulants et appareils similaires:
+   •        Sélection de l’appareil, le choix de l’appareil sa classification;
+   •        Formation des travailleurs, compétence, aptitude à opérer un pont roulant;
+   •        Utilisation, méthode de travail, plan de contingence, règles de sécurité,
+            évaluation des risques reliés à la tâche;
+   •        Inspection, les protocoles de tests; fréquences; la surveillance; les calendriers;
+   •        Entretien et remplacement de l’appareil; coordination avec le sous-traitant;
+   •        Procédure sécuritaire pour les inspections et entretien;
+   •        Documenter les interventions sur les appareils dans le carnet de bord.
+
+
+Nom de l’unité
+                                                  30
+Possibilité sur 2 lignes
+   L’inspection périodique du pont roulant et la fréquence
+
+
+
+                      Les inspections,
+                  responsables et fréquence
+
+
+Nom de l’unité
+                              31
+Possibilité sur 2 lignes
+   L’inspection périodique du pont roulant et la fréquence
+
+
+                  Procédure sécuritaire pour les inspections et entretien, selon la
+                  CSA B167-16
+                  4.3.2 Procédure initiale pour l’inspection et l’entretien (RSST 195 à 206);
+
+                  4.3.3 Barrières (Zone) de sécurité;
+
+                  4.3.4 Isolation des appareils de levage les uns par rapport aux autres;
+
+                  4.3.5 Chemins de roulement à accès restreint.
+
+
+
+
+Nom de l’unité
+                                                           32
+Possibilité sur 2 lignes
+   L’inspection périodique du pont roulant et la fréquence
+
+
+   Les différents types d’inspections;
+   6.1.2 Les appareils de levage et les palans neufs, venant d’être acquis, réfectionnés ou modifiés
+   doivent être soumis, sur place, à des essais et à une mise en service initiale conformément au
+   chapitre 7. (RSST 245 1°),B,C, D
+
+   Les inspections opérationnelles,
+
+   Les inspections fréquentes, but visé permettre un suivi entre les inspections périodiques
+
+   Les inspections périodiques,1.
+
+
+
+
+Nom de l’unité
+                                                     33
+Possibilité sur 2 lignes
+   L’inspection périodique du pont roulant et la fréquence
+   de
+
+ L’ inspection périodique est réalisée par une personne compétente à des intervalles définis.
+
+ Personne réalisant l’inspection périodique;
+ •        Inspecteur en appareil de levage, (CSA B167-16 article 6.2.1);
+ •        Mécanicien d’entretien ayant 4 ans d’expérience dans le domaine, sous la supervision
+          d’un inspecteur en appareil de levage ( + 4 ans d’expérience) ou d’un ingénieur, (CSA B167-
+          16 article 6.2.1);
+ •        La supervision directe n’est pas obligatoire si l’ingénieur ou l’inspecteur en appareil de levage
+          ont, approuvé le programme et la fréquence des inspections, et sont consultés sur toutes
+          anomalies et signe le rapport d’inspection, (CSA B167-16 article 6.2.3).
+
+
+
+
+Nom de l’unité
+                                                        34
+Possibilité sur 2 lignes
+   L’inspection périodique du pont roulant et la fréquence
+
+     La fréquence des inspections périodiques est reliée à la classification, de l’appareil de
+     levage.
+     Six classifications dans la norme CSA B167:
+     Classe A, repos ou service occasionnel, Ex.: centrales hydro-électriques
+     Classe B, service léger, de 2 à 5 levages par heure d'une hauteur moyenne de 2,6 m.
+     Classe C, service modéré, de 5 à 10 levages par heure d'une hauteur moyenne de 3 m, et pas plus de 50 % des
+     levages sont effectués à la capacité nominale.
+     Classe D, service lourd, les vitesses élevées sont souhaitables dans ce type de service, à raison de 10 à 20
+     levages par heure d’une hauteur moyenne de 3 m, et pas plus de 65 % de ces levages sont effectués à la
+     capacité nominale. Ex: fonderies, entrepôt d’acier.
+     Classe E, service intense, cimenterie, usine engrais, conteneurs, à raison de 20 levages ou plus par heure, à la
+     capacité nominale ou presque.
+     Classe F, service intense continu, appareils de levages sur mesure, haute fiabilité exigée
+
+
+Nom de l’unité
+                                                             35
+Possibilité sur 2 lignes
+   L’inspection périodique du pont roulant et la fréquence
+     Tableau des fréquences des inspections périodiques
+
+
+
+
+                                            © 2017 Groupe CSA
+Nom de l’unité
+                                                          36
+Possibilité sur 2 lignes
+   Description de quelques accessoires de levage et
+   correspondance avec les normes ASME
+
+
+
+
+                           Les sources des images sont citées plus
+Nom de l’unité
+Possibilité sur 2 lignes
+                           loin                    37
+   Description de quelques accessoires de levage et
+   correspondance avec les normes ASME
+
+
+   Le RSST, actuellement, ne précise pas de normes en références
+   pour les accessoires de levage ou la quincaillerie. (art. 246).
+   Cependant, il en existe pour tous les accessoires de levage ainsi que
+   pour la quincaillerie utilisée pour le gréage.
+   Ce sont les normes de la famille des ASME B30, vos fournisseurs
+   d’élingues, de palonniers, de pinces de levage et de manilles qui
+   utilisent ces normes au Québec.
+
+
+Nom de l’unité
+                                     38
+Possibilité sur 2 lignes
+   Description de quelques accessoires de levage et
+   correspondance avec les normes ASME
+   ASMEB30.20 Below the hook lifting devices
+   Accessoires couverts par la norme ANSI/ASME B30.20
+
+
+
+
+Nom de l’unité
+                                                       39
+Possibilité sur 2 lignes
+                                Photos, courtoisie de Ssab de Delson
+   Description de quelques accessoires de levage et
+   correspondance avec les normes ASME
+   ASMEB30.20 Below the hook lifting devices
+
+
+
+
+Nom de l’unité             Source: ASME B30.20   40
+Possibilité sur 2 lignes
+   Description de quelques accessoires de levage et
+   correspondance avec les normes ASME
+
+
+   La norme ASME B30.20 couvre un large éventail
+   d’accessoire de levage et traite de la conception (ASME
+   BTH1), du marquage, de la mise à l’essai, des tests de
+   charges, de l’utilisation, des inspections et vérifications et des
+   bonnes pratiques.
+   Cette norme est connue et utilisée par nos sous-traitants au
+   Québec.
+
+
+Nom de l’unité
+                                   41
+Possibilité sur 2 lignes
+   Description de quelques accessoires de levage et
+   correspondance avec les normes ASME
+   ASME B30.9 slings
+
+   Les élingues de levage;
+
+
+
+
+                                                                                                   Élingues
+                                                Élingues de chaîne        Élingues de câble d’acierrondes
+
+
+                  Élingues synthétiques
+
+Nom de l’unité
+                                          Courtoisie de: LAM-E ST-PIERRE, HERCULE SLR, UNIROPE slingmax       Élingues
+                                                                 42
+Possibilité sur 2 lignes                                                                                      métalliques
+   Description de quelques accessoires de levage et
+   correspondance avec les normes ASME
+   ASME B30.9 slings
+
+   La norme ASME B30.9 couvre tous les types d’élingues,
+   traite de la conception, du marquage, de la mise à l’essai,
+   des tests de charges, de l’utilisation, des inspections et
+   vérifications, des critères de rejets et des bonnes pratiques.
+   Cette norme est connue et utilisée par nos sous-traitants au
+   Québec.
+
+
+
+Nom de l’unité
+                                 43
+Possibilité sur 2 lignes
+   Description de quelques accessoires de levage et
+   correspondance avec les normes ASME
+  ASME B30.26 Rigging hardware
+
+   La quincaillerie de levage, sans elle on ne pourrait pas lever
+   beaucoup de charges
+
+
+
+
+                                              Boulon à œil et
+                                              écrou à oeil                                       Anneau pivotant
+    Manille et manillon                                                         Tendeur
+Nom de l’unité
+                                                   44
+Possibilité sur 2 lignes
+                                 Courtoisie de: LAM-E ST-PIERRE, HERCULE SLR, UNIROPE slingmax
+   Description de quelques accessoires de levage et
+   correspondance avec les normes ASME
+     ASME B30.26 Rigging hardware, suite
+
+
+
+
+                                                                                                                      Serre-câble
+
+
+
+
+   Anneau
+                                        Anneau maître à                     Anneau maître
+   d’accouplement(links)
+                                        sous-ensemble                                            Émérillon (swivel)
+Nom de l’unité
+                                                                       45
+Possibilité sur 2 lignes
+                                 Courtoisie de: LAM-E ST-PIERRE, HERCULE SLR, UNIROPEslingmax.
+   Description de quelques accessoires de levage et
+   correspondance avec les normes ASME
+     ASME B30.26 Rigging hardware
+
+   La norme ASME B30.26, Rigging hardware, couvre la quincaillerie
+   pour permettre le gréage des charges, traite de la conception, du
+   marquage, de l’utilisation, des inspections et vérifications, des critères
+   de rejets et des bonnes pratiques.
+   Cette norme est connue et utilisée par nos sous-traitants au Québec.
+
+
+
+
+Nom de l’unité
+                                       46
+Possibilité sur 2 lignes
+    Références
+
+Gréage et appareils de levage, ASP Multiprévention        Aide-mémoire de prévention; Élingues et accessoires de
+                                                          levage, ASP construction
+Gréage levage, Publication du Québec
+                                                          ASME B30.26, Rigging Hardware
+INRS ED6105, Ponts Roulants
+                                                          ASME B30.9 Slings
+INRS ED 6178, Mémento de l’élingueur
+                                                          ASME B30.20 Below the hook lifting devices
+CSA B167-16, Ponts roulants…
+                                                          ASME B30.2 Overhead and gantry cranes
+AFNOR EN 15011, Ponts roulants…
+                                                          WSTDA, web sling and tie down association
+
+
+
+
+ Nom de l’unité
+                                                     47
+ Possibilité sur 2 lignes
+    Références images
+
+Potence sur fût à rotation totale - ADEI SAS (adei-sas.com)
+
+Monorail courbe - ADEI SAS
+
+Ponts roulants de levage - ADEI SAS
+
+
+
+
+ Nom de l’unité
+                                                              48
+ Possibilité sur 2 lignes
+

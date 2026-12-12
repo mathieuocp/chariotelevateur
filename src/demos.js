@@ -7,8 +7,8 @@ import { localToWorld } from './geom.js';
 //
 // Séquence d'une situation (src/main.js, startDemo) :
 //   1. présentation (le film démarre pendant que le narrateur dit le numéro, le titre et la légende d'ouverture) ;
-//   2. « Observons la situation. » : conduite risquée à vitesse réelle, en entier, en silence ;
-//   3. les moments clés (après la transition « Voyons ce qui a mené à cette situation. ») : arrêts sur image (« stops ») avec un repère rouge sur l'élément qui montre que
+//   2. « Observez la situation. » : conduite risquée à vitesse réelle, en entier, en silence ;
+//   3. les moments clés (après la transition « La scène reprend et montre ce qui a mené à cette situation. ») : arrêts sur image (« stops ») avec un repère rouge sur l'élément qui montre que
 //      le danger approche, dans l'ordre de la chaîne de causes ; le dernier arrêt nomme la conséquence.
 //      replay: true  = action rapide : reprise à vitesse réelle, avec les arrêts sur image ;
 //      replay: false = action lente : pas de reprise, les arrêts se font pendant le premier passage ;
@@ -24,7 +24,8 @@ import { localToWorld } from './geom.js';
 //            ou point 3D : (ctx) => objet 3D (centre de sa boîte) | [x, y, z] (piéton, charge, roue, remorque…) ;
 //   kind   : 'consequence' pour le dernier arrêt (aucune étiquette affichée ; texte en rouge dans la liste).
 // equilibre: false : le tableau Équilibre n'est pas affiché dans le film (piéton, remorque).
-// Ton : positif, impersonnel (« Observons… », « nous »), une idée par phrase ; jamais « ralenti ».
+// Ton : positif, neutre, phrases complètes au présent (sujet visible : « Le cariste… ») ; jamais « ralenti » ;
+// aucune transition d'animateur (voyons, voici, voilà).
 // ---------------------------------------------------------------------------
 
 const deg = Math.PI / 180;
@@ -77,24 +78,24 @@ export const DEMOS = [
     title: 'Ralentir avant le virage',
     risk: 'renversement latéral',
     icon: '⚠️',
-    summary: 'Virage rapide avec une charge levée, cariste sans ceinture.',
+    summary: 'Le chariot tourne vite avec une charge levée, et la ceinture n\'est pas attachée.',
     replay: true,
     stops: [
       { t: 0.2, target: 'belt', say: 'La ceinture n\'est pas attachée.' },
       { t: 0.4, target: 'forks', say: 'La charge est levée à 2 m : le centre de gravité est haut.' },
-      { t: 2.7, target: 'speed', say: 'Il arrive trop vite dans le virage.' },
+      { t: 2.7, target: 'speed', say: 'Le cariste arrive trop vite dans le virage.' },
       { t: 3.3, target: 'steer', say: 'Il tourne le volant brusquement.' },
       { when: (c) => c.fl.stability >= 1, target: 'equilibre', say: 'Le centre de gravité sort du triangle de stabilité.' },
       { when: (c) => c.fl.roll > 0.45, target: BODY, say: 'Le chariot bascule sur le côté.' },
-      { seg: 'after', after: 0.4, target: (c) => c.fl.driver, kind: 'consequence', say: 'Sans ceinture, le cariste sort de la zone protégée par le toit.' },
+      { seg: 'after', after: 0.4, target: (c) => c.fl.driver, kind: 'consequence', say: 'La ceinture n\'est pas attachée : le cariste sort de la zone protégée par le toit.' },
     ],
     retenir: 'Ralentissez avant le virage, puis tournez progressivement.',
     lesson: [
-      'La vitesse élevée et le virage brusque ont provoqué le renversement.',
-      'En virage, la stabilité diminue très vite avec la vitesse. Ralentissez avant de tourner, puis braquez progressivement.',
+      'Le chariot roulait trop vite, et le cariste a tourné brusquement : le chariot s\'est renversé.',
+      'Dans un virage, plus le chariot va vite, plus la poussée vers l\'extérieur est forte. Ralentissez avant de tourner, puis braquez progressivement.',
       'Une charge levée fait monter le centre de gravité : le chariot peut alors basculer en moins d\'une seconde.',
-      'La ceinture vous maintient à l\'intérieur du poste de conduite, sous la protection du toit.',
-      'Si le chariot bascule, restez attaché, tenez fermement le volant et penchez-vous du côté opposé à la chute.',
+      'La ceinture vous retient dans le poste de conduite, sous le protège-conducteur.',
+      'Si le chariot bascule, restez assis et attaché, tenez fermement le volant et penchez-vous du côté opposé à la chute.',
     ],
     phases: [
       {
@@ -133,7 +134,7 @@ export const DEMOS = [
         },
         cam: { mode: 'follow', offset: [-4.5, 4, -6] },
         segments: [
-          { d: 3, intro: true, in: {}, cap: 'Même trajet et même charge. Le cariste porte sa ceinture. La charge est basse et inclinée vers l\'arrière.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
+          { d: 3, intro: true, in: {}, cap: 'Le trajet et la charge sont les mêmes. Le cariste porte sa ceinture. La charge est basse, et le mât est incliné vers l\'arrière.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
           { d: 2.8, in: { speed: 1.6 }, cap: 'Il roule lentement et ralentit avant le virage.', cam: { mode: 'follow', offset: [-4.5, 4, -6] } },
           { d: 1.2, in: { speed: 0.6 } },
           { d: 4.5, in: { speed: 0.7, steer: 1 }, cap: 'Il tourne progressivement. Le chariot reste stable.' },
@@ -147,21 +148,21 @@ export const DEMOS = [
     title: 'Ralentir, klaxonner, regarder',
     risk: 'piéton caché par le palettier',
     icon: 'person',
-    summary: 'Une sortie d\'allée, un piéton caché derrière le palettier.',
+    summary: 'Le chariot sort d\'une allée, et un piéton est caché derrière le palettier.',
     replay: true,
     stops: [
       // ordre : ce que le cariste ne voit pas (dès l'entrée dans l'allée), puis le klaxon, puis la vitesse
-      { t: 1.0, target: PED, say: 'Le palettier cache le piéton. Le cariste ne peut pas le voir.' },
-      { t: 2.8, target: () => [-8.6, 0.05, 4.5], say: 'Aucun coup de klaxon avant l\'intersection.' },
+      { t: 1.0, target: PED, say: 'Le palettier cache le piéton : le cariste ne peut pas le voir.' },
+      { t: 2.8, target: () => [-8.6, 0.05, 4.5], say: 'Le cariste arrive à l\'intersection sans klaxonner.' },
       { t: 4.2, target: 'speed', say: 'Il sort de l\'allée trop vite, à 11 km/h.' },
-      { seg: 'impact', after: 0.3, target: PED, kind: 'consequence', say: 'Le cariste n\'a pas le temps de freiner et le chariot heurte le piéton.' },
+      { seg: 'impact', after: 0.3, target: PED, kind: 'consequence', say: 'Le cariste n\'a pas le temps de freiner, et le chariot heurte le piéton.' },
     ],
     retenir: 'À chaque intersection, ralentissez, klaxonnez et regardez.',
     lesson: [
       'Les bouts d\'allées, les palettiers chargés et le mât créent des angles morts qui cachent les piétons.',
       'À chaque intersection, ralentissez, klaxonnez et regardez. Établissez un contact visuel avec le piéton avant de repartir.',
       'Le piéton a toujours la priorité. Respectez les allées piétonnes et les traverses.',
-      'Ces habitudes simples éliminent le risque de collision aux intersections.',
+      'Avec ces gestes, le piéton et le cariste se voient à temps.',
     ],
     phases: [
       {
@@ -231,20 +232,20 @@ export const DEMOS = [
     title: 'Charge basse, freinage en douceur',
     risk: 'chute de la charge',
     icon: 'box',
-    summary: 'Déplacement avec une charge levée et le mât vers l\'avant, suivi d\'un freinage brusque.',
+    summary: 'Le chariot roule avec la charge levée et le mât vers l\'avant, puis freine brusquement.',
     replay: true,
     stops: [
       { t: 0.2, target: 'forks', say: 'La charge est levée à 2,6 m.' },
       { t: 0.4, target: 'mast', say: 'Le mât est incliné vers l\'avant : le dosseret ne retient pas la charge.' },
       { t: 2.8, target: 'speed', say: 'Le cariste roule vite avec la charge haute.' },
-      { t: 3.25, target: 'equilibre', say: 'Il freine brusquement et la charge est projetée vers l\'avant.' },
+      { t: 3.25, target: 'equilibre', say: 'Il freine brusquement : la charge glisse vers l\'avant.' },
       { t: 4.6, target: LOAD, kind: 'consequence', say: 'La charge de 600 kg tombe de 2,6 m dans la zone de circulation.' },
     ],
     retenir: 'Circulez avec une charge basse et le mât incliné vers l\'arrière.',
     lesson: [
-      'Une charge haute élève le centre de gravité et devient très instable au freinage.',
+      'Une charge haute élève le centre de gravité. Au freinage, la charge glisse facilement vers l\'avant.',
       'Le mât incliné vers l\'arrière appuie la charge contre le dosseret. Elle reste alors sur les fourches.',
-      'Circulez avec une charge basse, entre 10 et 15 cm du sol, le mât incliné vers l\'arrière, et anticipez vos arrêts.',
+      'Circulez avec une charge basse, entre 10 et 15 cm du sol, et le mât incliné vers l\'arrière. Prévoyez vos arrêts pour freiner en douceur.',
     ],
     phases: [
       {
@@ -289,7 +290,7 @@ export const DEMOS = [
     title: 'Respecter la plaque de capacité',
     risk: 'basculement vers l\'avant',
     icon: 'load',
-    summary: 'Levage d\'une charge qui dépasse la capacité nominale.',
+    summary: 'Le cariste lève une charge qui dépasse la capacité nominale.',
     replay: true,
     stops: [
       { t: 0.6, target: 'plate', say: 'La plaque indique une capacité de 2 000 kg, alors que la charge pèse 2 900 kg.' },
@@ -300,8 +301,8 @@ export const DEMOS = [
     retenir: 'Avant de lever, comparez la masse de la charge à la plaque de capacité.',
     lesson: [
       'La plaque de capacité indique la charge maximale pour un centre de charge précis, ici 600 mm.',
-      'Au-delà de cette limite, le centre de gravité passe devant l\'essieu avant : les roues arrière décollent, ce qui fait perdre la direction et le freinage.',
-      'Si une charge dépasse la capacité du chariot, utilisez un équipement adapté. Gardez le contrepoids d\'origine, sans poids ni personne ajouté à l\'arrière.',
+      'Au-delà de cette limite, le centre de gravité passe devant l\'essieu avant. Les roues arrière, qui dirigent le chariot, décollent du sol : le cariste perd la direction.',
+      'Si une charge dépasse la capacité du chariot, utilisez un chariot de plus grande capacité. Gardez le contrepoids d\'origine, sans ajouter de poids ni de personne à l\'arrière.',
     ],
     phases: [
       {
@@ -318,7 +319,7 @@ export const DEMOS = [
         segments: [
           { d: 4, intro: true, in: {}, cap: 'Une palette de 2 900 kg est au sol. Les fourches sont engagées dessous.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
           { d: 2.0, in: {}, cap: 'La plaque de capacité n\'est pas consultée.' },
-          { d: 4.0, in: { lift: 1 }, cap: 'Il lève la charge.' },
+          { d: 4.0, in: { lift: 1 }, cap: 'Le cariste lève la charge.' },
           { d: 3.0, in: {}, cap: 'Le chariot bascule vers l\'avant.' },
         ],
       },
@@ -331,8 +332,8 @@ export const DEMOS = [
         },
         cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] },
         segments: [
-          { d: 3, intro: true, in: {}, cap: 'Même tâche, avec une charge dans la capacité du chariot.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
-          { d: 2.0, in: {}, cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] }, cap: 'Le cariste vérifie la plaque de capacité : 900 kg, pour une capacité de 2 000 kg.' },
+          { d: 3, intro: true, in: {}, cap: 'Même tâche, avec une charge qui respecte la capacité du chariot.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
+          { d: 2.0, in: {}, cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] }, cap: 'Le cariste consulte la plaque : la charge pèse 900 kg, et la capacité est de 2 000 kg.' },
           { d: 3.5, in: { lift: 0.6 }, cap: 'Il lève la charge progressivement, à l\'arrêt. Le chariot reste stable.' },
         ],
       },
@@ -344,18 +345,18 @@ export const DEMOS = [
     title: 'Regarder dans le sens du déplacement',
     risk: 'piéton derrière le chariot',
     icon: 'uturn',
-    summary: 'Un recul pendant qu\'un piéton passe derrière le chariot.',
+    summary: 'Le chariot recule pendant qu\'un piéton passe derrière lui.',
     replay: true,
     stops: [
       { t: 0.5, target: (c) => c.fl.driver, say: 'Le cariste regarde vers l\'avant pendant qu\'il recule.' },
       { t: 3.0, target: 'speed', say: 'Il recule trop vite.' },
       { t: 3.4, target: PED, say: 'Le piéton passe derrière le chariot, hors du champ de vision du cariste.' },
-      { seg: 'impact', after: 0.3, target: PED, kind: 'consequence', say: 'L\'arrière du chariot, qui pèse plus de 3 tonnes, heurte le piéton.' },
+      { seg: 'impact', after: 0.3, target: PED, kind: 'consequence', say: 'L\'arrière du chariot heurte le piéton.' },
     ],
     retenir: 'En marche arrière, regardez dans le sens du déplacement.',
     lesson: [
       'En marche arrière, tournez la tête et le torse pour regarder dans le sens du déplacement.',
-      'L\'alarme de recul et le point bleu avertissent les piétons, tout en restant des compléments à votre vigilance.',
+      'L\'alarme de recul et le point bleu avertissent les piétons. Seul votre regard vous montre le piéton derrière le chariot.',
       'Reculez lentement et immobilisez le chariot dès qu\'un piéton s\'approche.',
     ],
     phases: [
@@ -372,7 +373,7 @@ export const DEMOS = [
         segments: [
           { d: 4, intro: true, in: {}, cap: 'Le chariot va reculer. Un piéton en orange passe derrière.', cam: { mode: 'fixed', pos: [6, 5.5, -4], look: [-2.5, 0.6, -11.5] } },
           { d: 1.5, in: {}, cap: 'Vue du cariste : il regarde vers l\'avant.', cam: { mode: 'cab' }, at(ctx) { ctx.fl.driverLook = 0; } },
-          { d: 4.0, in: { throttle: -1 }, cap: 'Il recule.', cam: { mode: 'fixed', pos: [7, 7, -5], look: [0, 0, -11] },
+          { d: 4.0, in: { throttle: -1 }, cap: 'Il recule en regardant vers l\'avant.', cam: { mode: 'fixed', pos: [7, 7, -5], look: [0, 0, -11] },
             every(ctx, dt) {
               const { fl, state } = ctx;
               if (state.hit) return;
@@ -421,7 +422,7 @@ export const DEMOS = [
     title: 'Remorque retenue, voyant vert',
     risk: 'chute entre le quai et la remorque',
     icon: 'truck',
-    summary: 'Remorque non immobilisée : le camion démarre pendant que le chariot entre.',
+    summary: 'Le chariot entre dans une remorque sans retenue, et le camion démarre.',
     replay: true,
     stops: [
       { t: 0.3, target: (c) => c.world.lightRed, say: 'Le voyant du quai est rouge.' },
@@ -432,10 +433,10 @@ export const DEMOS = [
     ],
     retenir: 'Avant d\'entrer, vérifiez que la remorque est retenue et que le voyant du quai est vert.',
     lesson: [
-      'Une remorque non retenue peut partir avec le camion ou avancer à chaque freinage du chariot, ce qui ouvre un espace entre le quai et la remorque.',
-      'Avant d\'entrer, vérifiez que la retenue est engagée ou les roues calées, que le voyant est vert et que le niveleur repose solidement sur le plancher.',
-      'Vérifiez aussi l\'état et la capacité du plancher, l\'éclairage et la hauteur libre.',
-      'Ces vérifications rapides préviennent l\'une des situations les plus critiques au quai de chargement.',
+      'Une remorque non retenue peut partir avec le camion ou avancer à chaque freinage du chariot. Un espace s\'ouvre alors entre le quai et la remorque.',
+      'Avant d\'entrer, vérifiez que la retenue est engagée ou que les roues sont calées. Vérifiez aussi que le voyant est vert et que le niveleur repose solidement sur le plancher.',
+      'Contrôlez ensuite l\'état et la capacité du plancher, l\'éclairage et la hauteur libre.',
+      'Ces vérifications prennent quelques secondes et gardent le chariot sur un plancher stable.',
     ],
     phases: [
       {

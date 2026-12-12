@@ -100,14 +100,22 @@ Réunit les consignes du propriétaire et les deux relectures (Gemini, Perplexit
 - **Public** : des travailleurs adultes, souvent expérimentés, dont certains lisent difficilement. Le texte est une voix qui accompagne des images : chaque phrase se comprend à la première écoute.
 - **Registre** : langage clair, comme une publication gouvernementale de qualité ; vouvoiement ; français du Québec. On dit « formateur » et « participant » (pas « enseignant », « élève »).
 - **Respectueux** : des professionnels d'expérience, pas des enfants. Pas de morale, pas d'explication de l'évident.
-- **Doux et positif** : aucun mot alarmiste (accident, mort, décès, écraser, blessure grave, conséquence). On parle de situation à risque, de limite, de ce qui arrive, de bons réflexes.
-- **Formulation positive** (demande 96) : dire quoi faire, pas seulement quoi éviter. « Circulez seul », pas « Aucun passager ». Éviter « jamais », « ne… pas » et la double négation quand une consigne d'action dit la même chose.
+- **Ton de la CNESST, adressé au participant** (demande 157) : le ton des guides de la CNESST (`docs/sources/`), neutre, factuel,
+  précis, mais avec « vous » et l'impératif (« Vérifiez l'angle… »), jamais l'infinitif. **Chaque consigne est suivie de sa raison
+  technique** : « Gardez l'élingue loin des coins vifs. Un coin vif coupe les fibres. » Le risque se nomme avec le mot exact
+  (renversement, coincement, rupture, chute de la charge, électrisation), comme un fait, sans dramatiser ; pas de « mort », « décès »,
+  « accident mortel », ni de récit à sensation.
+- **Formulation positive d'abord** (demandes 96, 157) : dire quoi faire. « Ne… jamais » est permis pour une **interdiction
+  absolue** (« Ne passez jamais sous une charge suspendue. »), comme dans les guides de la CNESST ; pas de double négation.
+  Une phrase peut réunir la cause et l'effet (jusqu'à 20 mots pour une consigne, 25 pour une description).
 - **Aucun ton de reproche** : pas de petits mots qui jugent la personne (« quand même », « encore », « pourtant »). On décrit ce qui se passe : « La ceinture n'est pas attachée », pas « Le cariste conduit sans ceinture ».
 - **Pas de nominalisation** : un verbe plutôt qu'un nom abstrait (« La plaque n'est pas consultée », pas « Le non-respect de la plaque »).
 - **Titres = le bon geste** : le titre d'une situation, d'une fiche ou d'une règle nomme ce qu'il faut faire (« Charge basse, freinage en douceur ») ; le risque passe en sous-titre (« Risque : chute de la charge »). Jamais un titre qui nomme l'accident ou la faute (« Surcharge », « Marche arrière sans regarder »).
 - **Structure geste – risque – geste** : ouvrir sur le bon geste, montrer le risque (la scène peut aller jusqu'à l'incident, sans s'y attarder), conclure sur le geste à l'impératif.
 - **Écrire directement en français du Québec**, jamais en traduisant de l'anglais : la traduction laisse des calques (« faire du sens », « être en charge de », « opérer un chariot »).
-- **Une idée par phrase** (environ 9 mots en moyenne).
+- **Une idée par phrase, et une phrase complète** (demande 152) : sujet, verbe conjugué, complément ; 9 à 14 mots en moyenne,
+  20 au plus pour une consigne. Pas de phrase sans verbe hors titres, libellés et étiquettes : un texte haché n'est pas un manuel.
+  Les phrases se lient quand le lien est réel (puis, donc, sinon, alors). Grille, gabarits et processus : `docs/qualite/`.
 - **Le sujet est l'objet visible**, pas le concept : « la roue arrière décolle », pas « la marge de stabilité diminue ».
 - **Le visible avant le mécanisme**, et le mécanisme seulement s'il aide le geste.
 - **Le geste à la fin, à l'impératif, en une phrase** : « Ralentissez avant le virage. »

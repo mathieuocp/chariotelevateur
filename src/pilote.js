@@ -26,23 +26,23 @@ const fwd = (h) => [Math.sin(h), Math.cos(h)];
 
 // ------------------------------------------------------------------ Plans des missions
 const START = [
-  { cap: 'Ceinture, moteur, frein desserré.', say: 'Regardez le cariste. Il attache sa ceinture, démarre le moteur et desserre le frein. Un coup de klaxon, puis il part.', kb: 'Regardez le cariste. Il attache sa ceinture, touche B. Il démarre le moteur, touche M. Il desserre le frein, touche P. Un coup de klaxon, touche K, puis il part.', target: '#hud-dash' },
+  { cap: 'Il attache sa ceinture, démarre et desserre le frein.', say: 'Le cariste attache sa ceinture, démarre le moteur et desserre le frein. Il donne un coup de klaxon, puis il part.', kb: 'Le cariste attache sa ceinture, touche B. Il démarre le moteur, touche M, et desserre le frein, touche P. Il donne un coup de klaxon, touche K, puis il part.', target: '#hud-dash' },
   { act: 'belt' }, { wait: 0.4 }, { act: 'engine' }, { wait: 0.5 }, { horn: 0.5 }, { act: 'park' }, { wait: 0.3 },
 ];
 const PICK = (key) => [
   { approach: key },
-  { cap: 'Dans l\'axe de la palette, fourches à plat.', say: 'Il s\'arrête bien en face de la palette, fourches à plat. Il avance lentement, tout droit, jusqu\'au fond des ouvertures, sans pousser la palette.', kb: 'Il s\'arrête bien en face de la palette, fourches à plat. Il avance lentement, flèche du haut, tout droit, jusqu\'au fond des ouvertures, sans pousser la palette.' },
+  { cap: 'Il s\'aligne sur la palette, fourches à plat.', say: 'Il s\'arrête bien en face de la palette, fourches à plat. Il avance lentement, tout droit, jusqu\'au fond des ouvertures, sans pousser la palette.', kb: 'Il s\'arrête bien en face de la palette, fourches à plat. Il avance lentement, flèche du haut, tout droit, jusqu\'au fond des ouvertures, sans pousser la palette.' },
   { engage: key },
   { stop: true },
-  { cap: 'Fourches à fond. Lever de 10 cm, mât vers l\'arrière.', say: 'Le chariot reste immobile. Un geste à la fois : il lève la palette d\'environ 10 centimètres, puis il incline le mât vers l\'arrière.', kb: 'Le chariot reste immobile. Un geste à la fois : il lève la palette d\'environ 10 centimètres, touche R, puis il incline le mât vers l\'arrière, touche T.', target: '#hud-bl' },
+  { cap: 'Il lève de 10 à 15 cm, puis incline le mât vers l\'arrière.', say: 'Le chariot reste immobile. Un geste à la fois : il lève la palette de 10 à 15 centimètres, puis il incline le mât vers l\'arrière.', kb: 'Le chariot reste immobile. Il fait un geste à la fois. Il lève la palette de 10 à 15 centimètres, touche R, puis il incline le mât vers l\'arrière, touche T.', target: '#hud-bl' },
   { lift: 0.13 }, { tilt: 4 },
 ];
 const LOWER = [{ stop: true }, { tilt: 0 }, { lift: 0 }];
 const SAFE_STOP = (engine) => [
   { stop: true },
-  { cap: 'Fourches au sol, à plat. Frein de stationnement serré' + (engine ? ', moteur arrêté.' : '.'),
-    say: 'Pour finir, il pose les fourches au sol, à plat, et serre le frein de stationnement.' + (engine ? ' Il arrête le moteur.' : '') + ' Voilà une conduite qui respecte les règles.',
-    kb: 'Pour finir, il pose les fourches au sol, touche F, à plat, touche G. Il serre le frein de stationnement, touche P.' + (engine ? ' Il arrête le moteur, touche M.' : '') + ' Voilà une conduite qui respecte les règles.' },
+  { cap: 'Il pose les fourches au sol et serre le frein' + (engine ? ', puis arrête le moteur.' : '.'),
+    say: 'Pour finir, il pose les fourches au sol, à plat, et serre le frein de stationnement.' + (engine ? ' Il arrête le moteur.' : '') + ' Cette conduite respecte les règles.',
+    kb: 'Pour finir, il descend les fourches au sol, touche F, puis il les met à plat, touche G. Il serre le frein de stationnement, touche P.' + (engine ? ' Il arrête le moteur, touche M.' : '') + ' Cette conduite respecte les règles.' },
   { lift: 0 }, { tilt: -2 }, { act: 'park' }, ...(engine ? [{ wait: 0.4 }, { act: 'engine' }] : []), { wait: 0.3 },
 ];
 
@@ -51,10 +51,10 @@ export const DEMO_PLANS = {
     const z = data.zone, cx = (z.minX + z.maxX) / 2, cz = (z.minZ + z.maxZ) / 2;
     return [
       ...START, ...PICK('p1'),
-      { cap: 'Charge basse. Vitesse lente.', say: 'Il circule avec la charge basse, à vitesse lente. Il regarde dans le sens où il roule.' },
+      { cap: 'Il roule lentement, charge basse.', say: 'Il circule avec la charge basse, à vitesse lente. Il regarde dans le sens où il roule.' },
       { path: [[cx, cz]], v: 1.1, pt: 'load' },
       ...LOWER,
-      { cap: 'Reculer en ligne droite.', say: 'Arrêté, il pose la palette au sol. Il recule en ligne droite, en regardant derrière lui.', kb: 'Arrêté, il pose la palette au sol. Il recule en ligne droite, flèche du bas, en regardant derrière lui.' },
+      { cap: 'Il recule en ligne droite.', say: 'Chariot arrêté, il pose la palette au sol. Il recule en ligne droite, en regardant derrière lui.', kb: 'Chariot arrêté, il pose la palette au sol. Il recule en ligne droite, flèche du bas, en regardant derrière lui.' },
       { back: 1.8 },
       ...SAFE_STOP(false),
     ];
@@ -63,11 +63,11 @@ export const DEMO_PLANS = {
     const z = data.zone, cx = (z.minX + z.maxX) / 2, cz = (z.minZ + z.maxZ) / 2, R = data.cps[0];
     return [
       ...START, ...PICK('p2'),
-      { cap: 'En marche arrière : regarder derrière.', say: 'Avant de reculer, un coup de klaxon. Il se tourne et regarde derrière lui pendant toute la marche arrière.', target: '#hud-steps' },
+      { cap: 'En marche arrière, il regarde derrière.', say: 'Avant de reculer, il donne un coup de klaxon. Il se tourne et regarde derrière lui pendant toute la marche arrière.', target: '#hud-steps' },
       { horn: 0.5 },
       { path: [[R.x, R.z - 0.8]], v: 0.8, rev: true, pt: 'ref' },
       { stop: true },
-      { cap: 'Virage lent : l\'arrière se déporte vers l\'extérieur.', say: 'Il tourne lentement. L\'arrière du chariot se déporte vers l\'extérieur du virage : il garde de l\'espace de ce côté.' },
+      { cap: 'Il tourne lentement : l\'arrière se déporte.', say: 'Il tourne lentement. L\'arrière du chariot se déporte vers l\'extérieur du virage : il garde de l\'espace de ce côté.' },
       { path: [[R.x + 0.6, cz - 1.2], [R.x + 2.2, cz], [cx, cz]], v: 0.8, pt: 'load' },
       ...LOWER,
       { back: 1.8 },
@@ -78,13 +78,13 @@ export const DEMO_PLANS = {
     const [g1, g2, g3] = TURN.gates, Z = TURN.zone, cx = (Z.minX + Z.maxX) / 2, cz = (Z.minZ + Z.maxZ) / 2;
     return [
       ...START, ...PICK('p4'),
-      { cap: 'Charge basse. Vitesse lente.', say: 'Il circule avec la charge basse, à vitesse lente. Il regarde dans le sens où il roule.' },
+      { cap: 'Il roule lentement, charge basse.', say: 'Il circule avec la charge basse, à vitesse lente. Il regarde dans le sens où il roule.' },
       { path: [[g1.x, g1.z]], v: 1.0, pt: 'ref' },
       { stop: true },
-      { cap: 'Avant le virage : ralentir. Regarder à gauche.', say: 'Avant le virage, il ralentit. Il regarde à gauche, là où il va tourner.' },
+      { cap: 'Il ralentit et regarde à gauche.', say: 'Avant le virage, il ralentit. Il regarde à gauche, là où il va tourner.' },
       { path: [[g1.x + 0.4, g1.z + 1.4], [g1.x + 1.5, g2.z - 0.4], [g2.x - 1, g2.z], [g2.x + 0.5, g2.z]], v: 0.7, pt: 'ref' },
       { stop: true },
-      { cap: 'Regarder à droite. L\'arrière se déporte vers l\'extérieur.', say: 'Même chose à droite. Il tourne doucement : l\'arrière se déporte vers l\'extérieur.' },
+      { cap: 'Il regarde à droite et tourne doucement.', say: 'Au virage suivant, il ralentit et regarde à droite. Il tourne doucement : l\'arrière se déporte vers l\'extérieur.' },
       { path: [[g2.x + 1.5, g2.z + 0.2], [g3.x - 0.4, g2.z + 1.5], [g3.x, g3.z - 1], [g3.x, g3.z + 0.3]], v: 0.7, pt: 'ref' },
       { path: [[cx, cz]], v: 0.6, pt: 'load', tol: 0.15 },
       ...LOWER,
@@ -96,17 +96,17 @@ export const DEMO_PLANS = {
     const R = BASE_RACK, x = (R.x0 + R.x1) / 2, zr = (R.zFront + R.zBack) / 2;
     return [
       ...START, ...PICK('p3'),
-      { cap: 'Arrêt à la ligne blanche. Lever à l\'arrêt.', say: 'Il roule avec la charge basse jusqu\'à la ligne blanche, et il s\'arrête. Il lève la charge seulement à l\'arrêt.' },
+      { cap: 'Il s\'arrête à la ligne blanche, puis il lève.', say: 'Il roule avec la charge basse jusqu\'à la ligne blanche, et il s\'arrête. Il lève la charge seulement à l\'arrêt.' },
       { path: [[x, R.zFront - 3.2]], v: 1.1, pt: 'body' },
       { stop: true },
-      { cap: 'Lever plus haut que les lisses.', say: 'Chariot immobile, il lève la palette un peu plus haut que les lisses.', kb: 'Chariot immobile, il lève la palette un peu plus haut que les lisses, touche R.', target: '#hud-bl' },
+      { cap: 'Il lève plus haut que les lisses.', say: 'Chariot immobile, il lève la palette un peu plus haut que les lisses.', kb: 'Chariot immobile, il lève la palette un peu plus haut que les lisses, touche R.', target: '#hud-bl' },
       { lift: R.level + 0.14 },
       { tilt: 0 },
-      { cap: 'Fourches à plat. Avancer lentement.', say: 'Il remet les fourches à plat. Puis il avance très lentement, jusqu\'à ce que la palette couvre les deux lisses.' },
+      { cap: 'Fourches à plat, il avance lentement.', say: 'Il remet les fourches à plat. Il avance ensuite très lentement, jusqu\'à ce que la palette couvre les 2 lisses.' },
       { path: [[x, zr]], v: 0.4, pt: 'load', tol: 0.12 },
       { stop: true },
       { lift: R.level - 0.12 },
-      { cap: 'Palette posée. Reculer, puis descendre.', say: 'La palette repose sur les lisses. Il recule tout droit, puis il descend les fourches, chariot arrêté.' },
+      { cap: 'Il recule, puis il descend les fourches.', say: 'La palette repose sur les lisses. Il recule tout droit, puis il descend les fourches, chariot arrêté.' },
       { back: 2.2 },
       { lift: 0.1 },
       ...SAFE_STOP(false),
@@ -117,14 +117,14 @@ export const DEMO_PLANS = {
     return [
       ...START, ...PICK('p5'),
       { back: 1.5 },
-      { cap: 'Allée piétonne : à angle droit, lentement. Klaxonner avant l\'allée.', say: 'Il traverse l\'allée des piétons à angle droit, lentement. Un coup de klaxon avant d\'y entrer.' },
+      { cap: 'Il traverse l\'allée piétonne à angle droit, puis klaxonne.', say: 'Il traverse l\'allée des piétons à angle droit, lentement. Avant d\'entrer dans l\'allée large, il donne un coup de klaxon.' },
       { path: [[-13.6, -5.4], [-13.3, -2.5], [-12.6, 2.4], [-9.5, 3.4], [b.x - 2.4, 3.5], [b.x, 5.2]], v: 1.0, pt: 'body', hornAt: [2], align: 0 },
       { stop: true },
-      { cap: 'Dans l\'axe de A3. Poser au sol.', say: 'Il s\'aligne bien en face de l\'emplacement A3. Il avance lentement, puis il pose la palette au sol.' },
+      { cap: 'Il s\'aligne sur A3 et pose la palette.', say: 'Il s\'aligne bien en face de l\'emplacement A3. Il avance lentement, puis il pose la palette au sol.' },
       { path: [[b.x, b.z]], v: 0.45, pt: 'load', tol: 0.12 },
       ...LOWER,
       { back: 1.2 },
-      { cap: 'Retour au stationnement « P ».', say: 'Il recule pour sortir de l\'emplacement. Puis il retourne au stationnement, les fourches basses.' },
+      { cap: 'Il retourne au stationnement « P ».', say: 'Il recule pour sortir de l\'emplacement, puis il retourne au stationnement, les fourches basses.' },
       { path: [[b.x + 2.4, 3.5]], v: 0.7, rev: true, pt: 'body' },
       { stop: true },
       { path: [[b.x - 3, 3.4], [-12.4, 3.0], [-13.4, -0.5], [-13.8, -5.5], [-18, -7], [px, -9.4], [px, -10.8]], v: 1.2, pt: 'body', hornAt: [2] },
