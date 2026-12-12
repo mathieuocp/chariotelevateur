@@ -1,9 +1,5 @@
 [
  {
-  "id": "eeb32acd6c54",
-  "text": "17 heures 20. Ceci vient d'être fait. Pont roulant : une publication par série. Votre réponse est transmise à la conversation qui s'occupe des trois autres formations. Les petites corrections du pont roulant seront regroupées et publiées une seule fois par série."
- },
- {
   "id": "14eaf0ec9736",
   "text": "17 heures 23. Ceci vient d'être fait. La qualité des textes est une priorité. Oui, on peut le dire : la qualité des textes est une priorité de la rédaction, égale dans les quatre formations. C'est maintenant écrit dans les consignes du projet. Le ton actuel est gardé, sans changer le vocabulaire pour rien. L'intention est bienveillante ; les consignes restent directes. Le but : un texte facile à comprendre, qui a du sens, cohérent avec les images et la narration, et branché sur le marché du travail. La conversation Qualité rédactionnelle reste responsable de cette qualité dans les quatre formations. Elle a reçu votre message. Le fichier Excel du camion-grue et la relecture par Copilot sont abandonnés."
  },
@@ -62,5 +58,9 @@
  {
   "id": "0a156c073e8b",
   "text": "18 heures 21. Ceci vient d'être fait. La grille de parité est prête. Un outil vérifie maintenant 21 décisions du chariot dans les quatre formations, et il donne une grille. Elle est sur une page privée : Grille de parité des formations. Chaque ligne est une décision, avec son numéro de demande et sa source. Chaque colonne est une formation. Un crochet vert : appliquée. Un X rouge : manquante. Les décisions sont regroupées en volets : exactitude, textes, licence, interface, accessibilité. La grille donne aussi les points d'inspection et les minutes de narration de chaque formation. Aujourd'hui : chariot 100 %, chargeur 67 %, pont roulant 65 %, camion-grue 60 %. Ce qui manque est surtout dans la deuxième série en cours : licence, note de l'auteur, zoom, priorité de la qualité. Je la relance après chaque série. Elle servira aussi de liste de départ pour les prochaines formations."
+ },
+ {
+  "id": "10005397b7db",
+  "text": "18 heures 27. Ceci vient d'être fait. Le travail en cours s'affiche dans la Messagerie. En haut de la Messagerie, un panneau montre maintenant le travail en cours de chaque conversation : ce qu'elle fait, l'étape, la formation et l'heure. Un point vert qui clignote : en cours. Un point jaune : en attente. Un travail terminé reste visible, en pâle, pendant trois heures. Le panneau se met à jour tout seul, sans recharger la page et sans couper la lecture. Il n'est pas lu à voix haute."
  }
 ]

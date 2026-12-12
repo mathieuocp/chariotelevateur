@@ -236,6 +236,10 @@ qu'il n'a pas répondu, et la réponse de chat la rappelle. Dès qu'il répond (
 republier. Mettre la Messagerie à jour à chaque échange qui change une question ou l'état d'une demande.
 **Heure d'un message** : toujours lue avec `TZ=America/Toronto date '+%Y-%m-%dT%H:%M'` (heure du Québec), jamais devinée.
 
+- **Travail en cours** (demande 207) : panneau en haut de la Messagerie, lu en direct dans la base de l'artéfact (collection `travaux`,
+  db_write sur `d10c4b3b-…`). Chaque conversation y écrit son travail au début (`etat: 'cours'`), à chaque étape et à la fin (`etat: 'fini'`) :
+  un document par travail, champs `quoi`, `etape`, `formation`, `qui` (nom de la conversation), `etat` (cours, attente, fini),
+  `maj` (heure du Québec, « 18 h 30 ») et `majMs` (Date.now()). Aucune republication nécessaire.
 - **Grille de parité** (demande 206) : `node tools/parite/parite.mjs /home/user docs/qualite/parite.html` (les quatre dépôts à jour sur origin/main) ;
   republier la page privée `4110e80b-1795-46da-b96a-0361fb9c40de` après chaque série. Toute décision « les quatre » y devient un critère.
 - **Registre** : `messagerie/demandes.md`. Chaque demande du propriétaire y est notée **dès réception** (une ligne : état, version).
