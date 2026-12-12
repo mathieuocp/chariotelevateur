@@ -1,9 +1,5 @@
 [
  {
-  "id": "bb3377d27c76",
-  "text": "17 heures. Ceci vient d'être fait. Vitesse et distance : sans chiffre inventé. Au chariot, aucun document ne donne 4 kilomètres-heure près d'un piéton, ni 3 longueurs de chariot. Ces chiffres sont retirés. Près d'un piéton, le texte dit : roulez lentement, au pas. Derrière un autre chariot : gardez assez de distance pour freiner. À 12 kilomètres-heure, un chariot a besoin de 7 à 8 mètres pour s'arrêter. Ce chiffre vient d'une publication de la CNESST. La charge reste le plus bas possible, à environ 10 à 15 centimètres : c'est un repère. Le bouton B de la manette reste libre en conduite. Dans les menus, il sert à revenir."
- },
- {
   "id": "348b43ba0427",
   "text": "17 heures 5. Ceci vient d'être fait. Accessibilité : la formation du chariot est déjà en bon état. Les normes s'appellent WCAG, les règles d'accessibilité du W3C. Au Québec, le gouvernement a son propre standard, le SGQRI 008, basé sur ces règles. Il vise les ministères et organismes. Votre établissement peut vous dire s'il s'applique à lui. J'ai passé l'accueil, la théorie et les réglages dans l'outil de vérification axe, sur les règles WCAG de niveau AA. Il n'y a aucune erreur de contraste, d'image sans description ou de bouton sans nom. La page est déclarée en français. Les annonces sont lues par les lecteurs d'écran, et les animations se calment pour les personnes qui le demandent. Vous avez raison : la conduite demande la vue. Mais la théorie sert aussi aux personnes qui lisent difficilement ou qui voient moins bien. La narration et les boutons A plus et A moins les aident déjà."
  },
@@ -66,5 +62,9 @@
  {
   "id": "03ef5c12bad2",
   "text": "18 heures 11. Ceci vient d'être fait. Trois autres formations : première série vérifiée. Pont roulant 0.9.18, chargeur 0.9.4 et camion-grue 0.8.28 sont en ligne. J'ai vérifié leur code moi-même. Au chargeur, les 10 mètres après un contact avec une ligne ont disparu. L'extincteur suit la décision du chariot. Les trois ont maintenant la règle des sources et la publication par série dans leurs consignes. Il reste les 10 mètres dans un film du camion-grue. Ils sont corrigés dans la deuxième série, avec la licence, la note de l'auteur, l'inspection et le zoom."
+ },
+ {
+  "id": "e27b8f1227d0",
+  "text": "18 heures 16. Ceci vient d'être fait. La Messagerie se lit maintenant dans l'ordre. Les messages se lisent dans l'ordre où ils arrivent. Le plus récent est en bas. Un nouveau message attend donc la fin de ceux que vous écoutez. Si la page se recharge pendant l'écoute, la lecture reprend au message interrompu, là où elle était. Après chaque question, la lecture s'arrête. Prenez le temps de réfléchir, puis appuyez sur Continuer. Vous pouvez répondre aux questions dans l'ordre que vous voulez, ou plus tard. Je vous redonne ensuite la liste de celles qui restent."
  }
 ]
