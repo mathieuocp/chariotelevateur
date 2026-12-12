@@ -28,10 +28,6 @@
   "text": "17 heures 5. Ceci vient d'être fait. Vos réponses sont notées. Contrôleur imprimé en 3D : il est gardé pour plus tard, en bas de la liste des choses à faire. Pont roulant : on montre le risque d'abord, puis le bon geste, comme au chariot. On continue ainsi."
  },
  {
-  "id": "318f6c217d92",
-  "text": "17 heures 5. Ce qui reste à faire. Les questions qui attendent encore. Je vous les poserai une à la fois. Chariot : des étoiles aux défis du simulateur. Pont roulant : regrouper les petites corrections et publier une seule fois par série."
- },
- {
   "id": "3f421e291a93",
   "text": "17 heures 5. Une question vous attend. Question : le fichier Excel du camion-grue. Vous avez un fichier Excel qui contient tous les textes d'une formation. Il sert à les faire relire par Copilot. Son onglet Contexte et consignes donne à Copilot les règles d'écriture de la formation. Le fichier du pont roulant a été refait avec les textes à jour. Celui du camion-grue contient encore les anciens textes, ceux de la version 0.8.15. Le site est maintenant à la version 0.8.26. Est-ce que je refais le fichier Excel du camion-grue, avec les textes à jour et l'onglet Contexte et consignes? Avez-vous d'autres demandes, ou d'autres questions?"
  },
@@ -46,5 +42,13 @@
  {
   "id": "c8a72ae8135c",
   "text": "17 heures 15. Ceci vient d'être fait. Les cinq vieilles branches sont supprimées. J'ai vérifié dans GitHub : les cinq vieilles branches n'y sont plus. Les trois branches du travail en cours sont toujours là. Le site n'a pas changé."
+ },
+ {
+  "id": "ec0aaec660c4",
+  "text": "17 heures 17. Ceci vient d'être fait. Les étoiles des défis sont déjà en ligne. Votre réponse est oui, et c'est déjà fait depuis la version 1.99.26. Ma question était périmée : je m'en excuse. Chaque défi réussi donne une étoile. Il en donne deux à 85 points et trois à 95 points. Le meilleur résultat est gardé. Les étoiles s'affichent sur la carte de chaque défi et sur le bilan. Un niveau terminé avec toutes ses étoiles donne une médaille."
+ },
+ {
+  "id": "81cc2d276105",
+  "text": "17 heures 17. Ce qui reste à faire. Les questions qui attendent encore. Pont roulant : regrouper les petites corrections et publier une seule fois par série."
  }
 ]

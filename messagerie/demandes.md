@@ -213,3 +213,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 194 | 12 déc. | Noms exacts des 5 vieilles branches du chariot à supprimer (le propriétaire les supprime) | chariot | faite : supprimées par le propriétaire, vérifié | — |
 | 195 | 12 déc. | Fichier Excel du camion-grue (onglet Contexte et consignes) : question expliquée, réponse attendue | camion-grue | question | — |
 | 196 | 12 déc. | Accessibilité (WCAG, SGQRI 008) : audit du chariot fait (aucune erreur AA), proposer des améliorations sans changer la mise en page : zoom aux doigts hors conduite, repères main/nav | les quatre | proposée (à la prochaine publication) | — |
+| 197 | 12 déc. | Étoiles aux défis du chariot : oui (déjà en ligne depuis 1.99.26, demande 123 ; question périmée) | chariot | en ligne | 1.99.26 |
