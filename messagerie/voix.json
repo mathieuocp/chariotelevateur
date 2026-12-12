@@ -62,5 +62,9 @@
  {
   "id": "0f89e2d76d02",
   "text": "18 heures 9. Ce qui reste à faire. Pour créer les prochaines formations. Le savoir-faire existe déjà, mais il est éparpillé : guide de la signature, grille de qualité, compétence d'écriture, registre de vos décisions. Je suggère de tout réunir dans une seule compétence, Nouvelle formation, avec un modèle de départ prêt à copier. La démarche suivrait toujours le même ordre. D'abord les documents officiels. Puis le plan et les gestes à enseigner. Puis les textes, notés avec la grille. Enfin les images, les films et le simulateur, puis la vérification de parité. Ainsi, quelques demandes suffiraient pour partir au niveau actuel des quatre formations."
+ },
+ {
+  "id": "03ef5c12bad2",
+  "text": "18 heures 11. Ceci vient d'être fait. Trois autres formations : première série vérifiée. Pont roulant 0.9.18, chargeur 0.9.4 et camion-grue 0.8.28 sont en ligne. J'ai vérifié leur code moi-même. Au chargeur, les 10 mètres après un contact avec une ligne ont disparu. L'extincteur suit la décision du chariot. Les trois ont maintenant la règle des sources et la publication par série dans leurs consignes. Il reste les 10 mètres dans un film du camion-grue. Ils sont corrigés dans la deuxième série, avec la licence, la note de l'auteur, l'inspection et le zoom."
  }
 ]
