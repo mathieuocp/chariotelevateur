@@ -87,7 +87,7 @@ function forklift({ forkY = 4, load = true, loadH = 22, tilt = 0, forkCls = '', 
     <path d="M0 -16 V-38 L7 -46 H26 V-42 H84 V-23.6 A17 17 0 0 0 53 -16 H29 A12.5 12.5 0 0 0 7 -16 Z" fill="${YEL}" stroke="${INK}" stroke-width="1.3" stroke-linejoin="miter"/>
     <path d="M26 -42 V-22 M3 -37 L9 -43 H23" stroke="${INK}" stroke-width=".7" fill="none"/>
     <path d="M34 -42 V-60 L37 -63 H41 V-48 H51 V-42 Z" fill="${GRY}" stroke="${INK}" stroke-width="1"/>
-    <path d="M66 -42 L60 -55" stroke="${INK}" stroke-width="2"/><path d="M55 -57.5 L65 -53" stroke="${INK}" stroke-width="2.2"/>
+    <path d="M66 -42 L60 -55" stroke="${INK}" stroke-width="2"/><path d="M55.5 -52.9 L64.5 -57.1" stroke="${INK}" stroke-width="2.2"/>
     ${tube('M28 -42 V-88 H75 L79 -42')}
     ${tube('M77 -30 L85 -38', 3)}
     <path d="M84 -96 H91 V-4 H84 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1.2"/>
