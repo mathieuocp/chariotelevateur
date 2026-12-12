@@ -4907,6 +4907,10 @@ class App {
     const driving = ['inspection', 'brief', 'play', 'pause', 'report'].includes(this.mode);
     document.body.classList.toggle('with-nav', !driving);
     document.body.classList.toggle('in-play', this.mode === 'play' || this.mode === 'pause');
+    // accessibilité (demande 196) : on peut agrandir les pages avec deux doigts, sauf pendant la conduite
+    // (le geste gênerait les commandes tactiles)
+    const vp = document.querySelector('meta[name="viewport"]');
+    if (vp) vp.content = `width=device-width, initial-scale=1${driving ? ', maximum-scale=1, user-scalable=no' : ''}, viewport-fit=cover`;
     if (this.syncNavToggle) this.syncNavToggle();
     if (this.narrator) this.syncNarrCtl();
   }

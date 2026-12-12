@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.52. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.53. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -133,10 +133,10 @@ e) Une **étincelle** peut enflammer l'hydrogène. **Coupez toujours le chargeur
 
 **Introduction :** La charge peut **cacher la vue** devant le chariot. Conduisez avec attention pour **protéger les piétons**.
 
-a) Gardez la **charge basse**, entre 10 et 15 cm du sol, et **respectez les limites de vitesse**. Une charge basse garde le chariot stable et la vue dégagée.
+a) Gardez la **charge basse**, le plus bas possible, à environ 10 à 15 cm du sol, et **respectez les limites de vitesse**. Une charge basse garde le chariot stable et la vue dégagée.
 b) **Klaxonnez aux intersections** et **cédez toujours le passage aux piétons**. Si la charge bloque votre vue, circulez en marche arrière.
 c) **Suivez le plan de circulation**, qui sépare les piétons et les chariots. Si un piéton entre dans votre **zone de travail**, immobilisez le chariot.
-d) Derrière un autre chariot, gardez une distance d'environ **3 longueurs de chariot** : vous avez ainsi le temps de freiner. **Restez dans votre voie** aux intersections et dans les allées.
+d) Derrière un autre chariot, gardez **assez de distance pour freiner** à temps. À 12 km/h, un chariot a besoin de 7 à 8 m pour s'arrêter. **Restez dans votre voie** aux intersections et dans les allées.
 e) Avant de passer sous une porte, **vérifiez la hauteur libre**. Gardez **les mains, les bras et la tête** à l'intérieur du poste de conduite. Un bras ou une main qui dépasse peut être coincé contre une structure.
 f) Pour stationner, posez les **fourches au sol**, à plat ou légèrement inclinées vers l'avant. Serrez le **frein de stationnement**, arrêtez le moteur et **retirez la clé**. Gardez les **sorties** et les **extincteurs** dégagés en tout temps.
 
@@ -414,7 +414,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 **Analyse :**
 - Une charge haute élève le centre de gravité. Au freinage, la charge glisse facilement vers l'avant.
 - Le mât incliné vers l'arrière appuie la charge contre le dosseret. Elle reste alors sur les fourches.
-- Circulez avec une charge basse, entre 10 et 15 cm du sol, et le mât incliné vers l'arrière. Prévoyez vos arrêts pour freiner en douceur.
+- Circulez avec une charge basse, le plus bas possible, à environ 10 à 15 cm du sol, et le mât incliné vers l'arrière. Prévoyez vos arrêts pour freiner en douceur.
 
 **À retenir :** Circulez avec une charge basse et le mât incliné vers l'arrière.
 
@@ -629,7 +629,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 **15. Vous transportez une palette dans une allée. À quelle hauteur gardez-vous la charge ?** (fiche : Circulation et piétons)
 - À environ 1 m du sol, pour bien voir sous la charge
 - À environ 50 cm du sol, pour passer les seuils de porte
-- **Entre 10 et 15 cm du sol, le mât incliné vers l'arrière**
+- **Le plus bas possible, environ 10 à 15 cm, le mât incliné vers l'arrière**
 - À la hauteur des yeux, pour surveiller la charge
   Explication : Une charge basse garde le centre de gravité près du sol. Le mât incliné vers l'arrière appuie la charge contre le dosseret. Le chariot reste ainsi stable dans les virages et au freinage.
 
@@ -727,9 +727,9 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 **29. Un autre chariot roule devant vous dans la même allée. Que faites-vous ?** (fiche : Circulation et piétons)
 - Je le dépasse à la prochaine intersection, en klaxonnant
 - Je le suis de près pour profiter de son passage
-- **Je reste à environ 3 longueurs de chariot derrière lui**
+- **Je garde assez de distance derrière lui pour freiner à temps**
 - Je le dépasse dans l'allée s'il roule lentement
-  Explication : Un chariot peut freiner brusquement. Gardez une distance d'environ 3 longueurs de chariot. Restez dans votre voie aux intersections, aux angles morts et dans les allées.
+  Explication : Un chariot peut freiner brusquement. À 12 km/h, un chariot a besoin de 7 à 8 m pour s'arrêter. Gardez assez de distance pour freiner à temps. Restez dans votre voie aux intersections, aux angles morts et dans les allées.
 
 **30. Avec une charge, vous devez passer sous une porte de garage à moitié ouverte. Que vérifiez-vous ?** (fiche : Circulation et piétons)
 - Que le gyrophare fonctionne avant de passer
@@ -785,7 +785,7 @@ Prenez la palette P2 et rangez-la à l'emplacement A3, niveau 2 (lisses à 1,5 m
 
 ### Chargement du camion (Intermédiaire)
 
-Retirez la palette P3 de l'emplacement B4, niveau 2, du côté sud de l'allée. Redescendez la charge entre 10 et 15 cm du sol. Déposez-la ensuite sur le plateau du camion, à l'est, à 1,3 m de hauteur. Des cales de roue immobilisent le camion.
+Retirez la palette P3 de l'emplacement B4, niveau 2, du côté sud de l'allée. Redescendez la charge le plus bas possible, à environ 10 à 15 cm du sol. Déposez-la ensuite sur le plateau du camion, à l'est, à 1,3 m de hauteur. Des cales de roue immobilisent le camion.
 
 - Retirer une palette d'un palettier
 - Redescendre la charge avant de circuler
@@ -861,7 +861,7 @@ Ce terrain extérieur est libre de palettiers et de piétons. Le simulateur y do
 
 ### Première palette (Débutant)
 
-La palette P1 est droit devant vous. Prenez-la et déposez-la dans le grand carré vert, 6 m plus loin. L'espace est dégagé et sans piéton. Avancez lentement et engagez les fourches à fond avant de lever. Pendant le déplacement, gardez la charge entre 10 et 15 cm du sol.
+La palette P1 est droit devant vous. Prenez-la et déposez-la dans le grand carré vert, 6 m plus loin. L'espace est dégagé et sans piéton. Avancez lentement et engagez les fourches à fond avant de lever. Pendant le déplacement, gardez la charge le plus bas possible, à environ 10 à 15 cm du sol.
 
 - Approcher la palette dans son axe
 - Engager les fourches à fond
@@ -897,7 +897,7 @@ Ce défi noté se déroule dans l'entrepôt, en présence de piétons. Prenez la
 
 ### Tourner avec la charge (Débutant)
 
-Prenez la palette P4 et gardez la charge entre 10 et 15 cm du sol. Passez entre les cônes des portes 1, 2 et 3 : le trajet tourne à gauche, puis à droite. Avant chaque virage, ralentissez et regardez dans le sens du virage. Dans le virage, l'arrière du chariot se déporte vers l'extérieur. Déposez ensuite P4 dans la zone verte.
+Prenez la palette P4 et gardez la charge le plus bas possible, à environ 10 à 15 cm du sol. Passez entre les cônes des portes 1, 2 et 3 : le trajet tourne à gauche, puis à droite. Avant chaque virage, ralentissez et regardez dans le sens du virage. Dans le virage, l'arrière du chariot se déporte vers l'extérieur. Déposez ensuite P4 dans la zone verte.
 
 - Garder la charge basse en virage
 - Ralentir avant le virage
