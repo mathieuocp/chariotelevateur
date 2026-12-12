@@ -5012,3 +5012,11 @@ body.still-illus .th-fig[data-pt="4"] .th-svg .th-sl-fork { transform: translate
 .th-svg .th-draw, .th-svg .th-buckle { animation: none; }
 .th-fig[data-pt="2"] .th-svg .th-draw { animation: th-draw 3s ease-in-out both; }
 .th-fig[data-pt="4"] .th-svg .th-buckle { animation: th-buckle 3s ease-in-out both; }
+
+/* Sources et licence (demandes 162 et 164) */
+#tab-help .src-set h4 { margin: 12px 0 4px; font-size: 1em; }
+#tab-help .src-list { margin: 0 0 6px; padding-left: 1.2em; }
+#tab-help .src-list li { margin: 3px 0; line-height: 1.4; }
+#tab-help .lic-set p { margin: 4px 0; }
+.disclaimer .lic-line { margin-top: 4px; font-size: .92em; opacity: .9; }
+.disclaimer .lic-src { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
