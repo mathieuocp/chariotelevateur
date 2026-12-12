@@ -208,3 +208,7 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 189 | 12 déc. | Camion-grue : plan plus serré sur les leviers dans la vue 3D | camion-grue | transmise à la conversation « Qualité rédactionnelle » | — |
 | 190 | 12 déc. | Caméraman des films de Prévention (les quatre formations) : chaque plan montre l'essentiel (quoi faire, quoi ne pas faire, où regarder) ; ex. gros plan du rapprochement flèche–ligne électrique au camion-grue ; plusieurs prises de vue permises, sans trop en mettre ; style simple, « un peu bonhomme », à doser | toutes | transmise ; à vérifier film par film | — |
 | 191 | 12 déc. | Messagerie à jour à chaque résultat ou question, avant de répondre ; la voix annonce les parties (fait, reste à faire, question) et finit par « Avez-vous d'autres demandes ou d'autres questions? » | messagerie | appliquée | — |
+| 192 | 12 déc. | Contrôleur imprimé en 3D : gardé pour plus tard, en bas de la liste | chariot | reportée | — |
+| 193 | 12 déc. | Pont roulant : continuer à montrer le risque d'abord, puis la bonne pratique, comme au chariot | pont | transmise à la conversation « Qualité rédactionnelle » | — |
+| 194 | 12 déc. | Noms exacts des 5 vieilles branches du chariot à supprimer (le propriétaire les supprime) | chariot | faite (Messagerie m51) | — |
+| 195 | 12 déc. | Fichier Excel du camion-grue (onglet Contexte et consignes) : question expliquée, réponse attendue | camion-grue | question | — |
