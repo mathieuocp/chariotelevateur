@@ -1,98 +1,62 @@
 [
  {
-  "id": "4c2800b14415",
-  "text": "23 heures 30. Fait. Le point. En ligne : version 1.99.33. Le test de classement couvre toute la matière : 26 questions, puis les 16 pièces du chariot. Sur téléphone, la barre du haut est retirée. En bas : Cours, Pratique, Narration et Options. Les réglages sont rangés en six sections. Les options de mise au point sont dans la section Avancé. La narration de l'accueil suit maintenant le texte de la page. Elle présente aussi les deux choix : Je découvre, et J'utilise déjà."
+  "id": "fc0c2cfb92ac",
+  "text": "16 heures 50. Ceci vient d'être fait. Vos deux réponses sont appliquées. L'extincteur n'est pas ajouté à la liste d'inspection : aucun texte officiel ne l'exige pour le chariot. La fiche de l'extincteur dit maintenant : à l'inspection, vérifiez que l'aiguille est dans le vert. L'examen complet se fait lors de l'entretien périodique prévu par l'employeur. L'étiquette donne la date du dernier examen. Au chargeur, le nom reste chargeur sur roues. La fiche de la machine ajoute une phrase : Les textes officiels l'appellent aussi chargeuse ou chargeuse frontale. Chariot 1.99.52 et chargeur 0.9.2."
  },
  {
-  "id": "8061d0bde3e3",
-  "text": "23 heures 30. Fait. Les images dont vous parlez. Je crois que ce sont les pictogrammes de l'échelle de Perkins. Son nom anglais : AI Assessment Scale. Elle a cinq niveaux. Un : sans IA. Deux : l'IA aide à planifier. Trois : collaboration avec l'IA. Quatre : l'IA fait le travail, sous la direction d'une personne. Cinq : exploration. Au Québec, l'UQAC et l'UQTR ont aussi leurs pictogrammes de niveaux d'utilisation de l'IA."
+  "id": "1214e6ba8b06",
+  "text": "17 heures. Ceci vient d'être fait. Camion-grue : aucune distance après un contact. Après un contact avec une ligne électrique, aucun document officiel ne donne de distance. Le camion-grue disait au moins 10 mètres. Il dit maintenant : faites reculer tout le monde loin du camion-grue, de la charge et des câbles. La distance à garder avant d'approcher une ligne reste : 3 mètres sous 125 000 volts. Elle vient du règlement et de la fiche Tolérance zéro de la CNESST. Version 0.8.26, en ligne dans quelques minutes."
  },
  {
-  "id": "8c5138b55a8f",
-  "text": "23 heures 30. Fait. Le bon niveau pour la formation. Ici, l'IA a écrit le code et la première version des textes. Vous dirigez tout : vous choisissez, vous vérifiez, vous corrigez. Le niveau le plus honnête est donc le niveau quatre : créé par l'IA, sous la direction et la validation d'un formateur."
+  "id": "bb3377d27c76",
+  "text": "17 heures. Ceci vient d'être fait. Vitesse et distance : sans chiffre inventé. Au chariot, aucun document ne donne 4 kilomètres-heure près d'un piéton, ni 3 longueurs de chariot. Ces chiffres sont retirés. Près d'un piéton, le texte dit : roulez lentement, au pas. Derrière un autre chariot : gardez assez de distance pour freiner. À 12 kilomètres-heure, un chariot a besoin de 7 à 8 mètres pour s'arrêter. Ce chiffre vient d'une publication de la CNESST. La charge reste le plus bas possible, à environ 10 à 15 centimètres : c'est un repère. Le bouton B de la manette reste libre en conduite. Dans les menus, il sert à revenir."
  },
  {
-  "id": "71d8ec7ba3d0",
-  "text": "23 heures 45. Fait. Vérifié par le formateur. En ligne : version 1.99.35. Au bas de l'accueil, deux pictogrammes : Créé avec l'IA, et Vérifié par le formateur, avec un sceau de qualité et un crochet. Les pictogrammes sont à gauche, le texte à droite. L'adresse complète du code est remplacée par un lien : Code source. À 150 pour cent, plus aucun mot ne reste seul sur sa ligne."
+  "id": "c0116cda77d8",
+  "text": "17 heures 5. Ceci vient d'être fait. Vos réponses sont notées. Contrôleur imprimé en 3D : il est gardé pour plus tard, en bas de la liste des choses à faire. Pont roulant : on montre le risque d'abord, puis le bon geste, comme au chariot. On continue ainsi."
  },
  {
-  "id": "3d028d72995d",
-  "text": "23 heures 45. Fait. Vos droits sur la formation. Ce n'est pas un avis juridique. Au Canada, ce qu'un employé crée dans son travail appartient en général à l'employeur, sauf entente contraire. Votre syndicat ou votre convention collective peut le confirmer. Pour être payé sans vendre l'outil : demandez du temps libéré ou une compensation au centre de services, ou offrez des ateliers sur votre démarche. Une licence Creative Commons, sans usage commercial, garde l'outil gratuit et oblige les autres à vous nommer."
+  "id": "348b43ba0427",
+  "text": "17 heures 5. Ceci vient d'être fait. Accessibilité : la formation du chariot est déjà en bon état. Les normes s'appellent WCAG, les règles d'accessibilité du W3C. Au Québec, le gouvernement a son propre standard, le SGQRI 008, basé sur ces règles. Il vise les ministères et organismes. Votre établissement peut vous dire s'il s'applique à lui. J'ai passé l'accueil, la théorie et les réglages dans l'outil de vérification axe, sur les règles WCAG de niveau AA. Il n'y a aucune erreur de contraste, d'image sans description ou de bouton sans nom. La page est déclarée en français. Les annonces sont lues par les lecteurs d'écran, et les animations se calment pour les personnes qui le demandent. Vous avez raison : la conduite demande la vue. Mais la théorie sert aussi aux personnes qui lisent difficilement ou qui voient moins bien. La narration et les boutons A plus et A moins les aident déjà."
  },
  {
-  "id": "57ef5863570f",
-  "text": "23 heures 45. Fait. Une messagerie plus claire. La messagerie suit maintenant le modèle de la Visite 360. Chaque message porte sa date et son heure. Le plus récent est en haut. Le bouton Jouer lit seulement les messages que vous n'avez pas encore écoutés. Les autres sont rangés plus bas."
+  "id": "c8a72ae8135c",
+  "text": "17 heures 15. Ceci vient d'être fait. Les cinq vieilles branches sont supprimées. J'ai vérifié dans GitHub : les cinq vieilles branches n'y sont plus. Les trois branches du travail en cours sont toujours là. Le site n'a pas changé."
  },
  {
-  "id": "14b84a94f992",
-  "text": "0 heures 54. Fait. La qualité des textes. Chaque formation reçoit une note sur 100. Quarante points viennent d'une analyse automatique des phrases. Soixante points viennent d'un critique indépendant. Le critique change d'angle à chaque tour : la phrase, puis l'écoute, puis deux lecteurs, un cariste d'expérience et un inspecteur de la CNESST. Un site est publié dès qu'il atteint 90 sur 100, sans critère sous 8. Les valeurs et les articles de loi sont vérifiés dans les guides de la CNESST et dans les règlements."
+  "id": "ec0aaec660c4",
+  "text": "17 heures 17. Ceci vient d'être fait. Les étoiles des défis sont déjà en ligne. Votre réponse est oui, et c'est déjà fait depuis la version 1.99.26. Ma question était périmée : je m'en excuse. Chaque défi réussi donne une étoile. Il en donne deux à 85 points et trois à 95 points. Le meilleur résultat est gardé. Les étoiles s'affichent sur la carte de chaque défi et sur le bilan. Un niveau terminé avec toutes ses étoiles donne une médaille."
  },
  {
-  "id": "ce3adc40a38f",
-  "text": "0 heures 54. Fait. Le pont roulant est en ligne. Le pont roulant passe de 71 à 90 sur 100. C'est la version 0.9.14. Voici trois exemples. Avant : Placez l'élingue au fond du crochet, pas sur la pointe. Après : Placez l'élingue au fond du crochet. Sur la pointe, le crochet porte beaucoup moins. Avant : Tenez-vous à côté de la charge, loin des obstacles. Après : Tenez-vous loin de la charge, jamais entre la charge et un obstacle. Elle peut vous coincer. Avant : Monter. Descendre. Après : Ces boutons montent et descendent le crochet."
+  "id": "eeb32acd6c54",
+  "text": "17 heures 20. Ceci vient d'être fait. Pont roulant : une publication par série. Votre réponse est transmise à la conversation qui s'occupe des trois autres formations. Les petites corrections du pont roulant seront regroupées et publiées une seule fois par série."
  },
  {
-  "id": "0f30f278eb78",
-  "text": "0 heures 54. Fait. Les trois autres formations. Le chargeur sur roues est à 89 sur 100. Une dernière vérification est en cours, puis il sera publié. Le camion-grue et le chariot sont au troisième tour de critique. Tout ce travail est prêt sur GitHub, mais pas encore en ligne, sauf le pont roulant."
+  "id": "14eaf0ec9736",
+  "text": "17 heures 23. Ceci vient d'être fait. La qualité des textes est une priorité. Oui, on peut le dire : la qualité des textes est une priorité de la rédaction, égale dans les quatre formations. C'est maintenant écrit dans les consignes du projet. Le ton actuel est gardé, sans changer le vocabulaire pour rien. L'intention est bienveillante ; les consignes restent directes. Le but : un texte facile à comprendre, qui a du sens, cohérent avec les images et la narration, et branché sur le marché du travail. La conversation Qualité rédactionnelle reste responsable de cette qualité dans les quatre formations. Elle a reçu votre message. Le fichier Excel du camion-grue et la relecture par Copilot sont abandonnés."
  },
  {
-  "id": "2edc69f79a9d",
-  "text": "4 heures 30. Fait. Les quatre formations sont en ligne. Les quatre formations atteignent 90 sur 100. Le chariot élévateur passe de 66 à 92. Le pont roulant passe de 71 à 90. Le chargeur sur roues passe de 62 à 90. Le camion-grue passe de 66 à 90. Chaque consigne est maintenant suivie de sa raison, comme dans les guides de la CNESST. Exemple au camion-grue. Avant : Restez au poste de commande. Après : Si vous êtes sur le camion-grue, restez-y sans toucher le sol. Une main sur le camion et un pied au sol font passer le courant par votre corps. Exemple au chariot. Avant : Sans ceinture. Après : Ceinture non attachée."
+  "id": "5e04b16aebd0",
+  "text": "17 heures 24. Ceci vient d'être fait. Vos réponses 9, 10 et 11 sont en ligne. Chargeur sur roues, version 0.9.3 : la Sécurité passe de 11 à 9 thèmes. Deux paires sont réunies : la montée à bord, puis l'arrêt et le cadenassage. Aucune consigne n'est perdue ; seules les répétitions sont retirées. Camion-grue, version 0.8.27 : la vue des leviers commence par un plan serré. Ensuite, elle s'élargit un peu pour montrer la flèche qui bouge, puis revient aux leviers. Pont roulant, version 0.9.17 : chaque film montre d'abord le risque, puis la scène au ralenti, puis le bon geste, comme au chariot."
  },
  {
-  "id": "d80adc87d75a",
-  "text": "4 heures 30. Fait. Ce qui reste. La section Sources de référence dans les réglages de chaque formation. Les commandes communes aux quatre simulateurs. Quelques valeurs à confirmer par le formateur, par exemple les fourches à 10 à 15 cm du sol."
+  "id": "b995d760fd1b",
+  "text": "17 heures 24. Ce qui reste à faire. Le tour des trois autres formations est commencé. Dans chaque formation, la règle des sources et la règle d'une publication par série sont ajoutées aux consignes. Toute exigence chiffrée sans source est revue. L'extincteur suit la décision prise au chariot. Au pont roulant, les plans des films sont resserrés sur le point critique, au moment clé. L'inspection en 9 points et l'accessibilité suivront, une fois en ligne au chariot."
  },
  {
-  "id": "e418a8bf5548",
-  "text": "13 heures 30. Fait. Vos décisions sont notées. Ligne électrique : pas de distance chiffrée. Le texte dira : restez loin de la machine, de la charge et des câbles. Charge basse : le plus bas possible, environ 10 à 15 centimètres. C'est un repère, pas une exigence. Près d'un piéton : pas de chiffre. Le texte dira de circuler lentement, avec précaution. Licence : conçu par Mathieu Ouellet, conseiller pédagogique du numérique. Les droits appartiennent au Service aux entreprises du Centre de services scolaire de Kamouraska–Rivière-du-Loup. La mention ira dans les quatre formations. Ces décisions sont écrites dans les consignes communes. Je les applique après le chargeur, avec les commandes de la manette et les sources de référence."
+  "id": "6c7c9e3b35d2",
+  "text": "17 heures 30. Ceci vient d'être fait. Chariot 1.99.53 en ligne : l'inspection en 9 points. L'inspection avant utilisation a maintenant 9 points au lieu de 15. Chaque point vient des guides de la CNESST. Tour visuel : fuites et niveaux ; fourches, dosseret et chaînes ; roues et pneus ; bouteille de propane ; plaque de capacité. Essais au poste : accès, siège et ceinture ; freins et direction ; levée et inclinaison ; klaxon, feux et voyants. Les vitesses et les distances sans source sont retirées. Accessibilité : on peut agrandir les pages avec deux doigts, sauf en conduite. La vue 3D est nommée pour les lecteurs d'écran. Si la page affiche l'ancienne version, rechargez-la."
  },
  {
-  "id": "c9d404e9e020",
-  "text": "13 heures 30. Fait. Le chargeur sur roues rattrape le chariot. La structure du chargeur suit maintenant celle du chariot. C'est prêt, mais pas encore en ligne. L'accueil propose deux choix : Je découvre, et J'utilise déjà. Le test de classement compte 33 questions, puis 10 pièces du chargeur. Les quiz ne bloquent plus la suite. Les notions manquées vont dans À revoir. Les trois apparences sont là, Nuit par défaut. Le menu se rentre en rail étroit. Conduire devient Simulateur. Sur téléphone, la barre du bas montre Cours, Simulateur, Narration et Options. Les réglages sont en six sections. Un contrôleur indépendant a trouvé huit défauts. Les huit sont corrigés, et tous les tests réussissent. Plus tard : les films de Prévention, la démonstration d'une mission et la visite guidée."
+  "id": "dbd87f7fcba7",
+  "text": "17 heures 46. Ceci vient d'être fait. Vérification des trois autres formations : ce qui suit. J'ai vérifié moi-même le code en ligne du pont roulant, du chargeur sur roues et du camion-grue. Ce qui suit le chariot : l'apparence Nuit, le menu qui se rentre, le sceau Révisé et approuvé par un formateur, les fiches de Sécurité regroupées en thèmes, le ton des guides de la CNESST, et la note de qualité des textes, 90 sur 100 ou plus partout. Vos réponses récentes sont aussi en ligne : le risque d'abord au pont roulant, le plan serré sur les leviers du camion-grue, et les 9 thèmes du chargeur."
  },
  {
-  "id": "833c1924e83f",
-  "text": "16 heures 30. Fait. Le chargeur sur roues est en ligne. Version 0.9.0. Le chargeur suit maintenant la structure du chariot. L'accueil propose deux choix : Je découvre, et J'utilise déjà. Le test de classement compte 33 questions, puis 10 pièces. Le menu a trois sections, comme au chariot : Sécurité, Le chargeur, et Révision. Puis le Simulateur. La stabilité et les techniques sont devenues des fiches de Sécurité. Le poste de conduite est rangé dans Le chargeur. Les trois apparences sont là, Nuit par défaut. Le menu se rentre, et sa taille ne change sur aucune page. Deux contrôleurs indépendants ont parcouru tout le site. Les défauts trouvés sont corrigés."
+  "id": "22b4680cf1dc",
+  "text": "17 heures 46. Ce qui reste à faire. Ce qui ne suit pas encore. Vous aviez raison de douter. Plusieurs décisions récentes du chariot ne sont pas encore dans les trois autres formations. Le plus urgent : le chargeur dit encore de s'éloigner sur au moins 10 mètres après un contact avec une ligne électrique, à deux endroits. Le camion-grue le dit encore dans un film de Prévention. Aucun document officiel ne donne cette distance. La licence et les sources ne sont pas encore dans leurs Réglages. Leurs consignes de projet n'ont pas encore la règle des sources, ni la priorité de la qualité des textes. Leur inspection n'a pas été revue : 12 points au pont roulant et 16 au chargeur. Le zoom à deux doigts n'y est pas encore. Les commandes communes de la manette ne sont pas encore faites. J'ai envoyé cette liste à la conversation des trois autres formations, la distance de 10 mètres en premier. Je vérifierai moi-même chaque point quand elle aura publié."
  },
  {
-  "id": "d65c23927d34",
-  "text": "16 heures 30. Fait. Le pont roulant est corrigé. Le menu ne change plus de taille sur la page Prévention. Un test le vérifie maintenant à chaque publication. Au simulateur, la conduite suit la disposition du chariot : deux colonnes égales, et des panneaux qui se replient s'il manque de place. La fiche de départ d'un exercice montre toujours le bouton Commencer, même à 150 pour cent. Un contrôleur indépendant a vérifié ces changements."
- },
- {
-  "id": "ad15776e0ae5",
-  "text": "16 heures 30. Fait. La messagerie en trois parties. Chaque mise à jour a maintenant trois parties : ce qui est fait, ce qui reste à faire, puis vos questions. La règle est écrite dans les consignes, pour toutes les prochaines conversations."
- },
- {
-  "id": "4a989b967c90",
-  "text": "16 heures 30. À faire. Ce qui reste à faire. Dans les quatre formations : vos décisions sur la ligne électrique et les valeurs non prescrites, la mention de licence, les commandes de la manette et les sources de référence dans les réglages. Au chargeur : les films de Prévention, la démonstration d'une mission et la visite guidée. Au camion-grue : les films de Prévention et la démonstration d'une mission. Au chariot : deux petits défauts d'affichage à 150 pour cent sur un petit portable. Je suggère aussi une nouvelle passe du critique des textes après ces changements, pour garder la note de 90."
- },
- {
-  "id": "1138c49de0cb",
-  "text": "15 heures 55. Fait. Le chariot : des images qui suivent la voix. En ligne : version 1.99.48. Chaque image de la Sécurité reste immobile 3 secondes. Ensuite, une petite scène montre ce que dit chaque point, une seule fois. Toucher l'image la rejoue. Exemple, Pentes et rampes. Chargé, le chariot monte en marche avant et descend en marche arrière. À vide, c'est l'inverse. Dans Le chariot, chaque levier bouge avec son effet : le mât monte ou s'incline, les fourches s'écartent. En Prévention, le lecteur n'a plus qu'une ligne du temps : la barre rouge, les points des moments clés, puis la barre verte."
- },
- {
-  "id": "0871d94755f4",
-  "text": "15 heures 55. À faire. En cours : les trois autres formations. Le chargeur : les 26 fiches de Sécurité sont regroupées en 9 thèmes environ, avec leurs points a, b, c. Rien n'est retiré. Pont roulant, chargeur et camion-grue : les images qui suivent la voix, la ligne du temps unique et les commandes vues avec leur effet. Chaque formation sera publiée dès qu'elle est prête. Vous pourrez alors vérifier."
- },
- {
-  "id": "849e716c96a5",
-  "text": "16 heures 7. Fait. Le sceau du formateur. Le sceau dit maintenant : Révisé et approuvé par un formateur. Le mot un laisse chaque formateur libre de son propre avis. Au chariot, c'est la version 1.99.50. Les trois autres formations le recevront avec leur prochaine publication."
- },
- {
-  "id": "1b5a5993aee7",
-  "text": "17 heures 30. Fait. Sources et licence du chariot. Les Réglages du chariot ont une nouvelle section : Sources et licence. Elle donne les lois et les règlements avec leurs articles, la norme CSA B335, les guides de la CNESST et l'Office québécois de la langue française. La licence et votre nom sont aussi au bas de l'accueil. Les trois autres formations suivront."
- },
- {
-  "id": "b7bed0a00cd8",
-  "text": "17 heures 30. Fait. Inventaire de vos questions oubliées. J'ai relu vos quatorze conversations sur les formations, depuis le 30 novembre. J'ai trouvé environ dix questions restées sans réponse. Plusieurs autres étaient déjà réglées ailleurs : je les ai retirées. Je vous les pose ici, une à la fois. Quand vous répondez, je passe à la suivante."
- },
- {
-  "id": "b68fb8c8f302",
-  "text": "17 heures 30. À faire. Les questions qui attendent. Un. Chariot : ajouter l'extincteur à l'inspection avant utilisation. Deux. Chargeur : garder chargeur sur roues , ou dire chargeuse à pneus , le terme de l'Office québécois de la langue française. Trois. Camion-grue : des textes raccourcis attendent sur une branche jamais publiée. Je vérifie s'ils sont encore utiles. Quatre. Manette du chariot : quelle fonction donner au bouton B. Cinq. Défis du chariot : ajouter des étoiles et un barème plus indulgent. Six. Contrôleur imprimé en 3D : le levier vert, et la place du pédalier. Sept. Fichier Excel du camion-grue : ajouter l'onglet Contexte et consignes, comme au pont roulant. Huit. Cinq vieilles branches du chariot à supprimer : je n'ai pas la permission, vous seul pouvez le faire."
- },
- {
-  "id": "309bc41b33cb",
-  "text": "17 heures 30. Question. Question 1 : l'extincteur. Au chariot, l'extincteur paraît dans les fiches de Sécurité, mais pas dans l'inspection avant utilisation. Dans l'inspection, le cariste vérifierait qu'il est présent, chargé et accessible. Est-ce que j'ajoute l'extincteur à la liste d'inspection?"
+  "id": "e3c4dbcc4b77",
+  "text": "17 heures 56. Une question vous attend. Question : la note de l'auteur. Une courte note n'a rien d'inadéquat. Je propose de la placer dans les Réglages, juste sous la licence. L'accueil reste ainsi dégagé. La même note irait dans les quatre formations. Voici le texte proposé, signé de votre nom. Note de l'auteur. Le savoir n'appartient à personne : il gagne à être partagé, gratuitement, avec le plus grand nombre. Ces formations sont nées de centaines d'essais avec l'intelligence artificielle, guidés à chaque étape par le savoir-faire de formateurs. Une œuvre faite avec l'intelligence artificielle n'est pas une œuvre faite sans soin. Quand l'humain y met du sien, le résultat peut être remarquable. Ma plus grande satisfaction : que ces formations aident des gens à travailler en sécurité. Ce texte et cette place vous conviennent-ils? Avez-vous d'autres demandes, ou d'autres questions?"
  }
 ]

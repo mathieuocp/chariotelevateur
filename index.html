@@ -2,12 +2,12 @@
 <html lang="fr-CA">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite notés et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.99.52">
-<link rel="stylesheet" href="app/theme-clair.css?v=1.99.52">
-<link rel="stylesheet" href="app/theme-nuit.css?v=1.99.52">
+<link rel="stylesheet" href="app/style.css?v=1.99.54">
+<link rel="stylesheet" href="app/theme-clair.css?v=1.99.54">
+<link rel="stylesheet" href="app/theme-nuit.css?v=1.99.54">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -126,7 +126,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     </g>
   </symbol>
 </svg>
-<div id="app"></div>
+<div id="app" role="region" aria-label="Vue 3D"></div>
 
 <!-- ===================== HUD ===================== -->
 <div id="hud" class="hidden">
@@ -545,6 +545,13 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <p>© Service aux entreprises du Centre de services scolaire de Kamouraska–Rivière-du-Loup.</p>
 <p><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="noopener">Licence CC BY-NC-SA 4.0</a> : réutilisation gratuite, en nommant l'auteur et l'établissement, sans usage commercial, sous la même licence.</p>
 <p>Créé avec l'aide de l'intelligence artificielle, puis révisé et approuvé par un formateur. <a href="https://github.com/mathieuocp/chariotelevateur" target="_blank" rel="noopener">Code source</a>.</p>
+<details class="fold note-auteur"><summary>Note de l'auteur</summary>
+<p>Le savoir n'appartient à personne : il gagne à être partagé, gratuitement, avec le plus grand nombre.</p>
+<p>Cette formation est née de centaines d'essais avec l'intelligence artificielle, guidés à chaque étape par le savoir-faire de formateurs.</p>
+<p>Un contenu produit grâce à l'intelligence artificielle n'est pas nécessairement fait sans soin. Quand l'humain y met du sien, on finit par s'y retrouver.</p>
+<p>J'espère que cette formation vous a été utile. Merci de l'avoir suivie jusqu'au bout.</p>
+<p class="sig">Mathieu Ouellet</p>
+</details>
 </fieldset>
 </div></details>
 <details class="fold set-sec set-adv"><summary>Avancé</summary>
@@ -756,6 +763,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.99.52"></script>
+<script src="app/simulateur.js?v=1.99.54"></script>
 </body>
 </html>
