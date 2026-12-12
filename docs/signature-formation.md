@@ -108,6 +108,10 @@ autre machine sans le réécrire pour cette machine.
 - [ ] **E5. Démos tirées d'exemples vécus** (guide maison P8 dans `formation-ecran`).
 - [ ] **E6. Lecteur : une seule ligne du temps** (demande 165) : barre rouge « Ce qui peut arriver », points rouges
   des moments clés sur un trait fin, barre verte « Le bon geste » ; libellés au-dessus ; le curseur glisse sur cette ligne.
+- [ ] **E7. Prises de vue qui ciblent l'essentiel** (consigne du propriétaire au caméraman) : chaque plan montre ce qu'il faut
+  comprendre : quoi faire, quoi ne pas faire, où porter le regard. Gros plan sur le point critique (ex. camion-grue : la flèche
+  qui s'approche de la ligne électrique). Quelques angles, comme un documentaire, sans en mettre trop. Le style reste simple
+  (« le style est parfait ») ; suggestions à doser.
 
 ## F. Tournure des phrases et ton (vérifier chaque texte affiché ou dit)
 
