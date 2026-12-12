@@ -1694,7 +1694,7 @@ class App {
   }
 
   // Inspection : chaque page tient dans la fenêtre, sans ascenseur (texte agrandi, fenêtre de navigateur basse) :
-  // le contenu de la page (cartes, texte) est réduit juste assez ; au plus 30 %.
+  // le contenu de la page (cartes, texte) est réduit juste assez, au plus 15 % ; sinon la fenêtre défile.
   fitInsp() {
     const m = $('#inspection .insp-modal'), list = $('#insp-list'), res = $('#insp-result');
     if (!m || !list) return;
@@ -1707,8 +1707,12 @@ class App {
     const box = res && !res.classList.contains('hidden') ? res : list;
     const fits = () => m.scrollHeight <= m.clientHeight + 1;
     if (fits()) return;
-    let lo = 0.5, hi = 1;
-    for (let k = 0; k < 8; k++) { const z = (lo + hi) / 2; box.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
+    // plancher : le texte ne devient jamais plus petit que celui du menu ; s'il manque de place, la fenêtre défile
+    const FLOOR = 0.85;
+    let lo = FLOOR, hi = 1;
+    box.style.zoom = String(FLOOR);
+    if (!fits()) return;
+    for (let k = 0; k < 6; k++) { const z = (lo + hi) / 2; box.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
     box.style.zoom = String(lo);
   }
 
