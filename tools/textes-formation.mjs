@@ -63,7 +63,11 @@ for (const p of PARTS) {
 L();
 if (CHECKLIST && CHECKLIST.length) {
   L('### Inspection avant utilisation (liste)');
-  for (const c of CHECKLIST) li(typeof c === 'string' ? c : [c.t || c.name || c.label, c.d || c.desc || c.help].filter(Boolean).join(' : '));
+  for (const c of CHECKLIST) {
+    li(`**${c.label}** (${c.cat}) : ${c.ok}`);
+    for (const b of [].concat(c.bad)) L(`  - Défectuosité : ${b}`);
+    if (c.why) L(`  - Raison : ${c.why}`);
+  }
   L();
 }
 

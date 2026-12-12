@@ -278,21 +278,38 @@ d) **Restez aux commandes** pendant tout le levage et gardez le chariot immobile
   Bonne pratique : Gardez votre regard dans le sens du déplacement. Le point bleu avertit les piétons, mais seul votre regard vous montre leur position.
 
 ### Inspection avant utilisation (liste)
-- Sol sous le chariot et raccords hydrauliques
-- Niveaux d'huile et de liquide de refroidissement
-- Fourches et goupilles de blocage
-- Mât, tablier et chaînes de levage
-- Roues et pneus
-- Protège-conducteur, dosseret et siège
-- Bouteille de propane et raccord
-- Tuyau d'échappement
-- Plaque de capacité
-- Ceinture de sécurité
-- Klaxon
-- Frein de service et frein de stationnement
-- Direction
-- Commandes de levée et d'inclinaison
-- Feux, gyrophare et alarme de recul
+- **Fuites et niveaux** (Tour visuel) : Le sol sous le chariot est propre. Les vérins et les boyaux hydrauliques sont secs. Les niveaux d'huile et de liquide de refroidissement sont entre les repères MIN et MAX.
+  - Défectuosité : Une flaque d'huile est sous le mât. Un boyau hydraulique fuit.
+  - Défectuosité : Le niveau d'huile hydraulique est sous le repère MIN.
+  - Raison : Une fuite d'huile hydraulique peut laisser descendre le mât et la charge. Vérifiez les niveaux selon le manuel du fabricant.
+- **Fourches, dosseret et chaînes** (Tour visuel) : Les fourches sont droites, sans fissure au talon. Les goupilles de blocage sont en place. Le dosseret est bien fixé. Les 2 chaînes ont la même tension et leurs maillons sont droits.
+  - Défectuosité : Le talon de la fourche gauche a une fissure visible.
+  - Défectuosité : Une chaîne est beaucoup plus lâche que l'autre. Un maillon de cette chaîne est tordu.
+  - Raison : Une fourche fissurée ou une chaîne usée peut casser sous la charge. La charge tombe alors.
+- **Roues et pneus** (Tour visuel) : Les pneus n'ont pas d'entaille ni d'usure excessive. Aucun clou ni débris n'est pris dans la bande de roulement. Les écrous de roue sont en place et serrés.
+  - Défectuosité : Un pneu a une entaille profonde. Un morceau de caoutchouc manque.
+  - Raison : Un pneu endommagé réduit la stabilité du chariot.
+- **Bouteille de propane** (Tour visuel) : La sangle retient bien la bouteille. La bouteille n'est pas bosselée. Le raccord est serré : il n'y a ni odeur de gaz, ni sifflement, ni frimas.
+  - Défectuosité : Il y a une odeur de propane près du raccord. La sangle de retenue est décrochée.
+  - Raison : Le propane qui fuit peut s'enflammer. Laissez le moteur à l'arrêt et signalez la fuite.
+- **Plaque de capacité** (Tour visuel) : La plaque est en place et lisible. Elle indique la capacité, le centre de charge et la hauteur de levée, avec l'accessoire installé. Les autocollants de sécurité sont lisibles.
+  - Défectuosité : La plaque de capacité est arrachée. La capacité du chariot est inconnue.
+  - Raison : Sans la plaque, vous ne connaissez pas la capacité du chariot. Une charge trop lourde peut le faire basculer vers l'avant.
+- **Accès, siège et ceinture** (Essais au poste de conduite) : Le marchepied et la poignée sont solides. Le plancher est dégagé. Le siège est bien fixé. La ceinture se boucle et se détache bien, et sa sangle n'est pas effilochée. Le protège-conducteur est intact.
+  - Défectuosité : La boucle de la ceinture ne se verrouille plus.
+  - Défectuosité : Un montant du protège-conducteur a une fissure à la soudure.
+  - Raison : Si le chariot se renverse, la ceinture et le protège-conducteur empêchent que la structure écrase le cariste.
+- **Freins et direction** (Essais au poste de conduite) : La pédale de frein est ferme. Le frein de stationnement retient le chariot. Le volant n'a pas de jeu excessif. Aucun bruit anormal ne se fait entendre.
+  - Défectuosité : La pédale de frein descend presque jusqu'au plancher.
+  - Défectuosité : Le volant a un jeu excessif. Le chariot réagit avec retard.
+  - Raison : Avec un frein ou une direction défectueux, vous perdez la maîtrise du chariot.
+- **Levée et inclinaison** (Essais au poste de conduite) : La levée, la descente et l'inclinaison sont régulières. Les leviers reviennent seuls au neutre. Le mât reste immobile quand le levier est au neutre.
+  - Défectuosité : Le mât descend lentement, seul, avec le levier au neutre.
+  - Raison : Un mât qui descend seul peut laisser tomber la charge ou coincer une personne.
+- **Klaxon, feux et voyants** (Essais au poste de conduite) : Le klaxon fonctionne. L'alarme de recul, les phares et le gyrophare fonctionnent. Aucun voyant d'alerte ne reste allumé au tableau de bord.
+  - Défectuosité : Le klaxon ne fait aucun son.
+  - Défectuosité : L'alarme de recul ne fonctionne pas en marche arrière.
+  - Raison : Le klaxon, l'alarme et les feux avertissent les piétons. Un voyant allumé signale une défectuosité.
 
 ## 6. Section 3 : Prévention (situations animées)
 

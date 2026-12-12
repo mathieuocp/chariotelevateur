@@ -52,7 +52,10 @@ INTRO.forEach((t, i) => add(`parts.js:INTRO.${i}`, t));
 add('parts.js:CATALOG_HINT', CATALOG_HINT);
 // `sim` des pièces : champ jamais affiché (padText n'est appelé nulle part), exclu de la mesure
 PARTS.forEach((p) => ['name', 'desc', 'safety'].forEach((k) => add(`parts.js:PARTS[${p.id}].${k}`, p[k])));
-CHECKLIST.forEach((c) => ['label', 'ok', 'bad', 'help'].forEach((k) => add(`data.js:CHECKLIST[${c.id}].${k}`, c[k])));
+CHECKLIST.forEach((c) => {
+  ['label', 'ok', 'why'].forEach((k) => add(`data.js:CHECKLIST[${c.id}].${k}`, c[k]));
+  [].concat(c.bad).forEach((t, i) => add(`data.js:CHECKLIST[${c.id}].bad.${i}`, t));
+});
 
 // ---- Révision : étapes à remettre en ordre (procedures.js ; les étapes et les pièges sont des cartes à l'infinitif)
 PROCEDURES.forEach((pr) => {
