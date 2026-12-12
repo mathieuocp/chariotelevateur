@@ -574,19 +574,24 @@ class App {
     this.cabPanels(mode === 'cab' && this.mode === 'play');
     if (this.mode === 'play') this.freeArea(dt);   // zone libre de l'écran, amortie (vues extérieures)
     if (glimpse) {
-      // coup d'œil de côté : profil du chariot, vu du côté opposé à l'obstacle (voir updateGlimpse)
+      // coup d'œil de côté (demande 159) : du côté de l'obstacle, en hauteur, un peu en retrait de la pointe,
+      // regard vers le bas sur la pointe de la fourche et l'espace qui la sépare de l'objet (voir updateGlimpse)
       this.setCeiling(true);
-      const gy = fl.y || 0, D = 4.2, lz = 0.15;
-      const ep = localToWorld(fl.x, fl.z, fl.h, -glimpse.side * D, lz), wp = localToWorld(fl.x, fl.z, fl.h, 0, lz);
+      const gy = fl.y || 0, s = glimpse.side;
+      const tip = this.forkTipWorld(fl, s), tipY = gy + fl.forkY;
+      // point visé : entre la pointe de la fourche et l'objet, à la hauteur des fourches
+      const lat = localToWorld(0, 0, fl.h, s * 0.3, 0);
+      const T = new THREE.Vector3(tip.x + lat.x, tipY, tip.z + lat.z);
+      // caméra : hors du mât, du côté de l'objet, 1,1 m sur le côté, 2,3 m derrière la pointe, 2,3 m au-dessus des fourches
+      const off = localToWorld(0, 0, fl.h, s * 1.1, -2.3);
       const [bx0, bx1, bz0, bz1] = this.camBounds();
-      const ex = clamp(ep.x, bx0, bx1), ez = clamp(ep.z, bz0, bz1), ey = gy + 1.4;
-      // roues au tiers du bas de l'image : on vise ≈ 10° au-dessus de la roue avant
-      const d = Math.hypot(wp.x - ex, wp.z - ez) || 1;
-      const a = Math.atan2(gy + 0.33 - ey, d) + 0.17;
+      const ex = clamp(T.x + off.x, bx0, bx1), ez = clamp(T.z + off.z, bz0, bz1);
+      const ey = Math.max(gy + 3.0, tipY + 2.3);
       cam.position.set(ex, ey, ez);
-      cam.fov = 55;
-      cam.lookAt(wp.x, ey + Math.tan(a) * d, wp.z);
-      this.glimpseWheel = new THREE.Vector3(wp.x, gy + 0.33, wp.z);
+      cam.fov = 50;
+      cam.lookAt(T);
+      // décor entre la caméra et la pointe : semi-transparent (rangée de palettier, mur)
+      this.director.fadeTo(T, 0.9, 0.35);
     } else if (mode === 'cab') {
       this.setCeiling(true);
       const p = new THREE.Vector3();
@@ -653,23 +658,13 @@ class App {
     // plan de situation par-dessus la caméra choisie : présentation, « Où suis-je ? », « Faire le tour »
     const shot = this.mode === 'play' && !glimpse && this.director.applyShot(dt);
     // décor entre la caméra et le chariot : semi-transparent (vues poursuite, fourches et cinéma, plans de situation)
-    if (this.mode === 'play') this.director.fadeFrame(dt, !glimpse && (mode === 'operator' || mode === 'pursuit' || mode === 'fork' || !!shot));
+    if (this.mode === 'play') this.director.fadeFrame(dt, !!glimpse || mode === 'operator' || mode === 'pursuit' || mode === 'fork' || !!shot);
     // poutres et luminaires masqués quand la caméra passe au-dessus (vue d'ensemble dégagée)
     if (shot || DIRECTED.has(mode)) this.setCeiling(cam.position.y < 5.6);
     // vues extérieures : centre optique au centre de la zone libre (entre les panneaux) ; cabine : écran entier
     this.applyViewOffset(mode !== 'cab' && this.mode === 'play');
     if (mode === 'chase' && !shot && !glimpse && this.mode === 'play') this.director.lowerChase(this.freeArea(0));
     cam.updateProjectionMatrix();
-    // coup d'œil de côté : centre des roues avant aux 2/3 de la hauteur de l'image (à partir du haut),
-    // quels que soient le recul possible (murs) et le décalage du centre optique (panneaux)
-    if (glimpse && this.glimpseWheel) {
-      for (let k = 0; k < 2; k++) {
-        cam.updateMatrixWorld();
-        const v = this.glimpseWheel.clone().project(cam);
-        cam.rotateX(Math.atan((v.y + 1 / 3) * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2)));
-      }
-      cam.updateMatrixWorld();
-    }
   }
 
   camList() { return CAMS.map((c) => c.id); }
@@ -874,8 +869,8 @@ class App {
   }
 
   // Coup d'œil automatique : un obstacle passe à moins de 60 cm (2 pi) des fourches pendant que le chariot
-  // roule. Pendant ≈ 1,3 s, vue de côté, du côté opposé à l'obstacle (obstacle près de la fourche gauche :
-  // vue de la droite), centrée sur la roue avant et le mât, la roue au tiers du bas de l'image. Ensuite,
+  // roule. Pendant ≈ 1,3 s, vue du côté de l'obstacle (demande 159) : en hauteur, derrière la pointe de la
+  // fourche, regard vers le bas sur la pointe et l'espace qui la sépare de l'objet. Ensuite,
   // retour à la vue choisie ; pas de nouveau coup d'œil avant 7 s. Désactivable dans Réglages.
   updateGlimpse(dt) {
     const fl = this.fl, G = this.glim || (this.glim = { t: 0, cd: 0, chk: 0, side: 0 });
