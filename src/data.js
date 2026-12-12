@@ -3,8 +3,8 @@
 // guide CNESST « Sécurité des chariots élévateurs » (DC200-16148).
 // ⚠ Le contenu est fourni à titre pédagogique : l'instructeur doit le valider
 // avec la politique d'utilisation de l'établissement et les textes officiels.
-// À confirmer dans les textes officiels (LégisQuébec non consulté mot pour mot) : libellé de l'art. 256.1 (dispositif
-// de retenue), résumé des obligations des art. 49 et 51 de la LSST, art. 2.15.10 du CSTC (18 ans sur un chantier).
+// Articles vérifiés dans le texte officiel (docs/sources : RSST 256.1 à 256.3, LSST 49 et 51, CSTC 2.15.10 et définition
+// « appareil de levage de matériaux », qui nomme le chariot élévateur à fourche).
 // Rédaction : règles ASD-STE100 transposées au français (.claude/skills/ste100-writer/references/francais-quebec.md).
 
 export const CHECKLIST = [
@@ -188,14 +188,14 @@ export const THEORY = [
     p: [
       "Au Québec, la **CNESST** veille à l'application de la **Loi sur la santé et la sécurité du travail** (LSST) et de ses règlements (RSST, CSTC). En présence d'une **situation dangereuse**, ses inspecteurs peuvent **ordonner l'arrêt des travaux** (LSST, art. 186).",
       "Avant de conduire un chariot, suivez une **formation théorique**, puis faites la **pratique sous la supervision** d'un formateur (RSST, art. 256.3).",
-      "Dans certaines situations, la conduite d'un chariot est permise dès **16 ans** (RSST, art. 256.2). Sur un **chantier de construction**, l'âge minimal est de **18 ans** (CSTC, art. 2.15.10).",
-      "À bord du chariot, **attachez toujours votre ceinture** (RSST, art. 256.1). Si le chariot se renverse, elle vous retient à l'intérieur du **poste de conduite**, sous le protège-conducteur.",
-      "La sécurité du chariot est une **responsabilité partagée**. L'**employeur** forme les caristes et entretient les chariots (LSST, art. 51). Le **cariste** inspecte son chariot et **signale toute défectuosité** à l'employeur (LSST, art. 49).",
+      "Pour conduire un chariot, le cariste doit avoir au moins **16 ans** (RSST, art. 256.2). Sur un **chantier de construction**, tout travail avec un appareil de levage motorisé, comme le chariot, demande au moins **18 ans** (CSTC, art. 2.15.10).",
+      "Le chariot doit avoir un **dispositif de retenue**, comme une ceinture de sécurité (RSST, art. 256.1). À bord, **attachez toujours votre ceinture**. Si le chariot se renverse, elle vous retient à l'intérieur du **poste de conduite**, sous le protège-conducteur.",
+      "La sécurité du chariot est une **responsabilité partagée**. L'**employeur** forme les caristes et entretient les chariots (LSST, art. 51). Le **cariste** protège sa sécurité et celle des autres (LSST, art. 49) : il inspecte son chariot et **signale toute défectuosité** à l'employeur.",
       "La fatigue, l'alcool, les drogues et certains médicaments réduisent la vigilance. Dans ces situations, **laissez le chariot à l'arrêt** et **avisez votre superviseur**.",
       "La norme CSA B335 prévoit une **réévaluation** des caristes au moins **tous les 3 ans**, et aussi après un incident.",
     ],
     r: "Suivez la formation, attachez votre ceinture, inspectez le chariot et restez vigilant. Vous connaissez maintenant vos obligations.",
-    img: "Les 3 images montrent les exigences de la loi. La carte de cariste atteste la formation reçue. Le cariste a attaché sa ceinture. La norme CSA B335 encadre la formation et l'inspection." },
+    img: "Les 3 images montrent les exigences de la loi. La carte de cariste atteste la formation reçue. La ceinture est bouclée. La norme CSA B335 encadre la formation et l'inspection." },
   { t: 'Stabilité', w: 'Stabilité',
     d: "Un chariot élévateur se conduit autrement qu'une voiture : ses **roues arrière dirigent**. Il demande donc une **conduite douce** et des **virages lents**.",
     p: [
@@ -216,7 +216,7 @@ export const THEORY = [
       "Pendant la levée, **gardez la zone sous la charge libre de toute personne**.",
     ],
     r: "Gardez la charge basse et le mât incliné vers l'arrière, levez à l'arrêt et tournez lentement : le chariot reste stable.",
-    img: "Sur l'image, le centre de gravité monte avec les fourches. Si le mât est incliné vers l'avant, le centre de gravité avance vers l'essieu avant. La ligne rouge indique la limite de basculement. Circulez donc avec une charge basse et le mât incliné vers l'arrière." },
+    img: "Sur l'image, le centre de gravité monte quand les fourches lèvent la charge. La ligne rouge passe par l'essieu avant : c'est l'axe de basculement. Circulez donc avec une charge basse et le mât incliné vers l'arrière." },
   { t: 'Quai et remorque', w: 'Quai',
     d: "Au quai, une remorque doit toujours être **immobilisée** par la **retenue de remorque** ou par des **cales**. Sinon, elle peut **se déplacer** et ouvrir un espace devant le chariot.",
     p: [
@@ -247,7 +247,7 @@ export const THEORY = [
       "Pour une charge spéciale, vous aurez probablement besoin du **troisième levier**, qui commande le positionneur de fourches. **Réglez l'écartement à vide**, puis **centrez les fourches sous la charge**. Le positionneur sert seulement à régler l'écartement des fourches, pas à serrer un objet.",
     ],
     r: "Équilibrez la charge, stabilisez la pile et respectez la plaque de capacité. Chaque charge a ses particularités, et vous savez maintenant les reconnaître.",
-    img: "À gauche, une charge longue déborde loin sur les côtés pendant le virage, et le chariot passe au centre de la porte. À droite, la pile de boîtes n'a pas de pellicule étirable : elle oscille et peut tomber." },
+    img: "À gauche, vue de dessus, une charge longue est plus large que la porte : ses deux bouts frappent les montants. À droite, la pile de boîtes n'a pas de pellicule étirable : elle oscille et peut tomber." },
   { t: 'Propane et batteries', w: 'Énergie',
     d: "La bouteille de propane et la batterie en recharge dégagent des **gaz inflammables** : le propane et l'hydrogène. Le moteur au propane produit aussi du **monoxyde de carbone**, un gaz toxique.",
     p: [

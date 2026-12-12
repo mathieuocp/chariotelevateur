@@ -23,8 +23,8 @@ Les règles de rédaction (registre, ton, phrases, oral, loi 101, vocabulaire of
 - Choix « J'utilise déjà » : Un test couvre toute la matière : 26 questions, puis les 16 pièces du chariot. Vous revoyez ensuite seulement les notions manquées.
 
 ### Étapes du parcours (narration)
-- Sécurité : Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette du haut de l'écran ouvre un thème : Cadre légal, Stabilité, Centre de gravité, Quai et remorque, Pentes et rampes, Charges spéciales, Propane et batteries, Circulation et piétons, Levage de personnes. Une coche marque les thèmes déjà consultés.
-- Le chariot : Section 2, Le chariot. Objectif : nommer les pièces essentielles du chariot et connaître leur fonction. Commencez par les pièces essentielles, marquées d'une étoile. Choisissez une pièce : elle s'allume sur le chariot. Lisez ensuite sa fonction et sa bonne pratique.
+- Sécurité : Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette du haut de l'écran ouvre un thème. Les quatre premières vignettes sont Cadre légal, Stabilité, Centre de gravité, et Quai et remorque. Les cinq suivantes sont Pentes et rampes, Charges spéciales, Propane et batteries, Circulation et piétons, et Levage de personnes. Une coche marque les thèmes déjà consultés.
+- Le chariot : Section 2, Le chariot. Objectif : nommer les pièces clés du chariot et connaître leur fonction. Commencez par les pièces clés, marquées d'une étoile. Choisissez une pièce : elle s'allume sur le chariot. Lisez ensuite sa fonction et sa bonne pratique.
 - Prévention : Section 3, Prévention. Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire. Chaque situation se déroule en 3 temps : ce qui peut arriver, les moments clés, puis le bon geste. Choisissez une situation parmi les cartes du haut.
 - Révision : Section 4, Révision. Objectif : réviser toute la matière et retenir les règles d'or avant la conduite. Seuil de réussite : 80 %.
 - Simulateur : Simulateur de conduite sécuritaire. Vous y appliquerez les règles apprises pendant la formation, dans des épreuves de plus en plus exigeantes. Commencez par la Découverte du simulateur : elle vous mène ensuite aux défis. Faites les défis dans l'ordre, du plus simple au plus difficile. Vous pouvez aussi passer à la conduite libre. Elle garde une trace de votre conduite et présente un bilan à la fin.
@@ -38,15 +38,15 @@ Les règles de rédaction (registre, ton, phrases, oral, loi 101, vocabulaire of
 
 a) Au Québec, la **CNESST** veille à l'application de la **Loi sur la santé et la sécurité du travail** (LSST) et de ses règlements (RSST, CSTC). En présence d'une **situation dangereuse**, ses inspecteurs peuvent **ordonner l'arrêt des travaux** (LSST, art. 186).
 b) Avant de conduire un chariot, suivez une **formation théorique**, puis faites la **pratique sous la supervision** d'un formateur (RSST, art. 256.3).
-c) Dans certaines situations, la conduite d'un chariot est permise dès **16 ans** (RSST, art. 256.2). Sur un **chantier de construction**, l'âge minimal est de **18 ans** (CSTC, art. 2.15.10).
-d) À bord du chariot, **attachez toujours votre ceinture** (RSST, art. 256.1). Si le chariot se renverse, elle vous retient à l'intérieur du **poste de conduite**, sous le protège-conducteur.
-e) La sécurité du chariot est une **responsabilité partagée**. L'**employeur** forme les caristes et entretient les chariots (LSST, art. 51). Le **cariste** inspecte son chariot et **signale toute défectuosité** à l'employeur (LSST, art. 49).
+c) Pour conduire un chariot, le cariste doit avoir au moins **16 ans** (RSST, art. 256.2). Sur un **chantier de construction**, tout travail avec un appareil de levage motorisé, comme le chariot, demande au moins **18 ans** (CSTC, art. 2.15.10).
+d) Le chariot doit avoir un **dispositif de retenue**, comme une ceinture de sécurité (RSST, art. 256.1). À bord, **attachez toujours votre ceinture**. Si le chariot se renverse, elle vous retient à l'intérieur du **poste de conduite**, sous le protège-conducteur.
+e) La sécurité du chariot est une **responsabilité partagée**. L'**employeur** forme les caristes et entretient les chariots (LSST, art. 51). Le **cariste** protège sa sécurité et celle des autres (LSST, art. 49) : il inspecte son chariot et **signale toute défectuosité** à l'employeur.
 f) La fatigue, l'alcool, les drogues et certains médicaments réduisent la vigilance. Dans ces situations, **laissez le chariot à l'arrêt** et **avisez votre superviseur**.
 g) La norme CSA B335 prévoit une **réévaluation** des caristes au moins **tous les 3 ans**, et aussi après un incident.
 
 **À retenir (encadré du bas) :** Suivez la formation, attachez votre ceinture, inspectez le chariot et restez vigilant. Vous connaissez maintenant vos obligations.
 
-**Légende de l'image :** Les 3 images montrent les exigences de la loi. La carte de cariste atteste la formation reçue. Le cariste a attaché sa ceinture. La norme CSA B335 encadre la formation et l'inspection.
+**Légende de l'image :** Les 3 images montrent les exigences de la loi. La carte de cariste atteste la formation reçue. La ceinture est bouclée. La norme CSA B335 encadre la formation et l'inspection.
 
 ### Stabilité (vignette : Stabilité)
 
@@ -73,7 +73,7 @@ e) Pendant la levée, **gardez la zone sous la charge libre de toute personne**.
 
 **À retenir (encadré du bas) :** Gardez la charge basse et le mât incliné vers l'arrière, levez à l'arrêt et tournez lentement : le chariot reste stable.
 
-**Légende de l'image :** Sur l'image, le centre de gravité monte avec les fourches. Si le mât est incliné vers l'avant, le centre de gravité avance vers l'essieu avant. La ligne rouge indique la limite de basculement. Circulez donc avec une charge basse et le mât incliné vers l'arrière.
+**Légende de l'image :** Sur l'image, le centre de gravité monte quand les fourches lèvent la charge. La ligne rouge passe par l'essieu avant : c'est l'axe de basculement. Circulez donc avec une charge basse et le mât incliné vers l'arrière.
 
 ### Quai et remorque (vignette : Quai)
 
@@ -113,7 +113,7 @@ d) Pour une charge spéciale, vous aurez probablement besoin du **troisième lev
 
 **À retenir (encadré du bas) :** Équilibrez la charge, stabilisez la pile et respectez la plaque de capacité. Chaque charge a ses particularités, et vous savez maintenant les reconnaître.
 
-**Légende de l'image :** À gauche, une charge longue déborde loin sur les côtés pendant le virage, et le chariot passe au centre de la porte. À droite, la pile de boîtes n'a pas de pellicule étirable : elle oscille et peut tomber.
+**Légende de l'image :** À gauche, vue de dessus, une charge longue est plus large que la porte : ses deux bouts frappent les montants. À droite, la pile de boîtes n'a pas de pellicule étirable : elle oscille et peut tomber.
 
 ### Propane et batteries (vignette : Énergie)
 
@@ -216,7 +216,7 @@ d) **Restez aux commandes** pendant tout le levage et gardez le chariot immobile
 **Siège** : Le siège se règle vers l'avant ou vers l'arrière, pour atteindre facilement les pédales et le volant. Il comporte souvent un capteur de présence.
   Bonne pratique : Réglez votre siège avant de démarrer et restez assis pendant toute la conduite.
 
-**Ceinture de sécurité** : La ceinture ventrale fixée au siège est le dispositif de retenue exigé au Québec (RSST, art. 256.1). Si le chariot se renverse, elle retient le cariste sous le protège-conducteur.
+**Ceinture de sécurité** : La ceinture ventrale fixée au siège est le dispositif de retenue de ce chariot (RSST, art. 256.1). Si le chariot se renverse, elle retient le cariste sous le protège-conducteur.
   Bonne pratique : Attachez toujours votre ceinture, même pour un court déplacement. Elle est votre meilleure protection si le chariot se renverse.
 
 **Volant et pommeau** : Le volant dirige les roues **arrière**. Avec le pommeau tournant, vous dirigez d'une main et gardez l'autre libre pour les leviers.

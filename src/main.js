@@ -3558,7 +3558,7 @@ class App {
       const i = slideOf(k);
       if (i >= 0) { this.theoryUser = true; this.showTheorySlide(i); }
     };
-    // partie 2 du test : les 16 pièces essentielles, dans la vue 3D (tant que ce quiz n'est pas réussi)
+    // partie 2 du test : les 16 pièces clés, dans la vue 3D (tant que ce quiz n'est pas réussi)
     const parts = !(this.progress && this.progress.partsQuiz);
     const goParts = () => { back('discover'); this.explorer.startQuiz(PARTS.filter((p) => p.key).length); };
     if (!keys.length) {
@@ -5169,7 +5169,7 @@ class App {
       case 'theory': return { done: read >= nSl || !!P.theoryQuiz, text: `voir les ${nSl} vignettes (${read}/${nSl})` };
       case 'discover': {
         const key = PARTS.filter((p) => p.key), sk = key.filter((p) => this.explorer && this.explorer.seen && this.explorer.seen.has(p.id)).length;
-        return { done: !!P.partsQuiz || sk >= key.length, text: `voir les ${key.length} pièces essentielles (${sk}/${key.length})` };
+        return { done: !!P.partsQuiz || sk >= key.length, text: `voir les ${key.length} pièces clés (${sk}/${key.length})` };
       }
       case 'demo': return { done: seen >= DEMOS.length, text: `regarder les ${DEMOS.length} films jusqu'au bout (${seen}/${DEMOS.length})` };
       case 'synth': {

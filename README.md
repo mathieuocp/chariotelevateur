@@ -29,7 +29,7 @@ La formation suit **4 étapes de théorie**, puis la **conduite** au simulateur,
 |---|---|---|---|
 | Accueil | Situer la formation | 5 min | Choisir le niveau (Je découvre, Je connais déjà, Je suis expérimenté, Je suis enseignant). **▶ Visite guidée** : la voix présente toute la formation. |
 | 1. Sécurité | Reconnaître les risques | 30–45 min | Une vignette à la fois (9 fiches, règles notées, calculateur) ; laisser décrire l'image avant d'écouter. **Quiz de l'étape** à la fin. |
-| 2. Le chariot | Connaître ses pièces | 20–30 min | Faire nommer la pièce allumée ; insister sur les 16 pièces essentielles ★ (35 pièces en tout). 2 quiz : « nommer la pièce » et « Quiz 3D : trouver la pièce ». |
+| 2. Le chariot | Connaître ses pièces | 20–30 min | Faire nommer la pièce allumée ; insister sur les 16 pièces clés ★ (35 pièces en tout). 2 quiz : « nommer la pièce » et « Quiz 3D : trouver la pièce ». |
 | 3. Prévention | Retenir les bons gestes | 30 min | 6 démonstrations tirées d'exemples vécus : conduite risquée, moments charnières (arrêts sur image), bonnes pratiques de conduite. Pendant un arrêt sur image, la touche Espace met le film en pause pour la discussion : « quel geste assure la sécurité ? ». **Quiz de l'étape** : « Quel geste prévient l'accident ? ». |
 | 4. Révision | Réviser et se préparer | 25–35 min | **Quiz de révision** : réponse individuelle, discussion en groupe, puis la bonne réponse. Objectif atteint à 80 %. Ensuite : les 10 règles d'or, « Suis-je prêt ? » et la suite de la formation. Rien n'est enregistré. |
 | Pratique : conduite | Appliquer les règles | selon le groupe | Montrer d'abord **Ce qui est évalué** ; commencer par la conduite libre, puis faire les défis du niveau Débutant au niveau Avancé ; commenter le bilan ensemble. |
@@ -44,7 +44,7 @@ Le simulateur est pensé comme un **outil de présentation pour l'enseignant**, 
 
 ### Le chariot
 
-- Section « Le chariot » : qu'est-ce qu'un chariot élévateur, et les 35 pièces classées par famille, dont 16 pièces essentielles ★ (un clic ouvre la pièce en 3D).
+- Section « Le chariot » : qu'est-ce qu'un chariot élévateur, et les 35 pièces classées par famille, dont 16 pièces clés ★ (un clic ouvre la pièce en 3D).
 - Quiz en classe « Identifier les pièces » : 10 pièces mises en évidence, à nommer ensemble ; affiché en grand, rien n'est enregistré.
 - Exploration 3D pièce par pièce : la pièce est mise en évidence (contour et teinte lumineuse) et nommée, la caméra se place dessus, et sa fiche s'ouvre sous son nom, dans la liste : à quoi elle sert et la règle de sécurité associée.
 - Animations : pédales qui s'enfoncent, leviers, montée des fourches, inclinaison du mât, roues arrière qui pivotent, klaxon, gyrophare, alarme de recul, point bleu.

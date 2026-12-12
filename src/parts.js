@@ -77,7 +77,7 @@ export const PARTS = [
     desc: 'Le siège se règle vers l\'avant ou vers l\'arrière, pour atteindre facilement les pédales et le volant. Il comporte souvent un capteur de présence.',
     safety: 'Réglez votre siège avant de démarrer et restez assis pendant toute la conduite.' },
   { id: 'ceinture', key: true, cat: 'Poste de conduite', name: 'Ceinture de sécurité', view: [115, 38, 1.5], anim: 'belt',
-    desc: 'La ceinture ventrale fixée au siège est le dispositif de retenue exigé au Québec (RSST, art. 256.1). Si le chariot se renverse, elle retient le cariste sous le protège-conducteur.',
+    desc: 'La ceinture ventrale fixée au siège est le dispositif de retenue de ce chariot (RSST, art. 256.1). Si le chariot se renverse, elle retient le cariste sous le protège-conducteur.',
     sim: 'Attacher : B (manette : {pad:belt}). Pour la détacher : chariot arrêté, frein de stationnement serré.',
     safety: 'Attachez toujours votre ceinture, même pour un court déplacement. Elle est votre meilleure protection si le chariot se renverse.' },
   { id: 'volant', cat: 'Poste de conduite', name: 'Volant et pommeau', view: [165, 40, 1.4], anim: 'steer',

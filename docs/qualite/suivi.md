@@ -53,6 +53,8 @@ au moment de l'extraction ; `index.html:L228` = ligne de `index.html`.
 | lot 8 | 2026-12-12 | tout | 1614 | 10,0 | 2 % | | | | | | **32,5** | | |
 | lot 9 | 2026-12-12 | tout | 1598 | 10,1 | 2 % | | | | | | **32,9** | | |
 | lot 10 | 2026-12-12 | tout | 1602 | 10,1 | 2 % | | | | | | **33,5** | | |
+| critique tour 1 | 2026-12-12 | tout (jury) | 1602 | 10,1 | 2 % | 8,0 | 6,7 | 5,1 | 7,3 | 6,4 | **33,5** | 46 | 79,5 |
+| tour 1, P0 (barrières) | 2026-12-12 | tout | 1603 | 10,1 | 2 % | 8,0 | 6,7 | 5,1 | 7,8 | 6,4 | **34,0** | | |
 
 ## Critique initiale (2026-12-12, `docs/qualite/critiques/2026-12-12-initiale.md`, section 1)
 
@@ -84,38 +86,47 @@ Note : **66,2 / 100** (A 28,2 ; B1 6, B2 6, B3 5, B4 7, B5 8, B6 6). Les numéro
 
 ▶ **En cours.** Ordre : barrières (P0), puis P1, P2, P3. Un point refusé porte sa raison.
 
+**Demande 157 (ton des guides de la CNESST, reçue pendant le tour)** : appliquée aux corrections ; chaque consigne
+importante des fiches de sécurité est suivie de sa raison technique ; le risque se nomme par son mot exact
+(renversement, chute de la charge…), sans dramatiser ; « Ne… jamais » gardé pour une interdiction absolue.
+
+**Arbitrage — encadré du bas des 9 fiches** : la critique (points 14 à 21) veut retirer la phrase de clôture ; la demande 125
+du propriétaire veut une synthèse encourageante par fiche. Arbitrage : la formule creuse (« Vous savez maintenant… »,
+slogan) disparaît ; l'encadré devient une phrase concrète qui rappelle le geste clé de la fiche, à l'impératif, sans répéter
+un point mot pour mot.
+
 ### Barrières
 
 | # | Barrière | Points P0 | État |
 |---|---|---|---|
-| B4-1 | D8 « pièces clés » partout (filtre ★ compris) | 1 à 4 | à faire |
-| B4-2 | D17 phrase des 9 thèmes | 5 | à faire |
-| B4-3 | D17 libellés d'écart de `rules.js` | 6 | à faire |
-| B1-1 | RSST 256.2 (16 ans, sans condition) | 7 | à faire |
-| B1-2 | CSTC 2.15.10 | 8 | à faire |
-| B1-3 | RSST 256.1 (dispositif de retenue) ; LSST 49 | 9 | à faire |
-| B3-1 | Charges spéciales : texte et animation | 10 | à faire |
-| B3-2 | Centre de gravité : texte et image | 11 | à faire |
-| B3-3 | Cadre légal : ceinture | 12 | à faire |
-| B3-4 | `index.html:L509` « Derrière » | 13 | à faire |
+| B4-1 | D8 « pièces clés » partout (filtre ★ compris) | 1 à 4 | levée : « pièces clés » dans course.js, explore.js (filtre « ★ Pièces clés », infobulles, compteurs, fiche), main.js, README |
+| B4-2 | D17 phrase des 9 thèmes | 5 | levée : 3 phrases (15 et 18 mots) ; titres affichés gardés ; surbrillance vérifiée (9 mots repères trouvés, dans l'ordre) |
+| B4-3 | D17 libellés d'écart de `rules.js` | 6 | levée : libellés en état, sans « > » ni reproche ; aucun libellé ne sert de clé (vérifié) |
+| B1-1 | RSST 256.2 (16 ans, sans condition) | 7 | levée : « le cariste doit avoir au moins 16 ans » (RSST 256.2, sans condition) |
+| B1-2 | CSTC 2.15.10 | 8 | levée : CSTC 2.15.10 lu dans docs/sources ; le chariot est un appareil de levage (CSTC, art. 1, « appareil de levage de matériaux ») |
+| B1-3 | RSST 256.1 (dispositif de retenue) ; LSST 49 | 9 | levée : 256.1 cité comme « dispositif de retenue, comme une ceinture » ; LSST 49 rattaché à « protège sa sécurité et celle des autres » |
+| B3-1 | Charges spéciales : texte et animation | 10 | levée : le texte suit l'animation (les deux bouts frappent les montants) |
+| B3-2 | Centre de gravité : texte et image | 11 | levée : l'image était fausse au regard de la source (« le centre de gravité se déplace vers le haut », dc600) ; levée dessinée verticale, mot « moins stable » ; texte aligné. Point ouvert (demande 150) |
+| B3-3 | Cadre légal : ceinture | 12 | levée : « La ceinture est bouclée. » |
+| B3-4 | `index.html:L509` « Derrière » | 13 | levée : « le bouton Derrière (œil) » |
 
 ### Points de la critique (74)
 
 | # | Prio. | Id | État |
 |---|---|---|---|
-| 1 | P0 | `course.js:STEPS.discover.lead` | à faire |
-| 2 | P0 | `course.js:STEPS.discover.voice` | à faire |
-| 3 | P0 | `course.js:READY.1` | à faire |
-| 4 | P0 | `explore.js:L174`, `L209`, `L241`, `L273` ; `main.js:L5172` | à faire |
-| 5 | P0 | `course.js:STEPS.theory.voice` | à faire |
-| 6 | P0 | `rules.js` `label` | à faire |
-| 7 | P0 | `data.js:THEORY[Cadre légal (Québec)].p.c` | à faire |
-| 8 | P0 | `data.js:THEORY[Cadre légal]` et `QUIZ.25.e` | à faire |
-| 9 | P0 | `parts.js:PARTS[ceinture].desc` | à faire |
-| 10 | P0 | `data.js:THEORY[Charges spéciales].img` | à faire |
-| 11 | P0 | `data.js:THEORY[Centre de gravité].img` | à faire |
-| 12 | P0 | `data.js:THEORY[Cadre légal (Québec)].img` | à faire |
-| 13 | P0 | `index.html:L509` | à faire |
+| 1 | P0 | `course.js:STEPS.discover.lead` | fait |
+| 2 | P0 | `course.js:STEPS.discover.voice` | fait |
+| 3 | P0 | `course.js:READY.1` | fait |
+| 4 | P0 | `explore.js:L174`, `L209`, `L241`, `L273` ; `main.js:L5172` | fait (filtre renommé « ★ Pièces clés ») |
+| 5 | P0 | `course.js:STEPS.theory.voice` | fait |
+| 6 | P0 | `rules.js` `label` | fait (aussi « Vitesse élevée près d'un piéton », « manœuvre brusque ») |
+| 7 | P0 | `data.js:THEORY[Cadre légal (Québec)].p.c` | fait |
+| 8 | P0 | `data.js:THEORY[Cadre légal]` et `QUIZ.25.e` | fait (article vérifié, numéro gardé) |
+| 9 | P0 | `parts.js:PARTS[ceinture].desc` | fait (+ Cadre légal p.d : « dispositif de retenue, comme une ceinture ») |
+| 10 | P0 | `data.js:THEORY[Charges spéciales].img` | fait |
+| 11 | P0 | `data.js:THEORY[Centre de gravité].img` | fait (image corrigée selon la source) |
+| 12 | P0 | `data.js:THEORY[Cadre légal (Québec)].img` | fait |
+| 13 | P0 | `index.html:L509` | fait |
 | 14 | P1 | `THEORY[Cadre légal (Québec)].r` | à faire |
 | 15 | P1 | `THEORY[Stabilité].r` | à faire |
 | 16 | P1 | `THEORY[Pentes et rampes].r` | à faire |

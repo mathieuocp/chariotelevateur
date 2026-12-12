@@ -47,11 +47,11 @@ export const STEPS = [
     // demande 144 : la voix dit le titre écrit sous chaque vignette, dans l'ordre affiché
     cards: [['cadre légal', 'Cadre légal (Québec)'], ['stabilité', 'Stabilité'], ['centre de gravité', 'Centre de gravité'], ['quai et remorque', 'Quai et remorque'],
       ['pentes et rampes', 'Pentes et rampes'], ['charges spéciales', 'Charges spéciales'], ['propane et batteries', 'Propane et batteries'], ['circulation et piétons', 'Circulation et piétons'], ['levage de personnes', 'Levage de personnes']],
-    voice: 'Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette du haut de l\'écran ouvre un thème : Cadre légal, Stabilité, Centre de gravité, Quai et remorque, Pentes et rampes, Charges spéciales, Propane et batteries, Circulation et piétons, Levage de personnes. Une coche marque les thèmes déjà consultés.' },
+    voice: 'Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette du haut de l\'écran ouvre un thème. Les quatre premières vignettes sont Cadre légal, Stabilité, Centre de gravité, et Quai et remorque. Les cinq suivantes sont Pentes et rampes, Charges spéciales, Propane et batteries, Circulation et piétons, et Levage de personnes. Une coche marque les thèmes déjà consultés.' },
   { tab: 'discover', n: 2, icon: 'chariot', title: 'Le chariot', goal: 'Connaître ses pièces',
-    lead: 'Objectif : nommer les pièces essentielles du chariot et connaître leur fonction.',
+    lead: 'Objectif : nommer les pièces clés du chariot et connaître leur fonction.',
     // liste des pièces (téléphone, tablette, petite fenêtre) : l'objectif et les 3 étapes écrites au-dessus de la liste
-    voice: 'Section 2, Le chariot. Objectif : nommer les pièces essentielles du chariot et connaître leur fonction. Commencez par les pièces essentielles, marquées d\'une étoile. Choisissez une pièce : elle s\'allume sur le chariot. Lisez ensuite sa fonction et sa bonne pratique.',
+    voice: 'Section 2, Le chariot. Objectif : nommer les pièces clés du chariot et connaître leur fonction. Commencez par les pièces clés, marquées d\'une étoile. Choisissez une pièce : elle s\'allume sur le chariot. Lisez ensuite sa fonction et sa bonne pratique.',
     // catalogue (grand écran) : la présentation affichée tant qu'aucune pièce n'est choisie
     voiceWide: ['Section 2, Le chariot. Le chariot élévateur à contrepoids.', ...INTRO, CATALOG_HINT].join(' ') },
   { tab: 'demo', n: 3, icon: 'demos', title: 'Prévention', goal: 'Retenir les bons gestes', quiz: 'quiz-demos',
@@ -113,7 +113,7 @@ export const GOLDEN_RULES = GOLDEN_LIST.map((g, i) => ({ ...g, v: `Règle ${i + 
 
 export const READY = [
   { s: 'Je reconnais les situations à risque et les règles de prévention.', tab: 'theory' },
-  { s: 'Je nomme les pièces essentielles et leur fonction.', tab: 'discover' },
+  { s: 'Je nomme les pièces clés et leur fonction.', tab: 'discover' },
   { s: 'Je reconnais une situation à risque et le geste sécuritaire.', tab: 'demo' },
   { s: 'J\'ai obtenu 80 % au quiz de révision.', tab: 'synth' },
   { s: 'J\'ai réussi les défis de conduite.', tab: 'ex' },

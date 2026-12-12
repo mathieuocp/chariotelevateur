@@ -182,9 +182,9 @@ export const THEORY_ILLUS = {
   'Centre de gravité': svg(`
     ${ground(0, 240, 140)}
     <g transform="translate(40 140)">${forklift({ forkY: 6, forkCls: 'th-lift' })}
-      <!-- position de départ du centre de gravité (tiretée) et son déplacement : vers le haut ET vers l'avant -->
+      <!-- position de départ du centre de gravité (tiretée) et son déplacement vers le haut (mât vertical) -->
       <circle cx="60" cy="-50" r="5" fill="none" stroke="${INK}" stroke-width=".8" stroke-dasharray="2 1.5"/>
-      ${arrow(64, -55, 71, -68, { c: BLU, w: 1.2, s: 4.5 })}
+      ${arrow(60, -57, 60, -70, { c: BLU, w: 1.2, s: 4.5 })}
       <g class="th-cgup"><g transform="translate(60 -50)">${cgSym(5)}</g></g>
     </g>
     <!-- cote h : hauteur du centre de gravité au-dessus du sol -->
@@ -193,8 +193,8 @@ export const THEORY_ILLUS = {
     <!-- essieu avant : axe de basculement vers l'avant -->
     <path d="M110 150 V52" stroke="${RED}" stroke-width=".9" ${AXIS}/>
     ${txt(110, 157, 'Essieu avant = axe de basculement', { size: 7, anchor: 'middle', fill: RED })}
-    ${lines(150, 14, ['Lever la charge :', 'le centre de gravité', 'monte et s\'avance :'], { size: 8, weight: 500, upper: false, ls: 0 }, 10.5)}
-    ${warnTri(150, 39, 10)}${txt(163, 48, 'instable', { size: 8, fill: RED, weight: 700, upper: false, ls: 0 })}`, 'Centre de gravité qui monte et avance vers l\'essieu avant quand on lève la charge'),
+    ${lines(150, 14, ['Lever la charge :', 'le centre de gravité', 'monte :'], { size: 8, weight: 500, upper: false, ls: 0 }, 10.5)}
+    ${warnTri(150, 39, 10)}${txt(163, 48, 'moins stable', { size: 8, fill: RED, weight: 700, upper: false, ls: 0 })}`, 'Centre de gravité qui monte quand on lève la charge'),
 
   'Quai et remorque': svg(`
     ${lines(4, 13, ['Retenue engagée + voyant VERT,', 'niveleur appuyé, puis entrer'], { size: 8.5, weight: 500, upper: false, ls: 0 }, 11)}
