@@ -143,8 +143,8 @@ def note(toutes, signal, debuts, repet, typos):
     detail['A1 Longueur moyenne'] = (8 * a1, 8)
     # A2 phrases longues (8) : 0 % > 20 mots = 8 ; 15 % = 0 ; chaque phrase > 25 mots pèse double
     detail['A2 Phrases longues'] = (8 * max(0, 1 - (longues + tres_longues) / 0.15), 8)
-    # A3 tournures (8) : verbes ternes + passifs + nominalisations, cible ≤ 6 pour 100 phrases, 0 à 30
-    t = per100('verbes_ternes') + per100('passifs') + 0.5 * per100('nominalisations')
+    # A3 tournures (8) : verbes ternes + passifs (½) + nominalisations (½), cible ≤ 6 pour 100 phrases, 0 à 30
+    t = per100('verbes_ternes') + 0.5 * per100('passifs') + 0.5 * per100('nominalisations')  # D15 : « être + état » visible compte à moitié
     detail['A3 Tournures'] = (8 * max(0, min(1, (30 - t) / 24)), 8)
     # A4 ton (8) : alarmistes, reproche, animateur, familier ; cible 0, 0 pt à 6 pour 100
     t = per100('alarmistes') + per100('reproche') + per100('animateur') + per100('familier') + per100('style_ia')
