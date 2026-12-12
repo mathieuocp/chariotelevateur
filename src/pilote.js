@@ -292,7 +292,7 @@ export class Pilot {
       if (a.align !== undefined && last && d < 3) hd = a.align + clamp(wrap(hd - a.align) * clamp(d / 3, 0, 1) * 1.6, -1.2, 1.2);
       this.steerTo(inp, hd, a.rev);
       let vt = (a.v || 1) * clamp(last ? d / 1.6 + 0.25 : 1, 0.2, 1) * (Math.abs(wrap(hd - h)) > 0.6 ? 0.6 : 1);
-      // comme le cariste : au pas près d'un piéton (règle : 4 km/h au plus) ; klaxon avant une intersection
+      // comme le cariste : au pas près d'un piéton (lentement, sans valeur chiffrée : demande 161) ; klaxon avant une intersection
       const w = this.app.world;
       if (w.pedestrians.some((q) => Math.hypot(q.x - fl.x, q.z - fl.z) < 6)) vt = Math.min(vt, 0.85);
       if (!w.open && fl.time - fl.lastHorn > 3 && this.hornT <= 0) {

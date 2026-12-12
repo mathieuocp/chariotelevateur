@@ -8,7 +8,7 @@ export const RULES = {
   speed: { label: 'Vitesse au-dessus de 8 km/h', pts: 5, cd: 6, grave: true,
     why: 'À haute vitesse, le chariot s\'arrête plus loin et se renverse plus facilement. Respectez la limite de vitesse de l\'établissement.' },
   ped_speed: { label: 'Vitesse élevée près d\'un piéton', pts: 10, cd: 6, grave: true,
-    why: 'Un piéton peut changer de direction à tout moment. Près d\'un piéton, roulez au pas, à 4 km/h au plus. Gardez une distance sûre et établissez un contact visuel.' },
+    why: 'Un piéton peut changer de direction à tout moment. Près d\'un piéton, roulez lentement, au pas. Gardez une distance sûre et établissez un contact visuel.' },
   ped_hit: { label: 'Piéton heurté', pts: 100, critical: true,
     why: 'Le mât et la charge créent des angles morts. Ralentissez, klaxonnez et regardez dans le sens du déplacement.' },
   tip: { label: 'Renversement du chariot', pts: 100, critical: true,
