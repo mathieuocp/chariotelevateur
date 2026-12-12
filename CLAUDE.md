@@ -220,6 +220,7 @@ Le propriétaire préfère écouter que lire. Réponses de chat très courtes ; 
 **Questions au propriétaire (demande 167, règle permanente)** : toute question passe par la Messagerie. Elle y reste tant
 qu'il n'a pas répondu, et la réponse de chat la rappelle. Dès qu'il répond (dans n'importe quelle conversation), la retirer et
 republier. Mettre la Messagerie à jour à chaque échange qui change une question ou l'état d'une demande.
+**Heure d'un message** : toujours lue avec `TZ=America/Toronto date '+%Y-%m-%dT%H:%M'` (heure du Québec), jamais devinée.
 
 - **Registre** : `messagerie/demandes.md`. Chaque demande du propriétaire y est notée **dès réception** (une ligne : état, version).
   Une demande n'est jamais retirée : on change son état.
