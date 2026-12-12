@@ -88,11 +88,19 @@
   "text": "17 heures 30. Fait. Inventaire de vos questions oubliées. J'ai relu vos quatorze conversations sur les formations, depuis le 30 novembre. J'ai trouvé environ dix questions restées sans réponse. Plusieurs autres étaient déjà réglées ailleurs : je les ai retirées. Je vous les pose ici, une à la fois. Quand vous répondez, je passe à la suivante."
  },
  {
-  "id": "b68fb8c8f302",
-  "text": "17 heures 30. À faire. Les questions qui attendent. Un. Chariot : ajouter l'extincteur à l'inspection avant utilisation. Deux. Chargeur : garder chargeur sur roues , ou dire chargeuse à pneus , le terme de l'Office québécois de la langue française. Trois. Camion-grue : des textes raccourcis attendent sur une branche jamais publiée. Je vérifie s'ils sont encore utiles. Quatre. Manette du chariot : quelle fonction donner au bouton B. Cinq. Défis du chariot : ajouter des étoiles et un barème plus indulgent. Six. Contrôleur imprimé en 3D : le levier vert, et la place du pédalier. Sept. Fichier Excel du camion-grue : ajouter l'onglet Contexte et consignes, comme au pont roulant. Huit. Cinq vieilles branches du chariot à supprimer : je n'ai pas la permission, vous seul pouvez le faire."
+  "id": "4203ad74d6be",
+  "text": "17 heures 30. À faire. Les questions qui attendent encore. Trois. Camion-grue : des textes raccourcis attendent sur une branche jamais publiée. Je vérifie s'ils sont encore utiles. Quatre. Manette du chariot : le bouton B est libre ; je propose d'y mettre le gyrophare. Cinq. Défis du chariot : ajouter des étoiles et un barème plus indulgent. Six. Contrôleur imprimé en 3D : le levier vert, et la place du pédalier. Sept. Fichier Excel du camion-grue : ajouter l'onglet Contexte et consignes, comme au pont roulant. Huit. Cinq vieilles branches du chariot à supprimer : je n'ai pas la permission, vous seul pouvez le faire."
  },
  {
-  "id": "309bc41b33cb",
-  "text": "17 heures 30. Question. Question 1 : l'extincteur. Au chariot, l'extincteur paraît dans les fiches de Sécurité, mais pas dans l'inspection avant utilisation. Dans l'inspection, le cariste vérifierait qu'il est présent, chargé et accessible. Est-ce que j'ajoute l'extincteur à la liste d'inspection?"
+  "id": "281658d93261",
+  "text": "18 heures 15. Fait. Vos deux réponses sont appliquées. L'extincteur n'est pas ajouté à la liste d'inspection : aucun texte officiel ne l'exige pour le chariot. La fiche de l'extincteur dit maintenant : à l'inspection, vérifiez que l'aiguille est dans le vert. L'examen complet se fait lors de l'entretien périodique prévu par l'employeur. L'étiquette donne la date du dernier examen. Au chargeur, le nom reste chargeur sur roues. La fiche de la machine ajoute une phrase : Les textes officiels l'appellent aussi chargeuse ou chargeuse frontale. Chariot 1.99.52 et chargeur 0.9.2."
+ },
+ {
+  "id": "2798cd0e7a85",
+  "text": "18 heures 15. Fait. L'inspection, comparée aux documents officiels. La liste d'inspection compte 15 points. Je l'ai comparée à deux publications de la CNESST et au règlement. Treize points sont nommés dans ces documents. Les niveaux d'huile suivent le manuel du fabricant. Le tuyau d'échappement relève de l'entretien, pas du cariste. Plusieurs points se vérifient au même endroit. Par exemple, les fourches, le dosseret et les chaînes portent la charge, à l'avant du chariot. La liste peut donc passer à 9 points, sans rien perdre. Cinq points pour le tour du chariot, moteur arrêté. Quatre points au poste de conduite, puis moteur en marche. Chaque point garde ce que la formation enseigne, et chaque élément est relié à sa page dans les documents. Une précision : l'inspection cite la norme CSA B335, mais je n'ai pas le texte de cette norme. Je la remplacerai par les publications de la CNESST, que j'ai vérifiées."
+ },
+ {
+  "id": "6af5769bd67e",
+  "text": "18 heures 15. Question. Question : l'inspection en 9 points. Les 9 points seraient : fuites et niveaux ; fourches, dosseret et chaînes ; roues et pneus ; bouteille de propane ; plaque de capacité. Puis : accès, siège et ceinture ; freins et direction ; levée et inclinaison ; klaxon, feux et voyants. Est-ce que je raccourcis l'inspection du chariot à ces 9 points?"
  }
 ]
