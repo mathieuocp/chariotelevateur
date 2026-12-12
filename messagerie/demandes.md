@@ -185,3 +185,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 166 | 12 déc. | Chargeur sur roues : regrouper comme le chariot (Stabilité → fiches de Sécurité ; Le poste → section Le chargeur ; Techniques → fiches de Sécurité, puis films de Prévention) ; continuer jusqu'à une formation semblable au chariot | chargeur | en cours | — |
 | 167 | 12 déc. | Pont roulant : à 150 %, le menu change de taille en arrivant sur Prévention ; vérifier la taille du menu sur toutes les pages (consigne A− / A+) | pont | en cours | — |
 | 168 | 12 déc. | Avant de dire qu'une formation ressemble au chariot : la parcourir comme le propriétaire (chaque section, 100 % et 150 %, trois apparences) et corriger ce qui ne marche pas | toutes | consigne | — |
+| 169 | 12 déc. | Messagerie en trois parties : ce qui est fait, ce qui reste à faire ou est suggéré, les questions ; elle sert d'abord aux questions du propriétaire | messagerie | prête | — |

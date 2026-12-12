@@ -236,7 +236,10 @@ Le propriétaire préfère écouter que lire. Réponses de chat très courtes ; 
   Québec (`t`), un titre (`h`), des paragraphes courts (`p`) ; `q: 1` = question, `ans: 1` = question répondue. Le plus récent
   s'affiche en haut ; « Jouer » lit seulement les messages pas encore écoutés (mémorisés sur l'appareil) ; les écoutés vont dans
   « Messages précédents ». Pour écrire : **ajouter** des messages à la fin (ne pas réécrire les anciens), marquer `ans: 1` sur une
-  question répondue, finir par UNE question ; dire ce qui est **prêt mais pas en ligne**. Garder une vingtaine de messages au plus.
+  question répondue, finir par UNE question ; dire ce qui est **prêt mais pas en ligne**.
+  **Trois parties** (demande 169) : chaque message porte sa partie, `k: 'fait'` (ce qui est fait), `k: 'reste'` (ce qui reste à faire
+  ou ce qui est suggéré) ou `q: 1` (question) ; la page les regroupe dans cet ordre sous un titre, la voix dit « Fait. », « À faire. »,
+  « Question. ». La Messagerie sert d'abord aux questions : un message de question se comprend seul, pour que la réponse fasse avancer le travail. Garder une vingtaine de messages au plus.
   Journal du projet (`#journal`, version + heure + changement) : replié, jamais lu.
 - **Voix** : `python3 messagerie/voix.py`, pousser, attendre le flux « Voix de la Messagerie »
   (`.github/workflows/voix-messagerie.yml`, enregistre `messagerie/audio/*.mp3`), `git pull --no-rebase`,
