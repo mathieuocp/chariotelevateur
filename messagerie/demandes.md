@@ -182,3 +182,6 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 163 | 12 déc. | Commandes communes aux 4 simulateurs (suite de 155) : vérifier, puis placer chaque fonction sur la manette, dans toutes les situations, sur le modèle du chariot | toutes | décidée ; à faire après le lot 1 du chargeur | — |
 | 164 | 12 déc. | Sources de référence dans les Réglages de chaque formation (suite de 156) : prioritaire, la qualité sera jugée par les pairs | toutes | décidée ; à faire après le lot 1 du chargeur | — |
 | 165 | 12 déc. | Page d'accueil GitHub (mathieuocp.github.io) : le propriétaire y voit « mis à jour le 7 décembre » | site | à vérifier | — |
+| 166 | 12 déc. | Chargeur sur roues : regrouper comme le chariot (Stabilité → fiches de Sécurité ; Le poste → section Le chargeur ; Techniques → fiches de Sécurité, puis films de Prévention) ; continuer jusqu'à une formation semblable au chariot | chargeur | en cours | — |
+| 167 | 12 déc. | Pont roulant : à 150 %, le menu change de taille en arrivant sur Prévention ; vérifier la taille du menu sur toutes les pages (consigne A− / A+) | pont | en cours | — |
+| 168 | 12 déc. | Avant de dire qu'une formation ressemble au chariot : la parcourir comme le propriétaire (chaque section, 100 % et 150 %, trois apparences) et corriger ce qui ne marche pas | toutes | consigne | — |
