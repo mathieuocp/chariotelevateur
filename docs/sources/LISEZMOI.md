@@ -7,7 +7,8 @@ les articles cités dans les quatre formations. Ne pas modifier.
   (https://www.legisquebec.gouv.qc.ca/fr/document/rc/S-2.1,%20r.%2013)
 - `LSST-S-2.1.txt` : Loi sur la santé et la sécurité du travail, RLRQ, c. S-2.1
   (https://www.legisquebec.gouv.qc.ca/fr/document/lc/S-2.1)
-- À venir : Code de sécurité pour les travaux de construction, RLRQ, c. S-2.1, r. 4 (site temporairement inaccessible).
+- `CSTC-S-2.1-r4.txt` : Code de sécurité pour les travaux de construction, RLRQ, c. S-2.1, r. 4
+  (https://www.legisquebec.gouv.qc.ca/fr/document/rc/S-2.1,%20r.%204)
 - Publications de la CNESST déposées par le propriétaire le 12 décembre 2026 (PDF + texte `.txt` tiré par `pdftotext -layout`) :
   Gréage et levage – guide de sécurité ; Pour ne rien oublier concernant la sécurité des chariots élévateurs ;
   Le chariot élévateur (DC600-202) ; Avis de danger – levage avec plusieurs chariots élévateurs ; Le pont roulant et
