@@ -205,7 +205,7 @@ export const THEORY = [
       "En virage, **l'arrière du chariot se déporte** sur le côté. Avant de tourner, regardez autour du chariot : la zone doit être **libre de tout piéton**.",
     ],
     r: "Tournez lentement et en douceur : le centre de gravité reste ainsi dans le triangle de stabilité.",
-    img: "L'image montre le chariot vu de dessus. Le triangle de stabilité se trace, puis le centre de gravité apparaît en jaune. Le volant tourne, et les roues arrière tournent avec lui. Quand le chariot trace un S en douceur, le centre de gravité bouge un peu et reste dans le triangle. Dans un virage brusque, il glisse vers l'extérieur. S'il sort du triangle, le chariot bascule." },
+    img: "L'image montre le chariot vu de dessus. Le volant tourne, et les roues arrière dirigent le chariot. Les 2 roues avant et le pivot s'allument, puis le triangle de stabilité se trace. Le centre de gravité apparaît en jaune, dans le triangle. Dans un virage à gauche, il se déplace vers la droite. Dans un virage à droite, il se déplace vers la gauche. Dans un virage brusque, il sort du triangle, et le chariot bascule." },
   { t: 'Centre de gravité', w: 'Équilibre',
     d: "Pendant vos déplacements, gardez le **centre de gravité le plus bas possible**. Avec une charge **basse** qui **respecte la capacité** du chariot, vous circulez en sécurité. Une charge haute et lourde rend le chariot **moins stable**.",
     p: [

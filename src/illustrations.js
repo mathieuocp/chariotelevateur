@@ -162,6 +162,10 @@ export const THEORY_ILLUS = {
       <path d="M44 134 Q42 108 26.5 97.7" stroke="${BLU}" stroke-width="1.3" fill="none"/>${head(24, 96, -18, -12, BLU, 5)}
       ${lines(4, 145, ['Virage à', 'gauche'], { size: 7.5, fill: BLU, weight: 700, upper: false }, 9)}
     </g>
+    <g class="th-hl"><path class="th-hl-fw" d="M56 34 H78 V66 H56 Z M162 34 H184 V66 H162 Z" fill="none" stroke="${BLU}" stroke-width="2.4"/>
+      <circle class="th-hl-pv" cx="120" cy="126.5" r="8" fill="none" stroke="${BLU}" stroke-width="2.4"/></g>
+    <g class="th-turn-r">${arrow(10, 112, 44, 112, { c: BLU, w: 1.3, s: 5 })}
+      ${lines(4, 145, ['Virage à', 'droite'], { size: 7.5, fill: BLU, weight: 700, upper: false }, 9)}</g>
     <g class="th-tri"><path class="th-tri-line" pathLength="100" d="M67 50 L173 50 L120 126.5 Z" fill="${GRN}" fill-opacity=".1" stroke="${INK}" stroke-width="1.4" stroke-linejoin="miter"/>
     <path class="th-tri-pts" d="M65.5 48.5 h3 v3 h-3 Z M171.5 48.5 h3 v3 h-3 Z" fill="${INK}"/></g>
     ${leader(60, 57, 50, 66)}${txt(8, 72, 'Roue avant', { size: 7 })}
@@ -214,8 +218,8 @@ export const THEORY_ILLUS = {
     <path d="M130 106 H135 V125 H130 Z M126 121 H139 V125 H126 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
     <path d="M92 114 H124 V127 H119 V119 H92 Z" fill="${YEL}" stroke="${INK}" stroke-width="1"/>
     ${leader(105, 116.5, 100, 145)}${num(84, 144, 1)}${txt(96, 152, 'Retenue', { size: 7 })}
-    <!-- niveleur : charnière au bord du quai, lèvre posée sur le plancher de la remorque -->
-    <g class="th-leveler"><rect x="88" y="94" width="44" height="5" fill="${STEEL}" stroke="${INK}" stroke-width="1"/></g>
+    <!-- niveleur : charnière au bord du quai, lèvre en biseau posée sur le plancher de la remorque (passage en douceur) -->
+    <g class="th-leveler"><path d="M88 94 H121 L135 99 H88 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/></g>
     <circle cx="90" cy="96.5" r="1.4" fill="${INK}"/>
     ${leader(97, 96.5, 58, 107)}${num(4, 102, 3)}${txt(16, 110, 'Niveleur', { size: 7 })}
     <!-- feu de quai -->
