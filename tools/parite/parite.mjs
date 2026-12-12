@@ -1,0 +1,161 @@
+// Grille de parité des quatre formations (demande 206).
+// Vérifie, dans le code de chaque formation, les décisions prises au chariot, et produit une grille :
+//   critère (ligne) × formation (colonne), groupés par volet, avec la demande et la source de chaque critère.
+// Usage : node tools/parite/parite.mjs [dossier contenant les quatre dépôts] [fichier HTML de sortie]
+// Les dépôts doivent être à jour (git fetch + checkout de origin/main) avant le calcul.
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+
+const ROOT = process.argv[2] || path.resolve(process.cwd(), '..');
+const OUT = process.argv[3] || 'docs/qualite/parite.html';
+const FORMATIONS = [
+  { id: 'chariotelevateur', nom: 'Chariot élévateur' },
+  { id: 'pontsroulants', nom: 'Pont roulant' },
+  { id: 'chargeursurroues', nom: 'Chargeur sur roues' },
+  { id: 'camiongrue', nom: 'Camion-grue' },
+];
+
+// lecture des fichiers d'une formation
+const read = (repo, rel) => { try { return fs.readFileSync(path.join(ROOT, repo, rel), 'utf8'); } catch { return ''; } };
+const srcFiles = (repo) => {
+  const dir = path.join(ROOT, repo, 'src');
+  try { return fs.readdirSync(dir).filter((f) => f.endsWith('.js')).map((f) => 'src/' + f); } catch { return []; }
+};
+// textes affichés : index.html et les fichiers de données (sans les commentaires de code)
+const shown = (repo) => {
+  const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/<!--[\s\S]*?-->/g, '');
+  return strip(read(repo, 'index.html')) + '\n' + srcFiles(repo).filter((f) => /data|demos|parts|course|tour|rules|pilote|exercises|illustrations/.test(f)).map((f) => strip(read(repo, f))).join('\n');
+};
+const all = (repo) => read(repo, 'index.html') + '\n' + srcFiles(repo).map((f) => read(repo, f)).join('\n') + '\n' + read(repo, 'app/style.css');
+const claude = (repo) => read(repo, 'CLAUDE.md');
+const has = (txt, re) => re.test(txt);
+const count = (txt, re) => (txt.match(new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g')) || []).length;
+
+// durée des voix (minutes), d'après assets/voix/index.js et ffprobe
+function voixMinutes(repo) {
+  const idx = read(repo, 'assets/voix/index.js');
+  const keys = [...idx.matchAll(/"([0-9a-f]{8})"/g)].map((m) => m[1]);
+  let tot = 0;
+  for (const k of keys) {
+    const f = path.join(ROOT, repo, 'assets/voix', k + '.mp3');
+    if (!fs.existsSync(f)) continue;
+    try { tot += parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString()) || 0; } catch {}
+  }
+  return Math.round(tot / 60);
+}
+
+// Critères : v = volet, d = demande du propriétaire, s = source ou raison, test(repo) → { ok: true|false|null, note }
+// ok null = information (pas de jugement), ok 'na' = ne s'applique pas
+const CRITERES = [
+  // Exactitude : aucune valeur sans source
+  { v: 'Exactitude', d: 172, t: 'Aucune distance chiffrée après un contact avec une ligne', s: 'CNESST : aucune distance publiée',
+    test: (r) => { const n = count(shown(r), /(au moins|sur au moins|moins de)\s*\**\s*10\s*m\b/i); return { ok: n === 0, note: n ? `${n} mention(s) de 10 m` : '' }; } },
+  { v: 'Exactitude', d: 173, t: 'Pas de « 4 km/h » près des piétons', s: 'aucune source',
+    test: (r) => { const n = count(shown(r), /4\s*km\/h/i); return { ok: n === 0, note: n ? `${n} mention(s)` : '' }; } },
+  { v: 'Exactitude', d: 173, t: 'Pas de « 3 longueurs » de distance', s: 'aucune source',
+    test: (r) => { const n = count(shown(r), /(3|trois) longueurs/i); return { ok: n === 0, note: n ? `${n} mention(s)` : '' }; } },
+  { v: 'Exactitude', d: 184, t: 'Extincteur : examen complet à l\'entretien prévu par l\'employeur', s: 'décision du 12 déc.',
+    test: (r) => { const t = shown(r); if (!/extincteur/i.test(t)) return { ok: 'na', note: 'pas d\'extincteur' }; return { ok: /entretien périodique/i.test(t), note: '' }; } },
+  { v: 'Exactitude', d: 187, t: 'Règle des sources dans les consignes du projet', s: 'CLAUDE.md',
+    test: (r) => ({ ok: /source consultée|Chaque fait vient/i.test(claude(r)), note: '' }) },
+
+  // Textes et ton
+  { v: 'Textes', d: 200, t: 'Priorité de la qualité des textes dans les consignes', s: 'CLAUDE.md',
+    test: (r) => ({ ok: /demande 200|qualité des textes, égale/i.test(claude(r)), note: '' }) },
+  { v: 'Textes', d: 157, t: 'Ton des guides de la CNESST dans les consignes', s: 'CLAUDE.md',
+    test: (r) => ({ ok: /CNESST/.test(claude(r)) && /raison\s+technique/i.test(claude(r)), note: '' }) },
+  { v: 'Textes', d: 157, t: 'On dit « participant » et « formateur » (pas élève, enseignant, apprenant)', s: 'consigne du propriétaire',
+    test: (r) => { const t = shown(r); const re = /(^|[^\p{L}'"])(élèves|l'élève|un élève|enseignants?|apprenants?)(?![\p{L}'"])/giu; const ms = [...t.matchAll(re)]; return { ok: ms.length === 0, note: ms.length ? `${ms.length} : « ${t.slice(Math.max(0, ms[0].index - 30), ms[0].index + 30).replace(/\s+/g, ' ')} »` : '' }; } },
+  { v: 'Textes', d: 157, t: 'Pas de « mort », « décès », « accident mortel » à l\'écran', s: 'ton CNESST, sans dramatiser',
+    test: (r) => { const n = count(shown(r), /\b(décès|accident mortel|mortelle?s?)\b/i); return { ok: n === 0, note: n ? `${n} mention(s)` : '' }; } },
+
+  // Licence et crédits
+  { v: 'Licence', d: 174, t: 'Mention « Conçu par Mathieu Ouellet »', s: 'demandes 141, 162',
+    test: (r) => ({ ok: /Conçu par Mathieu Ouellet/.test(read(r, 'index.html')), note: '' }) },
+  { v: 'Licence', d: 174, t: 'Licence CC BY-NC-SA 4.0 avec son lien', s: 'demandes 141, 162',
+    test: (r) => ({ ok: /by-nc-sa\/4\.0/i.test(read(r, 'index.html')), note: '' }) },
+  { v: 'Licence', d: 176, t: 'Section Sources et licence dans les Réglages', s: 'demande 156',
+    test: (r) => ({ ok: /Sources et licence|Sources de référence/.test(read(r, 'index.html')), note: '' }) },
+  { v: 'Licence', d: 202, t: 'Note de l\'auteur (repliée)', s: 'demande 202',
+    test: (r) => ({ ok: /note-auteur|Note de l'auteur/.test(read(r, 'index.html')), note: '' }) },
+  { v: 'Licence', d: 170, t: 'Sceau « Révisé et approuvé par un formateur »', s: 'demande 170',
+    test: (r) => ({ ok: /Révisé et approuvé par un formateur/.test(all(r)), note: '' }) },
+  { v: 'Licence', d: 141, t: 'Jamais « CSS KamLoup » ni « scolaires » au pluriel', s: 'identité SAE',
+    test: (r) => { const n = count(all(r), /CSS KamLoup|services scolaires/i); return { ok: n === 0, note: n ? `${n} mention(s)` : '' }; } },
+
+  // Interface
+  { v: 'Interface', d: 90, t: 'Apparence Nuit offerte (par défaut au chariot)', s: 'demande 90',
+    test: (r) => ({ ok: /theme-nuit/.test(all(r)), note: '' }) },
+  { v: 'Interface', d: 91, t: 'Menu escamotable en rail', s: 'demande 91',
+    test: (r) => ({ ok: /nav-rail/.test(all(r)), note: '' }) },
+  { v: 'Interface', d: 9, t: 'Logo du SAE : retour aux autres formations', s: 'demande 9',
+    test: (r) => ({ ok: /logo-sae/.test(read(r, 'index.html')), note: '' }) },
+
+  // Accessibilité
+  { v: 'Accessibilité', d: 196, t: 'Zoom à deux doigts permis hors conduite', s: 'WCAG 1.4.4',
+    test: (r) => ({ ok: !/user-scalable=no/.test((read(r, 'index.html').match(/<meta name="viewport"[^>]*>/) || [''])[0]), note: '' }) },
+  { v: 'Accessibilité', d: 196, t: 'Page déclarée en français', s: 'WCAG 3.1.1',
+    test: (r) => ({ ok: /<html[^>]*lang="fr/.test(read(r, 'index.html')), note: '' }) },
+  { v: 'Accessibilité', d: 196, t: 'Animations calmées sur demande (mouvement réduit)', s: 'WCAG 2.3.3',
+    test: (r) => ({ ok: /prefers-reduced-motion/.test(all(r)), note: '' }) },
+
+  // Contenu (information : pas de jugement)
+  { v: 'Contenu', d: 186, t: 'Points de l\'inspection avant utilisation', s: 'chariot : 9 (CNESST)', info: true,
+    test: (r) => { const t = read(r, 'src/data.js'); const m = t.match(/export const (CHECKLIST|INSPECTION|INSPECT_TOUR) = \[([\s\S]*?)\n\];/); return { ok: null, note: m ? String((m[2].match(/^\s{2}[{'"]/gm) || []).length) : '—' }; } },
+  { v: 'Contenu', d: 203, t: 'Minutes de narration enregistrée (vitesse 1,1)', s: 'mesure des fichiers', info: true,
+    test: (r) => ({ ok: null, note: `${voixMinutes(r)} min` }) },
+  { v: 'Contenu', d: 203, t: 'Version en ligne', s: 'package.json', info: true,
+    test: (r) => { try { return { ok: null, note: JSON.parse(read(r, 'package.json')).version }; } catch { return { ok: null, note: '?' }; } } },
+];
+
+// calcul
+const rows = CRITERES.map((c) => ({ ...c, res: FORMATIONS.map((f) => { try { return c.test(f.id); } catch (e) { return { ok: false, note: 'erreur : ' + e.message }; } }) }));
+const judged = rows.filter((r) => !r.info);
+const score = FORMATIONS.map((_, i) => { const xs = judged.map((r) => r.res[i].ok).filter((o) => o === true || o === false); return Math.round(100 * xs.filter(Boolean).length / xs.length); });
+
+// sortie HTML (grille) et Markdown (registre)
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const cell = (o) => o.ok === true ? `<td class="ok">✓${o.note ? `<small>${esc(o.note)}</small>` : ''}</td>`
+  : o.ok === false ? `<td class="ko">✗${o.note ? `<small>${esc(o.note)}</small>` : ''}</td>`
+  : o.ok === 'na' ? `<td class="na">—<small>${esc(o.note)}</small></td>` : `<td class="info">${esc(o.note)}</td>`;
+const date = new Intl.DateTimeFormat('fr-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' }).format(new Date());
+let body = '', vol = '';
+for (const r of rows) {
+  if (r.v !== vol) { vol = r.v; body += `<tr class="vol"><th colspan="${FORMATIONS.length + 2}">${esc(vol)}</th></tr>`; }
+  body += `<tr><th>${esc(r.t)}<small>Demande ${r.d} · ${esc(r.s)}</small></th>${r.res.map(cell).join('')}<td class="cnt">${r.info ? '' : r.res.filter((o) => o.ok === true).length + ' / ' + r.res.filter((o) => o.ok === true || o.ok === false).length}</td></tr>`;
+}
+const manque = FORMATIONS.map((f, i) => ({ f, ko: judged.filter((r) => r.res[i].ok === false) }));
+const html = `<!DOCTYPE html>
+<html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grille de parité des formations</title>
+<style>
+:root{color-scheme:dark;--bg:#12161c;--ink:#e8ebf0;--soft:#a2aab8;--line:#2a3340;--card:#1a212b}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:28px 18px}
+h1{margin:0 0 4px;font-size:1.6rem}p.d{margin:0 0 18px;color:var(--soft)}
+.sc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 20px}
+.sc div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.sc b{display:block;font-size:1.8rem}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+thead th{position:sticky;top:0;background:#1e516d;color:#fff}
+tbody th{font-weight:600;width:38%}tbody th small,td small{display:block;color:var(--soft);font-weight:400;font-size:.8rem}
+tr.vol th{background:#1d242e;color:#78b9d9;text-transform:uppercase;letter-spacing:.05em;font-size:.85rem}
+td{text-align:center;font-size:1.2rem}td.ok{color:#7fd18b}td.ko{color:#ff8a8f;background:#2c2124}td.na{color:var(--soft)}td.info{font-size:1rem}td.cnt{font-size:.9rem;color:var(--soft)}
+h2{margin:26px 0 8px;font-size:1.2rem}ul{margin:0 0 10px 20px;padding:0}
+</style></head><body><main>
+<h1>Grille de parité des quatre formations</h1>
+<p class="d">Calculée le ${esc(date)}, à partir du code en ligne. Chaque ligne est une décision prise au chariot ; ✓ = appliquée, ✗ = manquante.</p>
+<div class="sc">${FORMATIONS.map((f, i) => `<div>${esc(f.nom)}<b>${score[i]} %</b></div>`).join('')}</div>
+<div class="wrap"><table><thead><tr><th>Critère</th>${FORMATIONS.map((f) => `<th>${esc(f.nom)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${body}</tbody></table></div>
+<h2>Ce qui manque</h2>
+${manque.map(({ f, ko }) => `<p><b>${esc(f.nom)}</b> : ${ko.length ? '' : 'rien.'}</p>${ko.length ? `<ul>${ko.map((r) => `<li>${esc(r.t)} (demande ${r.d})</li>`).join('')}</ul>` : ''}`).join('')}
+</main></body></html>`;
+fs.mkdirSync(path.dirname(OUT), { recursive: true });
+fs.writeFileSync(OUT, html);
+const md = ['# Grille de parité des quatre formations', '', `Calculée le ${date}. Outil : \`node tools/parite/parite.mjs\`.`, '',
+  `| Critère | Demande | ${FORMATIONS.map((f) => f.nom).join(' | ')} |`, `|---|---|${FORMATIONS.map(() => '---').join('|')}|`,
+  ...rows.map((r) => `| ${r.v} : ${r.t} | ${r.d} | ${r.res.map((o) => o.ok === true ? '✓' : o.ok === false ? '✗ ' + (o.note || '') : o.ok === 'na' ? '—' : o.note).join(' | ')} |`),
+  '', `Parité : ${FORMATIONS.map((f, i) => `${f.nom} ${score[i]} %`).join(', ')}.`, ''].join('\n');
+fs.writeFileSync(OUT.replace(/\.html$/, '.md'), md);
+console.log(md);

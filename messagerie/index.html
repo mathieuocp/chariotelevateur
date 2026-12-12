@@ -31,6 +31,14 @@ main{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,44px) 18px}
 .when{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.95rem;color:var(--soft)}
 .when b{color:var(--ink);font-size:1.05rem}
 .new{background:var(--acc);color:#fff;font-weight:800;font-size:.8rem;padding:1px 9px;border-radius:999px}
+.kind{font-weight:700;font-size:.8rem;padding:1px 9px;border-radius:999px;background:#24384a;color:#cfe3ef}.kind-reste{background:#3d3420;color:#f1d79a}.kind-q{background:#4a2326;color:#ffb3b6}
+#work{margin:0 0 22px}h2.part-work::before{background:#7fd18b}
+.job{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:0 0 10px}
+.job .dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:7px;background:#7fd18b;animation:pulse 1.6s ease-in-out infinite}
+.job.attente .dot{background:#e2b23c;animation:none}.job.fini{opacity:.6}.job.fini .dot{background:var(--soft);animation:none}
+.job b{display:block;font-size:1.05rem}.job .meta{color:var(--soft);font-size:.9rem}.job .step{font-size:1rem;margin-top:2px}
+@keyframes pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.job .dot{animation:none}}
 .ans{background:#1f3522;color:#9fd8a6;font-weight:700;font-size:.8rem;padding:1px 9px;border-radius:999px}
 .msg h2{margin:.15rem 0 0;font-size:1.3rem;line-height:1.25}
 .msg p.t{margin:.8rem 0 0;font-size:1.1rem}
@@ -68,7 +76,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 <main>
   <div class="proj"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 31V19h9l3 6h5v6"/><path d="M33 13v18M33 31h6"/><circle cx="16" cy="32" r="2.6"/><circle cx="27" cy="32" r="2.6"/></g></svg><div><b>Projet : Simulateur de chariot élévateur</b><small>SAE Kamouraska–Rivière-du-Loup · cette page ne parle que de ce projet</small></div></div>
   <p class="upd" id="upd"></p>
-  <p class="howto">Trois parties : ce qui est fait, ce qui reste à faire, puis vos questions. « Jouer » lit seulement ce que vous n'avez pas encore écouté.</p>
+  <p class="howto">Les messages se lisent dans l'ordre où ils arrivent : le plus récent est en bas, les questions à la fin. Après chaque question, la lecture s'arrête : appuyez sur Continuer quand vous êtes prêt. Si la page se recharge, la lecture reprend là où elle était.</p>
+  <section id="work" hidden aria-live="polite"><h2 class="part part-work">Travail en cours</h2><div id="worklist"></div></section>
   <div id="list"></div>
   <details class="old" id="olddet"><summary>Messages précédents (déjà écoutés)</summary><div id="old"></div></details>
   <details class="old"><summary>Journal du projet</summary>
@@ -113,21 +122,23 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
      Pour ajouter un message : une entrée à la fin, puis python3 messagerie/voix.py. -->
 <script type="application/json" id="msgs">
 [
- {"id": "m32", "t": "2026-12-12T16:50", "k": "fait", "h": "Vos deux réponses sont appliquées", "p": ["L'extincteur n'est pas ajouté à la liste d'inspection : aucun texte officiel ne l'exige pour le chariot.", "La fiche de l'extincteur dit maintenant : à l'inspection, vérifiez que l'aiguille est dans le vert. L'examen complet se fait lors de l'entretien périodique prévu par l'employeur. L'étiquette donne la date du dernier examen.", "Au chargeur, le nom reste chargeur sur roues. La fiche de la machine ajoute une phrase : Les textes officiels l'appellent aussi chargeuse ou chargeuse frontale.", "Chariot 1.99.52 et chargeur 0.9.2."], "a": "fc0c2cfb92ac"},
- {"id": "m40", "t": "2026-12-12T17:00", "k": "fait", "h": "Camion-grue : aucune distance après un contact", "p": ["Après un contact avec une ligne électrique, aucun document officiel ne donne de distance.", "Le camion-grue disait au moins 10 mètres. Il dit maintenant : faites reculer tout le monde loin du camion-grue, de la charge et des câbles.", "La distance à garder avant d'approcher une ligne reste : 3 mètres sous 125 000 volts. Elle vient du règlement et de la fiche Tolérance zéro de la CNESST.", "Version 0.8.26, en ligne dans quelques minutes."], "a": "1214e6ba8b06"},
- {"id": "m45", "t": "2026-12-12T17:00", "k": "fait", "h": "Vitesse et distance : sans chiffre inventé", "p": ["Au chariot, aucun document ne donne 4 kilomètres-heure près d'un piéton, ni 3 longueurs de chariot. Ces chiffres sont retirés.", "Près d'un piéton, le texte dit : roulez lentement, au pas.", "Derrière un autre chariot : gardez assez de distance pour freiner. À 12 kilomètres-heure, un chariot a besoin de 7 à 8 mètres pour s'arrêter. Ce chiffre vient d'une publication de la CNESST.", "La charge reste le plus bas possible, à environ 10 à 15 centimètres : c'est un repère.", "Le bouton B de la manette reste libre en conduite. Dans les menus, il sert à revenir."], "a": "bb3377d27c76"},
- {"id": "m50", "t": "2026-12-12T17:05", "k": "fait", "h": "Vos réponses sont notées", "p": ["Contrôleur imprimé en 3D : il est gardé pour plus tard, en bas de la liste des choses à faire.", "Pont roulant : on montre le risque d'abord, puis le bon geste, comme au chariot. On continue ainsi."], "a": "c0116cda77d8"},
- {"id": "m54", "t": "2026-12-12T17:05", "k": "fait", "h": "Accessibilité : la formation du chariot est déjà en bon état", "p": ["Les normes s'appellent WCAG, les règles d'accessibilité du W3C. Au Québec, le gouvernement a son propre standard, le SGQRI 008, basé sur ces règles. Il vise les ministères et organismes. Votre établissement peut vous dire s'il s'applique à lui.", "J'ai passé l'accueil, la théorie et les réglages dans l'outil de vérification axe, sur les règles WCAG de niveau AA.", "Il n'y a aucune erreur de contraste, d'image sans description ou de bouton sans nom. La page est déclarée en français. Les annonces sont lues par les lecteurs d'écran, et les animations se calment pour les personnes qui le demandent.", "Vous avez raison : la conduite demande la vue. Mais la théorie sert aussi aux personnes qui lisent difficilement ou qui voient moins bien. La narration et les boutons A plus et A moins les aident déjà."], "a": "348b43ba0427"},
- {"id": "m57", "t": "2026-12-12T17:15", "k": "fait", "h": "Les cinq vieilles branches sont supprimées", "p": ["J'ai vérifié dans GitHub : les cinq vieilles branches n'y sont plus.", "Les trois branches du travail en cours sont toujours là. Le site n'a pas changé."], "a": "c8a72ae8135c"},
- {"id": "m58", "t": "2026-12-12T17:17", "k": "fait", "h": "Les étoiles des défis sont déjà en ligne", "p": ["Votre réponse est oui, et c'est déjà fait depuis la version 1.99.26. Ma question était périmée : je m'en excuse.", "Chaque défi réussi donne une étoile. Il en donne deux à 85 points et trois à 95 points. Le meilleur résultat est gardé.", "Les étoiles s'affichent sur la carte de chaque défi et sur le bilan. Un niveau terminé avec toutes ses étoiles donne une médaille."], "a": "ec0aaec660c4"},
- {"id": "m60", "t": "2026-12-12T17:20", "k": "fait", "h": "Pont roulant : une publication par série", "p": ["Votre réponse est transmise à la conversation qui s'occupe des trois autres formations. Les petites corrections du pont roulant seront regroupées et publiées une seule fois par série."], "a": "eeb32acd6c54"},
  {"id": "m62", "t": "2026-12-12T17:23", "k": "fait", "h": "La qualité des textes est une priorité", "p": ["Oui, on peut le dire : la qualité des textes est une priorité de la rédaction, égale dans les quatre formations.", "C'est maintenant écrit dans les consignes du projet. Le ton actuel est gardé, sans changer le vocabulaire pour rien. L'intention est bienveillante ; les consignes restent directes.", "Le but : un texte facile à comprendre, qui a du sens, cohérent avec les images et la narration, et branché sur le marché du travail.", "La conversation Qualité rédactionnelle reste responsable de cette qualité dans les quatre formations. Elle a reçu votre message.", "Le fichier Excel du camion-grue et la relecture par Copilot sont abandonnés."], "a": "14eaf0ec9736"},
  {"id": "m70", "t": "2026-12-12T17:24", "k": "fait", "h": "Vos réponses 9, 10 et 11 sont en ligne", "p": ["Chargeur sur roues, version 0.9.3 : la Sécurité passe de 11 à 9 thèmes. Deux paires sont réunies : la montée à bord, puis l'arrêt et le cadenassage. Aucune consigne n'est perdue ; seules les répétitions sont retirées.", "Camion-grue, version 0.8.27 : la vue des leviers commence par un plan serré. Ensuite, elle s'élargit un peu pour montrer la flèche qui bouge, puis revient aux leviers.", "Pont roulant, version 0.9.17 : chaque film montre d'abord le risque, puis la scène au ralenti, puis le bon geste, comme au chariot."], "a": "5e04b16aebd0"},
  {"id": "m71", "t": "2026-12-12T17:24", "k": "reste", "h": "Le tour des trois autres formations est commencé", "p": ["Dans chaque formation, la règle des sources et la règle d'une publication par série sont ajoutées aux consignes.", "Toute exigence chiffrée sans source est revue. L'extincteur suit la décision prise au chariot.", "Au pont roulant, les plans des films sont resserrés sur le point critique, au moment clé.", "L'inspection en 9 points et l'accessibilité suivront, une fois en ligne au chariot."], "a": "b995d760fd1b"},
  {"id": "m63", "t": "2026-12-12T17:30", "k": "fait", "h": "Chariot 1.99.53 en ligne : l'inspection en 9 points", "p": ["L'inspection avant utilisation a maintenant 9 points au lieu de 15. Chaque point vient des guides de la CNESST.", "Tour visuel : fuites et niveaux ; fourches, dosseret et chaînes ; roues et pneus ; bouteille de propane ; plaque de capacité.", "Essais au poste : accès, siège et ceinture ; freins et direction ; levée et inclinaison ; klaxon, feux et voyants.", "Les vitesses et les distances sans source sont retirées.", "Accessibilité : on peut agrandir les pages avec deux doigts, sauf en conduite. La vue 3D est nommée pour les lecteurs d'écran.", "Si la page affiche l'ancienne version, rechargez-la."], "a": "6c7c9e3b35d2"},
  {"id": "m64", "t": "2026-12-12T17:46", "k": "fait", "h": "Vérification des trois autres formations : ce qui suit", "p": ["J'ai vérifié moi-même le code en ligne du pont roulant, du chargeur sur roues et du camion-grue.", "Ce qui suit le chariot : l'apparence Nuit, le menu qui se rentre, le sceau Révisé et approuvé par un formateur, les fiches de Sécurité regroupées en thèmes, le ton des guides de la CNESST, et la note de qualité des textes, 90 sur 100 ou plus partout.", "Vos réponses récentes sont aussi en ligne : le risque d'abord au pont roulant, le plan serré sur les leviers du camion-grue, et les 9 thèmes du chargeur."], "a": "dbd87f7fcba7"},
  {"id": "m65", "t": "2026-12-12T17:46", "k": "reste", "h": "Ce qui ne suit pas encore", "p": ["Vous aviez raison de douter. Plusieurs décisions récentes du chariot ne sont pas encore dans les trois autres formations.", "Le plus urgent : le chargeur dit encore de s'éloigner sur au moins 10 mètres après un contact avec une ligne électrique, à deux endroits. Le camion-grue le dit encore dans un film de Prévention. Aucun document officiel ne donne cette distance.", "La licence et les sources ne sont pas encore dans leurs Réglages.", "Leurs consignes de projet n'ont pas encore la règle des sources, ni la priorité de la qualité des textes.", "Leur inspection n'a pas été revue : 12 points au pont roulant et 16 au chargeur. Le zoom à deux doigts n'y est pas encore.", "Les commandes communes de la manette ne sont pas encore faites.", "J'ai envoyé cette liste à la conversation des trois autres formations, la distance de 10 mètres en premier. Je vérifierai moi-même chaque point quand elle aura publié."], "a": "22b4680cf1dc"},
- {"id": "m66", "t": "2026-12-12T17:56", "q": 1, "h": "Question : la note de l'auteur", "p": ["Une courte note n'a rien d'inadéquat. Je propose de la placer dans les Réglages, juste sous la licence. L'accueil reste ainsi dégagé. La même note irait dans les quatre formations.", "Voici le texte proposé, signé de votre nom.", "Note de l'auteur. Le savoir n'appartient à personne : il gagne à être partagé, gratuitement, avec le plus grand nombre.", "Ces formations sont nées de centaines d'essais avec l'intelligence artificielle, guidés à chaque étape par le savoir-faire de formateurs.", "Une œuvre faite avec l'intelligence artificielle n'est pas une œuvre faite sans soin. Quand l'humain y met du sien, le résultat peut être remarquable.", "Ma plus grande satisfaction : que ces formations aident des gens à travailler en sécurité.", "Ce texte et cette place vous conviennent-ils?"], "a": "e3c4dbcc4b77"}
+ {"id": "m67", "t": "2026-12-12T18:08", "k": "fait", "h": "La note de l'auteur est en ligne", "p": ["Chariot, version 1.99.54. La note est dans les Réglages, sous la licence, repliée. On la lit seulement si on l'ouvre.", "Elle n'a rien de provocateur : elle parle de partage du savoir et de soin humain.", "La même note est transmise aux trois autres formations."], "a": "e3d7222ce93a"},
+ {"id": "m68", "t": "2026-12-12T18:08", "k": "fait", "h": "Durée des formations : la narration mesurée", "p": ["J'ai additionné la durée de tous les enregistrements de voix, à la vitesse 1,1. Cela comprend la voix des films de Prévention.", "Chariot : 48 minutes de voix. Camion-grue : 41 minutes. Chargeur sur roues : 34 minutes. Pont roulant : 25 minutes.", "J'ajoute environ une minute d'action sans voix par film : 6 films au chariot, 6 au pont roulant, 4 au camion-grue. Le chargeur n'a pas de films de Prévention.", "J'ajoute enfin de 30 à 50 % pour les pauses, les clics et la lecture des images.", "Cela donne environ 1 heure 15 au chariot, 1 heure au camion-grue, 50 minutes au chargeur et 45 minutes au pont roulant.", "Ces durées ne comptent pas le quiz, les défis au simulateur ni les discussions en classe."], "a": "daee513a81f8"},
+ {"id": "m69", "t": "2026-12-12T18:08", "k": "reste", "h": "Durée : ce que je suggère", "p": ["La partie théorique dure donc environ une heure par formation. Le formateur peut l'allonger avec le quiz, les discussions et les défis au simulateur.", "Une seule version me semble suffire. Le formateur choisit les sections selon l'entreprise : chaque section se suit seule.", "Pour vous situer, il faut les durées des cours du Service aux entreprises. Je n'ai pas accès à leur site, et aucun document consulté ne fixe une durée."], "a": "8657a086749d"},
+ {"id": "m74", "t": "2026-12-12T18:09", "k": "reste", "h": "Suggestions pour la qualité des quatre formations", "p": ["Oui, la note de 85 à 90 sur 100 mesurait seulement la qualité des textes. Les images restent telles quelles : leur simplicité est une force.", "Un. Élargir la note à trois autres volets. L'exactitude : chaque chiffre et chaque exigence a sa source. La cohérence : la voix dit ce que l'image montre. L'interface : chaque page tient à l'écran et se lit bien.", "Deux. Un tableau de parité automatique. Un outil vérifie, dans les quatre formations, chaque décision prise au chariot. Il remplace la vérification à la main que j'ai faite tantôt.", "Trois. Un seul code commun. Aujourd'hui, les pièces communes sont copiées à la main d'une formation à l'autre, et elles finissent par différer.", "Quatre. Un essai avec quelques vrais participants. Les questions du quiz souvent manquées montrent les pages à clarifier."], "a": "0c8225c94367"},
+ {"id": "m75", "t": "2026-12-12T18:09", "k": "reste", "h": "Pour créer les prochaines formations", "p": ["Le savoir-faire existe déjà, mais il est éparpillé : guide de la signature, grille de qualité, compétence d'écriture, registre de vos décisions.", "Je suggère de tout réunir dans une seule compétence, Nouvelle formation, avec un modèle de départ prêt à copier.", "La démarche suivrait toujours le même ordre. D'abord les documents officiels. Puis le plan et les gestes à enseigner. Puis les textes, notés avec la grille. Enfin les images, les films et le simulateur, puis la vérification de parité.", "Ainsi, quelques demandes suffiraient pour partir au niveau actuel des quatre formations."], "a": "0f89e2d76d02"},
+ {"id": "m76", "t": "2026-12-12T18:11", "k": "fait", "h": "Trois autres formations : première série vérifiée", "p": ["Pont roulant 0.9.18, chargeur 0.9.4 et camion-grue 0.8.28 sont en ligne. J'ai vérifié leur code moi-même.", "Au chargeur, les 10 mètres après un contact avec une ligne ont disparu. L'extincteur suit la décision du chariot.", "Les trois ont maintenant la règle des sources et la publication par série dans leurs consignes.", "Il reste les 10 mètres dans un film du camion-grue. Ils sont corrigés dans la deuxième série, avec la licence, la note de l'auteur, l'inspection et le zoom."], "a": "03ef5c12bad2"},
+ {"id": "m77", "t": "2026-12-12T18:16", "k": "fait", "h": "La Messagerie se lit maintenant dans l'ordre", "p": ["Les messages se lisent dans l'ordre où ils arrivent. Le plus récent est en bas. Un nouveau message attend donc la fin de ceux que vous écoutez.", "Si la page se recharge pendant l'écoute, la lecture reprend au message interrompu, là où elle était.", "Après chaque question, la lecture s'arrête. Prenez le temps de réfléchir, puis appuyez sur Continuer.", "Vous pouvez répondre aux questions dans l'ordre que vous voulez, ou plus tard. Je vous redonne ensuite la liste de celles qui restent."], "a": "e27b8f1227d0"},
+ {"id": "m78", "t": "2026-12-12T18:21", "k": "fait", "h": "Durée : votre réponse est notée", "p": ["La durée actuelle vous convient : environ une heure de contenu, une heure et demie avec le quiz. C'est une preuve de concept, et mieux vaut un peu moins que trop et mal fait.", "Si une entreprise demande une formation plus longue, le reste du temps va à la pratique.", "Je n'ai pas trouvé de présentation PowerPoint de 77 pages dans les documents reçus. J'ai les notes de cours Chargeuse et Grutier, de 23 et 26 pages. Si vous retrouvez la présentation, gardez-la pour une version plus longue."], "a": "fbdb74f16f2d"},
+ {"id": "m79", "t": "2026-12-12T18:21", "k": "fait", "h": "La grille de parité est prête", "p": ["Un outil vérifie maintenant 21 décisions du chariot dans les quatre formations, et il donne une grille. Elle est sur une page privée : Grille de parité des formations.", "Chaque ligne est une décision, avec son numéro de demande et sa source. Chaque colonne est une formation. Un crochet vert : appliquée. Un X rouge : manquante.", "Les décisions sont regroupées en volets : exactitude, textes, licence, interface, accessibilité. La grille donne aussi les points d'inspection et les minutes de narration de chaque formation.", "Aujourd'hui : chariot 100 %, chargeur 67 %, pont roulant 65 %, camion-grue 60 %. Ce qui manque est surtout dans la deuxième série en cours : licence, note de l'auteur, zoom, priorité de la qualité.", "Je la relance après chaque série. Elle servira aussi de liste de départ pour les prochaines formations."], "a": "0a156c073e8b"},
+ {"id": "m90", "t": "2026-12-12T18:27", "k": "fait", "h": "Le travail en cours s'affiche dans la Messagerie", "p": ["En haut de la Messagerie, un panneau montre maintenant le travail en cours de chaque conversation : ce qu'elle fait, l'étape, la formation et l'heure.", "Un point vert qui clignote : en cours. Un point jaune : en attente. Un travail terminé reste visible, en pâle, pendant trois heures.", "Le panneau se met à jour tout seul, sans recharger la page et sans couper la lecture. Il n'est pas lu à voix haute."], "a": "10005397b7db"},
+ {"id": "m91", "t": "2026-12-12T18:28", "k": "reste", "h": "Quand lancer une nouvelle conversation", "p": ["Je ne vois pas la longueur exacte de ma mémoire de travail : je ne peux donc pas afficher un compteur fiable.", "Quand elle se remplit, la conversation est résumée automatiquement. Les détails anciens se perdent alors un peu. Cette conversation a déjà été résumée une fois.", "Bonne pratique : lancez une nouvelle conversation à chaque grand sujet, ou après un résumé. Le fichier de passation fait le pont : la nouvelle conversation le lit d'abord et reprend là où on en est.", "Je viens de mettre la passation à jour. C'est donc un bon moment pour lancer une nouvelle conversation sur le chariot, quand vous voudrez.", "Désormais, je vous le suggérerai moi-même au bon moment, dans la Messagerie."], "a": "a9c9c45a7c38"}
 ]
 </script>
 
@@ -139,6 +150,9 @@ const KEY = 'msgchariot-ecoutes';
 // première visite : ce qui était déjà sur l'ancienne page compte comme écouté
 const DEJA = ['m1', 'm2', 'm3', 'm4'];
 let heard = new Set(DEJA); try { const v = localStorage.getItem(KEY); if (v) heard = new Set(JSON.parse(v).concat(DEJA)); } catch (_) {}
+const POS = 'msgchariot-position';
+const savePos = (id, t) => { try { if (id) localStorage.setItem(POS, JSON.stringify({ id, t })); else localStorage.removeItem(POS); } catch (_) {} };
+let resume = null; try { resume = JSON.parse(localStorage.getItem(POS) || 'null'); } catch (_) {}
 const saveHeard = () => { try { localStorage.setItem(KEY, JSON.stringify([...heard])); } catch (_) {} };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -152,24 +166,27 @@ $('#upd').innerHTML = `Dernier message : <b>${esc(dayTxt(last.t))}, ${esc(hourTx
 let playing = false, paused = false;
 const KIND = (m) => (m.q ? 'q' : m.k || 'fait');
 const ORDER = { fait: 0, reste: 1, q: 2 };
+const TAG = { fait: 'Fait', reste: 'À faire', q: 'Question' };
 const LABEL = { fait: 'Ce qui est fait', reste: 'Ce qui reste à faire, ou ce que je suggère', q: 'Vos questions' };
-const byKind = (list) => list.slice().sort((a, b) => ORDER[KIND(a)] - ORDER[KIND(b)] || (a.t > b.t ? -1 : a.t < b.t ? 1 : 0));
-const grouped = (list) => { let k0 = null; return byKind(list).map((m) => { const k = KIND(m); const h = k !== k0 ? `<h2 class="part part-${k}">${LABEL[k]}</h2>` : ''; k0 = k; return h + card(m); }).join(''); };
+// ordre de lecture (demande 205) : du plus ancien au plus récent, le nouveau arrive en bas ; les questions ouvertes à la fin
+const isOpenQ = (m) => !!(m.q && !m.ans);
+const byKind = (list) => list.slice().sort((a, b) => (isOpenQ(a) - isOpenQ(b)) || (a.t < b.t ? -1 : a.t > b.t ? 1 : 0) || (MSGS.indexOf(a) - MSGS.indexOf(b)));
+const grouped = (list) => { let q0 = false; return byKind(list).map((m) => { const q = isOpenQ(m); const h = q && !q0 ? `<h2 class="part part-q">${LABEL.q}</h2>` : ''; q0 = q; return h + card(m); }).join(''); };
 function card(m) {
   const isNew = !heard.has(m.id);
   return `<article class="msg${m.q ? ' question' : ''}${isNew ? '' : ' heard'}" data-id="${m.id}">
     <div class="head"><button class="play1" aria-label="Écouter ce message">▶</button><div>
-      <div class="when"><b>${esc(hourTxt(m.t))}</b><span>${esc(dayTxt(m.t))}</span>${isNew ? '<span class="new">Nouveau</span>' : ''}${m.ans ? '<span class="ans">Répondue</span>' : ''}</div>
+      <div class="when"><b>${esc(hourTxt(m.t))}</b><span class="kind kind-${KIND(m)}">${TAG[KIND(m)]}</span><span>${esc(dayTxt(m.t))}</span>${isNew ? '<span class="new">Nouveau</span>' : ''}${m.ans ? '<span class="ans">Répondue</span>' : ''}</div>
       <h2>${esc(m.h)}</h2></div></div>
     ${m.p.map((t) => `<p class="t${m.q && !m.ans ? ' big' : ''}">${esc(t)}</p>`).join('')}</article>`;
 }
 function render() {
-  const desc = MSGS.slice().reverse();
+  const desc = MSGS.slice();
   const open = desc.filter((m) => m.q && !m.ans);
   const fresh = desc.filter((m) => !open.includes(m) && !heard.has(m.id));
   const rest = desc.filter((m) => !open.includes(m) && heard.has(m.id));
   const top = open.concat(fresh);
-  if (!fresh.length && rest.length) top.push(rest.shift());
+  if (!fresh.length && rest.length) top.push(rest.pop());
   $('#list').innerHTML = grouped(top);
   $('#old').innerHTML = rest.map(card).join('');
   $('#olddet').hidden = !rest.length;
@@ -182,7 +199,7 @@ function render() {
 // Si un fichier manque, la voix de l'appareil lit le texte.
 const synth = window.speechSynthesis;
 const snd = new Audio(); snd.preload = 'auto';
-let rate = 1.1, queue = [], started = false;
+let rate = 1.1, queue = [], started = false, holdQ = false;
 try { const r = parseFloat(localStorage.getItem('messages-vitesse')); if (r >= .7 && r <= 1.6) rate = r; } catch (_) {}
 const pickVoice = () => { const v = synth ? synth.getVoices() : []; const fr = v.filter((x) => /^fr/i.test(x.lang));
   return fr.find((x) => /fr[-_]CA/i.test(x.lang) && /natural|online|neural|google/i.test(x.name)) || fr.find((x) => /fr[-_]CA/i.test(x.lang)) || fr[0] || null; };
@@ -196,11 +213,17 @@ function mark(id) {
   if (el) { const d = el.closest('details'); if (d) d.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 }
 function blocked() { stop(); $('#gate').hidden = false; $('#gate button').focus(); }
-function stop() { playing = false; paused = false; queue = []; if (synth) synth.cancel(); snd.pause(); mark(null); render(); }
+function stop() { playing = false; paused = false; holdQ = false; queue = []; if (synth) synth.cancel(); snd.pause(); mark(null); render(); }
 function next() {
   const it = queue.shift();
   if (!it) { playing = false; mark(null); render(); return; }
-  if (it.end) { heard.add(it.id); saveHeard(); next(); return; }
+  if (it.end) {
+    heard.add(it.id); saveHeard(); savePos(null);
+    // après une question : la lecture s'arrête, le temps de réfléchir (demande 205)
+    const done = MSGS.find((x) => x.id === it.id);
+    if (done && isOpenQ(done) && queue.length) { paused = true; holdQ = true; render(); $('#play').textContent = '▶ Continuer'; $('#status').textContent = 'Prenez le temps de réfléchir. Appuyez sur Continuer pour la suite.'; return; }
+    next(); return;
+  }
   const cur = document.querySelector('.msg.now');
   if (!cur || cur.dataset.id !== it.id) mark(it.id);
   const m = MSGS.find((x) => x.id === it.id);
@@ -209,6 +232,9 @@ function next() {
     snd.onended = () => { if (playing && !paused) next(); };
     snd.onerror = () => { queue.unshift(...sentences(speakText(it.m)).map((text) => ({ id: it.id, text }))); next(); };
     snd.src = it.file; snd.playbackRate = rate;
+    if (resume && resume.id === it.id && resume.t > 1) { const t0 = Math.max(0, resume.t - 2); snd.addEventListener('loadedmetadata', () => { snd.currentTime = t0; }, { once: true }); }
+    resume = null;
+    snd.ontimeupdate = () => savePos(it.id, snd.currentTime);
     snd.play().then(() => { started = true; }).catch((e) => { if (e && e.name === 'NotAllowedError') blocked(); });
     return;
   }
@@ -226,9 +252,15 @@ function start(list) {
   queue = list.flatMap(itemsOf);
   playing = true; paused = false; $('#play').textContent = '❚❚ Pause'; next();
 }
-const freshOrLast = () => { const f = MSGS.filter((m) => !heard.has(m.id)); return f.length ? byKind(f) : [last]; };
+const freshOrLast = () => {
+  const f = byKind(MSGS.filter((m) => !heard.has(m.id)));
+  if (!f.length) return [byKind(MSGS).pop()];
+  const r = resume && f.find((m) => m.id === resume.id);
+  return r ? [r, ...f.filter((m) => m !== r)] : f;
+};
 $('#play').addEventListener('click', () => {
   if (!playing) return start(freshOrLast());
+  if (holdQ) { holdQ = false; paused = false; $('#play').textContent = '❚❚ Pause'; next(); return; }
   if (!paused) { paused = true; if (synth) synth.pause(); snd.pause(); $('#play').textContent = '▶ Reprendre'; }
   else {
     paused = false; $('#play').textContent = '❚❚ Pause';
@@ -243,6 +275,32 @@ const setR = (d) => { rate = Math.min(1.6, Math.max(.7, Math.round((rate + d) * 
 $('#slower').addEventListener('click', () => setR(-.05)); $('#faster').addEventListener('click', () => setR(.05));
 $('#gate button').addEventListener('click', () => { $('#gate').hidden = true; start(freshOrLast()); });
 show(); render();
+// Travail en cours (demande 207) : chaque conversation écrit l'état de son travail dans la base « travaux » ;
+// le panneau se met à jour en direct, sans recharger la page ni couper la lecture. Il n'est pas lu à voix haute.
+const ETAT = { cours: 'En cours', attente: 'En attente', fini: 'Terminé' };
+function renderWork(list) {
+  const now = Date.now();
+  const keep = list.filter((w) => w.etat !== 'fini' || (w.majMs && now - w.majMs < 3 * 3600e3));
+  keep.sort((a, b) => (a.etat === 'fini') - (b.etat === 'fini') || (b.majMs || 0) - (a.majMs || 0));
+  const box = $('#worklist'); box.textContent = '';
+  for (const w of keep) {
+    const el = document.createElement('div'); el.className = 'job ' + (ETAT[w.etat] ? w.etat : 'cours');
+    const dot = document.createElement('span'); dot.className = 'dot'; el.appendChild(dot);
+    const tx = document.createElement('div');
+    const b = document.createElement('b'); b.textContent = String(w.quoi || ''); tx.appendChild(b);
+    if (w.etape) { const st = document.createElement('div'); st.className = 'step'; st.textContent = String(w.etape); tx.appendChild(st); }
+    const meta = document.createElement('div'); meta.className = 'meta';
+    meta.textContent = [ETAT[w.etat] || 'En cours', w.formation, w.qui, w.maj ? 'mis à jour à ' + String(w.maj) : ''].filter(Boolean).join(' · ');
+    tx.appendChild(meta); el.appendChild(tx); box.appendChild(el);
+  }
+  $('#work').hidden = !keep.length;
+}
+(async () => {
+  if (!window.claude || typeof window.claude.use !== 'function') return;
+  const db = await window.claude.use('db');
+  if (!db) return;
+  db.collection('travaux').onSnapshot((snap) => renderWork(snap.docs.map((d) => ({ id: d.id, ...d.data() }))), () => {});
+})();
 // Les nouveaux messages se lisent tout seuls ; si le navigateur bloque le son (iPhone), un grand bouton apparaît.
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if (MSGS.some((m) => !heard.has(m.id))) {

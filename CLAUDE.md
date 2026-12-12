@@ -236,18 +236,28 @@ qu'il n'a pas répondu, et la réponse de chat la rappelle. Dès qu'il répond (
 republier. Mettre la Messagerie à jour à chaque échange qui change une question ou l'état d'une demande.
 **Heure d'un message** : toujours lue avec `TZ=America/Toronto date '+%Y-%m-%dT%H:%M'` (heure du Québec), jamais devinée.
 
+- **Travail en cours** (demande 207) : panneau en haut de la Messagerie, lu en direct dans la base de l'artéfact (collection `travaux`,
+  db_write sur `d10c4b3b-…`). Chaque conversation y écrit son travail au début (`etat: 'cours'`), à chaque étape et à la fin (`etat: 'fini'`) :
+  un document par travail, champs `quoi`, `etape`, `formation`, `qui` (nom de la conversation), `etat` (cours, attente, fini),
+  `maj` (heure du Québec, « 18 h 30 ») et `majMs` (Date.now()). Aucune republication nécessaire.
+- **Grille de parité** (demande 206) : `node tools/parite/parite.mjs /home/user docs/qualite/parite.html` (les quatre dépôts à jour sur origin/main) ;
+  republier la page privée `4110e80b-1795-46da-b96a-0361fb9c40de` après chaque série. Toute décision « les quatre » y devient un critère.
 - **Registre** : `messagerie/demandes.md`. Chaque demande du propriétaire y est notée **dès réception** (une ligne : état, version).
   Une demande n'est jamais retirée : on change son état.
 - **Passation** entre conversations : `messagerie/passation.md` (à lire en entier au début d'une nouvelle conversation).
+  **Nouvelle conversation** (demande 208) : après un résumé automatique du contexte, ou à un changement de grand sujet, mettre la passation
+  à jour puis suggérer au propriétaire (Messagerie) d'ouvrir une nouvelle conversation.
 - **Messagerie** : `messagerie/index.html`, republiée sur l'artéfact `d10c4b3b-7e7f-4930-a836-c909f2764a56`
   (https://claude.ai/artifact/SpDmhSD4DC6nD2GuDGex4u). Modèle de la Visite 360 (demande 140) : les messages sont une liste
   JSON (`<script type="application/json" id="msgs">`, du plus ancien au plus récent), chacun avec sa date et son heure du
-  Québec (`t`), un titre (`h`), des paragraphes courts (`p`) ; `q: 1` = question en attente ; une question **répondue est retirée** (avec son enregistrement), jamais gardée (demande 166). Le plus récent
-  s'affiche en haut ; « Jouer » lit seulement les messages pas encore écoutés (mémorisés sur l'appareil) ; les écoutés vont dans
+  Québec (`t`), un titre (`h`), des paragraphes courts (`p`) ; `q: 1` = question en attente ; une question **répondue est retirée** (avec son enregistrement), jamais gardée (demande 166). **Ordre de lecture (demande 205)** : du plus ancien au plus
+  récent, le nouveau arrive **en bas** (il attend la fin de l'écoute en cours), les questions ouvertes à la fin ; si la page se
+  recharge, la lecture reprend au message interrompu (position mémorisée) ; après chaque question, la lecture s'arrête (« Continuer »).
+  Plusieurs questions peuvent attendre : le propriétaire répond quand il veut, puis on lui redonne la liste de celles qui restent ; « Jouer » lit seulement les messages pas encore écoutés (mémorisés sur l'appareil) ; les écoutés vont dans
   « Messages précédents ». Pour écrire : **ajouter** des messages à la fin (ne pas réécrire les anciens), retirer chaque question
   répondue (vérifier d'abord la version en ligne de l'artéfact : une autre conversation a pu y écrire), finir par UNE question ; dire ce qui est **prêt mais pas en ligne**. Garder une vingtaine de messages au plus.
   **Trois parties** (demande 169) : chaque message porte sa partie, `k: 'fait'` (ce qui est fait), `k: 'reste'` (ce qui reste à faire
-  ou ce qui est suggéré) ou `q: 1` (question) ; la page les regroupe dans cet ordre sous un titre, la voix dit « Fait. », « À faire. », « Question. ». **Chaque fois** qu'il y a un résultat ou une question pour le propriétaire (demande 191) : mettre la Messagerie à jour et la republier **avant** de répondre dans le chat, puis lui dire de la faire jouer. La voix annonce « Ceci vient d'être fait. », « Ce qui reste à faire. », « Une question vous attend. » et finit la question par « Avez-vous d'autres demandes, ou d'autres questions? ». Une seule question à la fois ; le plus récent en haut de chaque partie ; heure réelle du Québec. Plusieurs conversations écrivent dans la Messagerie : lire la version en ligne avant de publier, garder ses messages et prendre un numéro plus grand que tous ceux en ligne.
+  ou ce qui est suggéré) ou `q: 1` (question) ; la page les regroupe dans cet ordre sous un titre, la voix dit « Fait. », « À faire. », « Question. ». **Chaque fois** qu'il y a un résultat ou une question pour le propriétaire (demande 191) : mettre la Messagerie à jour et la republier **avant** de répondre dans le chat, puis lui dire de la faire jouer. La voix annonce « Ceci vient d'être fait. », « Ce qui reste à faire. », « Une question vous attend. » et finit la question par « Avez-vous d'autres demandes, ou d'autres questions? ». Questions à la fin, chacune suivie d'un arrêt ; heure réelle du Québec. Plusieurs conversations écrivent dans la Messagerie : lire la version en ligne avant de publier, garder ses messages et prendre un numéro plus grand que tous ceux en ligne.
   Journal du projet (`#journal`, version + heure + changement) : replié, jamais lu.
 - **Voix** : `python3 messagerie/voix.py`, pousser, attendre le flux « Voix de la Messagerie »
   (`.github/workflows/voix-messagerie.yml`, enregistre `messagerie/audio/*.mp3`), `git pull --no-rebase`,
