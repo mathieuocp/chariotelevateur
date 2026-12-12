@@ -118,3 +118,13 @@ Arbitrages (les consignes du projet gagnent) :
   chaque écran reste compréhensible sans formateur.
 
 Le critère B3 (ton) inclut l'anti-style IA ; le critère B5 inclut la structure d'écran et le point de vigilance terrain.
+
+## Ton de la CNESST, adressé au participant (demande 157, décision du propriétaire)
+
+Le modèle : les guides de la CNESST (`docs/sources/`, ex. *Gréage et levage*), avec « vous » et l'impératif.
+- **Consigne + raison technique**, dans le même point : « Gardez l'angle au-dessus de 45°. Sous cet angle, la force dans chaque élingue augmente vite. »
+- **Le risque nommé par son mot exact** (renversement, coincement, rupture, chute de la charge, électrisation), comme un fait ; sans « mort », « décès », ni dramatisation.
+- **« Ne… jamais » permis** pour une interdiction absolue ; sinon, la formulation positive.
+- **Phrases complètes**, parfois plus longues quand la cause et l'effet vont ensemble (20 mots au plus pour une consigne, 25 pour une description).
+- Critères touchés : B3 (ton) juge cette sobriété factuelle ; B5 (pédagogie) exige la raison après chaque consigne importante.
+- Remplace, dans la règle « doux et positif », l'interdiction de nommer le risque : on nomme le risque exact, sans alarme.
