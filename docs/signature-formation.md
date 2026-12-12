@@ -59,6 +59,10 @@ autre machine sans le réécrire pour cette machine.
   (demandes 137 à 139, 142). Aucune orpheline à 150 %.
 - [ ] **B7. Fiches** : titre = le bon geste ; image qui démontre ; points lettrés a, b, c… ; mots clés en gras.
 - [ ] **B8. Aucune page d'édition publiée** sur le site (demande 111).
+- [ ] **B9. Illustrations animées qui suivent la voix** (demande 160) : chaque partie s'anime quand la voix en parle
+  (`.th-fig[data-pt]`). Volant des dessins de côté perpendiculaire à la colonne, qui penche vers l'opérateur (demande 163).
+- [ ] **B10. Vue 3D d'une commande avec son effet** (demande 164) : la commande bouge et la pièce qu'elle actionne
+  est dans le même cadre (`with` dans `SHOW`).
 
 ## C. Structure d'aide
 
@@ -101,6 +105,8 @@ autre machine sans le réécrire pour cette machine.
 - [ ] **E3. Ralenti** et pas fixe de 1/120 s ; le ralenti s'applique aussi à la physique.
 - [ ] **E4. Une question par film** dans le test de classement.
 - [ ] **E5. Démos tirées d'exemples vécus** (guide maison P8 dans `formation-ecran`).
+- [ ] **E6. Lecteur : une seule ligne du temps** (demande 165) : barre rouge « Ce qui peut arriver », points rouges
+  des moments clés sur un trait fin, barre verte « Le bon geste » ; libellés au-dessus ; le curseur glisse sur cette ligne.
 
 ## F. Tournure des phrases et ton (vérifier chaque texte affiché ou dit)
 

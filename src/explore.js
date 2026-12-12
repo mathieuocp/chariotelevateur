@@ -99,6 +99,9 @@ const EYES = {
 };
 const PEDALS = { cab: ['door', 'leanL', 'eye'], fill: 0.45 };
 const LEVERS = { cab: ['shR', 'eye', 'leanR'], fill: 0.5 };
+// leviers hydrauliques (demande 164) : vue de l'extérieur, derrière l'épaule droite du cariste, un peu en hauteur ;
+// le cadre réunit le levier et ce qu'il fait bouger (mât et fourches, ou fourches et positionneur)
+const LEVER_FX = (withParts, fill) => ({ out: 300, pitch: 35, fill, with: withParts, need: 0.2 });
 const SHOW = {
   chassis: { out: 35, h: 2.6, fill: 0.5 },
   contrepoids: { out: 200, h: 1.7 },
@@ -126,7 +129,7 @@ const SHOW = {
   'pedale-acc': PEDALS, 'pedale-frein': PEDALS, 'pedale-approche': PEDALS,
   inverseur: { cab: ['eye', 'shL', 'shR'], fill: 0.45 },
   'frein-park': { cab: ['shL', 'eye', 'door'] },
-  'levier-levee': LEVERS, 'levier-incl': LEVERS, 'levier-aux': LEVERS,
+  'levier-levee': LEVER_FX(['tablier', 'fourches'], 0.75), 'levier-incl': LEVER_FX(['tablier', 'fourches'], 0.58), 'levier-aux': LEVER_FX(['positionneur', 'fourches'], 0.88),
   gyrophare: { out: 200, h: 3.0, fill: 0.35 },
   feux: { out: 30, h: 2.4, fill: 0.62, need: 0.4 },
   alarme: { out: 160, h: 2.1, fill: 0.3 },
@@ -842,8 +845,8 @@ export class Explorer {
     }
     const wave = 0.5 - 0.5 * Math.cos(t * 2);
     switch (p.anim) {
-      case 'lift': fl.forkY = liftCycle(t, 2.5).y; break;
-      case 'tilt': fl.forkY = 0.3; fl.tilt = Math.sin(t * 1.1) > 0 ? Math.sin(t * 1.1) * SPEC.tiltMax : Math.sin(t * 1.1) * -SPEC.tiltMin; break;
+      case 'lift': { const c = liftCycle(t, 2.5); fl.forkY = c.y; fl.levers[0].rotation.x = LEVER_REST - LEVER_TRAVEL * c.dir; break; }
+      case 'tilt': fl.forkY = 0.3; fl.tilt = Math.sin(t * 1.1) > 0 ? Math.sin(t * 1.1) * SPEC.tiltMax : Math.sin(t * 1.1) * -SPEC.tiltMin; fl.levers[1].rotation.x = LEVER_REST - LEVER_TRAVEL * Math.cos(t * 1.1); break;
       case 'steer': fl.steer = Math.sin(t * 1.0) * SPEC.maxSteer; break;
       case 'horn': fl.horn = (t % 1.8) < 0.5; break;
       case 'belt': fl.belt = (t % 3) < 1.5; break;
@@ -854,7 +857,7 @@ export class Explorer {
       case 'dir': fl.dirLever.rotation.y = [-0.35, 0, 0.35, 0][Math.floor(t / 1.2) % 4]; break;
       case 'park': fl.parkLever.rotation.x = (t % 3) < 1.5 ? -0.5 : 0.3; break;
       case 'lever-lift': { const c = liftCycle(t, 2.0); fl.forkY = c.y; fl.levers[0].rotation.x = LEVER_REST - LEVER_TRAVEL * c.dir; break; }
-      case 'lever-tilt': fl.forkY = 0.3; fl.levers[1].rotation.x = LEVER_REST - LEVER_TRAVEL * Math.cos(t * 1.1); fl.tilt = Math.sin(t * 1.1) * 6 * deg; break;
+      case 'lever-tilt': fl.forkY = 0.3; fl.levers[1].rotation.x = LEVER_REST - LEVER_TRAVEL * Math.cos(t * 1.1); fl.tilt = Math.sin(t * 1.1) > 0 ? Math.sin(t * 1.1) * SPEC.tiltMax : Math.sin(t * 1.1) * -SPEC.tiltMin; break;
       case 'lever-aux': case 'spread': {
         // positionneur : les fourches s'écartent (levier poussé) puis se rapprochent (levier tiré)
         const s = Math.sin(t * 0.9);
@@ -932,7 +935,7 @@ export class Explorer {
       this.lim = { minDist: 1.2, maxDist: Math.max(g.dist * 1.8, 12) };
     } else {
       const sp = SHOW[p.id] || { out: p.view[0], pitch: p.view[1] };
-      const part = objectPoints(fl.partObjs[p.id] || [], fl.root, p.id === 'point-bleu');
+      const part = objectPoints([...(fl.partObjs[p.id] || []), ...(sp.with || []).flatMap((w) => fl.partObjs[w] || [])], fl.root, p.id === 'point-bleu');
       if (!part) return;
       const base = { part, ...tg, fill: sp.fill || 0.5 };
       const own = (m) => m.userData.part === p.id;
