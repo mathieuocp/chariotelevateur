@@ -186,3 +186,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 167 | 12 déc. | Pont roulant : à 150 %, le menu change de taille en arrivant sur Prévention ; vérifier la taille du menu sur toutes les pages (consigne A− / A+) | pont | en cours | — |
 | 168 | 12 déc. | Avant de dire qu'une formation ressemble au chariot : la parcourir comme le propriétaire (chaque section, 100 % et 150 %, trois apparences) et corriger ce qui ne marche pas | toutes | consigne | — |
 | 169 | 12 déc. | Messagerie en trois parties : ce qui est fait, ce qui reste à faire ou est suggéré, les questions ; elle sert d'abord aux questions du propriétaire | messagerie | prête | — |
+| 170 | 12 déc. | Chariot (trouvé au contrôle du chargeur) : accueil à 1366×768 à 150 %, le texte d'état est écrasé à côté du bouton « Débuter la section 1 », qui le chevauche ; et à 911 px, le panneau des pièces couvre la vue 3D, menu ouvert | chariot | à faire | — |
