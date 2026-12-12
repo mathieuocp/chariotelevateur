@@ -3201,7 +3201,7 @@ class App {
     const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
     const label = { bad: 'Ce qui peut arriver', replay: 'Les moments clés', good: 'Le bon geste' };
     const { durs } = this.demoTimes();
-    const ticks = (r) => (this.demoStopMarks[r] || []).map((t) => `<b class="dtl-stop" style="left:${(100 * Math.min(1, t / durs[r])).toFixed(1)}%"></b>`).join('');
+    const ticks = (r) => (this.demoStopMarks[r] || []).map((t) => `<b class="dtl-stop" style="left:clamp(5px, ${(100 * Math.min(1, t / durs[r])).toFixed(1)}%, calc(100% - 5px))"></b>`).join('');
     el.innerHTML = `<div class="dtl-trans" role="group" aria-label="Lecture">
         <button class="dtl-btn" data-tl="replay" title="Revoir depuis le début" aria-label="Revoir">${svg('M12 5a7 7 0 1 1-6.6 4.7l1.9.7A5 5 0 1 0 12 7v3L7.5 6 12 2z')}</button>
         <button class="dtl-btn" data-tl="sprev" title="Étape précédente" aria-label="Étape précédente">${svg('M6 5h2v14H6zM20 5v14L9 12z')}</button>
