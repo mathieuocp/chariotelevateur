@@ -1,6 +1,6 @@
 // npm run test:cadrage [taille] — Vue 3D des pièces : pour chaque pièce et chaque taille d'écran, vérifie que
 //  - le centre de la pièce tombe au centre de la partie visible de la zone 3D (pas sous un panneau) ;
-//  - la pièce occupe une part raisonnable de cette zone (ni minuscule, ni coupée) ;
+//  - la pièce occupe une part raisonnable de cette zone (ni minuscule, ni coupée ; vue combinée d'un levier : petite permise) ;
 //  - la pièce n'est pas masquée (lancer de rayon fait au cadrage, src/cadrage.js) ;
 //  - après une rotation et un zoom, la pièce reste au centre (centre de rotation = pièce).
 // Vue d'ensemble : le chariot remplit environ 70–85 % de la zone visible.
@@ -37,6 +37,8 @@ const MEASURE = () => {
     fill: +Math.max((r - l) / R.w, (b - t) / R.h).toFixed(2),
     out: +Math.max(0, (R.l - l) / R.w, (r - R.r) / R.w, (R.t - t) / R.h, (b - R.b) / R.h).toFixed(2),
     seen: g.seen == null ? 1 : +g.seen.toFixed(2), inside: !!g.inside,
+    // vue combinée (levier + mât et fourches, demande 164) : le cadre englobe aussi ce que la pièce fait bouger
+    combo: !!(x.idx >= 0 && x.hl && (x.constructor.SHOW[x.hl.id] || {}).with),
   };
 };
 
@@ -70,7 +72,7 @@ const MEASURE = () => {
       n++;
       const why = [];
       if (Math.abs(r.dx) > 0.08 || Math.abs(r.dy) > 0.08) why.push('pas au centre');
-      if (r.fill < 0.2) why.push('trop petite');
+      if (r.fill < (r.combo ? 0.03 : 0.2)) why.push('trop petite');
       if (r.fill > 1.0 && !r.inside) why.push('trop grande');
       if (r.seen < 0.1) why.push('masquée');
       // rotation + zoom : la pièce reste au centre

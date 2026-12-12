@@ -574,19 +574,24 @@ class App {
     this.cabPanels(mode === 'cab' && this.mode === 'play');
     if (this.mode === 'play') this.freeArea(dt);   // zone libre de l'écran, amortie (vues extérieures)
     if (glimpse) {
-      // coup d'œil de côté : profil du chariot, vu du côté opposé à l'obstacle (voir updateGlimpse)
+      // coup d'œil de côté (demande 159) : du côté de l'obstacle, en hauteur, un peu en retrait de la pointe,
+      // regard vers le bas sur la pointe de la fourche et l'espace qui la sépare de l'objet (voir updateGlimpse)
       this.setCeiling(true);
-      const gy = fl.y || 0, D = 4.2, lz = 0.15;
-      const ep = localToWorld(fl.x, fl.z, fl.h, -glimpse.side * D, lz), wp = localToWorld(fl.x, fl.z, fl.h, 0, lz);
+      const gy = fl.y || 0, s = glimpse.side;
+      const tip = this.forkTipWorld(fl, s), tipY = gy + fl.forkY;
+      // point visé : entre la pointe de la fourche et l'objet, à la hauteur des fourches
+      const lat = localToWorld(0, 0, fl.h, s * 0.3, 0);
+      const T = new THREE.Vector3(tip.x + lat.x, tipY, tip.z + lat.z);
+      // caméra : hors du mât, du côté de l'objet, 1,1 m sur le côté, 2,3 m derrière la pointe, 2,3 m au-dessus des fourches
+      const off = localToWorld(0, 0, fl.h, s * 1.1, -2.3);
       const [bx0, bx1, bz0, bz1] = this.camBounds();
-      const ex = clamp(ep.x, bx0, bx1), ez = clamp(ep.z, bz0, bz1), ey = gy + 1.4;
-      // roues au tiers du bas de l'image : on vise ≈ 10° au-dessus de la roue avant
-      const d = Math.hypot(wp.x - ex, wp.z - ez) || 1;
-      const a = Math.atan2(gy + 0.33 - ey, d) + 0.17;
+      const ex = clamp(T.x + off.x, bx0, bx1), ez = clamp(T.z + off.z, bz0, bz1);
+      const ey = Math.max(gy + 3.0, tipY + 2.3);
       cam.position.set(ex, ey, ez);
-      cam.fov = 55;
-      cam.lookAt(wp.x, ey + Math.tan(a) * d, wp.z);
-      this.glimpseWheel = new THREE.Vector3(wp.x, gy + 0.33, wp.z);
+      cam.fov = 50;
+      cam.lookAt(T);
+      // décor entre la caméra et la pointe : semi-transparent (rangée de palettier, mur)
+      this.director.fadeTo(T, 0.9, 0.35);
     } else if (mode === 'cab') {
       this.setCeiling(true);
       const p = new THREE.Vector3();
@@ -653,23 +658,13 @@ class App {
     // plan de situation par-dessus la caméra choisie : présentation, « Où suis-je ? », « Faire le tour »
     const shot = this.mode === 'play' && !glimpse && this.director.applyShot(dt);
     // décor entre la caméra et le chariot : semi-transparent (vues poursuite, fourches et cinéma, plans de situation)
-    if (this.mode === 'play') this.director.fadeFrame(dt, !glimpse && (mode === 'operator' || mode === 'pursuit' || mode === 'fork' || !!shot));
+    if (this.mode === 'play') this.director.fadeFrame(dt, !!glimpse || mode === 'operator' || mode === 'pursuit' || mode === 'fork' || !!shot);
     // poutres et luminaires masqués quand la caméra passe au-dessus (vue d'ensemble dégagée)
     if (shot || DIRECTED.has(mode)) this.setCeiling(cam.position.y < 5.6);
     // vues extérieures : centre optique au centre de la zone libre (entre les panneaux) ; cabine : écran entier
     this.applyViewOffset(mode !== 'cab' && this.mode === 'play');
     if (mode === 'chase' && !shot && !glimpse && this.mode === 'play') this.director.lowerChase(this.freeArea(0));
     cam.updateProjectionMatrix();
-    // coup d'œil de côté : centre des roues avant aux 2/3 de la hauteur de l'image (à partir du haut),
-    // quels que soient le recul possible (murs) et le décalage du centre optique (panneaux)
-    if (glimpse && this.glimpseWheel) {
-      for (let k = 0; k < 2; k++) {
-        cam.updateMatrixWorld();
-        const v = this.glimpseWheel.clone().project(cam);
-        cam.rotateX(Math.atan((v.y + 1 / 3) * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2)));
-      }
-      cam.updateMatrixWorld();
-    }
   }
 
   camList() { return CAMS.map((c) => c.id); }
@@ -874,8 +869,8 @@ class App {
   }
 
   // Coup d'œil automatique : un obstacle passe à moins de 60 cm (2 pi) des fourches pendant que le chariot
-  // roule. Pendant ≈ 1,3 s, vue de côté, du côté opposé à l'obstacle (obstacle près de la fourche gauche :
-  // vue de la droite), centrée sur la roue avant et le mât, la roue au tiers du bas de l'image. Ensuite,
+  // roule. Pendant ≈ 1,3 s, vue du côté de l'obstacle (demande 159) : en hauteur, derrière la pointe de la
+  // fourche, regard vers le bas sur la pointe et l'espace qui la sépare de l'objet. Ensuite,
   // retour à la vue choisie ; pas de nouveau coup d'œil avant 7 s. Désactivable dans Réglages.
   updateGlimpse(dt) {
     const fl = this.fl, G = this.glim || (this.glim = { t: 0, cd: 0, chk: 0, side: 0 });
@@ -3206,7 +3201,7 @@ class App {
     const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
     const label = { bad: 'Ce qui peut arriver', replay: 'Les moments clés', good: 'Le bon geste' };
     const { durs } = this.demoTimes();
-    const ticks = (r) => (this.demoStopMarks[r] || []).map((t) => `<b class="dtl-stop" style="left:${(100 * Math.min(1, t / durs[r])).toFixed(1)}%"></b>`).join('');
+    const ticks = (r) => (this.demoStopMarks[r] || []).map((t) => `<b class="dtl-stop" style="left:clamp(5px, ${(100 * Math.min(1, t / durs[r])).toFixed(1)}%, calc(100% - 5px))"></b>`).join('');
     el.innerHTML = `<div class="dtl-trans" role="group" aria-label="Lecture">
         <button class="dtl-btn" data-tl="replay" title="Revoir depuis le début" aria-label="Revoir">${svg('M12 5a7 7 0 1 1-6.6 4.7l1.9.7A5 5 0 1 0 12 7v3L7.5 6 12 2z')}</button>
         <button class="dtl-btn" data-tl="sprev" title="Étape précédente" aria-label="Étape précédente">${svg('M6 5h2v14H6zM20 5v14L9 12z')}</button>
@@ -6231,6 +6226,49 @@ class App {
 
   // Zone du bas (demande 117) : le point k de la fiche affichée, mis en évidence dans la liste (comme la
   // narration) et écrit dans la zone de navigation. voice : la voix lit ce point (si la narration est active).
+  // Animations des illustrations (demandes 162, 168) : elles jouent quand elles apparaissent (nouvelle fiche, ou partie du dessin
+  // liée au point que la voix lit), au moins 5 s, puis finissent leur cycle et restent immobiles.
+  // Toucher l'image les rejoue toutes (force).
+  runIllus(fig, force = false) {
+    if (!fig || !fig.getAnimations) return;
+    const known = this.illusIt || (this.illusIt = new WeakMap());
+    requestAnimationFrame(() => {
+      // une animation finie n'est plus rendue par getAnimations : la figure garde la liste des siennes
+      const first = !fig.illusAnims, mine = fig.illusAnims || (fig.illusAnims = new Set());
+      const all = fig.getAnimations({ subtree: true });
+      let an = force ? [...new Set([...all, ...[...mine].filter((a) => a.playState !== 'idle' && a.effect && fig.contains(a.effect.target))])] : all.filter((a) => !known.has(a));
+      all.forEach((a) => mine.add(a));
+      // animations encore en attente (point suivant lu pendant le délai) : elles partent avec les nouvelles
+      for (const a of this.illusPend || []) if (a.playState === 'paused' && a.effect && fig.contains(a.effect.target) && !an.includes(a)) an.push(a);
+      if (!an.length) return;
+      this.illusPend = an;
+      clearTimeout(this.illusT); clearTimeout(this.illusGo);
+      // demande 168 : dessin immobile d'abord (3 s à l'ouverture de la fiche, 0,8 s à un nouveau point), puis l'animation
+      const wait = force ? 0 : first ? 3000 : 800;
+      let T = 0;
+      for (const a of an) {
+        if (!known.has(a)) known.set(a, a.effect.getTiming().iterations);
+        const it = known.get(a), t = a.effect.getTiming();
+        a.effect.updateTiming({ iterations: it });
+        a.currentTime = 0;
+        if (wait) a.pause(); else a.play();
+        T = Math.max(T, (t.delay || 0) + (+t.duration || 0) * (it === Infinity ? 1 : it));
+      }
+      const go = () => {
+        if (wait) an.forEach((a) => { if (a.playState === 'paused') a.play(); });
+        // boucles : après le temps prévu, chacune termine le cycle en cours et s'arrête (fin de cycle = dessin au repos)
+        this.illusT = setTimeout(() => {
+          for (const a of fig.getAnimations({ subtree: true })) {
+            if (known.get(a) !== Infinity || a.playState !== 'running') continue;
+            a.effect.updateTiming({ iterations: (a.effect.getComputedTiming().currentIteration || 0) + 1 });
+          }
+        }, Math.max(T, 5000));
+      };
+      if (wait) this.illusGo = setTimeout(go, wait); else go();
+    });
+  }
+
+
   setTheoryPoint(k, voice = false, fromVoice = false) {
     const sl = this.theorySlides && this.theorySlides[this.theoryIdx || 0], foot = $('#sec-foot');
     if (!sl || !foot) return;
@@ -6243,6 +6281,10 @@ class App {
     let el = null;
     if (box) box.querySelectorAll('[data-pt]').forEach((e) => { const on = +e.dataset.pt === k; e.classList.toggle('pt-on', on); if (on) el = e; });
     const fig = $('#sec-slide .th-fig'); if (fig) fig.dataset.pt = String(k);   // demande 145 : le dessin suit le point lu
+    if (fig) {
+      if (!fig.dataset.tap) { fig.dataset.tap = '1'; fig.title = 'Toucher l\'image pour revoir l\'animation'; fig.addEventListener('click', () => this.runIllus(fig, true)); }
+      this.runIllus(fig);
+    }
     if (voice || fromVoice) this.theoryFocus = true;
     if (box) box.classList.toggle('reading', !!this.theoryFocus && this.settings.readFocus !== false);
     foot.querySelector('.sf-pos').innerHTML = `<b>${esc(sl.t)}</b><span>${k + 1}&nbsp;/&nbsp;${n}</span>`;
