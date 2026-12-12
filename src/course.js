@@ -139,7 +139,8 @@ export const VOICE_LINES = {
   synthReady: 'Suis-je prêt ? Ouvrez ce volet, puis cochez chaque énoncé qui vous décrit.',
   synthGold: 'Les 10 règles d\'or.',
 };
-export const partVoice = (p) => `${p.name}. ${p.desc} Bonne pratique : ${p.safety}`;
+// après « Bonne pratique : », minuscule (OQLF : explication après le deux-points) ; lowerFirst est défini plus bas
+export const partVoice = (p) => `${p.name}. ${p.desc} Bonne pratique : ${lowerFirst(p.safety)}`;
 export const touchVoice = (p) => `Touchez la pièce : ${p.name}.`;
 // après le deux-points : minuscule (« À retenir : la stabilité… »), sauf sigle ou nom propre (CSA, RSST…)
 const lowerFirst = (t) => (/^[A-ZÀ-Ý][a-zà-ÿ'’ ]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);

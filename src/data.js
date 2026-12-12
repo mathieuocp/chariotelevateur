@@ -12,7 +12,7 @@ export const CHECKLIST = [
     ok: "Le sol sous le chariot est propre. Il n'y a pas de trace d'huile, de liquide de frein ou de liquide de refroidissement.",
     bad: "Une flaque d'huile est sous le mât. Un boyau hydraulique fuit." },
   { id: 'niveaux', cat: 'Tour visuel', label: "Niveaux d'huile et de liquide de refroidissement",
-    ok: "Moteur arrêté et froid, l'huile moteur, l'huile hydraulique et le liquide de refroidissement sont entre les repères MIN et MAX.",
+    ok: "Le moteur est arrêté et froid. L'huile moteur, l'huile hydraulique et le liquide de refroidissement sont entre les repères MIN et MAX.",
     bad: "Le niveau d'huile hydraulique est sous le repère MIN." },
   { id: 'fourches', cat: 'Tour visuel', label: "Fourches et goupilles de blocage",
     ok: "Les fourches sont droites. Le talon des fourches n'a pas de fissure ni d'usure excessive. Les goupilles de blocage sont en place.",
