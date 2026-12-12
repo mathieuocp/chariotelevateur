@@ -86,5 +86,17 @@
  {
   "id": "4f0f30f2eee3",
   "text": "18 heures 40. Ce qui reste à faire. Chargeur sur roues : la section Prévention arrive. Vous avez raison : le chargeur n'a que trois sections. Il lui manque la section Prévention, avec ses films de démonstration. Elle était prévue, mais personne ne l'avait construite. La grille de parité ne vérifiait pas les sections : elle ne l'a donc pas vu. La grille vérifie maintenant les sections de chaque formation et compte les films de Prévention. Un agent construit les films avec le vrai chargeur en 3D, comme au chariot. Ensuite, Révision devient la section 4. Je vérifie les films en images avant la publication."
+ },
+ {
+  "id": "c4d3ee006ef8",
+  "text": "18 heures 52. Ceci vient d'être fait. Pont roulant : le travailleur tombe dans le bon sens. Dans le film Contourner les personnes avec la charge, le travailleur basculait de côté. La chute suivait un axe fixe, sans lien avec la charge. Maintenant, la chute suit la vitesse de la charge au moment du contact. Le travailleur tombe vers l'avant, dans le sens où va la charge. J'ai vérifié la position de sa tête par calcul, puis en image. Une charge qui se détache garde aussi sa lancée, comme dans la réalité. Version 0.9.20 : les tests sont réussis, la publication est en cours. L'agent du chargeur suit la même règle pour ses films."
+ },
+ {
+  "id": "ef7244df61ad",
+  "text": "18 heures 52. Ceci vient d'être fait. Messagerie : recommencer, précédent, suivant. Trois boutons s'ajoutent à côté de Jouer. Le premier recommence votre dernière écoute depuis le début, même si elle s'est jouée pendant votre absence. Les flèches passent au message précédent ou au message suivant."
+ },
+ {
+  "id": "c6cc1b29ed79",
+  "text": "18 heures 52. Ce qui reste à faire. Trois chantiers en cours, avec des agents. Un. Le ralenti des films. Un agent regarde chaque film du chariot, du pont roulant et du camion-grue. Il garde le ralenti seulement quand il montre quelque chose, comme le centre de gravité qui sort du triangle, et seulement sur ce moment. Sinon, le film reste à vitesse réelle, avec au besoin un arrêt sur image. Deux. Les personnages. Un agent crée un seul personnage, réutilisé dans les quatre formations, avec un vrai casque de sécurité : la coquille, le bandeau au front, et le serre-nuque visible à l'arrière. Les modèles seront gardés dans une bibliothèque commune, avec une page qui les montre. La grille de parité vérifiera qu'ils sont utilisés partout. Trois. Les films de Prévention du chargeur sont en construction. Chaque agent publie lui-même, puis je vérifie son travail en images."
  }
 ]

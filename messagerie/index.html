@@ -54,6 +54,7 @@ details.old summary{cursor:pointer;font-weight:750;padding:14px 18px;background:
 #play{flex:none;min-height:60px;padding:0 1.5rem;border:0;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
 #status{flex:1;color:var(--soft);font-size:.95rem;line-height:1.3}
 .speed{display:flex;gap:4px;align-items:center}
+.nav{display:flex;gap:4px}.nav button{min-width:48px;min-height:48px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-size:1.05rem;font-weight:700;cursor:pointer}.nav button:disabled{opacity:.35;cursor:default}
 .speed button{min-width:48px;min-height:44px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-size:1.3rem;font-weight:700;cursor:pointer}
 #rate{min-width:3.4em;text-align:center;font-weight:750}
 button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -61,7 +62,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 #gate[hidden]{display:none}
 #gate button{min-height:84px;padding:0 2.4rem;border:0;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-size:1.5rem;font-weight:800;cursor:pointer}
 #gate p{margin:0;color:var(--soft)}
-@media(max-width:600px){#status{display:none}.bar .in{justify-content:space-between}.msg{padding:16px 18px}}
+@media(max-width:600px){#status{display:none}.bar .in{gap:6px}.nav button,.speed button{min-width:40px}#play{padding:0 .9rem;font-size:.95rem}.speed{display:none}.bar .in{justify-content:space-between}.msg{padding:16px 18px}}
 @media(prefers-reduced-motion:reduce){.msg{transition:none}}
 
 /* Tableau de bord (demande 209) : fixe en haut, les messages défilent dessous */
@@ -156,7 +157,9 @@ main{max-width:1180px}
 
 <div class="bar" role="region" aria-label="Lecteur">
   <div class="in">
+    <div class="nav" role="group" aria-label="Navigation"><button id="restart" title="Recommencer la dernière écoute depuis le début" aria-label="Recommencer depuis le début">⏮</button><button id="prev" aria-label="Message précédent" title="Message précédent">◀</button></div>
     <button id="play">▶ Jouer</button>
+    <div class="nav"><button id="next" aria-label="Message suivant" title="Message suivant">▶▶</button></div>
     <div id="status"></div>
     <div class="speed" role="group" aria-label="Vitesse"><button id="slower" aria-label="Moins vite">−</button><output id="rate">1,1×</output><button id="faster" aria-label="Plus vite">+</button></div>
   </div>
@@ -180,6 +183,8 @@ main{max-width:1180px}
 <script type="application/json" id="afaire">
 [
  {"id": "a211", "t": "Chargeur sur roues : section Prévention avec ses films ; Révision en section 4", "f": "Chargeur", "d": 211},
+ {"id": "a213", "t": "Ralenti seulement sur le moment essentiel des films", "f": "Les quatre", "d": 213},
+ {"id": "a214", "t": "Personnage commun et vrai casque de sécurité ; bibliothèque des modèles", "f": "Les quatre", "d": 214},
  {"id": "a182", "t": "Accueil à 150 % : le texte d'état chevauche le bouton ; à 911 px, le panneau des pièces couvre la vue 3D", "f": "Chariot", "d": 182, "suivant": 1},
  {"id": "a-pages", "t": "Le site publie seulement les pages de la formation, pas les notes de travail", "f": "Chariot", "d": "relecture du code"},
  {"id": "a-3d", "t": "La vue 3D de l'accueil s'arrête quand elle n'est pas visible : moins de batterie", "f": "Chariot", "d": "relecture du code"},
@@ -223,7 +228,10 @@ main{max-width:1180px}
  {"id": "m110", "t": "2026-12-12T18:36", "k": "fait", "h": "La Messagerie devient un tableau de bord", "p": ["En haut de la page, un tableau de bord reste en place pendant que les messages défilent dessous.", "Une tuile par formation montre sa version et deux jauges. La première : la part des décisions du chariot appliquées. La seconde : la note de qualité des textes, avec un trait blanc à la cible de 90.", "Dessous, deux colonnes. À gauche, le travail en cours de chaque conversation, mis à jour en direct. À droite, la liste à venir, dans l'ordre de priorité. La prochaine tâche est en bleu.", "Le bouton Réduire replie le tableau de bord en une ligne. La page garde votre choix."], "a": "48157aea63b4"},
  {"id": "m111", "t": "2026-12-12T18:36", "k": "fait", "h": "La visite 360 : une conversation à part", "p": ["Vous avez raison. La visite 360 de votre collègue est un autre projet : ouvrez une nouvelle conversation pour elle.", "Choisissez son propre dépôt au départ, s'il existe. Sinon, demandez à la nouvelle conversation d'en créer un.", "Ainsi, chaque conversation garde en mémoire seulement son projet. Les consignes du chariot ne se mêlent pas à celles de la visite, et l'inverse.", "Dans la nouvelle conversation, décrivez d'abord le besoin de votre collègue, en quelques phrases. La conversation vous posera ses questions une à une."], "a": "2debffe54786"},
  {"id": "m112", "t": "2026-12-12T18:36", "q": 1, "h": "Question : le tableau de bord", "p": ["Le tableau de bord vous convient-il?", "Voulez-vous y voir autre chose, par exemple les demandes de chaque formation, ou la date de la dernière publication?"], "a": "c014e9d3e5dc"},
- {"id": "m120", "t": "2026-12-12T18:40", "k": "reste", "h": "Chargeur sur roues : la section Prévention arrive", "p": ["Vous avez raison : le chargeur n'a que trois sections. Il lui manque la section Prévention, avec ses films de démonstration.", "Elle était prévue, mais personne ne l'avait construite. La grille de parité ne vérifiait pas les sections : elle ne l'a donc pas vu.", "La grille vérifie maintenant les sections de chaque formation et compte les films de Prévention.", "Un agent construit les films avec le vrai chargeur en 3D, comme au chariot. Ensuite, Révision devient la section 4. Je vérifie les films en images avant la publication."], "a": "4f0f30f2eee3"}
+ {"id": "m120", "t": "2026-12-12T18:40", "k": "reste", "h": "Chargeur sur roues : la section Prévention arrive", "p": ["Vous avez raison : le chargeur n'a que trois sections. Il lui manque la section Prévention, avec ses films de démonstration.", "Elle était prévue, mais personne ne l'avait construite. La grille de parité ne vérifiait pas les sections : elle ne l'a donc pas vu.", "La grille vérifie maintenant les sections de chaque formation et compte les films de Prévention.", "Un agent construit les films avec le vrai chargeur en 3D, comme au chariot. Ensuite, Révision devient la section 4. Je vérifie les films en images avant la publication."], "a": "4f0f30f2eee3"},
+ {"id": "m121", "t": "2026-12-12T18:52", "k": "fait", "h": "Pont roulant : le travailleur tombe dans le bon sens", "p": ["Dans le film Contourner les personnes avec la charge, le travailleur basculait de côté. La chute suivait un axe fixe, sans lien avec la charge.", "Maintenant, la chute suit la vitesse de la charge au moment du contact. Le travailleur tombe vers l'avant, dans le sens où va la charge. J'ai vérifié la position de sa tête par calcul, puis en image.", "Une charge qui se détache garde aussi sa lancée, comme dans la réalité.", "Version 0.9.20 : les tests sont réussis, la publication est en cours. L'agent du chargeur suit la même règle pour ses films."], "a": "c4d3ee006ef8"},
+ {"id": "m122", "t": "2026-12-12T18:52", "k": "fait", "h": "Messagerie : recommencer, précédent, suivant", "p": ["Trois boutons s'ajoutent à côté de Jouer.", "Le premier recommence votre dernière écoute depuis le début, même si elle s'est jouée pendant votre absence.", "Les flèches passent au message précédent ou au message suivant."], "a": "ef7244df61ad"},
+ {"id": "m123", "t": "2026-12-12T18:52", "k": "reste", "h": "Trois chantiers en cours, avec des agents", "p": ["Un. Le ralenti des films. Un agent regarde chaque film du chariot, du pont roulant et du camion-grue. Il garde le ralenti seulement quand il montre quelque chose, comme le centre de gravité qui sort du triangle, et seulement sur ce moment. Sinon, le film reste à vitesse réelle, avec au besoin un arrêt sur image.", "Deux. Les personnages. Un agent crée un seul personnage, réutilisé dans les quatre formations, avec un vrai casque de sécurité : la coquille, le bandeau au front, et le serre-nuque visible à l'arrière. Les modèles seront gardés dans une bibliothèque commune, avec une page qui les montre. La grille de parité vérifiera qu'ils sont utilisés partout.", "Trois. Les films de Prévention du chargeur sont en construction.", "Chaque agent publie lui-même, puis je vérifie son travail en images."], "a": "c6cc1b29ed79"}
 ]
 </script>
 
@@ -278,6 +286,7 @@ function render() {
   const n = MSGS.filter((m) => !heard.has(m.id)).length;
   $('#play').textContent = playing ? (paused ? '▶ Reprendre' : '❚❚ Pause') : n ? `▶ Jouer les nouveaux (${n})` : '▶ Réécouter le dernier';
   if (!playing) $('#status').textContent = n ? `${n} message${n > 1 ? 's' : ''} pas encore écouté${n > 1 ? 's' : ''}.` : 'Tout est écouté.';
+  if (typeof syncNav === 'function' && $('#restart')) syncNav();
 }
 
 // Voix enregistrée (audio/<a>.mp3) : elle fonctionne aussi dans l'application Claude sur iPhone.
@@ -311,6 +320,7 @@ function next() {
   }
   const cur = document.querySelector('.msg.now');
   if (!cur || cur.dataset.id !== it.id) mark(it.id);
+  curId = it.id; syncNav();
   const m = MSGS.find((x) => x.id === it.id);
   $('#status').textContent = m ? m.h : '';
   if (it.file) {
@@ -331,7 +341,26 @@ function next() {
   u.onerror = (e) => { if (e.error === 'not-allowed') { blocked(); return; } if (playing && !paused) next(); };
   synth.speak(u);
 }
-function start(list) {
+// Dernière écoute (demande 215) : la liste lue est gardée ; « Recommencer » la rejoue depuis le début,
+// même si elle s'est lue pendant votre absence. Précédent / Suivant passent d'un message à l'autre.
+const LOT = 'msgchariot-derniere-ecoute';
+let lot = []; try { lot = JSON.parse(localStorage.getItem(LOT) || '[]'); } catch (_) {}
+let curId = null;
+const lotMsgs = () => lot.map((id) => MSGS.find((m) => m.id === id)).filter(Boolean);
+function syncNav() {
+  const L = lotMsgs(), i = L.findIndex((m) => m.id === curId);
+  $('#restart').disabled = !L.length;
+  $('#prev').disabled = !(playing && i > 0);
+  $('#next').disabled = !(playing && i >= 0 && i < L.length - 1);
+}
+function jump(d) {
+  const L = lotMsgs(), i = L.findIndex((m) => m.id === curId);
+  if (i < 0) return;
+  const j = Math.max(0, Math.min(L.length - 1, i + d));
+  start(L.slice(j), true);
+}
+function start(list, keep) {
+  if (!keep) { lot = list.map((m) => m.id); try { localStorage.setItem(LOT, JSON.stringify(lot)); } catch (_) {} }
   if (synth && (synth.speaking || synth.pending)) synth.cancel();
   snd.pause();
   queue = list.flatMap(itemsOf);
@@ -343,6 +372,9 @@ const freshOrLast = () => {
   const r = resume && f.find((m) => m.id === resume.id);
   return r ? [r, ...f.filter((m) => m !== r)] : f;
 };
+$('#restart').addEventListener('click', () => { const L = lotMsgs(); if (L.length) start(L, true); });
+$('#prev').addEventListener('click', () => jump(-1));
+$('#next').addEventListener('click', () => jump(1));
 $('#play').addEventListener('click', () => {
   if (!playing) return start(freshOrLast());
   if (holdQ) { holdQ = false; paused = false; $('#play').textContent = '❚❚ Pause'; next(); return; }
