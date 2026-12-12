@@ -21,6 +21,9 @@ tels quels ; seuls `docs/qualite/suivi.md` et `tools/qualite/extraire.mjs` sont 
 
 1. **Extraire** tous les textes vus ou entendus par le participant : `node tools/qualite/extraire.mjs > /tmp/textes.json`
    (format `[{ "id": "fichier:clé", "texte": "…" }]`, id stable qui dit où corriger).
+   **Balayage** (rien ne doit échapper) : `python3 tools/qualite/balayage.py /tmp/textes.json .` liste chaque texte visible
+   de `src/*.js` et d'`index.html` absent de l'extraction. Compléter l'extracteur jusqu'à zéro ; un texte exclu (code,
+   réglage de développement) est noté au suivi avec sa raison.
 2. **Mesurer** : `python3 tools/qualite/analyse.py /tmp/textes.json` → note A sur 40. Inscrire au suivi.
 3. **Réécrire** un lot (une section de la formation) selon `grille.md`, `references-oqlf.md`, `CLAUDE.md`
    et la compétence `redaction-formation-fr`. Relire deux fois : d'abord retrancher et corriger,
