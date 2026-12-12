@@ -4793,11 +4793,11 @@ body.phone-ui .disclaimer .ai-badge { flex-direction: row; flex-wrap: wrap; gap:
 .th-stab .th-cgin { animation: s-cgin 16s ease-in-out infinite; }
 @keyframes s-cgin { 0%, 15% { opacity: 0; } 20%, 100% { opacity: 1; } }
 .th-stab .th-steer { animation: s-steer 16s ease-in-out infinite; }
-@keyframes s-steer { 0%, 25%, 100% { transform: rotate(0); } 31% { transform: rotate(-10deg); } 37.75% { transform: rotate(10deg); } 44.5% { transform: rotate(-10deg); } 51.25% { transform: rotate(10deg); } 56.5%, 62.5% { transform: rotate(0); } 68.5%, 85% { transform: rotate(28deg); } 92.5% { transform: rotate(0); } }
+@keyframes s-steer { 0%, 25%, 100% { transform: rotate(0); } 31% { transform: rotate(10deg); } 37.75% { transform: rotate(-10deg); } 44.5% { transform: rotate(10deg); } 51.25% { transform: rotate(-10deg); } 56.5%, 62.5% { transform: rotate(0); } 68.5%, 85% { transform: rotate(28deg); } 92.5% { transform: rotate(0); } }
 .th-stab .th-wheel { animation: s-wheel 16s ease-in-out infinite; }
 @keyframes s-wheel { 0%, 25%, 100% { transform: rotate(0); } 31% { transform: rotate(-40deg); } 37.75% { transform: rotate(40deg); } 44.5% { transform: rotate(-40deg); } 51.25% { transform: rotate(40deg); } 56.5%, 62.5% { transform: rotate(0); } 68.5%, 85% { transform: rotate(-200deg); } 92.5% { transform: rotate(0); } }
 .th-stab .th-cg { animation: s-cg 16s ease-in-out infinite; }
-@keyframes s-cg { 0%, 25%, 100% { transform: translate(120px, 72px); } 31.75% { transform: translate(113px, 72px); } 38.5% { transform: translate(127px, 72px); } 45.25% { transform: translate(113px, 72px); } 52% { transform: translate(127px, 72px); } 57.25%, 64% { transform: translate(120px, 72px); } 76%, 86.5% { transform: translate(163px, 72px); } 95.5% { transform: translate(120px, 72px); } }
+@keyframes s-cg { 0%, 25%, 100% { transform: translate(120px, 72px); } 31.75% { transform: translate(127px, 72px); } 38.5% { transform: translate(113px, 72px); } 45.25% { transform: translate(127px, 72px); } 52% { transform: translate(113px, 72px); } 57.25%, 64% { transform: translate(120px, 72px); } 76%, 86.5% { transform: translate(163px, 72px); } 95.5% { transform: translate(120px, 72px); } }
 .th-stab .th-cg circle { animation: s-cgc 16s ease-in-out infinite; }
 @keyframes s-cgc { 0%, 70% { fill: #f5b800; } 74.5%, 88% { fill: #c62828; } 94%, 100% { fill: #f5b800; } }
 .th-stab .th-turn { animation: s-turn 16s ease-in-out infinite; }
@@ -4811,4 +4811,64 @@ body.phone-ui .disclaimer .ai-badge { flex-direction: row; flex-wrap: wrap; gap:
 .th-fig[data-pt="1"] .th-stab .th-tri-line { stroke: #2b7399; stroke-width: 2.6; fill-opacity: .22; }
 .th-fig[data-pt="2"] .th-stab .th-cg circle { stroke: #2b7399; stroke-width: 2; }
 .th-fig[data-pt="4"] .th-stab .th-wheel circle:first-child, .th-fig[data-pt="4"] .th-stab .th-steer path:first-child { stroke: #2b7399; stroke-width: 2.4; }
+.th-fig[data-pt="1"] .th-stab .th-tri-line { stroke-width: 2.2; }
 body.theme-nuit .th-fig[data-pt="1"] .th-stab .th-tri-line { stroke: #78b9d9; }
+
+/* Stabilité (demande 160) : le dessin suit la voix, point par point (figure[data-pt]) ; chaque animation repart
+   au début du point. 0) le volant tourne et les roues arrière dirigent ; 1) les 2 roues avant puis le pivot
+   s'allument et le triangle se trace ; 2) le centre de gravité apparaît dans le triangle ; 3) sol inégal : le centre
+   glisse vers les bords ; 4) virages : volant à gauche, roues arrière vers la droite, le centre de gravité va vers
+   l'extérieur (la droite) ; puis à droite (il va à gauche) ; puis virage brusque à gauche : il sort du triangle. */
+.th-stab .th-hl-fw, .th-stab .th-hl-pv, .th-stab .th-turn-r { opacity: 0; }
+body.theme-nuit .th-stab .th-hl-fw, body.theme-nuit .th-stab .th-hl-pv { stroke: #78b9d9; }
+.th-fig[data-pt] .th-stab .th-tri-line { stroke-dashoffset: 0; }
+/* 0 : le volant et les roues arrière */
+.th-fig[data-pt="0"] .th-stab .th-wheel { animation: s0-wheel 6s ease-in-out infinite; }
+.th-fig[data-pt="0"] .th-stab .th-steer { animation: s0-steer 6s ease-in-out infinite; }
+.th-fig[data-pt="0"] .th-stab .th-wheel circle:first-child, .th-fig[data-pt="0"] .th-stab .th-steer path:first-child { stroke: #2b7399; stroke-width: 2.4; }
+.th-fig[data-pt="0"] .th-stab .th-cgin, .th-fig[data-pt="0"] .th-stab .th-tri, .th-fig[data-pt="1"] .th-stab .th-cgin { animation: none; opacity: 0; }
+.th-fig[data-pt="0"] .th-stab .th-soft, .th-fig[data-pt="0"] .th-stab .th-hard, .th-fig[data-pt="0"] .th-stab .th-turn,
+.th-fig[data-pt="1"] .th-stab .th-soft, .th-fig[data-pt="1"] .th-stab .th-hard, .th-fig[data-pt="1"] .th-stab .th-turn,
+.th-fig[data-pt="2"] .th-stab .th-soft, .th-fig[data-pt="2"] .th-stab .th-hard, .th-fig[data-pt="2"] .th-stab .th-turn,
+.th-fig[data-pt="3"] .th-stab .th-soft, .th-fig[data-pt="3"] .th-stab .th-hard, .th-fig[data-pt="3"] .th-stab .th-turn { animation: none; opacity: 0; }
+.th-fig[data-pt="1"] .th-stab .th-wheel, .th-fig[data-pt="1"] .th-stab .th-steer, .th-fig[data-pt="2"] .th-stab .th-wheel, .th-fig[data-pt="2"] .th-stab .th-steer,
+.th-fig[data-pt="3"] .th-stab .th-wheel, .th-fig[data-pt="3"] .th-stab .th-steer, .th-fig[data-pt="1"] .th-stab .th-tri-pts { animation: none; }
+@keyframes s0-wheel { 0%, 10%, 100% { transform: rotate(0); } 30%, 40% { transform: rotate(-60deg); } 70%, 80% { transform: rotate(60deg); } }
+@keyframes s0-steer { 0%, 10%, 100% { transform: rotate(0); } 30%, 40% { transform: rotate(14deg); } 70%, 80% { transform: rotate(-14deg); } }
+/* 1 : les 3 appuis s'allument, puis le triangle se trace */
+.th-fig[data-pt="1"] .th-stab .th-hl-fw { animation: s1-fw 7s ease-in-out forwards; }
+.th-fig[data-pt="1"] .th-stab .th-hl-pv { animation: s1-pv 7s ease-in-out forwards; }
+.th-fig[data-pt="1"] .th-stab .th-tri-line { animation: s1-tri 7s ease-in-out forwards; }
+@keyframes s1-fw { 0% { opacity: 0; } 6%, 14%, 22% { opacity: 1; } 10%, 18% { opacity: .25; } 100% { opacity: 1; } }
+@keyframes s1-pv { 0%, 26% { opacity: 0; } 32%, 40%, 48% { opacity: 1; } 36%, 44% { opacity: .25; } 100% { opacity: 1; } }
+@keyframes s1-tri { 0%, 52% { stroke-dashoffset: 100; fill-opacity: 0; } 72% { stroke-dashoffset: 0; fill-opacity: 0; } 82%, 100% { stroke-dashoffset: 0; fill-opacity: .22; } }
+/* 2 : le centre de gravité apparaît et reste dans le triangle */
+.th-fig[data-pt="2"] .th-stab .th-tri-line { animation: none; fill-opacity: .22; }
+.th-fig[data-pt="2"] .th-stab .th-cgin { animation: s2-in 1.2s ease-out forwards; }
+.th-fig[data-pt="2"] .th-stab .th-cg { animation: s2-pulse 2s ease-in-out .9s infinite; }
+@keyframes s2-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes s2-pulse { 0%, 100% { transform: translate(120px, 72px) scale(1); } 50% { transform: translate(120px, 72px) scale(1.35); } }
+/* 3 : sol inégal, le centre de gravité glisse vers les bords */
+.th-fig[data-pt="3"] .th-stab .th-cgin { animation: none; opacity: 1; }
+.th-fig[data-pt="3"] .th-stab .th-cg { animation: s3-cg 6s ease-in-out infinite; }
+.th-fig[data-pt="3"] .th-stab .th-cg circle { animation: s3-cgc 6s ease-in-out infinite; }
+@keyframes s3-cg { 0%, 100% { transform: translate(120px, 72px); } 25%, 35% { transform: translate(150px, 72px); } 65%, 75% { transform: translate(90px, 72px); } }
+@keyframes s3-cgc { 0%, 15%, 45%, 55%, 85%, 100% { fill: #f5b800; } 25%, 35%, 65%, 75% { fill: #e8730c; } }
+/* 4 : virage à gauche, à droite, puis virage brusque à gauche */
+.th-fig[data-pt="4"] .th-stab .th-cgin { animation: none; opacity: 1; }
+.th-fig[data-pt="4"] .th-stab .th-wheel { animation: s4-wheel 12s ease-in-out infinite; }
+.th-fig[data-pt="4"] .th-stab .th-steer { animation: s4-steer 12s ease-in-out infinite; }
+.th-fig[data-pt="4"] .th-stab .th-cg { animation: s4-cg 12s ease-in-out infinite; }
+.th-fig[data-pt="4"] .th-stab .th-cg circle { animation: s4-cgc 12s ease-in-out infinite; }
+.th-fig[data-pt="4"] .th-stab .th-turn { animation: s4-tl 12s ease-in-out infinite; }
+.th-fig[data-pt="4"] .th-stab .th-turn-r { animation: s4-tr 12s ease-in-out infinite; }
+.th-fig[data-pt="4"] .th-stab .th-soft { animation: s4-soft 12s ease-in-out infinite; }
+.th-fig[data-pt="4"] .th-stab .th-hard { animation: s4-hard 12s ease-in-out infinite; }
+@keyframes s4-wheel { 0%, 6%, 30%, 36%, 56%, 62%, 92%, 100% { transform: rotate(0); } 14%, 24% { transform: rotate(-60deg); } 42%, 52% { transform: rotate(60deg); } 70%, 84% { transform: rotate(-200deg); } }
+@keyframes s4-steer { 0%, 6%, 30%, 36%, 56%, 62%, 92%, 100% { transform: rotate(0); } 14%, 24% { transform: rotate(12deg); } 42%, 52% { transform: rotate(-12deg); } 70%, 84% { transform: rotate(28deg); } }
+@keyframes s4-cg { 0%, 6%, 30%, 36%, 56%, 62%, 92%, 100% { transform: translate(120px, 72px); } 16%, 24% { transform: translate(134px, 72px); } 44%, 52% { transform: translate(106px, 72px); } 74%, 84% { transform: translate(164px, 72px); } }
+@keyframes s4-cgc { 0%, 70%, 90%, 100% { fill: #f5b800; } 74%, 86% { fill: #c62828; } }
+@keyframes s4-tl { 0%, 8%, 28%, 64%, 88%, 100% { opacity: 0; } 12%, 24%, 68%, 84% { opacity: 1; } }
+@keyframes s4-tr { 0%, 36%, 56%, 100% { opacity: 0; } 40%, 52% { opacity: 1; } }
+@keyframes s4-soft { 0%, 8%, 58%, 100% { opacity: 0; } 12%, 54% { opacity: 1; } }
+@keyframes s4-hard { 0%, 66%, 90%, 100% { opacity: 0; } 72%, 86% { opacity: 1; } }

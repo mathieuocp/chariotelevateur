@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.42. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.45. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -59,7 +59,7 @@ d) En virage, **l'arrière du chariot se déporte** sur le côté. Avant de tour
 
 **À retenir (encadré du bas) :** Tournez lentement et en douceur : le centre de gravité reste ainsi dans le triangle de stabilité.
 
-**Légende de l'image :** L'image montre le chariot vu de dessus. Le triangle de stabilité se trace, puis le centre de gravité apparaît en jaune. Le volant tourne, et les roues arrière tournent avec lui. Quand le chariot trace un S en douceur, le centre de gravité bouge un peu et reste dans le triangle. Dans un virage brusque, il glisse vers l'extérieur. S'il sort du triangle, le chariot bascule.
+**Légende de l'image :** L'image montre le chariot vu de dessus. Le volant tourne, et les roues arrière dirigent le chariot. Les 2 roues avant et le pivot s'allument, puis le triangle de stabilité se trace. Le centre de gravité apparaît en jaune, dans le triangle. Dans un virage à gauche, il se déplace vers la droite. Dans un virage à droite, il se déplace vers la gauche. Dans un virage brusque, il sort du triangle, et le chariot bascule.
 
 ### Centre de gravité (vignette : Équilibre)
 
