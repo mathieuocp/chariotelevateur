@@ -54,7 +54,7 @@ DETECTEURS = {
     'passifs': r"\b(est|sont|été|être|soit|sera|seront)\s+(\w+ )?(\w+(é|ée|és|ées|u|ue|us|ues|is|ise|ises|it|ite|ites|t|te))\b(?! (de|à) \w+er\b)",
     'nominalisations': r"\b(l['’]|la |le |les |une |un |des |du |de la )\w{3,}(tion|tions|ment|ments|ance|ances|ence|ences|age|ages|ité|ités|ure|ures)\b",
     'adverbes_ment': r"\b(?!(?:moment|comment|seulement|élément|équipement|vêtement|bâtiment|déplacement|chargement|déchargement|serrement|segment|ment|dément|aliment|argument|document|instrument|monument|régiment|sentiment|supplément|tablement|stationnement|fonctionnement|mouvement|renversement|basculement|levage|contrepoids|gréement|écartement|freinage|aplomb|emplacement|recouvrement|logement|bâtiments|éléments|équipements|mouvements|moments|vêtements)\b)\w{4,}ment\b",
-    'alarmistes': r"\b(accident\w*|mort\w*|morte?s?|décès|décéd\w*|écras\w*|blessure\w* grave\w*|grièvement|catastroph\w*|collision\w*|conséquence\w*|tragique\w*|fatal\w*|tué\w*|meurtri\w*)\b",
+    'alarmistes': r"(?<!point )(?<!angle )(?<!angles )\b(accident(?!é)\w*|mort(?!aise)\w*|décès|décéd\w*|écras\w*|blessure\w* grave\w*|grièvement|catastroph\w*|collision\w*|conséquence\w*|tragique\w*|fatal\w*|tué\w*|meurtri\w*)\b",
     'reproche': r"\b(quand même|encore|pourtant|évidemment|bien sûr|simplement|tout simplement|bien entendu|n'oubliez pas)\b",
     'animateur': r"\b(voici|voilà|voyons|bravo|petit quiz|vous allez voir|on va|allons-y|c'est parti|super|génial|attention !)\b",
     'familier': r"\b(on (doit|peut|voit|met|fait)|ça|ok|okay|chose\w*|truc\w*|genre|faque|pis)\b",

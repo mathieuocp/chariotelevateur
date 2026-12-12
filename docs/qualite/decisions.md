@@ -12,3 +12,5 @@ Le propriétaire peut renverser une décision : elle se corrige alors partout.
 | D5 | 12 déc. | Typographie : espace insécable avant le deux-points seulement ; aucune exigée avant ; ? ! | BDL, fiche sur l'espacement | toutes |
 | D6 | 12 déc. | Signal d'arrêt d'urgence : pont roulant = un bras tendu, paume vers le bas, la main va vite de gauche à droite ; grue mobile et camion-grue = les deux bras tendus à l'horizontale, paumes vers le bas, va-et-vient rapide. Toute personne peut donner ce signal. | ASME B30.2 (CCHST) ; CSA Z150 (CCQ) | pont roulant, camion-grue |
 | D7 | 12 déc. | Graphie **élingage** (et non « élinguage »). | GDT | pont roulant, camion-grue |
+| D8 | 12 déc. | **« Pièces clés »** partout (et non « pièces essentielles » ni « pièces principales ») : sans emphase, court, même mot dans les quatre formations. | consigne anti-style IA du propriétaire | toutes |
+| D9 | 12 déc. | Outil de mesure : « point mort », « angle mort », « terrain accidenté » ne sont pas des mots alarmistes. | faux positifs relevés par les rédacteurs | toutes |
