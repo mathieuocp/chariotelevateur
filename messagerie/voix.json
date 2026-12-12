@@ -44,7 +44,7 @@
   "text": "17 heures 5. Ce qui reste à faire. Accessibilité : deux petits ajouts invisibles. Premier ajout : sur le téléphone, permettre d'agrandir les pages théoriques avec deux doigts. Ce geste reste bloqué pendant la conduite, pour ne pas gêner les commandes tactiles. Deuxième ajout : marquer dans le code la zone principale et le menu. Un lecteur d'écran va ainsi directement au contenu. La mise en page ne change pas. Je les ajoute à la prochaine publication, puis aux trois autres formations, sauf si vous préférez autrement."
  },
  {
-  "id": "df57302b9d4f",
-  "text": "17 heures 8. Ce qui reste à faire. Supprimer les cinq vieilles branches, pas à pas. Rassurez-vous : supprimer ces branches ne change rien au site. Leur contenu est déjà dans la version en ligne. Tout ce que vous voyez dans la branche est une vieille copie du projet. Un. Ouvrez cette adresse : github.com/mathieuocp/chariotelevateur/branches/all Deux. Dans la case de recherche en haut de la liste, écrivez brahmagupta. Trois. Au bout de la ligne de la branche, à droite, cliquez sur la petite corbeille. Si GitHub demande de confirmer, confirmez. Quatre. Refaites la même chose avec meitner, mendel, curie et mccarthy. Les noms exacts : claude/clever-brahmagupta-hcn3tc, claude/gallant-meitner-bfef6z, claude/loving-mendel-mcgqdg, claude/vibrant-curie-58q060, claude/vibrant-mccarthy-j2uya4. Gardez claude/funny-dirac-1oaquo, claude/inspection-9 et claude/festive-tesla-cv6iaq : elles servent au travail en cours. En cas d'erreur, juste après la suppression, GitHub affiche un bouton Restore. Il remet la branche telle quelle."
+  "id": "c8a72ae8135c",
+  "text": "17 heures 15. Ceci vient d'être fait. Les cinq vieilles branches sont supprimées. J'ai vérifié dans GitHub : les cinq vieilles branches n'y sont plus. Les trois branches du travail en cours sont toujours là. Le site n'a pas changé."
  }
 ]

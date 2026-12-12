@@ -210,6 +210,6 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 191 | 12 déc. | Messagerie à jour à chaque résultat ou question, avant de répondre ; la voix annonce les parties (fait, reste à faire, question) et finit par « Avez-vous d'autres demandes ou d'autres questions? » | messagerie | appliquée | — |
 | 192 | 12 déc. | Contrôleur imprimé en 3D : gardé pour plus tard, en bas de la liste | chariot | reportée | — |
 | 193 | 12 déc. | Pont roulant : continuer à montrer le risque d'abord, puis la bonne pratique, comme au chariot | pont | transmise à la conversation « Qualité rédactionnelle » | — |
-| 194 | 12 déc. | Noms exacts des 5 vieilles branches du chariot à supprimer (le propriétaire les supprime) | chariot | faite (Messagerie m51) | — |
+| 194 | 12 déc. | Noms exacts des 5 vieilles branches du chariot à supprimer (le propriétaire les supprime) | chariot | faite : supprimées par le propriétaire, vérifié | — |
 | 195 | 12 déc. | Fichier Excel du camion-grue (onglet Contexte et consignes) : question expliquée, réponse attendue | camion-grue | question | — |
 | 196 | 12 déc. | Accessibilité (WCAG, SGQRI 008) : audit du chariot fait (aucune erreur AA), proposer des améliorations sans changer la mise en page : zoom aux doigts hors conduite, repères main/nav | les quatre | proposée (à la prochaine publication) | — |
