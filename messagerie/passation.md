@@ -9,7 +9,7 @@ chacune suivie d'un arrêt de lecture (demande 205).
 - **Messagerie** (`d10c4b3b-…`) : ordre chronologique (nouveau en bas), reprise de lecture, arrêt après chaque question ;
   panneau **Travail en cours** lu en direct dans la base `travaux` (db_write, voir CLAUDE.md). Numéros : la conversation
   « Qualité rédactionnelle » (session_01Ex1Y164vbojwvqGHrVMnHv) prend m80+ ; la conversation du chariot a pris jusqu'à m91 :
-  prendre m100+ et toujours lire la version en ligne avant de publier.
+  m100 = conversation des heures de travail ; le chariot a pris m110–m112 : prendre m120+ et toujours lire la version en ligne avant de publier.
 - **Tableau de bord de la Messagerie** (demande 209) : en haut, fixe. Tuiles des formations (version, parité, note des textes) :
   JSON `projets` de la page, remplacé document par document par la base `projets` (db_write, même id : chariot, chargeur, pont,
   camion). Liste « À venir » : JSON `afaire`, remplacée par la base `afaire` (`fait: true` ou `retire: true` la retire ;
