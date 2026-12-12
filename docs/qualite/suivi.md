@@ -30,8 +30,8 @@ au moment de l'extraction ; `index.html:L228` = ligne de `index.html`.
 | 2 | Fiches de sécurité (dictées, demandes 147 à 151) | `data.js` : THEORY (t, d, p, r, img) ; `voice-text.js` (« bon état », km/h dits) | réécrit |
 | 3 | Le chariot : pièces et inspection | `parts.js` : INTRO, CATALOG_HINT, PARTS (desc, safety, sim) ; `data.js` : CHECKLIST (label, ok, bad) ; `course.js` : partVoice | réécrit |
 | 4 | Prévention : démonstrations | `demos.js` : DEMOS (title, risk, summary, cap, stops.say, lesson, retenir) ; `course.js` : DEMO_VOICE ; `data.js` : DEMO_QUIZ | réécrit |
-| 5 | Quiz de révision et test de classement | `data.js` : QUIZ (q, a, e) | ▶ en cours |
-| 6 | Simulateur : défis | `exercises.js` : brief, goals, consignes d'étapes (`text`), aides (`hint`) | à faire |
+| 5 | Quiz de révision et test de classement | `data.js` : QUIZ (q, a, e) | réécrit |
+| 6 | Simulateur : défis | `exercises.js` : brief, goals, consignes d'étapes (`text`), aides (`hint`) | ▶ en cours |
 | 7 | Règles notées et messages de conduite | `rules.js` : RULES (label, why) et messages ; `main.js` : bilan, messages de conduite | à faire |
 | 8 | Visite guidée | `tour.js` : étapes (`say`, titres) | à faire |
 | 9 | Démonstration d'une mission (pilote) | `pilote.js` : DEMO_PLANS (`say`, `kb`…) | à faire |
@@ -47,6 +47,7 @@ au moment de l'extraction ; `index.html:L228` = ligne de `index.html`.
 | lot 2 (analyse avec filtre style IA) | 2026-12-12 | tout | 1585 | 9,8 | 3 % | 8,0 | 5,8 | 3,8 | 5,6 | 5,9 | **29,1** | | |
 | lot 3 | 2026-12-12 | tout | 1584 | 9,8 | 3 % | 8,0 | 5,9 | 3,8 | 5,6 | 5,9 | **29,3** | | |
 | lot 4 | 2026-12-12 | tout | 1587 | 9,8 | 3 % | 8,0 | 6,1 | 3,9 | 6,0 | 6,0 | **29,9** | | |
+| lot 5 | 2026-12-12 | tout | 1597 | 9,8 | 3 % | 8,0 | 6,5 | 4,0 | 6,0 | 6,0 | **30,4** | | |
 
 ## Critique initiale (2026-12-12, `docs/qualite/critiques/2026-12-12-initiale.md`, section 1)
 
@@ -61,7 +62,7 @@ Note : **66,2 / 100** (A 28,2 ; B1 6, B2 6, B3 5, B4 7, B5 8, B6 6). Les numéro
 | 5 | Référent absent (« Les touches à utiliser y sont. ») | 8 | à faire |
 | 6 | Pronom ambigu (« Elle forme des caristes… », Cadre légal) | 2 | fait : « Cette formation vous apprend à… » |
 | 7 | « assurez-vous » | 2, 3 | fait (fiches et pièces : « vérifiez », « regardez autour du chariot ») |
-| 8 | « uniquement » | 2, 3, 6 | fiches et pièces faites (« seulement ») ; lots 5, 6 à faire |
+| 8 | « uniquement » | 2, 3, 6 | fiches, pièces et quiz faits (« seulement ») ; lot 6 à faire |
 | 9 | Consignes sans lien (Circulation et piétons) | 2 | fait : points regroupés et liés, 6 points dictés gardés |
 | 10 | Roues arrière dites trois fois (Stabilité) | 2 | fait : dit une fois (introduction) ; le point d dit le déport de l'arrière |
 | 11 | Pédale de frein qui dérive vers les autres pédales | 3 | fait : la fiche décrit seulement la pédale de frein (la pédale d'approche lente a sa propre fiche) |
@@ -89,6 +90,7 @@ Note : **66,2 / 100** (A 28,2 ; B1 6, B2 6, B3 5, B4 7, B5 8, B6 6). Les numéro
 - **Transitions des démonstrations** : « Observons la situation. » → « Observez la situation. » ; « Voyons ce qui a mené… » → « La scène reprend et montre ce qui a mené à cette situation. »
 - **« La plaque de capacité n'est pas consultée. »** (passif signalé) : gardé, c'est l'exemple même de CLAUDE.md (pas de nominalisation, aucun reproche).
 - **« collision »** retiré des questions du quiz de Prévention : « Quel geste protège les piétons ? ».
+- **Quiz** : les réponses (libellés courts, de longueur semblable) ne changent pas ; seules les questions et les explications sont réécrites.
 - **Présentation d'une section au futur** (gabarit de la grille) : « Vous y appliquerez… », « vous appliquerez ces notions ».
 - Les fiches dictées par le formateur (demandes 147 à 151) gardent toutes leurs idées : seules la langue, la
   construction et les liens changent.

@@ -516,7 +516,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - **La remorque est retenue ou calée, et le voyant du quai est vert**
 - Le camionneur a arrêté son moteur et il attend dans sa cabine
 - Le niveleur de quai est relevé pour laisser passer le chariot
-  Explication : Une remorque non retenue peut partir avec le camion ou avancer à chaque freinage du chariot, ce qui ouvre un espace entre le quai et la remorque. La présence du camionneur ne remplace pas la retenue mécanique.
+  Explication : Une remorque non retenue peut partir avec le camion ou avancer à chaque freinage du chariot. Un espace s'ouvre alors entre le quai et la remorque. Le camionneur dans sa cabine ne remplace pas la retenue mécanique.
 
 **2. Vous devez descendre une rampe avec une palette chargée. Comment circulez-vous ?** (fiche : Pentes et rampes)
 - En marche avant, les fourches basses, pour bien voir la rampe
@@ -537,7 +537,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - **J'arrête le chargeur, puis je débranche le connecteur**
 - Je mets mes gants, puis je débranche le connecteur
 - J'ouvre le capot de la batterie pour aérer, puis je débranche
-  Explication : Une batterie en recharge dégage de l'hydrogène, un gaz très inflammable. Arrêter le chargeur avant de brancher ou de débrancher le connecteur évite la production d'étincelles.
+  Explication : Une batterie en recharge dégage de l'hydrogène, un gaz très inflammable. Arrêtez le chargeur avant de brancher ou de débrancher le connecteur : le connecteur ne produit alors aucune étincelle.
 
 **5. Dans un entrepôt fermé, un chariot au propane tourne souvent au ralenti. Un collègue a mal à la tête et des étourdissements. Que faites-vous ?** (fiche : Propane et batteries)
 - Je lui donne de l'eau, puis je continue mon travail au chariot
@@ -551,16 +551,16 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - **Dans une plateforme approuvée et verrouillée, harnais attaché**
 - Debout sur les fourches, les mains bien appuyées sur le mât
 - Dans un grand bac solide posé sur les fourches, à basse vitesse
-  Explication : Les fourches, les palettes et les bacs servent uniquement aux marchandises. Utilisez uniquement une plateforme approuvée pour ce chariot, munie de garde-corps et verrouillée au tablier. Le cariste reste aux commandes pendant toute l'opération.
+  Explication : Les fourches, les palettes et les bacs servent seulement aux marchandises. Pour lever une personne, utilisez seulement une plateforme approuvée pour ce chariot, munie de garde-corps et verrouillée au tablier. Le cariste reste aux commandes pendant tout le levage.
 
 **7. Vous installez des rallonges de fourches. Quelle capacité respectez-vous ?** (fiche : Charges spéciales)
 - La capacité inscrite sur la plaque d'origine du chariot
 - **La capacité de la plaque modifiée pour ces rallonges**
 - La capacité d'origine, si la charge reste près du mât
 - La capacité d'origine, réduite de 10 % par prudence
-  Explication : Une rallonge ajoute du poids à l'avant et éloigne le centre de charge, ce qui réduit la capacité réelle. Seul le fabricant peut calculer cette nouvelle capacité et l'inscrire sur une plaque modifiée.
+  Explication : Une rallonge ajoute du poids à l'avant et éloigne le centre de charge : la capacité réelle diminue. Seul le fabricant peut calculer la nouvelle capacité et l'inscrire sur une plaque modifiée.
 
-**8. Au Québec, quel organisme a le mandat de faire respecter la LSST et ses règlements ?** (fiche : Cadre légal (Québec))
+**8. Au Québec, quel organisme fait respecter la Loi sur la santé et la sécurité du travail ?** (fiche : Cadre légal (Québec))
 - La Régie du bâtiment du Québec
 - Le ministère des Transports du Québec
 - **La CNESST**
@@ -572,28 +572,28 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - **Il pratique sous supervision, si possible hors des opérations**
 - Il conduit seul dans sa zone, avec un collègue près de lui
 - Il passe un examen écrit, puis il conduit seul dans l'entrepôt
-  Explication : La formation comprend une partie théorique et une partie pratique sous supervision (RSST, art. 256.3) : d'abord hors de la zone des opérations courantes si possible, puis dans la zone habituelle. L'employeur évalue ensuite le cariste avant de l'autoriser à conduire.
+  Explication : La formation comprend une partie théorique et une partie pratique sous supervision (RSST, art. 256.3). La pratique se fait d'abord hors de la zone des opérations courantes, si possible, puis dans la zone habituelle. L'employeur évalue ensuite le cariste avant de l'autoriser à conduire.
 
 **10. Vous devez déplacer le chariot de 5 m seulement. Attachez-vous la ceinture ?** (fiche : Cadre légal (Québec))
 - **Oui, la ceinture est nécessaire, même pour un court trajet**
 - Non, si je roule lentement et sans charge levée
 - Non, le protège-conducteur suffit pour un trajet aussi court
 - Non, si je garde un pied sur le marchepied pour sauter
-  Explication : Un renversement peut survenir à basse vitesse, en moins d'une seconde. La ceinture vous maintient sous le protège-conducteur (RSST, art. 256.1) et vous garde dans le poste de conduite.
+  Explication : Le chariot peut se renverser à basse vitesse, en moins d'une seconde. La ceinture vous garde dans le poste de conduite, sous le protège-conducteur (RSST, art. 256.1).
 
 **11. Le chariot commence à se renverser sur le côté. Que faites-vous ?** (fiche : Stabilité)
 - Je saute vite du côté opposé à la chute du chariot
 - **Je reste assis, je tiens le volant et je me penche à l'opposé**
 - Je tourne le volant vers la chute pour redresser le chariot
 - Je freine à fond, puis je saute vers l'arrière du chariot
-  Explication : Rester attaché dans le poste de conduite est la seule façon de profiter de la protection du toit. Tenez fermement le volant, appuyez les pieds au plancher et penchez-vous du côté opposé à la chute.
+  Explication : Restez attaché dans le poste de conduite : c'est la seule façon de profiter de la protection du toit. Tenez fermement le volant, appuyez les pieds au plancher et penchez-vous du côté opposé à la chute.
 
 **12. Quels points forment le triangle de stabilité d'un chariot à contrepoids ?** (fiche : Stabilité)
 - Les 2 roues avant et les 2 roues arrière
 - **Les 2 roues avant et le pivot de l'essieu arrière**
 - Les 2 roues arrière et le centre de l'essieu avant
 - Les 2 roues avant et le centre du contrepoids
-  Explication : L'essieu arrière pivote en son centre : les 2 roues arrière forment donc un seul point d'appui. Le chariot reste stable tant que le centre de gravité combiné demeure à l'intérieur de ce triangle.
+  Explication : L'essieu arrière pivote en son centre : les 2 roues arrière forment donc un seul point d'appui. Le chariot reste stable tant que le centre de gravité de l'ensemble reste à l'intérieur de ce triangle.
 
 **13. La plaque indique 2 000 kg pour un centre de charge de 600 mm. Votre caisse de 2 000 kg a son centre à 900 mm de la face des fourches. Pouvez-vous la lever ?** (fiche : Centre de gravité)
 - Oui, car sa masse est égale à la capacité de la plaque
@@ -607,14 +607,14 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - **Non, car les fourches monteront au-dessus de 3,0 m**
 - Oui, si vous levez la charge lentement et sans à-coups
 - Oui, si le mât reste bien incliné vers l'arrière
-  Explication : Pour déposer une palette sur une lisse à 3,0 m, il faut la lever un peu au-dessus de cette hauteur. Au-delà de 3,0 m, la capacité tombe à 1 200 kg : la palette de 1 700 kg dépasse la limite.
+  Explication : Pour déposer une palette sur une lisse à 3,0 m, vous devez la lever un peu au-dessus de cette hauteur. Au-delà de 3,0 m, la capacité tombe à 1 200 kg : la palette de 1 700 kg dépasse la limite.
 
 **15. Vous transportez une palette dans une allée. À quelle hauteur gardez-vous la charge ?** (fiche : Circulation et piétons)
 - À environ 1 m du sol, pour bien voir sous la charge
 - À environ 50 cm du sol, pour passer les seuils de porte
 - **À 10 à 15 cm du sol, le mât incliné vers l'arrière**
 - À la hauteur des yeux, pour surveiller la charge
-  Explication : Une charge basse maintient le centre de gravité près du sol, et le mât incliné vers l'arrière appuie la charge contre le dosseret. Cela assure la stabilité dans les virages et au freinage.
+  Explication : Une charge basse garde le centre de gravité près du sol. Le mât incliné vers l'arrière appuie la charge contre le dosseret. Le chariot reste ainsi stable dans les virages et au freinage.
 
 **16. La charge bloque votre vue vers l'avant. Que faites-vous ?** (fiche : Circulation et piétons)
 - Je roule en marche avant, lentement, et je klaxonne souvent
@@ -628,7 +628,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - **Je ralentis, je klaxonne et je regarde avant de passer**
 - Je compte sur le gyrophare et le point bleu du chariot
 - Je ralentis et je passe, car les piétons m'entendent
-  Explication : Les palettiers et le mât créent d'importants angles morts. Ralentir, klaxonner et regarder donne aux piétons le temps de réagir. Le gyrophare et le point bleu complètent votre vigilance sans la remplacer.
+  Explication : Les palettiers et le mât créent d'importants angles morts. Ralentissez, klaxonnez et regardez : les piétons ont alors le temps de réagir. Le gyrophare et le point bleu complètent votre vigilance sans la remplacer.
 
 **18. Pendant l'inspection, la pédale de frein descend presque jusqu'au plancher. Que faites-vous ?** (fiche : Cadre légal (Québec))
 - Je conduis avec prudence et je le signale à la fin du quart
@@ -642,14 +642,14 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - Fourches au sol, moteur au ralenti, près de la sortie de secours
 - **Fourches au sol, frein serré, moteur arrêté, clé retirée**
 - Fourches au sol, frein serré, clé laissée au cariste suivant
-  Explication : Poser les fourches au sol protège les piétons, le frein et l'arrêt du moteur immobilisent le chariot, et retirer la clé empêche toute utilisation non autorisée. Gardez toujours les sorties, les extincteurs et les panneaux électriques dégagés.
+  Explication : Les fourches au sol protègent les piétons. Le frein serré et le moteur arrêté immobilisent le chariot. La clé retirée empêche toute utilisation non autorisée. Gardez toujours les sorties, les extincteurs et les panneaux électriques dégagés.
 
 **20. Le chariot doit rester quelques minutes sur une rampe. Que faites-vous en plus de la procédure de stationnement ?** (fiche : Pentes et rampes)
 - Je laisse le moteur au ralenti pour garder les freins actifs
 - Je lève un peu les fourches pour éviter qu'elles frottent
 - **Je cale les roues pour empêcher le chariot de rouler**
 - Je tourne les roues arrière vers le mur pour le bloquer
-  Explication : Dans une pente, le frein de stationnement seul peut ne pas suffire. Stationnez de préférence sur un sol plat ; si vous devez absolument rester dans une pente, posez les fourches au sol et calez les roues.
+  Explication : Dans une pente, le frein de stationnement seul peut ne pas suffire. Stationnez de préférence sur un sol plat. Si vous devez rester dans une pente, posez les fourches au sol et calez les roues.
 
 **21. Un collègue vous demande un trajet jusqu'à l'autre bout de l'entrepôt, debout sur le chariot. Que répondez-vous ?** (fiche : Levage de personnes)
 - Oui, s'il se tient bien au protège-conducteur
@@ -670,7 +670,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - **Vers l'arrière, la tête et le torse tournés**
 - Vers l'avant, car l'alarme de recul avertit les piétons
 - Vers le mât, pour surveiller la charge sur les fourches
-  Explication : L'alarme de recul, le point bleu et les rétroviseurs sont des aides utiles, mais rien ne remplace votre regard direct dans le sens du déplacement.
+  Explication : L'alarme de recul, le point bleu et les rétroviseurs sont des aides utiles. Ils complètent votre regard direct dans le sens du déplacement, sans le remplacer.
 
 **24. Un piéton traverse l'allée devant vous. Qui a la priorité ?** (fiche : Circulation et piétons)
 - Le chariot, car il est plus lourd et s'arrête moins vite
@@ -684,21 +684,21 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - **Au début de chaque quart, avant l'utilisation**
 - Seulement après un incident ou un bruit anormal
 - À la fin du quart, pour le cariste suivant
-  Explication : Chaque quart commence par un tour visuel suivi d'essais au poste de conduite, car une défectuosité peut être apparue au quart précédent.
+  Explication : Au début de chaque quart, faites un tour visuel, puis des essais au poste de conduite. Une défectuosité peut être apparue pendant le quart précédent.
 
 **26. Un participant de 17 ans a réussi sa formation de cariste. Où son employeur peut-il l'autoriser à conduire ?** (fiche : Cadre légal (Québec))
 - Partout au Québec, car sa formation de cariste est réussie
 - **Dans un entrepôt, mais pas sur un chantier de construction**
 - Nulle part, car l'âge minimal du cariste est de 18 ans
 - Sur un chantier de construction, s'il est bien supervisé
-  Explication : Le RSST fixe l'âge minimal à 16 ans (RSST, art. 256.2). Sur un chantier de construction, l'âge minimal est de 18 ans (CSTC, art. 2.15.10). Dans tous les cas, la formation est obligatoire.
+  Explication : Le règlement fixe l'âge minimal à 16 ans (RSST, art. 256.2). Sur un chantier de construction, l'âge minimal est de 18 ans (CSTC, art. 2.15.10). Dans tous les cas, la formation est obligatoire.
 
 **27. Vous avez pris un médicament qui cause de la somnolence. Votre quart commence. Que faites-vous ?** (fiche : Cadre légal (Québec))
 - Je conduis, mais plus lentement que d'habitude
 - Je bois un café, puis je conduis normalement
 - **J'avertis mon superviseur et je laisse le chariot à l'arrêt**
 - Je conduis seulement à vide pendant la matinée
-  Explication : La fatigue, l'alcool, les drogues et certains médicaments réduisent la vigilance et le temps de réaction. Conduisez uniquement lorsque vous êtes pleinement alerte ; sinon, avertissez votre superviseur.
+  Explication : La fatigue, l'alcool, les drogues et certains médicaments réduisent la vigilance et le temps de réaction. Conduisez seulement lorsque vous êtes pleinement alerte. Sinon, avertissez votre superviseur.
 
 **28. Un raccourci entre 2 palettiers traverse une allée piétonne. Personne n'y est. Que faites-vous ?** (fiche : Circulation et piétons)
 - Je prends le raccourci, car il n'y a personne
@@ -712,21 +712,21 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - Je le suis de près pour profiter de son passage
 - **Je reste à environ 3 longueurs de chariot derrière lui**
 - Je le dépasse dans l'allée s'il roule lentement
-  Explication : Un chariot peut freiner brusquement. Maintenez une distance d'environ 3 longueurs de chariot et restez dans votre voie aux intersections, aux angles morts et dans les allées.
+  Explication : Un chariot peut freiner brusquement. Gardez une distance d'environ 3 longueurs de chariot et restez dans votre voie aux intersections, aux angles morts et dans les allées.
 
 **30. Avec une charge, vous devez passer sous une porte de garage à moitié ouverte. Que vérifiez-vous ?** (fiche : Circulation et piétons)
 - Que le gyrophare fonctionne avant de passer
 - **Que le mât et la charge passent sous la porte**
 - Que les fourches sont au-dessus du seuil
 - Que la porte reste ouverte à moitié pour le froid
-  Explication : Vérifiez toujours la hauteur libre avant de passer sous une porte, un gicleur, un luminaire ou un conduit afin d'éviter tout accrochage.
+  Explication : Avant de passer sous une porte, un gicleur, un luminaire ou un conduit, vérifiez toujours la hauteur libre. Le mât et la charge passent ainsi sans accrocher.
 
 **31. Une remorque est au quai, dételée du tracteur. Que vérifiez-vous à l'avant de la remorque avant d'entrer ?** (fiche : Quai et remorque)
 - Que les béquilles sont bien appuyées au sol
 - **Qu'une chandelle soutient l'avant de la remorque**
 - Que les béquilles sont relevées pour le chargement
 - Que les feux de la remorque sont bien allumés
-  Explication : Sans tracteur, l'avant repose uniquement sur les béquilles et peut basculer sous le poids du chariot. Une chandelle stabilise l'avant, en complément de la retenue de remorque ou des cales.
+  Explication : Sans tracteur, l'avant repose seulement sur les béquilles et peut basculer sous le poids du chariot. Une chandelle stabilise l'avant, en complément de la retenue de remorque ou des cales.
 
 ## 8. Conduire (exercices du simulateur)
 
