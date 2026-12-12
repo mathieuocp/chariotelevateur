@@ -262,6 +262,51 @@ Partie A : 34,4 → **35,6** (A2 7,1 → 7,9 ; A3 5,0 → 5,1 ; A5 6,3 → 6,6).
 - A3 (nominalisations et passifs d'état) : ce sont surtout des termes du métier (« la capacité », « la ceinture », « l'écartement »)
   et des états visibles (D15) ; gardés.
 
+## Tour 3 — corrections (critique `docs/qualite/critiques/tour-3.md`, 89,6 / 100, refusé à 0,4 point, aucune barrière)
+
+**Terminé** : 7 bloquants faits ; finition : 14 faits, 2 reportés (T3-19 au propriétaire, T3-22 après la fusion). Partie A : **35,6**
+(35,642 → 35,611 : 4 fragments tronqués retirés de la mesure, T3-23). Aucune valeur ni référence changée sans source.
+Contrôles : `npm run build`, `narration-texts` (sortie 0), balayage (22 hors extraction, les mêmes exclusions), tests interface,
+narration et débordements réussis, captures Playwright des fiches Mât, Plaque, Alarme (1366 × 768, trois apparences).
+
+### Bloquants (7)
+
+| # | Id | État |
+|---|---|---|
+| T3-01 | `PARTS[plaque].desc` (dit) | fait : « Au-delà de cette hauteur, la capacité du chariot baisse à 1 200 kg. » (valeurs gardées). Affichage : « 2 000 kg » et « 1 200 kg » se coupaient en fin de ligne ; `typo.js` rend maintenant insécable l'espace des milliers devant une unité. |
+| T3-02 | `QUIZ.13.e` | fait : « Pour déposer la palette sur une lisse à 3,0 m, vous devez la lever un peu plus haut. » |
+| T3-03 | `PROCEDURES[propane].steps.1.why` | fait : « Vous travaillez ensuite à pied, près du chariot. Des fourches levées peuvent descendre, et un chariot sans frein peut rouler. » (une raison, plus de consigne) |
+| T3-04 | `PARTS[roues-ar, protege, pedale-approche, alarme, point-bleu].safety` (dits après « Bonne pratique : ») | fait : le geste ouvre, la raison suit. « Bonne pratique : » est gardé (D17) ; il annonce maintenant un geste. Alarme et point bleu : « … avertit les piétons, mais seul votre regard vous montre où ils sont / leur position » (pas de négation ajoutée). Protège-conducteur : « Le toit vous protège seulement si vous restez dans le poste de conduite. » |
+| T3-05 | `PARTS[mat].safety` (dit) | fait : « Penchez-vous légèrement pour regarder de chaque côté du mât, sans sortir la tête du poste de conduite. Le mât crée un angle mort devant vous, et une tête qui dépasse peut heurter une structure. Si la charge bloque votre vue, circulez en marche arrière pour voir le chemin. » (une seule consigne, avec sa limite et ses raisons) |
+| T3-06 | `RULES.trailer_moved.why` | fait : + « Engagez la retenue de remorque avant d'entrer, et freinez en douceur dans la remorque. » |
+| T3-07 | `DEMOS[remorque].summary` | fait : « Le chariot entre dans une remorque sans retenue, et le camion démarre. » (sujet visible, sans négation) |
+
+### Finition (16)
+
+| # | Id | État |
+|---|---|---|
+| T3-08 | Cadre légal p.a, `QUIZ.7.e` (LSST 186) | fait : le mot de la loi. `LSST-S-2.1.txt` l. 1222 : « Un inspecteur peut ordonner la **suspension** des travaux ». p.a : « ordonner la suspension des travaux » ; quiz : « peuvent suspendre les travaux en cas de danger ». |
+| T3-09 | `RULES.slope_empty.label`, `RULES.tilt.label` | fait : « À vide : contrepoids du côté du bas » (même forme que « Charge du côté du bas » ; la règle pénalise le chariot vide dont les fourches pointent vers le haut, donc le contrepoids en bas) ; « Mât non incliné vers l'arrière » (état, comme « Ceinture non attachée », D17). |
+| T3-10 | `PARTS[positionneur].safety` | fait : « Consultez alors la plaque de capacité modifiée. » (terme de Charges spéciales, c) |
+| T3-11 | `PARTS[marchepied, dosseret, inverseur].safety` | fait : raison ajoutée (« Un saut peut causer une chute ou une blessure à la cheville. » ; « Sans dosseret, une charge haute peut tomber vers le poste de conduite. » ; « Un changement de sens en roulant secoue la charge et use la transmission. ») |
+| T3-12 | `RULES.collision_truck.why` | fait : « Approchez-vous lentement du camion, les fourches un peu au-dessus du plateau. » (la proposition « Approchez le camion » voulait dire déplacer le camion : corrigé en « Approchez-vous … du camion ») |
+| T3-13 | `PROCEDURES[levage].steps.8.why` | fait : « Une personne ne quitte jamais une plateforme en hauteur. En passant à une échelle ou à un palier, elle perd la protection du garde-corps. » |
+| T3-14 | 10 cm / 10 à 15 cm | fait : « de 10 à 15 cm » ou « entre 10 et 15 cm » partout (défis base-1 et base-4, consigne `LIFT_LOW`, pilote : légende et voix ; le pilote lève à 13 cm). Aucune valeur nouvelle ; contrôles du simulateur inchangés. |
+| T3-15 | `THEORY[Centre de gravité].img` | fait : « Quand la charge monte, le centre de gravité s'éloigne du sol et le chariot devient moins stable. » (dit ce que l'image montre : levée verticale, mot « moins stable ») |
+| T3-16 | `cab-mouse.js:L16` | fait : « L'accélérateur garde le régime du moteur élevé. » |
+| T3-17 | `QUIZ.10.e` | fait : « Restez attaché dans le poste de conduite : le toit vous protège seulement à cet endroit. » |
+| T3-18 | `EXERCISES[planchers].brief` | fait : « Sur ce béton, le centre de gravité se déplace d'un côté à l'autre : surveillez le triangle de stabilité. » |
+| T3-19 | `HOME_VOICE.0` (texte dicté, demande 142) | **refusé ici** : texte dicté par le propriétaire ; proposition ajoutée aux points ouverts. |
+| T3-20 | `PROCEDURES[batterie].steps.1.why`, `steps.7.why` | fait : « Un chariot qui bouge pendant la recharge peut arracher le câble du chargeur. » ; « Un chargeur mal branché laisse la batterie vide, et le chariot peut s'arrêter pendant le quart. » |
+| T3-21 | sources : 4 km/h, 10 à 15 cm, 3 longueurs | fait : section d) de `verifs-valeurs-2026-12-12.md`. 10 à 15 cm : principe sourcé (« le plus près du sol possible », CNESST dc600), plage chiffrée non sourcée ; 4 km/h : réglage du simulateur ; 3 longueurs : pratique courante. Valeurs gardées ; à confirmer par le formateur. |
+| T3-22 | voix « CSA bé 335 » | **reporté** : l'enregistrement n'existe qu'après la fusion dans `main` (action `narration.yml`). À écouter alors ; au besoin, « cé-esse-a bé 335 » dans `forVoice`. |
+| T3-23 | `extraire.mjs`, fragments tronqués | fait : un texte qui finit par une lettre seule (coupé à l'apostrophe) et qui commence un autre texte extrait est retiré (4 retirés ; 1230 → 1226 textes). |
+
+Autres retouches de la critique (B4) : `QUIZ.26.e` « pleinement alerte » → « bien éveillé » ; réglages du pupitre « Calibration,
+Calibrer » → « Étalonnage, Étalonner » (GDT : étalonnage), aussi dans `pupitre/README.md`.
+Gardé : « Cette pratique est interdite » (procédures, interdiction absolue au ton de la CNESST, la raison suit) ; les cartes sans
+verbe de `NEXT_PATH` et du menu du simulateur (sous-titres de carte, acceptés par la critique).
+
 ## Décisions
 
 - **Mesure sans les libellés** : `extraire.mjs` retire par défaut les textes sans ponctuation finale de 8 mots au plus
@@ -321,7 +366,7 @@ Partie A : 34,4 → **35,6** (A2 7,1 → 7,9 ; A3 5,0 → 5,1 ; A5 6,3 → 6,6).
   avec attention et selon des règles de stabilité. » ; gardé en attendant.
 - Image Centre de gravité : levée redessinée à la verticale selon la source (voir Décisions) ; l'animation de chaque point
   (mât incliné vers l'avant, vitesse) attend la demande 150.
-- « Bonne pratique : » reste dit avant chaque geste dans la voix des pièces (même titre que l'encadré affiché) : garder ?
+- « Bonne pratique : » reste dit dans la voix des pièces (même titre que l'encadré affiché, D17) ; depuis le tour 3, chaque encadré ouvre sur le geste (T3-04). Garder ?
 - Inscriptions MIN / MAX de la jauge : gardées comme étiquettes ; à confirmer.
 - Défis masqués (Prise en main, Slalom, Manutention au sol, Palettes hors standard, Terrain d'essai) : non réécrits (D17).
 - Étapes des postes de la Révision à l'infinitif (cartes) : à confirmer (D2 vise les consignes).
@@ -329,3 +374,5 @@ Partie A : 34,4 → **35,6** (A2 7,1 → 7,9 ; A3 5,0 → 5,1 ; A5 6,3 → 6,6).
   « Je découvre présente… ». Une pause est ajoutée par la voix seulement (`forVoice`). Proposition pour le texte affiché et dit :
   « Le parcours « Je découvre » présente toute la formation… Le parcours « J'utilise déjà » commence par un test… ». Garder la pause seule ?
 - Note jury B : la critique du tour 3 doit donner la note sur 100 (cible 90, aucun critère sous 8).
+- Accueil, première phrase (texte dicté, demande 142 ; critique tour 3, T3-19) : « des mises en situation : des situations à risque » fait écho. Proposition : « Elle propose ensuite des situations à risque et les bonnes pratiques à adopter. »
+- Valeurs à confirmer par le formateur (T3-21) : charge entre 10 et 15 cm du sol, 4 km/h près d'un piéton (réglage du simulateur), 3 longueurs de chariot derrière un autre chariot.

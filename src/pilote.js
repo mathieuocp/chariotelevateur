@@ -34,7 +34,7 @@ const PICK = (key) => [
   { cap: 'Il s\'aligne sur la palette, fourches à plat.', say: 'Il s\'arrête bien en face de la palette, fourches à plat. Il avance lentement, tout droit, jusqu\'au fond des ouvertures, sans pousser la palette.', kb: 'Il s\'arrête bien en face de la palette, fourches à plat. Il avance lentement, flèche du haut, tout droit, jusqu\'au fond des ouvertures, sans pousser la palette.' },
   { engage: key },
   { stop: true },
-  { cap: 'Il lève de 10 cm, puis incline le mât vers l\'arrière.', say: 'Le chariot reste immobile. Un geste à la fois : il lève la palette d\'environ 10 centimètres, puis il incline le mât vers l\'arrière.', kb: 'Le chariot reste immobile. Il fait un geste à la fois. Il lève la palette d\'environ 10 centimètres, touche R, puis il incline le mât vers l\'arrière, touche T.', target: '#hud-bl' },
+  { cap: 'Il lève de 10 à 15 cm, puis incline le mât vers l\'arrière.', say: 'Le chariot reste immobile. Un geste à la fois : il lève la palette de 10 à 15 centimètres, puis il incline le mât vers l\'arrière.', kb: 'Le chariot reste immobile. Il fait un geste à la fois. Il lève la palette de 10 à 15 centimètres, touche R, puis il incline le mât vers l\'arrière, touche T.', target: '#hud-bl' },
   { lift: 0.13 }, { tilt: 4 },
 ];
 const LOWER = [{ stop: true }, { tilt: 0 }, { lift: 0 }];

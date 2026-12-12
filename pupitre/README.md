@@ -313,8 +313,8 @@ Menu principal, section **Réglages** (barre de gauche), rubrique **Pupitre de c
 2. **Moniteur en direct.** Chaque fonction affiche sa valeur (barre et pourcentage) et l'état de chaque bouton.
 3. **Assignation.** Si une commande ne correspond pas, cliquer sur « Assigner » puis bouger la commande : l'axe ou le bouton est détecté automatiquement.
    - L'ordre des axes peut varier selon le système d'exploitation. **Vérifier chaque axe au moniteur** avant la première utilisation.
-4. **Calibration.**
-   - Commandes au repos (pédales relâchées, leviers au centre, volant droit), cliquer sur « Calibrer les axes ».
+4. **Étalonnage.**
+   - Commandes au repos (pédales relâchées, leviers au centre, volant droit), cliquer sur « Étalonner les axes ».
    - Bouger chaque commande à fond dans tous les sens, puis cliquer sur « Terminer ».
    - Le sens des pédales est détecté automatiquement ; « ⇄ » inverse un axe à la main.
 5. **Sauvegarde.** « Exporter la configuration » produit un fichier `.json`. Il sert à réinstaller le pupitre sur un autre poste avec « Importer ».

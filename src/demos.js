@@ -422,7 +422,7 @@ export const DEMOS = [
     title: 'Remorque retenue, voyant vert',
     risk: 'chute entre le quai et la remorque',
     icon: 'truck',
-    summary: 'Remorque non immobilisée : le camion démarre pendant que le chariot entre.',
+    summary: 'Le chariot entre dans une remorque sans retenue, et le camion démarre.',
     replay: true,
     stops: [
       { t: 0.3, target: (c) => c.world.lightRed, say: 'Le voyant du quai est rouge.' },

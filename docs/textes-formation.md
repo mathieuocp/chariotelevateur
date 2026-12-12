@@ -36,7 +36,7 @@ Les règles de rédaction (registre, ton, phrases, oral, loi 101, vocabulaire of
 
 **Introduction :** La loi exige que les caristes suivent une **formation**. Cette formation vous apprend à **reconnaître les situations à risque**.
 
-a) Au Québec, la **CNESST** fait appliquer la **Loi sur la santé et la sécurité du travail** (LSST) et ses règlements (RSST, CSTC). En présence d'une **situation dangereuse**, ses inspecteurs peuvent **ordonner l'arrêt des travaux** (LSST, art. 186).
+a) Au Québec, la **CNESST** fait appliquer la **Loi sur la santé et la sécurité du travail** (LSST) et ses règlements (RSST, CSTC). En présence d'une **situation dangereuse**, ses inspecteurs peuvent **ordonner la suspension des travaux** (LSST, art. 186).
 b) Avant de conduire un chariot, suivez une **formation théorique**, puis faites la **pratique sous la supervision** d'un formateur (RSST, art. 256.3).
 c) Pour conduire un chariot, le cariste doit avoir au moins **16 ans** (RSST, art. 256.2). Sur un **chantier de construction**, l'âge minimal est de **18 ans** pour tout appareil de levage motorisé, comme le chariot (CSTC, art. 2.15.10).
 d) Le chariot doit avoir un **dispositif de retenue**, comme une ceinture de sécurité (RSST, art. 256.1). À bord, **attachez toujours votre ceinture**. Si le chariot se renverse, elle vous retient à l'intérieur du **poste de conduite**, sous le protège-conducteur.
@@ -73,7 +73,7 @@ e) Pendant la levée, **gardez la zone sous la charge libre de toute personne**.
 
 **À retenir (encadré du bas) :** Gardez la charge basse et le mât incliné vers l'arrière, levez à l'arrêt et tournez lentement : le chariot reste stable.
 
-**Légende de l'image :** Sur l'image, le centre de gravité monte quand les fourches lèvent la charge. La ligne rouge passe par l'essieu avant : c'est l'axe de basculement. Circulez donc avec une charge basse et le mât incliné vers l'arrière.
+**Légende de l'image :** Sur l'image, le centre de gravité monte quand les fourches lèvent la charge. La ligne rouge passe par l'essieu avant : c'est l'axe de basculement. Quand la charge monte, le centre de gravité s'éloigne du sol et le chariot devient moins stable.
 
 ### Quai et remorque (vignette : Quai)
 
@@ -177,12 +177,12 @@ d) **Restez aux commandes** pendant tout le levage et gardez le chariot immobile
   Bonne pratique : À l'inspection, cherchez les entailles, les morceaux manquants et l'usure sur chaque pneu. Un pneu endommagé réduit la stabilité.
 
 **Roues arrière (directrices)** : Les roues arrière **dirigent** le chariot. Lorsque vous tournez le volant, elles pivotent : l'arrière se déplace sur le côté tandis que l'avant reste presque sur place.
-  Bonne pratique : Le chariot tourne très court, et l'arrière se déporte vers l'extérieur du virage. Avant de tourner, regardez de chaque côté du chariot.
+  Bonne pratique : Avant de tourner, regardez de chaque côté du chariot. Le chariot tourne très court, et l'arrière se déporte vers l'extérieur du virage.
 
 ### Mât et levage
 
 **Mât** : Le mât est la structure verticale à l'avant du chariot. Ses rails coulissent les uns dans les autres. Ce mât triplex à 3 sections guide les fourches jusqu'à 4,5 m.
-  Bonne pratique : Le mât crée un angle mort devant vous. Penchez-vous pour regarder de chaque côté. Gardez la tête, les bras et les mains à l'intérieur du poste de conduite. Si la charge bloque votre vue, circulez en marche arrière.
+  Bonne pratique : Penchez-vous légèrement pour regarder de chaque côté du mât, sans sortir la tête du poste de conduite. Le mât crée un angle mort devant vous, et une tête qui dépasse peut heurter une structure. Si la charge bloque votre vue, circulez en marche arrière pour voir le chemin.
 
 **Vérin de levée** : Le vérin de levée est un gros cylindre hydraulique au centre du mât. L'huile sous pression allonge le vérin pour pousser le mât et les fourches vers le haut.
   Bonne pratique : Si vous remarquez une fuite d'huile, signalez-la avant d'utiliser le chariot. Gardez toujours la zone libre sous les fourches levées.
@@ -197,10 +197,10 @@ d) **Restez aux commandes** pendant tout le levage et gardez le chariot immobile
   Bonne pratique : Avant de prendre une palette, réglez l'écartement des fourches selon ses ouvertures. Vérifiez aussi que les goupilles de blocage sont bien engagées.
 
 **Dosseret d'appui de charge** : Le dosseret est une grille verticale au-dessus du tablier. Il empêche la charge de tomber vers le cariste quand le mât est incliné vers l'arrière ou la charge levée.
-  Bonne pratique : Gardez toujours le dosseret en place. Si la charge dépasse la hauteur du dosseret, manœuvrez avec plus de douceur.
+  Bonne pratique : Gardez toujours le dosseret en place. Sans dosseret, une charge haute peut tomber vers le poste de conduite. Si la charge dépasse la hauteur du dosseret, manœuvrez avec plus de douceur.
 
 **Positionneur de fourches** : Le positionneur de fourches est un vérin hydraulique monté sur le tablier. Il déplace les 2 fourches en même temps, pour les placer devant les ouvertures de la palette. Le troisième levier commande le positionneur.
-  Bonne pratique : Placez les fourches selon les ouvertures de la palette, **le plus écartées possible** et **centrées sous la charge**. Un accessoire réduit la capacité du chariot. Consultez alors sa plaque de capacité.
+  Bonne pratique : Placez les fourches selon les ouvertures de la palette, **le plus écartées possible** et **centrées sous la charge**. Un accessoire réduit la capacité du chariot. Consultez alors la plaque de capacité modifiée.
 
 **Fourches** : Les fourches sont 2 bras d'acier qui s'engagent dans la palette. Engagez-les à fond, à plat et bien centrées. La charge repose alors sur toute la longueur des fourches.
   Bonne pratique : Au stationnement, posez les fourches au sol, à plat ou légèrement inclinées vers l'avant. Utilisez les fourches seulement pour les marchandises, et gardez la zone libre dessous.
@@ -208,10 +208,10 @@ d) **Restez aux commandes** pendant tout le levage et gardez le chariot immobile
 ### Poste de conduite
 
 **Protège-conducteur (toit)** : Le protège-conducteur est un toit en grille sur 4 montants. Il protège le cariste contre la chute d'objets, comme des boîtes ou des palettes.
-  Bonne pratique : Le protège-conducteur vous protège seulement si vous restez à l'intérieur du poste de conduite. Attachez votre ceinture et gardez les mains, les bras et la tête sous le toit. Si le chariot bascule, restez assis, tenez fermement le volant et penchez-vous du côté opposé à la chute.
+  Bonne pratique : Attachez votre ceinture et gardez les mains, les bras et la tête sous le toit. Le toit vous protège seulement si vous restez dans le poste de conduite. Si le chariot bascule, restez assis, tenez fermement le volant et penchez-vous du côté opposé à la chute.
 
 **Marchepied et poignée** : La marche du côté gauche et la poignée du montant avant servent à monter et à descendre du chariot.
-  Bonne pratique : Montez et descendez face au chariot. Gardez toujours 3 points d'appui, soit 2 mains et un pied, ou 2 pieds et une main. Descendez toujours par le marchepied, sans sauter.
+  Bonne pratique : Montez et descendez face au chariot. Gardez toujours 3 points d'appui, soit 2 mains et un pied, ou 2 pieds et une main. Descendez toujours par le marchepied, sans sauter. Un saut peut causer une chute ou une blessure à la cheville.
 
 **Siège** : Le siège se règle vers l'avant ou vers l'arrière, pour atteindre facilement les pédales et le volant. Il comporte souvent un capteur de présence.
   Bonne pratique : Réglez votre siège avant de démarrer et restez assis pendant toute la conduite.
@@ -228,7 +228,7 @@ d) **Restez aux commandes** pendant tout le levage et gardez le chariot immobile
 **Tableau de bord** : Le tableau de bord regroupe les indicateurs : niveau de carburant, température, pression d'huile, compteur d'heures et voyants d'alerte.
   Bonne pratique : Si un voyant d'alerte s'allume, immobilisez le chariot dans un endroit sécuritaire et signalez le problème.
 
-**Plaque de capacité** : La plaque de capacité indique la charge **maximale** selon la hauteur de levée et le centre de charge. Pour un centre de charge de 600 mm, ce chariot peut lever 2 000 kg jusqu'à 3,0 m. Au-delà, elle baisse à 1 200 kg.
+**Plaque de capacité** : La plaque de capacité indique la charge **maximale** selon la hauteur de levée et le centre de charge. Pour un centre de charge de 600 mm, ce chariot peut lever 2 000 kg jusqu'à 3,0 m. Au-delà de cette hauteur, la capacité du chariot baisse à 1 200 kg.
   Bonne pratique : Consultez toujours la plaque de capacité. Plus la charge monte, plus la capacité permise diminue. Si la plaque est illisible, signalez-le et laissez le chariot hors service.
 
 **Clé de contact** : La clé démarre et arrête le moteur. Le premier cran met le contact ; le second actionne le démarreur.
@@ -243,10 +243,10 @@ d) **Restez aux commandes** pendant tout le levage et gardez le chariot immobile
   Bonne pratique : Freinez progressivement pour garder la charge en place et préserver l'équilibre du chariot.
 
 **Pédale d'approche lente** : La pédale d'approche lente est la pédale de **gauche**, présente sur les chariots à transmission automatique. Elle débraye en partie : le chariot avance très lentement, et le moteur garde un régime élevé pour lever vite. Elle facilite l'approche d'un palettier.
-  Bonne pratique : Enfoncée à fond, cette pédale freine aussi le chariot. Repérez bien chaque pédale avant de rouler.
+  Bonne pratique : Repérez bien chaque pédale avant de rouler. Enfoncée à fond, cette pédale freine aussi le chariot.
 
 **Inverseur de marche** : L'inverseur de marche est un petit levier sur la colonne de direction. Il sert à choisir le sens de marche : poussé pour avancer, au centre pour le neutre, tiré pour reculer.
-  Bonne pratique : Placez l'inverseur au neutre avant de démarrer. Changez de sens seulement lorsque le chariot est à l'arrêt complet.
+  Bonne pratique : Placez l'inverseur au neutre avant de démarrer. Changez de sens seulement lorsque le chariot est à l'arrêt complet. Un changement de sens en roulant secoue la charge et use la transmission.
 
 **Frein de stationnement** : Le frein de stationnement est un levier à main. Il immobilise le chariot à l'arrêt, comme le frein à main d'une voiture.
   Bonne pratique : Serrez toujours le frein de stationnement avant de quitter le siège, même pour un instant.
@@ -269,13 +269,13 @@ d) **Restez aux commandes** pendant tout le levage et gardez le chariot immobile
   Bonne pratique : À l'inspection, vérifiez le bon fonctionnement des phares et des feux arrière.
 
 **Alarme de recul** : L'alarme de recul est un signal sonore intermittent. Elle s'active en marche arrière pour avertir les personnes derrière le chariot.
-  Bonne pratique : L'alarme de recul aide à avertir les piétons. En marche arrière, regardez toujours dans le sens du déplacement.
+  Bonne pratique : En marche arrière, regardez toujours dans le sens du déplacement. L'alarme de recul avertit les piétons, mais seul votre regard vous montre où ils sont.
 
 **Extincteur** : L'extincteur portatif à poudre est fixé au montant arrière droit. Il sert à maîtriser un **début de feu**, par exemple un feu de propane ou un feu d'origine électrique.
   Bonne pratique : À l'inspection, vérifiez que l'extincteur est **en place** et que l'aiguille du manomètre est **dans le vert**. Si un feu prend de l'ampleur, **éloignez-vous** et donnez l'alerte.
 
 **Point bleu** : Un projecteur dessine ce point bleu au sol, à quelques mètres du chariot. Le point signale l'approche du chariot avant que les piétons le voient ou l'entendent.
-  Bonne pratique : Le point bleu avertit les piétons. Gardez votre regard dans le sens du déplacement.
+  Bonne pratique : Gardez votre regard dans le sens du déplacement. Le point bleu avertit les piétons, mais seul votre regard vous montre leur position.
 
 ### Inspection avant utilisation (liste)
 - Sol sous le chariot et raccords hydrauliques
@@ -466,7 +466,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 ### 6. Remorque retenue, voyant vert
 
 **Risque :** chute entre le quai et la remorque
-**Résumé :** Remorque non immobilisée : le camion démarre pendant que le chariot entre.
+**Résumé :** Le chariot entre dans une remorque sans retenue, et le camion démarre.
 **Ouverture (narration) :** Situation 6 : Remorque retenue, voyant vert. La remorque est à quai et le camion est attelé.
 
 **Ce qui peut arriver (légendes) :**
@@ -565,7 +565,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - Le ministère des Transports du Québec
 - **La CNESST**
 - L'association patronale du secteur
-  Explication : La CNESST veille à l'application de la Loi sur la santé et la sécurité du travail (LSST) et de ses règlements (RSST, CSTC). Ses inspecteurs visitent les lieux de travail et peuvent arrêter les travaux en cas de danger (LSST, art. 186).
+  Explication : La CNESST veille à l'application de la Loi sur la santé et la sécurité du travail (LSST) et de ses règlements (RSST, CSTC). Ses inspecteurs visitent les lieux de travail et peuvent suspendre les travaux en cas de danger (LSST, art. 186).
 
 **9. Une nouvelle recrue a terminé la partie théorique de sa formation de cariste. Quelle est la suite ?** (fiche : Cadre légal (Québec))
 - Elle conduit seule, mais à basse vitesse pendant le premier mois
@@ -586,7 +586,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - **Je reste assis, je tiens le volant et je me penche à l'opposé**
 - Je tourne le volant vers la chute pour redresser le chariot
 - Je freine à fond, puis je saute vers l'arrière du chariot
-  Explication : Restez attaché dans le poste de conduite : c'est la seule façon de profiter de la protection du toit. Tenez fermement le volant, appuyez les pieds au plancher et penchez-vous du côté opposé à la chute.
+  Explication : Restez attaché dans le poste de conduite : le toit vous protège seulement à cet endroit. Tenez fermement le volant, appuyez les pieds au plancher et penchez-vous du côté opposé à la chute.
 
 **12. Quels points forment le triangle de stabilité d'un chariot à contrepoids ?** (fiche : Stabilité)
 - Les 2 roues avant et les 2 roues arrière
@@ -607,7 +607,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - **Non, car les fourches monteront au-dessus de 3,0 m**
 - Oui, si vous levez la charge lentement et sans à-coups
 - Oui, si le mât reste bien incliné vers l'arrière
-  Explication : Pour la déposer sur une lisse à 3,0 m, vous devez lever la palette un peu plus haut. Au-delà de 3,0 m, la capacité tombe à 1 200 kg. La palette de 1 700 kg dépasse donc la limite.
+  Explication : Pour déposer la palette sur une lisse à 3,0 m, vous devez la lever un peu plus haut. Au-delà de 3,0 m, la capacité tombe à 1 200 kg. La palette de 1 700 kg dépasse donc la limite.
 
 **15. Vous transportez une palette dans une allée. À quelle hauteur gardez-vous la charge ?** (fiche : Circulation et piétons)
 - À environ 1 m du sol, pour bien voir sous la charge
@@ -698,7 +698,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - Je bois un café, puis je conduis normalement
 - **J'avertis mon superviseur et je laisse le chariot à l'arrêt**
 - Je conduis seulement à vide pendant la matinée
-  Explication : La fatigue, l'alcool, les drogues et certains médicaments réduisent la vigilance et le temps de réaction. Conduisez seulement lorsque vous êtes pleinement alerte. Sinon, avertissez votre superviseur.
+  Explication : La fatigue, l'alcool, les drogues et certains médicaments réduisent la vigilance et le temps de réaction. Conduisez seulement lorsque vous êtes bien éveillé. Sinon, avertissez votre superviseur.
 
 **28. Un raccourci entre 2 palettiers traverse une allée piétonne. Personne n'y est. Que faites-vous ?** (fiche : Circulation et piétons)
 - Je prends le raccourci, car il n'y a personne
@@ -827,7 +827,7 @@ Exercez-vous librement avec les palettes au sol, le palettier, le camion et les 
 
 ### Types de plancher (Intermédiaire)
 
-Cette activité comporte 3 surfaces. L'époxy lustré et poussiéreux adhère peu. Le carrelage vibre sur les joints. Le béton usé et inégal incline le chariot. Arrêtez-vous au point 1 sans faire glisser les roues. Roulez ensuite sur le carrelage jusqu'au point 2. Transportez enfin la palette P1 sur le sol inégal, jusqu'à la zone verte. Le sol penché déplace le centre de gravité : surveillez le triangle de stabilité.
+Cette activité comporte 3 surfaces. L'époxy lustré et poussiéreux adhère peu. Le carrelage vibre sur les joints. Le béton usé et inégal incline le chariot. Arrêtez-vous au point 1 sans faire glisser les roues. Roulez ensuite sur le carrelage jusqu'au point 2. Transportez enfin la palette P1 sur le sol inégal, jusqu'à la zone verte. Sur ce béton, le centre de gravité se déplace d'un côté à l'autre : surveillez le triangle de stabilité.
 
 - Reconnaître un sol glissant, un carrelage et un sol inégal
 - Adapter le freinage à l'adhérence
@@ -844,7 +844,7 @@ Ce terrain extérieur est libre de palettiers et de piétons. Le simulateur y do
 
 ### Première palette (Débutant)
 
-La palette P1 est droit devant vous. Prenez-la et déposez-la dans le grand carré vert, 6 m plus loin. L'espace est dégagé et sans piéton. Avancez lentement et engagez les fourches à fond avant de lever. Pendant le déplacement, gardez la charge à environ 10 cm du sol.
+La palette P1 est droit devant vous. Prenez-la et déposez-la dans le grand carré vert, 6 m plus loin. L'espace est dégagé et sans piéton. Avancez lentement et engagez les fourches à fond avant de lever. Pendant le déplacement, gardez la charge entre 10 et 15 cm du sol.
 
 - Approcher la palette dans son axe
 - Engager les fourches à fond
@@ -880,7 +880,7 @@ Ce défi noté se déroule dans l'entrepôt, en présence de piétons. Prenez la
 
 ### Tourner avec la charge (Débutant)
 
-Prenez la palette P4 et gardez la charge à environ 10 cm du sol. Passez entre les cônes des portes 1, 2 et 3 : le trajet tourne à gauche, puis à droite. Avant chaque virage, ralentissez et regardez dans le sens du virage. Dans le virage, l'arrière du chariot se déporte vers l'extérieur. Déposez ensuite P4 dans la zone verte.
+Prenez la palette P4 et gardez la charge entre 10 et 15 cm du sol. Passez entre les cônes des portes 1, 2 et 3 : le trajet tourne à gauche, puis à droite. Avant chaque virage, ralentissez et regardez dans le sens du virage. Dans le virage, l'arrière du chariot se déporte vers l'extérieur. Déposez ensuite P4 dans la zone verte.
 
 - Garder la charge basse en virage
 - Ralentir avant le virage
@@ -921,9 +921,9 @@ Prenez la palette P4 et gardez la charge à environ 10 cm du sol. Passez entre l
 - Il s'aligne sur la palette, fourches à plat.
 - Il s'arrête bien en face de la palette, fourches à plat. Il avance lentement, tout droit, jusqu'au fond des ouvertures, sans pousser la palette.
 - Il s'arrête bien en face de la palette, fourches à plat. Il avance lentement, flèche du haut, tout droit, jusqu'au fond des ouvertures, sans pousser la palette.
-- Il lève de 10 cm, puis incline le mât vers l'arrière.
-- Le chariot reste immobile. Un geste à la fois : il lève la palette d'environ 10 centimètres, puis il incline le mât vers l'arrière.
-- Le chariot reste immobile. Il fait un geste à la fois. Il lève la palette d'environ 10 centimètres, touche R, puis il incline le mât vers l'arrière, touche T.
+- Il lève de 10 à 15 cm, puis incline le mât vers l'arrière.
+- Le chariot reste immobile. Un geste à la fois : il lève la palette de 10 à 15 centimètres, puis il incline le mât vers l'arrière.
+- Le chariot reste immobile. Il fait un geste à la fois. Il lève la palette de 10 à 15 centimètres, touche R, puis il incline le mât vers l'arrière, touche T.
 - Il roule lentement, charge basse.
 - Il circule avec la charge basse, à vitesse lente. Il regarde dans le sens où il roule.
 - Il recule en ligne droite.

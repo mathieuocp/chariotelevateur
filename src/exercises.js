@@ -58,7 +58,7 @@ const SAFE_STOP = [
   { text: 'Arrêtez le chariot. Posez les fourches au sol (F), à plat ou légèrement inclinées vers l\'avant (G).', check: (c) => FORKS_DOWN(c) && Math.abs(c.fl.v) < 0.1 },
   { text: 'Serrez le frein de stationnement (P).', check: ({ fl }) => fl.parkBrake && Math.abs(fl.v) < 0.1 },
 ];
-const LIFT_LOW = (key, id) => ({ text: `Levez ${id} d'environ 10 cm (R), puis inclinez le mât vers l'arrière (T).`, check: ({ fl, data }) => fl.carried === data[key] && data[key].baseY > 0.05 && fl.tilt > 1 * deg });
+const LIFT_LOW = (key, id) => ({ text: `Levez ${id} de 10 à 15 cm (R), puis inclinez le mât vers l'arrière (T).`, check: ({ fl, data }) => fl.carried === data[key] && data[key].baseY > 0.05 && fl.tilt > 1 * deg });
 const PICK = (key, id) => ({ text: `Engagez les fourches à fond sous la palette ${id}`, dest: toPallet(key), check: ({ fl, data }) => fl.carried === data[key] || (fl.engaged.has(data[key]) && fl.insertion(fl, data[key]) > 0.85) });
 // palette posée sur un support à la hauteur y, centre dans le rectangle r (tolérances larges)
 function palletOn(p, r, y) { return palletIn(p, r) && Math.abs(p.baseY - y) < 0.05; }
@@ -370,7 +370,7 @@ export const EXERCISES = [
     duration: '8–12 min',
     goals: ['Reconnaître un sol glissant, un carrelage et un sol inégal', 'Adapter le freinage à l\'adhérence', 'Traverser un sol inégal lentement, charge basse'],
     goal: 'Roulez sur 3 types de plancher sans faire glisser les roues, puis déposez P1 dans la zone verte.',
-    brief: 'Cette activité comporte 3 surfaces. L\'époxy lustré et poussiéreux adhère peu. Le carrelage vibre sur les joints. Le béton usé et inégal incline le chariot. Arrêtez-vous au point 1 sans faire glisser les roues. Roulez ensuite sur le carrelage jusqu\'au point 2. Transportez enfin la palette P1 sur le sol inégal, jusqu\'à la zone verte. Le sol penché déplace le centre de gravité : surveillez le triangle de stabilité.',
+    brief: 'Cette activité comporte 3 surfaces. L\'époxy lustré et poussiéreux adhère peu. Le carrelage vibre sur les joints. Le béton usé et inégal incline le chariot. Arrêtez-vous au point 1 sans faire glisser les roues. Roulez ensuite sur le carrelage jusqu\'au point 2. Transportez enfin la palette P1 sur le sol inégal, jusqu\'à la zone verte. Sur ce béton, le centre de gravité se déplace d\'un côté à l\'autre : surveillez le triangle de stabilité.',
     pedestrians: false,
     floorZones: true,
     setup({ world, data }) {
@@ -441,7 +441,7 @@ export const EXERCISES = [
     duration: '3–5 min',
     goals: ['Approcher la palette dans son axe', 'Engager les fourches à fond', 'Transporter une charge basse', 'Déposer la palette dans une zone'],
     goal: 'Prenez la palette P1 et déposez-la dans le grand carré vert.',
-    brief: 'La palette P1 est droit devant vous. Prenez-la et déposez-la dans le grand carré vert, 6 m plus loin. L\'espace est dégagé et sans piéton. Avancez lentement et engagez les fourches à fond avant de lever. Pendant le déplacement, gardez la charge à environ 10 cm du sol.',
+    brief: 'La palette P1 est droit devant vous. Prenez-la et déposez-la dans le grand carré vert, 6 m plus loin. L\'espace est dégagé et sans piéton. Avancez lentement et engagez les fourches à fond avant de lever. Pendant le déplacement, gardez la charge entre 10 et 15 cm du sol.',
     pedestrians: false,
     open: true,
     noScore: true,
@@ -575,7 +575,7 @@ export const EXERCISES = [
     duration: '4–6 min',
     goals: ['Garder la charge basse en virage', 'Ralentir avant le virage', 'Regarder dans le sens du virage', 'Passer entre les cônes sans les toucher'],
     goal: 'Prenez la palette P4. Passez les portes 1, 2 et 3. Déposez P4 dans la zone verte.',
-    brief: 'Prenez la palette P4 et gardez la charge à environ 10 cm du sol. Passez entre les cônes des portes 1, 2 et 3 : le trajet tourne à gauche, puis à droite. Avant chaque virage, ralentissez et regardez dans le sens du virage. Dans le virage, l\'arrière du chariot se déporte vers l\'extérieur. Déposez ensuite P4 dans la zone verte.',
+    brief: 'Prenez la palette P4 et gardez la charge entre 10 et 15 cm du sol. Passez entre les cônes des portes 1, 2 et 3 : le trajet tourne à gauche, puis à droite. Avant chaque virage, ralentissez et regardez dans le sens du virage. Dans le virage, l\'arrière du chariot se déporte vers l\'extérieur. Déposez ensuite P4 dans la zone verte.',
     pedestrians: false,
     open: true,
     noScore: true,

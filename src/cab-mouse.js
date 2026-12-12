@@ -13,7 +13,7 @@ const PARTS = {
   ceinture: { tip: 'Ceinture : cliquez pour l\'attacher ou la détacher', tap: 'belt' },
   'frein-park': { tip: 'Frein de stationnement : cliquez pour le serrer ou le desserrer', tap: 'park' },
   klaxon: { tip: 'Klaxon : maintenez le clic', hold: 'horn' },
-  'pedale-approche': { tip: 'Pédale d\'approche lente : maintenez le clic pour avancer très lentement. L\'accélérateur garde le moteur haut.', hold: 'inch' },
+  'pedale-approche': { tip: 'Pédale d\'approche lente : maintenez le clic pour avancer très lentement. L\'accélérateur garde le régime du moteur élevé.', hold: 'inch' },
   'pedale-frein': { tip: 'Pédale de frein : maintenez le clic pour freiner', hold: 'brake' },
   'levier-levee': { tip: 'Levier de levée : glissez vers vous pour lever, vers l\'avant pour descendre (ou utilisez la molette)', axis: 'lift' },
   'levier-aux': { tip: 'Levier du positionneur : glissez vers l\'avant pour écarter les fourches, vers vous pour les rapprocher (ou utilisez la molette)', axis: 'spread' },

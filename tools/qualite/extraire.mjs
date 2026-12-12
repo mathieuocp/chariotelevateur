@@ -167,6 +167,13 @@ for (const f of FICHIERS) {
   }
 }
 
+// Fragments coupés à l'apostrophe par le balayage des chaînes (« … est une **responsabilité partagée**. L ») :
+// doublons partiels d'un texte extrait en entier, retirés (critique tour 3, T3-23).
+for (let i = out.length - 1; i >= 0; i--) {
+  const t = out[i].texte;
+  if (/(^|\s)[A-Za-zÀ-ÿ]$/.test(t) && out.some((y, j) => j !== i && y.texte.length > t.length && y.texte.startsWith(t))) out.splice(i, 1);
+}
+
 // Libellés (titres, boutons, étiquettes) : sans ponctuation finale et 8 mots au plus. La grille B1 ne s'applique
 // pas à eux et ils fausseraient la longueur moyenne : ils sont retirés de la mesure par défaut.
 // --tout : tout sortir ; --libelles : seulement les libellés (pour les relire à part).

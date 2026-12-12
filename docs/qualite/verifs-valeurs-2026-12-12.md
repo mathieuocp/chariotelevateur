@@ -73,3 +73,15 @@ Texte officiel non ouvert (LégisQuébec bloqué). Contenu tel que rapporté par
   donner**, et le conducteur doit y obéir.
 - Pour le camion-grue : utiliser le geste à **deux bras** (CSA Z150). Pour le pont roulant : le geste à **un bras** des
   normes de ponts roulants est courant ; le deux-bras est aussi compris. Texte de la norme CSA non lu (norme payante).
+
+---
+
+## d) Valeurs anciennes de la formation à sourcer (critique tour 3, T3-21)
+
+Valeurs présentes depuis le tour 1, gardées telles quelles. Recherche faite dans `docs/sources/` le 12 décembre :
+
+| Valeur | Où | Ce que disent les sources | État |
+|---|---|---|---|
+| **Charge entre 10 et 15 cm du sol** en déplacement | fiches, quiz 14, démonstration, règle `forks_high`, défis (harmonisé partout au tour 3, T3-14) | CNESST, *Le chariot élévateur* (`dc600_202_144web.txt` l. 918-920) : « transporter la charge le plus près du sol possible » ; *Pour ne rien oublier…* (`securite-des-chariots-elevateurs.txt` l. 963) : « Les fourches sont-elles abaissées ? ». Aucune valeur chiffrée dans les sources locales. | Principe sourcé ; plage de 10 à 15 cm = pratique courante des fabricants et des formateurs, à confirmer par le formateur. Le simulateur pénalise au-dessus de 0,35 m (`rules.js`). |
+| **4 km/h près d'un piéton** | règle `ped_speed` | Aucune valeur dans les sources locales (la seule vitesse citée est 5,6 km/h pour un transpalette, `securite-des-chariots-elevateurs.txt` l. 635). | **Réglage du simulateur** (seuil 4,2 km/h, `rules.js`), pas une exigence légale. À confirmer par le formateur. |
+| **3 longueurs de chariot** derrière un autre chariot | quiz (suivre un chariot) | Aucune valeur dans les sources locales. | Pratique courante (règle d'entreprise répandue), pas une exigence légale. À confirmer par le formateur. |

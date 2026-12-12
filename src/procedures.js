@@ -18,7 +18,7 @@ export const PROCEDURES = [
     intro: "Le moteur perd de la puissance : la bouteille de propane est vide. Le propane liquide sort à −42 °C et peut causer des brûlures par le froid. Le gaz est plus lourd que l'air et s'accumule au sol. Remplacez la bouteille de façon sécuritaire.",
     steps: [
       { r: 1, t: "Conduire le chariot à l'aire de remplacement prévue, bien ventilée et loin des flammes, des étincelles et de la chaleur", why: "Si une fuite se produit, le gaz doit se disperser loin de toute source d'inflammation. Évitez les bouches d'égout et les fosses : le propane s'y accumule." },
-      { r: 2, t: "Abaisser les fourches au sol et serrer le frein de stationnement", why: "Avant de descendre du chariot, vérifiez qu'il est immobile et sans charge levée." },
+      { r: 2, t: "Abaisser les fourches au sol et serrer le frein de stationnement", why: "Vous travaillez ensuite à pied, près du chariot. Des fourches levées peuvent descendre, et un chariot sans frein peut rouler." },
       { r: 3, t: "Mettre des gants en cuir ou résistants au froid et des lunettes de sécurité", why: "Un jet de propane liquide gèle immédiatement la peau et les yeux." },
       { r: 4, t: "Fermer le robinet de la bouteille dans le sens horaire et laisser le moteur tourner jusqu'à l'arrêt", why: "Le moteur utilise le gaz qui reste dans la conduite. La conduite est alors vide au débranchement, et aucun propane ne sort." },
       { r: 5, t: "Tourner la clé en position d'arrêt", why: "La clé en position d'arrêt empêche un redémarrage et ferme l'électrovanne d'alimentation." },
@@ -47,13 +47,13 @@ export const PROCEDURES = [
     intro: "Votre chariot électrique indique une batterie faible, à moins de 20 %. Pendant la recharge, une batterie plomb-acide dégage de l'hydrogène, un gaz explosif. La batterie contient aussi de l'acide sulfurique, un liquide corrosif.",
     steps: [
       { r: 1, t: "Conduire le chariot au poste de recharge prévu et ventilé", why: "Faites la recharge seulement au poste prévu. Ce poste a une ventilation, une douche oculaire, un extincteur et un affichage." },
-      { r: 2, t: "Abaisser les fourches, serrer le frein de stationnement, tourner la clé en position d'arrêt et retirer la clé", why: "Le chariot ne doit pas bouger pendant la recharge." },
+      { r: 2, t: "Abaisser les fourches, serrer le frein de stationnement, tourner la clé en position d'arrêt et retirer la clé", why: "Un chariot qui bouge pendant la recharge peut arracher le câble du chargeur." },
       { r: 3, t: "Porter l'équipement de protection individuelle : lunettes étanches, écran facial, gants et tablier résistants aux acides", why: "Cet équipement protège contre les projections d'électrolyte, c'est-à-dire d'acide sulfurique." },
       { r: 3, t: "Repérer la douche oculaire et vérifier que son accès est libre", why: "Si de l'acide atteint les yeux, rincez les yeux immédiatement pendant au moins 15 minutes." },
       { r: 4, t: "Ouvrir le capot du compartiment de la batterie", why: "Le capot ouvert laisse sortir l'hydrogène produit pendant la recharge et évite la surchauffe." },
       { r: 5, t: "Vérifier que le chargeur est à l'arrêt, puis inspecter les câbles et les connecteurs : isolant, fissures et corrosion", why: "Si un câble ou un connecteur est endommagé, signalez-le. Il doit être retiré du service." },
       { r: 6, t: "Brancher le connecteur de la batterie au connecteur du chargeur", why: "Branchez avec le chargeur à l'arrêt. Ainsi, aucun arc électrique ne se forme près de l'hydrogène." },
-      { r: 7, t: "Mettre le chargeur en marche et vérifier qu'il indique la recharge", why: "Cette vérification confirme le début de la recharge." },
+      { r: 7, t: "Mettre le chargeur en marche et vérifier qu'il indique la recharge", why: "Un chargeur mal branché laisse la batterie vide, et le chariot peut s'arrêter pendant le quart." },
       { r: 8, t: "À la fin de la recharge, arrêter le chargeur avant de débrancher", why: "Si vous débranchez sous tension, une étincelle peut enflammer l'hydrogène." },
       { r: 9, t: "Après la recharge, vérifier le niveau d'électrolyte et ajouter seulement de l'eau distillée au besoin", why: "L'électrolyte augmente de volume pendant la recharge. Un remplissage avant la recharge ferait déborder l'acide. N'ajoutez jamais d'acide." },
       { r: 10, t: "Fermer le capot, ranger le câble du chargeur et noter la recharge", why: "Un câble au sol peut faire trébucher une personne ou être abîmé par une roue." },
@@ -82,7 +82,7 @@ export const PROCEDURES = [
       { r: 5, t: "Faire entrer la personne, qui ferme la porte et attache son harnais au point d'ancrage de la plateforme", why: "Le harnais attaché protège la personne contre une chute de hauteur." },
       { r: 6, t: "Rester aux commandes, garder le contact visuel ou radio et lever lentement", why: "Vous devez pouvoir faire descendre la personne à tout moment." },
       { r: 7, t: "Ne jamais déplacer le chariot pendant que la personne est en hauteur", why: "Ce déplacement est interdit. Avec une personne levée, le chariot peut se renverser ou éjecter la personne." },
-      { r: 8, t: "Descendre la plateforme lentement jusqu'au sol avant la sortie de la personne", why: "Une personne ne quitte jamais une plateforme en hauteur, ni vers une échelle ni vers un palier." },
+      { r: 8, t: "Descendre la plateforme lentement jusqu'au sol avant la sortie de la personne", why: "Une personne ne quitte jamais une plateforme en hauteur. En passant à une échelle ou à un palier, elle perd la protection du garde-corps." },
     ],
     traps: [
       { t: "Faire monter la personne debout sur les fourches ou sur une palette", why: "Cette pratique est interdite : sur les fourches, la personne n'a aucune protection contre une chute de hauteur." },
