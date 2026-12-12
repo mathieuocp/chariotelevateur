@@ -1,13 +1,5 @@
 [
  {
-  "id": "348b43ba0427",
-  "text": "17 heures 5. Ceci vient d'être fait. Accessibilité : la formation du chariot est déjà en bon état. Les normes s'appellent WCAG, les règles d'accessibilité du W3C. Au Québec, le gouvernement a son propre standard, le SGQRI 008, basé sur ces règles. Il vise les ministères et organismes. Votre établissement peut vous dire s'il s'applique à lui. J'ai passé l'accueil, la théorie et les réglages dans l'outil de vérification axe, sur les règles WCAG de niveau AA. Il n'y a aucune erreur de contraste, d'image sans description ou de bouton sans nom. La page est déclarée en français. Les annonces sont lues par les lecteurs d'écran, et les animations se calment pour les personnes qui le demandent. Vous avez raison : la conduite demande la vue. Mais la théorie sert aussi aux personnes qui lisent difficilement ou qui voient moins bien. La narration et les boutons A plus et A moins les aident déjà."
- },
- {
-  "id": "ec0aaec660c4",
-  "text": "17 heures 17. Ceci vient d'être fait. Les étoiles des défis sont déjà en ligne. Votre réponse est oui, et c'est déjà fait depuis la version 1.99.26. Ma question était périmée : je m'en excuse. Chaque défi réussi donne une étoile. Il en donne deux à 85 points et trois à 95 points. Le meilleur résultat est gardé. Les étoiles s'affichent sur la carte de chaque défi et sur le bilan. Un niveau terminé avec toutes ses étoiles donne une médaille."
- },
- {
   "id": "eeb32acd6c54",
   "text": "17 heures 20. Ceci vient d'être fait. Pont roulant : une publication par série. Votre réponse est transmise à la conversation qui s'occupe des trois autres formations. Les petites corrections du pont roulant seront regroupées et publiées une seule fois par série."
  },
@@ -48,10 +40,6 @@
   "text": "18 heures 8. Ce qui reste à faire. Durée : ce que je suggère. La partie théorique dure donc environ une heure par formation. Le formateur peut l'allonger avec le quiz, les discussions et les défis au simulateur. Une seule version me semble suffire. Le formateur choisit les sections selon l'entreprise : chaque section se suit seule. Pour vous situer, il faut les durées des cours du Service aux entreprises. Je n'ai pas accès à leur site, et aucun document consulté ne fixe une durée."
  },
  {
-  "id": "d689e9e4a6fe",
-  "text": "18 heures 8. Une question vous attend. Question : les durées du Service aux entreprises. Pouvez-vous me donner la fiche des cours du Service aux entreprises, avec les heures de théorie et de pratique de chaque formation? Un lien, une photo ou un document suffit. Avec elle, je compare nos durées et je vous dis s'il faut allonger ou réduire une formation. Avez-vous d'autres demandes, ou d'autres questions?"
- },
- {
   "id": "0c8225c94367",
   "text": "18 heures 9. Ce qui reste à faire. Suggestions pour la qualité des quatre formations. Oui, la note de 85 à 90 sur 100 mesurait seulement la qualité des textes. Les images restent telles quelles : leur simplicité est une force. Un. Élargir la note à trois autres volets. L'exactitude : chaque chiffre et chaque exigence a sa source. La cohérence : la voix dit ce que l'image montre. L'interface : chaque page tient à l'écran et se lit bien. Deux. Un tableau de parité automatique. Un outil vérifie, dans les quatre formations, chaque décision prise au chariot. Il remplace la vérification à la main que j'ai faite tantôt. Trois. Un seul code commun. Aujourd'hui, les pièces communes sont copiées à la main d'une formation à l'autre, et elles finissent par différer. Quatre. Un essai avec quelques vrais participants. Les questions du quiz souvent manquées montrent les pages à clarifier."
  },
@@ -66,5 +54,13 @@
  {
   "id": "e27b8f1227d0",
   "text": "18 heures 16. Ceci vient d'être fait. La Messagerie se lit maintenant dans l'ordre. Les messages se lisent dans l'ordre où ils arrivent. Le plus récent est en bas. Un nouveau message attend donc la fin de ceux que vous écoutez. Si la page se recharge pendant l'écoute, la lecture reprend au message interrompu, là où elle était. Après chaque question, la lecture s'arrête. Prenez le temps de réfléchir, puis appuyez sur Continuer. Vous pouvez répondre aux questions dans l'ordre que vous voulez, ou plus tard. Je vous redonne ensuite la liste de celles qui restent."
+ },
+ {
+  "id": "fbdb74f16f2d",
+  "text": "18 heures 21. Ceci vient d'être fait. Durée : votre réponse est notée. La durée actuelle vous convient : environ une heure de contenu, une heure et demie avec le quiz. C'est une preuve de concept, et mieux vaut un peu moins que trop et mal fait. Si une entreprise demande une formation plus longue, le reste du temps va à la pratique. Je n'ai pas trouvé de présentation PowerPoint de 77 pages dans les documents reçus. J'ai les notes de cours Chargeuse et Grutier, de 23 et 26 pages. Si vous retrouvez la présentation, gardez-la pour une version plus longue."
+ },
+ {
+  "id": "0a156c073e8b",
+  "text": "18 heures 21. Ceci vient d'être fait. La grille de parité est prête. Un outil vérifie maintenant 21 décisions du chariot dans les quatre formations, et il donne une grille. Elle est sur une page privée : Grille de parité des formations. Chaque ligne est une décision, avec son numéro de demande et sa source. Chaque colonne est une formation. Un crochet vert : appliquée. Un X rouge : manquante. Les décisions sont regroupées en volets : exactitude, textes, licence, interface, accessibilité. La grille donne aussi les points d'inspection et les minutes de narration de chaque formation. Aujourd'hui : chariot 100 %, chargeur 67 %, pont roulant 65 %, camion-grue 60 %. Ce qui manque est surtout dans la deuxième série en cours : licence, note de l'auteur, zoom, priorité de la qualité. Je la relance après chaque série. Elle servira aussi de liste de départ pour les prochaines formations."
  }
 ]

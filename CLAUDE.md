@@ -236,6 +236,8 @@ qu'il n'a pas répondu, et la réponse de chat la rappelle. Dès qu'il répond (
 republier. Mettre la Messagerie à jour à chaque échange qui change une question ou l'état d'une demande.
 **Heure d'un message** : toujours lue avec `TZ=America/Toronto date '+%Y-%m-%dT%H:%M'` (heure du Québec), jamais devinée.
 
+- **Grille de parité** (demande 206) : `node tools/parite/parite.mjs /home/user docs/qualite/parite.html` (les quatre dépôts à jour sur origin/main) ;
+  republier la page privée `4110e80b-1795-46da-b96a-0361fb9c40de` après chaque série. Toute décision « les quatre » y devient un critère.
 - **Registre** : `messagerie/demandes.md`. Chaque demande du propriétaire y est notée **dès réception** (une ligne : état, version).
   Une demande n'est jamais retirée : on change son état.
 - **Passation** entre conversations : `messagerie/passation.md` (à lire en entier au début d'une nouvelle conversation).
