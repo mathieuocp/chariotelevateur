@@ -20,10 +20,11 @@ export function forVoice(t) {
     .replace(/\b([Pp])lus (?=(?:votre|vos|le|la|les|l'|on|vous|il|elle|ils|elles|haut|bas|lourd|lourde|vite|loin|longue|long|grande|grand|forte|fort|stable|instable)\b)/g, '$1lu ')
     // « retenu(e) » : la voix avalait le e (« rtenu ») ; « reu » garde la syllabe
     .replace(/\b([Rr])etenu(e?s?)\b/g, '$1eutenu$2')
-    // « bon » devant une voyelle : la liaison donnait « bonne état » ; tournure dite sans liaison
-    .replace(/\ben bon état\b/g, 'en bonne condition').replace(/\bbon état\b/g, 'bonne condition')
+    // « bon état » se dit avec la liaison (« bon-n-état ») : c'est la prononciation normale. L'ancien
+    // remplacement par « bonne condition » faisait dire un calque de l'anglais (critique du 12 décembre) : retiré.
     .replace(/\bdans le bon ordre\b/g, 'dans l\'ordre')
-    .replace(/(\d)\s*km\/h/g, '$1 kilomètres-heure')
+    // km/h se lit « kilomètres à l'heure » (et non « kilomètres-heure », critique du 12 décembre)
+    .replace(/(\d)\s*km\/h/g, '$1 kilomètres à l\'heure')
     .replace(/(\d)\s*m\/s²/g, '$1 mètres par seconde carrée')
     .replace(/(\d)\s*(kg|cm|mm|m)(?![\wÀ-ÿ])/g, (x, d, u) => `${d} ${{ kg: 'kilos', cm: 'centimètres', mm: 'millimètres', m: 'mètres' }[u]}`)
     // sigles dits lettre par lettre, sans pause : CNESST (la voix disait « CNES »)

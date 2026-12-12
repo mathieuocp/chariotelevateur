@@ -23,8 +23,8 @@ au moment de l'extraction ; `index.html:L228` = ligne de `index.html`.
 | # | Lot | Fichiers et clés | État |
 |---|---|---|---|
 | 1 | Accueil et parcours | `course.js` : HOME_VOICE, LEVELS, STEPS (lead, voice, voiceWide), slideVoice (rules, calc), VOICE_LINES, QUIZ_INVITE, READY, NEXT_PATH, GOLDEN_LIST ; accueil de `index.html` | réécrit |
-| 2 | Fiches de sécurité (dictées, demandes 147 à 151) | `data.js` : THEORY (t, d, p, r, img) | ▶ en cours |
-| 3 | Le chariot : pièces et inspection | `parts.js` : INTRO, CATALOG_HINT, PARTS (desc, safety) ; `data.js` : CHECKLIST (label, ok, bad) | à faire |
+| 2 | Fiches de sécurité (dictées, demandes 147 à 151) | `data.js` : THEORY (t, d, p, r, img) ; `voice-text.js` (« bon état », km/h dits) | réécrit |
+| 3 | Le chariot : pièces et inspection | `parts.js` : INTRO, CATALOG_HINT, PARTS (desc, safety) ; `data.js` : CHECKLIST (label, ok, bad) | ▶ en cours |
 | 4 | Prévention : démonstrations | `demos.js` : DEMOS (title, risk, summary, cap, stops.say, lesson, retenir) ; `course.js` : DEMO_VOICE ; `data.js` : DEMO_QUIZ | à faire |
 | 5 | Quiz de révision et test de classement | `data.js` : QUIZ (q, a, e) | à faire |
 | 6 | Simulateur : défis | `exercises.js` : brief, goals, consignes d'étapes (`text`), aides (`hint`) | à faire |
@@ -40,6 +40,7 @@ au moment de l'extraction ; `index.html:L228` = ligne de `index.html`.
 | 0 (départ) | 2026-12-12 | tout | 1611 | 9,6 | 3 % | 8,0 | 5,8 | 3,6 | 5,7 | 5,9 | **29,0** | — | — |
 | critique initiale | 2026-12-12 | tout (direction) | | | | | | | | | 28,2 | 38 | 66,2 |
 | lot 1 | 2026-12-12 | tout | 1595 | 9,7 | 4 % | 8,0 | 5,7 | 3,6 | 5,7 | 5,9 | **28,8** | | |
+| lot 2 (analyse avec filtre style IA) | 2026-12-12 | tout | 1585 | 9,8 | 3 % | 8,0 | 5,8 | 3,8 | 5,6 | 5,9 | **29,1** | | |
 
 ## Critique initiale (2026-12-12, `docs/qualite/critiques/2026-12-12-initiale.md`, section 1)
 
@@ -47,25 +48,25 @@ Note : **66,2 / 100** (A 28,2 ; B1 6, B2 6, B3 5, B4 7, B5 8, B6 6). Les numéro
 
 | # | Défaut (critique) | Lot | Traitement |
 |---|---|---|---|
-| 1 | Transitions d'animateur (« Voyons l'effet de la charge », « Passons aux pentes », « Place à… ») | 2 | à faire |
-| 2 | « Bravo ! » (fin de Levage de personnes) | 2 | à faire |
-| 3 | Bilan nominal des fiches (« Charge basse, mât vers l'arrière… ») | 2 | à faire |
+| 1 | Transitions d'animateur (« Voyons l'effet de la charge », « Passons aux pentes », « Place à… ») | 2 | fait : transitions retirées de l'encadré du bas (gabarit « une phrase neutre, ou rien ») |
+| 2 | « Bravo ! » (fin de Levage de personnes) | 2 | fait : « Vous connaissez maintenant les principales règles de sécurité. » (pas « essentielles » : style IA) |
+| 3 | Bilan nominal des fiches (« Charge basse, mât vers l'arrière… ») | 2 | fait : les 9 encadrés du bas sont des phrases à l'impératif |
 | 4 | Fragments de la visite (« En bas à gauche, la Stabilité. ») | 8 | à faire |
 | 5 | Référent absent (« Les touches à utiliser y sont. ») | 8 | à faire |
-| 6 | Pronom ambigu (« Elle forme des caristes… », Cadre légal) | 2 | à faire |
-| 7 | « assurez-vous » | 2, 3 | à faire |
-| 8 | « uniquement » | 2, 3, 6 | à faire |
-| 9 | Consignes sans lien (Circulation et piétons) | 2 | à faire |
-| 10 | Roues arrière dites trois fois (Stabilité) | 2 | à faire |
+| 6 | Pronom ambigu (« Elle forme des caristes… », Cadre légal) | 2 | fait : « Cette formation vous apprend à… » |
+| 7 | « assurez-vous » | 2, 3 | fiches faites (« vérifiez », « regardez autour du chariot ») ; pièces au lot 3 |
+| 8 | « uniquement » | 2, 3, 6 | fiches faites (« seulement ») ; lots 3, 5, 6 à faire |
+| 9 | Consignes sans lien (Circulation et piétons) | 2 | fait : points regroupés et liés, 6 points dictés gardés |
+| 10 | Roues arrière dites trois fois (Stabilité) | 2 | fait : dit une fois (introduction) ; le point d dit le déport de l'arrière |
 | 11 | Pédale de frein qui dérive vers les autres pédales | 3 | à faire |
 | 12 | Bonne pratique sans geste (pneus, gyrophare) | 3 | à faire |
-| 13 | « en bonne condition » | 2 | à faire |
+| 13 | « en bonne condition » | 2 | fait : le texte disait « en bon état », c'est `forVoice` qui le changeait ; remplacement retiré |
 | 14 | « Bonne pratique : Commencez » (majuscule après le deux-points) | 3 | à faire |
 | 15 | Détail qui dramatise (« qui pèse plus de 3 tonnes ») | 4 | à faire |
-| B | Barrière : « cale » contre l'image de la retenue de remorque ; écartement des fourches (« au maximum » / « selon sa largeur ») | 2, 4 | à faire |
+| B | Barrière : « cale » contre l'image de la retenue de remorque ; écartement des fourches (« au maximum » / « selon sa largeur ») | 2, 3 | cale : fait (Quai et remorque : « retenue de remorque ou cales », comme l'image qui montre les deux) ; écartement : lot 3 |
 | — | Fragments des bilans et démos (« Un coup de klaxon. », « Aucun coup de klaxon avant l'intersection. ») | 4, 7 | à faire |
 | — | « Il est maintenant temps… Différentes épreuves vous permettent… » (voix du Simulateur) | 1 | fait (lot 1) |
-| — | « kilomètres-heure » dit par la voix | 4 | à vérifier (BDL) |
+| — | « kilomètres-heure » dit par la voix | 2 | fait : `forVoice` dit « kilomètres à l'heure » |
 
 ## Décisions
 
@@ -75,6 +76,8 @@ Note : **66,2 / 100** (A 28,2 ; B1 6, B2 6, B3 5, B4 7, B5 8, B6 6). Les numéro
 - **« angle mort »** (signalé « mort ») : terme du métier (GDT), gardé.
 - **Liste des thèmes de la section Sécurité** (voix) : dite en une seule phrase, avec des virgules (énumération des
   9 titres des vignettes, demande 144) ; elle dépasse 25 mots, signalement gardé.
+- **« pièces essentielles »** (signalé « style IA ») : nom d'une catégorie de l'interface (filtre ★ Essentielles), gardé.
+- **Fiches dictées** : même nombre de points qu'avant (l'animation et la navigation point par point suivent l'ordre des points).
 - **Présentation d'une section au futur** (gabarit de la grille) : « Vous y appliquerez… », « vous appliquerez ces notions ».
 - Les fiches dictées par le formateur (demandes 147 à 151) gardent toutes leurs idées : seules la langue, la
   construction et les liens changent.
