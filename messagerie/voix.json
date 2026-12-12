@@ -12,16 +12,8 @@
   "text": "17 heures. Ceci vient d'être fait. Vitesse et distance : sans chiffre inventé. Au chariot, aucun document ne donne 4 kilomètres-heure près d'un piéton, ni 3 longueurs de chariot. Ces chiffres sont retirés. Près d'un piéton, le texte dit : roulez lentement, au pas. Derrière un autre chariot : gardez assez de distance pour freiner. À 12 kilomètres-heure, un chariot a besoin de 7 à 8 mètres pour s'arrêter. Ce chiffre vient d'une publication de la CNESST. La charge reste le plus bas possible, à environ 10 à 15 centimètres : c'est un repère. Le bouton B de la manette reste libre en conduite. Dans les menus, il sert à revenir."
  },
  {
-  "id": "c0116cda77d8",
-  "text": "17 heures 5. Ceci vient d'être fait. Vos réponses sont notées. Contrôleur imprimé en 3D : il est gardé pour plus tard, en bas de la liste des choses à faire. Pont roulant : on montre le risque d'abord, puis le bon geste, comme au chariot. On continue ainsi."
- },
- {
   "id": "348b43ba0427",
   "text": "17 heures 5. Ceci vient d'être fait. Accessibilité : la formation du chariot est déjà en bon état. Les normes s'appellent WCAG, les règles d'accessibilité du W3C. Au Québec, le gouvernement a son propre standard, le SGQRI 008, basé sur ces règles. Il vise les ministères et organismes. Votre établissement peut vous dire s'il s'applique à lui. J'ai passé l'accueil, la théorie et les réglages dans l'outil de vérification axe, sur les règles WCAG de niveau AA. Il n'y a aucune erreur de contraste, d'image sans description ou de bouton sans nom. La page est déclarée en français. Les annonces sont lues par les lecteurs d'écran, et les animations se calment pour les personnes qui le demandent. Vous avez raison : la conduite demande la vue. Mais la théorie sert aussi aux personnes qui lisent difficilement ou qui voient moins bien. La narration et les boutons A plus et A moins les aident déjà."
- },
- {
-  "id": "c8a72ae8135c",
-  "text": "17 heures 15. Ceci vient d'être fait. Les cinq vieilles branches sont supprimées. J'ai vérifié dans GitHub : les cinq vieilles branches n'y sont plus. Les trois branches du travail en cours sont toujours là. Le site n'a pas changé."
  },
  {
   "id": "ec0aaec660c4",
@@ -56,7 +48,19 @@
   "text": "17 heures 46. Ce qui reste à faire. Ce qui ne suit pas encore. Vous aviez raison de douter. Plusieurs décisions récentes du chariot ne sont pas encore dans les trois autres formations. Le plus urgent : le chargeur dit encore de s'éloigner sur au moins 10 mètres après un contact avec une ligne électrique, à deux endroits. Le camion-grue le dit encore dans un film de Prévention. Aucun document officiel ne donne cette distance. La licence et les sources ne sont pas encore dans leurs Réglages. Leurs consignes de projet n'ont pas encore la règle des sources, ni la priorité de la qualité des textes. Leur inspection n'a pas été revue : 12 points au pont roulant et 16 au chargeur. Le zoom à deux doigts n'y est pas encore. Les commandes communes de la manette ne sont pas encore faites. J'ai envoyé cette liste à la conversation des trois autres formations, la distance de 10 mètres en premier. Je vérifierai moi-même chaque point quand elle aura publié."
  },
  {
-  "id": "e3c4dbcc4b77",
-  "text": "17 heures 56. Une question vous attend. Question : la note de l'auteur. Une courte note n'a rien d'inadéquat. Je propose de la placer dans les Réglages, juste sous la licence. L'accueil reste ainsi dégagé. La même note irait dans les quatre formations. Voici le texte proposé, signé de votre nom. Note de l'auteur. Le savoir n'appartient à personne : il gagne à être partagé, gratuitement, avec le plus grand nombre. Ces formations sont nées de centaines d'essais avec l'intelligence artificielle, guidés à chaque étape par le savoir-faire de formateurs. Une œuvre faite avec l'intelligence artificielle n'est pas une œuvre faite sans soin. Quand l'humain y met du sien, le résultat peut être remarquable. Ma plus grande satisfaction : que ces formations aident des gens à travailler en sécurité. Ce texte et cette place vous conviennent-ils? Avez-vous d'autres demandes, ou d'autres questions?"
+  "id": "e3d7222ce93a",
+  "text": "18 heures 8. Ceci vient d'être fait. La note de l'auteur est en ligne. Chariot, version 1.99.54. La note est dans les Réglages, sous la licence, repliée. On la lit seulement si on l'ouvre. Elle n'a rien de provocateur : elle parle de partage du savoir et de soin humain. La même note est transmise aux trois autres formations."
+ },
+ {
+  "id": "daee513a81f8",
+  "text": "18 heures 8. Ceci vient d'être fait. Durée des formations : la narration mesurée. J'ai additionné la durée de tous les enregistrements de voix, à la vitesse 1,1. Cela comprend la voix des films de Prévention. Chariot : 48 minutes de voix. Camion-grue : 41 minutes. Chargeur sur roues : 34 minutes. Pont roulant : 25 minutes. J'ajoute environ une minute d'action sans voix par film : 6 films au chariot, 6 au pont roulant, 4 au camion-grue. Le chargeur n'a pas de films de Prévention. J'ajoute enfin de 30 à 50 % pour les pauses, les clics et la lecture des images. Cela donne environ 1 heure 15 au chariot, 1 heure au camion-grue, 50 minutes au chargeur et 45 minutes au pont roulant. Ces durées ne comptent pas le quiz, les défis au simulateur ni les discussions en classe."
+ },
+ {
+  "id": "8657a086749d",
+  "text": "18 heures 8. Ce qui reste à faire. Durée : ce que je suggère. La partie théorique dure donc environ une heure par formation. Le formateur peut l'allonger avec le quiz, les discussions et les défis au simulateur. Une seule version me semble suffire. Le formateur choisit les sections selon l'entreprise : chaque section se suit seule. Pour vous situer, il faut les durées des cours du Service aux entreprises. Je n'ai pas accès à leur site, et aucun document consulté ne fixe une durée."
+ },
+ {
+  "id": "d689e9e4a6fe",
+  "text": "18 heures 8. Une question vous attend. Question : les durées du Service aux entreprises. Pouvez-vous me donner la fiche des cours du Service aux entreprises, avec les heures de théorie et de pratique de chaque formation? Un lien, une photo ou un document suffit. Avec elle, je compare nos durées et je vous dis s'il faut allonger ou réduire une formation. Avez-vous d'autres demandes, ou d'autres questions?"
  }
 ]
