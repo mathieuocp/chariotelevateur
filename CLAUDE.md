@@ -131,12 +131,12 @@ Relancer après tout changement de texte.
 
 ## Licence et crédits (demandes 141 et 162, les quatre formations)
 
-- Le propriétaire est **concepteur pédagogique numérique** (pas « formateur »). Il a conçu la formation ; les **droits
+- Le propriétaire, **Mathieu Ouellet**, est **conseiller pédagogique du numérique** (pas « formateur »). Il a conçu la formation ; les **droits
   appartiennent au Service aux entreprises du Centre de services scolaire de Kamouraska–Rivière-du-Loup**.
 - Mention à afficher dans chaque formation (bas de l'accueil, Réglages, README), pour ceux qui veulent la réutiliser :
-  « Conçu par [prénom nom], concepteur pédagogique numérique. © Service aux entreprises du Centre de services scolaire de
+  « Conçu par Mathieu Ouellet, conseiller pédagogique du numérique. © Service aux entreprises du Centre de services scolaire de
   Kamouraska–Rivière-du-Loup. Licence CC BY-NC-SA 4.0 : réutilisation gratuite, en nommant l'auteur et l'établissement,
-  sans usage commercial, sous la même licence. » Lien vers la licence. Nom complet : à recevoir du propriétaire.
+  sans usage commercial, sous la même licence. » Lien vers la licence.
 
 ## Pas d'éditeur de textes en ligne (demande 111)
 

@@ -133,7 +133,7 @@ autre machine sans le réécrire pour cette machine.
 
 ## Licence et crédits (commun aux quatre formations, demandes 141 et 162)
 
-- Conçu par le propriétaire, **concepteur pédagogique numérique** ; droits : **Service aux entreprises du Centre de services
+- Conçu par **Mathieu Ouellet, conseiller pédagogique du numérique** ; droits : **Service aux entreprises du Centre de services
   scolaire de Kamouraska–Rivière-du-Loup** (écrire le nom au long, jamais « CSS KamLoup »).
 - Licence **CC BY-NC-SA 4.0**, écrite au bas de l'accueil, dans les Réglages et dans le README de chaque formation, avec le lien
   vers la licence. Texte : voir `CLAUDE.md` du chariot, section « Licence et crédits ».
