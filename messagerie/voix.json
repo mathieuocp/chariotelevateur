@@ -62,5 +62,9 @@
  {
   "id": "10005397b7db",
   "text": "18 heures 27. Ceci vient d'être fait. Le travail en cours s'affiche dans la Messagerie. En haut de la Messagerie, un panneau montre maintenant le travail en cours de chaque conversation : ce qu'elle fait, l'étape, la formation et l'heure. Un point vert qui clignote : en cours. Un point jaune : en attente. Un travail terminé reste visible, en pâle, pendant trois heures. Le panneau se met à jour tout seul, sans recharger la page et sans couper la lecture. Il n'est pas lu à voix haute."
+ },
+ {
+  "id": "a9c9c45a7c38",
+  "text": "18 heures 28. Ce qui reste à faire. Quand lancer une nouvelle conversation. Je ne vois pas la longueur exacte de ma mémoire de travail : je ne peux donc pas afficher un compteur fiable. Quand elle se remplit, la conversation est résumée automatiquement. Les détails anciens se perdent alors un peu. Cette conversation a déjà été résumée une fois. Bonne pratique : lancez une nouvelle conversation à chaque grand sujet, ou après un résumé. Le fichier de passation fait le pont : la nouvelle conversation le lit d'abord et reprend là où on en est. Je viens de mettre la passation à jour. C'est donc un bon moment pour lancer une nouvelle conversation sur le chariot, quand vous voudrez. Désormais, je vous le suggérerai moi-même au bon moment, dans la Messagerie."
  }
 ]

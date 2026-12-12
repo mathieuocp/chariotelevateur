@@ -1,3 +1,26 @@
+# Mise à jour du 12 décembre 2026, 18 h 30 (à lire d'abord)
+
+Corrections à la partie ancienne ci-dessous : le propriétaire est **conseiller pédagogique du numérique** (pas formateur) ;
+il veut que **tout soit publié** (fusion sans attendre son « oui ») ; plusieurs questions peuvent attendre dans la Messagerie,
+chacune suivie d'un arrêt de lecture (demande 205).
+
+- **Chariot en ligne : 1.99.54** (inspection en 9 points, valeurs sourcées, accessibilité, note de l'auteur). Branche de travail
+  `claude/funny-dirac-1oaquo` ; registre `messagerie/demandes.md` jusqu'à la demande 207.
+- **Messagerie** (`d10c4b3b-…`) : ordre chronologique (nouveau en bas), reprise de lecture, arrêt après chaque question ;
+  panneau **Travail en cours** lu en direct dans la base `travaux` (db_write, voir CLAUDE.md). Numéros : la conversation
+  « Qualité rédactionnelle » (session_01Ex1Y164vbojwvqGHrVMnHv) prend m80+ ; la conversation du chariot a pris jusqu'à m91 :
+  prendre m100+ et toujours lire la version en ligne avant de publier.
+- **Trois autres formations** : la conversation « Qualité rédactionnelle » les mène (pont 0.9.18, chargeur 0.9.4, camion-grue 0.8.28).
+  Série 2 en cours : 10 m après contact au camion-grue (data.js:340), licence + Sources et licence + note de l'auteur, règle 200,
+  inspection, zoom. Puis : ton CNESST « raison technique » dans leurs CLAUDE.md, commandes communes (175).
+- **Grille de parité** (demande 206) : `node tools/parite/parite.mjs /home/user docs/qualite/parite.html`, page privée
+  `4110e80b-1795-46da-b96a-0361fb9c40de`. Le 12 déc. : chariot 100 %, chargeur 67 %, pont 65 %, camion-grue 60 %. La relancer
+  et la republier après chaque série ; vérifier soi-même, ne pas se fier au compte rendu de l'autre conversation.
+- **Suggestions acceptées en principe, pas commencées** (m74, m75) : note de qualité élargie (exactitude, cohérence voix-image,
+  interface), code commun aux quatre formations, essai avec de vrais participants, compétence « Nouvelle formation » + modèle de départ.
+- **Décisions du jour** : durée actuelle (≈ 1 h de contenu) retenue, preuve de concept ; Excel et Copilot abandonnés ;
+  images simples gardées telles quelles ; contrôleur imprimé en 3D reporté (bas de la liste).
+
 # Passation : simulateur du chariot élévateur et Messagerie (9 décembre 2026)
 
 À lire en entier au début de la nouvelle conversation, avec `CLAUDE.md`, `messagerie/demandes.md`

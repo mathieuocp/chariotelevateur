@@ -245,6 +245,8 @@ republier. Mettre la Messagerie à jour à chaque échange qui change une questi
 - **Registre** : `messagerie/demandes.md`. Chaque demande du propriétaire y est notée **dès réception** (une ligne : état, version).
   Une demande n'est jamais retirée : on change son état.
 - **Passation** entre conversations : `messagerie/passation.md` (à lire en entier au début d'une nouvelle conversation).
+  **Nouvelle conversation** (demande 208) : après un résumé automatique du contexte, ou à un changement de grand sujet, mettre la passation
+  à jour puis suggérer au propriétaire (Messagerie) d'ouvrir une nouvelle conversation.
 - **Messagerie** : `messagerie/index.html`, republiée sur l'artéfact `d10c4b3b-7e7f-4930-a836-c909f2764a56`
   (https://claude.ai/artifact/SpDmhSD4DC6nD2GuDGex4u). Modèle de la Visite 360 (demande 140) : les messages sont une liste
   JSON (`<script type="application/json" id="msgs">`, du plus ancien au plus récent), chacun avec sa date et son heure du
