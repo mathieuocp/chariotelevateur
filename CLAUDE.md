@@ -217,6 +217,10 @@ ASD-STE100 transposé au français : `references/francais-quebec.md`).
 
 Le propriétaire préfère écouter que lire. Réponses de chat très courtes ; une seule question à la fois.
 
+**Questions au propriétaire (demande 167, règle permanente)** : toute question passe par la Messagerie. Elle y reste tant
+qu'il n'a pas répondu, et la réponse de chat la rappelle. Dès qu'il répond (dans n'importe quelle conversation), la retirer et
+republier. Mettre la Messagerie à jour à chaque échange qui change une question ou l'état d'une demande.
+
 - **Registre** : `messagerie/demandes.md`. Chaque demande du propriétaire y est notée **dès réception** (une ligne : état, version).
   Une demande n'est jamais retirée : on change son état.
 - **Passation** entre conversations : `messagerie/passation.md` (à lire en entier au début d'une nouvelle conversation).
