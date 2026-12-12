@@ -172,7 +172,7 @@ export const EXERCISES = [
     level: 'Intermédiaire',
     duration: '10–14 min',
     goals: ['Retirer une palette d\'un palettier', 'Redescendre la charge avant de circuler', 'Charger un camion à plateau par le côté'],
-    brief: 'Retirez la palette P3 de l\'emplacement B4, niveau 2, du côté sud de l\'allée. Redescendez la charge à 10 à 15 cm du sol, puis déposez-la sur le plateau du camion, à l\'est, à 1,3 m de hauteur. Des cales de roue immobilisent le camion.',
+    brief: 'Retirez la palette P3 de l\'emplacement B4, niveau 2, du côté sud de l\'allée. Redescendez la charge à 10 à 15 cm du sol. Déposez-la ensuite sur le plateau du camion, à l\'est, à 1,3 m de hauteur. Des cales de roue immobilisent le camion.',
     pedestrians: true,
     setup({ world, data }) {
       const b = bayInfo('B', 3, 1);
@@ -441,7 +441,7 @@ export const EXERCISES = [
     duration: '3–5 min',
     goals: ['Approcher la palette dans son axe', 'Engager les fourches à fond', 'Transporter une charge basse', 'Déposer la palette dans une zone'],
     goal: 'Prenez la palette P1 et déposez-la dans le grand carré vert.',
-    brief: 'La palette P1 est droit devant vous. Prenez-la et déposez-la dans le grand carré vert, 6 m plus loin. L\'espace est dégagé et sans piéton. Avancez lentement, engagez les fourches à fond avant de lever et gardez la charge à environ 10 cm du sol pendant le déplacement.',
+    brief: 'La palette P1 est droit devant vous. Prenez-la et déposez-la dans le grand carré vert, 6 m plus loin. L\'espace est dégagé et sans piéton. Avancez lentement et engagez les fourches à fond avant de lever. Pendant le déplacement, gardez la charge à environ 10 cm du sol.',
     pedestrians: false,
     open: true,
     noScore: true,

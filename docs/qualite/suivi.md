@@ -1,6 +1,6 @@
 # Suivi de la qualité des textes — chariot élévateur
 
-> **Pour reprendre : lire ce fichier, puis le lot marqué ▶.** Avant : `CLAUDE.md`, `docs/qualite/processus.md`,
+> **Pour reprendre : lire ce fichier, puis le lot marqué ▶ (tous réécrits : attendre la critique).** Avant : `CLAUDE.md`, `docs/qualite/processus.md`,
 > `docs/qualite/grille.md`, `messagerie/demandes.md`. Ne pas refaire un lot coché.
 > Branche de travail : `claude/festive-tesla-cv6iaq` (pas de pull request, pas de fusion, pas de changement de version).
 
@@ -35,7 +35,7 @@ au moment de l'extraction ; `index.html:L228` = ligne de `index.html`.
 | 7 | Règles notées et messages de conduite | `rules.js` : RULES (label, why) et messages ; `main.js` : bilan, messages de conduite ; `forklift.js`, `floors.js` : conseils d'approche et de sol | réécrit |
 | 8 | Visite guidée | `tour.js` : étapes (`say`, titres) | réécrit |
 | 9 | Démonstration d'une mission (pilote) | `pilote.js` : DEMO_PLANS (`cap`, `say`, `kb`) | réécrit |
-| 10 | Interface et aides | `index.html` (pages, aide-mémoire, réglages) ; `main.js` (pages construites, test de classement, réglages) ; `explore.js`, `illustrations.js`, `vr.js`, `guide.js` | ▶ en cours |
+| 10 | Interface et aides | `index.html` (pages, aide-mémoire, réglages) ; `main.js` (pages construites, test de classement, réglages) ; `explore.js`, `illustrations.js`, `vr.js`, `guide.js` | réécrit |
 
 ## Notes
 
@@ -52,6 +52,7 @@ au moment de l'extraction ; `index.html:L228` = ligne de `index.html`.
 | lot 7 (extraction élargie : 975 textes) | 2026-12-12 | tout | 1614 | 10,0 | 2 % | | | | | | **30,9** | | |
 | lot 8 | 2026-12-12 | tout | 1614 | 10,0 | 2 % | | | | | | **32,5** | | |
 | lot 9 | 2026-12-12 | tout | 1598 | 10,1 | 2 % | | | | | | **32,9** | | |
+| lot 10 | 2026-12-12 | tout | 1602 | 10,1 | 2 % | | | | | | **33,5** | | |
 
 ## Critique initiale (2026-12-12, `docs/qualite/critiques/2026-12-12-initiale.md`, section 1)
 
@@ -104,9 +105,17 @@ Note : **66,2 / 100** (A 28,2 ; B1 6, B2 6, B3 5, B4 7, B5 8, B6 6). Les numéro
 - **Visite** : « Et c'est parti » → « Appuyez enfin sur l'accélérateur pour avancer. » ; « Voici les panneaux… » → « Ces panneaux vous accompagnent pendant la conduite. ». Un segment par élément mis en évidence, comme avant.
 - **Pilote** : les légendes à l'écran deviennent de courtes phrases au présent, sujet « il » (le cariste) ; « Voilà une conduite… » → « Cette conduite respecte les règles. » ; « Regardez le cariste. » retiré (la scène le montre).
 - **Présentation d'une section au futur** (gabarit de la grille) : « Vous y appliquerez… », « vous appliquerez ces notions ».
+- **Aide-mémoire et légendes** (lot 10) : « = » remplacé par « : » ou par une phrase ; les introductions statiques des pages
+  (`index.html`) reprennent le texte de `STEPS.lead`, qui les remplace à l'affichage.
+- **Phrases longues coupées** (lot 10) : plaque de capacité, levier d'inclinaison, activités de la révision, consignes des défis Camion et Base 1.
 - Les fiches dictées par le formateur (demandes 147 à 151) gardent toutes leurs idées : seules la langue, la
   construction et les liens changent.
 
 ## Points ouverts pour le propriétaire
 
-- (aucun pour l'instant)
+- Liste des 9 thèmes de la Sécurité dite en une phrase de plus de 25 mots (voix) : la couper en deux phrases ?
+- « Bonne pratique : » reste dit avant chaque geste dans la voix des pièces (même titre que l'encadré affiché) : garder ?
+- Libellés des écarts du bilan (« Sans ceinture »…) et inscriptions MIN / MAX : gardés comme étiquettes ; à confirmer.
+- Défis masqués (Prise en main, Slalom, Manutention au sol, Palettes hors standard, Terrain d'essai) : non réécrits ; à faire s'ils reviennent.
+- Réglages de développement (`main.js`, « encore ») et « Pour démarrer : … → » du tableau de bord : non touchés (texte d'outil).
+- Note jury B non mesurée ici : la critique indépendante doit donner la note sur 100 (cible 90, aucun critère sous 8).

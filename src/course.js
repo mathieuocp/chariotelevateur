@@ -135,7 +135,7 @@ export const VOICE_LINES = {
   // fenêtre « Évaluation » (le seuil de réussite, réglable, reste affiché seulement)
   rules: 'Évaluation. Chaque défi est noté sur 100. Seuls les écarts importants retirent des points. Un écart majeur met fin au défi, comme lors d\'une vraie évaluation. Les autres règles donnent seulement un conseil.',
   // Révision : les deux activités du haut, puis le volet « Suis-je prêt ? » et celui des règles d'or
-  synthActs: 'La révision comporte deux activités. Dans la première, vous remettez les étapes en ordre : choisissez un poste, placez les étapes dans le bon ordre et écartez les gestes à risque. La seconde est un quiz de 10 questions sur toutes les sections. Réfléchissez d\'abord seul, puis discutez en groupe. Regardez ensuite la réponse et son explication.',
+  synthActs: 'La révision comporte deux activités. La première consiste à remettre des étapes en ordre. Choisissez un poste, placez les étapes dans le bon ordre et écartez les gestes à risque. La seconde est un quiz de 10 questions sur toutes les sections. Réfléchissez d\'abord seul, puis discutez en groupe. Regardez ensuite la réponse et son explication.',
   synthReady: 'Suis-je prêt ? Ouvrez ce volet, puis cochez chaque énoncé qui vous décrit.',
   synthGold: 'Les 10 règles d\'or.',
 };

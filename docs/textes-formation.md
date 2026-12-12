@@ -228,7 +228,7 @@ d) **Restez aux commandes** pendant tout le levage et gardez le chariot immobile
 **Tableau de bord** : Le tableau de bord regroupe les indicateurs et les voyants : niveau de carburant, température, pression d'huile, compteur d'heures et voyants d'alerte.
   Bonne pratique : Si un voyant d'alerte s'allume, immobilisez le chariot dans un endroit sécuritaire et signalez le problème.
 
-**Plaque de capacité** : La plaque de capacité indique la charge **maximale** selon la hauteur de levée et le centre de charge. Sur ce chariot, la capacité est de 2 000 kg jusqu'à 3,0 m et de 1 200 kg au-delà, pour un centre de charge de 600 mm.
+**Plaque de capacité** : La plaque de capacité indique la charge **maximale** selon la hauteur de levée et le centre de charge. Sur ce chariot, pour un centre de charge de 600 mm, la capacité est de 2 000 kg jusqu'à 3,0 m. Au-delà, elle baisse à 1 200 kg.
   Bonne pratique : Consultez toujours la plaque de capacité : plus la charge monte, plus la capacité permise diminue. Si la plaque est illisible, signalez-le et laissez le chariot hors service.
 
 **Clé de contact** : La clé démarre et arrête le moteur. Le premier cran met le contact ; le second actionne le démarreur.
@@ -255,7 +255,7 @@ d) **Restez aux commandes** pendant tout le levage et gardez le chariot immobile
   Bonne pratique : Levez et abaissez la charge seulement à l'arrêt, avec des gestes doux.
 
 **Levier d'inclinaison** : Le levier d'inclinaison est le deuxième levier hydraulique. Tiré, il incline le mât vers l'**arrière** ; poussé, il l'incline vers l'**avant**.
-  Bonne pratique : Inclinez une charge levée vers l'avant seulement au-dessus du point de dépôt, chariot immobile : le centre de gravité reste ainsi dans la zone stable.
+  Bonne pratique : Inclinez une charge levée vers l'avant seulement au-dessus du point de dépôt, chariot immobile. Le centre de gravité reste ainsi dans la zone stable.
 
 **Levier du positionneur** : Le levier du positionneur est le troisième levier, de couleur verte. Il commande le **positionneur de fourches** depuis le siège : poussé, il **écarte** les fourches ; tiré, il les **rapproche**.
   Bonne pratique : Réglez l'écartement **à vide**, avant d'engager les fourches dans la palette. Le positionneur sert seulement à régler l'écartement des fourches.
@@ -768,7 +768,7 @@ Prenez la palette P2 et rangez-la à l'emplacement A3, niveau 2 (lisses à 1,5 m
 
 ### Chargement du camion (Intermédiaire)
 
-Retirez la palette P3 de l'emplacement B4, niveau 2, du côté sud de l'allée. Redescendez la charge à 10 à 15 cm du sol, puis déposez-la sur le plateau du camion, à l'est, à 1,3 m de hauteur. Des cales de roue immobilisent le camion.
+Retirez la palette P3 de l'emplacement B4, niveau 2, du côté sud de l'allée. Redescendez la charge à 10 à 15 cm du sol. Déposez-la ensuite sur le plateau du camion, à l'est, à 1,3 m de hauteur. Des cales de roue immobilisent le camion.
 
 - Retirer une palette d'un palettier
 - Redescendre la charge avant de circuler
@@ -844,7 +844,7 @@ Terrain extérieur, sans palettier ni piéton. Ici, pas de pointage : le simulat
 
 ### Première palette (Débutant)
 
-La palette P1 est droit devant vous. Prenez-la et déposez-la dans le grand carré vert, 6 m plus loin. L'espace est dégagé et sans piéton. Avancez lentement, engagez les fourches à fond avant de lever et gardez la charge à environ 10 cm du sol pendant le déplacement.
+La palette P1 est droit devant vous. Prenez-la et déposez-la dans le grand carré vert, 6 m plus loin. L'espace est dégagé et sans piéton. Avancez lentement et engagez les fourches à fond avant de lever. Pendant le déplacement, gardez la charge à environ 10 cm du sol.
 
 - Approcher la palette dans son axe
 - Engager les fourches à fond
@@ -965,6 +965,6 @@ Prenez la palette P4 et gardez la charge à environ 10 cm du sol. Passez entre l
 - Appuyez sur Suivant pour continuer.
 - Bienvenue dans cette formation sur la conduite sécuritaire du chariot élévateur.
 - Évaluation. Chaque défi est noté sur 100. Seuls les écarts importants retirent des points. Un écart majeur met fin au défi, comme lors d'une vraie évaluation. Les autres règles donnent seulement un conseil.
-- La révision comporte deux activités. Dans la première, vous remettez les étapes en ordre : choisissez un poste, placez les étapes dans le bon ordre et écartez les gestes à risque. La seconde est un quiz de 10 questions sur toutes les sections. Réfléchissez d'abord seul, puis discutez en groupe. Regardez ensuite la réponse et son explication.
+- La révision comporte deux activités. La première consiste à remettre des étapes en ordre. Choisissez un poste, placez les étapes dans le bon ordre et écartez les gestes à risque. La seconde est un quiz de 10 questions sur toutes les sections. Réfléchissez d'abord seul, puis discutez en groupe. Regardez ensuite la réponse et son explication.
 - Suis-je prêt ? Ouvrez ce volet, puis cochez chaque énoncé qui vous décrit.
 - Les 10 règles d'or.

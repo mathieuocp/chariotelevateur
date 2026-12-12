@@ -792,7 +792,7 @@ export class Explorer {
     const xo = $('#xq-body .xq-opts'); if (xo) xo.classList.add('answered');
     $('#xp-label').textContent = p.name;
     const last = Q.k + 1 >= Q.pool.length;
-    const miss = Q.touch && !ok ? (j >= 0 ? `Vous avez touché : ${esc(PARTS[j].name)}. ` : '') + `La voici, allumée sur le chariot.` : `C'était : ${esc(p.name)}.`;
+    const miss = Q.touch && !ok ? (j >= 0 ? `Vous avez touché : ${esc(PARTS[j].name)}. ` : '') + `Elle s'allume maintenant sur le chariot.` : `C'était : ${esc(p.name)}.`;
     $('#xq-fb').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse !</b>' : `<b class="bad">${miss}</b>`} ${md(p.desc)}</div>
       <div class="xp-nav"><button class="primary" id="xq-next">${last ? 'Voir mon résultat' : `Question suivante ${icon('forward')}`}</button></div>`;
     $('#xq-next').addEventListener('click', () => { Q.k++; if (Q.k >= Q.pool.length) this.finishQuiz(); else this.showQuestion(); });
@@ -810,7 +810,7 @@ export class Explorer {
     $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Identification des pièces</div>
       <h2>${this.app.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2>
       <div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>
-      ${Q.errors.length ? `<p class="note">À revoir : ${Q.errors.map((e) => esc(e.label)).join(' · ')}</p>` : '<p class="good">Toutes les pièces ont été reconnues !</p>'}
+      ${Q.errors.length ? `<p class="note">À revoir : ${Q.errors.map((e) => esc(e.label)).join(' · ')}</p>` : '<p class="good">Vous avez reconnu toutes les pièces.</p>'}
       <div class="xp-nav"><button id="xq-again">${icon('replay')} Recommencer</button>${nx ? `<button data-act="xp-back">Retour aux pièces</button><button class="primary" id="xq-nextsec">Section suivante : ${esc(nx.title)} ${icon('forward')}</button>` : `<button class="primary" data-act="xp-back">Retour aux pièces</button>`}</div>`;
     if (nx) $('#xq-nextsec').addEventListener('click', () => { this.quiz = null; this.app.selectTab(nx.tab); });
     const touch = Q.touch;
