@@ -130,3 +130,10 @@ autre machine sans le réécrire pour cette machine.
 - [ ] **G2.** Tests de la formation cible (interface, mobile, débordements, narration) passés.
 - [ ] **G3.** Version montée (sert aussi à forcer le rechargement du CSS et du JavaScript), registre des demandes
   et passation à jour, publication fusionnée et GitHub Pages vérifié.
+
+## Licence et crédits (commun aux quatre formations, demandes 141 et 162)
+
+- Conçu par le propriétaire, **concepteur pédagogique numérique** ; droits : **Service aux entreprises du Centre de services
+  scolaire de Kamouraska–Rivière-du-Loup** (écrire le nom au long, jamais « CSS KamLoup »).
+- Licence **CC BY-NC-SA 4.0**, écrite au bas de l'accueil, dans les Réglages et dans le README de chaque formation, avec le lien
+  vers la licence. Texte : voir `CLAUDE.md` du chariot, section « Licence et crédits ».

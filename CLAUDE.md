@@ -23,7 +23,8 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   - **Vue fourches** (`forkView()`) : de côté, presque de profil, caméra à la hauteur du dessous des fourches (ou de la palette portée), regard à l'horizontale : l'horizon = hauteur des fourches (ligne rouge « Hauteur des fourches ») ; fourches au sol : caméra à 22 cm. Cadre fixe du talon des fourches à la cible ; côté choisi à l'entrée. Pas de place sur le côté (remorque) : passe devant la charge, de trois quarts.
   - **Vue cinéma** (`operator()`, l'ancienne vue extérieure) : plans qui bougent autour du chariot, se rapproche au pas près d'une palette ou d'un palettier. Réglages qui ne dépendent jamais de la place obtenue (sinon : oscillation, demande 83).
 - Thème par défaut : classe `theme-cahier` sur `body` (surcharge beaucoup de styles).
-- Identité **SAE** (Service aux entreprises Kamouraska–Rivière-du-Loup, qui offre la formation) : marine `#1E516D`
+- Identité **SAE** (Service aux entreprises du Centre de services scolaire de Kamouraska–Rivière-du-Loup, qui offre la formation
+  et détient les droits ; jamais « CSS KamLoup » ni « scolaires » au pluriel) : marine `#1E516D`
   (encre, boutons, menu actif), bleu SAE `#2B7399`, bleu moyen `#4590B7`, bleu clair `#78B9D9` (ancien jaune
   d'accent), rouge `#DA3A42` (numéros, repères), gris `#BABBBD` ; variables `--sae-*` en fin de `app/style.css`.
   Logos : Pavillon de l'Avenir et SAE (`assets/logo-sae.png`). Le jaune reste pour le chariot 3D et pour les
@@ -127,6 +128,15 @@ Réunit les consignes du propriétaire et les deux relectures (Gemini, Perplexit
 Les textes sont dans `src/` (data.js, demos.js, parts.js, course.js, tour.js, rules.js, pilote.js) et `index.html`.
 `npm run textes` régénère `docs/textes-formation.md` (tous les textes en un document, avec ces règles en tête, pour relecture).
 Relancer après tout changement de texte.
+
+## Licence et crédits (demandes 141 et 162, les quatre formations)
+
+- Le propriétaire est **concepteur pédagogique numérique** (pas « formateur »). Il a conçu la formation ; les **droits
+  appartiennent au Service aux entreprises du Centre de services scolaire de Kamouraska–Rivière-du-Loup**.
+- Mention à afficher dans chaque formation (bas de l'accueil, Réglages, README), pour ceux qui veulent la réutiliser :
+  « Conçu par [prénom nom], concepteur pédagogique numérique. © Service aux entreprises du Centre de services scolaire de
+  Kamouraska–Rivière-du-Loup. Licence CC BY-NC-SA 4.0 : réutilisation gratuite, en nommant l'auteur et l'établissement,
+  sans usage commercial, sous la même licence. » Lien vers la licence. Nom complet : à recevoir du propriétaire.
 
 ## Pas d'éditeur de textes en ligne (demande 111)
 
