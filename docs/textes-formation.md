@@ -38,7 +38,7 @@ Les règles de rédaction (registre, ton, phrases, oral, loi 101, vocabulaire of
 
 a) Au Québec, la **CNESST** veille à l'application de la **Loi sur la santé et la sécurité du travail** (LSST) et de ses règlements (RSST, CSTC). En présence d'une **situation dangereuse**, ses inspecteurs peuvent **ordonner l'arrêt des travaux** (LSST, art. 186).
 b) Avant de conduire un chariot, suivez une **formation théorique**, puis faites la **pratique sous la supervision** d'un formateur (RSST, art. 256.3).
-c) Pour conduire un chariot, le cariste doit avoir au moins **16 ans** (RSST, art. 256.2). Sur un **chantier de construction**, tout travail avec un appareil de levage motorisé, comme le chariot, demande au moins **18 ans** (CSTC, art. 2.15.10).
+c) Pour conduire un chariot, le cariste doit avoir au moins **16 ans** (RSST, art. 256.2). Sur un **chantier de construction**, l'âge minimal est de **18 ans** pour tout appareil de levage motorisé, comme le chariot (CSTC, art. 2.15.10).
 d) Le chariot doit avoir un **dispositif de retenue**, comme une ceinture de sécurité (RSST, art. 256.1). À bord, **attachez toujours votre ceinture**. Si le chariot se renverse, elle vous retient à l'intérieur du **poste de conduite**, sous le protège-conducteur.
 e) La sécurité du chariot est une **responsabilité partagée**. L'**employeur** forme les caristes et entretient les chariots (LSST, art. 51). Le **cariste** protège sa sécurité et celle des autres (LSST, art. 49) : il inspecte son chariot et **signale toute défectuosité** à l'employeur.
 f) La fatigue, l'alcool, les drogues et certains médicaments réduisent la vigilance. Dans ces situations, **laissez le chariot à l'arrêt** et **avisez votre superviseur**.
@@ -83,7 +83,7 @@ a) Avant d'entrer, vérifiez que la **retenue de remorque** est engagée ou que 
 b) Observez le **niveleur de quai** : il doit reposer **bien à plat sur le plancher de la remorque**. Vérifiez aussi que ce plancher est **en bon état**.
 c) À chaque freinage, le chariot pousse la remorque vers l'avant. Dans la remorque, **roulez lentement** et **freinez progressivement**.
 d) Si la remorque est **dételée**, vérifiez qu'une **chandelle de soutien** est placée à l'avant : elle empêche la remorque de **basculer**.
-e) Si la porte du quai est ouverte et que le quai est vide, **restez loin du bord** : une roue trop près du bord peut faire tomber le chariot du quai.
+e) Si la porte du quai est ouverte et que le quai est vide, **restez loin du bord**. Une roue trop près du bord peut faire tomber le chariot du quai.
 
 **À retenir (encadré du bas) :** Avant d'entrer, vérifiez la retenue, le voyant vert et le niveleur. Dans la remorque, freinez en douceur.
 
@@ -119,7 +119,7 @@ d) Pour une charge spéciale, vous aurez souvent besoin du **troisième levier**
 
 **Introduction :** La bouteille de propane et la batterie en recharge dégagent des **gaz inflammables** : le propane et l'hydrogène. Le moteur au propane produit aussi du **monoxyde de carbone**, un gaz toxique.
 
-a) Remplacez la bouteille de propane dans l'**aire prévue à cet effet**, avec des **gants** et des **lunettes de sécurité** : le propane liquide est très froid et gèle la peau. Pour détecter une fuite, utilisez une **solution savonneuse** ou un détecteur, **jamais une flamme**.
+a) Remplacez la bouteille de propane dans l'**aire prévue à cet effet**, avec des **gants** et des **lunettes de sécurité**. Le propane liquide est très froid et gèle la peau. Pour détecter une fuite, utilisez une **solution savonneuse** ou un détecteur, **jamais une flamme**.
 b) Le **monoxyde de carbone** est invisible et sans odeur. Travaillez dans un endroit **bien ventilé**. **Coupez le moteur** dès que le chariot reste à l'arrêt.
 c) Le monoxyde de carbone peut causer des **maux de tête** et des **étourdissements**. Si vous ressentez ces signes, coupez le moteur, sortez à l'air frais et avisez votre superviseur.
 d) Rechargez et remplacez la batterie au **poste prévu** : un endroit **bien ventilé**, muni de l'**équipement de protection** contre l'acide.

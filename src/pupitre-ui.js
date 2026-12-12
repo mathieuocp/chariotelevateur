@@ -117,7 +117,7 @@ export class PupitreUI {
       this.p.save();
       this.calib = null;
       $('#pup-calib').innerHTML = `${icon('target')} Calibrer les axes`;
-      $('#pup-help').innerHTML = '<b class="good">Calibration enregistrée.</b> Vérifiez dans le tableau : pédales relâchées = 0 %, enfoncées = 100 % ; volant et leviers au centre = 0.';
+      $('#pup-help').innerHTML = '<b class="good">Calibration enregistrée.</b> Vérifiez dans le tableau : pédales relâchées à 0 %, enfoncées à 100 % ; volant et leviers au centre à 0.';
     }
   }
 
@@ -136,7 +136,7 @@ export class PupitreUI {
     const isPup = !!this.p.find();
     st.innerHTML = isPup ? `✔ Pupitre détecté : <b>${esc(gp.id)}</b> (${gp.axes.length} axes, ${gp.buttons.length} boutons)`
       : gp ? `Appareil non standard : <b>${esc(gp.id)}</b>, utilisé comme manette de jeu. Pour l'utiliser comme pupitre, inscrivez une partie de son nom ci-dessus.`
-      : 'Aucun pupitre détecté. Branchez-le en USB puis appuyez sur un de ses boutons (exigence du navigateur).';
+      : 'Aucun pupitre détecté. Branchez-le en USB, puis appuyez sur un de ses boutons (exigence du navigateur).';
     st.className = 'pup-status ' + (isPup ? 'good' : gp ? '' : 'bad');
     if (!gp) return;
     // assignation automatique : première entrée qui change franchement

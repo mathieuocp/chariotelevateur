@@ -752,7 +752,7 @@ export class Explorer {
       Q.answered = false;
       $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length} · Pointage : ${Q.good}</div>
         <h2>Touchez la pièce&nbsp;: <span class="xq-target">${esc(PARTS[i].name)}</span></h2>
-        <p class="note">Touchez-la directement sur le chariot. Glisser = tourner autour, molette = zoom.</p>
+        <p class="note">Touchez-la directement sur le chariot. Glissez pour tourner autour du chariot, et utilisez la molette pour zoomer.</p>
         <div class="xp-nav"><button id="xq-skip">Je ne sais pas</button></div>
         <div id="xq-fb"></div>`;
       $('#xq-skip').addEventListener('click', () => this.answer(-1, null));

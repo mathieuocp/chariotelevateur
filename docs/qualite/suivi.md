@@ -1,6 +1,6 @@
 # Suivi de la qualité des textes — chariot élévateur
 
-> **Pour reprendre : lire ce fichier, puis le lot marqué ▶ (tour 1 : section « Tour 1 — corrections », premier point « à faire »).** Avant : `CLAUDE.md`, `docs/qualite/processus.md`,
+> **Pour reprendre : lire ce fichier, puis le lot marqué ▶ (tour 1 corrigé : attendre la critique du tour 2).** Avant : `CLAUDE.md`, `docs/qualite/processus.md`,
 > `docs/qualite/grille.md`, `messagerie/demandes.md`. Ne pas refaire un lot coché.
 > Branche de travail : `claude/festive-tesla-cv6iaq` (pas de pull request, pas de fusion, pas de changement de version).
 
@@ -56,6 +56,7 @@ au moment de l'extraction ; `index.html:L228` = ligne de `index.html`.
 | critique tour 1 | 2026-12-12 | tout (jury) | 1602 | 10,1 | 2 % | 8,0 | 6,7 | 5,1 | 7,3 | 6,4 | **33,5** | 46 | 79,5 |
 | tour 1, P0 (barrières) | 2026-12-12 | tout | 1603 | 10,1 | 2 % | 8,0 | 6,7 | 5,1 | 7,8 | 6,4 | **34,0** | | |
 | tour 1, P1 à P3 (+ demande 157) | 2026-12-12 | tout | 1613 | 10,1 | 2 % | 8,0 | 6,8 | 4,9 | 8,0 | 6,6 | **34,3** | | |
+| tour 1, balayage (extraction élargie : 1229 textes) | 2026-12-12 | tout | 1965 | 10,0 | 2 % | 8,0 | 7,1 | 5,0 | 8,0 | 6,3 | **34,4** | | |
 
 ## Critique initiale (2026-12-12, `docs/qualite/critiques/2026-12-12-initiale.md`, section 1)
 
@@ -85,7 +86,7 @@ Note : **66,2 / 100** (A 28,2 ; B1 6, B2 6, B3 5, B4 7, B5 8, B6 6). Les numéro
 
 ## Tour 1 — corrections (critique `docs/qualite/critiques/tour-1.md`, 79,5 / 100, refusé)
 
-▶ **En cours.** Ordre : barrières (P0), puis P1, P2, P3. Un point refusé porte sa raison.
+**Terminé** (72 faits, 2 refusés : 69, 73). Barrières levées. Balayage : 599 → 22 (exclusions justifiées). Attendre la critique du tour 2.
 
 **Demande 157 (ton des guides de la CNESST, reçue pendant le tour)** : appliquée aux corrections ; chaque consigne
 importante des fiches de sécurité est suivie de sa raison technique ; le risque se nomme par son mot exact
@@ -196,9 +197,8 @@ un point mot pour mot.
   (titres, boutons, étiquettes) ; la grille B1 ne s'applique pas à eux et ils faisaient tomber la moyenne à 8,2 mots.
   Ils se relisent à part (`--libelles`).
 - **« angle mort »** (signalé « mort ») : terme du métier (GDT), gardé.
-- **Liste des thèmes de la section Sécurité** (voix) : dite en une seule phrase, avec des virgules (énumération des
-  9 titres des vignettes, demande 144) ; elle dépasse 25 mots, signalement gardé.
-- **« pièces essentielles »** (signalé « style IA ») : nom d'une catégorie de l'interface (filtre ★ Essentielles), gardé.
+- **Liste des thèmes de la section Sécurité** (voix) : remplacé (D17, tour 1) — trois phrases (« Chaque vignette… ouvre un thème. Les quatre premières vignettes sont… Les cinq suivantes sont… ») ; les titres affichés restent mot pour mot (demande 144) ; surbrillance vérifiée.
+- **« pièces essentielles »** : remplacé (D8, tour 1) — « pièces clés » partout, filtre « ★ Pièces clés » compris.
 - **Fiches dictées** : même nombre de points qu'avant (l'animation et la navigation point par point suivent l'ordre des points).
 - **Plaque de capacité** (pièce) : l'aide disait « en haut à gauche de l'écran » ; la plaque est dans le panneau Stabilité, en bas à gauche (barrière 3) : corrigé.
 - **MIN et MAX** (inspection, niveaux) : inscriptions de la jauge, montrées par l'image ; gardées.
@@ -210,7 +210,7 @@ un point mot pour mot.
 - **Défis masqués** (Prise en main, Slalom, Manutention au sol, Palettes hors standard, Terrain d'essai) : non réécrits, sauf « uniquement ».
 - **« Ne sautez pas »** (renversement) : devient « restez assis et attaché, sans sauter » (geste positif, la règle reste entière).
 - **« Bravo ! »** du test de classement réussi → titre « Test réussi ».
-- **Libellés des écarts** du bilan (« Sans ceinture », « Excès de vitesse (> 8 km/h) »…) : gardés, ce sont des étiquettes de tableau (demande 100).
+- **Libellés des écarts** du bilan : remplacé (D17, tour 1) — ils décrivent un état, sans reproche ni « > » (« Ceinture non attachée », « Vitesse au-dessus de 8 km/h »…).
 - **Extraction** : `floors.js`, `forklift.js`, `world.js`, `physics.js` ajoutés (conseils d'approche de la palette, notes des sols).
 - **Visite** : « Et c'est parti » → « Appuyez enfin sur l'accélérateur pour avancer. » ; « Voici les panneaux… » → « Ces panneaux vous accompagnent pendant la conduite. ». Un segment par élément mis en évidence, comme avant.
 - **Pilote** : les légendes à l'écran deviennent de courtes phrases au présent, sujet « il » (le cariste) ; « Voilà une conduite… » → « Cette conduite respecte les règles. » ; « Regardez le cariste. » retiré (la scène le montre).
@@ -218,14 +218,40 @@ un point mot pour mot.
 - **Aide-mémoire et légendes** (lot 10) : « = » remplacé par « : » ou par une phrase ; les introductions statiques des pages
   (`index.html`) reprennent le texte de `STEPS.lead`, qui les remplace à l'affichage.
 - **Phrases longues coupées** (lot 10) : plaque de capacité, levier d'inclinaison, activités de la révision, consignes des défis Camion et Base 1.
+- **Encadré du bas des 9 fiches** (tour 1, arbitrage critique / demande 125) : une phrase de geste à l'impératif, sans
+  « Vous savez maintenant… » ni slogan.
+- **Demande 157** (ton des guides de la CNESST) : chaque consigne importante des fiches a sa raison technique (centre de
+  gravité, circulation, levage de personnes, propane, pentes, quai) ; « Ne… jamais » gardé pour une interdiction absolue.
+- **Image Centre de gravité** (tour 1, barrière 3) : la levée était dessinée en diagonale (« monte et s'avance »), ce que la
+  source ne dit pas (« Lors du soulèvement d'une charge, le centre de gravité se déplace vers le haut », `dc600_202_144web.txt`) ;
+  levée dessinée verticale, mot « moins stable ». L'animation du mât incliné attend la demande 150.
+- **Articles de loi vérifiés** (tour 1) dans `docs/sources` : RSST 256.1 (dispositif de retenue, « tels une ceinture… »),
+  256.2 (16 ans, sans condition), 256.3 ; CSTC 2.15.10 (18 ans, appareil de levage motorisé ; le chariot élévateur à fourche
+  est un « appareil de levage de matériaux », CSTC art. 1) ; LSST 49 (2° et 3° : protéger sa sécurité et celle des autres) et 51.
+- **Balayage** (`tools/qualite/balayage.py`, tour 1) : `extraire.mjs` couvre maintenant `procedures.js` (postes de la
+  Révision), les noms des pièces, les infobulles (`title`, `alt`), les réglages de la manette, du pupitre, de la télécommande
+  et de la souris en cabine, et les textes de gabarits imbriqués. Compte : 599 → 22 (extraction par défaut → `--tout`).
+  Exclusions justifiées des 22 : champ `sim` des pièces (11, jamais affiché : `padText` n'est appelé nulle part) ; formules
+  du « Détail du calcul (pour le formateur) » (2) ; morceaux de code que le balayage prend pour du texte (`main.js` 1641, 3913,
+  4256, 6592, 6602, 6605 ; `voice-text.js` 20, 27 ; `pupitre-ui.js` 29 ; leur texte est extrait en entier ailleurs).
+- **Étapes des postes de la Révision** (`procedures.js`, cartes à remettre en ordre) : gardées à l'infinitif (libellés de
+  cartes mélangées, même forme que les pièges) ; leurs explications sont à l'impératif. « décès » retiré (pièges du levage),
+  majuscules d'emphase retirées (LENTEMENT, ARRÊTER, AVEC).
+- **Infobulles et réglages** : « = » remplacé par une phrase (souris en cabine, manette, pupitre, calculateur) ; « Cliquer… »,
+  « Glisser… » → impératif ; bouton du pupitre « Arrière » → « Derrière » (même nom que la commande).
 - Les fiches dictées par le formateur (demandes 147 à 151) gardent toutes leurs idées : seules la langue, la
   construction et les liens changent.
 
 ## Points ouverts pour le propriétaire
 
-- Liste des 9 thèmes de la Sécurité dite en une phrase de plus de 25 mots (voix) : la couper en deux phrases ?
+- « Suis-je prêt ? » (nom de la liste d'auto-évaluation, critique tour 1, point 69) : forme épicène à choisir
+  (« Prêt ou prête à conduire ? », « Mon bilan avant la conduite ») ; gardé en attendant.
+- Ouverture de l'accueil (critique tour 1, point 73 ; texte dicté, demande 142) : proposition « Le chariot élévateur se conduit
+  avec attention et selon des règles de stabilité. » ; gardé en attendant.
+- Image Centre de gravité : levée redessinée à la verticale selon la source (voir Décisions) ; l'animation de chaque point
+  (mât incliné vers l'avant, vitesse) attend la demande 150.
 - « Bonne pratique : » reste dit avant chaque geste dans la voix des pièces (même titre que l'encadré affiché) : garder ?
-- Libellés des écarts du bilan (« Sans ceinture »…) et inscriptions MIN / MAX : gardés comme étiquettes ; à confirmer.
-- Défis masqués (Prise en main, Slalom, Manutention au sol, Palettes hors standard, Terrain d'essai) : non réécrits ; à faire s'ils reviennent.
-- Réglages de développement (`main.js`, « encore ») et « Pour démarrer : … → » du tableau de bord : non touchés (texte d'outil).
-- Note jury B non mesurée ici : la critique indépendante doit donner la note sur 100 (cible 90, aucun critère sous 8).
+- Inscriptions MIN / MAX de la jauge : gardées comme étiquettes ; à confirmer.
+- Défis masqués (Prise en main, Slalom, Manutention au sol, Palettes hors standard, Terrain d'essai) : non réécrits (D17).
+- Étapes des postes de la Révision à l'infinitif (cartes) : à confirmer (D2 vise les consignes).
+- Note jury B : la critique du tour 2 doit donner la note sur 100 (cible 90, aucun critère sous 8).

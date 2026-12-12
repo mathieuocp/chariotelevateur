@@ -1661,7 +1661,7 @@ class App {
       for (const it of CHECKLIST.filter((c) => c.cat === cat)) {
         const a = I.answers[it.id], bad = it.id === I.defect;
         html += `<div class="ic${a ? ' answered' : ''}" data-id="${it.id}">
-          <div class="ic-flip" role="button" tabindex="0" title="Cliquer pour retourner la carte"><div class="ic-in">
+          <div class="ic-flip" role="button" tabindex="0" title="Cliquez pour retourner la carte"><div class="ic-in">
             <div class="ic-face ic-front">${inspectionArt(it.id, bad)}<b>${esc(it.label)}</b><span class="ic-turn"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Retourner</span></div>
             <div class="ic-face ic-back"><b>${esc(it.label)}</b><p>${esc(bad ? it.bad : it.ok)}</p><span class="ic-turn"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Voir le dessin</span></div>
           </div></div>
@@ -2038,7 +2038,7 @@ class App {
         ['Lever · Descendre', 'Levier rouge'],
         ['Incliner', 'Levier bleu'],
         ['Klaxon', 'Bouton du volant'],
-        ['Vue arrière', 'Bouton « Arrière »'],
+        ['Regarder derrière', 'Bouton « Derrière »'],
         ['Caméra · Précis · Pause', 'Boutons du tableau'],
       ].map(([l, k]) => `<div class="crow"><span>${l}</span><span class="pad">${k}</span></div>`).join('');
     } else if (pad) {
@@ -3396,7 +3396,7 @@ class App {
       if (passed) this.progressSet('procs', pr.title);
       body.innerHTML = `<div class="proc-head"><h2>${icon(pr.icon)} ${esc(pr.title)}</h2><span class="proc-score">${score}/100</span></div>
         <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? 'RÉUSSI' : 'À REPRENDRE'}</div>
-        <p>${P.order} étape(s) choisie(s) hors séquence · ${P.trapErr} geste(s) à risque choisi(s).${P.trapErr ? ' Un geste à risque oblige à reprendre la procédure.' : ''}</p>
+        <p>Étapes choisies hors séquence : ${P.order}. Gestes à risque choisis : ${P.trapErr}.${P.trapErr ? ' Un geste à risque oblige à reprendre la procédure.' : ''}</p>
         <div class="proc-sub">Procédure complète</div><ol class="proc-seq">${seq}</ol>
         <div class="modal-actions"><button id="pr-again">Recommencer</button><button id="pr-close" class="primary">Menu</button></div>`;
       $('#pr-again').onclick = () => this.startProcedure(pr);
@@ -5050,7 +5050,7 @@ class App {
       const head = document.querySelector(`#tab-${st.tab} .sec-head`);
       if (!head) continue;
       // Sécurité : vrai bouton « Tout décocher », à droite de l'en-tête (pour recommencer avec un nouveau groupe)
-      const extra = st.tab === 'theory' ? `<div class="sec-tools"><button class="sec-reset" id="sec-reset" title="Pour un nouveau groupe, remettre toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
+      const extra = st.tab === 'theory' ? `<div class="sec-tools"><button class="sec-reset" id="sec-reset" title="Pour un nouveau groupe, remettez toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
       head.classList.toggle('teal', !!st.n && st.n % 2 === 0);
       // la conduite est à part : c'est la pratique, après les étapes de théorie
       const num = st.practice ? '' : `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span>`;
@@ -5857,8 +5857,8 @@ class App {
     const st = stickOf('steer'), fk = stickOf('forks');
     $('#pad-keys').innerHTML = [
       ['Gâchette droite · gauche', 'Avancer (8 km/h au plus ; 5 km/h au niveau Initiation) · Freiner, puis reculer après l\'arrêt'],
-      [`Manche ${st}`, 'Direction (volant ; niveau Initiation : manche relâché = roues droites)'],
-      [`Manche ${fk} ↕ · ↔`, 'Levée (tirer vers vous = lever, pousser = descendre) · Inclinaison (à droite = vers l\'arrière, à gauche = vers l\'avant)'],
+      [`Manche ${st}`, 'Direction (volant ; au niveau Initiation, le manche relâché remet les roues droites)'],
+      [`Manche ${fk} ↕ · ↔`, 'Levée : tirez vers vous pour lever, poussez pour descendre · Inclinaison : à droite vers l\'arrière, à gauche vers l\'avant'],
       ['Pavé directionnel ← · →', 'Écarter · Rapprocher les fourches'],
       ['Pavé directionnel ↑ · ↓, au poste du quai', 'Niveleur · retenue de remorque'],
       ...Object.entries(PAD_ACTIONS).map(([a, d]) => [n(a), d.label]),
@@ -6495,8 +6495,8 @@ class App {
         <label>Masse de la charge (kg)<input type="number" id="c-m" value="800" min="0" max="3500" step="50"></label>
         <label>Hauteur des fourches (m)<input type="number" id="c-h" value="0.15" min="0" max="4.5" step="0.05"></label>
         <label>Centre de la charge devant le talon (mm)<input type="number" id="c-lc" value="600" min="300" max="1400" step="50"></label>
-        <label>Décalage latéral de la charge (cm, + = gauche)<input type="number" id="c-lx" value="0" min="-50" max="50" step="5"></label>
-        <label>Inclinaison du mât (°, + = arrière)<input type="number" id="c-t" value="0" min="-6" max="10" step="1"></label>
+        <label>Décalage latéral de la charge (cm, positif vers la gauche)<input type="number" id="c-lx" value="0" min="-50" max="50" step="5"></label>
+        <label>Inclinaison du mât (degrés, positif vers l\'arrière)<input type="number" id="c-t" value="0" min="-6" max="10" step="1"></label>
         <label>Contrepoids derrière l'essieu avant (m)<input type="number" id="c-cw" value="1.85" min="1.2" max="2.4" step="0.05"></label>
         <label>Vitesse (km/h)<input type="number" id="c-v" value="8" min="0" max="15" step="0.5"></label>
         <label>Rayon du virage (m)<input type="number" id="c-r" value="3" min="0.5" max="30" step="0.5"></label>

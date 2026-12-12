@@ -174,7 +174,7 @@ export class Safety {
         this.penalty('ped_hit');
         break;
       case 'ejected': this.penalty('ejected', d.kind === 'side' ? 'projeté pendant le renversement' : 'projeté par le choc'); break;
-      case 'tip': this.penalty('tip', `${fl.belt ? 'ceinture attachée' : 'sans ceinture'}, ${d.aLat.toFixed(1).replace('.', ',')} m/s² pour une limite de ${d.aLim.toFixed(1).replace('.', ',')} m/s²`); break;
+      case 'tip': this.penalty('tip', `${fl.belt ? 'ceinture attachée' : 'ceinture non attachée'}, ${d.aLat.toFixed(1).replace('.', ',')} m/s² pour une limite de ${d.aLim.toFixed(1).replace('.', ',')} m/s²`); break;
       case 'wheel_lift': this.penalty('stability', 'les roues se sont soulevées'); break;
       case 'forward_tip': this.penalty('forward_tip'); break;
       case 'load_fall': this.penalty('load_fall', `chute de ${Math.max(0, d.height).toFixed(2).replace('.', ',')} m`); break;

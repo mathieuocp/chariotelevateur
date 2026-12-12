@@ -21,7 +21,7 @@ export const P_AXES = [
 
 export const P_BUTTONS = [
   { id: 'fwd', label: 'Inverseur : marche AVANT' },
-  { id: 'rev', label: 'Inverseur : marche ARRIÈRE' },
+  { id: 'rev', label: 'Inverseur : marche arrière' },
   { id: 'horn', label: 'Klaxon' },
   { id: 'park', label: 'Frein de stationnement (serré)' },
   { id: 'belt', label: 'Ceinture (bouclée)' },
