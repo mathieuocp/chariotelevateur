@@ -58,6 +58,7 @@ DETECTEURS = {
     'reproche': r"\b(quand même|encore|pourtant|évidemment|bien sûr|simplement|tout simplement|bien entendu|n'oubliez pas)\b",
     'animateur': r"\b(voici|voilà|voyons|bravo|petit quiz|vous allez voir|on va|allons-y|c'est parti|super|génial|attention !)\b",
     'familier': r"\b(on (doit|peut|voit|met|fait)|ça|ok|okay|chose\w*|truc\w*|genre|faque|pis)\b",
+    'style_ia': r"\b(crucial\w*|fondamenta\w*|incontournable\w*|vita(l|ux|le|les)|primordia\w*|essentiel\w*|indispensable\w*|il est (essentiel|important|crucial|primordial) de|explorons|découvrons ensemble|n'oubliez jamais|la sécurité,? c'est l'affaire de tous|en somme|en conclusion|dans un environnement de travail|la prudence est de mise|tout au long de|véritable\w*|optimal\w*|opérat(eur|rice|ion) sécuritaire\w*|\w+·\w+)\b",
     'anglicismes': r"\b(opér\w+ (le|la|un|une|l['’])\s*(chariot|grue|pont|chargeur|machine|engin)\w*|en charge de|faire du sens|au niveau d\w*|adresser (un|le|ce) problème|définitivement|éventuellement|supporter (la|une|le) charge|céduler|canceller|focuss?er|checker|switch\w*|cédule|break|lift\b|forklift|reach|feedback|briefing|check-?list|clutch|bumper|pad\b|joystick|full\b|bypass)\b",
     'abreviations_dites': r"\b(env\.|p\. ?ex\.|max\.|min\.|etc\.|AV\b|AR\b|N\b(?=\s*[,.]))",
     'symboles': r"[→←↑↓/&=+]|\s—\s|\(\s*\w[^)]{30,}\)",
@@ -68,6 +69,7 @@ CAT_NOMS = {
     'adverbes_ment': 'Adverbes en -ment', 'alarmistes': 'Mots alarmistes',
     'reproche': 'Petits mots de reproche', 'animateur': "Ton d'animateur", 'familier': 'Registre familier',
     'anglicismes': 'Anglicismes, calques', 'abreviations_dites': 'Abréviations (texte lu)',
+    'style_ia': 'Style IA : emphase, formules creuses, slogans, doublets abrégés',
     'symboles': 'Symboles, parenthèses longues, tirets',
 }
 
@@ -145,7 +147,7 @@ def note(toutes, signal, debuts, repet, typos):
     t = per100('verbes_ternes') + per100('passifs') + 0.5 * per100('nominalisations')
     detail['A3 Tournures'] = (8 * max(0, min(1, (30 - t) / 24)), 8)
     # A4 ton (8) : alarmistes, reproche, animateur, familier ; cible 0, 0 pt à 6 pour 100
-    t = per100('alarmistes') + per100('reproche') + per100('animateur') + per100('familier')
+    t = per100('alarmistes') + per100('reproche') + per100('animateur') + per100('familier') + per100('style_ia')
     detail['A4 Ton'] = (8 * max(0, 1 - t / 6), 8)
     # A5 forme (8) : négations, anglicismes (x3), typographie, répétitions, débuts répétés, symboles
     t = 0.5 * per100('negations') + 3 * per100('anglicismes') + 100 * len(typos) / n \

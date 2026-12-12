@@ -87,3 +87,33 @@ situation et le geste. Un « Ne… jamais » devient un geste positif, sauf cita
 - aucun pronom ni adjectif ambigu dans une règle de sécurité (« la plus grande » : portée ou capacité ?) ;
 - le terme du texte est celui que l'image montre (retenue de remorque ≠ cale) ;
 - rien de lu à voix haute n'est un sigle non épelé, un symbole (°, ×, m³, →) ou une référence d'article : la référence va entre parenthèses, que la voix ne lit pas (`forVoice`).
+
+## Consignes de rédaction pédagogique en SST (ajout du propriétaire, 12 décembre)
+
+Ce que ces consignes ajoutent aux règles déjà en place :
+
+1. **Anti-style IA.** Aucune formule d'introduction creuse (« Il est essentiel de comprendre que… », « Dans un
+   environnement de travail moderne… », « Explorons ensemble… », « N'oubliez jamais que… ») ; aucun slogan ni cliché
+   de clôture (« La sécurité, c'est l'affaire de tous », « En somme, la prudence est de mise ») ; aucun adjectif
+   d'emphase (crucial, fondamental, essentiel, incontournable, vital, primordial) : le fait concret remplace l'emphase.
+   « Il est crucial de vérifier la charge » devient « Vérifiez la capacité nominale avant de lever la charge. »
+2. **Aucune redondance entre le titre et le corps** : le texte n'ouvre pas en répétant le titre.
+3. **Deux publics à la fois.** Limpide pour le débutant (aucun terme non expliqué la première fois) ; crédible pour le
+   travailleur d'expérience : rappels techniques, nuances réglementaires ou mécaniques, **angles morts dus à l'habitude**.
+4. **Structure d'un écran** : titre court (le geste ou la notion) ; **idée maîtresse** en 1 ou 2 phrases, en évidence
+   (l'encadré d'introduction des fiches) ; **3 à 5 points** factuels, chacun commençant par un verbe d'action ou un
+   mot clé en gras ; au besoin, un **point de vigilance terrain** (erreur fréquente due à la routine, effet technique direct).
+5. **Autorité tranquille** : la confiance vient de la précision des faits, jamais d'un ton autoritaire.
+6. **Écriture épicène fluide** : formulations neutres (« la personne qui conduit », « le personnel »), jamais de
+   doublet abrégé (« opérateur·trice »).
+
+Arbitrages (les consignes du projet gagnent) :
+- **Consignes à l'impératif avec vouvoiement** (« Vérifiez… »), pas à l'infinitif : décision constante du propriétaire.
+- **« Conséquence concrète »** s'écrit comme un fait visible (« la roue arrière décolle »), sans les mots
+  « conséquence » ni « accident » (règle « doux et positif »).
+- **« Opération sécuritaire », « opérateur »** : calques selon l'OQLF ; écrire « utilisation sécuritaire »,
+  « conduite », et le nom du métier (cariste, pontier, grutier, conducteur de chargeuse).
+- **Le texte appuie la parole du formateur**, mais il doit aussi se suffire en mode individuel (narration) :
+  chaque écran reste compréhensible sans formateur.
+
+Le critère B3 (ton) inclut l'anti-style IA ; le critère B5 inclut la structure d'écran et le point de vigilance terrain.
