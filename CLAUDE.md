@@ -165,6 +165,10 @@ enseigne (enseignement explicite), ce n'est pas un simple mode d'emploi.
 Règles générales de création (rédaction pédagogique, principes d'apprentissage, mise en page « manuel technique »,
 vérifications du modèle 3D) : `/formation-ecran` (`.claude/skills/formation-ecran/SKILL.md`).
 
+Pour toute rédaction ou révision d'un texte de formation, appeler d'abord la compétence `/redaction-formation-fr`
+(`.claude/skills/redaction-formation-fr/`, aussi enregistrée dans les compétences du compte pour les autres formations) :
+ton neutre de manuel, langage clair québécois (OQLF, BDL), analyse de style façon Antidote.
+
 Pour tout texte destiné à l'apprenant, appliquer la commande `/ste100-writer` (`.claude/skills/ste100-writer/`,
 ASD-STE100 transposé au français : `references/francais-quebec.md`).
 
