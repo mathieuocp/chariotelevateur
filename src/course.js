@@ -17,8 +17,8 @@ export const COURSE_CODE = '';
 // La première est le texte affiché, lu d'un trait (demande 142) : pendant la lecture, chaque section nommée
 // s'éclaire dans le menu (HOME_MARKS : mot repère → section), sans arrêter la voix. La seconde présente les deux choix.
 export const HOME_VOICE = [
-  'Conduite sécuritaire du chariot élévateur. Conduire un chariot élévateur demande une attention constante et une bonne connaissance des principes de stabilité. Cette formation présente les lois et les règlements, les pièces du chariot, ainsi que des mises en situation : des situations à risque et les bonnes pratiques à adopter. Des quiz vérifient vos apprentissages. À la fin, vous mettez le tout en pratique avec des défis de conduite, au simulateur.',
-  'La formation s\'adapte à votre besoin. Choisissez « Je découvre » pour suivre toute la formation, une section à la fois. Choisissez « J\'utilise déjà » pour faire un test de classement : 26 questions, puis les 16 pièces du chariot. Ensuite, vous revoyez seulement les notions manquées.',
+  'Conduite sécuritaire du chariot élévateur. Conduire un chariot élévateur demande une attention constante et une bonne connaissance des principes de stabilité. Cette formation présente les lois et les règlements, puis les pièces du chariot. Elle propose ensuite des mises en situation : des situations à risque et les bonnes pratiques à adopter. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions dans des défis de conduite, au simulateur.',
+  'La formation s\'adapte à votre expérience. « Je découvre » présente toute la formation, une section à la fois. « J\'utilise déjà » commence par un test de classement : 26 questions, puis les 16 pièces du chariot. Vous revoyez ensuite seulement les notions manquées.',
 ];
 export const HOME_MARKS = [['lois', 'theory'], ['pièces', 'discover'], ['mises en situation', 'demo'], ['quiz', 'synth'], ['défis de conduite', 'ex']];
 
@@ -27,12 +27,12 @@ export const HOME_MARKS = [['lois', 'theory'], ['pièces', 'discover'], ['mises 
 // Deux choix à l'accueil. « connais » (ancien choix) suit le chemin « experimente » ; « enseignant » : menu ⚙.
 export const LEVELS = [
   { id: 'decouvre', t: 'Je découvre', d: 'Je découvre le chariot élévateur, une section à la fois.', badge: '1',
-    path: 'Les sections dans l\'ordre, avec la narration.',
+    path: 'Les sections se suivent dans l\'ordre, avec la narration.',
     start: 'Débuter la section 1' },
   { id: 'experimente', t: 'J\'utilise déjà', d: 'Je conduis déjà un chariot élévateur.', badge: '✓',
-    path: 'Un test sur toute la matière : 26 questions, puis les 16 pièces du chariot. Ensuite, seulement les notions à revoir.',
+    path: 'Un test couvre toute la matière : 26 questions, puis les 16 pièces du chariot. Vous revoyez ensuite seulement les notions manquées.',
     start: 'Débuter le test' },
-  { id: 'connais', hidden: true, t: 'J\'utilise déjà', d: '', path: 'Un test sur toute la matière : 26 questions, puis les 16 pièces du chariot. Ensuite, seulement les notions à revoir.', start: 'Débuter le test' },
+  { id: 'connais', hidden: true, t: 'J\'utilise déjà', d: '', path: 'Un test couvre toute la matière : 26 questions, puis les 16 pièces du chariot. Vous revoyez ensuite seulement les notions manquées.', start: 'Débuter le test' },
   { id: 'enseignant', hidden: true, t: 'Je suis formateur', d: 'J\'anime la formation en classe.',
     path: 'Toutes les sections sont ouvertes.',
     start: 'Débuter la section 1' },
@@ -47,16 +47,16 @@ export const STEPS = [
     // demande 144 : la voix dit le titre écrit sous chaque vignette, dans l'ordre affiché
     cards: [['cadre légal', 'Cadre légal (Québec)'], ['stabilité', 'Stabilité'], ['centre de gravité', 'Centre de gravité'], ['quai et remorque', 'Quai et remorque'],
       ['pentes et rampes', 'Pentes et rampes'], ['charges spéciales', 'Charges spéciales'], ['propane et batteries', 'Propane et batteries'], ['circulation et piétons', 'Circulation et piétons'], ['levage de personnes', 'Levage de personnes']],
-    voice: 'Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette, en haut de l\'écran, ouvre un thème : Cadre légal. Stabilité. Centre de gravité. Quai et remorque. Pentes et rampes. Charges spéciales. Propane et batteries. Circulation et piétons. Levage de personnes. Une coche indique les thèmes déjà consultés.' },
+    voice: 'Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette du haut de l\'écran ouvre un thème : Cadre légal, Stabilité, Centre de gravité, Quai et remorque, Pentes et rampes, Charges spéciales, Propane et batteries, Circulation et piétons, Levage de personnes. Une coche marque les thèmes déjà consultés.' },
   { tab: 'discover', n: 2, icon: 'chariot', title: 'Le chariot', goal: 'Connaître ses pièces',
     lead: 'Objectif : nommer les pièces essentielles du chariot et connaître leur fonction.',
     // liste des pièces (téléphone, tablette, petite fenêtre) : l'objectif et les 3 étapes écrites au-dessus de la liste
-    voice: 'Section 2, Le chariot. Objectif : nommer les pièces essentielles du chariot et connaître leur fonction. Commencez par les pièces essentielles, marquées d\'une étoile. Choisissez une pièce : elle s\'allume sur le chariot. Lisez à quoi elle sert et sa bonne pratique.',
+    voice: 'Section 2, Le chariot. Objectif : nommer les pièces essentielles du chariot et connaître leur fonction. Commencez par les pièces essentielles, marquées d\'une étoile. Choisissez une pièce : elle s\'allume sur le chariot. Lisez ensuite sa fonction et sa bonne pratique.',
     // catalogue (grand écran) : la présentation affichée tant qu'aucune pièce n'est choisie
     voiceWide: ['Section 2, Le chariot. Le chariot élévateur à contrepoids.', ...INTRO, CATALOG_HINT].join(' ') },
   { tab: 'demo', n: 3, icon: 'demos', title: 'Prévention', goal: 'Retenir les bons gestes', quiz: 'quiz-demos',
     lead: 'Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire.',
-    voice: 'Section 3, Prévention. Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire. Chaque situation se déroule en 3 temps : ce qui peut arriver, les moments clés, puis le bon geste. Choisissez une situation dans les cartes du haut.' },
+    voice: 'Section 3, Prévention. Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire. Chaque situation se déroule en 3 temps : ce qui peut arriver, les moments clés, puis le bon geste. Choisissez une situation parmi les cartes du haut.' },
   { tab: 'synth', n: 4, icon: 'synthese', title: 'Révision', goal: 'Réviser et se préparer',
     lead: 'Objectif : réviser toute la matière et retenir les règles d\'or avant la conduite. Seuil de réussite : 80 %.',
     // suivi des deux activités (VOICE_LINES.synthActs) et de « Suis-je prêt ? » (VOICE_LINES.synthReady) ;
@@ -64,7 +64,7 @@ export const STEPS = [
     voice: 'Section 4, Révision. Objectif : réviser toute la matière et retenir les règles d\'or avant la conduite. Seuil de réussite : 80 %.' },
   { tab: 'ex', practice: true, icon: 'conduite', title: 'Simulateur', goal: 'Appliquer les règles',
     lead: 'Ce simulateur sert à exercer votre jugement et à reconnaître les situations à risque, pas à reproduire la conduite d\'un vrai chariot.',
-    voice: 'Simulateur de conduite sécuritaire. Il est maintenant temps d\'appliquer les règles apprises pendant la formation. Différentes épreuves vous permettent d\'expérimenter les notions vues. Commencez par la Découverte du simulateur. Elle vous mène ensuite aux défis. Vous pouvez quitter les défis pour la conduite libre. La conduite libre garde aussi une trace de votre conduite, avec un bilan à la fin. Suivez les activités dans l\'ordre, de la plus simple à la plus difficile.' },
+    voice: 'Simulateur de conduite sécuritaire. Vous y appliquerez les règles apprises pendant la formation, dans des épreuves de plus en plus exigeantes. Commencez par la Découverte du simulateur : elle vous mène ensuite aux défis. Faites les défis dans l\'ordre, du plus simple au plus difficile. Vous pouvez aussi passer à la conduite libre. Elle garde une trace de votre conduite et présente un bilan à la fin.' },
 ];
 
 // nombre d'étapes de théorie (la conduite, à part, est la pratique)
@@ -79,8 +79,8 @@ export const nextStep = (tab) => { const i = STEPS.findIndex((s) => s.tab === ta
 
 // Narration d'une diapositive de la section Sécurité : le titre, l'introduction, puis les alinéas, dans l'ordre de l'écran.
 export function slideVoice(sl) {
-  if (sl.kind === 'rules') return 'Pendant la conduite, le simulateur vérifie ces règles. Un écart important retire des points. Un écart majeur, par exemple un renversement ou un piéton heurté, met fin au défi.';
-  if (sl.kind === 'calc') return 'Le calculateur montre l\'effet de la hauteur de la charge et de la vitesse sur la stabilité. Changez une seule valeur à la fois. Ensuite, comparez les 2 résultats.';
+  if (sl.kind === 'rules') return 'Pendant la conduite, le simulateur vérifie ces règles. Un écart important retire des points. Un écart majeur met fin au défi : par exemple, un renversement ou un piéton heurté.';
+  if (sl.kind === 'calc') return 'Le calculateur montre l\'effet de la hauteur de la charge et de la vitesse sur la stabilité. Changez une seule valeur à la fois, puis comparez les deux résultats.';
   const s = sl.s;
   // le titre, l'introduction, puis les règles à retenir (le texte sous l'image, qui explique ce qu'elle montre, reste affiché)
   return `${s.t}. ${s.d ? s.d + ' ' : ''}${(s.p || []).join(' ')}`;
@@ -125,7 +125,7 @@ export const NEXT_PATH = [
   { t: 'Formation au milieu de travail', d: 'Les règles, les trajets, les charges et les chariots de votre employeur.' },
   { t: 'Évaluation', d: 'Le formateur évalue vos connaissances et votre conduite.' },
   { t: 'Autorisation', d: 'L\'employeur vous autorise à conduire ses chariots.' },
-  { t: 'Réévaluation', d: 'Au moins tous les 3 ans. Aussi après un incident, une conduite non sécuritaire, un nouveau chariot ou un nouveau milieu.' },
+  { t: 'Réévaluation', d: 'Au moins tous les 3 ans. Elle a lieu aussi après un incident, une conduite non sécuritaire, ou un changement de chariot ou de milieu de travail.' },
 ];
 
 // Autres phrases dites par la voix (toutes ici pour être préenregistrées)
@@ -133,10 +133,10 @@ export const VOICE_LINES = {
   theoryNext: 'Appuyez sur Suivant pour continuer.',
   essai: 'Bienvenue dans cette formation sur la conduite sécuritaire du chariot élévateur.',
   // fenêtre « Évaluation » (le seuil de réussite, réglable, reste affiché seulement)
-  rules: 'Évaluation. Chaque défi est noté sur 100. Seuls les écarts importants retirent des points. Un écart majeur met fin au défi, comme lors d\'une vraie évaluation. Les autres règles donnent un conseil, sans points.',
+  rules: 'Évaluation. Chaque défi est noté sur 100. Seuls les écarts importants retirent des points. Un écart majeur met fin au défi, comme lors d\'une vraie évaluation. Les autres règles donnent seulement un conseil.',
   // Révision : les deux activités du haut, puis le volet « Suis-je prêt ? » et celui des règles d'or
-  synthActs: 'Deux activités de révision. Remettre les étapes en ordre : choisissez un poste. Placez les étapes dans le bon ordre. Écartez les gestes à risque. Quiz de révision : 10 questions de toutes les sections. Réfléchissez d\'abord seul. Ensuite, discutez en groupe. Puis, regardez la réponse et son explication.',
-  synthReady: 'Suis-je prêt ? Ouvrez ce volet. Cochez chaque énoncé qui vous décrit.',
+  synthActs: 'La révision comporte deux activités. Dans la première, vous remettez les étapes en ordre : choisissez un poste, placez les étapes dans le bon ordre et écartez les gestes à risque. La seconde est un quiz de 10 questions sur toutes les sections. Réfléchissez d\'abord seul, puis discutez en groupe. Regardez ensuite la réponse et son explication.',
+  synthReady: 'Suis-je prêt ? Ouvrez ce volet, puis cochez chaque énoncé qui vous décrit.',
   synthGold: 'Les 10 règles d\'or.',
 };
 export const partVoice = (p) => `${p.name}. ${p.desc} Bonne pratique : ${p.safety}`;

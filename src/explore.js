@@ -171,7 +171,7 @@ export class Explorer {
     this.filter = this.filter || (this.app.store && this.app.store.get('partsFilter', 'key')) || 'key';
     let html = `<div class="xp-guide">
       <p class="xp-goal"></p>
-      <ol class="xp-steps"><li>Commencez par les pièces <span class="star">★</span> <b>essentielles</b>.</li><li>Choisissez une pièce : elle <b>s'allume</b> sur le chariot.</li><li>Lisez <b>à quoi elle sert</b> et sa <b>bonne pratique</b>.</li></ol>
+      <ol class="xp-steps"><li>Commencez par les pièces <span class="star">★</span> <b>essentielles</b>.</li><li>Choisissez une pièce : elle <b>s'allume</b> sur le chariot.</li><li>Lisez ensuite sa <b>fonction</b> et sa <b>bonne pratique</b>.</li></ol>
       <span class="req" data-req="discover" hidden></span></div>
       <div class="xp-filter" role="group" aria-label="Pièces affichées"><button data-filter="key"><span class="star">★</span> Essentielles <small>${nKey}</small></button><button data-filter="all">Toutes <small>${PARTS.length}</small></button></div>`;
     for (const cat of PART_CATS) {
