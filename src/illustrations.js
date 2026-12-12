@@ -185,11 +185,23 @@ export const THEORY_ILLUS = {
 
   'Centre de gravité': svg(`
     ${ground(0, 240, 140)}
+    <!-- demande 168 : la scène suit le point lu.
+         1 : la charge monte, le centre de gravité monte ; 2 : vitesse 2 fois plus grande, poussée 4 fois plus grande ;
+         3 : freinage brusque, l'arrière se soulève autour de l'essieu avant ; 4 : mât incliné vers l'arrière ;
+         5 : charge levée, une personne entre sous la charge (croix rouge), puis s'en va. -->
+    <g class="th-cg-tip">
     <g transform="translate(40 140)">${forklift({ forkY: 6, forkCls: 'th-lift' })}
       <!-- position de départ du centre de gravité (tiretée) et son déplacement vers le haut (mât vertical) -->
       <circle cx="60" cy="-50" r="5" fill="none" stroke="${INK}" stroke-width=".8" stroke-dasharray="2 1.5"/>
       ${arrow(60, -57, 60, -70, { c: BLU, w: 1.2, s: 4.5 })}
       <g class="th-cgup"><g transform="translate(60 -50)">${cgSym(5)}</g></g>
+    </g>
+    </g>
+    <!-- personne sous la charge (point 5) -->
+    <g class="th-cg-man">
+      <circle cx="152" cy="103" r="4.5" fill="${WHT}" stroke="${INK}" stroke-width="1"/>
+      ${tube('M152 108 V124', 5, CLOTH)}${tube('M152 124 L148 139 M152 124 L156 139', 3.2, CLOTH)}${tube('M152 111 L146 120 M152 111 L158 120', 2.6, CLOTH)}
+      <path class="th-cg-x" d="M140 96 L164 136 M164 96 L140 136" stroke="${RED}" stroke-width="2.6" stroke-linecap="round"/>
     </g>
     <!-- cote h : hauteur du centre de gravité au-dessus du sol -->
     <path d="M18 90 H95" stroke="${INK}" stroke-width=".5" stroke-dasharray="2 1.5"/>
@@ -197,31 +209,68 @@ export const THEORY_ILLUS = {
     <!-- essieu avant : axe de basculement vers l'avant -->
     <path d="M110 150 V52" stroke="${RED}" stroke-width=".9" ${AXIS}/>
     ${txt(110, 157, 'Essieu avant = axe de basculement', { size: 7, anchor: 'middle', fill: RED })}
-    ${lines(150, 14, ['Lever la charge :', 'le centre de gravité', 'monte :'], { size: 8, weight: 500, upper: false, ls: 0 }, 10.5)}
-    ${warnTri(150, 39, 10)}${txt(163, 48, 'moins stable', { size: 8, fill: RED, weight: 700, upper: false, ls: 0 })}`, 'Centre de gravité qui monte quand on lève la charge'),
+    <g class="th-cgt th-cgt0">
+      ${lines(150, 14, ['Lever la charge :', 'le centre de gravité', 'monte :'], { size: 8, weight: 500, upper: false, ls: 0 }, 10.5)}
+      ${warnTri(150, 39, 10)}${txt(163, 48, 'moins stable', { size: 8, fill: RED, weight: 700, upper: false, ls: 0 })}
+    </g>
+    <g class="th-cgt th-cgt2">
+      ${txt(150, 12, 'Vitesse', { size: 7.5, weight: 700 })}${txt(196, 12, 'Poussée', { size: 7.5, weight: 700 })}
+      ${arrow(150, 22, 166, 22, { c: BLU, w: 1.6, s: 4.5 })}${txt(170, 25, '1', { size: 8, weight: 700, upper: false, ls: 0 })}
+      <rect x="196" y="18" width="10" height="7" fill="${RED}" stroke="${INK}" stroke-width=".7"/>
+      <g class="th-cgv2">
+        ${arrow(150, 38, 182, 38, { c: BLU, w: 1.6, s: 4.5 })}${txt(185, 41, '2', { size: 8, weight: 700, upper: false, ls: 0 })}
+        <rect x="196" y="34" width="40" height="7" fill="${RED}" stroke="${INK}" stroke-width=".7"/>
+        <path d="M206 34 V41 M216 34 V41 M226 34 V41" stroke="${INK}" stroke-width=".6"/>
+        ${txt(216, 52, '4 fois plus', { size: 7.5, anchor: 'middle', fill: RED, weight: 700, upper: false, ls: 0 })}
+      </g>
+    </g>
+    <g class="th-cgt th-cgt3">
+      ${lines(150, 14, ['Freinage brusque :', 'l\'arrière se soulève'], { size: 8, weight: 500, upper: false, ls: 0 }, 10.5)}
+    </g>
+    <g class="th-cgt th-cgt4">
+      ${lines(150, 14, ['Pour circuler :', 'mât incliné', 'vers l\'arrière'], { size: 8, weight: 500, upper: false, ls: 0 }, 10.5)}
+    </g>
+    <g class="th-cgt th-cgt5">
+      ${lines(150, 14, ['Personne sous', 'la charge'], { size: 8, weight: 500, upper: false, ls: 0 }, 10.5)}
+    </g>`, 'Centre de gravité qui monte quand on lève la charge'),
 
   'Quai et remorque': svg(`
     ${lines(4, 13, ['Retenue engagée + voyant VERT,', 'niveleur appuyé, puis entrer'], { size: 8.5, weight: 500, upper: false, ls: 0 }, 11)}
+    <!-- demande 168 : la scène suit le point lu.
+         1 : la retenue monte et accroche le pare-chocs, la cale glisse sous la roue, puis le voyant passe au vert ;
+         2 : le niveleur descend et se pose sur le plancher ; 3 : un chariot entre lentement et s'arrête en douceur ;
+         4 : remorque dételée, la chandelle se place à l'avant ; 5 : la remorque part, le bord du quai reste à découvert. -->
     <path d="M0 96 H92 V132 H0" fill="${CONC}" stroke="${INK}" stroke-width="1.3"/>
     ${txt(6, 126, 'Quai', { size: 7.5, weight: 700 })}
     ${ground(0, 240, 132)}
-    <!-- remorque : caisse, plancher, essieux tandem près de l'arrière, cale du côté opposé au quai -->
-    <path d="M128 52 H240 V99 H128 Z" fill="${WHT}" stroke="${INK}" stroke-width="1.3"/>
-    <path d="M150 52 V99 M172 52 V99 M194 52 V99 M216 52 V99" stroke="${INK}" stroke-width=".5"/>
-    <path d="M128 99 H240 V106 H128 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1.1"/>
-    ${txt(184, 70, 'Remorque', { size: 8, weight: 700, anchor: 'middle' })}
-    <path d="M146 106 H196 V112 H146 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
-    ${wheel(159, 120, 11.5, 4.5)}${wheel(184, 120, 11.5, 4.5)}
-    <path d="M196 131 H208 L196 120 Z" fill="${YEL}" stroke="${INK}" stroke-width="1"/>
-    ${leader(203, 128, 214, 145)}${txt(206, 152, 'Cale', { size: 7 })}
-    <!-- pare-chocs arrière de la remorque et retenue du quai accrochée dessus -->
-    <path d="M130 106 H135 V125 H130 Z M126 121 H139 V125 H126 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
-    <path d="M92 114 H124 V127 H119 V119 H92 Z" fill="${YEL}" stroke="${INK}" stroke-width="1"/>
+    <g class="th-q-trl">
+      <!-- remorque : caisse, plancher, essieux tandem près de l'arrière, cale du côté opposé au quai -->
+      <path d="M128 52 H240 V99 H128 Z" fill="${WHT}" stroke="${INK}" stroke-width="1.3"/>
+      <path d="M150 52 V99 M172 52 V99 M194 52 V99 M216 52 V99" stroke="${INK}" stroke-width=".5"/>
+      <path d="M128 99 H240 V106 H128 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1.1"/>
+      ${txt(184, 70, 'Remorque', { size: 8, weight: 700, anchor: 'middle' })}
+      <path d="M146 106 H196 V112 H146 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
+      ${wheel(159, 120, 11.5, 4.5)}${wheel(184, 120, 11.5, 4.5)}
+      <g class="th-q-cale"><path d="M196 131 H208 L196 120 Z" fill="${YEL}" stroke="${INK}" stroke-width="1"/></g>
+      ${leader(203, 128, 214, 145)}${txt(206, 152, 'Cale', { size: 7 })}
+      <!-- pare-chocs arrière de la remorque -->
+      <path d="M130 106 H135 V125 H130 Z M126 121 H139 V125 H126 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
+      <!-- chandelle de soutien à l'avant (remorque dételée) -->
+      <g class="th-q-jack"><path d="M226 106 H231 V127 H226 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
+        <path d="M222 127 H235 V131 H222 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
+        ${txt(238, 47, 'Chandelle', { size: 7, anchor: 'end', weight: 700 })}${leader(230, 49, 229, 108)}</g>
+    </g>
+    <!-- retenue du quai, qui monte accrocher le pare-chocs -->
+    <g class="th-q-ret"><path d="M92 114 H124 V127 H119 V119 H92 Z" fill="${YEL}" stroke="${INK}" stroke-width="1"/></g>
     ${leader(105, 116.5, 100, 145)}${num(84, 144, 1)}${txt(96, 152, 'Retenue', { size: 7 })}
     <!-- niveleur : charnière au bord du quai, lèvre en biseau posée sur le plancher de la remorque (passage en douceur) -->
     <g class="th-leveler"><path d="M88 94 H121 L135 99 H88 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/></g>
     <circle cx="90" cy="96.5" r="1.4" fill="${INK}"/>
     ${leader(97, 96.5, 58, 107)}${num(4, 102, 3)}${txt(16, 110, 'Niveleur', { size: 7 })}
+    <!-- chariot qui entre dans la remorque (point 3) -->
+    <g class="th-q-fl"><g transform="translate(40 96) scale(.3)">${forklift({ forkY: 6 })}</g></g>
+    <!-- bord du quai à découvert (point 5) -->
+    <g class="th-q-edge"><path d="M84 82 V95" stroke="${RED}" stroke-width="1.6" stroke-dasharray="2 1.5"/>${warnTri(98, 76, 12)}</g>
     <!-- feu de quai -->
     <path d="M67 80 V96" stroke="${INK}" stroke-width="1.6"/>
     <path d="M55 40 H79 V80 H55 Z" fill="${WHT}" stroke="${INK}" stroke-width="1.3"/>
@@ -272,7 +321,8 @@ export const THEORY_ILLUS = {
       <path d="M20 66 H58 V100 H20 Z" fill="${YEL}" stroke="${INK}" stroke-width="1.2"/>
       <path d="M24 70 H52 V96 H24 Z" fill="none" stroke="${INK}" stroke-width=".6"/>
       <path d="M58 64 H64 V102 H58 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
-      <path d="M64 70 H86 V75 H64 Z M64 91 H86 V96 H64 Z" fill="${STEEL}" stroke="${INK}" stroke-width=".9"/>
+      <path class="th-cs-t1" d="M64 70 H86 V75 H64 Z" fill="${STEEL}" stroke="${INK}" stroke-width=".9"/>
+      <path class="th-cs-t2" d="M64 91 H86 V96 H64 Z" fill="${STEEL}" stroke="${INK}" stroke-width=".9"/>
       <path d="M78 32 H88 V134 H78 Z" fill="${KRAFT}" stroke="${INK}" stroke-width="1.1"/>
       <path d="M81 36 V130 M85 34 V132" stroke="${INK}" stroke-width=".45"/>
     </g>
@@ -283,30 +333,43 @@ export const THEORY_ILLUS = {
     </g>
     <path d="M130 4 V156" stroke="${INK}" stroke-width=".6"/>
     ${txt(138, 12, 'Charge instable', { size: 8, weight: 700 })}
-    ${noBox(138, 22, 10)}${lines(152, 29, ['Pas emballée :', 'à refaire'], { size: 7.5, fill: RED, weight: 700, upper: false }, 9)}
+    <g class="th-cs-bad">${noBox(138, 22, 10)}${lines(152, 29, ['Pas emballée :', 'à refaire'], { size: 7.5, fill: RED, weight: 700, upper: false }, 9)}</g>
+    <g class="th-cs-good">${okBox(138, 22, 10)}${txt(152, 31, 'Emballée', { size: 7.5, fill: GRN, weight: 700, upper: false })}</g>
     ${ground(132, 240, 140)}
     <path d="M150 133 H220 V135 H150 Z M150 138.5 H220 V140 H150 Z" fill="${KRAFT}" stroke="${INK}" stroke-width=".8"/>
     <path d="M150 135 H156 V138.5 H150 Z M182 135 H188 V138.5 H182 Z M214 135 H220 V138.5 H214 Z" fill="${KRAFT}" stroke="${INK}" stroke-width=".8"/>
     <g class="th-wobble">
       <path d="M154 111 H182 V133 H154 Z M184 111 H212 V133 H184 Z M160 89 H188 V111 H160 Z M186 89 H212 V111 H186 Z M168 67 H198 V89 H168 Z" fill="${KRAFT}" stroke="${INK}" stroke-width="1"/>
       <path d="M154 122 H182 M184 122 H212 M160 100 H188 M186 100 H212 M168 78 H198" stroke="${INK}" stroke-width=".45"/>
+    </g>
+    <!-- demande 168 : point 1, la charge longue frappe les montants ; point 2, la pile oscille, puis la pellicule l'enveloppe ;
+         point 4, le positionneur écarte les fourches -->
+    <g class="th-cs-film">
+      <path d="M152 66 H214 V134 H152 Z" fill="#78b9d9" fill-opacity=".35" stroke="#2b7399" stroke-width="1"/>
+      <path d="M152 80 L214 70 M152 98 L214 88 M152 116 L214 106 M152 132 L214 124" stroke="#2b7399" stroke-width=".6"/>
     </g>`, 'Charge longue qui frappe les montants d\'une porte, et charge instable qui oscille'),
 
   'Propane et batteries': svg(`
     <path d="M120 4 V156" stroke="${INK}" stroke-width=".6"/>
     ${ground(0, 118, 120)}${ground(122, 240, 120)}
+    <!-- demande 168 : la scène suit le point lu ; la moitié dont la voix ne parle pas s'estompe.
+         1 : le robinet de la bouteille se ferme ; 4 : l'hydrogène monte de la batterie ;
+         5 : une étincelle à la prise ; le chargeur s'éteint, puis la prise se débranche sans étincelle. -->
+    <g class="th-pb-l">
     <!-- bouteille de propane : collet de protection, robinet, corps, pied -->
     <g transform="translate(38 0)">
       <path d="M6 116 V112 H40 V116 H46 V120 H0 V116 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
       <path d="M2 40 A21 9 0 0 1 44 40 V104 A21 9 0 0 1 2 104 Z" fill="${WHT}" stroke="${INK}" stroke-width="1.3"/>
       <path d="M2 52 H44 M2 92 H44" stroke="${INK}" stroke-width=".6"/>
       <path d="M8 34 V18 H16 V24 H30 V18 H38 V34" fill="${STEEL}" stroke="${INK}" stroke-width="1"/>
-      <path d="M20 31 V25 H26 V31 Z" fill="${STEEL}" stroke="${INK}" stroke-width=".9"/><path d="M17 23 H29" stroke="${INK}" stroke-width="1.8"/>
+      <path d="M20 31 V25 H26 V31 Z" fill="${STEEL}" stroke="${INK}" stroke-width=".9"/><path class="th-pb-valve" d="M17 23 H29" stroke="${INK}" stroke-width="1.8"/>
       ${warnTri(16, 62, 14)}
       ${leader(23, 23, 0, 14)}${txt(-34, 17, 'Robinet', { size: 7 })}
     </g>
     ${txt(61, 134, 'Propane :', { size: 8, weight: 700, anchor: 'middle' })}
     ${txt(61, 144, 'aire désignée, gants', { size: 7.5, weight: 500, anchor: 'middle', upper: false, ls: 0 })}
+    </g>
+    <g class="th-pb-r">
     <!-- batterie de traction : bac, éléments, bornes ; bulles d'hydrogène qui montent -->
     <g transform="translate(150 60)">
       <path d="M0 16 H64 V60 H0 Z" fill="${WHT}" stroke="${INK}" stroke-width="1.3"/>
@@ -316,10 +379,22 @@ export const THEORY_ILLUS = {
       <circle class="th-bubble" cx="22" cy="0" r="3.5" fill="${WHT}" stroke="${BLU}" stroke-width="1"/><circle class="th-bubble b2" cx="44" cy="0" r="2.8" fill="${WHT}" stroke="${BLU}" stroke-width="1"/>
       ${txt(66, -8, 'H₂', { size: 8, fill: BLU, weight: 700, upper: false })}
     </g>
+    <!-- chargeur et prise (point 5) -->
+    <g class="th-pb-chg">
+      <path d="M222 22 H238 V50 H222 Z" fill="${WHT}" stroke="${INK}" stroke-width="1.1"/>
+      <circle class="th-pb-on" cx="230" cy="30" r="3" fill="${GRN}" stroke="${INK}" stroke-width=".7"/>
+      <g class="th-pb-plug"><path d="M230 50 V54 Q230 58 222 58 H200 V62" fill="none" stroke="${INK}" stroke-width="1.6"/>
+        <path d="M196 62 H204 V68 H196 Z" fill="${GRY}" stroke="${INK}" stroke-width=".8"/></g>
+      <path class="th-pb-spark" d="M199 62 l2 -5 l1 4 l4 -3 l-2 5 l5 1 l-5 2 l2 4 l-4 -2 l-2 4 l-1 -4 l-4 1 l3 -3 l-4 -2 Z" fill="${YEL}" stroke="${RED}" stroke-width=".8"/>
+    </g>
     ${txt(182, 134, 'Batterie :', { size: 8, weight: 700, anchor: 'middle' })}
-    ${txt(182, 144, 'poste ventilé (hydrogène)', { size: 7.5, weight: 500, anchor: 'middle', upper: false, ls: 0 })}`, 'Bouteille de propane dans l\'aire prévue et batterie qui dégage de l\'hydrogène'),
+    ${txt(182, 144, 'poste ventilé (hydrogène)', { size: 7.5, weight: 500, anchor: 'middle', upper: false, ls: 0 })}
+    </g>`, 'Bouteille de propane dans l\'aire prévue et batterie qui dégage de l\'hydrogène'),
 
   'Circulation et piétons': svg(`
+    <!-- demande 168 : la scène suit le point lu. 1 : le chariot roule, charge basse ; 2 : il klaxonne ;
+         3 : un piéton entre dans la zone, le chariot s'immobilise ; 6 : le chariot stationné, à droite. -->
+    <g class="th-cp-l">
     <path d="M0 140 H158" stroke="${INK}" stroke-width="1.5"/><path d="M0 149 H158" stroke="${INK}" stroke-width=".7"/>
     <path class="th-road" d="M0 144.5 H158" stroke="${YEL}" stroke-width="3" stroke-dasharray="14 10"/>
     <g transform="translate(6 140) scale(.85)">${forklift({ forkY: 8, tilt: 6 })}
@@ -327,9 +402,15 @@ export const THEORY_ILLUS = {
     </g>
     <!-- cote : hauteur des fourches au-dessus du sol -->
     <path d="M117 128.5 H127" stroke="${INK}" stroke-width=".5"/>
-    ${dim(124, 140, 124, 128.5)}${txt(126, 125, '10–15 cm', { size: 7, weight: 700, upper: false, ls: 0 })}
+    ${dim(124, 140, 124, 128.5)}${txt(126, 125, '10–15 cm', { size: 7, weight: 700, upper: false, ls: 0, cls: 'th-cp-dim' })}
     ${lines(4, 14, ['Charge basse, inclinée', 'vers l\'arrière ; klaxon', 'aux intersections'], { size: 8.5, weight: 500, upper: false, ls: 0 }, 11)}
+    <g class="th-cp-man">
+      <circle cx="148" cy="99" r="4.5" fill="${WHT}" stroke="${INK}" stroke-width="1"/>
+      ${tube('M148 104 V120', 5, CLOTH)}${tube('M148 120 L144 138 M148 120 L152 138', 3.2, CLOTH)}${tube('M148 107 L142 116 M148 107 L154 116', 2.6, CLOTH)}
+    </g>
+    </g>
     <path d="M160 4 V156" stroke="${INK}" stroke-width=".6"/>
+    <g class="th-cp-r">
     <!-- chariot stationné hors du passage : fourches au sol, frein serré, clé retirée ; extincteur dégagé -->
     ${ground(162, 240, 118)}
     <g transform="translate(163 118) scale(.45)">${forklift({ forkY: 1, load: false, tilt: -2 })}</g>
@@ -338,14 +419,15 @@ export const THEORY_ILLUS = {
     <path d="M228 92 H235 V114 H228 Z" fill="${RED}" stroke="${INK}" stroke-width=".9"/><path d="M230 92 V88 H233 V92 M233 89 H237" stroke="${INK}" stroke-width="1"/>
     ${txt(200, 132, 'Stationnement', { size: 7.5, anchor: 'middle', weight: 700 })}
     ${txt(200, 142, 'fourches au sol, frein', { size: 7.5, anchor: 'middle', weight: 500, upper: false, ls: 0 })}
-    ${txt(200, 151, 'serré, clé retirée', { size: 7.5, anchor: 'middle', weight: 500, upper: false, ls: 0 })}`, 'Chariot qui circule charge basse en klaxonnant, et chariot stationné fourches au sol, hors du passage'),
+    ${txt(200, 151, 'serré, clé retirée', { size: 7.5, anchor: 'middle', weight: 500, upper: false, ls: 0 })}
+    </g>`, 'Chariot qui circule charge basse en klaxonnant, et chariot stationné fourches au sol, hors du passage'),
 
   'Levage de personnes': svg(`
     ${txt(120, 11, 'Plateforme de travail approuvée', { size: 8.5, anchor: 'middle', weight: 700, ls: 0.06 })}
     <g transform="translate(100 18)">
       <path d="M0 0 H5 V106 H0 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1.1"/>
       <path d="M5 101 H67 V104 H5 Z" fill="${STEEL}" stroke="${INK}" stroke-width=".9"/>
-      <path d="M5 84 H9 V90 H5 Z" fill="${RED}" stroke="${INK}" stroke-width=".8"/>
+      <path class="th-lp-lock" d="M5 84 H9 V90 H5 Z" fill="${RED}" stroke="${INK}" stroke-width=".8"/>
       <!-- personne : jambes, bottes, tronc avec harnais, bras au garde-corps, tête et casque -->
       <path d="M31 52 H36 V91 H31 Z M37 52 H42 V91 H37 Z" fill="${CLOTH}" stroke="${INK}" stroke-width=".9"/>
       <path d="M30 90 H37 V94 H30 Z M36 90 H44 V94 H36 Z" fill="${TYRE}" stroke="${INK}" stroke-width=".8"/>
@@ -355,8 +437,8 @@ export const THEORY_ILLUS = {
       <circle cx="36.5" cy="21" r="5.5" fill="${WHT}" stroke="${INK}" stroke-width="1"/>
       <path d="M30 18 L31.5 12.5 L36.5 10.5 L41.5 12.5 L43 18 Z" fill="${YEL}" stroke="${INK}" stroke-width=".9"/><path d="M28.5 18 H44.5" stroke="${INK}" stroke-width="1.3"/>
       <!-- longe : du dos du harnais au point d'ancrage de la plateforme -->
-      <path d="M42 30 L52 28 L60 37" stroke="${INK}" stroke-width="1.3" fill="none" stroke-dasharray="3 1"/>
-      <circle cx="60" cy="40" r="2.6" fill="${WHT}" stroke="${INK}" stroke-width="1.3"/>
+      <g class="th-lp-longe"><path d="M42 30 L52 28 L60 37" stroke="${INK}" stroke-width="1.3" fill="none" stroke-dasharray="3 1"/>
+      <circle cx="60" cy="40" r="2.6" fill="${WHT}" stroke="${INK}" stroke-width="1.3"/></g>
       <!-- plateforme : plancher, plinthe, montants, garde-corps et lisse intermédiaire -->
       <path d="M8 94 H66 V101 H8 Z" fill="${YEL}" stroke="${INK}" stroke-width="1"/>
       <path d="M8 87 H66 V94 H8 Z" fill="none" stroke="${INK}" stroke-width="1"/>
@@ -365,7 +447,8 @@ export const THEORY_ILLUS = {
     ${leader(128, 59.5, 66, 44)}${txt(4, 46, 'Garde-corps', { size: 7.5, weight: 700 })}
     ${leader(107, 105, 66, 96)}${txt(4, 94, 'Verrouillée', { size: 7.5, weight: 700 })}${txt(4, 103, 'au tablier', { size: 7.5, weight: 700 })}
     ${leader(160, 58, 176, 46)}${txt(178, 44, 'Harnais', { size: 7.5, weight: 700, fill: RED, upper: false, ls: 0 })}${txt(178, 53, 'à l\'ancrage', { size: 7.5, weight: 700, fill: RED, upper: false, ls: 0 })}
-    ${noBox(26, 136, 10)}${txt(40, 144, 'Jamais sur les fourches ni sur une palette', { size: 7.5, weight: 600, upper: false, ls: 0 })}`, 'Personne levée dans une plateforme de travail verrouillée, avec garde-corps et harnais attaché au point d\'ancrage'),
+    <!-- demande 168 : 1, l'interdiction clignote ; 2, le verrou au tablier s'allume ; 3, la longe s'attache à l'ancrage -->
+    <g class="th-lp-no">${noBox(26, 136, 10)}${txt(40, 144, 'Jamais sur les fourches ni sur une palette', { size: 7.5, weight: 600, upper: false, ls: 0 })}</g>`, 'Personne levée dans une plateforme de travail verrouillée, avec garde-corps et harnais attaché au point d\'ancrage'),
 };
 
 // Dessins des catégories de la page « Le chariot » : même style que les vignettes de la section Sécurité

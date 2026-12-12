@@ -59,8 +59,9 @@ autre machine sans le réécrire pour cette machine.
   (demandes 137 à 139, 142). Aucune orpheline à 150 %.
 - [ ] **B7. Fiches** : titre = le bon geste ; image qui démontre ; points lettrés a, b, c… ; mots clés en gras.
 - [ ] **B8. Aucune page d'édition publiée** sur le site (demande 111).
-- [ ] **B9. Illustrations animées qui suivent la voix** (demande 160) : chaque partie s'anime quand la voix en parle
-  (`.th-fig[data-pt]`). Volant des dessins de côté perpendiculaire à la colonne, qui penche vers l'opérateur (demande 163).
+- [ ] **B9. Illustrations animées qui suivent la voix** (demandes 160, 162, 168) : dessin immobile 3 s à l'ouverture, puis
+  chaque point lu a sa petite scène (`.th-fig[data-pt]`), jouée une fois (au plus deux), sans boucle ; toucher l'image la
+  rejoue (`runIllus`). Garder le dessin de côté, sans 3D. Volant des dessins de côté perpendiculaire à la colonne, qui penche vers l'opérateur (demande 163).
 - [ ] **B10. Vue 3D d'une commande avec son effet** (demande 164) : la commande bouge et la pièce qu'elle actionne
   est dans le même cadre (`with` dans `SHOW`).
 

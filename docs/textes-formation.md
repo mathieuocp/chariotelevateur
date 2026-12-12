@@ -73,7 +73,7 @@ e) Pendant la levée, **gardez la zone sous la charge libre de toute personne**.
 
 **À retenir (encadré du bas) :** Gardez la charge basse et le mât incliné vers l'arrière, levez à l'arrêt et tournez lentement : le chariot reste stable.
 
-**Légende de l'image :** Sur l'image, le centre de gravité monte quand les fourches lèvent la charge. La ligne rouge passe par l'essieu avant : c'est l'axe de basculement. Quand la charge monte, le centre de gravité s'éloigne du sol et le chariot devient moins stable.
+**Légende de l'image :** La ligne rouge passe par l'essieu avant : c'est l'axe de basculement. Quand les fourches lèvent la charge, le centre de gravité monte et le chariot devient moins stable. À vitesse double, la poussée vers l'extérieur est 4 fois plus forte. Au freinage brusque, l'arrière se soulève. Pour circuler, le mât s'incline vers l'arrière. Une personne sous la charge levée s'éloigne.
 
 ### Quai et remorque (vignette : Quai)
 
@@ -87,7 +87,7 @@ e) Si la porte du quai est ouverte et que le quai est vide, **restez loin du bor
 
 **À retenir (encadré du bas) :** Avant d'entrer, vérifiez la retenue, le voyant vert et le niveleur. Dans la remorque, freinez en douceur.
 
-**Légende de l'image :** L'image montre les vérifications à faire avant d'entrer. La retenue de remorque, numéro 1, accroche le pare-chocs de la remorque. La cale jaune bloque les roues. Le niveleur repose sur le plancher de la remorque. Le voyant vert indique que le chariot peut entrer.
+**Légende de l'image :** L'image montre les vérifications à faire avant d'entrer. La retenue de remorque, numéro 1, accroche le pare-chocs de la remorque. La cale jaune bloque les roues. Le voyant passe au vert : le chariot peut entrer. Le niveleur se pose sur le plancher de la remorque, puis le chariot entre lentement. Une remorque dételée repose sur une chandelle. Sans remorque, le bord du quai est à découvert.
 
 ### Pentes et rampes (vignette : Pentes)
 
@@ -113,7 +113,7 @@ d) Pour une charge spéciale, vous aurez souvent besoin du **troisième levier**
 
 **À retenir (encadré du bas) :** Équilibrez la charge, stabilisez la pile et respectez la plaque de capacité.
 
-**Légende de l'image :** À gauche, vue de dessus, une charge longue est plus large que la porte : ses deux bouts frappent les montants. À droite, la pile de boîtes n'a pas de pellicule étirable : elle oscille et peut tomber.
+**Légende de l'image :** À gauche, vue de dessus, une charge longue est plus large que la porte : ses deux bouts frappent les montants. Le positionneur écarte ensuite les fourches. À droite, la pile de boîtes n'a pas de pellicule étirable : elle oscille. La pellicule l'enveloppe, et la pile reste stable.
 
 ### Propane et batteries (vignette : Énergie)
 
@@ -127,7 +127,7 @@ e) Une **étincelle** peut enflammer l'hydrogène. **Coupez toujours le chargeur
 
 **À retenir (encadré du bas) :** Travaillez dans l'aire prévue, gardez une bonne ventilation et arrêtez le chargeur avant de brancher ou de débrancher.
 
-**Légende de l'image :** Les images montrent les 2 sources d'énergie du chariot. La bouteille de propane se remplace dans l'aire prévue, et la batterie se recharge dans un poste ventilé. Les bulles représentent l'hydrogène, un gaz très inflammable.
+**Légende de l'image :** Les images montrent les 2 sources d'énergie du chariot. La bouteille de propane se remplace dans l'aire prévue : son robinet se ferme. La batterie se recharge dans un poste ventilé. Les bulles représentent l'hydrogène, un gaz très inflammable. Une étincelle jaillit à la prise ; le chargeur s'éteint, puis la prise se débranche sans étincelle.
 
 ### Circulation et piétons (vignette : Circulation)
 
@@ -142,7 +142,7 @@ f) Pour stationner, posez les **fourches au sol**, à plat ou légèrement incli
 
 **À retenir (encadré du bas) :** Gardez la charge basse, klaxonnez aux intersections, laissez passer les piétons et stationnez fourches au sol.
 
-**Légende de l'image :** L'image montre 2 bonnes pratiques. À gauche, le chariot circule avec une charge basse et klaxonne à l'intersection. À droite, le chariot est stationné hors du passage, fourches au sol, frein serré et clé retirée. L'extincteur reste dégagé.
+**Légende de l'image :** L'image montre 2 bonnes pratiques. À gauche, le chariot circule avec une charge basse et klaxonne à l'intersection. Quand un piéton entre dans la zone, le chariot s'immobilise. À droite, le chariot est stationné hors du passage, fourches au sol, frein serré et clé retirée. L'extincteur reste dégagé.
 
 ### Levage de personnes (vignette : Levage)
 
