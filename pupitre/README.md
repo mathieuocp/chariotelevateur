@@ -123,7 +123,7 @@ Chaîne de traitement :
 1. **Capteur.** Il produit une tension de 0 à 3,3 V, ou bien c'est un contact fermé vers GND.
 2. **ESP32-S3.** Il convertit la tension en nombre (ADC 12 bits), puis il filtre et anti-rebondit les signaux.
 3. **USB HID.** La carte envoie 6 axes et 16 boutons, 250 fois par seconde au maximum.
-4. **Navigateur.** Le simulateur lit la manette. La section **Réglages** du menu (Commandes et réglages → Pupitre de commande physique) sert à vérifier, assigner et calibrer chaque commande.
+4. **Navigateur.** Le simulateur lit la manette. La section **Réglages** du menu (Commandes et réglages → Pupitre de commande physique) sert à vérifier, assigner et étalonner chaque commande.
 
 ## 6. Électronique
 

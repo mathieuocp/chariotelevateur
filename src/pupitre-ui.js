@@ -103,7 +103,7 @@ export class PupitreUI {
         this.calib[a.id] = { min: v, max: v, rest: v };
       }
       $('#pup-calib').textContent = '✔ Terminer l\'étalonnage';
-      $('#pup-help').innerHTML = '<b class="warn">Étalonnage en cours.</b> Les commandes étaient au repos au moment du clic : pédales relâchées, leviers au centre, volant droit. <b>Bougez maintenant chaque pédale, chaque levier et le volant à fond dans tous les sens</b>. Cliquez ensuite sur « Terminer la calibration ».';
+      $('#pup-help').innerHTML = '<b class="warn">Étalonnage en cours.</b> Les commandes étaient au repos au moment du clic : pédales relâchées, leviers au centre, volant droit. <b>Bougez maintenant chaque pédale, chaque levier et le volant à fond dans tous les sens</b>. Cliquez ensuite sur « Terminer l\'étalonnage ».';
     } else {
       for (const [id, c] of Object.entries(this.calib)) {
         const a = this.p.cfg.axes[id];
