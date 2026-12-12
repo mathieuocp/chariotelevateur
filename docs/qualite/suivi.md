@@ -1,6 +1,6 @@
 # Suivi de la qualité des textes — chariot élévateur
 
-> **Pour reprendre : lire ce fichier, puis le lot marqué ▶ (tous réécrits : attendre la critique).** Avant : `CLAUDE.md`, `docs/qualite/processus.md`,
+> **Pour reprendre : lire ce fichier, puis le lot marqué ▶ (tour 1 : section « Tour 1 — corrections », premier point « à faire »).** Avant : `CLAUDE.md`, `docs/qualite/processus.md`,
 > `docs/qualite/grille.md`, `messagerie/demandes.md`. Ne pas refaire un lot coché.
 > Branche de travail : `claude/festive-tesla-cv6iaq` (pas de pull request, pas de fusion, pas de changement de version).
 
@@ -79,6 +79,104 @@ Note : **66,2 / 100** (A 28,2 ; B1 6, B2 6, B3 5, B4 7, B5 8, B6 6). Les numéro
 | — | Fragments des bilans et démos (« Un coup de klaxon. », « Aucun coup de klaxon avant l'intersection. ») | 4, 7, 8 | fait (démos, bilans, visite) |
 | — | « Il est maintenant temps… Différentes épreuves vous permettent… » (voix du Simulateur) | 1 | fait (lot 1) |
 | — | « kilomètres-heure » dit par la voix | 2 | fait : `forVoice` dit « kilomètres à l'heure » |
+
+## Tour 1 — corrections (critique `docs/qualite/critiques/tour-1.md`, 79,5 / 100, refusé)
+
+▶ **En cours.** Ordre : barrières (P0), puis P1, P2, P3. Un point refusé porte sa raison.
+
+### Barrières
+
+| # | Barrière | Points P0 | État |
+|---|---|---|---|
+| B4-1 | D8 « pièces clés » partout (filtre ★ compris) | 1 à 4 | à faire |
+| B4-2 | D17 phrase des 9 thèmes | 5 | à faire |
+| B4-3 | D17 libellés d'écart de `rules.js` | 6 | à faire |
+| B1-1 | RSST 256.2 (16 ans, sans condition) | 7 | à faire |
+| B1-2 | CSTC 2.15.10 | 8 | à faire |
+| B1-3 | RSST 256.1 (dispositif de retenue) ; LSST 49 | 9 | à faire |
+| B3-1 | Charges spéciales : texte et animation | 10 | à faire |
+| B3-2 | Centre de gravité : texte et image | 11 | à faire |
+| B3-3 | Cadre légal : ceinture | 12 | à faire |
+| B3-4 | `index.html:L509` « Derrière » | 13 | à faire |
+
+### Points de la critique (74)
+
+| # | Prio. | Id | État |
+|---|---|---|---|
+| 1 | P0 | `course.js:STEPS.discover.lead` | à faire |
+| 2 | P0 | `course.js:STEPS.discover.voice` | à faire |
+| 3 | P0 | `course.js:READY.1` | à faire |
+| 4 | P0 | `explore.js:L174`, `L209`, `L241`, `L273` ; `main.js:L5172` | à faire |
+| 5 | P0 | `course.js:STEPS.theory.voice` | à faire |
+| 6 | P0 | `rules.js` `label` | à faire |
+| 7 | P0 | `data.js:THEORY[Cadre légal (Québec)].p.c` | à faire |
+| 8 | P0 | `data.js:THEORY[Cadre légal]` et `QUIZ.25.e` | à faire |
+| 9 | P0 | `parts.js:PARTS[ceinture].desc` | à faire |
+| 10 | P0 | `data.js:THEORY[Charges spéciales].img` | à faire |
+| 11 | P0 | `data.js:THEORY[Centre de gravité].img` | à faire |
+| 12 | P0 | `data.js:THEORY[Cadre légal (Québec)].img` | à faire |
+| 13 | P0 | `index.html:L509` | à faire |
+| 14 | P1 | `THEORY[Cadre légal (Québec)].r` | à faire |
+| 15 | P1 | `THEORY[Stabilité].r` | à faire |
+| 16 | P1 | `THEORY[Pentes et rampes].r` | à faire |
+| 17 | P1 | `THEORY[Charges spéciales].r` | à faire |
+| 18 | P1 | `THEORY[Propane et batteries].r` | à faire |
+| 19 | P1 | `THEORY[Circulation et piétons].r` | à faire |
+| 20 | P1 | `THEORY[Quai et remorque].r` | à faire |
+| 21 | P1 | `THEORY[Levage de personnes].r` | à faire |
+| 22 | P1 | `demos.js:DEMOS[renversement].summary` | à faire |
+| 23 | P1 | `demos.js:DEMOS[renversement].stops.6` | à faire |
+| 24 | P1 | `rules.js:RULES.ejected.why` | à faire |
+| 25 | P1 | `main.js:L1757` | à faire |
+| 26 | P1 | `main.js:L2033` (pupitre) | à faire |
+| 27 | P1 | `demos.js:DEMOS[renversement].lesson.1` et `data.js:DEMO_QUIZ.renversement.e` | à faire |
+| 28 | P1 | `data.js:CHECKLIST[echappement].ok` | à faire |
+| 29 | P1 | `data.js:THEORY[Pentes et rampes].d` | à faire |
+| 30 | P1 | `data.js:THEORY[Charges spéciales].d` | à faire |
+| 31 | P1 | `demos.js:DEMOS[charge-haute].lesson.0` | à faire |
+| 32 | P1 | `demos.js:DEMOS[renversement].lesson.4` | à faire |
+| 33 | P1 | `tour.js:kb.étape3.3` | à faire |
+| 34 | P1 | `exercises.js:L414` | à faire |
+| 35 | P1 | `main.js:L1831` | à faire |
+| 36 | P1 | `parts.js:PARTS[dosseret].desc` | à faire |
+| 37 | P1 | `data.js:THEORY[Centre de gravité].d` | à faire |
+| 38 | P1 | `rules.js:RULES.spread_load.why` | à faire |
+| 39 | P1 | `rules.js:RULES.collision_struct.why` | à faire |
+| 40 | P1 | `data.js:QUIZ.19.e` | à faire |
+| 41 | P1 | `demos.js:DEMOS[surcharge].lesson.2` | à faire |
+| 42 | P2 | `parts.js:PARTS[gyrophare].safety` | à faire |
+| 43 | P2 | `parts.js:PARTS[point-bleu].safety` | à faire |
+| 44 | P2 | `data.js:QUIZ.22.e` | à faire |
+| 45 | P2 | `data.js:DEMO_QUIZ.remorque.e`, `QUIZ.0.e` | à faire |
+| 46 | P2 | `parts.js:PARTS[chaines].safety` | à faire |
+| 47 | P2 | `data.js:THEORY[Quai et remorque].p.e` | à faire |
+| 48 | P2 | `exercises.js:EXERCISES[camion].brief` et `exercises.js:L189` | à faire |
+| 49 | P2 | `index.html:L510` | à faire |
+| 50 | P2 | `exercises.js:EXERCISES[planchers].brief` | à faire |
+| 51 | P2 | `exercises.js:L128` | à faire |
+| 52 | P2 | `course.js:STEPS.ex.lead` | à faire |
+| 53 | P2 | `data.js:THEORY[Propane et batteries].p.b` | à faire |
+| 54 | P2 | `rules.js:RULES.trailer_speed.why` | à faire |
+| 55 | P2 | `forklift.js:L2143` | à faire |
+| 56 | P2 | `forklift.js:L2194`, `L2211` | à faire |
+| 57 | P2 | `main.js:L3431` | à faire |
+| 58 | P2 | `index.html:L420` à `L424` (notes du formateur) | à faire |
+| 59 | P2 | `index.html:L511` | à faire |
+| 60 | P2 | `index.html:L242` (infobulle) | à faire |
+| 61 | P2 | `index.html:L241` (infobulle de Stabilité) | à faire |
+| 62 | P2 | `parts.js:L106`, `L118` (aides de pièce) | à faire |
+| 63 | P2 | `data.js:THEORY[Charges spéciales].p.d` | à faire |
+| 64 | P2 | `parts.js:PARTS[inverseur].desc` | à faire |
+| 65 | P2 | `data.js:QUIZ.8.a1` | à faire |
+| 66 | P3 | `course.js:VOICE_LINES.synthActs` | à faire |
+| 67 | P3 | `data.js:QUIZ.8.q` | à faire |
+| 68 | P3 | `exercises.js:EXERCISES[rampe].brief` | à faire |
+| 69 | P3 | `course.js:VOICE_LINES.synthReady`, `main.js:L4337`, `index.html:L312`, `main.js:L5786` | à faire |
+| 70 | P3 | `main.js:L4457`, `L4458` (réglages) | à faire |
+| 71 | P3 | `explore.js:L820` | à faire |
+| 72 | P3 | `data.js:QUIZ.15.a2` | à faire |
+| 73 | P3 | `course.js:HOME_VOICE.0` (et accueil `index.html`) | à faire |
+| 74 | P3 | `docs/qualite/suivi.md` | à faire |
 
 ## Décisions
 
