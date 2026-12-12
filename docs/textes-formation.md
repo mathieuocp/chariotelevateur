@@ -759,16 +759,16 @@ Prenez la palette P1 et déposez-la dans la zone verte. Approchez-vous dans l'ax
 
 ### Gerbage (Intermédiaire)
 
-Prenez la palette P2 et rangez-la à l'emplacement A3, niveau 2 (lisses à 1,5 m). Arrêtez-vous devant l'emplacement, levez la charge au-dessus des lisses, puis avancez lentement. Mettez les fourches à plat et descendez la palette sur les lisses. Reculez, puis redescendez les fourches avant de circuler. Passez en Vue fourches (C) pour vous aligner.
+Prenez la palette P2 et rangez-la à l'emplacement A3, niveau 2 (lisses à 1,5 m). Arrêtez-vous devant l'emplacement, levez la charge au-dessus des lisses, puis avancez lentement. Mettez les fourches à plat et descendez la palette sur les lisses. Reculez, puis redescendez les fourches avant de circuler. Pour vous aligner, passez en Vue fourches (C).
 
 - Se placer perpendiculairement au palettier
-- Lever la charge uniquement à l'arrêt
+- Lever la charge seulement à l'arrêt
 - Poser la palette sur les lisses sans choc
 - Redescendre les fourches avant de circuler
 
 ### Chargement du camion (Intermédiaire)
 
-Retirez la palette P3 de l'emplacement B4, niveau 2, du côté sud de l'allée. Redescendez la charge à 10 à 15 cm du sol, puis déposez-la sur le plateau du camion, à l'est (hauteur de 1,3 m). Des cales de roue immobilisent le camion.
+Retirez la palette P3 de l'emplacement B4, niveau 2, du côté sud de l'allée. Redescendez la charge à 10 à 15 cm du sol, puis déposez-la sur le plateau du camion, à l'est, à 1,3 m de hauteur. Des cales de roue immobilisent le camion.
 
 - Retirer une palette d'un palettier
 - Redescendre la charge avant de circuler
@@ -776,7 +776,7 @@ Retirez la palette P3 de l'emplacement B4, niveau 2, du côté sud de l'allée. 
 
 ### Charge lourde (Avancé)
 
-Deux palettes sont disponibles : PA (1 700 kg) et PB (800 kg). Une seule peut aller au niveau 3 de l'emplacement A2, où les lisses sont à 3,0 m. Consultez la plaque de capacité dans le panneau Stabilité pour choisir la bonne palette. Une charge haute réduit la stabilité : manœuvrez doucement.
+Deux palettes vous attendent : PA, de 1 700 kg, et PB, de 800 kg. Une seule peut aller au niveau 3 de l'emplacement A2, où les lisses sont à 3,0 m. Consultez la plaque de capacité dans le panneau Stabilité pour choisir la bonne palette. Une charge haute réduit la stabilité : manœuvrez doucement.
 
 - Lire la plaque de capacité
 - Choisir une charge admissible
@@ -784,7 +784,7 @@ Deux palettes sont disponibles : PA (1 700 kg) et PB (800 kg). Une seule peut al
 
 ### Quai et remorque (Avancé)
 
-Chargez les palettes Q1 et Q2 dans la remorque du quai 1, sur le mur sud-est. Arrêtez-vous au poste de commande, engagez la retenue de remorque (touche Q) et attendez le voyant vert. Déployez ensuite le niveleur de quai (touche N), puis entrez lentement, fourches basses. Une fois terminé, ressortez, relevez le niveleur de quai et libérez la remorque.
+Chargez les palettes Q1 et Q2 dans la remorque du quai 1, sur le mur sud-est. Arrêtez-vous au poste de commande, engagez la retenue de remorque (touche Q) et attendez le voyant vert. Déployez ensuite le niveleur de quai (touche N), puis entrez lentement, fourches basses. Une fois le chargement terminé, ressortez, relevez le niveleur de quai et libérez la remorque.
 
 - Engager la retenue de remorque jusqu'au voyant vert
 - Déployer le niveleur de quai
@@ -815,7 +815,7 @@ Avec l'écartement habituel de 48 cm, les fourches ne conviennent pas à ces 2 p
 
 - Repérer les longerons avant d'engager les fourches
 - Écarter et rapprocher les fourches avec le positionneur (3e levier)
-- Régler l'écartement à vide uniquement
+- Régler l'écartement seulement à vide
 - Centrer les fourches dans les ouvertures pour stabiliser la charge
 
 ### Conduite libre (Tous)
@@ -827,7 +827,7 @@ Exercez-vous librement avec les palettes au sol, le palettier, le camion et les 
 
 ### Types de plancher (Intermédiaire)
 
-Cette activité comporte 3 surfaces : époxy lustré et poussiéreux (faible adhérence), carrelage (vibrations sur les joints) et béton usé et inégal (inclinaison du chariot). Arrêtez-vous au point 1 sans faire glisser les roues, roulez sur le carrelage jusqu'au point 2, puis transportez la palette P1 sur le sol inégal jusqu'à la zone verte. Le dévers déplace le centre de gravité : surveillez le triangle de stabilité.
+Cette activité comporte 3 surfaces : un époxy lustré et poussiéreux, qui adhère peu ; un carrelage, qui vibre sur les joints ; un béton usé et inégal, qui incline le chariot. Arrêtez-vous au point 1 sans faire glisser les roues. Roulez ensuite sur le carrelage jusqu'au point 2. Transportez enfin la palette P1 sur le sol inégal, jusqu'à la zone verte. Le dévers déplace le centre de gravité : surveillez le triangle de stabilité.
 
 - Reconnaître un sol glissant, un carrelage et un sol inégal
 - Adapter le freinage à l'adhérence
@@ -864,13 +864,13 @@ Prenez la palette P2, puis reculez jusqu'au point R en regardant dans le sens du
 Le palettier a une seule travée avec des lisses à 1,2 m. Prenez la palette P3 et posez-la sur les lisses. Arrêtez-vous à la ligne blanche devant le palettier, levez la palette plus haut que les lisses à l'arrêt, puis avancez lentement. Mettez les fourches à plat, descendez la palette, reculez et redescendez les fourches avant de circuler. Passez en Vue fourches (C) pour voir de près.
 
 - S'arrêter devant le palettier avant de lever
-- Lever la charge uniquement à l'arrêt
+- Lever la charge seulement à l'arrêt
 - Poser la palette sur les lisses sans choc
 - Redescendre les fourches avant de circuler
 
 ### Ranger dans l'entrepôt (Intermédiaire)
 
-Cet exercice se déroule dans l'entrepôt, en présence de piétons. Le défi est noté. Prenez la palette P5. Traversez l'allée piétonne à angle droit. Ralentissez et klaxonnez (touche K) avant d'entrer dans l'allée large. Surveillez le déport arrière dans le virage. Posez P5 au sol, au centre de l'emplacement A3, bien droite : l'écart permis est de 20 cm. Retournez ensuite au stationnement « P ».
+Ce défi noté se déroule dans l'entrepôt, en présence de piétons. Prenez la palette P5. Traversez l'allée piétonne à angle droit. Ralentissez et klaxonnez (touche K) avant d'entrer dans l'allée large. Surveillez le déport arrière dans le virage. Posez P5 au sol, au centre de l'emplacement A3, bien droite : l'écart permis est de 20 cm. Retournez ensuite au stationnement « P ».
 
 - Traverser l'allée piétonne à angle droit, lentement
 - Klaxonner avant d'entrer dans une allée
@@ -880,7 +880,7 @@ Cet exercice se déroule dans l'entrepôt, en présence de piétons. Le défi es
 
 ### Tourner avec la charge (Débutant)
 
-Prenez la palette P4. Gardez la charge à environ 10 cm du sol. Passez entre les cônes des portes 1, 2 et 3. Le trajet tourne à gauche, puis à droite. Ralentissez avant chaque virage. Regardez dans le sens du virage. L'arrière du chariot se déporte vers l'extérieur. Déposez P4 dans la zone verte.
+Prenez la palette P4 et gardez la charge à environ 10 cm du sol. Passez entre les cônes des portes 1, 2 et 3 : le trajet tourne à gauche, puis à droite. Avant chaque virage, ralentissez et regardez dans le sens du virage. L'arrière du chariot se déporte alors vers l'extérieur. Déposez ensuite P4 dans la zone verte.
 
 - Garder la charge basse en virage
 - Ralentir avant le virage
