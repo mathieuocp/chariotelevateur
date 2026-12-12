@@ -8,4 +8,11 @@ les articles cités dans les quatre formations. Ne pas modifier.
 - `LSST-S-2.1.txt` : Loi sur la santé et la sécurité du travail, RLRQ, c. S-2.1
   (https://www.legisquebec.gouv.qc.ca/fr/document/lc/S-2.1)
 - À venir : Code de sécurité pour les travaux de construction, RLRQ, c. S-2.1, r. 4 (site temporairement inaccessible).
-- CNESST : guides PDF à déposer ici par le propriétaire (le site bloque la lecture automatique).
+- Publications de la CNESST déposées par le propriétaire le 12 décembre 2026 (PDF + texte `.txt` tiré par `pdftotext -layout`) :
+  Gréage et levage – guide de sécurité ; Pour ne rien oublier concernant la sécurité des chariots élévateurs ;
+  Le chariot élévateur (DC600-202) ; Avis de danger – levage avec plusieurs chariots élévateurs ; Le pont roulant et
+  ses accessoires ; Les appareils de levage (2024) ; Tolérance zéro – danger d'électrisation ; Fiche explicative des
+  risques – grutier ; Rapport d'enquête EN004130 ; Fiche explicative des risques – chargeuse en cour d'usine ;
+  Sécurité des machines – guide explicatif des exigences réglementaires.
+- **`INDEX.md`** : sujets → pages de chaque document (`python3 tools/qualite/index-sources.py > docs/sources/INDEX.md`).
+  Les agents cherchent dans l'index, lisent la page, et citent le titre et la page.

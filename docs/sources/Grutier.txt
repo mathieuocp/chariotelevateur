@@ -1,0 +1,960 @@
+ Fiche explicative des
+risques à la santé et à
+ la sécurité du travail
+  pour la profession :
+       Grutière et grutier
+
+
+
+
+           Octobre 2025
+Risques à la santé et à la sécurité du travail pour la profession de grutière
+                                et de grutier
+
+La fiche explicative suivante a été élaborée à la suite de l’atelier d’analyse de la profession
+de grutière et grutier, organisée par la Commission de la construction du Québec (CCQ)
+à Montréal, les 23 novembre 2024 et 1er décembre 2024.
+
+Cette fiche, dont le contenu n’est pas exhaustif, propose des mesures de prévention pour
+chacun des risques connus de la profession de grutière et grutier.
+
+Selon la Loi sur la santé et la sécurité du travail (RLRQ, chapitre S-2.1), l’employeur a la
+responsabilité de prendre des mesures nécessaires pour protéger la santé et assurer la
+sécurité et l’intégrité physique et psychique de la travailleuse ou du travailleur. Plus
+précisément, il a la responsabilité d’identifier, de corriger et de contrôler les risques
+pouvant affecter la santé, la sécurité et l’intégrité physique et psychique de la travailleuse
+ou du travailleur, pour une bonne prise en charge de la santé et de la sécurité du travail.
+
+La prise en charge de la santé et de la sécurité du travail consiste à :
+   • mettre en place les mesures nécessaires afin de respecter ses obligations légales,
+       c’est-à-dire identifier, corriger et contrôler les risques pouvant affecter la santé, la
+       sécurité et l’intégrité physique et psychique des travailleurs;
+   • favoriser la participation des travailleuses et travailleurs dans cette démarche de
+       prévention.
+
+La fiche traite des six types de risques liés au travail suivants :
+   1. Risques chimiques
+   2. Risques biologiques
+   3. Risques physiques
+   4. Risques ergonomiques
+   5. Risques psychosociaux liés au travail
+   6. Risques pouvant affecter la sécurité
+
+
+
+
+                                                                                             1
+Les mesures de prévention
+Une mesure de prévention est une mesure à mettre en place pour éliminer le risque à la
+source. Si le risque ne peut pas être éliminé, il faut le maitriser en mettant en place une
+combinaison de mesures de prévention en fonction de la hiérarchie des mesures de
+prévention. Les mesures de prévention sont présentées de la mesure la plus efficace à la
+moins efficace :
+   1. Élimination à la source
+   2. Remplacement
+   3. Contrôle technique
+   4. Signaux
+   5. Mesures administratives
+   6. Moyens et équipements de protection individuelle ou collective
+1. RISQUES CHIMIQUES
+
+Exposition à des produits dangereux sous forme de solides, de liquides, d’aérosols, de
+gaz, de vapeurs, de poussières, de fumées, de brouillard (ex. : gaz d’échappement,
+vapeurs, d’hydrocarbures, produits pétroliers, urée, produits nettoyants, gaz sous
+pression, poussières combustibles, etc.)
+
+1.1 Exposition à des produits dangereux divers
+    (ex. : huiles, graisses et produits nettoyants)
+
+1.2 Exposition à des contaminants dans l’air
+    (ex. : monoxyde de carbone et silice cristalline)
+
+•       Les risques chimiques prédominent lors des tâches suivantes :
+        o Inspecter les équipements, les composantes et les accessoires
+        o Effectuer l’entretien des équipements, des composantes et des accessoires
+        o Installer la grue mobile ou la grue à montage automatisé ou l'équipement
+          spécialisé
+        o Installer la grue à tour à l’aide d’une grue mobile
+        o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue mobile
+        o Effectuer des travaux de fondation profonde et de soutènement à l’aide d'une
+          grue à flèche en treillis ou d'un équipement spécialisé
+        o Démonter la grue mobile ou la grue à montage automatisé ou l'équipement
+          spécialisé
+        o Démonter la grue à tour à l’aide d’une grue mobile
+
+•       Une exposition aux produits dangereux peut se faire par :
+        o La voie cutanée
+        o La voie respiratoire
+
+•       L’exposition aux risques chimiques peut entraîner les effets suivants :
+        o Irritation des voies respiratoires, de la peau ou des yeux
+        o Dermatite de contact
+        o Sensibilisation respiratoire ou cutanée
+        o Intoxication
+        o Effets sur la fertilité ou sur le fœtus
+        o Cancer
+
+Mesures de prévention
+
+    1   Utiliser un produit de remplacement compatible, moins réactif et moins toxique
+
+    2   Assurer une ventilation adéquate des lieux de travail et fournir un moyen de
+        vérification permettant de confirmer le respect des valeurs d’exposition prévues à
+
+
+                                                                                             3
+    l’annexe 1 du RSST, notamment à l’aide de dispositifs de détection à lecture
+    directe ou en continu
+    Utiliser des fiches de données de sécurité, des fiches signalétiques ou des
+3
+    étiquettes pour l’identification et l’utilisation sécuritaire des produits dangereux
+    Former et informer les travailleurs sur les produits dangereux auxquels ils peuvent
+4   être exposés (SIMDUT), sur les méthodes de travail sécuritaires ainsi que sur
+    l’utilisation et l’entretien des équipements de protection individuelle
+5   Utiliser des méthodes de travail sécuritaires
+    Fournir et assurer le port des équipements de protection individuelle appropriés
+6
+    (ex. : gants, protection oculaire, appareil de protection respiratoire)
+2. RISQUES BIOLOGIQUES
+
+« Dans le cadre de la présente analyse, ce type de risque a été considéré comme non-
+significatif. »
+
+
+
+
+                                                                                   5
+3. RISQUES PHYSIQUES
+
+Les risques physiques englobent les dégagements d'énergie ou de force tels que le
+bruit, les vibrations, l'électricité, la pression atmosphérique (environnement hyperbare
+ou hypobare), les rayonnements (exemple: ionisant, non ionisant, magnétisme, lumière)
+et les contraintes thermiques (chaleur et froid).
+
+
+Électricité
+
+3.1 Contact avec des équipements sous tension
+    (ex. : lignes électriques aériennes, composantes du réseau de distribution
+    électrique, alimentation électrique de la grue, etc.)
+
+3.2 Génération d’un arc électrique
+     (ex. : composante de la grue, charge ou personne se trouvant à une distance
+    inférieure aux distances minimales d’approche prévues par la réglementation)
+
+•    Les risques électriques prédominent lors des tâches suivantes :
+     o Inspecter les équipements, les composantes et les accessoires
+     o Effectuer l’entretien des équipements, des composantes et des accessoires
+     o Installer la grue mobile ou la grue à montage automatisé ou l'équipement
+       spécialisé
+     o Installer la grue à tour à l’aide d’une grue mobile
+     o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue mobile
+     o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue à tour ou
+       d’une grue à montage automatisé
+     o Manutentionner du matériel ou des personnes à l’aide d’une grue munie d’un
+       accessoire
+     o Effectuer des travaux de fondation profonde et de soutènement à l’aide d'une
+       grue à flèche en treillis ou d'un équipement spécialisé
+     o Démonter la grue mobile ou la grue à montage automatisé ou l'équipement
+       spécialisé
+     o Démonter la grue à tour à l’aide d’une grue mobile
+
+•    Les risques électriques peuvent exister lorsqu’il y a possibilité de contact ou de
+     génération d’un arc électrique avec :
+     o Une ligne électrique aérienne de moyenne ou haute tension
+     o Une composante sous tension
+     o Des pièces chargées (phénomène électrostatique)
+
+•    L’électrisation peut entraîner les effets suivants :
+     o Brûlures internes ou externes
+     o Arrêt cardiorespiratoire
+     o Tétanie (provocant une asphyxie)
+        o Traumatismes dus à une chute ou à des mouvements involontaires
+
+•       L’électrocution peut entraîner :
+        o Décès
+
+Mesures de prévention
+
+    1   Mise hors tension de la ligne électrique
+        Appliquer les mesures convenues avec l’entreprise d’exploitation d’énergie (ex. :
+    2
+        utilisation de couvre-conducteurs)
+    3   Utiliser un dispositif limiteur de portée
+        Utiliser une méthode de contrôle des énergies lors de travaux sur une
+    4
+        composante électrique de la grue
+    5   Assurer la mise à la terre de l’équipement
+        Avoir une procédure en cas de contact avec une ligne électrique de moyenne et
+    6
+        haute tension
+        Former et informer les travailleurs sur les méthodes de travail sécuritaires, les
+    7   équipements de protection individuelle requis et s’assurer qu’ils sont utilisés
+        adéquatement
+
+Thermiques
+
+3.3 Exposition aux conditions climatiques
+    (ex. : températures extérieures élevées ou basses)
+
+3.4 Contact avec des composantes
+    (ex. : températures élevés ou basses des composantes)
+
+•       Les risques thermiques prédominent lors des tâches suivantes :
+        o Inspecter les équipements, les composantes et les accessoires
+        o Effectuer l’entretien des équipements, des composantes et des accessoires
+        o Installer la grue mobile ou la grue à montage automatisé ou l'équipement
+          spécialisé
+        o Installer la grue à tour à l’aide d’une grue mobile
+        o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue mobile
+        o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue à tour ou
+          d’une grue à montage automatisé
+        o Manutentionner du matériel ou des personnes à l’aide d’une grue munie d’un
+          accessoire
+        o Effectuer des travaux de fondation profonde et de soutènement à l’aide d'une
+          grue à flèche en treillis ou d'un équipement spécialisé
+
+                                                                                            7
+        o Démonter la grue mobile ou la grue à montage automatisé ou l'équipement
+          spécialisé
+        o Démonter la grue à tour à l’aide d’une grue mobile
+
+•       Les risques thermiques peuvent exister en présence :
+        o De températures élevées ou basses
+        o De composantes, notamment métalliques, à températures élevées ou basses
+
+•       L’exposition aux risques thermiques peut entraîner les effets suivants :
+        ▪ Températures élevées :
+           o Brûlures
+           o Déshydratation
+           o Coup de chaleur
+        ▪ Températures basses :
+           o Engelures
+           o Hypothermie
+           o Trouble musculosquelettiques (TMS)
+
+Mesures de prévention
+
+    1   Réduire le temps d’exposition au froid ou à la chaleur
+
+    2   Organiser le travail en fonction des conditions météorologiques et climatiques
+        Prévoir un régime d’alternance de travail/repos afin réduire le temps d’exposition
+    3
+        au froid ou à la chaleur
+    4   S’assurer d’avoir accès à l’eau potable
+        Permettre l’acclimatation avant le travail à plein régime, en cas de température
+    5
+        élevées
+        Former et informer les travailleurs sur les risques thermiques, les mesures de
+    6
+        prévention et les méthodes de travail sécuritaires
+    7   Assurer le bon fonctionnement des systèmes de chauffage et climatisation
+
+    8   Prévoir des aires de repos chauffées ou climatisée
+
+    9   Contrôler la charge de travail
+
+    10 Fournir les équipements de protection individuelle appropriés
+
+
+Bruit
+
+3.5 Exposition au bruit continu, intermittent, impulsif ou de choc
+    (ex. : utilisation d’outils et d’équipement, bruits environnants, etc.)
+•       Les risques reliés au bruit prédominent lors des tâches suivantes :
+        o Installer la grue mobile ou la grue à montage automatisé ou l'équipement
+          spécialisé
+        o Installer la grue à tour à l’aide d’une grue mobile
+        o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue mobile
+        o Manutentionner du matériel ou des personnes à l’aide d’une grue munie d’un
+          accessoire
+        o Effectuer des travaux de fondation profonde et de soutènement à l’aide d'une
+          grue à flèche en treillis ou d'un équipement spécialisé
+        o Démonter la grue mobile ou la grue à montage automatisé ou l'équipement
+          spécialisé
+        o Démonter la grue à tour à l’aide d’une grue mobile
+
+•       Les risques d’exposition au bruit continu, intermittent, impulsif ou de choc
+        peuvent exister en présence :
+        o De travaux de fonçage de pieux et de palplanches dans le sol
+        o De travaux de compactage du sol
+        o D’utilisation d’outils (ex. : clé à choc, masse, etc.)
+        o D’équipements utilisés
+        o De bruits générés sur le chantier
+
+•       L’exposition au bruit peut entraîner les effets suivants :
+        o Développement de la surdité, des acouphènes et de la fatigue auditive
+        o Divers effets sur la santé, telles les maladies cardiovasculaires comme l’angine,
+           l’hypertension artérielle et l’infarctus
+        o Réduction de la concentration ou de la perception lors de consignes données
+           verbalement et de signaux d’alerte comme les alarmes sonores et la circulation
+           de véhicules
+
+Mesures de prévention
+        Considérer les niveaux de bruit dans le processus d’achat d’outils, d’équipements
+    1
+        et de machines afin d’éliminer le risque à la source
+        Modifier ou remplacer les équipements, les machines et les procédés ayant un
+    2
+        niveau de bruit élevé
+    3   Organiser le travail de manière à s’éloigner de la source d’émission
+
+    4   Utiliser des méthodes de travail sécuritaires
+
+    5   Réduire le temps d’exposition au bruit
+
+
+
+                                                                                            9
+        Former et informer les travailleurs sur les mesures sécuritaires de travail et sur les
+    6
+        risques à la santé et la sécurité
+        Mettre en application un programme de surveillance du niveau de bruit et de la
+    7
+        santé des travailleurs
+        Fournir les équipements de protection individuelle requis et s'assurer qu'ils sont
+    8
+        utilisés, entretenus et entreposés de façon adéquate
+
+
+Vibrations
+
+3.6 Exposition du corps ou d’un membre aux vibrations
+
+•       Les risques reliés aux vibrations prédominent lors des tâches suivantes :
+        o Transporter les équipements, les composantes et les accessoires
+        o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue mobile
+        o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue à tour ou
+           d’une grue à montage automatisé
+        o Manutentionner du matériel ou des personnes à l’aide d’une grue munie d’un
+           accessoire
+        o Effectuer des travaux de fondation profonde et de soutènement à l’aide d'une
+           grue à flèche en treillis ou d'un équipement spécialisé
+
+•       Les risques d’exposition aux vibrations peuvent exister en présence :
+        o D’équipements et d’outils utilisé lors des travaux
+
+•       L’exposition aux vibrations peut entraîner les effets suivants :
+        o Troubles neurologiques et ostéoarticulaires
+        o Troubles vasculaires, inconforts et engourdissement
+        o Picotement, perte de sensation et douleurs aux doigts
+        o Syndrome de vibration du système main bras
+
+Mesures de prévention
+        Concevoir des procédés et sélectionner des outils, des machines et des véhicules
+    1
+        produisant moins de vibrations
+        Modifier les procédés, les outils, les machines et les véhicules pour réduire les
+    2
+        vibrations
+    3   Isoler mécaniquement la source ou la surface vibrante
+
+    4   Réduire le temps d’exposition aux vibrations
+        Utiliser des méthodes de travail sécuritaires, former les travailleurs à ces
+    5
+        méthodes et les sensibiliser aux risques pour la santé et la sécurité
+        Fournir les équipements de protection individuelle requis et s’assurer qu’ils sont
+    6
+        utilisés, entretenus et entreposés de façon adéquate
+
+Autres risques physiques
+
+3.7 Exposition à des rayonnements ultraviolet (UV)
+
+•       Les autres risques physiques prédominent lors des tâches suivantes :
+        o Inspecter les équipements, les composantes et les accessoires
+        o Effectuer l’entretien des équipements, des composantes et des accessoires
+        o Transporter les équipements, les composantes et les accessoires
+        o Installer la grue mobile ou la grue à montage automatisé ou l'équipement
+          spécialisé
+        o Installer la grue à tour à l’aide d’une grue mobile
+        o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue mobile
+        o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue à tour ou
+          d’une grue à montage automatisé
+        o Manutentionner du matériel ou des personnes à l’aide d’une grue munie d’un
+          accessoire
+        o Effectuer des travaux de fondation profonde et de soutènement à l’aide d'une
+          grue à flèche en treillis ou d'un équipement spécialisé
+        o Démonter la grue mobile ou la grue à montage automatisé ou l'équipement
+          spécialisé
+        o Démonter la grue à tour à l’aide d’une grue mobile
+
+•       Une exposition à des rayonnements ultraviolets peut exister en présence :
+        o D’un ensoleillement élevé
+        o De surfaces réfléchissantes
+
+•       Une exposition à des rayonnements ultraviolets peut entraîner les effets
+        suivants :
+        o Blessures cutanées (coup de soleil)
+        o Blessures aux yeux
+        o Cancer de la peau
+
+Mesures de prévention
+        Organiser le travail de manière à être positionné dans une zone où l’ensoleillement
+    1
+        est réduit
+    2   Limiter le temps d’exposition
+        Porter des vêtements de protection et accessoires appropriés pour le travail à
+    3
+        l’extérieur
+
+
+                                                                                             11
+    Appliquer un écran solaire ayant un facteur de protection solaire (FPS) de 30 ou
+4
+    plus contre le rayonnement UVA et UVB sur toutes les parties de la peau exposées
+5   Utiliser des méthodes de travail sécuritaires
+    Former et informer les travailleurs sur le risque d’exposition aux rayonnements et
+6
+    les mesures de prévention
+    Fournir les équipements de protection individuelle requis et s’assurer qu’ils sont
+7
+    utilisés, entretenus et entreposés de façon adéquate (ex. : lunettes solaires)
+4. RISQUES ERGONOMIQUES
+
+Les risques ergonomiques sont liés à un contexte de travail non optimal (organisation,
+environnement, conditions de travail) qui peut causer des contraintes physiques et
+psychiques sur les travailleurs. L’exposition à un ou plusieurs de ces risques
+augmentent la probabilité de générer un trouble musculosquelettique (TMS) chez le
+travailleur.
+
+4.1 Risques ergonomiques liés aux postures contraignantes
+    (ex. : travaux dans des endroits exigus ou maintien d’un contact visuel avec la
+    charge)
+
+4.2 Risques ergonomiques liés à la position statique prolongée
+    (ex. : travail prolongé dans la cabine d’opération)
+
+4.3 Risques ergonomiques liés au soulèvement, manipulation et transport de charges
+    lourdes ainsi qu’aux efforts excessifs
+    (ex. : levage manuel de composantes lourdes ou ascension prolongée d’une échelle
+    pour accéder à la cabine d’une grue à tour)
+
+Mesures de prévention
+
+ 1   Ajuster le poste de travail dans la cabine d’opération
+
+ 2   Utiliser de l’équipement d’aide à la manutention
+
+ 3   Choisir un matériel moins lourd (ex. : coussins stabilisateurs)
+
+ 4   Fournir de l’équipement en bon état
+     Former et informer les travailleurs des méthodes de travail sécuritaires, de
+ 5   l’ajustement des postes de travail, des techniques de manutention et des risques
+     de développer des TMS
+ 6   Utiliser des méthodes de travail sécuritaires
+
+ 7   Effectuer des étirements et varier la posture
+
+
+
+
+                                                                                    13
+5. RISQUES PSYCHOSOCIAUX LIÉS AU TRAVAIL
+
+La violence et le harcèlement peuvent être internes ou externes :
+
+•    Interne : La violence ou le harcèlement se manifestent entre les membres du
+     personnel de tous les niveaux hiérarchiques d’une même organisation, y compris
+     le personnel d’encadrement.
+
+•    Externe : La violence ou le harcèlement peuvent s’exprimer entre des travailleurs
+     et par toute autre personne présente dans le milieu de travail sans lien d’emploi
+     avec celui-ci, comme un client ou un fournisseur.
+
+Violence et harcèlement en milieu de travail
+
+La violence peut être physique, psychologique, à caractère sexuel, conjugale et familiale
+sur les lieux du travail.
+
+Les risques psychosociaux liés au harcèlement au travail sont une exposition à des
+conduites vexatoires répétées ou à un acte grave (par exemple : dénigrement,
+intimidation, cyberintimidation, isolement d’une personne, humiliation, empêcher une
+personne de s’exprimer, colportage de rumeurs, ridiculisation, mise en cause de
+convictions, abus du droit de gestion, cris, propos discriminatoires, critiques formulées
+publiquement, accusations mensongères, avances sexuelles, agressions, blagues
+sexuelles ou sexistes, attouchements, traitement arbitraire, etc.).
+
+5.1 La violence et le harcèlement en milieu de travail
+
+•    Les risques de violence et de harcèlement en milieu de travail peuvent être
+     présents lors des tâches suivantes
+     o Inspecter les équipements, les composantes et les accessoires
+     o Effectuer l’entretien des équipements, des composantes et des accessoires
+     o Transporter les équipements, les composantes et les accessoires
+     o Installer la grue mobile ou la grue à montage automatisé ou l'équipement
+       spécialisé
+     o Installer la grue à tour à l’aide d’une grue mobile
+     o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue mobile
+     o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue à tour ou
+       d’une grue à montage automatisé
+     o Manutentionner du matériel ou des personnes à l’aide d’une grue munie d’un
+       accessoire
+     o Effectuer des travaux de fondation profonde et de soutènement à l’aide d'une
+       grue à flèche en treillis ou d'un équipement spécialisé
+        o Démonter la grue mobile ou la grue à montage automatisé ou l'équipement
+          spécialisé
+        o Démonter la grue à tour à l’aide d’une grue mobile
+
+•       La violence et le harcèlement en milieu de travail peuvent être présents dans les
+        situations suivantes:
+        o Ambiguïté ou conflit dans les rôles et responsabilités
+        o Organisation du travail pouvant créer un climat d’insécurité
+        o Relations conflictuelles
+        o Climat de travail malsain
+        o Manque d’information et de communication
+        o Manque de soutien et de solidarité entre collègues
+        o Mode de gestion axé sur la peur et le silence
+
+•       L’exposition à de la violence et du harcèlement en milieu de travail peut entraîner
+        les effets suivants :
+        o Troubles psychologiques
+           ▪ Anxiété, stress chronique, insomnie, problème de concentration, épuisement
+               professionnel et faible estime de soi
+        o Troubles physiques divers
+           ▪ Troubles digestifs, cutanés, articulaires, musculaires, vasculaires,
+               métaboliques et fatigue extrême
+        o Troubles comportementaux
+           ▪ Agressivité, abus d’alcool ou de drogue, troubles alimentaires, problèmes de
+               relations interpersonnelles et isolement
+        o Autres
+           ▪ Baisse de la motivation, baisse du rendement, faible niveau de satisfaction
+               au travail, détérioration du climat de travail, présentéisme, absentéisme,
+               épuisement professionnel, insécurité psychologique, etc.
+
+Mesures de prévention
+
+    1   Afficher la tolérance zéro sur la violence et le harcèlement
+        Élaborer et mettre en application une politique de prévention et de prise en
+    2
+        charge du harcèlement psychologique
+    3   Élaborer et mettre en place une politique de prévention de la violence
+
+    4   Assurer une bonne gestion des conflits
+
+    5   Définir les rôles et les responsabilités de chacun
+
+        Former et informer les travailleurs sur les risques psychosociaux liés au travail et
+    6
+        sur les mesures de prévention en place
+
+                                                                                           15
+    7   Offrir un programme d’aide aux employés (PAE) et des mécanismes de soutien
+
+
+Exposition à un événement potentiellement traumatique
+
+Un événement potentiellement traumatique (ÉPT) est un événement présentant une
+menace à la vie ou à l’intégrité physique ou psychologique de la personne, comme :
+• une menace de mort
+• une blessure grave
+• de la violence sexuelle
+• un décès
+
+Une personne peut être exposée à un événement potentiellement traumatique de
+différentes façons dans le contexte de son travail, par exemple :
+• être victime de l’événement
+• être témoin de l’événement
+• apprendre qu’un proche a été exposé à un ÉPT
+• être exposé de manière répétée à des détails d’un ÉPT
+
+5.2     Le risque d’exposition à un événement potentiellement traumatique
+
+•       Le risque d’exposition à un événement potentiellement traumatique peut être
+        prédominant lors des tâches suivantes :
+        o Installer la grue mobile ou la grue à montage automatisé ou l'équipement
+          spécialisé
+        o Installer la grue à tour à l’aide d’une grue mobile
+        o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue mobile
+        o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue à tour ou
+          d’une grue à montage automatisé
+        o Manutentionner du matériel ou des personnes à l’aide d’une grue munie d’un
+          accessoire
+        o Démonter la grue mobile ou la grue à montage automatisé ou l'équipement
+          spécialisé
+        o Démonter la grue à tour à l’aide d’une grue mobile
+
+•       Le risque d’exposition à un événement potentiellement traumatique peut être
+        présent dans les situations suivantes :
+        o Travaux dont la nature est plus risquée
+        o Travaux à proximité de personnes
+        o Implication dans les procédures de premiers soins ou de sauvetage
+        o Être témoin d’un accident grave ou mortel
+•       Le risque d’exposition à un événement potentiellement traumatique peut
+        entraîner les effets suivants :
+        o Troubles psychologiques
+          ▪ Anxiété, stress chronique, insomnie, problème de concentration, épuisement
+               professionnel et faible estime de soi
+        o Troubles physiques divers
+          ▪ Troubles digestifs, cutanés, articulaires, musculaires, vasculaires,
+               métaboliques et fatigue extrême
+        o Troubles comportementaux
+          ▪ Agressivité, abus d’alcool ou de drogue, troubles alimentaires, problèmes de
+               relations interpersonnelles et isolement
+        o Autres
+          ▪ Baisse de la motivation, baisse du rendement, faible niveau de satisfaction
+               au travail, détérioration du climat de travail, présentéisme, absentéisme,
+               épuisement professionnel, insécurité psychologique, etc.
+
+Mesures de prévention
+
+    1   Planifier et organiser le travail
+
+    2   Définir les rôles et responsabilités de chacun
+
+    3   Analyser les postes et les tâches et élaborer des méthodes de travail sécuritaires
+        Informer et former les travailleurs sur les risques psychosociaux liés au travail,
+    4   dont l’exposition aux événements potentiellement traumatique et les mesures de
+        prévention en place
+    5   Planifier l’accueil et le retour au travail des travailleurs
+
+    6   Offrir un programme d’aide aux employés (PAE)
+
+    7   Instaurer des rencontres individuelles et d’équipe
+
+
+Facteurs de risques psychosociaux liés au travail
+
+Certains facteurs de risques psychosociaux, séparément ou en combinaison, peuvent
+influencer la santé physique et psychologique des travailleurs. Ces facteurs doivent être
+considérés de façon globale, comme agissant les uns avec les autres, plutôt que d’être
+pris isolément. Les facteurs de risque psychosociaux sont la faible autonomie
+décisionnelle, la charge de travail élevée, la faible reconnaissance, le faible soutien des
+collègues ou du gestionnaire et la justice organisationnelle déficiente.
+
+
+
+                                                                                         17
+5.3 Les facteurs de risques psychosociaux liés au travail
+
+•    Les facteurs de risques psychosociaux liés au travail prédominent lors des
+     tâches suivantes :
+     o Inspecter les équipements, les composantes et les accessoires
+     o Effectuer l’entretien des équipements, des composantes et des accessoires
+     o Transporter les équipements, les composantes et les accessoires
+     o Installer la grue mobile ou la grue à montage automatisé ou l'équipement
+        spécialisé
+     o Installer la grue à tour à l’aide d’une grue mobile
+     o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue mobile
+     o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue à tour ou
+        d’une grue à montage automatisé
+     o Manutentionner du matériel ou des personnes à l’aide d’une grue munie d’un
+        accessoire
+     o Effectuer des travaux de fondation profonde et de soutènement à l’aide d'une
+        grue à flèche en treillis ou d'un équipement spécialisé
+     o Démonter la grue mobile ou la grue à montage automatisé ou l'équipement
+        spécialisé
+     o Démonter la grue à tour à l’aide d’une grue mobile
+
+•    Les facteurs de risques psychosociaux liés au travail existent dans les situations
+     suivantes :
+     o Surcharge de travail
+     o Rythme de travail élevé
+     o Tâches de complexité élevées
+     o Horaire de travail irrégulier
+     o Demande psychologique élevée
+     o Manque de soutien des collègues ou des gestionnaires
+     o Manque de communication
+     o Comportements inamicaux ou antipathiques des collègues ou des gestionnaires
+
+•    L’exposition aux facteurs de risques psychosociaux liés au travail du travail peut
+     entraîner les effets suivants :
+     o Troubles psychologiques
+        ▪ Anxiété, stress chronique, insomnie, problème de concentration, épuisement
+            professionnel et faible estime de soi
+     o Troubles physiques divers
+        ▪ Troubles digestifs, cutanés, articulaires, musculaires, vasculaires,
+            métaboliques et fatigue extrême
+     o Troubles comportementaux
+       ▪   Agressivité, abus d’alcool ou de drogue, troubles alimentaires, problèmes de
+           relations interpersonnelles et isolement
+     o Autres
+       ▪ Baisse de la motivation, baisse du rendement, faible niveau de satisfaction
+           au travail, détérioration du climat de travail, présentéisme, absentéisme,
+           épuisement professionnel, insécurité psychologique, etc.
+
+Mesures de prévention
+
+ 1   Planifier et organiser le travail
+
+ 2   Analyser les postes et les tâches et élaborer des méthodes de travail sécuritaires
+     Informer et former les travailleurs sur les facteurs de risques psychosociaux liés
+ 3
+     au travail, et les mesures de prévention en place
+ 4   Offrir un programme d’aide aux employés (PAE)
+
+ 5   Prévoir des pauses régulières
+
+ 6   Instaurer des rencontres individuelles et d’équipe
+
+
+
+
+                                                                                          19
+6. RISQUES POUVANT AFFECTER LA SÉCURITÉ
+
+Les risques pouvant affecter la sécurité englobent les pièces mobiles des machines et
+de l’équipement, les angles rentrants, les formes des pièces et des matériaux, la
+manipulation d’outils et d’équipements, le travail en hauteur ou en espace clos, les
+planchers glissants ou irréguliers, les véhicules, la projection de matériaux, la
+résistance mécanique inadéquate, les incendies et les explosions.
+
+Risques mécaniques généraux
+
+6.1 Les risques mécaniques généraux
+
+•       Les risques mécaniques généraux prédominent lors des tâches suivantes :
+        o Inspecter les équipements, les composantes et les accessoires
+        o Effectuer l’entretien des équipements, des composantes et des accessoires
+        o Installer la grue mobile ou la grue à montage automatisé ou l'équipement
+          spécialisé
+        o Installer la grue à tour à l’aide d’une grue mobile
+        o Manutentionner du matériel ou des personnes à l’aide d’une grue munie d’un
+          accessoire
+        o Effectuer des travaux de fondation profonde et de soutènement à l’aide d'une
+          grue à flèche en treillis ou d'un équipement spécialisé
+        o Démonter la grue mobile ou la grue à montage automatisé ou l'équipement
+          spécialisé
+        o Démonter la grue à tour à l’aide d’une grue mobile
+
+•       Les risques mécaniques généraux existent dans les situations suivantes :
+        o Contact avec une forme dangereuse, fixe ou mobile
+        o Contact avec des sources d’énergie accumulée à l’intérieur d’une machine
+
+•       Ces contacts peuvent entraîner les effets suivants :
+        o Fracture/entorse/foulure
+        o Égratignure/ecchymose/plaie ouverte
+        o Perforation/piqûre/irritation
+        o Brûlure par friction
+        o Blessures multiples
+        o Coupure/lacération
+        o Amputation
+        o Décès
+
+Mesures de prévention
+        Installer des dispositifs de protection et protéger les éléments mécaniques (ex. :
+    1
+        poulies, câbles, treuils, etc.) lorsque applicable
+    2   Délimiter les zones de travail
+
+    3   Utiliser des méthodes de contrôle des énergies
+
+    4   Suivre les instructions du fabricant
+        S’assurer que les équipements sont inspectés, entretenus et utilisés
+    5
+        conformément aux instructions du fabricant.
+    6   Utiliser des méthodes de travail sécuritaires
+        Former les travailleurs sur les risques à la sécurité et les méthodes de travail
+    7
+        sécuritaires
+
+
+Véhicules en mouvement
+
+6.2 Contact avec des véhicules routiers
+    (ex. : voitures, camions à benne basculante, tracteur routier avec semi-remorque,
+    etc.)
+
+6.3 Contact avec engins de chantier
+    (ex. : chargeuse, pelle hydraulique, rouleaux compacteurs, etc.)
+
+6.4 Contact avec d’autres appareils de levage déployables
+    (ex. : grues, pompes à béton, plateformes élévatrices, etc.)
+
+6.5 Contact avec des structures fixes
+    (ex. : bâtiment, lampadaire, arbre, etc.)
+
+•       Les risques de contact avec des véhicules en mouvement et équipements en
+        opération prédominent lors des tâches suivantes :
+        o Inspecter les équipements, les composantes et les accessoires
+        o Effectuer l’entretien des équipements, des composantes et des accessoires
+        o Transporter les équipements, les composantes et les accessoires
+        o Installer la grue mobile ou la grue à montage automatisé ou l'équipement
+          spécialisé
+        o Installer la grue à tour à l’aide d’une grue mobile
+        o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue mobile
+        o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue à tour ou
+          d’une grue à montage automatisé
+        o Manutentionner du matériel ou des personnes à l’aide d’une grue munie d’un
+          accessoire
+        o Effectuer des travaux de fondation profonde et de soutènement à l’aide d'une
+          grue à flèche en treillis ou d'un équipement spécialisé
+
+
+
+                                                                                           21
+         o Démonter la grue mobile ou la grue à montage automatisé ou l'équipement
+           spécialisé
+         o Démonter la grue à tour à l’aide d’une grue mobile
+
+•        Ces risques liés aux véhicules en mouvement et aux équipements en opération
+         sont présents dans des situations comme :
+         o Lors du déplacement de véhicule et d’engins de chantier (ex. : manœuvres de
+           recul)
+         o Lors de travaux sur la route ou en bordure de la route, alors que la circulation de
+           véhicules routiers est maintenue
+         o Lors de la conduite d’un véhicule, en cas de choc avec un objet fixe, un autre
+           véhicule ou un engin de chantier
+         o Lors d’un coincement avec des composantes de grue et des accessoires
+         o Lors d’un mouvement inattendu ou intempestif de la charge
+
+•        Le contact avec des véhicules en mouvement peut entraîner les effets suivants :
+         o Happement
+         o Écrasement ou choc
+         o Projection de matériaux
+         o Renversement/bris de l’équipement
+
+Mesures de prévention
+    1    Positionner son équipement en dehors des zones de circulation
+
+    2    Délimiter les zones de circulation et les zones de travail
+
+    3    Utiliser un limiteur de portée ou un système anticollision
+         Recourir à un ou des signaleurs et contrôler la présence de personnes sous une
+    4
+         charge en déplacement
+    5    Prévoir une méthode de communication
+         S’assurer que les équipements sont inspectés, entretenus et utilisés
+    6
+         conformément aux instructions du fabricant
+         S’assurer d’avoir une signalisation conforme aux normes des chapitres 1, 4 et
+    7
+         6 du Tome V du manuel intitulé « Signalisation routière »
+    8    Porter un vêtement de sécurité à haute visibilité
+
+    9    Utiliser des méthodes et techniques de travail sécuritaires
+         Former et informer les travailleurs sur les risques à la sécurité et les méthodes
+    10
+         de travail sécuritaires
+Chutes (travailleurs et objets)
+
+6.6 Risque de chutes en hauteur et de même niveau
+    (ex. : déplacements, accès, environnement, etc.)
+
+6.7 Risque de chute d’objet
+    (ex. : charge soulevée, outils, etc. )
+
+6.8 Risque de chute dans l’eau
+    (ex. : travaux au-dessus ou à proximité de l’eau)
+
+•    Les risques de chute prédominent lors des tâches suivantes :
+     o Inspecter les équipements, les composantes et les accessoires
+     o Effectuer l’entretien des équipements, des composantes et des accessoires
+     o Installer la grue mobile ou la grue à montage automatisé ou l'équipement
+       spécialisé
+     o Installer la grue à tour à l’aide d’une grue mobile
+     o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue mobile
+     o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue à tour ou
+       d’une grue à montage automatisé
+     o Manutentionner du matériel ou des personnes à l’aide d’une grue munie d’un
+       accessoire
+     o Effectuer des travaux de fondation profonde et de soutènement à l’aide d'une
+       grue à flèche en treillis ou d'un équipement spécialisé
+     o Démonter la grue mobile ou la grue à montage automatisé ou l'équipement
+       spécialisé
+     o Démonter la grue à tour à l’aide d’une grue mobile
+
+•    Les risques de chute existent dans les situations suivantes :
+     o Pendant les déplacements sur des surfaces inégales, glissantes ou encombrées
+     o Pendant l’accès et les travaux en hauteur sur les équipements
+     o En cas de travaux en bordure du vide
+     o Pendant l’exposition à une chute d’objets
+     o En cas de mouvement inattendu ou intempestif de la charge
+     o Pendant le travail sous une charge ou à proximité
+     o Pendant le levage de personnes
+     o Pendant les travaux sur barges ou à proximité d’un plan d’eau
+
+•    Les chutes peuvent entraîner les effets suivants :
+     o Fracture/entorse/foulure
+     o Ecchymoses/contusion
+     o Traumatisme crânien
+     o Blessures multiples (ex. : dos, nuque, lombalgie, etc.)
+     o Paralysie
+
+
+                                                                                     23
+        o Hypothermie/noyade
+        o Décès
+
+Mesures de prévention
+    1   S’assurer d’un aménagement adéquat des lieux de travail
+
+    2   Prévoir des accès sécuritaires aux postes de commande et aux zones accessibles
+
+    3   Réaliser le travail à partir du sol, si possible
+
+    4   Utiliser des méthodes de travail sécuritaires
+
+    5   S’assurer que les zones de travail sont bien éclairées lorsque nécessaire
+
+    6   Prévoir une méthode de communication et la présence de signaleurs
+        Former les travailleurs sur les méthodes de travail sécuritaires, les risques
+    7
+        à la sécurité et les règles de circulation
+        Fournir les équipements de protection individuelle requis et s’assurer qu’ils sont
+    8
+        utilisés, entretenus et entreposés de façon adéquate
+
+Renversement et bris de l’équipement
+
+6.9      Instabilité des sols
+         (ex. : sol incliné, tranchées, excavations, type de sols)
+
+6.10     Dépassement des capacités de l’équipement
+         (ex. : surcharge structurelle ou de stabilité)
+
+•       Les risques de renversement et de surcharge de l’équipement prédominent lors
+        des tâches suivantes :
+        o Transporter les équipements, les composantes et les accessoires
+        o Installer la grue mobile ou la grue à montage automatisé ou l'équipement
+          spécialisé
+        o Installer la grue à tour à l’aide d’une grue mobile
+        o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue mobile
+        o Effectuer le levage et/ou le déplacement de charges à l’aide d’une grue à tour ou
+          d’une grue à montage automatisé
+        o Manutentionner du matériel ou des personnes à l’aide d’une grue munie d’un
+          accessoire
+        o Effectuer des travaux de fondation profonde et de soutènement à l’aide d'une
+          grue à flèche en treillis ou d'un équipement spécialisé
+        o Démonter la grue mobile ou la grue à montage automatisé ou l'équipement
+          spécialisé
+        o Démonter la grue à tour à l’aide d’une grue mobile
+
+•       Les risques de renversement et bris de l’équipement existent notamment dans
+        les situations suivantes :
+        o Travaux sur un sol meuble ou incliné
+        o Travaux à proximité d’un creusement (tranchées et excavations)
+        o Travaux sur un sol d’une capacité inférieure à la pression exercée par
+           l’équipement
+        o Levage d’une charge au-delà des capacités de l’équipement (surcharge)
+        o Non-respect des instructions du fabricant (vitesse des vents, utilisation des
+           stabilisateurs, entretien, etc.)
+
+•       Le renversement et le bris de l’équipement peuvent entraîner les effets suivants :
+        o Perte de charge
+        o Projection
+        o Happement
+        o Fracture/entorse/foulure
+        o Blessures multiples
+        o Amputation
+        o Décès
+
+Mesures de prévention
+    1   Positionner l’équipement à une distance sécuritaire des creusements
+
+    2   S’assurer qu’une évaluation de la capacité portante du sol a été faite
+
+    3   Fournir et utiliser les cales nécessaires
+        Inspecter, entretenir et utiliser l’équipement conformément aux instructions du
+    4
+        fabricant
+    5   Utiliser des méthodes et techniques de travail sécuritaires
+        Former les travailleurs sur les méthodes de travail sécuritaires, et les risques à la
+    6
+        sécurité
+
+
+
+
+                                                                                            25
+
