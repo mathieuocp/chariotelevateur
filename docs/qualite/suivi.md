@@ -32,8 +32,8 @@ au moment de l'extraction ; `index.html:L228` = ligne de `index.html`.
 | 4 | Prévention : démonstrations | `demos.js` : DEMOS (title, risk, summary, cap, stops.say, lesson, retenir) ; `course.js` : DEMO_VOICE ; `data.js` : DEMO_QUIZ | réécrit |
 | 5 | Quiz de révision et test de classement | `data.js` : QUIZ (q, a, e) | réécrit |
 | 6 | Simulateur : défis | `exercises.js` : brief, goals, consignes d'étapes (`text`), aides (`hint`) | réécrit |
-| 7 | Règles notées et messages de conduite | `rules.js` : RULES (label, why) et messages ; `main.js` : bilan, messages de conduite | ▶ en cours |
-| 8 | Visite guidée | `tour.js` : étapes (`say`, titres) | à faire |
+| 7 | Règles notées et messages de conduite | `rules.js` : RULES (label, why) et messages ; `main.js` : bilan, messages de conduite ; `forklift.js`, `floors.js` : conseils d'approche et de sol | réécrit |
+| 8 | Visite guidée | `tour.js` : étapes (`say`, titres) | ▶ en cours |
 | 9 | Démonstration d'une mission (pilote) | `pilote.js` : DEMO_PLANS (`say`, `kb`…) | à faire |
 | 10 | Interface et aides | `index.html` (pages, aide-mémoire, réglages) ; `main.js` (pages construites, test de classement, réglages) ; `explore.js`, `illustrations.js`, `vr.js`, `guide.js` | à faire |
 
@@ -49,6 +49,7 @@ au moment de l'extraction ; `index.html:L228` = ligne de `index.html`.
 | lot 4 | 2026-12-12 | tout | 1587 | 9,8 | 3 % | 8,0 | 6,1 | 3,9 | 6,0 | 6,0 | **29,9** | | |
 | lot 5 | 2026-12-12 | tout | 1597 | 9,8 | 3 % | 8,0 | 6,5 | 4,0 | 6,0 | 6,0 | **30,4** | | |
 | lot 6 | 2026-12-12 | tout | 1584 | 9,9 | 2 % | 8,0 | 6,5 | 3,9 | 6,0 | 5,9 | **30,3** | | |
+| lot 7 (extraction élargie : 975 textes) | 2026-12-12 | tout | 1614 | 10,0 | 2 % | | | | | | **30,9** | | |
 
 ## Critique initiale (2026-12-12, `docs/qualite/critiques/2026-12-12-initiale.md`, section 1)
 
@@ -72,7 +73,7 @@ Note : **66,2 / 100** (A 28,2 ; B1 6, B2 6, B3 5, B4 7, B5 8, B6 6). Les numéro
 | 14 | « Bonne pratique : Commencez » (majuscule après le deux-points) | 3 | fait (`partVoice` met la minuscule). Refusé : retirer « Bonne pratique » de la voix, car l'encadré affiché porte ce titre et chaque pièce s'écoute seule |
 | 15 | Détail qui dramatise (« qui pèse plus de 3 tonnes ») | 4 | fait |
 | B | Barrière : « cale » contre l'image de la retenue de remorque ; écartement des fourches (« au maximum » / « selon sa largeur ») | 2, 3 | cale : fait (Quai et remorque : « retenue de remorque ou cales », comme l'image qui montre les deux) ; écartement : fait (Tablier, Positionneur : « selon les ouvertures de la palette, le plus écartées possible et centrées », comme la règle notée `spread_load`) |
-| — | Fragments des bilans et démos (« Un coup de klaxon. », « Aucun coup de klaxon avant l'intersection. ») | 4, 7, 8 | démos faites (« Le cariste arrive à l'intersection sans klaxonner. ») ; bilans et visite à faire |
+| — | Fragments des bilans et démos (« Un coup de klaxon. », « Aucun coup de klaxon avant l'intersection. ») | 4, 7, 8 | démos et bilans faits ; visite au lot 8 |
 | — | « Il est maintenant temps… Différentes épreuves vous permettent… » (voix du Simulateur) | 1 | fait (lot 1) |
 | — | « kilomètres-heure » dit par la voix | 2 | fait : `forVoice` dit « kilomètres à l'heure » |
 
@@ -94,6 +95,10 @@ Note : **66,2 / 100** (A 28,2 ; B1 6, B2 6, B3 5, B4 7, B5 8, B6 6). Les numéro
 - **Quiz** : les réponses (libellés courts, de longueur semblable) ne changent pas ; seules les questions et les explications sont réécrites.
 - **Consignes d'étape** (« À faire maintenant ») : les gestes d'une même étape sont liés dans une phrase (« Avancez, puis déposez… ») ; les touches restent entre parenthèses après chaque geste (lues par `guideStep`). « Posez les fourches au sol » reste mot pour mot (détecté par `main.js`).
 - **Défis masqués** (Prise en main, Slalom, Manutention au sol, Palettes hors standard, Terrain d'essai) : non réécrits, sauf « uniquement ».
+- **« Ne sautez pas »** (renversement) : devient « restez assis et attaché, sans sauter » (geste positif, la règle reste entière).
+- **« Bravo ! »** du test de classement réussi → titre « Test réussi ».
+- **Libellés des écarts** du bilan (« Sans ceinture », « Excès de vitesse (> 8 km/h) »…) : gardés, ce sont des étiquettes de tableau (demande 100).
+- **Extraction** : `floors.js`, `forklift.js`, `world.js`, `physics.js` ajoutés (conseils d'approche de la palette, notes des sols).
 - **Présentation d'une section au futur** (gabarit de la grille) : « Vous y appliquerez… », « vous appliquerez ces notions ».
 - Les fiches dictées par le formateur (demandes 147 à 151) gardent toutes leurs idées : seules la langue, la
   construction et les liens changent.

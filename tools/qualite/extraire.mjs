@@ -91,7 +91,7 @@ pilotTexts().forEach((t, i) => add(`pilote.js:texte${i}`, t));
 
 // ---- chaînes en français des autres modules (consignes des défis, messages, pages construites par main.js…)
 const FICHIERS = ['exercises.js', 'rules.js', 'main.js', 'tour.js', 'pilote.js', 'explore.js', 'guide.js', 'illustrations.js',
-  'inspection-art.js', 'parts.js', 'data.js', 'course.js', 'demos.js', 'tactile.js', 'vr.js', 'records.js', 'route.js'];
+  'inspection-art.js', 'floors.js', 'forklift.js', 'world.js', 'physics.js', 'parts.js', 'data.js', 'course.js', 'demos.js', 'tactile.js', 'vr.js', 'records.js', 'route.js'];
 const sansBalises = (s) => s.replace(/\$\{[^}]*\}/g, '…').replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/\\n/g, ' ').replace(/\\(['"`])/g, '$1');
 const francais = (s) => {
   const t = s.trim();

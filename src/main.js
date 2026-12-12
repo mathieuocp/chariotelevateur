@@ -924,7 +924,7 @@ class App {
     if (easy && !fl.carried) for (const p of fl.engaged) if (fl.insertion(fl, p) > 0.9) full = p;
     if (full && !fl.noFwd) {
       if (fl.v > 0) { fl.v = 0; fl.thrEff = 0; }
-      this.toast('Fourches engagées à fond. Levez la palette.', 'good');
+      this.toast('Les fourches sont engagées à fond. Levez la palette.', 'good');
     }
     fl.noFwd = !!full;
     // index de hauteur (Initiation) : la levée ralentit aux ouvertures de la palette visée et au-dessus des lisses
@@ -1360,7 +1360,7 @@ class App {
       case 'belt':
         // une fois bouclée, la ceinture reste bouclée : on ne la détache qu'à l'arrêt, frein de stationnement serré
         // (une touche ou un bouton pressé par erreur ne la détache pas pendant la conduite)
-        if (fl.belt && (!fl.parkBrake || Math.abs(fl.v) > 0.05)) { this.toast('Ceinture bouclée. Pour la détacher : arrêtez le chariot et serrez le frein de stationnement.', 'info'); break; }
+        if (fl.belt && (!fl.parkBrake || Math.abs(fl.v) > 0.05)) { this.toast('La ceinture est bouclée. Pour la détacher, arrêtez le chariot et serrez le frein de stationnement.', 'info'); break; }
         fl.belt = !fl.belt; this.toast(fl.belt ? 'Ceinture attachée' : 'Ceinture détachée', fl.belt ? 'good' : 'info'); break;
       case 'engine':
         if (!fl.engineOn && !fl.parkBrake) this.toast('Avant de démarrer, serrez le frein de stationnement.', 'info');
@@ -1405,7 +1405,7 @@ class App {
         if (Math.hypot(fl.x - P.x, fl.z - (P.z + 2)) > 6) { this.toast('Approchez-vous du poste de commande du quai 1.', 'info'); break; }
         if (Math.abs(fl.v) > 0.1) { this.toast('Avant d\'utiliser le poste de commande, arrêtez le chariot.', 'info'); break; }
         if (a === 'dock-lock') this.toast(w.dockToggleLock() ? 'Retenue de remorque engagée : le voyant vert autorise l\'entrée.' : 'Retenue de remorque libérée : le voyant passe au rouge.', 'good');
-        else if (!w.dock.trailer) this.toast('Aucune remorque à quai.', 'info');
+        else if (!w.dock.trailer) this.toast('Aucune remorque n\'est à quai.', 'info');
         else this.toast(w.dockToggleLeveler() ? 'Niveleur de quai : la lèvre se déploie sur la remorque.' : 'Niveleur de quai : la lèvre se replie.', 'good');
         break;
       }
@@ -1468,7 +1468,7 @@ class App {
     if (a.belt !== p.belt) { fl.belt = a.belt; if (p.belt !== undefined) this.toast(a.belt ? 'Ceinture attachée' : 'Ceinture détachée', a.belt ? 'good' : 'info'); }
     if (a.engine !== p.engine) { if (a.engine && !fl.engineOn && !fl.parkBrake && p.engine !== undefined) this.toast('Avant de démarrer, serrez le frein de stationnement.', 'info'); fl.engineOn = a.engine; }
     if (a.park !== p.park) {
-      if (a.park && Math.abs(fl.v) > 0.5) this.toast('Ne serrez pas le frein de stationnement en mouvement. Arrêtez d\'abord le chariot.', 'bad');
+      if (a.park && Math.abs(fl.v) > 0.5) this.toast('Arrêtez d\'abord le chariot, puis serrez le frein de stationnement.', 'bad');
       fl.parkBrake = a.park;
     }
     if (inp.gear === 'N' && inp.accelPedal > 0.3 && fl.engineOn && !this.gearHintT) {
@@ -1501,7 +1501,7 @@ class App {
       this.floorSeen.add(d.floor.label);   // une fois par type de sol et par parcours
       this.toast(`Sol : ${d.floor.label}. ${d.floor.note}`, 'info');
     }
-    if (type === 'skid') this.toast('Les roues glissent. Relâchez un peu le frein. Sur ce sol, freinez plus tôt et plus progressivement.', 'warn');
+    if (type === 'skid') this.toast('Les roues glissent : relâchez un peu le frein. Sur ce sol, freinez plus tôt et plus progressivement.', 'warn');
   }
 
   // Un seul emplacement de message (deux au bureau). Priorité : faute éliminatoire > faute grave >
@@ -1754,7 +1754,7 @@ class App {
     if (def && I.answers[def.id] === 'bad') {
       msg = `<div class="insp-verdict good"><b>${icon('check')} Bonne détection :</b> « ${esc(def.bad)} »<br>Le cariste <b>retire le chariot du service</b>, met l'étiquette « HORS SERVICE » et signale la défectuosité au superviseur. Pour l'activité, vous utilisez un autre chariot, conforme.</div>`;
     } else if (def) {
-      msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Il fallait retirer ce chariot du service. Pénalité : ${RULES.inspection_missed.pts} points. Pour l'activité, vous utilisez un chariot conforme.</div>`;
+      msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Le cariste devait retirer ce chariot du service. Pénalité : ${RULES.inspection_missed.pts} points. Pour l'activité, vous utilisez un chariot conforme.</div>`;
     } else {
       msg = '<div class="insp-verdict good"><b>✔ Aucune défectuosité aujourd\'hui.</b> Vous pouvez utiliser le chariot.</div>';
     }
@@ -2530,9 +2530,9 @@ class App {
       </div>
       ${lvlDone ? `<div class="lvl-reward"><span class="lvl-medal" aria-hidden="true">★</span><div><b>Niveau ${esc(lvl.t)} terminé</b><div>${lvlMax} étoiles sur ${lvlMax}</div></div></div>` : ''}
       <h3>Écarts et conseils (${this.safety.items.length})</h3>
-      ${rows ? `<table class="rep-table"><tr><th>Temps</th><th>Description</th><th>Points</th></tr>${rows}</table><p class="note">Seuls les écarts importants retirent des points. Les autres règles donnent un conseil.</p>` : '<p class="good">Aucun écart ni conseil. La conduite respecte les règles de sécurité.</p>'}
+      ${rows ? `<table class="rep-table"><tr><th>Temps</th><th>Description</th><th>Points</th></tr>${rows}</table><p class="note">Seuls les écarts importants retirent des points. Les autres règles donnent seulement un conseil.</p>` : '<p class="good">La conduite respecte les règles de sécurité, sans écart ni conseil.</p>'}
       ${this.remediationHtml()}
-      ${failed && this.safety.failed.code === 'tip' ? '<p class="note"><b>Rappel :</b> si le chariot se renverse, ne sautez pas. Restez attaché. Tenez fermement le volant. Penchez-vous du côté opposé à la chute.</p>' : ''}
+      ${failed && this.safety.failed.code === 'tip' ? '<p class="note"><b>Rappel :</b> si le chariot se renverse, restez assis et attaché, sans sauter. Tenez fermement le volant et penchez-vous du côté opposé à la chute.</p>' : ''}
 `;
     // réussi : le défi suivant de la liste (même ordre, sans les défis masqués) devient le bouton principal
     const acts = $('#report .modal-actions'), nx = passed ? this.nextDefi(ex) : null;
@@ -3396,7 +3396,7 @@ class App {
       if (passed) this.progressSet('procs', pr.title);
       body.innerHTML = `<div class="proc-head"><h2>${icon(pr.icon)} ${esc(pr.title)}</h2><span class="proc-score">${score}/100</span></div>
         <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? 'RÉUSSI' : 'À REPRENDRE'}</div>
-        <p>${P.order} étape(s) choisie(s) hors séquence · ${P.trapErr} geste(s) dangereux choisi(s).${P.trapErr ? ' Un geste dangereux oblige à reprendre la procédure.' : ''}</p>
+        <p>${P.order} étape(s) choisie(s) hors séquence · ${P.trapErr} geste(s) à risque choisi(s).${P.trapErr ? ' Un geste à risque oblige à reprendre la procédure.' : ''}</p>
         <div class="proc-sub">Procédure complète</div><ol class="proc-seq">${seq}</ol>
         <div class="modal-actions"><button id="pr-again">Recommencer</button><button id="pr-close" class="primary">Menu</button></div>`;
       $('#pr-again').onclick = () => this.startProcedure(pr);
@@ -3428,7 +3428,7 @@ class App {
         P.fb = { cls: 'good', html: `<b class="good">Bonne étape.</b> ${esc(s.why)}` };
       } else {
         P.order++;
-        P.fb = { cls: 'bad', html: '<b class="bad">Étape prématurée (−5).</b> Une autre étape vient avant celle-ci. Relisez la situation et trouvez la première étape.' };
+        P.fb = { cls: 'bad', html: '<b class="bad">Étape trop tôt (−5).</b> Une autre étape la précède : relisez la situation et trouvez la première étape.' };
       }
     }
     this.renderProcedure();
@@ -3503,7 +3503,7 @@ class App {
       const nextSt = this.nextSection({ rules: 'theory', demos: 'demo', review: 'synth' }[this.quizKind]);
       body.innerHTML = `<h2>${solo ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
         <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? `${icon('check')} Objectif atteint` : `${icon('replay')} Objectif pas encore atteint`} (${pct} %).</p>
-        <p>${ok ? (keys.length ? `Lisez d'abord les éléments « À revoir ». ${this.nextStepHint()}` : this.nextStepHint()) : (solo ? 'Revoyez les points manqués. Ensuite, refaites le quiz.' : 'Revoyez ensemble les points manqués. Ensuite, refaites le quiz.')}</p>${todoHtml}
+        <p>${ok ? (keys.length ? `Lisez d'abord les éléments « À revoir ». ${this.nextStepHint()}` : this.nextStepHint()) : (solo ? 'Revoyez les points manqués, puis refaites le quiz.' : 'Revoyez ensemble les points manqués, puis refaites le quiz.')}</p>${todoHtml}
         <div class="modal-actions"><button id="qz-again">Recommencer</button>${from ? `<button id="qz-back">Revoir la section</button>` : ''}${ok && nextSt ? `<button id="qz-close">Terminer</button><button id="qz-nextsec" class="primary">Section suivante : ${esc(nextSt.title)} ${icon('forward')}</button>` : `<button id="qz-close" class="primary">Terminer</button>`}</div>`;
       if ($('#qz-nextsec')) $('#qz-nextsec').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(nextSt.tab); };
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, from);
@@ -3562,11 +3562,11 @@ class App {
     const parts = !(this.progress && this.progress.partsQuiz);
     const goParts = () => { back('discover'); this.explorer.startQuiz(PARTS.filter((p) => p.key).length); };
     if (!keys.length) {
-      body.innerHTML = `<div class="place-done">${icon('check')}<h2>Bravo !</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div><p>Toutes vos réponses sont bonnes.</p></div>
+      body.innerHTML = `<div class="place-done">${icon('check')}<h2>Test réussi</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div><p>Toutes vos réponses sont bonnes.</p></div>
         <div class="modal-actions"><button id="qz-close">Accueil</button>${parts ? `<button id="qz-parts" class="primary">${icon('forward')} Partie 2 : les pièces</button>` : `<button id="qz-drive" class="primary">Aller à la conduite ${icon('forward')}</button>`}</div>`;
       $('#qz-close').onclick = () => back('home');
       if (parts) $('#qz-parts').onclick = goParts; else $('#qz-drive').onclick = () => back('ex');
-      this.speakPage(`Bravo ! ${Q.good} sur ${Q.qs.length}. Toutes vos réponses sont bonnes.`);
+      this.speakPage(`Test réussi : ${Q.good} sur ${Q.qs.length}. Toutes vos réponses sont bonnes.`);
       return;
     }
     body.innerHTML = `<h2>${Q.good} / ${Q.qs.length}</h2><p class="place-lead">À revoir : ${keys.length}</p>
@@ -3695,7 +3695,7 @@ class App {
       $('#score').textContent = this.safety.score;
       const s = this.steps[this.stepIdx];
       $('#ex-title').textContent = this.ex.title;
-      const goal = this.devText(this.ex.goal || (this.ex.free ? 'Conduisez librement. Respectez les règles de sécurité.' : String(this.ex.brief || '').split(/(?<=\.)\s/)[0]));
+      const goal = this.devText(this.ex.goal || (this.ex.free ? 'Conduisez librement, en respectant les règles de sécurité.' : String(this.ex.brief || '').split(/(?<=\.)\s/)[0]));
       if ($('#ex-goal').textContent !== goal) $('#ex-goal').textContent = goal;
       // « Étape » se retire quand la colonne est étroite (ordinateur) : le titre et le numéro tiennent sur une ligne
       $('#step-count').innerHTML = this.ex.free ? '' : `<span class="sc-w">Étape </span>${Math.min(this.stepIdx + 1, this.steps.length)} / ${this.steps.length}`;
@@ -5146,7 +5146,7 @@ class App {
     const T = this.progress && this.progress.todo;
     if (!T || !T[key]) return;
     delete T[key];
-    if (this.settings.level === 'experimente' && !Object.keys(T).some((k) => T[k])) this.toast('Tout est revu. La conduite est ouverte.', 'good');
+    if (this.settings.level === 'experimente' && !Object.keys(T).some((k) => T[k])) this.toast('Toutes les notions sont revues : le simulateur est ouvert.', 'good');
     try { store.set('progress', this.progress); } catch (e) { /* stockage indisponible */ }
     this.syncTodo();
     this.syncSteps();
