@@ -1,0 +1,127 @@
+ Électricité : danger d’électrisation attribuable à :
+ – un contact avec une ligne électrique aérienne sous tension ;
+ – une exposition à une source d'énergie électrique
+    non contrôlée.
+Chaque année, plusieurs travailleuses et travailleurs se blessent gravement ou
+décèdent des suites d’une exposition à de l’énergie électrique. Ces accidents
+se produisent notamment :
+• lors de travaux à proximité d’une ligne électrique aérienne sous tension, comme lors de la pose de gouttières
+  ou lors de la livraison de matériaux à l’aide d’une grue de chargement ;
+• lors de travaux sur une installation électrique1 sous tension, comme lors du remplacement d’un disjoncteur
+  dans un panneau de distribution électrique sans procédure de cadenassage.
+
+Que faire pour éviter ces accidents ?
+
+             TOLÉRANCE 0
+    Lors de travaux à proximité d’une ligne électrique aérienne sous tension, l’employeur doit s’assurer que
+    l’une des mesures de prévention suivantes est appliquée (articles 5.2.1 et 5.2.2 du Code de sécurité pour
+    les travaux de construction (CSTC), article 331 du Règlement sur la santé et la sécurité du travail (RSST)
+    et article 51(3) de la Loi sur la Santé et la sécurité du travail (LSST)) :
+    • Les personnes, les pièces, les équipements et les éléments de machinerie se trouvent au-delà des
+       distances minimales d’approche prévues au règlement, par exemple à plus de 3 mètres si la tension
+       de la ligne est inférieure à 125 kilovolts (d’autres distances peuvent s’appliquer selon la tension de la ligne).
+    • La ligne électrique est mise hors tension.
+    • Il y a une convention écrite et disponible avec l’entreprise d’exploitation d’énergie électrique, comme
+       Hydro-Québec, sur les mesures de sécurité à prendre. Cette convention et le procédé de travail de
+       l’employeur doivent être transmis à la CNESST avant le début des travaux.
+    • L’équipement de construction déployable, comme une pelle mécanique ou une grue, est muni d’un
+       dispositif limiteur de portée permettant de respecter les distances d’approche réglementaires.
+    Lors de travaux sur une installation électrique, l’employeur qui a autorité sur le lieu de travail ou le maître
+    d’œuvre doit s’assurer qu’une méthode de contrôle des énergies est élaborée et appliquée (article 2.20.14
+    CSTC, article 207 RSST). Pour ce faire, les mesures de prévention suivantes doivent être appliquées :
+    • Le travail sur l’installation électrique s’effectue hors tension, de concert avec le cadenassage comme
+      méthode de contrôle de l’énergie2.
+    • Exceptionnellement, le travail peut s’effectuer sous tension lorsque l’employeur est capable de démontrer
+      qu’il n’est pas possible d’effectuer le travail hors tension. L’employeur qui a autorité sur les lieux de travail
+      ou le maître d’œuvre doit, au préalable, s’assurer que la méthode choisie offre une sécurité équivalente3.
+    Attention !
+    En cas de manquement à ces règles, une inspectrice ou un inspecteur de la CNESST peut ordonner la
+    suspension des travaux ou la fermeture du lieu de travail. Elle ou il peut également apposer des scellés.
+    Les fautifs seront passibles de poursuites pénales.
+
+
+
+1. Toute installation comprenant de l’équipement ou de l’appareillage servant à produire, à transmettre, à transformer, à distribuer ou à utiliser
+   l’énergie électrique ou à l’alimenter.
+2. Il s’agit de la méthode de travail à appliquer, sauf exception.
+3. On ne doit pas utiliser cette méthode pour des raisons de productivité. La méthode de contrôle de l’énergie électrique, sauf exception,
+   est la mise hors tension de l’installation électrique combinée au cadenassage.
+
+
+Commission des normes, de l’équité,
+de la santé et de la sécurité du travail
+cnesst.gouv.qc.ca/tolerance-zero
+Autres mesures de prévention à mettre en place
+Selon la situation de travail, une ou plusieurs des mesures suivantes doivent notamment être prises par
+l’employeur pour assurer la sécurité du travailleur.
+
+Travaux à proximité d’une ligne électrique aérienne sous tension
+• Lorsque les travaux ont lieu sur un chantier de construction, il faut aviser la CNESST de l’exécution
+  de travaux près d’une ligne électrique (article 2.4.1 (1.1) f) du CSTC) dans l’avis d’ouverture du chantier.
+• Pour les travaux exécutés à proximité de lignes électriques basse tension (750 volts et moins), il doit
+  y avoir une isolation entre le travailleur et les parties sous tension non isolées (article 5.1.2 g) du CSTC).
+  Autrement, les mesures de sécurité prévues dans la section V du CSTC s’appliquent.
+
+Travaux sur une installation électrique
+• Afin de procéder au contrôle de l’énergie électrique en utilisant une autre méthode que le cadenassage,
+  l’employeur ayant autorité sur le lieu de travail ou le maître d’œuvre doit, au préalable, s’assurer de la
+  sécurité équivalente de cette méthode en analysant les éléments suivants :
+   - les caractéristiques de l’installation électrique ;
+   - l’identification des risques pour la santé et la sécurité lors des travaux sur l’installation électrique ;
+   - l’estimation de la fréquence et de la gravité des lésions professionnelles potentielles pour chaque
+     risque identifié ;
+   - la description des mesures de prévention applicables pour chaque risque identifié, l’estimation du niveau
+     de réduction du risque ainsi obtenue et l’évaluation des risques résiduels.
+• Les spécifications de l’analyse devant être effectuée sont décrites, notamment dans la norme CSA Z462 -
+  Sécurité électrique au travail. En effet, cette norme parle de l’évaluation du risque contre les chocs
+  électriques et l’évaluation du risque contre les éclats d’arcs électriques. Ces évaluations permettent notamment
+  de sélectionner les équipements de protection individuelle requis pour la tâche. De plus, la détermination
+  des périmètres de sécurité contre les chocs et les éclats d’arcs électriques ainsi que les outils isolés et les
+  appareils de mesure requis, selon le cas, y sont indiqués. En outre, les conditions exceptionnelles permettant
+  de travailler sous tension y sont précisées.
+• L’employeur ayant autorité sur le lieu de travail ou le maître d’œuvre doit notamment fournir à la travailleuse
+  ou au travailleur :
+   - la procédure de contrôle de l’énergie électrique applicable à la tâche mandatée sur l’installation
+     électrique ;
+   - une formation sur le contrôle des énergies, notamment sur la procédure particulière de contrôle
+     de l’énergie à appliquer ;
+   - les équipements nécessaires afin de procéder au contrôle de l’énergie (exemple : outil de retrait
+     à distance d’un tiroir d’un centre de contrôle moteur sous tension) ;
+   - les équipements de protection, les outils ainsi que les appareils de mesure exigés par la procédure ;
+   - toutes autres consignes de sécurité pertinentes.
+
+
+Travaux pouvant exposer les travailleuses et travailleurs au danger d’électrisation
+Travaux à proximité d’une ligne électrique aérienne
+• Érection de structures, de toitures
+• Travaux avec des équipements déployables (excavatrice, grue, nacelle élévatrice et camion pompe à béton)
+• Excavation pour égouts, aqueducs ou canalisation de gaz
+• Entretien à l’aide d’un échafaudage ou d’une échelle
+• Livraison de matériaux
+• Émondage et abattage d’arbres
+• Entretien de luminaires de rue, de lavage de vitres ou de pose de panneaux publicitaires
+
+Distances de sécurité à respecter lors de travaux près d’une ligne électrique
+• 3 m d’une ligne électrique de moins de 125 kV
+• 5 m d’une ligne électrique de 125 à 250 kV
+• 8 m d’une ligne électrique de 250 à 550 kV
+• 12 m d’une ligne électrique de plus de 550 kV
+
+Travaux sur une installation électrique
+• Connexion ou déconnexion de câbles, de composantes
+• Installation de disjoncteurs ou de fusibles
+• Changement de moteurs ou d’autres pièces
+
+Exceptions : exemples de travaux pouvant être effectués sous tension
+• Dépannage d’un circuit, notamment la mesure de tension présente
+• Mise à l’essai d’une installation électrique
+• Établissement d’un diagnostic
+
+Conséquences d’un contact avec un élément sous tension
+Électrisation, brûlures graves, chute avec lésions graves, décès
+
+
+
+
+                                                                                             DC100-2056-1 (2024-11)
+

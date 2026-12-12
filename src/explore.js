@@ -160,8 +160,8 @@ export class Explorer {
     this.ray.params.Line.threshold = 0.01;
   }
 
-  // Liste des pièces : mode d'emploi en 3 étapes, filtre « ★ Essentielles / Toutes » (on commence par
-  // les essentielles), une section par catégorie avec son compte, une coche sur chaque pièce vue.
+  // Liste des pièces : mode d'emploi en 3 étapes, filtre « ★ Pièces clés / Toutes » (on commence par
+  // les pièces clés), une section par catégorie avec son compte, une coche sur chaque pièce vue.
   buildList() {
     const nKey = PARTS.filter((p) => p.key).length;
     // numéro de référence de chaque pièce dans le catalogue (ordre des catégories, puis de la liste)
@@ -171,14 +171,14 @@ export class Explorer {
     this.filter = this.filter || (this.app.store && this.app.store.get('partsFilter', 'key')) || 'key';
     let html = `<div class="xp-guide">
       <p class="xp-goal"></p>
-      <ol class="xp-steps"><li>Commencez par les pièces <span class="star">★</span> <b>essentielles</b>.</li><li>Choisissez une pièce : elle <b>s'allume</b> sur le chariot.</li><li>Lisez <b>à quoi elle sert</b> et sa <b>bonne pratique</b>.</li></ol>
+      <ol class="xp-steps"><li>Commencez par les pièces <span class="star">★</span> <b>clés</b>.</li><li>Choisissez une pièce : elle <b>s'allume</b> sur le chariot.</li><li>Lisez ensuite sa <b>fonction</b> et sa <b>bonne pratique</b>.</li></ol>
       <span class="req" data-req="discover" hidden></span></div>
-      <div class="xp-filter" role="group" aria-label="Pièces affichées"><button data-filter="key"><span class="star">★</span> Essentielles <small>${nKey}</small></button><button data-filter="all">Toutes <small>${PARTS.length}</small></button></div>`;
+      <div class="xp-filter" role="group" aria-label="Pièces affichées"><button data-filter="key"><span class="star">★</span> Pièces clés <small>${nKey}</small></button><button data-filter="all">Toutes <small>${PARTS.length}</small></button></div>`;
     for (const cat of PART_CATS) {
       const items = PARTS.map((p, i) => [p, i]).filter(([p]) => p.cat === cat);
       html += `<section class="xp-sec${items.some(([p]) => p.key) ? ' has-key' : ''}" data-cat="${esc(cat)}"><div class="xp-cat"><span>${esc(cat)}</span><span class="xp-cat-n"></span></div>`;
-      // ★ : pièce essentielle (à connaître absolument ; le quiz des pièces porte sur elles)
-      for (const [p, i] of items) html += `<button class="xp-item${p.key ? ' key' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}"><span class="xp-star">${p.key ? '<span class="star" title="Pièce essentielle">★</span>' : ''}</span><span class="xp-nm"><span class="xp-ref">${this.ref.get(i)}</span>${esc(p.name)}</span><span class="xp-ck" aria-label="vue">${icon('check')}</span></button>`;
+      // ★ : pièce clé (à connaître absolument ; le quiz des pièces porte sur elles)
+      for (const [p, i] of items) html += `<button class="xp-item${p.key ? ' key' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}"><span class="xp-star">${p.key ? '<span class="star" title="Pièce clé">★</span>' : ''}</span><span class="xp-nm"><span class="xp-ref">${this.ref.get(i)}</span>${esc(p.name)}</span><span class="xp-ck" aria-label="vue">${icon('check')}</span></button>`;
       html += '</section>';
     }
     $('#xp-list').innerHTML = html;
@@ -194,7 +194,7 @@ export class Explorer {
   }
 
   // Catalogue : barre du haut. Rangée 1 : une tuile par catégorie (dessin, nom, pièces vues), la catégorie
-  // choisie soulignée en bleu ; à droite, progression, filtre « Essentielles / Toutes » et remise à zéro.
+  // choisie soulignée en bleu ; à droite, progression, filtre « Pièces clés / Toutes » et remise à zéro.
   // Rangée 2 : les pièces de la catégorie, côte à côte ; cliquer sur un nom montre la pièce.
   buildTop() {
     const top = $('#xp-top');
@@ -202,11 +202,11 @@ export class Explorer {
     const nKey = PARTS.filter((p) => p.key).length;
     top.querySelector('.xt-cats').innerHTML = PART_CATS.map((c, k) => `<button class="xt-cat" role="tab" data-cat="${k}"><span class="xt-pic">${CAT_ART[k] || ''}</span><span class="xt-word">${esc(c)}</span><span class="xt-n"></span></button>`).join('')
       + `<button class="xt-cat xt-qz" data-act="xq-start" title="Quiz : une pièce s'allume, choisissez son nom parmi 4 noms"><span class="xt-pic"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="xt-word">Quiz</span></button>`;
-    // option « toutes les pièces » (par défaut : les essentielles) : en bas à gauche, dans le bandeau du bas
+    // option « toutes les pièces » (par défaut : les pièces clés) : en bas à gauche, dans le bandeau du bas
     top.querySelector('.xt-side')?.remove();
     const side = document.createElement('div');
     side.className = 'xt-side';
-    side.innerHTML = `<label class="xt-all"><input type="checkbox" id="xt-all"${this.filter === 'all' ? ' checked' : ''}><span>Afficher toutes les pièces</span><small>(${PARTS.length} au lieu de ${nKey} essentielles)</small></label>`;
+    side.innerHTML = `<label class="xt-all"><input type="checkbox" id="xt-all"${this.filter === 'all' ? ' checked' : ''}><span>Afficher toutes les pièces</span><small>(${PARTS.length} au lieu de ${nKey} pièces clés)</small></label>`;
     side.querySelector('input').addEventListener('change', (e) => this.setFilter(e.target.checked ? 'all' : 'key'));
     this.sideEl = side;
     top.addEventListener('click', (e) => {
@@ -234,11 +234,11 @@ export class Explorer {
       b.querySelector('.xt-n').textContent = `${n} / ${items.length}`;
     });
     const list = PARTS.map((p, i) => [p, i]).filter(([p]) => p.cat === PART_CATS[cur] && (this.filter !== 'key' || p.key));
-    top.querySelector('.xt-parts').innerHTML = list.map(([p, i]) => `<button class="xt-part${i === this.idx ? ' on' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}" aria-pressed="${i === this.idx}">${p.key ? '<span class="star" title="Pièce essentielle">★</span>' : ''}<span class="xp-ref">${this.ref.get(i)}</span>${esc(p.name)}<span class="xp-ck" aria-hidden="true">${icon('check')}</span></button>`).join('')
+    top.querySelector('.xt-parts').innerHTML = list.map(([p, i]) => `<button class="xt-part${i === this.idx ? ' on' : ''}${this.seen.has(p.id) ? ' seen' : ''}" data-part="${i}" aria-pressed="${i === this.idx}">${p.key ? '<span class="star" title="Pièce clé">★</span>' : ''}<span class="xp-ref">${this.ref.get(i)}</span>${esc(p.name)}<span class="xp-ck" aria-hidden="true">${icon('check')}</span></button>`).join('')
       + `<span class="xt-quiz"><button data-act="xq-start" title="Une pièce s'allume. Choisissez son nom parmi 4 noms.">${icon('help')} Quiz : nommer la pièce</button><button data-act="xq-touch" title="Le nom de la pièce s'affiche. Touchez la pièce sur le chariot.">${icon('target')} Quiz 3D : trouver la pièce</button></span>`;
     const key = PARTS.filter((p) => p.key), seenKey = key.filter((p) => this.seen.has(p.id)).length;
     const t = $('#xt-prog-txt'), bar = $('#xt-bar');
-    if (t) t.innerHTML = `<span class="star">★</span> <b>${seenKey} / ${key.length}</b> essentielles vues<br>${this.seen.size} / ${PARTS.length} pièces en tout`;
+    if (t) t.innerHTML = `<span class="star">★</span> <b>${seenKey} / ${key.length}</b> pièces clés vues<br>${this.seen.size} / ${PARTS.length} pièces en tout`;
     if (bar) bar.style.width = `${(seenKey / key.length) * 100}%`;
   }
 
@@ -270,7 +270,7 @@ export class Explorer {
   syncProgress() {
     const key = PARTS.filter((p) => p.key), seenKey = key.filter((p) => this.seen.has(p.id)).length;
     const t = $('#xp-prog-txt'), bar = $('#xp-bar');
-    if (t) t.innerHTML = `<span class="star">★</span> <b>${seenKey} / ${key.length}</b> essentielles vues<br>${this.seen.size} / ${PARTS.length} pièces en tout`;
+    if (t) t.innerHTML = `<span class="star">★</span> <b>${seenKey} / ${key.length}</b> pièces clés vues<br>${this.seen.size} / ${PARTS.length} pièces en tout`;
     if (bar) bar.style.width = `${(seenKey / key.length) * 100}%`;
     document.querySelectorAll('.xp-sec').forEach((sec) => {
       const items = PARTS.filter((p) => p.cat === sec.dataset.cat && (this.filter !== 'key' || p.key));
@@ -323,7 +323,7 @@ export class Explorer {
     // sans pièce demandée : vue d'ensemble du chariot, de face, aucune pièce choisie
     if (!partId && !quiz) { this.overview(); return; }
     let i = Math.max(0, PARTS.findIndex((p) => p.id === partId));
-    // filtre « essentielles » : on commence par la première pièce essentielle
+    // filtre « pièces clés » : on commence par la première pièce clé
     if (!quiz && this.filter === 'key' && !PARTS[i].key) i = this.order()[0];
     this.select(i);
   }
@@ -590,7 +590,7 @@ export class Explorer {
       this.fitSheet();
       return;
     }
-    sh.innerHTML = `<div class="xs-ref">Réf. ${this.ref.get(this.idx)} · ${esc(p.cat)}${p.key ? ' · <span class="star">★</span> Pièce essentielle' : ''}</div>
+    sh.innerHTML = `<div class="xs-ref">Réf. ${this.ref.get(this.idx)} · ${esc(p.cat)}${p.key ? ' · <span class="star">★</span> Pièce clé' : ''}</div>
       <h2>${esc(p.name)}</h2>
       <h4>Fonction</h4><p>${md(p.desc)}</p>`;
     ft.innerHTML = `<div class="xs-row"><div class="xs-text xs-safe"><h4>Bonne pratique</h4><p>${md(p.safety)}</p></div>${nav}</div>`;
@@ -598,7 +598,7 @@ export class Explorer {
     this.fitSheet();
   }
 
-  // Résultats (pièces vues) et filtre « Essentielles / Toutes » : premier bloc du bandeau du bas
+  // Résultats (pièces vues) et filtre « Pièces clés / Toutes » : premier bloc du bandeau du bas
   placeSide() {
     const row = $('#xp-foot .xs-row');
     if (row && this.sideEl) row.prepend(this.sideEl);
@@ -752,7 +752,7 @@ export class Explorer {
       Q.answered = false;
       $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length} · Pointage : ${Q.good}</div>
         <h2>Touchez la pièce&nbsp;: <span class="xq-target">${esc(PARTS[i].name)}</span></h2>
-        <p class="note">Touchez-la directement sur le chariot. Glisser = tourner autour, molette = zoom.</p>
+        <p class="note">Touchez-la directement sur le chariot. Glissez pour tourner autour du chariot, et utilisez la molette pour zoomer.</p>
         <div class="xp-nav"><button id="xq-skip">Je ne sais pas</button></div>
         <div id="xq-fb"></div>`;
       $('#xq-skip').addEventListener('click', () => this.answer(-1, null));
@@ -792,7 +792,7 @@ export class Explorer {
     const xo = $('#xq-body .xq-opts'); if (xo) xo.classList.add('answered');
     $('#xp-label').textContent = p.name;
     const last = Q.k + 1 >= Q.pool.length;
-    const miss = Q.touch && !ok ? (j >= 0 ? `Vous avez touché : ${esc(PARTS[j].name)}. ` : '') + `La voici, allumée sur le chariot.` : `C'était : ${esc(p.name)}.`;
+    const miss = Q.touch && !ok ? (j >= 0 ? `Vous avez touché : ${esc(PARTS[j].name)}. ` : '') + `Elle s'allume maintenant sur le chariot.` : `La pièce était : ${esc(p.name)}.`;
     $('#xq-fb').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse !</b>' : `<b class="bad">${miss}</b>`} ${md(p.desc)}</div>
       <div class="xp-nav"><button class="primary" id="xq-next">${last ? 'Voir mon résultat' : `Question suivante ${icon('forward')}`}</button></div>`;
     $('#xq-next').addEventListener('click', () => { Q.k++; if (Q.k >= Q.pool.length) this.finishQuiz(); else this.showQuestion(); });
@@ -810,7 +810,7 @@ export class Explorer {
     $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Identification des pièces</div>
       <h2>${this.app.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2>
       <div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>
-      ${Q.errors.length ? `<p class="note">À revoir : ${Q.errors.map((e) => esc(e.label)).join(' · ')}</p>` : '<p class="good">Toutes les pièces ont été reconnues !</p>'}
+      ${Q.errors.length ? `<p class="note">À revoir : ${Q.errors.map((e) => esc(e.label)).join(' · ')}</p>` : '<p class="good">Vous avez reconnu toutes les pièces.</p>'}
       <div class="xp-nav"><button id="xq-again">${icon('replay')} Recommencer</button>${nx ? `<button data-act="xp-back">Retour aux pièces</button><button class="primary" id="xq-nextsec">Section suivante : ${esc(nx.title)} ${icon('forward')}</button>` : `<button class="primary" data-act="xp-back">Retour aux pièces</button>`}</div>`;
     if (nx) $('#xq-nextsec').addEventListener('click', () => { this.quiz = null; this.app.selectTab(nx.tab); });
     const touch = Q.touch;

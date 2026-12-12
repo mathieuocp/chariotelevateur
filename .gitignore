@@ -3,3 +3,4 @@ node_modules/
 tests/captures/
 .claude/worktrees/
 messagerie/export/
+__pycache__/

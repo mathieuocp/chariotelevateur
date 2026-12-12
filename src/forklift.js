@@ -1781,7 +1781,7 @@ export class Forklift {
     const rel0 = Math.min(...fork.map((q) => q.y0)) - p.baseY, rel1 = Math.max(...fork.map((q) => q.y1)) - p.baseY;
     if (partName !== 'fork') {
       if (this.engaged.has(p)) return `Les fourches sont engagées à fond dans ${name}. Arrêtez d'avancer : levez la palette de quelques centimètres.`;
-      return `Le chariot touche ${name}. Reculez. Placez les fourches en face des ouvertures, puis avancez lentement.`;
+      return `Le chariot touche ${name}. Reculez, placez les fourches en face des ouvertures, puis avancez lentement.`;
     }
     if (Math.abs(da) > 0.14) return `Le chariot est de biais par rapport à ${name} (${Math.round(Math.abs(da) * 180 / Math.PI)}°). Reculez, puis placez le chariot dans l'axe de la palette.`;
     if (Math.abs(this.tilt) > 0.03 && rel1 > PALLET.POCKET_TOP) return `Les fourches sont inclinées. Mettez-les à l'horizontale avant d'entrer dans ${name}.`;
@@ -2140,7 +2140,7 @@ export class Forklift {
     }
     this.spreading = Math.sign(s);
     if (this.carried || (this.engaged && this.engaged.size)) {
-      this.emitBlocked('spread_load', 'Écartement réglé sous charge : réglez les fourches à vide, avant de vous engager dans la palette.');
+      this.emitBlocked('spread_load', 'Écartement réglé sous charge : réglez l\'écartement à vide, avant d\'engager les fourches dans la palette.');
       this.spreading = Math.sign(s);
     }
   }
@@ -2187,11 +2187,11 @@ export class Forklift {
           if (n < 2) continue;
           const ins = this.insertion(pose, p);
           if (ins < 0.85) {
-            this.emitBlocked('bad_engage', 'Fourches insuffisamment engagées : avancez jusqu\'au dosseret.');
+            this.emitBlocked('bad_engage', 'Les fourches ne sont pas engagées à fond : avancez jusqu\'au dosseret.');
             return;
           }
           if (p.mass > capacityAt(nY) && !this.ignoreCapacity) {
-            this.emitBlocked('overload', `Surcharge : ${p.mass} kg > capacité ${capacityAt(nY)} kg.`);
+            this.emitBlocked('overload', `La charge de ${p.mass} kg dépasse la capacité de ${capacityAt(nY)} kg. Déposez-la.`);
             return;
           }
           const l = worldToLocal(this.x, this.z, this.h, p.x, p.z);
@@ -2208,7 +2208,7 @@ export class Forklift {
 
     if (this.carried && nY > this.forkY && this.carried.mass > capacityAt(nY) && !this.ignoreCapacity) {
       nY = this.forkY;
-      this.emitBlocked('overload', `Surcharge : ${this.carried.mass} kg dépasse la capacité de ${capacityAt(nY + 0.01)} kg au-delà de 3,0 m.`);
+      this.emitBlocked('overload', `La charge de ${this.carried.mass} kg dépasse la capacité de ${capacityAt(nY + 0.01)} kg au-delà de 3,0 m. Descendez-la.`);
       if (nT === this.tilt) return;
     }
 

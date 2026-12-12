@@ -118,7 +118,7 @@ export function padIconsSVG() {
 // (« Attachez votre ceinture (B) ») est remplacée par la commande du périphérique actif.
 // pad : boutons à mettre en évidence sur le schéma, chip : pastille, say : nom français (Loi 101).
 const KEY_ACTION = { B: 'belt', M: 'engine', K: 'horn', H: 'horn', P: 'park', V: 'lookBack', C: 'camera' };
-const PUP = { B: 'boucle de ceinture', M: 'clé de contact', K: 'bouton du klaxon', H: 'bouton du klaxon', P: 'levier du frein de stationnement', V: 'bouton « Arrière »', C: 'bouton Caméra' };
+const PUP = { B: 'boucle de ceinture', M: 'clé de contact', K: 'bouton du klaxon', H: 'bouton du klaxon', P: 'levier du frein de stationnement', V: 'bouton « Derrière »', C: 'bouton Caméra' };
 function G(k) {
   const a = KEY_ACTION[k];
   if (a) {
@@ -174,7 +174,7 @@ export function padFacesHTML() {
 export function padStartHTML() {
   const s = (a) => B(padMap()[a], buttonOf(a).short);
   const n = (a) => buttonOf(a).short.toLowerCase();
-  return `<div class="ctrl-start">Pour démarrer : ${s('belt')} ceinture (${n('belt')}) → ${s('engine')} moteur (${n('engine')}) → ${s('horn')} klaxon (${n('horn')}) → ${s('park')} desserrer le frein P (${n('park')}) → ${B('rt', 'Gâchette droite')} avancer (gâchette droite)</div>`;
+  return `<div class="ctrl-start">Pour démarrer : ${s('belt')} bouclez la ceinture (${n('belt')}), ${s('engine')} démarrez le moteur (${n('engine')}), ${s('horn')} klaxonnez (${n('horn')}), ${s('park')} desserrez le frein P (${n('park')}), puis ${B('rt', 'Gâchette droite')} avancez (gâchette droite).</div>`;
 }
 
 // Texte d'une consigne ou d'un briefing selon le périphérique, en texte simple : clavier = inchangé ;

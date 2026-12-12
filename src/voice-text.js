@@ -20,11 +20,19 @@ export function forVoice(t) {
     .replace(/\b([Pp])lus (?=(?:votre|vos|le|la|les|l'|on|vous|il|elle|ils|elles|haut|bas|lourd|lourde|vite|loin|longue|long|grande|grand|forte|fort|stable|instable)\b)/g, '$1lu ')
     // « retenu(e) » : la voix avalait le e (« rtenu ») ; « reu » garde la syllabe
     .replace(/\b([Rr])etenu(e?s?)\b/g, '$1eutenu$2')
-    // « bon » devant une voyelle : la liaison donnait « bonne état » ; tournure dite sans liaison
-    .replace(/\ben bon état\b/g, 'en bonne condition').replace(/\bbon état\b/g, 'bonne condition')
+    // « bon état » se dit avec la liaison (« bon-n-état ») : c'est la prononciation normale. L'ancien
+    // remplacement par « bonne condition » faisait dire un calque de l'anglais (critique du 12 décembre) : retiré.
     .replace(/\bdans le bon ordre\b/g, 'dans l\'ordre')
-    .replace(/(\d)\s*km\/h/g, '$1 kilomètres-heure')
+    // km/h se lit « kilomètres à l'heure » (et non « kilomètres-heure », critique du 12 décembre)
+    .replace(/(\d)\s*km\/h/g, '$1 kilomètres à l\'heure')
     .replace(/(\d)\s*m\/s²/g, '$1 mètres par seconde carrée')
+    // « 3,0 m » (valeur de la plaque, affichée telle quelle) se dit « 3 mètres », pas « trois virgule zéro mètres »
+    .replace(/(\d),0(?=\s*(?:kg|cm|mm|m)(?![\wÀ-ÿ]))/g, '$1')
+    // norme dite hors parenthèses (Cadre légal) : « CSA bé 335 », pas « CSA B335 » lu d'un bloc
+    .replace(/\bCSA B335\b/g, 'CSA bé 335')
+    // accueil (texte dicté, demande 142) : une pause après le nom du choix, pour l'entendre comme un nom
+    // (« Je découvre », présente… ; « J'utilise déjà », commence…). L'affichage ne change pas.
+    .replace(/(« (?:Je découvre|J'utilise déjà) »)(?= [a-zà-ÿ])/g, '$1,')
     .replace(/(\d)\s*(kg|cm|mm|m)(?![\wÀ-ÿ])/g, (x, d, u) => `${d} ${{ kg: 'kilos', cm: 'centimètres', mm: 'millimètres', m: 'mètres' }[u]}`)
     // sigles dits lettre par lettre, sans pause : CNESST (la voix disait « CNES »)
     .replace(/\bCNESST\b/g, 'cé-ène-é-esse-esse-té')

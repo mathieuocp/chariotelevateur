@@ -69,7 +69,7 @@ if (CHECKLIST && CHECKLIST.length) {
 
 L('## 6. Section 3 : Prévention (situations animées)');
 L();
-L("Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à l'écran : « Ce qui peut arriver » (la scène, légendes affichées, puis la transition « Voyons ce qui a mené à cette situation. »), « Les moments clés » (arrêts sur image qui expliquent les causes) et « Le bon geste » (la même scène, bien faite, légendes dites). Le titre de chaque situation nomme le bon geste ; le sous-titre « Risque : … » nomme le risque. La phrase en cours s'affiche en gros sous la vue 3D.");
+L("Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à l'écran : « Ce qui peut arriver » (la scène, légendes affichées, puis la transition « La scène reprend et montre ce qui a mené à cette situation. »), « Les moments clés » (arrêts sur image qui expliquent les causes) et « Le bon geste » (la même scène, bien faite, légendes dites). Le titre de chaque situation nomme le bon geste ; le sous-titre « Risque : … » nomme le risque. La phrase en cours s'affiche en gros sous la vue 3D.");
 L();
 const MOMENT = { observe: 'Au début de la situation', toReplay: 'Transition vers les moments clés', toGood: 'Vers le bon geste' };
 for (const k of Object.keys(DEMO_VOICE)) li(`${MOMENT[k] || k} : ${DEMO_VOICE[k]}`);

@@ -1,0 +1,1043 @@
+Pour ne rien
+oublier concernant
+la sécurité des
+chariots élévateurs
+Ce document est réalisé par la Direction générale de la prévention-inspection et du partenariat en collaboration avec la
+Direction des communications et des relations publiques et (partenaires).
+
+Illustrations :
+Pierre Berthiaume
+
+Prépresse et impression :
+Arts graphiques et impressions
+Direction des ressources matérielles – CNESST
+
+
+
+
+Reproduction autorisée avec mention de la source.
+
+© Commission des normes, de l’équité, de la santé et de la sécurité du travail du Québec, 2017
+
+Dépôt légal – Bibliothèque et Archives nationales du Québec, 2017
+Dépôt légal – Bibliothèque et Archives Canada, 2017
+
+ISBN 978-2-550-79506-3 (version imprimée)
+ISBN 978-2-550-79507-0 (PDF)
+
+
+
+
+Imprimé sur du papier recyclé :
+Couverture : 30 %
+Pages intérieures : 100 %
+
+Septembre 2017
+cnesst.gouv.qc.ca
+                                                                                                    Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+                                                                                      Table des matières
+Pour ne rien oublier concernant la sécurité des chariots élévateurs s’adresse
+aux inspecteurs et aux inspectrices de la CNESST, aux travailleurs et                 La politique de l’établissement                                     2
+aux employeurs qui participent à des opérations de manutention néces-
+sitant l’utilisation d’un chariot élévateur, aux comités de santé et de               La formation des caristes                                           4
+sécurité, aux responsables en santé et sécurité du travail et à quiconque
+s’intéresse aux activités de prévention relatives à la manutention
+des charges.
+                                                                                      Le chariot élévateur                                               6
+
+Cette brochure passe en revue les éléments qu’il faut obligatoirement                 L’environnement de travail                                        20
+vérifier avant d’utiliser les chariots élévateurs à petite levée (transpalettes
+électriques) et à grande levée décrits dans les normes citées à l’article 256         Les méthodes de travail                                           22
+du Règlement sur la santé et la sécurité du travail (RSST) : la politique
+de l’établissement, la formation des caristes, le chariot élévateur,
+l’environnement de travail, les méthodes de travail.
+
+
+
+
+                                                                                  1
+Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+              1      La politique de l’établissement
+            Une politique de l’établissement concernant l’utilisation sécuritaire                • les chariots élévateurs doivent être inspectés et réparés dès que
+            des chariots élévateurs devrait être établie.                                          des défectuosités sont signalées ;
+            Elle devrait être communiquée au personnel.                                          • la capacité nominale des chariots élévateurs ne doit jamais être
+            Elle devrait être mise en application.                                                 dépassée ;
+                                                                                                 • le déplacement de la remorque lors des opérations au quai
+            Cette politique doit spécifier, entre autres éléments, que :                           de chargement et de déchargement doit être supervisé ;
+                  • seules les personnes formées et autorisées peuvent utiliser                 • pour circuler dans les emplacements dangereux, seuls les chariots
+                    les chariots élévateurs ;                                                      élévateurs approuvés peuvent être utilisés ;
+                  • tout cariste doit avoir au moins 16 ans pour conduire un chariot           • le levage d’un travailleur à l’aide d’un chariot élévateur doit être
+                    élévateur et au moins 18 ans si le chariot est utilisé sur un chantier         conforme au règlement.
+                    de construction ;
+                  • le chariot élévateur doit être muni d’un dispositif de retenue afin
+                    d’éviter au cariste d’être écrasé par la structure en cas de renverse-
+                    ment ; le cas échéant, ce dispositif doit être maintenu en bon état
+                    et être utilisé ;
+                  • l’environnement de travail doit être conservé propre, être bien
+                    dégagé et suffisamment éclairé ;
+                  • les voies de circulation pour les piétons et les chariots élévateurs
+                    doivent être délimitées ;
+
+
+
+
+                                                                                             2
+                                                                                                              Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+                                                                         ASME B56.1-1993,
+ 1      La politique de l’établissement                                  (ANSI B56.1-1975, CSA B335.1-1977)
+                                                                                                                 RSST          LSST		                   Notes
+
+
+w Existe-t-il une politique d’utilisation des chariots élévateurs :                                                                     Le personnel (caristes et personnel
+                                                                                                                                         de supervision) doit connaître la
+                                                                                                                                         politique de l’établis­sement con-
+                                                                                                                                         cernant l’utilisation des chariots
+                                                                                                                                         élévateurs.
+
+     u stipulant que seules les personnes de 16 ans et plus, formées    4.1.3, 4.18 (601), 4.19.1 (602)      256.2,                     LSST, art. 7 et 8
+       et autorisées, y compris le personnel de supervision et le per-                                        256.3
+       sonnel externe, peuvent utiliser les chariots élévateurs ?
+
+     u concernant les règles d’inspection et d’entretien des            4.19.4 (d) (2), 5.5 (607),           245
+       chariots élévateurs ?                                             6.1 (701)
+
+     u concernant les règles de sécurité générales, entre autres :
+
+
+            • le maintien en bon état et l’utilisation des              5.3.19                               256.1
+              dispositifs de retenue du cariste ?
+            • la conduite des chariots élévateurs (par exemple,         5.3 (605)                                         51.1, 51.3
+               les voies de circulation, l’état des lieux) ?
+            • le chargement (par exemple, le respect de la capacité     5.4 (606)                                         51.3
+               nominale) ?
+            • les opérations au quai de chargement (par exemple,
+                                                                         4.13 (510), 4.14 (511)                            51.1, 51.3
+               une directive relative au déplacement de
+               la remorque) ?
+            • le levage d’un travailleur ?                              4.17 (513)                           260, 261
+            • l’identification des emplacements dangereux               4.8 (506)                                         51.5, 51.7
+              et des chariots élévateurs approuvés pour y circuler ?
+
+
+
+
+                                                                                      3
+Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+             2       La formation des caristes
+           Le cariste doit avoir reçu une formation conforme au Règlement sur                  Si possible, la formation pratique doit être réalisée, dans un premier
+           la santé et la sécurité du travail (RSST) pour utiliser le chariot élévateur.       temps, à l’extérieur de la zone réservée aux opérations courantes,
+                                                                                               puis être complétée dans la zone habituelle de travail.
+           La formation du cariste doit porter notamment sur :
+                 a) les notions de base relatives aux chariots élévateurs ;                    De plus, la formation doit porter sur les directives concernant
+                                                                                               l’environnement de travail, les conditions spécifiques à celui-ci et le type
+                 b) le milieu de travail et ses incidences sur la conduite                    de chariot élévateur qu’utilisera le cariste.
+                    d’un chariot élévateur ;
+                 c) la conduite d’un chariot élévateur ;                                       Des cours de recyclage et de perfectionnement devraient être prévus
+                 d) les règles et les mesures de sécurité.                                     dans les cas suivants :
+                                                                                                   • Acquisition d’un nouveau chariot élévateur ;
+           Elle comprend une formation pratique supervisée par un instructeur,                     • Modification apportée au chariot élévateur ;
+           qui porte sur les activités liées au chariot élévateur, tels le démarrage,
+           le déplacement et l’arrêt, la manutention de charges et toute autre                     • Ajout d’un équipement ;
+           manœuvre nécessaire à la conduite d’un chariot élévateur.                               • Nouvelles conditions d’utilisation du chariot élévateur ;
+                                                                                                   • Performances insuffisantes du cariste.
+
+
+
+
+                                                                                           4
+                                                                                                           Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+ 2    La formation des caristes                                     ASME B56.1-1993,
+                                                                    (ANSI B56.1-1975, CSA B335.1-1977)
+                                                                                                           RSST        LSST		                 Notes
+
+w Le cariste a-t-il reçu une formation pour manœuvrer le chariot    4.18 (601), 4.19 (602)              256.3                    CSA B335-04, art. 6
+  élévateur qu’il utilise ?                                          Interprétation : 1-43
+
+   u Si oui, quand et de qui l’a-t-il reçue ?                        4.19.5 (602.6)
+   u L’employeur a-t-il évalué l’habileté du cariste
+                                                                     4.19.5 (602.6)
+     et les connaissances qu’il a acquises ?
+   u A-t-il conservé ces résultats ?                                 4.19.5 (b) (602.7)
+
+w Des cours de perfectionnement sont-ils prévus au moins tous                                                       51.9         CSA B335-04, art. 6.21
+  les trois ans et dans les cas suivants :
+
+   u Acquisition d’un nouveau chariot élévateur ?
+   u Modification apportée au chariot élévateur ?
+   u Ajout d’un équipement ?
+   u Nouvelles conditions d’utilisation du chariot élévateur ?
+   u Performances insuffisantes du cariste ?
+
+
+
+
+                                                                                    5
+Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+             3     Le chariot élévateur
+           Le chariot élévateur doit être conforme aux normes que comporte RSST.        Le chariot doit être inspecté et entretenu conformément aux instructions
+                                                                                        du fabricant ou, en l’absence d’instructions d’un fabricant ayant terminé
+           Il doit être muni d’une plaque signalétique apposée par le fabricant.        ses activités, à des normes offrant une sécurité équivalente.
+
+           L’équipement de préhension (à l’exclusion de la rallonge de fourche)         Lorsque l’une des pièces du chariot élévateur est réparée, réusinée ou
+           doit également comporter une plaque signalétique.                            remplacée, elle doit offrir une sécurité équivalente à celle de la pièce
+                                                                                        d’origine.
+           L’indication de la charge nominale et de la dimension de la rallonge
+           de fourche doit être poinçonnée sur chaque rallonge de fourche.              On ne doit pas modifier le chariot élévateur pour augmenter sa charge
+                                                                                        nominale ou pour qu’il serve à d’autres fins sans une attestation signée
+           Le chariot élévateur ne doit pas être utilisé lorsqu’on y effectue des       par un ingénieur ou une attestation écrite du fabricant suivant laquelle
+           travaux de réparation ou d’entretien.                                        la modification est sécuritaire.
+
+
+
+
+                                                                                    6
+                                                                                                                           Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+       Le chariot élévateur                                                    ASME B56.1-1993,                               RSST         LSST                  Notes
+ 3                                                                             (ANSI B56.1-1975, CSA B335.1-1977)
+
+
+Inspection du chariot
+
+w Le chariot est-il inspecté avant d’être utilisé ?                            4.19.4 (a) (4), 4.19.4 (c) (1), 5.5.1    245.1, 245.5
+                                                                               (607 A)
+w Utilise-t-on une liste de vérification ?                                     Manuel du fabricant                      245.5
+
+w Le cariste avise-t-il le responsable désigné si le chariot présente         5.5.1.1 (607 A), 5.5.2 (607 A)           245.4
+  un risque et, dans ce cas, cesse-t-il de l’utiliser ?
+
+w L’entretien du chariot élévateur est-il effectué par du personnel           6.1 (701), 6.2 (702 B), 6.2.17 (702 A)   245.5, 245.6
+   qualifié et selon les exigences du fabricant ?
+
+Marquage du chariot pour une utilisation dans les
+emplacements dangereux
+
+w Les chariots élévateurs sont-ils approuvés et identifiés comme               3.2, 4.8.2 (506 B),                     256
+   tels pour une utilisation dans les emplacements dangereux ?                  4.8.3 (506 C), 5.2.19 (604 M),
+                                                                                6.2.9 (702 J), 7.5.2 (d) (404 A.4),
+                                                                                7.5.3 (404 B), 7.5.6 (404 E),
+                                                                                7.5.7 (404 F)
+
+
+Plaque signalétique du chariot
+
+w Est-elle en place, lisible et visible ?                                       4.2.3 (501 C), 7.5.2 (404 A)            249, 256
+
+w Le fabricant a-t-il donné son approbation écrite s’il y a eu modification    4.2.1 (501 A), 4.2.2 (501 B), 6.2.12    245.7
+   ou ajout au chariot ? Dans ce cas, la plaque signalétique a-t-elle           (702 M),
+   été remplacée ?                                                              6.2.16 (702 P),
+                                                                                Interprétation : 1-32 (5)
+
+
+
+
+                                                                                                7
+Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+              3      Le chariot élévateur (suite)                                          ASME B56.1-1993,
+                                                                                           (ANSI B56.1-1975, CSA B335.1-1977)
+                                                                                                                                        RSST   LSST   Notes
+
+
+            Plaque signalétique du chariot
+
+            w La plaque signalétique comporte-t-elle les renseignements suivants :
+
+                  u Le modèle et le numéro de série du chariot ?                           7.5.2 (a) (404 A.1)                    256
+                  u Le poids approximatif du chariot ?                                     7.5.2 (b) (404 A.2)                    256
+                  u L’indication de la norme de fabrication ?                              7.5.2 (c) (404 A.3)                    256
+                  u Le type de chariot ?                                                   7.5.2 (d) (404 A.4)                    256
+                  u La capacité et le centre de charge ?                                   7.4.4, 7.5.4 (a) (404 C.1)             256
+                  u Tient-elle compte de l’équipement de préhension ?                      4.2.2 (501 B), 7.5.4 (b) (404 C.2),    256
+                                                                                           Interprétation : 1-32 (5)
+
+            w E
+               n outre, sur les chariots électriques, la plaque signalétique
+              indique-t-elle les renseignements suivants :
+
+                  u Le poids du chariot sans la batterie ?                                 7.5.6 (a) (404 E.1)                    256
+                  u Les poids minimal et maximal, en état de service, de la batterie ?     7.5.6 (b) (404 E.2)                    256
+                  u La tension nominale du chariot ?                                       7.5.6 (c) (404 E.3)                    256
+                  u La capacité nominale maximale en ampère-heures du chariot ?            7.5.6 (d) (404 E.4)                    256
+                  u Les lettres d’identification de la batterie (soit E, EE, EO et EX) ?   7.5.6 (e) (404 E.5), 7.5.7 (404 F)     256
+                  u La capacité nominale ?                                                 7.4.5 (402 C), 7.5.5 (404 D)           256
+
+            Autocollants
+
+            w Sont-ils en place et lisibles ?                                              4.2.1 (501 A), 4.2.3 (501 C), 6.2.12   256
+                                                                                           ( 702 M),
+                                                                                           6.2.16 (702 P), 7.39 (b)
+                                                                                           Manuel du fabricant
+                                                                                           7.5.10 et Interprétation 1-32 (4)
+
+
+
+
+                                                                                                          8
+                                                                                                                 Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+ 3    Le chariot élévateur (suite)                                        ASME B56.1-1993,
+                                                                          (ANSI B56.1-1975, CSA B335.1-1977)
+                                                                                                                     RSST            LSST               Notes
+                                                                                                                                                       Notes
+
+Dispositifs de protection du cariste (porté debout)
+
+w Des dispositifs de protection pour réduire les risques que             4.5.3, 7.28, 7.34.1 (d)                             51.7
+  présentent des objets horizontaux en travers de la voie où
+  circule le chariot sont-ils nécessaires ?
+
+
+Mécanisme de levage
+
+w Est-il muni d’un dispositif pour empêcher la charge de s’abaisser       7.23.8                              256
+   rapidement en cas de panne des circuits hydrauliques ?
+
+w E
+   st-il muni d’un dispositif pour empêcher le mouvement de               7.31 (423)                          256
+  soulèvement au-delà des limites établies par le fabricant (limiteur
+  de course) ?
+
+w Est-il exempt de graisse, de poussière ou de charpie ?                   Manuel du fabricant                 245.5
+
+w Les coussinets sont-ils en bon état ?                                    Manuel du fabricant                 245.5
+
+w L es sections du mât s’enclenchent-elles sans secousse, s’élèvent-      Manuel du fabricant                 245.5
+  elles et redescendent-elles à une vitesse régulière ?
+
+Cylindres de levage
+
+w Coulent-ils ?                                                            6.2.11 (702 L)                      245.5
+
+w Sont-ils bien huilés ?                                                   Manuel du fabricant                 245.5
+
+w Y a-t-il de la rouille sur les pistons ?                                 Manuel du fabricant                 245.5
+
+Mécanisme d’inclinaison
+
+w Fonctionne-t-il en douceur ?                                            7.24 (417)                           245.5
+
+w E
+   st-il muni d’un dispositif pour empêcher le mouvement                 7.31 (423)                           256
+  d’inclinaison au-delà des limites établies par le fabricant (limiteur
+  de course) ?
+                                                                          6.2.11 (702 L)                       245.5
+w Les boyaux coulent-ils ?
+                                                                          Manuel du fabricant                  245.5
+w Y a-t-il de la rouille sur les pistons ?
+                                                                          Manuel du fabricant                  245.5
+w Les cylindres ont-ils la même course ?
+
+
+
+                                                                                           9
+Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+              3     Le chariot élévateur (suite)                                     ASME B56.1-1993,
+                                                                                     (ANSI B56.1-1975, CSA B335.1-1977)
+                                                                                                                              RSST              LSST             Notes
+
+
+             Boyaux hydrauliques et enrouleurs
+
+             w Les boyaux coulent-ils et sont-ils à découvert ?                      6.2.11 (702 L)                       245.5
+
+             w Les boyaux s’enroulent-ils bien ?                                     Manuel du fabricant                  245.5
+
+             Chaînes
+
+             w Sont-elles en bon état ?                                               Manuel du fabricant                 245.5
+
+             w Ont-elles la même tension et la même longueur ?                        Manuel du fabricant                 245.5
+
+             w Les goupilles de retenue des chaînes sont-elles usées, desserrées,    Manuel du fabricant                 245.5
+                tordues ou manquantes ?
+
+             w Y a-t-il de la rouille ?                                               Manuel du fabricant                 245.5
+
+             Tablier porte-fourche
+
+             w Les dents du tablier sont-elles usées ou manquantes ?                 Interprétation : 1-32 (1)            245.5, 245.6
+                                                                                     Manuel du fabricant
+
+             Rallonge du dosseret d’appui de charge
+
+             w Est-elle en place, solidement fixée ?                                  4.5.2 (503 B), 5.2.18 (604 L)       245.5                        Obligatoire si danger
+
+             w Empêche-t-elle les charges de chuter sur le cariste ?                  4.5.2 (503 B), 5.2.18 (604 L)                      51.7
+                                                                                      Interprétation : 1-32 (1)
+             w Est-elle déformée au point d’obstruer la vue du cariste et            7.26 (419)                          245.5
+               d’engendrer le risque que la charge tombe sur le mât lorsque
+               celui-ci est complètement incliné vers l’arrière ?
+
+
+
+
+                                                                                                   10
+                                                                                                                     Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+ 3     Le chariot élévateur (suite)                                           ASME B56.1-1993,
+                                                                              (ANSI B56.1-1975, CSA B335.1-1977)
+                                                                                                                         RSST            LSST               Notes
+
+
+Fourches
+
+w La longueur des fourches est-elle au moins égale aux 2/3 de                5.4.3 (606 E)                                       51.7
+  la longueur de la charge ?
+
+w Les fourches sont-elles fissurées, déformées, inégales ?                    6.2.8                                245.5, 245.6
+
+w Les verrous de positionnement des fourches fonctionnent-ils                6.2.8.1 (e), 7.25.1 (418 A)          245.5, 245.6
+  normalement ?
+
+w L’usure des bras de fourche atteint-elle 10 % ?                             6.2.8.1 (f) (1)
+                                                                              Interprétation : 1-44
+w Les crochets de fourche sont-ils usés ?                                     6.2.8.1 (f) (2), 7.25.1 (418 A)
+                                                                                                                   245.5, 245.6
+w L’indication de la charge nominale est-elle apposée clairement ?            6.2.8.1 (g), 7.25.2 (418 B)          245.5, 245.6
+                                                                              Interprétation : 1-42                256
+w Y a-t-il eu soudure ou perforation de trous sans l’accord du fabricant ?   6.2.8.2                              245.7
+
+
+
+
+Rallonges de fourche
+
+w Excèdent-elles de 50 % la fourche qui les supporte ?                        7.37.1                               256
+
+w L’indication de la charge nominale est-elle apposée clairement ?            7.37.4 (418 B)                       256
+
+w Les rallonges sont-elles fixées solidement ?                                7.37.5 (418 A)                       245.5
+
+w Conviennent-elles à l’usage prévu ?                                         4.2.5                                               51.7
+
+
+Équipement de préhension
+
+w Est-il adapté aux charges à transporter ?                                   Manuel du fabricant                                 51.7
+
+w Fonctionne-t-il librement ?                                                 Manuel du fabricant                                 51.7
+
+w Les cylindres coulent-ils ?                                                 6.2.11 (702 L)                       245.5
+
+
+
+
+                                                                                             11
+Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+              3     Le chariot élévateur (suite)                                          ASME B56.1-1993,                           RSST     LSST   Notes
+                                                                                          (ANSI B56.1-1975, CSA B335.1-1977)
+
+             Plaque signalétique de l’équipement de préhension
+
+             w Est-elle en place et lisible ?                                             7.5.9 (404 H),                       256
+                                                                                          Interprétation :1-45
+
+             Roues à pneumatique
+
+             w Leur dimension est-elle conforme aux recommandations                      6.2.17 (702 Q)                       245.6
+               du fabricant ?
+
+             w Sont-elles gonflées correctement ?                                        Manuel du fabricant                  245.5
+
+             w L’usure respecte-t-elle les limites recommandées par le fabricant ?       Manuel du fabricant                  245.5, 245.6
+
+             w Y a-t-il des clous, des vis, des feuillards ou d’autres débris dans       Manuel du fabricant                  245.5
+               les pneus ?
+                                                                                                                               245.5, 245.6
+             w Les pneus conviennent-ils à l’environnement ?                             Manuel du fabricant
+                                                                                                                               245.5, 245.6
+             w Les boulons des jantes sont-ils en place et serrés ?                      Manuel du fabricant
+
+
+             Roues à bandages pleins
+
+             w Leur dimension est-elle conforme aux recommandations                      6.2.17 (702 Q)                       245.6
+               du fabricant ?
+
+             w Le bandage est-il décollé de son cercle métallique ?                      Manuel du fabricant                  245.5, 245.6
+
+             w Ont-elles des fissures importantes ?                                      Manuel du fabricant                  245.5, 245.6
+
+             w Y-a-t-il des encoches dans la roue au point que le chariot sautille       Manuel du fabricant                  245.5, 245.6
+                en marche ?
+
+             w L’usure dépasse-t-elle les limites recommandées par le fabricant ?        Manuel du fabricant                  245.5, 245.6
+
+             w Y a-t-il des clous, des vis, des feuillards ou d’autres débris dans les   Manuel du fabricant                  245.5, 245.6
+               bandages pleins ?
+
+             w Les roues conviennent-elles à l’environnement ?                           Manuel du fabricant                  245.5, 245.6
+
+
+
+
+                                                                                                        12
+                                                                                                                         Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+ 3     Le chariot élévateur (suite)                                             ASME B56.1-1993,                             RSST         LSST                  Notes
+                                                                                (ANSI B56.1-1975, CSA B335.1-1977)
+
+Contrepoids (chariots contrebalancés)
+
+w A-t-il été modifié avec l’accord du fabricant ?                               4.2.1 (501 A), 5.2.21 (604 O)          245.7
+
+Accès sécuritaire au chariot élévateur
+
+w Le poste de travail du chariot élévateur est-il accessible en toute           Manuel du fabricant                   247
+   sécurité à l’aide d’une marche, d’une poignée ou de tout autre
+   moyen ?
+
+Plateforme (plancher) du chariot                                                                                                                     Non recommandée pour
+                                                                                                                                                     les transpalettes électriques
+w Est-elle propre ?                                                              6.2.15 (702 O)                        245.5
+
+w Est-elle recouverte d’une surface antidérapante ?                             7.33 (425)                            256
+
+w La surface de la plateforme est-elle conçue de sorte                          7.34.1 (426 A)                        256
+  que le cariste garde les membres inférieurs à l’intérieur
+  du périmètre de la plateforme ?
+
+w Est-elle en place et solidement fixée ?                                        Manuel du fabricant
+                                                                                                                       245.5
+w Y a-t-il une cage ?                                                            7.34.1 (426 A)
+                                                                                                                       256
+
+
+
+Pédales
+
+w Ont-elles une surface antidérapante ?                                         7.33 (425)                             256
+
+Dispositifs de commande
+
+w Sont-ils identifiés ?                                                          7.16.1 (409), 7.23.1 (c) (416 A.3),   256
+                                                                                 7.23.5 (416 F)
+
+w Sont-ils en bon état ?                                                         Manuel du fabricant                   245.5, 245.6
+
+w Le cariste connaît-il les dispositifs de commande et sait-il les utiliser ?    5.1.3                                 256.3
+
+
+
+
+                                                                                               13
+Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+              3      Le chariot élévateur (suite)                               ASME B56.1-1993,                           RSST     LSST           Notes
+                                                                                (ANSI B56.1-1975, CSA B335.1-1977)
+
+             Siège
+
+             w Est-il en bon état ?                                             Manuel du fabricant                  245.5, 245.6
+
+             w Le dispositif d’ancrage est-il en bon état ?                     Manuel du fabricant                  245.5, 245.6
+
+             w Le dispositif de réglage fonctionne-t-il ?                       Manuel du fabricant                  245.5, 245.6
+
+
+
+             Dispositifs de retenue du cariste (cariste porté assis)
+
+             w Les dispositifs ou les systèmes de protection actifs sont-ils    5.3.19, 7.39                        256.1
+                présents, en bon état et utilisés ?                              Interprétation :1-32 (3),
+                                                                                 1-38, 1-41
+
+             Volant
+
+             w Y a-t-il du jeu ?                                                6.2.7 (702 I)                        245.5
+
+             w Le volant est-il propre ?                                        Manuel du fabricant                  245.5
+
+             Bouton de volant
+
+             w Le bouton a-t-il été autorisé ou installé par le fabricant ?      4.2.7 (501 F), 4.2.8,               256
+                                                                                 7.13.3 (407 B),
+                                                                                 7.13.4 (407 C)
+
+             Mouvement très lent (« inching »)                                                                                             Chariot au propane
+
+             w Fonctionne-t-il ?                                                 7.19.5, 7.19.6                      245.5, 245.6
+                                                                                 Manuel du fabricant
+
+             Système de freinage
+
+             w Fonctionne-t-il ?                                                 Manuel du fabricant                 245.5, 245.6
+
+
+
+
+                                                                                              14
+                                                                                                                         Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+                                                                                ASME B56.1-1993,
+ 3     Le chariot élévateur (suite)                                             (ANSI B56.1-1975, CSA B335.1-1977)
+                                                                                                                             RSST         LSST                    Notes
+
+
+Système de freinage (timon)                                                                                                                          Si les conditions de 5.3.21
+                                                                                                                                                     sont respectées,
+w Le système de commande permet-il aux transpalettes de                        5.3.20 (i), 7.21.3                     256                           l’article 7.21.5 permet le sys-
+  se déplacer à une vitesse normale, ou moins vite                                                                                                   tème de roue libre pour
+  (environ 3,5 mph (5,6 km/h)) ?                                                                                                                     les chariots à poste de
+                                                                                                                                                     conduite élevable, à petite
+w Le dispositif prévu («Belly Button») pour inverser automatique-              7.21.6 (a)                             245.5, 245.6                  levée.
+  ment le sens de marche fonctionne-t-il lorsque le bout des
+  commandes touche au cariste ?
+
+w Les freins sont-ils actionnés et le courant vers le moteur coupé             7.21.5 (414.3), 7.21.6 (b), 7.21.7     245.5, 245.6
+   lorsque le timon est à peu près à la verticale ou à l’horizontale ?
+
+w Le timon revient-il à la position verticale lorsqu’il est relâché ?           Manuel du cariste                      245.5, 245.6
+
+
+
+Avertisseur
+
+w Fonctionne-t-il ?                                                             4.15.1 (512), 6.2.7 (702 I),           245.5, 245.6
+                                                                                7.32.1 (424)
+
+Avertisseur de recul
+
+w Fonctionne-t-il ?                                                              4.15.2, 6.2.7 (702 I), 7.32.2 (424)   256                           Optionnel
+                                                                                 Interprétation : 1-32 (3)
+
+Phares
+
+w Lorsque les conditions l’exigent, le chariot est-il équipé                   4.10.2, 6.2.7 (702 I)                  245.5, 245.6                   Optionnel
+  de phares qui fonctionnent ?
+w S’ils sont présents et jugés nécessaires à la sécurité, fonctionnent-ils ?   Manuel du fabricant                    245.5, 245.6                   Optionnel
+                                                                                6.2.7 (702 I)
+
+
+
+
+                                                                                               15
+Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+             3      Le chariot élévateur (suite)                                           ASME B56.1-1993,                          RSST       LSST               Notes
+                                                                                           (ANSI B56.1-1975, CSA B335.1-1977)
+
+            Gyrophare/stroboscope
+
+            w S’il est présent et jugé nécessaire à la sécurité, fonctionne-t-il          4.15.2, 6.2.7 (702 I),               245.5, 245.6           Optionnel
+              et est-il fixé solidement ?                                                  7.32.2 (424)
+                                                                                           Interprétation : 1-32 (3)
+            w Fonctionne-t-il ?                                                            7.14 (408A)                          245.5, 245.6
+
+
+
+            Frein de stationnement
+
+            w Fonctionne-t-il ?                                                            7.15.1, 7.15.2 (408B)                245.5, 245.6
+
+            Frein de siège
+
+            w S’il est présent, immobilise-t-il le chariot lorsque le cariste se lève ?   Manuel du fabricant                  245.5, 245.6
+                                                                                           6.2.7 (702 I)
+
+            w Le chariot qui n’a pas de commande automatique de freins                    7.15.3                               245.5, 245.6,
+              comporte-t-il un avis écrit ou un dispositif sonore ou visuel                                                     256
+              avertissant le cariste d’appliquer le frein de stationnement
+              avant de quitter le chariot ?
+
+            Coupe-circuit d’urgence
+
+            w Coupe-t-il l’alimentation électrique du chariot ?                            Manuel du fabricant                  245.5, 245.6           Chariot électrique
+
+
+
+
+                                                                                                         16
+                                                                                                              Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+ 3    Le chariot élévateur (suite)                                     ASME B56.1-1993,
+                                                                       (ANSI B56.1-1975, CSA B335.1-1977)
+                                                                                                                   RSST            LSST             Notes
+
+Propane
+
+w Les aires de travail sont-elles suffisamment ventilées ?             4.11 (509)                           40, 41
+                                                                                                            (annexe I),
+                                                                                                            101, 102, 103
+                                                                                                            (annexe III,
+                                                                                                            tableau 3)
+
+w Les bouteilles, vides ou pleines, sont-elles entreposées            4.6.2 (504 B)                        77.5, 80                       can/CGA B149.2-M91,
+  à l’extérieur et fermées ?                                                                                                               art. 9.5
+
+w La bouteille est-elle bosselée ou déformée ?                         6.2.6 (702 H)                        77.4                           can/CGA B149.2-M91,
+                                                                                                                                           art 9.4.4
+w Les tuyaux souples du système d’alimentation sont-ils construits    6.2.17 (702 Q)                       245.5, 245.6                   can/CGA B149.2-M91,
+   pour le propane ?                                                                                                                       art 8.9.1
+
+w Les connecteurs des tuyaux souples sont-ils bien serrés             6.2.10 (702 K)                       245.5
+  (odeur, sifflement ou frimas sur la tuyauterie) ?
+
+w La bouteille est-elle ancrée et la soupape de sécurité              Manuel du fabricant                  77.4, 77.5
+  pointe-t-elle vers le haut ?
+                                                                                                                                           Une fiche signalétique
+w La bouteille de propane possède-t-elle l’étiquette SIMDUT                                                                62.1           SIMDUT doit être présente
+  ainsi que l’étiquette TMD ?                                                                                                              sur les lieux de travail.
+
+w Les courroies de retenue de la bouteille sont-elles en bon état     Manuel du fabricant                  77.4
+   et bien ajustées ?
+                                                                                                                                           can/CGA B149.2-M91,
+w La bouteille est-elle vérifiée tous les dix ans par des personnes                                                                       art. 9.1.2
+   compétentes ?
+
+
+
+
+                                                                                      17
+Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+             3     Le chariot élévateur (suite)                                    ASME B56.1-1993,
+                                                                                   (ANSI B56.1-1975, CSA B335.1-1977)
+                                                                                                                              RSST             LSST             Notes
+
+
+            Batterie d’accumulateurs
+
+            w La batterie est-elle en bon état de fonctionnement ?                 6.2.13 (702 N)                       245.5, 245.6
+
+            w Les câbles électriques sont-ils à découvert ?                        6.2.13 (702 N)                       245.5, 245.6
+
+            w Le poids de la batterie correspond-il à l’indication de la plaque   4.2.9, 4.4.3, 4.7.4, 6.2.19          245.6
+               signalétique ?
+
+            w Le chariot comporte-t-il un dispositif de retenue de la batterie    7.38                                 245.5, 245.6,
+              en cas de renversement ?                                                                                  256
+
+            w La batterie possède-t-elle une plaque signalétique ?                 7.5.8 (404 G),                       256
+                                                                                   Interprétation : 1-35
+
+            w Convient-elle aux chariots élévateurs utilisés dans les emplace-    4.7.1 (505), 4.8.2 (506 B), 7.5.7    256
+               ments dangereux ?                                                   (404 F), 7.5.8 (d)
+
+            w Possède-t-elle l’étiquette SIMDUT ?                                                                                       62.1          Une fiche signalétique
+                                                                                                                                                      SIMDUT doit être présente
+                                                                                                                                                      sur les lieux de travail.
+                                                                                                                                                      Lors du transport, la
+                                                                                                                                                      batterie doit posséder
+                                                                                                                                                      une étiquette TMD.
+            w Est-ce que les bouchons d’évents sont en place et propres ?          Manuel du fabricant                  245.5
+
+            w Est-ce que les barres de plomb qui unissent les accumulateurs       Manuel du fabricant                  245.5
+               sont couvertes d’isolant ?
+
+            w Y a-t-il fuite d’électrolytes ?                                      Manuel du fabricant                  245.5
+
+
+
+
+                                                                                                  18
+                                                                                                             Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+ 3     Le chariot élévateur (suite)                                     ASME B56.1-1993,
+                                                                        (ANSI B56.1-1975, CSA B335.1-1977)
+                                                                                                              RSST               LSST              Notes
+
+Extincteur
+
+w S’il est présent et jugé nécessaire à la sécurité, fonctionne-t-il                                                                    Norme NFPA 10
+  et est-il fixé solidement ?
+
+w Est-il plein et inspecté régulièrement ?                                                                                               Norme NFPA 10
+
+w Le cariste a-t-il été formé au maniement de l’extincteur ?                                                              51.9
+
+
+
+
+                                                                                       19
+Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+             4     L’environnement de travail
+           Les voies d’accès aux bâtiments et les passages réservés aux                       Les voies de circulation à l’intérieur d’un bâtiment doivent :
+           piétons doivent être :                                                                 a) être tenues en bon état et dégagées ;
+               a) en bon état et dégagés ;                                                        b) être entretenues de façon à ne pas être glissantes, même si elles
+               b) entretenus de façon que leur surface ne soit jamais glissante ;                     sont usées ou humides ;
+               c) à l’abri des risques de chute d’objets ou de matériaux ;                        c) être d’une largeur suffisante pour permettre la manipulation
+               d) bien éclairés.                                                                      sécuritaire du matériel, soit d’au moins 600 mm ;
+                                                                                                  d) être délimitées par des lignes sur le plancher ou autrement balisées
+           Dans les cours, les voies et les passages réservés aux piétons ainsi que,                  à l’aide, notamment, d’installations, d’équipements, de murs ou de
+           le cas échéant, leurs intersections avec les voies de circulation des véhi-                dépôts de matériaux ou de marchandises, de manière à
+           cules doivent faire l’objet d’une signalisation claire et placée bien                      permettre la circulation sécuritaire des personnes.
+           en vue.
+                                                                                              L’empilage du matériel doit s’effectuer de façon que les piles ne gênent pas :
+           On doit aplanir et drainer les cours ou les parties de cours utilisées pour            a) la propagation de la lumière du jour ou de la lumière artificielle ;
+           la manutention et le transport du matériel de manière à en assurer
+           un usage sécuritaire, notamment en prévenant l’instabilité des charges,                b) le fonctionnement des machines et des autres installations ;
+           des véhicules ou des équipements.                                                      c) la circulation dans les voies de circulation, les escaliers,
+                                                                                                      les ascenseurs et près des portes ;
+                                                                                                  d) l’accès aux panneaux électriques ;
+                                                                                                  e) l’accès aux équipements d’urgence ;
+                                                                                                  f) le fonctionnement efficace des réseaux d’extincteurs
+                                                                                                     automatiques ou l’accès au matériel de lutte contre l’incendie.
+
+                                                                                              La distance entre une pile et une tête d’extincteur automatique ne doit
+                                                                                              pas être inférieure à 450 mm.
+
+                                                                                              Aucun matériel ne doit être empilé contre les parois ou les cloisons des
+                                                                                              bâtiments sans qu’on se soit préalablement assuré que celles-ci peuvent
+                                                                                              résister à la pression latérale.
+
+                                                                                              Le matériel ne doit pas être empilé à une hauteur telle que la stabilité
+                                                                                              de la pile soit compromise.
+
+                                                                                              Les emplacements dangereux doivent être identifiés.
+
+                                                                                              Les zones de travail doivent être suffisamment ventilées.
+
+
+
+
+                                                                                         20
+                                                                                                                 Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+ 4     L’environnement de travail
+                                                                        ASME B56.1-1993,
+                                                                        (ANSI B56.1-1975, CSA B335.1-1977)
+                                                                                                                    RSST               LSST              Notes
+
+
+État général des lieux
+
+w Les lieux sont-ils en bon état et dégagés ?                           5.3.16 (605 P)                       6.1, 14.1, 14.2,
+                                                                                                             15.1, 288.3
+w Les surfaces sont-elles égales et non glissantes ?                    5.3.13 (605 L)                       6.2, 8, 14.3,
+                                                                                                             15.2
+w Les voies de circulation intérieures et extérieures sont-elles       4.9.1 (507)
+  délimitées ou balisées de manière à permettre la circulation                                               7, 15.5, 15.7                    ANSI Z535.2 – Environmental
+  sécuritaire des piétons ?                                                                                                                   and Facility Safety Signs
+
+w Les allées sont-elles d’une largeur suffisante ?                                                           15.3
+
+w Les lieux sont-ils bien éclairés ?                                    4.10 (508)                           6.4, 125
+                                                                                                             (annexe VI)
+w Les piles sont-elles stables ?                                                                             290
+
+w Les parois ou les cloisons contre lesquelles du matériel est                                              289
+  empilé peuvent-elles résister à la pression latérale ?
+
+w Les palettiers sont-ils conformes ?
+
+w Les objets susceptibles de constituer un obstacle permanent          4.9.2                                323                              Guide de prévention
+   ou temporaire (charge, équipement, matériel, installation de                                                                               La sécurité des palettiers
+   construction) sont-ils protégés et clairement identifiés ?
+
+w Les installations aériennes (lumières, câbles, tuyaux, extincteurs   5.2.16 (604 J)                       288.6
+   automatiques, etc.) sont-elles à l’abri des contacts avec les
+  chariots élévateurs ?
+
+w Les emplacements dangereux sont-ils identifiés ?                      4.8.1 (506 A), 4.8.3 (506 C)                            51.7          NFPA 505
+
+w Les rampes de chargement sont-elles antidérapantes,                  4.13.4 (510 D)                                          51.7
+  suffisamment larges et en bon état ?
+
+w La capacité nominale de la rampe de chargement est-elle indi-        4.13.1 (510 A)
+  quée ?
+
+w La cour est-elle nettoyée, déblayée et aplanie ?                     5.3.14 (605 M)                       8
+
+w Le monte-charge a-t-il la capacité nécessaire pour supporter         5.3.15 (605 N)
+  le chariot et sa charge ?
+
+
+
+
+                                                                                       21
+Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+             5      Les méthodes de travail
+           L’employeur doit s’assurer que le cariste est en mesure de conduire              Si la visibilité est réduite ou si le champ de vision est obstrué, la conduite
+           le chariot élévateur en toute sécurité. À cette fin, le cariste doit être        en marche arrière est recommandée ; le recours à des signaleurs peut
+           conscient des conditions qui présentent des risques afin de se protéger          également s’avérer nécessaire.
+           lui-même et de protéger le personnel, le chariot et l’équipement.
+                                                                                            En montant ou en descendant une pente supérieure à 5 %, le chariot
+           L’employeur doit en outre s’assurer que le cariste connaît les conditions        élévateur doit être conduit avec la charge dans le sens de la montée ;
+           de conduite inhabituelles qui pourraient donner lieu à des mesures de            dans les pentes, le chariot qui n’est pas chargé doit être conduit avec
+           sécurité supplémentaires ou à des directives spéciales.                          le dispositif porte-charge dans le sens de la descente.
+
+           L’employeur doit enfin s’assurer de la mise en application d’une
+           méthode sécuritaire pour le chargement et le déchargement des
+           marchandises au quai.
+
+           Bien qu’il soit recommandé d’utiliser un équipement conçu à cette fin,
+           le levage d’un travailleur à l’aide d’un chariot élévateur est autorisé,
+           pourvu que les dispositions du règlement soient respectées.
+
+
+
+
+                                                                                       22
+                                                                                                               Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+                                                                        ASME B56.1-1993,
+ 5     Les méthodes de travail                                          (ANSI B56.1-1975, CSA B335.1-1977)
+                                                                                                                   RSST            LSST               Notes
+
+
+Stationnement
+
+w Le frein de stationnement est-il serré ?                              5.2.11 (c) (604 F.4)                                51.3
+
+w Les fourches sont-elles abaissées ?                                   5.2.11 (d) et (g) et (604 F.2)                      51.3
+
+w Le chariot élévateur est-il stationné loin des sources de chaleur ?   5.2.22 (604 P)                                      51.3
+
+w Le chariot élévateur bloque-t-il les escaliers, les portes           5.2.22 (604 P)                                      51.3
+  ou les équipements de lutte contre les incendies ?
+
+w Les roues du chariot sont-elles calées si le chariot doit            5.2.11 (f) (604 F.7)                                51.3
+   être stationné sur une surface inclinée ?
+
+w Le chariot élévateur est-il stationné à un endroit désigné ?          Manuel du fabricant                                 51.3
+
+w La bouteille de propane est-elle fermée (chariot au propane) ?        Manuel du fabricant                                 51.3
+
+
+Levage d’un travailleur
+
+w Le chariot est-il conforme au règlement ?                             7.35.1 (f)                           261                            Dispositif qui empêche la
+                                                                                                                                            descente accidentelle à plus
+                                                                                                                                            de 120 pi/min (0,6m/s)
+
+w La plateforme est-elle conforme au règlement ?                        7.35                                 261
+
+w Le travailleur porte-t-il un harnais de sécurité conforme ?                                                261                            On doit respecter les
+                                                                                                                                            articles 347 et 348 du RSST.
+
+Marche arrière
+                                                                                                                                           Il est possible de remplacer
+w Utilise-t-on la conduite en marche arrière ou des                     5.3.7                               253
+                                                                                                                                           la présence de signaleurs
+  signaleurs lorsque le cariste a la vue obstruée par la charge
+                                                                                                                                           par la conduite en marche
+  qu’il transporte ?
+                                                                                                                                           arrière, selon l’article 5.3.7
+                                                                                                                                           de la norme ASME B56.1.
+
+
+
+
+                                                                                       23
+Pour ne rien oublier concernant la sécurité des chariots élévateurs
+
+
+
+
+             5    Les méthodes de travail (suite)                              ASME B56.1-1993,
+                                                                               (ANSI B56.1-1975, CSA B335.1-1977)
+                                                                                                                           RSST          LSST              Notes
+
+            Travail dans les pentes supérieures à 5 %
+
+            w Circule-t-on dans les pentes avec la charge dans le sens        5.3.8 (a)
+              de la montée ?
+
+            w Circule-t-on dans les pentes avec le chariot sans charge,       5.3.8 (b)
+               les fourches dans le sens de la descente ?
+
+            w Pour les transpalettes, le cariste se place-t-il en amont       Interprétation : 1-34
+              de la pente lorsque le chariot est chargé ?
+
+            Chargement et déchargement
+
+            w Les freins du camion ou de la remorque sont-ils serrés, les     4.14.1 (511 A), 5.2.14                             51.3
+               cales ou d’autres dispositifs d’ancrage des camions au quai
+               sont-ils présents et utilisés ?
+
+            w Des béquilles sont-elles utilisées s’il y a risque de cabrage   4.14.3 (511 C), 5.2.14                             51.3
+               de la remorque ?
+
+            w Le plancher du camion ou de la remorque est-il en bon état ?                                         16.1                        RSST art. 1,
+                                                                                                                                                « Poste de travail »
+
+
+
+
+                                                                                              24
+                      DC200-16148-5 (2017-09)
+Pour nous joindre
+  1 844 838-0808
+  cnesst.gouv.qc.ca
+

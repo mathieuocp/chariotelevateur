@@ -1,7 +1,7 @@
 // Typographie française (usage de l'OQLF), appliquée automatiquement à tout le texte affiché :
 //   - espace insécable avant le deux-points et à l'intérieur des guillemets « » ;
 //   - espace insécable entre un nombre et son unité (2 m, 800 kg, 8 km/h, 15 %, 6°…) ;
-//   - séparateur des milliers devant une unité (2000 kg -> 2 000 kg).
+//   - séparateur des milliers devant une unité (2000 kg -> 2 000 kg), toujours insécable.
 // Ainsi, un « : » ou une unité ne se retrouve jamais seul en début de ligne sur le téléviseur.
 // Au Québec, pas d'espace avant ; ! ? : on n'y touche pas.
 
@@ -12,6 +12,7 @@ const RULES = [
   [/« /g, `«${NB}`], [/ »/g, `${NB}»`], // guillemets
   [new RegExp(`(\\d) (?=${UNIT}(?![\\wÀ-ÿ]))`, 'g'), `$1${NB}`], // nombre + unité
   [new RegExp(`(?<![\\d,.])(\\d{1,3})(\\d{3})(?=${NB}${UNIT}(?![\\wÀ-ÿ]))`, 'g'), `$1${NB}$2`], // 2000 kg -> 2 000 kg
+  [new RegExp(`(?<![\\d,.])(\\d{1,3}) (\\d{3})(?=${NB}${UNIT}(?![\\wÀ-ÿ]))`, 'g'), `$1${NB}$2`], // « 2 000 kg » écrit avec une espace ordinaire : insécable (le nombre ne se coupe plus en fin de ligne)
 ];
 
 export function typo(t) {

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite notés et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.99.41">
-<link rel="stylesheet" href="app/theme-clair.css?v=1.99.41">
-<link rel="stylesheet" href="app/theme-nuit.css?v=1.99.41">
+<link rel="stylesheet" href="app/style.css?v=1.99.42">
+<link rel="stylesheet" href="app/theme-clair.css?v=1.99.42">
+<link rel="stylesheet" href="app/theme-nuit.css?v=1.99.42">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -164,7 +164,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <div class="dd-wheel" title="Position du volant : la boule jaune (pommeau) est en haut quand les roues sont droites. Le volant fait 2 ¼ tours du centre à la butée.">
       <svg viewBox="-20 -20 40 40" aria-hidden="true"><g id="dd-wheel-g"><circle class="w-rim" r="15.5"/><path class="w-spoke" d="M-15 0H-4M4 0H15M0 4V15"/><circle class="w-hub" r="4"/><circle class="w-knob" cy="-15.5" r="3.6"/></g></svg>
       <div class="dd-g"><small>Volant</small><b id="dd-steer">Centré</b><div class="dd-sbar"><i id="dd-sbar"></i><em></em></div></div>
-      <div class="dd-rear" title="Roues arrière directrices, vues de dessus (l'avant du chariot est en haut). Pour tourner à gauche en marche avant, les roues arrière pointent vers la droite : l'arrière du chariot balaie vers l'extérieur du virage.">
+      <div class="dd-rear" title="Roues arrière directrices, vues de dessus (l'avant du chariot est en haut). Pour tourner à gauche en marche avant, les roues arrière pointent vers la droite. L'arrière du chariot balaie alors vers l'extérieur du virage.">
         <svg id="dd-rear" viewBox="-15 -22 30 44" aria-hidden="true"><path class="r-fork" d="M-4.5 -15V-21M4.5 -15V-21"/><rect class="r-body" x="-6.5" y="-16" width="13" height="32" rx="3"/><rect class="r-fw" x="-11.5" y="-13" width="4.5" height="9" rx="1.2"/><rect class="r-fw" x="7" y="-13" width="4.5" height="9" rx="1.2"/><rect class="rw" data-x="-9.5" x="-2.4" y="-4.5" width="4.8" height="9" rx="1.2" transform="translate(-9.5 11)"/><rect class="rw" data-x="9.5" x="-2.4" y="-4.5" width="4.8" height="9" rx="1.2" transform="translate(9.5 11)"/></svg>
         <small id="dd-rw">Roues droites</small>
       </div>
@@ -222,10 +222,10 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 
   <div id="hud-bl" class="panel">
     <div class="ptitle"><span class="st-t">État du chariot</span><span class="st-o">Stabilité</span><span id="gm-mini" class="gm-mini z-ok" role="img" aria-label="Stable"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M2 2h16L10 16z"/><circle cx="10" cy="7" r="2.4"/></svg></span></div>
-    <div class="gm" title="Vue de dessus. Le point montre le centre de gravité du chariot et de sa charge, déplacé par l'inertie. Le freinage, l'accélération, un virage et une charge haute déplacent ce point. Si le point sort du triangle de stabilité, le chariot bascule.">
+    <div class="gm" title="Vue de dessus. Le point montre le centre de gravité du chariot et de sa charge. Le freinage, l'accélération, un virage et une charge haute déplacent ce point. S'il sort du triangle de stabilité, le chariot bascule.">
       <div class="gm-row">
         <canvas id="g-meter" width="440" height="360"></canvas>
-        <canvas id="mast-view" width="300" height="360" title="Vue de côté du mât (l'avant du chariot est à droite). Hauteur des fourches, inclinaison du mât et écartement des fourches. Au-dessus de 3,0 m, la capacité baisse à 1200 kg."></canvas>
+        <canvas id="mast-view" width="300" height="360" title="Vue de côté du mât, avec l'avant du chariot à droite. Hauteur des fourches, inclinaison du mât et écartement des fourches. Au-dessus de 3,0 m, la capacité baisse à 1 200 kg."></canvas>
       </div>
       <p class="gm-legend"><span><span class="gl-dot g"></span>Vert = appui normal</span><span><span class="gl-dot r"></span>Rouge = surcharge</span><span><span class="gl-dot off"></span>Gris = roue soulevée</span></p>
       <div class="st-plate" title="Plaque de capacité"><b>Plaque de capacité</b><span>≤ 3,0 m : <b>2000 kg</b></span><span>&gt; 3,0 m : <b>1200 kg</b></span><span>Centre de charge : 600 mm</span></div>
@@ -238,8 +238,8 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div><small>Inclinaison</small><b id="g-tilt">0°</b></div>
       <div><small>Charge</small><b id="g-load">—</b></div>
     </div>
-    <div class="stab"><small>Stabilité <span id="g-stab-txt" title="Latéral : accélération centrifuge actuelle v² ÷ R, divisée par la limite de renversement. Cette limite est g × distance au triangle de stabilité ÷ hauteur du centre de gravité. Avant : moment de basculement vers l'avant, en % du moment du contrepoids. À 100 %, les roues arrière décollent."></span></small><div class="stab-bar"><div id="g-stab"></div></div>
-      <canvas id="cg-view" width="480" height="176" title="Équilibre. À gauche, la vue de côté montre le centre de gravité de chaque pièce et le centre de gravité combiné, par rapport à l'essieu avant. À droite, la vue de dessus montre le triangle de stabilité."></canvas></div>
+    <div class="stab"><small>Stabilité <span id="g-stab-txt" title="Le pourcentage montre l'équilibre du chariot : sur le côté dans un virage, et vers l'avant avec la charge. À 100 %, le chariot est à la limite du renversement."></span></small><div class="stab-bar"><div id="g-stab"></div></div>
+      <canvas id="cg-view" width="480" height="176" title="Équilibre. À gauche, la vue de côté montre le centre de gravité de chaque pièce et celui de l'ensemble. L'essieu avant sert de repère. À droite, la vue de dessus montre le triangle de stabilité."></canvas></div>
   </div>
 
   <div id="map-panel" class="panel">
@@ -309,7 +309,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <p class="nd-title">Conduite sécuritaire du chariot élévateur</p>
     <div class="nav-home">
     <button data-tab="home" class="active"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-accueil"/></svg></span><span class="step-n" aria-hidden="true"></span>Accueil</button>
-    <button type="button" class="nav-reset" data-act="reset-all" title="Recommencer la formation : remettre toute la progression à zéro (sections, pièces, quiz, liste « Suis-je prêt ? »)" aria-label="Recommencer la formation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" class="nav-reset" data-act="reset-all" title="Recommencer la formation : les sections, les pièces, les quiz et la liste « Suis-je prêt ? » reviennent à zéro." aria-label="Recommencer la formation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
     <button data-tab="theory"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg></span><span class="step-n">1</span>Sécurité</button>
     <button data-tab="discover"><span class="ico"><svg class="sec-ico" aria-hidden="true"><use href="#ic-chariot"/></svg></span><span class="step-n">2</span>Le chariot</button>
@@ -338,13 +338,13 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div id="menu" class="screen">
   <div class="menu-shell">
     <main class="menu-main">
-    <div class="pad-hint"><svg class="i" aria-hidden="true"><use href="#i-gamepad"/></svg> Manette détectée : pavé directionnel ou manche = se déplacer · bouton du bas <b>(<span data-pad-mark="a">A</span>)</b> = valider · bouton de droite <b>(<span data-pad-mark="b">B</span>)</b> = retour · boutons supérieurs gauche et droit = changer de section</div>
+    <div class="pad-hint"><svg class="i" aria-hidden="true"><use href="#i-gamepad"/></svg> Manette détectée : le pavé directionnel ou le manche déplace la sélection · le bouton du bas <b>(<span data-pad-mark="a">A</span>)</b> valide · le bouton de droite <b>(<span data-pad-mark="b">B</span>)</b> revient en arrière · les boutons supérieurs gauche et droit changent de section</div>
     <section id="tab-home" class="tab active">
       <div class="home-intro">
         <div>
           <p class="home-kicker" id="course-code" hidden></p>
           <h2 class="tab-title home-title">Conduite sécuritaire du chariot élévateur</h2>
-          <p class="lead">Conduire un chariot élévateur demande une <b>attention constante</b> et une bonne connaissance des <b>principes de stabilité</b>. Cette formation présente les <b>lois et les règlements</b>, les <b>pièces du chariot</b>, ainsi que des <b>mises en situation</b> : des situations à risque et les bonnes pratiques à adopter. Des <b>quiz</b> vérifient vos apprentissages. À la fin, vous mettez le tout en pratique avec des <b>défis de conduite</b>, au simulateur.</p>
+          <p class="lead">Conduire un chariot élévateur demande une <b>attention constante</b> et une bonne connaissance des <b>principes de stabilité</b>. Cette formation présente les <b>lois et les règlements</b>, puis les <b>pièces du chariot</b>. Elle propose ensuite des <b>mises en situation</b> : des situations à risque et les bonnes pratiques à adopter. Des <b>quiz</b> vérifient vos apprentissages. À la fin, vous appliquerez ces notions dans des <b>défis de conduite</b>, au simulateur.</p>
           <div class="level-pick" role="radiogroup" aria-labelledby="level-h">
             <p class="level-h" id="level-h">Votre expérience</p>
             <div class="level-row" id="level-row"></div>
@@ -360,18 +360,18 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <span class="hf-wait" aria-hidden="true"></span>
         </figure>
       </div>
-      <div class="disclaimer"><div class="ai-badge" role="img" aria-label="Créé avec l'IA, vérifié par le formateur"><span class="aib-part"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="20" y="26.5" text-anchor="middle" font-family="Barlow, system-ui, sans-serif" font-size="17" font-weight="700" fill="currentColor">IA</text><path d="M31 6.5l1.2 2.6 2.6 1.2-2.6 1.2L31 14.1l-1.2-2.6-2.6-1.2 2.6-1.2z" fill="currentColor"/></svg><span>Créé avec l'IA</span></span><span class="aib-part aib-human"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20.0,1.5 23.1,4.5 27.1,2.9 28.8,6.9 33.1,6.9 33.1,11.2 37.1,12.9 35.5,16.9 38.5,20.0 35.5,23.1 37.1,27.1 33.1,28.8 33.1,33.1 28.8,33.1 27.1,37.1 23.1,35.5 20.0,38.5 16.9,35.5 12.9,37.1 11.2,33.1 6.9,33.1 6.9,28.8 2.9,27.1 4.5,23.1 1.5,20.0 4.5,16.9 2.9,12.9 6.9,11.2 6.9,6.9 11.2,6.9 12.9,2.9 16.9,4.5" fill="currentColor"/><circle cx="20" cy="20" r="12" fill="none" stroke="var(--seal-in, #fff)" stroke-width="1.4"/><path d="M14 20.5l4.2 4.2 8-8.6" fill="none" stroke="var(--seal-in, #fff)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Vérifié par le formateur</span></span></div><p>Cet outil d'apprentissage est complémentaire. Il ne remplace pas la formation théorique et la pratique supervisée exigées par l'article 256.3 du RSST. Le contenu s'appuie sur le RSST, la norme CSA B335 et les publications de la CNESST. Validez-le selon les règles de votre&nbsp;établissement.&nbsp;<a class="src-link" href="https://github.com/mathieuocp/chariotelevateur" target="_blank" rel="noopener">Code source</a></p></div>
+      <div class="disclaimer"><div class="ai-badge" role="img" aria-label="Créé avec l'IA, vérifié par le formateur"><span class="aib-part"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="20" y="26.5" text-anchor="middle" font-family="Barlow, system-ui, sans-serif" font-size="17" font-weight="700" fill="currentColor">IA</text><path d="M31 6.5l1.2 2.6 2.6 1.2-2.6 1.2L31 14.1l-1.2-2.6-2.6-1.2 2.6-1.2z" fill="currentColor"/></svg><span>Créé avec l'IA</span></span><span class="aib-part aib-human"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20.0,1.5 23.1,4.5 27.1,2.9 28.8,6.9 33.1,6.9 33.1,11.2 37.1,12.9 35.5,16.9 38.5,20.0 35.5,23.1 37.1,27.1 33.1,28.8 33.1,33.1 28.8,33.1 27.1,37.1 23.1,35.5 20.0,38.5 16.9,35.5 12.9,37.1 11.2,33.1 6.9,33.1 6.9,28.8 2.9,27.1 4.5,23.1 1.5,20.0 4.5,16.9 2.9,12.9 6.9,11.2 6.9,6.9 11.2,6.9 12.9,2.9 16.9,4.5" fill="currentColor"/><circle cx="20" cy="20" r="12" fill="none" stroke="var(--seal-in, #fff)" stroke-width="1.4"/><path d="M14 20.5l4.2 4.2 8-8.6" fill="none" stroke="var(--seal-in, #fff)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Vérifié par le formateur</span></span></div><p>Cet outil d'apprentissage complète la formation théorique et la pratique supervisée exigées par le RSST (art. 256.3). Il ne les remplace pas. Le contenu s'appuie sur le RSST, la norme CSA B335 et les publications de la CNESST. Validez-le selon les règles de votre&nbsp;établissement.&nbsp;<a class="src-link" href="https://github.com/mathieuocp/chariotelevateur" target="_blank" rel="noopener">Code source</a></p></div>
     </section>
     <section id="tab-theory" class="tab">
-      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg><div><h2 class="tab-title">1. Sécurité</h2><p class="lead">Les situations à risque et les règles de prévention à maîtriser avant de prendre le volant. <button class="sec-reset" id="sec-reset" title="Décocher toutes les vignettes"><svg class="i" aria-hidden="true"><use href="#i-replay"/></svg> tout décocher</button></p></div></header>
+      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-securite"/></svg><div><h2 class="tab-title">1. Sécurité</h2><p class="lead">Objectif : reconnaître les situations à risque et appliquer les règles de prévention. <button class="sec-reset" id="sec-reset" title="Décocher toutes les vignettes"><svg class="i" aria-hidden="true"><use href="#i-replay"/></svg> tout décocher</button></p></div></header>
       <div id="theory"></div>
     </section>
     <section id="tab-demo" class="tab">
-      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg><div><h2 class="tab-title">3. Prévention</h2><p class="lead">Démonstrations tirées de situations documentées par la CNESST. Chacune montre d'abord une <b class="bad">conduite à risque</b>, puis <b class="good">le bon geste</b>.</p></div></header>
+      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-demos"/></svg><div><h2 class="tab-title">3. Prévention</h2><p class="lead">Ces démonstrations reprennent des situations documentées par la CNESST. Chacune montre d'abord une <b class="bad">conduite à risque</b>, puis <b class="good">le bon geste</b>.</p></div></header>
       <div id="demo-list" class="cards"></div>
     </section>
     <section id="tab-ex" class="tab">
-      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg><div><h2 class="tab-title">Simulateur de conduite sécuritaire</h2><p class="lead">Ce simulateur sert à exercer votre jugement et à reconnaître les situations à risque, pas à reproduire la conduite d'un vrai chariot.</p></div></header>
+      <header class="sec-head"><svg class="sec-ico" aria-hidden="true"><use href="#ic-conduite"/></svg><div><h2 class="tab-title">Simulateur de conduite sécuritaire</h2><p class="lead">Ce simulateur exerce votre jugement face aux situations à risque. La conduite d'un vrai chariot s'apprend en pratique supervisée.</p></div></header>
       <div class="ex-top"><div id="ex-free"></div></div>
       <h3 class="sec-title" id="ex-defis">Défis</h3>
       <div id="ex-list"></div>
@@ -382,12 +382,12 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="rev-acts">
         <div class="rev-act rev-order">
           <h3 class="synth-h">Remettre les étapes en ordre</h3>
-          <p class="rev-note">Choisissez un poste. Placez les étapes dans le bon ordre. Écartez les gestes à risque.</p>
+          <p class="rev-note">Choisissez un poste, placez les étapes dans le bon ordre et écartez les gestes à risque.</p>
           <div id="proc-list" class="cards"></div>
         </div>
         <div class="rev-act rev-quiz">
           <h3 class="synth-h">Quiz de révision</h3>
-          <p class="rev-note">Toute la formation.</p>
+          <p class="rev-note">Les questions couvrent toute la formation.</p>
           <div class="rev-go">
           <button class="card vcard review-card" data-act="quiz-review" data-from="synth"><span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
             <h3>Toutes les sections</h3><span class="meta"><span class="tag">10 questions</span><span class="tag">objectif 80 %</span></span></button>
@@ -417,11 +417,11 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <details class="fold"><summary>Guide de séance</summary>
         <table class="rules-table guide-table">
           <tr><th>Section</th><th>Objectif</th><th>Durée</th><th>Animation suggérée</th></tr>
-          <tr><td>1. Sécurité</td><td>Reconnaître les situations à risque</td><td>30–45 min</td><td>Présenter une vignette à la fois. Faire décrire l'image avant la narration. Le quiz s'affiche une fois toutes les vignettes consultées.</td></tr>
-          <tr><td>2. Le chariot</td><td>Connaître les pièces et leur rôle</td><td>20–30 min</td><td>Faire nommer la pièce allumée en insistant sur les pièces ★. Enchaîner avec « Nommer la pièce » et « Quiz 3D : trouver la pièce ».</td></tr>
-          <tr><td>3. Prévention</td><td>Retenir les bons gestes</td><td>30 min</td><td>Avant la démonstration, faire repérer les éléments à risque. Après, demander : « Quel geste assure la sécurité ? ». Le quiz s'affiche après la dernière scène.</td></tr>
-          <tr><td>4. Révision</td><td>Valider la préparation</td><td>25–35 min</td><td>Remettre les étapes en ordre (un poste à la fois), puis le quiz de révision : réflexion individuelle, discussion en groupe, puis réponse (seuil : 80 %). Terminer avec « Suis-je prêt ? », les règles d'or et la suite du parcours.</td></tr>
-          <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>Selon le groupe</td><td>Commencer par la conduite libre, puis passer aux défis (Débutant à Avancé) et commenter le bilan.</td></tr>
+          <tr><td>1. Sécurité</td><td>Reconnaître les situations à risque</td><td>30–45 min</td><td>Présentez une vignette à la fois. Faites décrire l'image avant la narration. Le quiz s'affiche une fois toutes les vignettes consultées.</td></tr>
+          <tr><td>2. Le chariot</td><td>Connaître les pièces et leur rôle</td><td>20–30 min</td><td>Faites nommer la pièce allumée, surtout les pièces clés ★. Enchaînez avec « Nommer la pièce » et « Quiz 3D : trouver la pièce ».</td></tr>
+          <tr><td>3. Prévention</td><td>Retenir les bons gestes</td><td>30 min</td><td>Avant la démonstration, faites repérer les éléments à risque. Après, demandez : « Quel geste assure la sécurité ? ». Le quiz s'affiche après la dernière scène.</td></tr>
+          <tr><td>4. Révision</td><td>Valider la préparation</td><td>25–35 min</td><td>Faites remettre les étapes en ordre, un poste à la fois. Faites ensuite le quiz de révision : réflexion individuelle, discussion en groupe, puis réponse. Le seuil de réussite est de 80 %. Terminez avec « Suis-je prêt ? », les règles d'or et la suite du parcours.</td></tr>
+          <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>Selon le groupe</td><td>Commencez par la conduite libre, puis passez aux défis (Débutant à Avancé) et commentez le bilan.</td></tr>
         </table>
       </details>
 </div></details>
@@ -457,7 +457,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div class="set-body">
 <label class="chk"><input type="checkbox" id="opt-inspection" checked> Inspection avant utilisation au début de chaque activité</label>
 <label class="chk"><input type="checkbox" id="opt-floor-guide" checked> Guidage au sol : trajectoire vers la prochaine destination et alignement devant les palettes</label>
-<label class="chk"><input type="checkbox" id="opt-approach" checked> Aide à l'approche des palettes (vue des fourches et repères d'alignement)</label>
+<label class="chk"><input type="checkbox" id="opt-approach" checked> Aide à l'approche des palettes : vue des fourches et repères d'alignement</label>
 <label class="chk"><input type="checkbox" id="opt-arrows" checked> Flèches au-dessus des charges à prendre</label>
 <label class="chk"><input type="checkbox" id="opt-cam-tag" checked> Distance à la cible affichée dans la vue 3D (par exemple « P2 · 6 m »)</label>
 <label class="chk">Seuil de réussite des défis <input type="number" id="opt-pass" min="0" max="100" value="75" style="width:4em"> sur 100</label>
@@ -469,7 +469,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <div class="set-body">
 <details class="fold keys-fold"><summary>Commandes au clavier</summary>
           <table class="keys">
-            <tr><td><kbd>↑</kbd></td><td>Accélérer d'un cran. Chaque cran donne une vitesse : 0,5 · 1,5 · 3 · 5 · 7 km/h (niveau Initiation : 5 km/h au plus). Le cran reste en position : la vitesse reste la même sans tenir la touche.</td></tr>
+            <tr><td><kbd>↑</kbd></td><td>Accélérer d'un cran. Chaque cran donne une vitesse : 0,5 · 1,5 · 3 · 5 · 7 km/h. Au niveau Initiation, la vitesse est de 5 km/h au plus. Le cran reste en position : la vitesse reste la même sans tenir la touche.</td></tr>
             <tr><td><kbd>↓</kbd></td><td>Ralentir d'un cran. Sans cran, en roulant : freiner tant que la touche est enfoncée. À l'arrêt : marche arrière (3 crans).</td></tr>
             <tr><td><kbd>←</kbd> · <kbd>→</kbd></td><td>Diriger avec les roues arrière</td></tr>
             <tr><td><kbd>Espace</kbd></td><td>Frein de service : le freinage augmente pendant environ 0,7 s. Les crans reviennent à zéro.</td></tr>
@@ -482,17 +482,17 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
             <tr><td><kbd>V</kbd> (maintenir)</td><td>Vue arrière</td></tr>
             <tr><td><kbd>B</kbd> · <kbd>M</kbd> · <kbd>P</kbd></td><td>Ceinture · Moteur · Frein de stationnement</td></tr>
             <tr><td><kbd>C</kbd></td><td>Changer de vue, dans l'ordre : <b>Vue poursuite</b> (derrière le chariot, à l'épaule du cariste), <b>Vue cabine</b> (les yeux du cariste), <b>Vue fourches</b> (de côté, à la hauteur des fourches), <b>Vue cinéma</b> (la caméra tourne autour du chariot). Le bouton de la vue, en haut à droite, montre la vue active ; un clic passe à la suivante.</td></tr>
-            <tr><td><kbd>Z</kbd> · <kbd>X</kbd></td><td>Cabine : tourner la tête à gauche · à droite (maintenir ; jusqu'à 90°, en 1 s)</td></tr>
-            <tr><td><kbd>O</kbd> · <kbd>L</kbd></td><td>Où suis-je ? (vue d'ensemble du chariot et de la cible) · Faire le tour du chariot avec la caméra</td></tr>
+            <tr><td><kbd>Z</kbd> · <kbd>X</kbd></td><td>Cabine : tourner la tête à gauche · à droite. Maintenez la touche : la tête tourne jusqu'à 90° en 1 s.</td></tr>
+            <tr><td><kbd>O</kbd> · <kbd>L</kbd></td><td>Où suis-je ? La vue d'ensemble montre le chariot et la cible · Faire le tour du chariot avec la caméra</td></tr>
             <tr><td><kbd>Échap</kbd> · <kbd>J</kbd></td><td>Pause · Son</td></tr>
-            <tr><td>Souris (glisser)</td><td>Regarder autour en vue cabine · tourner autour du chariot dans les autres vues (retour à la vue prévue après 4 s) · molette = zoom. Sur écran tactile : glisser un doigt sur la vue, pincer pour le zoom.</td></tr>
+            <tr><td>Souris (glisser)</td><td>Regarder autour en vue cabine · tourner autour du chariot dans les autres vues · molette : zoom. Après 4 s, la vue prévue revient. Sur écran tactile, glissez un doigt sur la vue ; pincez pour le zoom.</td></tr>
           </table></details>
 <details class="fold keys-fold"><summary>Manette</summary>
           <p class="note">Les parenthèses donnent le marquage imprimé sur les manettes Xbox et PlayStation.</p>
           <p><button type="button" data-act="pad-help"><svg class="i" aria-hidden="true"><use href="#i-gamepad"/></svg> Commandes de la manette</button></p>
           <table class="keys">
             <tbody id="pad-keys"></tbody>
-            <tr><td>Dans les menus</td><td>Pavé directionnel ou manche = se déplacer · bouton du bas (<span data-pad-mark="a">A</span>) = valider · bouton de droite (<span data-pad-mark="b">B</span>) = retour · boutons supérieurs = changer de section</td></tr>
+            <tr><td>Dans les menus</td><td>Le pavé directionnel ou le manche déplace la sélection · le bouton du bas (<span data-pad-mark="a">A</span>) valide · le bouton de droite (<span data-pad-mark="b">B</span>) revient en arrière · les boutons supérieurs changent de section</td></tr>
           </table></details>
 <details class="fold keys-fold pad-map-fold"><summary>Manette : disposition des boutons</summary>
           <p class="note">Choisissez le bouton de chaque fonction. Si le bouton sert déjà, les deux fonctions échangent leur bouton. Les gâchettes (avancer, freiner) et le pavé directionnel ne changent pas.</p>
@@ -506,9 +506,9 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           </label>
 <details class="fold keys-fold"><summary>Écran tactile (tablette, téléphone)</summary>
           <table class="keys">
-            <tr><td>Pouce gauche</td><td>Volant : tournez-le en rond ou glissez le doigt à gauche ou à droite. Relâché, il garde sa position 0,4 s, puis revient doucement au centre. À côté : inverseur AV · N · AR et bouton Arrière (regarder derrière).</td></tr>
-            <tr><td>Pouce droit</td><td>Leviers : rouge = levée, bleu = inclinaison, vert = positionneur (tirer vers soi = lever, incliner vers l'arrière, rapprocher). Pédales : frein et accélérateur. Klaxon au-dessus des pédales.</td></tr>
-            <tr><td>Boutons au centre</td><td>Ils s'affichent seulement quand ils servent : Prêt à rouler (ceinture, moteur, frein desserré), Frein P et Moteur à l'arrêt, Retenue et Niveleur au poste du quai.</td></tr>
+            <tr><td>Pouce gauche</td><td>Volant : tournez-le en rond ou glissez le doigt à gauche ou à droite. Relâché, il garde sa position 0,4 s, puis revient doucement au centre. À côté : l'inverseur (AV, N, AR) et le bouton Derrière (œil), pour regarder derrière.</td></tr>
+            <tr><td>Pouce droit</td><td>Leviers : le rouge lève, le bleu incline, le vert règle l'écartement des fourches. Tiré vers vous, un levier lève, incline vers l'arrière ou rapproche. Les pédales sont le frein et l'accélérateur ; le klaxon est au-dessus des pédales.</td></tr>
+            <tr><td>Boutons au centre</td><td>Ils s'affichent seulement quand ils servent. Prêt à rouler attache la ceinture, démarre et desserre le frein. Frein P et Moteur servent à l'arrêt ; Retenue et Niveleur, au poste du quai.</td></tr>
             <tr><td>En haut à droite</td><td>Vue, son, Pause. En conduite libre : Terminer (bilan).</td></tr>
           </table></details>
 <label class="chk"><input type="checkbox" id="opt-touch"> Forcer les commandes tactiles</label>
@@ -517,7 +517,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <details class="fold set-sec set-adv"><summary>Avancé</summary>
 <div class="set-body">
 <label class="chk"><input type="checkbox" id="opt-autolook"> Regard automatique en cabine : en manœuvre lente, les yeux suivent la pointe des fourches. Désactivé : la tête ne bouge que pour un objet proche ou une charge haute</label>
-<label class="chk"><input type="checkbox" id="opt-glimpse"> Coup d'œil de côté quand les fourches passent à moins de 60 cm (2 pi) d'un objet (≈ 1 s, vue du côté opposé)</label>
+<label class="chk"><input type="checkbox" id="opt-glimpse"> Coup d'œil de côté quand les fourches passent à moins de 60 cm (2 pi) d'un objet. Il dure environ 1 s, vu du côté opposé.</label>
 <details class="fold"><summary>Manette et pupitre : détection et assignation</summary><div id="pup-panel" class="pup-panel"></div></details>
 <details class="fold"><summary>Calculateur de stabilité</summary><div id="calc-slot-tools"></div></details>
 <fieldset class="mode-set chg-set"><legend>Nouveautés de la version <span id="chg-ver"></span></legend>
@@ -631,7 +631,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <!-- une seule colonne : la fiche de la pièce s'ouvre directement sous son nom, dans la liste -->
     <div id="xp-side" class="panel">
       <div class="xp-head">
-        <div class="xp-title"><h3>Les pièces du chariot</h3><button type="button" class="xp-reset" data-act="xp-reset" title="Pour un nouveau groupe, remettre toutes les pièces à « non vue »" aria-label="Remettre toutes les pièces à « non vue »"><svg class="i" aria-hidden="true"><use href="#i-replay"/></svg></button></div>
+        <div class="xp-title"><h3>Les pièces du chariot</h3><button type="button" class="xp-reset" data-act="xp-reset" title="Pour un nouveau groupe, remettez toutes les pièces à « non vue »" aria-label="Remettre toutes les pièces à « non vue »"><svg class="i" aria-hidden="true"><use href="#i-replay"/></svg></button></div>
         <div class="xp-prog"><span id="xp-prog-txt"></span><div class="xp-bar-t"><i id="xp-bar"></i></div></div>
       </div>
       <div id="xp-list"></div>
@@ -657,19 +657,19 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <div class="xv-views" role="group" aria-label="Angle de vue">
       <button data-view="proche"><svg class="i" aria-hidden="true"><use href="#i-target"/></svg> La pièce</button><button data-view="iso"><svg class="i" aria-hidden="true"><use href="#i-truck"/></svg> Vue d'ensemble</button><button data-view="cote" title="Vue du côté gauche du chariot (côté du marchepied)">Côté gauche</button><button data-view="face">Face</button><button data-view="arriere">Arrière</button>
     </div>
-    <div class="xv-hint">Glisser pour tourner · molette pour zoomer</div>
+    <div class="xv-hint">Glissez pour tourner · molette pour zoomer</div>
   </div>
   <section id="xp-foot" class="xp-cat-only"></section>
   <button id="xp-whole" data-act="xp-whole" hidden></button>
   <div id="xp-label"></div>
-  <div id="xp-help">Cliquer sur une pièce · cliquer à côté = vue d'ensemble · glisser = tourner · molette = zoom · ← → = précédente · suivante · <span class="app-version"></span></div>
+  <div id="xp-help">Cliquer sur une pièce · cliquer à côté : vue d'ensemble · glisser : tourner · molette : zoom · ← → : précédente, suivante · <span class="app-version"></span></div>
 </div>
 
 <!-- narration en cours : pause / reprise / arrêt, à tout moment (l'enseignant peut compléter de vive voix) -->
 <!-- bureau, hors du menu (vue 3D du chariot, quiz, fenêtres) : la commande de narration se place ici, en haut à droite -->
 <div id="narr-dock" class="narr-dock" role="toolbar" aria-label="Narration"></div>
 <div id="narr-ctl" class="hidden" role="group" aria-label="Narration en cours">
-  <span class="nc-grip" title="Glisser pour déplacer la barre de narration (double-clic : position de départ)" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  <span class="nc-grip" title="Glissez pour déplacer la barre de narration. Double-cliquez pour la remettre à sa place." aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
   <span class="nc-wave" aria-hidden="true"><i></i><i></i><i></i></span>
   <span class="nc-label">Narration</span>
   <button id="nc-prev" class="nci-prev" type="button" title="Partie précédente" aria-label="Partie précédente"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button>
@@ -723,6 +723,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
-<script src="app/simulateur.js?v=1.99.41"></script>
+<script src="app/simulateur.js?v=1.99.42"></script>
 </body>
 </html>
