@@ -63,7 +63,7 @@ export const STEPS = [
     // les règles d'or se lisent à l'ouverture de leur volet (VOICE_LINES.synthGold, puis GOLDEN_RULES.v)
     voice: 'Section 4, Révision. Objectif : réviser toute la matière et retenir les règles d\'or avant la conduite. Seuil de réussite : 80 %.' },
   { tab: 'ex', practice: true, icon: 'conduite', title: 'Simulateur', goal: 'Appliquer les règles',
-    lead: 'Ce simulateur sert à exercer votre jugement et à reconnaître les situations à risque, pas à reproduire la conduite d\'un vrai chariot.',
+    lead: 'Ce simulateur exerce votre jugement face aux situations à risque. La conduite d\'un vrai chariot s\'apprend en pratique supervisée.',
     voice: 'Simulateur de conduite sécuritaire. Vous y appliquerez les règles apprises pendant la formation, dans des épreuves de plus en plus exigeantes. Commencez par la Découverte du simulateur : elle vous mène ensuite aux défis. Faites les défis dans l\'ordre, du plus simple au plus difficile. Vous pouvez aussi passer à la conduite libre. Elle garde une trace de votre conduite et présente un bilan à la fin.' },
 ];
 
@@ -135,7 +135,7 @@ export const VOICE_LINES = {
   // fenêtre « Évaluation » (le seuil de réussite, réglable, reste affiché seulement)
   rules: 'Évaluation. Chaque défi est noté sur 100. Seuls les écarts importants retirent des points. Un écart majeur met fin au défi, comme lors d\'une vraie évaluation. Les autres règles donnent seulement un conseil.',
   // Révision : les deux activités du haut, puis le volet « Suis-je prêt ? » et celui des règles d'or
-  synthActs: 'La révision comporte deux activités. La première consiste à remettre des étapes en ordre. Choisissez un poste, placez les étapes dans le bon ordre et écartez les gestes à risque. La seconde est un quiz de 10 questions sur toutes les sections. Réfléchissez d\'abord seul, puis discutez en groupe. Regardez ensuite la réponse et son explication.',
+  synthActs: 'La révision comporte deux activités. La première consiste à remettre des étapes en ordre. Choisissez un poste, placez les étapes dans le bon ordre et écartez les gestes à risque. La seconde est un quiz de 10 questions sur toutes les sections. Réfléchissez d\'abord chacun de votre côté, puis discutez en groupe. Regardez ensuite la réponse et son explication.',
   synthReady: 'Suis-je prêt ? Ouvrez ce volet, puis cochez chaque énoncé qui vous décrit.',
   synthGold: 'Les 10 règles d\'or.',
 };

@@ -2140,7 +2140,7 @@ export class Forklift {
     }
     this.spreading = Math.sign(s);
     if (this.carried || (this.engaged && this.engaged.size)) {
-      this.emitBlocked('spread_load', 'Écartement réglé sous charge : réglez les fourches à vide, avant de vous engager dans la palette.');
+      this.emitBlocked('spread_load', 'Écartement réglé sous charge : réglez l\'écartement à vide, avant d\'engager les fourches dans la palette.');
       this.spreading = Math.sign(s);
     }
   }
@@ -2191,7 +2191,7 @@ export class Forklift {
             return;
           }
           if (p.mass > capacityAt(nY) && !this.ignoreCapacity) {
-            this.emitBlocked('overload', `Surcharge : la charge de ${p.mass} kg dépasse la capacité de ${capacityAt(nY)} kg.`);
+            this.emitBlocked('overload', `La charge de ${p.mass} kg dépasse la capacité de ${capacityAt(nY)} kg. Déposez-la.`);
             return;
           }
           const l = worldToLocal(this.x, this.z, this.h, p.x, p.z);
@@ -2208,7 +2208,7 @@ export class Forklift {
 
     if (this.carried && nY > this.forkY && this.carried.mass > capacityAt(nY) && !this.ignoreCapacity) {
       nY = this.forkY;
-      this.emitBlocked('overload', `Surcharge : ${this.carried.mass} kg dépasse la capacité de ${capacityAt(nY + 0.01)} kg au-delà de 3,0 m.`);
+      this.emitBlocked('overload', `La charge de ${this.carried.mass} kg dépasse la capacité de ${capacityAt(nY + 0.01)} kg au-delà de 3,0 m. Descendez-la.`);
       if (nT === this.tilt) return;
     }
 

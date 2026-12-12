@@ -1754,7 +1754,7 @@ class App {
     if (def && I.answers[def.id] === 'bad') {
       msg = `<div class="insp-verdict good"><b>${icon('check')} Bonne détection :</b> « ${esc(def.bad)} »<br>Le cariste <b>retire le chariot du service</b>, met l'étiquette « HORS SERVICE » et signale la défectuosité au superviseur. Pour l'activité, vous utilisez un autre chariot, conforme.</div>`;
     } else if (def) {
-      msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Le cariste devait retirer ce chariot du service. Pénalité : ${RULES.inspection_missed.pts} points. Pour l'activité, vous utilisez un chariot conforme.</div>`;
+      msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Ce chariot doit être retiré du service. Pénalité : ${RULES.inspection_missed.pts} points. Pour l'activité, vous utilisez un chariot conforme.</div>`;
     } else {
       msg = '<div class="insp-verdict good"><b>✔ Aucune défectuosité aujourd\'hui.</b> Vous pouvez utiliser le chariot.</div>';
     }
@@ -1828,7 +1828,7 @@ class App {
     const ex = this.ex, box = $('#brief-drive');
     if (!box || !ex) return;
     if (fresh || !this.driveLevel) this.driveLevel = ex.basic || (!ex.open && ex.level === 'Débutant') ? 'initiation' : 'normal';
-    const L = [['initiation', 'Initiation', 'Vitesse limitée à 5 km/h, tolérances plus larges, aides : arrêt quand les fourches sont engagées à fond, levée ralentie aux bonnes hauteurs, Vue fourches automatique.'],
+    const L = [['initiation', 'Initiation', 'La vitesse est limitée à 5 km/h et les tolérances sont plus larges. Des aides arrêtent le chariot quand les fourches sont engagées à fond, ralentissent la levée et passent en Vue fourches.'],
       ['normal', 'Normal', 'Sans aide. Vitesse du chariot et tolérances habituelles.']];
     box.innerHTML = `<h4>Niveau de conduite</h4><div class="bd-row">${L.map(([id, t, d]) => `<button type="button" role="radio" aria-checked="${this.driveLevel === id}" class="bd-btn${this.driveLevel === id ? ' on' : ''}" data-drive="${id}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
       <p class="note">Certains employeurs programment ces aides pour les nouveaux caristes. Les écarts importants comptent aux deux niveaux.</p>`;
@@ -2030,7 +2030,7 @@ class App {
     const K = (...k) => k.map((x) => `<kbd>${x}</kbd>`).join(' ');
     let html;
     if (pad === 'pupitre') {
-      html = '<div class="ctrl-start">Pour démarrer : boucler la ceinture → clé sur MARCHE → klaxon → desserrer le frein P → inverseur sur AVANT → accélérateur</div>' + [
+      html = '<div class="ctrl-start">Pour démarrer : bouclez la ceinture, tournez la clé sur Marche, klaxonnez, desserrez le frein P, placez l\'inverseur sur Avant, puis accélérez.</div>' + [
         ['Avancer · Reculer', 'Inverseur + accélérateur'],
         ['Diriger', 'Volant'],
         ['Freiner', 'Pédale de frein'],
@@ -3428,7 +3428,7 @@ class App {
         P.fb = { cls: 'good', html: `<b class="good">Bonne étape.</b> ${esc(s.why)}` };
       } else {
         P.order++;
-        P.fb = { cls: 'bad', html: '<b class="bad">Étape trop tôt (−5).</b> Une autre étape la précède : relisez la situation et trouvez la première étape.' };
+        P.fb = { cls: 'bad', html: '<b class="bad">Cette étape vient trop tôt (−5 points).</b> Une autre étape la précède : relisez la situation et trouvez la première étape.' };
       }
     }
     this.renderProcedure();
@@ -4454,8 +4454,8 @@ class App {
     el.textContent = this.narrator.kind === 'appareil'
       ? 'La voix de l\'ordinateur lit tous les textes. Elle change d\'un appareil à l\'autre.'
       : n
-      ? `Voix préenregistrée : voix neuronale du Québec, vitesse 1,1. ${n} phrases sont enregistrées. Quand le contenu change, un nouvel enregistrement est fait automatiquement. Pour un texte pas encore enregistré, la voix de l'ordinateur lit le texte.`
-      : 'Voix préenregistrée pas encore générée. En attendant, la voix de l\'ordinateur lit le texte.';
+      ? `Voix préenregistrée : voix neuronale du Québec, vitesse 1,1. ${n} phrases sont enregistrées. Quand le contenu change, un nouvel enregistrement est fait automatiquement. Pour un texte qui n'a pas d'enregistrement, la voix de l'ordinateur lit le texte.`
+      : 'Voix préenregistrée à venir. En attendant, la voix de l\'ordinateur lit le texte.';
   }
 
   // Orientation du plan : 'heading' (tourne avec le chariot) ou 'north' (fixe, nord en haut)

@@ -125,7 +125,7 @@ export const EXERCISES = [
     level: 'Débutant',
     duration: '6–10 min',
     goals: ['Aborder la palette dans son axe', 'Engager les fourches à plat et à fond', 'Transporter une charge basse, mât incliné vers l\'arrière', 'Déposer la charge avec précision'],
-    brief: 'Prenez la palette P1 et déposez-la dans la zone verte. Approchez-vous dans l\'axe de la palette, fourches à plat au ras du sol, et engagez-les à fond. Avant de circuler, levez la charge d\'environ 10 à 15 cm (touche R), puis inclinez le mât vers l\'arrière (touche T) pour appuyer la charge contre le dosseret. Un piéton circule dans l\'allée piétonne.',
+    brief: 'Prenez la palette P1 et déposez-la dans la zone verte. Approchez-vous dans l\'axe de la palette, fourches à plat au ras du sol, et engagez-les à fond. Avant de circuler, levez la charge d\'environ 10 à 15 cm (touche R). Inclinez ensuite le mât vers l\'arrière (touche T) : la charge s\'appuie contre le dosseret. Un piéton circule dans l\'allée piétonne.',
     pedestrians: true,
     setup({ world, data }) {
       data.p1 = world.addPallet({ id: 'P1', x: -12, z: -10.5, h: 0, mass: 650 });
@@ -172,7 +172,7 @@ export const EXERCISES = [
     level: 'Intermédiaire',
     duration: '10–14 min',
     goals: ['Retirer une palette d\'un palettier', 'Redescendre la charge avant de circuler', 'Charger un camion à plateau par le côté'],
-    brief: 'Retirez la palette P3 de l\'emplacement B4, niveau 2, du côté sud de l\'allée. Redescendez la charge à 10 à 15 cm du sol. Déposez-la ensuite sur le plateau du camion, à l\'est, à 1,3 m de hauteur. Des cales de roue immobilisent le camion.',
+    brief: 'Retirez la palette P3 de l\'emplacement B4, niveau 2, du côté sud de l\'allée. Redescendez la charge entre 10 et 15 cm du sol. Déposez-la ensuite sur le plateau du camion, à l\'est, à 1,3 m de hauteur. Des cales de roue immobilisent le camion.',
     pedestrians: true,
     setup({ world, data }) {
       const b = bayInfo('B', 3, 1);
@@ -186,7 +186,7 @@ export const EXERCISES = [
       return [
         ...START_STEPS,
         { text: 'Retirez P3 de l\'emplacement B4, niveau 2', dest: toBay('bayB', 'B4'), check: ({ fl, data }) => fl.carried === data.p3 },
-        { text: 'Reculez et redescendez la charge à 10 à 15 cm du sol (F)', check: ({ fl, data }) => fl.carried === data.p3 && data.p3.baseY < 0.3 && fl.z > 1.5 + 1.2 },
+        { text: 'Reculez et redescendez la charge entre 10 et 15 cm du sol (F)', check: ({ fl, data }) => fl.carried === data.p3 && data.p3.baseY < 0.3 && fl.z > 1.5 + 1.2 },
         { text: 'Déposez P3 sur le plateau du camion', dest: toPoint(19.25, -11, 'Camion'), check: ({ data }) => palletIn(data.p3, data.zone) && Math.abs(data.p3.baseY - 1.3) < 0.03 },
         { text: 'Reculez et redescendez les fourches (F)', check: ({ fl, data }) => forksClear(fl, data.p3) && fl.forkY < 0.3 },
         ...PARK_STEPS,
@@ -259,7 +259,7 @@ export const EXERCISES = [
     duration: '10–15 min',
     goals: ['Garder la charge du côté du haut de la pente', 'Monter en marche avant avec une charge', 'Descendre en marche arrière avec une charge', 'Circuler en ligne droite dans la pente'],
     goal: 'Montez la rampe avec la charge, puis redescendez-la, en ligne droite et lentement.',
-    brief: 'La rampe au nord-est a une pente de 7,5 % et mène à une plateforme. Avec une charge, gardez-la du côté du haut : montez en marche avant et descendez en marche arrière. Circulez lentement et en ligne droite. Si vous relâchez l\'accélérateur, le chariot roule vers le bas : soyez prêt à freiner.',
+    brief: 'La rampe au nord-est a une pente de 7,5 % et mène à une plateforme. Avec une charge, gardez-la du côté du haut : montez en marche avant et descendez en marche arrière. Circulez lentement et en ligne droite. Si vous relâchez l\'accélérateur, le chariot roule vers le bas : préparez-vous à freiner.',
     pedestrians: false,
     setup({ world, data }) {
       const zc = (RAMP.z0 + RAMP.z1) / 2;
@@ -370,7 +370,7 @@ export const EXERCISES = [
     duration: '8–12 min',
     goals: ['Reconnaître un sol glissant, un carrelage et un sol inégal', 'Adapter le freinage à l\'adhérence', 'Traverser un sol inégal lentement, charge basse'],
     goal: 'Roulez sur 3 types de plancher sans faire glisser les roues, puis déposez P1 dans la zone verte.',
-    brief: 'Cette activité comporte 3 surfaces : un époxy lustré et poussiéreux, qui adhère peu ; un carrelage, qui vibre sur les joints ; un béton usé et inégal, qui incline le chariot. Arrêtez-vous au point 1 sans faire glisser les roues. Roulez ensuite sur le carrelage jusqu\'au point 2. Transportez enfin la palette P1 sur le sol inégal, jusqu\'à la zone verte. Le dévers déplace le centre de gravité : surveillez le triangle de stabilité.',
+    brief: 'Cette activité comporte 3 surfaces. L\'époxy lustré et poussiéreux adhère peu. Le carrelage vibre sur les joints. Le béton usé et inégal incline le chariot. Arrêtez-vous au point 1 sans faire glisser les roues. Roulez ensuite sur le carrelage jusqu\'au point 2. Transportez enfin la palette P1 sur le sol inégal, jusqu\'à la zone verte. Le sol penché déplace le centre de gravité : surveillez le triangle de stabilité.',
     pedestrians: false,
     floorZones: true,
     setup({ world, data }) {
@@ -411,7 +411,7 @@ export const EXERCISES = [
     duration: 'Libre',
     goals: ['Sentir la vitesse et observer la distance d\'arrêt', 'Suivre une ligne avec la direction par les roues arrière', 'Faire un demi-tour dans un espace réduit', 'Observer le transfert de masse en virage, à vide et avec charge'],
     goal: 'Faites les ateliers du terrain d\'essai, dans l\'ordre de votre choix.',
-    brief: 'Terrain extérieur, sans palettier ni piéton. Ici, pas de pointage : le simulateur donne des conseils. Essayez les 5 ateliers dans l\'ordre de votre choix. 1, Ligne : suivez la ligne jaune en huit. 2, Slalom : contournez les cônes. 3, Demi-tour : tournez dans la boîte sans sortir des lignes. 4, Freinage : roulez dans le couloir, puis freinez à la ligne rouge pour mesurer votre distance d\'arrêt. 5, Charge : levez la palette, tournez lentement et observez le triangle de stabilité. La bande au sol devant le chariot indique votre distance d\'arrêt selon votre vitesse.',
+    brief: 'Ce terrain extérieur est libre de palettiers et de piétons. Le simulateur y donne des conseils, sans points. Essayez les 5 ateliers dans l\'ordre de votre choix. 1, Ligne : suivez la ligne jaune en huit. 2, Slalom : contournez les cônes. 3, Demi-tour : tournez dans la boîte sans sortir des lignes. 4, Freinage : roulez dans le couloir, puis freinez à la ligne rouge pour mesurer votre distance d\'arrêt. 5, Charge : levez la palette, tournez lentement et observez le triangle de stabilité. La bande au sol devant le chariot indique votre distance d\'arrêt selon votre vitesse.',
     pedestrians: false,
     free: true,
     open: true,

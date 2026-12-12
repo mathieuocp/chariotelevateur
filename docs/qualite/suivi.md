@@ -55,6 +55,7 @@ au moment de l'extraction ; `index.html:L228` = ligne de `index.html`.
 | lot 10 | 2026-12-12 | tout | 1602 | 10,1 | 2 % | | | | | | **33,5** | | |
 | critique tour 1 | 2026-12-12 | tout (jury) | 1602 | 10,1 | 2 % | 8,0 | 6,7 | 5,1 | 7,3 | 6,4 | **33,5** | 46 | 79,5 |
 | tour 1, P0 (barrières) | 2026-12-12 | tout | 1603 | 10,1 | 2 % | 8,0 | 6,7 | 5,1 | 7,8 | 6,4 | **34,0** | | |
+| tour 1, P1 à P3 (+ demande 157) | 2026-12-12 | tout | 1613 | 10,1 | 2 % | 8,0 | 6,8 | 4,9 | 8,0 | 6,6 | **34,3** | | |
 
 ## Critique initiale (2026-12-12, `docs/qualite/critiques/2026-12-12-initiale.md`, section 1)
 
@@ -127,67 +128,67 @@ un point mot pour mot.
 | 11 | P0 | `data.js:THEORY[Centre de gravité].img` | fait (image corrigée selon la source) |
 | 12 | P0 | `data.js:THEORY[Cadre légal (Québec)].img` | fait |
 | 13 | P0 | `index.html:L509` | fait |
-| 14 | P1 | `THEORY[Cadre légal (Québec)].r` | à faire |
-| 15 | P1 | `THEORY[Stabilité].r` | à faire |
-| 16 | P1 | `THEORY[Pentes et rampes].r` | à faire |
-| 17 | P1 | `THEORY[Charges spéciales].r` | à faire |
-| 18 | P1 | `THEORY[Propane et batteries].r` | à faire |
-| 19 | P1 | `THEORY[Circulation et piétons].r` | à faire |
-| 20 | P1 | `THEORY[Quai et remorque].r` | à faire |
-| 21 | P1 | `THEORY[Levage de personnes].r` | à faire |
-| 22 | P1 | `demos.js:DEMOS[renversement].summary` | à faire |
-| 23 | P1 | `demos.js:DEMOS[renversement].stops.6` | à faire |
-| 24 | P1 | `rules.js:RULES.ejected.why` | à faire |
-| 25 | P1 | `main.js:L1757` | à faire |
-| 26 | P1 | `main.js:L2033` (pupitre) | à faire |
-| 27 | P1 | `demos.js:DEMOS[renversement].lesson.1` et `data.js:DEMO_QUIZ.renversement.e` | à faire |
-| 28 | P1 | `data.js:CHECKLIST[echappement].ok` | à faire |
-| 29 | P1 | `data.js:THEORY[Pentes et rampes].d` | à faire |
-| 30 | P1 | `data.js:THEORY[Charges spéciales].d` | à faire |
-| 31 | P1 | `demos.js:DEMOS[charge-haute].lesson.0` | à faire |
-| 32 | P1 | `demos.js:DEMOS[renversement].lesson.4` | à faire |
-| 33 | P1 | `tour.js:kb.étape3.3` | à faire |
-| 34 | P1 | `exercises.js:L414` | à faire |
-| 35 | P1 | `main.js:L1831` | à faire |
-| 36 | P1 | `parts.js:PARTS[dosseret].desc` | à faire |
-| 37 | P1 | `data.js:THEORY[Centre de gravité].d` | à faire |
-| 38 | P1 | `rules.js:RULES.spread_load.why` | à faire |
-| 39 | P1 | `rules.js:RULES.collision_struct.why` | à faire |
-| 40 | P1 | `data.js:QUIZ.19.e` | à faire |
-| 41 | P1 | `demos.js:DEMOS[surcharge].lesson.2` | à faire |
-| 42 | P2 | `parts.js:PARTS[gyrophare].safety` | à faire |
-| 43 | P2 | `parts.js:PARTS[point-bleu].safety` | à faire |
-| 44 | P2 | `data.js:QUIZ.22.e` | à faire |
-| 45 | P2 | `data.js:DEMO_QUIZ.remorque.e`, `QUIZ.0.e` | à faire |
-| 46 | P2 | `parts.js:PARTS[chaines].safety` | à faire |
-| 47 | P2 | `data.js:THEORY[Quai et remorque].p.e` | à faire |
-| 48 | P2 | `exercises.js:EXERCISES[camion].brief` et `exercises.js:L189` | à faire |
-| 49 | P2 | `index.html:L510` | à faire |
-| 50 | P2 | `exercises.js:EXERCISES[planchers].brief` | à faire |
-| 51 | P2 | `exercises.js:L128` | à faire |
-| 52 | P2 | `course.js:STEPS.ex.lead` | à faire |
-| 53 | P2 | `data.js:THEORY[Propane et batteries].p.b` | à faire |
-| 54 | P2 | `rules.js:RULES.trailer_speed.why` | à faire |
-| 55 | P2 | `forklift.js:L2143` | à faire |
-| 56 | P2 | `forklift.js:L2194`, `L2211` | à faire |
-| 57 | P2 | `main.js:L3431` | à faire |
-| 58 | P2 | `index.html:L420` à `L424` (notes du formateur) | à faire |
-| 59 | P2 | `index.html:L511` | à faire |
-| 60 | P2 | `index.html:L242` (infobulle) | à faire |
-| 61 | P2 | `index.html:L241` (infobulle de Stabilité) | à faire |
-| 62 | P2 | `parts.js:L106`, `L118` (aides de pièce) | à faire |
-| 63 | P2 | `data.js:THEORY[Charges spéciales].p.d` | à faire |
-| 64 | P2 | `parts.js:PARTS[inverseur].desc` | à faire |
-| 65 | P2 | `data.js:QUIZ.8.a1` | à faire |
-| 66 | P3 | `course.js:VOICE_LINES.synthActs` | à faire |
-| 67 | P3 | `data.js:QUIZ.8.q` | à faire |
-| 68 | P3 | `exercises.js:EXERCISES[rampe].brief` | à faire |
-| 69 | P3 | `course.js:VOICE_LINES.synthReady`, `main.js:L4337`, `index.html:L312`, `main.js:L5786` | à faire |
-| 70 | P3 | `main.js:L4457`, `L4458` (réglages) | à faire |
-| 71 | P3 | `explore.js:L820` | à faire |
-| 72 | P3 | `data.js:QUIZ.15.a2` | à faire |
-| 73 | P3 | `course.js:HOME_VOICE.0` (et accueil `index.html`) | à faire |
-| 74 | P3 | `docs/qualite/suivi.md` | à faire |
+| 14 | P1 | `THEORY[Cadre légal (Québec)].r` | fait (arbitrage demande 125 : une phrase de geste, ordre formation → inspection → ceinture) |
+| 15 | P1 | `THEORY[Stabilité].r` | fait autrement : « Tournez lentement et en douceur : le centre de gravité reste ainsi dans le triangle de stabilité. » (geste + raison, demande 157) |
+| 16 | P1 | `THEORY[Pentes et rampes].r` | fait |
+| 17 | P1 | `THEORY[Charges spéciales].r` | fait |
+| 18 | P1 | `THEORY[Propane et batteries].r` | fait |
+| 19 | P1 | `THEORY[Circulation et piétons].r` | fait (« stationnez fourches au sol » : 17 mots, sous 20) |
+| 20 | P1 | `THEORY[Quai et remorque].r` | fait (« Avant d'entrer, vérifiez… Dans la remorque, freinez en douceur. ») |
+| 21 | P1 | `THEORY[Levage de personnes].r` | fait |
+| 22 | P1 | `demos.js:DEMOS[renversement].summary` | fait |
+| 23 | P1 | `demos.js:DEMOS[renversement].stops.6` | fait |
+| 24 | P1 | `rules.js:RULES.ejected.why` | fait |
+| 25 | P1 | `main.js:L1757` | fait |
+| 26 | P1 | `main.js:L2033` (pupitre) | fait |
+| 27 | P1 | `demos.js:DEMOS[renversement].lesson.1` et `data.js:DEMO_QUIZ.renversement.e` | fait (DEMO_QUIZ varié : « pris 2 fois plus vite… 4 fois plus forte », pour éviter le doublon avec la leçon) |
+| 28 | P1 | `data.js:CHECKLIST[echappement].ok` | fait (risque déplacé dans `.bad`) |
+| 29 | P1 | `data.js:THEORY[Pentes et rampes].d` | fait |
+| 30 | P1 | `data.js:THEORY[Charges spéciales].d` | fait |
+| 31 | P1 | `demos.js:DEMOS[charge-haute].lesson.0` | fait |
+| 32 | P1 | `demos.js:DEMOS[renversement].lesson.4` | fait |
+| 33 | P1 | `tour.js:kb.étape3.3` | fait |
+| 34 | P1 | `exercises.js:L414` | fait |
+| 35 | P1 | `main.js:L1831` | fait |
+| 36 | P1 | `parts.js:PARTS[dosseret].desc` | fait |
+| 37 | P1 | `data.js:THEORY[Centre de gravité].d` | fait |
+| 38 | P1 | `rules.js:RULES.spread_load.why` | fait |
+| 39 | P1 | `rules.js:RULES.collision_struct.why` | fait |
+| 40 | P1 | `data.js:QUIZ.19.e` | fait (aussi la fiche Pentes, point d, avec la même raison) |
+| 41 | P1 | `demos.js:DEMOS[surcharge].lesson.2` | fait |
+| 42 | P2 | `parts.js:PARTS[gyrophare].safety` | fait |
+| 43 | P2 | `parts.js:PARTS[point-bleu].safety` | fait |
+| 44 | P2 | `data.js:QUIZ.22.e` | fait (et `QUIZ` Circulation : « s'ajoutent à ces gestes ») |
+| 45 | P2 | `data.js:DEMO_QUIZ.remorque.e`, `QUIZ.0.e` | fait (QUIZ.0.e et DEMO_QUIZ.remorque.e variés ; la leçon garde sa phrase) |
+| 46 | P2 | `parts.js:PARTS[chaines].safety` | fait |
+| 47 | P2 | `data.js:THEORY[Quai et remorque].p.e` | fait, avec la raison (demande 157) : « une roue trop près du bord peut faire tomber le chariot du quai » |
+| 48 | P2 | `exercises.js:EXERCISES[camion].brief` et `exercises.js:L189` | fait (brief, consigne d'étape, réponse du quiz) |
+| 49 | P2 | `index.html:L510` | fait |
+| 50 | P2 | `exercises.js:EXERCISES[planchers].brief` | fait |
+| 51 | P2 | `exercises.js:L128` | fait |
+| 52 | P2 | `course.js:STEPS.ex.lead` | fait |
+| 53 | P2 | `data.js:THEORY[Propane et batteries].p.b` | fait |
+| 54 | P2 | `rules.js:RULES.trailer_speed.why` | fait |
+| 55 | P2 | `forklift.js:L2143` | fait |
+| 56 | P2 | `forklift.js:L2194`, `L2211` | fait (« Déposez-la. » / « Descendez-la. ») |
+| 57 | P2 | `main.js:L3431` | fait |
+| 58 | P2 | `index.html:L420` à `L424` (notes du formateur) | fait (5 lignes à l'impératif) |
+| 59 | P2 | `index.html:L511` | fait (comportement du bouton vérifié : ceinture, moteur, frein) |
+| 60 | P2 | `index.html:L242` (infobulle) | fait |
+| 61 | P2 | `index.html:L241` (infobulle de Stabilité) | fait (formules retirées ; le pourcentage décrit sans symbole) |
+| 62 | P2 | `parts.js:L106`, `L118` (aides de pièce) | fait |
+| 63 | P2 | `data.js:THEORY[Charges spéciales].p.d` | fait |
+| 64 | P2 | `parts.js:PARTS[inverseur].desc` | fait |
+| 65 | P2 | `data.js:QUIZ.8.a1` | fait |
+| 66 | P3 | `course.js:VOICE_LINES.synthActs` | fait |
+| 67 | P3 | `data.js:QUIZ.8.q` | fait (« Une nouvelle recrue » ; réponses au féminin) |
+| 68 | P3 | `exercises.js:EXERCISES[rampe].brief` | fait |
+| 69 | P3 | `course.js:VOICE_LINES.synthReady`, `main.js:L4337`, `index.html:L312`, `main.js:L5786` | refusé : nom de la liste « Suis-je prêt ? » choisi par le propriétaire ; question ouverte (voir Points ouverts) |
+| 70 | P3 | `main.js:L4457`, `L4458` (réglages) | fait |
+| 71 | P3 | `explore.js:L820` | fait |
+| 72 | P3 | `data.js:QUIZ.15.a2` | fait |
+| 73 | P3 | `course.js:HOME_VOICE.0` (et accueil `index.html`) | refusé : texte affiché dicté par le propriétaire (demande 142) ; proposition notée aux Points ouverts |
+| 74 | P3 | `docs/qualite/suivi.md` | fait (Décisions et Points ouverts mis à jour) |
 
 ## Décisions
 

@@ -792,7 +792,7 @@ export class Explorer {
     const xo = $('#xq-body .xq-opts'); if (xo) xo.classList.add('answered');
     $('#xp-label').textContent = p.name;
     const last = Q.k + 1 >= Q.pool.length;
-    const miss = Q.touch && !ok ? (j >= 0 ? `Vous avez touché : ${esc(PARTS[j].name)}. ` : '') + `Elle s'allume maintenant sur le chariot.` : `C'était : ${esc(p.name)}.`;
+    const miss = Q.touch && !ok ? (j >= 0 ? `Vous avez touché : ${esc(PARTS[j].name)}. ` : '') + `Elle s'allume maintenant sur le chariot.` : `La pièce était : ${esc(p.name)}.`;
     $('#xq-fb').innerHTML = `<div class="quiz-e">${ok ? '<b class="good">Bonne réponse !</b>' : `<b class="bad">${miss}</b>`} ${md(p.desc)}</div>
       <div class="xp-nav"><button class="primary" id="xq-next">${last ? 'Voir mon résultat' : `Question suivante ${icon('forward')}`}</button></div>`;
     $('#xq-next').addEventListener('click', () => { Q.k++; if (Q.k >= Q.pool.length) this.finishQuiz(); else this.showQuestion(); });

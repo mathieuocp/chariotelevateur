@@ -78,7 +78,7 @@ export const DEMOS = [
     title: 'Ralentir avant le virage',
     risk: 'renversement latéral',
     icon: '⚠️',
-    summary: 'Virage rapide avec une charge levée, cariste sans ceinture.',
+    summary: 'Le chariot tourne vite avec une charge levée, et la ceinture n\'est pas attachée.',
     replay: true,
     stops: [
       { t: 0.2, target: 'belt', say: 'La ceinture n\'est pas attachée.' },
@@ -87,15 +87,15 @@ export const DEMOS = [
       { t: 3.3, target: 'steer', say: 'Il tourne le volant brusquement.' },
       { when: (c) => c.fl.stability >= 1, target: 'equilibre', say: 'Le centre de gravité sort du triangle de stabilité.' },
       { when: (c) => c.fl.roll > 0.45, target: BODY, say: 'Le chariot bascule sur le côté.' },
-      { seg: 'after', after: 0.4, target: (c) => c.fl.driver, kind: 'consequence', say: 'Sans ceinture, le cariste sort de la zone protégée par le toit.' },
+      { seg: 'after', after: 0.4, target: (c) => c.fl.driver, kind: 'consequence', say: 'La ceinture n\'est pas attachée : le cariste sort de la zone protégée par le toit.' },
     ],
     retenir: 'Ralentissez avant le virage, puis tournez progressivement.',
     lesson: [
       'Le chariot roulait trop vite, et le cariste a tourné brusquement : le chariot s\'est renversé.',
-      'En virage, le chariot perd vite sa stabilité quand la vitesse augmente. Ralentissez avant de tourner, puis braquez progressivement.',
+      'Dans un virage, plus le chariot va vite, plus la poussée vers l\'extérieur est forte. Ralentissez avant de tourner, puis braquez progressivement.',
       'Une charge levée fait monter le centre de gravité : le chariot peut alors basculer en moins d\'une seconde.',
       'La ceinture vous retient dans le poste de conduite, sous le protège-conducteur.',
-      'Si le chariot bascule, restez attaché, tenez fermement le volant et penchez-vous du côté opposé à la chute.',
+      'Si le chariot bascule, restez assis et attaché, tenez fermement le volant et penchez-vous du côté opposé à la chute.',
     ],
     phases: [
       {
@@ -243,7 +243,7 @@ export const DEMOS = [
     ],
     retenir: 'Circulez avec une charge basse et le mât incliné vers l\'arrière.',
     lesson: [
-      'Une charge haute élève le centre de gravité. Au freinage, elle bascule facilement vers l\'avant.',
+      'Une charge haute élève le centre de gravité. Au freinage, la charge glisse facilement vers l\'avant.',
       'Le mât incliné vers l\'arrière appuie la charge contre le dosseret. Elle reste alors sur les fourches.',
       'Circulez avec une charge basse, entre 10 et 15 cm du sol, et le mât incliné vers l\'arrière. Prévoyez vos arrêts pour freiner en douceur.',
     ],
@@ -302,7 +302,7 @@ export const DEMOS = [
     lesson: [
       'La plaque de capacité indique la charge maximale pour un centre de charge précis, ici 600 mm.',
       'Au-delà de cette limite, le centre de gravité passe devant l\'essieu avant. Les roues arrière décollent : le cariste perd alors la direction et le freinage.',
-      'Si une charge dépasse la capacité du chariot, utilisez un équipement adapté. Gardez le contrepoids d\'origine, sans ajouter de poids ni de personne à l\'arrière.',
+      'Si une charge dépasse la capacité du chariot, utilisez un chariot de plus grande capacité. Gardez le contrepoids d\'origine, sans ajouter de poids ni de personne à l\'arrière.',
     ],
     phases: [
       {

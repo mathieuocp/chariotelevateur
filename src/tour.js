@@ -56,7 +56,7 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
     S(null, touch ? "Ce panneau montre l'équilibre du chariot : c'est la Stabilité." : "En bas à gauche, le panneau Stabilité montre l'équilibre du chariot."),
     S('=', 'Cet instrument sert à la formation.'),
     S('=', "Un vrai chariot de cette taille n'a probablement pas cet instrument."),
-    S(gm('pt'), 'Le point montre le transfert de masse, dans un virage ou quand la charge monte.'),
+    S(gm('pt'), 'Le point montre le centre de gravité. Il bouge dans un virage ou quand la charge monte.'),
     S('=', 'Consultez ce panneau souvent, surtout quand vous levez une charge ou que vous tournez.'),
   ] });
   // 4. Tableau de bord : démarrer, puis rouler (tactile : le bouton Prêt à rouler)
