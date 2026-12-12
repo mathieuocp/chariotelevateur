@@ -28,7 +28,7 @@ import { HomeTurntable } from './home3d.js';
 import { StopBand, updateRadar, LANE, LOT, fig8Points, SLALOM, UTURN, LOADPAD, PARK, BASE_RACK, BASE_TRUCK } from './terrain.js';
 import { PupitreUI } from './pupitre-ui.js';
 import { CHECKLIST, QUIZ, THEORY, DEMO_QUIZ } from './data.js';
-import { inspectionArt } from './inspection-art.js';
+import { inspectionArt, inspectionViews } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
 import { padCardHTML, padIconsSVG, guideStep, deviceText, fnIcon } from './manette.js';
@@ -1620,7 +1620,9 @@ class App {
     this.showScreen('#inspection');
     const defect = Math.random() < 0.55 ? CHECKLIST[Math.floor(Math.random() * CHECKLIST.length)].id : null;
     const cats = [...new Set(CHECKLIST.map((c) => c.cat))];
-    this.insp = { defect, answers: {}, page: 0, cats, done: false, penalties: [] };
+    // dessin de chaque carte : une des vérifications qu'elle réunit, tirée au hasard (conforme ou non)
+    const view = Object.fromEntries(CHECKLIST.map((c) => [c.id, Math.floor(Math.random() * inspectionViews(c.id))]));
+    this.insp = { defect, view, answers: {}, page: 0, cats, done: false, penalties: [] };
     this.renderInspection();
   }
 
@@ -1634,10 +1636,11 @@ class App {
     let html = '';
     if (I.page === 0) {
       html = `<div class="insp-why">
-        <p class="insp-lead">Avant chaque quart de travail, <b>inspectez le chariot</b> (CSA B335).</p>
+        <p class="insp-lead">Avant chaque quart de travail, <b>inspectez le chariot</b>.</p>
         <ul>
-          <li>Un point <b>non conforme</b> : le chariot est <b>hors service</b>. Avertissez le superviseur.</li>
           <li>D'abord le <b>tour visuel</b>, moteur arrêté. Ensuite, les <b>essais au poste de conduite</b>.</li>
+          <li>Remplissez la <b>liste de vérification</b> de l'employeur ; avisez le responsable de toute défectuosité.</li>
+          <li>Un point <b>non conforme</b> : le chariot reste <b>hors service</b> jusqu'à sa réparation.</li>
         </ul>
         <div class="insp-how"><b>Comment faire</b>
           <ol>
@@ -1647,18 +1650,19 @@ class App {
           </ol>
         </div>
         <p class="note">Une erreur retire des points.</p>
+        <p class="note insp-src">Sources : CNESST, DC200-16148, p. 7 ; DC600-202, p. 8.</p>
       </div>`;
     } else if (I.page < last) {
       const cat = I.cats[I.page - 1];
-      html = `<p class="insp-lead">${I.page === 1 ? 'Faites le tour du chariot, moteur arrêté.' : 'Assis au poste de conduite, ceinture attachée, essayez chaque commande.'} Regardez chaque dessin. Ensuite, choisissez <b>Conforme</b> ou <b>Non conforme</b>.</p>
-        <p class="flip-hint"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Cliquez sur une carte pour la retourner.</b> Le verso donne la description du point à vérifier.</span></p><div class="ic-grid${this.inspFlipped ? '' : ' hint'}" style="--ic-cols:${Math.ceil(CHECKLIST.filter((c) => c.cat === cat).length / 2)}">`;
+      html = `<p class="insp-lead">${I.page === 1 ? 'Faites le tour du chariot, moteur arrêté.' : 'Au poste de conduite, puis moteur en marche : essayez chaque commande.'} Regardez chaque dessin. Ensuite, choisissez <b>Conforme</b> ou <b>Non conforme</b>.</p>
+        <p class="flip-hint"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Cliquez sur une carte pour la retourner.</b> Le verso donne la description du point à vérifier.</span></p><div class="ic-grid${this.inspFlipped ? '' : ' hint'}" style="--ic-cols:${CHECKLIST.filter((c) => c.cat === cat).length}">`;
       // cartes : dessin au recto (défectuosité dessinée, non nommée), description au verso
       for (const it of CHECKLIST.filter((c) => c.cat === cat)) {
         const a = I.answers[it.id], bad = it.id === I.defect;
         html += `<div class="ic${a ? ' answered' : ''}" data-id="${it.id}">
           <div class="ic-flip" role="button" tabindex="0" title="Cliquez pour retourner la carte"><div class="ic-in">
-            <div class="ic-face ic-front">${inspectionArt(it.id, bad)}<b>${esc(it.label)}</b><span class="ic-turn"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Retourner</span></div>
-            <div class="ic-face ic-back"><b>${esc(it.label)}</b><p>${esc(bad ? it.bad : it.ok)}</p><span class="ic-turn"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Voir le dessin</span></div>
+            <div class="ic-face ic-front">${inspectionArt(it.id, bad, I.view[it.id])}<b>${esc(it.label)}</b><span class="ic-turn"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Retourner</span></div>
+            <div class="ic-face ic-back"><b>${esc(it.label)}</b><p>${esc(bad ? this.inspBad(it) : it.ok)}</p><span class="ic-turn"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Voir le dessin</span></div>
           </div></div>
           <div class="choice"><button data-v="ok" class="${a === 'ok' ? 'sel-ok' : ''}">${icon('check')} Conforme</button><button data-v="bad" class="${a === 'bad' ? 'sel-bad' : ''}">${icon('x')} Non conforme</button></div></div>`;
       }
@@ -1742,14 +1746,17 @@ class App {
     }
   }
 
+  // texte de la défectuosité tirée : celle du dessin affiché
+  inspBad(it) { const b = [].concat(it.bad); return b[(this.insp.view[it.id] || 0) % b.length]; }
+
   inspResultHtml() {
     const I = this.insp;
     const def = CHECKLIST.find((c) => c.id === I.defect);
     let msg;
     if (def && I.answers[def.id] === 'bad') {
-      msg = `<div class="insp-verdict good"><b>${icon('check')} Bonne détection :</b> « ${esc(def.bad)} »<br>Le cariste <b>retire le chariot du service</b>, met l'étiquette « HORS SERVICE » et signale la défectuosité au superviseur. Pour l'activité, vous utilisez un autre chariot, conforme.</div>`;
+      msg = `<div class="insp-verdict good"><b>${icon('check')} Bonne détection :</b> « ${esc(this.inspBad(def))} » ${esc(def.why)}<br>Le cariste <b>retire le chariot du service</b>, met l'étiquette « HORS SERVICE » et signale la défectuosité au superviseur. Pour l'activité, vous utilisez un autre chariot, conforme.</div>`;
     } else if (def) {
-      msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(def.bad)} »<br>Ce chariot doit être retiré du service. Pénalité : ${RULES.inspection_missed.pts} points. Pour l'activité, vous utilisez un chariot conforme.</div>`;
+      msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(this.inspBad(def))} » ${esc(def.why)}<br>Ce chariot doit être retiré du service. Pénalité : ${RULES.inspection_missed.pts} points. Pour l'activité, vous utilisez un chariot conforme.</div>`;
     } else {
       msg = '<div class="insp-verdict good"><b>✔ Aucune défectuosité aujourd\'hui.</b> Vous pouvez utiliser le chariot.</div>';
     }
