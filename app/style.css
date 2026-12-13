@@ -3979,9 +3979,15 @@ body.auto-demo #ctx-acts, body.auto-demo #touch .tw, body.auto-demo #touch .tc {
 /* Accueil : 2 choix avec image ; résultat du test de positionnement en images */
 .level-btn { justify-items: center; text-align: center; padding: 14px 12px; }
 .level-btn b { font-size: 1.15em; }
-.lv-pic { position: relative; display: block; width: 74px; height: 64px; }
-.lv-pic .sec-ico { width: 74px; height: 64px; }
-.lv-badge { position: absolute; right: -8px; top: -6px; width: 32px; height: 32px; border-radius: 50%; background: #1e516d; color: #fff; font: 900 18px/32px system-ui, sans-serif; font-style: normal; text-align: center; }
+/* demande 239 : plus de dessin ; la pastille 1 / ✓ reste devant le titre */
+body:not(.phone-ui) .level-btn > span { font-size: 1.08em; }
+.level-btn b { display: inline-flex; align-items: center; gap: .45em; }
+.lv-badge { flex: none; width: 1.55em; height: 1.55em; border-radius: 50%; background: #1e516d; color: #fff; font-weight: 900; font-style: normal; font-size: .9em; line-height: 1.55em; text-align: center; }
+/* demande 238 : mode classe, les deux choix sont désactivés */
+.level-pick.lv-class .level-btn { opacity: .5; cursor: not-allowed; animation: none !important; transform: none !important; box-shadow: none; border-color: var(--line, #c9ced4) !important; }
+.level-pick.lv-class .level-btn::after { display: none; }
+.level-pick.lv-class .level-path b { color: inherit; }
+.level-pick .lv-link, body .level-pick .lv-link:hover { font: inherit; color: inherit; background: none !important; border: 0 !important; box-shadow: none !important; min-height: 0 !important; padding: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font-weight: 700; }
 .level-btn[data-level="experimente"] .lv-badge { background: #1f9d55; }
 .place-done { display: grid; justify-items: center; gap: 4px; text-align: center; }
 .place-done > svg.i { width: 64px; height: 64px; color: #fff; background: #1f9d55; border-radius: 50%; padding: 12px; }
