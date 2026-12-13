@@ -167,7 +167,7 @@ export function addFace(head, r) {
   const nose = new THREE.Mesh(G.nose, mat('p-peauFonce', COUL.peauFonce, { roughness: 0.8 }));
   nose.position.set(0, -r * 0.12, r * 0.98);
   const mouth = new THREE.Mesh(G.mouth, mat('p-levre', COUL.levre, { roughness: 0.7 }));
-  mouth.position.set(0, -r * 0.43, surf(0, r * 0.43, r * 0.05));
+  mouth.position.set(0, -r * 0.43, surf(0, r * 0.43, r * 0.01));   // assez sortie pour que la bouche reste entière (tête courbe)
   mouth.rotation.x = 0.44;      // face tournée vers le bas, comme la surface de la tête à cet endroit
   head.add(nose, mouth);
 }
