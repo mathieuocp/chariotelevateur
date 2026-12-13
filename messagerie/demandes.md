@@ -237,8 +237,8 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 218 | 12 déc. | Bas de l'accueil (à 150 %) : ligne vide sous la licence, section trop haute, deux tailles de texte, pictogrammes IA et formateur trop gros : réduire et harmoniser | les quatre | chariot, pont, camion faits (bouton « Sources et licence » sans hauteur minimale ; une seule taille ; pictogrammes 20 px) ; chargeur après sa Prévention | — |
 | 219 | 12 déc. | Page « Nos formations » (formations.html, où mène le logo du SAE) : pas une vieille page ; harmonisée en apparence Nuit | chariot | faite | — |
 | 220 | 12 déc. | Messagerie : un clic sur un projet ne changeait rien à l'écran (tableau réduit) : le clic rouvre le tableau du projet et l'amène à l'écran | messagerie | faite | — |
-| 221 | 12 déc. | Chargeur, accueil : « les concepts de stabilité » au lieu de « la stabilité » (texte et narration) | chargeur | en cours (agent du chargeur) | — |
-| 222 | 12 déc. | Chargeur, simulateur : le camion plein part à travers le décor ; il doit sortir par un chemin libre | chargeur | en cours (agent du chargeur) | — |
+| 221 | 12 déc. | Chargeur, accueil : « les concepts de stabilité » au lieu de « la stabilité » (texte et narration) | chargeur | faite | 0.9.6 |
+| 222 | 12 déc. | Chargeur, simulateur : le camion plein part à travers le décor ; il doit sortir par un chemin libre | chargeur | faite | 0.9.6 |
 | 223 | 12 déc. | Chargeur, vue cabine : vérin de cavage et pièces avant cachent trop la vue ; s'inspirer des chargeurs récents, modèle générique | chargeur | en cours (agent vision) | — |
 | 224 | 12 déc. | Manette dessinée (fonction sur chaque bouton) dans les quatre formations, comme au chariot ; critère dans la grille de parité | tous | en cours (agent manette) | — |
 | 225 | 12 déc. | Chargeur : l'inverseur passe directement de l'avant à l'arrière ; passer par le neutre | chargeur | en cours (agent vision) | — |

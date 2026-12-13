@@ -16,10 +16,6 @@
   "text": "18 heures 36. Ceci vient d'être fait. La Messagerie devient un tableau de bord. En haut de la page, un tableau de bord reste en place pendant que les messages défilent dessous. Une tuile par formation montre sa version et deux jauges. La première : la part des décisions du chariot appliquées. La seconde : la note de qualité des textes, avec un trait blanc à la cible de 90. Dessous, deux colonnes. À gauche, le travail en cours de chaque conversation, mis à jour en direct. À droite, la liste à venir, dans l'ordre de priorité. La prochaine tâche est en bleu. Le bouton Réduire replie le tableau de bord en une ligne. La page garde votre choix."
  },
  {
-  "id": "2debffe54786",
-  "text": "18 heures 36. Ceci vient d'être fait. La visite 360 : une conversation à part. Vous avez raison. La visite 360 de votre collègue est un autre projet : ouvrez une nouvelle conversation pour elle. Choisissez son propre dépôt au départ, s'il existe. Sinon, demandez à la nouvelle conversation d'en créer un. Ainsi, chaque conversation garde en mémoire seulement son projet. Les consignes du chariot ne se mêlent pas à celles de la visite, et l'inverse. Dans la nouvelle conversation, décrivez d'abord le besoin de votre collègue, en quelques phrases. La conversation vous posera ses questions une à une."
- },
- {
   "id": "4f0f30f2eee3",
   "text": "18 heures 40. Ce qui reste à faire. Chargeur sur roues : la section Prévention arrive. Vous avez raison : le chargeur n'a que trois sections. Il lui manque la section Prévention, avec ses films de démonstration. Elle était prévue, mais personne ne l'avait construite. La grille de parité ne vérifiait pas les sections : elle ne l'a donc pas vu. La grille vérifie maintenant les sections de chaque formation et compte les films de Prévention. Un agent construit les films avec le vrai chargeur en 3D, comme au chariot. Ensuite, Révision devient la section 4. Je vérifie les films en images avant la publication."
  },
@@ -34,10 +30,6 @@
  {
   "id": "9b2d5edd5e59",
   "text": "19 heures 8. Ceci vient d'être fait. Le tableau de bord ne cache plus les messages. Les projets sont maintenant dans une colonne à gauche, toujours visible. Chaque projet montre sa version, ses deux jauges, et le nombre de tâches en cours et à venir. Cliquez sur un projet. À droite, son tableau montre trois colonnes : à venir, en cours, et fait. C'est la méthode Kanban, courante en gestion de projet. Le projet montre aussi ce que la grille de parité trouve encore à faire. La vue d'ensemble compare les quatre formations dans une grille de couleurs : une ligne par formation, une colonne par volet. Plus la case est claire, plus le volet suit le chariot. Pour quatre formations, cette grille se lit mieux qu'un graphique en trois dimensions. Le tableau défile avec la page : les messages restent dessous, et rien ne les couvre. Le camion-grue a bien sa Prévention. La grille le confond plus avec une section manquante. Seul le chargeur n'a pas encore la sienne."
- },
- {
-  "id": "67dc87535cf1",
-  "text": "19 heures 8. Ceci vient d'être fait. Votre capture de GitHub. Vous n'avez rien à faire sur cette page. Les boutons Compare and pull request apparaissent pour chaque branche de travail. Les conversations créent elles-mêmes leurs demandes de fusion, puis publient. L'avis sur la branche main non protégée peut être fermé. Les tests passent déjà avant chaque fusion. Les 62 branches sont surtout de vieilles branches de travail. Je vous donnerai la liste de celles qu'on peut supprimer."
  },
  {
   "id": "699bb1f9bb63",
@@ -72,7 +64,15 @@
   "text": "19 heures 55. Ce qui reste à faire. Trois défauts vus dans les films du pont roulant. Film 1 : la légende Une sangle cède arrive trois secondes trop tôt. Film 2 : la légende dit que la charge frappe la pile, mais elle s'arrête avant. Film 6 : la poutre cache le travailleur au moment du coincement. Je propose de corriger ces trois films."
  },
  {
-  "id": "fbf9f5477fee",
-  "text": "19 heures 55. Une question vous attend. Question : les signaux à bras. Le document du chargeur montre des signaux à bras européens. Pour l'arrêt, il dit autre chose que nos formations. Nos formations et le cahier du camion-grue suivent les signaux nord-américains. Je propose de garder les signaux nord-américains partout et de signaler l'écart au formateur. Êtes-vous d'accord? Avez-vous d'autres demandes, ou d'autres questions?"
+  "id": "ab1d02ac3fb2",
+  "text": "21 heures 15. Ceci vient d'être fait. Chargeur sur roues 0.9.6 : la section Prévention est en ligne. Le chargeur a maintenant quatre sections, comme le chariot. La section 3, Prévention, présente quatre films joués avec le vrai modèle et la vraie physique. Les films montrent la descente en marche arrière avec le godet chargé, le recul avec un piéton derrière, l'articulation, et la ligne électrique. L'accueil dit maintenant les concepts de stabilité . Le camion plein sort de la cour par un portail, sans traverser le décor. Signaux à bras : votre décision est notée. Les signaux nord-américains restent dans toutes les formations."
+ },
+ {
+  "id": "ce7be9d849ee",
+  "text": "21 heures 15. Ce qui reste à faire. Quatre agents ont repris le travail. Le premier agent dégage la vue de la cabine du chargeur. Il ajoute le passage par le neutre et l'arrêt du chargeur quand les dents du godet sont plantées. Le deuxième agent refait la vue du godet et le balancement du camion. Le troisième dessine la manette dans les trois autres formations. Le quatrième agent installe le personnage commun, avec son casque, dans le chargeur, le pont roulant et le camion-grue."
+ },
+ {
+  "id": "ac0e3f88526a",
+  "text": "21 heures 15. Une question vous attend. Question : la distance des lignes électriques. Le cahier du camion-grue du formateur donne trois mètres pour toutes les lignes électriques. Le Code de sécurité pour les travaux de construction donne trois, cinq, huit ou douze mètres, selon la tension de la ligne. Nos formations suivent le Code. Je propose de garder le Code et de signaler l'écart au formateur. Êtes-vous d'accord? Avez-vous d'autres demandes, ou d'autres questions?"
  }
 ]
