@@ -103,6 +103,10 @@ const CRITERES = [
   { v: 'Interface', d: 9, t: 'Logo du SAE : retour aux autres formations', s: 'demande 9',
     test: (r) => ({ ok: /logo-sae/.test(read(r, 'index.html')), note: '' }) },
 
+  // Personnages : un seul personnage (piétons, opérateurs, travailleurs des films), copié du chariot
+  { v: 'Interface', d: 214, t: 'Personnage commun : src/personnage.js identique à celui du chariot', s: 'chariot : src/personnage.js (casque CSA Z94.1)',
+    test: (r) => { const t = read(r, 'src/personnage.js'); if (!t) return { ok: false, note: 'absent' }; return { ok: t === read('chariotelevateur', 'src/personnage.js'), note: t === read('chariotelevateur', 'src/personnage.js') ? '' : 'copie différente' }; } },
+
   // Accessibilité
   { v: 'Accessibilité', d: 196, t: 'Zoom à deux doigts permis hors conduite', s: 'WCAG 1.4.4',
     test: (r) => ({ ok: !/user-scalable=no/.test((read(r, 'index.html').match(/<meta name="viewport"[^>]*>/) || [''])[0]), note: '' }) },
