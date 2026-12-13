@@ -92,6 +92,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 .bhead .sum{color:var(--soft);font-size:.95rem}
 #fold{min-height:40px;padding:0 14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
 #board.folded .bbody{display:none}
+#board{scroll-margin-top:12px}#board.flash .bhead h2{animation:flash 1.2s ease}@keyframes flash{0%{color:#78b9d9}100%{color:inherit}}
 .kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .kcol{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;border-top:4px solid var(--c)}
 .kcol h3{margin:0 0 6px;font-size:.95rem;display:flex;align-items:center;gap:8px}
@@ -679,7 +680,7 @@ function renderProjs() {
     const i1 = el('i', '', c.cours + ' en cours'); i1.style.setProperty('--c', '#7fd18b');
     const i2 = el('i', '', c.venir + ' à venir'); i2.style.setProperty('--c', '#4590b7');
     cn.append(i1, i2); b.appendChild(cn);
-    b.addEventListener('click', () => { sel = id; try { localStorage.setItem('msgchariot-projet', id); } catch (_) {} renderAll(); });
+    b.addEventListener('click', () => { sel = id; try { localStorage.setItem('msgchariot-projet', id); } catch (_) {} setFold(false); renderAll(); const bd = $('#board'); bd.scrollIntoView({ behavior: 'smooth', block: 'start' }); bd.classList.remove('flash'); void bd.offsetWidth; bd.classList.add('flash'); });
     box.appendChild(b);
     if (sel === id && box.scrollWidth > box.clientWidth) box.scrollLeft = b.offsetLeft - 14;
   }
@@ -743,7 +744,7 @@ function renderBoard() {
   $('#bsum').textContent = `${cours.length} en cours · ${venir.length} à venir · ${q ? q + ' question' + (q > 1 ? 's' : '') : 'aucune question'}`;
 }
 function renderAll() { renderProjs(); renderBoard(); }
-const FOLD = 'msgchariot-tableau-reduit';
+const FOLD = 'msgchariot-tableau-replie';
 const setFold = (f) => { $('#board').classList.toggle('folded', f); $('#fold').textContent = f ? 'Ouvrir le tableau' : 'Réduire le tableau'; $('#fold').setAttribute('aria-expanded', String(!f)); try { localStorage.setItem(FOLD, f ? '1' : ''); } catch (_) {} };
 $('#fold').addEventListener('click', () => setFold(!$('#board').classList.contains('folded')));
 try { if (localStorage.getItem(FOLD)) setFold(true); } catch (_) {}
