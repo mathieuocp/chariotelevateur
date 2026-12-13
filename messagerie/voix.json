@@ -1,33 +1,5 @@
 [
  {
-  "id": "837f361cc1f7",
-  "text": "22 heures 31. Ceci vient d'être fait. Le personnage commun est dans les quatre formations. Le même personnage sert maintenant partout : chariot, chargeur 0.9.8, pont roulant 0.9.24 et camion-grue 0.8.34. Son casque suit la norme CSA : coquille avec nervure, visière courte, bandeau sous le bord, serre-nuque et molette à l'arrière. Rien ne passe devant les yeux."
- },
- {
-  "id": "4f41275e2a61",
-  "text": "22 heures 31. Ceci vient d'être fait. La manette est dessinée dans les quatre formations. Chaque bouton porte le dessin de sa fonction : pont roulant 0.9.25, camion-grue 0.8.35, chargeur 0.9.9. Au chargeur, la manette montre le passage par le neutre entre l'avant et l'arrière."
- },
- {
-  "id": "f3f8cd5c76b2",
-  "text": "22 heures 31. Ceci vient d'être fait. Chargeur : la vue de la cabine est dégagée. Le devant suit vos photos : un seul vérin presque horizontal, des montants minces et un pare-brise bombé. La cabine cache maintenant trente pour cent de l'image, au lieu de quarante et un. L'inverseur passe par le neutre, et seulement à l'arrêt. Avec les dents du godet plantées, le chargeur s'arrête sans accélérateur. Cette version 0.9.10 attend la fin des tests de GitHub, puis elle sera en ligne."
- },
- {
-  "id": "299df0888f51",
-  "text": "22 heures 31. Ceci vient d'être fait. Les textes de la Prévention du chargeur sont relus. La conversation Qualité rédactionnelle a relu les films du chargeur. Le geste européen Fin du travail devient Tout arrêter . Elle corrige aussi trois détails des films, dont la phrase sur le klaxon, remplacée par l'alarme de recul exigée par le Code."
- },
- {
-  "id": "d6f6b7fbaadb",
-  "text": "22 heures 31. Ce qui reste à faire. Ce qui reste à faire. Un agent refait la vue du godet du chargeur : le camion vu de l'arrière, la distance avec un repère de couleur, le balancement du camion et la fin des doublons. Trois films du pont roulant ont un petit défaut : une légende trop tôt, une charge qui s'arrête avant la pile, une poutre qui cache le travailleur. Je les corrige ensuite. Il reste neuf décisions du rapport sur les documents du formateur. Je vous les pose une à la fois."
- },
- {
-  "id": "dacb9be4c3ac",
-  "text": "22 heures 38. Ceci vient d'être fait. Le vent : l'anémomètre est ajouté. Votre décision est notée. Le camion-grue garde la limite de vent du fabricant. La fiche ajoute maintenant : mesurez le vent avec un anémomètre, à la hauteur du travail. C'est l'exigence du Code de sécurité. Cette version 0.8.36 sera en ligne dès que les tests de GitHub seront finis."
- },
- {
-  "id": "0785fe83ce7f",
-  "text": "22 heures 44. Ceci vient d'être fait. Chargeur : les films de Prévention sont corrigés, et la parité est complète. La version 0.9.10 du chargeur est en ligne. La carte À retenir tient maintenant dans l'écran, même à 150 %. Au film du recul, la consigne devient : vérifiez que l'alarme de recul fonctionne, puis regardez derrière vous. La grille de parité donne maintenant cent pour cent aux quatre formations."
- },
- {
   "id": "efc15d30530f",
   "text": "22 heures 52. Ceci vient d'être fait. Le règlement l'emporte sur les documents de formation. Votre règle est notée pour les quatre formations. Les documents de formation peuvent suivre une ancienne réglementation : on écrit l'information la plus à jour. Le dépôt sur un toit reste donc permis, après la vérification de la résistance du toit et avec un signaleur. La formation le dit déjà."
  },
@@ -36,7 +8,15 @@
   "text": "22 heures 52. Ce qui reste à faire. Le vent au chargement : ce n'était pas dans le chargeur. Le document du formateur le dit à la page 48 : videz le godet dos au vent. C'est bien un élément de sécurité. La poussière reste loin de la cabine, et le conducteur garde la vue sur la benne et sur les personnes. L'agent du chargeur ajoute cette consigne à la fiche du chargement d'un camion."
  },
  {
-  "id": "c5df25c85bca",
-  "text": "22 heures 52. Une question vous attend. Question : le limiteur de la grue. Le cahier du camion-grue précise que le limiteur de portée ne détecte pas les fils électriques. Il arrête la grue seulement aux limites réglées. La formation du camion-grue ne le dit pas encore. Je propose de l'ajouter à la fiche des lignes électriques. Êtes-vous d'accord? Avez-vous d'autres demandes, ou d'autres questions?"
+  "id": "439075ccbe6c",
+  "text": "22 heures 57. Ceci vient d'être fait. Le limiteur de portée et les fils électriques. La fiche des lignes électriques du camion-grue dit maintenant : gardez les yeux sur la ligne, car le limiteur ne détecte pas les fils. Cette version 0.8.37 sera en ligne dès que les tests de GitHub seront finis."
+ },
+ {
+  "id": "11a82c311de1",
+  "text": "22 heures 57. Ceci vient d'être fait. Chargeur 0.9.11 en ligne : la vue de la cabine est dégagée. Le devant du chargeur suit vos photos. L'inverseur passe par le neutre, et les dents plantées arrêtent le chargeur. Le bas de l'accueil est maintenant le même dans les quatre formations."
+ },
+ {
+  "id": "c186ccb17c6d",
+  "text": "22 heures 57. Une question vous attend. Question : deux nouveaux films pour le chargeur. Le chargeur a quatre films de Prévention. Le chariot en a six. Je propose deux films tirés du document du formateur. Le premier montre le godet qui passe au-dessus de la cabine du camion pendant le chargement. Le second montre le conducteur qui quitte la cabine avec le moteur en marche et le godet levé. Êtes-vous d'accord pour ces deux films? Avez-vous d'autres demandes, ou d'autres questions?"
  }
 ]

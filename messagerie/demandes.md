@@ -239,10 +239,10 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 220 | 12 déc. | Messagerie : un clic sur un projet ne changeait rien à l'écran (tableau réduit) : le clic rouvre le tableau du projet et l'amène à l'écran | messagerie | faite | — |
 | 221 | 12 déc. | Chargeur, accueil : « les concepts de stabilité » au lieu de « la stabilité » (texte et narration) | chargeur | faite | 0.9.6 |
 | 222 | 12 déc. | Chargeur, simulateur : le camion plein part à travers le décor ; il doit sortir par un chemin libre | chargeur | faite | 0.9.6 |
-| 223 | 12 déc. | Chargeur, vue cabine : vérin de cavage et pièces avant cachent trop la vue ; s'inspirer des chargeurs récents, modèle générique | chargeur | en cours (agent vision) | — |
-| 224 | 12 déc. | Manette dessinée (fonction sur chaque bouton) dans les quatre formations, comme au chariot ; critère dans la grille de parité | tous | en cours (agent manette) | — |
-| 225 | 12 déc. | Chargeur : l'inverseur passe directement de l'avant à l'arrière ; passer par le neutre | chargeur | en cours (agent vision) | — |
-| 226 | 12 déc. | Chargeur : godet piqué, dents plantées au sol, le chargeur avance quand même au ralenti ; il doit s'arrêter sans accélérateur | chargeur | en cours (agent vision) | — |
+| 223 | 12 déc. | Chargeur, vue cabine : vérin de cavage et pièces avant cachent trop la vue ; s'inspirer des chargeurs récents, modèle générique | chargeur | faite | chargeur 0.9.11 |
+| 224 | 12 déc. | Manette dessinée (fonction sur chaque bouton) dans les quatre formations, comme au chariot ; critère dans la grille de parité | tous | faite | pont 0.9.25, camion 0.8.35, chargeur 0.9.9 |
+| 225 | 12 déc. | Chargeur : l'inverseur passe directement de l'avant à l'arrière ; passer par le neutre | chargeur | faite | chargeur 0.9.11 |
+| 226 | 12 déc. | Chargeur : godet piqué, dents plantées au sol, le chargeur avance quand même au ralenti ; il doit s'arrêter sans accélérateur | chargeur | faite | chargeur 0.9.11 |
 | 227 | 12 déc. | Chargeur : le camion réagit au poids déversé (roulis gauche-droite amorti, suspension) | chargeur | en cours (agent vue du godet) | — |
 | 228 | 12 déc. | Chargeur, vue du godet : camion dessiné avec les roues dans le mauvais sens (véhicules perpendiculaires) ; la benne change de largeur à l'approche | chargeur | en cours (agent vue du godet) | — |
 | 229 | 12 déc. | Chargeur, vue du godet : distance godet-benne avec repère qui change de couleur (vert, jaune, rouge) | chargeur | en cours (agent vue du godet) | — |
