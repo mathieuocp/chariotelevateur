@@ -54,6 +54,8 @@ const CRITERES = [
     test: (r) => ({ ok: />\s*Prévention\s*</.test(navOf(r)), note: '' }) },
   { v: 'Structure', d: 211, t: 'Au moins quatre sections numérotées, puis le Simulateur', s: 'Sécurité, la machine, Prévention, Révision',
     test: (r) => { const n = (navOf(r).match(/class="step-n">\d+</g) || []).length; return { ok: n >= 4 && /Simulateur/.test(navOf(r)), note: `${n} sections` }; } },
+  { v: 'Commandes', d: 224, t: 'Manette dessinée : la fonction sur chaque bouton (pas une liste de boutons)', s: 'chariot : src/manette.js (padIconsSVG, padCardHTML)',
+    test: (r) => { const ok = /<svg/.test(read(r, 'src/manette.js')); return { ok, note: ok ? '' : 'liste seulement' }; } },
   { v: 'Structure', d: 211, t: 'Films de Prévention', s: 'chariot : 6', info: true,
     test: (r) => { const t = read(r, 'src/demos.js'); return { ok: null, note: t ? String((t.match(/^\s{2,4}id: '/gm) || []).length) : '—' }; } },
 
