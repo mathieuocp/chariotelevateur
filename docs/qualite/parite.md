@@ -1,6 +1,6 @@
 # Grille de parité des quatre formations
 
-Calculée le 13 décembre 2026 à 04 h 53. Outil : `node tools/parite/parite.mjs`.
+Calculée le 13 décembre 2026 à 12 h 57. Outil : `node tools/parite/parite.mjs`.
 
 | Critère | Demande | Chariot élévateur | Pont roulant | Chargeur sur roues | Camion-grue |
 |---|---|---|---|---|---|
@@ -17,6 +17,16 @@ Calculée le 13 décembre 2026 à 04 h 53. Outil : `node tools/parite/parite.mjs
 | Exactitude : Lignes électriques : distances du Code selon la tension | 236 | — | — | ✓ | ✓ |
 | Tests : Tests automatiques de débordement et de narration | 236 | ✓ | ✓ | ✓ | ✓ |
 | Tests : Revue visuelle du tableau de bord (aucune information en double) | 236 | ✓ | ✓ | ✓ | ✓ |
+| Narration : Sécurité : la vignette nommée par la voix s'éclaire | 243 | ✓ | ✗  | ✗  | ✗  |
+| Narration : Révision : la règle d'or lue s'éclaire | 243 | ✓ | ✗  | ✗  | ✗  |
+| Narration : Position de lecture mesurée (progress) | 243 | ✓ | ✓ | ✓ | ✓ |
+| Narration : Menu rentré : la narration va au coin supérieur droit | 243 | ✓ | ✗  | ✗  | ✗  |
+| Narration : Boutons phrase précédente et suivante | 243 | ✓ | ✓ | ✓ | ✓ |
+| Narration : Volume de la voix | 243 | ✓ | ✓ | ✓ | ✓ |
+| Narration : Vitesse de la voix | 243 | ✓ | ✓ | ✓ | ✓ |
+| Narration : Choix de la voix (femme, homme, appareil) | 243 | ✓ | ✗  | ✗  | ✗  |
+| Narration : Bouton pour relire la page | 243 | ✓ | ✓ | ✓ | ✓ |
+| Narration : La voix attend un premier geste avant de parler | 243 | ✓ | ✗  | ✓ | ✗  |
 | Exactitude : Aucune distance chiffrée après un contact avec une ligne | 172 | ✓ | ✓ | ✓ | ✓ |
 | Exactitude : Pas de « 4 km/h » près des piétons | 173 | ✓ | ✓ | ✓ | ✓ |
 | Exactitude : Pas de « 3 longueurs » de distance | 173 | ✓ | ✓ | ✓ | ✓ |
@@ -45,4 +55,4 @@ Calculée le 13 décembre 2026 à 04 h 53. Outil : `node tools/parite/parite.mjs
 | Contenu : Minutes de narration enregistrée (vitesse 1,1) | 203 | 48 min | 26 min | 45 min | 45 min |
 | Contenu : Version en ligne | 203 | 1.99.64 | 0.9.30 | 0.9.23 | 0.8.43 |
 
-Parité : Chariot élévateur 100 %, Pont roulant 100 %, Chargeur sur roues 100 %, Camion-grue 100 %.
+Parité : Chariot élévateur 100 %, Pont roulant 89 %, Chargeur sur roues 91 %, Camion-grue 89 %.

@@ -1,5 +1,5 @@
 {
- "date": "13 décembre 2026 à 04 h 53",
+ "date": "13 décembre 2026 à 12 h 57",
  "volets": [
   "Structure",
   "Narration",
@@ -14,9 +14,9 @@
  ],
  "score": {
   "chariotelevateur": 100,
-  "pontsroulants": 100,
-  "chargeursurroues": 100,
-  "camiongrue": 100
+  "pontsroulants": 89,
+  "chargeursurroues": 91,
+  "camiongrue": 89
  },
  "parVolet": {
   "chariotelevateur": {
@@ -33,7 +33,7 @@
   },
   "pontsroulants": {
    "Structure": 100,
-   "Narration": 100,
+   "Narration": 55,
    "Commandes": 100,
    "Simulateur": 100,
    "Exactitude": 100,
@@ -45,7 +45,7 @@
   },
   "chargeursurroues": {
    "Structure": 100,
-   "Narration": 100,
+   "Narration": 64,
    "Commandes": 100,
    "Simulateur": 100,
    "Exactitude": 100,
@@ -57,7 +57,7 @@
   },
   "camiongrue": {
    "Structure": 100,
-   "Narration": 100,
+   "Narration": 55,
    "Commandes": 100,
    "Simulateur": 100,
    "Exactitude": 100,
@@ -70,8 +70,25 @@
  },
  "manque": {
   "chariotelevateur": [],
-  "pontsroulants": [],
-  "chargeursurroues": [],
-  "camiongrue": []
+  "pontsroulants": [
+   "Sécurité : la vignette nommée par la voix s'éclaire",
+   "Révision : la règle d'or lue s'éclaire",
+   "Menu rentré : la narration va au coin supérieur droit",
+   "Choix de la voix (femme, homme, appareil)",
+   "La voix attend un premier geste avant de parler"
+  ],
+  "chargeursurroues": [
+   "Sécurité : la vignette nommée par la voix s'éclaire",
+   "Révision : la règle d'or lue s'éclaire",
+   "Menu rentré : la narration va au coin supérieur droit",
+   "Choix de la voix (femme, homme, appareil)"
+  ],
+  "camiongrue": [
+   "Sécurité : la vignette nommée par la voix s'éclaire",
+   "Révision : la règle d'or lue s'éclaire",
+   "Menu rentré : la narration va au coin supérieur droit",
+   "Choix de la voix (femme, homme, appareil)",
+   "La voix attend un premier geste avant de parler"
+  ]
  }
 }
