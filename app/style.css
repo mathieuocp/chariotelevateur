@@ -5042,3 +5042,6 @@ body.still-illus .th-fig[data-pt="4"] .th-svg .th-sl-fork { transform: translate
 /* demande 233 : la mention de l'auteur est dans les Réglages ; le texte prend toute la largeur */
 #tab-home .disclaimer > p { flex: 1 1 0; }
 .disclaimer .lic-line a { overflow-wrap: anywhere; }
+
+/* Accueil, mode classe (demande 238) : la mention prend toute la largeur, le bouton Débuter passe dessous */
+body.big-ui:not(.phone-ui) #tab-home .level-pick.lv-class > .level-path, body.big-ui:not(.phone-ui) #tab-home .level-pick.lv-class ~ .home-actions { grid-column: 1 / -1; }
