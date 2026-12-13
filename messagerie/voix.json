@@ -24,7 +24,15 @@
   "text": "22 heures 38. Ceci vient d'être fait. Le vent : l'anémomètre est ajouté. Votre décision est notée. Le camion-grue garde la limite de vent du fabricant. La fiche ajoute maintenant : mesurez le vent avec un anémomètre, à la hauteur du travail. C'est l'exigence du Code de sécurité. Cette version 0.8.36 sera en ligne dès que les tests de GitHub seront finis."
  },
  {
-  "id": "1b5f32568ba5",
-  "text": "22 heures 38. Une question vous attend. Question : déposer une charge sur un toit. Le cahier du formateur dit de toujours déposer la charge au sol. Pour un toit, le client fournit ses propres moyens. La formation du camion-grue permet le dépôt sur un toit, si la structure supporte la charge et avec un signaleur. Quelle règle voulez-vous garder : toujours au sol, comme le cahier, ou le toit permis à ces deux conditions? Avez-vous d'autres demandes, ou d'autres questions?"
+  "id": "efc15d30530f",
+  "text": "22 heures 52. Ceci vient d'être fait. Le règlement l'emporte sur les documents de formation. Votre règle est notée pour les quatre formations. Les documents de formation peuvent suivre une ancienne réglementation : on écrit l'information la plus à jour. Le dépôt sur un toit reste donc permis, après la vérification de la résistance du toit et avec un signaleur. La formation le dit déjà."
+ },
+ {
+  "id": "4e54de568b71",
+  "text": "22 heures 52. Ce qui reste à faire. Le vent au chargement : ce n'était pas dans le chargeur. Le document du formateur le dit à la page 48 : videz le godet dos au vent. C'est bien un élément de sécurité. La poussière reste loin de la cabine, et le conducteur garde la vue sur la benne et sur les personnes. L'agent du chargeur ajoute cette consigne à la fiche du chargement d'un camion."
+ },
+ {
+  "id": "c5df25c85bca",
+  "text": "22 heures 52. Une question vous attend. Question : le limiteur de la grue. Le cahier du camion-grue précise que le limiteur de portée ne détecte pas les fils électriques. Il arrête la grue seulement aux limites réglées. La formation du camion-grue ne le dit pas encore. Je propose de l'ajouter à la fiche des lignes électriques. Êtes-vous d'accord? Avez-vous d'autres demandes, ou d'autres questions?"
  }
 ]
