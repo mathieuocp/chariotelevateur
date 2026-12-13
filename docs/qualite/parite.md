@@ -1,6 +1,6 @@
 # Grille de parité des quatre formations
 
-Calculée le 12 décembre 2026 à 23 h 33. Outil : `node tools/parite/parite.mjs`.
+Calculée le 12 décembre 2026 à 23 h 45. Outil : `node tools/parite/parite.mjs`.
 
 | Critère | Demande | Chariot élévateur | Pont roulant | Chargeur sur roues | Camion-grue |
 |---|---|---|---|---|---|
@@ -28,6 +28,8 @@ Calculée le 12 décembre 2026 à 23 h 33. Outil : `node tools/parite/parite.mjs
 | Textes : Pas de « mort », « décès », « accident mortel » à l'écran | 157 | ✓ | ✓ | ✓ | ✓ |
 | Licence : Mention « Conçu par Mathieu Ouellet » | 174 | ✓ | ✓ | ✓ | ✓ |
 | Licence : Licence CC BY-NC-SA 4.0 avec son lien | 174 | ✓ | ✓ | ✓ | ✓ |
+| Licence : Bas de l'accueil : sceau IA, texte sur toute la largeur, sans la mention de l'auteur | 240 | ✓ | ✓ | ✗ mention de l'auteur à l'accueil | ✓ |
+| Licence : Mention de l'auteur : en collaboration avec Gilbert Michaud, formateur | 241 | ✗  | ✗  | ✗  | ✗  |
 | Licence : Section Sources et licence dans les Réglages | 176 | ✓ | ✓ | ✓ | ✓ |
 | Licence : Note de l'auteur (repliée) | 202 | ✓ | ✓ | ✓ | ✓ |
 | Licence : Sceau « Révisé et approuvé par un formateur » | 170 | ✓ | ✓ | ✓ | ✓ |
@@ -41,6 +43,6 @@ Calculée le 12 décembre 2026 à 23 h 33. Outil : `node tools/parite/parite.mjs
 | Accessibilité : Animations calmées sur demande (mouvement réduit) | 196 | ✓ | ✓ | ✓ | ✓ |
 | Contenu : Points de l'inspection avant utilisation | 186 | 9 | 8 | 10 | 6 |
 | Contenu : Minutes de narration enregistrée (vitesse 1,1) | 203 | 48 min | 25 min | 38 min | 42 min |
-| Contenu : Version en ligne | 203 | 1.99.60 | 0.9.26 | 0.9.11 | 0.8.38 |
+| Contenu : Version en ligne | 203 | 1.99.61 | 0.9.26 | 0.9.13 | 0.8.38 |
 
-Parité : Chariot élévateur 97 %, Pont roulant 91 %, Chargeur sur roues 82 %, Camion-grue 85 %.
+Parité : Chariot élévateur 94 %, Pont roulant 88 %, Chargeur sur roues 78 %, Camion-grue 83 %.

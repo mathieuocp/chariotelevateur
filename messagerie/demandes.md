@@ -243,14 +243,19 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 224 | 12 déc. | Manette dessinée (fonction sur chaque bouton) dans les quatre formations, comme au chariot ; critère dans la grille de parité | tous | faite | pont 0.9.25, camion 0.8.35, chargeur 0.9.9 |
 | 225 | 12 déc. | Chargeur : l'inverseur passe directement de l'avant à l'arrière ; passer par le neutre | chargeur | faite | chargeur 0.9.11 |
 | 226 | 12 déc. | Chargeur : godet piqué, dents plantées au sol, le chargeur avance quand même au ralenti ; il doit s'arrêter sans accélérateur | chargeur | faite | chargeur 0.9.11 |
-| 227 | 12 déc. | Chargeur : le camion réagit au poids déversé (roulis gauche-droite amorti, suspension) | chargeur | en cours (agent vue du godet) | — |
-| 228 | 12 déc. | Chargeur, vue du godet : camion dessiné avec les roues dans le mauvais sens (véhicules perpendiculaires) ; la benne change de largeur à l'approche | chargeur | en cours (agent vue du godet) | — |
-| 229 | 12 déc. | Chargeur, vue du godet : distance godet-benne avec repère qui change de couleur (vert, jaune, rouge) | chargeur | en cours (agent vue du godet) | — |
-| 230 | 12 déc. | Chargeur : informations en double (« Vide » et « Godet vide »), messages de fin d'exercice incohérents ; passe sur le HUD | chargeur | en cours (agent vue du godet) | — |
-| 231 | 12 déc. | Chargeur : déverser dos au vent (poussière, visibilité ; document du formateur p. 48) | chargeur | en cours (agent vue du godet) | — |
+| 227 | 12 déc. | Chargeur : le camion réagit au poids déversé (roulis gauche-droite amorti, suspension) | chargeur | faite (chargeur 0.9.13) | — |
+| 228 | 12 déc. | Chargeur, vue du godet : camion dessiné avec les roues dans le mauvais sens (véhicules perpendiculaires) ; la benne change de largeur à l'approche | chargeur | faite (chargeur 0.9.13) | — |
+| 229 | 12 déc. | Chargeur, vue du godet : distance godet-benne avec repère qui change de couleur (vert, jaune, rouge) | chargeur | faite (chargeur 0.9.13) | — |
+| 230 | 12 déc. | Chargeur : informations en double (« Vide » et « Godet vide »), messages de fin d'exercice incohérents ; passe sur le HUD | chargeur | faite (chargeur 0.9.13) | — |
+| 231 | 12 déc. | Chargeur : déverser dos au vent (poussière, visibilité ; document du formateur p. 48) | chargeur | faite (chargeur 0.9.13) | — |
 | 232 | 12 déc. | Chargeur : deux nouveaux films de Prévention (godet au-dessus de la cabine du camion ; conducteur qui quitte la cabine sans immobiliser le chargeur) | chargeur | à venir | — |
 | 233 | 12 déc. | Bas de l'accueil : la mention « Conçu par Mathieu Ouellet… » va seulement dans les Réglages ; le texte sur l'outil prend toute la largeur | tous | faite (chariot 1.99.60, pont 0.9.26, camion 0.8.38 ; chargeur 0.9.12 en attente des tests) | — |
-| 234 | 12 déc. | Accueil des trois autres formations : la section nommée par la voix s'éclaire dans le menu (comme au chariot) ; critère dans la grille | pont, camion, chargeur | en cours (agent accueil) | — |
-| 235 | 12 déc. | Narration : CNESST se dit avec un E muet, jamais « é », dans les quatre formations | tous | en cours | — |
+| 234 | 12 déc. | Accueil des trois autres formations : la section nommée par la voix s'éclaire dans le menu (comme au chariot) ; critère dans la grille | pont, camion, chargeur | faite (pont 0.9.27, camion 0.8.39, chargeur 0.9.15) | — |
+| 235 | 12 déc. | Narration : CNESST se dit avec un E muet, jamais « é », dans les quatre formations | tous | faite (chariot 1.99.61, pont 0.9.27, camion 0.8.39, chargeur 0.9.15) | — |
 | 236 | 12 déc. | Grille de parité : ajouter les sept critères proposés (visite guidée, démonstration d'une mission, téléphone à l'horizontale, bouton Son, signaux nord-américains, distances du Code, tests de débordement et de narration, revue visuelle du tableau de bord) | tous | faite (grille) | — |
 | 237 | 12 déc. | Combler les écarts de la grille, dans cet ordre : bouton Son et tests automatiques ; films du chargeur (232) ; visite guidée et démonstration d'une mission ; revue visuelle du tableau de bord | pont, camion, chargeur | en cours | — |
+| 238 | 12 déc. | Accueil, mode de présentation : en classe, « Mode classe activé » et une courte explication du mode individuel (suivi de la progression) ; « Je découvre » et « J'utilise déjà » désactivés en classe ; plus de « toutes les sections sont ouvertes » contradictoire ; texte concis ou cartes plus petites | tous | faite (chariot 1.99.63, pont 0.9.28, camion 0.8.41, chargeur 0.9.18) | — |
+| 239 | 12 déc. | Retirer les petits dessins des cartes « Je découvre » et « J'utilise déjà » (le chargeur ressemble à une dépanneuse) | tous | faite (chariot 1.99.62, chargeur 0.9.18 ; pont et camion : cartes déjà sans dessin) | — |
+| 240 | 12 déc. | Bas de l'accueil du chargeur pas encore retravaillé en 0.9.13 (fait en 0.9.14) ; critère de parité : sceau IA, paragraphe sur toute la largeur, mention de l'auteur seulement dans les Réglages | tous | faite (chargeur 0.9.14 ; critère ajouté) | — |
+| 241 | 12 déc. | Mention de l'auteur : ajouter la collaboration de M. Gilbert Michaud, formateur, qui a fourni l'information | tous | faite (Réglages des quatre ; README et CLAUDE.md du chariot) | — |
+| 242 | 12 déc. | Chargeur : la tige du vérin de direction sortait du corps en braquage maximal | chargeur | prête (0.9.17, PR 68) | — |
