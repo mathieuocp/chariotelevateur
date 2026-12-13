@@ -1,8 +1,6 @@
-import { addFace } from './face.js';
-import { makeHardHat } from './hardhat.js';
+import { Personnage } from './personnage.js';
 import * as THREE from 'three';
 import { coneQC } from './signalisation-qc.js';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { aabbOBB, makeOBB, pointInOBB, distPointOBB } from './geom.js';
 import { concreteTexture, textTexture, hatchTexture, cardboardTexture, woodTexture, epoxyTexture, tileTexture, wornConcreteTexture } from './textures.js';
@@ -1027,60 +1025,10 @@ export class World {
   }
 
   addPedestrian(path, speed = 1.1, vest = 0xff7a00) {
-    const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.7, 12), mat('vest' + vest, { color: vest, roughness: 0.6, emissive: vest, emissiveIntensity: 0.15 }));
-    body.position.y = 1.15;
-    g.add(body);
-    const shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), body.material);
-    shoulders.scale.y = 0.45;
-    shoulders.position.y = 1.5;
-    g.add(shoulders);
-    const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.19, 0.06, 12), mat('refl', { color: 0xeeeeee, emissive: 0x777777 }));
-    stripe.position.y = 1.05;
-    g.add(stripe);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10), mat('skin', { color: 0xd9a37a }));
-    head.position.y = 1.65;
-    g.add(head);
-    const helmet = makeHardHat(0.13, 0xffffff);
-    helmet.position.y = 1.65;
-    g.add(helmet);
-    // visage tourné vers l'avant (sens de la marche)
-    const face = new THREE.Group();
-    face.position.y = 1.65;
-    addFace(face, 0.13);
-    g.add(face);
-    const legMat = mat('pants', { color: 0x223355 });
-    const legs = [];
-    for (const lx of [-0.09, 0.09]) {
-      const leg = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.8, 0.14, 3, 0.05), legMat);
-      leg.geometry.translate(0, -0.4, 0);
-      leg.position.set(lx, 0.8, 0);
-      leg.castShadow = true;
-      g.add(leg);
-      legs.push(leg);
-    }
-    // Bras : pivot à l'épaule, balancement opposé à la jambe du même côté
-    const sleeveMat = mat('vest' + vest, { color: vest, roughness: 0.6, emissive: vest, emissiveIntensity: 0.15 });
-    const skinMat = mat('skin', { color: 0xd9a37a });
-    const arms = [];
-    for (const ax of [-0.25, 0.25]) {
-      const arm = new THREE.Group();
-      arm.position.set(ax, 1.46, 0);
-      const sleeve = new THREE.Mesh(new RoundedBoxGeometry(0.09, 0.3, 0.1, 3, 0.04), sleeveMat);
-      sleeve.position.y = -0.14;
-      const forearm = new THREE.Mesh(new RoundedBoxGeometry(0.08, 0.28, 0.09, 3, 0.035), mat('shirt', { color: 0x34495e }));
-      forearm.position.y = -0.42;
-      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 9), skinMat);
-      hand.scale.set(1, 1.2, 1);
-      hand.position.y = -0.6;
-      sleeve.castShadow = forearm.castShadow = true;
-      arm.add(sleeve, forearm, hand);
-      g.add(arm);
-      arms.push(arm);
-    }
-    body.castShadow = head.castShadow = true;
-    this.scene.add(g);
-    const p = { path, idx: 1, x: path[0][0], z: path[0][1], h: 0, speed, mesh: g, legs, arms, phase: 0, waiting: false, scripted: false };
+    // personnage commun des formations (src/personnage.js) : veste haute visibilité, casque, visage
+    const fig = new Personnage({ role: 'pieton', gilet: vest });
+    this.scene.add(fig.g);
+    const p = { path, idx: 1, x: path[0][0], z: path[0][1], h: 0, speed, mesh: fig.g, fig, legs: fig.legs, arms: fig.arms, phase: 0, waiting: false, scripted: false };
     this.pedestrians.push(p);
     return p;
   }
@@ -1498,12 +1446,8 @@ export class World {
       p.phase += dt * p.speed * 6;
     }
     const moving = !wait && !(p.pauseT > 0) && d >= 0.1;
-    const swing = moving ? Math.sin(p.phase) * 0.5 : 0;
-    p.legs[0].rotation.x = swing;
-    p.legs[1].rotation.x = -swing;
-    p.arms[0].rotation.x = -swing * 0.8;
-    p.arms[1].rotation.x = swing * 0.8;
-    p.mesh.position.set(p.x, moving ? Math.abs(Math.sin(p.phase)) * 0.03 : 0, p.z);
+    const bob = p.fig.marche(p.phase, moving ? 1 : 0);
+    p.mesh.position.set(p.x, bob, p.z);
     p.mesh.rotation.y = p.h;
   }
 

@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import { obbFromPose, obbOverlap, yOverlap, worldToLocal, localToWorld, angleDiffMod180, clamp, makeOBB, pointInOBB, obbDepth, obbPush, obbArea } from './geom.js';
 import { PALLET } from './world.js';
-import { addFace } from './face.js';
-import { makeHardHat } from './hardhat.js';
+import { makeHead, makeTorse, matPerso } from './personnage.js';
 import { capacityPlateTexture } from './textures.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 // Logos intégrés au bundle (data URL) : WebGL refuse les images chargées depuis file://
@@ -1030,7 +1029,7 @@ export class Forklift {
 
     // Cariste (visible en vue extérieure)
     const driver = new THREE.Group();
-    const skin = m(0xd9a37a), shirt = m(0x34495e), vest = m(0xff7a00, { emissive: 0xff5a00, emissiveIntensity: 0.15 }), pants = m(0x22313f);
+    const skin = matPerso('peau'), shirt = matPerso('chemise'), pants = matPerso('pantalon');
     // Haut du corps légèrement penché vers l'avant (pivot aux hanches) : les épaules se
     // rapprochent du volant et des leviers, les coudes restent pliés
     const LEAN = 0.18, HIP_Y = 0.19;
@@ -1038,21 +1037,21 @@ export class Forklift {
     upperBody.position.set(0, HIP_Y, 0);
     upperBody.rotation.x = LEAN;
     driver.add(upperBody);
-    upperBody.add(rbx(0.4, 0.5, 0.26, 0.1, vest, 0, 0.52 - HIP_Y, 0));   // buste (casque sous les lattes du toit)
+    // buste et tête du personnage commun (src/personnage.js) ; casque sous les lattes du toit
+    const torse = makeTorse(0xff7a00);
+    torse.position.y = 0.2 - HIP_Y;
+    upperBody.add(torse);
     // tête sur un pivot de cou : elle se tourne pour regarder derrière en marche arrière
     const headPivot = new THREE.Group();
     headPivot.position.set(0, 0.89 - HIP_Y, 0.02);
     upperBody.add(headPivot);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), skin);
-    headPivot.add(head);
-    addFace(headPivot, 0.12);
-    headPivot.add(makeHardHat(0.12, 0xffffff));
+    headPivot.add(makeHead(0.12, { casque: 0xffffff }));
     this.driverHead = headPivot;
     this.driverTorso = upperBody;
     // Bassin + jambes (repère du cariste : origine au plancher sous le siège, +x = gauche, +z = avant).
     // Pied droit à plat sur l'accélérateur (plaque inclinée, charnière au talon) ; pied gauche au plancher,
     // juste derrière la pédale de frein. Chaque botte tourne avec sa pédale (voir syncMesh).
-    const boot = m(0x2a1d12, { roughness: 0.8 });
+    const boot = matPerso('botte');
     driver.add(rbx(0.36, 0.15, 0.2, 0.07, pants, 0, 0.125, -0.01));
     // membre entre deux points (a → b), section w × w
     const seg = (a, b, w, mat) => {
