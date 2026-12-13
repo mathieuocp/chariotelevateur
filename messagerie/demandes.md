@@ -260,3 +260,7 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 241 | 12 déc. | Mention de l'auteur : ajouter la collaboration de M. Gilbert Michaud, formateur, qui a fourni l'information | tous | faite (Réglages des quatre ; README et CLAUDE.md du chariot) | — |
 | 242 | 12 déc. | Chargeur : la tige du vérin de direction sortait du corps en braquage maximal | chargeur | faite (chargeur 0.9.19) | — |
 | 243 | 13 déc. | Ajouter les dix critères de narration à la grille de parité, puis les faire dans les trois autres formations (vignette et règle d'or éclairées, narration au coin droit menu rentré, choix de la voix, attente d'un premier geste…) | pont, camion, chargeur | en cours (critères ajoutés ; agents) | — |
+| 244 | 13 déc. | Retirer le chronomètre de la conduite au pont roulant (et au camion-grue et au chargeur, comme au chariot) | pont, camion, chargeur | en cours (agent) | — |
+| 245 | 13 déc. | Camion-grue : dire que le limiteur de portée ne voit pas les fils (arrêt seulement aux limites réglées, cahier p. 57) | camion | en cours (agent) | — |
+| 246 | 13 déc. | Camion-grue : étude de cas Coffrages Synergy (élingues qui glissent), d'après les problèmes que la formation relève | camion | en cours (agent) | — |
+| 247 | 13 déc. | Films du chargeur : pas au-delà de six ; seulement des situations dangereuses relevées dans la formation et propres à la machine (angles morts, grosse machine ; pas de renversement pour rien) | chargeur | faite : six films, aucun ajout | — |
