@@ -10,6 +10,12 @@ chacune suivie d'un arrêt de lecture (demande 205).
   panneau **Travail en cours** lu en direct dans la base `travaux` (db_write, voir CLAUDE.md). Numéros : la conversation
   « Qualité rédactionnelle » (session_01Ex1Y164vbojwvqGHrVMnHv) prend m80+ ; la conversation du chariot a pris jusqu'à m91 :
   m100 = conversation des heures de travail ; le chariot a pris m110–m112 : prendre m120+ et toujours lire la version en ligne avant de publier.
+- **Heures de travail (déclaration du propriétaire, 13 déc., 7 h 30, un samedi)** : le travail se fait surtout hors de ses heures
+  d'emploi, le soir de 18 h à 2, 3 ou 4 h du matin et la fin de semaine. Quelques heures au bureau : lancer une commande entre deux
+  tâches, peut-être une journée de requêtes à un moment. Les rencontres avec le formateur font partie du projet et ne sont pas dans
+  les statistiques. Mesure faite (horodatage des 1265 commits des quatre dépôts depuis le 29 nov., heure du Québec) : 494 la fin de
+  semaine, 404 le soir ou la nuit en semaine (18 h – 5 h), 272 en semaine de 8 h à 16 h (21 %, dont une part automatique :
+  narration, agents qui travaillent seuls). À reprendre dans la page privée « Analyse des heures » (conversation m100).
 - **Mise à jour du 12 déc., 19 h 10** (demandes 209 à 216) : Messagerie = projets à gauche (jauges), Kanban du projet choisi
   (À venir / En cours / Fait), grille de parité en couleurs (formations × volets, bloc JSON `parite` = sortie `.json` de
   `tools/parite/parite.mjs`). Bases : `projets`, `afaire`, `travaux`, `faits` ; champ `p` = chariot, chargeur, pont, camion,
