@@ -80,10 +80,6 @@
   "text": "18 heures 36. Ceci vient d'être fait. La visite 360 : une conversation à part. Vous avez raison. La visite 360 de votre collègue est un autre projet : ouvrez une nouvelle conversation pour elle. Choisissez son propre dépôt au départ, s'il existe. Sinon, demandez à la nouvelle conversation d'en créer un. Ainsi, chaque conversation garde en mémoire seulement son projet. Les consignes du chariot ne se mêlent pas à celles de la visite, et l'inverse. Dans la nouvelle conversation, décrivez d'abord le besoin de votre collègue, en quelques phrases. La conversation vous posera ses questions une à une."
  },
  {
-  "id": "c014e9d3e5dc",
-  "text": "18 heures 36. Une question vous attend. Question : le tableau de bord. Le tableau de bord vous convient-il? Voulez-vous y voir autre chose, par exemple les demandes de chaque formation, ou la date de la dernière publication? Avez-vous d'autres demandes, ou d'autres questions?"
- },
- {
   "id": "4f0f30f2eee3",
   "text": "18 heures 40. Ce qui reste à faire. Chargeur sur roues : la section Prévention arrive. Vous avez raison : le chargeur n'a que trois sections. Il lui manque la section Prévention, avec ses films de démonstration. Elle était prévue, mais personne ne l'avait construite. La grille de parité ne vérifiait pas les sections : elle ne l'a donc pas vu. La grille vérifie maintenant les sections de chaque formation et compte les films de Prévention. Un agent construit les films avec le vrai chargeur en 3D, comme au chariot. Ensuite, Révision devient la section 4. Je vérifie les films en images avant la publication."
  },
@@ -98,5 +94,17 @@
  {
   "id": "c6cc1b29ed79",
   "text": "18 heures 52. Ce qui reste à faire. Trois chantiers en cours, avec des agents. Un. Le ralenti des films. Un agent regarde chaque film du chariot, du pont roulant et du camion-grue. Il garde le ralenti seulement quand il montre quelque chose, comme le centre de gravité qui sort du triangle, et seulement sur ce moment. Sinon, le film reste à vitesse réelle, avec au besoin un arrêt sur image. Deux. Les personnages. Un agent crée un seul personnage, réutilisé dans les quatre formations, avec un vrai casque de sécurité : la coquille, le bandeau au front, et le serre-nuque visible à l'arrière. Les modèles seront gardés dans une bibliothèque commune, avec une page qui les montre. La grille de parité vérifiera qu'ils sont utilisés partout. Trois. Les films de Prévention du chargeur sont en construction. Chaque agent publie lui-même, puis je vérifie son travail en images."
+ },
+ {
+  "id": "9b2d5edd5e59",
+  "text": "19 heures 8. Ceci vient d'être fait. Le tableau de bord ne cache plus les messages. Les projets sont maintenant dans une colonne à gauche, toujours visible. Chaque projet montre sa version, ses deux jauges, et le nombre de tâches en cours et à venir. Cliquez sur un projet. À droite, son tableau montre trois colonnes : à venir, en cours, et fait. C'est la méthode Kanban, courante en gestion de projet. Le projet montre aussi ce que la grille de parité trouve encore à faire. La vue d'ensemble compare les quatre formations dans une grille de couleurs : une ligne par formation, une colonne par volet. Plus la case est claire, plus le volet suit le chariot. Pour quatre formations, cette grille se lit mieux qu'un graphique en trois dimensions. Le tableau défile avec la page : les messages restent dessous, et rien ne les couvre. Le camion-grue a bien sa Prévention. La grille le confond plus avec une section manquante. Seul le chargeur n'a pas encore la sienne."
+ },
+ {
+  "id": "67dc87535cf1",
+  "text": "19 heures 8. Ceci vient d'être fait. Votre capture de GitHub. Vous n'avez rien à faire sur cette page. Les boutons Compare and pull request apparaissent pour chaque branche de travail. Les conversations créent elles-mêmes leurs demandes de fusion, puis publient. L'avis sur la branche main non protégée peut être fermé. Les tests passent déjà avant chaque fusion. Les 62 branches sont surtout de vieilles branches de travail. Je vous donnerai la liste de celles qu'on peut supprimer."
+ },
+ {
+  "id": "24c15b1a5302",
+  "text": "19 heures 8. Une question vous attend. Question : la nouvelle disposition. Les projets à gauche, et le tableau à venir, en cours et fait du projet choisi : cette disposition vous convient-elle? Les documents du chargeur que vous cherchez seront les bienvenus pour les films de Prévention. Avez-vous d'autres demandes, ou d'autres questions?"
  }
 ]
