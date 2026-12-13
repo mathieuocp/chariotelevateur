@@ -258,4 +258,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 239 | 12 déc. | Retirer les petits dessins des cartes « Je découvre » et « J'utilise déjà » (le chargeur ressemble à une dépanneuse) | tous | faite (chariot 1.99.62, chargeur 0.9.18 ; pont et camion : cartes déjà sans dessin) | — |
 | 240 | 12 déc. | Bas de l'accueil du chargeur pas encore retravaillé en 0.9.13 (fait en 0.9.14) ; critère de parité : sceau IA, paragraphe sur toute la largeur, mention de l'auteur seulement dans les Réglages | tous | faite (chargeur 0.9.14 ; critère ajouté) | — |
 | 241 | 12 déc. | Mention de l'auteur : ajouter la collaboration de M. Gilbert Michaud, formateur, qui a fourni l'information | tous | faite (Réglages des quatre ; README et CLAUDE.md du chariot) | — |
-| 242 | 12 déc. | Chargeur : la tige du vérin de direction sortait du corps en braquage maximal | chargeur | prête (0.9.17, PR 68) | — |
+| 242 | 12 déc. | Chargeur : la tige du vérin de direction sortait du corps en braquage maximal | chargeur | faite (chargeur 0.9.19) | — |
