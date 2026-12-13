@@ -138,7 +138,7 @@ Relancer après tout changement de texte.
 
 - Le propriétaire, **Mathieu Ouellet**, est **conseiller pédagogique du numérique** (pas « formateur »). Il a conçu la formation ; les **droits
   appartiennent au Service aux entreprises du Centre de services scolaire de Kamouraska–Rivière-du-Loup**.
-- Mention à afficher dans chaque formation (bas de l'accueil, Réglages, README), pour ceux qui veulent la réutiliser :
+- Mention à afficher dans chaque formation (Réglages et README ; plus au bas de l'accueil depuis la demande 233 : l'accueil garde seulement le lien « Sources et licence »), pour ceux qui veulent la réutiliser :
   « Conçu par Mathieu Ouellet, conseiller pédagogique du numérique. © Service aux entreprises du Centre de services scolaire de
   Kamouraska–Rivière-du-Loup. Licence CC BY-NC-SA 4.0 : réutilisation gratuite, en nommant l'auteur et l'établissement,
   sans usage commercial, sous la même licence. » Lien vers la licence.
