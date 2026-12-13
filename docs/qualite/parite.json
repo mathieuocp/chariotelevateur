@@ -1,0 +1,73 @@
+{
+ "date": "12 décembre 2026 à 23 h 24",
+ "volets": [
+  "Structure",
+  "Narration",
+  "Commandes",
+  "Exactitude",
+  "Textes",
+  "Licence",
+  "Interface",
+  "Accessibilité"
+ ],
+ "score": {
+  "chariotelevateur": 100,
+  "pontsroulants": 96,
+  "chargeursurroues": 96,
+  "camiongrue": 96
+ },
+ "parVolet": {
+  "chariotelevateur": {
+   "Structure": 100,
+   "Narration": 100,
+   "Commandes": 100,
+   "Exactitude": 100,
+   "Textes": 100,
+   "Licence": 100,
+   "Interface": 100,
+   "Accessibilité": 100
+  },
+  "pontsroulants": {
+   "Structure": 100,
+   "Narration": 0,
+   "Commandes": 100,
+   "Exactitude": 100,
+   "Textes": 100,
+   "Licence": 100,
+   "Interface": 100,
+   "Accessibilité": 100
+  },
+  "chargeursurroues": {
+   "Structure": 100,
+   "Narration": 0,
+   "Commandes": 100,
+   "Exactitude": 100,
+   "Textes": 100,
+   "Licence": 100,
+   "Interface": 100,
+   "Accessibilité": 100
+  },
+  "camiongrue": {
+   "Structure": 100,
+   "Narration": 0,
+   "Commandes": 100,
+   "Exactitude": 100,
+   "Textes": 100,
+   "Licence": 100,
+   "Interface": 100,
+   "Accessibilité": 100
+  }
+ },
+ "manque": {
+  "chariotelevateur": [],
+  "pontsroulants": [
+   "Accueil : la section que la voix présente s'éclaire dans le menu"
+  ],
+  "chargeursurroues": [
+   "Accueil : la section que la voix présente s'éclaire dans le menu"
+  ],
+  "camiongrue": [
+   "Accueil : la section que la voix présente s'éclaire dans le menu"
+  ]
+ }
+}

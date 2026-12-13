@@ -54,6 +54,8 @@ const CRITERES = [
     test: (r) => ({ ok: />\s*Prévention\s*</.test(navOf(r)), note: '' }) },
   { v: 'Structure', d: 211, t: 'Au moins quatre sections numérotées, puis le Simulateur', s: 'Sécurité, la machine, Prévention, Révision',
     test: (r) => { const n = (navOf(r).match(/class="step-n">\d+</g) || []).length; return { ok: n >= 4 && /Simulateur/.test(navOf(r)), note: `${n} sections` }; } },
+  { v: 'Narration', d: 234, t: "Accueil : la section que la voix présente s'éclaire dans le menu", s: 'chariot : HOME_MARKS (src/course.js), watchNarrHL (src/main.js), classe narr-hl',
+    test: (r) => { const ok = /HOME_MARKS/.test(read(r, 'src/course.js') + read(r, 'src/data.js') + read(r, 'src/main.js')) && /narr-hl/.test(read(r, 'src/main.js') + read(r, 'app/style.css')); return { ok, note: ok ? '' : 'voix seulement' }; } },
   { v: 'Commandes', d: 224, t: 'Manette dessinée : la fonction sur chaque bouton (pas une liste de boutons)', s: 'chariot : src/manette.js (padIconsSVG, padCardHTML)',
     test: (r) => { const ok = /<svg/.test(read(r, 'src/manette.js')); return { ok, note: ok ? '' : 'liste seulement' }; } },
   { v: 'Structure', d: 211, t: 'Films de Prévention', s: 'chariot : 6', info: true,

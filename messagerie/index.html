@@ -228,96 +228,16 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 [
  {
   "id": "a232",
-  "t": "Deux nouveaux films : godet au-dessus de la cabine du camion ; conducteur qui quitte la cabine sans immobiliser le chargeur",
+  "t": "Deux nouveaux films : godet au-dessus de la cabine du camion ; conducteur qui quitte la cabine sans immobiliser le chargeur. Prévu : après la vue du godet.",
   "p": "chargeur",
   "d": 232,
   "suivant": 1
  },
  {
   "id": "a-pontfilms",
-  "t": "Trois films : légende trop tôt, charge qui s'arrête avant la pile, poutre qui cache le travailleur",
+  "t": "Trois films à corriger : légende trop tôt, charge qui s'arrête avant la pile, poutre qui cache le travailleur. Prévu : après les deux films du chargeur.",
   "p": "pont",
   "suivant": 1
- },
- {
-  "id": "a-decisions",
-  "t": "Six décisions restantes du rapport sur les documents du formateur, une à la fois",
-  "p": "commun",
-  "suivant": 1
- },
- {
-  "id": "a182",
-  "t": "Accueil à 150 % : le texte d'état chevauche le bouton ; à 911 px, le panneau des pièces couvre la vue 3D",
-  "p": "chariot",
-  "d": 182
- },
- {
-  "id": "a-pages",
-  "t": "Le site publie seulement les pages de la formation, pas les notes de travail",
-  "p": "chariot",
-  "d": "relecture du code"
- },
- {
-  "id": "a-3d",
-  "t": "La vue 3D de l'accueil s'arrête quand elle n'est pas visible : moins de batterie",
-  "p": "chariot",
-  "d": "relecture du code"
- },
- {
-  "id": "a-narr",
-  "t": "Les enregistrements de narration ne se nuisent plus entre eux",
-  "p": "chariot",
-  "d": "flux GitHub"
- },
- {
-  "id": "a177",
-  "t": "Vérifier la date de mise à jour affichée sur votre page d'accueil GitHub",
-  "p": "commun",
-  "d": 177
- },
- {
-  "id": "a183",
-  "t": "Inventaire des questions restées sans réponse, une à la fois",
-  "p": "commun",
-  "d": 183
- },
- {
-  "id": "a204a",
-  "t": "Note de qualité élargie : exactitude, cohérence voix-image, interface",
-  "p": "tous",
-  "d": 204
- },
- {
-  "id": "a204b",
-  "t": "Compétence « Nouvelle formation » et modèle de départ",
-  "p": "commun",
-  "d": 204
- },
- {
-  "id": "a204c",
-  "t": "Un seul code commun aux quatre formations",
-  "p": "tous",
-  "d": 204
- },
- {
-  "id": "a204d",
-  "t": "Essai avec quelques vrais participants",
-  "p": "tous",
-  "d": 204,
-  "plustard": 1
- },
- {
-  "id": "a-branches",
-  "t": "Liste des vieilles branches à supprimer (62 au chariot)",
-  "p": "chariot",
-  "d": "capture GitHub"
- },
- {
-  "id": "a192",
-  "t": "Contrôleur imprimé en 3D",
-  "p": "chariot",
-  "d": 192,
-  "plustard": 1
  }
 ]
 </script>
@@ -326,10 +246,30 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
  {
   "id": "vue-godet",
   "quoi": "Vue du godet, distance, balancement du camion, doublons, vent au chargement",
-  "etape": "Un agent travaille ; publication à venir",
+  "etape": "Un agent travaille ; publication cette nuit",
   "etat": "cours",
   "p": "chargeur",
   "qui": "Conversation du chariot (agent)"
+ },
+ {
+  "id": "accueil-sections",
+  "quoi": "Accueil : la section nommée par la voix s'éclaire dans le menu",
+  "etape": "Un agent travaille : pont roulant, camion-grue, puis chargeur",
+  "etat": "cours",
+  "p": [
+   "pont",
+   "camion",
+   "chargeur"
+  ],
+  "qui": "Conversation du chariot (agent)"
+ },
+ {
+  "id": "mention-reglages",
+  "quoi": "Mention de l'auteur seulement dans les Réglages",
+  "etape": "Publié, en attente des tests de GitHub",
+  "etat": "cours",
+  "p": "tous",
+  "qui": "Conversation du chariot"
  }
 ]
 </script>
@@ -457,119 +397,14 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 ]
 </script>
 <script type="application/json" id="parite">
-{
-"date": "12 décembre 2026 à 19 h 02",
-"volets": [
-"Structure",
-"Exactitude",
-"Textes",
-"Licence",
-"Interface",
-"Accessibilité"
-],
-"score": {
-"chariotelevateur": 100,
-"pontsroulants": 95,
-"chargeursurroues": 87,
-"camiongrue": 95
-},
-"parVolet": {
-"chariotelevateur": {
-"Structure": 100,
-"Exactitude": 100,
-"Textes": 100,
-"Licence": 100,
-"Interface": 100,
-"Accessibilité": 100
-},
-"pontsroulants": {
-"Structure": 100,
-"Exactitude": 100,
-"Textes": 75,
-"Licence": 100,
-"Interface": 100,
-"Accessibilité": 100
-},
-"chargeursurroues": {
-"Structure": 0,
-"Exactitude": 100,
-"Textes": 75,
-"Licence": 100,
-"Interface": 100,
-"Accessibilité": 100
-},
-"camiongrue": {
-"Structure": 100,
-"Exactitude": 100,
-"Textes": 75,
-"Licence": 100,
-"Interface": 100,
-"Accessibilité": 100
-}
-},
-"manque": {
-"chariotelevateur": [],
-"pontsroulants": [
-"Ton des guides de la CNESST dans les consignes"
-],
-"chargeursurroues": [
-"Section Prévention (films de démonstration)",
-"Au moins quatre sections numérotées, puis le Simulateur",
-"Ton des guides de la CNESST dans les consignes"
-],
-"camiongrue": [
-"Ton des guides de la CNESST dans les consignes"
-]
-}
-}
+{"date": "12 décembre 2026 à 23 h 24", "volets": ["Structure", "Narration", "Commandes", "Exactitude", "Textes", "Licence", "Interface", "Accessibilité"], "score": {"chariotelevateur": 100, "pontsroulants": 96, "chargeursurroues": 96, "camiongrue": 96}, "parVolet": {"chariotelevateur": {"Structure": 100, "Narration": 100, "Commandes": 100, "Exactitude": 100, "Textes": 100, "Licence": 100, "Interface": 100, "Accessibilité": 100}, "pontsroulants": {"Structure": 100, "Narration": 0, "Commandes": 100, "Exactitude": 100, "Textes": 100, "Licence": 100, "Interface": 100, "Accessibilité": 100}, "chargeursurroues": {"Structure": 100, "Narration": 0, "Commandes": 100, "Exactitude": 100, "Textes": 100, "Licence": 100, "Interface": 100, "Accessibilité": 100}, "camiongrue": {"Structure": 100, "Narration": 0, "Commandes": 100, "Exactitude": 100, "Textes": 100, "Licence": 100, "Interface": 100, "Accessibilité": 100}}, "manque": {"chariotelevateur": [], "pontsroulants": ["Accueil : la section que la voix présente s'éclaire dans le menu"], "chargeursurroues": ["Accueil : la section que la voix présente s'éclaire dans le menu"], "camiongrue": ["Accueil : la section que la voix présente s'éclaire dans le menu"]}}
 </script>
 <script type="application/json" id="msgs">
 [
- {
-  "id": "m160",
-  "t": "2026-12-12T22:52",
-  "k": "fait",
-  "h": "Le règlement l'emporte sur les documents de formation",
-  "p": [
-   "Votre règle est notée pour les quatre formations. Les documents de formation peuvent suivre une ancienne réglementation : on écrit l'information la plus à jour.",
-   "Le dépôt sur un toit reste donc permis, après la vérification de la résistance du toit et avec un signaleur. La formation le dit déjà."
-  ],
-  "a": "efc15d30530f"
- },
- {
-  "id": "m161",
-  "t": "2026-12-12T22:52",
-  "k": "reste",
-  "h": "Le vent au chargement : ce n'était pas dans le chargeur",
-  "p": [
-   "Le document du formateur le dit à la page 48 : videz le godet dos au vent.",
-   "C'est bien un élément de sécurité. La poussière reste loin de la cabine, et le conducteur garde la vue sur la benne et sur les personnes.",
-   "L'agent du chargeur ajoute cette consigne à la fiche du chargement d'un camion."
-  ],
-  "a": "4e54de568b71"
- },
- {
-  "id": "m163",
-  "t": "2026-12-12T22:57",
-  "k": "fait",
-  "h": "Le limiteur de portée et les fils électriques",
-  "p": [
-   "La fiche des lignes électriques du camion-grue dit maintenant : gardez les yeux sur la ligne, car le limiteur ne détecte pas les fils.",
-   "Cette version 0.8.37 sera en ligne dès que les tests de GitHub seront finis."
-  ],
-  "a": "439075ccbe6c"
- },
- {
-  "id": "m164",
-  "t": "2026-12-12T22:57",
-  "k": "fait",
-  "h": "Chargeur 0.9.11 en ligne : la vue de la cabine est dégagée",
-  "p": [
-   "Le devant du chargeur suit vos photos. L'inverseur passe par le neutre, et les dents plantées arrêtent le chargeur.",
-   "Le bas de l'accueil est maintenant le même dans les quatre formations."
-  ],
-  "a": "11a82c311de1"
- }
+ {"id": "m163", "t": "2026-12-12T22:57", "k": "fait", "h": "Le limiteur de portée et les fils électriques", "p": ["La fiche des lignes électriques du camion-grue dit maintenant : gardez les yeux sur la ligne, car le limiteur ne détecte pas les fils.", "Cette version 0.8.37 sera en ligne dès que les tests de GitHub seront finis."], "a": "439075ccbe6c"},
+ {"id": "m164", "t": "2026-12-12T22:57", "k": "fait", "h": "Chargeur 0.9.11 en ligne : la vue de la cabine est dégagée", "p": ["Le devant du chargeur suit vos photos. L'inverseur passe par le neutre, et les dents plantées arrêtent le chargeur.", "Le bas de l'accueil est maintenant le même dans les quatre formations."], "a": "11a82c311de1"},
+ {"id": "m166", "t": "2026-12-12T23:25", "k": "fait", "h": "La liste des tâches est nettoyée", "p": ["Les anciennes idées en attente sont retirées. Il reste seulement les travaux en cours et deux travaux prévus, avec le moment où ils seront faits.", "En cours : la vue du godet du chargeur, l'éclairage des sections à l'accueil, et la mention de l'auteur déplacée dans les Réglages."], "a": "096844a84ae4"},
+ {"id": "m167", "t": "2026-12-12T23:25", "k": "reste", "h": "L'accueil : les sections s'éclairent avec la voix", "p": ["Au chariot, chaque section s'éclaire dans le menu quand la voix la nomme. Les trois autres formations ne le faisaient pas.", "La grille de parité vérifie maintenant ce point. Elle ne le vérifiait pas, c'est pourquoi l'écart n'avait pas été vu.", "Un agent l'ajoute au pont roulant, au camion-grue et au chargeur. Il note aussi les autres écarts de narration qu'il trouve, pour ajouter des critères à la grille."], "a": "9c1b31377334"}
 ]
 </script>
 

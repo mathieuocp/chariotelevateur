@@ -1,13 +1,5 @@
 [
  {
-  "id": "efc15d30530f",
-  "text": "22 heures 52. Ceci vient d'être fait. Le règlement l'emporte sur les documents de formation. Votre règle est notée pour les quatre formations. Les documents de formation peuvent suivre une ancienne réglementation : on écrit l'information la plus à jour. Le dépôt sur un toit reste donc permis, après la vérification de la résistance du toit et avec un signaleur. La formation le dit déjà."
- },
- {
-  "id": "4e54de568b71",
-  "text": "22 heures 52. Ce qui reste à faire. Le vent au chargement : ce n'était pas dans le chargeur. Le document du formateur le dit à la page 48 : videz le godet dos au vent. C'est bien un élément de sécurité. La poussière reste loin de la cabine, et le conducteur garde la vue sur la benne et sur les personnes. L'agent du chargeur ajoute cette consigne à la fiche du chargement d'un camion."
- },
- {
   "id": "439075ccbe6c",
   "text": "22 heures 57. Ceci vient d'être fait. Le limiteur de portée et les fils électriques. La fiche des lignes électriques du camion-grue dit maintenant : gardez les yeux sur la ligne, car le limiteur ne détecte pas les fils. Cette version 0.8.37 sera en ligne dès que les tests de GitHub seront finis."
  },
@@ -16,7 +8,11 @@
   "text": "22 heures 57. Ceci vient d'être fait. Chargeur 0.9.11 en ligne : la vue de la cabine est dégagée. Le devant du chargeur suit vos photos. L'inverseur passe par le neutre, et les dents plantées arrêtent le chargeur. Le bas de l'accueil est maintenant le même dans les quatre formations."
  },
  {
-  "id": "c186ccb17c6d",
-  "text": "22 heures 57. Une question vous attend. Question : deux nouveaux films pour le chargeur. Le chargeur a quatre films de Prévention. Le chariot en a six. Je propose deux films tirés du document du formateur. Le premier montre le godet qui passe au-dessus de la cabine du camion pendant le chargement. Le second montre le conducteur qui quitte la cabine avec le moteur en marche et le godet levé. Êtes-vous d'accord pour ces deux films? Avez-vous d'autres demandes, ou d'autres questions?"
+  "id": "096844a84ae4",
+  "text": "23 heures 25. Ceci vient d'être fait. La liste des tâches est nettoyée. Les anciennes idées en attente sont retirées. Il reste seulement les travaux en cours et deux travaux prévus, avec le moment où ils seront faits. En cours : la vue du godet du chargeur, l'éclairage des sections à l'accueil, et la mention de l'auteur déplacée dans les Réglages."
+ },
+ {
+  "id": "9c1b31377334",
+  "text": "23 heures 25. Ce qui reste à faire. L'accueil : les sections s'éclairent avec la voix. Au chariot, chaque section s'éclaire dans le menu quand la voix la nomme. Les trois autres formations ne le faisaient pas. La grille de parité vérifie maintenant ce point. Elle ne le vérifiait pas, c'est pourquoi l'écart n'avait pas été vu. Un agent l'ajoute au pont roulant, au camion-grue et au chargeur. Il note aussi les autres écarts de narration qu'il trouve, pour ajouter des critères à la grille."
  }
 ]
