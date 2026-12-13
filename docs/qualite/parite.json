@@ -1,5 +1,5 @@
 {
- "date": "13 décembre 2026 à 01 h 49",
+ "date": "13 décembre 2026 à 03 h 52",
  "volets": [
   "Structure",
   "Narration",
@@ -15,8 +15,8 @@
  "score": {
   "chariotelevateur": 97,
   "pontsroulants": 97,
-  "chargeursurroues": 92,
-  "camiongrue": 94
+  "chargeursurroues": 97,
+  "camiongrue": 97
  },
  "parVolet": {
   "chariotelevateur": {
@@ -47,7 +47,7 @@
    "Structure": 100,
    "Narration": 100,
    "Commandes": 100,
-   "Simulateur": 50,
+   "Simulateur": 100,
    "Exactitude": 100,
    "Tests": 50,
    "Textes": 100,
@@ -59,7 +59,7 @@
    "Structure": 100,
    "Narration": 100,
    "Commandes": 100,
-   "Simulateur": 75,
+   "Simulateur": 100,
    "Exactitude": 100,
    "Tests": 50,
    "Textes": 100,
@@ -76,12 +76,9 @@
    "Revue visuelle du tableau de bord (aucune information en double)"
   ],
   "chargeursurroues": [
-   "Visite guidée de l'écran de conduite",
-   "Démonstration d'une mission (pilote automatique)",
    "Revue visuelle du tableau de bord (aucune information en double)"
   ],
   "camiongrue": [
-   "Démonstration d'une mission (pilote automatique)",
    "Revue visuelle du tableau de bord (aucune information en double)"
   ]
  }

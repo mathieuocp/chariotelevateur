@@ -1,6 +1,6 @@
 # Grille de parité des quatre formations
 
-Calculée le 13 décembre 2026 à 01 h 49. Outil : `node tools/parite/parite.mjs`.
+Calculée le 13 décembre 2026 à 03 h 52. Outil : `node tools/parite/parite.mjs`.
 
 | Critère | Demande | Chariot élévateur | Pont roulant | Chargeur sur roues | Camion-grue |
 |---|---|---|---|---|---|
@@ -9,8 +9,8 @@ Calculée le 13 décembre 2026 à 01 h 49. Outil : `node tools/parite/parite.mjs
 | Narration : Accueil : la section que la voix présente s'éclaire dans le menu | 234 | ✓ | ✓ | ✓ | ✓ |
 | Commandes : Manette dessinée : la fonction sur chaque bouton (pas une liste de boutons) | 224 | ✓ | ✓ | ✓ | ✓ |
 | Structure : Films de Prévention | 211 | 6 | 6 | — | — |
-| Simulateur : Visite guidée de l'écran de conduite | 236 | ✓ | ✓ | ✗ absente | ✓ |
-| Simulateur : Démonstration d'une mission (pilote automatique) | 236 | ✓ | ✓ | ✗ absente | ✗ absente |
+| Simulateur : Visite guidée de l'écran de conduite | 236 | ✓ | ✓ | ✓ | ✓ |
+| Simulateur : Démonstration d'une mission (pilote automatique) | 236 | ✓ | ✓ | ✓ | ✓ |
 | Simulateur : Téléphone : conduite seulement à l'horizontale | 236 | ✓ | ✓ | ✓ | ✓ |
 | Simulateur : Conduite : un bouton Son visible (bruits et voix) | 236 | ✓ | ✓ | ✓ | ✓ |
 | Exactitude : Signaux à bras nord-américains (CSA, ASME) | 236 | ✓ | ✓ | ✓ | ✓ |
@@ -42,7 +42,7 @@ Calculée le 13 décembre 2026 à 01 h 49. Outil : `node tools/parite/parite.mjs
 | Accessibilité : Page déclarée en français | 196 | ✓ | ✓ | ✓ | ✓ |
 | Accessibilité : Animations calmées sur demande (mouvement réduit) | 196 | ✓ | ✓ | ✓ | ✓ |
 | Contenu : Points de l'inspection avant utilisation | 186 | 9 | 8 | 10 | 6 |
-| Contenu : Minutes de narration enregistrée (vitesse 1,1) | 203 | 48 min | 26 min | 39 min | 42 min |
-| Contenu : Version en ligne | 203 | 1.99.63 | 0.9.29 | 0.9.20 | 0.8.41 |
+| Contenu : Minutes de narration enregistrée (vitesse 1,1) | 203 | 48 min | 26 min | 45 min | 45 min |
+| Contenu : Version en ligne | 203 | 1.99.63 | 0.9.29 | 0.9.22 | 0.8.42 |
 
-Parité : Chariot élévateur 97 %, Pont roulant 97 %, Chargeur sur roues 92 %, Camion-grue 94 %.
+Parité : Chariot élévateur 97 %, Pont roulant 97 %, Chargeur sur roues 97 %, Camion-grue 97 %.
