@@ -134,12 +134,12 @@ Les textes sont dans `src/` (data.js, demos.js, parts.js, course.js, tour.js, ru
 `npm run textes` régénère `docs/textes-formation.md` (tous les textes en un document, avec ces règles en tête, pour relecture).
 Relancer après tout changement de texte.
 
-## Licence et crédits (demandes 141 et 162, les quatre formations)
+## Licence et crédits (demandes 141, 162 et 241, les quatre formations)
 
 - Le propriétaire, **Mathieu Ouellet**, est **conseiller pédagogique du numérique** (pas « formateur »). Il a conçu la formation ; les **droits
   appartiennent au Service aux entreprises du Centre de services scolaire de Kamouraska–Rivière-du-Loup**.
 - Mention à afficher dans chaque formation (Réglages et README ; plus au bas de l'accueil depuis la demande 233 : l'accueil garde seulement le lien « Sources et licence »), pour ceux qui veulent la réutiliser :
-  « Conçu par Mathieu Ouellet, conseiller pédagogique du numérique. © Service aux entreprises du Centre de services scolaire de
+  « Conçu par Mathieu Ouellet, conseiller pédagogique du numérique, en collaboration avec Gilbert Michaud, formateur. © Service aux entreprises du Centre de services scolaire de
   Kamouraska–Rivière-du-Loup. Licence CC BY-NC-SA 4.0 : réutilisation gratuite, en nommant l'auteur et l'établissement,
   sans usage commercial, sous la même licence. » Lien vers la licence.
 

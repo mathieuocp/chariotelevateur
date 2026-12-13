@@ -4328,7 +4328,7 @@ class App {
     }
     if (this.mode !== 'menu') return;
     const t = this.currentTab || 'home';
-    if (t === 'home') { this.speakPage(...HOME_VOICE); return; }
+    if (t === 'home') { this.speakPage(...this.homeVoice()); return; }
     const st = stepOf(t);
     if (st) this.speakPage(this.stepVoice(st), ...this.pageMore(t));
   }
@@ -4360,7 +4360,7 @@ class App {
       return { title: '2. Le chariot', sections: sec };
     }
     const t = this.currentTab || 'home';
-    if (t === 'home') return { title: 'Accueil', sections: [{ h: 'Présentation', p: [HOME_VOICE.join(' ')] }] };
+    if (t === 'home') return { title: 'Accueil', sections: [{ h: 'Présentation', p: [this.homeVoice().join(' ')] }] };
     const st = step(t);
     if (!st) return { title: 'Outils', sections: [] };
     const sec = [{ h: st.practice ? st.title : `${st.n}. ${st.title}`, p: [st.voice] }];
@@ -5082,7 +5082,7 @@ class App {
     if ($('#course-path')) $('#course-path').innerHTML = STEPS.map((st) => `<li data-step="${st.tab}"${st.practice ? ' class="practice"' : ''}><button data-goto="${st.tab}">${ico(st.icon)}${st.practice ? '<span class="p-tag">Pratique</span>' : ''}<span class="p-step">${st.practice ? '' : st.n + '. '}${st.title}</span><span class="p-goal">${st.goal}</span></button></li>`).join('');
     $$('#course-path [data-goto]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.goto)));
     // niveaux d'expérience (accueil)
-    $('#level-row').innerHTML = LEVELS.filter((l) => !l.hidden).map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><span class="lv-pic" aria-hidden="true"><svg class="sec-ico"><use href="#ic-chariot"/></svg><i class="lv-badge">${l.badge}</i></span><b>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
+    $('#level-row').innerHTML = LEVELS.filter((l) => !l.hidden).map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b><i class="lv-badge" aria-hidden="true">${l.badge}</i>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
     $$('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
     this.syncLevel();
     for (const st of STEPS) {
@@ -5162,13 +5162,22 @@ class App {
     const lv = this.settings.level, l = levelOf(lv);
     $$('#level-row [data-level]').forEach((b) => { const on = b.dataset.level === lv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     const p = $('#level-path'), go = $('#level-go');
-    if (p) p.textContent = l ? l.path : 'Choisissez votre parcours.';
+    // mode classe (demande 238) : les deux choix sont désactivés ; une mention dit comment passer au mode individuel
+    const cls = !this.settings.student;
+    $$('#level-row [data-level]').forEach((b) => { b.disabled = cls; b.setAttribute('aria-disabled', String(cls)); });
+    $$('.level-pick').forEach((e) => e.classList.toggle('lv-class', cls));
+    if (p && cls) p.innerHTML = '<b>Mode classe activé.</b> Toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. <button type="button" class="lv-link" data-act="mode-toggle" title="Aussi dans le menu : bouton En classe">Passer au mode individuel</button>';
+    else if (p) p.textContent = l ? l.path : 'Choisissez votre parcours.';
     if (go) { go.textContent = l ? l.start : 'Débuter la section 1'; }
     document.body.dataset.level = lv || '';
   }
 
+  // Narration de l'accueil : la 2e phrase dépend du mode (individuel : les deux choix ; classe : HOME_VOICE[2])
+  homeVoice() { return [HOME_VOICE[0], this.settings.student ? HOME_VOICE[1] : HOME_VOICE[2]]; }
+
   levelGo() {
     const lv = this.settings.level;
+    if (!this.settings.student) { this.selectTab('theory'); return; }
     if (!lv) this.setLevel('decouvre');
     if (lv === 'connais') this.startQuiz('rules', 'theory');
     else if (lv === 'experimente') this.startQuiz('placement', 'synth');
@@ -5340,7 +5349,7 @@ class App {
     if (this.mode === 'demo') return;
     this.narrator.stop();
     if (!this.settings.narrSlides || this.quietIntro) return;
-    if (t === 'home') this.speakPage(...HOME_VOICE);
+    if (t === 'home') this.speakPage(...this.homeVoice());
     else if (st) this.speakPage(this.stepVoice(st), ...this.pageMore(t));
   }
 
