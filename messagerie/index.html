@@ -67,7 +67,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 
 /* Tableau de bord (demandes 209 et 216) : les projets dans une colonne à gauche, toujours visible ;
    à droite, le tableau du projet choisi (À venir, En cours, Fait), puis les messages. Rien ne couvre les messages. */
-.shell{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
+.shell{display:grid;grid-template-columns:clamp(220px,24vw,300px) minmax(0,1fr);min-height:100vh}
 #projs{position:sticky;top:0;height:100vh;overflow:auto;background:#151a21;border-right:1px solid var(--line);padding:18px 14px 140px;scrollbar-width:thin;scrollbar-color:#4590b7 transparent}
 #projs h2{margin:4px 4px 10px;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
 .pj{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;color:var(--ink);font:inherit;cursor:pointer}
@@ -119,7 +119,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 .heat .note{margin:6px 0 0;color:var(--soft);font-size:.8rem}
 .manque{margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-left:4px solid #e2b23c;border-radius:14px;padding:10px 14px}
 .manque h3{margin:0 0 4px;font-size:.95rem}.manque ul{margin:0;padding-left:20px;font-size:.92rem}
-@media(max-width:1000px){.shell{display:block}#projs{position:static;height:auto;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}#projlist{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}#projs h2{display:none}.pj{flex:0 0 230px;margin:0}}
+@media(max-width:640px){.shell{display:block}#projs{position:static;height:auto;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}#projlist{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}#projs h2{display:none}.pj{flex:0 0 230px;margin:0}}
+@media(max-width:900px){.kanban{grid-template-columns:1fr}.kcol .sc{max-height:260px}}
 @media(max-width:760px){.proj small{display:none}.kanban{grid-template-columns:1fr}.kcol .sc{max-height:none}}
 @media(prefers-reduced-motion:reduce){.it.cours .dot{animation:none}}
 </style>
@@ -463,6 +464,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
  {"id": "m123", "t": "2026-12-12T18:52", "k": "reste", "h": "Trois chantiers en cours, avec des agents", "p": ["Un. Le ralenti des films. Un agent regarde chaque film du chariot, du pont roulant et du camion-grue. Il garde le ralenti seulement quand il montre quelque chose, comme le centre de gravité qui sort du triangle, et seulement sur ce moment. Sinon, le film reste à vitesse réelle, avec au besoin un arrêt sur image.", "Deux. Les personnages. Un agent crée un seul personnage, réutilisé dans les quatre formations, avec un vrai casque de sécurité : la coquille, le bandeau au front, et le serre-nuque visible à l'arrière. Les modèles seront gardés dans une bibliothèque commune, avec une page qui les montre. La grille de parité vérifiera qu'ils sont utilisés partout.", "Trois. Les films de Prévention du chargeur sont en construction.", "Chaque agent publie lui-même, puis je vérifie son travail en images."], "a": "c6cc1b29ed79"},
  {"id": "m124", "t": "2026-12-12T19:08", "k": "fait", "h": "Le tableau de bord ne cache plus les messages", "p": ["Les projets sont maintenant dans une colonne à gauche, toujours visible. Chaque projet montre sa version, ses deux jauges, et le nombre de tâches en cours et à venir.", "Cliquez sur un projet. À droite, son tableau montre trois colonnes : à venir, en cours, et fait. C'est la méthode Kanban, courante en gestion de projet.", "Le projet montre aussi ce que la grille de parité trouve encore à faire.", "La vue d'ensemble compare les quatre formations dans une grille de couleurs : une ligne par formation, une colonne par volet. Plus la case est claire, plus le volet suit le chariot. Pour quatre formations, cette grille se lit mieux qu'un graphique en trois dimensions.", "Le tableau défile avec la page : les messages restent dessous, et rien ne les couvre.", "Le camion-grue a bien sa Prévention. La grille le confond plus avec une section manquante. Seul le chargeur n'a pas encore la sienne."], "a": "9b2d5edd5e59"},
  {"id": "m125", "t": "2026-12-12T19:08", "k": "fait", "h": "Votre capture de GitHub", "p": ["Vous n'avez rien à faire sur cette page.", "Les boutons Compare and pull request apparaissent pour chaque branche de travail. Les conversations créent elles-mêmes leurs demandes de fusion, puis publient.", "L'avis sur la branche main non protégée peut être fermé. Les tests passent déjà avant chaque fusion.", "Les 62 branches sont surtout de vieilles branches de travail. Je vous donnerai la liste de celles qu'on peut supprimer."], "a": "67dc87535cf1"},
+ {"id": "m127", "t": "2026-12-12T19:15", "k": "fait", "h": "La colonne des projets reste à gauche", "p": ["Vous voyiez les projets en haut parce que votre fenêtre était étroite. Sous 1000 pixels de large, ils passaient en haut.", "Maintenant, la colonne reste à gauche jusqu'à 640 pixels. Elle passe en haut seulement sur un téléphone.", "Pont roulant 0.9.21 est en ligne : le travailleur heurté tombe dans le sens de la charge."], "a": "699bb1f9bb63"},
+ {"id": "m128", "t": "2026-12-12T19:15", "k": "reste", "h": "Vos nouveaux documents : l'analyse commence", "p": ["J'ai reçu quatre fichiers : la formation Chargeur sur pneus, en PDF et en PowerPoint, la présentation Chargeur sur roues, et le Cahier du participant du camion-grue.", "Un agent les lit en entier. Il en tire les points de sécurité, et les compare à ce que montrent déjà nos formations.", "Le rapport dira, sujet par sujet : déjà couvert, à ajouter, ou à corriger. Vous pourrez ensuite décider avec le formateur ce qu'on garde.", "Les films du chargeur en cours de construction profiteront aussi de ces documents."], "a": "8d9433f620b7"},
  {"id": "m126", "t": "2026-12-12T19:08", "q": 1, "h": "Question : la nouvelle disposition", "p": ["Les projets à gauche, et le tableau à venir, en cours et fait du projet choisi : cette disposition vous convient-elle?", "Les documents du chargeur que vous cherchez seront les bienvenus pour les films de Prévention."], "a": "24c15b1a5302"}
 ]
 </script>
@@ -670,8 +673,8 @@ function renderProjs() {
     const p = D.projets.find((x) => x.id === id) || { id, nom: id === 'tous' ? 'Vue d\'ensemble' : 'Commun et Messagerie' };
     const b = el('button', 'pj'); b.type = 'button'; b.setAttribute('aria-current', String(sel === id));
     const nm = el('div', 'nm'); nm.append(el('b', '', p.nom), el('span', '', p.version ? 'v. ' + p.version : '')); b.appendChild(nm);
-    if (p.parite != null) b.appendChild(meter('Parité avec le chariot', p.parite, p.parite + ' %', 0, 'Part des décisions du chariot appliquées (grille de parité)'));
-    if (p.textes != null) b.appendChild(meter('Qualité des textes', p.textes, (p.textesMin ? '≥ ' : '') + p.textes + ' / 100', 90, (p.textesMin ? 'Au moins ' + p.textes + ' : note exacte à confirmer. ' : '') + 'Trait blanc : la cible de 90'));
+    if (p.parite != null) b.appendChild(meter('Parité', p.parite, p.parite + ' %', 0, 'Part des décisions du chariot appliquées (grille de parité)'));
+    if (p.textes != null) b.appendChild(meter('Textes', p.textes, (p.textesMin ? '≥ ' : '') + p.textes + ' / 100', 90, (p.textesMin ? 'Au moins ' + p.textes + ' : note exacte à confirmer. ' : '') + 'Trait blanc : la cible de 90'));
     const c = counts(id), cn = el('div', 'cnt');
     const i1 = el('i', '', c.cours + ' en cours'); i1.style.setProperty('--c', '#7fd18b');
     const i2 = el('i', '', c.venir + ' à venir'); i2.style.setProperty('--c', '#4590b7');
