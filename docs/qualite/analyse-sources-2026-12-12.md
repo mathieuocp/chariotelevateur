@@ -228,5 +228,5 @@ gravité, méthode écrite, personne hors du trajet.
 7. **Accident Coffrages Synergy** (élingues qui glissent) : l'ajouter comme étude de cas au camion-grue ? **Décidé par le propriétaire (13 déc.) : oui (demande 246).**
 8. **Chiffres de manuel pour le chargeur** : écrire 40 cm (godet en transport), 6 km/h (charge suspendue), 50 % (bras de manutention) et 93° (fourche) ? Ils viennent d'un fabricant, pas d'une source officielle. **Décidé par le propriétaire (13 déc.) : garder « environ » ; le manuel du fabricant a le dernier mot (demande 249).**
 9. **Levage d'essai** : écrire 150 mm (CSA Z150.3) au lieu de « quelques centimètres », après vérification de la norme ? **Décidé par le propriétaire (13 déc.) : on s'en remet aux normes, environ 15 cm (demande 250).**
-10. **Petits ajouts au chargeur** : facultés affaiblies (alcool, médicaments) ; porte fermée et issues de secours ; « jamais de personne au bras de manutention ».
+10. **Petits ajouts au chargeur** : facultés affaiblies (alcool, médicaments) ; porte fermée et issues de secours ; « jamais de personne au bras de manutention ». **Décidé par le propriétaire (13 déc.) : les trois (demande 251).**
 11. **À laisser de côté (hors mandat)** : graissage, techniques de production, instruments d'une marque, mode d'emploi ECO-LIMIT, détail de l'arrimage, inspection des soudures.

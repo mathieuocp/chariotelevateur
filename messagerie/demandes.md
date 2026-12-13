@@ -267,3 +267,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 248 | 13 déc. | Messagerie : une liste fixe des questions, commune à toute la série, avec des cases qui se cochent quand la réponse est notée (la liste ne disparaît plus à chaque mise à jour) | Messagerie | faite | — |
 | 249 | 13 déc. | Chiffres du fabricant au chargeur : garder « environ 40 cm » ; le manuel de la machine a le dernier mot, dit en peu de mots (formation générique) | chargeur | en cours (agent) | — |
 | 250 | 13 déc. | Levage d'essai au camion-grue : « on s'en remet aux normes » : environ 15 cm partout (cahier p. 24, CSA Z150.3), simulateur compris ; pont inchangé | camion | en cours (agent) | — |
+| 251 | 13 déc. | Chargeur : ajouter trois consignes (facultés affaiblies ; porte fermée ou bloquée ouverte et deux issues ; jamais de personne au bras de manutention) | chargeur | en cours (agent) | — |
