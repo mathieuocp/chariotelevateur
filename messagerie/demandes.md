@@ -264,3 +264,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 245 | 13 déc. | Camion-grue : dire que le limiteur de portée ne voit pas les fils (arrêt seulement aux limites réglées, cahier p. 57) | camion | en cours (agent) | — |
 | 246 | 13 déc. | Camion-grue : étude de cas Coffrages Synergy (élingues qui glissent), d'après les problèmes que la formation relève | camion | en cours (agent) | — |
 | 247 | 13 déc. | Films du chargeur : pas au-delà de six ; seulement des situations dangereuses relevées dans la formation et propres à la machine (angles morts, grosse machine ; pas de renversement pour rien) | chargeur | faite : six films, aucun ajout | — |
+| 248 | 13 déc. | Messagerie : une liste fixe des questions, commune à toute la série, avec des cases qui se cochent quand la réponse est notée (la liste ne disparaît plus à chaque mise à jour) | Messagerie | faite | — |

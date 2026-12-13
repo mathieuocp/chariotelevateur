@@ -232,6 +232,7 @@ ASD-STE100 transposé au français : `references/francais-quebec.md`).
 
 Le propriétaire préfère écouter que lire. Réponses de chat très courtes ; une seule question à la fois.
 
+**Liste « Vos questions » (demande 248)** : en haut de la Messagerie, liste fixe et numérotée de toutes les questions d'une série (`<script type="application/json" id="questions">` : n, t, etat `ok` / `now` / vide, r = réponse en une ligne). On ne la vide jamais pendant la série : on coche (`etat: 'ok'`) et on note la réponse ; la question en cours a `etat: 'now'`. Le propriétaire s'y retrouve même quand les messages changent.
 **Questions au propriétaire (demande 167, règle permanente)** : toute question passe par la Messagerie. Elle y reste tant
 qu'il n'a pas répondu, et la réponse de chat la rappelle. Dès qu'il répond (dans n'importe quelle conversation), la retirer et
 republier. Mettre la Messagerie à jour à chaque échange qui change une question ou l'état d'une demande.
