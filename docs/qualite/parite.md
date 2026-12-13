@@ -1,6 +1,6 @@
 # Grille de parité des quatre formations
 
-Calculée le 12 décembre 2026 à 23 h 24. Outil : `node tools/parite/parite.mjs`.
+Calculée le 12 décembre 2026 à 23 h 33. Outil : `node tools/parite/parite.mjs`.
 
 | Critère | Demande | Chariot élévateur | Pont roulant | Chargeur sur roues | Camion-grue |
 |---|---|---|---|---|---|
@@ -9,6 +9,14 @@ Calculée le 12 décembre 2026 à 23 h 24. Outil : `node tools/parite/parite.mjs
 | Narration : Accueil : la section que la voix présente s'éclaire dans le menu | 234 | ✓ | ✗ voix seulement | ✗ voix seulement | ✗ voix seulement |
 | Commandes : Manette dessinée : la fonction sur chaque bouton (pas une liste de boutons) | 224 | ✓ | ✓ | ✓ | ✓ |
 | Structure : Films de Prévention | 211 | 6 | 6 | — | — |
+| Simulateur : Visite guidée de l'écran de conduite | 236 | ✓ | ✓ | ✗ absente | ✓ |
+| Simulateur : Démonstration d'une mission (pilote automatique) | 236 | ✓ | ✓ | ✗ absente | ✗ absente |
+| Simulateur : Téléphone : conduite seulement à l'horizontale | 236 | ✓ | ✓ | ✓ | ✓ |
+| Simulateur : Conduite : un bouton Son visible (bruits et voix) | 236 | ✓ | ✓ | ✗ touche seulement, pas de bouton | ✗ touche seulement, pas de bouton |
+| Exactitude : Signaux à bras nord-américains (CSA, ASME) | 236 | ✓ | ✓ | ✓ | ✓ |
+| Exactitude : Lignes électriques : distances du Code selon la tension | 236 | — | — | ✓ | ✓ |
+| Tests : Tests automatiques de débordement et de narration | 236 | ✓ | ✗ manque : debordements, narration | ✗ manque : debordements, narration | ✗ manque : debordements, narration |
+| Tests : Revue visuelle du tableau de bord (aucune information en double) | 236 | ✗ à faire | ✗ à faire | ✗ à faire | ✗ à faire |
 | Exactitude : Aucune distance chiffrée après un contact avec une ligne | 172 | ✓ | ✓ | ✓ | ✓ |
 | Exactitude : Pas de « 4 km/h » près des piétons | 173 | ✓ | ✓ | ✓ | ✓ |
 | Exactitude : Pas de « 3 longueurs » de distance | 173 | ✓ | ✓ | ✓ | ✓ |
@@ -33,6 +41,6 @@ Calculée le 12 décembre 2026 à 23 h 24. Outil : `node tools/parite/parite.mjs
 | Accessibilité : Animations calmées sur demande (mouvement réduit) | 196 | ✓ | ✓ | ✓ | ✓ |
 | Contenu : Points de l'inspection avant utilisation | 186 | 9 | 8 | 10 | 6 |
 | Contenu : Minutes de narration enregistrée (vitesse 1,1) | 203 | 48 min | 25 min | 38 min | 42 min |
-| Contenu : Version en ligne | 203 | 1.99.59 | 0.9.25 | 0.9.11 | 0.8.37 |
+| Contenu : Version en ligne | 203 | 1.99.60 | 0.9.26 | 0.9.11 | 0.8.38 |
 
-Parité : Chariot élévateur 100 %, Pont roulant 96 %, Chargeur sur roues 96 %, Camion-grue 96 %.
+Parité : Chariot élévateur 97 %, Pont roulant 91 %, Chargeur sur roues 82 %, Camion-grue 85 %.

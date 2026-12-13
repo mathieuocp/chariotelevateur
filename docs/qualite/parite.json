@@ -1,27 +1,31 @@
 {
- "date": "12 décembre 2026 à 23 h 24",
+ "date": "12 décembre 2026 à 23 h 33",
  "volets": [
   "Structure",
   "Narration",
   "Commandes",
+  "Simulateur",
   "Exactitude",
+  "Tests",
   "Textes",
   "Licence",
   "Interface",
   "Accessibilité"
  ],
  "score": {
-  "chariotelevateur": 100,
-  "pontsroulants": 96,
-  "chargeursurroues": 96,
-  "camiongrue": 96
+  "chariotelevateur": 97,
+  "pontsroulants": 91,
+  "chargeursurroues": 82,
+  "camiongrue": 85
  },
  "parVolet": {
   "chariotelevateur": {
    "Structure": 100,
    "Narration": 100,
    "Commandes": 100,
+   "Simulateur": 100,
    "Exactitude": 100,
+   "Tests": 50,
    "Textes": 100,
    "Licence": 100,
    "Interface": 100,
@@ -31,7 +35,9 @@
    "Structure": 100,
    "Narration": 0,
    "Commandes": 100,
+   "Simulateur": 100,
    "Exactitude": 100,
+   "Tests": 0,
    "Textes": 100,
    "Licence": 100,
    "Interface": 100,
@@ -41,7 +47,9 @@
    "Structure": 100,
    "Narration": 0,
    "Commandes": 100,
+   "Simulateur": 25,
    "Exactitude": 100,
+   "Tests": 0,
    "Textes": 100,
    "Licence": 100,
    "Interface": 100,
@@ -51,7 +59,9 @@
    "Structure": 100,
    "Narration": 0,
    "Commandes": 100,
+   "Simulateur": 50,
    "Exactitude": 100,
+   "Tests": 0,
    "Textes": 100,
    "Licence": 100,
    "Interface": 100,
@@ -59,15 +69,28 @@
   }
  },
  "manque": {
-  "chariotelevateur": [],
+  "chariotelevateur": [
+   "Revue visuelle du tableau de bord (aucune information en double)"
+  ],
   "pontsroulants": [
-   "Accueil : la section que la voix présente s'éclaire dans le menu"
+   "Accueil : la section que la voix présente s'éclaire dans le menu",
+   "Tests automatiques de débordement et de narration",
+   "Revue visuelle du tableau de bord (aucune information en double)"
   ],
   "chargeursurroues": [
-   "Accueil : la section que la voix présente s'éclaire dans le menu"
+   "Accueil : la section que la voix présente s'éclaire dans le menu",
+   "Visite guidée de l'écran de conduite",
+   "Démonstration d'une mission (pilote automatique)",
+   "Conduite : un bouton Son visible (bruits et voix)",
+   "Tests automatiques de débordement et de narration",
+   "Revue visuelle du tableau de bord (aucune information en double)"
   ],
   "camiongrue": [
-   "Accueil : la section que la voix présente s'éclaire dans le menu"
+   "Accueil : la section que la voix présente s'éclaire dans le menu",
+   "Démonstration d'une mission (pilote automatique)",
+   "Conduite : un bouton Son visible (bruits et voix)",
+   "Tests automatiques de débordement et de narration",
+   "Revue visuelle du tableau de bord (aucune information en double)"
   ]
  }
 }

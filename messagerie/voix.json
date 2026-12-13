@@ -16,11 +16,15 @@
   "text": "23 heures 25. Ce qui reste à faire. L'accueil : les sections s'éclairent avec la voix. Au chariot, chaque section s'éclaire dans le menu quand la voix la nomme. Les trois autres formations ne le faisaient pas. La grille de parité vérifie maintenant ce point. Elle ne le vérifiait pas, c'est pourquoi l'écart n'avait pas été vu. Un agent l'ajoute au pont roulant, au camion-grue et au chargeur. Il note aussi les autres écarts de narration qu'il trouve, pour ajouter des critères à la grille."
  },
  {
-  "id": "f07fa5d41c41",
-  "text": "23 heures 27. Ce qui reste à faire. Sept critères de parité à ajouter. J'ai comparé les quatre formations avec le chariot. Voici sept points que la grille ne vérifie pas encore. Entre parenthèses, les formations où il manque. Un. La visite guidée de l'écran de conduite (chargeur). Deux. La démonstration d'une mission, où le simulateur conduit seul en expliquant (chargeur et camion-grue). Trois. Sur téléphone, la conduite seulement à l'horizontale, avec un message pour tourner l'appareil (chargeur et camion-grue, à confirmer). Quatre. Des tests automatiques de débordement du texte et de la narration, à chaque publication (les trois autres formations). Cinq. Un seul bouton de son par écran (chargeur et camion-grue, à confirmer). Six. Les signaux à bras nord-américains, et les distances des lignes électriques selon le Code, dans les quatre formations. Sept. Une relecture de l'écran de conduite, pour repérer les informations en double, comme Vide et Godet vide . Ce dernier point se vérifie à l'œil, avec des captures."
+  "id": "33bae7430e06",
+  "text": "23 heures 35. Ceci vient d'être fait. Les sept critères sont dans la grille. Les sept critères sont ajoutés à la grille de parité. Le chariot est à 97 sur 100 : il lui manque seulement la relecture de l'écran de conduite. Le pont roulant est à 91, le camion-grue à 85, le chargeur à 82. Les signaux à bras et les distances des lignes électriques sont déjà conformes partout. Le message pour tourner le téléphone aussi."
  },
  {
-  "id": "7b81d5628385",
-  "text": "23 heures 27. Une question vous attend. Question : quels critères ajouter?. Lesquels de ces sept critères voulez-vous ajouter à la grille de parité? Vous pouvez dire tous , ou donner leurs numéros. Chaque critère ajouté devient une tâche dans les formations où il manque. Avez-vous d'autres demandes, ou d'autres questions?"
+  "id": "b550afe79542",
+  "text": "23 heures 35. Ce qui reste à faire. Ce qui manque, par formation. Le chargeur n'a pas de visite guidée de la conduite, ni de démonstration d'une mission, ni de bouton Son visible pendant la conduite. Le camion-grue n'a pas de démonstration d'une mission, ni de bouton Son pendant la conduite. Le pont, le camion-grue et le chargeur n'ont pas les tests automatiques de débordement et de narration. La relecture de l'écran de conduite reste à faire dans les quatre formations, avec des captures."
+ },
+ {
+  "id": "89966ad2ac1d",
+  "text": "23 heures 35. Une question vous attend. Question : par quoi commencer?. Je propose de commencer par le bouton Son et les tests automatiques, qui coûtent peu. La visite guidée et la démonstration d'une mission demandent plus de travail : elles viendraient après les deux films du chargeur. Êtes-vous d'accord avec cet ordre? Avez-vous d'autres demandes, ou d'autres questions?"
  }
 ]
