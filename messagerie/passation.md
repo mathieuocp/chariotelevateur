@@ -10,7 +10,15 @@ chacune suivie d'un arrêt de lecture (demande 205).
   panneau **Travail en cours** lu en direct dans la base `travaux` (db_write, voir CLAUDE.md). Numéros : la conversation
   « Qualité rédactionnelle » (session_01Ex1Y164vbojwvqGHrVMnHv) prend m80+ ; la conversation du chariot a pris jusqu'à m91 :
   m100 = conversation des heures de travail ; le chariot a pris m110–m112 : prendre m120+ et toujours lire la version en ligne avant de publier.
-- **Heures de travail (déclaration du propriétaire, 13 déc., 7 h 30, un samedi)** : le travail se fait surtout hors de ses heures
+- **Pause du 12 déc., 20 h (limite d'utilisation, reprise vers 21 h 10)** : tous les agents arrêtés ; leur travail est sur disque.
+  Chargeur Prévention : PR 58 ouverte (claude/prevention-chargeur, 3 commits, dans /home/user/chargeursurroues) : vérifier les
+  tests, les captures, puis fusionner ; il lui restait 221, 222 et le ralenti ciblé (213). Vue cabine 223 + neutre 225 + dents 226 :
+  /home/user/wt-vision/chargeursurroues (4 fichiers modifiés, rien de commité). Vue du godet 227-230 : /home/user/wt-godet/chargeursurroues
+  (9 fichiers). Manette 224 : /home/user/wt-manette/{pontsroulants,camiongrue} (5 fichiers chacun ; le test d'interface du pont passait).
+  Personnage 214 : chariot fusionné (1.99.55) ; /home/user/perso/{chargeursurroues,pontsroulants} 1 commit chacun non publié,
+  perso/camiongrue 6 fichiers modifiés. Relancer un agent par chantier en lui donnant son dossier (`git diff` pour voir où il en était).
+  Décision du propriétaire : **signaux à bras nord-américains** partout (décision 1 du rapport des sources) ; retirer la question m136.
+- **Heures de travail (déclaration du propriétaire, samedi 12 déc., 19 h 30)** : le travail se fait surtout hors de ses heures
   d'emploi, le soir de 18 h à 2, 3 ou 4 h du matin et la fin de semaine. Quelques heures au bureau : lancer une commande entre deux
   tâches, peut-être une journée de requêtes à un moment. Les rencontres avec le formateur font partie du projet et ne sont pas dans
   les statistiques. Mesure faite (horodatage des 1265 commits des quatre dépôts depuis le 29 nov., heure du Québec) : 494 la fin de
