@@ -220,7 +220,7 @@ gravité, méthode écrite, personne hors du trajet.
 ## 5. Décisions à soumettre au propriétaire et au formateur
 
 1. **Signaux à bras** : nos formations et le cahier camion-grue suivent les signaux nord-américains (CSA, ASME) ; le document du chargeur suit des signaux européens et dit autre chose pour « Arrêt ». Lequel enseigner ? Nous proposons les signaux nord-américains et la correction du document du chargeur. **Décidé par le propriétaire (12 déc.) : signaux nord-américains.**
-2. **Lignes électriques** : le cahier camion-grue dit 3 m pour toutes les lignes. Le Code dit 3, 5, 8 ou 12 m selon la tension. Le formateur corrige-t-il son cahier ? Faut-il aussi préciser « moins de 125 000 volts » dans le tour d'inspection du camion-grue ?
+2. **Lignes électriques** : le cahier camion-grue dit 3 m pour toutes les lignes. Le Code dit 3, 5, 8 ou 12 m selon la tension. Le formateur corrige-t-il son cahier ? Faut-il aussi préciser « moins de 125 000 volts » dans le tour d'inspection du camion-grue ? **Décidé par le propriétaire (12 déc.) : on garde les distances du Code ; l'écart est signalé au formateur.**
 3. **Vent** : le cahier dit 12 m/s (environ 45 km/h). Le Code dit « limite du fabricant » et demande un anémomètre. Garde-t-on la formule actuelle et ajoute-t-on l'anémomètre ?
 4. **Dépôt sur un toit** : le cahier dit « toujours au sol ». La formation camion-grue permet le toit si la structure le supporte, avec un signaleur. Quelle règle retenir ?
 5. **Limiteur de portée** : ajouter au camion-grue que le limiteur ne voit pas les fils et arrête seulement aux limites réglées (cahier p. 57) ?
