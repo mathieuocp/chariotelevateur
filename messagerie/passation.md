@@ -133,3 +133,10 @@ personnel du propriétaire, sans rapport avec les simulateurs : ne pas l'ajouter
 - Fusionner la branche `claude/guide-maison` (guide, grilles, agents, scénario de la visite) dans main avec l'accord
   du propriétaire : c'est la mémoire de l'équipe.
 - Ajouter un groupe `concurrency` au flux de narration.
+
+## 7. État au 13 décembre (demandes 232 à 242)
+- Demande 237 terminée : grille de parité à 100 % dans les quatre formations (chariot 1.99.64, pont 0.9.30,
+  camion 0.8.43, chargeur 0.9.23). Revues du tableau de bord notées dans `tools/parite/revues.json`.
+- Question ouverte (Messagerie m176) : ajouter dix critères de narration à la grille?
+- Petits points relevés (m182) : chronomètre encore affiché au pont ; au chargeur, Commandes cachées à 911×512 au lieu
+  de défiler ; messages de règles à l'infinitif au pont ; démonstration du chargeur seulement aux exercices 1 et 3.
