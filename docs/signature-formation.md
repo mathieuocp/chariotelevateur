@@ -103,7 +103,11 @@ autre machine sans le réécrire pour cette machine.
 - [ ] **E1. Films 3D** d'exemples vécus : chaque mise en situation montre le bon geste, puis la situation à risque
   (jusqu'à l'incident sans s'y attarder), puis conclut sur le geste.
 - [ ] **E2. Titre = le bon geste** ; sous-titre « Risque : … ».
-- [ ] **E3. Ralenti** et pas fixe de 1/120 s ; le ralenti s'applique aussi à la physique.
+- [ ] **E3. Reprise ciblée** (demande 213) et pas fixe de 1/120 s : jamais toute la scène rejouée au ralenti. Champ
+  `reprise` par film : `false` (aucune reprise), ou `{ de, a }` = fenêtre courte autour du moment clé (0,4 s de contexte
+  avant), à vitesse réelle avec des arrêts sur image commentés ; `vitesse: 0.4` seulement si le ralenti montre un
+  mécanisme invisible à vitesse réelle (le ralenti s'applique aussi à la physique). Verdict de chaque film :
+  `docs/qualite/ralenti-films.md`.
 - [ ] **E4. Une question par film** dans le test de classement.
 - [ ] **E5. Démos tirées d'exemples vécus** (guide maison P8 dans `formation-ecran`).
 - [ ] **E6. Lecteur : une seule ligne du temps** (demande 165) : barre rouge « Ce qui peut arriver », points rouges

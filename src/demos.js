@@ -10,8 +10,12 @@ import { localToWorld } from './geom.js';
 //   2. « Observez la situation. » : conduite risquée à vitesse réelle, en entier, en silence ;
 //   3. les moments clés (après la transition « La scène reprend et montre ce qui a mené à cette situation. ») : arrêts sur image (« stops ») avec un repère rouge sur l'élément qui montre que
 //      le danger approche, dans l'ordre de la chaîne de causes ; le dernier arrêt nomme la conséquence.
-//      replay: true  = action rapide : reprise à vitesse réelle, avec les arrêts sur image ;
-//      replay: false = action lente : pas de reprise, les arrêts se font pendant le premier passage ;
+//      reprise: { de, a } = reprise à vitesse réelle, avec les arrêts sur image, limitée à la fenêtre utile
+//        (demande 213 : pas de scène entière rejouée) : de = premier moment clé, a = fin de la reprise, en
+//        secondes depuis le début de l'action. Le lecteur commence 0,4 s avant « de » (contexte) ; les arrêts
+//        d'avant (ceinture, hauteur de la charge) se font dès le début de la reprise. Ajouter vitesse: 0.4 pour
+//        un ralenti ciblé sur la fenêtre (aucun film n'en a besoin : les arrêts sur image suffisent) ;
+//      reprise: false = pas de reprise, les arrêts se font pendant le premier passage ;
 //   4. le bon geste : la même situation faite correctement, légendes dites ;
 //   5. à retenir : « retenir » (une phrase), sur l'image de la bonne pratique, puis l'écran de fin.
 //
@@ -79,7 +83,7 @@ export const DEMOS = [
     risk: 'renversement latéral',
     icon: '⚠️',
     summary: 'Le chariot tourne vite avec une charge levée, et la ceinture n\'est pas attachée.',
-    replay: true,
+    reprise: { de: 2.7, a: 7.0 },
     stops: [
       { t: 0.2, target: 'belt', say: 'La ceinture n\'est pas attachée.' },
       { t: 0.4, target: 'forks', say: 'La charge est levée à 2 m : le centre de gravité est haut.' },
@@ -149,7 +153,7 @@ export const DEMOS = [
     risk: 'piéton caché par le palettier',
     icon: 'person',
     summary: 'Le chariot sort d\'une allée, et un piéton est caché derrière le palettier.',
-    replay: true,
+    reprise: { de: 2.8, a: 6.5 },
     stops: [
       // ordre : ce que le cariste ne voit pas (dès l'entrée dans l'allée), puis le klaxon, puis la vitesse
       { t: 1.0, target: PED, say: 'Le palettier cache le piéton : le cariste ne peut pas le voir.' },
@@ -233,7 +237,7 @@ export const DEMOS = [
     risk: 'chute de la charge',
     icon: 'box',
     summary: 'Le chariot roule avec la charge levée et le mât vers l\'avant, puis freine brusquement.',
-    replay: true,
+    reprise: { de: 2.8, a: 5.4 },
     stops: [
       { t: 0.2, target: 'forks', say: 'La charge est levée à 2,6 m.' },
       { t: 0.4, target: 'mast', say: 'Le mât est incliné vers l\'avant : le dosseret ne retient pas la charge.' },
@@ -291,7 +295,7 @@ export const DEMOS = [
     risk: 'basculement vers l\'avant',
     icon: 'load',
     summary: 'Le cariste lève une charge qui dépasse la capacité nominale.',
-    replay: true,
+    reprise: { de: 2.4, a: 7.2 },
     stops: [
       { t: 0.6, target: 'plate', say: 'La plaque indique une capacité de 2 000 kg, alors que la charge pèse 2 900 kg.' },
       { t: 3.2, target: 'equilibre', say: 'Pendant la levée, le point du centre de gravité atteint l\'avant du triangle de stabilité.' },
@@ -346,7 +350,7 @@ export const DEMOS = [
     risk: 'piéton derrière le chariot',
     icon: 'uturn',
     summary: 'Le chariot recule pendant qu\'un piéton passe derrière lui.',
-    replay: true,
+    reprise: { de: 3.0, a: 5.2 },
     stops: [
       { t: 0.5, target: (c) => c.fl.driver, say: 'Le cariste regarde vers l\'avant pendant qu\'il recule.' },
       { t: 3.0, target: 'speed', say: 'Il recule trop vite.' },
@@ -423,7 +427,7 @@ export const DEMOS = [
     risk: 'chute entre le quai et la remorque',
     icon: 'truck',
     summary: 'Le chariot entre dans une remorque sans retenue, et le camion démarre.',
-    replay: true,
+    reprise: { de: 4.0, a: 10.2 },
     stops: [
       { t: 0.3, target: (c) => c.world.lightRed, say: 'Le voyant du quai est rouge.' },
       { t: 0.5, target: () => [21.5, 0.05, -20.3], say: 'La retenue de remorque n\'est pas engagée.' },

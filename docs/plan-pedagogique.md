@@ -9,7 +9,7 @@ Analyse de la formation (version 1.34.0) et plan d'action. Cadre de référence 
 | Élément | Pourquoi c'est solide |
 |---|---|
 | Ordre des étapes (Sécurité → Chariot → Démonstrations → Quiz → Conduite) | Va du savoir au savoir-faire ; chaque étape prépare la suivante. |
-| Démonstrations (mauvaise pratique, ralenti, bonne pratique) | Situations réelles (CNESST), contraste avant/après : apprentissage par l'erreur sans risque. |
+| Démonstrations (mauvaise pratique, moments clés en arrêts sur image, bonne pratique) | Situations réelles (CNESST), contraste avant/après : apprentissage par l'erreur sans risque. |
 | Conduite notée avec règles surveillées et bilan | Pratique + rétroaction immédiate (Gagné 6 et 7). |
 | Inspection avant utilisation en cartes | Observation active ; la défectuosité est à trouver, pas à lire. |
 | Visite guidée narrée, objectifs, « Étape suivante » | Attention, objectifs annoncés, guidage (Gagné 1, 2, 5). |
