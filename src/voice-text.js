@@ -34,8 +34,8 @@ export function forVoice(t) {
     // (« Je découvre », présente… ; « J'utilise déjà », commence…). L'affichage ne change pas.
     .replace(/(« (?:Je découvre|J'utilise déjà) »)(?= [a-zà-ÿ])/g, '$1,')
     .replace(/(\d)\s*(kg|cm|mm|m)(?![\wÀ-ÿ])/g, (x, d, u) => `${d} ${{ kg: 'kilos', cm: 'centimètres', mm: 'millimètres', m: 'mètres' }[u]}`)
-    // sigles dits lettre par lettre, sans pause : CNESST (la voix disait « CNES »)
-    .replace(/\bCNESST\b/g, 'cé-ène-é-esse-esse-té')
+    // sigles dits lettre par lettre, sans pause : CNESST (la voix disait « CNES ») ; le E se dit « e », jamais « é » (demande 235)
+    .replace(/\bCNESST\b/g, 'cé-ène-euh-esse-esse-té')
     // lettres des touches (« touche M », « touches B, M et P ») : dites par leur nom (la voix lisait « M. » « monsieur »)
     .replace(/\b(touches?) ([A-Z](?:(?:, | et | ou )[A-Z])*)(?![\wÀ-ÿ])/g, (x, w, ls) => `${w} ${ls.replace(/[A-Z]/g, (c) => LETTRE[c])}`)
     .replace(/(?<![\wÀ-ÿ])[A-ZÀÂÇÉÈÊËÎÏÔÛÙÜ]{2,}(?![\wÀ-ÿ])/g, (w) => (/^(RSST|CSA|CSTC|ÉPI|SIMDUT|CNESST)$/.test(w) ? w : w.toLowerCase()))

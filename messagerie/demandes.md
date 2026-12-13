@@ -251,3 +251,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 232 | 12 déc. | Chargeur : deux nouveaux films de Prévention (godet au-dessus de la cabine du camion ; conducteur qui quitte la cabine sans immobiliser le chargeur) | chargeur | à venir | — |
 | 233 | 12 déc. | Bas de l'accueil : la mention « Conçu par Mathieu Ouellet… » va seulement dans les Réglages ; le texte sur l'outil prend toute la largeur | tous | en cours | — |
 | 234 | 12 déc. | Accueil des trois autres formations : la section nommée par la voix s'éclaire dans le menu (comme au chariot) ; critère dans la grille | pont, camion, chargeur | en cours (agent accueil) | — |
+| 235 | 12 déc. | Narration : CNESST se dit avec un E muet, jamais « é », dans les quatre formations | tous | en cours | — |
