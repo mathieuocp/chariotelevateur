@@ -242,3 +242,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 223 | 13 déc. | Chargeur, vue cabine : vérin de cavage et pièces avant cachent trop la vue ; s'inspirer des chargeurs récents, modèle générique | chargeur | en cours (agent vision) | — |
 | 224 | 13 déc. | Manette dessinée (fonction sur chaque bouton) dans les quatre formations, comme au chariot ; critère dans la grille de parité | tous | en cours (agent manette) | — |
 | 225 | 13 déc. | Chargeur : l'inverseur passe directement de l'avant à l'arrière ; passer par le neutre | chargeur | en cours (agent vision) | — |
+| 226 | 13 déc. | Chargeur : godet piqué, dents plantées au sol, le chargeur avance quand même au ralenti ; il doit s'arrêter sans accélérateur | chargeur | en cours (agent vision) | — |
