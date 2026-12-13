@@ -115,6 +115,7 @@ export function industrialize(root) {
     const list = Array.isArray(o.material) ? o.material : [o.material];
     const out = list.map((mat) => {
       if (!mat || !mat.isMeshStandardMaterial || mat.map || mat.transparent) return mat;
+      if (mat.userData.perso) return mat;   // matériaux du personnage commun (partagés) : inchangés
       if (mat.emissive && mat.emissiveIntensity > 0.3 && mat.emissive.getHex() > 0x202020) return mat;
       if (done.has(mat)) return done.get(mat);
       const m = mat;

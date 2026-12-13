@@ -15,6 +15,7 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   `src/forklift.js`, `src/world.js`, `src/rules.js` (règles notées), `src/vr.js` (WebXR), `src/audio.js`,
   `src/narrator.js`, `src/voice-text.js` (`clean`, `forVoice`, `voiceKey`).
 - `src/cadrage.js` : cadrage commun des vues 3D (pièces, accueil), copié tel quel dans les autres formations ;
+- **Personnages** (demande 214) : `src/personnage.js`, source unique du personnage commun (piéton, cariste, travailleurs : corps articulé, visage, veste haute visibilité, casque CSA Z94.1 avec visière, bandeau et serre-nuque). Copié tel quel dans les trois autres formations et dans `partage/` (`npm run build`) ; galerie et mode d'emploi : `partage/galerie.html`, `partage/README.md`. Ne jamais créer un autre bonhomme : réutiliser ce module.
   vue de chaque pièce dans `SHOW` (`src/explore.js`). Test : `npm run test:cadrage`.
 - Caméras de conduite (`src/camera.js`, touche C) :
   - Ordre du bouton Vue (C) : Poursuite → Cabine → Fourches → Cinéma (`CAMS`, `src/main.js` ; choix mémorisé sous `camera4`).
