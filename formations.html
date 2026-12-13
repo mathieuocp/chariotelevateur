@@ -24,9 +24,21 @@ main > p { margin: 0 0 24px; font-size: 21px; color: #384756; }
 .card.here { border: 3px solid #78b9d9; }
 footer { display: flex; justify-content: center; gap: 28px; padding: 20px; background: #fff; border-top: 1px solid rgba(16, 32, 48, .12); }
 footer img { height: 64px; width: auto; }
+
+/* Apparence Nuit, comme les formations (demande 219) ; l'apparence Claire ou Classique choisie dans une formation est suivie */
+body.nuit { background: #12161c; color: #e3e8ee; }
+body.nuit main > p { color: #a9b4c0; }
+body.nuit .card { background: #1d242e; border-color: #2a3340; }
+body.nuit .card h2 { color: #78b9d9; }
+body.nuit .card span { color: #a9b4c0; }
+body.nuit .card img { filter: brightness(.92); }
+body.nuit .card:hover, body.nuit .card:focus-visible { border-color: #4590b7; box-shadow: 0 6px 22px rgba(0, 0, 0, .4); }
+body.nuit footer { background: #171c23; border-top-color: #2a3340; }
+body.nuit footer img { background: #fff; padding: 6px 10px; border-radius: 4px; }
 </style>
 </head>
-<body>
+<body class="nuit">
+<script>try{var L=Object.keys(localStorage).map(function(k){try{var v=JSON.parse(localStorage.getItem(k));return v&&v.lookChosen&&v.look}catch(e){}}).filter(Boolean);if(L.length&&L[0]!=="nuit")document.body.classList.remove("nuit")}catch(e){}</script>
 <header>
   <img src="assets/logo-sae.webp" width="540" height="106" alt="Service aux entreprises Kamouraska–Rivière-du-Loup (SAE)">
   <h1>Nos formations</h1>

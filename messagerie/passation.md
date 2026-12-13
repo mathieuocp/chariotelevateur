@@ -1,3 +1,44 @@
+# Mise à jour du 12 décembre 2026, 18 h 30 (à lire d'abord)
+
+Corrections à la partie ancienne ci-dessous : le propriétaire est **conseiller pédagogique du numérique** (pas formateur) ;
+il veut que **tout soit publié** (fusion sans attendre son « oui ») ; plusieurs questions peuvent attendre dans la Messagerie,
+chacune suivie d'un arrêt de lecture (demande 205).
+
+- **Chariot en ligne : 1.99.54** (inspection en 9 points, valeurs sourcées, accessibilité, note de l'auteur). Branche de travail
+  `claude/funny-dirac-1oaquo` ; registre `messagerie/demandes.md` jusqu'à la demande 207.
+- **Messagerie** (`d10c4b3b-…`) : ordre chronologique (nouveau en bas), reprise de lecture, arrêt après chaque question ;
+  panneau **Travail en cours** lu en direct dans la base `travaux` (db_write, voir CLAUDE.md). Numéros : la conversation
+  « Qualité rédactionnelle » (session_01Ex1Y164vbojwvqGHrVMnHv) prend m80+ ; la conversation du chariot a pris jusqu'à m91 :
+  m100 = conversation des heures de travail ; le chariot a pris m110–m112 : prendre m120+ et toujours lire la version en ligne avant de publier.
+- **Heures de travail (déclaration du propriétaire, 13 déc., 7 h 30, un samedi)** : le travail se fait surtout hors de ses heures
+  d'emploi, le soir de 18 h à 2, 3 ou 4 h du matin et la fin de semaine. Quelques heures au bureau : lancer une commande entre deux
+  tâches, peut-être une journée de requêtes à un moment. Les rencontres avec le formateur font partie du projet et ne sont pas dans
+  les statistiques. Mesure faite (horodatage des 1265 commits des quatre dépôts depuis le 29 nov., heure du Québec) : 494 la fin de
+  semaine, 404 le soir ou la nuit en semaine (18 h – 5 h), 272 en semaine de 8 h à 16 h (21 %, dont une part automatique :
+  narration, agents qui travaillent seuls). À reprendre dans la page privée « Analyse des heures » (conversation m100).
+- **Mise à jour du 12 déc., 19 h 10** (demandes 209 à 216) : Messagerie = projets à gauche (jauges), Kanban du projet choisi
+  (À venir / En cours / Fait), grille de parité en couleurs (formations × volets, bloc JSON `parite` = sortie `.json` de
+  `tools/parite/parite.mjs`). Bases : `projets`, `afaire`, `travaux`, `faits` ; champ `p` = chariot, chargeur, pont, camion,
+  commun ou « tous ». Boutons Recommencer / Précédent / Suivant (215). Les quatre dépôts sont dans la session
+  (/home/user/<dépôt>). Agents lancés : Prévention du chargeur (211, branche claude/prevention-chargeur), ralenti ciblé (213,
+  claude/ralenti-cible), personnage commun et casque CSA (214, claude/personnage-commun, bibliothèque `partage/`).
+  Pont roulant 0.9.21 (PR 47) : chute crédible (212). Le camion-grue a 5 sections (Signaux en 4) : la grille lit le menu.
+- **Tableau de bord de la Messagerie** (demande 209) : en haut, fixe. Tuiles des formations (version, parité, note des textes) :
+  JSON `projets` de la page, remplacé document par document par la base `projets` (db_write, même id : chariot, chargeur, pont,
+  camion). Liste « À venir » : JSON `afaire`, remplacée par la base `afaire` (`fait: true` ou `retire: true` la retire ;
+  `suivant: 1` = prochaine tâche ; `plustard: 1` = en bas). « En cours » : base `travaux`. Mettre ces bases à jour à chaque
+  changement : pas besoin de republier la page pour ça.
+- **Trois autres formations** : la conversation « Qualité rédactionnelle » les mène (pont 0.9.18, chargeur 0.9.4, camion-grue 0.8.28).
+  Série 2 en cours : 10 m après contact au camion-grue (data.js:340), licence + Sources et licence + note de l'auteur, règle 200,
+  inspection, zoom. Puis : ton CNESST « raison technique » dans leurs CLAUDE.md, commandes communes (175).
+- **Grille de parité** (demande 206) : `node tools/parite/parite.mjs /home/user docs/qualite/parite.html`, page privée
+  `4110e80b-1795-46da-b96a-0361fb9c40de`. Le 12 déc. : chariot 100 %, chargeur 67 %, pont 65 %, camion-grue 60 %. La relancer
+  et la republier après chaque série ; vérifier soi-même, ne pas se fier au compte rendu de l'autre conversation.
+- **Suggestions acceptées en principe, pas commencées** (m74, m75) : note de qualité élargie (exactitude, cohérence voix-image,
+  interface), code commun aux quatre formations, essai avec de vrais participants, compétence « Nouvelle formation » + modèle de départ.
+- **Décisions du jour** : durée actuelle (≈ 1 h de contenu) retenue, preuve de concept ; Excel et Copilot abandonnés ;
+  images simples gardées telles quelles ; contrôleur imprimé en 3D reporté (bas de la liste).
+
 # Passation : simulateur du chariot élévateur et Messagerie (9 décembre 2026)
 
 À lire en entier au début de la nouvelle conversation, avec `CLAUDE.md`, `messagerie/demandes.md`

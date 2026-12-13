@@ -31,6 +31,7 @@ main{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,44px) 18px}
 .when{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.95rem;color:var(--soft)}
 .when b{color:var(--ink);font-size:1.05rem}
 .new{background:var(--acc);color:#fff;font-weight:800;font-size:.8rem;padding:1px 9px;border-radius:999px}
+.kind{font-weight:700;font-size:.8rem;padding:1px 9px;border-radius:999px;background:#24384a;color:#cfe3ef}.kind-reste{background:#3d3420;color:#f1d79a}.kind-q{background:#4a2326;color:#ffb3b6}
 .ans{background:#1f3522;color:#9fd8a6;font-weight:700;font-size:.8rem;padding:1px 9px;border-radius:999px}
 .msg h2{margin:.15rem 0 0;font-size:1.3rem;line-height:1.25}
 .msg p.t{margin:.8rem 0 0;font-size:1.1rem}
@@ -53,6 +54,7 @@ details.old summary{cursor:pointer;font-weight:750;padding:14px 18px;background:
 #play{flex:none;min-height:60px;padding:0 1.5rem;border:0;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
 #status{flex:1;color:var(--soft);font-size:.95rem;line-height:1.3}
 .speed{display:flex;gap:4px;align-items:center}
+.nav{display:flex;gap:4px}.nav button{min-width:48px;min-height:48px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-size:1.05rem;font-weight:700;cursor:pointer}.nav button:disabled{opacity:.35;cursor:default}
 .speed button{min-width:48px;min-height:44px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-size:1.3rem;font-weight:700;cursor:pointer}
 #rate{min-width:3.4em;text-align:center;font-weight:750}
 button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -60,19 +62,88 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 #gate[hidden]{display:none}
 #gate button{min-height:84px;padding:0 2.4rem;border:0;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-size:1.5rem;font-weight:800;cursor:pointer}
 #gate p{margin:0;color:var(--soft)}
-@media(max-width:600px){#status{display:none}.bar .in{justify-content:space-between}.msg{padding:16px 18px}}
+@media(max-width:600px){#status{display:none}.bar .in{gap:6px}.nav button,.speed button{min-width:40px}#play{padding:0 .9rem;font-size:.95rem}.speed{display:none}.bar .in{justify-content:space-between}.msg{padding:16px 18px}}
 @media(prefers-reduced-motion:reduce){.msg{transition:none}}
+
+/* Tableau de bord (demandes 209 et 216) : les projets dans une colonne à gauche, toujours visible ;
+   à droite, le tableau du projet choisi (À venir, En cours, Fait), puis les messages. Rien ne couvre les messages. */
+.shell{display:grid;grid-template-columns:clamp(220px,24vw,300px) minmax(0,1fr);min-height:100vh}
+#projs{position:sticky;top:0;height:100vh;overflow:auto;background:#151a21;border-right:1px solid var(--line);padding:18px 14px 140px;scrollbar-width:thin;scrollbar-color:#4590b7 transparent}
+#projs h2{margin:4px 4px 10px;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.pj{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;color:var(--ink);font:inherit;cursor:pointer}
+.pj:hover{border-color:#4590b7}
+.pj[aria-current="true"]{border-color:#78b9d9;background:#1e2a36;box-shadow:inset 4px 0 0 #78b9d9}
+.pj .nm{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.pj .nm b{font-size:1rem}.pj .nm span{color:var(--soft);font-size:.8rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pj .cnt{display:flex;gap:10px;margin-top:6px;font-size:.8rem;color:var(--soft)}
+.pj .cnt i{font-style:normal;display:inline-flex;align-items:center;gap:4px}
+.pj .cnt i::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.meter{margin-top:6px}
+.meter .lb{display:flex;justify-content:space-between;font-size:.8rem;color:var(--soft)}
+.meter .lb b{color:var(--ink);font-variant-numeric:tabular-nums}
+.meter .tr{position:relative;height:7px;border-radius:4px;background:#2a3340;margin-top:2px}
+.meter .fl{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#78b9d9}
+.meter .tg{position:absolute;top:-3px;bottom:-3px;width:2px;background:#e8ebf0;border-radius:1px}
+.content{min-width:0}
+.content main{max-width:1000px}
+#board{margin:0 0 24px}
+.bhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.bhead h2{margin:0;font-size:1.35rem;flex:1}
+.bhead .sum{color:var(--soft);font-size:.95rem}
+#fold{min-height:40px;padding:0 14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
+#board.folded .bbody{display:none}
+#board{scroll-margin-top:12px}#board.flash .bhead h2{animation:flash 1.2s ease}@keyframes flash{0%{color:#78b9d9}100%{color:inherit}}
+.kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kcol{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;border-top:4px solid var(--c)}
+.kcol h3{margin:0 0 6px;font-size:.95rem;display:flex;align-items:center;gap:8px}
+.kcol h3 .n{background:var(--line);border-radius:999px;padding:0 8px;font-size:.8rem}
+.kcol .sc{max-height:340px;overflow:auto;scrollbar-width:thin;scrollbar-color:#4590b7 transparent;padding-right:4px}
+.it{padding:7px 0;border-top:1px solid var(--line);display:flex;gap:8px;align-items:flex-start}
+.it:first-child{border-top:0}
+.it .dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--c)}
+.it.cours .dot{animation:pulse 1.6s ease-in-out infinite}
+.it b{display:block;font-size:.95rem;line-height:1.35;font-weight:600}
+.it .st{font-size:.88rem;line-height:1.35}
+.it .meta{color:var(--soft);font-size:.8rem;line-height:1.35}
+.it.suivant b{color:#9fd0ea}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-right:4px;font-size:.75rem;color:#cfe3ef}
+.sep{margin:8px 0 2px;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.empty{color:var(--soft);font-size:.9rem;padding:6px 0}
+@keyframes pulse{50%{opacity:.35}}
+/* grille de parité : formations × volets */
+.heat{margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;overflow-x:auto}
+.heat h3{margin:0 0 8px;font-size:.95rem}
+.heat table{border-collapse:separate;border-spacing:3px;width:100%;min-width:560px}
+.heat th{font-size:.8rem;font-weight:600;color:var(--soft);text-align:center;padding:2px 4px}
+.heat th.r{text-align:left;color:var(--ink);font-size:.9rem;white-space:nowrap}
+.heat td{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;font-size:.9rem;border-radius:6px;padding:6px 4px}
+.heat .note{margin:6px 0 0;color:var(--soft);font-size:.8rem}
+.manque{margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-left:4px solid #e2b23c;border-radius:14px;padding:10px 14px}
+.manque h3{margin:0 0 4px;font-size:.95rem}.manque ul{margin:0;padding-left:20px;font-size:.92rem}
+@media(max-width:640px){.shell{display:block}#projs{position:static;height:auto;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}#projlist{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}#projs h2{display:none}.pj{flex:0 0 230px;margin:0}}
+@media(max-width:900px){.kanban{grid-template-columns:1fr}.kcol .sc{max-height:260px}}
+@media(max-width:760px){.proj small{display:none}.kanban{grid-template-columns:1fr}.kcol .sc{max-height:none}}
+@media(prefers-reduced-motion:reduce){.it.cours .dot{animation:none}}
 </style>
 </head>
 <body>
+<div class="shell">
+<aside id="projs" aria-label="Projets"><h2>Projets</h2><div id="projlist"></div></aside>
+<div class="content">
 <main>
-  <div class="proj"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 31V19h9l3 6h5v6"/><path d="M33 13v18M33 31h6"/><circle cx="16" cy="32" r="2.6"/><circle cx="27" cy="32" r="2.6"/></g></svg><div><b>Projet : Simulateur de chariot élévateur</b><small>SAE Kamouraska–Rivière-du-Loup · cette page ne parle que de ce projet</small></div></div>
+  <div class="proj"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="#fff" stroke-width="3"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 31V19h9l3 6h5v6"/><path d="M33 13v18M33 31h6"/><circle cx="16" cy="32" r="2.6"/><circle cx="27" cy="32" r="2.6"/></g></svg><div><b>Messagerie et tableau de bord</b><small>Formations du SAE Kamouraska–Rivière-du-Loup : chariot élévateur, chargeur sur roues, pont roulant, camion-grue</small></div></div>
+  <section id="board" aria-label="Tableau du projet">
+    <div class="bhead"><h2 id="btitle"></h2><span class="sum" id="bsum"></span><button id="fold" type="button" aria-expanded="true" aria-controls="bbody">Réduire le tableau</button></div>
+    <div class="bbody" id="bbody"></div>
+  </section>
   <p class="upd" id="upd"></p>
-  <p class="howto">Trois parties : ce qui est fait, ce qui reste à faire, puis vos questions. « Jouer » lit seulement ce que vous n'avez pas encore écouté.</p>
+  <p class="howto">À gauche, choisissez un projet : son tableau montre ce qui est à venir, en cours et fait. Dessous, les messages, dans l'ordre où ils arrivent ; la lecture s'arrête après chaque question.</p>
   <div id="list"></div>
   <details class="old" id="olddet"><summary>Messages précédents (déjà écoutés)</summary><div id="old"></div></details>
   <details class="old"><summary>Journal du projet</summary>
     <ul class="journal" id="journal">
+      <li><span class="jv">msg</span><b>12 déc.</b> Projets à gauche, tableau à venir, en cours, fait ; grille de parité en couleurs.</li>
+      <li><span class="jv">msg</span><b>12 déc.</b> Messagerie en tableau de bord : jauges, en cours, à venir.</li>
       <li><span class="jv">1.99.52</span><b>12 déc.</b> Extincteur : examen complet à l'entretien périodique.</li>
       <li><span class="jv">chargeur 0.9.2</span><b>12 déc.</b> Aussi appelé chargeuse ou chargeuse frontale.</li>
       <li><span class="jv">1.99.51</span><b>12 déc.</b> Sources de référence et licence dans les Réglages du chariot.</li>
@@ -97,12 +168,16 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
     </ul>
   </details>
 </main>
+</div>
+</div>
 
 <div id="gate" hidden><button type="button">▶ Écouter</button><p>Appuyez pour entendre les nouveaux messages.</p></div>
 
 <div class="bar" role="region" aria-label="Lecteur">
   <div class="in">
+    <div class="nav" role="group" aria-label="Navigation"><button id="restart" title="Recommencer la dernière écoute depuis le début" aria-label="Recommencer depuis le début">⏮</button><button id="prev" aria-label="Message précédent" title="Message précédent">◀</button></div>
     <button id="play">▶ Jouer</button>
+    <div class="nav"><button id="next" aria-label="Message suivant" title="Message suivant">▶▶</button></div>
     <div id="status"></div>
     <div class="speed" role="group" aria-label="Vitesse"><button id="slower" aria-label="Moins vite">−</button><output id="rate">1,1×</output><button id="faster" aria-label="Plus vite">+</button></div>
   </div>
@@ -111,23 +186,288 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 <!-- Les messages, du plus ancien au plus récent. Heure du Québec, écrite telle quelle.
      k : partie (fait, reste) ; q : question en attente, 3e partie (une question répondue est retirée) ; a : enregistrement (audio/<a>.mp3), écrit par messagerie/voix.py.
      Pour ajouter un message : une entrée à la fin, puis python3 messagerie/voix.py. -->
+<!-- Tableau de bord (demandes 209, 216). projets : une tuile par formation. afaire, cours, faits : p = projet(s)
+     (chariot, chargeur, pont, camion, commun ; « tous » = les quatre) ; sans p, le projet est déduit du texte.
+     Les collections de la base (projets, afaire, travaux, faits) remplacent ces valeurs document par document (même id ;
+     retire: true le cache ; afaire : fait: true le retire). parite : sortie de tools/parite/parite.mjs (.json). -->
+<script type="application/json" id="projets">
+[
+{
+"id": "chariot",
+"nom": "Chariot élévateur",
+"version": "1.99.54",
+"parite": 100,
+"textes": 92
+},
+{
+"id": "chargeur",
+"nom": "Chargeur sur roues",
+"version": "0.9.5",
+"parite": 87,
+"textes": 90,
+"textesMin": 1
+},
+{
+"id": "pont",
+"nom": "Pont roulant",
+"version": "0.9.21",
+"parite": 95,
+"textes": 90
+},
+{
+"id": "camion",
+"nom": "Camion-grue",
+"version": "0.8.29",
+"parite": 95,
+"textes": 90,
+"textesMin": 1
+}
+]
+</script>
+<script type="application/json" id="afaire">
+[
+{"id": "a211", "t": "Section Prévention avec ses films ; Révision en section 4", "p": "chargeur", "d": 211, "suivant": 1},
+{"id": "a213", "t": "Ralenti seulement sur le moment essentiel des films", "p": ["chariot", "pont", "camion", "chargeur"], "d": 213},
+{"id": "a214", "t": "Personnage commun et vrai casque de sécurité ; bibliothèque des modèles", "p": "tous", "d": 214},
+{"id": "a212", "t": "Réactions crédibles dans les films (chutes, renversements)", "p": ["chariot", "camion", "chargeur"], "d": 212},
+{"id": "a182", "t": "Accueil à 150 % : le texte d'état chevauche le bouton ; à 911 px, le panneau des pièces couvre la vue 3D", "p": "chariot", "d": 182},
+{"id": "a-pages", "t": "Le site publie seulement les pages de la formation, pas les notes de travail", "p": "chariot", "d": "relecture du code"},
+{"id": "a-3d", "t": "La vue 3D de l'accueil s'arrête quand elle n'est pas visible : moins de batterie", "p": "chariot", "d": "relecture du code"},
+{"id": "a-narr", "t": "Les enregistrements de narration ne se nuisent plus entre eux", "p": "chariot", "d": "flux GitHub"},
+{"id": "a157", "t": "Ton des guides de la CNESST dans les consignes du projet", "p": ["chargeur", "camion"], "d": 157},
+{"id": "a177", "t": "Vérifier la date de mise à jour affichée sur votre page d'accueil GitHub", "p": "commun", "d": 177},
+{"id": "a175", "t": "Commandes communes de la manette, sur le modèle du chariot", "p": "tous", "d": 175},
+{"id": "a183", "t": "Inventaire des questions restées sans réponse, une à la fois", "p": "commun", "d": 183},
+{"id": "a204a", "t": "Note de qualité élargie : exactitude, cohérence voix-image, interface", "p": "tous", "d": 204},
+{"id": "a204b", "t": "Compétence « Nouvelle formation » et modèle de départ", "p": "commun", "d": 204},
+{"id": "a204c", "t": "Un seul code commun aux quatre formations", "p": "tous", "d": 204},
+{"id": "a204d", "t": "Essai avec quelques vrais participants", "p": "tous", "d": 204, "plustard": 1},
+{"id": "a-branches", "t": "Liste des vieilles branches à supprimer (62 au chariot)", "p": "chariot", "d": "capture GitHub"},
+{"id": "a192", "t": "Contrôleur imprimé en 3D", "p": "chariot", "d": 192, "plustard": 1}
+]
+</script>
+<script type="application/json" id="cours">
+[
+{
+"id": "prevention-chargeur",
+"quoi": "Section 3 Prévention (films)",
+"etape": "Films avec le vrai chargeur 3D, comme le chariot",
+"etat": "cours",
+"p": "chargeur",
+"qui": "Conversation du chariot (agent)"
+},
+{
+"id": "ralenti",
+"quoi": "Ralenti ciblé dans les films de Prévention",
+"etape": "Juger chaque film",
+"etat": "cours",
+"p": [
+"chariot",
+"pont",
+"camion"
+],
+"qui": "Conversation du chariot (agent)"
+},
+{
+"id": "personnage",
+"quoi": "Personnage commun et vrai casque de sécurité",
+"etape": "Inventaire, casque CSA, module partagé",
+"etat": "cours",
+"p": "tous",
+"qui": "Conversation du chariot (agent)"
+}
+]
+</script>
+<script type="application/json" id="faits">
+[
+{
+"id": "f215",
+"t": "Messagerie : recommencer, précédent, suivant",
+"p": "commun",
+"v": "demande 215",
+"quand": "12 déc."
+},
+{
+"id": "f212",
+"t": "Le travailleur heurté tombe dans le sens de la charge",
+"p": "pont",
+"v": "0.9.21",
+"quand": "12 déc."
+},
+{
+"id": "f211",
+"t": "La grille de parité vérifie les sections et les films",
+"p": "commun",
+"v": "demande 211",
+"quand": "12 déc."
+},
+{
+"id": "f-cnesst-pont",
+"t": "Consignes : ton des guides de la CNESST",
+"p": "pont",
+"v": "0.9.20",
+"quand": "12 déc."
+},
+{
+"id": "f209",
+"t": "Messagerie en tableau de bord",
+"p": "commun",
+"v": "demande 209",
+"quand": "12 déc."
+},
+{
+"id": "f-serie2",
+"t": "Deuxième série : licence, note de l'auteur, inspection, zoom",
+"p": [
+"pont",
+"chargeur",
+"camion"
+],
+"v": "pont 0.9.19, chargeur 0.9.5, camion 0.8.29",
+"quand": "12 déc."
+},
+{
+"id": "f202",
+"t": "Note de l'auteur dans les Réglages",
+"p": "chariot",
+"v": "1.99.54",
+"quand": "12 déc."
+},
+{
+"id": "f186",
+"t": "Inspection avant utilisation en 9 points",
+"p": "chariot",
+"v": "1.99.53",
+"quand": "12 déc."
+},
+{
+"id": "f206",
+"t": "Grille de parité des quatre formations",
+"p": "commun",
+"v": "demande 206",
+"quand": "12 déc."
+},
+{
+"id": "f188",
+"t": "Sécurité en 9 thèmes",
+"p": "chargeur",
+"v": "0.9.3",
+"quand": "12 déc."
+},
+{
+"id": "f189",
+"t": "Plan serré sur les leviers",
+"p": "camion",
+"v": "0.8.27",
+"quand": "12 déc."
+},
+{
+"id": "f193",
+"t": "Films : le risque d'abord, puis le bon geste",
+"p": "pont",
+"v": "0.9.17",
+"quand": "12 déc."
+}
+]
+</script>
+<script type="application/json" id="parite">
+{
+"date": "12 décembre 2026 à 19 h 02",
+"volets": [
+"Structure",
+"Exactitude",
+"Textes",
+"Licence",
+"Interface",
+"Accessibilité"
+],
+"score": {
+"chariotelevateur": 100,
+"pontsroulants": 95,
+"chargeursurroues": 87,
+"camiongrue": 95
+},
+"parVolet": {
+"chariotelevateur": {
+"Structure": 100,
+"Exactitude": 100,
+"Textes": 100,
+"Licence": 100,
+"Interface": 100,
+"Accessibilité": 100
+},
+"pontsroulants": {
+"Structure": 100,
+"Exactitude": 100,
+"Textes": 75,
+"Licence": 100,
+"Interface": 100,
+"Accessibilité": 100
+},
+"chargeursurroues": {
+"Structure": 0,
+"Exactitude": 100,
+"Textes": 75,
+"Licence": 100,
+"Interface": 100,
+"Accessibilité": 100
+},
+"camiongrue": {
+"Structure": 100,
+"Exactitude": 100,
+"Textes": 75,
+"Licence": 100,
+"Interface": 100,
+"Accessibilité": 100
+}
+},
+"manque": {
+"chariotelevateur": [],
+"pontsroulants": [
+"Ton des guides de la CNESST dans les consignes"
+],
+"chargeursurroues": [
+"Section Prévention (films de démonstration)",
+"Au moins quatre sections numérotées, puis le Simulateur",
+"Ton des guides de la CNESST dans les consignes"
+],
+"camiongrue": [
+"Ton des guides de la CNESST dans les consignes"
+]
+}
+}
+</script>
 <script type="application/json" id="msgs">
 [
- {"id": "m32", "t": "2026-12-12T16:50", "k": "fait", "h": "Vos deux réponses sont appliquées", "p": ["L'extincteur n'est pas ajouté à la liste d'inspection : aucun texte officiel ne l'exige pour le chariot.", "La fiche de l'extincteur dit maintenant : à l'inspection, vérifiez que l'aiguille est dans le vert. L'examen complet se fait lors de l'entretien périodique prévu par l'employeur. L'étiquette donne la date du dernier examen.", "Au chargeur, le nom reste chargeur sur roues. La fiche de la machine ajoute une phrase : Les textes officiels l'appellent aussi chargeuse ou chargeuse frontale.", "Chariot 1.99.52 et chargeur 0.9.2."], "a": "fc0c2cfb92ac"},
- {"id": "m40", "t": "2026-12-12T17:00", "k": "fait", "h": "Camion-grue : aucune distance après un contact", "p": ["Après un contact avec une ligne électrique, aucun document officiel ne donne de distance.", "Le camion-grue disait au moins 10 mètres. Il dit maintenant : faites reculer tout le monde loin du camion-grue, de la charge et des câbles.", "La distance à garder avant d'approcher une ligne reste : 3 mètres sous 125 000 volts. Elle vient du règlement et de la fiche Tolérance zéro de la CNESST.", "Version 0.8.26, en ligne dans quelques minutes."], "a": "1214e6ba8b06"},
- {"id": "m45", "t": "2026-12-12T17:00", "k": "fait", "h": "Vitesse et distance : sans chiffre inventé", "p": ["Au chariot, aucun document ne donne 4 kilomètres-heure près d'un piéton, ni 3 longueurs de chariot. Ces chiffres sont retirés.", "Près d'un piéton, le texte dit : roulez lentement, au pas.", "Derrière un autre chariot : gardez assez de distance pour freiner. À 12 kilomètres-heure, un chariot a besoin de 7 à 8 mètres pour s'arrêter. Ce chiffre vient d'une publication de la CNESST.", "La charge reste le plus bas possible, à environ 10 à 15 centimètres : c'est un repère.", "Le bouton B de la manette reste libre en conduite. Dans les menus, il sert à revenir."], "a": "bb3377d27c76"},
- {"id": "m50", "t": "2026-12-12T17:05", "k": "fait", "h": "Vos réponses sont notées", "p": ["Contrôleur imprimé en 3D : il est gardé pour plus tard, en bas de la liste des choses à faire.", "Pont roulant : on montre le risque d'abord, puis le bon geste, comme au chariot. On continue ainsi."], "a": "c0116cda77d8"},
- {"id": "m54", "t": "2026-12-12T17:05", "k": "fait", "h": "Accessibilité : la formation du chariot est déjà en bon état", "p": ["Les normes s'appellent WCAG, les règles d'accessibilité du W3C. Au Québec, le gouvernement a son propre standard, le SGQRI 008, basé sur ces règles. Il vise les ministères et organismes. Votre établissement peut vous dire s'il s'applique à lui.", "J'ai passé l'accueil, la théorie et les réglages dans l'outil de vérification axe, sur les règles WCAG de niveau AA.", "Il n'y a aucune erreur de contraste, d'image sans description ou de bouton sans nom. La page est déclarée en français. Les annonces sont lues par les lecteurs d'écran, et les animations se calment pour les personnes qui le demandent.", "Vous avez raison : la conduite demande la vue. Mais la théorie sert aussi aux personnes qui lisent difficilement ou qui voient moins bien. La narration et les boutons A plus et A moins les aident déjà."], "a": "348b43ba0427"},
- {"id": "m57", "t": "2026-12-12T17:15", "k": "fait", "h": "Les cinq vieilles branches sont supprimées", "p": ["J'ai vérifié dans GitHub : les cinq vieilles branches n'y sont plus.", "Les trois branches du travail en cours sont toujours là. Le site n'a pas changé."], "a": "c8a72ae8135c"},
- {"id": "m58", "t": "2026-12-12T17:17", "k": "fait", "h": "Les étoiles des défis sont déjà en ligne", "p": ["Votre réponse est oui, et c'est déjà fait depuis la version 1.99.26. Ma question était périmée : je m'en excuse.", "Chaque défi réussi donne une étoile. Il en donne deux à 85 points et trois à 95 points. Le meilleur résultat est gardé.", "Les étoiles s'affichent sur la carte de chaque défi et sur le bilan. Un niveau terminé avec toutes ses étoiles donne une médaille."], "a": "ec0aaec660c4"},
- {"id": "m60", "t": "2026-12-12T17:20", "k": "fait", "h": "Pont roulant : une publication par série", "p": ["Votre réponse est transmise à la conversation qui s'occupe des trois autres formations. Les petites corrections du pont roulant seront regroupées et publiées une seule fois par série."], "a": "eeb32acd6c54"},
  {"id": "m62", "t": "2026-12-12T17:23", "k": "fait", "h": "La qualité des textes est une priorité", "p": ["Oui, on peut le dire : la qualité des textes est une priorité de la rédaction, égale dans les quatre formations.", "C'est maintenant écrit dans les consignes du projet. Le ton actuel est gardé, sans changer le vocabulaire pour rien. L'intention est bienveillante ; les consignes restent directes.", "Le but : un texte facile à comprendre, qui a du sens, cohérent avec les images et la narration, et branché sur le marché du travail.", "La conversation Qualité rédactionnelle reste responsable de cette qualité dans les quatre formations. Elle a reçu votre message.", "Le fichier Excel du camion-grue et la relecture par Copilot sont abandonnés."], "a": "14eaf0ec9736"},
  {"id": "m70", "t": "2026-12-12T17:24", "k": "fait", "h": "Vos réponses 9, 10 et 11 sont en ligne", "p": ["Chargeur sur roues, version 0.9.3 : la Sécurité passe de 11 à 9 thèmes. Deux paires sont réunies : la montée à bord, puis l'arrêt et le cadenassage. Aucune consigne n'est perdue ; seules les répétitions sont retirées.", "Camion-grue, version 0.8.27 : la vue des leviers commence par un plan serré. Ensuite, elle s'élargit un peu pour montrer la flèche qui bouge, puis revient aux leviers.", "Pont roulant, version 0.9.17 : chaque film montre d'abord le risque, puis la scène au ralenti, puis le bon geste, comme au chariot."], "a": "5e04b16aebd0"},
  {"id": "m71", "t": "2026-12-12T17:24", "k": "reste", "h": "Le tour des trois autres formations est commencé", "p": ["Dans chaque formation, la règle des sources et la règle d'une publication par série sont ajoutées aux consignes.", "Toute exigence chiffrée sans source est revue. L'extincteur suit la décision prise au chariot.", "Au pont roulant, les plans des films sont resserrés sur le point critique, au moment clé.", "L'inspection en 9 points et l'accessibilité suivront, une fois en ligne au chariot."], "a": "b995d760fd1b"},
  {"id": "m63", "t": "2026-12-12T17:30", "k": "fait", "h": "Chariot 1.99.53 en ligne : l'inspection en 9 points", "p": ["L'inspection avant utilisation a maintenant 9 points au lieu de 15. Chaque point vient des guides de la CNESST.", "Tour visuel : fuites et niveaux ; fourches, dosseret et chaînes ; roues et pneus ; bouteille de propane ; plaque de capacité.", "Essais au poste : accès, siège et ceinture ; freins et direction ; levée et inclinaison ; klaxon, feux et voyants.", "Les vitesses et les distances sans source sont retirées.", "Accessibilité : on peut agrandir les pages avec deux doigts, sauf en conduite. La vue 3D est nommée pour les lecteurs d'écran.", "Si la page affiche l'ancienne version, rechargez-la."], "a": "6c7c9e3b35d2"},
  {"id": "m64", "t": "2026-12-12T17:46", "k": "fait", "h": "Vérification des trois autres formations : ce qui suit", "p": ["J'ai vérifié moi-même le code en ligne du pont roulant, du chargeur sur roues et du camion-grue.", "Ce qui suit le chariot : l'apparence Nuit, le menu qui se rentre, le sceau Révisé et approuvé par un formateur, les fiches de Sécurité regroupées en thèmes, le ton des guides de la CNESST, et la note de qualité des textes, 90 sur 100 ou plus partout.", "Vos réponses récentes sont aussi en ligne : le risque d'abord au pont roulant, le plan serré sur les leviers du camion-grue, et les 9 thèmes du chargeur."], "a": "dbd87f7fcba7"},
  {"id": "m65", "t": "2026-12-12T17:46", "k": "reste", "h": "Ce qui ne suit pas encore", "p": ["Vous aviez raison de douter. Plusieurs décisions récentes du chariot ne sont pas encore dans les trois autres formations.", "Le plus urgent : le chargeur dit encore de s'éloigner sur au moins 10 mètres après un contact avec une ligne électrique, à deux endroits. Le camion-grue le dit encore dans un film de Prévention. Aucun document officiel ne donne cette distance.", "La licence et les sources ne sont pas encore dans leurs Réglages.", "Leurs consignes de projet n'ont pas encore la règle des sources, ni la priorité de la qualité des textes.", "Leur inspection n'a pas été revue : 12 points au pont roulant et 16 au chargeur. Le zoom à deux doigts n'y est pas encore.", "Les commandes communes de la manette ne sont pas encore faites.", "J'ai envoyé cette liste à la conversation des trois autres formations, la distance de 10 mètres en premier. Je vérifierai moi-même chaque point quand elle aura publié."], "a": "22b4680cf1dc"},
- {"id": "m66", "t": "2026-12-12T17:56", "q": 1, "h": "Question : la note de l'auteur", "p": ["Une courte note n'a rien d'inadéquat. Je propose de la placer dans les Réglages, juste sous la licence. L'accueil reste ainsi dégagé. La même note irait dans les quatre formations.", "Voici le texte proposé, signé de votre nom.", "Note de l'auteur. Le savoir n'appartient à personne : il gagne à être partagé, gratuitement, avec le plus grand nombre.", "Ces formations sont nées de centaines d'essais avec l'intelligence artificielle, guidés à chaque étape par le savoir-faire de formateurs.", "Une œuvre faite avec l'intelligence artificielle n'est pas une œuvre faite sans soin. Quand l'humain y met du sien, le résultat peut être remarquable.", "Ma plus grande satisfaction : que ces formations aident des gens à travailler en sécurité.", "Ce texte et cette place vous conviennent-ils?"], "a": "e3c4dbcc4b77"}
+ {"id": "m67", "t": "2026-12-12T18:08", "k": "fait", "h": "La note de l'auteur est en ligne", "p": ["Chariot, version 1.99.54. La note est dans les Réglages, sous la licence, repliée. On la lit seulement si on l'ouvre.", "Elle n'a rien de provocateur : elle parle de partage du savoir et de soin humain.", "La même note est transmise aux trois autres formations."], "a": "e3d7222ce93a"},
+ {"id": "m68", "t": "2026-12-12T18:08", "k": "fait", "h": "Durée des formations : la narration mesurée", "p": ["J'ai additionné la durée de tous les enregistrements de voix, à la vitesse 1,1. Cela comprend la voix des films de Prévention.", "Chariot : 48 minutes de voix. Camion-grue : 41 minutes. Chargeur sur roues : 34 minutes. Pont roulant : 25 minutes.", "J'ajoute environ une minute d'action sans voix par film : 6 films au chariot, 6 au pont roulant, 4 au camion-grue. Le chargeur n'a pas de films de Prévention.", "J'ajoute enfin de 30 à 50 % pour les pauses, les clics et la lecture des images.", "Cela donne environ 1 heure 15 au chariot, 1 heure au camion-grue, 50 minutes au chargeur et 45 minutes au pont roulant.", "Ces durées ne comptent pas le quiz, les défis au simulateur ni les discussions en classe."], "a": "daee513a81f8"},
+ {"id": "m69", "t": "2026-12-12T18:08", "k": "reste", "h": "Durée : ce que je suggère", "p": ["La partie théorique dure donc environ une heure par formation. Le formateur peut l'allonger avec le quiz, les discussions et les défis au simulateur.", "Une seule version me semble suffire. Le formateur choisit les sections selon l'entreprise : chaque section se suit seule.", "Pour vous situer, il faut les durées des cours du Service aux entreprises. Je n'ai pas accès à leur site, et aucun document consulté ne fixe une durée."], "a": "8657a086749d"},
+ {"id": "m74", "t": "2026-12-12T18:09", "k": "reste", "h": "Suggestions pour la qualité des quatre formations", "p": ["Oui, la note de 85 à 90 sur 100 mesurait seulement la qualité des textes. Les images restent telles quelles : leur simplicité est une force.", "Un. Élargir la note à trois autres volets. L'exactitude : chaque chiffre et chaque exigence a sa source. La cohérence : la voix dit ce que l'image montre. L'interface : chaque page tient à l'écran et se lit bien.", "Deux. Un tableau de parité automatique. Un outil vérifie, dans les quatre formations, chaque décision prise au chariot. Il remplace la vérification à la main que j'ai faite tantôt.", "Trois. Un seul code commun. Aujourd'hui, les pièces communes sont copiées à la main d'une formation à l'autre, et elles finissent par différer.", "Quatre. Un essai avec quelques vrais participants. Les questions du quiz souvent manquées montrent les pages à clarifier."], "a": "0c8225c94367"},
+ {"id": "m75", "t": "2026-12-12T18:09", "k": "reste", "h": "Pour créer les prochaines formations", "p": ["Le savoir-faire existe déjà, mais il est éparpillé : guide de la signature, grille de qualité, compétence d'écriture, registre de vos décisions.", "Je suggère de tout réunir dans une seule compétence, Nouvelle formation, avec un modèle de départ prêt à copier.", "La démarche suivrait toujours le même ordre. D'abord les documents officiels. Puis le plan et les gestes à enseigner. Puis les textes, notés avec la grille. Enfin les images, les films et le simulateur, puis la vérification de parité.", "Ainsi, quelques demandes suffiraient pour partir au niveau actuel des quatre formations."], "a": "0f89e2d76d02"},
+ {"id": "m76", "t": "2026-12-12T18:11", "k": "fait", "h": "Trois autres formations : première série vérifiée", "p": ["Pont roulant 0.9.18, chargeur 0.9.4 et camion-grue 0.8.28 sont en ligne. J'ai vérifié leur code moi-même.", "Au chargeur, les 10 mètres après un contact avec une ligne ont disparu. L'extincteur suit la décision du chariot.", "Les trois ont maintenant la règle des sources et la publication par série dans leurs consignes.", "Il reste les 10 mètres dans un film du camion-grue. Ils sont corrigés dans la deuxième série, avec la licence, la note de l'auteur, l'inspection et le zoom."], "a": "03ef5c12bad2"},
+ {"id": "m77", "t": "2026-12-12T18:16", "k": "fait", "h": "La Messagerie se lit maintenant dans l'ordre", "p": ["Les messages se lisent dans l'ordre où ils arrivent. Le plus récent est en bas. Un nouveau message attend donc la fin de ceux que vous écoutez.", "Si la page se recharge pendant l'écoute, la lecture reprend au message interrompu, là où elle était.", "Après chaque question, la lecture s'arrête. Prenez le temps de réfléchir, puis appuyez sur Continuer.", "Vous pouvez répondre aux questions dans l'ordre que vous voulez, ou plus tard. Je vous redonne ensuite la liste de celles qui restent."], "a": "e27b8f1227d0"},
+ {"id": "m78", "t": "2026-12-12T18:21", "k": "fait", "h": "Durée : votre réponse est notée", "p": ["La durée actuelle vous convient : environ une heure de contenu, une heure et demie avec le quiz. C'est une preuve de concept, et mieux vaut un peu moins que trop et mal fait.", "Si une entreprise demande une formation plus longue, le reste du temps va à la pratique.", "Je n'ai pas trouvé de présentation PowerPoint de 77 pages dans les documents reçus. J'ai les notes de cours Chargeuse et Grutier, de 23 et 26 pages. Si vous retrouvez la présentation, gardez-la pour une version plus longue."], "a": "fbdb74f16f2d"},
+ {"id": "m79", "t": "2026-12-12T18:21", "k": "fait", "h": "La grille de parité est prête", "p": ["Un outil vérifie maintenant 21 décisions du chariot dans les quatre formations, et il donne une grille. Elle est sur une page privée : Grille de parité des formations.", "Chaque ligne est une décision, avec son numéro de demande et sa source. Chaque colonne est une formation. Un crochet vert : appliquée. Un X rouge : manquante.", "Les décisions sont regroupées en volets : exactitude, textes, licence, interface, accessibilité. La grille donne aussi les points d'inspection et les minutes de narration de chaque formation.", "Aujourd'hui : chariot 100 %, chargeur 67 %, pont roulant 65 %, camion-grue 60 %. Ce qui manque est surtout dans la deuxième série en cours : licence, note de l'auteur, zoom, priorité de la qualité.", "Je la relance après chaque série. Elle servira aussi de liste de départ pour les prochaines formations."], "a": "0a156c073e8b"},
+ {"id": "m90", "t": "2026-12-12T18:27", "k": "fait", "h": "Le travail en cours s'affiche dans la Messagerie", "p": ["En haut de la Messagerie, un panneau montre maintenant le travail en cours de chaque conversation : ce qu'elle fait, l'étape, la formation et l'heure.", "Un point vert qui clignote : en cours. Un point jaune : en attente. Un travail terminé reste visible, en pâle, pendant trois heures.", "Le panneau se met à jour tout seul, sans recharger la page et sans couper la lecture. Il n'est pas lu à voix haute."], "a": "10005397b7db"},
+ {"id": "m91", "t": "2026-12-12T18:28", "k": "reste", "h": "Quand lancer une nouvelle conversation", "p": ["Je ne vois pas la longueur exacte de ma mémoire de travail : je ne peux donc pas afficher un compteur fiable.", "Quand elle se remplit, la conversation est résumée automatiquement. Les détails anciens se perdent alors un peu. Cette conversation a déjà été résumée une fois.", "Bonne pratique : lancez une nouvelle conversation à chaque grand sujet, ou après un résumé. Le fichier de passation fait le pont : la nouvelle conversation le lit d'abord et reprend là où on en est.", "Je viens de mettre la passation à jour. C'est donc un bon moment pour lancer une nouvelle conversation sur le chariot, quand vous voudrez.", "Désormais, je vous le suggérerai moi-même au bon moment, dans la Messagerie."], "a": "a9c9c45a7c38"},
+ {"id": "m100", "t": "2026-12-12T18:33", "k": "fait", "h": "Vos heures de travail, pour la facture", "p": ["J'ai mesuré vos heures à partir de l'historique des quatre formations : environ 110 heures de travail, en 13 jours, du 30 novembre au 12 décembre.", "Le chariot a pris 95 heures, parce qu'il a servi à inventer la méthode. Les trois autres ont pris de 17 à 20 heures chacune.", "Cette mesure ne compte pas tout : votre réflexion, la recherche des documents, les rencontres avec le formateur et les essais. Ajoutez ces heures à partir de votre agenda.", "Facturer n'est pas en contradiction avec votre note. Vous facturez votre travail, pas le savoir. Le Service aux entreprises détient les droits, et la formation reste gratuite pour tous.", "Un point à vérifier d'abord : si ce travail a été fait pendant vos heures d'emploi au Centre de services scolaire, une entente écrite avec votre gestionnaire est nécessaire.", "Le tableau complet est sur une page privée : Analyse des heures. Il propose aussi une structure de facture, sans montant, puisque le taux dépend de votre entente."], "a": "19abfcf1b600"},
+ {"id": "m110", "t": "2026-12-12T18:36", "k": "fait", "h": "La Messagerie devient un tableau de bord", "p": ["En haut de la page, un tableau de bord reste en place pendant que les messages défilent dessous.", "Une tuile par formation montre sa version et deux jauges. La première : la part des décisions du chariot appliquées. La seconde : la note de qualité des textes, avec un trait blanc à la cible de 90.", "Dessous, deux colonnes. À gauche, le travail en cours de chaque conversation, mis à jour en direct. À droite, la liste à venir, dans l'ordre de priorité. La prochaine tâche est en bleu.", "Le bouton Réduire replie le tableau de bord en une ligne. La page garde votre choix."], "a": "48157aea63b4"},
+ {"id": "m111", "t": "2026-12-12T18:36", "k": "fait", "h": "La visite 360 : une conversation à part", "p": ["Vous avez raison. La visite 360 de votre collègue est un autre projet : ouvrez une nouvelle conversation pour elle.", "Choisissez son propre dépôt au départ, s'il existe. Sinon, demandez à la nouvelle conversation d'en créer un.", "Ainsi, chaque conversation garde en mémoire seulement son projet. Les consignes du chariot ne se mêlent pas à celles de la visite, et l'inverse.", "Dans la nouvelle conversation, décrivez d'abord le besoin de votre collègue, en quelques phrases. La conversation vous posera ses questions une à une."], "a": "2debffe54786"},
+ {"id": "m120", "t": "2026-12-12T18:40", "k": "reste", "h": "Chargeur sur roues : la section Prévention arrive", "p": ["Vous avez raison : le chargeur n'a que trois sections. Il lui manque la section Prévention, avec ses films de démonstration.", "Elle était prévue, mais personne ne l'avait construite. La grille de parité ne vérifiait pas les sections : elle ne l'a donc pas vu.", "La grille vérifie maintenant les sections de chaque formation et compte les films de Prévention.", "Un agent construit les films avec le vrai chargeur en 3D, comme au chariot. Ensuite, Révision devient la section 4. Je vérifie les films en images avant la publication."], "a": "4f0f30f2eee3"},
+ {"id": "m121", "t": "2026-12-12T18:52", "k": "fait", "h": "Pont roulant : le travailleur tombe dans le bon sens", "p": ["Dans le film Contourner les personnes avec la charge, le travailleur basculait de côté. La chute suivait un axe fixe, sans lien avec la charge.", "Maintenant, la chute suit la vitesse de la charge au moment du contact. Le travailleur tombe vers l'avant, dans le sens où va la charge. J'ai vérifié la position de sa tête par calcul, puis en image.", "Une charge qui se détache garde aussi sa lancée, comme dans la réalité.", "Version 0.9.20 : les tests sont réussis, la publication est en cours. L'agent du chargeur suit la même règle pour ses films."], "a": "c4d3ee006ef8"},
+ {"id": "m122", "t": "2026-12-12T18:52", "k": "fait", "h": "Messagerie : recommencer, précédent, suivant", "p": ["Trois boutons s'ajoutent à côté de Jouer.", "Le premier recommence votre dernière écoute depuis le début, même si elle s'est jouée pendant votre absence.", "Les flèches passent au message précédent ou au message suivant."], "a": "ef7244df61ad"},
+ {"id": "m123", "t": "2026-12-12T18:52", "k": "reste", "h": "Trois chantiers en cours, avec des agents", "p": ["Un. Le ralenti des films. Un agent regarde chaque film du chariot, du pont roulant et du camion-grue. Il garde le ralenti seulement quand il montre quelque chose, comme le centre de gravité qui sort du triangle, et seulement sur ce moment. Sinon, le film reste à vitesse réelle, avec au besoin un arrêt sur image.", "Deux. Les personnages. Un agent crée un seul personnage, réutilisé dans les quatre formations, avec un vrai casque de sécurité : la coquille, le bandeau au front, et le serre-nuque visible à l'arrière. Les modèles seront gardés dans une bibliothèque commune, avec une page qui les montre. La grille de parité vérifiera qu'ils sont utilisés partout.", "Trois. Les films de Prévention du chargeur sont en construction.", "Chaque agent publie lui-même, puis je vérifie son travail en images."], "a": "c6cc1b29ed79"},
+ {"id": "m124", "t": "2026-12-12T19:08", "k": "fait", "h": "Le tableau de bord ne cache plus les messages", "p": ["Les projets sont maintenant dans une colonne à gauche, toujours visible. Chaque projet montre sa version, ses deux jauges, et le nombre de tâches en cours et à venir.", "Cliquez sur un projet. À droite, son tableau montre trois colonnes : à venir, en cours, et fait. C'est la méthode Kanban, courante en gestion de projet.", "Le projet montre aussi ce que la grille de parité trouve encore à faire.", "La vue d'ensemble compare les quatre formations dans une grille de couleurs : une ligne par formation, une colonne par volet. Plus la case est claire, plus le volet suit le chariot. Pour quatre formations, cette grille se lit mieux qu'un graphique en trois dimensions.", "Le tableau défile avec la page : les messages restent dessous, et rien ne les couvre.", "Le camion-grue a bien sa Prévention. La grille le confond plus avec une section manquante. Seul le chargeur n'a pas encore la sienne."], "a": "9b2d5edd5e59"},
+ {"id": "m125", "t": "2026-12-12T19:08", "k": "fait", "h": "Votre capture de GitHub", "p": ["Vous n'avez rien à faire sur cette page.", "Les boutons Compare and pull request apparaissent pour chaque branche de travail. Les conversations créent elles-mêmes leurs demandes de fusion, puis publient.", "L'avis sur la branche main non protégée peut être fermé. Les tests passent déjà avant chaque fusion.", "Les 62 branches sont surtout de vieilles branches de travail. Je vous donnerai la liste de celles qu'on peut supprimer."], "a": "67dc87535cf1"},
+ {"id": "m127", "t": "2026-12-12T19:15", "k": "fait", "h": "La colonne des projets reste à gauche", "p": ["Vous voyiez les projets en haut parce que votre fenêtre était étroite. Sous 1000 pixels de large, ils passaient en haut.", "Maintenant, la colonne reste à gauche jusqu'à 640 pixels. Elle passe en haut seulement sur un téléphone.", "Pont roulant 0.9.21 est en ligne : le travailleur heurté tombe dans le sens de la charge."], "a": "699bb1f9bb63"},
+ {"id": "m128", "t": "2026-12-12T19:15", "k": "reste", "h": "Vos nouveaux documents : l'analyse commence", "p": ["J'ai reçu quatre fichiers : la formation Chargeur sur pneus, en PDF et en PowerPoint, la présentation Chargeur sur roues, et le Cahier du participant du camion-grue.", "Un agent les lit en entier. Il en tire les points de sécurité, et les compare à ce que montrent déjà nos formations.", "Le rapport dira, sujet par sujet : déjà couvert, à ajouter, ou à corriger. Vous pourrez ensuite décider avec le formateur ce qu'on garde.", "Les films du chargeur en cours de construction profiteront aussi de ces documents."], "a": "8d9433f620b7"},
+ {"id": "m126", "t": "2026-12-12T19:08", "q": 1, "h": "Question : la nouvelle disposition", "p": ["Les projets à gauche, et le tableau à venir, en cours et fait du projet choisi : cette disposition vous convient-elle?", "Les documents du chargeur que vous cherchez seront les bienvenus pour les films de Prévention."], "a": "24c15b1a5302"}
 ]
 </script>
 
@@ -139,6 +479,9 @@ const KEY = 'msgchariot-ecoutes';
 // première visite : ce qui était déjà sur l'ancienne page compte comme écouté
 const DEJA = ['m1', 'm2', 'm3', 'm4'];
 let heard = new Set(DEJA); try { const v = localStorage.getItem(KEY); if (v) heard = new Set(JSON.parse(v).concat(DEJA)); } catch (_) {}
+const POS = 'msgchariot-position';
+const savePos = (id, t) => { try { if (id) localStorage.setItem(POS, JSON.stringify({ id, t })); else localStorage.removeItem(POS); } catch (_) {} };
+let resume = null; try { resume = JSON.parse(localStorage.getItem(POS) || 'null'); } catch (_) {}
 const saveHeard = () => { try { localStorage.setItem(KEY, JSON.stringify([...heard])); } catch (_) {} };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -152,37 +495,41 @@ $('#upd').innerHTML = `Dernier message : <b>${esc(dayTxt(last.t))}, ${esc(hourTx
 let playing = false, paused = false;
 const KIND = (m) => (m.q ? 'q' : m.k || 'fait');
 const ORDER = { fait: 0, reste: 1, q: 2 };
+const TAG = { fait: 'Fait', reste: 'À faire', q: 'Question' };
 const LABEL = { fait: 'Ce qui est fait', reste: 'Ce qui reste à faire, ou ce que je suggère', q: 'Vos questions' };
-const byKind = (list) => list.slice().sort((a, b) => ORDER[KIND(a)] - ORDER[KIND(b)] || (a.t > b.t ? -1 : a.t < b.t ? 1 : 0));
-const grouped = (list) => { let k0 = null; return byKind(list).map((m) => { const k = KIND(m); const h = k !== k0 ? `<h2 class="part part-${k}">${LABEL[k]}</h2>` : ''; k0 = k; return h + card(m); }).join(''); };
+// ordre de lecture (demande 205) : du plus ancien au plus récent, le nouveau arrive en bas ; les questions ouvertes à la fin
+const isOpenQ = (m) => !!(m.q && !m.ans);
+const byKind = (list) => list.slice().sort((a, b) => (isOpenQ(a) - isOpenQ(b)) || (a.t < b.t ? -1 : a.t > b.t ? 1 : 0) || (MSGS.indexOf(a) - MSGS.indexOf(b)));
+const grouped = (list) => { let q0 = false; return byKind(list).map((m) => { const q = isOpenQ(m); const h = q && !q0 ? `<h2 class="part part-q">${LABEL.q}</h2>` : ''; q0 = q; return h + card(m); }).join(''); };
 function card(m) {
   const isNew = !heard.has(m.id);
   return `<article class="msg${m.q ? ' question' : ''}${isNew ? '' : ' heard'}" data-id="${m.id}">
     <div class="head"><button class="play1" aria-label="Écouter ce message">▶</button><div>
-      <div class="when"><b>${esc(hourTxt(m.t))}</b><span>${esc(dayTxt(m.t))}</span>${isNew ? '<span class="new">Nouveau</span>' : ''}${m.ans ? '<span class="ans">Répondue</span>' : ''}</div>
+      <div class="when"><b>${esc(hourTxt(m.t))}</b><span class="kind kind-${KIND(m)}">${TAG[KIND(m)]}</span><span>${esc(dayTxt(m.t))}</span>${isNew ? '<span class="new">Nouveau</span>' : ''}${m.ans ? '<span class="ans">Répondue</span>' : ''}</div>
       <h2>${esc(m.h)}</h2></div></div>
     ${m.p.map((t) => `<p class="t${m.q && !m.ans ? ' big' : ''}">${esc(t)}</p>`).join('')}</article>`;
 }
 function render() {
-  const desc = MSGS.slice().reverse();
+  const desc = MSGS.slice();
   const open = desc.filter((m) => m.q && !m.ans);
   const fresh = desc.filter((m) => !open.includes(m) && !heard.has(m.id));
   const rest = desc.filter((m) => !open.includes(m) && heard.has(m.id));
   const top = open.concat(fresh);
-  if (!fresh.length && rest.length) top.push(rest.shift());
+  if (!fresh.length && rest.length) top.push(rest.pop());
   $('#list').innerHTML = grouped(top);
   $('#old').innerHTML = rest.map(card).join('');
   $('#olddet').hidden = !rest.length;
   const n = MSGS.filter((m) => !heard.has(m.id)).length;
   $('#play').textContent = playing ? (paused ? '▶ Reprendre' : '❚❚ Pause') : n ? `▶ Jouer les nouveaux (${n})` : '▶ Réécouter le dernier';
   if (!playing) $('#status').textContent = n ? `${n} message${n > 1 ? 's' : ''} pas encore écouté${n > 1 ? 's' : ''}.` : 'Tout est écouté.';
+  if (typeof syncNav === 'function' && $('#restart')) syncNav();
 }
 
 // Voix enregistrée (audio/<a>.mp3) : elle fonctionne aussi dans l'application Claude sur iPhone.
 // Si un fichier manque, la voix de l'appareil lit le texte.
 const synth = window.speechSynthesis;
 const snd = new Audio(); snd.preload = 'auto';
-let rate = 1.1, queue = [], started = false;
+let rate = 1.1, queue = [], started = false, holdQ = false;
 try { const r = parseFloat(localStorage.getItem('messages-vitesse')); if (r >= .7 && r <= 1.6) rate = r; } catch (_) {}
 const pickVoice = () => { const v = synth ? synth.getVoices() : []; const fr = v.filter((x) => /^fr/i.test(x.lang));
   return fr.find((x) => /fr[-_]CA/i.test(x.lang) && /natural|online|neural|google/i.test(x.name)) || fr.find((x) => /fr[-_]CA/i.test(x.lang)) || fr[0] || null; };
@@ -196,19 +543,29 @@ function mark(id) {
   if (el) { const d = el.closest('details'); if (d) d.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 }
 function blocked() { stop(); $('#gate').hidden = false; $('#gate button').focus(); }
-function stop() { playing = false; paused = false; queue = []; if (synth) synth.cancel(); snd.pause(); mark(null); render(); }
+function stop() { playing = false; paused = false; holdQ = false; queue = []; if (synth) synth.cancel(); snd.pause(); mark(null); render(); }
 function next() {
   const it = queue.shift();
   if (!it) { playing = false; mark(null); render(); return; }
-  if (it.end) { heard.add(it.id); saveHeard(); next(); return; }
+  if (it.end) {
+    heard.add(it.id); saveHeard(); savePos(null);
+    // après une question : la lecture s'arrête, le temps de réfléchir (demande 205)
+    const done = MSGS.find((x) => x.id === it.id);
+    if (done && isOpenQ(done) && queue.length) { paused = true; holdQ = true; render(); $('#play').textContent = '▶ Continuer'; $('#status').textContent = 'Prenez le temps de réfléchir. Appuyez sur Continuer pour la suite.'; return; }
+    next(); return;
+  }
   const cur = document.querySelector('.msg.now');
   if (!cur || cur.dataset.id !== it.id) mark(it.id);
+  curId = it.id; syncNav();
   const m = MSGS.find((x) => x.id === it.id);
   $('#status').textContent = m ? m.h : '';
   if (it.file) {
     snd.onended = () => { if (playing && !paused) next(); };
     snd.onerror = () => { queue.unshift(...sentences(speakText(it.m)).map((text) => ({ id: it.id, text }))); next(); };
     snd.src = it.file; snd.playbackRate = rate;
+    if (resume && resume.id === it.id && resume.t > 1) { const t0 = Math.max(0, resume.t - 2); snd.addEventListener('loadedmetadata', () => { snd.currentTime = t0; }, { once: true }); }
+    resume = null;
+    snd.ontimeupdate = () => savePos(it.id, snd.currentTime);
     snd.play().then(() => { started = true; }).catch((e) => { if (e && e.name === 'NotAllowedError') blocked(); });
     return;
   }
@@ -220,15 +577,43 @@ function next() {
   u.onerror = (e) => { if (e.error === 'not-allowed') { blocked(); return; } if (playing && !paused) next(); };
   synth.speak(u);
 }
-function start(list) {
+// Dernière écoute (demande 215) : la liste lue est gardée ; « Recommencer » la rejoue depuis le début,
+// même si elle s'est lue pendant votre absence. Précédent / Suivant passent d'un message à l'autre.
+const LOT = 'msgchariot-derniere-ecoute';
+let lot = []; try { lot = JSON.parse(localStorage.getItem(LOT) || '[]'); } catch (_) {}
+let curId = null;
+const lotMsgs = () => lot.map((id) => MSGS.find((m) => m.id === id)).filter(Boolean);
+function syncNav() {
+  const L = lotMsgs(), i = L.findIndex((m) => m.id === curId);
+  $('#restart').disabled = !L.length;
+  $('#prev').disabled = !(playing && i > 0);
+  $('#next').disabled = !(playing && i >= 0 && i < L.length - 1);
+}
+function jump(d) {
+  const L = lotMsgs(), i = L.findIndex((m) => m.id === curId);
+  if (i < 0) return;
+  const j = Math.max(0, Math.min(L.length - 1, i + d));
+  start(L.slice(j), true);
+}
+function start(list, keep) {
+  if (!keep) { lot = list.map((m) => m.id); try { localStorage.setItem(LOT, JSON.stringify(lot)); } catch (_) {} }
   if (synth && (synth.speaking || synth.pending)) synth.cancel();
   snd.pause();
   queue = list.flatMap(itemsOf);
   playing = true; paused = false; $('#play').textContent = '❚❚ Pause'; next();
 }
-const freshOrLast = () => { const f = MSGS.filter((m) => !heard.has(m.id)); return f.length ? byKind(f) : [last]; };
+const freshOrLast = () => {
+  const f = byKind(MSGS.filter((m) => !heard.has(m.id)));
+  if (!f.length) return [byKind(MSGS).pop()];
+  const r = resume && f.find((m) => m.id === resume.id);
+  return r ? [r, ...f.filter((m) => m !== r)] : f;
+};
+$('#restart').addEventListener('click', () => { const L = lotMsgs(); if (L.length) start(L, true); });
+$('#prev').addEventListener('click', () => jump(-1));
+$('#next').addEventListener('click', () => jump(1));
 $('#play').addEventListener('click', () => {
   if (!playing) return start(freshOrLast());
+  if (holdQ) { holdQ = false; paused = false; $('#play').textContent = '❚❚ Pause'; next(); return; }
   if (!paused) { paused = true; if (synth) synth.pause(); snd.pause(); $('#play').textContent = '▶ Reprendre'; }
   else {
     paused = false; $('#play').textContent = '❚❚ Pause';
@@ -243,6 +628,137 @@ const setR = (d) => { rate = Math.min(1.6, Math.max(.7, Math.round((rate + d) * 
 $('#slower').addEventListener('click', () => setR(-.05)); $('#faster').addEventListener('click', () => setR(.05));
 $('#gate button').addEventListener('click', () => { $('#gate').hidden = true; start(freshOrLast()); });
 show(); render();
+// Tableau de bord (demandes 207, 209, 216) : projets à gauche ; tableau du projet choisi (À venir, En cours, Fait) ;
+// vue d'ensemble = grille de parité (formations × volets). Mis à jour en direct par la base ; jamais lu à voix haute.
+const J = (id) => { try { return JSON.parse(document.getElementById(id).textContent); } catch (_) { return id === 'parite' ? {} : []; } };
+const BASE = { projets: J('projets'), afaire: J('afaire'), travaux: J('cours'), faits: J('faits') };
+const D = { ...BASE };
+const PAR = J('parite');
+const merge = (base, live) => { const m = new Map(base.map((x) => [x.id, x])); for (const x of live) m.set(x.id, { ...(m.get(x.id) || {}), ...x }); return [...m.values()].filter((x) => !x.retire); };
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = String(txt); return e; };
+const FORM = ['chariot', 'chargeur', 'pont', 'camion'];
+const NOM = { chariot: 'Chariot', chargeur: 'Chargeur', pont: 'Pont roulant', camion: 'Camion-grue', commun: 'Commun', tous: 'Vue d\'ensemble' };
+// projets d'un élément : champ p (texte ou liste), sinon déduits du texte (documents écrits par les autres conversations)
+function projOf(x) {
+  if (x.p) return [].concat(x.p).flatMap((p) => (p === 'tous' ? FORM : [p]));
+  const t = [x.formation, x.f, x.quoi].filter(Boolean).join(' ').toLowerCase();
+  if (/quatre|toutes/.test(t)) return FORM;
+  const r = [];
+  if (/chariot/.test(t)) r.push('chariot');
+  if (/chargeu|trois autres/.test(t)) r.push('chargeur');
+  if (/pont|trois autres/.test(t)) r.push('pont');
+  if (/camion|trois autres/.test(t)) r.push('camion');
+  return r.length ? r : ['commun'];
+}
+let sel = 'tous'; try { sel = localStorage.getItem('msgchariot-projet') || 'tous'; } catch (_) {}
+const inSel = (x) => sel === 'tous' || projOf(x).includes(sel);
+const chips = (x) => { const ps = projOf(x); if (sel !== 'tous') return null; const s = el('span'); (ps.length === 4 ? ['Les quatre'] : ps.map((p) => NOM[p])).forEach((n) => s.appendChild(el('span', 'chip', n))); return s; };
+const ETAT = { cours: 'En cours', attente: 'En attente', fini: 'Terminé' };
+const live = () => D.travaux.filter((w) => w.etat !== 'fini');
+function meter(label, val, shown, target, title) {
+  const m = el('div', 'meter'); m.title = title;
+  const lb = el('div', 'lb'); lb.append(el('span', '', label), el('b', '', shown)); m.appendChild(lb);
+  const tr = el('div', 'tr'); tr.setAttribute('role', 'meter'); tr.setAttribute('aria-label', label); tr.setAttribute('aria-valuemin', '0'); tr.setAttribute('aria-valuemax', '100'); tr.setAttribute('aria-valuenow', String(val));
+  const fl = el('div', 'fl'); fl.style.width = Math.max(0, Math.min(100, val)) + '%'; tr.appendChild(fl);
+  if (target) { const tg = el('div', 'tg'); tg.style.left = `calc(${target}% - 1px)`; tr.appendChild(tg); }
+  m.appendChild(tr); return m;
+}
+function counts(p) {
+  const f = (x) => p === 'tous' || projOf(x).includes(p);
+  return { venir: D.afaire.filter((a) => !a.fait && f(a)).length, cours: live().filter(f).length };
+}
+function renderProjs() {
+  const box = $('#projlist'); box.textContent = '';
+  const ids = ['tous', ...D.projets.map((p) => p.id), 'commun'];
+  for (const id of ids) {
+    const p = D.projets.find((x) => x.id === id) || { id, nom: id === 'tous' ? 'Vue d\'ensemble' : 'Commun et Messagerie' };
+    const b = el('button', 'pj'); b.type = 'button'; b.setAttribute('aria-current', String(sel === id));
+    const nm = el('div', 'nm'); nm.append(el('b', '', p.nom), el('span', '', p.version ? 'v. ' + p.version : '')); b.appendChild(nm);
+    if (p.parite != null) b.appendChild(meter('Parité', p.parite, p.parite + ' %', 0, 'Part des décisions du chariot appliquées (grille de parité)'));
+    if (p.textes != null) b.appendChild(meter('Textes', p.textes, (p.textesMin ? '≥ ' : '') + p.textes + ' / 100', 90, (p.textesMin ? 'Au moins ' + p.textes + ' : note exacte à confirmer. ' : '') + 'Trait blanc : la cible de 90'));
+    const c = counts(id), cn = el('div', 'cnt');
+    const i1 = el('i', '', c.cours + ' en cours'); i1.style.setProperty('--c', '#7fd18b');
+    const i2 = el('i', '', c.venir + ' à venir'); i2.style.setProperty('--c', '#4590b7');
+    cn.append(i1, i2); b.appendChild(cn);
+    b.addEventListener('click', () => { sel = id; try { localStorage.setItem('msgchariot-projet', id); } catch (_) {} setFold(false); renderAll(); const bd = $('#board'); bd.scrollIntoView({ behavior: 'smooth', block: 'start' }); bd.classList.remove('flash'); void bd.offsetWidth; bd.classList.add('flash'); });
+    box.appendChild(b);
+    if (sel === id && box.scrollWidth > box.clientWidth) box.scrollLeft = b.offsetLeft - 14;
+  }
+}
+function kcol(title, color, items, draw) {
+  const c = el('div', 'kcol'); c.style.setProperty('--c', color);
+  const h = el('h3', '', title); h.appendChild(el('span', 'n', items.length)); c.appendChild(h);
+  const sc = el('div', 'sc');
+  if (!items.length) sc.appendChild(el('div', 'empty', 'Rien pour l\'instant.'));
+  items.forEach((x) => sc.appendChild(draw(x)));
+  c.appendChild(sc); return c;
+}
+function item(cls, color, title, sub, meta, x) {
+  const r = el('div', 'it ' + cls); r.style.setProperty('--c', color); r.appendChild(el('span', 'dot'));
+  const tx = el('div'); tx.appendChild(el('b', '', title)); if (sub) tx.appendChild(el('div', 'st', sub));
+  const m = el('div', 'meta'); const ch = chips(x); if (ch) m.appendChild(ch); m.appendChild(document.createTextNode(meta)); tx.appendChild(m);
+  r.appendChild(tx); return r;
+}
+function renderHeat(box) {
+  if (!PAR.volets) return;
+  const h = el('div', 'heat'); h.appendChild(el('h3', '', 'Grille de parité : part des décisions du chariot appliquées, par volet'));
+  const t = el('table'); const hr = el('tr'); hr.appendChild(el('th'));
+  PAR.volets.forEach((v) => hr.appendChild(el('th', '', v))); t.appendChild(hr);
+  for (const [repo, id] of [['chariotelevateur', 'chariot'], ['chargeursurroues', 'chargeur'], ['pontsroulants', 'pont'], ['camiongrue', 'camion']]) {
+    const tr = el('tr'); tr.appendChild(el('th', 'r', NOM[id]));
+    for (const v of PAR.volets) {
+      const val = (PAR.parVolet[repo] || {})[v]; const td = el('td', '', val == null ? '—' : val + ' %');
+      if (val != null) { const k = val / 100; td.style.background = `rgb(${Math.round(36 + k * 84)},${Math.round(48 + k * 137)},${Math.round(62 + k * 155)})`; td.style.color = k > 0.6 ? '#0f1a22' : '#e8ebf0'; }
+      td.title = `${NOM[id]} · ${v} : ${val == null ? 'sans objet' : val + ' %'}`;
+      tr.appendChild(td);
+    }
+    t.appendChild(tr);
+  }
+  h.appendChild(t); h.appendChild(el('p', 'note', 'Calculée le ' + PAR.date + '. Plus la case est claire, plus le volet suit le chariot.'));
+  box.appendChild(h);
+}
+function renderBoard() {
+  $('#btitle').textContent = sel === 'tous' ? 'Vue d\'ensemble des quatre formations' : (D.projets.find((p) => p.id === sel) || { nom: 'Commun et Messagerie' }).nom;
+  const body = $('#bbody'); body.textContent = '';
+  if (sel === 'tous') renderHeat(body);
+  const repo = { chariot: 'chariotelevateur', chargeur: 'chargeursurroues', pont: 'pontsroulants', camion: 'camiongrue' }[sel];
+  const miss = repo && PAR.manque && PAR.manque[repo];
+  if (miss && miss.length) { const m = el('div', 'manque'); m.appendChild(el('h3', '', 'Ce que la grille de parité trouve à faire')); const ul = el('ul'); miss.forEach((t) => ul.appendChild(el('li', '', t))); m.appendChild(ul); body.appendChild(m); }
+  const venir = D.afaire.filter((a) => !a.fait && inSel(a));
+  const ordered = venir.filter((x) => !x.plustard).concat(venir.filter((x) => x.plustard));
+  let later = false;
+  const kb = el('div', 'kanban');
+  kb.appendChild(kcol('À venir', '#4590b7', ordered, (a) => {
+    const frag = document.createDocumentFragment();
+    if (a.plustard && !later) { later = true; frag.appendChild(el('div', 'sep', 'Plus tard')); }
+    frag.appendChild(item(a.suivant ? 'suivant' : '', a.plustard ? '#5b6573' : '#4590b7', a.t, '', [a.suivant ? 'Prochaine tâche' : '', a.d ? (typeof a.d === 'number' ? 'demande ' + a.d : a.d) : ''].filter(Boolean).join(' · '), a));
+    return frag;
+  }));
+  const cours = D.travaux.filter(inSel).sort((a, b) => (a.etat === 'fini') - (b.etat === 'fini') || (a.etat === 'attente') - (b.etat === 'attente') || (b.majMs || 0) - (a.majMs || 0)).filter((w) => w.etat !== 'fini');
+  kb.appendChild(kcol('En cours', '#7fd18b', cours, (w) => item(w.etat === 'attente' ? 'attente' : 'cours', w.etat === 'attente' ? '#e2b23c' : '#7fd18b', w.quoi || '', w.etape, [ETAT[w.etat] || 'En cours', w.qui, w.maj ? 'mis à jour à ' + w.maj : ''].filter(Boolean).join(' · '), w)));
+  const finis = D.travaux.filter((w) => w.etat === 'fini' && inSel(w)).map((w) => ({ id: w.id, t: w.quoi, v: w.etape, quand: w.maj, p: w.p, formation: w.formation }));
+  const faits = finis.concat(D.faits.filter(inSel)).slice(0, 30);
+  kb.appendChild(kcol('Fait', '#a2aab8', faits, (f) => item('fini', '#a2aab8', f.t, '', [f.v, f.quand].filter(Boolean).join(' · '), f)));
+  body.appendChild(kb);
+  const q = MSGS.filter(isOpenQ).length;
+  $('#bsum').textContent = `${cours.length} en cours · ${venir.length} à venir · ${q ? q + ' question' + (q > 1 ? 's' : '') : 'aucune question'}`;
+}
+function renderAll() { renderProjs(); renderBoard(); }
+const FOLD = 'msgchariot-tableau-replie';
+const setFold = (f) => { $('#board').classList.toggle('folded', f); $('#fold').textContent = f ? 'Ouvrir le tableau' : 'Réduire le tableau'; $('#fold').setAttribute('aria-expanded', String(!f)); try { localStorage.setItem(FOLD, f ? '1' : ''); } catch (_) {} };
+$('#fold').addEventListener('click', () => setFold(!$('#board').classList.contains('folded')));
+try { if (localStorage.getItem(FOLD)) setFold(true); } catch (_) {}
+renderAll();
+(async () => {
+  if (!window.claude || typeof window.claude.use !== 'function') return;
+  const db = await window.claude.use('db');
+  if (!db) return;
+  const on = (name, set) => db.collection(name).onSnapshot((snap) => { set(snap.docs.map((d) => ({ id: d.id, ...d.data() }))); renderAll(); }, () => {});
+  on('travaux', (L) => { D.travaux = L; });
+  on('projets', (L) => { D.projets = merge(BASE.projets, L); });
+  on('afaire', (L) => { D.afaire = merge(BASE.afaire, L); });
+  on('faits', (L) => { D.faits = merge(BASE.faits, L).sort((a, b) => (b.ms || 0) - (a.ms || 0)); });
+})();
 // Les nouveaux messages se lisent tout seuls ; si le navigateur bloque le son (iPhone), un grand bouton apparaît.
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if (MSGS.some((m) => !heard.has(m.id))) {
