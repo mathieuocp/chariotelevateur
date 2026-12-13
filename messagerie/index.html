@@ -416,11 +416,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 </script>
 <script type="application/json" id="msgs">
 [
- {"id": "m185", "t": "2026-12-13T12:57", "k": "fait", "h": "Critères de narration ajoutés", "p": ["Les dix critères de narration sont dans la grille de parité.", "Il en manque quatre ou cinq dans chacune des trois autres formations. Ils sont en préparation : la vignette et la règle d'or qui s'éclairent, la narration au coin droit quand le menu est rentré, le choix de la voix, et l'attente d'un premier geste."], "a": "d8481e4a0474"},
- {"id": "m188", "t": "2026-12-13T12:59", "k": "fait", "h": "Vos quatre réponses sont notées", "p": ["Le chronomètre sera retiré de la conduite au pont roulant, et aussi au camion-grue et au chargeur, comme au chariot.", "Au camion-grue, la formation dira que le limiteur ne voit pas les fils électriques : il arrête la flèche seulement aux limites réglées. C'est écrit dans le cahier du participant.", "Le camion-grue aura une étude de cas de plus : des élingues qui glissent, tirée d'un rapport de la CNESST.", "Le chargeur a déjà six films, comme le chariot. Ils montrent des risques propres à la machine : angle mort au recul, articulation, pente, ligne électrique, chargement du camion, descente de la cabine. Aucun film ne sera ajouté."], "a": "aaf4c61fa210"},
- {"id": "m191", "t": "2026-12-13T13:03", "k": "fait", "h": "Réponse 6 notée", "p": ["Au chargeur, la formation garde « environ 40 centimètres ». Elle ajoute, en quelques mots, que le manuel de la machine a le dernier mot. La formation reste générique."], "a": "168197421968"},
- {"id": "m193", "t": "2026-12-13T13:06", "k": "fait", "h": "Réponse 7 notée", "p": ["Au camion-grue, le levage d'essai sera d'environ 15 centimètres partout, comme le dit la norme. Le simulateur suivra."], "a": "3f2079dd7080"},
- {"id": "m195", "t": "2026-12-13T13:08", "k": "fait", "h": "Réponse 8 notée", "p": ["Les trois consignes seront ajoutées aux fiches de sécurité du chargeur.", "Elles viennent du document du formateur, pages 25 et 30, et de la présentation du chargeur, diapositive 28."], "a": "e49a6ae62b3c"},
+ {"id": "m197", "t": "2026-12-13T14:05", "k": "fait", "h": "Vos réponses sont en ligne", "p": ["Les dix critères de narration sont faits dans les quatre formations. La grille de parité est à 100 % partout.", "Le chronomètre est retiré de la conduite au pont roulant, au camion-grue et au chargeur.", "Au camion-grue : le limiteur qui ne voit pas les fils, l'étude de cas des élingues qui glissent, et le levage d'essai d'environ 15 centimètres.", "Au chargeur : environ 40 centimètres avec le manuel de la machine, et les trois nouvelles consignes."], "a": "994f8cd58fa4"},
+ {"id": "m198", "t": "2026-12-13T14:05", "k": "reste", "h": "Deux points à faire valider par le formateur", "p": ["Un. L'accident des élingues qui glissent est arrivé avec une grue à tour, pas un camion-grue. L'étude de cas le dit.", "Deux. Au chargeur, la fenêtre comme issue de secours est marquée « à vérifier » dans le document du formateur. La formation dit « selon votre machine »."], "a": "cb975a22ee48"},
  {"id": "m196", "t": "2026-12-13T13:08", "q": 1, "h": "Question 9 : les sujets à laisser de côté", "p": ["Les documents de formation parlent aussi de sujets qui sortent du mandat : l'utilisation sécuritaire.", "Ce sont le graissage, les techniques de production, les instruments d'une marque précise, le mode d'emploi d'un limiteur d'une marque, le détail de l'arrimage et l'inspection des soudures.", "Je vous propose de les laisser de côté. Êtes-vous d'accord?"], "a": "86142c50608c"}
 ]
 </script>
@@ -727,19 +724,19 @@ if (MSGS.some((m) => !heard.has(m.id))) {
   "n": 1,
   "t": "Dix critères de narration",
   "etat": "ok",
-  "r": "Oui : ajoutés à la grille, en préparation dans les trois autres formations."
+  "r": "Oui : fait dans les quatre formations."
  },
  {
   "n": 2,
   "t": "Chronomètre du pont roulant",
   "etat": "ok",
-  "r": "Retiré, aussi au camion-grue et au chargeur."
+  "r": "Retiré partout (pont, camion-grue, chargeur)."
  },
  {
   "n": 3,
   "t": "Limiteur de portée du camion-grue",
   "etat": "ok",
-  "r": "Oui : la formation dira qu'il ne voit pas les fils."
+  "r": "Fait : la formation dit que le limiteur ne voit pas les fils."
  },
  {
   "n": 4,
@@ -751,25 +748,25 @@ if (MSGS.some((m) => !heard.has(m.id))) {
   "n": 5,
   "t": "Étude de cas d'accident au camion-grue",
   "etat": "ok",
-  "r": "Oui : les élingues qui glissent."
+  "r": "Fait : « Élinguer solidement une pile de panneaux »."
  },
  {
   "n": 6,
   "t": "Chiffres du fabricant, au chargeur",
   "etat": "ok",
-  "r": "Garder « environ 40 cm » ; le manuel de la machine a le dernier mot, en peu de mots."
+  "r": "Fait : environ 40 cm ; le manuel de votre machine a le dernier mot."
  },
  {
   "n": 7,
   "t": "Hauteur du levage d'essai",
   "etat": "ok",
-  "r": "On s'en remet aux normes : environ 15 cm au camion-grue, simulateur compris."
+  "r": "Fait : environ 15 cm partout au camion-grue."
  },
  {
   "n": 8,
   "t": "Trois petits ajouts au chargeur",
   "etat": "ok",
-  "r": "Oui, les trois : facultés affaiblies, porte et issues, personne au bras de manutention."
+  "r": "Fait : les trois consignes sont dans les fiches."
  },
  {
   "n": 9,
