@@ -57,7 +57,7 @@ numéro sert aussi à forcer les navigateurs à recharger le CSS et le JavaScrip
   `main` (commit « Narration : enregistrements mis à jour »). Clé = empreinte de `forVoice(clean(texte))` :
   changer un texte crée un nouvel enregistrement automatiquement.
 - `forVoice` : ne lit pas les articles de loi entre parenthèses (RSST, CSA…), retire les `**`, corrige la
-  prononciation (« plus » comparatif → « plu »). Ajouter là toute nouvelle correction de prononciation.
+  prononciation (« plus » comparatif → « plu »). Ajouter là toute nouvelle correction de prononciation. **CNESST** se dit lettre par lettre avec un E muet : « cé-ène-euh-esse-esse-té », jamais « é » (demande 235, les quatre formations).
 
 ## Apparences : Nuit (par défaut), Classique et Claire
 
