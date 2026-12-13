@@ -237,13 +237,13 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 218 | 12 déc. | Bas de l'accueil (à 150 %) : ligne vide sous la licence, section trop haute, deux tailles de texte, pictogrammes IA et formateur trop gros : réduire et harmoniser | les quatre | chariot, pont, camion faits (bouton « Sources et licence » sans hauteur minimale ; une seule taille ; pictogrammes 20 px) ; chargeur après sa Prévention | — |
 | 219 | 12 déc. | Page « Nos formations » (formations.html, où mène le logo du SAE) : pas une vieille page ; harmonisée en apparence Nuit | chariot | faite | — |
 | 220 | 12 déc. | Messagerie : un clic sur un projet ne changeait rien à l'écran (tableau réduit) : le clic rouvre le tableau du projet et l'amène à l'écran | messagerie | faite | — |
-| 221 | 13 déc. | Chargeur, accueil : « les concepts de stabilité » au lieu de « la stabilité » (texte et narration) | chargeur | en cours (agent du chargeur) | — |
-| 222 | 13 déc. | Chargeur, simulateur : le camion plein part à travers le décor ; il doit sortir par un chemin libre | chargeur | en cours (agent du chargeur) | — |
-| 223 | 13 déc. | Chargeur, vue cabine : vérin de cavage et pièces avant cachent trop la vue ; s'inspirer des chargeurs récents, modèle générique | chargeur | en cours (agent vision) | — |
-| 224 | 13 déc. | Manette dessinée (fonction sur chaque bouton) dans les quatre formations, comme au chariot ; critère dans la grille de parité | tous | en cours (agent manette) | — |
-| 225 | 13 déc. | Chargeur : l'inverseur passe directement de l'avant à l'arrière ; passer par le neutre | chargeur | en cours (agent vision) | — |
-| 226 | 13 déc. | Chargeur : godet piqué, dents plantées au sol, le chargeur avance quand même au ralenti ; il doit s'arrêter sans accélérateur | chargeur | en cours (agent vision) | — |
-| 227 | 13 déc. | Chargeur : le camion réagit au poids déversé (roulis gauche-droite amorti, suspension) | chargeur | en cours (agent vue du godet) | — |
-| 228 | 13 déc. | Chargeur, vue du godet : camion dessiné avec les roues dans le mauvais sens (véhicules perpendiculaires) ; la benne change de largeur à l'approche | chargeur | en cours (agent vue du godet) | — |
-| 229 | 13 déc. | Chargeur, vue du godet : distance godet-benne avec repère qui change de couleur (vert, jaune, rouge) | chargeur | en cours (agent vue du godet) | — |
-| 230 | 13 déc. | Chargeur : informations en double (« Vide » et « Godet vide »), messages de fin d'exercice incohérents ; passe sur le HUD | chargeur | en cours (agent vue du godet) | — |
+| 221 | 12 déc. | Chargeur, accueil : « les concepts de stabilité » au lieu de « la stabilité » (texte et narration) | chargeur | en cours (agent du chargeur) | — |
+| 222 | 12 déc. | Chargeur, simulateur : le camion plein part à travers le décor ; il doit sortir par un chemin libre | chargeur | en cours (agent du chargeur) | — |
+| 223 | 12 déc. | Chargeur, vue cabine : vérin de cavage et pièces avant cachent trop la vue ; s'inspirer des chargeurs récents, modèle générique | chargeur | en cours (agent vision) | — |
+| 224 | 12 déc. | Manette dessinée (fonction sur chaque bouton) dans les quatre formations, comme au chariot ; critère dans la grille de parité | tous | en cours (agent manette) | — |
+| 225 | 12 déc. | Chargeur : l'inverseur passe directement de l'avant à l'arrière ; passer par le neutre | chargeur | en cours (agent vision) | — |
+| 226 | 12 déc. | Chargeur : godet piqué, dents plantées au sol, le chargeur avance quand même au ralenti ; il doit s'arrêter sans accélérateur | chargeur | en cours (agent vision) | — |
+| 227 | 12 déc. | Chargeur : le camion réagit au poids déversé (roulis gauche-droite amorti, suspension) | chargeur | en cours (agent vue du godet) | — |
+| 228 | 12 déc. | Chargeur, vue du godet : camion dessiné avec les roues dans le mauvais sens (véhicules perpendiculaires) ; la benne change de largeur à l'approche | chargeur | en cours (agent vue du godet) | — |
+| 229 | 12 déc. | Chargeur, vue du godet : distance godet-benne avec repère qui change de couleur (vert, jaune, rouge) | chargeur | en cours (agent vue du godet) | — |
+| 230 | 12 déc. | Chargeur : informations en double (« Vide » et « Godet vide »), messages de fin d'exercice incohérents ; passe sur le HUD | chargeur | en cours (agent vue du godet) | — |
