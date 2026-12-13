@@ -1,5 +1,5 @@
 {
- "date": "13 décembre 2026 à 03 h 52",
+ "date": "13 décembre 2026 à 04 h 53",
  "volets": [
   "Structure",
   "Narration",
@@ -13,10 +13,10 @@
   "Accessibilité"
  ],
  "score": {
-  "chariotelevateur": 97,
-  "pontsroulants": 97,
-  "chargeursurroues": 97,
-  "camiongrue": 97
+  "chariotelevateur": 100,
+  "pontsroulants": 100,
+  "chargeursurroues": 100,
+  "camiongrue": 100
  },
  "parVolet": {
   "chariotelevateur": {
@@ -25,7 +25,7 @@
    "Commandes": 100,
    "Simulateur": 100,
    "Exactitude": 100,
-   "Tests": 50,
+   "Tests": 100,
    "Textes": 100,
    "Licence": 100,
    "Interface": 100,
@@ -37,7 +37,7 @@
    "Commandes": 100,
    "Simulateur": 100,
    "Exactitude": 100,
-   "Tests": 50,
+   "Tests": 100,
    "Textes": 100,
    "Licence": 100,
    "Interface": 100,
@@ -49,7 +49,7 @@
    "Commandes": 100,
    "Simulateur": 100,
    "Exactitude": 100,
-   "Tests": 50,
+   "Tests": 100,
    "Textes": 100,
    "Licence": 100,
    "Interface": 100,
@@ -61,7 +61,7 @@
    "Commandes": 100,
    "Simulateur": 100,
    "Exactitude": 100,
-   "Tests": 50,
+   "Tests": 100,
    "Textes": 100,
    "Licence": 100,
    "Interface": 100,
@@ -69,17 +69,9 @@
   }
  },
  "manque": {
-  "chariotelevateur": [
-   "Revue visuelle du tableau de bord (aucune information en double)"
-  ],
-  "pontsroulants": [
-   "Revue visuelle du tableau de bord (aucune information en double)"
-  ],
-  "chargeursurroues": [
-   "Revue visuelle du tableau de bord (aucune information en double)"
-  ],
-  "camiongrue": [
-   "Revue visuelle du tableau de bord (aucune information en double)"
-  ]
+  "chariotelevateur": [],
+  "pontsroulants": [],
+  "chargeursurroues": [],
+  "camiongrue": []
  }
 }
