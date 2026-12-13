@@ -3677,6 +3677,9 @@ class App {
     const d = T ? T.gearName : this.pupAbs && this.gear ? this.gear : kn > 0 ? 'AV' : kn < 0 ? 'AR' : fl.v > 0.05 ? 'AV' : fl.v < -0.05 ? 'AR' : 'N';
     dir.textContent = d;
     dir.className = 'dir ' + (d === 'AV' ? 'f' : d === 'AR' ? 'r' : '');
+    // demande 237 : écran tactile, l'inverseur du poste de conduite (AV / N / AR) montre déjà la position
+    const tgv = T && document.querySelector('#touch .tg');
+    dir.hidden = !!(tgv && tgv.offsetParent !== null);
     $('#g-fork').textContent = `${dec(fl.forkY, 2)} m`;
     $('#g-tilt').textContent = `${dec(fl.tilt * 180 / Math.PI, 1)}° ${fl.tilt > 0.005 ? '↶' : fl.tilt < -0.005 ? '↷' : '—'}`;
     const cap = capacityAt(fl.forkY);
@@ -4263,8 +4266,11 @@ class App {
     const info = $('#map-next');
     if (info) {
       // demande 120 : la même distance que l'étiquette au-dessus de la cible et l'aide à l'approche (stopTarget)
-      const T = this.stopTarget();
-      const txt = T ? `➜ ${T.label} · ${T.d >= 10 ? Math.round(T.d) : Math.max(0, T.d).toFixed(1).replace('.', ',')} m${T.later ? ' (ensuite)' : ''}` : '';
+      // demande 237 : seulement si l'étiquette au-dessus de la cible n'est pas affichée (vue fourches, étiquette coupée
+      // dans les réglages, aide à l'approche) : jamais la même distance à deux endroits
+      const tag = this.director && this.director.tagT;
+      const T = tag && !tag.hidden ? null : this.stopTarget();
+      const txt = T && !T.engaged && !this.aidOn ? `➜ ${T.label} · ${T.d >= 10 ? Math.round(T.d) : Math.max(0, T.d).toFixed(1).replace('.', ',')} m${T.later ? ' (ensuite)' : ''}` : '';
       if (info.textContent !== txt) info.textContent = txt;
     }
     const north = $('#map-north');
@@ -4658,7 +4664,9 @@ class App {
     const near = this.mastObstacles();
     // demande 122 : palettes dessinées à l'échelle, à leur vraie place (profondeur sur les fourches, hauteur)
     const pals = this.mastPallets();
-    const key = [h.toFixed(3), t.toFixed(3), fx.toFixed(3), fl.carried ? fl.carried.mass : 0, near.map((o) => [o.d, o.y0, o.y1].map((v) => v.toFixed(2)).join(',')).join(';'),
+    // demande 237 : la capacité au-dessus de 3,0 m s'écrit sur le dessin seulement si la plaque de capacité est cachée
+    const pl = $('#hud-bl .st-plate'), plateShown = !!(pl && pl.offsetParent !== null && pl.getBoundingClientRect().height > 4);
+    const key = [plateShown, h.toFixed(3), t.toFixed(3), fx.toFixed(3), fl.carried ? fl.carried.mass : 0, near.map((o) => [o.d, o.y0, o.y1].map((v) => v.toFixed(2)).join(',')).join(';'),
       pals.map((q) => [q.z0, q.y, q.hgt].map((v) => v.toFixed(3)).join(',') + (q.carried ? 'c' : '')).join(';')].join('|');
     if (key === this.mastKey) return;
     this.mastKey = key;
@@ -4686,7 +4694,7 @@ class App {
     g.setLineDash([6, 5]); g.strokeStyle = '#78b9d9'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(44, Y(3)); g.lineTo(W - 10, Y(3)); g.stroke(); g.setLineDash([]);
     g.fillStyle = '#78b9d9'; g.fillText('3,0', 40, Y(3) + 6);
-    g.textAlign = 'right'; g.font = '600 20px system-ui, sans-serif'; g.fillText(`${capacityAt(3.01)} kg au-dessus`, W - 12, Y(3) - 7);
+    g.textAlign = 'right'; g.font = '600 20px system-ui, sans-serif'; if (!plateShown) g.fillText(`${capacityAt(3.01)} kg au-dessus`, W - 12, Y(3) - 7);
     // mât incliné autour de sa base (inclinaison arrière : le haut part vers la gauche)
     const s = Math.sin(t), co = Math.cos(t);
     const at = (along, off) => [bx - s * along + co * off, y0 - co * along - s * off];
@@ -4717,10 +4725,7 @@ class App {
       g.fillRect(x0, yb - dk, D, dk * 0.3); g.strokeRect(x0, yb - dk, D, dk * 0.3);
       g.fillRect(x0, yb - dk * 0.25, D, dk * 0.25);
       for (const u of [0, 0.5, 1]) { const bw = Math.max(4, 0.14 * sc), bxx = x0 + u * (D - bw); g.fillRect(bxx, yb - dk * 0.7, bw, dk * 0.45); g.strokeRect(bxx, yb - dk * 0.7, bw, dk * 0.45); }
-      if (q.carried && lh > 20) {
-        g.fillStyle = '#1a1206'; g.font = '700 14px system-ui, sans-serif'; g.textAlign = 'center';
-        g.fillText(`${q.mass} kg`, x0 + D / 2, yb - dk - lh / 2 + 5);
-      }
+      // masse de la charge : écrite une seule fois, en haut de la vue de dessus (demande 237)
     };
     for (const q of pals) {
       const off = 8 + (q.z0 - SPEC.forkHeelZ) * sc;   // face arrière de la palette, depuis le talon des fourches
