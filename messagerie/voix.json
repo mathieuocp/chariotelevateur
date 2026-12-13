@@ -26,5 +26,17 @@
  {
   "id": "0f655bc466a6",
   "text": "23 heures 44. Ce qui reste à faire. Accueil : mode classe et mention de Gilbert Michaud. C'est en cours dans les quatre formations. En mode classe, l'accueil dira Mode classe activé , avec une courte explication du mode individuel, qui suit la progression du participant. Les cartes Je découvre et J'utilise déjà seront désactivées en classe. Les petits dessins de ces deux cartes seront retirés. La mention de l'auteur dira : en collaboration avec Gilbert Michaud, formateur. Elle reste dans les Réglages. Deux critères sont ajoutés à la grille : le bas de l'accueil, et la mention de Gilbert Michaud. Au chargeur, le bas de l'accueil est corrigé en version 0.9.14, qui attend ses tests."
+ },
+ {
+  "id": "3ac97ef84469",
+  "text": "0 heures 23. Ceci vient d'être fait. Accueil éclairé, CNESST, vue du godet, vérin. Dans le pont roulant, le camion-grue et le chargeur, la section que la voix présente sur l'accueil s'éclaire maintenant dans le menu, comme au chariot. CNESST se dit maintenant avec un E muet dans les quatre formations. Les enregistrements se refont d'eux-mêmes. Au chargeur, version 0.9.13 : la benne du camion penche et se balance quand le matériau tombe. La vue du godet dessine le camion selon l'angle réel, sans changer de largeur. Une distance chiffrée s'affiche sur une bande verte, jaune ou rouge. Les doublons sont retirés, et les messages de fin disent quoi faire ensuite. La fiche dit de déverser dos au vent. Au chargeur, le bas de l'accueil suit maintenant le chariot. La tige du vérin de direction reste dans le vérin, même en braquage maximal : cette correction attend ses tests."
+ },
+ {
+  "id": "96a35ab8f630",
+  "text": "0 heures 23. Ce qui reste à faire. Dix critères de narration proposés. En travaillant l'accueil, j'ai noté dix fonctions de narration du chariot qui manquent ailleurs. Un. Les vignettes de la Sécurité s'éclairent pendant la lecture. Deux. La règle d'or lue s'éclaire dans la Révision. Ces deux points manquent dans les trois autres formations. Trois. La mesure de la position de lecture, maintenant présente partout : la garder. Quatre. La narration va au coin supérieur droit quand le menu est rentré. Cinq. Les boutons pour reculer ou avancer d'une phrase. Six. Le volume de la voix. Sept. La vitesse de la voix. Huit. Le choix de la voix : femme, homme ou appareil. Neuf. Le bouton pour relire la page. Dix. La voix attend un premier geste de la personne avant de parler."
+ },
+ {
+  "id": "eae4330935ab",
+  "text": "0 heures 23. Une question vous attend. Question : ajouter ces critères de narration?. Voulez-vous ajouter ces dix critères de narration à la grille? Vous pouvez dire tous , ou donner leurs numéros. Ils seraient faits après les tâches déjà prévues. Avez-vous d'autres demandes, ou d'autres questions?"
  }
 ]
