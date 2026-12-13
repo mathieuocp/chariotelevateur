@@ -1175,21 +1175,36 @@ export class CamDirector {
       el.dataset.dir = out ? (sx < W / 2 ? 'g' : 'd') : '';
       // l'étiquette se pose à côté des panneaux du HUD, jamais derrière
       let tx = clamp(sx, 70, W - 70);
-      const ty = clamp(sy, 110, H - 60), hw = (el.offsetWidth || 120) / 2 + 8, eh = el.offsetHeight || 32;
       const vis = (e) => e && e.offsetParent !== null && getComputedStyle(e).display !== 'none';
+      // écran tactile : l'étiquette reste au-dessus du poste de conduite (volant, leviers, pédales), jamais derrière
+      let yMax = H - 60;
+      if (document.body.classList.contains('touch')) for (const e of document.querySelectorAll('#touch .tk-left, #touch .tc')) if (vis(e)) yMax = Math.min(yMax, e.getBoundingClientRect().top - 4);
+      const y1 = Math.max(110, yMax), hw = (el.offsetWidth || 120) / 2 + 8, eh = el.offsetHeight || 32;
+      let ty = clamp(sy, 110, y1);
       // panneau à gauche de l'écran : l'étiquette passe à sa droite ; à droite : à sa gauche
-      // (sur téléphone, la Stabilité est à gauche)
+      // (sur téléphone, la Stabilité est à gauche). Panneaux pris de l'extérieur vers le centre.
       const panels = ['#hud-steps', '#ctrl-card', '#approach', '#hud-tr', '#map-panel', '#hud-bl']
         .map((id) => document.querySelector(id)).filter(vis).map((e) => e.getBoundingClientRect());
-      for (const r of panels) if (r.left + r.width / 2 < W / 2 && ty > r.top && ty - eh < r.bottom && tx - hw < r.right) tx = r.right + hw;
-      for (const r of panels) if (r.left + r.width / 2 >= W / 2 && ty > r.top && ty - eh < r.bottom && tx + hw > r.left) tx = r.left - hw;
+      const hit = (r, x, y) => y > r.top && y - eh < r.bottom && x - hw < r.right && x + hw > r.left;
+      for (const r of [...panels].sort((a, b) => a.left - b.left)) if (r.left + r.width / 2 < W / 2 && hit(r, tx, ty)) tx = r.right + hw;
+      for (const r of [...panels].sort((a, b) => b.right - a.right)) if (r.left + r.width / 2 >= W / 2 && hit(r, tx, ty)) tx = r.left - hw;
       tx = clamp(tx, hw, W - hw);
+      // pas de place entre les panneaux (téléphone) : sous le panneau le plus proche, s'il reste de la place
+      if (panels.some((r) => hit(r, tx, ty))) {
+        const free = (x, y) => y <= y1 && !panels.some((r) => hit(r, x, y));
+        const cand = panels.map((r) => [clamp(r.left + r.width / 2, hw, W - hw), r.bottom + eh + 4]).filter(([x, y]) => free(x, y));
+        const x0 = clamp(sx, 70, W - 70);   // le plus près de la cible (ou du côté de la flèche)
+        if (cand.length) [tx, ty] = cand.reduce((a, b) => (Math.abs(a[0] - x0) <= Math.abs(b[0] - x0) ? a : b));
+      }
       el.style.transform = `translate(${tx.toFixed(0)}px, ${ty.toFixed(0)}px) translate(-50%, -100%)`;
     };
     if (tg) {
       const d = Math.max(0, tg.d);
       // fourches engagées dans la palette : l'aide à l'approche montre l'engagement (en %), plus de distance
-      if (tg.engaged && !wide) this.tagT.hidden = true;
+      // demande 237 : l'aide à l'approche affichée donne déjà le nom de la palette et sa distance : pas d'étiquette en double
+      const ap = document.querySelector('#approach');
+      const aid = !wide && app.aidOn && tg.p && app.aidLast && app.aidLast.p === tg.p && ap && !ap.classList.contains('hidden') && ap.offsetParent !== null;
+      if ((tg.engaged && !wide) || aid) this.tagT.hidden = true;
       else {
         const txt = `${tg.label} · ${d >= 10 ? Math.round(d) : d.toFixed(1).replace('.', ',')} m`;
         if (this.tagT.textContent !== txt) this.tagT.textContent = txt;
