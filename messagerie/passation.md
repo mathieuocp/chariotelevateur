@@ -10,6 +10,13 @@ chacune suivie d'un arrêt de lecture (demande 205).
   panneau **Travail en cours** lu en direct dans la base `travaux` (db_write, voir CLAUDE.md). Numéros : la conversation
   « Qualité rédactionnelle » (session_01Ex1Y164vbojwvqGHrVMnHv) prend m80+ ; la conversation du chariot a pris jusqu'à m91 :
   m100 = conversation des heures de travail ; le chariot a pris m110–m112 : prendre m120+ et toujours lire la version en ligne avant de publier.
+- **Mise à jour du 12 déc., 19 h 10** (demandes 209 à 216) : Messagerie = projets à gauche (jauges), Kanban du projet choisi
+  (À venir / En cours / Fait), grille de parité en couleurs (formations × volets, bloc JSON `parite` = sortie `.json` de
+  `tools/parite/parite.mjs`). Bases : `projets`, `afaire`, `travaux`, `faits` ; champ `p` = chariot, chargeur, pont, camion,
+  commun ou « tous ». Boutons Recommencer / Précédent / Suivant (215). Les quatre dépôts sont dans la session
+  (/home/user/<dépôt>). Agents lancés : Prévention du chargeur (211, branche claude/prevention-chargeur), ralenti ciblé (213,
+  claude/ralenti-cible), personnage commun et casque CSA (214, claude/personnage-commun, bibliothèque `partage/`).
+  Pont roulant 0.9.21 (PR 47) : chute crédible (212). Le camion-grue a 5 sections (Signaux en 4) : la grille lit le menu.
 - **Tableau de bord de la Messagerie** (demande 209) : en haut, fixe. Tuiles des formations (version, parité, note des textes) :
   JSON `projets` de la page, remplacé document par document par la base `projets` (db_write, même id : chariot, chargeur, pont,
   camion). Liste « À venir » : JSON `afaire`, remplacée par la base `afaire` (`fait: true` ou `retire: true` la retire ;
