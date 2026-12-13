@@ -19,6 +19,8 @@ export const COURSE_CODE = '';
 export const HOME_VOICE = [
   'Conduite sécuritaire du chariot élévateur. Conduire un chariot élévateur demande une attention constante et une bonne connaissance des principes de stabilité. Cette formation présente les lois et les règlements, puis les pièces du chariot. Elle propose ensuite des mises en situation : des situations à risque et les bonnes pratiques à adopter. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions dans des défis de conduite, au simulateur.',
   'La formation s\'adapte à votre expérience. « Je découvre » présente toute la formation, une section à la fois. « J\'utilise déjà » commence par un test de classement : 26 questions, puis les 16 pièces du chariot. Vous revoyez ensuite seulement les notions manquées.',
+  // mode classe (demande 238) : remplace la phrase précédente ; les deux choix sont alors désactivés
+  'Le mode classe est activé : toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. Pour l\'activer, touchez le bouton En classe, dans le menu.',
 ];
 export const HOME_MARKS = [['lois', 'theory'], ['pièces', 'discover'], ['mises en situation', 'demo'], ['quiz', 'synth'], ['défis de conduite', 'ex']];
 
@@ -26,10 +28,10 @@ export const HOME_MARKS = [['lois', 'theory'], ['pièces', 'discover'], ['mises 
 // et l'accompagnement changent. « À revoir » : fiches liées aux questions manquées.
 // Deux choix à l'accueil. « connais » (ancien choix) suit le chemin « experimente » ; « enseignant » : menu ⚙.
 export const LEVELS = [
-  { id: 'decouvre', t: 'Je découvre', d: 'Je découvre le chariot élévateur, une section à la fois.', badge: '1',
-    path: 'Les sections se suivent dans l\'ordre, avec la narration.',
+  { id: 'decouvre', t: 'Je découvre', d: 'Commencez par la section 1, une section à la fois.', badge: '1',
+    path: 'Les sections s\'ouvrent dans l\'ordre. La narration vous accompagne.',
     start: 'Débuter la section 1' },
-  { id: 'experimente', t: 'J\'utilise déjà', d: 'Je conduis déjà un chariot élévateur.', badge: '✓',
+  { id: 'experimente', t: 'J\'utilise déjà', d: 'Commencez par le test de classement.', badge: '✓',
     path: 'Un test couvre toute la matière : 26 questions, puis les 16 pièces du chariot. Vous revoyez ensuite seulement les notions manquées.',
     start: 'Débuter le test' },
   { id: 'connais', hidden: true, t: 'J\'utilise déjà', d: '', path: 'Un test couvre toute la matière : 26 questions, puis les 16 pièces du chariot. Vous revoyez ensuite seulement les notions manquées.', start: 'Débuter le test' },
