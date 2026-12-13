@@ -140,3 +140,12 @@ personnel du propriétaire, sans rapport avec les simulateurs : ne pas l'ajouter
 - Question ouverte (Messagerie m176) : ajouter dix critères de narration à la grille?
 - Petits points relevés (m182) : chronomètre encore affiché au pont ; au chargeur, Commandes cachées à 911×512 au lieu
   de défiler ; messages de règles à l'infinitif au pont ; démonstration du chargeur seulement aux exercices 1 et 3.
+
+## 8. Série de questions du 13 décembre (demandes 243 à 252) : terminée
+- Toutes répondues et faites : narration (243, 100 % partout), chronomètre retiré (244), limiteur de portée (245),
+  étude Coffrages Synergy (246), six films au plus au chargeur (247), « Vos questions » dans la Messagerie (248),
+  « environ 40 cm » + manuel du fabricant (249), levage d'essai environ 15 cm au camion-grue (250), trois consignes au
+  chargeur (251), sujets hors sécurité laissés de côté (252).
+- À faire valider par le formateur : Synergy = grue à tour ; fenêtre du chargeur comme issue « (À vérifier) » p. 30.
+- Restes : au chargeur, Commandes cachées à 911×512 au lieu de défiler ; messages de règles à l'infinitif au pont ;
+  démonstration du chargeur seulement aux exercices 1 et 3 ; une seule voix enregistrée hors chariot.

@@ -1,30 +1,18 @@
 [
  {
-  "id": "3ac97ef84469",
-  "text": "0 heures 23. Ceci vient d'être fait. Accueil éclairé, CNESST, vue du godet, vérin. Dans le pont roulant, le camion-grue et le chargeur, la section que la voix présente sur l'accueil s'éclaire maintenant dans le menu, comme au chariot. CNESST se dit maintenant avec un E muet dans les quatre formations. Les enregistrements se refont d'eux-mêmes. Au chargeur, version 0.9.13 : la benne du camion penche et se balance quand le matériau tombe. La vue du godet dessine le camion selon l'angle réel, sans changer de largeur. Une distance chiffrée s'affiche sur une bande verte, jaune ou rouge. Les doublons sont retirés, et les messages de fin disent quoi faire ensuite. La fiche dit de déverser dos au vent. Au chargeur, le bas de l'accueil suit maintenant le chariot. La tige du vérin de direction reste dans le vérin, même en braquage maximal : cette correction attend ses tests."
+  "id": "994f8cd58fa4",
+  "text": "14 heures 5. Ceci vient d'être fait. Vos réponses sont en ligne. Les dix critères de narration sont faits dans les quatre formations. La grille de parité est à 100 % partout. Le chronomètre est retiré de la conduite au pont roulant, au camion-grue et au chargeur. Au camion-grue : le limiteur qui ne voit pas les fils, l'étude de cas des élingues qui glissent, et le levage d'essai d'environ 15 centimètres. Au chargeur : environ 40 centimètres avec le manuel de la machine, et les trois nouvelles consignes."
  },
  {
-  "id": "96a35ab8f630",
-  "text": "0 heures 23. Ce qui reste à faire. Dix critères de narration proposés. En travaillant l'accueil, j'ai noté dix fonctions de narration du chariot qui manquent ailleurs. Un. Les vignettes de la Sécurité s'éclairent pendant la lecture. Deux. La règle d'or lue s'éclaire dans la Révision. Ces deux points manquent dans les trois autres formations. Trois. La mesure de la position de lecture, maintenant présente partout : la garder. Quatre. La narration va au coin supérieur droit quand le menu est rentré. Cinq. Les boutons pour reculer ou avancer d'une phrase. Six. Le volume de la voix. Sept. La vitesse de la voix. Huit. Le choix de la voix : femme, homme ou appareil. Neuf. Le bouton pour relire la page. Dix. La voix attend un premier geste de la personne avant de parler."
+  "id": "cb975a22ee48",
+  "text": "14 heures 5. Ce qui reste à faire. Deux points à faire valider par le formateur. Un. L'accident des élingues qui glissent est arrivé avec une grue à tour, pas un camion-grue. L'étude de cas le dit. Deux. Au chargeur, la fenêtre comme issue de secours est marquée à vérifier dans le document du formateur. La formation dit selon votre machine ."
  },
  {
-  "id": "2aeaeccd34bb",
-  "text": "1 heures 50. Ceci vient d'être fait. Mode classe, Gilbert Michaud, bouton Son, tests. Dans les quatre formations, l'accueil en mode classe dit Mode classe activé . Les cartes Je découvre et J'utilise déjà sont grisées, avec un lien pour passer au mode individuel. En mode individuel, la première carte dit de commencer par la section 1, la seconde par le test de classement. Les petits dessins des cartes sont retirés. La mention de l'auteur dit maintenant : en collaboration avec Gilbert Michaud, formateur. Elle est dans les Réglages des quatre formations. Le chargeur et le camion-grue ont un bouton Son pendant la conduite. Le pont, le camion-grue et le chargeur ont les tests automatiques de débordement et de narration. Au chargeur, la tige du vérin de direction reste dans le vérin, même en braquage maximal. Grille de parité : chariot et pont à 97, camion-grue à 94, chargeur à 92."
+  "id": "fa0030a71f6c",
+  "text": "14 heures 57. Ceci vient d'être fait. Les neuf questions sont répondues. Les sujets qui ne touchent pas la sécurité restent hors de la formation : graissage, production, instruments d'une marque, arrimage détaillé, soudures. Toutes vos réponses sont notées dans le registre des décisions."
  },
  {
-  "id": "490290761bcf",
-  "text": "2 heures 55. Ceci vient d'être fait. Les deux films du chargeur sont en ligne. Le chargeur a deux nouveaux films de Prévention, en version 0.9.21. Film 5 : chargez le camion par le côté de la benne. Dans le mauvais geste, le godet passe au-dessus de la cabine, et du gravier tombe sur la cabine. Film 6 : immobilisez le chargeur avant de descendre. Dans le mauvais geste, le sélecteur reste en marche avant : le chargeur avance seul et coince un travailleur contre des blocs. Chaque film montre ensuite le bon geste, avec ses sources."
- },
- {
-  "id": "f8bef5b158ea",
-  "text": "4 heures 53. Ceci vient d'être fait. Votre liste est terminée : la grille est à 100 % partout. Le chargeur a maintenant une visite guidée de l'écran de conduite. Il a aussi une démonstration d'une mission : la machine charge le camion seule, et la voix explique chaque geste. Le camion-grue a aussi sa démonstration d'une mission : la grue pose seule une palette au dépôt A. L'écran de conduite des quatre formations a été revu. Les informations en double sont retirées, et les panneaux ne se chevauchent plus, sur ordinateur comme sur téléphone. La grille de parité est maintenant à 100 % dans les quatre formations."
- },
- {
-  "id": "f6554b177c46",
-  "text": "4 heures 53. Ce qui reste à faire. Petits points relevés pendant la revue. Le pont roulant affiche encore un chronomètre, alors que le chariot l'a retiré. Au chargeur, sur un portable à 150 %, le panneau des commandes est caché au lieu de défiler comme au chariot. Au pont roulant, quelques messages sont à l'infinitif au lieu de l'impératif. Ces points seront traités après votre réponse à la question qui suit."
- },
- {
-  "id": "eae4330935ab",
-  "text": "0 heures 23. Une question vous attend. Question : ajouter ces critères de narration?. Voulez-vous ajouter ces dix critères de narration à la grille? Vous pouvez dire tous , ou donner leurs numéros. Ils seraient faits après les tâches déjà prévues. Avez-vous d'autres demandes, ou d'autres questions?"
+  "id": "182ee8aae38a",
+  "text": "14 heures 57. Ce qui reste à faire. Suggestion : ouvrir une nouvelle conversation. Cette conversation est longue. La note de passation est à jour. Pour votre prochaine série de demandes, ouvrez une nouvelle conversation. Elle reprendra tout à partir de cette note."
  }
 ]

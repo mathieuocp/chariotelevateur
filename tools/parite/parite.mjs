@@ -48,6 +48,8 @@ function voixMinutes(repo) {
 // Critères : v = volet, d = demande du propriétaire, s = source ou raison, test(repo) → { ok: true|false|null, note }
 // ok null = information (pas de jugement), ok 'na' = ne s'applique pas
 const navOf = (r) => (read(r, 'index.html').match(/<aside[^>]*id="side-nav"[\s\S]*?<\/aside>/) || [''])[0];
+// fonction qui éclaire ce que dit la voix (watchNarrHL)
+const hlFn = (r) => (all(r).match(/watchNarrHL\s*\([^)]*\)\s*\{[\s\S]*?\n  \}\n/) || [''])[0];
 const CRITERES = [
   // Structure : les sections du chariot (demande 211 : le chargeur n'en avait que 3) ; d'après le menu de gauche
   { v: 'Structure', d: 211, t: 'Section Prévention (films de démonstration)', s: 'chariot : section 3',
@@ -78,6 +80,28 @@ const CRITERES = [
     test: (r) => { const p = read(r, 'package.json'); const m = ['debordements', 'narration'].filter((k) => !p.includes('"test:' + k + '"')); return { ok: m.length === 0, note: m.length ? 'manque : ' + m.join(', ') : '' }; } },
   { v: 'Tests', d: 236, t: 'Revue visuelle du tableau de bord (aucune information en double)', s: 'captures ; registre tools/parite/revues.json',
     test: (r) => { let j = {}; try { j = JSON.parse(read('chariotelevateur', 'tools/parite/revues.json')); } catch {} const x = j[r]; return { ok: !!x, note: x ? `revue du ${x}` : 'à faire' }; } },
+
+  // Narration (demande 243 : les dix critères de narration du chariot)
+  { v: 'Narration', d: 243, t: 'Sécurité : la vignette nommée par la voix s\'éclaire', s: 'chariot : watchNarrHL, .sec-thumb[data-slide] + narr-hl',
+    test: (r) => ({ ok: /sec-thumb/.test(hlFn(r)), note: '' }) },
+  { v: 'Narration', d: 243, t: 'Révision : la règle d\'or lue s\'éclaire', s: 'chariot : watchNarrHL, .gold[data-gold] + narr-hl',
+    test: (r) => ({ ok: /gold/.test(hlFn(r)), note: '' }) },
+  { v: 'Narration', d: 243, t: 'Position de lecture mesurée (progress)', s: 'chariot : Narrator.progress() (src/narrator.js)',
+    test: (r) => ({ ok: /progress\s*\(\)\s*\{/.test(read(r, 'src/narrator.js')), note: '' }) },
+  { v: 'Narration', d: 243, t: 'Menu rentré : la narration va au coin supérieur droit', s: 'chariot : #narr-dock',
+    test: (r) => ({ ok: /id="narr-dock"/.test(read(r, 'index.html')), note: '' }) },
+  { v: 'Narration', d: 243, t: 'Boutons phrase précédente et suivante', s: 'chariot : .nci-prev, .nci-next',
+    test: (r) => ({ ok: /nci-prev/.test(all(r)) && /nci-next/.test(all(r)), note: '' }) },
+  { v: 'Narration', d: 243, t: 'Volume de la voix', s: 'chariot : .nci-vol, réglette du porte-voix',
+    test: (r) => ({ ok: /nci-vol/.test(all(r)), note: '' }) },
+  { v: 'Narration', d: 243, t: 'Vitesse de la voix', s: 'chariot : .nci-rate, #opt-narr-rate',
+    test: (r) => ({ ok: /nci-rate|opt-narr-rate/.test(all(r)), note: '' }) },
+  { v: 'Narration', d: 243, t: 'Choix de la voix (femme, homme, appareil)', s: 'chariot : #opt-voix',
+    test: (r) => ({ ok: /id="opt-voix"/.test(read(r, 'index.html')), note: '' }) },
+  { v: 'Narration', d: 243, t: 'Bouton pour relire la page', s: 'chariot : porte-voix #voice-btn',
+    test: (r) => ({ ok: /id="voice-btn"/.test(read(r, 'index.html')), note: '' }) },
+  { v: 'Narration', d: 243, t: 'La voix attend un premier geste avant de parler', s: 'chariot : navigator.userActivation.hasBeenActive',
+    test: (r) => ({ ok: /userActivation/.test(all(r)), note: '' }) },
 
   // Exactitude : aucune valeur sans source
   { v: 'Exactitude', d: 172, t: 'Aucune distance chiffrée après un contact avec une ligne', s: 'CNESST : aucune distance publiée',
