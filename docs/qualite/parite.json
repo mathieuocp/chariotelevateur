@@ -1,5 +1,5 @@
 {
- "date": "12 décembre 2026 à 23 h 45",
+ "date": "13 décembre 2026 à 01 h 49",
  "volets": [
   "Structure",
   "Narration",
@@ -13,10 +13,10 @@
   "Accessibilité"
  ],
  "score": {
-  "chariotelevateur": 94,
-  "pontsroulants": 88,
-  "chargeursurroues": 78,
-  "camiongrue": 83
+  "chariotelevateur": 97,
+  "pontsroulants": 97,
+  "chargeursurroues": 92,
+  "camiongrue": 94
  },
  "parVolet": {
   "chariotelevateur": {
@@ -27,75 +27,62 @@
    "Exactitude": 100,
    "Tests": 50,
    "Textes": 100,
-   "Licence": 88,
+   "Licence": 100,
    "Interface": 100,
    "Accessibilité": 100
   },
   "pontsroulants": {
    "Structure": 100,
-   "Narration": 0,
+   "Narration": 100,
    "Commandes": 100,
    "Simulateur": 100,
    "Exactitude": 100,
-   "Tests": 0,
+   "Tests": 50,
    "Textes": 100,
-   "Licence": 88,
+   "Licence": 100,
    "Interface": 100,
    "Accessibilité": 100
   },
   "chargeursurroues": {
    "Structure": 100,
-   "Narration": 0,
+   "Narration": 100,
    "Commandes": 100,
-   "Simulateur": 25,
+   "Simulateur": 50,
    "Exactitude": 100,
-   "Tests": 0,
+   "Tests": 50,
    "Textes": 100,
-   "Licence": 75,
+   "Licence": 100,
    "Interface": 100,
    "Accessibilité": 100
   },
   "camiongrue": {
    "Structure": 100,
-   "Narration": 0,
+   "Narration": 100,
    "Commandes": 100,
-   "Simulateur": 50,
+   "Simulateur": 75,
    "Exactitude": 100,
-   "Tests": 0,
+   "Tests": 50,
    "Textes": 100,
-   "Licence": 88,
+   "Licence": 100,
    "Interface": 100,
    "Accessibilité": 100
   }
  },
  "manque": {
   "chariotelevateur": [
-   "Revue visuelle du tableau de bord (aucune information en double)",
-   "Mention de l'auteur : en collaboration avec Gilbert Michaud, formateur"
+   "Revue visuelle du tableau de bord (aucune information en double)"
   ],
   "pontsroulants": [
-   "Accueil : la section que la voix présente s'éclaire dans le menu",
-   "Tests automatiques de débordement et de narration",
-   "Revue visuelle du tableau de bord (aucune information en double)",
-   "Mention de l'auteur : en collaboration avec Gilbert Michaud, formateur"
+   "Revue visuelle du tableau de bord (aucune information en double)"
   ],
   "chargeursurroues": [
-   "Accueil : la section que la voix présente s'éclaire dans le menu",
    "Visite guidée de l'écran de conduite",
    "Démonstration d'une mission (pilote automatique)",
-   "Conduite : un bouton Son visible (bruits et voix)",
-   "Tests automatiques de débordement et de narration",
-   "Revue visuelle du tableau de bord (aucune information en double)",
-   "Bas de l'accueil : sceau IA, texte sur toute la largeur, sans la mention de l'auteur",
-   "Mention de l'auteur : en collaboration avec Gilbert Michaud, formateur"
+   "Revue visuelle du tableau de bord (aucune information en double)"
   ],
   "camiongrue": [
-   "Accueil : la section que la voix présente s'éclaire dans le menu",
    "Démonstration d'une mission (pilote automatique)",
-   "Conduite : un bouton Son visible (bruits et voix)",
-   "Tests automatiques de débordement et de narration",
-   "Revue visuelle du tableau de bord (aucune information en double)",
-   "Mention de l'auteur : en collaboration avec Gilbert Michaud, formateur"
+   "Revue visuelle du tableau de bord (aucune information en double)"
   ]
  }
 }

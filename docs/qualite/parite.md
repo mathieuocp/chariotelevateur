@@ -1,21 +1,21 @@
 # Grille de parité des quatre formations
 
-Calculée le 12 décembre 2026 à 23 h 45. Outil : `node tools/parite/parite.mjs`.
+Calculée le 13 décembre 2026 à 01 h 49. Outil : `node tools/parite/parite.mjs`.
 
 | Critère | Demande | Chariot élévateur | Pont roulant | Chargeur sur roues | Camion-grue |
 |---|---|---|---|---|---|
 | Structure : Section Prévention (films de démonstration) | 211 | ✓ | ✓ | ✓ | ✓ |
 | Structure : Au moins quatre sections numérotées, puis le Simulateur | 211 | ✓ | ✓ | ✓ | ✓ |
-| Narration : Accueil : la section que la voix présente s'éclaire dans le menu | 234 | ✓ | ✗ voix seulement | ✗ voix seulement | ✗ voix seulement |
+| Narration : Accueil : la section que la voix présente s'éclaire dans le menu | 234 | ✓ | ✓ | ✓ | ✓ |
 | Commandes : Manette dessinée : la fonction sur chaque bouton (pas une liste de boutons) | 224 | ✓ | ✓ | ✓ | ✓ |
 | Structure : Films de Prévention | 211 | 6 | 6 | — | — |
 | Simulateur : Visite guidée de l'écran de conduite | 236 | ✓ | ✓ | ✗ absente | ✓ |
 | Simulateur : Démonstration d'une mission (pilote automatique) | 236 | ✓ | ✓ | ✗ absente | ✗ absente |
 | Simulateur : Téléphone : conduite seulement à l'horizontale | 236 | ✓ | ✓ | ✓ | ✓ |
-| Simulateur : Conduite : un bouton Son visible (bruits et voix) | 236 | ✓ | ✓ | ✗ touche seulement, pas de bouton | ✗ touche seulement, pas de bouton |
+| Simulateur : Conduite : un bouton Son visible (bruits et voix) | 236 | ✓ | ✓ | ✓ | ✓ |
 | Exactitude : Signaux à bras nord-américains (CSA, ASME) | 236 | ✓ | ✓ | ✓ | ✓ |
 | Exactitude : Lignes électriques : distances du Code selon la tension | 236 | — | — | ✓ | ✓ |
-| Tests : Tests automatiques de débordement et de narration | 236 | ✓ | ✗ manque : debordements, narration | ✗ manque : debordements, narration | ✗ manque : debordements, narration |
+| Tests : Tests automatiques de débordement et de narration | 236 | ✓ | ✓ | ✓ | ✓ |
 | Tests : Revue visuelle du tableau de bord (aucune information en double) | 236 | ✗ à faire | ✗ à faire | ✗ à faire | ✗ à faire |
 | Exactitude : Aucune distance chiffrée après un contact avec une ligne | 172 | ✓ | ✓ | ✓ | ✓ |
 | Exactitude : Pas de « 4 km/h » près des piétons | 173 | ✓ | ✓ | ✓ | ✓ |
@@ -28,8 +28,8 @@ Calculée le 12 décembre 2026 à 23 h 45. Outil : `node tools/parite/parite.mjs
 | Textes : Pas de « mort », « décès », « accident mortel » à l'écran | 157 | ✓ | ✓ | ✓ | ✓ |
 | Licence : Mention « Conçu par Mathieu Ouellet » | 174 | ✓ | ✓ | ✓ | ✓ |
 | Licence : Licence CC BY-NC-SA 4.0 avec son lien | 174 | ✓ | ✓ | ✓ | ✓ |
-| Licence : Bas de l'accueil : sceau IA, texte sur toute la largeur, sans la mention de l'auteur | 240 | ✓ | ✓ | ✗ mention de l'auteur à l'accueil | ✓ |
-| Licence : Mention de l'auteur : en collaboration avec Gilbert Michaud, formateur | 241 | ✗  | ✗  | ✗  | ✗  |
+| Licence : Bas de l'accueil : sceau IA, texte sur toute la largeur, sans la mention de l'auteur | 240 | ✓ | ✓ | ✓ | ✓ |
+| Licence : Mention de l'auteur : en collaboration avec Gilbert Michaud, formateur | 241 | ✓ | ✓ | ✓ | ✓ |
 | Licence : Section Sources et licence dans les Réglages | 176 | ✓ | ✓ | ✓ | ✓ |
 | Licence : Note de l'auteur (repliée) | 202 | ✓ | ✓ | ✓ | ✓ |
 | Licence : Sceau « Révisé et approuvé par un formateur » | 170 | ✓ | ✓ | ✓ | ✓ |
@@ -42,7 +42,7 @@ Calculée le 12 décembre 2026 à 23 h 45. Outil : `node tools/parite/parite.mjs
 | Accessibilité : Page déclarée en français | 196 | ✓ | ✓ | ✓ | ✓ |
 | Accessibilité : Animations calmées sur demande (mouvement réduit) | 196 | ✓ | ✓ | ✓ | ✓ |
 | Contenu : Points de l'inspection avant utilisation | 186 | 9 | 8 | 10 | 6 |
-| Contenu : Minutes de narration enregistrée (vitesse 1,1) | 203 | 48 min | 25 min | 38 min | 42 min |
-| Contenu : Version en ligne | 203 | 1.99.61 | 0.9.26 | 0.9.13 | 0.8.38 |
+| Contenu : Minutes de narration enregistrée (vitesse 1,1) | 203 | 48 min | 26 min | 39 min | 42 min |
+| Contenu : Version en ligne | 203 | 1.99.63 | 0.9.29 | 0.9.20 | 0.8.41 |
 
-Parité : Chariot élévateur 94 %, Pont roulant 88 %, Chargeur sur roues 78 %, Camion-grue 83 %.
+Parité : Chariot élévateur 97 %, Pont roulant 97 %, Chargeur sur roues 92 %, Camion-grue 94 %.

@@ -1,39 +1,19 @@
 [
  {
-  "id": "439075ccbe6c",
-  "text": "22 heures 57. Ceci vient d'être fait. Le limiteur de portée et les fils électriques. La fiche des lignes électriques du camion-grue dit maintenant : gardez les yeux sur la ligne, car le limiteur ne détecte pas les fils. Cette version 0.8.37 sera en ligne dès que les tests de GitHub seront finis."
- },
- {
-  "id": "11a82c311de1",
-  "text": "22 heures 57. Ceci vient d'être fait. Chargeur 0.9.11 en ligne : la vue de la cabine est dégagée. Le devant du chargeur suit vos photos. L'inverseur passe par le neutre, et les dents plantées arrêtent le chargeur. Le bas de l'accueil est maintenant le même dans les quatre formations."
- },
- {
-  "id": "096844a84ae4",
-  "text": "23 heures 25. Ceci vient d'être fait. La liste des tâches est nettoyée. Les anciennes idées en attente sont retirées. Il reste seulement les travaux en cours et deux travaux prévus, avec le moment où ils seront faits. En cours : la vue du godet du chargeur, l'éclairage des sections à l'accueil, et la mention de l'auteur déplacée dans les Réglages."
- },
- {
-  "id": "9c1b31377334",
-  "text": "23 heures 25. Ce qui reste à faire. L'accueil : les sections s'éclairent avec la voix. Au chariot, chaque section s'éclaire dans le menu quand la voix la nomme. Les trois autres formations ne le faisaient pas. La grille de parité vérifie maintenant ce point. Elle ne le vérifiait pas, c'est pourquoi l'écart n'avait pas été vu. Un agent l'ajoute au pont roulant, au camion-grue et au chargeur. Il note aussi les autres écarts de narration qu'il trouve, pour ajouter des critères à la grille."
- },
- {
-  "id": "33bae7430e06",
-  "text": "23 heures 35. Ceci vient d'être fait. Les sept critères sont dans la grille. Les sept critères sont ajoutés à la grille de parité. Le chariot est à 97 sur 100 : il lui manque seulement la relecture de l'écran de conduite. Le pont roulant est à 91, le camion-grue à 85, le chargeur à 82. Les signaux à bras et les distances des lignes électriques sont déjà conformes partout. Le message pour tourner le téléphone aussi."
- },
- {
-  "id": "b550afe79542",
-  "text": "23 heures 35. Ce qui reste à faire. Ce qui manque, par formation. Le chargeur n'a pas de visite guidée de la conduite, ni de démonstration d'une mission, ni de bouton Son visible pendant la conduite. Le camion-grue n'a pas de démonstration d'une mission, ni de bouton Son pendant la conduite. Le pont, le camion-grue et le chargeur n'ont pas les tests automatiques de débordement et de narration. La relecture de l'écran de conduite reste à faire dans les quatre formations, avec des captures."
- },
- {
-  "id": "0f655bc466a6",
-  "text": "23 heures 44. Ce qui reste à faire. Accueil : mode classe et mention de Gilbert Michaud. C'est en cours dans les quatre formations. En mode classe, l'accueil dira Mode classe activé , avec une courte explication du mode individuel, qui suit la progression du participant. Les cartes Je découvre et J'utilise déjà seront désactivées en classe. Les petits dessins de ces deux cartes seront retirés. La mention de l'auteur dira : en collaboration avec Gilbert Michaud, formateur. Elle reste dans les Réglages. Deux critères sont ajoutés à la grille : le bas de l'accueil, et la mention de Gilbert Michaud. Au chargeur, le bas de l'accueil est corrigé en version 0.9.14, qui attend ses tests."
- },
- {
   "id": "3ac97ef84469",
   "text": "0 heures 23. Ceci vient d'être fait. Accueil éclairé, CNESST, vue du godet, vérin. Dans le pont roulant, le camion-grue et le chargeur, la section que la voix présente sur l'accueil s'éclaire maintenant dans le menu, comme au chariot. CNESST se dit maintenant avec un E muet dans les quatre formations. Les enregistrements se refont d'eux-mêmes. Au chargeur, version 0.9.13 : la benne du camion penche et se balance quand le matériau tombe. La vue du godet dessine le camion selon l'angle réel, sans changer de largeur. Une distance chiffrée s'affiche sur une bande verte, jaune ou rouge. Les doublons sont retirés, et les messages de fin disent quoi faire ensuite. La fiche dit de déverser dos au vent. Au chargeur, le bas de l'accueil suit maintenant le chariot. La tige du vérin de direction reste dans le vérin, même en braquage maximal : cette correction attend ses tests."
  },
  {
   "id": "96a35ab8f630",
   "text": "0 heures 23. Ce qui reste à faire. Dix critères de narration proposés. En travaillant l'accueil, j'ai noté dix fonctions de narration du chariot qui manquent ailleurs. Un. Les vignettes de la Sécurité s'éclairent pendant la lecture. Deux. La règle d'or lue s'éclaire dans la Révision. Ces deux points manquent dans les trois autres formations. Trois. La mesure de la position de lecture, maintenant présente partout : la garder. Quatre. La narration va au coin supérieur droit quand le menu est rentré. Cinq. Les boutons pour reculer ou avancer d'une phrase. Six. Le volume de la voix. Sept. La vitesse de la voix. Huit. Le choix de la voix : femme, homme ou appareil. Neuf. Le bouton pour relire la page. Dix. La voix attend un premier geste de la personne avant de parler."
+ },
+ {
+  "id": "2aeaeccd34bb",
+  "text": "1 heures 50. Ceci vient d'être fait. Mode classe, Gilbert Michaud, bouton Son, tests. Dans les quatre formations, l'accueil en mode classe dit Mode classe activé . Les cartes Je découvre et J'utilise déjà sont grisées, avec un lien pour passer au mode individuel. En mode individuel, la première carte dit de commencer par la section 1, la seconde par le test de classement. Les petits dessins des cartes sont retirés. La mention de l'auteur dit maintenant : en collaboration avec Gilbert Michaud, formateur. Elle est dans les Réglages des quatre formations. Le chargeur et le camion-grue ont un bouton Son pendant la conduite. Le pont, le camion-grue et le chargeur ont les tests automatiques de débordement et de narration. Au chargeur, la tige du vérin de direction reste dans le vérin, même en braquage maximal. Grille de parité : chariot et pont à 97, camion-grue à 94, chargeur à 92."
+ },
+ {
+  "id": "6e015c6150f5",
+  "text": "1 heures 50. Ce qui reste à faire. En cours : les deux films du chargeur. Les deux films du chargeur sont en préparation : le godet au-dessus de la cabine du camion, et le conducteur qui descend sans immobiliser le chargeur. Ensuite viendront la visite guidée et la démonstration d'une mission, puis la relecture de l'écran de conduite dans les quatre formations."
  },
  {
   "id": "eae4330935ab",
