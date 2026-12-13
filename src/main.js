@@ -2571,7 +2571,7 @@ class App {
   // ------------------------------------------------------------- Démos
   // Démonstrations tirées d'exemples vécus (consignes : .claude/skills/formation-ecran/SKILL.md, § 3 bis ;
   // données : src/demos.js). Passages : conduite risquée, à vitesse réelle et en silence → [reprise avec
-  // arrêts sur image, seulement pour une action rapide] → bonnes pratiques de conduite (légendes dites) →
+  // arrêts sur image, limitée à la fenêtre des moments clés : demo.reprise] → bonnes pratiques de conduite (légendes dites) →
   // à retenir → écran de fin. Mise en page : description à gauche, film à droite, lecteur sous le film.
   // Une « attente » (demoHold) fige le film : arrêt sur image, ou fin de phrase du narrateur avant la suite.
   // Le narrateur termine toujours sa phrase (file d'attente) ; rien ne la coupe, sauf l'enseignant (lecteur).
@@ -2590,7 +2590,7 @@ class App {
     this.safety.active = false;
     const bad = demo.phases.findIndex((ph) => ph.kind === 'bad'), good = demo.phases.findIndex((ph) => ph.kind === 'good');
     this.demoRuns = [{ i: bad, kind: 'bad' }];
-    if (demo.replay) this.demoRuns.push({ i: bad, kind: 'replay' });
+    if (demo.reprise) this.demoRuns.push({ i: bad, kind: 'replay' });
     this.demoRuns.push({ i: good, kind: 'good' });
     // voix : précharge les enregistrements des phrases de la démonstration
     if (this.settings.narration) this.narrator.prepare(this.demoTexts(demo));
@@ -2660,7 +2660,19 @@ class App {
   }
 
   // Passage avec arrêts sur image : la reprise (action rapide) ou le premier passage (action lente)
-  stopsIn(run) { return run.kind === 'replay' || (run.kind === 'bad' && !this.demo.replay); }
+  stopsIn(run) { return run.kind === 'replay' || (run.kind === 'bad' && !this.demo.reprise); }
+
+  // Fenêtre de la reprise (demande 213) : début (0,4 s de contexte avant le premier moment clé), fin et vitesse,
+  // en secondes depuis le début de l'action. Les autres passages : toute la scène, à vitesse réelle.
+  runWin(kind) {
+    const w = kind === 'replay' && this.demo.reprise;
+    return w ? { from: Math.max(0, w.de - 0.4), to: w.a, speed: w.vitesse || 1 } : { from: 0, to: Infinity, speed: 1 };
+  }
+
+  // La reprise est finie : fin de sa fenêtre atteinte et tous ses arrêts sur image faits
+  winOver() {
+    return this.demoReplay && (this.runTime || 0) >= this.runWin('replay').to - 1e-6 && this.stopIdx >= ((this.demo.stops || []).length);
+  }
 
   findStopMarks() {
     const marks = {};
@@ -2671,8 +2683,9 @@ class App {
       this.startDemoPhase(run.i, run.kind);
       this.stopLog = [];
       let guard = 0;
-      while (this.demoPhase.segments[this.segIdx] && guard++ < 4000) this.demoStep(1 / 60);
-      marks[r] = this.stopLog;
+      while (this.demoPhase.segments[this.segIdx] && !this.winOver() && guard++ < 4000) this.demoStep(1 / 60);
+      const off = this.runWin(run.kind).from;
+      marks[r] = this.stopLog.map((t) => t - off);
       this.stopLog = null;
     });
     this.demoSilent = false;
@@ -2734,6 +2747,18 @@ class App {
     this.orbitBase = undefined;
     this.segIdx = 0; this.segT = 0;
     this.enterSeg();
+    // reprise : la scène avance sans image ni voix jusqu'au début de sa fenêtre ; les arrêts sur image
+    // dus avant ce début (ceinture, hauteur de la charge) se font dès la première image
+    const from = this.runWin(kind).from;
+    if (from > 0) {
+      const silent = this.demoSilent, stops = this.stopsOn;
+      this.demoSilent = true; this.stopsOn = false;
+      let guard = 0;
+      while (this.runTime + 1e-6 < from && ph.segments[this.segIdx] && guard++ < 6000) this.demoStep(Math.min(1 / 60, from - this.runTime));
+      this.demoSilent = silent; this.stopsOn = stops;
+      this.camSnap = true;
+      if (!silent) { const seg = ph.segments[this.segIdx]; if (seg && seg.cap) this.demoCap = seg.cap; }
+    }
     if (!this.demoSilent) this.updateCamera(0.016, false); // caméra en place AVANT tout mouvement
     this.sideSync();
   }
@@ -2777,7 +2802,7 @@ class App {
       if (h.then) h.then(); else this.sideSync();
       return;
     }
-    this.demoStep(dtReal);
+    this.demoStep(dtReal * this.runWin(this.demoKind).speed);
   }
 
   // Le narrateur parle encore (phrase en cours ou en attente)
@@ -2804,7 +2829,7 @@ class App {
   demoStep(dt) {
     const ph = this.demoPhase;
     const seg = ph.segments[this.segIdx];
-    if (seg) {
+    if (seg && !this.winOver()) {
       this.demoT += dt;
       this.runTime = (this.runTime || 0) + dt;
       const I = seg.in || {};
@@ -3163,8 +3188,9 @@ class App {
 
   // ---------------- Ligne du temps de la démonstration (comme un film : pause, avancer, reculer)
   runDuration(r = this.runIdx) {
-    const run = this.demoRuns[r], ph = this.demo.phases[run.i];
-    return ph.segments.filter((sg) => !(run.kind === 'replay' && sg.intro)).reduce((t, sg) => t + sg.d, 0);
+    const run = this.demoRuns[r], ph = this.demo.phases[run.i], w = this.runWin(run.kind);
+    const full = ph.segments.filter((sg) => !(run.kind === 'replay' && sg.intro)).reduce((t, sg) => t + sg.d, 0);
+    return (Math.min(full, w.to) - w.from) / w.speed;
   }
 
   // Durée de chaque passage et instant de début de chaque passage dans la démonstration entière
@@ -3180,7 +3206,8 @@ class App {
   demoPos() {
     const { durs, starts, total } = this.demoTimes();
     if (this.demoRetenir) return total;
-    return starts[this.runIdx] + Math.min(durs[this.runIdx], this.runTime || 0);
+    const w = this.runWin(this.demoRuns[this.runIdx].kind);
+    return starts[this.runIdx] + Math.min(durs[this.runIdx], ((this.runTime || 0) - w.from) / w.speed);
   }
 
   // Aller à l'instant T de la démonstration entière (tous passages confondus)
@@ -3302,8 +3329,10 @@ class App {
     this.demoSilent = true;
     this.demoRetenir = false;
     this.startDemoPhase(run.i, run.kind);
+    const w = this.runWin(run.kind);
+    t = w.from + t * w.speed;   // instant du lecteur → temps de la scène
     let guard = 0;
-    while ((this.runTime || 0) + 1e-6 < t && this.demoPhase.segments[this.segIdx] && guard++ < 6000) this.demoStep(Math.min(1 / 60, t - this.runTime));
+    while ((this.runTime || 0) + 1e-6 < t && this.demoPhase.segments[this.segIdx] && !this.winOver() && guard++ < 6000) this.demoStep(Math.min(1 / 60, t - this.runTime));
     this.demoSilent = false;
     this.demoHold = null;
     this.demoMark = null;
