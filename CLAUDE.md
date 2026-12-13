@@ -124,7 +124,7 @@ Réunit les consignes du propriétaire et les deux relectures (Gemini, Perplexit
 - **Le geste à la fin, à l'impératif, en une phrase** : « Ralentissez avant le virage. »
 - **Chaque fait vient d'une source consultée** (demande 187, les quatre formations) : une exigence, une valeur, une fréquence ou un article
   se vérifie dans `docs/sources/` (titre et page) ou dans le texte officiel. Sans source, on ne l'écrit pas comme une exigence : on dit qui
-  décide (l'employeur, le fabricant) ou on le retire. Les textes suivent aussi les consignes du formateur, transmises par le propriétaire.
+  décide (l'employeur, le fabricant) ou on le retire. Les textes suivent aussi les consignes du formateur, transmises par le propriétaire. **La réglementation en vigueur l'emporte sur les documents de formation** (décision du propriétaire, 12 déc.) : ces documents peuvent suivre une ancienne réglementation ; on écrit l'information la plus à jour, et ce que le règlement permet sous conditions se dit comme permis, avec ses conditions.
 - **Le chiffre reste attaché à la grandeur qu'il mesure** : à vitesse double, la poussée vers l'extérieur est 4 fois plus forte (jamais « le chariot penche 4 fois plus »). Les valeurs et les références légales ne changent pas sans vérification.
 - **Pas d'abréviation ni de symbole dans une phrase dite** (« Accélérateur », « Avant », « flèche haut »). À l'écran, les unités restent abrégées (kg, m, km/h) et « art. » pour les articles de loi.
 - **Le vocabulaire du métier reste** : mât, tablier, dosseret, contrepoids, vérin, niveleur, retenue. Simplifier ne veut pas dire appauvrir.

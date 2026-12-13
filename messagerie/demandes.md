@@ -247,3 +247,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 228 | 12 déc. | Chargeur, vue du godet : camion dessiné avec les roues dans le mauvais sens (véhicules perpendiculaires) ; la benne change de largeur à l'approche | chargeur | en cours (agent vue du godet) | — |
 | 229 | 12 déc. | Chargeur, vue du godet : distance godet-benne avec repère qui change de couleur (vert, jaune, rouge) | chargeur | en cours (agent vue du godet) | — |
 | 230 | 12 déc. | Chargeur : informations en double (« Vide » et « Godet vide »), messages de fin d'exercice incohérents ; passe sur le HUD | chargeur | en cours (agent vue du godet) | — |
+| 231 | 12 déc. | Chargeur : déverser dos au vent (poussière, visibilité ; document du formateur p. 48) | chargeur | en cours (agent vue du godet) | — |
