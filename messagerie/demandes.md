@@ -253,3 +253,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 234 | 12 déc. | Accueil des trois autres formations : la section nommée par la voix s'éclaire dans le menu (comme au chariot) ; critère dans la grille | pont, camion, chargeur | en cours (agent accueil) | — |
 | 235 | 12 déc. | Narration : CNESST se dit avec un E muet, jamais « é », dans les quatre formations | tous | en cours | — |
 | 236 | 12 déc. | Grille de parité : ajouter les sept critères proposés (visite guidée, démonstration d'une mission, téléphone à l'horizontale, bouton Son, signaux nord-américains, distances du Code, tests de débordement et de narration, revue visuelle du tableau de bord) | tous | faite (grille) | — |
+| 237 | 12 déc. | Combler les écarts de la grille, dans cet ordre : bouton Son et tests automatiques ; films du chargeur (232) ; visite guidée et démonstration d'une mission ; revue visuelle du tableau de bord | pont, camion, chargeur | en cours | — |
