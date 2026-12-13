@@ -239,3 +239,4 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 220 | 12 déc. | Messagerie : un clic sur un projet ne changeait rien à l'écran (tableau réduit) : le clic rouvre le tableau du projet et l'amène à l'écran | messagerie | faite | — |
 | 221 | 13 déc. | Chargeur, accueil : « les concepts de stabilité » au lieu de « la stabilité » (texte et narration) | chargeur | en cours (agent du chargeur) | — |
 | 222 | 13 déc. | Chargeur, simulateur : le camion plein part à travers le décor ; il doit sortir par un chemin libre | chargeur | en cours (agent du chargeur) | — |
+| 223 | 13 déc. | Chargeur, vue cabine : vérin de cavage et pièces avant cachent trop la vue ; s'inspirer des chargeurs récents, modèle générique | chargeur | en cours (agent vision) | — |
