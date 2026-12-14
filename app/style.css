@@ -5046,3 +5046,22 @@ body.still-illus .th-fig[data-pt="4"] .th-svg .th-sl-fork { transform: translate
 
 /* Accueil, mode classe (demande 238) : la mention prend toute la largeur, le bouton Débuter passe dessous */
 body.big-ui:not(.phone-ui) #tab-home .level-pick.lv-class > .level-path, body.big-ui:not(.phone-ui) #tab-home .level-pick.lv-class ~ .home-actions { grid-column: 1 / -1; }
+
+/* Accueil : invitation à écouter la narration (demande 255, comme le pont roulant) : visible près du bouton de départ,
+   sans obligation ; une touche active la voix, qui lit l'accueil. */
+.home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.home-voice { display: inline-flex; align-items: center; gap: 9px; padding: 10px 16px; font: inherit; font-weight: 600; font-size: .95em; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; min-height: 44px; }
+.home-voice svg { width: 20px; height: 20px; flex: none; color: var(--accent); }
+.home-voice:hover { border-color: var(--accent); background: var(--sel-bg); }
+.home-voice[aria-pressed="true"] { border-color: var(--accent); background: var(--sel-bg); }
+.home-voice.off .hv-w { opacity: .45; }
+body:not(.still-illus) .home-voice.off svg { animation: hv-hint 2.4s ease-in-out 1.2s 2; }
+@keyframes hv-hint { 0%, 100% { transform: none; } 50% { transform: scale(1.18); } }
+
+/* Téléphone (demande 254, comme le pont roulant) : « Tout décocher » n'occupe plus une ligne sous l'objectif ;
+   petite icône ronde en haut à droite de l'en-tête, comme le bouton discret de l'ordinateur. */
+body.phone-ui .sec-head { position: relative; }
+body.phone-ui .sec-head .sec-reset { position: absolute !important; top: 4px; right: 0; margin: 0 !important; font-size: 0 !important; gap: 0 !important; width: 32px; height: 32px; padding: 0 !important; justify-content: center; border-radius: 50% !important; min-height: 0 !important; background: transparent !important; border: 1px solid var(--line) !important; color: var(--muted) !important; box-shadow: none !important; }
+body.phone-ui .sec-head .sec-reset svg { width: 16px; height: 16px; }
+body.phone-ui .sec-head > div:not(.sec-tools):not(.sec-actions) { padding-right: 36px; }
+body.phone-ui .sec-head > .sec-tools:not(:has(> :not(.sec-reset))) { position: static; flex: 0 0 0 !important; width: 0 !important; height: 0; margin: 0 !important; padding: 0 !important; overflow: visible; }

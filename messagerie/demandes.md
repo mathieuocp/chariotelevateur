@@ -270,8 +270,8 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 251 | 13 déc. | Chargeur : ajouter trois consignes (facultés affaiblies ; porte fermée ou bloquée ouverte et deux issues ; jamais de personne au bras de manutention) | chargeur | faite (chargeur 0.9.25) | — |
 | 252 | 13 déc. | Laisser de côté les sujets hors sécurité (graissage, production, instruments d'une marque, mode d'emploi ECO-LIMIT, arrimage détaillé, soudures) | tous | faite (décision) | — |
 | 253 | 13 déc. | Camion-grue : à la Sécurité, la vignette éclairée ne suit pas la voix ; vérifier la règle partout (demande 144) | tous | faite (camion 0.8.47 ; pont, chariot, chargeur déjà conformes ; test `ordre-vignettes` au pont et au camion) | — |
-| 254 | 13 déc. | Téléphone : « Tout décocher » mal intégré sous l'objectif de la Sécurité ; suivi de la progression par appareil | tous | en cours (pont 0.9.34 ; chariot, camion, chargeur à faire) | — |
-| 255 | 13 déc. | Accueil : rendre la narration plus visible, sans l'imposer (bouton « Écouter la narration ») | tous | en cours (pont 0.9.34 ; chariot, camion, chargeur à faire) | — |
+| 254 | 13 déc. | Téléphone : « Tout décocher » mal intégré sous l'objectif de la Sécurité ; suivi de la progression par appareil | tous | faite (pont 0.9.34, chariot 1.99.66, camion 0.8.49, chargeur 0.9.29) | — |
+| 255 | 13 déc. | Accueil : rendre la narration plus visible, sans l'imposer (bouton « Écouter la narration ») | tous | faite (pont 0.9.34, chariot 1.99.66, camion 0.8.49, chargeur 0.9.29) | — |
 | 256 | 14 déc. | Chargeur : changer de sens à basse vitesse, sans arrêt complet ; passer vite par le point mort (24Formation Chargeur sur pneus, p. 30) | chargeur | faite (chargeur 0.9.27) | — |
 | 257 | 14 déc. | Chargeur : en marche arrière, l'opérateur se retourne pour regarder derrière | chargeur | faite (chargeur 0.9.27) | — |
 | 258 | 14 déc. | Accueil : retirer la phrase du parcours sous les cartes de niveau (« Les sections s'ouvrent dans l'ordre… ») | tous | faite (chariot 1.99.65, pont 0.9.35, camion 0.8.47, chargeur 0.9.27) | — |
