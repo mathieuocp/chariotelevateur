@@ -122,7 +122,7 @@ const FROZEN_MODES = new Set(['quiz', 'inspection', 'brief', 'report', 'pause', 
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, readFocus: true, pass: 75, steerTurns: 1.25, steerSens: 'normal', vMax: 10, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'femme', student: false, level: null, look: 'nuit', floorGuide: false, approach: true, arrows: true }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, readFocus: true, pass: 75, steerTurns: 1.25, steerSens: 'normal', vMax: 10, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'homme', student: false, level: null, look: 'nuit', floorGuide: false, approach: true, arrows: true }, store.get('settings', {}));
     delete this.settings.hand;   // ancien choix de la main qui conduit (retiré, demande 92) : ignoré
     // vue Cabine fixe par défaut (le propriétaire : « la tête bouge trop ») ; une seule fois pour les réglages
     // déjà enregistrés. Le regard automatique reste offert dans les Réglages.
@@ -149,6 +149,8 @@ class App {
     this.narrator.setEnabled(true); // chaque narration est réglée à part : pages (narrSlides) et démonstrations (narration)
     this.narrator.setRate(this.settings.narrRate || 1);
     this.narrator.setVolume(this.settings.narrVol ?? 1);
+    // voix par défaut : homme, vitesse 1× (demande 259, les quatre formations) ; un choix fait dans les Réglages est gardé
+    if (!this.settings.voixChosen) this.settings.voix = 'homme';
     this.narrator.setVoice(this.settings.voix);
     try { this.progress = store.get('progress', {}) || {}; } catch (e) { this.progress = {}; }
     this.input = new Input();
@@ -5172,7 +5174,7 @@ class App {
     $$('#level-row [data-level]').forEach((b) => { b.disabled = cls; b.setAttribute('aria-disabled', String(cls)); });
     $$('.level-pick').forEach((e) => e.classList.toggle('lv-class', cls));
     if (p && cls) p.innerHTML = '<b>Mode classe activé.</b> Toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. <button type="button" class="lv-link" data-act="mode-toggle" title="Aussi dans le menu : bouton En classe">Passer au mode individuel</button>';
-    else if (p) p.textContent = l ? l.path : 'Choisissez votre parcours.';
+    else if (p) p.textContent = l ? '' : 'Choisissez votre parcours.';  // le parcours choisi n'est pas répété sous les cartes (consigne du propriétaire, 14 déc.)
     if (go) { go.textContent = l ? l.start : 'Débuter la section 1'; }
     document.body.dataset.level = lv || '';
   }
@@ -5722,7 +5724,7 @@ class App {
     $$('.nci-rate').forEach((b) => b.addEventListener('click', nextRate));
     $('#opt-narr-rate').addEventListener('change', (e) => this.setNarrRate(+e.target.value));
     $('#opt-voix').addEventListener('change', (e) => {
-      this.settings.voix = e.target.value; this.saveSettings();
+      this.settings.voix = e.target.value; this.settings.voixChosen = true; this.saveSettings();
       this.narrator.setVoice(e.target.value); this.syncVoiceInfo();
       this.narrator.say(VOICE_LINES.essai, true);
     });
@@ -5929,7 +5931,7 @@ class App {
   syncSettingsUI() {
     $('#opt-narration').checked = this.settings.narration;
     $('#opt-narr-slides').checked = this.settings.narrSlides;
-    $('#opt-voix').value = this.settings.voix || 'femme';
+    $('#opt-voix').value = this.settings.voix || 'homme';
     $$('input[name="opt-mode"]').forEach((r) => { r.checked = (r.value === 'student') === !!this.settings.student; });
     this.syncVoiceInfo();
     const nb = $('#narr-btn');
