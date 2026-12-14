@@ -5096,7 +5096,7 @@ class App {
       const head = document.querySelector(`#tab-${st.tab} .sec-head`);
       if (!head) continue;
       // Sécurité : vrai bouton « Tout décocher », à droite de l'en-tête (pour recommencer avec un nouveau groupe)
-      const extra = st.tab === 'theory' ? `<div class="sec-tools"><button class="sec-reset" id="sec-reset" title="Pour un nouveau groupe, remettez toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
+      const extra = st.tab === 'theory' ? `<div class="sec-tools"><button class="sec-reset" aria-label="Tout décocher" id="sec-reset" title="Pour un nouveau groupe, remettez toutes les vignettes à « non consultée »"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tout décocher</button></div>` : '';
       head.classList.toggle('teal', !!st.n && st.n % 2 === 0);
       // la conduite est à part : c'est la pratique, après les étapes de théorie
       const num = st.practice ? '' : `<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span>`;
@@ -5416,6 +5416,15 @@ class App {
   }
 
   syncVoiceBtn() {
+    // accueil : invitation à écouter la narration (demande 255, comme le pont) : visible, sans obligation ; une touche l'active ou la coupe
+    const hv = document.getElementById('home-voice');
+    if (hv) {
+      const on = !!this.settings.narrSlides;
+      hv.classList.toggle('off', !on);
+      hv.setAttribute('aria-pressed', String(on));
+      hv.querySelector('span').textContent = on ? 'Narration activée' : 'Écouter la narration';
+      hv.title = on ? 'La voix lit chaque page. Touchez pour la couper.' : 'Une voix lit chaque page. Vous pouvez la couper à tout moment.';
+    }
     const b = $('#voice-btn');
     if (b) {
       const on = !!this.settings.narrSlides;
