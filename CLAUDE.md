@@ -274,3 +274,12 @@ republier. Mettre la Messagerie à jour à chaque échange qui change une questi
 - GitHub : seulement `gh api` (REST). Pas de `gh pr`, pas de GraphQL.
 - Le vérificateur de sécurité bloque parfois des heredocs contenant `.remove(` ou `$$` : écrire le script
   d'édition dans un fichier (outil Write) puis l'exécuter.
+
+## Corrections de texte des formateurs (demande 274, les quatre formations)
+
+`app/correcteur.js` : **copie exacte** du module du chariot (le modifier au chariot, puis le recopier dans les quatre). Réglages › Avancé
+(camion : Réglages) › « Corriger les textes » : le formateur touche un texte, le corrige, puis exporte un fichier
+`corrections-<dépôt>-<version>-<date>.md` (formation, version, endroit, Avant, Après ; mêmes données en JSON à la fin).
+Pour appliquer un fichier reçu : chercher chaque texte « Avant » dans `src/` (ou `index.html`) ; s'il a changé depuis la version
+indiquée, ajuster la correction au texte actuel (garder l'intention du formateur) ; respecter les règles de rédaction ; puis
+`npm run build`, tests, textes et narration, et publier. Signaler au propriétaire toute correction non appliquée et pourquoi.

@@ -177,6 +177,11 @@ const CRITERES = [
   { v: 'Simulateur', d: 271, t: 'Simulateur sans score affiché (demande du propriétaire)', s: 'demande 271 ; registre verifs.json',
     test: (r) => verif(r, 'sans-score') },
 
+  { v: 'Simulateur', d: 273, t: 'Caméra : le point de vue montre l\'endroit où se rendre (la prochaine destination reste dans l\'image)', s: 'demande 273 ; registre verifs.json',
+    test: (r) => verif(r, 'camera-destination') },
+  { v: 'Simulateur', d: 273, t: 'Flèches qui indiquent la prochaine destination, comme au chariot', s: 'chariot : flèche au-dessus de la destination ; registre verifs.json',
+    test: (r) => verif(r, 'fleches-destination') },
+
   // Contenu (information : pas de jugement)
   { v: 'Contenu', d: 186, t: 'Points de l\'inspection avant utilisation', s: 'chariot : 9 (CNESST)', info: true,
     test: (r) => { const t = read(r, 'src/data.js'); const m = t.match(/export const (CHECKLIST|INSPECTION|INSPECT_TOUR) = \[([\s\S]*?)\n\];/); return { ok: null, note: m ? String((m[2].match(/^\s{2}[{'"]/gm) || []).length) : '—' }; } },

@@ -1,5 +1,5 @@
 {
- "date": "16 décembre 2026 à 13 h 49",
+ "date": "16 décembre 2026 à 14 h 39",
  "volets": [
   "Structure",
   "Narration",
@@ -13,17 +13,17 @@
   "Accessibilité"
  ],
  "score": {
-  "chariotelevateur": 94,
-  "pontsroulants": 21,
-  "chargeursurroues": 92,
-  "camiongrue": 90
+  "chariotelevateur": 92,
+  "pontsroulants": 20,
+  "chargeursurroues": 89,
+  "camiongrue": 87
  },
  "parVolet": {
   "chariotelevateur": {
    "Structure": 100,
    "Narration": 92,
    "Commandes": 100,
-   "Simulateur": 86,
+   "Simulateur": 78,
    "Exactitude": 100,
    "Tests": 100,
    "Textes": 100,
@@ -35,7 +35,7 @@
    "Structure": 0,
    "Narration": 0,
    "Commandes": 0,
-   "Simulateur": 14,
+   "Simulateur": 11,
    "Exactitude": 75,
    "Tests": 50,
    "Textes": 50,
@@ -47,7 +47,7 @@
    "Structure": 100,
    "Narration": 92,
    "Commandes": 100,
-   "Simulateur": 71,
+   "Simulateur": 56,
    "Exactitude": 86,
    "Tests": 100,
    "Textes": 100,
@@ -59,7 +59,7 @@
    "Structure": 100,
    "Narration": 92,
    "Commandes": 100,
-   "Simulateur": 71,
+   "Simulateur": 56,
    "Exactitude": 100,
    "Tests": 100,
    "Textes": 100,
@@ -72,7 +72,8 @@
   "chariotelevateur": [
    "Sceau « En attente de révision par un formateur » et consignes du formateur prioritaires",
    "Démonstrations : avec la voix, l'étape suivante attend la fin de la phrase ; démonstration courte, sans ralenti",
-   "Simulateur sans score affiché (demande du propriétaire)"
+   "Simulateur sans score affiché (demande du propriétaire)",
+   "Caméra : le point de vue montre l'endroit où se rendre (la prochaine destination reste dans l'image)"
   ],
   "pontsroulants": [
    "Section Prévention (films de démonstration)",
@@ -112,20 +113,26 @@
    "Animations calmées sur demande (mouvement réduit)",
    "Démonstrations : avec la voix, l'étape suivante attend la fin de la phrase ; démonstration courte, sans ralenti",
    "Inspection avant utilisation en images, comme le chariot (étapes, cartes dessinées)",
-   "Simulateur sans score affiché (demande du propriétaire)"
+   "Simulateur sans score affiché (demande du propriétaire)",
+   "Caméra : le point de vue montre l'endroit où se rendre (la prochaine destination reste dans l'image)",
+   "Flèches qui indiquent la prochaine destination, comme au chariot"
   ],
   "chargeursurroues": [
    "Extincteur : examen complet à l'entretien prévu par l'employeur",
    "Démonstrations : avec la voix, l'étape suivante attend la fin de la phrase ; démonstration courte, sans ralenti",
    "Inspection avant utilisation en images, comme le chariot (étapes, cartes dessinées)",
-   "Simulateur sans score affiché (demande du propriétaire)"
+   "Simulateur sans score affiché (demande du propriétaire)",
+   "Caméra : le point de vue montre l'endroit où se rendre (la prochaine destination reste dans l'image)",
+   "Flèches qui indiquent la prochaine destination, comme au chariot"
   ],
   "camiongrue": [
    "Sceau « En attente de révision par un formateur » et consignes du formateur prioritaires",
    "Grilles de cartes harmonieuses : rangées pleines ou équilibrées (8 → 4 par rangée, 6 → 3), cartes jamais plus grandes que celles du chariot",
    "Démonstrations : avec la voix, l'étape suivante attend la fin de la phrase ; démonstration courte, sans ralenti",
    "Inspection avant utilisation en images, comme le chariot (étapes, cartes dessinées)",
-   "Simulateur sans score affiché (demande du propriétaire)"
+   "Simulateur sans score affiché (demande du propriétaire)",
+   "Caméra : le point de vue montre l'endroit où se rendre (la prochaine destination reste dans l'image)",
+   "Flèches qui indiquent la prochaine destination, comme au chariot"
   ]
  }
 }
