@@ -3710,9 +3710,9 @@ body:not(.sec-stack) #sec-slide.fit-fig { align-items: start; }
 body:not(.sec-stack) #sec-slide.fit-fig .sec-text { padding-top: 0; margin-top: 0; }
 body:not(.sec-stack) #sec-slide.fit-fig .sec-text > h3:first-child, body:not(.sec-stack) #sec-slide.fit-fig .sec-text > h2:first-child { margin-top: 0; padding-top: 0; line-height: 1; }
 #tab-theory.sec-tight .sec-thumb .th-mini { aspect-ratio: 2 / 1; }
-/* Révision (demande 108) : en haut, deux activités côte à côte (étapes en ordre, quiz de révision) ;
-   dessous, trois volets repliés (Suis-je prêt ?, règles d'or, Et après ?) */
-#tab-synth .rev-acts { display: grid; grid-template-columns: minmax(0, 3fr) minmax(220px, 1fr); grid-template-rows: auto auto auto; column-gap: 28px; row-gap: 8px; align-items: start; margin: 4px 0 20px; }
+/* Révision (demandes 108 et 263) : en haut, deux activités côte à côte (quiz de révision en tête, étapes en ordre) ;
+   dessous, ouverts et en images : les règles d'or, puis Suis-je prêt ? et Et après ? */
+#tab-synth .rev-acts { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 3fr); grid-template-rows: auto auto auto; column-gap: 28px; row-gap: 8px; align-items: start; margin: 4px 0 20px; }
 /* titre, phrase, cartes : mêmes rangées dans les deux blocs (les cartes s'alignent en haut) */
 #tab-synth .rev-act { min-width: 0; display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 8px; align-content: start; }
 #tab-synth .rev-act .synth-h { margin: 0; }
@@ -3724,10 +3724,10 @@ body:not(.sec-stack) #sec-slide.fit-fig .sec-text > h3:first-child, body:not(.se
 #tab-synth .rev-quiz .review-card { width: 100%; margin: 0; }
 #tab-synth .rev-quiz .review-card .vcard-pic { aspect-ratio: 16 / 9; height: auto; min-height: 0; }
 #tab-synth .rev-quiz .review-note { margin: 2px 0 0; color: var(--text-2); font-size: .9em; line-height: 1.4; }
-#tab-synth details.rev-fold { margin: 0 0 8px; }
-#tab-synth details.rev-fold > summary { font-size: 1.1em; }
-#tab-synth details.rev-fold[open] { padding-bottom: 14px; }
-#tab-synth .rev-fold .gold-grid { margin: 8px 0 0; }
+#tab-synth .rev-h { margin: 22px 0 10px; }
+#tab-synth .gold-grid { margin: 0 0 8px; }
+#tab-synth .synth-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; align-items: start; }
+@media (max-width: 1000px) { #tab-synth .synth-cols { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1000px) {
   #tab-synth .rev-acts { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 22px; }
   #tab-synth .rev-act { grid-row: auto; grid-template-rows: none; }
@@ -3815,13 +3815,17 @@ body.nav-rail:not(.phone-ui) #side-nav .tabs button[data-tab] { justify-content:
 body.nav-rail:not(.phone-ui) #side-nav .tabs button[data-tab] .ico { margin-right: 40px; }
 body.nav-rail:not(.phone-ui) #side-nav .tabs button[data-tab]::after { content: none !important; }
 body.nav-rail:not(.phone-ui) #side-nav .tabs .nav-sep { margin: 4px 4px !important; padding: 0 !important; height: 0; overflow: hidden; color: transparent; }
-/* outils de présentation : en colonne (narration, plein écran, A+, A−, réglages) */
+/* outils de présentation : en colonne (narration, taille du texte, plein écran, réglages) */
 body.nav-rail:not(.phone-ui) #nav-tools { justify-items: center; padding: 6px 0 0; }
 body.nav-rail:not(.phone-ui) #nav-tools .nt-row, body.nav-rail:not(.phone-ui) #nav-tools .nt-grp, body.nav-rail:not(.phone-ui) #nav-tools .tt-font { flex-direction: column; gap: 2px; }
 body.nav-rail:not(.phone-ui) #nav-tools .mode-badge, body.nav-rail:not(.phone-ui) #nav-tools .tt-pct, body.nav-rail:not(.phone-ui) #nav-tools .narr-text-btn,
 body.nav-rail:not(.phone-ui) #nav-tools .nt-sep { display: none !important; }
 /* narration en cours : seulement « pause / lecture », sous le porte-voix (le porte-voix coupe la voix) */
 body.nav-rail:not(.phone-ui) #nav-tools .nt-narr { order: 1; } body.nav-rail:not(.phone-ui) #nav-tools .nt-row-2 { order: 2; }
+/* ordre du rail (demande 263) : narration, lecteur, taille du texte, plein écran, réglages */
+body.nav-rail:not(.phone-ui) #nav-tools .nt-row-1, body.nav-rail:not(.phone-ui) #nav-tools .nt-grp, body.nav-rail:not(.phone-ui) #nav-tools .nt-row-2 { display: contents; }
+body.nav-rail:not(.phone-ui) #nav-tools .voice-btn { order: 1; } body.nav-rail:not(.phone-ui) #nav-tools .nt-narr { order: 2; } body.nav-rail:not(.phone-ui) #nav-tools .tt-font { order: 3; }
+body.nav-rail:not(.phone-ui) #nav-tools .fs-btn { order: 4; } body.nav-rail:not(.phone-ui) #nav-tools .gear-btn { order: 5; }
 body.nav-rail:not(.phone-ui) #nav-tools #nc-inline:not(.hidden) { width: auto; padding: 2px; }
 body.nav-rail:not(.phone-ui) #nav-tools #nc-inline > :not(.nci-toggle) { display: none !important; }
 body.nav-rail:not(.phone-ui) #nav-tools .tt-font { display: inline-flex; flex-direction: column; }  /* même ordre que le menu ouvert : A− puis A+ */
@@ -4679,7 +4683,8 @@ body:not(.sec-stack) #theory .sec-slide .th-fig figcaption { flex: 0 1 auto; min
 /* fenêtre basse : la zone du bas garde la navigation et la position ; le point se lit, surligné, dans la liste */
 #tab-theory.sec-tight2 #theory .sf-text { display: none; }
 #tab-theory.sec-tight2 #theory .sf-pos { font-size: 17px; justify-content: center; }
-#tab-theory.sec-tight .sec-head .lead { display: none; }
+/* l'objectif reste visible sous le titre, même en fenêtre basse (demande 263) */
+#tab-theory.sec-tight .sec-head .lead { line-height: 1.15; }
 body:not(.phone-ui) #theory .sec-foot { position: sticky; bottom: 0; z-index: 3; }
 /* liste de la fiche qui défile (fenêtre basse) : fondu du côté où du texte est caché */
 #theory .sec-text.more-b { -webkit-mask-image: linear-gradient(#000 calc(100% - 40px), transparent); mask-image: linear-gradient(#000 calc(100% - 40px), transparent); }
@@ -4713,10 +4718,10 @@ body.theme-cahier:not(.theme-nuit) #side-nav .brand-prog b { color: #1f7a45; }
 body.phone-ui #side-nav .foot-ver, body.nav-rail:not(.phone-ui) #side-nav .foot-ver { display: none; }
 #side-nav .brand .brand-prog { margin: 4px 0 0; line-height: 1.3; }
 
-/* Demande 127 : Prévention sans carte Quiz (6 situations) ; Révision : carte du quiz de la même taille que les postes */
-#demo-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+/* Prévention : 6 situations et la carte Quiz (demande 263) ; Révision : carte du quiz de la même taille que les postes */
+#demo-strip { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 @media (min-width: 1001px) {
-  #tab-synth .rev-acts { grid-template-columns: minmax(0, 4fr) minmax(0, 1fr); column-gap: 10px; }
+  #tab-synth .rev-acts { grid-template-columns: minmax(0, 1fr) minmax(0, 4fr); column-gap: 10px; }
 }
 #tab-synth .rev-go, #tab-synth .rev-quiz .review-card { height: 100%; }
 #tab-synth .rev-quiz .review-card { align-content: start; }
@@ -5069,3 +5074,44 @@ body.phone-ui .sec-head > .sec-tools:not(:has(> :not(.sec-reset))) { position: s
 /* sceau « En attente de révision par un formateur » (demande 261) : ambre, aiguilles d'horloge */
 .disclaimer .aib-human.aib-pending { color: #a8640a; }
 body.theme-nuit .disclaimer .aib-human.aib-pending { color: #f0b85a; }
+
+/* En classe (par défaut) : le formateur pilote la séance ; pas de choix « Je découvre / J'utilise déjà »
+   à l'accueil. Ce choix revient en mode Individuel (demande 263). */
+body:not(.student) #tab-home .level-pick { display: none !important; }
+
+/* Objectif sous le titre de chaque section (demande 263) : pages en plein écran (catalogue des pièces, Prévention),
+   même en-tête que les autres sections (numéro, titre, objectif). Placé par layoutCatalog() / placeHead() et layoutDemo(). */
+.page-head { position: absolute; z-index: 3; box-sizing: border-box; margin: 0 !important; font-size: 16px; zoom: var(--ui-scale, 1); pointer-events: auto;
+  --t-big: min(1, calc((1 + (var(--ui-scale, 1) - 1) * .25) / var(--ui-scale, 1)));
+  --t-mid: min(1, calc((1 + (var(--ui-scale, 1) - 1) * .5) / var(--ui-scale, 1))); }
+.page-head :is(.tab-title, .step-num) { zoom: var(--t-big); }
+.page-head .lead { zoom: var(--t-mid); font-size: 1.15rem; }
+.page-head > .sec-ico { display: none; }
+body.demo-wide #demo-head { --ui-scale: var(--page-scale, 1); }
+/* fenêtre basse (ex. 1366 × 768 à 150 %) : titre et objectif sur une seule ligne, le grand numéro plus petit */
+.page-head.one-line { padding-bottom: 6px !important; align-items: center !important; }
+.page-head.one-line > div { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 18px; }
+.page-head.one-line .step-num { font-size: 2.4em !important; }
+.page-head.one-line .lead { margin: 0 !important; }
+/* apparence Claire : l'objectif garde le contraste du texte des pages */
+body.theme-clair .page-head .lead { color: var(--tc-ink, #1d2b36); opacity: 1; }
+#demo-head.hidden, body.xp-quiz #xp-head, #explore.hidden #xp-head { display: none !important; }
+/* téléphone ou fenêtre étroite : bandeau compact en haut de la vue 3D, sur le fond de la page */
+body:not(.xp-catalog) #xp-head { padding: 10px 14px 8px; background: var(--bg, #10161d); border-bottom: 1px solid var(--line); align-items: center; }
+body:not(.xp-catalog) #xp-head .step-num { font-size: 2em; }
+body:not(.xp-catalog) #xp-head .tab-title { font-size: 1.3em; }
+body:not(.xp-catalog) #xp-head .lead { font-size: 1rem; line-height: 1.3; }
+#xp-list .xp-goal { display: none; }   /* l'objectif est dans l'en-tête de la section (#xp-head) */
+
+/* Accueil (demande 263) : le titre, le texte et l'image se centrent en hauteur dans la place au-dessus de
+   l'avertissement du bas (l'avertissement reste en bas) ; le menu de gauche ne bouge pas. */
+@media (min-width: 801px) {
+  body:not(.mobile):not(.phone-ui) .menu-main > #tab-home.active { display: flex; flex-direction: column; min-height: 100%; }
+  body:not(.mobile):not(.phone-ui) #tab-home.active > .home-intro { margin-top: auto; margin-bottom: auto; }
+}
+
+/* Simulateur (demande 263) : « Regarder d'abord » (démonstration d'une mission) en premier, puis les 3 choix */
+.choice3.choice4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.choice4 .choice-card h3 { font-size: 1.35em; }
+@media (max-width: 1250px) { .choice3.choice4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px), (max-height: 520px) { .choice3.choice4 { grid-template-columns: 1fr; } }

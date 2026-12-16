@@ -43,30 +43,30 @@ export const levelOf = (id) => LEVELS.find((l) => l.id === id) || null;
 
 export const STEPS = [
   { tab: 'theory', n: 1, icon: 'securite', title: 'Sécurité', goal: 'Reconnaître les risques', quiz: 'quiz-rules',
-    lead: 'Objectif : reconnaître les situations à risque et appliquer les règles de prévention.',
+    lead: 'Objectif : reconnaître les situations à risque et appliquer les règles de sécurité.',
     // thèmes nommés dans la présentation → vignette surlignée pendant la narration (titre de la diapositive)
     // (les mots sont ceux écrits sous les vignettes)
     // demande 144 : la voix dit le titre écrit sous chaque vignette, dans l'ordre affiché
     cards: [['cadre légal', 'Cadre légal (Québec)'], ['stabilité', 'Stabilité'], ['centre de gravité', 'Centre de gravité'], ['quai et remorque', 'Quai et remorque'],
       ['pentes et rampes', 'Pentes et rampes'], ['charges spéciales', 'Charges spéciales'], ['propane et batteries', 'Propane et batteries'], ['circulation et piétons', 'Circulation et piétons'], ['levage de personnes', 'Levage de personnes']],
-    voice: 'Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de prévention. Chaque vignette du haut de l\'écran ouvre un thème. Les quatre premières vignettes sont Cadre légal, Stabilité, Centre de gravité, et Quai et remorque. Les cinq suivantes sont Pentes et rampes, Charges spéciales, Propane et batteries, Circulation et piétons, et Levage de personnes. Une coche marque les thèmes déjà consultés.' },
+    voice: 'Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de sécurité. Chaque vignette du haut de l\'écran ouvre un thème. Les quatre premières vignettes sont Cadre légal, Stabilité, Centre de gravité, et Quai et remorque. Les cinq suivantes sont Pentes et rampes, Charges spéciales, Propane et batteries, Circulation et piétons, et Levage de personnes. Une coche marque les thèmes déjà consultés.' },
   { tab: 'discover', n: 2, icon: 'chariot', title: 'Le chariot', goal: 'Connaître ses pièces',
-    lead: 'Objectif : nommer les pièces clés du chariot et connaître leur fonction.',
+    lead: 'Objectif : identifier les pièces du chariot et leur rôle dans la sécurité.',
     // liste des pièces (téléphone, tablette, petite fenêtre) : l'objectif et les 3 étapes écrites au-dessus de la liste
-    voice: 'Section 2, Le chariot. Objectif : nommer les pièces clés du chariot et connaître leur fonction. Commencez par les pièces clés, marquées d\'une étoile. Choisissez une pièce : elle s\'allume sur le chariot. Lisez ensuite sa fonction et sa bonne pratique.',
+    voice: 'Section 2, Le chariot. Objectif : identifier les pièces du chariot et leur rôle dans la sécurité. Commencez par les pièces clés, marquées d\'une étoile. Choisissez une pièce : elle s\'allume sur le chariot. Lisez ensuite sa fonction et sa bonne pratique.',
     // catalogue (grand écran) : la présentation affichée tant qu'aucune pièce n'est choisie
-    voiceWide: ['Section 2, Le chariot. Le chariot élévateur à contrepoids.', ...INTRO, CATALOG_HINT].join(' ') },
+    voiceWide: ['Section 2, Le chariot. Objectif : identifier les pièces du chariot et leur rôle dans la sécurité. Le chariot élévateur à contrepoids.', ...INTRO, CATALOG_HINT].join(' ') },
   { tab: 'demo', n: 3, icon: 'demos', title: 'Prévention', goal: 'Retenir les bons gestes', quiz: 'quiz-demos',
-    lead: 'Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire.',
-    voice: 'Section 3, Prévention. Objectif : reconnaître une situation à risque dans des scènes réelles et retenir le geste sécuritaire. Chaque situation se déroule en 3 temps : ce qui peut arriver, les moments clés, puis le bon geste. Choisissez une situation parmi les cartes du haut.' },
+    lead: 'Objectif : relever les gestes à risque et retenir le bon geste.',
+    voice: 'Section 3, Prévention. Objectif : relever les gestes à risque et retenir le bon geste. Chaque situation se déroule en 3 temps : ce qui peut arriver, les moments clés, puis le bon geste. Choisissez une situation parmi les cartes du haut.' },
   { tab: 'synth', n: 4, icon: 'synthese', title: 'Révision', goal: 'Réviser et se préparer',
-    lead: 'Objectif : réviser toute la matière et retenir les règles d\'or avant la conduite. Seuil de réussite : 80 %.',
-    // suivi des deux activités (VOICE_LINES.synthActs) et de « Suis-je prêt ? » (VOICE_LINES.synthReady) ;
-    // les règles d'or se lisent à l'ouverture de leur volet (VOICE_LINES.synthGold, puis GOLDEN_RULES.v)
-    voice: 'Section 4, Révision. Objectif : réviser toute la matière et retenir les règles d\'or avant la conduite. Seuil de réussite : 80 %.' },
+    lead: 'Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.',
+    // suivi des deux activités (VOICE_LINES.synthActs), des règles d'or (VOICE_LINES.synthGold, puis GOLDEN_RULES.v)
+    // et de « Suis-je prêt ? » (VOICE_LINES.synthReady), dans l'ordre de la page (pageMore)
+    voice: 'Section 4, Révision. Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée. Seuil de réussite du quiz : 80 %.' },
   { tab: 'ex', practice: true, icon: 'conduite', title: 'Simulateur', goal: 'Appliquer les règles',
-    lead: 'Ce simulateur exerce votre jugement face aux situations à risque. La conduite d\'un vrai chariot s\'apprend en pratique supervisée.',
-    voice: 'Simulateur de conduite sécuritaire. Vous y appliquerez les règles apprises pendant la formation, dans des épreuves de plus en plus exigeantes. Commencez par la Découverte du simulateur : elle vous mène ensuite aux défis. Faites les défis dans l\'ordre, du plus simple au plus difficile. Vous pouvez aussi passer à la conduite libre. Elle garde une trace de votre conduite et présente un bilan à la fin.' },
+    lead: 'Objectif : appliquer les règles de sécurité dans des situations de travail.',
+    voice: 'Simulateur de conduite sécuritaire. Objectif : appliquer les règles de sécurité dans des situations de travail. La conduite d\'un vrai chariot s\'apprend en pratique supervisée. Regardez d\'abord la démonstration d\'une mission : le pilote automatique conduit, et la voix explique chaque geste. Faites ensuite la Découverte du simulateur : elle vous mène aux défis. Faites les défis dans l\'ordre, du plus simple au plus difficile. Vous pouvez aussi passer à la conduite libre. Elle garde une trace de votre conduite et présente un bilan à la fin.' },
 ];
 
 // nombre d'étapes de théorie (la conduite, à part, est la pratique)
@@ -137,8 +137,8 @@ export const VOICE_LINES = {
   // fenêtre « Évaluation » (le seuil de réussite, réglable, reste affiché seulement)
   rules: 'Évaluation. Chaque défi est noté sur 100. Seuls les écarts importants retirent des points. Un écart majeur met fin au défi, comme lors d\'une vraie évaluation. Les autres règles donnent seulement un conseil.',
   // Révision : les deux activités du haut, puis le volet « Suis-je prêt ? » et celui des règles d'or
-  synthActs: 'La révision comporte deux activités. La première consiste à remettre des étapes en ordre. Choisissez un poste, placez les étapes dans le bon ordre et écartez les gestes à risque. La seconde est un quiz de 10 questions sur toutes les sections. Réfléchissez d\'abord chacun de votre côté, puis discutez en groupe. Regardez ensuite la réponse et son explication.',
-  synthReady: 'Suis-je prêt ? Ouvrez ce volet, puis cochez chaque énoncé qui vous décrit.',
+  synthActs: 'La révision comporte deux activités. La première est un quiz de 10 questions sur toutes les sections. Réfléchissez d\'abord chacun de votre côté, puis discutez en groupe. Regardez ensuite la réponse et son explication. La seconde consiste à remettre des étapes en ordre. Choisissez un poste, placez les étapes dans le bon ordre et écartez les gestes à risque.',
+  synthReady: 'Suis-je prêt ? Cochez chaque énoncé qui vous décrit.',
   synthGold: 'Les 10 règles d\'or.',
 };
 // après « Bonne pratique : », minuscule (OQLF : explication après le deux-points) ; lowerFirst est défini plus bas
