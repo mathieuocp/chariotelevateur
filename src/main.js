@@ -5195,7 +5195,7 @@ class App {
     $$('.level-pick').forEach((e) => e.classList.toggle('lv-class', cls));
     if (p && cls) p.innerHTML = '<b>Mode classe activé.</b> Toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. <button type="button" class="lv-link" data-act="mode-toggle" title="Aussi dans le menu : bouton En classe">Passer au mode individuel</button>';
     else if (p) p.textContent = l ? '' : 'Choisissez votre parcours.';  // le parcours choisi n'est pas répété sous les cartes (consigne du propriétaire, 14 déc.)
-    if (go) { go.textContent = l ? l.start : 'Débuter la section 1'; }
+    if (go) { go.textContent = l ? l.start : 'Débuter'; }
     document.body.dataset.level = lv || '';
   }
 
@@ -6732,7 +6732,7 @@ class App {
     // Accueil : 3 choix, dans l'ordre : découvrir l'écran, les défis (du plus simple au plus difficile), la conduite libre
     const fi = EXERCISES.findIndex((e) => e.free && !e.open);
     const choice = (attrs, img, kick, title, d, go, cls = '') => `<button class="card vcard choice-card ${cls}" ${attrs}>
-        <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/${img}.jpg" alt="" loading="lazy"><span class="seen-mark" aria-label="Visite faite">✓</span></span>
+        <span class="vcard-pic"><img class="vcard-img" src="${img.includes('.') ? img : `assets/cartes/${img}.jpg`}" alt="" loading="lazy"><span class="seen-mark" aria-label="Visite faite">✓</span></span>
         <span class="free-txt"><span class="free-kick">${kick}</span><h3>${title}</h3>
         <span class="free-d">${d}</span><span class="free-go">${go} ${icon('forward')}</span></span></button>`;
     // « Regarder d'abord » (demande 263, comme le pont et le chargeur) : le pilote automatique fait le premier défi, la voix explique
@@ -6740,7 +6740,7 @@ class App {
     const pal = EXERCISES.findIndex((e) => e.id === 'base-3');
     $('#ex-free').innerHTML = `<div class="choice3${di >= 0 ? ' choice4' : ''}">
       ${di >= 0 ? choice('data-act="mission-demo"', 'ex-' + di, 'Regarder d\'abord', 'Démonstration d\'une mission', 'Le pilote automatique conduit. La voix explique chaque geste.', 'Regarder', 'auto-card') : ''}
-      ${choice('data-discover', 'decouvrir', '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
+      ${choice('data-discover', 'assets/cartes/commandes.svg', '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
       ${choice('data-goto="ex-list"', 'ex-' + (di >= 0 && pal >= 0 ? pal : this.firstDefi()), '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
       ${fi >= 0 ? choice(`data-ex="${fi}"`, 'ex-' + fi, '3 · Pratiquer', esc(EXERCISES[fi].title), 'Sans consigne. Bilan à la fin.', 'Simulateur') : ''}
     </div>`;
