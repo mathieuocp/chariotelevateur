@@ -1,6 +1,6 @@
 # Grille de parité des quatre formations
 
-Calculée le 16 décembre 2026 à 16 h 27. Outil : `node tools/parite/parite.mjs`.
+Calculée le 16 décembre 2026 à 17 h 38. Outil : `node tools/parite/parite.mjs`.
 
 | Critère | Demande | Chariot élévateur | Pont roulant | Chargeur sur roues | Camion-grue |
 |---|---|---|---|---|---|
@@ -58,8 +58,12 @@ Calculée le 16 décembre 2026 à 16 h 27. Outil : `node tools/parite/parite.mjs
 | Simulateur : Simulateur sans score affiché (demande du propriétaire) | 271 | ✓ | ✓ | ✓ | ✓ |
 | Simulateur : Caméra : le point de vue montre l'endroit où se rendre (la prochaine destination reste dans l'image) | 273 | ✓ | ✓ | ✓ | ✓ |
 | Simulateur : Flèches qui indiquent la prochaine destination, comme au chariot | 273 | ✓ | ✓ | ✓ | ✓ |
-| Contenu : Points de l'inspection avant utilisation | 186 | 9 | 8 | 10 | 6 |
-| Contenu : Minutes de narration enregistrée (vitesse 1,1) | 203 | 48 min | 27 min | 48 min | 48 min |
-| Contenu : Version en ligne | 203 | 1.99.73 | 0.9.44 | 0.9.40 | 0.8.57 |
+| Simulateur : Évaluation formative : aucun seuil de réussite, bilan sans verdict, liste À améliorer | 275 | ✓ | ✓ | ✓ | ✓ |
+| Interface : Points, étoiles et scores seulement en mode Individuel ; en mode Classe, seulement les cartes cochées | 276 | ✓ | ✓ | ✓ | ✓ |
+| Simulateur : Caméra : plan Objectif (objet et destination), puis retour derrière l'appareil ; zone libre calculée sans les menus | 277 | ✓ | ✓ | ✓ | ✓ |
+| Interface : Grilles de 6 cartes en 3 + 3, cartes petites | 278 | ✓ | ✓ | ✓ | ✓ |
+| Contenu : Points de l'inspection avant utilisation | 186 | 9 | 8 | 10 | 8 |
+| Contenu : Minutes de narration enregistrée (vitesse 1,1) | 203 | 48 min | 27 min | 48 min | 46 min |
+| Contenu : Version en ligne | 203 | 1.99.74 | 0.9.45 | 0.9.41 | 0.8.58 |
 
 Parité : Chariot élévateur 98 %, Pont roulant 100 %, Chargeur sur roues 98 %, Camion-grue 100 %.

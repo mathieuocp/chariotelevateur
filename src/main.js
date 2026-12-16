@@ -122,7 +122,7 @@ const FROZEN_MODES = new Set(['quiz', 'inspection', 'brief', 'report', 'pause', 
 
 class App {
   constructor() {
-    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, readFocus: true, pass: 75, steerTurns: 1.25, steerSens: 'normal', vMax: 10, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'homme', student: false, level: null, look: 'nuit', floorGuide: false, approach: true, arrows: true }, store.get('settings', {}));
+    this.settings = Object.assign({ inspection: true, autoLook: false, invertY: false, stillIllus: false, engineVol: 0.6, sound: true, quality: 'high', touch: false, readFocus: true, steerTurns: 1.25, steerSens: 'normal', vMax: 10, scale: 'auto', narration: true, narrSlides: false, narrRate: 1, narrVol: 1, voix: 'homme', student: false, level: null, look: 'nuit', floorGuide: false, approach: true, arrows: true }, store.get('settings', {}));
     delete this.settings.hand;   // ancien choix de la main qui conduit (retiré, demande 92) : ignoré
     // vue Cabine fixe par défaut (le propriétaire : « la tête bouge trop ») ; une seule fois pour les réglages
     // déjà enregistrés. Le regard automatique reste offert dans les Réglages.
@@ -713,6 +713,52 @@ class App {
     return { cx, cy, fw: (S.r - S.l) / W, fh: (S.b - S.t) / H, cy0: 1 - 2 * cy / H };
   }
 
+  // Zone où le plan « Objectif » cadre la charge et la destination (demande 277) : autour du centre optique (centre de la
+  // zone libre, freeArea), la plus grande zone qu'AUCUN élément affiché ne cache : panneaux du HUD, tableau de bord,
+  // messages, alerte, carte de la visite guidée, aide à l'approche. Mesurée sur les rectangles réels des éléments
+  // visibles (getBoundingClientRect). Demi-tailles autour du centre optique, en unités de l'écran normalisé.
+  objZone() {
+    const W = innerWidth, H = innerHeight, A = this.freeArea(0);
+    let l = this.navWidth() || 0, r = W, t = 0, b = H;
+    const boxes = [];
+    for (const sel of ['#hud-steps', '#hud-bl', '#hud-tl', '#approach', '#hud-tr', '#ctrl-card', '#map-panel', '#msg-box', '#hud-dash', '#ctx-acts', '#fork-big',
+      '#touch .tw', '#touch .tc', '#touch .tk-left', '#toasts > *', '#warn', '#flash.on', '#tour .tour-card', '#auto-cap']) {
+      document.querySelectorAll(sel).forEach((e) => {
+        const cs = getComputedStyle(e);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || e.hidden || e.classList.contains('hidden') || e.offsetParent === null && cs.position !== 'fixed') return;
+        const q = e.getBoundingClientRect();
+        if (q.width > 2 && q.height > 2) boxes.push(q);
+      });
+    }
+    // chaque élément qui empiète sur la zone : on retire le côté qui coûte le moins de place (le centre reste dedans)
+    for (const q of boxes) {
+      if (q.right <= l || q.left >= r || q.bottom <= t || q.top >= b) continue;
+      const cut = [[q.left > A.cx ? Infinity : q.right - l, 'l'], [q.right < A.cx ? Infinity : r - q.left, 'r'],
+        [q.top > A.cy ? Infinity : q.bottom - t, 't'], [q.bottom < A.cy ? Infinity : b - q.top, 'b']]
+        .map(([c, k]) => [k === 'l' || k === 'r' ? c * (b - t) : c * (r - l), k]).sort((x, y) => x[0] - y[0])[0][1];
+      if (cut === 'l') l = q.right + 6; else if (cut === 'r') r = q.left - 6; else if (cut === 't') t = q.bottom + 6; else b = q.top - 6;
+    }
+    // centre de la zone (ox, oy) et demi-tailles (hw, hh), en unités de l'écran normalisé, par rapport au centre optique
+    const hw = Math.max(40, (r - l) / 2), hh = Math.max(40, (b - t) / 2);
+    return { ox: ((l + r) / 2 - A.cx) / (W / 2), oy: -((t + b) / 2 - A.cy) / (H / 2), hw: 2 * hw / W, hh: 2 * hh / H, px: { l, r, t, b } };
+  }
+
+  // Ce que le plan « Objectif » montre : la charge à déplacer et sa destination (les deux prochaines destinations
+  // distinctes des étapes, et les charges marquées d'une flèche). Points au sol, avec leur hauteur.
+  objGoals() {
+    const out = [], ctx = this.ctx(), add = (x, z, y, h) => { if (!out.some((g) => Math.hypot(g.x - x, g.z - z) < 1.5)) out.push({ x, z, y, h }); };
+    for (const a of this.targetArrows().slice(0, 3)) add(a.x, a.z, Math.max(0, a.y - 1.6), 1.8);
+    let n = 0;
+    for (let k = this.stepIdx; k < this.steps.length && n < 2; k++) {
+      const st = this.steps[k], d = st && st.dest ? st.dest(ctx) : null;
+      if (!d) continue;
+      const before = out.length;
+      add(d.x, d.z, d.y ?? 0, 1.8);
+      if (out.length > before) n++;
+    }
+    return out;
+  }
+
   applyViewOffset(on) {
     const cam = this.camera;
     this.camOffsetOn = on;
@@ -1129,6 +1175,7 @@ class App {
       lookBack = inp.lookBack;
       // une commande de conduite termine le plan de situation (la caméra revient à la vue choisie)
       if (this.director.shot && (Math.abs(inp.throttle) > 0.1 || Math.abs(inp.steer) > 0.25 || inp.lift || inp.tilt || inp.spread)) this.director.endShot();
+      if (this.objCue && !this.auto) this.playObjectif();
       this.applyPupitreStates(inp);
       this.fl.horn = inp.horn;
       const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
@@ -1656,7 +1703,7 @@ class App {
     } else if (I.page < last) {
       const cat = I.cats[I.page - 1];
       html = `<p class="insp-lead">${I.page === 1 ? 'Faites le tour du chariot, moteur arrêté.' : 'Au poste de conduite, puis moteur en marche : essayez chaque commande.'} Regardez chaque dessin. Ensuite, choisissez <b>Conforme</b> ou <b>Non conforme</b>.</p>
-        <p class="flip-hint"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Cliquez sur une carte pour la retourner.</b> Le verso donne la description du point à vérifier.</span></p><div class="ic-grid${this.inspFlipped ? '' : ' hint'}" style="--ic-cols:${CHECKLIST.filter((c) => c.cat === cat).length}">`;
+        <p class="flip-hint"><svg class="flip-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v-5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Cliquez sur une carte pour la retourner.</b> Le verso donne la description du point à vérifier.</span></p><div class="ic-grid${this.inspFlipped ? '' : ' hint'}" style="--ic-cols:${icCols(CHECKLIST.filter((c) => c.cat === cat).length)}">`;
       // cartes : dessin au recto (défectuosité dessinée, non nommée), description au verso
       for (const it of CHECKLIST.filter((c) => c.cat === cat)) {
         const a = I.answers[it.id], bad = it.id === I.defect;
@@ -1898,6 +1945,11 @@ class App {
     const skipIntro = (this.vr && this.vr.active) || navigator.webdriver || this.settings.reduceMotion;
     this.intro = skipIntro ? null : { t: 0, dur: 3.0 };   // demande 102 : arrivée douce, ≈ 2 s de prise de contact
     if (this.intro) this.director.startShot('intro');
+    // plan « Objectif » (demande 277) après l'arrivée (ou après la visite guidée) ; pas en RV, ni avec « Réduire les animations »,
+    // ni pendant la démonstration d'une mission (elle a ses propres plans) ; les tests l'appellent eux-mêmes (playObjectif)
+    this.objAuto = !skipIntro && !this.auto;
+    this.objLast = null;
+    this.objCue = this.objAuto ? { t: 0, first: true } : null;
     document.body.classList.toggle('intro', !!this.intro);
     this.runStepStart();
     this.renderControls();
@@ -2463,7 +2515,38 @@ class App {
         return;
       }
       this.runStepStart();
+      // nouvelle destination ou nouvelle charge à déplacer : plan « Objectif » (demande 277)
+      const sig = this.objSig();
+      if (this.objAuto && sig && sig !== this.objLast) this.objCue = { t: 0 };
     }
+  }
+
+  // Signature de l'objectif en cours (destination, sinon charges à prendre) : le plan « Objectif » se joue quand elle change
+  objSig() {
+    const d = this.nextDest(), r = (v) => Math.round(v * 2) / 2;
+    if (d) return `${r(d.x)},${r(d.z)},${r(d.y || 0)}`;
+    const arr = this.targetArrows();
+    return arr.length ? arr.map((a) => `${r(a.x)},${r(a.z)}`).join('|') : null;
+  }
+
+  // Plan « Objectif » (demande 277) : montrer la charge et sa destination (≈ 3 s), puis revenir derrière le chariot.
+  // Seulement dans les vues extérieures (pas la cabine, ni la vue des fourches). force : sans les conditions d'attente
+  playObjectif(force = false) {
+    if (this.mode !== 'play' || this.intro || (this.vr && this.vr.active)) return false;
+    if (['cab', 'fork'].includes(this.camId())) { this.objCue = null; return false; }
+    const sig = this.objSig();
+    if (!sig) { this.objCue = null; return false; }
+    if (!force) {
+      // nouvelle destination tout près : rien à montrer ; chariot en marche : attendre l'arrêt (2 s au plus, sinon on laisse)
+      const d = this.nextDest(), fl = this.fl;
+      if (d && !this.objCue.first && Math.hypot(d.x - fl.x, d.z - fl.z) < 4) { this.objCue = null; this.objLast = sig; return false; }
+      const I = this.lastInp || {};
+      const busy = Math.abs(fl.v) > 0.25 || Math.abs(I.throttle || 0) > 0.1 || Math.abs(I.steer || 0) > 0.25 || I.lift || I.tilt || I.spread;
+      if (busy || this.director.shot) { this.objCue.t += this.clockDt || 0.016; if (this.objCue.t > 2) this.objCue = null; return false; }
+    }
+    this.objCue = null; this.objLast = sig;
+    this.director.startShot('objectif');
+    return true;
   }
 
   pause() {
@@ -2509,22 +2592,25 @@ class App {
     const allDone = done >= total;
     const score = this.safety.score;
     const failed = !!this.safety.failed;
-    const passed = !failed && (allDone || ex.free) && score >= this.settings.pass;
-    // étoiles (demande 123) : 1 = réussi, 2 = 85 et plus, 3 = 95 et plus ; on garde le meilleur résultat
-    const stars = passed && !ex.free ? starsFor(score) : 0;
+    // évaluation formative (demande 275) : aucun seuil, aucun verdict ; le bilan dit ce qui reste à améliorer
+    const completed = !failed && (allDone || ex.free);
+    // étoiles (demande 123) : un petit défi, en mode Individuel seulement (demande 276) ; 3 = 95 et plus, 2 = 85 et plus
+    const solo = !!this.settings.student;
+    const stars = completed && !ex.free && solo ? starsFor(score) : 0;
     const best0 = defiStars(this.progress, ex.id);
     const lvl = this.defiGroups().find((g) => g.items.some(([e]) => e === ex));
     const lvlStars = (pr) => (lvl ? lvl.items.reduce((t, [e]) => t + defiStars(pr, e.id), 0) : 0);
     const lvlBefore = lvlStars(this.progress);
-    if (passed && !ex.free) {
+    if (completed && !ex.free) {
       this.progressSet('drive');
-      this.progress.defis = this.progress.defis || {};
-      this.progress.defis[ex.id] = Math.max(best0, stars);
+      // mode Classe : aucun point accumulé, seulement la carte cochée (defisVus)
+      if (solo) { this.progress.defis = this.progress.defis || {}; this.progress.defis[ex.id] = Math.max(best0, stars); }
+      else { this.progress.defisVus = this.progress.defisVus || {}; this.progress.defisVus[ex.id] = true; }
       try { store.set('progress', this.progress); } catch (e) { /* stockage indisponible */ }
       this.markDefis();
     }
     const lvlMax = lvl ? lvl.items.length * 3 : 0, lvlNow = lvlStars(this.progress);
-    const lvlDone = lvl && lvlNow === lvlMax && lvlBefore < lvlMax;
+    const lvlDone = solo && lvl && lvlNow === lvlMax && lvlBefore < lvlMax;
     this.mode = 'report';
     this.fl.engineOn = false;
     this.safety.active = false;
@@ -2532,28 +2618,24 @@ class App {
     // aucun point affiché (demande 271) : chaque ligne dit son genre (écart majeur, écart, conseil)
     const kind = (i) => (i.critical ? '<b class="bad">Écart majeur</b>' : i.advice ? 'Conseil' : 'Écart');
     const rows = this.safety.items.map((i) => `<tr><td>${fmtTime(i.t)}</td><td><b>${esc(i.label)}</b>${i.n > 1 ? ` (×${i.n})` : ''}${i.detail ? ' : ' + esc(i.detail) : ''}<div class="rep-why">${esc(i.why)}</div></td><td>${kind(i)}</td></tr>`).join('');
-    const reason = failed ? `Écart majeur : ${esc(this.safety.failed.label)}` : !allDone && !ex.free ? 'Activité inachevée' : score < this.settings.pass ? 'Trop d\'écarts : revoyez-les ci-dessous.' : '';
+    // titre neutre (demande 275) : un arrêt se dit comme un fait, sans verdict
+    const head = failed ? `Exercice arrêté : ${esc(this.safety.failed.label)}` : !allDone && !ex.free ? 'Défi interrompu' : ex.free ? 'Conduite terminée' : 'Défi terminé';
     $('#report-body').innerHTML = `
       <div class="rep-head">
         <div>
-          <h2 style="margin:0">Bilan de l'activité</h2>
+          <h2 style="margin:0">${head}</h2>
           <div>${esc(ex.title)}</div>
           <div class="note">Durée : ${fmtTime(this.elapsed)} · Étapes : ${done}/${total}</div>
         </div>
-        <div style="text-align:right">
-          <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? 'RÉUSSI' : 'À REPRENDRE'}</div>
-          ${stars ? `<div class="rep-stars" aria-label="${stars} étoile${stars > 1 ? 's' : ''} sur 3">${starRow(stars)}</div>${stars > best0 && best0 ? '<div class="note">Nouveau record</div>' : ''}${stars < 3 ? '<div class="note">Moins d\'écarts : plus d\'étoiles.</div>' : ''}` : ''}
-          ${reason ? `<div class="note">${reason}</div>` : ''}
-        </div>
+        ${stars ? `<div style="text-align:right"><div class="rep-stars" aria-label="${stars} étoile${stars > 1 ? 's' : ''} sur 3">${starRow(stars)}</div>${stars > best0 && best0 ? '<div class="note">Nouveau record</div>' : ''}${stars < 3 ? '<div class="note">Moins d\'écarts : plus d\'étoiles.</div>' : ''}</div>` : ''}
       </div>
       ${lvlDone ? `<div class="lvl-reward"><span class="lvl-medal" aria-hidden="true">★</span><div><b>Niveau ${esc(lvl.t)} terminé</b><div>${lvlMax} étoiles sur ${lvlMax}</div></div></div>` : ''}
-      <h3>Écarts et conseils (${this.safety.items.length})</h3>
-      ${rows ? `<table class="rep-table"><tr><th>Temps</th><th>Description</th><th>Type</th></tr>${rows}</table><p class="note">Un conseil n\'est pas un écart. Chaque conseil s\'affiche une seule fois pendant le défi.</p>` : '<p class="good">La conduite respecte les règles de sécurité, sans écart ni conseil.</p>'}
+      ${rows ? `<h3>À améliorer (${this.safety.items.length})</h3><table class="rep-table"><tr><th>Temps</th><th>Le bon geste</th><th>Type</th></tr>${rows}</table><p class="note">Un conseil n\'est pas un écart. Chaque conseil s\'affiche une seule fois pendant le défi.</p>` : '<p class="good">Félicitations. La conduite respecte les règles de sécurité, sans écart ni conseil.</p>'}
       ${this.remediationHtml()}
       ${failed && this.safety.failed.code === 'tip' ? '<p class="note"><b>Rappel :</b> si le chariot se renverse, restez assis et attaché, sans sauter. Tenez fermement le volant et penchez-vous du côté opposé à la chute.</p>' : ''}
 `;
-    // réussi : le défi suivant de la liste (même ordre, sans les défis masqués) devient le bouton principal
-    const acts = $('#report .modal-actions'), nx = passed ? this.nextDefi(ex) : null;
+    // défi terminé : le défi suivant de la liste (même ordre, sans les défis masqués) devient le bouton principal
+    const acts = $('#report .modal-actions'), nx = completed ? this.nextDefi(ex) : null;
     let nb = $('#rep-next');
     if (nx) {
       if (!nb) { nb = document.createElement('button'); nb.type = 'button'; nb.id = 'rep-next'; nb.className = 'primary'; acts.appendChild(nb); }
@@ -3441,16 +3523,17 @@ class App {
 
   renderProcedure() {
     const P = this.proc, pr = P.pr;
-    const score = Math.max(0, 100 - P.order * 5 - P.trapErr * 15);
     const finished = P.done.length === pr.steps.length;
     const body = $('#proc-body');
     const seq = P.done.map((i) => `<li>${esc(pr.steps[i].t)}</li>`).join('');
     if (finished) {
-      const passed = score >= this.settings.pass && P.trapErr === 0;
-      if (passed) this.progressSet('procs', pr.title);
+      // évaluation formative (demande 275) : aucun seuil ni verdict ; « À améliorer » dit ce qui reste à travailler
+      this.progressSet('procs', pr.title);
+      const fix = [P.order ? `Étapes choisies hors séquence : ${P.order}. Suivez l'ordre de la procédure complète ci-dessous.` : '',
+        P.trapErr ? `Gestes à risque choisis : ${P.trapErr}. Relisez les étapes : chacune protège contre un risque.` : ''].filter(Boolean);
       body.innerHTML = `<div class="proc-head"><h2>${icon(pr.icon)} ${esc(pr.title)}</h2></div>
-        <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? 'RÉUSSI' : 'À REPRENDRE'}</div>
-        <p>Étapes choisies hors séquence : ${P.order}. Gestes à risque choisis : ${P.trapErr}.${P.trapErr ? ' Un geste à risque oblige à reprendre la procédure.' : ''}</p>
+        <div class="proc-sub">Procédure terminée</div>
+        ${fix.length ? `<div class="proc-fix"><b>À améliorer</b><ul>${fix.map((t) => `<li>${t}</li>`).join('')}</ul></div>` : '<p class="good">Félicitations. Toutes les étapes sont dans l\'ordre, sans geste à risque.</p>'}
         <div class="proc-sub">Procédure complète</div><ol class="proc-seq">${seq}</ol>
         <div class="modal-actions"><button id="pr-again">Recommencer</button><button id="pr-close" class="primary">Menu</button></div>`;
       $('#pr-again').onclick = () => this.startProcedure(pr);
@@ -3538,8 +3621,9 @@ class App {
     const Q = this.quiz;
     const body = $('#quiz-body');
     if (Q.i >= Q.qs.length) {
-      const pct = Math.round((Q.good / Q.qs.length) * 100);
-      const ok = pct >= 80;
+      // évaluation formative (demande 275) : aucun seuil ; le quiz terminé valide la section, les questions manquées
+      // vont dans « À revoir ». Résultat chiffré : mode Individuel seulement (demande 276)
+      const ok = true;
       const from = this.quizFrom;
       if (ok && this.quizKind === 'rules') this.progressSet('theoryQuiz');
       if (ok && this.quizKind === 'review') this.progressSet('review');
@@ -3555,9 +3639,8 @@ class App {
       // rétroaction liée à l'objectif de la section (seuil : 80 %) ; réussi : la section suivante est proposée
       const solo = !!this.settings.student;
       const nextSt = this.nextSection({ rules: 'theory', demos: 'demo', review: 'synth' }[this.quizKind]);
-      body.innerHTML = `<h2>${solo ? 'Votre résultat' : 'Résultat de la classe'}</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>
-        <p class="quiz-verdict ${ok ? 'good' : 'bad'}">${ok ? `${icon('check')} Objectif atteint` : `${icon('replay')} Objectif pas encore atteint`} (${pct} %).</p>
-        <p>${ok ? (keys.length ? `Lisez d'abord les éléments « À revoir ». ${this.nextStepHint()}` : this.nextStepHint()) : (solo ? 'Revoyez les points manqués, puis refaites le quiz.' : 'Revoyez ensemble les points manqués, puis refaites le quiz.')}</p>${todoHtml}
+      body.innerHTML = `<h2>Quiz terminé</h2>${solo ? `<div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>` : ''}
+        <p>${keys.length ? `Lisez d'abord les éléments « À revoir ». ${this.nextStepHint()}` : `Félicitations. Toutes les réponses sont bonnes. ${this.nextStepHint()}`}</p>${todoHtml}
         <div class="modal-actions"><button id="qz-again">Recommencer</button>${from ? `<button id="qz-back">Revoir la section</button>` : ''}${ok && nextSt ? `<button id="qz-close">Terminer</button><button id="qz-nextsec" class="primary">Section suivante : ${esc(nextSt.title)} ${icon('forward')}</button>` : `<button id="qz-close" class="primary">Terminer</button>`}</div>`;
       if ($('#qz-nextsec')) $('#qz-nextsec').onclick = () => { this.mode = 'menu'; this.showScreen('#menu'); this.selectTab(nextSt.tab); };
       $('#qz-again').onclick = () => this.startQuiz(this.quizKind, from);
@@ -3616,14 +3699,14 @@ class App {
     const parts = !(this.progress && this.progress.partsQuiz);
     const goParts = () => { back('discover'); this.explorer.startQuiz(PARTS.filter((p) => p.key).length); };
     if (!keys.length) {
-      body.innerHTML = `<div class="place-done">${icon('check')}<h2>Test réussi</h2><div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div><p>Toutes vos réponses sont bonnes.</p></div>
+      body.innerHTML = `<div class="place-done">${icon('check')}<h2>Test terminé</h2>${this.settings.student ? `<div class="rep-score">${Q.good}<small> / ${Q.qs.length}</small></div>` : ''}<p>Toutes vos réponses sont bonnes.</p></div>
         <div class="modal-actions"><button id="qz-close">Accueil</button>${parts ? `<button id="qz-parts" class="primary">${icon('forward')} Partie 2 : les pièces</button>` : `<button id="qz-drive" class="primary">Aller à la conduite ${icon('forward')}</button>`}</div>`;
       $('#qz-close').onclick = () => back('home');
       if (parts) $('#qz-parts').onclick = goParts; else $('#qz-drive').onclick = () => back('ex');
-      this.speakPage(`Test réussi : ${Q.good} sur ${Q.qs.length}. Toutes vos réponses sont bonnes.`);
+      this.speakPage('Test terminé. Toutes vos réponses sont bonnes.');
       return;
     }
-    body.innerHTML = `<h2>${Q.good} / ${Q.qs.length}</h2><p class="place-lead">À revoir : ${keys.length}</p>
+    body.innerHTML = `<h2>${this.settings.student ? `${Q.good} / ${Q.qs.length}` : 'Test terminé'}</h2><p class="place-lead">À revoir : ${keys.length}</p>
       <div class="place-grid">${keys.map((k) => `<button class="place-item" data-todo="${esc(k)}"><span class="pi-pic">${pic(k)}</span><span class="pi-t">${esc(name(k))}</span></button>`).join('')}</div>
       <div class="modal-actions"><button id="qz-close">Plus tard</button>${parts ? `<button id="qz-parts">Partie 2 : les pièces</button>` : ''}<button id="qz-first" class="primary">Revoir ${icon('forward')}</button></div>`;
     if (parts) $('#qz-parts').onclick = goParts;
@@ -5248,9 +5331,9 @@ class App {
       case 'demo': return { done: seen >= DEMOS.length, text: `regarder les ${DEMOS.length} films jusqu'au bout (${seen}/${DEMOS.length})` };
       case 'synth': {
         const np = PROCEDURES.filter((pr) => P.procs && P.procs[pr.title]).length;
-        return { done: !!P.review || np >= PROCEDURES.length, text: `remettre les étapes en ordre aux ${PROCEDURES.length} postes (${np}/${PROCEDURES.length}) ou réussir le quiz de révision (80 %)` };
+        return { done: !!P.review || np >= PROCEDURES.length, text: `remettre les étapes en ordre aux ${PROCEDURES.length} postes (${np}/${PROCEDURES.length}) ou faire le quiz de révision` };
       }
-      case 'ex': return { done: !!P.drive, text: `réussir un défi de conduite${P.drive ? ' ✔' : ''}` };
+      case 'ex': return { done: !!P.drive, text: `terminer un défi de conduite${P.drive ? ' ✔' : ''}` };
       default: return { done: true, text: '' };
     }
   }
@@ -5263,14 +5346,14 @@ class App {
     const todo = (n) => (n ? ` et revoir les ${n} élément${n > 1 ? 's' : ''} marqué${n > 1 ? 's' : ''} « À revoir »` : '');
     const place = this.settings.level === 'experimente' && P.placement;
     switch (tab) {
-      case 'theory': return { done: (!!P.theoryQuiz || !!place) && !tT, text: `réussir le quiz de la section${P.theoryQuiz || place ? ' ✔' : ''}${todo(tT)}` };
-      case 'discover': return { done: !!P.partsQuiz, text: `réussir le quiz des pièces (80 %)${P.partsQuiz ? ' ✔' : ''}` };
+      case 'theory': return { done: (!!P.theoryQuiz || !!place) && !tT, text: `faire le quiz de la section${P.theoryQuiz || place ? ' ✔' : ''}${todo(tT)}` };
+      case 'discover': return { done: !!P.partsQuiz, text: `faire le quiz des pièces${P.partsQuiz ? ' ✔' : ''}` };
       case 'demo': {
         const seen = Object.keys(P.demos || {}).length;
-        return { done: (!!P.demosQuiz || !!place || seen >= DEMOS.length) && !tD, text: `réussir le quiz de prévention ou regarder les ${DEMOS.length} films${P.demosQuiz ? ' ✔' : ''}${todo(tD)}` };
+        return { done: (!!P.demosQuiz || !!place || seen >= DEMOS.length) && !tD, text: `faire le quiz de prévention ou regarder les ${DEMOS.length} films${P.demosQuiz ? ' ✔' : ''}${todo(tD)}` };
       }
-      case 'synth': return { done: !!P.review || !!place, text: `réussir le quiz de révision (80 %)${P.review || place ? ' ✔' : ''}` };
-      case 'ex': return { done: !!P.drive, text: `réussir un défi de conduite${P.drive ? ' ✔' : ''}` };
+      case 'synth': return { done: !!P.review || !!place, text: `faire le quiz de révision${P.review || place ? ' ✔' : ''}` };
+      case 'ex': return { done: !!P.drive, text: `terminer un défi de conduite${P.drive ? ' ✔' : ''}` };
       default: return { done: true, text: '' };
     }
   }
@@ -5912,7 +5995,6 @@ class App {
     $('#opt-scale').addEventListener('change', (e) => { this.settings.scale = e.target.value; this.saveSettings(); this.applyLook(); this.fitHome(); });
     $('#opt-look').addEventListener('change', (e) => { this.settings.look = e.target.value; this.settings.lookChosen = true; this.saveSettings(); this.secFit = null; this.applyLook(); this.fitHome(); requestAnimationFrame(() => this.fitSlideText()); });
     $('#opt-quality').addEventListener('change', (e) => { this.settings.quality = e.target.value; this.saveSettings(); this.applyQuality(); });
-    $('#opt-pass').addEventListener('change', (e) => { this.settings.pass = clamp(+e.target.value || 75, 0, 100); this.saveSettings(); });
     $('#opt-steer-speed').addEventListener('change', (e) => { this.settings.steerTurns = +e.target.value || 1.25; this.saveSettings(); this.applySteer(); });
     $('#opt-steer-sens').addEventListener('change', (e) => { this.settings.steerSens = e.target.value; this.saveSettings(); this.applySteer(); });
     $('#opt-vmax').addEventListener('change', (e) => { this.settings.vMax = +e.target.value || 10; this.saveSettings(); this.applySteer(); });
@@ -5984,7 +6066,6 @@ class App {
     $('#opt-quality').value = this.settings.quality;
     $('#opt-scale').value = this.settings.scale;
     $('#opt-look').value = ['clair', 'classique'].includes(this.settings.look) ? this.settings.look : 'nuit';
-    $('#opt-pass').value = this.settings.pass;
     $('#opt-steer-speed').value = String(this.settings.steerTurns);
     $('#opt-steer-sens').value = this.settings.steerSens;
     $('#opt-vmax').value = String(this.settings.vMax || 10);
@@ -6603,7 +6684,7 @@ class App {
     const crit = all.filter((r) => r.critical), pts = all.filter((r) => r.grave).sort((a, b) => b.pts - a.pts);
     const tips = all.filter((r) => !r.critical && !r.grave);
     $('#rules-body').innerHTML = `<h2>Évaluation</h2>
-      <p class="lead">Un <b class="bad">écart majeur</b> met fin au défi, comme lors d'une vraie évaluation. Les écarts importants sont notés au bilan. Les autres règles donnent un conseil.</p>
+      <p class="lead">Un <b class="bad">écart majeur</b> arrête le défi. Les écarts importants sont notés au bilan, dans « À améliorer ». Les autres règles donnent un conseil.</p>
       <div class="rules-cols">
         <div><h3 class="bad">${icon('x')} Écarts majeurs : fin du défi</h3><ul class="rules-list">${crit.map((r) => `<li><b>${esc(r.label)}</b></li>`).join('')}</ul>
           <h3>Écarts importants : notés au bilan</h3><ul class="rules-list">${pts.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul></div>
@@ -6612,8 +6693,8 @@ class App {
       <div class="modal-actions"><button class="primary" data-act="close-rules">Compris : je commence</button></div>`;
     // Fin de la liste des défis : dépliant « Comment les défis sont évalués » (une seule fois sur la page ; aucun point : demande 271)
     const w = $('#ex-rules');
-    if (w) w.innerHTML = `<p>Un bilan s'affiche à la fin : <b>réussi</b> ou <b>à reprendre</b>, avec la liste des écarts.</p>
-      <p class="ex-grave"><b>⚠ Écarts majeurs :</b> ${crit.map((r) => esc(r.label).replace(/^./, (c) => c.toLowerCase())).join(' · ')}. Un écart majeur met fin au défi, comme lors d'une vraie évaluation.</p>
+    if (w) w.innerHTML = `<p>Un bilan s'affiche à la fin : la liste <b>À améliorer</b>, avec le bon geste pour chaque écart.</p>
+      <p class="ex-grave"><b>⚠ Écarts majeurs :</b> ${crit.map((r) => esc(r.label).replace(/^./, (c) => c.toLowerCase())).join(' · ')}. Un écart majeur arrête le défi.</p>
       <details class="fold ex-pts"><summary>Écarts importants : notés au bilan (${pts.length})</summary><ul class="rules-list">${pts.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul></details>
       <details class="fold ex-pts"><summary>Conseils (${tips.length})</summary><ul class="rules-list">${tips.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul><p class="note">Un conseil s'affiche une seule fois par parcours. Les répétitions sont comptées dans le bilan.</p></details>
 `;
@@ -6707,8 +6788,8 @@ class App {
   markDefis() {
     const D = this.progress.defis || {};
     $$('#ex-list .defi-card').forEach((b) => {
-      const k = defiStars(this.progress, (EXERCISES[+b.dataset.ex] || {}).id);
-      b.classList.toggle('seen', k > 0);
+      const id = (EXERCISES[+b.dataset.ex] || {}).id, k = defiStars(this.progress, id);
+      b.classList.toggle('seen', k > 0 || defiSeen(this.progress, id));
       const st = b.querySelector('.defi-stars'); if (st) { st.innerHTML = starRow(k); st.setAttribute('aria-label', `${k} étoile${k > 1 ? 's' : ''} sur 3`); }
     });
     $$('#ex-list .lvl-group').forEach((g) => {
@@ -6724,8 +6805,9 @@ class App {
     // Cartes des défis (liste regroupée par niveau)
     // défi réussi : case cochée sur l'image (demande 105), gardée sur ce poste (progress.defis)
     const won = (ex) => defiStars(this.progress, ex.id);
-    const card = (ex, i) => `<button class="card vcard defi-card${won(ex) ? ' seen' : ''}" data-ex="${i}">
-      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"><span class="defi-stars" aria-label="${won(ex)} étoile${won(ex) > 1 ? 's' : ''} sur 3">${starRow(won(ex))}</span></span>
+    // mode Classe (demande 276) : seulement la carte cochée ; les étoiles restent au mode Individuel
+    const card = (ex, i) => `<button class="card vcard defi-card${won(ex) || defiSeen(this.progress, ex.id) ? ' seen' : ''}" data-ex="${i}">
+      <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/ex-${i}.jpg" alt="" loading="lazy"><span class="seen-mark" aria-label="Défi fait">✓</span><span class="defi-stars" aria-label="${won(ex)} étoile${won(ex) > 1 ? 's' : ''} sur 3">${starRow(won(ex))}</span></span>
       <h3>${esc(ex.title)}</h3>
       <span class="meta"><span class="tag">${esc(ex.duration)}</span>${ex.optional ? '<span class="tag">facultatif</span>' : ''}</span></button>`;
     // Accueil : 3 choix, dans l'ordre : découvrir l'écran, les défis (du plus simple au plus difficile), la conduite libre
@@ -6760,6 +6842,9 @@ class App {
 
 // Étoiles des défis (demande 123) : 3 par défi ; ancienne coche (true) = 1 étoile
 function starsFor(score) { return score >= 95 ? 3 : score >= 85 ? 2 : 1; }
+// Grilles de cartes (demandes 268 et 278) : une rangée jusqu'à 5 cartes ; au-delà, deux rangées égales (6 → 3 + 3, 8 → 4 + 4)
+function icCols(n) { return n <= 5 ? n : Math.ceil(n / 2); }
+function defiSeen(progress, id) { return !!(progress && progress.defisVus && progress.defisVus[id]); }
 function defiStars(progress, id) { const v = progress && progress.defis && progress.defis[id]; return v === true ? 1 : +v || 0; }
 function starRow(k) { return [0, 1, 2].map((i) => `<i class="${i < k ? 'on' : 'off'}">★</i>`).join(''); }
 

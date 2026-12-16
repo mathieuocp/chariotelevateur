@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.72. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.73. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -27,7 +27,7 @@ Les règles de rédaction (registre, ton, phrases, oral, loi 101, vocabulaire of
 - Sécurité : Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de sécurité. Chaque vignette du haut de l'écran ouvre un thème. Les quatre premières vignettes sont Cadre légal, Stabilité, Centre de gravité, et Circulation et piétons. Les cinq suivantes sont Quai et remorque, Pentes et rampes, Levage de personnes, Charges spéciales, et Propane et batteries. Une coche marque les thèmes déjà consultés.
 - Le chariot : Section 2, Le chariot. Objectif : identifier les pièces du chariot et leur rôle dans la sécurité. Commencez par les pièces clés, marquées d'une étoile. Choisissez une pièce : elle s'allume sur le chariot. Lisez ensuite sa fonction et sa bonne pratique.
 - Prévention : Section 3, Prévention. Objectif : relever les gestes à risque et retenir le bon geste. Chaque situation se déroule en 3 temps : ce qui peut arriver, les moments clés, puis le bon geste. Choisissez une situation parmi les cartes du haut.
-- Révision : Section 4, Révision. Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée. Seuil de réussite du quiz : 80 %.
+- Révision : Section 4, Révision. Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.
 - Simulateur : Simulateur de conduite sécuritaire. Objectif : appliquer les règles de sécurité dans des situations de travail. La conduite d'un vrai chariot s'apprend en pratique supervisée. Regardez d'abord la démonstration d'une mission : le pilote automatique conduit, et la voix explique chaque geste. Faites ensuite la Découverte du simulateur : elle vous mène aux défis. Faites les défis dans l'ordre, du plus simple au plus difficile. Vous pouvez aussi passer à la conduite libre. La conduite libre garde une trace de votre conduite et présente un bilan à la fin.
 - Le chariot (grand écran, catalogue) : Section 2, Le chariot. Objectif : identifier les pièces du chariot et leur rôle dans la sécurité. Le chariot élévateur à contrepoids. Un chariot élévateur est un véhicule de manutention. Il sert à lever, à transporter et à empiler des charges, en général sur des palettes. Le simulateur utilise le modèle le plus courant : un chariot à contrepoids, avec un cariste assis. Les 2 fourches portent la charge à l'avant, et un lourd contrepoids l'équilibre à l'arrière. Le chariot fonctionne comme une balance dont l'essieu avant serait le pivot. Les roues arrière dirigent le chariot : dans les virages, l'arrière se déplace donc beaucoup sur le côté. Le chariot du simulateur fonctionne au propane, avec une bouteille fixée à l'arrière. D'autres modèles fonctionnent à batterie ou au diesel, avec des commandes semblables. Choisissez une catégorie en haut de l'écran, puis passez d'une pièce à l'autre avec **Suivante**. Vous pouvez aussi cliquer sur une pièce du chariot : elle s'allume.
 
@@ -982,7 +982,7 @@ Prenez la palette P4 et gardez la charge basse, à environ 10 à 15 cm du sol. P
 - Voulez-vous répondre à un court quiz pour vérifier vos connaissances ?
 - Appuyez sur Suivant pour continuer.
 - Bienvenue dans cette formation sur la conduite sécuritaire du chariot élévateur.
-- Évaluation. Un écart majeur met fin au défi, comme lors d'une vraie évaluation. Les écarts importants sont notés au bilan. Les autres règles donnent seulement un conseil.
+- Évaluation. Un écart majeur arrête le défi. Les écarts importants sont notés au bilan, dans la liste À améliorer. Les autres règles donnent seulement un conseil.
 - La révision comporte deux activités. La première est un quiz de 10 questions sur toutes les sections. Réfléchissez d'abord chacun de votre côté, puis discutez en groupe. Regardez ensuite la réponse et son explication. La seconde consiste à remettre des étapes en ordre. Choisissez un poste, placez les étapes dans le bon ordre et écartez les gestes à risque.
 - Suis-je prêt ? Cochez chaque énoncé qui vous décrit.
 - Les 10 règles d'or.

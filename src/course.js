@@ -64,7 +64,7 @@ export const STEPS = [
     lead: 'Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.',
     // suivi des deux activités (VOICE_LINES.synthActs), des règles d'or (VOICE_LINES.synthGold, puis GOLDEN_RULES.v)
     // et de « Suis-je prêt ? » (VOICE_LINES.synthReady), dans l'ordre de la page (pageMore)
-    voice: 'Section 4, Révision. Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée. Seuil de réussite du quiz : 80 %.' },
+    voice: 'Section 4, Révision. Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.' },
   { tab: 'ex', practice: true, icon: 'conduite', title: 'Simulateur', goal: 'Appliquer les règles',
     lead: 'Objectif : appliquer les règles de sécurité dans des situations de travail.',
     voice: 'Simulateur de conduite sécuritaire. Objectif : appliquer les règles de sécurité dans des situations de travail. La conduite d\'un vrai chariot s\'apprend en pratique supervisée. Regardez d\'abord la démonstration d\'une mission : le pilote automatique conduit, et la voix explique chaque geste. Faites ensuite la Découverte du simulateur : elle vous mène aux défis. Faites les défis dans l\'ordre, du plus simple au plus difficile. Vous pouvez aussi passer à la conduite libre. La conduite libre garde une trace de votre conduite et présente un bilan à la fin.' },
@@ -82,7 +82,7 @@ export const nextStep = (tab) => { const i = STEPS.findIndex((s) => s.tab === ta
 
 // Narration d'une diapositive de la section Sécurité : le titre, l'introduction, puis les alinéas, dans l'ordre de l'écran.
 export function slideVoice(sl) {
-  if (sl.kind === 'rules') return 'Pendant la conduite, le simulateur vérifie ces règles. Un écart important retire des points. Le défi s\'arrête après un écart majeur, par exemple un renversement ou un piéton heurté.';
+  if (sl.kind === 'rules') return 'Pendant la conduite, le simulateur vérifie ces règles. Un écart important est noté au bilan, dans la liste À améliorer. Le défi s\'arrête après un écart majeur, par exemple un renversement ou un piéton heurté.';
   if (sl.kind === 'calc') return 'Le calculateur montre l\'effet de la hauteur de la charge et de la vitesse sur la stabilité. Changez une seule valeur à la fois, puis comparez les deux résultats.';
   const s = sl.s;
   // le titre, l'introduction, puis les règles à retenir (le texte sous l'image, qui explique ce qu'elle montre, reste affiché)
@@ -120,12 +120,12 @@ export const READY = [
   { s: 'Je reconnais les situations à risque et les règles de prévention.', tab: 'theory' },
   { s: 'Je nomme les pièces clés et leur fonction.', tab: 'discover' },
   { s: 'Je reconnais une situation à risque et le geste sécuritaire.', tab: 'demo' },
-  { s: 'J\'ai obtenu 80 % au quiz de révision.', tab: 'synth' },
-  { s: 'J\'ai réussi les défis de conduite.', tab: 'ex' },
+  { s: 'J\'ai fait le quiz de révision et revu les questions manquées.', tab: 'synth' },
+  { s: 'J\'ai terminé les défis de conduite.', tab: 'ex' },
 ];
 
 export const NEXT_PATH = [
-  { t: 'Conduite au simulateur', d: 'La conduite libre et les défis notés du simulateur.' },
+  { t: 'Conduite au simulateur', d: 'La conduite libre et les défis du simulateur, avec leur bilan.' },
   { t: 'Pratique supervisée', d: 'Sur un vrai chariot, avec la supervision du formateur.' },
   { t: 'Formation au milieu de travail', d: 'Les règles, les trajets, les charges et les chariots de votre employeur.' },
   { t: 'Évaluation', d: 'Le formateur évalue vos connaissances et votre conduite.' },
@@ -138,7 +138,7 @@ export const VOICE_LINES = {
   theoryNext: 'Appuyez sur Suivant pour continuer.',
   essai: 'Bienvenue dans cette formation sur la conduite sécuritaire du chariot élévateur.',
   // fenêtre « Évaluation » : aucun point (demande 271)
-  rules: 'Évaluation. Un écart majeur met fin au défi, comme lors d\'une vraie évaluation. Les écarts importants sont notés au bilan. Les autres règles donnent seulement un conseil.',
+  rules: 'Évaluation. Un écart majeur arrête le défi. Les écarts importants sont notés au bilan, dans la liste À améliorer. Les autres règles donnent seulement un conseil.',
   // Révision : les deux activités du haut, puis le volet « Suis-je prêt ? » et celui des règles d'or
   synthActs: 'La révision comporte deux activités. La première est un quiz de 10 questions sur toutes les sections. Réfléchissez d\'abord chacun de votre côté, puis discutez en groupe. Regardez ensuite la réponse et son explication. La seconde consiste à remettre des étapes en ordre. Choisissez un poste, placez les étapes dans le bon ordre et écartez les gestes à risque.',
   synthReady: 'Suis-je prêt ? Cochez chaque énoncé qui vous décrit.',

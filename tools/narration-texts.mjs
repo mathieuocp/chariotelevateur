@@ -29,6 +29,8 @@ const texts = [
   ...tourTexts(),
   ...pilotTexts(),
   'Démonstration terminée.',
+  // test de positionnement, toutes les réponses bonnes (src/main.js, placementResult ; demande 275 : sans pointage)
+  'Test terminé. Toutes vos réponses sont bonnes.',
 ];
 
 const seen = new Map();

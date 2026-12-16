@@ -774,7 +774,7 @@ export class Explorer {
       this.overview();
       $('#xp-label').textContent = '';
       Q.answered = false;
-      $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length} · Pointage : ${Q.good}</div>
+      $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length}${this.app.settings.student ? ` · Pointage : ${Q.good}` : ''}</div>
         <h2>Touchez la pièce&nbsp;: <span class="xq-target">${esc(PARTS[i].name)}</span></h2>
         <p class="note">Touchez-la directement sur le chariot. Glissez pour tourner autour du chariot, et utilisez la molette pour zoomer.</p>
         <div class="xp-nav"><button id="xq-skip">Je ne sais pas</button></div>
@@ -791,7 +791,7 @@ export class Explorer {
     const other = PARTS.filter((x) => x !== p && x.cat !== p.cat).sort(() => Math.random() - 0.5);
     const opts = [p, ...[...same, ...other].slice(0, 3)].sort(() => Math.random() - 0.5);
     Q.answered = false;
-    $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length} · Pointage : ${Q.good}</div>
+    $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length}${this.app.settings.student ? ` · Pointage : ${Q.good}` : ''}</div>
       <h2>Quelle est cette pièce ?</h2>
       <p class="note">Tournez autour du chariot (glisser) et zoomez (molette) pour bien l'observer.</p>
       <div class="xq-opts">${opts.map((o) => `<button data-xq="${PARTS.indexOf(o)}">${esc(o.name)}</button>`).join('')}</div>
@@ -825,15 +825,16 @@ export class Explorer {
 
   finishQuiz() {
     const Q = this.quiz;
-    const ok = Q.good / Q.pool.length >= 0.8;
-    if (ok) this.app.progressSet('partsQuiz');
+    // évaluation formative (demande 275) : aucun seuil, le quiz terminé valide la section ; pointage : mode Individuel seulement (276)
+    const ok = true;
+    this.app.progressSet('partsQuiz');
     const app = this.app, exp = app.settings.student && app.settings.level === 'experimente';
     const nx = ok ? (exp ? (app.unlocked('ex') ? { tab: 'ex', title: 'la conduite' } : null) : app.nextSection('discover')) : null;
     this.hlVisible = false;
     this.setHighlight(null);
     $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Identification des pièces</div>
-      <h2>${this.app.settings.student ? 'Votre résultat' : 'Résultat de la classe'}</h2>
-      <div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>
+      <h2>Quiz terminé</h2>
+      ${this.app.settings.student ? `<div class="rep-score">${Q.good}<small> / ${Q.pool.length}</small></div>` : ''}
       ${Q.errors.length ? `<p class="note">À revoir : ${Q.errors.map((e) => esc(e.label)).join(' · ')}</p>` : '<p class="good">Vous avez reconnu toutes les pièces.</p>'}
       <div class="xp-nav"><button id="xq-again">${icon('replay')} Recommencer</button>${nx ? `<button data-act="xp-back">Retour aux pièces</button><button class="primary" id="xq-nextsec">Section suivante : ${esc(nx.title)} ${icon('forward')}</button>` : `<button class="primary" data-act="xp-back">Retour aux pièces</button>`}</div>`;
     if (nx) $('#xq-nextsec').addEventListener('click', () => { this.quiz = null; this.app.selectTab(nx.tab); });

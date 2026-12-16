@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.99.73">
-<link rel="stylesheet" href="app/theme-clair.css?v=1.99.73">
-<link rel="stylesheet" href="app/theme-nuit.css?v=1.99.73">
+<link rel="stylesheet" href="app/style.css?v=1.99.74">
+<link rel="stylesheet" href="app/theme-clair.css?v=1.99.74">
+<link rel="stylesheet" href="app/theme-nuit.css?v=1.99.74">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -386,7 +386,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <p class="rev-note">Les questions couvrent toute la formation.</p>
           <div class="rev-go">
           <button class="card vcard review-card" data-act="quiz-review" data-from="synth"><span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg></span>
-            <h3>Toutes les sections</h3><span class="meta"><span class="tag">10 questions</span><span class="tag">objectif 80 %</span></span></button>
+            <h3>Toutes les sections</h3><span class="meta"><span class="tag">10 questions</span></span></button>
           </div>
         </div>
         <div class="rev-act rev-order">
@@ -424,7 +424,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
           <tr><td>1. Sécurité</td><td>Reconnaître les situations à risque</td><td>30–45 min</td><td>Présentez une vignette à la fois. Faites décrire l'image avant la narration. Le quiz s'affiche une fois toutes les vignettes consultées.</td></tr>
           <tr><td>2. Le chariot</td><td>Connaître les pièces et leur rôle</td><td>20–30 min</td><td>Faites nommer la pièce allumée, surtout les pièces clés ★. Enchaînez avec « Nommer la pièce » et « Quiz 3D : trouver la pièce ».</td></tr>
           <tr><td>3. Prévention</td><td>Retenir les bons gestes</td><td>30 min</td><td>Avant la démonstration, faites repérer les éléments à risque. Après, demandez : « Quel geste assure la sécurité ? ». Le quiz s'affiche après la dernière scène.</td></tr>
-          <tr><td>4. Révision</td><td>Valider la préparation</td><td>25–35 min</td><td>Faites remettre les étapes en ordre, un poste à la fois. Faites ensuite le quiz de révision : réflexion individuelle, discussion en groupe, puis réponse. Le seuil de réussite est de 80 %. Terminez avec « Suis-je prêt ? », les règles d'or et la suite du parcours.</td></tr>
+          <tr><td>4. Révision</td><td>Valider la préparation</td><td>25–35 min</td><td>Faites remettre les étapes en ordre, un poste à la fois. Faites ensuite le quiz de révision : réflexion individuelle, discussion en groupe, puis réponse. Le quiz est formatif : revoyez ensemble les questions manquées. Terminez avec « Suis-je prêt ? », les règles d'or et la suite du parcours.</td></tr>
           <tr><td>Pratique : conduite</td><td>Appliquer les règles</td><td>Selon le groupe</td><td>Commencez par la conduite libre, puis passez aux défis (Débutant à Avancé) et commentez le bilan.</td></tr>
         </table>
       </details>
@@ -464,7 +464,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <label class="chk"><input type="checkbox" id="opt-approach" checked> Aide à l'approche des palettes : vue des fourches et repères d'alignement</label>
 <label class="chk"><input type="checkbox" id="opt-arrows" checked> Flèches au-dessus des charges à prendre</label>
 <label class="chk"><input type="checkbox" id="opt-cam-tag" checked> Distance à la cible affichée dans la vue 3D (par exemple « P2 · 6 m »)</label>
-<label class="chk">Seuil de réussite des défis <input type="number" id="opt-pass" min="0" max="100" value="75" style="width:4em"> sur 100</label>
 <label class="chk">Vitesse maximale en marche avant (marche arrière : 80 %)
             <select id="opt-vmax"><option value="10">10 km/h (normale)</option><option value="11">11 km/h</option><option value="13">13 km/h</option><option value="15">15 km/h</option><option value="17">17 km/h</option><option value="19">19 km/h</option></select>
           </label>
@@ -770,6 +769,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
 <script src="app/correcteur.js" data-formation="Chariot élévateur" defer></script>
-<script src="app/simulateur.js?v=1.99.73"></script>
+<script src="app/simulateur.js?v=1.99.74"></script>
 </body>
 </html>
