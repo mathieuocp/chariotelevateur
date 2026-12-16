@@ -64,9 +64,9 @@ au sol. Les fautes mineures s'affichent comme des conseils ; les fautes graves s
 | 4 | Charger un camion | Terrain | Camion à plateau (1,3 m) chargé par le côté : approche perpendiculaire, levée à l'arrêt, dépose, recul |
 | 5 | Ranger dans l'entrepôt | Entrepôt | Allée piétonne traversée à angle droit, klaxon, virage à 90° dans l'allée large, dépose au sol en A3, stationnement |
 
-### Activités avancées (défis notés sur 100)
+### Activités avancées (défis)
 
-La conduite libre et le terrain d'essai servent à apprendre les commandes. Les autres activités sont des **défis** notés sur 100.
+La conduite libre et le terrain d'essai servent à apprendre les commandes. Les autres activités sont des **défis** : le bilan dit « réussi » ou « à reprendre », avec la liste des écarts (aucun score affiché, demande 271).
 
 | # | Activité | Compétences |
 |---|----------|-------------|
@@ -85,9 +85,9 @@ La conduite libre et le terrain d'essai servent à apprendre les commandes. Les 
 | 13 | Types de plancher | Époxy lustré et poussiéreux (adhérence faible : arrêt sans faire glisser les roues), carrelage à joints (vibrations), béton usé et inégal (dévers, transport de charge lent) |
 | 14 | Terrain d'essai | Terrain extérieur, sans palettier ni piéton, sans points retirés (les règles s'affichent comme conseils) : ligne en huit, slalom, demi-tour, piste de freinage (afficheur « Votre vitesse », mesure de la distance d'arrêt à la ligne rouge), charge de 1 100 kg pour voir le transfert de masse |
 
-### Procédures guidées (optionnelles, notées sur 100)
+### Procédures guidées (optionnelles)
 
-L'élève remet les étapes dans le bon ordre, devant le poste 3D correspondant (coin nord-ouest de l'entrepôt), et doit éviter les gestes dangereux proposés parmi les choix. Une étape hors séquence coûte 5 points ; un geste dangereux coûte 15 points et entraîne la reprise.
+L'élève remet les étapes dans le bon ordre, devant le poste 3D correspondant (coin nord-ouest de l'entrepôt), et doit éviter les gestes dangereux proposés parmi les choix. Un geste dangereux entraîne la reprise ; trop d'étapes hors séquence aussi. Aucun point n'est affiché.
 
 | Procédure | Poste 3D | Points clés |
 |-----------|----------|-------------|
@@ -157,7 +157,7 @@ Lecteur (comme un lecteur vidéo) : ⏮ retour au début (deux fois : démonstra
 | Levage de personnes | Aucun passager, plateforme approuvée verrouillée, harnais, cariste aux commandes |
 
 - Quiz en classe de 10 questions tirées au hasard dans une banque de 30 mises en situation, avec explications, affiché en grand ; rien n'est enregistré. Les leurres sont des erreurs réelles de débutants et les réponses ont une longueur semblable.
-- Bilan à l'écran après chaque activité (score et erreurs expliquées), sans nom ni impression.
+- Bilan à l'écran après chaque activité (réussi ou à reprendre, écarts expliqués), sans nom ni impression.
 - Plan de l'entrepôt pendant les activités : la **prochaine destination** de l'étape en cours (palette à prendre, zone de dépôt, emplacement du palettier, point de passage, stationnement) est indiquée par une cible bleue et une ligne pointillée depuis le chariot.
 - Réglages : seuil de réussite des défis (75 par défaut), qualité graphique, commandes tactiles.
 
@@ -194,7 +194,7 @@ Dans le navigateur du casque (Meta Quest Browser), ouvrez l'adresse du simulateu
 | Clic du manche | retenue de remorque | | |
 | | | B maintenu + manche à gauche / à droite | écarter / rapprocher les fourches |
 
-Un panneau au-dessus du tableau de bord affiche la vitesse, le sens de marche, les fourches, la consigne, le score et les alertes. En fin de parcours, on sort de la réalité virtuelle pour voir le bilan. Conseil : commencez par de courtes séances, à basse vitesse (risque de mal des transports).
+Un panneau au-dessus du tableau de bord affiche la vitesse, le sens de marche, les fourches, la consigne, le temps et les alertes. En fin de parcours, on sort de la réalité virtuelle pour voir le bilan. Conseil : commencez par de courtes séances, à basse vitesse (risque de mal des transports).
 
 ## Narration préenregistrée
 
@@ -267,7 +267,7 @@ Sur tablette et téléphone, un poste de conduite tactile s'affiche automatiquem
 
 **Niveaux de conduite.** Chaque activité se fait au niveau **Initiation** (choisi par défaut pour le Parcours de base et les activités de niveau Débutant) ou **Normal** (choix dans la fiche de l'activité). Initiation : vitesse limitée à 5 km/h, tolérances plus larges (contact léger jusqu'à 4 km/h), arrêt automatique quand les fourches sont engagées à fond, levée ralentie à la hauteur des ouvertures et au-dessus des lisses, caméra des fourches automatique près de la cible, volant qui revient vite au centre au clavier, manche de la manette = position du volant. Les fautes graves comptent aux deux niveaux.
 
-**Barème.** Fautes éliminatoires (échec) : piéton heurté, renversement, basculement avant, chute de la charge, cariste éjecté, chute au quai. Fautes graves (points retirés, au plus 2 fois chacune par parcours) : sans ceinture, excès de vitesse, trop vite près d'un piéton, roues soulevées en virage, choc à 3 km/h ou plus contre un palettier, une structure ou le camion (une faute par obstacle), remorque non immobilisée, levage au-delà de la capacité. Les autres règles sont des conseils, sans points, affichés une seule fois par parcours.
+**Barème.** Fautes éliminatoires (échec) : piéton heurté, renversement, basculement avant, chute de la charge, cariste éjecté, chute au quai. Fautes graves (écarts notés au bilan, au plus 2 fois chacune par parcours) : sans ceinture, excès de vitesse, trop vite près d'un piéton, roues soulevées en virage, choc à 3 km/h ou plus contre un palettier, une structure ou le camion (une faute par obstacle), remorque non immobilisée, levage au-delà de la capacité. Les autres règles sont des conseils, affichés une seule fois par parcours. Aucun point n'est affiché ; le seuil de réussite (Réglages du formateur) reste interne.
 
 ## Développement
 
@@ -485,6 +485,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 - **1.97.13** : Palettier : quand la palette ne repose que sur une lisse (pas assez engagée ou trop enfoncée), elle se pose de travers à la descente (une chute au sol compte comme une chute de charge) et les fourches restent libres : elles descendent et sortent de la palette. La consigne reste affichée dans « À faire maintenant » ; avant, la descente s'arrêtait et les fourches semblaient coincées. Panneau d'état : la distance au palettier est juste aussi quand le chariot est de biais (elle pouvait afficher une valeur fausse). Positionneur de fourches sous charge : chaque fourche reste dans son ouverture de la palette ; elle s'arrête contre les longerons (avant, elle pouvait sortir de la palette).
 - **1.99.66** : Accueil : bouton « Écouter la narration » à côté de « Débuter », discret, qui active la narration sans l'imposer (demande 255). Téléphone : « Tout décocher » devient une petite icône ronde en haut à droite de la Sécurité (demande 254).
 - **1.99.67** : Sceau de l'accueil : « En attente de révision par un formateur » (horloge) au lieu de « Révisé et approuvé ». Avertissement : le contenu doit d'abord être vu en classe, sous la supervision d'un formateur ; en cas d'écart, les consignes du formateur ont priorité (demande 261, les quatre formations).
+- **1.99.73** : Simulateur sans score (demande 271) : plus de pointage pendant la conduite, au bilan ni à l'inspection ; le bilan dit réussi ou à reprendre, avec la liste des écarts (écart majeur, écart, conseil). Caméra poursuite (demande 273) : quand la destination sort de l'image, la vue tourne doucement vers elle, puis revient derrière le chariot. Démonstrations : la suite attend la fin de la phrase dite (vérifié).
 - **1.99.72** : Corriger les textes (formateur) : dans les Réglages, « Corriger les textes » permet de toucher un texte et de le corriger dans la page. Les corrections restent dans le navigateur ; « Exporter » crée un fichier (formation, version, avant, après) à transmettre. Grille de parité : la caméra montre la prochaine destination, flèches vers la destination.
 - **1.99.71** : Page Simulateur : la carte Découvrir montre une manette, un clavier et une souris (les deux façons de piloter). Accueil : le bouton « Écouter la narration » est retiré ; « Débuter la section 1 » devient « Débuter ». Grille de parité : nouvelles règles (pages en grilles harmonieuses, démonstrations qui attendent la voix, inspection en images, simulateur sans score).
 - **1.99.70** : Page Simulateur : les quatre cartes passent sur deux colonnes quand le texte est grand (texte coupé à 150 % sur 1366 × 768).

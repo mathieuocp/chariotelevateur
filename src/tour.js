@@ -74,9 +74,9 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
       S(['#dv-lock', '#dv-level'], 'Au quai, deux boutons s\'ajoutent : la retenue de remorque et le niveleur.', { need: '#dv-lock', when: 'dock' }),
     ] });
   }
-  // 5. Score et plan (une phrase)
-  steps.push({ id: 'right', title: 'Pointage et plan', text: '100 points au départ.', img: null, sel: ['#hud-tr', '#map-panel'], segs: [
-    S(['#hud-tr .score-line', '#minimap', '#map-panel.collapsed > .ptitle'], 'À droite, vous voyez le pointage et le plan.'),
+  // 5. Plan et vue (une phrase ; pas de score : demande 271)
+  steps.push({ id: 'right', title: 'Plan et vue', text: '', img: null, sel: ['#hud-tr', '#map-panel'], segs: [
+    S(['#hud-tr [data-act="camera"]', '#minimap', '#map-panel.collapsed > .ptitle'], 'À droite, vous voyez le plan et le bouton qui change la vue.'),
   ] });
   // 6. Aide à l'approche (montrée avec un exemple pendant la visite : approachDemo)
   steps.push({ id: 'ap', title: "Aide à l'approche", text: 'Hauteur, centrage, angle, distance.', img: null, sel: '#approach', demo: true, segs: [

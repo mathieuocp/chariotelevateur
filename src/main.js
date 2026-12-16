@@ -1651,7 +1651,6 @@ class App {
             <li>Pas clair? <b>Cliquez sur la carte</b> pour lire la description.</li>
           </ol>
         </div>
-        <p class="note">Une erreur retire des points.</p>
         <p class="note insp-src">Sources : CNESST, DC200-16148, p. 7 ; DC600-202, p. 8.</p>
       </div>`;
     } else if (I.page < last) {
@@ -1762,12 +1761,12 @@ class App {
     if (def && I.answers[def.id] === 'bad') {
       msg = `<div class="insp-verdict good"><b>${icon('check')} Bonne détection :</b> « ${esc(this.inspBad(def))} » ${esc(def.why)}<br>Le cariste <b>retire le chariot du service</b>, met l'étiquette « HORS SERVICE » et signale la défectuosité au superviseur. Pour l'activité, vous utilisez un autre chariot, conforme.</div>`;
     } else if (def) {
-      msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(this.inspBad(def))} » ${esc(def.why)}<br>Ce chariot doit être retiré du service. Pénalité : ${RULES.inspection_missed.pts} points. Pour l'activité, vous utilisez un chariot conforme.</div>`;
+      msg = `<div class="insp-verdict bad"><b>${icon('x')} Défectuosité non détectée :</b> « ${esc(this.inspBad(def))} » ${esc(def.why)}<br>Ce chariot doit être retiré du service. Pour l'activité, vous utilisez un chariot conforme.</div>`;
     } else {
       msg = '<div class="insp-verdict good"><b>✔ Aucune défectuosité aujourd\'hui.</b> Vous pouvez utiliser le chariot.</div>';
     }
     const fp = I.penalties.filter((p) => p.code === 'inspection_false').length;
-    if (fp) msg += `<p class="note">${fp} ${fp > 1 ? 'éléments conformes signalés' : 'élément conforme signalé'} à tort (−${fp * RULES.inspection_false.pts}).</p>`;
+    if (fp) msg += `<p class="note">${fp} ${fp > 1 ? 'éléments conformes signalés' : 'élément conforme signalé'} à tort.</p>`;
     // récapitulatif : chaque point, la réponse donnée et si elle était juste
     let recap = '';
     for (const cat of I.cats) {
@@ -2530,8 +2529,10 @@ class App {
     this.fl.engineOn = false;
     this.safety.active = false;
     this.showScreen('#report');
-    const rows = this.safety.items.map((i) => `<tr><td>${fmtTime(i.t)}</td><td><b>${esc(i.label)}</b>${i.n > 1 ? ` (×${i.n})` : ''}${i.detail ? ' : ' + esc(i.detail) : ''}<div class="rep-why">${esc(i.why)}</div></td><td>${i.advice ? 'Conseil' : '−' + i.pts}</td></tr>`).join('');
-    const reason = failed ? `Écart majeur : ${esc(this.safety.failed.label)}` : !allDone && !ex.free ? 'Activité inachevée' : score < this.settings.pass ? `Pointage inférieur au seuil (${this.settings.pass})` : '';
+    // aucun point affiché (demande 271) : chaque ligne dit son genre (écart majeur, écart, conseil)
+    const kind = (i) => (i.critical ? '<b class="bad">Écart majeur</b>' : i.advice ? 'Conseil' : 'Écart');
+    const rows = this.safety.items.map((i) => `<tr><td>${fmtTime(i.t)}</td><td><b>${esc(i.label)}</b>${i.n > 1 ? ` (×${i.n})` : ''}${i.detail ? ' : ' + esc(i.detail) : ''}<div class="rep-why">${esc(i.why)}</div></td><td>${kind(i)}</td></tr>`).join('');
+    const reason = failed ? `Écart majeur : ${esc(this.safety.failed.label)}` : !allDone && !ex.free ? 'Activité inachevée' : score < this.settings.pass ? 'Trop d\'écarts : revoyez-les ci-dessous.' : '';
     $('#report-body').innerHTML = `
       <div class="rep-head">
         <div>
@@ -2540,15 +2541,14 @@ class App {
           <div class="note">Durée : ${fmtTime(this.elapsed)} · Étapes : ${done}/${total}</div>
         </div>
         <div style="text-align:right">
-          <div class="rep-score">${score}<small style="font-size:18px">/100</small></div>
           <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? 'RÉUSSI' : 'À REPRENDRE'}</div>
-          ${stars ? `<div class="rep-stars" aria-label="${stars} étoile${stars > 1 ? 's' : ''} sur 3">${starRow(stars)}</div>${stars > best0 && best0 ? '<div class="note">Nouveau record</div>' : ''}${stars < 3 ? `<div class="note">${stars === 1 ? '2 étoiles : 85 points' : '3 étoiles : 95 points'}</div>` : ''}` : ''}
+          ${stars ? `<div class="rep-stars" aria-label="${stars} étoile${stars > 1 ? 's' : ''} sur 3">${starRow(stars)}</div>${stars > best0 && best0 ? '<div class="note">Nouveau record</div>' : ''}${stars < 3 ? '<div class="note">Moins d\'écarts : plus d\'étoiles.</div>' : ''}` : ''}
           ${reason ? `<div class="note">${reason}</div>` : ''}
         </div>
       </div>
       ${lvlDone ? `<div class="lvl-reward"><span class="lvl-medal" aria-hidden="true">★</span><div><b>Niveau ${esc(lvl.t)} terminé</b><div>${lvlMax} étoiles sur ${lvlMax}</div></div></div>` : ''}
       <h3>Écarts et conseils (${this.safety.items.length})</h3>
-      ${rows ? `<table class="rep-table"><tr><th>Temps</th><th>Description</th><th>Points</th></tr>${rows}</table><p class="note">Seuls les écarts importants retirent des points. Les autres règles donnent seulement un conseil.</p>` : '<p class="good">La conduite respecte les règles de sécurité, sans écart ni conseil.</p>'}
+      ${rows ? `<table class="rep-table"><tr><th>Temps</th><th>Description</th><th>Type</th></tr>${rows}</table><p class="note">Un conseil n\'est pas un écart. Chaque conseil s\'affiche une seule fois pendant le défi.</p>` : '<p class="good">La conduite respecte les règles de sécurité, sans écart ni conseil.</p>'}
       ${this.remediationHtml()}
       ${failed && this.safety.failed.code === 'tip' ? '<p class="note"><b>Rappel :</b> si le chariot se renverse, restez assis et attaché, sans sauter. Tenez fermement le volant et penchez-vous du côté opposé à la chute.</p>' : ''}
 `;
@@ -3448,7 +3448,7 @@ class App {
     if (finished) {
       const passed = score >= this.settings.pass && P.trapErr === 0;
       if (passed) this.progressSet('procs', pr.title);
-      body.innerHTML = `<div class="proc-head"><h2>${icon(pr.icon)} ${esc(pr.title)}</h2><span class="proc-score">${score}/100</span></div>
+      body.innerHTML = `<div class="proc-head"><h2>${icon(pr.icon)} ${esc(pr.title)}</h2></div>
         <div class="verdict ${passed ? 'pass' : 'fail'}">${passed ? 'RÉUSSI' : 'À REPRENDRE'}</div>
         <p>Étapes choisies hors séquence : ${P.order}. Gestes à risque choisis : ${P.trapErr}.${P.trapErr ? ' Un geste à risque oblige à reprendre la procédure.' : ''}</p>
         <div class="proc-sub">Procédure complète</div><ol class="proc-seq">${seq}</ol>
@@ -3458,7 +3458,7 @@ class App {
       return;
     }
     const left = P.opts.filter((o) => !(o.kind === 'step' && P.done.includes(o.i)));
-    body.innerHTML = `<div class="proc-head"><h2>${icon(pr.icon)} ${esc(pr.title)}</h2><span class="proc-score">${score}/100</span></div>
+    body.innerHTML = `<div class="proc-head"><h2>${icon(pr.icon)} ${esc(pr.title)}</h2></div>
       <div class="proc-fb ${P.fb.cls}">${P.fb.html}</div>
       ${seq ? `<div class="proc-sub">Étapes réalisées (${P.done.length} sur ${pr.steps.length})</div><ol class="proc-seq">${seq}</ol>` : ''}
       <div class="proc-sub">Choisissez la prochaine étape</div>
@@ -3473,7 +3473,7 @@ class App {
     if (kind === 'trap') {
       P.traps.add(i); P.trapErr++;
       this.sfx.thud && this.sfx.thud(0.4);
-      P.fb = { cls: 'bad', html: `<b class="bad">Geste dangereux (−15).</b> ${esc(pr.traps[i].why)}` };
+      P.fb = { cls: 'bad', html: `<b class="bad">Geste dangereux.</b> ${esc(pr.traps[i].why)}` };
     } else {
       const s = pr.steps[i];
       const minRank = Math.min(...pr.steps.filter((_, j) => !P.done.includes(j)).map((x) => x.r));
@@ -3482,7 +3482,7 @@ class App {
         P.fb = { cls: 'good', html: `<b class="good">Bonne étape.</b> ${esc(s.why)}` };
       } else {
         P.order++;
-        P.fb = { cls: 'bad', html: '<b class="bad">Cette étape vient trop tôt (−5 points).</b> Une autre étape la précède : relisez la situation et trouvez la première étape.' };
+        P.fb = { cls: 'bad', html: '<b class="bad">Cette étape vient trop tôt.</b> Une autre étape la précède : relisez la situation et trouvez la première étape.' };
       }
     }
     this.renderProcedure();
@@ -3749,7 +3749,6 @@ class App {
       const th = $('#dd-thr'); if (th) { th.style.width = `${Math.abs(this.input.kbThr) * 100}%`; th.className = this.input.kbThr < 0 ? 'r' : ''; }
     }
     if (this.mode === 'play') {
-      $('#score').textContent = this.safety.score;
       const s = this.steps[this.stepIdx];
       $('#ex-title').textContent = this.ex.title;
       const goal = this.devText(this.ex.goal || (this.ex.free ? 'Conduisez librement, en respectant les règles de sécurité.' : String(this.ex.brief || '').split(/(?<=\.)\s/)[0]));
@@ -6270,8 +6269,8 @@ class App {
       tx.addEventListener('scroll', () => this.syncTextFade(tx), { passive: true });
     } else if (sl.kind === 'rules') {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3>
-        <p class="note">Le simulateur vérifie ces règles pendant la conduite. Chaque défi est noté sur 100. Chaque règle correspond à un geste sécuritaire attendu en entreprise. La colonne de droite montre les points retirés. Un écart majeur, par exemple un renversement ou un piéton heurté, met fin au défi.</p>
-        <table class="rules-table rules-2col">${Object.values(RULES).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>${r.critical ? '<b class="bad">Échec</b>' : '−' + r.pts}</td></tr>`).join('')}</table>${nav}</div>`;
+        <p class="note">Le simulateur vérifie ces règles pendant la conduite. Chaque règle correspond à un geste sécuritaire attendu en entreprise. Un écart majeur, par exemple un renversement ou un piéton heurté, met fin au défi.</p>
+        <table class="rules-table rules-2col">${Object.values(RULES).map((r) => `<tr><td><b>${esc(r.label)}</b><div class="rep-why">${esc(r.why)}</div></td><td>${r.critical ? '<b class="bad">Écart majeur</b>' : r.grave ? 'Écart' : 'Conseil'}</td></tr>`).join('')}</table>${nav}</div>`;
     } else {
       box.innerHTML = `<div class="sec-text"><h3>${esc(sl.t)}</h3><div id="calc-slot"></div>${nav}</div>`;
       $('#calc-slot').appendChild(this.calcBox);
@@ -6604,19 +6603,19 @@ class App {
     const crit = all.filter((r) => r.critical), pts = all.filter((r) => r.grave).sort((a, b) => b.pts - a.pts);
     const tips = all.filter((r) => !r.critical && !r.grave);
     $('#rules-body').innerHTML = `<h2>Évaluation</h2>
-      <p class="lead">Chaque défi est noté sur 100. Seuls les écarts importants retirent des points. Un <b class="bad">écart majeur</b> met fin au défi, comme lors d'une vraie évaluation. Les autres règles donnent un conseil, sans points. Seuil de réussite : ${this.settings.pass} sur 100.</p>
+      <p class="lead">Un <b class="bad">écart majeur</b> met fin au défi, comme lors d'une vraie évaluation. Les écarts importants sont notés au bilan. Les autres règles donnent un conseil.</p>
       <div class="rules-cols">
         <div><h3 class="bad">${icon('x')} Écarts majeurs : fin du défi</h3><ul class="rules-list">${crit.map((r) => `<li><b>${esc(r.label)}</b></li>`).join('')}</ul>
-          <h3>− Écarts importants : points retirés</h3><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></div>
-        <div><h3>${icon('help')} Conseils : aucun point</h3><ul class="rules-list">${tips.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul></div>
+          <h3>Écarts importants : notés au bilan</h3><ul class="rules-list">${pts.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul></div>
+        <div><h3>${icon('help')} Conseils</h3><ul class="rules-list">${tips.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul></div>
       </div>
       <div class="modal-actions"><button class="primary" data-act="close-rules">Compris : je commence</button></div>`;
-    // Fin de la liste des défis : dépliant « Comment les défis sont notés » (une seule fois sur la page)
+    // Fin de la liste des défis : dépliant « Comment les défis sont évalués » (une seule fois sur la page ; aucun point : demande 271)
     const w = $('#ex-rules');
-    if (w) w.innerHTML = `<p><b>Chaque défi est noté sur 100.</b> Seuil de réussite : ${this.settings.pass}. Un bilan s'affiche à la fin.</p>
+    if (w) w.innerHTML = `<p>Un bilan s'affiche à la fin : <b>réussi</b> ou <b>à reprendre</b>, avec la liste des écarts.</p>
       <p class="ex-grave"><b>⚠ Écarts majeurs :</b> ${crit.map((r) => esc(r.label).replace(/^./, (c) => c.toLowerCase())).join(' · ')}. Un écart majeur met fin au défi, comme lors d'une vraie évaluation.</p>
-      <details class="fold ex-pts"><summary>Écarts importants : points retirés (${pts.length})</summary><ul class="rules-list pts">${pts.map((r) => `<li><span>${esc(r.label)}</span><b>−${r.pts}</b></li>`).join('')}</ul></details>
-      <details class="fold ex-pts"><summary>Conseils : aucun point (${tips.length})</summary><ul class="rules-list">${tips.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul><p class="note">Un conseil s'affiche une seule fois par parcours. Les répétitions sont comptées dans le bilan.</p></details>
+      <details class="fold ex-pts"><summary>Écarts importants : notés au bilan (${pts.length})</summary><ul class="rules-list">${pts.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul></details>
+      <details class="fold ex-pts"><summary>Conseils (${tips.length})</summary><ul class="rules-list">${tips.map((r) => `<li><span>${esc(r.label)}</span></li>`).join('')}</ul><p class="note">Un conseil s'affiche une seule fois par parcours. Les répétitions sont comptées dans le bilan.</p></details>
 `;
   }
 

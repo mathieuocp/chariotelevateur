@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.71. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.72. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -919,7 +919,7 @@ Prenez la palette P4 et gardez la charge basse, à environ 10 à 15 cm du sol. P
 - En bas, le tableau de bord montre l'état du chariot.
 - Pour démarrer le chariot, cliquez sur les boutons du tableau de bord.
 - Au quai, deux boutons s'ajoutent : la retenue de remorque et le niveleur.
-- À droite, vous voyez le pointage et le plan.
+- À droite, vous voyez le plan et le bouton qui change la vue.
 - En bas à droite, l'aide à l'approche apparaît quand vous arrivez près d'une palette.
 - Choisissez Commencer.
 - Il montre les boutons à utiliser.
@@ -982,7 +982,7 @@ Prenez la palette P4 et gardez la charge basse, à environ 10 à 15 cm du sol. P
 - Voulez-vous répondre à un court quiz pour vérifier vos connaissances ?
 - Appuyez sur Suivant pour continuer.
 - Bienvenue dans cette formation sur la conduite sécuritaire du chariot élévateur.
-- Évaluation. Chaque défi est noté sur 100. Seuls les écarts importants retirent des points. Un écart majeur met fin au défi, comme lors d'une vraie évaluation. Les autres règles donnent seulement un conseil.
+- Évaluation. Un écart majeur met fin au défi, comme lors d'une vraie évaluation. Les écarts importants sont notés au bilan. Les autres règles donnent seulement un conseil.
 - La révision comporte deux activités. La première est un quiz de 10 questions sur toutes les sections. Réfléchissez d'abord chacun de votre côté, puis discutez en groupe. Regardez ensuite la réponse et son explication. La seconde consiste à remettre des étapes en ordre. Choisissez un poste, placez les étapes dans le bon ordre et écartez les gestes à risque.
 - Suis-je prêt ? Cochez chaque énoncé qui vous décrit.
 - Les 10 règles d'or.

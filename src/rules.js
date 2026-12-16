@@ -132,7 +132,7 @@ export class Safety {
     const item = { code, label: r.label, pts: advice ? 0 : r.pts, t: this.time, detail, why: r.why, critical: !!r.critical, advice };
     // terrain d'essai : les conseils s'affichent sans être gardés dans le bilan
     if (!(advice && this.noScore)) this.items.push(item);
-    this.notify(`${r.label}${detail ? ', ' + detail : ''}${advice ? '' : `  (−${r.pts})`}`, r.critical ? 'critical' : 'warn', r.why);
+    this.notify(`${r.label}${detail ? ', ' + detail : ''}`, r.critical ? 'critical' : 'warn', r.why);
     if (r.critical && !this.failed) this.failed = item;
   }
 

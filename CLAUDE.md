@@ -19,7 +19,7 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   vue de chaque pièce dans `SHOW` (`src/explore.js`). Test : `npm run test:cadrage`.
 - Caméras de conduite (`src/camera.js`, touche C) :
   - Ordre du bouton Vue (C) : Poursuite → Cabine → Fourches → Cinéma (`CAMS`, `src/main.js` ; choix mémorisé sous `camera4`).
-  - **Vue poursuite** (par défaut, `pursuit()`) : derrière le chariot (4,8 m) et en hauteur (2,9 m), décalée de 1 m à gauche (épaule du cariste) pour voir à côté du mât ; suit le cap avec un lissage doux, aucun plan automatique : à l'arrêt, immobile. Peu de place derrière : s'écarte un peu et monte ; paroi sur le côté : décalage réduit ; plafond bas (remorque) : reste dessous. Bras à ressort ; décor percé en trame (shader `FADE`, aucun lancer de rayon).
+  - **Vue poursuite** (par défaut, `pursuit()`) : derrière le chariot (4,8 m) et en hauteur (2,9 m), décalée de 1 m à gauche (épaule du cariste) pour voir à côté du mât ; suit le cap avec un lissage doux, aucun plan automatique. **Destination dans l'image** (demande 273, `pursuitAim()`) : si la prochaine destination sort de la zone libre entre les colonnes, la caméra tourne vers elle autour du chariot (90° au plus ; 30° au plus en roulant, la route reste visible) et recule un peu, puis revient derrière quand elle est bien cadrée (zone morte : aucun va-et-vient) ; une fois cadrée, immobile. Peu de place derrière : s'écarte un peu et monte ; paroi sur le côté : décalage réduit ; plafond bas (remorque) : reste dessous. Bras à ressort ; décor percé en trame (shader `FADE`, aucun lancer de rayon).
   - **Vue cabine** : yeux du cariste, tête bornée au poste de conduite (`cabClamp`) ; au pas, s'avance et se décale près d'une palette au sol, se penche sous la traverse avant quand les fourches sont au-dessus des yeux (`cabPosture`) ; Z/X, V inchangés.
   - **Vue fourches** (`forkView()`) : de côté, presque de profil, caméra à la hauteur du dessous des fourches (ou de la palette portée), regard à l'horizontale : l'horizon = hauteur des fourches (ligne rouge « Hauteur des fourches ») ; fourches au sol : caméra à 22 cm. Cadre fixe du talon des fourches à la cible ; côté choisi à l'entrée. Pas de place sur le côté (remorque) : passe devant la charge, de trois quarts.
   - **Vue cinéma** (`operator()`, l'ancienne vue extérieure) : plans qui bougent autour du chariot, se rapproche au pas près d'une palette ou d'un palettier. Réglages qui ne dépendent jamais de la place obtenue (sinon : oscillation, demande 83).
@@ -214,13 +214,13 @@ ASD-STE100 transposé au français : `references/francais-quebec.md`).
   place (911 × 512 = portable 1366 × 768 à 150 %) : la liste rapetisse, puis la liste des Commandes défile (texte jamais
   réduit), puis les vues de la Stabilité se réduisent, puis les Commandes se replient d'elles-mêmes (`auto-fold`, bouton +) ; en dernier
   recours la Stabilité se replie. Le panneau que la personne déplie reste ouvert, l'autre se replie (`deskPref`,
-  `deskFocus()`). Droite : évaluation en haut (`#hud-tr`, sans chronomètre ; bouton Vue = vue suivante à chaque clic, il
+  `deskFocus()`). Droite : barre Vue et son en haut (`#hud-tr`, sans chronomètre ni score : demande 271, aucun point affiché nulle part, le bilan dit réussi ou à reprendre avec la liste des écarts ; bouton Vue = vue suivante à chaque clic, il
   montre la vue active), le plan dessous (`#map-panel`, il garde sa taille), l'aide à l'approche ancrée en bas (`#approach`,
   près d'une palette ; sinon la place reste vide ; s'il manque de place, son image se réduit puis le plan se retire le temps
   de l'aide). Bas centre : tableau de bord (`#hud-dash` : Ceinture, Moteur, Gyrophare, Frein P, Klaxon, Retenue et Niveleur
   au quai ; vitesse, inverseur AV / N / AR ; deux lignes si l'écran est étroit).
 - **Visite guidée** (`src/tour.js`, demande 81) : six étapes au plus, dans l'ordre de l'écran (À faire maintenant,
-  Commandes, Stabilité, tableau de bord et démarrage, score et plan, aide à l'approche montrée avec un exemple :
+  Commandes, Stabilité, tableau de bord et démarrage, plan et vue, aide à l'approche montrée avec un exemple :
   `approachDemo()`). Carte : titre + image ou une ligne ; la voix porte le reste, une phrase courte par élément.
 - **Son** : un seul bouton de son par écran. Formation et Prévention : la narration (porte-voix du menu, `#voice-btn`,
   ou `.ab-voice` sur téléphone). Conduite : le bouton Son (`#mute-btn`, touche J ; le même sur la carte de la visite)

@@ -1,5 +1,5 @@
 {
- "date": "16 décembre 2026 à 15 h 26",
+ "date": "16 décembre 2026 à 15 h 54",
  "volets": [
   "Structure",
   "Narration",
@@ -13,17 +13,17 @@
   "Accessibilité"
  ],
  "score": {
-  "chariotelevateur": 92,
-  "pontsroulants": 30,
+  "chariotelevateur": 98,
+  "pontsroulants": 100,
   "chargeursurroues": 89,
-  "camiongrue": 87
+  "camiongrue": 88
  },
  "parVolet": {
   "chariotelevateur": {
    "Structure": 100,
-   "Narration": 92,
+   "Narration": 100,
    "Commandes": 100,
-   "Simulateur": 78,
+   "Simulateur": 100,
    "Exactitude": 100,
    "Tests": 100,
    "Textes": 100,
@@ -32,16 +32,16 @@
    "Accessibilité": 100
   },
   "pontsroulants": {
-   "Structure": 0,
-   "Narration": 8,
-   "Commandes": 0,
-   "Simulateur": 56,
-   "Exactitude": 75,
-   "Tests": 50,
-   "Textes": 50,
-   "Licence": 13,
-   "Interface": 20,
-   "Accessibilité": 33
+   "Structure": 100,
+   "Narration": 100,
+   "Commandes": 100,
+   "Simulateur": 100,
+   "Exactitude": 100,
+   "Tests": 100,
+   "Textes": 100,
+   "Licence": 100,
+   "Interface": 100,
+   "Accessibilité": 100
   },
   "chargeursurroues": {
    "Structure": 100,
@@ -63,55 +63,16 @@
    "Exactitude": 100,
    "Tests": 100,
    "Textes": 100,
-   "Licence": 88,
+   "Licence": 100,
    "Interface": 80,
    "Accessibilité": 100
   }
  },
  "manque": {
   "chariotelevateur": [
-   "Sceau « En attente de révision par un formateur » et consignes du formateur prioritaires",
-   "Démonstrations : avec la voix, l'étape suivante attend la fin de la phrase ; démonstration courte, sans ralenti",
-   "Simulateur sans score affiché (demande du propriétaire)",
-   "Caméra : le point de vue montre l'endroit où se rendre (la prochaine destination reste dans l'image)"
+   "Sceau « En attente de révision par un formateur » et consignes du formateur prioritaires"
   ],
-  "pontsroulants": [
-   "Section Prévention (films de démonstration)",
-   "Au moins quatre sections numérotées, puis le Simulateur",
-   "Accueil : la section que la voix présente s'éclaire dans le menu",
-   "Manette dessinée : la fonction sur chaque bouton (pas une liste de boutons)",
-   "Visite guidée de l'écran de conduite",
-   "Démonstration d'une mission (pilote automatique)",
-   "Téléphone : conduite seulement à l'horizontale",
-   "Conduite : un bouton Son visible (bruits et voix)",
-   "Tests automatiques de débordement et de narration",
-   "Sécurité : la vignette nommée par la voix s'éclaire",
-   "Révision : la règle d'or lue s'éclaire",
-   "Position de lecture mesurée (progress)",
-   "Menu rentré : la narration va au coin supérieur droit",
-   "Boutons phrase précédente et suivante",
-   "Volume de la voix",
-   "Vitesse de la voix",
-   "Choix de la voix (femme, homme, appareil)",
-   "Bouton pour relire la page",
-   "La voix attend un premier geste avant de parler",
-   "Règle des sources dans les consignes du projet",
-   "Priorité de la qualité des textes dans les consignes",
-   "Ton des guides de la CNESST dans les consignes",
-   "Mention « Conçu par Mathieu Ouellet »",
-   "Licence CC BY-NC-SA 4.0 avec son lien",
-   "Bas de l'accueil : sceau IA, texte sur toute la largeur, sans la mention de l'auteur",
-   "Mention de l'auteur : en collaboration avec Gilbert Michaud, formateur",
-   "Section Sources et licence dans les Réglages",
-   "Note de l'auteur (repliée)",
-   "Sceau « En attente de révision par un formateur » et consignes du formateur prioritaires",
-   "Apparence Nuit offerte (par défaut au chariot)",
-   "Menu escamotable en rail",
-   "Logo du SAE : retour aux autres formations",
-   "Personnage commun : src/personnage.js identique à celui du chariot",
-   "Page déclarée en français",
-   "Animations calmées sur demande (mouvement réduit)"
-  ],
+  "pontsroulants": [],
   "chargeursurroues": [
    "Extincteur : examen complet à l'entretien prévu par l'employeur",
    "Démonstrations : avec la voix, l'étape suivante attend la fin de la phrase ; démonstration courte, sans ralenti",
@@ -121,7 +82,6 @@
    "Flèches qui indiquent la prochaine destination, comme au chariot"
   ],
   "camiongrue": [
-   "Sceau « En attente de révision par un formateur » et consignes du formateur prioritaires",
    "Grilles de cartes harmonieuses : rangées pleines ou équilibrées (8 → 4 par rangée, 6 → 3), cartes jamais plus grandes que celles du chariot",
    "Démonstrations : avec la voix, l'étape suivante attend la fin de la phrase ; démonstration courte, sans ralenti",
    "Inspection avant utilisation en images, comme le chariot (étapes, cartes dessinées)",

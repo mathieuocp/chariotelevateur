@@ -137,8 +137,8 @@ export const NEXT_PATH = [
 export const VOICE_LINES = {
   theoryNext: 'Appuyez sur Suivant pour continuer.',
   essai: 'Bienvenue dans cette formation sur la conduite sécuritaire du chariot élévateur.',
-  // fenêtre « Évaluation » (le seuil de réussite, réglable, reste affiché seulement)
-  rules: 'Évaluation. Chaque défi est noté sur 100. Seuls les écarts importants retirent des points. Un écart majeur met fin au défi, comme lors d\'une vraie évaluation. Les autres règles donnent seulement un conseil.',
+  // fenêtre « Évaluation » : aucun point (demande 271)
+  rules: 'Évaluation. Un écart majeur met fin au défi, comme lors d\'une vraie évaluation. Les écarts importants sont notés au bilan. Les autres règles donnent seulement un conseil.',
   // Révision : les deux activités du haut, puis le volet « Suis-je prêt ? » et celui des règles d'or
   synthActs: 'La révision comporte deux activités. La première est un quiz de 10 questions sur toutes les sections. Réfléchissez d\'abord chacun de votre côté, puis discutez en groupe. Regardez ensuite la réponse et son explication. La seconde consiste à remettre des étapes en ordre. Choisissez un poste, placez les étapes dans le bon ordre et écartez les gestes à risque.',
   synthReady: 'Suis-je prêt ? Cochez chaque énoncé qui vous décrit.',
