@@ -45,6 +45,8 @@ function voixMinutes(repo) {
   return Math.round(tot / 60);
 }
 
+// vérification faite à l'œil (captures), notée dans tools/parite/verifs.json : { critère: { formation: "date (version)" } }
+const verif = (r, k) => { let j = {}; try { j = JSON.parse(read('chariotelevateur', 'tools/parite/verifs.json')); } catch {} const x = (j[k] || {})[r]; return { ok: !!x, note: x ? `vu le ${x}` : 'à vérifier' }; };
 // Critères : v = volet, d = demande du propriétaire, s = source ou raison, test(repo) → { ok: true|false|null, note }
 // ok null = information (pas de jugement), ok 'na' = ne s'applique pas
 const navOf = (r) => (read(r, 'index.html').match(/<aside[^>]*id="side-nav"[\s\S]*?<\/aside>/) || [''])[0];
@@ -162,6 +164,18 @@ const CRITERES = [
     test: (r) => ({ ok: /<html[^>]*lang="fr/.test(read(r, 'index.html')), note: '' }) },
   { v: 'Accessibilité', d: 196, t: 'Animations calmées sur demande (mouvement réduit)', s: 'WCAG 2.3.3',
     test: (r) => ({ ok: /prefers-reduced-motion/.test(all(r)), note: '' }) },
+
+  // Décisions du propriétaire (16 déc.), vérifiées à l'œil : registre tools/parite/verifs.json (formation → date et version)
+  { v: 'Simulateur', d: 266, t: 'Page Simulateur identique au chariot (cartes, tailles, alignement, textes courts)', s: 'chariot : #tab-ex ; registre verifs.json',
+    test: (r) => verif(r, 'page-simulateur') },
+  { v: 'Interface', d: 268, t: 'Grilles de cartes harmonieuses : rangées pleines ou équilibrées (8 → 4 par rangée, 6 → 3), cartes jamais plus grandes que celles du chariot', s: 'demande 268 ; registre verifs.json',
+    test: (r) => verif(r, 'grilles') },
+  { v: 'Narration', d: 269, t: 'Démonstrations : avec la voix, l\'étape suivante attend la fin de la phrase ; démonstration courte, sans ralenti', s: 'demande 269 ; registre verifs.json',
+    test: (r) => verif(r, 'demo-voix') },
+  { v: 'Simulateur', d: 270, t: 'Inspection avant utilisation en images, comme le chariot (étapes, cartes dessinées)', s: 'chariot : #inspection ; registre verifs.json',
+    test: (r) => verif(r, 'inspection-images') },
+  { v: 'Simulateur', d: 271, t: 'Simulateur sans score affiché (demande du propriétaire)', s: 'demande 271 ; registre verifs.json',
+    test: (r) => verif(r, 'sans-score') },
 
   // Contenu (information : pas de jugement)
   { v: 'Contenu', d: 186, t: 'Points de l\'inspection avant utilisation', s: 'chariot : 9 (CNESST)', info: true,

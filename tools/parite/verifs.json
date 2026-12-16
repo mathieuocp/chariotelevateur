@@ -1,0 +1,18 @@
+{
+ "page-simulateur": {
+  "chariotelevateur": "16 déc. (1.99.71)",
+  "pontsroulants": "16 déc. (0.9.43)",
+  "camiongrue": "16 déc. (0.8.55)",
+  "chargeursurroues": "16 déc. (0.9.37)"
+ },
+ "grilles": {
+  "chariotelevateur": "16 déc. (1.99.71)",
+  "pontsroulants": "16 déc. (0.9.43)",
+  "chargeursurroues": "16 déc. (0.9.37)"
+ },
+ "demo-voix": {},
+ "inspection-images": {
+  "chariotelevateur": "16 déc. (1.99.71)"
+ },
+ "sans-score": {}
+}
