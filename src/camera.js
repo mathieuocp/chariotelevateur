@@ -702,11 +702,16 @@ export class CamDirector {
     const ld = fl.carried, top = fl.forkY + (ld ? Math.min(1.2, ld.height || 0.15) : 0.1);
     const fy = damp(s, 'fy', top, 0.5, dt);
     const lift = clamp(fy - 1.6, 0, 3);              // fourches au-dessus de ≈ 1,6 m : la vue monte avec elles
+    // destination dans l'image (demande 273) : décalage de cap (aimY) et recul (fit) réglés à la fin de l'image précédente
+    // (pursuitAim) ; en roulant, la vue reste surtout une vue de route : 30° de décalage au plus, la route reste dans l'image
+    const road = 1 - 0.67 * clamp((Math.abs(fl.v) - 0.5) / 0.9, 0, 1);
+    const aimY = damp(s, 'aimY', (s.aimYT || 0) * road, 0.7, dt);
+    const fit = damp(s, 'fit', 1 + ((s.fitT || 1) - 1) * road, 0.9, dt);
     // cap lissé (≈ 0,4 s) : la caméra reste derrière le chariot dans les virages, sans à-coup
-    const yaw = dampAngle(s, 'yaw', fl.h + u.yaw, 0.4, dt);
-    const back = PURSUIT.back * z;
+    const yaw = dampAngle(s, 'yaw', fl.h + u.yaw + aimY, 0.4, dt);
+    const back = PURSUIT.back * z * fit;
     let side = PURSUIT.side;
-    let h = gy + PURSUIT.h + lift * 0.45 + u.pitch * 2.2;
+    let h = gy + PURSUIT.h + (fit - 1) * 2.4 + lift * 0.45 + u.pitch * 2.2;
     // plafond bas au-dessus du chariot (toit de la remorque) : la caméra reste dessous
     const roofA = new THREE.Vector3(fl.x, gy + 1.9, fl.z), roofB = new THREE.Vector3(fl.x, h + 0.3, fl.z);
     const rt = open ? 1 : this.armHit(roofA, roofB, 0.15);
@@ -746,7 +751,42 @@ export class CamDirector {
     // décor entre la caméra et le chariot (rare : poteau, pancarte) : semi-transparent
     const tp = loc(0, 0.6);
     this.fadeTo(new THREE.Vector3(tp.x, gy + 1.2, tp.z), 1.2, 1.4);
+    this.pursuitAim(s, dt);
     app.camSnap = false;
+  }
+
+  // Vue poursuite : la prochaine destination reste dans l'image (demande 273, comme le pont roulant). Si elle sort de
+  // la partie libre de l'écran (entre les colonnes du tableau de bord), la caméra tourne vers elle autour du chariot
+  // (90° au plus) et recule un peu ; elle revient derrière le chariot, doucement, quand la destination est bien cadrée.
+  // Zone morte entre 0,6 et 1 : aucun va-et-vient. Rien ne bouge quand la personne oriente la vue elle-même.
+  pursuitAim(s, dt) {
+    const app = this.app, cam = app.camera, tg = this.target();
+    const free = app.mode === 'play' && tg && this.user.idle > IDLE_RETURN && !app.auto?.done;
+    if (!free) { s.aimYT = 0; s.fitT = 1; return; }
+    cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+    const W = innerWidth || 1, lim = W > 1000 && !document.body.classList.contains('touch') ? 0.44 : 0.8;
+    const tanV = Math.tan((cam.fov * Math.PI) / 360), tanH = tanV * cam.aspect;
+    let worst = 0, side = 0;
+    for (const y of [tg.y || 0, (tg.y || 0) + 0.8]) {
+      const q = new THREE.Vector3(tg.x, y, tg.z).applyMatrix4(cam.matrixWorldInverse);
+      const depth = -q.z, nx = depth > 0.2 ? q.x / depth / tanH : Math.sign(q.x || 1) * 9;
+      const ny = depth > 0.2 ? q.y / depth / tanV : 0;
+      const w = Math.max(Math.abs(nx) / lim, ny < 0 ? -ny / 0.75 : ny / 0.85);
+      if (w > worst) { worst = w; side = Math.sign(nx); }
+    }
+    const a = s.aimYT || 0, f = s.fitT || 1;
+    // hors de la zone libre : la caméra tourne jusqu'à ce que la destination soit bien dedans (0,8), pas seulement au bord
+    if (worst > 1) s.aiming = true;
+    else if (worst < 0.8) s.aiming = false;
+    // destination à droite de l'image : la caméra tourne vers la droite (cap qui diminue) ; la consigne ne devance pas
+    // la caméra (pas de dépassement) : elle avance seulement si la caméra l'a rejointe
+    if (s.aiming) {
+      if (Math.abs(a - (s.aimY || 0)) < 0.25) s.aimYT = clamp(a - side * dt * 0.9, -1.6, 1.6);
+      s.fitT = clamp(f + dt * 0.35, 1, 1.45);
+    } else if (worst < 0.6) {
+      s.aimYT = Math.abs(a) < dt * 0.25 ? 0 : a - Math.sign(a) * dt * 0.25;
+      s.fitT = Math.max(1, f - dt * 0.12);
+    }
   }
 
   // ------------------------------------------------------------- Vue fourches (demande 86)

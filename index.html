@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
-<meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite notés et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.99.72">
-<link rel="stylesheet" href="app/theme-clair.css?v=1.99.72">
-<link rel="stylesheet" href="app/theme-nuit.css?v=1.99.72">
+<meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite et révision. Narration vocale, en français.">
+<link rel="stylesheet" href="app/style.css?v=1.99.73">
+<link rel="stylesheet" href="app/theme-clair.css?v=1.99.73">
+<link rel="stylesheet" href="app/theme-nuit.css?v=1.99.73">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -194,8 +194,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
   </div>
 
   <div id="hud-tr" class="panel">
-    <div class="ptitle">Évaluation</div>
-    <div class="score-line"><span>Pointage</span><b id="score">100</b></div>
+    <div class="ptitle">Vue et son</div>
     <div class="btn-row">
       <button class="icon-btn" data-act="camera" title="Vue suivante (C) : Vue poursuite, Vue cabine, Vue fourches, Vue cinéma"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg> <span id="cam-label" class="b-t">Poursuite</span></button>
       <button class="icon-btn" data-act="mute" title="Son (J)" id="mute-btn" aria-label="Son"><svg class="i" aria-hidden="true"><use href="#i-volume"/></svg> <span class="b-t">Son</span></button>
@@ -377,7 +376,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
       <div class="ex-top"><div id="ex-free"></div></div>
       <h3 class="sec-title" id="ex-defis">Défis</h3>
       <div id="ex-list"></div>
-      <details id="ex-welcome" class="fold ex-welcome"><summary>Comment les défis sont notés</summary><div id="ex-rules"></div></details>
+      <details id="ex-welcome" class="fold ex-welcome"><summary>Comment les défis sont évalués</summary><div id="ex-rules"></div></details>
     </section>
     <section id="tab-synth" class="tab">
       <header class="sec-head"></header>
@@ -771,6 +770,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
 <script src="app/correcteur.js" data-formation="Chariot élévateur" defer></script>
-<script src="app/simulateur.js?v=1.99.72"></script>
+<script src="app/simulateur.js?v=1.99.73"></script>
 </body>
 </html>
