@@ -138,8 +138,8 @@ const CRITERES = [
     test: (r) => ({ ok: /Sources et licence|Sources de référence/.test(read(r, 'index.html')), note: '' }) },
   { v: 'Licence', d: 202, t: 'Note de l\'auteur (repliée)', s: 'demande 202',
     test: (r) => ({ ok: /note-auteur|Note de l'auteur/.test(read(r, 'index.html')), note: '' }) },
-  { v: 'Licence', d: 170, t: 'Sceau « Révisé et approuvé par un formateur »', s: 'demande 170',
-    test: (r) => ({ ok: /Révisé et approuvé par un formateur/.test(all(r)), note: '' }) },
+  { v: 'Licence', d: 261, t: 'Sceau « En attente de révision par un formateur » et consignes du formateur prioritaires', s: 'demande 261 (remplace la 170 : pas encore approuvé)',
+    test: (r) => { const t = all(r); const ok = /En attente de révision par un formateur/.test(t) && /consignes du formateur ont priorité/.test(t) && !/révisé et approuvé par un formateur/i.test(t); return { ok, note: ok ? '' : 'sceau « approuvé » encore affiché' }; } },
   { v: 'Licence', d: 141, t: 'Jamais « CSS KamLoup » ni « scolaires » au pluriel', s: 'identité SAE',
     test: (r) => { const n = count(all(r), /CSS KamLoup|services scolaires/i); return { ok: n === 0, note: n ? `${n} mention(s)` : '' }; } },
 
