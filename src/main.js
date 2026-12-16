@@ -1918,6 +1918,16 @@ class App {
     this.discovery = true;   // après startExercise : la fin de la visite ouvre le premier défi (demande 58)
   }
 
+  // Carte « Regarder d'abord » (demande 263) : démonstration du premier défi par le pilote automatique, sans inspection ;
+  // à la fin, « À vous de conduire » lance le même défi
+  startMissionDemo() {
+    const ex = EXERCISES.find((e) => e.id === 'base-1' && hasDemo(e));
+    if (!ex) return;
+    this.ensure3D();
+    this.ex = ex; this.insp = null; this.discovery = false; this.driveLevel = null;
+    this.startExercise(true);
+  }
+
   // Premier défi, après la visite de la Découverte : ses consignes habituelles (inspection d'abord si elle est activée)
   openFirstChallenge() {
     const ex = EXERCISES.find((e) => e.id === 'base-1') || EXERCISES.find((e) => e.id === 'prise-en-main');
@@ -3012,6 +3022,7 @@ class App {
     const wrapCap = (w) => document.body.classList.toggle('demo-wrapcap', w === true || (w !== false && w < 1000));
     if (portrait) {
       $('#demo-strip').classList.add('hidden');
+      $('#demo-head').classList.add('hidden');
       document.body.classList.remove('demo-wide');
       wrapCap(avail);
       const fw = avail, fh = Math.round(Math.min(fw * 0.9, (H - top) * 0.5));
@@ -3026,6 +3037,8 @@ class App {
     // (premier tiers) et le film (deux tiers), le lecteur sous le film
     const strip = $('#demo-strip'), wide = !phone && this.demoPageOn();
     if (strip) strip.classList.toggle('hidden', !wide);
+    const dh = $('#demo-head');
+    if (dh) dh.classList.toggle('hidden', !wide);
     document.body.classList.toggle('demo-wide', wide);
     let x = x0, aw = avail, y0 = top + g, bottom = H - g, gap = g;
     if (wide) {
@@ -3034,8 +3047,12 @@ class App {
       const cw = (aw / k - 6 * 8) / 7;
       const ph = Math.round(clamp(Math.min(cw / 2.2, H * 0.075 / k), 34, 100));   // vignettes basses : le film garde la place
       strip.style.setProperty('--ds-ph', `${Math.round(ph * k)}px`);
-      Object.assign(strip.style, { left: `${x - ox}px`, top: `${mt - oy}px`, width: `${aw}px` });
-      y0 = mt + Math.round(strip.getBoundingClientRect().height) + gap;
+      // en-tête de la section (numéro, titre, objectif), puis les cartes des situations
+      dh.classList.toggle('one-line', H / k < 600);   // fenêtre basse : titre et objectif sur une ligne (le film garde sa place)
+      Object.assign(dh.style, { left: `${(x - ox) / k}px`, top: `${(mt - oy) / k}px`, width: `${aw / k}px` });
+      const hh = Math.round(dh.getBoundingClientRect().height);
+      Object.assign(strip.style, { left: `${x - ox}px`, top: `${mt + hh + gap - oy}px`, width: `${aw}px` });
+      y0 = mt + hh + gap + Math.round(strip.getBoundingClientRect().height) + gap;
     }
     if (wide) {
       // film sur toute la largeur, puis la bande du texte et le lecteur (leur hauteur réelle)
@@ -3346,7 +3363,7 @@ class App {
 
   // Sortie de la démonstration : panneaux masqués, caméra rendue à tout l'écran
   demoHide() {
-    ['#demo-side', '#demo-film', '#demo-mark', '#demo-cap', '#demo-strip', '#demo-go'].forEach((s) => $(s) && $(s).classList.add('hidden'));
+    ['#demo-side', '#demo-film', '#demo-mark', '#demo-cap', '#demo-strip', '#demo-head', '#demo-go'].forEach((s) => $(s) && $(s).classList.add('hidden'));
     document.body.classList.remove('demo-hold', 'demo-portrait', 'demo-wrapcap', 'demo-noeq', 'demo-wait', 'demo-wide', 'demo-logopen');
     this.demoArmed = false;
     this.demoHold = null; this.demoMark = null; this.demoRetenir = false;
@@ -4377,7 +4394,7 @@ class App {
       sec.push({ h: sl.t, p: sl.kind === 'theory' ? [sl.s.d, ...(sl.s.p || []), sl.s.img].filter(Boolean) : [slideVoice(sl)] });
     }
     if (t === 'demo') DEMOS.forEach((d) => sec.push(demoSec(d)));
-    if (t === 'synth') sec.push({ h: 'Activités de révision', p: [VOICE_LINES.synthActs] }, { h: 'Suis-je prêt ?', p: [VOICE_LINES.synthReady] }, { h: 'Les 10 règles d\'or', p: [VOICE_LINES.synthGold, ...GOLDEN_RULES.map((g) => g.v)] });
+    if (t === 'synth') sec.push({ h: 'Activités de révision', p: [VOICE_LINES.synthActs] }, { h: 'Les 10 règles d\'or', p: [VOICE_LINES.synthGold, ...GOLDEN_RULES.map((g) => g.v)] }, { h: 'Suis-je prêt ?', p: [VOICE_LINES.synthReady] });
     return { title: st.practice ? st.title : `${st.n}. ${st.title}`, sections: sec };
   }
 
@@ -5105,6 +5122,13 @@ class App {
       const rs = head.querySelector('#sec-reset');
       if (rs) rs.addEventListener('click', () => this.resetTheory());
     }
+    // pages en plein écran (catalogue des pièces, Prévention) : même en-tête, numéro, titre et objectif (demande 263)
+    for (const [sel, tab] of [['#xp-head', 'discover'], ['#demo-head', 'demo']]) {
+      const head = $(sel), st = stepOf(tab);
+      if (!head || !st) continue;
+      head.classList.toggle('teal', st.n % 2 === 0);
+      head.innerHTML = `${ico(st.icon)}<span class="step-num" aria-hidden="true">${String(st.n).padStart(2, '0')}</span><div><h2 class="tab-title">${st.title}</h2><p class="lead">${st.lead}</p></div>`;
+    }
     const xpGoal = document.querySelector('#xp-list .xp-goal');
     if (xpGoal) xpGoal.innerHTML = esc(stepOf('discover').lead).replace(/^Objectif :/, '<b>Objectif :</b>');
     this.buildSynth();
@@ -5133,10 +5157,6 @@ class App {
     }));
     $$('#ready-list [data-goto-step]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.gotoStep)));
     $('#next-path').innerHTML = NEXT_PATH.map((n) => `<li><b>${esc(n.t)}</b><span>${esc(n.d)}</span></li>`).join('');
-    // volet des règles d'or : à l'ouverture, la narration les lit (la règle lue est surlignée)
-    $('#fold-gold').addEventListener('toggle', (e) => {
-      if (e.target.open && this.currentTab === 'synth') this.speakPage(VOICE_LINES.synthGold, ...GOLDEN_RULES.map((g) => g.v));
-    });
     // Remettre les étapes en ordre : une carte par poste de l'entrepôt (demande 108 : activité de révision)
     $('#proc-list').innerHTML = PROCEDURES.map((pr, i) => `<button class="card vcard" data-proc="${i}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/proc-${i}.jpg" alt="" loading="lazy"></span>
@@ -5411,7 +5431,8 @@ class App {
   pageMore(t) {
     // Sécurité (demande 144) : la fiche affichée, puis l'invitation à passer à la suite
     if (t === 'theory' && this.theorySlides) { const i = this.theoryIdx || 0; return [...slideVoiceParts(this.theorySlides[i]), ...(i < this.theorySlides.length - 1 ? [VOICE_LINES.theoryNext] : [])]; }
-    if (t === 'synth') return [VOICE_LINES.synthActs, VOICE_LINES.synthReady];
+    // Révision (demande 263) : dans l'ordre de la page ; la règle d'or lue est surlignée
+    if (t === 'synth') return [VOICE_LINES.synthActs, VOICE_LINES.synthGold, ...GOLDEN_RULES.map((g) => g.v), VOICE_LINES.synthReady];
     return [];
   }
 
@@ -5809,6 +5830,7 @@ class App {
         case 'xp-start': this.explorer.start(b.dataset.part); break;
         case 'xq-start': this.explorer.startQuiz(10); break;
         case 'xq-touch': this.explorer.startQuiz(10, true); break;
+        case 'mission-demo': this.sfx.init(); this.startMissionDemo(); break;
         case 'quiz-rules': this.startQuiz('rules', b.dataset.from || null); break;
         case 'quiz-demos': if (this.mode === 'demo' || this.mode === 'demo-end') this.quitDemo(false); this.startQuiz('demos', b.dataset.from || null); break;
         case 'demo-go': this.setDemoPaused(false); break;
@@ -6133,11 +6155,13 @@ class App {
     // cartes illustrées : une image tirée du simulateur, un titre, une phrase (lisible de loin)
     $('#demo-list').innerHTML = DEMOS.map((d, i) => `<button class="card vcard" data-demo="${i}" data-demo-id="${d.id}" title="${esc(d.summary)}">
       <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="vcard-play">${icon('play')}</i><i class="seen" aria-hidden="true">${icon('check')}</i></span>
-      <h3>${i + 1}. ${esc(d.title)}</h3>${d.risk ? `<p class="vcard-risk"><b>Risque :</b> ${esc(d.risk)}</p>` : ''}</button>`).join('');
+      <h3>${i + 1}. ${esc(d.title)}</h3>${d.risk ? `<p class="vcard-risk"><b>Risque :</b> ${esc(d.risk)}</p>` : ''}</button>`).join('')
+      + `<button class="card vcard demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz de la section"><span class="vcard-pic vcard-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="seen" aria-hidden="true">${icon('check')}</i></span><h3>Quiz de prévention</h3></button>`;
     // page Prévention (grand écran) : les mêmes situations en bandeau, comme les catégories du Chariot
     $('#demo-strip').innerHTML = DEMOS.map((d, i) => `<button class="ds-card" data-demo="${i}" data-demo-id="${d.id}" title="${esc(d.summary)}">
       <span class="ds-pic"><img src="assets/cartes/demo-${i}.jpg" alt="" loading="lazy"><i class="seen" aria-hidden="true">${icon('check')}</i></span>
-      <span class="ds-word"><b>${i + 1}</b> ${esc(d.title)}</span>${d.risk ? `<span class="ds-risk">Risque : ${esc(d.risk)}</span>` : ''}</button>`).join('');
+      <span class="ds-word"><b>${i + 1}</b> ${esc(d.title)}</span>${d.risk ? `<span class="ds-risk">Risque : ${esc(d.risk)}</span>` : ''}</button>`).join('')
+      + `<button class="ds-card ds-quiz demo-quiz-card" data-act="quiz-demos" data-from="demo" title="Quiz de la section"><span class="ds-pic ds-ico"><svg class="sec-ico big" aria-hidden="true"><use href="#ic-quiz"/></svg><i class="seen" aria-hidden="true">${icon('check')}</i></span><span class="ds-word">Quiz</span></button>`;
     $$('[data-demo]').forEach((b) => b.addEventListener('click', () => this.startDemo(DEMOS[+b.dataset.demo])));
     this.buildStabilityCalc();
     this.buildTheoryDeck();
@@ -6158,7 +6182,8 @@ class App {
     $('#theory').innerHTML = `<div class="sec-deck">
       <div class="sec-strip-wrap">
       <div class="sec-strip" role="tablist">${this.theorySlides.map((sl, i) => `<button class="sec-thumb${read[sl.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(sl.t)}">
-        <span class="th-mini">${sl.kind === 'theory' ? (THEORY_ILLUS[sl.t] || '') : sl.art}</span><span class="th-word">${esc(sl.t).replace(/ et /g, ' et\u00a0')}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}</div>
+        <span class="th-mini">${sl.kind === 'theory' ? (THEORY_ILLUS[sl.t] || '') : sl.art}</span><span class="th-word">${esc(sl.t).replace(/ et /g, ' et\u00a0')}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
+        <button class="sec-thumb sec-quiz" data-act="quiz-rules" data-from="theory" title="Quiz de la section"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
       <button type="button" class="ss-arrow ss-l" tabindex="-1" aria-label="Fiches précédentes">${icon('back')}</button>
       <button type="button" class="ss-arrow ss-r" tabindex="-1" aria-label="Fiches suivantes">${icon('forward')}</button>
       </div>
@@ -6710,9 +6735,13 @@ class App {
         <span class="vcard-pic"><img class="vcard-img" src="assets/cartes/${img}.jpg" alt="" loading="lazy"><span class="seen-mark" aria-label="Visite faite">✓</span></span>
         <span class="free-txt"><span class="free-kick">${kick}</span><h3>${title}</h3>
         <span class="free-d">${d}</span><span class="free-go">${go} ${icon('forward')}</span></span></button>`;
-    $('#ex-free').innerHTML = `<div class="choice3">
+    // « Regarder d'abord » (demande 263, comme le pont et le chargeur) : le pilote automatique fait le premier défi, la voix explique
+    const di = EXERCISES.findIndex((e) => e.id === 'base-1' && hasDemo(e));
+    const pal = EXERCISES.findIndex((e) => e.id === 'base-3');
+    $('#ex-free').innerHTML = `<div class="choice3${di >= 0 ? ' choice4' : ''}">
+      ${di >= 0 ? choice('data-act="mission-demo"', 'ex-' + di, 'Regarder d\'abord', 'Démonstration d\'une mission', 'Le pilote automatique conduit. La voix explique chaque geste.', 'Regarder', 'auto-card') : ''}
       ${choice('data-discover', 'decouvrir', '1 · Découvrir', 'Découverte du simulateur', "L'écran et les commandes.", 'Faire la visite', `discover-card${store.get('tourSeen', false) ? ' seen' : ''}`)}
-      ${choice('data-goto="ex-list"', 'ex-' + this.firstDefi(), '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
+      ${choice('data-goto="ex-list"', 'ex-' + (di >= 0 && pal >= 0 ? pal : this.firstDefi()), '2 · Apprendre', 'Défis', 'Du plus simple au plus difficile.', 'Voir les défis')}
       ${fi >= 0 ? choice(`data-ex="${fi}"`, 'ex-' + fi, '3 · Pratiquer', esc(EXERCISES[fi].title), 'Sans consigne. Bilan à la fin.', 'Simulateur') : ''}
     </div>`;
     $('[data-goto="ex-list"]').addEventListener('click', () => {

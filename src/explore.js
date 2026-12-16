@@ -547,6 +547,7 @@ export class Explorer {
     if (!on) {
       // fenêtre réduite sous 1000 px (ou quiz) : on retire la disposition du catalogue (positions en ligne)
       // et on refait la fiche de la pièce dans la liste
+      this.placeHead();
       if (was) {
         ['#xp-right', '#xp-sheet', '#xp-view', '#xp-foot', '#xp-top'].forEach((sel) => { const e = $(sel); if (e) ['left', 'top', 'width', 'height'].forEach((k) => e.style.removeProperty(k)); });
         this.layoutKey = null;
@@ -567,16 +568,36 @@ export class Explorer {
     const x1 = navR + mx, rest = W - x1 - mx;
     const put = (sel, l, t, w, h) => { const e = $(sel); if (e) Object.assign(e.style, { left: `${l}px`, top: `${t}px`, width: `${w}px`, height: `${h}px` }); };
     // barre du haut : agrandie avec le texte (zoom), donc placée en unités de la page agrandie
+    // en-tête de la section (numéro, titre, objectif), puis la barre des catégories
+    const head = $('#xp-head');
+    head.classList.toggle('one-line', H / k < 600);   // fenêtre basse : titre et objectif sur une ligne
+    Object.assign(head.style, { left: `${x1 / k}px`, top: `${mt / k}px`, width: `${rest / k}px` });
+    const headH = Math.round(head.getBoundingClientRect().height);
     const top = $('#xp-top');
-    Object.assign(top.style, { left: `${x1 / k}px`, top: `${mt / k}px`, width: `${rest / k}px`, height: 'auto' });
+    Object.assign(top.style, { left: `${x1 / k}px`, top: `${(mt + headH + g) / k}px`, width: `${rest / k}px`, height: 'auto' });
     const barH = Math.round(top.getBoundingClientRect().height);
-    const y1 = mt + g + barH, avail = H - y1 - mb;
+    const y1 = mt + headH + g + g + barH, avail = H - y1 - mb;
     const viewW = Math.round(rest * 0.6), sheetW = rest - viewW - g, upH = Math.round((avail - g) * 0.68);
     put('#xp-sheet', x1, y1, sheetW, upH);
     put('#xp-view', x1 + sheetW + g, y1, viewW, upH);
     put('#xp-foot', x1, y1 + upH + g, rest, avail - upH - g);
     requestAnimationFrame(() => this.fitSheet());
     if (document.fonts) document.fonts.ready.then(() => this.fitSheet());
+  }
+
+  // Hors catalogue (téléphone, fenêtre étroite) : l'en-tête de la section en haut de la zone 3D, à gauche
+  // du panneau des pièces quand celui-ci est à droite
+  placeHead() {
+    const head = $('#xp-head');
+    if (!head) return;
+    const k = this.app.uiScale || 1, W = window.innerWidth;
+    const nav = $('#side-nav'), nr = nav && nav.offsetParent !== null ? nav.getBoundingClientRect() : null;
+    const l = nr && nr.height > window.innerHeight * 0.5 ? Math.round(nr.right) : 0;
+    const R = $('#xp-right'), rr = R && R.offsetParent !== null ? R.getBoundingClientRect() : null;
+    const r = rr && rr.left > W * 0.4 && rr.top < window.innerHeight * 0.5 ? Math.round(rr.left) : W;
+    const t = nr && nr.height <= window.innerHeight * 0.5 && nr.top < 4 ? Math.round(nr.bottom) : 0;
+    head.classList.remove('one-line');
+    Object.assign(head.style, { left: `${l / k}px`, top: `${t / k}px`, width: `${Math.max(120, r - l) / k}px` });
   }
 
   // Fiche technique de la pièce (ou présentation du chariot) et bandeau « Bonne pratique »
@@ -912,7 +933,7 @@ export class Explorer {
       return { W: Math.max(1, r.width), H: Math.max(1, r.height), rect: freeRect(r, [v.querySelector('.xv-views'), v.querySelector('.xv-hint')]) };
     }
     const W = window.innerWidth, H = window.innerHeight;
-    return { W, H, rect: freeRect({ l: 0, t: 0, r: W, b: H }, ['#side-nav', '#xp-right', '#m-tabbar'].map((q) => $(q))) };
+    return { W, H, rect: freeRect({ l: 0, t: 0, r: W, b: H }, ['#side-nav', '#xp-right', '#m-tabbar', '#xp-head'].map((q) => $(q))) };
   }
 
   // Calcule la vue voulue (src/cadrage.js) : chariot entier ou pièce choisie, vue comme un humain la

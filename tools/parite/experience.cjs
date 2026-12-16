@@ -59,7 +59,11 @@ function measure() {
   return {
     menu: navVisible ? { largeur: Math.round(nav.getBoundingClientRect().width), texte: px(navBtns.find(vis)), libelles: navBtns.map((b) => b.textContent.replace(/\s+/g, ' ').replace(/^\s*\d+\s*/, '').trim()) } : null,
     barreBas: bottomBar ? [...bottomBar.querySelectorAll('button, a')].filter(vis).map((b) => b.textContent.trim()) : null,
-    titre: h ? { texte: h.textContent.trim().slice(0, 60), px: px(h) } : null,
+    titre: h ? { texte: h.textContent.trim().slice(0, 60), px: px(h), haut: Math.round(h.getBoundingClientRect().top), gauche: Math.round(h.getBoundingClientRect().left) } : null,
+    // objectif sous le titre (ligne « Objectif : … » visible)
+    objectif: (() => { const o = firstVis('p, .lead, .sec-obj'); const t = [...panel.querySelectorAll('p, .lead, div')].find((e) => vis(e) && /^\s*Objectif\s*:/.test(e.textContent)); return t ? t.textContent.trim().replace(/\s+/g, ' ').slice(0, 120) : null; })(),
+    // marges du contenu : premier élément visible de la page (haut, gauche)
+    marge: (() => { const e = [...panel.querySelectorAll('*')].find(vis); if (!e) return null; const r = e.getBoundingClientRect(); return { haut: Math.round(r.top), gauche: Math.round(r.left) }; })(),
     paragraphe: p ? px(p) : null,
     cartes: cardGroups,
     contenu: { gauche: Math.round(pr.left), largeur: Math.round(pr.width) },
