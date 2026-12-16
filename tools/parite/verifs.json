@@ -14,5 +14,9 @@
  "inspection-images": {
   "chariotelevateur": "16 déc. (1.99.71)"
  },
- "sans-score": {}
+ "sans-score": {},
+ "camera-destination": {},
+ "fleches-destination": {
+  "chariotelevateur": "16 déc. (1.99.71)"
+ }
 }
