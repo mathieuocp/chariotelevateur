@@ -181,6 +181,14 @@ const CRITERES = [
     test: (r) => verif(r, 'camera-destination') },
   { v: 'Simulateur', d: 273, t: 'Flèches qui indiquent la prochaine destination, comme au chariot', s: 'chariot : flèche au-dessus de la destination ; registre verifs.json',
     test: (r) => verif(r, 'fleches-destination') },
+  { v: 'Simulateur', d: 275, t: 'Évaluation formative : aucun seuil de réussite, bilan sans verdict, liste À améliorer', s: 'demande 275 ; registre verifs.json',
+    test: (r) => verif(r, 'formative') },
+  { v: 'Interface', d: 276, t: 'Points, étoiles et scores seulement en mode Individuel ; en mode Classe, seulement les cartes cochées', s: 'demande 276 ; registre verifs.json',
+    test: (r) => verif(r, 'points-individuel') },
+  { v: 'Simulateur', d: 277, t: 'Caméra : plan Objectif (objet et destination), puis retour derrière l\'appareil ; zone libre calculée sans les menus', s: 'demande 277 ; registre verifs.json',
+    test: (r) => verif(r, 'plan-objectif') },
+  { v: 'Interface', d: 278, t: 'Grilles de 6 cartes en 3 + 3, cartes petites', s: 'demande 278 ; registre verifs.json',
+    test: (r) => verif(r, 'six-cartes') },
 
   // Contenu (information : pas de jugement)
   { v: 'Contenu', d: 186, t: 'Points de l\'inspection avant utilisation', s: 'chariot : 9 (CNESST)', info: true,

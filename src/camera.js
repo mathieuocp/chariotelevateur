@@ -702,16 +702,13 @@ export class CamDirector {
     const ld = fl.carried, top = fl.forkY + (ld ? Math.min(1.2, ld.height || 0.15) : 0.1);
     const fy = damp(s, 'fy', top, 0.5, dt);
     const lift = clamp(fy - 1.6, 0, 3);              // fourches au-dessus de ≈ 1,6 m : la vue monte avec elles
-    // destination dans l'image (demande 273) : décalage de cap (aimY) et recul (fit) réglés à la fin de l'image précédente
-    // (pursuitAim) ; en roulant, la vue reste surtout une vue de route : 30° de décalage au plus, la route reste dans l'image
-    const road = 1 - 0.67 * clamp((Math.abs(fl.v) - 0.5) / 0.9, 0, 1);
-    const aimY = damp(s, 'aimY', (s.aimYT || 0) * road, 0.7, dt);
-    const fit = damp(s, 'fit', 1 + ((s.fitT || 1) - 1) * road, 0.9, dt);
+    // demande 277 : la caméra reste derrière le chariot, sans rotation automatique vers la destination (la rotation
+    // de la demande 273 gênait la conduite) ; le plan « Objectif » (startShot('objectif')) montre la destination
     // cap lissé (≈ 0,4 s) : la caméra reste derrière le chariot dans les virages, sans à-coup
-    const yaw = dampAngle(s, 'yaw', fl.h + u.yaw + aimY, 0.4, dt);
-    const back = PURSUIT.back * z * fit;
+    const yaw = dampAngle(s, 'yaw', fl.h + u.yaw, 0.4, dt);
+    const back = PURSUIT.back * z;
     let side = PURSUIT.side;
-    let h = gy + PURSUIT.h + (fit - 1) * 2.4 + lift * 0.45 + u.pitch * 2.2;
+    let h = gy + PURSUIT.h + lift * 0.45 + u.pitch * 2.2;
     // plafond bas au-dessus du chariot (toit de la remorque) : la caméra reste dessous
     const roofA = new THREE.Vector3(fl.x, gy + 1.9, fl.z), roofB = new THREE.Vector3(fl.x, h + 0.3, fl.z);
     const rt = open ? 1 : this.armHit(roofA, roofB, 0.15);
@@ -751,42 +748,7 @@ export class CamDirector {
     // décor entre la caméra et le chariot (rare : poteau, pancarte) : semi-transparent
     const tp = loc(0, 0.6);
     this.fadeTo(new THREE.Vector3(tp.x, gy + 1.2, tp.z), 1.2, 1.4);
-    this.pursuitAim(s, dt);
     app.camSnap = false;
-  }
-
-  // Vue poursuite : la prochaine destination reste dans l'image (demande 273, comme le pont roulant). Si elle sort de
-  // la partie libre de l'écran (entre les colonnes du tableau de bord), la caméra tourne vers elle autour du chariot
-  // (90° au plus) et recule un peu ; elle revient derrière le chariot, doucement, quand la destination est bien cadrée.
-  // Zone morte entre 0,6 et 1 : aucun va-et-vient. Rien ne bouge quand la personne oriente la vue elle-même.
-  pursuitAim(s, dt) {
-    const app = this.app, cam = app.camera, tg = this.target();
-    const free = app.mode === 'play' && tg && this.user.idle > IDLE_RETURN && !app.auto?.done;
-    if (!free) { s.aimYT = 0; s.fitT = 1; return; }
-    cam.updateMatrixWorld(); cam.updateProjectionMatrix();
-    const W = innerWidth || 1, lim = W > 1000 && !document.body.classList.contains('touch') ? 0.44 : 0.8;
-    const tanV = Math.tan((cam.fov * Math.PI) / 360), tanH = tanV * cam.aspect;
-    let worst = 0, side = 0;
-    for (const y of [tg.y || 0, (tg.y || 0) + 0.8]) {
-      const q = new THREE.Vector3(tg.x, y, tg.z).applyMatrix4(cam.matrixWorldInverse);
-      const depth = -q.z, nx = depth > 0.2 ? q.x / depth / tanH : Math.sign(q.x || 1) * 9;
-      const ny = depth > 0.2 ? q.y / depth / tanV : 0;
-      const w = Math.max(Math.abs(nx) / lim, ny < 0 ? -ny / 0.75 : ny / 0.85);
-      if (w > worst) { worst = w; side = Math.sign(nx); }
-    }
-    const a = s.aimYT || 0, f = s.fitT || 1;
-    // hors de la zone libre : la caméra tourne jusqu'à ce que la destination soit bien dedans (0,8), pas seulement au bord
-    if (worst > 1) s.aiming = true;
-    else if (worst < 0.8) s.aiming = false;
-    // destination à droite de l'image : la caméra tourne vers la droite (cap qui diminue) ; la consigne ne devance pas
-    // la caméra (pas de dépassement) : elle avance seulement si la caméra l'a rejointe
-    if (s.aiming) {
-      if (Math.abs(a - (s.aimY || 0)) < 0.25) s.aimYT = clamp(a - side * dt * 0.9, -1.6, 1.6);
-      s.fitT = clamp(f + dt * 0.35, 1, 1.45);
-    } else if (worst < 0.6) {
-      s.aimYT = Math.abs(a) < dt * 0.25 ? 0 : a - Math.sign(a) * dt * 0.25;
-      s.fitT = Math.max(1, f - dt * 0.12);
-    }
   }
 
   // ------------------------------------------------------------- Vue fourches (demande 86)
@@ -1096,8 +1058,10 @@ export class CamDirector {
     if (kind === 'tour' && this.shot && this.shot.kind === 'tour') { this.endShot(); return; }
     if (kind === 'overview' && this.shot && this.shot.kind === 'overview') { this.endShot(); return; }
     const fl = app.fl;
-    const dur = kind === 'intro' ? (app.intro ? app.intro.dur : 3.2) : kind === 'tour' ? 9 : kind === 'belt' ? 3.2 : 4.5;
-    this.shot = { kind, t: 0, dur, inT: kind === 'intro' ? 0 : 0.9, outT: kind === 'intro' ? 0.8 : 0.9, a0: fl.h + Math.PI + this.user.yaw, s: {} };
+    const dur = kind === 'intro' ? (app.intro ? app.intro.dur : 3.2) : kind === 'tour' ? 9 : kind === 'belt' ? 3.2 : kind === 'objectif' ? 4.6 : 4.5;
+    // plan « Objectif » (demande 277) : fondu doux à l'aller (1,2 s), ≈ 2,4 s immobile, retour derrière le chariot en 1 s
+    const inT = kind === 'intro' ? 0 : kind === 'objectif' ? 1.2 : 0.9, outT = kind === 'intro' ? 0.8 : kind === 'objectif' ? 1.0 : 0.9;
+    this.shot = { kind, t: 0, dur, inT, outT, a0: fl.h + Math.PI + this.user.yaw, s: {} };
   }
 
   endShot() {
@@ -1123,6 +1087,60 @@ export class CamDirector {
     const B = this.bounds();
     const pos = new THREE.Vector3(clamp(mx + rx * R, B[0] + 1, B[1] - 1), Math.min(H, 26), clamp(mz + rz * R, B[2] + 1, B[3] - 1));
     return { pos, look: new THREE.Vector3(mx, 0.4, mz), fov: 55 };
+  }
+
+  // Plan « Objectif » (demande 277, les quatre formations) : montrer l'objectif de la manœuvre. La caméra cadre ensemble
+  // le chariot, la charge à déplacer et sa destination, dans la partie de l'écran qu'aucun panneau ne cache (objZone :
+  // rectangles réels des panneaux, des messages et de la carte de la visite guidée). Elle se place derrière le chariot,
+  // dans l'axe chariot → destination, en hauteur : la charge et la destination se lisent devant lui. Pose calculée une
+  // fois (rien ne bouge pendant le plan) ; toute commande de conduite y met fin (retour derrière le chariot).
+  objectifPose(sh) {
+    if (sh.s.pose) return sh.s.pose;
+    const app = this.app, fl = app.fl, gy = fl.y || 0, cam = app.camera;
+    const goals = app.objGoals ? app.objGoals() : [];
+    // chaque objet compte avec sa taille (chariot : 1,8 m autour de son centre ; charge, destination : 1,4 m)
+    const pts = [];
+    const add = (x, z, y, h, R) => { for (const [dx, dz] of [[0, 0], [R, 0], [-R, 0], [0, R], [0, -R]]) pts.push(new THREE.Vector3(x + dx, y, z + dz), new THREE.Vector3(x + dx, y + h, z + dz)); };
+    add(fl.x, fl.z, gy, 2.3, 1.8);
+    for (const g of goals) add(g.x, g.z, g.y, g.h, 1.4);
+    const box = new THREE.Box3().setFromPoints(pts), M = box.getCenter(new THREE.Vector3());
+    // axe chariot → but le plus loin ; la caméra se place de trois quarts sur le côté de cet axe (≈ 55°), du côté de
+    // l'épaule de la vue poursuite : le chariot, la charge et la destination sont à peu près à la même distance
+    let far = null, fd = 0;
+    for (const g of goals) { const d = Math.hypot(g.x - fl.x, g.z - fl.z); if (d > fd) { fd = d; far = g; } }
+    let ax = Math.sin(fl.h), az = Math.cos(fl.h);
+    if (far && fd > 1.5) { ax = (far.x - fl.x) / fd; az = (far.z - fl.z) / fd; }
+    const shx = Math.cos(fl.h), shz = -Math.sin(fl.h);   // côté de l'épaule (x local +)
+    const Z = app.objZone ? app.objZone() : { ox: 0, oy: 0, hw: 0.3, hh: 0.3 };
+    const tanV = Math.tan((55 * Math.PI) / 360), tanH = tanV * (cam.aspect || 1.6);
+    const kh = tanH * Z.hw * 0.9, kv = tanV * Z.hh * 0.9;
+    const B = this.bounds(), open = app.world.open, up = new THREE.Vector3(0, 1, 0);
+    const cands = [];
+    for (const rot of [0.95, -0.95]) {
+      // direction horizontale du centre vers la caméra : derrière (−axe), tournée de rot
+      const bx = -ax, bz = -az, c = Math.cos(rot), sn = Math.sin(rot);
+      const ux = bx * c + bz * sn, uz = -bx * sn + bz * c;
+      for (const el of [0.8, 1.0, 1.2, 1.4]) {
+        const D = new THREE.Vector3(ux * Math.cos(el), Math.sin(el), uz * Math.cos(el));
+        const f = D.clone().negate(), right = new THREE.Vector3().crossVectors(f, up).normalize(), uv = new THREE.Vector3().crossVectors(right, f);
+        let d = 7;
+        for (const q of pts) {
+          const r = q.clone().sub(M), along = r.dot(D);
+          d = Math.max(d, Math.abs(r.dot(right)) / kh + along, Math.abs(r.dot(uv)) / kv + along);
+        }
+        const pos = M.clone().addScaledVector(D, d);
+        const inside = open || (pos.x > B[0] + 0.5 && pos.x < B[1] - 0.5 && pos.z > B[2] + 0.5 && pos.z < B[3] - 0.5);
+        // préférence : dans le bâtiment, du côté de l'épaule, le plus bas possible
+        // regard décalé : le centre M tombe au centre de la zone libre (Z.ox, Z.oy), pas au centre optique
+        const look = pos.clone().add(f.clone().multiplyScalar(d).addScaledVector(right, -Z.ox * tanH * d).addScaledVector(uv, -Z.oy * tanV * d));
+        cands.push({ pos, look, inside, score: (inside ? 0 : 10) + (ux * shx + uz * shz > 0 ? 0 : 1) + el });
+      }
+    }
+    const best = cands.sort((x, y) => x.score - y.score)[0];
+    const pos = best.pos;
+    pos.x = clamp(pos.x, B[0] + 0.5, B[1] - 0.5); pos.z = clamp(pos.z, B[2] + 0.5, B[3] - 0.5);
+    pos.y = Math.min(pos.y, open ? 60 : 30);
+    return (sh.s.pose = { pos, look: best.look, fov: 55 });
   }
 
   // Arrivée dans le défi (demande 102) : un seul mouvement doux, toujours dans le même sens. On découvre d'abord la
@@ -1195,7 +1213,7 @@ export class CamDirector {
     const wIn = sh.inT > 0 ? ease(sh.t / sh.inT) : 1;
     const wOut = sh.t > sh.dur - sh.outT ? ease((sh.dur - sh.t) / sh.outT) : 1;
     const w = Math.min(wIn, wOut);
-    const pose = sh.kind === 'tour' ? this.tourPose(sh, dt) : sh.kind === 'intro' ? this.introPose(sh) : sh.kind === 'belt' ? this.beltPose() : this.overviewPose(sh);
+    const pose = sh.kind === 'tour' ? this.tourPose(sh, dt) : sh.kind === 'intro' ? this.introPose(sh) : sh.kind === 'belt' ? this.beltPose() : sh.kind === 'objectif' ? this.objectifPose(sh) : this.overviewPose(sh);
     this.fadeTo(new THREE.Vector3(app.fl.x, (app.fl.y || 0) + 1.2, app.fl.z), 1.6);
     const cam = app.camera, q = this.scratch;
     q.position.copy(pose.pos); q.lookAt(pose.look);
@@ -1222,6 +1240,7 @@ export class CamDirector {
       this.tagT = el.children[0]; this.tagMe = el.children[1]; this.tagLv = el.children[2];
     }
     const fl = app.fl, cam = app.camera;
+    cam.updateMatrixWorld();   // la caméra vient d'être placée (plan, vue) : projeter avec sa position de cette image
     const camId = app.camId ? app.camId() : '';
     const wide = !!(this.shot && this.shot.kind !== 'tour');
     const on = app.mode === 'play' && !(app.vr && app.vr.active) && camId !== 'fork' && (wide || app.settings.camTag !== false);
