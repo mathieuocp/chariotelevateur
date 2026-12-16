@@ -54,8 +54,7 @@ export function tourSteps(dev, ctx = { dock: false, free: true }) {
   // 3. Stabilité
   steps.push({ id: 'bl', title: 'Stabilité', text: 'Aide de formation.', img: 'tri', sel: '#hud-bl', focus: 'bl', segs: [
     S(null, touch ? "Ce panneau montre l'équilibre du chariot : c'est la Stabilité." : "En bas à gauche, le panneau Stabilité montre l'équilibre du chariot."),
-    S('=', 'Cet instrument sert à la formation.'),
-    S('=', "Un vrai chariot de cette taille n'a probablement pas cet instrument."),
+    S('=', "Cet instrument sert à la formation : un chariot réel ne l'a généralement pas."),
     S(gm('pt'), 'Le point montre le centre de gravité. Il bouge dans un virage ou quand la charge monte.'),
     S('=', 'Consultez ce panneau souvent, surtout quand vous levez une charge ou que vous tournez.'),
   ] });
