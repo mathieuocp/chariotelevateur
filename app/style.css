@@ -5065,3 +5065,7 @@ body.phone-ui .sec-head .sec-reset { position: absolute !important; top: 4px; ri
 body.phone-ui .sec-head .sec-reset svg { width: 16px; height: 16px; }
 body.phone-ui .sec-head > div:not(.sec-tools):not(.sec-actions) { padding-right: 36px; }
 body.phone-ui .sec-head > .sec-tools:not(:has(> :not(.sec-reset))) { position: static; flex: 0 0 0 !important; width: 0 !important; height: 0; margin: 0 !important; padding: 0 !important; overflow: visible; }
+
+/* sceau « En attente de révision par un formateur » (demande 261) : ambre, aiguilles d'horloge */
+.disclaimer .aib-human.aib-pending { color: #a8640a; }
+body.theme-nuit .disclaimer .aib-human.aib-pending { color: #f0b85a; }
