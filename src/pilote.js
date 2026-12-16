@@ -27,14 +27,14 @@ const fwd = (h) => [Math.sin(h), Math.cos(h)];
 // ------------------------------------------------------------------ Plans des missions
 const START = [
   { cap: 'Il attache sa ceinture, démarre et desserre le frein.', say: 'Le cariste attache sa ceinture, démarre le moteur et desserre le frein. Il donne un coup de klaxon, puis il part.', kb: 'Le cariste attache sa ceinture, touche B. Il démarre le moteur, touche M, et desserre le frein, touche P. Il donne un coup de klaxon, touche K, puis il part.', target: '#hud-dash' },
-  { act: 'belt' }, { wait: 0.4 }, { act: 'engine' }, { wait: 0.5 }, { horn: 0.5 }, { act: 'park' }, { wait: 0.3 },
+  { act: 'belt' }, { wait: 1.6 }, { act: 'engine' }, { wait: 0.5 }, { horn: 0.5 }, { act: 'park' }, { wait: 0.3 },
 ];
 const PICK = (key) => [
   { approach: key },
   { cap: 'Il s\'aligne sur la palette, fourches à plat.', say: 'Il s\'arrête bien en face de la palette, fourches à plat. Il avance lentement, tout droit, jusqu\'au fond des ouvertures, sans pousser la palette.', kb: 'Il s\'arrête bien en face de la palette, fourches à plat. Il avance lentement, flèche du haut, tout droit, jusqu\'au fond des ouvertures, sans pousser la palette.' },
   { engage: key },
   { stop: true },
-  { cap: 'Il lève de 10 à 15 cm, puis incline le mât vers l\'arrière.', say: 'Le chariot reste immobile. Un geste à la fois : il lève la palette de 10 à 15 centimètres, puis il incline le mât vers l\'arrière.', kb: 'Le chariot reste immobile. Il fait un geste à la fois. Il lève la palette de 10 à 15 centimètres, touche R, puis il incline le mât vers l\'arrière, touche T.', target: '#hud-bl' },
+  { cap: 'Il lève de 10 à 15 cm, puis incline le mât vers l\'arrière.', say: 'Le chariot reste immobile. Il fait un geste à la fois : il lève la palette de 10 à 15 centimètres, puis il incline le mât vers l\'arrière.', kb: 'Le chariot reste immobile. Il fait un geste à la fois. Il lève la palette de 10 à 15 centimètres, touche R, puis il incline le mât vers l\'arrière, touche T.', target: '#hud-bl' },
   { lift: 0.13 }, { tilt: 4 },
 ];
 const LOWER = [{ stop: true }, { tilt: 0 }, { lift: 0 }];
@@ -155,6 +155,8 @@ export class Pilot {
     const a = this.a, fl = this.app.fl;
     if (a.cap) { this.shown = false; this.showCap(); return; }
     if (a.act) {
+      // ceinture qu'on boucle : gros plan sur la boucle (demande 262), le temps de la voir attachée
+      if (a.act === 'belt' && !fl.belt && this.app.director) this.app.director.startShot('belt');
       // geste au poste : l'application ignore les commandes de la personne pendant la démonstration (demande 119)
       this.app.autoActing = true;
       try { this.app.action(a.act); } finally { this.app.autoActing = false; }

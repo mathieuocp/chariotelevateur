@@ -17,10 +17,10 @@ export const COURSE_CODE = '';
 // La première est le texte affiché, lu d'un trait (demande 142) : pendant la lecture, chaque section nommée
 // s'éclaire dans le menu (HOME_MARKS : mot repère → section), sans arrêter la voix. La seconde présente les deux choix.
 export const HOME_VOICE = [
-  'Conduite sécuritaire du chariot élévateur. Conduire un chariot élévateur demande une attention constante et une bonne connaissance des principes de stabilité. Cette formation présente les lois et les règlements, puis les pièces du chariot. Elle propose ensuite des mises en situation : des situations à risque et les bonnes pratiques à adopter. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions dans des défis de conduite, au simulateur.',
-  'La formation s\'adapte à votre expérience. « Je découvre » présente toute la formation, une section à la fois. « J\'utilise déjà » commence par un test de classement : 26 questions, puis les 16 pièces du chariot. Vous revoyez ensuite seulement les notions manquées.',
+  'Conduite sécuritaire du chariot élévateur. Conduire un chariot élévateur demande une attention constante et une bonne connaissance des principes de stabilité. Cette formation présente les lois et les règlements, puis les pièces du chariot. Elle présente ensuite des mises en situation : chaque situation à risque, puis le bon geste. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions dans des défis de conduite, au simulateur.',
+  'La formation s\'adapte à votre expérience. « Je découvre » présente toute la formation, une section à la fois. « J\'utilise déjà » commence par un test de classement : 26 questions, puis les 16 pièces clés du chariot. Vous revoyez ensuite seulement les notions manquées.',
   // mode classe (demande 238) : remplace la phrase précédente ; les deux choix sont alors désactivés
-  'Le mode classe est activé : toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. Pour l\'activer, touchez le bouton En classe, dans le menu.',
+  'Le mode classe est activé : toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. Pour passer au mode individuel, touchez le bouton En classe, dans le menu.',
 ];
 export const HOME_MARKS = [['lois', 'theory'], ['pièces', 'discover'], ['mises en situation', 'demo'], ['quiz', 'synth'], ['défis de conduite', 'ex']];
 
@@ -32,9 +32,9 @@ export const LEVELS = [
     path: 'Les sections s\'ouvrent dans l\'ordre. La narration vous accompagne.',
     start: 'Débuter la section 1' },
   { id: 'experimente', t: 'J\'utilise déjà', d: 'Commencez par le test de classement.', badge: '✓',
-    path: 'Un test couvre toute la matière : 26 questions, puis les 16 pièces du chariot. Vous revoyez ensuite seulement les notions manquées.',
+    path: 'Un test couvre toute la matière : 26 questions, puis les 16 pièces clés du chariot. Vous revoyez ensuite seulement les notions manquées.',
     start: 'Débuter le test' },
-  { id: 'connais', hidden: true, t: 'J\'utilise déjà', d: '', path: 'Un test couvre toute la matière : 26 questions, puis les 16 pièces du chariot. Vous revoyez ensuite seulement les notions manquées.', start: 'Débuter le test' },
+  { id: 'connais', hidden: true, t: 'J\'utilise déjà', d: '', path: 'Un test couvre toute la matière : 26 questions, puis les 16 pièces clés du chariot. Vous revoyez ensuite seulement les notions manquées.', start: 'Débuter le test' },
   { id: 'enseignant', hidden: true, t: 'Je suis formateur', d: 'J\'anime la formation en classe.',
     path: 'Toutes les sections sont ouvertes.',
     start: 'Débuter la section 1' },
@@ -47,9 +47,10 @@ export const STEPS = [
     // thèmes nommés dans la présentation → vignette surlignée pendant la narration (titre de la diapositive)
     // (les mots sont ceux écrits sous les vignettes)
     // demande 144 : la voix dit le titre écrit sous chaque vignette, dans l'ordre affiché
-    cards: [['cadre légal', 'Cadre légal (Québec)'], ['stabilité', 'Stabilité'], ['centre de gravité', 'Centre de gravité'], ['quai et remorque', 'Quai et remorque'],
-      ['pentes et rampes', 'Pentes et rampes'], ['charges spéciales', 'Charges spéciales'], ['propane et batteries', 'Propane et batteries'], ['circulation et piétons', 'Circulation et piétons'], ['levage de personnes', 'Levage de personnes']],
-    voice: 'Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de sécurité. Chaque vignette du haut de l\'écran ouvre un thème. Les quatre premières vignettes sont Cadre légal, Stabilité, Centre de gravité, et Quai et remorque. Les cinq suivantes sont Pentes et rampes, Charges spéciales, Propane et batteries, Circulation et piétons, et Levage de personnes. Une coche marque les thèmes déjà consultés.' },
+    // demande 264 : ordre d'importance (cadre légal, renversement, piétons, puis le reste)
+    cards: [['cadre légal', 'Cadre légal (Québec)'], ['stabilité', 'Stabilité'], ['centre de gravité', 'Centre de gravité'], ['circulation et piétons', 'Circulation et piétons'],
+      ['quai et remorque', 'Quai et remorque'], ['pentes et rampes', 'Pentes et rampes'], ['levage de personnes', 'Levage de personnes'], ['charges spéciales', 'Charges spéciales'], ['propane et batteries', 'Propane et batteries']],
+    voice: 'Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de sécurité. Chaque vignette du haut de l\'écran ouvre un thème. Les quatre premières vignettes sont Cadre légal, Stabilité, Centre de gravité, et Circulation et piétons. Les cinq suivantes sont Quai et remorque, Pentes et rampes, Levage de personnes, Charges spéciales, et Propane et batteries. Une coche marque les thèmes déjà consultés.' },
   { tab: 'discover', n: 2, icon: 'chariot', title: 'Le chariot', goal: 'Connaître ses pièces',
     lead: 'Objectif : identifier les pièces du chariot et leur rôle dans la sécurité.',
     // liste des pièces (téléphone, tablette, petite fenêtre) : l'objectif et les 3 étapes écrites au-dessus de la liste
@@ -66,7 +67,7 @@ export const STEPS = [
     voice: 'Section 4, Révision. Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée. Seuil de réussite du quiz : 80 %.' },
   { tab: 'ex', practice: true, icon: 'conduite', title: 'Simulateur', goal: 'Appliquer les règles',
     lead: 'Objectif : appliquer les règles de sécurité dans des situations de travail.',
-    voice: 'Simulateur de conduite sécuritaire. Objectif : appliquer les règles de sécurité dans des situations de travail. La conduite d\'un vrai chariot s\'apprend en pratique supervisée. Regardez d\'abord la démonstration d\'une mission : le pilote automatique conduit, et la voix explique chaque geste. Faites ensuite la Découverte du simulateur : elle vous mène aux défis. Faites les défis dans l\'ordre, du plus simple au plus difficile. Vous pouvez aussi passer à la conduite libre. Elle garde une trace de votre conduite et présente un bilan à la fin.' },
+    voice: 'Simulateur de conduite sécuritaire. Objectif : appliquer les règles de sécurité dans des situations de travail. La conduite d\'un vrai chariot s\'apprend en pratique supervisée. Regardez d\'abord la démonstration d\'une mission : le pilote automatique conduit, et la voix explique chaque geste. Faites ensuite la Découverte du simulateur : elle vous mène aux défis. Faites les défis dans l\'ordre, du plus simple au plus difficile. Vous pouvez aussi passer à la conduite libre. La conduite libre garde une trace de votre conduite et présente un bilan à la fin.' },
 ];
 
 // nombre d'étapes de théorie (la conduite, à part, est la pratique)
@@ -98,16 +99,18 @@ export function slideVoiceParts(sl) {
 
 // Étape 5 : les règles d'or (chacune illustrée par une image déjà vue pendant la formation),
 // l'auto-évaluation « Suis-je prêt ? » et la suite de la formation, sur un vrai chariot.
+// Ordre de la journée de travail (demande 265, les quatre formations) : inspection, installation, prise de la charge,
+// circulation, quai, stationnement en fin de quart.
 const GOLDEN_LIST = [
   { r: 'Inspectez le chariot avant chaque quart de travail', art: { insp: 'fourches' } },
   { r: 'Bouclez votre ceinture avant de démarrer', art: { insp: 'ceinture' } },
+  { r: 'Circulez seul : aucun passager sur le chariot ni sur les fourches', art: { th: 'Levage de personnes' } },
+  { r: 'Respectez la plaque de capacité', art: { insp: 'plaque' } },
   { r: 'Circulez avec une charge basse et ralentissez avant les virages', art: { th: 'Stabilité' } },
   { r: 'Klaxonnez aux intersections et cédez le passage aux piétons', art: { img: 'demo-1' } },
-  { r: 'Regardez dans le sens du déplacement', art: { img: 'demo-4' } },
-  { r: 'Respectez la plaque de capacité', art: { insp: 'plaque' } },
+  { r: 'Regardez dans le sens du déplacement', art: { img: 'demo-2' } },
   { r: 'Dans une pente, gardez la charge du côté du haut', art: { th: 'Pentes et rampes' } },
   { r: 'Vérifiez que la remorque est retenue avant d\'y entrer', art: { th: 'Quai et remorque' } },
-  { r: '**Circulez seul** : aucun passager sur le chariot ni sur les fourches', art: { th: 'Levage de personnes' } },
   { r: 'Stationnez : fourches au sol, frein serré, clé retirée', art: { th: 'Circulation et piétons' } },
 ];
 // la voix dit la règle telle qu'elle est écrite sur la carte, précédée de son numéro

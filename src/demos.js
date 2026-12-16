@@ -76,6 +76,8 @@ const BODY = (c) => [c.fl.x, 1.1, c.fl.z];                                      
 const REAR = (c) => { const p = localToWorld(c.fl.x, c.fl.z, c.fl.h, 0, -1.5); return [p.x, 0.55, p.z]; };   // roues arrière
 const LOAD = (c) => c.state.p && c.state.p.mesh;                                   // charge (palette)
 
+// Ordre d'importance (demandes 264 et 265) : le cas le plus grave d'abord (renversement latéral, 1re cause de décès, PAT p. 11 ;
+// heurt d'un piéton, 2e cause, PAT p. 9 ; chute du quai, PAT p. 11), puis les autres. Images des cartes : assets/cartes/demo-N.jpg (N = rang).
 export const DEMOS = [
   {
     id: 'renversement',
@@ -91,7 +93,7 @@ export const DEMOS = [
       { t: 3.3, target: 'steer', say: 'Il tourne le volant brusquement.' },
       { when: (c) => c.fl.stability >= 1, target: 'equilibre', say: 'Le centre de gravité sort du triangle de stabilité.' },
       { when: (c) => c.fl.roll > 0.45, target: BODY, say: 'Le chariot bascule sur le côté.' },
-      { seg: 'after', after: 0.4, target: (c) => c.fl.driver, kind: 'consequence', say: 'La ceinture n\'est pas attachée : le cariste sort de la zone protégée par le toit.' },
+      { seg: 'after', after: 0.4, target: (c) => c.fl.driver, kind: 'consequence', say: 'Sans ceinture, le cariste sort de la zone protégée par le toit.' },
     ],
     retenir: 'Ralentissez avant le virage, puis tournez progressivement.',
     lesson: [
@@ -150,7 +152,7 @@ export const DEMOS = [
     id: 'pieton',
     equilibre: false,   // tableau Équilibre caché dans le film (sans objet pour cette situation)
     title: 'Ralentir, klaxonner, regarder',
-    risk: 'piéton caché par le palettier',
+    risk: 'heurt d\'un piéton (angle mort)',
     icon: 'person',
     summary: 'Le chariot sort d\'une allée, et un piéton est caché derrière le palettier.',
     reprise: { de: 2.8, a: 6.5 },
@@ -232,122 +234,10 @@ export const DEMOS = [
     ],
   },
   {
-    id: 'charge-haute',
-    title: 'Charge basse, freinage en douceur',
-    risk: 'chute de la charge',
-    icon: 'box',
-    summary: 'Le chariot roule avec la charge levée et le mât vers l\'avant, puis freine brusquement.',
-    reprise: { de: 2.8, a: 5.4 },
-    stops: [
-      { t: 0.2, target: 'forks', say: 'La charge est levée à 2,6 m.' },
-      { t: 0.4, target: 'mast', say: 'Le mât est incliné vers l\'avant : le dosseret ne retient pas la charge.' },
-      { t: 2.8, target: 'speed', say: 'Le cariste roule vite avec la charge haute.' },
-      { t: 3.25, target: 'equilibre', say: 'Il freine brusquement : la charge glisse vers l\'avant.' },
-      { t: 4.6, target: LOAD, kind: 'consequence', say: 'La charge de 600 kg tombe de 2,6 m dans la zone de circulation.' },
-    ],
-    retenir: 'Circulez avec une charge basse et le mât incliné vers l\'arrière.',
-    lesson: [
-      'Une charge haute élève le centre de gravité. Au freinage, la charge glisse facilement vers l\'avant.',
-      'Le mât incliné vers l\'arrière appuie la charge contre le dosseret. Elle reste alors sur les fourches.',
-      'Circulez avec une charge basse, le plus bas possible, à environ 10 à 15 cm du sol, et le mât incliné vers l\'arrière. Prévoyez vos arrêts pour freiner en douceur.',
-    ],
-    phases: [
-      {
-        kind: 'bad',
-        setup(ctx) {
-          base(ctx, { x: -24, z: -14.5, h: Math.PI / 2 });
-          const p = ctx.world.addPallet({ id: 'D3', x: 0, z: 0, mass: 600, loadH: 1.1 });
-          ctx.fl.attach(p, 2.6);
-          ctx.fl.tilt = -4 * deg;
-          ctx.state.p = p;
-        },
-        cam: { mode: 'fixed', pos: [-15, 4, -7.5], look: [-19.5, 1.2, -14.5] },
-        // reprise : on suit le chariot de côté, puis vue rapprochée qui inclut le point de chute
-        replayCam: { mode: 'follow', offset: [-5.5, 2.4, 1.5] },
-        segments: [
-          { d: 4, intro: true, in: {}, cap: 'Une charge de 600 kg est levée à 2,6 m. Le mât est incliné vers l\'avant.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
-          { d: 3.0, in: { throttle: 1 }, cap: 'Le cariste roule avec la charge haute.' },
-          { id: 'impact', d: 3.2, in: { brake: 1 }, cap: 'Il freine brusquement.',
-            cam: { mode: 'fixed', pos: [-14.0, 2.6, -7.5], look: [-15.8, 1.2, -14.5] } },
-          { id: 'impact', d: 1.0, in: {}, cam: { mode: 'fixed', pos: [-14.0, 2.6, -7.5], look: [-15.8, 1.2, -14.5] }, cap: 'La charge tombe devant le chariot.' },
-        ],
-      },
-      {
-        kind: 'good',
-        setup(ctx) {
-          base(ctx, { x: -24, z: -14.5, h: Math.PI / 2 });
-          const p = ctx.world.addPallet({ id: 'D3', x: 0, z: 0, mass: 600, loadH: 1.1 });
-          ctx.fl.attach(p, 0.15);
-          ctx.fl.tilt = 6 * deg;
-        },
-        cam: { mode: 'fixed', pos: [-15, 4, -7.5], look: [-19.5, 1.2, -14.5] },
-        segments: [
-          { d: 3, intro: true, in: {}, cap: 'Même charge et même trajet. La charge est basse et le mât est incliné vers l\'arrière.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
-          { d: 3.0, in: { speed: 2.0 }, cam: { mode: 'fixed', pos: [-15, 4, -7.5], look: [-19.5, 1.2, -14.5] }, cap: 'Le centre de gravité reste bas.' },
-          { d: 3.0, in: { brake: 0.5 }, cap: 'Le cariste anticipe l\'arrêt et freine progressivement. La charge reste bien en place.' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'surcharge',
-    title: 'Respecter la plaque de capacité',
-    risk: 'basculement vers l\'avant',
-    icon: 'load',
-    summary: 'Le cariste lève une charge qui dépasse la capacité nominale.',
-    reprise: { de: 2.4, a: 7.2 },
-    stops: [
-      { t: 0.6, target: 'plate', say: 'La plaque indique une capacité de 2 000 kg, alors que la charge pèse 2 900 kg.' },
-      { t: 3.2, target: 'equilibre', say: 'Pendant la levée, le point du centre de gravité atteint l\'avant du triangle de stabilité.' },
-      { when: (c) => c.fl.pitch > 0.12, target: REAR, say: 'Les roues arrière décollent du sol : le volant ne dirige plus le chariot.' },
-      { t: 6.6, target: BODY, kind: 'consequence', say: 'La charge glisse des fourches et le chariot retombe lourdement.' },
-    ],
-    retenir: 'Avant de lever, comparez la masse de la charge à la plaque de capacité.',
-    lesson: [
-      'La plaque de capacité indique la charge maximale pour un centre de charge précis, ici 600 mm.',
-      'Au-delà de cette limite, le centre de gravité passe devant l\'essieu avant. Les roues arrière, qui dirigent le chariot, décollent du sol : le cariste perd la direction.',
-      'Si une charge dépasse la capacité du chariot, utilisez un chariot de plus grande capacité. Gardez le contrepoids d\'origine, sans ajouter de poids ni de personne à l\'arrière.',
-    ],
-    phases: [
-      {
-        kind: 'bad',
-        setup(ctx) {
-          base(ctx, { x: -14, z: -12, h: Math.PI / 2 });
-          const p = ctx.world.addPallet({ id: 'S1', x: 0, z: 0, mass: 2900, load: 'blocks', loadH: 0.9 });
-          // palette posée au sol, fourches engagées dessous : le poids passe sur le chariot quand il lève
-          ctx.fl.attach(p, 0.0, true);
-          ctx.fl.ignoreCapacity = true;
-          ctx.state.p = p;
-        },
-        cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] },
-        segments: [
-          { d: 4, intro: true, in: {}, cap: 'Une palette de 2 900 kg est au sol. Les fourches sont engagées dessous.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
-          { d: 2.0, in: {}, cap: 'La plaque de capacité n\'est pas consultée.' },
-          { d: 4.0, in: { lift: 1 }, cap: 'Le cariste lève la charge.' },
-          { d: 3.0, in: {}, cap: 'Le chariot bascule vers l\'avant.' },
-        ],
-      },
-      {
-        kind: 'good',
-        setup(ctx) {
-          base(ctx, { x: -14, z: -12, h: Math.PI / 2 });
-          const p = ctx.world.addPallet({ id: 'S2', x: 0, z: 0, mass: 900 });
-          ctx.fl.attach(p, 0.0, true);
-        },
-        cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] },
-        segments: [
-          { d: 3, intro: true, in: {}, cap: 'Même tâche, avec une charge qui respecte la capacité du chariot.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
-          { d: 2.0, in: {}, cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] }, cap: 'Le cariste consulte la plaque : la charge pèse 900 kg, et la capacité est de 2 000 kg.' },
-          { d: 3.5, in: { lift: 0.6 }, cap: 'Il lève la charge progressivement, à l\'arrêt. Le chariot reste stable.' },
-        ],
-      },
-    ],
-  },
-  {
     id: 'recul',
     equilibre: false,   // tableau Équilibre caché dans le film (sans objet pour cette situation)
     title: 'Regarder dans le sens du déplacement',
-    risk: 'piéton derrière le chariot',
+    risk: 'heurt d\'un piéton en marche arrière',
     icon: 'uturn',
     summary: 'Le chariot recule pendant qu\'un piéton passe derrière lui.',
     reprise: { de: 3.0, a: 5.2 },
@@ -439,7 +329,7 @@ export const DEMOS = [
     lesson: [
       'Une remorque non retenue peut partir avec le camion ou avancer à chaque freinage du chariot. Un espace s\'ouvre alors entre le quai et la remorque.',
       'Avant d\'entrer, vérifiez que la retenue est engagée ou que les roues sont calées. Vérifiez aussi que le voyant est vert et que le niveleur repose solidement sur le plancher.',
-      'Contrôlez ensuite l\'état et la capacité du plancher, l\'éclairage et la hauteur libre.',
+      'Vérifiez aussi l\'état et la capacité du plancher, l\'éclairage et la hauteur libre.',
       'Ces vérifications prennent quelques secondes et gardent le chariot sur un plancher stable.',
     ],
     phases: [
@@ -482,6 +372,117 @@ export const DEMOS = [
           { d: 8.5, in: { speed: 0.9 }, cap: 'Le cariste entre lentement, fourches basses, sur le niveleur bien appuyé.', cam: { mode: 'follow', offset: [1.0, 2.8, -6] } },
           { d: 2.2, in: { lift: -0.6, tilt: -0.5 }, cap: 'Il dépose la palette au fond de la remorque.' },
           { d: 7.5, in: { speed: -0.9 }, cap: 'Il sort en marche arrière. Le camion peut repartir seulement une fois le niveleur relevé et la retenue libérée.' },
+        ],
+      },
+    ],
+  },  {
+    id: 'surcharge',
+    title: 'Respecter la plaque de capacité',
+    risk: 'basculement vers l\'avant',
+    icon: 'load',
+    summary: 'Le cariste lève une charge qui dépasse la capacité nominale.',
+    reprise: { de: 2.4, a: 7.2 },
+    stops: [
+      { t: 0.6, target: 'plate', say: 'La plaque indique une capacité de 2 000 kg, alors que la charge pèse 2 900 kg.' },
+      { t: 3.2, target: 'equilibre', say: 'Pendant la levée, le point du centre de gravité atteint l\'avant du triangle de stabilité.' },
+      { when: (c) => c.fl.pitch > 0.12, target: REAR, say: 'Les roues arrière décollent du sol : le volant ne dirige plus le chariot.' },
+      { t: 6.6, target: BODY, kind: 'consequence', say: 'La charge glisse des fourches et le chariot retombe lourdement.' },
+    ],
+    retenir: 'Avant de lever, comparez la masse de la charge à la plaque de capacité.',
+    lesson: [
+      'La plaque de capacité indique la charge maximale pour un centre de charge précis, ici 600 mm.',
+      'Au-delà de cette limite, le centre de gravité passe devant l\'essieu avant. Les roues arrière, qui dirigent le chariot, décollent du sol : le cariste perd la direction.',
+      'Si une charge dépasse la capacité du chariot, utilisez un chariot de plus grande capacité. Gardez le contrepoids d\'origine, sans ajouter de poids ni de personne à l\'arrière.',
+    ],
+    phases: [
+      {
+        kind: 'bad',
+        setup(ctx) {
+          base(ctx, { x: -14, z: -12, h: Math.PI / 2 });
+          const p = ctx.world.addPallet({ id: 'S1', x: 0, z: 0, mass: 2900, load: 'blocks', loadH: 0.9 });
+          // palette posée au sol, fourches engagées dessous : le poids passe sur le chariot quand il lève
+          ctx.fl.attach(p, 0.0, true);
+          ctx.fl.ignoreCapacity = true;
+          ctx.state.p = p;
+        },
+        cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] },
+        segments: [
+          { d: 4, intro: true, in: {}, cap: 'Une palette de 2 900 kg est au sol. Les fourches sont engagées dessous.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
+          { d: 2.0, in: {}, cap: 'La plaque de capacité n\'est pas consultée.' },
+          { d: 4.0, in: { lift: 1 }, cap: 'Le cariste lève la charge.' },
+          { d: 3.0, in: {}, cap: 'Le chariot bascule vers l\'avant.' },
+        ],
+      },
+      {
+        kind: 'good',
+        setup(ctx) {
+          base(ctx, { x: -14, z: -12, h: Math.PI / 2 });
+          const p = ctx.world.addPallet({ id: 'S2', x: 0, z: 0, mass: 900 });
+          ctx.fl.attach(p, 0.0, true);
+        },
+        cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] },
+        segments: [
+          { d: 3, intro: true, in: {}, cap: 'Même tâche, avec une charge qui respecte la capacité du chariot.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
+          { d: 2.0, in: {}, cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] }, cap: 'Le cariste consulte la plaque : la charge pèse 900 kg, et la capacité est de 2 000 kg.' },
+          { d: 3.5, in: { lift: 0.6 }, cap: 'Il lève la charge progressivement, à l\'arrêt. Le chariot reste stable.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'charge-haute',
+    title: 'Charge basse, freinage en douceur',
+    risk: 'chute de la charge',
+    icon: 'box',
+    summary: 'Le chariot roule avec la charge levée et le mât vers l\'avant, puis freine brusquement.',
+    reprise: { de: 2.8, a: 5.4 },
+    stops: [
+      { t: 0.2, target: 'forks', say: 'La charge est levée à 2,6 m.' },
+      { t: 0.4, target: 'mast', say: 'Le mât est incliné vers l\'avant : le dosseret ne retient pas la charge.' },
+      { t: 2.8, target: 'speed', say: 'Le cariste roule vite avec la charge haute.' },
+      { t: 3.25, target: 'equilibre', say: 'Il freine brusquement : la charge glisse vers l\'avant.' },
+      { t: 4.6, target: LOAD, kind: 'consequence', say: 'La charge de 600 kg tombe de 2,6 m dans la zone de circulation.' },
+    ],
+    retenir: 'Circulez avec une charge basse et le mât incliné vers l\'arrière.',
+    lesson: [
+      'Une charge haute élève le centre de gravité. Au freinage, la charge glisse facilement vers l\'avant.',
+      'Le mât incliné vers l\'arrière appuie la charge contre le dosseret. Elle reste alors sur les fourches.',
+      'Circulez avec une charge basse, à environ 10 à 15 cm du sol, et le mât incliné vers l\'arrière. Prévoyez vos arrêts pour freiner en douceur.',
+    ],
+    phases: [
+      {
+        kind: 'bad',
+        setup(ctx) {
+          base(ctx, { x: -24, z: -14.5, h: Math.PI / 2 });
+          const p = ctx.world.addPallet({ id: 'D3', x: 0, z: 0, mass: 600, loadH: 1.1 });
+          ctx.fl.attach(p, 2.6);
+          ctx.fl.tilt = -4 * deg;
+          ctx.state.p = p;
+        },
+        cam: { mode: 'fixed', pos: [-15, 4, -7.5], look: [-19.5, 1.2, -14.5] },
+        // reprise : on suit le chariot de côté, puis vue rapprochée qui inclut le point de chute
+        replayCam: { mode: 'follow', offset: [-5.5, 2.4, 1.5] },
+        segments: [
+          { d: 4, intro: true, in: {}, cap: 'Une charge de 600 kg est levée à 2,6 m. Le mât est incliné vers l\'avant.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
+          { d: 3.0, in: { throttle: 1 }, cap: 'Le cariste roule avec la charge haute.' },
+          { id: 'impact', d: 3.2, in: { brake: 1 }, cap: 'Il freine brusquement.',
+            cam: { mode: 'fixed', pos: [-14.0, 2.6, -7.5], look: [-15.8, 1.2, -14.5] } },
+          { id: 'impact', d: 1.0, in: {}, cam: { mode: 'fixed', pos: [-14.0, 2.6, -7.5], look: [-15.8, 1.2, -14.5] }, cap: 'La charge tombe devant le chariot.' },
+        ],
+      },
+      {
+        kind: 'good',
+        setup(ctx) {
+          base(ctx, { x: -24, z: -14.5, h: Math.PI / 2 });
+          const p = ctx.world.addPallet({ id: 'D3', x: 0, z: 0, mass: 600, loadH: 1.1 });
+          ctx.fl.attach(p, 0.15);
+          ctx.fl.tilt = 6 * deg;
+        },
+        cam: { mode: 'fixed', pos: [-15, 4, -7.5], look: [-19.5, 1.2, -14.5] },
+        segments: [
+          { d: 3, intro: true, in: {}, cap: 'Même charge et même trajet. La charge est basse et le mât est incliné vers l\'arrière.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
+          { d: 3.0, in: { speed: 2.0 }, cam: { mode: 'fixed', pos: [-15, 4, -7.5], look: [-19.5, 1.2, -14.5] }, cap: 'Le centre de gravité reste bas.' },
+          { d: 3.0, in: { brake: 0.5 }, cap: 'Le cariste anticipe l\'arrêt et freine progressivement. La charge reste bien en place.' },
         ],
       },
     ],

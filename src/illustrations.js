@@ -186,9 +186,9 @@ export const THEORY_ILLUS = {
   'Centre de gravité': svg(`
     ${ground(0, 240, 140)}
     <!-- demande 168 : la scène suit le point lu.
-         1 : la charge monte, le centre de gravité monte ; 2 : vitesse 2 fois plus grande, poussée 4 fois plus grande ;
-         3 : freinage brusque, l'arrière se soulève autour de l'essieu avant ; 4 : mât incliné vers l'arrière ;
-         5 : charge levée, une personne entre sous la charge (croix rouge), puis s'en va. -->
+         1 : vitesse 2 fois plus grande, poussée 4 fois plus grande (th-cgt2) ; 2 et 3 : la charge monte, le centre de gravité
+         monte ; 4 : freinage brusque, l'arrière se soulève autour de l'essieu avant (th-cgt3) ; 5 : mât incliné vers l'arrière
+         (th-cgt4) ; 6 : charge levée, une personne entre sous la charge (croix rouge), puis s'en va (th-cgt5). -->
     <g class="th-cg-tip">
     <g transform="translate(40 140)">${forklift({ forkY: 6, forkCls: 'th-lift' })}
       <!-- position de départ du centre de gravité (tiretée) et son déplacement vers le haut (mât vertical) -->
@@ -197,7 +197,7 @@ export const THEORY_ILLUS = {
       <g class="th-cgup"><g transform="translate(60 -50)">${cgSym(5)}</g></g>
     </g>
     </g>
-    <!-- personne sous la charge (point 5) -->
+    <!-- personne sous la charge (point 6) -->
     <g class="th-cg-man">
       <circle cx="152" cy="103" r="4.5" fill="${WHT}" stroke="${INK}" stroke-width="1"/>
       ${tube('M152 108 V124', 5, CLOTH)}${tube('M152 124 L148 139 M152 124 L156 139', 3.2, CLOTH)}${tube('M152 111 L146 120 M152 111 L158 120', 2.6, CLOTH)}
@@ -238,8 +238,8 @@ export const THEORY_ILLUS = {
     ${lines(4, 13, ['Retenue engagée + voyant VERT,', 'niveleur appuyé, puis entrer'], { size: 8.5, weight: 500, upper: false, ls: 0 }, 11)}
     <!-- demande 168 : la scène suit le point lu.
          1 : la retenue monte et accroche le pare-chocs, la cale glisse sous la roue, puis le voyant passe au vert ;
-         2 : le niveleur descend et se pose sur le plancher ; 3 : un chariot entre lentement et s'arrête en douceur ;
-         4 : remorque dételée, la chandelle se place à l'avant ; 5 : la remorque part, le bord du quai reste à découvert. -->
+         2 : remorque dételée, la chandelle se place à l'avant ; 3 : la remorque part, le bord du quai reste à découvert ;
+         4 : le niveleur descend et se pose sur le plancher ; 5 : un chariot entre lentement et s'arrête en douceur. -->
     <path d="M0 96 H92 V132 H0" fill="${CONC}" stroke="${INK}" stroke-width="1.3"/>
     ${txt(6, 126, 'Quai', { size: 7.5, weight: 700 })}
     ${ground(0, 240, 132)}
@@ -267,9 +267,9 @@ export const THEORY_ILLUS = {
     <g class="th-leveler"><path d="M88 94 H121 L135 99 H88 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/></g>
     <circle cx="90" cy="96.5" r="1.4" fill="${INK}"/>
     ${leader(97, 96.5, 58, 107)}${num(4, 102, 3)}${txt(16, 110, 'Niveleur', { size: 7 })}
-    <!-- chariot qui entre dans la remorque (point 3) -->
+    <!-- chariot qui entre dans la remorque (point 5) -->
     <g class="th-q-fl"><g transform="translate(40 96) scale(.3)">${forklift({ forkY: 6 })}</g></g>
-    <!-- bord du quai à découvert (point 5) -->
+    <!-- bord du quai à découvert (point 3) -->
     <g class="th-q-edge"><path d="M84 82 V95" stroke="${RED}" stroke-width="1.6" stroke-dasharray="2 1.5"/>${warnTri(98, 76, 12)}</g>
     <!-- feu de quai -->
     <path d="M67 80 V96" stroke="${INK}" stroke-width="1.6"/>
@@ -285,8 +285,8 @@ export const THEORY_ILLUS = {
     <path d="M0 150 L240 74" stroke="${INK}" stroke-width="1.5"/>
     ${ground(0, 240, 150, { d: 4, step: 4 })}
     <!-- demande 168 : la scène suit le point lu.
-         Point 1 (chargé) : le chariot, charge du côté du haut, monte en avançant puis redescend en reculant.
-         Point 2 (à vide) : le chariot, contrepoids du côté du haut, monte en reculant puis redescend en avançant.
+         Point 2 (chargé) : le chariot, charge du côté du haut, monte en avançant puis redescend en reculant.
+         Point 3 (à vide) : le chariot, contrepoids du côté du haut, monte en reculant puis redescend en avançant.
          Point 4 (stationner) : les fourches descendent au sol, puis une cale bloque la roue arrière. -->
     <g class="th-sl-load">
       <g class="th-climb">
@@ -342,7 +342,7 @@ export const THEORY_ILLUS = {
       <path d="M154 111 H182 V133 H154 Z M184 111 H212 V133 H184 Z M160 89 H188 V111 H160 Z M186 89 H212 V111 H186 Z M168 67 H198 V89 H168 Z" fill="${KRAFT}" stroke="${INK}" stroke-width="1"/>
       <path d="M154 122 H182 M184 122 H212 M160 100 H188 M186 100 H212 M168 78 H198" stroke="${INK}" stroke-width=".45"/>
     </g>
-    <!-- demande 168 : point 1, la charge longue frappe les montants ; point 2, la pile oscille, puis la pellicule l'enveloppe ;
+    <!-- demande 168 : point 3, la charge longue frappe les montants ; point 2, la pile oscille, puis la pellicule l'enveloppe ;
          point 4, le positionneur écarte les fourches -->
     <g class="th-cs-film">
       <path d="M152 66 H214 V134 H152 Z" fill="#78b9d9" fill-opacity=".35" stroke="#2b7399" stroke-width="1"/>
@@ -353,7 +353,7 @@ export const THEORY_ILLUS = {
     <path d="M120 4 V156" stroke="${INK}" stroke-width=".6"/>
     ${ground(0, 118, 120)}${ground(122, 240, 120)}
     <!-- demande 168 : la scène suit le point lu ; la moitié dont la voix ne parle pas s'estompe.
-         1 : le robinet de la bouteille se ferme ; 4 : l'hydrogène monte de la batterie ;
+         3 : le robinet de la bouteille se ferme ; 4 : l'hydrogène monte de la batterie ;
          5 : une étincelle à la prise ; le chargeur s'éteint, puis la prise se débranche sans étincelle. -->
     <g class="th-pb-l">
     <!-- bouteille de propane : collet de protection, robinet, corps, pied -->
@@ -392,8 +392,8 @@ export const THEORY_ILLUS = {
     </g>`, 'Bouteille de propane dans l\'aire prévue et batterie qui dégage de l\'hydrogène'),
 
   'Circulation et piétons': svg(`
-    <!-- demande 168 : la scène suit le point lu. 1 : le chariot roule, charge basse ; 2 : il klaxonne ;
-         3 : un piéton entre dans la zone, le chariot s'immobilise ; 6 : le chariot stationné, à droite. -->
+    <!-- demande 168 : la scène suit le point lu. 1 : il klaxonne ;
+         2 : un piéton entre dans la zone, le chariot s'immobilise ; 3 : le chariot roule, charge basse ; 6 : le chariot stationné, à droite. -->
     <g class="th-cp-l">
     <path d="M0 140 H158" stroke="${INK}" stroke-width="1.5"/><path d="M0 149 H158" stroke="${INK}" stroke-width=".7"/>
     <path class="th-road" d="M0 144.5 H158" stroke="${YEL}" stroke-width="3" stroke-dasharray="14 10"/>
@@ -454,6 +454,7 @@ export const THEORY_ILLUS = {
 // Dessins des catégories de la page « Le chariot » : même style que les vignettes de la section Sécurité
 // (trait noir, chariot jaune, repères et étiquettes techniques). Cadre 240 × 120 (tuile plus basse).
 const csvg = (body, label) => `<svg class="th-svg" viewBox="0 0 240 120" role="img" aria-label="${label}">${body}</svg>`;
+// même ordre que PART_CATS (parts.js)
 export const CAT_ILLUS = [
   // Vue d'ensemble : le chariot de profil et ses grandes parties
   csvg(`${ground(8, 232, 112)}<g transform="translate(66 112)">${forklift({ forkY: 4, load: false })}</g>
@@ -461,10 +462,6 @@ export const CAT_ILLUS = [
     ${leader(154, 40, 128, 26)}${txt(106, 28, 'Mât', { size: 9 })}
     ${leader(70, 82, 40, 90)}${txt(8, 100, 'Contrepoids', { size: 9 })}
     ${leader(184, 107, 200, 96)}${txt(186, 92, 'Fourches', { size: 9 })}`, 'Vue d\'ensemble du chariot'),
-  // Mât et levage : charge levée, cote de la hauteur, flèche de la levée
-  csvg(`${ground(8, 232, 112)}<g transform="translate(40 112)">${forklift({ forkY: 52, load: true, loadH: 20 })}</g>
-    ${arrow(196, 100, 196, 44, { c: BLU, w: 1.6, s: 6 })}${txt(202, 76, 'Levée', { size: 9 })}
-    ${dim(178, 110, 178, 60)}${txt(8, 18, 'Mât, chaînes', { size: 9 })}${txt(8, 30, 'et tablier', { size: 9 })}`, 'Mât et levage'),
   // Poste de conduite : siège, ceinture bouclée, volant
   csvg(`${ground(8, 232, 112)}
     <path d="M60 104 V70 H112 L118 104 Z" fill="${GRY}" stroke="${INK}" stroke-width="1.3"/>
@@ -482,6 +479,10 @@ export const CAT_ILLUS = [
     <path d="M156 104 L188 84 L194 90 L164 108 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1.2"/>
     <path d="M196 104 L222 88 L228 94 L204 108 Z" fill="${STEEL}" stroke="${INK}" stroke-width="1.2"/>
     ${txt(84, 96, 'Leviers', { size: 9, anchor: 'middle' })}${txt(192, 72, 'Pédales', { size: 9, anchor: 'middle' })}`, 'Pédales et commandes'),
+  // Mât et levage : charge levée, cote de la hauteur, flèche de la levée
+  csvg(`${ground(8, 232, 112)}<g transform="translate(40 112)">${forklift({ forkY: 52, load: true, loadH: 20 })}</g>
+    ${arrow(196, 100, 196, 44, { c: BLU, w: 1.6, s: 6 })}${txt(202, 76, 'Levée', { size: 9 })}
+    ${dim(178, 110, 178, 60)}${txt(8, 18, 'Mât, chaînes', { size: 9 })}${txt(8, 30, 'et tablier', { size: 9 })}`, 'Mât et levage'),
   // Signalisation et sécurité : gyrophare, klaxon, alarme de recul, extincteur
   csvg(`${ground(8, 232, 112)}
     <rect x="30" y="84" width="46" height="10" fill="${STEEL}" stroke="${INK}" stroke-width="1.2"/>

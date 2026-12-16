@@ -31,10 +31,15 @@ const IDLE_RETURN = 4;         // s sans geste avant le retour derrière le char
 // Vue poursuite : derrière le chariot (back, depuis son centre), en hauteur (h, au-dessus du sol), décalée du
 // côté gauche du cariste (side, +x local) : vue de trois quarts arrière, le regard passe à côté du mât et voit
 // le flanc de la charge portée (de plus près dans l'axe, le mât et le protège-conducteur la cachent)
-const PURSUIT = { back: 5.2, h: 3.9, side: 2.8 };
+const PURSUIT = { back: 4.9, h: 3.9, side: 3.6 };   // ≈ 36° de biais (demande 262 : plus d'angle, sans aller au trois quarts)
 // Vue fourches : caméra à dist (au moins) de l'axe du chariot, back en arrière du point visé (presque de
 // profil) ; fov : champ vertical
-const FORKV = { dist: 2.6, back: 0.3, fov: 46 };
+const FORKV = { dist: 2.6, back: 0.3, fov: 46, up: 0.9, rear: 0.55 };
+// Caméraman (vue cinéma) : réglages du rythme, plus calmes (demande 262 : il hésitait, changeait d'idée, cherchait sa place)
+//   walk : vitesse de marche autour du chariot (rad/s) ; turnT : temps de réponse de l'angle (s) ; dirHold : durée d'un
+//   changement de sens avant de changer de plan (s) ; workHold : durée minimale du plan des fourches (s) ; forkHold : le plan
+//   des fourches reste après la dernière commande (s) ; occT : intervalle entre deux recherches d'une place libre (s)
+const OPER = { walk: 0.6, turnT: 1.6, dirHold: 1.0, revV: 0.3, workHold: 3.5, forkHold: 3.5, occT: 0.5, occDamp: 1.5, distT: 0.9, hT: 1.0, lookT: 0.6, ctrT: 0.9, leadT: 0.6 };
 
 // Amortissement critique (sans dépassement) d'une valeur s[k] vers target ; time ≈ temps de réponse (s)
 function damp(s, k, target, time, dt) {
@@ -527,12 +532,12 @@ export class CamDirector {
     const sp = clamp(spd / 2.5, 0, 1);
     // ce qui se passe : marche arrière, travail des fourches. Le sens de marche doit durer 0,3 s avant de changer
     // le plan (pas de va-et-vient quand le cariste avance et recule de quelques centimètres)
-    const dirNow = fl.v < -0.15 ? 1 : fl.v > 0.15 ? 0 : (s.revT ?? 0);
+    const dirNow = fl.v < -OPER.revV ? 1 : fl.v > OPER.revV ? 0 : (s.revT ?? 0);
     s.dirT = dirNow !== (s.revT ?? dirNow) ? (s.dirT || 0) + dt : 0;
-    if (s.revT == null || s.dirT >= 0.3) { s.revT = dirNow; s.dirT = 0; }
+    if (s.revT == null || s.dirT >= OPER.dirHold) { s.revT = dirNow; s.dirT = 0; }
     const I = app.lastInp;
     const forkNow = !!(I && (Math.abs(I.lift || 0) > 0.05 || Math.abs(I.tilt || 0) > 0.05 || Math.abs(I.spread || 0) > 0.05));
-    if (forkNow) s.forkT = 2.5;
+    if (forkNow) s.forkT = OPER.forkHold;
     else s.forkT = Math.abs(fl.v) > 0.3 ? 0 : Math.max(0, (s.forkT || 0) - dt);   // le chariot repart : fin du plan des fourches
     const W = this.work();
     // côté où le cariste se penche : celui de la caméra (on le voit sortir la tête du poste)
@@ -544,7 +549,7 @@ export class CamDirector {
     const lk = damp(s, 'lk', lkT, 0.7, dt);
     let wkT = Math.max(W.w, s.forkT > 0 ? 1 : 0) * (1 - clamp((Math.abs(fl.v) - 1.5) / 1.0, 0, 1));
     // durée minimale du plan de travail : 2 s (sauf si le chariot repart vite)
-    if (wkT > 0.5) s.wkHold = 2; else s.wkHold = Math.max(0, (s.wkHold || 0) - dt);
+    if (wkT > 0.5) s.wkHold = OPER.workHold; else s.wkHold = Math.max(0, (s.wkHold || 0) - dt);
     if (s.wkHold > 0 && Math.abs(fl.v) < 1.2) wkT = Math.max(wkT, Math.min(1, s.wkHold));
     if (!forkNow) wkT *= 1 - s.revT;      // en marche arrière, on regarde où recule le chariot
     const wk = damp(s, 'wk', wkT, 0.9, dt);
@@ -572,8 +577,8 @@ export class CamDirector {
     const aWork = side * lerp(1.95, 1.65, close);
     let a = lerp(lerp(lerp(aDrive, aRev, rev), aWork, wk), (fl.peekSide || 1) * 1.15, lk);
     // le caméraman marche autour du chariot : amorti, et vitesse limitée (≈ 1 rad/s)
-    const aS = s.a ?? a, aD = damp(s, 'aD', a, 1.0, dt);
-    s.a = aS + clamp(aD - aS, -1.0 * dt, 1.0 * dt);
+    const aS = s.a ?? a, aD = damp(s, 'aD', a, OPER.turnT, dt);
+    s.a = aS + clamp(aD - aS, -OPER.walk * dt, OPER.walk * dt);
     // près d'un palettier, au pas : la caméra se rapproche doucement de la zone de travail (plan plus serré)
     const nrT = W.w < 0.5 ? this.rackNear(fl) * (1 - clamp((spd - 0.4) / 0.8, 0, 1)) : 0;
     const nr = damp(s, 'nr', nrT, 1.0, dt);
@@ -582,7 +587,7 @@ export class CamDirector {
     let hgt = lerp(lerp(2.5 + spd * 0.5 + fl.forkY * 0.3, 3.8 + fl.forkY * 0.3, rev), clamp(focus.y + 1.1, 1.7, CEIL), wk);
     // espace devant (« lead room ») : point visé sur le cap prévu dans 0,7 s, donc vers l'intérieur du virage
     // anticipation : le cap prévu tient compte du volant (il tourne avant le chariot) ; amorti, sans à-coup
-    const lead = damp(s, 'lead', clamp((fl.yawRate || 0) * 0.8 + (fl.steer || 0) * clamp(fl.v, -1, 1) * 0.25, -0.6, 0.6), 0.35, dt);
+    const lead = damp(s, 'lead', clamp((fl.yawRate || 0) * 0.8 + (fl.steer || 0) * clamp(fl.v, -1, 1) * 0.25, -0.6, 0.6), OPER.leadT, dt);
     const hAhead = fl.h + lead;
     const ahead = localToWorld(fl.x, fl.z, hAhead, 0, 1.8 + spd * 1.3), behind = localToWorld(fl.x, fl.z, fl.h, 0, -2.4 - spd * 1.2);
     let lx = lerp(lerp(ahead.x, behind.x, rev), focus.x, wk) - fl.x;
@@ -615,7 +620,7 @@ export class CamDirector {
     // un peu autour du chariot vers la place libre la plus proche (6 contrôles par seconde, réponse amortie)
     s.dgT = (s.dgT ?? 0) - dt;
     if (s.dgT <= 0) {
-      s.dgT = 0.16;
+      s.dgT = OPER.occT;
       // Demande 83 : la caméra oscillait sans arrêt, chariot arrêté dans une allée. Cause : quand la place
       // tournée (dg = ±0,3) était libre, le contrôle remettait dg à 0 ; à 0, le palettier bloquait de nouveau,
       // et dg repartait à ±0,3, sans fin. Maintenant : on garde la place tant qu'elle est libre ; retour
@@ -623,7 +628,7 @@ export class CamDirector {
       // choix une fois la caméra placée.
       let best = s.dg || 0;
       const still = Math.abs(fl.v) < 0.05 && !forkNow;
-      s.stillT = still ? (s.stillT || 0) + 0.16 : 0;
+      s.stillT = still ? (s.stillT || 0) + OPER.occT : 0;
       if (u.idle > IDLE_RETURN && !open && s.stillT < 1.5) {
         const piv = new THREE.Vector3(fl.x, gy + 1.5, fl.z), at = (o) => new THREE.Vector3(fl.x + Math.sin(yaw + o) * dist, hgt, fl.z + Math.cos(yaw + o) * dist);
         if (this.armHit(piv, at(best), 0.5) >= 0.6) {
@@ -634,9 +639,9 @@ export class CamDirector {
       } else if (u.idle <= IDLE_RETURN) best = 0;
       s.dg = best;
     }
-    yaw += damp(s, 'dgS', s.dg || 0, 0.8, dt);
-    const dS = damp(s, 'd', dist, 0.5, dt);
-    const ox = damp(s, 'cx', cx - fl.x, 0.6, dt), oz = damp(s, 'cz', cz - fl.z, 0.6, dt);
+    yaw += damp(s, 'dgS', s.dg || 0, OPER.occDamp, dt);
+    const dS = damp(s, 'd', dist, OPER.distT, dt);
+    const ox = damp(s, 'cx', cx - fl.x, OPER.ctrT, dt), oz = damp(s, 'cz', cz - fl.z, OPER.ctrT, dt);
     // bras à ressort depuis le chariot (à mi-hauteur) : jamais à travers un mur, un palettier, la remorque
     const pivot = new THREE.Vector3(fl.x + ox * 0.5, gy + 1.5, fl.z + oz * 0.5);
     // bras raccourci par un mur ou un palettier : la caméra monte un peu (on voit par-dessus). La montée se
@@ -644,12 +649,12 @@ export class CamDirector {
     // raccourci, qui dépendait de la hauteur ; la caméra montait, se libérait, redescendait, sans fin.
     const base = new THREE.Vector3(fl.x + ox + Math.sin(yaw) * dS, Math.max(0.7, hgt), fl.z + oz + Math.cos(yaw) * dS);
     hgt += damp(s, 'raise', open ? 0 : (1 - this.armHit(pivot, base, 0.5)) * 1.6, 0.8, dt);
-    let hS = damp(s, 'h', hgt, 0.6, dt);
+    let hS = damp(s, 'h', hgt, OPER.hT, dt);
     if (!open) hS = Math.min(hS, CEIL);
     const B = this.bounds();
     const P = this.springArm(s, pivot, new THREE.Vector3(fl.x + ox + Math.sin(yaw) * dS, Math.max(0.7, hS), fl.z + oz + Math.cos(yaw) * dS), dt);
     cam.position.set(clamp(P.x, B[0], B[1]), Math.max(0.7, P.y), clamp(P.z, B[2], B[3]));
-    const qx = damp(s, 'lx', lx, 0.35, dt), qy = damp(s, 'ly', ly, 0.35, dt), qz = damp(s, 'lz', lz, 0.35, dt);
+    const qx = damp(s, 'lx', lx, OPER.lookT, dt), qy = damp(s, 'ly', ly, OPER.lookT, dt), qz = damp(s, 'lz', lz, OPER.lookT, dt);
     cam.lookAt(fl.x + qx, qy, fl.z + qz);
     cam.fov = 55;
     // un palettier, un mur, un poteau ou une pancarte entre la caméra et le chariot devient transparent
@@ -775,14 +780,14 @@ export class CamDirector {
     const fy = damp(s, 'fy', fTop, 0.25, dt);
     // point regardé (z local) : un peu devant la pointe ; cible proche (palette, lisse) : entre la pointe et sa face
     // cadre : du talon des fourches à un peu au-delà de la face de la cible (palette, lisse), sinon de la pointe
-    let gap = 0.3;
+    let gap = 0.3, near = false;
     const AT = app.approachTarget ? app.approachTarget() : null;
-    if (AT && AT.gap < 2.5) gap = clamp(AT.gap, 0, 2);
+    if (AT && AT.gap < 2.5) { gap = clamp(AT.gap, 0, 2); near = AT.gap < 1.2; }
     else {
       const tg = fl.carried ? this.target() : null;
       if (tg) {
         const l = worldToLocal(fl.x, fl.z, fl.h, tg.x, tg.z);
-        if (l.z > 0 && Math.abs(l.x) < 2 && l.z < FORK_TIP + 3.5) gap = clamp(l.z - FORK_TIP - (fl.carried ? 0.55 : 0), 0, 2);
+        if (l.z > 0 && Math.abs(l.x) < 2 && l.z < FORK_TIP + 3.5) { gap = clamp(l.z - FORK_TIP - (fl.carried ? 0.55 : 0), 0, 2); near = gap < 1.0; }
       }
     }
     const gS = damp(s, 'gap', gap, 0.6, dt);
@@ -790,15 +795,24 @@ export class CamDirector {
     const heel = 0.5, far = FORK_TIP + gS + 0.35;
     const lzS = (heel + far) / 2;
     // distance : le cadre (talon → cible) tient dans la zone libre de l'écran ; elle ne change qu'avec l'écart
-    const D = clamp(FORKV.dist + (far - heel - 1.45) * 0.9, FORKV.dist, 4.2) * this.zoom;
+    // demande 262 : en roulant, la caméra est ≈ 0,9 m plus haute (on voit les fourches d'un peu au-dessus) et de trois
+    // quarts arrière (on voit où va le chariot) ; au dernier mètre avant la palette ou la lisse, et pendant une levée, elle
+    // redescend à la hauteur des fourches, de profil : l'écart et la hauteur se lisent comme sur un plan (ligne « Fourches »)
+    const I = app.lastInp, lifting = !!(I && (Math.abs(I.lift || 0) > 0.05 || Math.abs(I.tilt || 0) > 0.05));
+    if (near || lifting) s.closeT = 1.5; else s.closeT = Math.max(0, (s.closeT || 0) - dt);
+    const lowT = s.closeT > 0 || Math.abs(fl.v) < 0.05 && near ? 1 : 0;
+    const upK = damp(s, 'upK', 1 - lowT, 1.2, dt);
+    const rearK = damp(s, 'rearK', lowT ? 0 : clamp(Math.abs(fl.v) / 0.8, 0, 1), 1.4, dt);
+    if (first) { s.upK = 1 - lowT; s.upKV = 0; s.rearK = 0; s.rearKV = 0; }
+    const D = clamp(FORKV.dist + (far - heel - 1.45) * 0.9, FORKV.dist, 4.2) * (1 + 0.15 * upK) * this.zoom;
     // hauteur de la caméra : celle du dessous des fourches (donc du dessous de la palette portée), regard à
     // l'horizontale. Tout ce qui paraît au-dessus de la ligne d'horizon est plus haut que les fourches, tout ce
     // qui paraît dessous est plus bas, quelle que soit la distance : la lisse sous la ligne = la palette passe.
     // Fourches près du sol : caméra à 22 cm, un peu au-dessus (on voit la pointe se poser).
     const ld = fl.carried, under = ld ? ld.baseY - (gy + fl.forkY) : 0;   // dessous de la palette portée
     const fBot = fy - 0.045 + under, lowCam = gy + 0.22;
-    s.level = fBot + 0.02 >= lowCam && Math.abs(u.pitch) < 0.02;
-    const camY = Math.max(lowCam, fBot + 0.02) + u.pitch * 1.5;
+    s.level = fBot + 0.02 >= lowCam && Math.abs(u.pitch) < 0.02 && upK < 0.05;
+    const camY = Math.max(lowCam, fBot + 0.02) + FORKV.up * upK + u.pitch * 1.5;
     const cz = lzS - FORKV.back;                                     // presque de profil (≈ 6° vers l'avant)
     const at = (sd, zz = cz) => { const w = localToWorld(fl.x, fl.z, fl.h, sd * D, zz); return new THREE.Vector3(w.x, camY, w.z); };
     const pivOf = () => at(0);
@@ -822,7 +836,7 @@ export class CamDirector {
     if (first) { s.tight = 1 - clamp((room - 0.45) / 0.3, 0, 1); s.tightV = 0; }
     if (tight > 0.05) s.level = false;
     const czT = lerp(cz, far + 0.5, tight), yT = lerp(camY, fBot + 0.4, tight);
-    const ang = sd + u.yaw, lx = Math.cos(ang) * D, lzOff = -Math.sin(ang) * D;
+    const ang = sd + u.yaw + (s.side > 0 ? 1 : -1) * FORKV.rear * rearK, lx = Math.cos(ang) * D, lzOff = -Math.sin(ang) * D;
     const w = localToWorld(fl.x, fl.z, fl.h, lx, czT + lzOff);
     const pw = localToWorld(fl.x, fl.z, fl.h, 0, czT), pivot = new THREE.Vector3(pw.x, yT, pw.z);
     const P = this.springArm(s, pivot, new THREE.Vector3(w.x, yT, w.z), dt);
@@ -1042,7 +1056,7 @@ export class CamDirector {
     if (kind === 'tour' && this.shot && this.shot.kind === 'tour') { this.endShot(); return; }
     if (kind === 'overview' && this.shot && this.shot.kind === 'overview') { this.endShot(); return; }
     const fl = app.fl;
-    const dur = kind === 'intro' ? (app.intro ? app.intro.dur : 3.2) : kind === 'tour' ? 9 : 4.5;
+    const dur = kind === 'intro' ? (app.intro ? app.intro.dur : 3.2) : kind === 'tour' ? 9 : kind === 'belt' ? 3.2 : 4.5;
     this.shot = { kind, t: 0, dur, inT: kind === 'intro' ? 0 : 0.9, outT: kind === 'intro' ? 0.8 : 0.9, a0: fl.h + Math.PI + this.user.yaw, s: {} };
   }
 
@@ -1103,6 +1117,17 @@ export class CamDirector {
     return { pos, look: new THREE.Vector3(lx, gy + lerp(0.3, 1.0, e), lz), fov: lerp(60, 55, e) };
   }
 
+  // Gros plan sur la ceinture bouclée (démonstration d'une mission, demande 262) : la caméra se place devant le poste,
+  // un peu sur le côté gauche du cariste, à hauteur de poitrine, et cadre la boucle sur les hanches
+  beltPose() {
+    const fl = this.app.fl, g = fl.beltOn || fl.seatBelt;
+    const b = new THREE.Vector3(0, 1.37, -0.85);
+    if (g) { g.updateWorldMatrix(true, false); g.localToWorld(b); }
+    const l = worldToLocal(fl.x, fl.z, fl.h, b.x, b.z);
+    const c = localToWorld(fl.x, fl.z, fl.h, l.x + 1.05, l.z + 0.75);
+    return { pos: new THREE.Vector3(c.x, b.y + 0.45, c.z), look: b, fov: 42 };
+  }
+
   // Faire le tour : un tour complet autour du chariot, à hauteur d'homme, comme un cariste qui fait le tour
   tourPose(sh, dt) {
     const fl = this.app.fl, s = sh.s;
@@ -1130,7 +1155,7 @@ export class CamDirector {
     const wIn = sh.inT > 0 ? ease(sh.t / sh.inT) : 1;
     const wOut = sh.t > sh.dur - sh.outT ? ease((sh.dur - sh.t) / sh.outT) : 1;
     const w = Math.min(wIn, wOut);
-    const pose = sh.kind === 'tour' ? this.tourPose(sh, dt) : sh.kind === 'intro' ? this.introPose(sh) : this.overviewPose(sh);
+    const pose = sh.kind === 'tour' ? this.tourPose(sh, dt) : sh.kind === 'intro' ? this.introPose(sh) : sh.kind === 'belt' ? this.beltPose() : this.overviewPose(sh);
     this.fadeTo(new THREE.Vector3(app.fl.x, (app.fl.y || 0) + 1.2, app.fl.z), 1.6);
     const cam = app.camera, q = this.scratch;
     q.position.copy(pose.pos); q.lookAt(pose.look);
