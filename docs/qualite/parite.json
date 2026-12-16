@@ -1,5 +1,5 @@
 {
- "date": "16 décembre 2026 à 15 h 54",
+ "date": "16 décembre 2026 à 16 h 27",
  "volets": [
   "Structure",
   "Narration",
@@ -15,8 +15,8 @@
  "score": {
   "chariotelevateur": 98,
   "pontsroulants": 100,
-  "chargeursurroues": 89,
-  "camiongrue": 88
+  "chargeursurroues": 98,
+  "camiongrue": 100
  },
  "parVolet": {
   "chariotelevateur": {
@@ -45,9 +45,9 @@
   },
   "chargeursurroues": {
    "Structure": 100,
-   "Narration": 92,
+   "Narration": 100,
    "Commandes": 100,
-   "Simulateur": 56,
+   "Simulateur": 100,
    "Exactitude": 86,
    "Tests": 100,
    "Textes": 100,
@@ -57,14 +57,14 @@
   },
   "camiongrue": {
    "Structure": 100,
-   "Narration": 92,
+   "Narration": 100,
    "Commandes": 100,
-   "Simulateur": 56,
+   "Simulateur": 100,
    "Exactitude": 100,
    "Tests": 100,
    "Textes": 100,
    "Licence": 100,
-   "Interface": 80,
+   "Interface": 100,
    "Accessibilité": 100
   }
  },
@@ -74,20 +74,8 @@
   ],
   "pontsroulants": [],
   "chargeursurroues": [
-   "Extincteur : examen complet à l'entretien prévu par l'employeur",
-   "Démonstrations : avec la voix, l'étape suivante attend la fin de la phrase ; démonstration courte, sans ralenti",
-   "Inspection avant utilisation en images, comme le chariot (étapes, cartes dessinées)",
-   "Simulateur sans score affiché (demande du propriétaire)",
-   "Caméra : le point de vue montre l'endroit où se rendre (la prochaine destination reste dans l'image)",
-   "Flèches qui indiquent la prochaine destination, comme au chariot"
+   "Extincteur : examen complet à l'entretien prévu par l'employeur"
   ],
-  "camiongrue": [
-   "Grilles de cartes harmonieuses : rangées pleines ou équilibrées (8 → 4 par rangée, 6 → 3), cartes jamais plus grandes que celles du chariot",
-   "Démonstrations : avec la voix, l'étape suivante attend la fin de la phrase ; démonstration courte, sans ralenti",
-   "Inspection avant utilisation en images, comme le chariot (étapes, cartes dessinées)",
-   "Simulateur sans score affiché (demande du propriétaire)",
-   "Caméra : le point de vue montre l'endroit où se rendre (la prochaine destination reste dans l'image)",
-   "Flèches qui indiquent la prochaine destination, comme au chariot"
-  ]
+  "camiongrue": []
  }
 }

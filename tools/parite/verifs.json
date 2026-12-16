@@ -8,26 +8,37 @@
  "grilles": {
   "chariotelevateur": "16 déc. (1.99.71)",
   "pontsroulants": "16 déc. (0.9.43)",
-  "chargeursurroues": "16 déc. (0.9.37)"
+  "chargeursurroues": "16 déc. (0.9.37)",
+  "camiongrue": "16 déc. (0.8.57)"
  },
  "demo-voix": {
   "pontsroulants": "16 déc. (0.9.44)",
-  "chariotelevateur": "16 déc. (1.99.73)"
+  "chariotelevateur": "16 déc. (1.99.73)",
+  "chargeursurroues": "16 déc. (0.9.40)",
+  "camiongrue": "16 déc. (0.8.57)"
  },
  "inspection-images": {
   "chariotelevateur": "16 déc. (1.99.71)",
-  "pontsroulants": "16 déc. (0.9.44)"
+  "pontsroulants": "16 déc. (0.9.44)",
+  "chargeursurroues": "16 déc. (0.9.40)",
+  "camiongrue": "16 déc. (0.8.57)"
  },
  "sans-score": {
   "pontsroulants": "16 déc. (0.9.44)",
-  "chariotelevateur": "16 déc. (1.99.73)"
+  "chariotelevateur": "16 déc. (1.99.73)",
+  "chargeursurroues": "16 déc. (0.9.40)",
+  "camiongrue": "16 déc. (0.8.57)"
  },
  "camera-destination": {
   "pontsroulants": "16 déc. (0.9.44)",
-  "chariotelevateur": "16 déc. (1.99.73)"
+  "chariotelevateur": "16 déc. (1.99.73)",
+  "chargeursurroues": "16 déc. (0.9.40)",
+  "camiongrue": "16 déc. (0.8.57)"
  },
  "fleches-destination": {
   "chariotelevateur": "16 déc. (1.99.71)",
-  "pontsroulants": "16 déc. (0.9.44)"
+  "pontsroulants": "16 déc. (0.9.44)",
+  "chargeursurroues": "16 déc. (0.9.40)",
+  "camiongrue": "16 déc. (0.8.57)"
  }
 }
