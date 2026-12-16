@@ -1,6 +1,6 @@
 # Grille de parité des quatre formations
 
-Calculée le 16 décembre 2026 à 14 h 39. Outil : `node tools/parite/parite.mjs`.
+Calculée le 16 décembre 2026 à 15 h 26. Outil : `node tools/parite/parite.mjs`.
 
 | Critère | Demande | Chariot élévateur | Pont roulant | Chargeur sur roues | Camion-grue |
 |---|---|---|---|---|---|
@@ -53,13 +53,13 @@ Calculée le 16 décembre 2026 à 14 h 39. Outil : `node tools/parite/parite.mjs
 | Accessibilité : Animations calmées sur demande (mouvement réduit) | 196 | ✓ | ✗  | ✓ | ✓ |
 | Simulateur : Page Simulateur identique au chariot (cartes, tailles, alignement, textes courts) | 266 | ✓ | ✓ | ✓ | ✓ |
 | Interface : Grilles de cartes harmonieuses : rangées pleines ou équilibrées (8 → 4 par rangée, 6 → 3), cartes jamais plus grandes que celles du chariot | 268 | ✓ | ✓ | ✓ | ✗ à vérifier |
-| Narration : Démonstrations : avec la voix, l'étape suivante attend la fin de la phrase ; démonstration courte, sans ralenti | 269 | ✗ à vérifier | ✗ à vérifier | ✗ à vérifier | ✗ à vérifier |
-| Simulateur : Inspection avant utilisation en images, comme le chariot (étapes, cartes dessinées) | 270 | ✓ | ✗ à vérifier | ✗ à vérifier | ✗ à vérifier |
-| Simulateur : Simulateur sans score affiché (demande du propriétaire) | 271 | ✗ à vérifier | ✗ à vérifier | ✗ à vérifier | ✗ à vérifier |
-| Simulateur : Caméra : le point de vue montre l'endroit où se rendre (la prochaine destination reste dans l'image) | 273 | ✗ à vérifier | ✗ à vérifier | ✗ à vérifier | ✗ à vérifier |
-| Simulateur : Flèches qui indiquent la prochaine destination, comme au chariot | 273 | ✓ | ✗ à vérifier | ✗ à vérifier | ✗ à vérifier |
+| Narration : Démonstrations : avec la voix, l'étape suivante attend la fin de la phrase ; démonstration courte, sans ralenti | 269 | ✗ à vérifier | ✓ | ✗ à vérifier | ✗ à vérifier |
+| Simulateur : Inspection avant utilisation en images, comme le chariot (étapes, cartes dessinées) | 270 | ✓ | ✓ | ✗ à vérifier | ✗ à vérifier |
+| Simulateur : Simulateur sans score affiché (demande du propriétaire) | 271 | ✗ à vérifier | ✓ | ✗ à vérifier | ✗ à vérifier |
+| Simulateur : Caméra : le point de vue montre l'endroit où se rendre (la prochaine destination reste dans l'image) | 273 | ✗ à vérifier | ✓ | ✗ à vérifier | ✗ à vérifier |
+| Simulateur : Flèches qui indiquent la prochaine destination, comme au chariot | 273 | ✓ | ✓ | ✗ à vérifier | ✗ à vérifier |
 | Contenu : Points de l'inspection avant utilisation | 186 | 9 | — | 10 | 6 |
 | Contenu : Minutes de narration enregistrée (vitesse 1,1) | 203 | 48 min | 0 min | 48 min | 46 min |
-| Contenu : Version en ligne | 203 | 1.99.72 | ? | 0.9.38 | 0.8.45 |
+| Contenu : Version en ligne | 203 | 1.99.72 | ? | 0.9.39 | 0.8.45 |
 
-Parité : Chariot élévateur 92 %, Pont roulant 20 %, Chargeur sur roues 89 %, Camion-grue 87 %.
+Parité : Chariot élévateur 92 %, Pont roulant 30 %, Chargeur sur roues 89 %, Camion-grue 87 %.

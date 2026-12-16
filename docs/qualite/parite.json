@@ -1,5 +1,5 @@
 {
- "date": "16 décembre 2026 à 14 h 39",
+ "date": "16 décembre 2026 à 15 h 26",
  "volets": [
   "Structure",
   "Narration",
@@ -14,7 +14,7 @@
  ],
  "score": {
   "chariotelevateur": 92,
-  "pontsroulants": 20,
+  "pontsroulants": 30,
   "chargeursurroues": 89,
   "camiongrue": 87
  },
@@ -33,9 +33,9 @@
   },
   "pontsroulants": {
    "Structure": 0,
-   "Narration": 0,
+   "Narration": 8,
    "Commandes": 0,
-   "Simulateur": 11,
+   "Simulateur": 56,
    "Exactitude": 75,
    "Tests": 50,
    "Textes": 50,
@@ -110,12 +110,7 @@
    "Logo du SAE : retour aux autres formations",
    "Personnage commun : src/personnage.js identique à celui du chariot",
    "Page déclarée en français",
-   "Animations calmées sur demande (mouvement réduit)",
-   "Démonstrations : avec la voix, l'étape suivante attend la fin de la phrase ; démonstration courte, sans ralenti",
-   "Inspection avant utilisation en images, comme le chariot (étapes, cartes dessinées)",
-   "Simulateur sans score affiché (demande du propriétaire)",
-   "Caméra : le point de vue montre l'endroit où se rendre (la prochaine destination reste dans l'image)",
-   "Flèches qui indiquent la prochaine destination, comme au chariot"
+   "Animations calmées sur demande (mouvement réduit)"
   ],
   "chargeursurroues": [
    "Extincteur : examen complet à l'entretien prévu par l'employeur",
