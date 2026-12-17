@@ -2594,7 +2594,7 @@ class App {
     const failed = !!this.safety.failed;
     // évaluation formative (demande 275) : aucun seuil, aucun verdict ; le bilan dit ce qui reste à améliorer
     const completed = !failed && (allDone || ex.free);
-    // étoiles (demande 123) : un petit défi, en mode Individuel seulement (demande 276) ; 3 = 95 et plus, 2 = 85 et plus
+    // étoiles (demande 123) : un petit défi, en mode Individuel seulement (demande 276) ; 3 = 95 et plus, 2 = 75 et plus
     const solo = !!this.settings.student;
     const stars = completed && !ex.free && solo ? starsFor(score) : 0;
     const best0 = defiStars(this.progress, ex.id);
@@ -6841,7 +6841,7 @@ class App {
 }
 
 // Étoiles des défis (demande 123) : 3 par défi ; ancienne coche (true) = 1 étoile
-function starsFor(score) { return score >= 95 ? 3 : score >= 85 ? 2 : 1; }
+function starsFor(score) { return score >= 95 ? 3 : score >= 75 ? 2 : 1; }
 // Grilles de cartes (demandes 268 et 278) : une rangée jusqu'à 5 cartes ; au-delà, deux rangées égales (6 → 3 + 3, 8 → 4 + 4)
 function icCols(n) { return n <= 5 ? n : Math.ceil(n / 2); }
 function defiSeen(progress, id) { return !!(progress && progress.defisVus && progress.defisVus[id]); }
