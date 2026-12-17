@@ -704,6 +704,7 @@ export class CamDirector {
     const lift = clamp(fy - 1.6, 0, 3);              // fourches au-dessus de ≈ 1,6 m : la vue monte avec elles
     // demande 277 : la caméra reste derrière le chariot, sans rotation automatique vers la destination (la rotation
     // de la demande 273 gênait la conduite) ; le plan « Objectif » (startShot('objectif')) montre la destination
+    // au départ du défi seulement (demande 281 : ensuite, message, plan et consigne guident, la caméra ne bouge pas)
     // cap lissé (≈ 0,4 s) : la caméra reste derrière le chariot dans les virages, sans à-coup
     const yaw = dampAngle(s, 'yaw', fl.h + u.yaw, 0.4, dt);
     const back = PURSUIT.back * z;

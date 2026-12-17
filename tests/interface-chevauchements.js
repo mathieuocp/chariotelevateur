@@ -24,6 +24,21 @@ const SIZES = [[1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1440]
           // aide à l'approche : chariot arrêté devant une palette
           const q = a.world.pallets.find((x) => !x.carried && x.baseY < 0.05);
           if (q) { const fl = a.fl; fl.h = q.h; fl.x = q.x - Math.sin(q.h) * 3.6; fl.z = q.z - Math.cos(q.h) * 3.6; fl.v = 0; } }); },
+      // demande 281 : à une nouvelle destination, la caméra ne bouge pas (pas de plan « Objectif ») ; message avec
+      // pictogramme, cible du plan qui pulse plus fort (destCue), consigne en cours mise en évidence (.dest-new)
+      'nouvelle destination': async () => { const r = await p.evaluate(() => { const a = window.app; a.director.endShot && a.director.endShot();
+          document.querySelector('#toasts').innerHTML = '';   // un message plus important affiché garde sa place (toast)
+          const sig0 = a.objSig(); let n = 0;
+          while (a.objSig() === sig0 && n++ < 30 && a.steps[a.stepIdx]) { a.steps[a.stepIdx].check = () => true; a.updateSteps(); }
+          const t = [...document.querySelectorAll('#toasts .toast')].find((e) => /Prochaine destination/.test(e.textContent));
+          const bad = [];
+          if (a.objSig() === sig0) bad.push('aucune nouvelle destination');
+          if (a.director.shot || a.objCue) bad.push('plan de caméra à la nouvelle destination');
+          if (!t || !t.querySelector('svg.toast-ico')) bad.push('message « Prochaine destination » sans pictogramme');
+          if (!document.querySelector('#hud-steps .comm-now.dest-new')) bad.push('consigne non mise en évidence');
+          if (!(a.destCue > performance.now())) bad.push('cible du plan sans pulsation renforcée');
+          return bad; });
+        if (r.length) out.push(`${typeof size === 'string' ? size : W + 'x' + H} nouvelle destination : ${r.join(' ; ')}`); },
       'démo': async () => { await p.evaluate(() => { const a = window.app; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('demo'); document.querySelector('[data-demo="2"]').click(); }); },
       'procédure': async () => { await p.evaluate(() => { const a = window.app; a.quitDemo(); a.selectTab('synth'); document.querySelector('[data-proc="0"]').click(); }); },
       'vue 3D': async () => { await p.evaluate(() => { const a = window.app; a.closeProcedure(); a.selectTab('discover'); }); },

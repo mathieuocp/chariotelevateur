@@ -189,6 +189,8 @@ const CRITERES = [
     test: (r) => verif(r, 'plan-objectif') },
   { v: 'Interface', d: 278, t: 'Grilles de 6 cartes en 3 + 3, cartes petites', s: 'demande 278 ; registre verifs.json',
     test: (r) => verif(r, 'six-cartes') },
+  { v: 'Simulateur', d: 281, t: 'Prochaine destination sans bouger la caméra : message avec cible dessinée, cible qui pulse sur le plan, consigne mise en évidence ; plan Objectif au départ seulement', s: 'demande 281 ; registre verifs.json',
+    test: (r) => verif(r, 'dest-cue') },
 
   // Contenu (information : pas de jugement)
   { v: 'Contenu', d: 186, t: 'Points de l\'inspection avant utilisation', s: 'chariot : 9 (CNESST)', info: true,
