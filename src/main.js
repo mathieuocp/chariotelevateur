@@ -1552,7 +1552,7 @@ class App {
   // avertissement > réussite > conseil. Un message moins important ne remplace pas un message plus
   // important encore affiché : il est abandonné (pas de file d'attente). Écran tactile : pas de touche
   // du clavier dans le texte ; l'explication (« pourquoi ») seulement pour les fautes éliminatoires.
-  toast(text, level = 'info', why) {
+  toast(text, level = 'info', why, ico) {
     if (this.mode !== 'play') return;
     if (level === 'bad' || level === 'critical') this.sfx.buzz();
     const box = $('#toasts');
@@ -1574,7 +1574,8 @@ class App {
     const dur = level === 'info' || level === 'good' ? 3500 : level === 'critical' ? 9000 : 6000;
     el.dataset.until = now + dur;
     const showWhy = why && (desk || level === 'critical');
-    el.innerHTML = esc(text) + (showWhy ? `<small>${esc(why)}</small>` : '');
+    // ico : pictogramme (symbole i-… de index.html) devant le texte, jamais un nom de touche (demande 281)
+    el.innerHTML = (ico ? icon(ico, 'toast-ico') + ' ' : '') + esc(text) + (showWhy ? `<small>${esc(why)}</small>` : '');
     box.appendChild(el);   // du plus ancien au plus récent, comme la liste de « À faire maintenant »
     while (box.children.length > max) box.firstChild.remove();
     this.placeToasts();
@@ -1945,11 +1946,13 @@ class App {
     const skipIntro = (this.vr && this.vr.active) || navigator.webdriver || this.settings.reduceMotion;
     this.intro = skipIntro ? null : { t: 0, dur: 3.0 };   // demande 102 : arrivée douce, ≈ 2 s de prise de contact
     if (this.intro) this.director.startShot('intro');
-    // plan « Objectif » (demande 277) après l'arrivée (ou après la visite guidée) ; pas en RV, ni avec « Réduire les animations »,
-    // ni pendant la démonstration d'une mission (elle a ses propres plans) ; les tests l'appellent eux-mêmes (playObjectif)
+    // plan « Objectif » (demande 277) une seule fois, au départ du défi, après l'arrivée (ou après la visite guidée) ;
+    // pas en RV, ni avec « Réduire les animations », ni pendant la démonstration d'une mission (elle a ses propres plans) ;
+    // les tests l'appellent eux-mêmes (playObjectif). Les destinations suivantes : cueDest() (demande 281), sans caméra.
     this.objAuto = !skipIntro && !this.auto;
-    this.objLast = null;
+    this.objLast = this.steps ? this.objSig() : null;
     this.objCue = this.objAuto ? { t: 0, first: true } : null;
+    this.destCue = 0;
     document.body.classList.toggle('intro', !!this.intro);
     this.runStepStart();
     this.renderControls();
@@ -2515,9 +2518,9 @@ class App {
         return;
       }
       this.runStepStart();
-      // nouvelle destination ou nouvelle charge à déplacer : plan « Objectif » (demande 277)
+      // nouvelle destination ou nouvelle charge à déplacer (demande 281) : la caméra ne bouge pas ; message, plan, consigne
       const sig = this.objSig();
-      if (this.objAuto && sig && sig !== this.objLast) this.objCue = { t: 0 };
+      if (sig && sig !== this.objLast) { this.objLast = sig; if (!this.auto) this.cueDest(); }
     }
   }
 
@@ -2529,7 +2532,32 @@ class App {
     return arr.length ? arr.map((a) => `${r(a.x)},${r(a.z)}`).join('|') : null;
   }
 
+  // Nouvelle destination (demande 281, les quatre formations) : la caméra ne bouge pas (le plan « Objectif » se joue
+  // seulement au départ). À la place : un court message avec le pictogramme de la cible (toast, ico 'target') ; sur le
+  // plan, la cible pulse plus fort pendant 3 s (destCue, drawMinimap) ; la consigne « À faire maintenant » s'allume
+  // une fois (.comm-now.dest-new ; .dest-still, sans mouvement, avec « Réduire les animations » ou « Figer les animations »).
+  cueDest() {
+    const d = this.nextDest();
+    this.toast(d && d.label ? `Prochaine destination : ${d.label}` : 'Prochaine destination : la cible du plan', 'info', undefined, 'target');
+    this.destCue = performance.now() + 3000;
+    const el = $('#hud-steps .comm-now');
+    if (!el) return;
+    const still = this.motionStill();
+    el.classList.remove('dest-new', 'dest-still');
+    void el.offsetWidth;   // rejoue l'animation si deux destinations se suivent
+    el.classList.add('dest-new');
+    el.classList.toggle('dest-still', still);
+    clearTimeout(this.destCueT);
+    this.destCueT = setTimeout(() => el.classList.remove('dest-new', 'dest-still'), 3000);
+  }
+
+  // Animations réduites : réglage « Réduire les animations », « Figer les animations » ou préférence du système
+  motionStill() {
+    return !!(this.settings.reduceMotion || this.settings.stillIllus || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches));
+  }
+
   // Plan « Objectif » (demande 277) : montrer la charge et sa destination (≈ 3 s), puis revenir derrière le chariot.
+  // Une seule fois, au départ du défi (demande 281).
   // Seulement dans les vues extérieures (pas la cabine, ni la vue des fourches). force : sans les conditions d'attente
   playObjectif(force = false) {
     if (this.mode !== 'play' || this.intro || (this.vr && this.vr.active)) return false;
@@ -2537,9 +2565,8 @@ class App {
     const sig = this.objSig();
     if (!sig) { this.objCue = null; return false; }
     if (!force) {
-      // nouvelle destination tout près : rien à montrer ; chariot en marche : attendre l'arrêt (2 s au plus, sinon on laisse)
-      const d = this.nextDest(), fl = this.fl;
-      if (d && !this.objCue.first && Math.hypot(d.x - fl.x, d.z - fl.z) < 4) { this.objCue = null; this.objLast = sig; return false; }
+      // chariot en marche : attendre l'arrêt (2 s au plus, sinon on laisse)
+      const fl = this.fl;
       const I = this.lastInp || {};
       const busy = Math.abs(fl.v) > 0.25 || Math.abs(I.throttle || 0) > 0.1 || Math.abs(I.steer || 0) > 0.25 || I.lift || I.tilt || I.spread;
       if (busy || this.director.shot) { this.objCue.t += this.clockDt || 0.016; if (this.objCue.t > 2) this.objCue = null; return false; }
@@ -4327,11 +4354,22 @@ class App {
       g.setLineDash([]);
       g.lineWidth = 2 * k;
       g.beginPath(); g.arc(dx, dz, (6 + 4 * pulse) * k, 0, Math.PI * 2); g.stroke();
+      // nouvelle destination (demande 281) : 3 s de pulsation plus ample (second anneau), puis la pulsation normale ;
+      // animations réduites : un second anneau fixe
+      const boost = this.destCue ? Math.max(0, (this.destCue - performance.now()) / 3000) : 0;
+      if (boost > 0 && !dest.later) {
+        const still = this.motionStill(), wave = still ? 1 : (performance.now() % 750) / 750;
+        g.globalAlpha = still ? 0.9 : Math.min(1, boost * 2) * (1 - wave * 0.8);
+        g.lineWidth = 3 * k;
+        g.beginPath(); g.arc(dx, dz, (still ? 15 : 9 + 16 * wave) * k, 0, Math.PI * 2); g.stroke();
+        g.globalAlpha = 1;
+      }
       g.fillStyle = '#00e5ff';
       g.beginPath(); g.arc(dx, dz, 3 * k, 0, Math.PI * 2); g.fill();
       g.restore();
       labelAt = g.getTransform().transformPoint({ x: dx, y: dz });
     }
+    const cartAt = g.getTransform().transformPoint({ x: X(fl.x), y: Z(fl.z) });
     // Chariot vu de dessus, à l'échelle agrandie : cône de vision vers l'avant, carrosserie, contrepoids et fourches
     g.save();
     g.translate(X(fl.x), Z(fl.z));
@@ -4349,6 +4387,37 @@ class App {
     for (const fx of [-0.3, 0.3]) g.fillRect((fx - 0.06) * m, -1.95 * m, 0.12 * m, 1.18 * m);       // fourches vers l'avant
     g.restore();
     g.restore();
+    // Destination hors du plan (plan agrandi autour du chariot, demande 281) : un repère au bord du plan, dans la direction
+    // de la destination, avec son nom ; il pulse plus fort pendant 3 s à une nouvelle destination (destCue)
+    const mg = 16 * k, offMap = dest && labelAt && (labelAt.x < mg || labelAt.x > W - mg || labelAt.y < mg || labelAt.y > H - mg);
+    if (offMap) {
+      const vx = labelAt.x - cartAt.x, vy = labelAt.y - cartAt.y;
+      const tx = vx > 0 ? (W - mg - cartAt.x) / vx : vx < 0 ? (mg - cartAt.x) / vx : Infinity;
+      const ty = vy > 0 ? (H - mg - cartAt.y) / vy : vy < 0 ? (mg - cartAt.y) / vy : Infinity;
+      const t = Math.max(0, Math.min(tx, ty, 1)), ex = cartAt.x + vx * t, ey = cartAt.y + vy * t, ang = Math.atan2(vy, vx);
+      const boost = this.destCue ? Math.max(0, (this.destCue - performance.now()) / 3000) : 0;
+      const still = this.motionStill(), wave = still ? 1 : (performance.now() % 750) / 750;
+      g.save();
+      g.globalAlpha = dest.later ? 0.6 : 1;
+      g.translate(ex, ey);
+      if (boost > 0 && !dest.later) {
+        g.strokeStyle = '#00e5ff'; g.lineWidth = 3 * k;
+        g.globalAlpha = still ? 0.9 : Math.min(1, boost * 2) * (1 - wave * 0.8);
+        g.beginPath(); g.arc(0, 0, (still ? 15 : 9 + 14 * wave) * k, 0, Math.PI * 2); g.stroke();
+        g.globalAlpha = 1;
+      }
+      g.rotate(ang);
+      g.fillStyle = '#00e5ff'; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2 * k;
+      g.beginPath(); g.moveTo(9 * k, 0); g.lineTo(-6 * k, -7 * k); g.lineTo(-3 * k, 0); g.lineTo(-6 * k, 7 * k); g.closePath();
+      g.stroke(); g.fill();
+      g.restore();
+      // nom de la destination vers l'intérieur du plan, à côté du repère (centre du texte à la distance dd)
+      const bc0 = document.body.classList, fk0 = !bc0.contains('mobile') && !bc0.contains('touch') && !bc0.contains('demo') ? (380 - 26) / (COL_MAX - 26) : 1;
+      g.save(); g.font = `bold ${15 * k * fk0}px system-ui, sans-serif`;
+      const tw0 = dest.label ? g.measureText(dest.label).width : 0, th0 = 15 * k * fk0; g.restore();
+      const dd = 12 * k + Math.abs(Math.cos(ang)) * tw0 / 2 + Math.abs(Math.sin(ang)) * th0 / 2;
+      labelAt = { x: ex - Math.cos(ang) * dd, y: ey - Math.sin(ang) * dd + th0 / 2 + 13 * k };
+    }
     // Étiquette de la destination (toujours lisible, même carte tournée)
     if (dest && labelAt && dest.label) {
       g.save();
@@ -4358,9 +4427,10 @@ class App {
       g.font = `bold ${15 * k * fk}px system-ui, sans-serif`;
       g.textAlign = 'center'; g.textBaseline = 'bottom';
       g.lineWidth = 3 * k; g.strokeStyle = 'rgba(0,0,0,.8)'; g.fillStyle = '#00e5ff';
-      const ly = Math.max(18 * k, labelAt.y - 13 * k);
-      g.strokeText(dest.label, labelAt.x, ly);
-      g.fillText(dest.label, labelAt.x, ly);
+      const ly = Math.max(18 * k, labelAt.y - 13 * k), tw = g.measureText(dest.label).width;
+      const lx = Math.min(W - tw / 2 - 4 * k, Math.max(tw / 2 + 4 * k, labelAt.x));   // jamais coupée au bord du plan
+      g.strokeText(dest.label, lx, ly);
+      g.fillText(dest.label, lx, ly);
       g.restore();
     }
     // Titre de la carte : prochain point et distance ; boussole qui tourne en mode « chariot en haut »
