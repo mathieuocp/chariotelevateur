@@ -1,6 +1,6 @@
 # Grille de parité des quatre formations
 
-Calculée le 17 décembre 2026 à 08 h 25. Outil : `node tools/parite/parite.mjs`.
+Calculée le 17 décembre 2026 à 21 h 41. Outil : `node tools/parite/parite.mjs`.
 
 | Critère | Demande | Chariot élévateur | Pont roulant | Chargeur sur roues | Camion-grue |
 |---|---|---|---|---|---|
@@ -63,8 +63,11 @@ Calculée le 17 décembre 2026 à 08 h 25. Outil : `node tools/parite/parite.mjs
 | Simulateur : Caméra : plan Objectif (objet et destination), puis retour derrière l'appareil ; zone libre calculée sans les menus | 277 | ✓ | ✓ | ✓ | ✓ |
 | Interface : Grilles de 6 cartes en 3 + 3, cartes petites | 278 | ✓ | ✓ | ✓ | ✓ |
 | Simulateur : Prochaine destination sans bouger la caméra : message avec cible dessinée, cible qui pulse sur le plan, consigne mise en évidence ; plan Objectif au départ seulement | 281 | ✓ | ✓ | ✓ | ✓ |
+| Narration : La narration se termine toujours : aucune étape automatique, fin de démonstration ni bilan ne coupe une phrase ; seule une action du participant (Suivant, Continuer, Arrêter) l’arrête | 282 | ✓ | ✓ | ✓ | ✓ |
+| Simulateur : Démonstration sur téléphone : légende compacte hors du centre, scène visible ; Continuer reprend sans retour en arrière ; aucune consigne « appuyez sur Continuer » | 282 | ✓ | ✓ | ✓ | ✓ |
+| Prévention : Films de prévention : mise en situation crédible (tâche normale, piéton avec un trajet) ; gros plan sur chaque élément manqué et sur chaque bon geste ; ralentis courts | 283 | ✓ | ✓ | ✓ | ✓ |
 | Contenu : Points de l'inspection avant utilisation | 186 | 9 | 8 | 10 | 8 |
 | Contenu : Minutes de narration enregistrée (vitesse 1,1) | 203 | 48 min | 28 min | 48 min | 45 min |
-| Contenu : Version en ligne | 203 | 1.99.76 | 0.9.48 | 0.9.43 | 0.8.60 |
+| Contenu : Version en ligne | 203 | 1.99.77 | 0.9.49 | 0.9.43 | 0.8.60 |
 
 Parité : Chariot élévateur 98 %, Pont roulant 100 %, Chargeur sur roues 98 %, Camion-grue 100 %.

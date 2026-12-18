@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.75. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.76. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -318,23 +318,25 @@ e) Une **étincelle** peut enflammer l'hydrogène. **Coupez toujours le chargeur
 Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à l'écran : « Ce qui peut arriver » (la scène, légendes affichées, puis la transition « La scène reprend et montre ce qui a mené à cette situation. »), « Les moments clés » (arrêts sur image qui expliquent les causes) et « Le bon geste » (la même scène, bien faite, légendes dites). Le titre de chaque situation nomme le bon geste ; le sous-titre « Risque : … » nomme le risque. La phrase en cours s'affiche en gros sous la vue 3D.
 
 - Au début de la situation : Observez la situation.
-- Transition vers les moments clés : La scène reprend et montre ce qui a mené à cette situation.
+- Transition vers les moments clés : La scène reprend aux moments clés.
 - Vers le bon geste : La scène reprend, cette fois avec le bon geste.
 
 ### 1. Ralentir avant le virage
 
 **Risque :** renversement latéral
 **Résumé :** Le chariot tourne vite avec une charge levée, et la ceinture n'est pas attachée.
-**Ouverture (narration) :** Situation 1 : Ralentir avant le virage. Le cariste transporte une charge de 800 kg, levée à 2 m.
+**Ouverture (narration) :** Situation 1 : Ralentir avant le virage. Le cariste est pressé de livrer une charge de 800 kg. La charge est levée à 2 m.
 
 **Ce qui peut arriver (légendes) :**
-- Le cariste transporte une charge de 800 kg, levée à 2 m.
+- Le cariste est pressé de livrer une charge de 800 kg. La charge est levée à 2 m.
 - Il accélère vers le virage.
 - Il tourne brusquement.
 - Le chariot se renverse.
 
 **Le bon geste (légendes) :**
-- Le trajet et la charge sont les mêmes. Le cariste porte sa ceinture. La charge est basse, et le mât est incliné vers l'arrière.
+- Même trajet et même charge.
+- Le cariste attache sa ceinture.
+- La charge est basse, et le mât est incliné vers l'arrière.
 - Il roule lentement et ralentit avant le virage.
 - Il tourne progressivement. Le chariot reste stable.
 
@@ -360,16 +362,16 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 
 **Risque :** heurt d'un piéton (angle mort)
 **Résumé :** Le chariot sort d'une allée, et un piéton est caché derrière le palettier.
-**Ouverture (narration) :** Situation 2 : Ralentir, klaxonner, regarder. Le chariot va sortir de l'allée. Un piéton en orange arrive de côté.
+**Ouverture (narration) :** Situation 2 : Ralentir, klaxonner, regarder. Le chariot va sortir de l'allée. Un employé en veste orange va chercher un outil au mur nord.
 
 **Ce qui peut arriver (légendes) :**
-- Le chariot va sortir de l'allée. Un piéton en orange arrive de côté.
+- Le chariot va sortir de l'allée. Un employé en veste orange va chercher un outil au mur nord.
 - Vue du cariste : il sort de l'allée.
 - Il arrive à l'intersection.
 - Le chariot heurte le piéton.
 
 **Le bon geste (légendes) :**
-- Même situation : le chariot va sortir de l'allée pendant qu'un piéton arrive derrière le palettier.
+- Même situation : le chariot va sortir de l'allée pendant que l'employé passe derrière le palettier.
 - Le cariste approche de l'intersection à vitesse modérée.
 - Il ralentit et klaxonne avant l'intersection.
 - Le piéton s'arrête. Le cariste établit un contact visuel et cède le passage.
@@ -393,17 +395,17 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 
 **Risque :** heurt d'un piéton en marche arrière
 **Résumé :** Le chariot recule pendant qu'un piéton passe derrière lui.
-**Ouverture (narration) :** Situation 3 : Regarder dans le sens du déplacement. Le chariot va reculer. Un piéton en orange passe derrière.
+**Ouverture (narration) :** Situation 3 : Regarder dans le sens du déplacement. Le chariot va reculer. Un employé en veste orange se rend à pied au quai de chargement.
 
 **Ce qui peut arriver (légendes) :**
-- Le chariot va reculer. Un piéton en orange passe derrière.
-- Vue du cariste : il regarde vers l'avant.
+- Le chariot va reculer. Un employé en veste orange se rend à pied au quai de chargement.
+- Le cariste regarde vers l'avant.
 - Il recule en regardant vers l'avant.
 - L'arrière du chariot heurte le piéton.
 
 **Le bon geste (légendes) :**
-- Même situation : le chariot va reculer pendant qu'un piéton passe derrière.
-- Vue du cariste : il se tourne et regarde dans le sens du déplacement.
+- Même situation : le chariot va reculer pendant que l'employé se rend au quai.
+- Le cariste se tourne et regarde dans le sens du déplacement.
 - Il recule lentement. L'alarme de recul et le point bleu signalent sa manœuvre.
 - Un piéton approche. Le cariste s'arrête et lui cède le passage.
 - La voie est libre. Le cariste reprend lentement sa manœuvre.
@@ -433,17 +435,16 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - Le camion démarre. Le chariot tombe dans l'espace ouvert.
 
 **Le bon geste (légendes) :**
-- Même situation, mais la retenue de remorque est engagée. Le voyant est vert : la remorque est immobilisée.
+- Même situation, avec la remorque immobilisée.
+- Le voyant du quai est vert : la retenue de remorque est engagée.
 - Le cariste entre lentement, fourches basses, sur le niveleur bien appuyé.
 - Il dépose la palette au fond de la remorque.
 - Il sort en marche arrière. Le camion peut repartir seulement une fois le niveleur relevé et la retenue libérée.
 
 **Les moments clés (narration) :**
-- 1. Le voyant du quai est rouge.
-- 2. La retenue de remorque n'est pas engagée.
-- 3. Le cariste entre dans la remorque.
-- 4. Le camionneur démarre et la remorque s'éloigne du quai.
-- 5. Le chariot tombe entre le quai et la remorque.
+- 1. Le voyant du quai est rouge : la retenue de remorque n'est pas engagée.
+- 2. Le camionneur démarre et la remorque s'éloigne du quai.
+- 3. Le chariot tombe entre le quai et la remorque.
 
 **Analyse :**
 - Une remorque non retenue peut partir avec le camion ou avancer à chaque freinage du chariot. Un espace s'ouvre alors entre le quai et la remorque.
@@ -496,7 +497,8 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - La charge tombe devant le chariot.
 
 **Le bon geste (légendes) :**
-- Même charge et même trajet. La charge est basse et le mât est incliné vers l'arrière.
+- Même charge et même trajet.
+- La charge est basse, et le mât est incliné vers l'arrière.
 - Le centre de gravité reste bas.
 - Le cariste anticipe l'arrêt et freine progressivement. La charge reste bien en place.
 

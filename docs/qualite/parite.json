@@ -1,5 +1,5 @@
 {
- "date": "17 décembre 2026 à 08 h 25",
+ "date": "17 décembre 2026 à 21 h 41",
  "volets": [
   "Structure",
   "Narration",
@@ -10,7 +10,8 @@
   "Textes",
   "Licence",
   "Interface",
-  "Accessibilité"
+  "Accessibilité",
+  "Prévention"
  ],
  "score": {
   "chariotelevateur": 98,
@@ -29,7 +30,8 @@
    "Textes": 100,
    "Licence": 88,
    "Interface": 100,
-   "Accessibilité": 100
+   "Accessibilité": 100,
+   "Prévention": 100
   },
   "pontsroulants": {
    "Structure": 100,
@@ -41,7 +43,8 @@
    "Textes": 100,
    "Licence": 100,
    "Interface": 100,
-   "Accessibilité": 100
+   "Accessibilité": 100,
+   "Prévention": 100
   },
   "chargeursurroues": {
    "Structure": 100,
@@ -53,7 +56,8 @@
    "Textes": 100,
    "Licence": 100,
    "Interface": 100,
-   "Accessibilité": 100
+   "Accessibilité": 100,
+   "Prévention": 100
   },
   "camiongrue": {
    "Structure": 100,
@@ -65,7 +69,8 @@
    "Textes": 100,
    "Licence": 100,
    "Interface": 100,
-   "Accessibilité": 100
+   "Accessibilité": 100,
+   "Prévention": 100
   }
  },
  "manque": {
