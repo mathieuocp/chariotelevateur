@@ -130,8 +130,8 @@ const CRITERES = [
     test: (r) => { const n = count(shown(r), /4\s*km\/h/i); return { ok: n === 0, note: n ? `${n} mention(s)` : '' }; } },
   { v: 'Exactitude', d: 173, t: 'Pas de « 3 longueurs » de distance', s: 'aucune source',
     test: (r) => { const n = count(shown(r), /(3|trois) longueurs/i); return { ok: n === 0, note: n ? `${n} mention(s)` : '' }; } },
-  { v: 'Exactitude', d: 184, t: 'Extincteur : examen complet à l\'entretien prévu par l\'employeur', s: 'décision du 12 déc.',
-    test: (r) => { const t = shown(r); if (!/extincteur/i.test(t)) return { ok: 'na', note: 'pas d\'extincteur' }; return { ok: /entretien périodique/i.test(t), note: '' }; } },
+  { v: 'Exactitude', d: 287, t: 'Extincteur : seulement ce que disent les sources (fixé, plein, inspecté chaque mois par l\'employeur, NFPA 10)', s: 'guide CNESST p. 19 ; RSST 37 ; NFPA 10',
+    test: (r) => { const t = shown(r); if (!/extincteur/i.test(t)) return { ok: 'na', note: 'pas d\'extincteur' }; return { ok: /chaque mois/i.test(t) && /NFPA 10/.test(t), note: '' }; } },
   { v: 'Exactitude', d: 187, t: 'Règle des sources dans les consignes du projet', s: 'CLAUDE.md',
     test: (r) => ({ ok: /source consultée|Chaque fait vient/i.test(claude(r)), note: '' }) },
 

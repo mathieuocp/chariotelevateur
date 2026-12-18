@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.79. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.84. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -276,8 +276,8 @@ e) Une **étincelle** peut enflammer l'hydrogène. **Coupez toujours le chargeur
 **Phares et feux arrière** : Les phares, sur le toit, éclairent vers l'avant. Les feux rouges, à l'arrière, rendent le chariot visible.
   Bonne pratique : À l'inspection, vérifiez le bon fonctionnement des phares et des feux arrière.
 
-**Extincteur** : L'extincteur portatif à poudre est fixé au montant arrière droit. Il sert à maîtriser un **début de feu**, par exemple un feu de propane ou un feu d'origine électrique.
-  Bonne pratique : À l'inspection, vérifiez que l'extincteur est **en place** et que l'aiguille du manomètre est **dans le vert**. Hors du vert, l'extincteur n'est pas assez chargé. Son examen complet se fait lors de l'entretien périodique prévu par l'employeur : l'étiquette donne la date du dernier examen. Si un feu prend de l'ampleur, **éloignez-vous** et donnez l'alerte.
+**Extincteur** : L'extincteur portatif à poudre est fixé au montant arrière droit. Il sert à maîtriser un **début de feu**, par exemple un feu de propane ou un feu d'origine électrique. L'employeur le fait **inspecter chaque mois** et remplir après usage (RSST, art. 37 ; norme NFPA 10).
+  Bonne pratique : S'il est **absent, mal fixé ou vide**, signalez-le à votre superviseur (LSST, art. 49). Pour vous en servir, vous devez avoir reçu une **formation à son maniement** (LSST, art. 51).
 
 ### Inspection avant utilisation (liste)
 - **Fuites et niveaux** (Tour visuel) : Le sol sous le chariot est propre. Les vérins et les boyaux hydrauliques sont secs. Les niveaux d'huile et de liquide de refroidissement sont entre les repères MIN et MAX.
