@@ -523,6 +523,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 - **1.99.44** : coup d'œil de côté vu du côté de l'objet proche, en hauteur, derrière la pointe des fourches : on voit l'espace qui reste entre la fourche et l'objet (demande 159).
 - **1.99.42** : qualité des textes (demandes 152 à 157) : phrases complètes, ton des guides de la CNESST avec la raison après chaque consigne, libellés du bilan sans reproche, légendes conformes aux dessins, valeurs dites par la voix ; note de qualité 91,6 / 100 (départ : 66,2).
 - **1.99.82** : guide de transposition : « Simulateur d'opération sécuritaire » pour le pont roulant.
+- **1.99.83** : Vue cinéma (caméraman), approche d'une palette ou d'une lisse : le plan ne coupe plus l'avant du chariot. La distance se calcule sur ce qui doit rester visible entre les panneaux (mât jusqu'en haut, roues avant, tablier, pointes des fourches, palette ou lisse, donc l'écart qui reste) ; jamais plus près. Elle s'allonge tout de suite et se raccourcit lentement (pas de va-et-vient du zoom). Cible dans un palettier : la caméra reste dans l'allée, de côté. Vue de côté au dernier mètre, durées minimales des plans et cadrage du piéton inchangés.
 - **1.99.41** : guide de transposition de la signature de la formation (`docs/signature-formation.md`).
 - **1.99.40** : fiches Propane et batteries, Circulation et piétons, Levage de personnes réécrites selon la dictée du formateur.
 - **1.99.39** : fiches Centre de gravité, Quai et remorque, Pentes et rampes réécrites selon la dictée du formateur.
