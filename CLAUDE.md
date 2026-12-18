@@ -172,7 +172,7 @@ remplacer le texte dans `src/`, puis mettre `etat: 'intégrée'` sur le document
 
 ## Images d'abord (consigne du propriétaire, prioritaire)
 
-Une image claire vaut mille mots, et c'est un langage universel. Les apprenants ne lisent pas tous bien
+Une image claire vaut mille mots, et c'est un langage universel. Les participants ne lisent pas tous bien
 le français ; certains ont des difficultés en lecture. La formation est utilisée dans une école : elle
 enseigne (enseignement explicite), ce n'est pas un simple mode d'emploi.
 
@@ -189,20 +189,27 @@ enseigne (enseignement explicite), ce n'est pas un simple mode d'emploi.
 - Avant de publier, relire chaque texte affiché : peut-il devenir une image ? peut-il perdre la moitié
   de ses mots ?
 
+## Compétences communes aux quatre formations (compte claude.ai)
+
+Les règles d'écriture et de création communes au chariot élévateur, au pont roulant, au chargeur sur roues
+et au camion-grue sont dans un seul module, `redaction-formation-fr`, enregistré dans les compétences du
+compte claude.ai (une seule source, mise à jour une fois pour les quatre dépôts) :
+- **`/redaction-formation-fr`** : à appeler pour tout texte de formation (fiche, narration, quiz, bilan,
+  consigne, légende, accueil), qu'on le crée ou qu'on le révise ;
+- **`/formation-ecran`** (du même module) : pour concevoir ou mettre en page une section, une démonstration,
+  un modèle 3D ou une nouvelle formation.
+
+Ce dépôt garde seulement ce qui lui est propre : la terminologie de la machine (`/ste100-writer`,
+`references/francais-quebec.md`), `/publier`, `docs/qualite/suivi.md` et `tools/qualite/extraire.mjs`.
+En cas de différence, ce CLAUDE.md l'emporte.
+
 ## Ton et rédaction (français du Québec)
 
-Règles générales de création (rédaction pédagogique, principes d'apprentissage, mise en page « manuel technique »,
-vérifications du modèle 3D) : `/formation-ecran` (`.claude/skills/formation-ecran/SKILL.md`).
-
-Pour toute rédaction ou révision d'un texte de formation, appeler d'abord la compétence `/redaction-formation-fr`
-(`.claude/skills/redaction-formation-fr/`, aussi enregistrée dans les compétences du compte pour les autres formations) :
-ton neutre de manuel, langage clair québécois (OQLF, BDL), analyse de style façon Antidote.
-
-Pour tout texte destiné à l'apprenant, appliquer la commande `/ste100-writer` (`.claude/skills/ste100-writer/`,
+Pour tout texte destiné au participant, appliquer la commande `/ste100-writer` (`.claude/skills/ste100-writer/`,
 ASD-STE100 transposé au français : `references/francais-quebec.md`).
 
 
-- Professionnel, bref, objectif ; s'adresse directement à l'apprenant (« Inclinez le mât… », « vous »).
+- Professionnel, bref, objectif ; s'adresse directement au participant (« Inclinez le mât… », « vous »).
 - Expliquer le **pourquoi** puis l'**action**. Mettre en gras (`**…**`) les mots clés des fiches.
 - Pas de ton publicitaire, pas de « étape par étape ». La formation prépare à la conduite d'un vrai chariot.
 - Les légendes d'images expliquent ce que l'image montre.
