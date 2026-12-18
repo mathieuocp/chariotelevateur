@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.76. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.77. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -17,7 +17,7 @@ Les règles de rédaction (registre, ton, phrases, oral, loi 101, vocabulaire of
 
 ## 3. Accueil
 
-- Conduite sécuritaire du chariot élévateur. Conduire un chariot élévateur demande une attention constante et une bonne connaissance des principes de stabilité. Cette formation présente les lois et les règlements, puis les pièces du chariot. Elle présente ensuite des mises en situation : chaque situation à risque, puis le bon geste. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions dans des défis de conduite, au simulateur.
+- Conduite sécuritaire du chariot élévateur. Cette formation présente les lois et les règlements, puis les pièces du chariot. Elle présente ensuite des mises en situation : chaque situation à risque, puis le bon geste. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions dans des défis de conduite, au simulateur.
 - La formation s'adapte à votre expérience. « Je découvre » présente toute la formation, une section à la fois. « J'utilise déjà » commence par un test de classement : 26 questions, puis les 16 pièces clés du chariot. Vous revoyez ensuite seulement les notions manquées.
 - Le mode classe est activé : toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. Pour passer au mode individuel, touchez le bouton En classe, dans le menu.
 - Choix « Je découvre » : Les sections s'ouvrent dans l'ordre. La narration vous accompagne.
@@ -64,7 +64,7 @@ d) Un sol inégal, un trou ou une pente déplace le centre de gravité vers les 
 
 ### Centre de gravité (vignette : Équilibre)
 
-**Introduction :** Pendant vos déplacements, gardez le **centre de gravité le plus bas possible**. Avec une charge **basse** qui **respecte la capacité** du chariot, vous circulez en sécurité. Une charge haute et lourde rend le chariot **moins stable**.
+**Introduction :** Pendant vos déplacements, gardez le **centre de gravité le plus bas possible**. Une charge **basse** qui **respecte la capacité** du chariot le garde stable. Une charge haute et lourde rend le chariot **moins stable**.
 
 a) Dans un virage pris **2 fois plus vite**, la force qui pousse le chariot vers l'extérieur est **4 fois plus grande**. **Ralentissez avant chaque virage**.
 b) Deux éléments déplacent le centre de gravité : la **hauteur de la charge** et l'**inclinaison du mât**. Une charge haute fait **monter** le centre de gravité, et un mât incliné vers l'avant le fait **avancer**.
@@ -184,7 +184,7 @@ e) Une **étincelle** peut enflammer l'hydrogène. **Coupez toujours le chargeur
 ### Poste de conduite
 
 **Ceinture de sécurité** : La ceinture ventrale fixée au siège est le dispositif de retenue de ce chariot (RSST, art. 256.1). Si le chariot se renverse, elle retient le cariste sous le protège-conducteur.
-  Bonne pratique : Attachez toujours votre ceinture, même pour un court déplacement. Elle est votre meilleure protection si le chariot se renverse.
+  Bonne pratique : Attachez toujours votre ceinture, même pour un court déplacement. Le chariot peut se renverser à basse vitesse.
 
 **Protège-conducteur (toit)** : Le protège-conducteur est un toit en grille sur 4 montants. Il protège le cariste contre la chute d'objets, comme des boîtes ou des palettes.
   Bonne pratique : Attachez votre ceinture et gardez les mains, les bras et la tête sous le toit. Le toit vous protège seulement si vous restez dans le poste de conduite. Si le chariot bascule, restez assis, tenez fermement le volant et penchez-vous du côté opposé à la chute.
@@ -296,7 +296,7 @@ e) Une **étincelle** peut enflammer l'hydrogène. **Coupez toujours le chargeur
   - Raison : Le propane qui fuit peut s'enflammer. Laissez le moteur à l'arrêt et signalez la fuite.
 - **Plaque de capacité** (Tour visuel) : La plaque est en place et lisible. Elle indique la capacité, le centre de charge et la hauteur de levée, avec l'accessoire installé. Les autocollants de sécurité sont lisibles.
   - Défectuosité : La plaque de capacité est arrachée. La capacité du chariot est inconnue.
-  - Raison : Sans la plaque, vous ne connaissez pas la capacité du chariot. Une charge trop lourde peut le faire basculer vers l'avant.
+  - Raison : La plaque donne la capacité du chariot. Une charge trop lourde peut le faire basculer vers l'avant.
 - **Accès, siège et ceinture** (Essais au poste de conduite) : Le marchepied et la poignée sont solides. Le plancher est dégagé. Le siège est bien fixé. La ceinture se boucle et se détache bien, et sa sangle n'est pas effilochée. Le protège-conducteur est intact.
   - Défectuosité : La boucle de la ceinture ne se verrouille plus.
   - Défectuosité : Un montant du protège-conducteur a une fissure à la soudure.
@@ -449,8 +449,8 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 **Analyse :**
 - Une remorque non retenue peut partir avec le camion ou avancer à chaque freinage du chariot. Un espace s'ouvre alors entre le quai et la remorque.
 - Avant d'entrer, vérifiez que la retenue est engagée ou que les roues sont calées. Vérifiez aussi que le voyant est vert et que le niveleur repose solidement sur le plancher.
-- Vérifiez aussi l'état et la capacité du plancher, l'éclairage et la hauteur libre.
-- Ces vérifications prennent quelques secondes et gardent le chariot sur un plancher stable.
+- Contrôlez ensuite l'état et la capacité du plancher, l'éclairage et la hauteur libre.
+- Ces vérifications gardent le chariot sur un plancher stable.
 
 **À retenir :** Avant d'entrer, vérifiez que la remorque est retenue et que le voyant du quai est vert.
 
@@ -677,7 +677,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - **Je refuse : le chariot est conçu pour le cariste seul**
 - Oui, sur les fourches, si je roule à basse vitesse
 - Oui, s'il a lui aussi sa formation de cariste
-  Explication : Le chariot est conçu pour une seule personne : le cariste. Seul le poste de conduite offre un siège, une ceinture et la protection du toit.
+  Explication : Le chariot est conçu pour une seule personne : le cariste. Seul le poste de conduite a un siège, une ceinture et la protection du toit.
 
 **22. Vous transportez une botte de madriers de 4,2 m et vous devez passer une porte. Que faites-vous ?** (fiche : Charges spéciales)
 - Je passe vite pour ne pas bloquer le passage
@@ -691,7 +691,7 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 - **Vers l'arrière, la tête et le torse tournés**
 - Vers l'avant, car l'alarme de recul avertit les piétons
 - Vers le mât, pour surveiller la charge sur les fourches
-  Explication : L'alarme de recul, le point bleu et les rétroviseurs sont des aides utiles. Regardez directement dans le sens du déplacement : ces aides s'ajoutent à votre regard.
+  Explication : L'alarme de recul, le point bleu et les rétroviseurs s'ajoutent à votre regard. Tournez la tête et le torse, et regardez directement dans le sens du déplacement.
 
 **24. Un piéton traverse l'allée devant vous. Qui a la priorité ?** (fiche : Circulation et piétons)
 - Le chariot, car il est plus lourd et s'arrête moins vite

@@ -17,7 +17,7 @@ export const COURSE_CODE = '';
 // La première est le texte affiché, lu d'un trait (demande 142) : pendant la lecture, chaque section nommée
 // s'éclaire dans le menu (HOME_MARKS : mot repère → section), sans arrêter la voix. La seconde présente les deux choix.
 export const HOME_VOICE = [
-  'Conduite sécuritaire du chariot élévateur. Conduire un chariot élévateur demande une attention constante et une bonne connaissance des principes de stabilité. Cette formation présente les lois et les règlements, puis les pièces du chariot. Elle présente ensuite des mises en situation : chaque situation à risque, puis le bon geste. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions dans des défis de conduite, au simulateur.',
+  'Conduite sécuritaire du chariot élévateur. Cette formation présente les lois et les règlements, puis les pièces du chariot. Elle présente ensuite des mises en situation : chaque situation à risque, puis le bon geste. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions dans des défis de conduite, au simulateur.',
   'La formation s\'adapte à votre expérience. « Je découvre » présente toute la formation, une section à la fois. « J\'utilise déjà » commence par un test de classement : 26 questions, puis les 16 pièces clés du chariot. Vous revoyez ensuite seulement les notions manquées.',
   // mode classe (demande 238) : remplace la phrase précédente ; les deux choix sont alors désactivés
   'Le mode classe est activé : toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. Pour passer au mode individuel, touchez le bouton En classe, dans le menu.',

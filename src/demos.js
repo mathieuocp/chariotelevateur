@@ -378,8 +378,8 @@ export const DEMOS = [
     lesson: [
       'Une remorque non retenue peut partir avec le camion ou avancer à chaque freinage du chariot. Un espace s\'ouvre alors entre le quai et la remorque.',
       'Avant d\'entrer, vérifiez que la retenue est engagée ou que les roues sont calées. Vérifiez aussi que le voyant est vert et que le niveleur repose solidement sur le plancher.',
-      'Vérifiez aussi l\'état et la capacité du plancher, l\'éclairage et la hauteur libre.',
-      'Ces vérifications prennent quelques secondes et gardent le chariot sur un plancher stable.',
+      'Contrôlez ensuite l\'état et la capacité du plancher, l\'éclairage et la hauteur libre.',
+      'Ces vérifications gardent le chariot sur un plancher stable.',
     ],
     phases: [
       {

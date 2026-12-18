@@ -52,7 +52,7 @@ export const PROCEDURES = [
       { r: 3, t: "Repérer la douche oculaire et vérifier que son accès est libre", why: "Si de l'acide atteint les yeux, rincez les yeux immédiatement pendant au moins 15 minutes." },
       { r: 4, t: "Ouvrir le capot du compartiment de la batterie", why: "Le capot ouvert laisse sortir l'hydrogène produit pendant la recharge et évite la surchauffe." },
       { r: 5, t: "Vérifier que le chargeur est à l'arrêt, puis inspecter les câbles et les connecteurs : isolant, fissures et corrosion", why: "Si un câble ou un connecteur est endommagé, signalez-le. Il doit être retiré du service." },
-      { r: 6, t: "Brancher le connecteur de la batterie au connecteur du chargeur", why: "Branchez avec le chargeur à l'arrêt. Ainsi, aucun arc électrique ne se forme près de l'hydrogène." },
+      { r: 6, t: "Brancher le connecteur de la batterie au connecteur du chargeur", why: "Branchez avec le chargeur à l'arrêt. Le connecteur ne produit alors aucun arc électrique près de l'hydrogène." },
       { r: 7, t: "Mettre le chargeur en marche et vérifier qu'il indique la recharge", why: "Un chargeur mal branché laisse la batterie vide, et le chariot peut s'arrêter pendant le quart." },
       { r: 8, t: "À la fin de la recharge, arrêter le chargeur avant de débrancher", why: "Si vous débranchez sous tension, une étincelle peut enflammer l'hydrogène." },
       { r: 9, t: "Après la recharge, vérifier le niveau d'électrolyte et ajouter seulement de l'eau distillée au besoin", why: "L'électrolyte augmente de volume pendant la recharge. Un remplissage avant la recharge ferait déborder l'acide. N'ajoutez jamais d'acide." },
