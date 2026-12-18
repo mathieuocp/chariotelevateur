@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Conduite sécuritaire du chariot élévateur</title>
+<!-- application web (demande 284, les quatre) : plein écran depuis l'écran d'accueil du téléphone ; module app/plein-ecran.js -->
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
+<meta name="theme-color" content="#12161c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Chariot élévateur">
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite et révision. Narration vocale, en français.">
 <link rel="stylesheet" href="app/style.css?v=1.99.78">
 <link rel="stylesheet" href="app/theme-clair.css?v=1.99.78">
@@ -768,6 +776,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/index.js"></script>
 <script src="assets/voix/homme/index.js"></script>
 <script src="assets/voix/neutre/index.js"></script>
+<script src="app/plein-ecran.js" defer></script>
 <script src="app/correcteur.js" data-formation="Chariot élévateur" defer></script>
 <script src="app/simulateur.js?v=1.99.78"></script>
 </body>

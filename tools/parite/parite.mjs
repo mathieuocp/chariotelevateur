@@ -197,6 +197,8 @@ const CRITERES = [
     test: (r) => verif(r, 'demo-legende') },
   { v: 'Prévention', d: 283, t: 'Films de prévention : mise en situation crédible (tâche normale, piéton avec un trajet) ; gros plan sur chaque élément manqué et sur chaque bon geste ; ralentis courts', s: 'demandes 267 et 283 ; registre verifs.json',
     test: (r) => verif(r, 'prevention-plans') },
+  { v: 'Interface', d: 284, t: 'Plein écran sur téléphone : API plein écran (ordinateur, Android, iPad) ; iPhone : aide en images « Sur l’écran d’accueil », ligne « Plein écran » dans Options ; manifeste et icône d’application (module commun app/plein-ecran.js)', s: 'demande 284 ; fichiers app.webmanifest et app/plein-ecran.js',
+    test: (r) => { const m = read(r, 'app.webmanifest'), j = read(r, 'app/plein-ecran.js'); const ok = /"display"\s*:\s*"fullscreen"/.test(m) && /pe-row/.test(j) && /pleinEcran/.test(read(r, 'index.html') + read(r, 'src/main.js')); return { ok, note: ok ? 'oui' : 'non' }; } },
 
   // Contenu (information : pas de jugement)
   { v: 'Contenu', d: 186, t: 'Points de l\'inspection avant utilisation', s: 'chariot : 9 (CNESST)', info: true,
