@@ -46,6 +46,24 @@ function voixMinutes(repo) {
 }
 
 // vérification faite à l'œil (captures), notée dans tools/parite/verifs.json : { critère: { formation: "date (version)" } }
+// demande 286 : images des cartes (rendues depuis la 3D) plus récentes que la dernière modification du décor 3D
+const DECOR_3D = {
+  chariotelevateur: { decor: ['src/world.js', 'src/terrain.js', 'src/floors.js', 'src/forklift.js', 'src/materials.js', 'src/textures.js', 'src/personnage.js'], images: 'assets/cartes', outil: 'tools/vignettes-defis.mjs' },
+  pontsroulants: { decor: ['src/world.js', 'src/crane.js', 'src/pontier.js', 'src/personnage.js'], images: 'assets/cartes', outil: 'tools/cartes.js' },
+  chargeursurroues: { decor: ['src/sim-yard.js', 'src/sim-site.js', 'src/camion-modele.js', 'src/personnage.js', 'src/signalisation-qc.js'], images: 'assets/cartes', outil: 'tools/cartes.js' },
+};
+const gitDate = (repo, paths) => { try { const o = execFileSync('git', ['-C', path.join(ROOT, repo), 'log', '-1', '--format=%ct', '--', ...paths], { encoding: 'utf8' }).trim(); return o ? +o : 0; } catch { return 0; } };
+const jour = (t) => new Date(t * 1000).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' });
+const cartesAJour = (r) => {
+  const c = DECOR_3D[r];
+  if (!c) return { ok: true, note: 'sans image 3D' };
+  const d = gitDate(r, c.decor), i = gitDate(r, [c.images]);
+  if (!d || !i) return { ok: null, note: 'historique absent' };
+  // images regardées et jugées encore justes après le changement du décor (ex. : geste animé seulement) : verifs.json « cartes-vues »
+  let vu = null; try { vu = (JSON.parse(read('chariotelevateur', 'tools/parite/verifs.json'))['cartes-vues'] || {})[r]; } catch {}
+  if (vu && d <= Date.parse(vu.le + 'T23:59:59Z') / 1000) return { ok: true, note: `images vues le ${jour(Date.parse(vu.le) / 1000)} : ${vu.note}` };
+  return d <= i ? { ok: true, note: `images du ${jour(i)}` } : { ok: false, note: `décor du ${jour(d)}, images du ${jour(i)} : ${c.outil}` };
+};
 const verif = (r, k) => { let j = {}; try { j = JSON.parse(read('chariotelevateur', 'tools/parite/verifs.json')); } catch {} const x = (j[k] || {})[r]; return { ok: !!x, note: x ? `vu le ${x}` : 'à vérifier' }; };
 // Critères : v = volet, d = demande du propriétaire, s = source ou raison, test(repo) → { ok: true|false|null, note }
 // ok null = information (pas de jugement), ok 'na' = ne s'applique pas
@@ -197,6 +215,8 @@ const CRITERES = [
     test: (r) => verif(r, 'demo-legende') },
   { v: 'Prévention', d: 283, t: 'Films de prévention : mise en situation crédible (tâche normale, piéton avec un trajet) ; gros plan sur chaque élément manqué et sur chaque bon geste ; ralentis courts', s: 'demandes 267 et 283 ; registre verifs.json',
     test: (r) => verif(r, 'prevention-plans') },
+  { v: 'Images', d: 286, t: 'Images des cartes à jour : refaites depuis la scène 3D après la dernière modification du décor (personnages, machine, chantier)', s: 'demande 286 ; historique git (décor 3D ↔ images des cartes)',
+    test: (r) => cartesAJour(r) },
   { v: 'Interface', d: 284, t: 'Plein écran sur téléphone : API plein écran (ordinateur, Android, iPad) ; iPhone : aide en images « Sur l’écran d’accueil », ligne « Plein écran » dans Options ; manifeste et icône d’application (module commun app/plein-ecran.js)', s: 'demande 284 ; fichiers app.webmanifest et app/plein-ecran.js',
     test: (r) => { const m = read(r, 'app.webmanifest'), j = read(r, 'app/plein-ecran.js'); const ok = /"display"\s*:\s*"fullscreen"/.test(m) && /pe-row/.test(j) && /pleinEcran/.test(read(r, 'index.html') + read(r, 'src/main.js')); return { ok, note: ok ? 'oui' : 'non' }; } },
 
