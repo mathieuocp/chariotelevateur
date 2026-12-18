@@ -33,7 +33,7 @@ export function padCardHTML(big) {
 
 // Petite manette dessinée : chaque bouton porte l'icône de sa fonction (sans lignes ni étiquettes).
 // Icônes dessinées sur une grille 24 × 24, centrées sur le bouton.
-const IC = {
+export const IC = {
   fwd: '<path d="M12 3l7 9h-4.5v9h-5v-9H5z" class="f"/>',
   rev: '<path d="M12 21l7-9h-4.5V3h-5v9H5z" class="f"/>',
   brake: '<circle cx="12" cy="12" r="5.5"/><path d="M5 5.5a9.5 9.5 0 0 0 0 13M19 5.5a9.5 9.5 0 0 1 0 13M12 9v3.2M12 14.6v.4"/>',
@@ -65,6 +65,8 @@ const IC = {
   left: '<path d="M21 12H6M11 6.5 5 12l6 5.5"/>',
   // remorque à quai et cadenas de la retenue
   dock: '<path d="M2.5 18.5h19M4 18.5V7h11v11.5"/><rect x="14.5" y="11" width="7" height="6" rx="1"/><path d="M16.5 11V9.5a1.5 1.5 0 0 1 3 0V11"/>',
+  // niveleur de quai : le quai (à gauche), la plaque inclinée qui rejoint le plancher de la remorque (à droite)
+  leveler: '<path d="M2 20v-7h6.5l8.5-3h5v10"/><circle cx="8.5" cy="13" r="1.5" class="f"/>',
 };
 // Icône seule d'une fonction (visite guidée : une image par commande)
 export const fnIcon = (k) => `<svg class="fn-ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k] || ''}</svg>`;
