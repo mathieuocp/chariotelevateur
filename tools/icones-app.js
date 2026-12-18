@@ -4,7 +4,9 @@
 // détourée puis centrée sur le fond Nuit, dans la zone sûre d'une icône « maskable » (cercle de 80 %).
 // Même script dans les quatre formations : il ne dépend que de l'accueil commun (.home-fig.live #home-3d) et de
 // la balise <meta name="theme-color"> (couleur du fond).
-// Usage : node tools/icones-app.js [--attente 6]   (Playwright : NODE_PATH=$(npm root -g) si besoin)
+// Usage : node tools/icones-app.js [--attente 6] [--largeur 1] [--centre 0.5]   (Playwright : NODE_PATH=$(npm root -g) si besoin)
+// --largeur f : machine longue et mince (pont roulant) : seule la fraction f de sa largeur, autour de --centre (0 = gauche,
+// 1 = droite), est mise à l'échelle de la zone sûre ; le reste (bouts de la poutre) déborde et sort du carré.
 const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -13,6 +15,8 @@ const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'assets', 'app');
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const WAIT = +arg('--attente', 6) * 1000;
+const LARG = Math.min(1, Math.max(0.1, +arg('--largeur', 1)));
+const CENTRE = Math.min(1, Math.max(0, +arg('--centre', 0.5)));
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
@@ -21,7 +25,7 @@ const WAIT = +arg('--attente', 6) * 1000;
   await p.goto('file://' + path.join(ROOT, 'index.html'));
   await p.waitForSelector('.home-fig.live #home-3d', { timeout: 90000 });
   await p.waitForTimeout(WAIT);
-  const res = await p.evaluate(async () => {
+  const res = await p.evaluate(async ({ LARG, CENTRE }) => {
     const src = document.querySelector('#home-3d');
     const meta = document.querySelector('meta[name="theme-color"]');
     const bg = (meta && meta.content) || '#12161c';
@@ -55,14 +59,14 @@ const WAIT = +arg('--attente', 6) * 1000;
       const r = og.createRadialGradient(size / 2, size * 0.55, 0, size / 2, size * 0.55, size * 0.5);
       r.addColorStop(0, 'rgba(120,185,217,.28)'); r.addColorStop(1, 'rgba(120,185,217,0)');
       og.fillStyle = r; og.fillRect(0, 0, size, size);
-      const s = Math.min(size * fill / part.width, size * fill / part.height);
+      const s = Math.min(size * fill / (part.width * LARG), size * fill / part.height);
       const dw = part.width * s, dh = part.height * s;
       og.imageSmoothingQuality = 'high';
-      og.drawImage(part, (size - dw) / 2, (size - dh) / 2, dw, dh);
+      og.drawImage(part, size / 2 - dw * CENTRE, (size - dh) / 2, dw, dh);
       out[name] = o.toDataURL('image/png').split(',')[1];
     }
     return { out, box: [x0, y0, x1, y1], bg };
-  });
+  }, { LARG, CENTRE });
   if (res.err) { console.error(res.err); process.exit(1); }
   for (const [n, b64] of Object.entries(res.out)) fs.writeFileSync(path.join(OUT, n + '.png'), Buffer.from(b64, 'base64'));
   console.log('Icônes écrites dans assets/app/ (fond ' + res.bg + ', machine ' + res.box.join(',') + ').');
