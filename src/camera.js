@@ -10,6 +10,9 @@
 // - Près d'une palette, d'un palettier ou du lieu de dépôt, ou fourches levées : la caméra descend et passe
 //   de trois quarts, sur le côté, à la hauteur des fourches (on lit la hauteur des fourches par rapport à
 //   la palette ou à la lisse).
+//   La distance n'est pas fixe : elle se calcule sur ce qui doit rester visible entre les panneaux (tout l'avant du
+//   chariot, mât et roues avant compris, les pointes des fourches, la palette ou la lisse) ; jamais plus près. Cible
+//   dans un palettier : la caméra reste dans l'allée, de côté.
 // - Un palettier ou un mur cache le chariot : la caméra tourne un peu, ou se rapproche et monte.
 // - Jamais au-dessus des luminaires du plafond, jamais hors des murs.
 // - Mouvements amortis sans dépassement (amortissement critique) : pas de secousse.
@@ -574,7 +577,15 @@ export class CamDirector {
     // la lisse, plus de côté (≈ 95°) : l'écart entre les pointes et la cible se lit comme sur un plan
     const AT = app.approachTarget ? app.approachTarget() : null;
     const close = damp(s, 'close', W.w > 0.5 && ((AT && AT.gap < 1.2) || (fl.carried && W.focus && W.w > 0.9)) ? 1 : 0, 0.8, dt);
-    const aWork = side * lerp(1.95, 1.65, close);
+    // cible dans un palettier (palette sur les lisses, lisse où déposer) : le caméraman reste dans l'allée, en deçà
+    // de la face du palettier (sinon il passe entre les montants et le bras se raccourcit) ; l'angle recule vers le
+    // côté, ou un peu en arrière du côté, juste assez (calculé sur le cadrage de l'image précédente)
+    let aW = lerp(1.95, 1.65, close);
+    if (s.wFace != null && s.wD && s.wTl != null) {
+      const c = (s.wTl - (s.wFace - 1.2)) / (s.wD * Math.cos(0.28));
+      aW = clamp(Math.acos(clamp(c, -1, 1)), 1.0, aW);
+    }
+    const aWork = side * damp(s, 'aW', aW, 0.8, dt);
     let a = lerp(lerp(lerp(aDrive, aRev, rev), aWork, wk), (fl.peekSide || 1) * 1.15, lk);
     // le caméraman marche autour du chariot : amorti, et vitesse limitée (≈ 1 rad/s)
     const aS = s.a ?? a, aD = damp(s, 'aD', a, OPER.turnT, dt);
@@ -582,19 +593,36 @@ export class CamDirector {
     // près d'un palettier, au pas : la caméra se rapproche doucement de la zone de travail (plan plus serré)
     const nrT = W.w < 0.5 ? this.rackNear(fl) * (1 - clamp((spd - 0.4) / 0.8, 0, 1)) : 0;
     const nr = damp(s, 'nr', nrT, 1.0, dt);
+    // plan des fourches (demande du propriétaire : le plan coupait l'avant du chariot) : la distance n'est plus fixe.
+    // Elle se calcule (fit) sur les points qui doivent rester visibles dans la zone libre, entre les panneaux : tout
+    // l'avant du chariot (roues avant, mât jusqu'en haut, tablier), les pointes des fourches, la charge portée et la
+    // cible (coins de la palette, lisse ou lieu de dépôt), donc l'écart entre les pointes et la cible. Jamais plus près.
+    // Plongée fixe (≈ 16°) : l'écart se lit de trois quarts avant, puis de côté au dernier mètre (angle aWork).
+    // Pas de pompage : la distance voulue s'allonge tout de suite, mais se raccourcit lentement (2,5 s).
+    let wT = { x: focus.x, y: focus.y, z: focus.z }, wDist = 4.3, wH = clamp(focus.y + 1.1, 1.7, CEIL);
+    let wC = { x: (fl.x + focus.x) / 2, z: (fl.z + focus.z) / 2 };
+    if (wk > 0.005) {
+      const pitch = -0.28, yawF = fl.h + s.a + u.yaw + (s.dgS || 0);   // sens du regard : de la caméra vers le chariot
+      const A = app.freeArea ? app.freeArea(0) : { fw: 1, fh: 1 };
+      const F = this.fit(this.workPoints(fl, W), yawF, pitch, 55, cam.aspect, A, { fill: 0.86, d0: s.wD || 6, dMin: 3.6, dMax: 14 });
+      const wD = Math.max(F.D, damp(s, 'wD', F.D, 2.5, dt));
+      if (wD > s.wD) { s.wD = wD; s.wDV = 0; }
+      wT = F.T; wC = F.T; wDist = wD * Math.cos(pitch); wH = F.T.y + wD * Math.sin(-pitch);
+      s.wTl = worldToLocal(fl.x, fl.z, fl.h, F.T.x, F.T.z).z; s.wFace = this.wFace;
+    } else { s.wD = null; s.wDV = 0; s.wFace = null; }
     // distance, hauteur et point regardé
-    let dist = lerp(lerp(5.6 + spd * 1.4, 6.2, rev), 4.3, wk) * (1 - 0.18 * nr) * this.zoom;
-    let hgt = lerp(lerp(2.5 + spd * 0.5 + fl.forkY * 0.3, 3.8 + fl.forkY * 0.3, rev), clamp(focus.y + 1.1, 1.7, CEIL), wk);
+    let dist = lerp(lerp(5.6 + spd * 1.4, 6.2, rev) * (1 - 0.18 * nr), wDist, wk) * this.zoom;
+    let hgt = lerp(lerp(2.5 + spd * 0.5 + fl.forkY * 0.3, 3.8 + fl.forkY * 0.3, rev), wH, wk);
     // espace devant (« lead room ») : point visé sur le cap prévu dans 0,7 s, donc vers l'intérieur du virage
     // anticipation : le cap prévu tient compte du volant (il tourne avant le chariot) ; amorti, sans à-coup
     const lead = damp(s, 'lead', clamp((fl.yawRate || 0) * 0.8 + (fl.steer || 0) * clamp(fl.v, -1, 1) * 0.25, -0.6, 0.6), OPER.leadT, dt);
     const hAhead = fl.h + lead;
     const ahead = localToWorld(fl.x, fl.z, hAhead, 0, 1.8 + spd * 1.3), behind = localToWorld(fl.x, fl.z, fl.h, 0, -2.4 - spd * 1.2);
-    let lx = lerp(lerp(ahead.x, behind.x, rev), focus.x, wk) - fl.x;
-    let lz = lerp(lerp(ahead.z, behind.z, rev), focus.z, wk) - fl.z;
-    let ly = lerp(lerp(0.8 + fl.forkY * 0.4, 0.6, rev), focus.y, wk);
+    let lx = lerp(lerp(ahead.x, behind.x, rev), wT.x, wk) - fl.x;
+    let lz = lerp(lerp(ahead.z, behind.z, rev), wT.z, wk) - fl.z;
+    let ly = lerp(lerp(0.8 + fl.forkY * 0.4, 0.6, rev), wT.y, wk);
     // centre de la ronde : le chariot, ou les fourches quand elles travaillent
-    let cx = lerp(fl.x, (fl.x + focus.x) / 2, wk), cz = lerp(fl.z, (fl.z + focus.z) / 2, wk);
+    let cx = lerp(fl.x, wC.x, wk), cz = lerp(fl.z, wC.z, wk);
     if (lk > 0.01) {
       // entre la tête du cariste et la charge
       const mid = localToWorld(fl.x, fl.z, fl.h, 0, 0.6), ld = fl.carried;
@@ -873,6 +901,43 @@ export class CamDirector {
   // ou en hauteur. L'orientation de la vue est fixée (cap et plongée) ; la distance et le point visé sont
   // calculés pour que le chariot, ses fourches et la cible tiennent dans la zone libre de l'écran (entre les
   // panneaux), les roues près du bas de cette zone. Mouvements amortis, sans dépassement.
+
+  // Plan des fourches du caméraman : points qui doivent rester dans la zone libre (voir operator) : avant du chariot
+  // (roues avant au sol, protège-conducteur, haut du mât), tablier, pointes des fourches, charge portée, et la cible
+  // (coins de la face de la palette à prendre ; lisse ou lieu de dépôt d'une charge portée)
+  workPoints(fl, W) {
+    const gy = fl.y || 0, P = (lx, lz, y) => { const w = localToWorld(fl.x, fl.z, fl.h, lx, lz); return new THREE.Vector3(w.x, y, w.z); };
+    const top = gy + Math.max(2.3, fl.forkY + 0.75), fy = gy + fl.forkY, fx = (fl.forkX || 0.24) + 0.08;
+    const pts = [];
+    this.wFace = null;
+    this.occluders();
+    const inRack = (x, z) => this.racks.some((r) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
+    for (const lx of [-0.62, 0.62]) pts.push(P(lx, -0.45, gy), P(lx, 0.45, gy), P(lx, -0.45, gy + 2.2), P(lx, 0.45, top));
+    for (const lx of [-fx, fx]) pts.push(P(lx, FORK_TIP, fy), P(lx, 0.5, fy + 0.55));
+    const ld = fl.carried;
+    if (ld) {
+      const ht = Math.min(1.2, ld.height || 0.15);
+      for (const lx of [-0.55, 0.55]) pts.push(P(lx, 1.75, ld.baseY + ht), P(lx, 1.75, ld.baseY));
+    }
+    const app = this.app, T = app.approachTarget ? app.approachTarget() : null;
+    if (T && T.gap < 3.6) {
+      // face de la palette (côté du chariot) et son dessus, puis le fond (on voit où vont les pointes)
+      const q = T.p, n = worldToLocal(fl.x, fl.z, fl.h, q.x, q.z), ht = Math.min(1.2, q.height || 0.15);
+      for (const lx of [-0.55, 0.55]) {
+        pts.push(P(n.x + lx, n.z - 0.6, q.baseY), P(n.x + lx, n.z - 0.6, q.baseY + ht), P(n.x + lx, n.z + 0.6, q.baseY));
+      }
+      if (inRack(q.x, q.z)) this.wFace = n.z - 0.6;
+    } else if (ld && W.focus && W.w > 0.05) {
+      // charge vers la lisse ou le lieu de dépôt : la cible devant les pointes, sur la largeur de la palette
+      const tg = this.target();
+      if (tg) {
+        const n = worldToLocal(fl.x, fl.z, fl.h, tg.x, tg.z), y = (tg.y || 0);
+        for (const lx of [-0.7, 0.7]) pts.push(P(n.x + lx, n.z - 0.55, y), P(n.x + lx, n.z - 0.55, y + 0.25), P(n.x + lx, n.z + 0.55, y));
+        if (inRack(tg.x, tg.z)) this.wFace = n.z - 0.55;
+      }
+    }
+    return pts;
+  }
 
   // Boîte du chariot (avec mât levé et charge) : 8 coins, en coordonnées du monde
   flBox(fl) {
