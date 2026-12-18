@@ -166,7 +166,7 @@ Le simulateur de chariot élévateur porte des numéros de version (1.98.x). Les
 | 147 | 11 déc. | Fiche Charges spéciales : réécrire a), b), d) selon la dictée (charge longue en virage, pile sans retenue, positionneur) ; c) inchangé | en ligne | 1.99.38 |
 | 148 | 11 déc. | Fiches Cadre légal, Stabilité, Centre de gravité : réécrire selon la dictée du formateur (formation + pratique supervisée, CNESST, âge, ceinture, responsabilité partagée, vigilance, conduite par l'arrière, pivot, charge basse) | en ligne | 1.99.38 |
 | 149 | 11 déc. | Fiches Centre de gravité (suite), Quai et remorque, Pentes et rampes : réécrire selon la dictée | en ligne | 1.99.39 |
-| 150 | 11 déc. | Centre de gravité : l'image anime chaque point lu (a, b, c, d), sobrement (ex. vitesse affichée en km/h, en français) | reçue | — |
+| 150 | 11 déc. | Centre de gravité : l'image anime chaque point lu (a, b, c, d), sobrement (ex. vitesse affichée en km/h, en français) | retirée (les animations existent déjà, vues après Suivant) | — |
 | 151 | 11 déc. | Fiches Propane et batteries, Circulation et piétons, Levage de personnes : réécrire selon la dictée | en ligne | 1.99.40 |
 | 152 | 12 déc. | Qualité des phrases (manuel technique, OQLF, BDL, langage clair, analyse façon Antidote) : processus de révision répété, note par formation, liste de corrections, même niveau pour les quatre formations ; faire avancer pont roulant, chargeur sur roues, camion-grue | toutes | fait : 4 formations ≥ 90 (`docs/qualite/`) | — |
 | 153 | 12 déc. | Les agents ne perdent jamais le fil (état écrit dans `docs/qualite/suivi.md`, reprise après relance) ; ajouter un agent critique indépendant | toutes | en cours | — |
