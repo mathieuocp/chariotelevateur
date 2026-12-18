@@ -50,7 +50,7 @@ function voixMinutes(repo) {
 const DECOR_3D = {
   chariotelevateur: { decor: ['src/world.js', 'src/terrain.js', 'src/floors.js', 'src/forklift.js', 'src/materials.js', 'src/textures.js', 'src/personnage.js'], images: 'assets/cartes', outil: 'tools/vignettes-defis.mjs' },
   pontsroulants: { decor: ['src/world.js', 'src/crane.js', 'src/pontier.js', 'src/personnage.js'], images: 'assets/cartes', outil: 'tools/cartes.js' },
-  chargeursurroues: { decor: ['src/sim-yard.js', 'src/sim-site.js', 'src/camion-modele.js', 'src/personnage.js', 'src/signalisation-qc.js'], images: 'assets/cartes', outil: 'tools/cartes.js' },
+  chargeursurroues: { decor: ['src/loader.js', 'src/sim-yard.js', 'src/sim-site.js', 'src/camion-modele.js', 'src/personnage.js', 'src/signalisation-qc.js'], images: 'assets/cartes', outil: 'tools/cartes.js' },
 };
 const gitDate = (repo, paths) => { try { const o = execFileSync('git', ['-C', path.join(ROOT, repo), 'log', '-1', '--format=%ct', '--', ...paths], { encoding: 'utf8' }).trim(); return o ? +o : 0; } catch { return 0; } };
 const jour = (t) => new Date(t * 1000).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' });

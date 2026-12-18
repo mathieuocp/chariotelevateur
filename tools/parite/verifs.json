@@ -93,6 +93,10 @@
     "chariotelevateur": {
       "le": "2026-12-18",
       "note": "1.99.77 : gestes animés seulement (ceinture, klaxon), aucun changement au repos"
+    },
+    "pontsroulants": {
+      "le": "2026-12-18",
+      "note": "0.9.52 : trajet du piéton seulement ; images refaites et comparées, moins de 0,2 % de pixels changés"
     }
   }
 }

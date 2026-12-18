@@ -1,5 +1,5 @@
 {
- "date": "18 décembre 2026 à 11 h 16",
+ "date": "18 décembre 2026 à 12 h 55",
  "volets": [
   "Structure",
   "Narration",
@@ -18,7 +18,7 @@
   "chariotelevateur": 98,
   "pontsroulants": 100,
   "chargeursurroues": 98,
-  "camiongrue": 100
+  "camiongrue": 98
  },
  "parVolet": {
   "chariotelevateur": {
@@ -72,7 +72,7 @@
    "Tests": 100,
    "Textes": 100,
    "Licence": 100,
-   "Interface": 100,
+   "Interface": 88,
    "Accessibilité": 100,
    "Prévention": 100,
    "Images": 100
@@ -86,6 +86,8 @@
   "chargeursurroues": [
    "Extincteur : examen complet à l'entretien prévu par l'employeur"
   ],
-  "camiongrue": []
+  "camiongrue": [
+   "Personnage commun : src/personnage.js identique à celui du chariot"
+  ]
  }
 }
