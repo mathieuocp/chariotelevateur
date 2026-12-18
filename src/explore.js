@@ -776,7 +776,7 @@ export class Explorer {
       Q.answered = false;
       $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length}${this.app.settings.student ? ` · Pointage : ${Q.good}` : ''}</div>
         <h2>Touchez la pièce&nbsp;: <span class="xq-target">${esc(PARTS[i].name)}</span></h2>
-        <p class="note">Touchez-la directement sur le chariot. Glissez pour tourner autour du chariot, et utilisez la molette pour zoomer.</p>
+        <p class="note">Touchez-la directement sur le chariot. ${(document.body.classList.contains('touch') || document.body.classList.contains('mobile') || matchMedia('(pointer: coarse)').matches) ? 'Glissez un doigt pour tourner autour du chariot, et pincez avec deux doigts pour zoomer.' : 'Glissez pour tourner autour du chariot, et utilisez la molette pour zoomer.'}</p>
         <div class="xp-nav"><button id="xq-skip">Je ne sais pas</button></div>
         <div id="xq-fb"></div>`;
       $('#xq-skip').addEventListener('click', () => this.answer(-1, null));
@@ -793,7 +793,7 @@ export class Explorer {
     Q.answered = false;
     $('#xq-body').innerHTML = `<div class="xq-head">${this.app.settings.student ? 'Quiz' : 'Quiz en classe'} · Question ${Q.k + 1} / ${Q.pool.length}${this.app.settings.student ? ` · Pointage : ${Q.good}` : ''}</div>
       <h2>Quelle est cette pièce ?</h2>
-      <p class="note">Tournez autour du chariot (glisser) et zoomez (molette) pour bien l'observer.</p>
+      <p class="note">${(document.body.classList.contains('touch') || document.body.classList.contains('mobile') || matchMedia('(pointer: coarse)').matches) ? 'Tournez autour du chariot (glisser un doigt) et zoomez (pincer) pour bien l’observer.' : 'Tournez autour du chariot (glisser) et zoomez (molette) pour bien l’observer.'}</p>
       <div class="xq-opts">${opts.map((o) => `<button data-xq="${PARTS.indexOf(o)}">${esc(o.name)}</button>`).join('')}</div>
       <div id="xq-fb"></div>`;
     $('#xq-body').querySelectorAll('[data-xq]').forEach((b) => b.addEventListener('click', () => this.answer(+b.dataset.xq, b)));
