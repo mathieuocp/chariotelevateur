@@ -30,7 +30,7 @@ jobs:
       fail-fast: false
       matrix:
         # le test « interface » (le plus long) est réparti sur deux machines
-        test: ['interface@1/2', 'interface@2/2', orientation, mobile, debordements, narration, cadrage, demo]
+        test: ['interface@1/2', 'interface@2/2', orientation, mobile, debordements, narration, cadrage, demo, plein-ecran]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

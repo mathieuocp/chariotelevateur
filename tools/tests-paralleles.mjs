@@ -1,6 +1,6 @@
 // Lance les tests du navigateur en parallèle (3 à la fois) au lieu de l'un après l'autre.
 // Usage : node tools/tests-paralleles.mjs [nom…]   (sans nom : tous les tests)
-// Noms : interface, mobile, debordements, orientation, narration, cadrage, demo.
+// Noms : interface, mobile, debordements, orientation, narration, cadrage, demo, plein-ecran.
 // « nom@1/2 » : première moitié du test (variable TEST_SHARD), pour le répartir sur deux machines.
 // Chaque test écrit sa sortie dans un tampon ; elle est affichée en entier à la fin du test,
 // pour que les messages de deux tests ne se mélangent pas. Code de sortie 1 si un test échoue.
@@ -15,6 +15,7 @@ const TESTS = {
   narration: 'tests/narration-place.js',
   cadrage: 'tests/cadrage-pieces.js',
   demo: 'tests/demo-narration.js',
+  'plein-ecran': 'tests/plein-ecran.js',
 };
 const asked = process.argv.slice(2);
 for (const n of asked) if (!TESTS[n.split('@')[0]]) { console.error(`Test inconnu : ${n}. Noms : ${Object.keys(TESTS).join(', ')}`); process.exit(2); }

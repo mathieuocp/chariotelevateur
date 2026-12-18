@@ -23,6 +23,11 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
   - **Vue cabine** : yeux du cariste, tête bornée au poste de conduite (`cabClamp`) ; au pas, s'avance et se décale près d'une palette au sol, se penche sous la traverse avant quand les fourches sont au-dessus des yeux (`cabPosture`) ; Z/X, V inchangés.
   - **Vue fourches** (`forkView()`) : de côté, presque de profil, caméra à la hauteur du dessous des fourches (ou de la palette portée), regard à l'horizontale : l'horizon = hauteur des fourches (ligne rouge « Hauteur des fourches ») ; fourches au sol : caméra à 22 cm. Cadre fixe du talon des fourches à la cible ; côté choisi à l'entrée. Pas de place sur le côté (remorque) : passe devant la charge, de trois quarts.
   - **Vue cinéma** (`operator()`, l'ancienne vue extérieure) : plans qui bougent autour du chariot, se rapproche au pas près d'une palette ou d'un palettier. Réglages qui ne dépendent jamais de la place obtenue (sinon : oscillation, demande 83).
+- Plein écran et application web (demande 284, les quatre) : `app/plein-ecran.js` = **module commun**, copie exacte dans les
+  quatre (le modifier dans une formation, puis le recopier dans les quatre ; il ne lit que le document : titre, icône, variables des thèmes).
+  Ordinateur, Android, iPad : API plein écran ; iPhone : le bouton plein écran (`.fs-btn`) ouvre l'aide en images « Sur l'écran
+  d'accueil » (téléphone : aussi la ligne « Plein écran » de la feuille Options, `.pe-row`, ajoutée par le module) ; lancée depuis l'icône (`app.webmanifest`, `display: fullscreen`), le bouton est caché. Icônes `assets/app/`
+  (`npm run icones`, `tools/icones-app.js`, rendu de l'accueil 3D). Test : `npm run test:plein-ecran` (`tests/plein-ecran.js`).
 - Thème par défaut : classe `theme-cahier` sur `body` (surcharge beaucoup de styles).
 - Identité **SAE** (Service aux entreprises du Centre de services scolaire de Kamouraska–Rivière-du-Loup, qui offre la formation
   et détient les droits ; jamais « CSS KamLoup » ni « scolaires » au pluriel) : marine `#1E516D`
