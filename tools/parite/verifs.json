@@ -88,5 +88,11 @@
     "chariotelevateur": "18 déc. (1.99.77)",
     "chargeursurroues": "18 déc. (0.9.44)",
     "camiongrue": "18 déc. (0.8.61)"
+  },
+  "cartes-vues": {
+    "chariotelevateur": {
+      "le": "2026-12-18",
+      "note": "1.99.77 : gestes animés seulement (ceinture, klaxon), aucun changement au repos"
+    }
   }
 }
