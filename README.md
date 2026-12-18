@@ -522,6 +522,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 - **1.99.45** : fiche Stabilité : le dessin suit la voix (3 appuis qui s'allument, centre de gravité, volant à gauche puis à droite, centre de gravité vers l'extérieur du virage) ; niveleur en biseau ; volant des dessins du chariot incliné vers le cariste (demandes 160, 161, 163).
 - **1.99.44** : coup d'œil de côté vu du côté de l'objet proche, en hauteur, derrière la pointe des fourches : on voit l'espace qui reste entre la fourche et l'objet (demande 159).
 - **1.99.42** : qualité des textes (demandes 152 à 157) : phrases complètes, ton des guides de la CNESST avec la raison après chaque consigne, libellés du bilan sans reproche, légendes conformes aux dessins, valeurs dites par la voix ; note de qualité 91,6 / 100 (départ : 66,2).
+- **1.99.82** : guide de transposition : « Simulateur d'opération sécuritaire » pour le pont roulant.
 - **1.99.41** : guide de transposition de la signature de la formation (`docs/signature-formation.md`).
 - **1.99.40** : fiches Propane et batteries, Circulation et piétons, Levage de personnes réécrites selon la dictée du formateur.
 - **1.99.39** : fiches Centre de gravité, Quai et remorque, Pentes et rampes réécrites selon la dictée du formateur.

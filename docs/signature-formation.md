@@ -36,8 +36,9 @@ autre machine sans le réécrire pour cette machine.
   2 la machine (vue 3D des pièces), 3 Prévention (mises en situation filmées), 4 Révision (quiz et synthèse),
   Simulateur (si la machine en a un), Réglages.
 - [ ] **A6. Progression mémorisée** sur le poste (localStorage), avec reprise là où la personne s'est arrêtée.
-- [ ] **A7. Section Simulateur** renommée « Simulateur » ; titre « Simulateur de conduite sécuritaire » (adapter
-  le mot : « d'opération sécuritaire » pour le pont roulant si plus juste — demander au propriétaire).
+- [ ] **A7. Section Simulateur** renommée « Simulateur » ; titre « Simulateur de conduite sécuritaire » pour le
+  chargeur sur roues et le camion-grue ; **« Simulateur d'opération sécuritaire » pour le pont roulant**
+  (décision du propriétaire).
 - [ ] **A8. Visite guidée** de l'écran du simulateur : six étapes au plus, dans l'ordre de l'écran, une image ou une
   ligne par carte, la voix porte le reste (demande 81).
 
