@@ -3568,13 +3568,15 @@ body:not(.phone-ui) #theory .sec-text li.reading { font-size: var(--read); }
    espacements resserrés pour que tout tienne sur une page */
 @media (min-width: 1000px) {
   body:not(.mobile) #brief .modal { display: grid; grid-template-columns: 1.25fr 1fr; column-gap: 36px; align-content: start;
-    grid-template-areas: "t t" "m m" "x g" "x l" "x ." "s s" "d d" "a a"; grid-template-rows: auto auto auto auto 1fr auto auto auto;
+    grid-template-areas: "t t" "m m" "c c" "s s" "d d" "a a"; grid-template-rows: none;
     width: min(1280px, calc(94vw / var(--ui-scale, 1))); max-width: none; }
   body:not(.mobile) #brief-title { grid-area: t; margin: 0 0 2px; }
   body:not(.mobile) #brief-meta { grid-area: m; margin: 0 0 10px; }
-  #brief-text { grid-area: x; margin: 0; }
-  body:not(.mobile) #brief .modal > h4 { grid-area: g; margin: 0 0 4px; }
-  body:not(.mobile) #brief-goals { grid-area: l; margin: 0; padding-left: 1.1em; }
+  #brief-text { margin: 0; }
+  /* deux colonnes indépendantes : texte puis clavier dessiné ; objectifs puis légende du clavier */
+  body:not(.mobile) #brief .brief-cols { grid-area: c; display: grid; grid-template-columns: 1.25fr 1fr; column-gap: 36px; align-items: start; }
+  body:not(.mobile) #brief .brief-r > h4 { margin: 0 0 4px; }
+  body:not(.mobile) #brief-goals { margin: 0; padding-left: 1.1em; }
   body:not(.mobile) #brief-goals li { margin: 0 0 4px; }
   body:not(.mobile) #brief-sit { grid-area: s; }
   body:not(.mobile) #brief-drive { grid-area: d; }
@@ -5152,3 +5154,47 @@ body.student .defi-card .seen-mark { display: none; }
 /* Demande 278 : cartes d'inspection plus petites, centrées, avec de l'air autour. Largeur d'une carte : 240 px à l'écran au plus
    (dessin d'environ 220 px), quelle que soit la taille du texte ; 6 cartes = 3 + 3 (icCols, src/main.js) */
 body:not(.mobile) #inspection .ic-grid { grid-template-columns: repeat(var(--ic-cols, 5), min(calc(240px / var(--ui-scale, 1)), calc((100% - 48px) / 5))); gap: 14px 18px; }
+
+/* Fiche de départ d'un défi : le clavier dessiné, chaque touche porte le dessin de sa fonction (demande 290, comme le
+   pont roulant, le chargeur et le camion-grue) ; couleurs des tâches = panneau Commandes de la conduite. Le dessin
+   garde ses couleurs dans les trois apparences (clavier foncé, touches de couleur, dessins blancs). */
+.brief-keys { margin: 10px 0 0; }
+.brief-keys .ka-card { margin: 0; }
+#brief-leg .ka-leg { margin-top: 14px; }
+.ka-svg { display: block; width: 100%; height: auto; max-height: calc(28vh / var(--ui-scale, 1)); }
+.ka-kb { width: min(100%, 620px); }
+.ka-card .pad-icons { display: block; width: 100%; max-width: 520px; max-height: calc(30vh / var(--ui-scale, 1)); margin: 0 auto; }
+.ka-body { fill: #2b3038; }
+.ka-key rect { stroke: #11161c; stroke-width: 2; }
+.ka-off rect { fill: #454c57; }
+.ka-kn { font: 700 12px 'Barlow', system-ui, sans-serif; fill: #fff; }
+.ka-off .ka-kn { fill: #aab2bc; }
+.ka-ic { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ka-ic .f { fill: #fff; stroke: none; }
+.ka-ar { font: 800 15px 'Barlow', system-ui, sans-serif; fill: #fff; text-anchor: middle; }
+.ka-leg { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 3px 16px; font-size: .8em; line-height: 1.2; }
+.ka-leg li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ka-leg svg { width: 1.45em; height: 1.45em; flex: none; }
+@media (min-width: 1000px) {
+  body:not(.mobile) #brief-keys { margin-top: 14px; }
+}
+
+/* Accueil : durée estimée de chaque section (demande 290) : petit, discret, sans phrase */
+.home-dur { margin: 14px 0 0; font-size: .86em; color: var(--muted); }
+.home-dur .hd-tot { margin: 0 0 4px; font-weight: 700; color: var(--text); }
+.home-dur .hd-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.home-dur li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.home-dur .sec-ico { width: 1.3em; height: 1.3em; vertical-align: 0; color: var(--text); }
+.home-dur .hd-d { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+/* fiche de départ trop haute (fitBrief) : le clavier rapetisse (kb-s1, kb-s2), puis la légende se réduit à la couleur
+   des tâches (kb-short), puis se retire (kb-tiny) ; sinon la fiche défile et ses boutons restent visibles en bas */
+#brief .modal.kb-short #brief-leg { display: none; }
+.ka-grp { display: none; list-style: none; margin: 6px 0 0; padding: 0; flex-wrap: wrap; gap: 2px 14px; font-size: .8em; }
+.ka-grp li { display: inline-flex; align-items: center; gap: 6px; }
+.ka-grp i { width: .9em; height: .9em; border-radius: 3px; flex: none; }
+#brief .modal.kb-short:not(.kb-tiny) .ka-grp { display: flex; }
+@media (min-width: 1000px) {
+  body:not(.mobile) #brief .modal.kb-s1 .ka-kb { width: min(100%, 470px); }
+  body:not(.mobile) #brief .modal.kb-s2 .ka-kb { width: min(100%, 370px); }
+}
+#brief .modal > .modal-actions { position: sticky; bottom: -20px; margin-bottom: -20px; padding: 10px 0 20px; background: var(--panel-solid); z-index: 1; }

@@ -70,6 +70,25 @@ export const STEPS = [
     voice: 'Simulateur de conduite sécuritaire. Objectif : appliquer les règles de sécurité dans des situations de travail. La conduite d\'un vrai chariot s\'apprend en pratique supervisée. Regardez d\'abord la démonstration d\'une mission : le pilote automatique conduit, et la voix explique chaque geste. Faites ensuite la Découverte du simulateur : elle vous mène aux défis. Faites les défis dans l\'ordre, du plus simple au plus difficile. Vous pouvez aussi passer à la conduite libre. La conduite libre garde une trace de votre conduite et présente un bilan à la fin.' },
 ];
 
+// Durée estimée de chaque section pour le participant, en minutes (demande 290, édition 1.0 bêta, les quatre formations).
+// Affichée à l'accueil (« ≈ 25 min » par section, « Environ 3 h 35 » au total). Calcul du 18 déc. 2026 (version 1.99.84) :
+// mots narrés de la section (docs/textes-formation.md) ÷ 130 mots par minute, plus la durée des films, plus 30 s par
+// question de quiz ; Simulateur : somme des durées des défis affichés (milieu de chaque fourchette). Arrondi à 5 min.
+// - Sécurité : 2 325 mots (9 fiches) = 17,9 min ; quiz de 10 questions = 5 min ; total 22,9 → 25.
+// - Le chariot : 2 063 mots (pièces, sans la liste d'inspection, qui ouvre chaque défi) = 15,9 min ;
+//   2 quiz de 10 questions (nommer la pièce, trouver la pièce) = 10 min ; total 25,9 → 25.
+// - Prévention : 1 779 mots (6 situations) = 13,7 min ; films (somme des segments) = 2,8 min, plus la reprise aux
+//   moments clés ≈ 1,5 min ; quiz de 6 questions = 3 min ; total 21 → 20.
+// - Révision : règles d'or 117 mots = 0,9 min ; quiz de 10 questions = 5 min ; 4 procédures à remettre en ordre
+//   (5–10, 5–10, 5–10 et 5 min : 27,5 min) ; total 33,4 → 35.
+// - Simulateur : 12 défis (4, 5, 6,5, 5, 10, 10, 12, 10, 10, 12,5, 12,5 et 10 min ; la conduite libre n'est pas comptée)
+//   = 107,5 min → 110.
+// Revoir ces valeurs quand une section change beaucoup.
+export const DUREES = { theory: 25, discover: 25, demo: 20, synth: 35, ex: 110 };
+// Libellé commun aux quatre formations : « ≈ 20 min », « ≈ 1 h 50 » ; total : « Environ 3 h 35 »
+// (espaces insécables : le nombre ne se sépare jamais de son unité)
+export const dureeTxt = (m) => (m < 60 ? `${m}\u00a0min` : `${Math.floor(m / 60)}\u00a0h${m % 60 ? '\u00a0' + String(m % 60).padStart(2, '0') : ''}`);
+
 // nombre d'étapes de théorie (la conduite, à part, est la pratique)
 export const THEORY_STEPS = STEPS.filter((s) => !s.practice).length;
 

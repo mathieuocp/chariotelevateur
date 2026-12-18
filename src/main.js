@@ -32,6 +32,7 @@ import { inspectionArt, inspectionViews } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
 import { padCardHTML, padIconsSVG, guideStep, deviceText, fnIcon } from './manette.js';
+import { controlsArt } from './commandes-art.js';
 import { padMap, PAD_BUTTONS, PAD_ACTIONS, setPadButton, setSwapSticks, resetPadMap, stickOf, buttonOf, actionOf, padFamily, setPadFamily, onPadFamily } from './padmap.js';
 import { padFamily as familyOf } from './gamepad.js';
 import { CabMouse } from './cab-mouse.js';
@@ -41,7 +42,7 @@ import { CamDirector } from './camera.js';
 import { Rumble } from './rumble.js';
 import { slideVoiceParts } from './course.js';
 import { clean as cleanVoice } from './voice-text.js';
-import { HOME_VOICE, HOME_MARKS, STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, demoOpenVoice, DEMO_VOICE, GOLDEN_RULES, READY, NEXT_PATH, COURSE_CODE, LEVELS, levelOf } from './course.js';
+import { HOME_VOICE, HOME_MARKS, STEPS, THEORY_STEPS, QUIZ_INVITE, stepOf, slideVoice, VOICE_LINES, lessonVoice, demoOpenVoice, DEMO_VOICE, GOLDEN_RULES, READY, NEXT_PATH, COURSE_CODE, LEVELS, levelOf, DUREES, dureeTxt } from './course.js';
 
 // Regard par défaut en cabine : un peu vers le bas, pour voir devant ET le tableau de bord, le klaxon,
 // la clé et les leviers (cliquables à la souris)
@@ -1850,6 +1851,11 @@ class App {
     const dev = this.inputDevice();
     $('#brief-text').textContent = dev === 'touch' ? this.keyless(deviceText(ex.brief, dev)) : deviceText(ex.brief, dev);
     $('#brief-goals').innerHTML = ex.goals.map((g) => `<li>${esc(dev === 'touch' ? this.keyless(deviceText(g, dev)) : deviceText(g, dev))}</li>`).join('');
+    // commandes dessinées : chaque touche porte le dessin de sa fonction, seulement les commandes de l'exercice (demande 290)
+    const keys = $('#brief-keys');
+    const ca = controlsArt(dev, { spread: this.exUses('spread'), dock: this.exUses('dock') || (!!ex.free && !ex.open) }), leg = $('#brief-leg');
+    if (keys) { keys.innerHTML = ca.art; keys.hidden = !ca.art; }
+    if (leg) { leg.innerHTML = ca.leg; leg.hidden = !ca.leg; }
     this.renderDriveLevel(true);
     $('#brief-demo').hidden = !hasDemo(ex);
     // Pratique libre : l'élève (ou l'enseignant) choisit la situation
@@ -1874,12 +1880,21 @@ class App {
     const m = $('#brief .modal');
     if (!m) return;
     m.style.zoom = '';
+    const KB = ['kb-s1', 'kb-s2', 'kb-short', 'kb-tiny'];
+    m.classList.remove(...KB);
     if (m.offsetParent === null || window.innerWidth <= 800 || document.body.classList.contains('mobile')) return;
     const fits = () => m.scrollHeight <= m.clientHeight + 1;
     if (fits()) return;
+    // clavier dessiné (demande 290) : d'abord le dessin rapetisse (2 paliers), puis la légende se réduit à la couleur
+    // des tâches (le nom de la fonction reste au survol de la touche), puis se retire ; le texte ne change pas de taille
+    const steps = [['kb-s1'], ['kb-s1', 'kb-s2'], ['kb-s1', 'kb-short'], ['kb-s1', 'kb-s2', 'kb-short'], KB];
+    for (const st of steps) { m.classList.remove(...KB); m.classList.add(...st); if (fits()) return; }
     let lo = 0.65, hi = 1;
     for (let k = 0; k < 7; k++) { const z = (lo + hi) / 2; m.style.zoom = String(z); if (fits()) lo = z; else hi = z; }
     m.style.zoom = String(lo);
+    // la réduction ne suffit pas : taille normale, clavier et légende entiers ; la fenêtre défile (les boutons restent
+    // en bas, visibles)
+    if (!fits()) { m.style.zoom = ''; m.classList.remove(...KB); }
   }
 
   // Périphérique actif : 'pupitre', 'pad' (manette), 'touch' (écran tactile) ou 'kb' (clavier)
@@ -5371,6 +5386,12 @@ class App {
     const ico = (id) => `<svg class="sec-ico" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
     if ($('#course-path')) $('#course-path').innerHTML = STEPS.map((st) => `<li data-step="${st.tab}"${st.practice ? ' class="practice"' : ''}><button data-goto="${st.tab}">${ico(st.icon)}${st.practice ? '<span class="p-tag">Pratique</span>' : ''}<span class="p-step">${st.practice ? '' : st.n + '. '}${st.title}</span><span class="p-goal">${st.goal}</span></button></li>`).join('');
     $$('#course-path [data-goto]').forEach((b) => b.addEventListener('click', () => this.selectTab(b.dataset.goto)));
+    // durée estimée de chaque section (demande 290) : petit, discret, sans phrase ; le total en tête
+    const hd = $('#home-dur');
+    if (hd) {
+      const tot = STEPS.reduce((t, st) => t + (DUREES[st.tab] || 0), 0);
+      hd.innerHTML = `<p class="hd-tot">Environ ${dureeTxt(tot)}</p><ul class="hd-list">${STEPS.map((st) => `<li>${ico(st.icon)}<span class="hd-t">${st.practice ? '' : st.n + '. '}${esc(st.title)}</span><span class="hd-d">≈\u00a0${dureeTxt(DUREES[st.tab])}</span></li>`).join('')}</ul>`;
+    }
     // niveaux d'expérience (accueil)
     $('#level-row').innerHTML = LEVELS.filter((l) => !l.hidden).map((l) => `<button type="button" class="level-btn" role="radio" aria-checked="false" data-level="${l.id}"><b><i class="lv-badge" aria-hidden="true">${l.badge}</i>${esc(l.t)}</b><span>${esc(l.d)}</span></button>`).join('');
     $$('#level-row [data-level]').forEach((b) => b.addEventListener('click', () => this.setLevel(b.dataset.level)));
