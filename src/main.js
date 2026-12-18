@@ -492,7 +492,16 @@ class App {
     });
   }
 
+  // Caméra de l'image. Film de Prévention : caméra du segment (updateCameraBase), puis gros plan éventuel par-dessus
+  // (applyDemoShot). La caméra du segment repart de sa propre pose (pas de celle du gros plan) : ses lissages restent justes.
   updateCamera(dt, lookBack) {
+    const S = this.mode === 'demo' ? this.dShot : null;
+    if (S && S.base) { const c = this.camera; c.position.copy(S.base.pos); c.quaternion.copy(S.base.q); c.fov = S.base.fov; }
+    this.updateCameraBase(dt, lookBack);
+    if (this.mode === 'demo') this.applyDemoShot(dt); else this.dShot = null;
+  }
+
+  updateCameraBase(dt, lookBack) {
     const cam = this.camera, fl = this.fl;
     this.camOffsetOn = false;
     if (this.mode !== 'play') this.director.fadeFrame(dt, false);   // transparence du décor : conduite seulement
@@ -722,7 +731,7 @@ class App {
     let l = this.navWidth() || 0, r = W, t = 0, b = H;
     const boxes = [];
     for (const sel of ['#hud-steps', '#hud-bl', '#hud-tl', '#approach', '#hud-tr', '#ctrl-card', '#map-panel', '#msg-box', '#hud-dash', '#ctx-acts', '#fork-big',
-      '#touch .tw', '#touch .tc', '#touch .tk-left', '#toasts > *', '#warn', '#flash.on', '#tour .tour-card', '#auto-cap']) {
+      '#touch .tw', '#touch .tc', '#touch .tk-left', '#toasts > *', '#warn', '#flash.on', '#tour .tour-card']) {
       document.querySelectorAll(sel).forEach((e) => {
         const cs = getComputedStyle(e);
         if (cs.display === 'none' || cs.visibility === 'hidden' || e.hidden || e.classList.contains('hidden') || e.offsetParent === null && cs.position !== 'fixed') return;
@@ -1197,6 +1206,7 @@ class App {
       this.safety.update(dt);
       this.elapsed += dt;
       this.updateSteps();
+      if (this.auto) this.autoEndCheck(dt);
       this.updateTerrain(dt);
       if (this.safety.failed && !this.failT) this.failT = this.elapsed;
       if (this.failT && this.elapsed - this.failT > 3.5) this.finish();
@@ -1913,9 +1923,11 @@ class App {
     if (ex.pedestrians && situation.peds !== 'no') startPedestrians(this.world);
     this.steps = ex.steps();
     this.stepIdx = 0;
+    this.autoStepsDone = false; this.autoEndT = 0;
+    this.auto = null; this.autoCaptionHide();   // efface la phrase d'une démonstration précédente
     this.auto = auto && hasDemo(ex) ? new Pilot(this) : null;
     document.body.classList.toggle('auto-demo', !!this.auto);
-    if (!this.auto) this.autoCaptionHide();
+    this.autoPanel();   // panneau « À faire maintenant » : titre « Démonstration » et phrase dite, ou titre et consigne du défi
     this.stepStartT = 0;
     this.safety.reset();
     this.safety.active = true;
@@ -1995,56 +2007,93 @@ class App {
   // Explication d'un geste : la phrase s'affiche et se dit ; le chariot repart après une courte respiration,
   // pendant que la voix parle (demande 118 : plus de temps mort). La phrase suivante attend la fin de celle-ci
   // (voix, ou temps de lecture si le son est coupé). Continuer (Entrée, bouton du bas de la manette) l'abrège.
+  // Légende (demande 282, les quatre formations, comme le pont roulant et le camion-grue) : la phrase dite s'écrit dans
+  // le panneau « À faire maintenant » (#hud-steps), qui prend le titre « Démonstration », à la place de la consigne ;
+  // un petit bouton Arrêter (pictogramme, infobulle) et Continuer dans le titre du panneau. Aucune carte sur la scène :
+  // sur téléphone, tablette et ordinateur, le chariot et la charge restent visibles.
   autoCaption(a) {
-    let el = $('#auto-cap');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'auto-cap'; el.className = 'auto-cap hidden'; el.setAttribute('role', 'status');
-      el.innerHTML = '<span class="auto-badge">Démonstration</span><p id="auto-cap-t"></p><div class="auto-cap-acts"><button type="button" id="auto-cap-stop">Arrêter</button><button type="button" id="auto-cap-go" class="primary">Continuer</button></div><i class="auto-cap-bar"></i>';
-      $('#hud').appendChild(el);
-      el.querySelector('#auto-cap-go').addEventListener('click', () => this.autoRelease());
-      el.querySelector('#auto-cap-stop').addEventListener('click', () => this.autoEnd());
+    const box = $('#hud-steps');
+    if (!box) return;
+    let acts = $('#auto-acts');
+    if (!acts) {
+      acts = document.createElement('span');
+      acts.id = 'auto-acts'; acts.className = 'auto-acts';
+      acts.innerHTML = `<button type="button" id="auto-go" class="auto-btn primary" title="Continuer : passer à la suite" aria-label="Continuer">${icon('forward')}<span>Continuer</span></button><button type="button" id="auto-stop" class="auto-btn" title="Arrêter la démonstration" aria-label="Arrêter la démonstration">${icon('close')}<span>Arrêter</span></button>`;
+      const ttlEl = box.querySelector('.steps-title'); ttlEl.insertBefore(acts, ttlEl.querySelector('.drawer-btn'));
+      acts.querySelector('#auto-go').addEventListener('click', () => this.autoRelease());
+      acts.querySelector('#auto-stop').addEventListener('click', () => this.autoEnd(true));
     }
     $$('.auto-hl').forEach((e) => e.classList.remove('auto-hl'));
     if (a.target) { const t = $(a.target); if (t) t.classList.add('auto-hl'); }
-    $('#auto-cap-t').textContent = a.cap;
-    // en haut, entre les deux colonnes : le chariot reste visible pendant que la phrase est dite
-    const box = (s) => { const e = $(s); return e && e.offsetParent ? e.getBoundingClientRect() : null; };
-    const L = box('#hud-steps'), R = box('#hud-tr');
-    let x0 = L ? L.right + 10 : 20, x1 = R ? R.left - 10 : innerWidth - 20;
-    if (x1 - x0 < 280) { x0 = 20; x1 = innerWidth - 20; }
-    const w = Math.min(640, x1 - x0);
-    el.style.left = `${Math.round((x0 + x1) / 2)}px`;
-    el.style.width = `${Math.round(w)}px`;
-    el.classList.toggle('narrow', w < 440);
-    el.classList.remove('hidden', 'run'); void el.offsetWidth;
+    this.autoSay = a.cap;
+    this.autoSayOn = true;
+    this.autoPanel();
+    box.classList.remove('collapsed');
     // temps de lecture (son coupé) : environ 15 caractères par seconde
     const dur = navigator.webdriver ? 0.2 : Math.max(1.8, a.cap.length / 15);
     const now = performance.now();
-    this.autoCapEnd = now + dur * 1000;
-    this.autoCapMax = now + (dur + 8) * 1000;   // filet : une voix qui ne finit pas ne bloque pas la démonstration
-    this.autoCapIdle = 0;
-    el.style.setProperty('--auto-dur', `${dur}s`);
-    el.classList.add('run');
     // conduite : la voix parle même si la narration des pages est coupée ; le bouton Son la coupe (demande 78)
     // demande 124 : la voix commente le geste (say) ; au clavier, elle nomme aussi les touches (kb)
     const spoken = (this.inputDevice() === 'kb' && a.kb) || a.say || a.cap;
-    this.autoCapMax = now + (Math.max(dur, spoken.length / 12) + 8) * 1000;
+    // demande 282 : la phrase se dit toujours jusqu'au bout. Garde-fou (voix bloquée, audio en échec) : au moins deux fois
+    // la durée normale de la phrase à la vitesse choisie, plus 10 s ; il ne coupe jamais une voix qui avance normalement.
+    const rate = (this.narrator && this.narrator.rate) || 1;
+    this.autoCapEnd = this.autoReadEnd = now + dur * 1000;
+    this.autoCapMax = this.autoVoiceMax = now + (Math.max(dur, spoken.length / (7.5 * rate)) + 10) * 1000;
+    this.autoCapIdle = 0;
     if (this.settings.sound && this.narrator) { this.narrator.prepare([spoken]); this.narrator.sayAll([spoken]); }
-    const go = el.querySelector('#auto-cap-go');
-    if (this.padnav && this.padnav.active) this.padnav.setFocus(go);
+    const go = $('#auto-go');
+    if (this.padnav && this.padnav.active && go) this.padnav.setFocus(go);
+  }
+
+  // Panneau « À faire maintenant » pendant la démonstration : titre « Démonstration », phrase dite à la place de la
+  // consigne (elle reste écrite jusqu'à la phrase suivante), Continuer seulement pendant une phrase. Hors démonstration :
+  // le titre et la consigne habituels reviennent.
+  autoPanel() {
+    const box = $('#hud-steps');
+    if (!box) return;
+    const on = !!this.auto;
+    const ttl = box.querySelector('.steps-title > span:first-child');
+    const want = on ? 'Démonstration' : 'À faire maintenant';
+    if (ttl && ttl.textContent !== want) ttl.textContent = want;
+    box.classList.toggle('auto-say', on);
+    const acts = $('#auto-acts');
+    if (acts) acts.hidden = !on;
+    const go = $('#auto-go');
+    if (go) go.hidden = !(on && this.autoSayOn);
+    if (!on) return;
+    const t = $('#step-text');
+    const txt = this.autoSay || '';
+    if (t.dataset.auto !== txt || t.textContent !== txt) { t.textContent = txt; t.dataset.auto = txt; this.guideKey = null; }
+    if ($('#step-hint').textContent) $('#step-hint').textContent = '';
+    const gh = $('#guide-hint'); if (gh && !gh.hidden) gh.hidden = true;
   }
 
   // La phrase en cours est-elle encore dite ou lue ? Une fois finie, elle s'efface un peu plus tard.
   autoBusy() {
-    const el = $('#auto-cap');
-    if (!el || el.classList.contains('hidden')) return false;
+    if (!this.autoSayOn) return false;
     const now = performance.now();
     const busy = now < this.autoCapMax && (now < this.autoCapEnd || !!(this.narrator && this.narrator.speaking));
     if (busy) this.autoCapIdle = 0;
     else if (!this.autoCapIdle) this.autoCapIdle = now;
     else if (now - this.autoCapIdle > 1500) this.autoCaptionHide();
     return busy;
+  }
+
+  // La voix de la démonstration parle encore (ou la phrase est encore à lire, son coupé) ; garde-fou si la voix bloque
+  autoVoiceBusy() {
+    const now = performance.now();
+    if (now < (this.autoReadEnd || 0)) return true;
+    return !!(this.settings.sound && this.narrator && this.narrator.speaking && now < (this.autoVoiceMax || 0));
+  }
+
+  // Fin de la démonstration (demande 282) : toutes les étapes faites (ou le plan fini), puis la dernière phrase dite
+  // jusqu'au bout, puis une courte respiration (0,9 s) ; seulement alors la fenêtre « Démonstration terminée ».
+  autoEndCheck(dt) {
+    if (!this.autoStepsDone && !this.auto.done) return;
+    if (this.autoVoiceBusy() || (this.auto.a && this.auto.a.cap && !this.auto.shown)) { this.autoEndT = 0; return; }
+    this.autoEndT = (this.autoEndT || 0) + dt;
+    if (this.autoEndT >= 0.9) this.finish();
   }
 
   // Continuer : la phrase s'arrête, la démonstration enchaîne
@@ -2056,16 +2105,19 @@ class App {
 
   autoCaptionHide() {
     this.autoCapEnd = this.autoCapMax = 0;
-    const el = $('#auto-cap');
-    if (el) el.classList.add('hidden');
+    this.autoSayOn = false;
+    if (!this.auto) { this.autoSay = ''; const t = $('#step-text'); if (t) delete t.dataset.auto; }
+    this.autoPanel();
     $$('.auto-hl').forEach((e) => e.classList.remove('auto-hl'));
   }
 
-  // fin de la démonstration : revoir, ou se lancer
-  autoEnd() {
+  // fin de la démonstration : revoir, ou se lancer. user : Arrêter (la personne coupe la voix) ; sinon, fin normale
+  // (autoEndCheck), quand la dernière phrase est finie : rien à couper (demande 282)
+  autoEnd(user = false) {
     this.autoCaptionHide();
-    if (this.narrator) this.narrator.stop();
+    if (user && this.narrator) this.narrator.stop();
     this.auto = null;
+    this.autoCaptionHide();
     document.body.classList.remove('auto-demo');
     this.mode = 'pause';
     let el = $('#auto-end');
@@ -2514,6 +2566,8 @@ class App {
       if (this.stepIdx >= this.steps.length) {
         if (this.ex.free) { this.data.hint = 'Pour voir votre bilan, choisissez Terminer, en haut à droite.'; return; }
         this.completed = true;
+        // démonstration : la fenêtre de fin attend la fin du plan et de la phrase en cours (autoEndCheck, demande 282)
+        if (this.auto) { this.autoStepsDone = true; return; }
         setTimeout(() => this.mode === 'play' && this.finish(), 900);
         return;
       }
@@ -2611,8 +2665,9 @@ class App {
     this.clock.getDelta();
   }
 
-  finish() {
-    if (this.auto) { this.autoEnd(); return; }
+  // user : bouton Terminer (la personne peut couper la voix) ; sinon fin automatique
+  finish(user = false) {
+    if (this.auto) { this.autoEnd(user); return; }
     const ex = this.ex;
     const total = this.steps.length;
     const done = Math.min(this.stepIdx, total);
@@ -2863,6 +2918,7 @@ class App {
     this.fl.syncMesh();
     this.demoHeading = this.fl.h;
     this.demoCam = this.demoReplay && ph.replayCam ? ph.replayCam : ph.cam;
+    this.dShot = null;   // gros plan : pas de fondu depuis le passage précédent
     this.curYaw = 0;
     this.camSnap = true;
     this.orbitBase = undefined;
@@ -2986,7 +3042,9 @@ class App {
     if (this.stopLog) this.stopLog.push(this.runTime);
     if (this.demoSilent) { this.stopsSeen.push(s); return; }
     // sans narration : environ 3 s par arrêt, ou le temps de lecture
-    this.demoWait('stop', Math.max(3, s.say.length / 15), null, 1.0);
+    // gros plan : il reste au moins 1 s après la phrase ; sinon 0,6 s (demande 283 : droit au fait)
+    const shot = s.shot && typeof s.shot === 'object';
+    this.demoWait('stop', Math.max(shot ? 3 : 2.5, s.say.length / 15), null, shot ? 1.0 : 0.6);
     this.demoHold.stop = s;
     // une phrase en cours (annonce de la reprise) se termine d'abord ; l'arrêt commence ensuite
     if (!this.voiceBusy()) this.beginStop(this.demoHold);
@@ -3203,6 +3261,60 @@ class App {
     const half = (dw * dz) / 2, cx = clamp(ox + l + w / 2, 8 + half, Math.max(8 + half, W - 8 - half));
     s.setProperty('--dash-z', String(Math.floor(dz * 1000) / 1000));
     s.setProperty('--dash-cx', `${Math.round(cx - ox)}px`);
+  }
+
+  // ------------------------------------------------------------- Gros plans des films (demande 283)
+  // Plan en cours : celui de l'arrêt sur image (stop.shot, tant que l'arrêt dure), sinon celui du segment
+  // (seg.shot, fenêtre shot.de / shot.a en secondes dans le segment ; premier passage et bonne version, pas la
+  // reprise). 'large' = pas de gros plan (le plan large montre l'élément). Données : src/demos.js (PLAN, SIDE, MAST).
+  demoShotPlan() {
+    if (!this.demo || !this.demoPhase || this.demoRetenir) return null;
+    const ok = (p) => (p && typeof p === 'object' ? p : null);
+    const h = this.demoHold;
+    if (h && h.stop) return ok(h.stop.shot);
+    if (this.demoReplay) return null;
+    const seg = this.demoPhase.segments[this.segIdx], p = ok(seg && seg.shot);
+    if (!p || (p.de != null && this.segT < p.de) || (p.a != null && this.segT >= p.a)) return null;
+    return p;
+  }
+
+  // Pose du plan : position, point regardé, champ (le point regardé tombe au centre de la zone libre du film : voir applyDemoShot)
+  demoShotPose(plan) {
+    const c = this.demoCtx, v = (p) => { const r = typeof p === 'function' ? p(c) : p; return r && r.isVector3 ? r.clone() : new THREE.Vector3(r[0], r[1], r[2]); };
+    return { pos: v(plan.pos), look: v(plan.look), fov: plan.fov || 40 };
+  }
+
+  // Applique le gros plan par-dessus la caméra du segment : fondu de 0,9 s à chaque changement (vers un plan, d'un plan à
+  // l'autre, retour à la caméra du segment), depuis l'image affichée. Remis à zéro au début de chaque passage (startDemoPhase).
+  applyDemoShot(dt) {
+    const cam = this.camera, fl = this.fl, FADE = 0.9;
+    const S = this.dShot || (this.dShot = { plan: undefined, t: FADE, from: null, last: null });
+    S.base = { pos: cam.position.clone(), q: cam.quaternion.clone(), fov: cam.fov };
+    const plan = this.demoShotPlan();
+    // même cadrage (ex. { ...PLAN.face, a: 1.4 } au segment suivant) : pas de nouveau fondu
+    const same = plan && S.plan && plan.pos === S.plan.pos && plan.look === S.plan.look;
+    if (plan !== S.plan && !same) {
+      S.from = S.plan === undefined ? null : S.last;
+      S.plan = plan; S.t = 0;
+    }
+    S.t += dt;
+    let pos = S.base.pos, q = S.base.q, fov = S.base.fov;
+    if (plan) {
+      const P = this.demoShotPose(plan), o = this.scratchCam || (this.scratchCam = new THREE.PerspectiveCamera());
+      o.position.copy(P.pos); o.lookAt(P.look);
+      pos = P.pos; q = o.quaternion.clone(); fov = P.fov;
+    }
+    const u = clamp(S.t / FADE, 0, 1), w = S.from ? u * u * (3 - 2 * u) : 1;   // départ et arrivée en douceur
+    if (w < 1) { pos = S.from.pos.clone().lerp(pos, w); q = S.from.q.clone().slerp(q, w); fov = lerp(S.from.fov, fov, w); }
+    cam.position.copy(pos); cam.quaternion.copy(q); cam.fov = fov;
+    // centre optique au centre de la zone libre (comme CamDirector.frameDemo ; la vue cabine n'en a pas)
+    const Z = plan && this.demoZone();
+    if (Z) cam.setViewOffset(Z.W, Z.H, Z.W / 2 - (Z.l + Z.r) / 2, Z.H / 2 - (Z.t + Z.b) / 2, Z.W, Z.H);
+    cam.updateProjectionMatrix();
+    S.last = { pos: pos.clone(), q: q.clone(), fov };
+    if (plan || (S.from && w < 1)) fl.driver.visible = true;   // le cariste se voit au gros plan (caché en vue cabine)
+    if (plan && plan.cab && w > 0.5) fl.driver.visible = false;  // plan des yeux du cariste (cab: true)
+    this.demoShotOn = !!plan && w >= 1;   // tests : le gros plan est en place
   }
 
   // Cadrage du film d'une démonstration (vues extérieures) : le sujet au centre de la zone libre du film.
@@ -3465,6 +3577,7 @@ class App {
     this.demoHold = null;
     this.demoMark = null;
     this.camSnap = true;
+    this.dShot = null;
     this.updateCamera(0.016, false);
     this.syncTimeline();
     this.sideSync();
@@ -3873,14 +3986,14 @@ class App {
       const fl = this.fl;
       if (fl.blockNote && fl.time - fl.blockNoteT < 10) st = fl.blockNote; else fl.blockNote = null;
       if (this.padConnected() !== this.ctrlPad) this.renderControls();
-      this.showGuide(st);
+      if (this.auto) this.autoPanel(); else this.showGuide(st);
       const hd = this.inputDevice(), hraw = this.data.hint || '';
-      const ht = hd === 'touch' ? this.keyless(hraw) : deviceText(hraw, hd);
+      const ht = this.auto ? '' : hd === 'touch' ? this.keyless(hraw) : deviceText(hraw, hd);
       if ($('#step-hint').textContent !== ht) $('#step-hint').textContent = ht;
       const gh = $('#guide-hint'), ght = this.floorGuide.hint || '', now = performance.now();
       // pas de clignotement : « Gardez le volant… » reste affiché au moins 0,6 s avant une consigne de volant
       const hold = gh && /^Gardez/.test(gh.textContent) && /^[↶↷]/.test(ght) && now - (this.ghT || 0) < 600;
-      if (gh && gh.textContent !== ght && !hold) {
+      if (gh && gh.textContent !== ght && !hold && !this.auto) {
         this.ghT = now; gh.textContent = ght; gh.className = 'guide-hint ' + this.floorGuide.state; gh.hidden = !ght;
       }
       $('#step-bar').style.width = `${(this.stepIdx / this.steps.length) * 100}%`;
@@ -5976,7 +6089,7 @@ class App {
         case 'mode-toggle': this.setStudent(!this.settings.student); break;
         case 'pad-close': $('#pad-help').classList.add('hidden'); break;
         case 'restart': this.startExercise(); break;
-        case 'finish': this.finish(); break;
+        case 'finish': this.finish(true); break;
         case 'menu': this.mode = 'menu'; this.resetIdle(); this.showScreen('#menu'); break;
         case 'demo-quit': this.quitDemo(); break;
         case 'xp-start': this.explorer.start(b.dataset.part); break;
@@ -6922,6 +7035,7 @@ window.addEventListener('DOMContentLoaded', () => {
   try {
     window.app = new App();
     window.app.EXERCISES = EXERCISES;   // tests automatiques
+    window.app.DEMOS = DEMOS;
     startTypo(); // typographie française (espaces insécables) sur tout le texte affiché
   } catch (e) {
     console.error(e);

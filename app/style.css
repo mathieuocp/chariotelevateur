@@ -3890,21 +3890,7 @@ body.nav-rail:not(.phone-ui) #nav-tools .tt-a-down i { margin-top: calc(var(--tt
 @media (max-height: 500px) { #tour .tour-card { width: min(330px, calc(100vw - 16px)); padding: 10px 14px 8px; } #tour #tour-p { font-size: 16px; line-height: 1.35; margin-bottom: 8px; } #tour h3 { font-size: 20px; margin: 2px 0 4px; } #tour .tour-acts button { min-height: 42px; min-width: 100px; font-size: 16px; } #tour .tour-foot { margin-top: 8px; padding-top: 6px; } #tour .tour-off { font-size: 15px; } #tour .tour-pad { display: none; } }
 
 /* ---------------- Démonstration d'une mission (src/pilote.js) ---------------- */
-.auto-cap { position: absolute; left: 50%; top: 62px; transform: translateX(-50%); z-index: 30; width: min(640px, calc(100% - 40px)); display: grid; gap: 10px; padding: 16px 20px 18px; background: rgba(255, 255, 255, .97); color: #1b2430; border-radius: 14px; border-top: 6px solid #1e516d; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); pointer-events: auto; overflow: hidden; }
-.auto-cap.hidden { display: none; }
-.auto-cap p { margin: 0; font-size: 22px; line-height: 1.4; font-weight: 600; }
-.auto-badge { justify-self: start; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #fff; background: #1e516d; padding: 3px 10px; border-radius: 999px; }
-.auto-cap-acts { display: flex; gap: 10px; justify-content: flex-end; }
-.auto-cap-acts button { min-height: 48px; font-size: 17px; padding: 0 20px; }
-.auto-cap.narrow { padding: 10px 14px 12px; gap: 8px; }
-.auto-cap.narrow p { font-size: 18px; line-height: 1.3; }
-.auto-cap.narrow .auto-badge { display: none; }
-.auto-cap.narrow .auto-cap-acts button { min-height: 40px; font-size: 15px; padding: 0 14px; }
-.auto-cap-bar { position: absolute; left: 0; bottom: 0; height: 5px; width: 100%; background: #78b9d9; transform-origin: left; transform: scaleX(0); }
-.auto-cap.run .auto-cap-bar { animation: autoBar var(--auto-dur, 4s) linear forwards; }
-@keyframes autoBar { to { transform: scaleX(1); } }
 .auto-hl { outline: 4px solid #ffd23f !important; outline-offset: 4px; box-shadow: 0 0 0 10px rgba(255, 210, 63, .25) !important; }
-body.auto-demo #hud::before { content: 'DÉMONSTRATION'; position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 29; padding: 6px 16px; border-radius: 999px; background: #1e516d; color: #fff; font-weight: 800; letter-spacing: .12em; font-size: 15px; }
 /* Pendant la démonstration, le pilote conduit seul (demande 119) : les commandes du chariot sont grisées et ne
    répondent pas (curseur « interdit ») ; Vue, Son, Pause, Arrêter et Continuer restent normaux. */
 body.auto-demo #hud-dash .dv-btn, body.auto-demo #dd-dir, body.auto-demo #ctrl-body, body.auto-demo #ctx-acts,
@@ -3916,7 +3902,25 @@ body.auto-demo #ctx-acts, body.auto-demo #touch .tw, body.auto-demo #touch .tc {
 .auto-end-card p { font-size: 1.15em; }
 .auto-end-card .modal-actions { justify-content: center; }
 .auto-end-card .modal-actions button { min-height: 52px; font-size: 1.1em; }
-@media (prefers-reduced-motion: reduce) { .auto-cap.run .auto-cap-bar { animation: none; } }
+/* Légende de la démonstration (demande 282, les quatre formations, comme le pont roulant et le camion-grue) : la phrase
+   dite s'écrit dans « À faire maintenant » (#hud-steps.auto-say, titre « Démonstration ») ; petits boutons Continuer et
+   Arrêter (pictogramme, infobulle) dans le titre du panneau. Aucune carte sur la scène. Écran tactile : les commandes
+   tactiles (inactives pendant la démonstration) s'effacent. */
+#hud #hud-steps.auto-say .steps-title { align-items: center; }
+#hud-steps .auto-acts { display: inline-flex; gap: 6px; margin-left: auto; pointer-events: auto; }
+#hud-steps .auto-acts[hidden], #hud-steps .auto-btn[hidden] { display: none; }
+#hud-steps .auto-acts + .drawer-btn { margin-left: 8px; }
+#hud-steps .auto-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 30px; min-width: 34px; padding: 0 8px; font: 700 13px Barlow, system-ui, sans-serif; letter-spacing: 0; text-transform: none; border-radius: 6px; cursor: pointer; }
+#hud-steps .auto-btn .i { width: 16px; height: 16px; flex: none; }
+#hud #hud-steps.auto-say #step-count, #hud #hud-steps.auto-say .progress { display: none; }
+#hud #hud-steps.auto-say #step-text { font-weight: 600; }
+/* petits boutons : pictogramme seul (le nom est dans l'infobulle et aria-label), le titre « Démonstration » reste entier */
+#hud-steps .auto-btn span { display: none; }
+@media (max-height: 500px) and (orientation: landscape) {
+  body.in-play #hud #hud-steps .auto-btn { min-height: 28px; min-width: 30px; padding: 0 6px; }
+  body.in-play #hud #hud-steps.auto-say > .ptitle { display: flex; }
+}
+body.auto-demo.touch #touch, body.auto-demo.mobile #touch { visibility: hidden; }
 /* Visite à la manette : grand dessin au centre, boutons de l'étape éclairés */
 #tour.wide .tour-card { width: min(760px, calc(100vw - 16px)); }
 #tour .tour-pad-big { display: flex; justify-content: center; margin: 2px 0 8px; padding: 8px; border-radius: 14px; background: #16212c; }

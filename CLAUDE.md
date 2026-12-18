@@ -38,7 +38,7 @@ Le propriétaire dicte souvent ses retours à la voix (fautes de transcription p
 1. `npm run build` (sinon le site garde l'ancien JavaScript).
 2. Vérifier visuellement avec Playwright (Chromium préinstallé) ce qui a changé.
 3. Lancer seulement le test lié à la page touchée, en parallèle : `node tools/tests-paralleles.mjs <nom>`
-   (interface, mobile, debordements, orientation, narration, cadrage ; tableau dans `/publier`).
+   (interface, mobile, debordements, orientation, narration, cadrage, demo ; tableau dans `/publier`).
    La batterie complète (`npm test`, en parallèle) tourne sur GitHub à chaque pull request : la fusion attend
    son résultat. Ne pas la relancer ici à chaque publication. Après un changement de mise en page, regarder
    les captures de `tests/captures/` (portrait **et** paysage).
@@ -58,6 +58,15 @@ numéro sert aussi à forcer les navigateurs à recharger le CSS et le JavaScrip
   changer un texte crée un nouvel enregistrement automatiquement.
 - `forVoice` : ne lit pas les articles de loi entre parenthèses (RSST, CSA…), retire les `**`, corrige la
   prononciation (« plus » comparatif → « plu »). Ajouter là toute nouvelle correction de prononciation. **CNESST** se dit lettre par lettre avec un E muet : « cé-ène-euh-esse-esse-té », jamais « é » (demande 235, les quatre formations).
+
+- **La narration se termine toujours** (demande 282, les quatre formations) : aucune étape automatique, fin de démonstration,
+  bilan ni nouvelle phrase ne coupe une phrase en cours ; la suite attend la fin de la voix (garde-fou en temps si l'audio
+  bloque). Seule une action du participant (Continuer, Arrêter, Terminer, changement de page) coupe la voix. Démonstration
+  d'une mission : `autoEndCheck()`. La phrase dite s'écrit dans « À faire maintenant » (`#hud-steps.auto-say`, `autoCaption()`
+  et `autoPanel()`), partout (téléphone, tablette, ordinateur), comme au pont roulant et au camion-grue : le panneau prend le titre
+  « Démonstration », la phrase remplace la consigne, petits boutons Continuer (pendant une phrase) et Arrêter (pictogramme,
+  infobulle) ; aucune carte sur la scène ; commandes tactiles effacées. Test : `node tools/tests-paralleles.mjs demo`
+  (`tests/demo-narration.js`, voix lente simulée ; captures `tests/captures/demo-voix/`).
 
 ## Apparences : Nuit (par défaut), Classique et Claire
 
@@ -227,6 +236,12 @@ ASD-STE100 transposé au français : `references/francais-quebec.md`).
   coupe les bruits et la voix. La voix de la conduite (visite, démonstration d'une mission) parle toujours, même si
   la narration des pages est coupée (`setSound`, `src/main.js`). Le klaxon a son dessin (un cornet), jamais un haut-parleur.
 - Démos : pas fixe 1/120 s (`demoStep`), le ralenti s'applique aussi à la physique des charges.
+- **Gros plans des films de Prévention** (demande 283, les quatre formations) : chaque élément nommé a son plan. `stop.shot`
+  (pendant l'arrêt sur image : l'élément manqué) et `segment.shot` (bonne version : chaque bon geste ; fenêtre `de` / `a`) ;
+  plan = `{ pos, look, fov }` (tableaux ou fonctions du contexte : `PLAN`, `SIDE`, `MAST` dans `src/demos.js`), `'large'` = le plan
+  large suffit, `cab: true` = vue des yeux du cariste. Fondu de 0,9 s (`applyDemoShot`, `src/main.js`), centre optique dans la zone
+  libre du film. Gestes visibles : main qui boucle la ceinture (`fl.beltReach`), main sur le klaxon, tête tournée (`driverLook`,
+  `headYaw`). Piétons : un trajet de travail crédible. Reprise ≤ 5 s, arrêt ≤ 1 s après la phrase. Test : `tests/demo-narration.js` (f).
 
 ## Messagerie et registre des demandes (dossier `messagerie/`)
 

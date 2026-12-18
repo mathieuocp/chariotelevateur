@@ -191,6 +191,12 @@ const CRITERES = [
     test: (r) => verif(r, 'six-cartes') },
   { v: 'Simulateur', d: 281, t: 'Prochaine destination sans bouger la caméra : message avec cible dessinée, cible qui pulse sur le plan, consigne mise en évidence ; plan Objectif au départ seulement', s: 'demande 281 ; registre verifs.json',
     test: (r) => verif(r, 'dest-cue') },
+  { v: 'Narration', d: 282, t: 'La narration se termine toujours : aucune étape automatique, fin de démonstration ni bilan ne coupe une phrase ; seule une action du participant (Suivant, Continuer, Arrêter) l’arrête', s: 'demande 282 ; registre verifs.json',
+    test: (r) => verif(r, 'narration-complete') },
+  { v: 'Simulateur', d: 282, t: 'Démonstration sur téléphone : légende compacte hors du centre, scène visible ; Continuer reprend sans retour en arrière ; aucune consigne « appuyez sur Continuer »', s: 'demande 282 ; registre verifs.json',
+    test: (r) => verif(r, 'demo-legende') },
+  { v: 'Prévention', d: 283, t: 'Films de prévention : mise en situation crédible (tâche normale, piéton avec un trajet) ; gros plan sur chaque élément manqué et sur chaque bon geste ; ralentis courts', s: 'demandes 267 et 283 ; registre verifs.json',
+    test: (r) => verif(r, 'prevention-plans') },
 
   // Contenu (information : pas de jugement)
   { v: 'Contenu', d: 186, t: 'Points de l\'inspection avant utilisation', s: 'chariot : 9 (CNESST)', info: true,

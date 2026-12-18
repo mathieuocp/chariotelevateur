@@ -31,6 +31,7 @@ a changé, et le test lié à la partie touchée, s'il y en a un :
 | Caméras, gauche / droite, manette | `orientation` |
 | Narration, menu de gauche | `narration` |
 | Vue 3D des pièces (`cadrage.js`, `explore.js`) | `cadrage` |
+| Démonstration d'une mission, films de Prévention, voix (`pilote.js`, `narrator.js`) | `demo` |
 
 Ajouter une ligne au README (historique des versions) pour chaque changement visible.
 

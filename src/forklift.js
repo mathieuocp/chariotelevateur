@@ -317,7 +317,7 @@ export class Forklift {
     }
     this.driver.position.set(0, 1.12, -0.98);
     this.driver.rotation.set(0, 0, 0);
-    this.driverLook = null; this.lookAmt = 0; this.glance = 0; this.posture = null;
+    this.driverLook = null; this.lookAmt = 0; this.glance = 0; this.posture = null; this.beltReach = 0; this.hornK = 0;
     if (this.driverHead) { this.driverHead.rotation.y = 0; this.driverTorso.rotation.y = 0; }
     this.bodyGroup.position.set(0, 0, 0);
     this.syncMesh();
@@ -601,6 +601,7 @@ export class Forklift {
     horn.rotation.x = Math.PI / 2;
     horn.position.z = 0.022;
     wheel.add(T('klaxon', horn));
+    this.hornBtn = horn;
     // Plaque de capacité : rivetée à plat sur le dessus du tableau de bord (dessus à y = 1,37),
     // texte lisible depuis le siège ; une mince tôle d'aluminium lui donne de l'épaisseur
     const plateBack = bx(0.31, 0.004, 0.2, m(0xb8bec5), 0.245, 1.372, -0.12);
@@ -1186,6 +1187,24 @@ export class Forklift {
       const grip = a.sx > 0 ? this.spinner : this.liftKnob;
       const T = d.worldToLocal(grip.getWorldPosition(new THREE.Vector3()));
       T.y += a.sx > 0 ? 0.0 : 0.035;                      // paume posée sur le pommeau
+      // le cariste boucle sa ceinture (démonstrations, demande 283 : gros plan sur la main) : beltReach de 0 à 1.
+      // La main droite quitte le levier, prend la languette sur le côté droit du siège (0,3), l'amène à la
+      // boucle au milieu des hanches (0,65 : ceinture bouclée), l'y tient, puis revient au levier (1).
+      // klaxon dans une démonstration : la main gauche quitte la molette et appuie sur le bouton (geste visible au gros plan)
+      if (a.sx > 0 && this.hornBtn) {
+        this.hornK = (this.hornK || 0) + ((this.horn && this.demoPhys ? 1 : 0) - (this.hornK || 0)) * 0.12;
+        if (this.hornK > 0.01) T.lerp(d.worldToLocal(this.hornBtn.getWorldPosition(new THREE.Vector3())).add(new THREE.Vector3(0, 0.03, 0)), this.hornK);
+      }
+      const br = this.beltReach || 0;
+      if (a.sx < 0 && br > 0 && br < 1) {
+        const P = (x, y, z) => d.worldToLocal(this.seatBelt.localToWorld(new THREE.Vector3(x, y, z)));
+        const tongue = P(-0.27, 1.16, -0.93), buckle = P(-0.02, 1.4, -0.83);
+        const sm = (u) => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+        const lever = T.clone();
+        if (br < 0.3) T.lerp(tongue, sm(br / 0.3));
+        else if (br < 0.8) T.copy(tongue).lerp(buckle, sm((br - 0.3) / 0.35));
+        else T.copy(buckle).lerp(lever, sm((br - 0.8) / 0.2));
+      }
       const S = a.shoulder;
       const v = T.clone().sub(S);
       const dist = Math.min(v.length(), ARM_L1 + ARM_L2 - 0.002);
