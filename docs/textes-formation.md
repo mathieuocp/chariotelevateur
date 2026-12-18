@@ -891,7 +891,7 @@ Le palettier a une seule travée avec des lisses à 1,2 m. Prenez la palette P3 
 
 ### Ranger dans l'entrepôt (Intermédiaire)
 
-Ce défi noté se déroule dans l'entrepôt, en présence de piétons. Prenez la palette P5. Traversez l'allée piétonne à angle droit. Ralentissez et klaxonnez (touche K) avant d'entrer dans l'allée large. Surveillez le déport arrière dans le virage. Posez P5 au sol, au centre de l'emplacement A3, bien droite : l'écart permis est de 20 cm. Retournez ensuite au stationnement « P ».
+Ce défi se déroule dans l'entrepôt, en présence de piétons. Prenez la palette P5. Traversez l'allée piétonne à angle droit. Ralentissez et klaxonnez (touche K) avant d'entrer dans l'allée large. Surveillez le déport arrière dans le virage. Posez P5 au sol, au centre de l'emplacement A3, bien droite : l'écart permis est de 20 cm. Retournez ensuite au stationnement « P ». À la fin du défi, vous obtiendrez un rapport d'évaluation pour revoir les actions faites dans le simulateur.
 
 - Traverser l'allée piétonne à angle droit, lentement
 - Klaxonner avant d'entrer dans une allée

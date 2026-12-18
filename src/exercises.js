@@ -540,7 +540,7 @@ export const EXERCISES = [
     duration: '8–12 min',
     goals: ['Traverser l\'allée piétonne à angle droit, lentement', 'Klaxonner avant d\'entrer dans une allée', 'Tourner à 90° dans l\'allée large', 'Poser la palette au centre de l\'emplacement, bien droite', 'Stationner le chariot'],
     goal: 'Rangez la palette P5 au centre de l\'emplacement A3, niveau 1, puis stationnez au « P ».',
-    brief: 'Ce défi noté se déroule dans l\'entrepôt, en présence de piétons. Prenez la palette P5. Traversez l\'allée piétonne à angle droit. Ralentissez et klaxonnez (touche K) avant d\'entrer dans l\'allée large. Surveillez le déport arrière dans le virage. Posez P5 au sol, au centre de l\'emplacement A3, bien droite : l\'écart permis est de 20 cm. Retournez ensuite au stationnement « P ».',
+    brief: 'Ce défi se déroule dans l\'entrepôt, en présence de piétons. Prenez la palette P5. Traversez l\'allée piétonne à angle droit. Ralentissez et klaxonnez (touche K) avant d\'entrer dans l\'allée large. Surveillez le déport arrière dans le virage. Posez P5 au sol, au centre de l\'emplacement A3, bien droite : l\'écart permis est de 20 cm. Retournez ensuite au stationnement « P ». À la fin du défi, vous obtiendrez un rapport d\'évaluation pour revoir les actions faites dans le simulateur.',
     pedestrians: true,
     setup({ world, data }) {
       data.p5 = world.addPallet({ id: 'P5', x: -13, z: -6.8, h: Math.PI / 2, mass: 600 });
