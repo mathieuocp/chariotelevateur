@@ -16,7 +16,7 @@ export const RULES = {
   stability: { label: 'Roues soulevées en virage', pts: 8, cd: 6, grave: true,
     why: 'Un virage trop rapide ou une charge trop haute a poussé le centre de gravité près du bord du triangle. Ralentissez avant le virage et gardez la charge basse.' },
   ejected: { label: 'Cariste hors du poste de conduite', pts: 100, critical: true,
-    why: 'Si la ceinture n\'est pas attachée, le cariste sort du poste de conduite pendant un choc ou un renversement. Il se retrouve alors hors de la zone protégée par le toit. Bouclez toujours la ceinture avant de démarrer.' },
+    why: 'Pendant un choc ou un renversement, la ceinture garde le cariste dans le poste de conduite, sous la protection du toit. Bouclez toujours la ceinture avant de démarrer.' },
   forward_tip: { label: 'Basculement avant', pts: 100, critical: true,
     why: 'Une charge trop lourde ou trop haute, ou un freinage trop brusque, a fait basculer le chariot vers l\'avant. Respectez la plaque de capacité, gardez la charge basse et freinez progressivement.' },
   load_fall: { label: 'Chute de la charge', pts: 100, critical: true,

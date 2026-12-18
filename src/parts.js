@@ -42,7 +42,7 @@ export const PARTS = [
   { id: 'ceinture', key: true, cat: 'Poste de conduite', name: 'Ceinture de sécurité', view: [115, 38, 1.5], anim: 'belt',
     desc: 'La ceinture ventrale fixée au siège est le dispositif de retenue de ce chariot (RSST, art. 256.1). Si le chariot se renverse, elle retient le cariste sous le protège-conducteur.',
     sim: 'Attacher : B (manette : {pad:belt}). Pour la détacher : chariot arrêté, frein de stationnement serré.',
-    safety: 'Attachez toujours votre ceinture, même pour un court déplacement. Elle est votre meilleure protection si le chariot se renverse.' },
+    safety: 'Attachez toujours votre ceinture, même pour un court déplacement. Le chariot peut se renverser à basse vitesse.' },
   { id: 'protege', key: true, cat: 'Poste de conduite', name: 'Protège-conducteur (toit)', view: [45, 35, 4.5],
     desc: 'Le protège-conducteur est un toit en grille sur 4 montants. Il protège le cariste contre la chute d\'objets, comme des boîtes ou des palettes.',
     safety: 'Attachez votre ceinture et gardez les mains, les bras et la tête sous le toit. Le toit vous protège seulement si vous restez dans le poste de conduite. Si le chariot bascule, restez assis, tenez fermement le volant et penchez-vous du côté opposé à la chute.' },
