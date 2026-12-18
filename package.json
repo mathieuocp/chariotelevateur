@@ -1,6 +1,6 @@
 {
   "name": "chariotelevateur",
-  "version": "1.99.77",
+  "version": "1.99.78",
   "description": "Simulateur 3D de chariot élévateur pour la formation professionnelle",
   "private": true,
   "scripts": {
@@ -11,11 +11,13 @@
     "test:mobile": "node tests/audit-mobile.js",
     "test:debordements": "node tests/debordements.js",
     "test": "npm run build && node tools/tests-paralleles.mjs",
-    "test:sequentiel": "npm run build && npm run test:interface && npm run test:mobile && npm run test:debordements && npm run test:orientation && npm run test:narration && npm run test:cadrage",
+    "test:sequentiel": "npm run build && npm run test:interface && npm run test:mobile && npm run test:debordements && npm run test:orientation && npm run test:narration && npm run test:cadrage && npm run test:plein-ecran",
     "version:bump": "node tools/version.js",
     "test:cadrage": "node tests/cadrage-pieces.js",
     "test:orientation": "node tests/orientation.js",
     "test:narration": "node tests/narration-place.js",
+    "test:plein-ecran": "node tests/plein-ecran.js",
+    "icones": "node tools/icones-app.js",
     "narration-texts": "esbuild tools/narration-texts.mjs --bundle --platform=node --format=esm --loader:.webp=empty --loader:.png=empty --loader:.jpg=empty --log-level=error --outfile=/tmp/narration-texts.mjs && node /tmp/narration-texts.mjs",
     "textes:formateur": "esbuild tools/textes-formateur.mjs --bundle --platform=node --format=esm --loader:.webp=empty --loader:.png=empty --loader:.jpg=empty --log-level=error --outfile=/tmp/textes-formateur.mjs && node /tmp/textes-formateur.mjs",
     "textes": "esbuild tools/textes-formation.mjs --bundle --platform=node --format=esm --loader:.webp=empty --loader:.png=empty --loader:.jpg=empty --log-level=error --outfile=/tmp/textes-formation.mjs && node /tmp/textes-formation.mjs > docs/textes-formation.md",

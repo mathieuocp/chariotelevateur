@@ -1,6 +1,6 @@
 # Grille de parité des quatre formations
 
-Calculée le 17 décembre 2026 à 21 h 41. Outil : `node tools/parite/parite.mjs`.
+Calculée le 17 décembre 2026 à 22 h 14. Outil : `node tools/parite/parite.mjs`.
 
 | Critère | Demande | Chariot élévateur | Pont roulant | Chargeur sur roues | Camion-grue |
 |---|---|---|---|---|---|
@@ -66,8 +66,9 @@ Calculée le 17 décembre 2026 à 21 h 41. Outil : `node tools/parite/parite.mjs
 | Narration : La narration se termine toujours : aucune étape automatique, fin de démonstration ni bilan ne coupe une phrase ; seule une action du participant (Suivant, Continuer, Arrêter) l’arrête | 282 | ✓ | ✓ | ✓ | ✓ |
 | Simulateur : Démonstration sur téléphone : légende compacte hors du centre, scène visible ; Continuer reprend sans retour en arrière ; aucune consigne « appuyez sur Continuer » | 282 | ✓ | ✓ | ✓ | ✓ |
 | Prévention : Films de prévention : mise en situation crédible (tâche normale, piéton avec un trajet) ; gros plan sur chaque élément manqué et sur chaque bon geste ; ralentis courts | 283 | ✓ | ✓ | ✓ | ✓ |
+| Interface : Plein écran sur téléphone : API plein écran (ordinateur, Android, iPad) ; iPhone : aide en images « Sur l’écran d’accueil », ligne « Plein écran » dans Options ; manifeste et icône d’application (module commun app/plein-ecran.js) | 284 | ✓ | ✓ | ✓ | ✓ |
 | Contenu : Points de l'inspection avant utilisation | 186 | 9 | 8 | 10 | 8 |
 | Contenu : Minutes de narration enregistrée (vitesse 1,1) | 203 | 48 min | 28 min | 48 min | 45 min |
-| Contenu : Version en ligne | 203 | 1.99.77 | 0.9.49 | 0.9.43 | 0.8.60 |
+| Contenu : Version en ligne | 203 | 1.99.78 | 0.9.50 | 0.9.45 | 0.8.62 |
 
 Parité : Chariot élévateur 98 %, Pont roulant 100 %, Chargeur sur roues 98 %, Camion-grue 100 %.

@@ -194,6 +194,7 @@ class App {
     this.initDrawers();
     this.initBlSettings();
     document.addEventListener('fullscreenchange', () => { this.syncFullscreenBtn(); this.fitHome(); });
+    document.addEventListener('pleinecran', () => this.syncFullscreenBtn());   // app/plein-ecran.js (iPhone, écran d'accueil)
     this.syncFullscreenBtn();
     // onglet en arrière-plan : la démonstration se met en pause et aucun son du chariot ne continue
     // (sans images, le moteur garderait son dernier régime) ; le son reprend au retour
@@ -6362,7 +6363,7 @@ class App {
 
   // libellé du bouton selon l'état du plein écran
   syncFullscreenBtn() {
-    const on = !!document.fullscreenElement;
+    const pe = window.pleinEcran, on = pe ? pe.actif : !!document.fullscreenElement;
     // icône seule : coins vers l'extérieur = passer en plein écran ; coins vers l'intérieur = quitter
     // chaque coin est un tracé séparé : il peut s'animer vers l'extérieur (entrer) ou vers l'intérieur (quitter)
     const svg = (paths) => `<svg class="fs-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">${paths.map((d, i) => `<path class="c${i}" d="${d}"/>`).join('')}</svg>`;
@@ -6371,7 +6372,7 @@ class App {
     $$('.fs-btn').forEach((b) => {
       b.innerHTML = on ? EXIT : ENTER;
       b.classList.toggle('is-full', on);
-      b.title = on ? 'Quitter le plein écran' : 'Plein écran (F11)';
+      b.title = on ? 'Quitter le plein écran' : pe && pe.aideSeulement ? 'Plein écran : ajouter la formation à l\'écran d\'accueil' : 'Plein écran (F11)';
       b.setAttribute('aria-label', b.title);
       // petite impulsion au changement d'état (on relance l'animation)
       b.classList.toggle('fs-pop', false); void b.offsetWidth; b.classList.toggle('fs-pop', true);
@@ -6380,6 +6381,7 @@ class App {
 
   toggleFullscreen() {
     const doc = document;
+    if (window.pleinEcran) { window.pleinEcran.basculer(); return; }   // app/plein-ecran.js (demande 284 : aide sur iPhone)
     if (doc.fullscreenElement) { if (doc.exitFullscreen) doc.exitFullscreen(); }
     else if (doc.documentElement.requestFullscreen) doc.documentElement.requestFullscreen().catch(() => {});
   }
