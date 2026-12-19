@@ -112,6 +112,33 @@ const SIDE = (s = 1) => ({ pos: (c) => FL(s * 5.0, 1.2 + 0.3 * c.fl.forkY, 1.0)(
 // mât, dosseret et charge de plus près, de côté, à la hauteur de la charge
 const MAST = (s = 1) => ({ pos: (c) => FL(s * 4.2, 0.5 + c.fl.forkY, 1.7)(c), look: (c) => FL(0, 0.5 + c.fl.forkY, 1.8)(c), fov: 44 });
 
+// Film « Ralentir avant le virage » : allée transversale (ouest des palettiers) et allée de 5,8 m entre les rangées B et A.
+// Le chariot part arrêté sur la voie principale, juste au nord de l'allée piétonne (le contrepoids ne la touche pas).
+const AISLE_START = { x: -10.2, z: -1.3, h: 0 };
+// gros plan de la bonne version : depuis l'intérieur de l'allée, vers l'ouest : le chariot tourne et entre vers la caméra
+const AISLE_IN = { pos: [-2.6, 2.5, 3.4], look: [-9.4, 0.8, 4.3], fov: 50 };
+// caméras de la version à risque : vue d'ensemble (le chariot, le bout des palettiers et l'entrée de l'allée) ; entrée de
+// l'allée vue de l'ouest-nord-ouest (le panneau KLAXONNEZ ne cache pas le chariot ; la bascule se voit de profil) ;
+// après la chute, de l'est, dans l'allée : le chariot couché et le cariste éjecté, au pied du palettier (sous la 1re lisse)
+const AISLE_WIDE = { mode: 'fixed', pos: [-14.2, 4.6, -7.4], look: [-7.8, 0.6, 2.4] };
+const AISLE_MOUTH = { mode: 'fixed', pos: [-14.8, 3.4, 6.4], look: [-8.0, 0.8, 4.2] };
+const AISLE_FALL = { mode: 'fixed', pos: [0.6, 2.6, 4.6], look: [-5.6, 0.4, 6.0] };
+function aisleScene(world) {
+  // palettiers chargés à l'entrée de l'allée, et la palette à aller chercher (rangée A, 3e travée, au sol) ; la 2e travée
+  // de la rangée A reste vide au sol : c'est là que retombe le cariste éjecté dans la version à risque
+  for (const [row, bay, lvl] of [['B', 0, 0], ['B', 0, 1], ['B', 1, 1], ['B', 2, 0], ['A', 0, 1], ['A', 1, 1], ['A', 2, 0], ['A', 3, 1]]) {
+    const b = bayInfo(row, bay, lvl);
+    world.addPallet({ id: '—', x: b.x, z: b.z, h: row === 'A' ? 0 : Math.PI, baseY: b.y, mass: 500, loadH: 1.1 });
+  }
+}
+// Renversement : l'éjection du cariste est gérée par le chariot (ceinture non attachée) ; la chute finie, on passe
+// tout de suite à la suite (pas de temps mort)
+function tipWatch(ctx, dt) {
+  const s = ctx.state;
+  if (ctx.fl.tipping && !s.ejected) { s.ejected = true; s.tipAge = 0; ctx.sfx && ctx.sfx.thud(1); }
+  if (s.ejected) { s.tipAge += dt; if (s.tipAge > 1.6) ctx.jump('after'); }
+}
+
 // Ordre d'importance (demandes 264 et 265) : le cas le plus grave d'abord (renversement latéral, 1re cause de décès, PAT p. 11 ;
 // heurt d'un piéton, 2e cause, PAT p. 9 ; chute du quai, PAT p. 11), puis les autres. Images des cartes : assets/cartes/demo-N.jpg (N = rang).
 export const DEMOS = [
@@ -120,22 +147,25 @@ export const DEMOS = [
     title: 'Ralentir avant le virage',
     risk: 'renversement latéral',
     icon: '⚠️',
-    summary: 'Le chariot tourne vite avec une charge levée, et la ceinture n\'est pas attachée.',
-    reprise: { de: 2.7, a: 7.0 },
+    summary: 'Le chariot entre dans une allée sans ralentir, et la ceinture n\'est pas attachée.',
+    // Mise en scène (demande du propriétaire) : le chariot roule à vide dans l'allée transversale, le long du bout des
+    // palettiers, puis tourne à droite pour entrer dans l'allée de 5,8 m (entre les rangées B et A) où l'attend une palette.
+    // Version à risque : virage pris à ≈ 11 km/h (physique des démos), le chariot vide se renverse sur le côté à l'entrée de
+    // l'allée ; bonne version : ≈ 2,5 km/h dans le virage, le chariot entre dans l'allée sans qu'une roue se soulève.
+    reprise: { de: 2.9, a: 7.4 },
     stops: [
       { t: 0.2, target: 'belt', shot: PLAN.belt, say: 'La ceinture n\'est pas attachée.' },
-      { t: 0.4, target: 'forks', shot: SIDE(-1), say: 'La charge est levée à 2 m : le centre de gravité est haut.' },
-      { t: 2.7, target: 'speed', say: 'Le cariste arrive trop vite dans le virage.' },
-      { t: 3.3, target: 'steer', shot: PLAN.wheel, say: 'Il tourne le volant brusquement.' },
+      { t: 2.9, target: 'speed', say: 'Le cariste arrive au virage trop vite, sans ralentir.' },
+      { t: 3.45, target: 'steer', shot: PLAN.wheel, say: 'Il braque fort pour entrer dans l\'allée.' },
       { when: (c) => c.fl.stability >= 1, target: 'equilibre', say: 'Le centre de gravité sort du triangle de stabilité.' },
       { when: (c) => c.fl.roll > 0.45, target: BODY, shot: 'large', say: 'Le chariot bascule sur le côté.' },
       { seg: 'after', after: 0.4, target: (c) => c.fl.driver, kind: 'consequence', say: 'Sans ceinture, le cariste sort de la zone protégée par le toit.' },
     ],
     retenir: 'Ralentissez avant le virage, puis tournez progressivement.',
     lesson: [
-      'Le chariot roulait trop vite, et le cariste a tourné brusquement : le chariot s\'est renversé.',
+      'Le cariste est entré dans l\'allée sans ralentir et a braqué fort : le chariot s\'est renversé.',
       'Dans un virage, plus le chariot va vite, plus la poussée vers l\'extérieur est forte. Ralentissez avant de tourner, puis braquez progressivement.',
-      'Une charge levée fait monter le centre de gravité : le chariot peut alors basculer en moins d\'une seconde.',
+      'Une charge levée fait monter le centre de gravité : le risque de renversement augmente encore.',
       'La ceinture vous retient dans le poste de conduite, sous le protège-conducteur.',
       'Si le chariot bascule, restez assis et attaché, tenez fermement le volant et penchez-vous du côté opposé à la chute.',
     ],
@@ -143,47 +173,40 @@ export const DEMOS = [
       {
         kind: 'bad',
         setup(ctx) {
-          base(ctx, { x: -24, z: -12, h: Math.PI / 2 }, { belt: false });
-          const p = ctx.world.addPallet({ id: 'D1', x: 0, z: 0, mass: 800 });
-          ctx.fl.attach(p, 2.0);
-          ctx.state.p = p;   // charge tombée : gardée dans le cadre du film
+          base(ctx, AISLE_START, { belt: false });
+          aisleScene(ctx.world);
         },
+        // de derrière, à gauche : le chariot, puis l'entrée de l'allée devant lui (à droite de l'image)
         cam: { mode: 'follow', offset: [-4.5, 4, -6] },
-        replayCam: { mode: 'fixed', pos: [-12.5, 3.2, -5.5], look: [-17.5, 1.0, -12.5] },
+        replayCam: { mode: 'fixed', pos: [-14.6, 3.3, -3.2], look: [-9.4, 0.9, 2.6] },
         segments: [
-          { d: 4, intro: true, in: {}, cap: 'Le cariste est pressé de livrer une charge de 800 kg. La charge est levée à 2 m.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
-          { d: 2.8, in: { throttle: 1 }, cap: 'Il accélère vers le virage.', replayCam: { mode: 'follow', offset: [-4.5, 4, -6] } },
-          { d: 3.0, in: { throttle: 0.6, steer: 1 }, cap: 'Il tourne brusquement.',
-            every(ctx) {
-              if (ctx.fl.tipping && !ctx.state.ejected) {
-                ctx.state.ejected = true;   // l'éjection elle-même est gérée par le chariot (ceinture non attachée)
-                ctx.state.tipT = ctx.time;
-                ctx.sfx && ctx.sfx.thud(1);
-              }
-              // la chute est finie : on passe tout de suite à la suite (pas de temps mort)
-              if (ctx.state.tipT !== undefined && ctx.time - ctx.state.tipT > 1.6) ctx.jump('after');
-            } },
-          { id: 'after', d: 1.6, in: {}, cap: 'Le chariot se renverse.', cam: { mode: 'orbit', r: 7, h: 3, speed: 0.2 }, replayCam: { mode: 'fixed', pos: [-15.2, 3.4, -18.6], look: [-19.8, 0.5, -15.2] } },
+          { d: 4, intro: true, in: {}, cap: 'Le cariste va chercher une palette dans l\'allée, à droite. Il est pressé.', cam: AISLE_WIDE },
+          { d: 3.0, in: { throttle: 1 }, cap: 'Il accélère le long des palettiers.',
+            every(ctx) { if (ctx.time > 1.2 && !ctx.state.horned) ctx.horn(0.6); } },
+          { d: 1.1, in: { throttle: 0.6, steer: 1 }, cap: 'Il tourne vite pour entrer dans l\'allée.', every: tipWatch, cam: AISLE_MOUTH, replayCam: AISLE_MOUTH },
+          { d: 2.5, in: { throttle: 0.3, steer: 0.2 }, every: tipWatch, replayCam: AISLE_MOUTH },
+          { id: 'after', d: 1.6, in: {}, cap: 'Le chariot se renverse.', cam: AISLE_FALL, replayCam: AISLE_FALL },
         ],
       },
       {
         kind: 'good',
         setup(ctx) {
-          base(ctx, { x: -24, z: -12, h: Math.PI / 2 }, { belt: false });
-          const p = ctx.world.addPallet({ id: 'D1', x: 0, z: 0, mass: 800 });
-          ctx.fl.attach(p, 0.15);
-          ctx.fl.tilt = 5 * deg;
+          base(ctx, AISLE_START, { belt: false });
+          aisleScene(ctx.world);
         },
         cam: { mode: 'follow', offset: [-4.5, 4, -6] },
         segments: [
-          { d: 3, intro: true, in: {}, cap: 'Même trajet et même charge.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
+          { d: 3, intro: true, in: {}, cap: 'Même trajet : le cariste va chercher la même palette.', cam: AISLE_WIDE },
           { d: 3.3, in: {}, cap: 'Le cariste attache sa ceinture.', shot: PLAN.belt,
             // le geste commence quand le gros plan est en place (fondu de 0,9 s)
             every(ctx) { const k = Math.max(0, Math.min(1, (ctx.time - 0.9) / 2.2)); ctx.fl.beltReach = k; ctx.fl.belt = k >= 0.65; } },
-          { d: 2.4, in: {}, cap: 'La charge est basse, et le mât est incliné vers l\'arrière.', shot: SIDE(-1) },
-          { d: 2.8, in: { speed: 1.6 }, cap: 'Il roule lentement et ralentit avant le virage.', shot: 'large' },
-          { d: 1.2, in: { speed: 0.6 } },
-          { d: 4.5, in: { speed: 0.7, steer: 1 }, cap: 'Il tourne progressivement. Le chariot reste stable.', shot: { ...PLAN.wheel, a: 2.2 } },
+          { d: 1.8, in: { speed: 1.6 } },
+          { d: 2.6, in: { speed: 0.7 }, cap: 'Il ralentit avant le virage et klaxonne.', shot: { ...PLAN.wheel, de: 0.4 },
+            every(ctx) { if (ctx.time > 1.4 && !ctx.state.horned) ctx.horn(0.8); } },
+          { d: 2.2, in: { speed: 0.7 } },
+          { d: 1.85, in: { speed: 0.7, steer: 1 }, cap: 'Il tourne lentement et entre dans l\'allée. Le chariot reste stable.',
+            shot: AISLE_IN },
+          { d: 4.0, in: { speed: 0.8 }, shot: AISLE_IN },
         ],
       },
     ],

@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.86. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.89. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -324,35 +324,33 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 ### 1. Ralentir avant le virage
 
 **Risque :** renversement latéral
-**Résumé :** Le chariot tourne vite avec une charge levée, et la ceinture n'est pas attachée.
-**Ouverture (narration) :** Situation 1 : Ralentir avant le virage. Le cariste est pressé de livrer une charge de 800 kg. La charge est levée à 2 m.
+**Résumé :** Le chariot entre dans une allée sans ralentir, et la ceinture n'est pas attachée.
+**Ouverture (narration) :** Situation 1 : Ralentir avant le virage. Le cariste va chercher une palette dans l'allée, à droite. Il est pressé.
 
 **Situation dangereuse (légendes) :**
-- Le cariste est pressé de livrer une charge de 800 kg. La charge est levée à 2 m.
-- Il accélère vers le virage.
-- Il tourne brusquement.
+- Le cariste va chercher une palette dans l'allée, à droite. Il est pressé.
+- Il accélère le long des palettiers.
+- Il tourne vite pour entrer dans l'allée.
 - Le chariot se renverse.
 
 **Méthode sécuritaire (légendes) :**
-- Même trajet et même charge.
+- Même trajet : le cariste va chercher la même palette.
 - Le cariste attache sa ceinture.
-- La charge est basse, et le mât est incliné vers l'arrière.
-- Il roule lentement et ralentit avant le virage.
-- Il tourne progressivement. Le chariot reste stable.
+- Il ralentit avant le virage et klaxonne.
+- Il tourne lentement et entre dans l'allée. Le chariot reste stable.
 
 **Les moments clés (narration) :**
 - 1. La ceinture n'est pas attachée.
-- 2. La charge est levée à 2 m : le centre de gravité est haut.
-- 3. Le cariste arrive trop vite dans le virage.
-- 4. Il tourne le volant brusquement.
-- 5. Le centre de gravité sort du triangle de stabilité.
-- 6. Le chariot bascule sur le côté.
-- 7. Sans ceinture, le cariste sort de la zone protégée par le toit.
+- 2. Le cariste arrive au virage trop vite, sans ralentir.
+- 3. Il braque fort pour entrer dans l'allée.
+- 4. Le centre de gravité sort du triangle de stabilité.
+- 5. Le chariot bascule sur le côté.
+- 6. Sans ceinture, le cariste sort de la zone protégée par le toit.
 
 **Analyse :**
-- Le chariot roulait trop vite, et le cariste a tourné brusquement : le chariot s'est renversé.
+- Le cariste est entré dans l'allée sans ralentir et a braqué fort : le chariot s'est renversé.
 - Dans un virage, plus le chariot va vite, plus la poussée vers l'extérieur est forte. Ralentissez avant de tourner, puis braquez progressivement.
-- Une charge levée fait monter le centre de gravité : le chariot peut alors basculer en moins d'une seconde.
+- Une charge levée fait monter le centre de gravité : le risque de renversement augmente encore.
 - La ceinture vous retient dans le poste de conduite, sous le protège-conducteur.
 - Si le chariot bascule, restez assis et attaché, tenez fermement le volant et penchez-vous du côté opposé à la chute.
 
