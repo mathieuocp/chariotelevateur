@@ -98,5 +98,8 @@
       "le": "2026-12-18",
       "note": "0.9.52 : trajet du piéton seulement ; images refaites et comparées, moins de 0,2 % de pixels changés"
     }
+  },
+  "films-vraisemblables": {
+    "camiongrue": "19 déc. (0.8.73)"
   }
 }
