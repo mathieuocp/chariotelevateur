@@ -215,6 +215,8 @@ const CRITERES = [
     test: (r) => verif(r, 'demo-legende') },
   { v: 'Prévention', d: 283, t: 'Films de prévention : mise en situation crédible (tâche normale, piéton avec un trajet) ; gros plan sur chaque élément manqué et sur chaque bon geste ; ralentis courts', s: 'demandes 267 et 283 ; registre verifs.json',
     test: (r) => verif(r, 'prevention-plans') },
+  { v: 'Prévention', d: 295, t: 'Films de prévention vraisemblables : chaque film représente une situation de travail qui a un sens (décor, tâche normale), avec des comportements ou des conditions dangereuses montrés de façon vraisemblable', s: 'demande 295 ; revue des films, registre verifs.json',
+    test: (r) => verif(r, 'films-vraisemblables') },
   { v: 'Images', d: 286, t: 'Images des cartes à jour : refaites depuis la scène 3D après la dernière modification du décor (personnages, machine, chantier)', s: 'demande 286 ; historique git (décor 3D ↔ images des cartes)',
     test: (r) => cartesAJour(r) },
   { v: 'Interface', d: 284, t: 'Plein écran sur téléphone : API plein écran (ordinateur, Android, iPad) ; iPhone : aide en images « Sur l’écran d’accueil », ligne « Plein écran » dans Options ; manifeste et icône d’application (module commun app/plein-ecran.js)', s: 'demande 284 ; fichiers app.webmanifest et app/plein-ecran.js',

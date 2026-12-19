@@ -1,5 +1,5 @@
 {
- "date": "18 décembre 2026 à 12 h 55",
+ "date": "18 décembre 2026 à 21 h 31",
  "volets": [
   "Structure",
   "Narration",
@@ -15,10 +15,10 @@
   "Images"
  ],
  "score": {
-  "chariotelevateur": 98,
-  "pontsroulants": 100,
+  "chariotelevateur": 97,
+  "pontsroulants": 98,
   "chargeursurroues": 98,
-  "camiongrue": 98
+  "camiongrue": 97
  },
  "parVolet": {
   "chariotelevateur": {
@@ -32,7 +32,7 @@
    "Licence": 88,
    "Interface": 100,
    "Accessibilité": 100,
-   "Prévention": 100,
+   "Prévention": 50,
    "Images": 100
   },
   "pontsroulants": {
@@ -46,7 +46,7 @@
    "Licence": 100,
    "Interface": 100,
    "Accessibilité": 100,
-   "Prévention": 100,
+   "Prévention": 50,
    "Images": 100
   },
   "chargeursurroues": {
@@ -54,13 +54,13 @@
    "Narration": 100,
    "Commandes": 100,
    "Simulateur": 100,
-   "Exactitude": 86,
+   "Exactitude": 100,
    "Tests": 100,
    "Textes": 100,
    "Licence": 100,
    "Interface": 100,
    "Accessibilité": 100,
-   "Prévention": 100,
+   "Prévention": 50,
    "Images": 100
   },
   "camiongrue": {
@@ -68,7 +68,7 @@
    "Narration": 100,
    "Commandes": 100,
    "Simulateur": 100,
-   "Exactitude": 100,
+   "Exactitude": 86,
    "Tests": 100,
    "Textes": 100,
    "Licence": 100,
@@ -80,13 +80,17 @@
  },
  "manque": {
   "chariotelevateur": [
-   "Sceau « En attente de révision par un formateur » et consignes du formateur prioritaires"
+   "Sceau « En attente de révision par un formateur » et consignes du formateur prioritaires",
+   "Films de prévention vraisemblables : chaque film représente une situation de travail qui a un sens (décor, tâche normale), avec des comportements ou des conditions dangereuses montrés de façon vraisemblable"
   ],
-  "pontsroulants": [],
+  "pontsroulants": [
+   "Films de prévention vraisemblables : chaque film représente une situation de travail qui a un sens (décor, tâche normale), avec des comportements ou des conditions dangereuses montrés de façon vraisemblable"
+  ],
   "chargeursurroues": [
-   "Extincteur : examen complet à l'entretien prévu par l'employeur"
+   "Films de prévention vraisemblables : chaque film représente une situation de travail qui a un sens (décor, tâche normale), avec des comportements ou des conditions dangereuses montrés de façon vraisemblable"
   ],
   "camiongrue": [
+   "Extincteur : seulement ce que disent les sources (fixé, plein, inspecté chaque mois par l'employeur, NFPA 10)",
    "Personnage commun : src/personnage.js identique à celui du chariot"
   ]
  }
