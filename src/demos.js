@@ -1,5 +1,5 @@
 import { bayInfo } from './world.js';
-import { localToWorld } from './geom.js';
+import { localToWorld, clamp } from './geom.js';
 
 // ---------------------------------------------------------------------------
 // Démonstrations tirées d'exemples vécus (types d'accidents rapportés dans des enquêtes de la CNESST).
@@ -138,6 +138,137 @@ function tipWatch(ctx, dt) {
   if (ctx.fl.tipping && !s.ejected) { s.ejected = true; s.tipAge = 0; ctx.sfx && ctx.sfx.thud(1); }
   if (s.ejected) { s.tipAge += dt; if (s.tipAge > 1.6) ctx.jump('after'); }
 }
+
+// Films vraisemblables (demande 295) : une tâche normale dans le décor de l'entrepôt.
+// Conduite suivie : seg.in peut être une fonction du contexte (src/main.js, demoStep). aim() vise le point (x, z) à la
+// vitesse v (négative : marche arrière) ; poursuite simple (modèle bicyclette, roues arrière directrices, empattement 1,6 m).
+const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+function aim(c, x, z, v, extra) {
+  const fl = c.fl, rev = v < 0;
+  const dx = x - fl.x, dz = z - fl.z, ld = Math.max(1.2, Math.hypot(dx, dz));
+  const err = wrapA(Math.atan2(dx, dz) - fl.h - (rev ? Math.PI : 0));
+  const d = Math.atan(2 * 1.6 * Math.sin(err) / ld);
+  return { speed: v, steer: clamp((rev ? -d : d) / 1.25, -1, 1), ...extra };
+}
+// Suit la droite qui passe par P dans la direction H (contrôle de Stanley) : cap, puis écart latéral ; marche avant seulement
+function track(c, P, H, v, extra) {
+  const fl = c.fl, ex = fl.x - P.x, ez = fl.z - P.z;
+  const eRight = ex * Math.cos(H) - ez * Math.sin(H);
+  const d = 0.8 * wrapA(H - fl.h) - Math.atan(0.7 * eRight / (Math.abs(fl.v) + 0.3));
+  return { speed: v, steer: clamp(d / 1.25, -1, 1), ...extra };
+}
+// Palettes de décor posées au sol (aire de préparation, de réception) : [x, z, h, id, masse, étages]
+function floorPallets(world, list) {
+  for (const [x, z, h, id, mass, n = 1] of list) {
+    for (let k = 0; k < n; k++) world.addPallet({ id, x, z, h, baseY: k * 1.05, mass, loadH: 0.9 });
+  }
+}
+
+// Film « Regarder dans le sens du déplacement » : aire de préparation au sud de l'entrepôt (entre les colonnes). Le cariste
+// vient de prendre une palette de la rangée avant ; il recule vers le nord pour sortir de l'aire. L'employé longe l'aire
+// vers l'est, en direction du quai, et passe derrière le chariot.
+const PREP = { x: 0, z: -14.6 };                          // palette prise (rangée avant)
+const PREP_POSE = { x: 0, z: PREP.z + 1.125, h: Math.PI }; // fourches engagées à fond sous la palette, chariot vers le sud
+const PREP_PED_Z = -8.4;                                  // trajet de l'employé (vers l'est)
+function prepScene(ctx) {
+  const { world, fl } = ctx;
+  world.addFloorArea(-3.5, 3.5, -17.0, -13.25, 'PRÉPARATION', 0, 1.9, 2.6);
+  floorPallets(world, [[-2.6, -14.6, 0, 'C14', 450], [-1.3, -14.6, 0, 'C15', 520, 2], [1.3, -14.6, 0, 'C17', 480], [2.6, -14.6, 0, 'C18', 610, 2],
+    [-2.6, -16.0, 0, 'C21', 500, 2], [-1.3, -16.0, 0, 'C22', 450], [0, -16.0, 0, 'C23', 530, 2], [1.3, -16.0, 0, 'C24', 470], [2.6, -16.0, 0, 'C25', 560]]);
+  const p = world.addPallet({ id: 'C16', x: PREP.x, z: PREP.z, h: 0, mass: 540, loadH: 0.9 });
+  fl.attach(p, 0.0, true);
+  ctx.state.p = p;
+  const ped = world.addPedestrian([[-9.6, PREP_PED_Z], [-9.6, PREP_PED_Z]], 0);
+  ped.scripted = true;
+  ctx.state.ped = ped;
+}
+// vue d'ensemble, du nord : l'aire de préparation, l'arrière du chariot et le trajet de l'employé
+const PREP_WIDE = { mode: 'fixed', pos: [-2.6, 4.6, -0.6], look: [-3.0, 1.3, -11.2] };
+// du nord, plus près : l'arrière du chariot et l'employé qui arrive
+const PREP_BACK = { mode: 'fixed', pos: [-0.8, 3.0, -2.6], look: [-0.8, 1.3, -10.6] };
+// derrière le chariot, dans l'axe : l'arrière du chariot, l'employé qui passe, le visage du cariste (tourné ou non)
+const PREP_OVER = { pos: [5.0, 3.4, -5.6], look: [-1.8, 1.5, -9.6], fov: 50 };   // de l'est, derrière le chariot : l'employé et l'arrière
+const PREP_REAR = { pos: FL(0.8, 2.5, -7.4), look: FL(0, 1.7, -1.6), fov: 50 };
+
+// Film « Respecter la plaque de capacité » : aire de réception à l'ouest du quai 1 ; deux palettes viennent d'être
+// déchargées, étiquettes de masse tournées vers l'allée (nord). Le chariot arrive du nord, entre les deux palettes.
+const RECEP = { heavy: { x: 13.35, z: -17.8 }, light: { x: 14.65, z: -17.8 } };
+const RECEP_POSE = { x: 14.0, z: -10.6, h: Math.PI };
+function recepScene(ctx) {
+  const { world } = ctx;
+  world.addFloorArea(11.6, 16.6, -19.7, -16.3, 'RÉCEPTION', 0, 14.0, 2.6);
+  const heavy = world.addPallet({ id: 'R1', x: RECEP.heavy.x, z: RECEP.heavy.z, mass: 2900, load: 'blocks', loadH: 0.9 });
+  const light = world.addPallet({ id: 'R2', x: RECEP.light.x, z: RECEP.light.z, mass: 900, loadH: 0.9 });
+  // étiquettes aussi sur les côtés (copies de l'étiquette avant) : lisibles quand le mât cache la face avant
+  for (const p of [heavy, light]) {
+    const front = p.sprite.children[0], hw = 0.485;
+    for (const sx of [1, -1]) {
+      const t = front.clone();
+      t.position.set(sx * hw, front.position.y, 0);
+      t.rotation.set(0, sx * Math.PI / 2, 0);
+      p.sprite.add(t);
+    }
+  }
+  ctx.state.heavy = heavy; ctx.state.light = light;
+}
+// Approche d'une palette au sol : suit l'axe de la palette (x), ralentit, s'arrête fourches engagées à fond
+function engage(c, P, vMax = 1.0) {
+  const rem = c.fl.z - (P.z + 1.125);   // reste à parcourir jusqu'au dosseret (chariot vers le sud)
+  if (rem < 0.03) return { brake: 1 };
+  return aim(c, P.x, c.fl.z - 2.0, Math.min(vMax, 0.15 + 0.6 * rem));
+}
+// étiquette de masse (face nord de la charge) et plan rapproché, vu de l'allée, à hauteur des yeux du cariste
+const TAG = (P) => [P.x, 0.6, P.z + 0.6];
+const TAG_SHOT = (P) => ({ pos: [P.x + 0.5, 1.7, P.z + 3.0], look: TAG(P), fov: 22 });
+// étiquette du côté ouest, vue de l'ouest (version à risque : les fourches sont engagées, le mât cache la face avant)
+const TAG_W = (P) => [P.x - 0.49, 0.6, P.z];
+const TAG_SHOT_W = (P) => ({ pos: [P.x - 2.6, 1.3, P.z + 1.2], look: TAG_W(P), fov: 26 });
+const RECEP_WIDE = { mode: 'fixed', pos: [8.4, 5.2, -8.4], look: [14.2, 0.4, -15.6] };
+const RECEP_SIDE = { mode: 'fixed', pos: [8.6, 2.6, -13.2], look: [13.6, 0.9, -16.2] };
+
+// Film « Charge basse, freinage en douceur » : le cariste retire une palette du 2e niveau (lisses à 3,0 m) de la rangée B,
+// 1re travée, depuis l'allée de 5,8 m ; il sort de l'allée vers l'ouest, tourne vers le sud dans l'allée transversale, puis
+// roule vers la voie principale. Un employé longe l'allée piétonne (z ≈ -4) vers l'est et traverse devant le chariot.
+const HIGH_BAY = bayInfo('B', 0, 2);
+const HIGH_POSE = { x: HIGH_BAY.x, z: 3.5, h: Math.PI };   // palette sortie du palettier, encore à 3,0 m
+const HIGH_PED_Z = -4.0;
+const HIGH_X = -10.1;                                       // axe de l'allée transversale
+function highScene(ctx, forkY, tilt) {
+  const { world, fl } = ctx;
+  for (const [row, bay, lvl] of [['B', 0, 0], ['B', 0, 1], ['B', 1, 1], ['B', 1, 2], ['B', 2, 0], ['B', 2, 2], ['A', 0, 1], ['A', 0, 2], ['A', 1, 0], ['A', 1, 2], ['A', 2, 1]]) {
+    const b = bayInfo(row, bay, lvl);
+    world.addPallet({ id: '—', x: b.x, z: b.z, h: row === 'A' ? 0 : Math.PI, baseY: b.y, mass: 500, loadH: 1.1 });
+  }
+  const p = world.addPallet({ id: 'B3', x: 0, z: 0, mass: 600, loadH: 1.1 });
+  fl.attach(p, forkY);
+  fl.tilt = tilt;
+  ctx.state.p = p;
+  const ped = world.addPedestrian([[-26.6, HIGH_PED_Z], [-26.6, HIGH_PED_Z]], 0);
+  ped.scripted = true;
+  ctx.state.ped = ped;
+}
+// sortie de l'allée : recul de 1,2 m, quart de tour à droite (braquage à fond) vers l'ouest, quelques mètres dans l'allée,
+// quart de tour à gauche vers le sud au bout du palettier, puis ligne droite dans l'allée transversale (x = HIGH_X)
+function highRoute(c, vTurn, vLine) {
+  const fl = c.fl, s = c.state, W = 1.5 * Math.PI;
+  if (!s.leg) s.leg = 1;
+  if (s.leg === 1) { if (fl.z < 4.7) return { speed: -0.5 }; s.leg = 2; }
+  if (s.leg === 2) { if (wrapA(fl.h - W) < -0.3) return { speed: vTurn, steer: 1 }; s.leg = 3; s.z3 = fl.z; }
+  if (s.leg === 3) { if (fl.x > HIGH_X + 0.75) return aim(c, fl.x - 3.5, s.z3, vTurn); s.leg = 4; }
+  if (s.leg === 4) { if (wrapA(fl.h - Math.PI) > 0.5) return { speed: vTurn, steer: -1 }; s.leg = 5; }
+  return aim(c, HIGH_X, fl.z - 3.5, Math.abs(wrapA(fl.h - Math.PI)) < 0.3 ? vLine : vTurn);
+}
+// allure de l'employé : 1,1 m/s, puis, sur la ligne droite, de quoi arriver à 1,5 m de l'axe du chariot quand celui-ci
+// atteint zStop (il entre alors dans l'allée piétonne, devant le chariot)
+function pedPace(c, zStop) {
+  const { fl, state } = c;
+  if (state.leg !== 5 || fl.z <= zStop) return 1.1;
+  const t = (fl.z - zStop) / Math.max(0.6, fl.v);
+  return clamp((HIGH_X - 1.5 - state.ped.x) / t, 0.9, 1.6);
+}
+// vues : l'allée et le bout du palettier, de l'ouest-nord-ouest ; la traversée de l'allée piétonne, du sud-ouest
+const HIGH_WIDE = { mode: 'fixed', pos: [-15.6, 5.6, 9.6], look: [-7.6, 1.4, 2.6] };
+const HIGH_CROSS = { mode: 'fixed', pos: [-16.6, 3.6, -8.4], look: [-10.2, 1.2, -1.2] };
 
 // Ordre d'importance (demandes 264 et 265) : le cas le plus grave d'abord (renversement latéral, 1re cause de décès, PAT p. 11 ;
 // heurt d'un piéton, 2e cause, PAT p. 9 ; chute du quai, PAT p. 11), puis les autres. Images des cartes : assets/cartes/demo-N.jpg (N = rang).
@@ -312,13 +443,15 @@ export const DEMOS = [
     title: 'Regarder dans le sens du déplacement',
     risk: 'heurt d\'un piéton en marche arrière',
     icon: 'uturn',
-    summary: 'Le chariot recule pendant qu\'un piéton passe derrière lui.',
-    reprise: { de: 3.0, a: 5.2 },
+    summary: 'Le cariste recule pour sortir de l\'aire de préparation sans regarder derrière lui. Un employé passe derrière le chariot.',
+    // Mise en scène (demande 295) : le cariste vient de prendre une palette dans l'aire de préparation (rangée avant, palettes
+    // gerbées autour) ; il la soulève, puis recule vers le nord pour sortir de l'aire. L'employé se rend à pied au quai, vers l'est.
+    reprise: { de: 2.3, a: 5.0 },
     stops: [
-      { t: 0.5, target: (c) => c.fl.driverHead, shot: PLAN.face, say: 'Le cariste regarde vers l\'avant pendant qu\'il recule.' },
-      { t: 3.0, target: 'speed', say: 'Il recule trop vite.' },
-      { t: 3.4, target: PED, shot: { pos: FL(3.4, 2.7, 0.4), look: (c) => { const h = HEAD(c), p = PEDH(c); return [(h[0] + p[0]) / 2, 1.2, (h[2] + p[2]) / 2]; }, fov: 46 }, say: 'Le piéton passe derrière le chariot, hors du champ de vision du cariste.' },
-      { seg: 'impact', after: 0.3, target: PED, kind: 'consequence', say: 'L\'arrière du chariot heurte le piéton.' },
+      { t: 0.5, target: (c) => c.fl.driverHead, shot: PLAN.face, say: 'Le cariste regarde la palette, devant lui. Il ne vérifie pas derrière le chariot.' },
+      { t: 2.3, target: 'speed', say: 'Il recule trop vite.' },
+      { t: 2.7, target: PED, shot: PREP_OVER, say: 'L\'employé passe derrière le chariot, hors du champ de vision du cariste.' },
+      { seg: 'impact', after: 0.3, target: PED, kind: 'consequence', say: 'L\'arrière du chariot heurte l\'employé.' },
     ],
     retenir: 'En marche arrière, regardez dans le sens du déplacement.',
     lesson: [
@@ -330,26 +463,29 @@ export const DEMOS = [
       {
         kind: 'bad',
         setup(ctx) {
-          base(ctx, { x: 0, z: -8, h: 0 });
-          const p = ctx.world.addPedestrian([[-6, -14], [-6, -14]], 0);
-          p.scripted = true;
-          ctx.state.ped = p;
+          base(ctx, PREP_POSE);
+          prepScene(ctx);
         },
-        cam: { mode: 'fixed', pos: [7, 7, -5], look: [0, 0, -11] },
-        replayCam: { mode: 'fixed', pos: [7, 3, -16], look: [0, 0.6, -11.5] },
+        cam: PREP_WIDE,
+        replayCam: PREP_BACK,
         segments: [
-          { d: 4, intro: true, in: {}, cap: 'Le chariot va reculer. Un employé en veste orange se rend à pied au quai de chargement.', cam: { mode: 'fixed', pos: [6, 5.5, -4], look: [-2.5, 0.6, -11.5] } },
-          { d: 1.5, in: {}, cap: 'Le cariste regarde vers l\'avant.', shot: PLAN.face, at(ctx) { ctx.fl.driverLook = 0; } },
-          { d: 4.0, in: { throttle: -1 }, cap: 'Il recule en regardant vers l\'avant.', cam: { mode: 'fixed', pos: [7, 7, -5], look: [0, 0, -11] }, shot: { ...PLAN.face, a: 1.4 },
+          { d: 4, intro: true, in: {}, cap: 'Le cariste prend une palette dans l\'aire de préparation. Un employé se rend à pied au quai de chargement.',
+            every(ctx, dt) { walkTo(ctx.state.ped, -6.4, PREP_PED_Z, 0.8, dt); } },
+          // la reprise saute la présentation : l'employé est remis où la présentation le laisse
+          { d: 1.5, in: { lift: 0.5 }, cap: 'Le cariste soulève la palette. Il regarde devant lui.', shot: PLAN.face,
+            at(ctx) { ctx.fl.driverLook = 0; const p = ctx.state.ped; if (p.x < -6.4) { p.x = -6.4; walkTo(p, p.x, p.z, 1, 0); } },
+            every(ctx, dt) { if (ctx.fl.forkY > 0.15) ctx.fl.forkY = 0.15; walkTo(ctx.state.ped, -4.9, PREP_PED_Z, 1.0, dt); } },
+          { d: 4.0, in: { throttle: -1 }, cap: 'Il recule sans regarder derrière lui.', cam: PREP_BACK, shot: { ...PLAN.face, a: 1.2 },
             every(ctx, dt) {
               const { fl, state } = ctx;
               if (state.hit) return;
-              const rearZ = fl.z - 2.05;
-              const t = Math.max(0.15, (rearZ - (-12.5)) / Math.max(0.5, Math.abs(fl.v)));
-              const speed = Math.min(3, Math.max(0.9, (0 - state.ped.x) / t));
-              walkTo(state.ped, 6, -12.4, speed, dt);
+              // l'employé arrive derrière le chariot au moment où l'arrière y passe
+              const rearZ = fl.z + 2.05;
+              const t = Math.max(0.15, (PREP_PED_Z - 0.3 - rearZ) / Math.max(0.5, Math.abs(fl.v)));
+              const speed = Math.min(2.2, Math.max(0.9, (0 - state.ped.x) / t));
+              walkTo(state.ped, 8, PREP_PED_Z, speed, dt);
             } },
-          { id: 'impact', d: 2.0, in: { brake: 1 }, cap: 'L\'arrière du chariot heurte le piéton.', cam: { mode: 'fixed', pos: [6, 4, -17], look: [0, 0.5, -12] } },
+          { id: 'impact', d: 2.0, in: { brake: 1 }, cap: 'L\'arrière du chariot heurte l\'employé.', cam: { mode: 'fixed', pos: [5.6, 3.4, -6.2], look: [0, 0.5, -9.6] } },
         ],
         onEvent(ctx, type, d) {
           if (type === 'pedestrian_hit' && !ctx.state.hit) {
@@ -364,22 +500,25 @@ export const DEMOS = [
       {
         kind: 'good',
         setup(ctx) {
-          base(ctx, { x: 0, z: -8, h: 0 });
-          const p = ctx.world.addPedestrian([[-6, -14], [-6, -14]], 0);
-          p.scripted = true;
-          ctx.state.ped = p;
+          base(ctx, PREP_POSE);
+          prepScene(ctx);
         },
-        cam: { mode: 'fixed', pos: [7, 7, -5], look: [0, 0, -11] },
+        cam: PREP_WIDE,
         segments: [
-          { d: 3, intro: true, in: {}, cap: 'Même situation : le chariot va reculer pendant que l\'employé se rend au quai.', cam: { mode: 'fixed', pos: [6, 5.5, -4], look: [-2.5, 0.6, -11.5] } },
-          { d: 2.2, in: {}, cap: 'Le cariste se tourne et regarde dans le sens du déplacement.', shot: PLAN.faceBack, at(ctx) { ctx.fl.driverLook = 0; }, every(ctx) { if (ctx.time > 0.6) ctx.fl.driverLook = 1; } },
-          { d: 2.2, in: { speed: -0.7 }, cap: 'Il recule lentement. L\'alarme de recul et le point bleu signalent sa manœuvre.', cam: { mode: 'fixed', pos: [7, 3, -16], look: [0, 0.6, -11.5] },
-            shot: { pos: FL(2.6, 2.5, -0.6), look: FL(0, 0.2, -4.2), fov: 48 },
-            every(ctx, dt) { walkTo(ctx.state.ped, -3, -13.2, 1.1, dt); } },
-          { d: 3.5, in: { brake: 1 }, cap: 'Un piéton approche. Le cariste s\'arrête et lui cède le passage.', shot: 'large',
-            every(ctx, dt) { if (ctx.time > 0.8) walkTo(ctx.state.ped, 3.5, -13.2, 1.4, dt); } },
-          { d: 2.5, in: { speed: -0.7 }, cap: 'La voie est libre. Le cariste reprend lentement sa manœuvre.', shot: 'large',
-            every(ctx, dt) { walkTo(ctx.state.ped, 3.0, -10.8, 1.4, dt); } },
+          { d: 3, intro: true, in: {}, cap: 'Même tâche : le cariste prend une palette pendant que l\'employé se rend au quai.',
+            every(ctx, dt) { walkTo(ctx.state.ped, -7.4, PREP_PED_Z, 0.8, dt); } },
+          { d: 2.2, in: { lift: 0.5 }, cap: 'Il soulève la palette. Avant de reculer, il se tourne et regarde derrière le chariot.', shot: PLAN.faceBack,
+            at(ctx) { ctx.fl.driverLook = 0; },
+            every(ctx, dt) { if (ctx.fl.forkY > 0.15) ctx.fl.forkY = 0.15; if (ctx.time > 0.6) ctx.fl.driverLook = 1; walkTo(ctx.state.ped, -5.6, PREP_PED_Z, 0.8, dt); } },
+          { d: 1.8, in: {}, cap: 'Il klaxonne pour avertir les personnes proches.', shot: PLAN.wheel,
+            every(ctx, dt) { if (ctx.time > 0.8 && !ctx.state.honked) { ctx.state.honked = true; ctx.horn(0.7); } walkTo(ctx.state.ped, -4.4, PREP_PED_Z, 0.8, dt); } },
+          { d: 2.4, in: { speed: -0.6 }, cap: 'Il recule lentement. L\'alarme de recul et le point bleu signalent sa manœuvre.', cam: PREP_BACK,
+            shot: { ...PREP_REAR },
+            every(ctx, dt) { walkTo(ctx.state.ped, -2.6, PREP_PED_Z, 1.0, dt); } },
+          { d: 3.5, in: { brake: 1 }, cap: 'L\'employé approche. Le cariste s\'arrête et lui cède le passage.', shot: 'large',
+            every(ctx, dt) { if (ctx.time > 0.8) walkTo(ctx.state.ped, 4.0, PREP_PED_Z, 1.3, dt); } },
+          { d: 2.5, in: { speed: -0.6 }, cap: 'La voie est libre. Le cariste reprend lentement sa manœuvre.', shot: 'large',
+            every(ctx, dt) { walkTo(ctx.state.ped, 7.0, PREP_PED_Z, 1.3, dt); } },
         ],
       },
     ],
@@ -454,13 +593,17 @@ export const DEMOS = [
     title: 'Respecter la plaque de capacité',
     risk: 'basculement vers l\'avant',
     icon: 'load',
-    summary: 'Le cariste lève une charge qui dépasse la capacité nominale.',
-    reprise: { de: 2.4, a: 7.2 },
+    summary: 'Dans l\'aire de réception, le cariste prend une palette plus lourde que la capacité du chariot.',
+    // Mise en scène (demande 295) : deux palettes déchargées dans l'aire de réception, près du quai, étiquettes de masse
+    // lisibles (2 900 kg et 900 kg). Version à risque : le cariste prend la palette de 2 900 kg sans lire l'étiquette ni la
+    // plaque, et la lève ; bonne version : il lit l'étiquette et la plaque, laisse la palette lourde et prend celle de 900 kg.
+    reprise: { de: 10.2, a: 15.2 },
     stops: [
-      { t: 0.6, target: 'plate', shot: PLAN.plate, say: 'La plaque indique une capacité de 2 000 kg, alors que la charge pèse 2 900 kg.' },
-      { t: 3.2, target: 'equilibre', say: 'Pendant la levée, le point du centre de gravité atteint l\'avant du triangle de stabilité.' },
+      { t: 0.8, target: (c) => TAG_W(RECEP.heavy), shot: TAG_SHOT_W(RECEP.heavy), say: 'L\'étiquette indique 2 900 kg. Le cariste ne l\'a pas lue.' },
+      { t: 1.4, target: 'plate', shot: PLAN.plate, say: 'La plaque indique une capacité de 2 000 kg : la charge la dépasse.' },
+      { when: (c) => c.fl.carried && c.fl.stability >= 1, target: 'equilibre', say: 'Pendant la levée, le point du centre de gravité atteint l\'avant du triangle de stabilité.' },
       { when: (c) => c.fl.pitch > 0.12, target: REAR, shot: PLAN.rear, say: 'Les roues arrière décollent du sol : le volant ne dirige plus le chariot.' },
-      { t: 6.6, target: BODY, kind: 'consequence', say: 'La charge glisse des fourches et le chariot retombe lourdement.' },
+      { seg: 'after', after: 2.55, target: BODY, kind: 'consequence', say: 'La charge glisse des fourches et le chariot retombe lourdement.' },
     ],
     retenir: 'Avant de lever, comparez la masse de la charge à la plaque de capacité.',
     lesson: [
@@ -472,33 +615,35 @@ export const DEMOS = [
       {
         kind: 'bad',
         setup(ctx) {
-          base(ctx, { x: -14, z: -12, h: Math.PI / 2 });
-          const p = ctx.world.addPallet({ id: 'S1', x: 0, z: 0, mass: 2900, load: 'blocks', loadH: 0.9 });
-          // palette posée au sol, fourches engagées dessous : le poids passe sur le chariot quand il lève
-          ctx.fl.attach(p, 0.0, true);
+          base(ctx, RECEP_POSE);
+          recepScene(ctx);
           ctx.fl.ignoreCapacity = true;
-          ctx.state.p = p;
+          ctx.state.p = ctx.state.heavy;
         },
-        cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] },
+        cam: RECEP_WIDE,
         segments: [
-          { d: 4, intro: true, in: {}, cap: 'Une palette de 2 900 kg est au sol. Les fourches sont engagées dessous.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
-          { d: 2.0, in: {}, cap: 'La plaque de capacité n\'est pas consultée.' },
+          { d: 4, intro: true, in: {}, cap: 'Deux palettes attendent dans l\'aire de réception, près du quai. Le cariste vient en prendre une.' },
+          { d: 8.6, in: (c) => engage(c, RECEP.heavy), cap: 'Il engage les fourches sous la palette de 2 900 kg.', cam: RECEP_SIDE },
           { d: 4.0, in: { lift: 1 }, cap: 'Le cariste lève la charge.' },
-          { d: 3.0, in: {}, cap: 'Le chariot bascule vers l\'avant.' },
+          { id: 'after', d: 4.0, in: {}, cap: 'Le chariot bascule vers l\'avant.' },
         ],
       },
       {
         kind: 'good',
         setup(ctx) {
-          base(ctx, { x: -14, z: -12, h: Math.PI / 2 });
-          const p = ctx.world.addPallet({ id: 'S2', x: 0, z: 0, mass: 900 });
-          ctx.fl.attach(p, 0.0, true);
+          base(ctx, RECEP_POSE);
+          recepScene(ctx);
+          ctx.state.p = ctx.state.light;
         },
-        cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] },
+        cam: RECEP_WIDE,
         segments: [
-          { d: 3, intro: true, in: {}, cap: 'Même tâche, avec une charge qui respecte la capacité du chariot.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
-          { d: 2.6, in: {}, cam: { mode: 'fixed', pos: [-12, 2.5, -5], look: [-13, 1, -12] }, cap: 'Le cariste consulte la plaque : la charge pèse 900 kg, et la capacité est de 2 000 kg.', shot: PLAN.plate },
-          { d: 3.5, in: { lift: 0.6 }, cap: 'Il lève la charge progressivement, à l\'arrêt. Le chariot reste stable.', shot: SIDE(-1) },
+          { d: 3, intro: true, in: {}, cap: 'Même tâche : le cariste vient prendre une palette dans l\'aire de réception.' },
+          { d: 3.4, in: (c) => (c.fl.z > -11.5 ? { speed: 0.8 } : { brake: 1 }), cap: 'Le cariste s\'arrête devant les palettes et lit les étiquettes : la palette de blocs pèse 2 900 kg.',
+            shot: { ...TAG_SHOT(RECEP.heavy), de: 1.2 } },
+          { d: 2.8, in: { brake: 1 }, cap: 'Il consulte la plaque : la capacité du chariot est de 2 000 kg. Il laisse cette palette.', shot: PLAN.plate },
+          { d: 8.4, in: (c) => engage(c, RECEP.light, 0.9), cap: 'Il prend la palette de 900 kg, sous la capacité du chariot.', cam: RECEP_SIDE,
+            shot: { ...TAG_SHOT(RECEP.light), a: 2.6 } },
+          { d: 3.5, in: { lift: 0.6 }, cap: 'Il lève la charge progressivement, à l\'arrêt. Le chariot reste stable.', shot: SIDE(1) },
         ],
       },
     ],
@@ -508,14 +653,18 @@ export const DEMOS = [
     title: 'Charge basse, freinage en douceur',
     risk: 'chute de la charge',
     icon: 'box',
-    summary: 'Le chariot roule avec la charge levée et le mât vers l\'avant, puis freine brusquement.',
-    reprise: { de: 2.8, a: 5.4 },
+    summary: 'Le cariste sort de l\'allée avec la charge encore levée, puis freine brusquement devant l\'allée piétonne.',
+    // Mise en scène (demande 295) : le cariste retire une palette du 2e niveau du palettier (lisses à 3,0 m), sort de l'allée
+    // et tourne vers la voie principale sans baisser la charge, le mât incliné vers l'avant. Un employé longe l'allée
+    // piétonne et arrive devant lui : le cariste freine fort, la charge glisse et tombe. Bonne version : il baisse la charge et
+    // incline le mât vers l'arrière avant de rouler, puis s'arrête en douceur devant l'allée piétonne.
+    reprise: { de: 12.6, a: 17.4 },
     stops: [
-      { t: 0.2, target: 'forks', shot: SIDE(-1), say: 'La charge est levée à 2,6 m.' },
+      { t: 0.2, target: 'forks', shot: SIDE(-1), say: 'Le cariste garde la charge à 3 m pour rouler.' },
       { t: 0.4, target: 'mast', shot: MAST(-1), say: 'Le mât est incliné vers l\'avant : le dosseret ne retient pas la charge.' },
-      { t: 2.8, target: 'speed', say: 'Le cariste roule vite avec la charge haute.' },
-      { t: 3.25, target: 'equilibre', shot: MAST(-1), say: 'Il freine brusquement : la charge glisse vers l\'avant.' },
-      { t: 4.6, target: LOAD, kind: 'consequence', say: 'La charge de 600 kg tombe de 2,6 m dans la zone de circulation.' },
+      { t: 12.6, target: 'speed', say: 'Il roule vite avec la charge haute.' },
+      { seg: 'impact', after: 0.25, target: 'equilibre', shot: MAST(-1), say: 'Un employé arrive. Le cariste freine brusquement : la charge glisse vers l\'avant.' },
+      { seg: 'impact', after: 1.3, target: LOAD, kind: 'consequence', say: 'La charge de 600 kg tombe de près de 3 m, devant l\'employé.' },
     ],
     retenir: 'Circulez avec une charge basse et le mât incliné vers l\'arrière.',
     lesson: [
@@ -527,37 +676,60 @@ export const DEMOS = [
       {
         kind: 'bad',
         setup(ctx) {
-          base(ctx, { x: -24, z: -14.5, h: Math.PI / 2 });
-          const p = ctx.world.addPallet({ id: 'D3', x: 0, z: 0, mass: 600, loadH: 1.1 });
-          ctx.fl.attach(p, 2.6);
-          ctx.fl.tilt = -4 * deg;
-          ctx.state.p = p;
+          base(ctx, HIGH_POSE);
+          highScene(ctx, HIGH_BAY.y + 0.05, -4 * deg);
         },
-        cam: { mode: 'fixed', pos: [-15, 4, -7.5], look: [-19.5, 1.2, -14.5] },
-        // reprise : on suit le chariot de côté, puis vue rapprochée qui inclut le point de chute
-        replayCam: { mode: 'follow', offset: [-5.5, 2.4, 1.5] },
+        cam: HIGH_WIDE,
+        replayCam: HIGH_CROSS,
         segments: [
-          { d: 4, intro: true, in: {}, cap: 'Une charge de 600 kg est levée à 2,6 m. Le mât est incliné vers l\'avant.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
-          { d: 3.0, in: { throttle: 1 }, cap: 'Le cariste roule avec la charge haute.' },
-          { id: 'impact', d: 3.2, in: { brake: 1 }, cap: 'Il freine brusquement.',
-            cam: { mode: 'fixed', pos: [-14.0, 2.6, -7.5], look: [-15.8, 1.2, -14.5] } },
-          { id: 'impact', d: 1.0, in: {}, cam: { mode: 'fixed', pos: [-14.0, 2.6, -7.5], look: [-15.8, 1.2, -14.5] }, cap: 'La charge tombe devant le chariot.' },
+          { d: 4, intro: true, in: {}, cap: 'Le cariste vient de retirer une palette de 600 kg du 2e niveau du palettier.' },
+          { id: 'drive', d: 14, in: (c) => highRoute(c, 0.8, 3.0), cap: 'Il sort de l\'allée sans baisser la charge.',
+            every(ctx, dt) {
+              if (ctx.state.leg === 5) ctx.jump('line');
+              walkTo(ctx.state.ped, -6, HIGH_PED_Z, pedPace(ctx, -0.6), dt);
+            } },
+          { id: 'line', d: 6, in: (c) => highRoute(c, 0.8, 3.0), cap: 'Il roule vers la voie principale, la charge toujours haute.', cam: HIGH_CROSS,
+            every(ctx, dt) {
+              if (ctx.fl.z < -0.6) ctx.jump('impact');
+              walkTo(ctx.state.ped, -6, HIGH_PED_Z, pedPace(ctx, -0.6), dt);
+            } },
+          { id: 'impact', d: 3.0, in: { brake: 1 }, cap: 'Un employé arrive : le cariste freine brusquement.',
+            every(ctx, dt) { const p = ctx.state.ped; walkTo(p, p.x, p.z, 1, dt); } },   // l'employé s'arrête net
+          { id: 'fall', d: 1.5, in: {}, cap: 'La charge tombe devant le chariot.' },
         ],
       },
       {
         kind: 'good',
         setup(ctx) {
-          base(ctx, { x: -24, z: -14.5, h: Math.PI / 2 });
-          const p = ctx.world.addPallet({ id: 'D3', x: 0, z: 0, mass: 600, loadH: 1.1 });
-          ctx.fl.attach(p, 0.15);
-          ctx.fl.tilt = 6 * deg;
+          base(ctx, HIGH_POSE);
+          highScene(ctx, HIGH_BAY.y + 0.05, -4 * deg);
         },
-        cam: { mode: 'fixed', pos: [-15, 4, -7.5], look: [-19.5, 1.2, -14.5] },
+        cam: HIGH_WIDE,
         segments: [
-          { d: 3, intro: true, in: {}, cap: 'Même charge et même trajet.', cam: { mode: 'orbit', r: 8, h: 3.8 } },
-          { d: 2.4, in: {}, cap: 'La charge est basse, et le mât est incliné vers l\'arrière.', shot: MAST(-1) },
-          { d: 3.0, in: { speed: 2.0 }, cam: { mode: 'fixed', pos: [-15, 4, -7.5], look: [-19.5, 1.2, -14.5] }, cap: 'Le centre de gravité reste bas.', shot: 'large' },
-          { d: 3.0, in: { brake: 0.5 }, cap: 'Le cariste anticipe l\'arrêt et freine progressivement. La charge reste bien en place.', shot: MAST(-1) },
+          { d: 3, intro: true, in: {}, cap: 'Même tâche : le cariste vient de retirer la même palette du palettier.' },
+          { d: 6.4, in: { lift: -1, tilt: 1 }, cap: 'Avant de rouler, il baisse la charge près du sol et incline le mât vers l\'arrière.',
+            shot: { pos: [-11.2, 2.4, 4.6], look: [-6.75, 1.5, 3.0], fov: 44 }, // du bout de l'allée : mât et charge de profil
+            every(ctx) { if (ctx.fl.forkY < 0.15) ctx.fl.forkY = 0.15; } },
+          { id: 'drive', d: 14, in: (c) => highRoute(c, 0.8, 1.8), cap: 'Il sort de l\'allée, charge basse, à vitesse modérée.', shot: 'large',
+            every(ctx, dt) {
+              if (ctx.state.leg === 5) ctx.jump('line');
+              walkTo(ctx.state.ped, -6, HIGH_PED_Z, pedPace(ctx, 1.0), dt);
+            } },
+          { id: 'line', d: 6, in: (c) => highRoute(c, 0.8, 1.8), cam: HIGH_CROSS,
+            every(ctx, dt) {
+              if (ctx.fl.z < 1.0) ctx.jump('stop');
+              walkTo(ctx.state.ped, -6, HIGH_PED_Z, pedPace(ctx, 1.0), dt);
+            } },
+          { id: 'stop', d: 3.6, in: { brake: 0.35 }, cap: 'Un employé arrive. Le cariste s\'arrête en douceur et lui cède le passage.',
+            // près du cariste, du côté de l'employé : le cariste tourne la tête vers lui
+            shot: { pos: [-15.0, 2.8, -7.4], look: [-10.6, 1.0, -2.2], fov: 40, de: 0.6 },
+            every(ctx, dt) {
+              const fl = ctx.fl, h = PEDH(ctx), want = Math.max(-1.2, Math.min(1.2, wrapA(Math.atan2(h[0] - fl.x, h[2] - fl.z) - fl.h)));
+              fl.headYaw = (fl.headYaw || 0) + (want - (fl.headYaw || 0)) * Math.min(1, dt * 4);
+              walkTo(ctx.state.ped, -6, HIGH_PED_Z, 1.2, dt);
+            } },
+          { d: 3.0, in: { speed: 1.2 }, cap: 'La voie est libre. Le cariste repart, la charge toujours basse.', shot: 'large',
+            every(ctx, dt) { ctx.fl.headYaw *= Math.max(0, 1 - dt * 4); walkTo(ctx.state.ped, -3, HIGH_PED_Z, 1.2, dt); } },
         ],
       },
     ],

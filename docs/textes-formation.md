@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.90. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.91. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -392,27 +392,28 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 ### 3. Regarder dans le sens du déplacement
 
 **Risque :** heurt d'un piéton en marche arrière
-**Résumé :** Le chariot recule pendant qu'un piéton passe derrière lui.
-**Ouverture (narration) :** Situation 3 : Regarder dans le sens du déplacement. Le chariot va reculer. Un employé en veste orange se rend à pied au quai de chargement.
+**Résumé :** Le cariste recule pour sortir de l'aire de préparation sans regarder derrière lui. Un employé passe derrière le chariot.
+**Ouverture (narration) :** Situation 3 : Regarder dans le sens du déplacement. Le cariste prend une palette dans l'aire de préparation. Un employé se rend à pied au quai de chargement.
 
 **Situation dangereuse (légendes) :**
-- Le chariot va reculer. Un employé en veste orange se rend à pied au quai de chargement.
-- Le cariste regarde vers l'avant.
-- Il recule en regardant vers l'avant.
-- L'arrière du chariot heurte le piéton.
+- Le cariste prend une palette dans l'aire de préparation. Un employé se rend à pied au quai de chargement.
+- Le cariste soulève la palette. Il regarde devant lui.
+- Il recule sans regarder derrière lui.
+- L'arrière du chariot heurte l'employé.
 
 **Méthode sécuritaire (légendes) :**
-- Même situation : le chariot va reculer pendant que l'employé se rend au quai.
-- Le cariste se tourne et regarde dans le sens du déplacement.
+- Même tâche : le cariste prend une palette pendant que l'employé se rend au quai.
+- Il soulève la palette. Avant de reculer, il se tourne et regarde derrière le chariot.
+- Il klaxonne pour avertir les personnes proches.
 - Il recule lentement. L'alarme de recul et le point bleu signalent sa manœuvre.
-- Un piéton approche. Le cariste s'arrête et lui cède le passage.
+- L'employé approche. Le cariste s'arrête et lui cède le passage.
 - La voie est libre. Le cariste reprend lentement sa manœuvre.
 
 **Les moments clés (narration) :**
-- 1. Le cariste regarde vers l'avant pendant qu'il recule.
+- 1. Le cariste regarde la palette, devant lui. Il ne vérifie pas derrière le chariot.
 - 2. Il recule trop vite.
-- 3. Le piéton passe derrière le chariot, hors du champ de vision du cariste.
-- 4. L'arrière du chariot heurte le piéton.
+- 3. L'employé passe derrière le chariot, hors du champ de vision du cariste.
+- 4. L'arrière du chariot heurte l'employé.
 
 **Analyse :**
 - En marche arrière, tournez la tête et le torse pour regarder dans le sens du déplacement.
@@ -455,25 +456,28 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 ### 5. Respecter la plaque de capacité
 
 **Risque :** basculement vers l'avant
-**Résumé :** Le cariste lève une charge qui dépasse la capacité nominale.
-**Ouverture (narration) :** Situation 5 : Respecter la plaque de capacité. Une palette de 2 900 kg est au sol. Les fourches sont engagées dessous.
+**Résumé :** Dans l'aire de réception, le cariste prend une palette plus lourde que la capacité du chariot.
+**Ouverture (narration) :** Situation 5 : Respecter la plaque de capacité. Deux palettes attendent dans l'aire de réception, près du quai. Le cariste vient en prendre une.
 
 **Situation dangereuse (légendes) :**
-- Une palette de 2 900 kg est au sol. Les fourches sont engagées dessous.
-- La plaque de capacité n'est pas consultée.
+- Deux palettes attendent dans l'aire de réception, près du quai. Le cariste vient en prendre une.
+- Il engage les fourches sous la palette de 2 900 kg.
 - Le cariste lève la charge.
 - Le chariot bascule vers l'avant.
 
 **Méthode sécuritaire (légendes) :**
-- Même tâche, avec une charge qui respecte la capacité du chariot.
-- Le cariste consulte la plaque : la charge pèse 900 kg, et la capacité est de 2 000 kg.
+- Même tâche : le cariste vient prendre une palette dans l'aire de réception.
+- Le cariste s'arrête devant les palettes et lit les étiquettes : la palette de blocs pèse 2 900 kg.
+- Il consulte la plaque : la capacité du chariot est de 2 000 kg. Il laisse cette palette.
+- Il prend la palette de 900 kg, sous la capacité du chariot.
 - Il lève la charge progressivement, à l'arrêt. Le chariot reste stable.
 
 **Les moments clés (narration) :**
-- 1. La plaque indique une capacité de 2 000 kg, alors que la charge pèse 2 900 kg.
-- 2. Pendant la levée, le point du centre de gravité atteint l'avant du triangle de stabilité.
-- 3. Les roues arrière décollent du sol : le volant ne dirige plus le chariot.
-- 4. La charge glisse des fourches et le chariot retombe lourdement.
+- 1. L'étiquette indique 2 900 kg. Le cariste ne l'a pas lue.
+- 2. La plaque indique une capacité de 2 000 kg : la charge la dépasse.
+- 3. Pendant la levée, le point du centre de gravité atteint l'avant du triangle de stabilité.
+- 4. Les roues arrière décollent du sol : le volant ne dirige plus le chariot.
+- 5. La charge glisse des fourches et le chariot retombe lourdement.
 
 **Analyse :**
 - La plaque de capacité indique la charge maximale pour un centre de charge précis, ici 600 mm.
@@ -485,27 +489,29 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 ### 6. Charge basse, freinage en douceur
 
 **Risque :** chute de la charge
-**Résumé :** Le chariot roule avec la charge levée et le mât vers l'avant, puis freine brusquement.
-**Ouverture (narration) :** Situation 6 : Charge basse, freinage en douceur. Une charge de 600 kg est levée à 2,6 m. Le mât est incliné vers l'avant.
+**Résumé :** Le cariste sort de l'allée avec la charge encore levée, puis freine brusquement devant l'allée piétonne.
+**Ouverture (narration) :** Situation 6 : Charge basse, freinage en douceur. Le cariste vient de retirer une palette de 600 kg du 2e niveau du palettier.
 
 **Situation dangereuse (légendes) :**
-- Une charge de 600 kg est levée à 2,6 m. Le mât est incliné vers l'avant.
-- Le cariste roule avec la charge haute.
-- Il freine brusquement.
+- Le cariste vient de retirer une palette de 600 kg du 2e niveau du palettier.
+- Il sort de l'allée sans baisser la charge.
+- Il roule vers la voie principale, la charge toujours haute.
+- Un employé arrive : le cariste freine brusquement.
 - La charge tombe devant le chariot.
 
 **Méthode sécuritaire (légendes) :**
-- Même charge et même trajet.
-- La charge est basse, et le mât est incliné vers l'arrière.
-- Le centre de gravité reste bas.
-- Le cariste anticipe l'arrêt et freine progressivement. La charge reste bien en place.
+- Même tâche : le cariste vient de retirer la même palette du palettier.
+- Avant de rouler, il baisse la charge près du sol et incline le mât vers l'arrière.
+- Il sort de l'allée, charge basse, à vitesse modérée.
+- Un employé arrive. Le cariste s'arrête en douceur et lui cède le passage.
+- La voie est libre. Le cariste repart, la charge toujours basse.
 
 **Les moments clés (narration) :**
-- 1. La charge est levée à 2,6 m.
+- 1. Le cariste garde la charge à 3 m pour rouler.
 - 2. Le mât est incliné vers l'avant : le dosseret ne retient pas la charge.
-- 3. Le cariste roule vite avec la charge haute.
-- 4. Il freine brusquement : la charge glisse vers l'avant.
-- 5. La charge de 600 kg tombe de 2,6 m dans la zone de circulation.
+- 3. Il roule vite avec la charge haute.
+- 4. Un employé arrive. Le cariste freine brusquement : la charge glisse vers l'avant.
+- 5. La charge de 600 kg tombe de près de 3 m, devant l'employé.
 
 **Analyse :**
 - Une charge haute élève le centre de gravité. Au freinage, la charge glisse facilement vers l'avant.
