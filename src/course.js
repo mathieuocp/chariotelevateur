@@ -17,7 +17,7 @@ export const COURSE_CODE = '';
 // La première est le texte affiché, lu d'un trait (demande 142) : pendant la lecture, chaque section nommée
 // s'éclaire dans le menu (HOME_MARKS : mot repère → section), sans arrêter la voix. La seconde présente les deux choix.
 export const HOME_VOICE = [
-  'Conduite sécuritaire du chariot élévateur. Cette formation présente les lois et les règlements, puis les pièces du chariot. Elle présente ensuite des mises en situation : chaque situation à risque, puis le bon geste. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions dans des défis de conduite, au simulateur.',
+  'Conduite sécuritaire du chariot élévateur. Cette formation présente les lois et les règlements, puis les pièces du chariot. Elle présente ensuite des mises en situation : chaque situation dangereuse, puis la méthode de travail sécuritaire. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions dans des défis de conduite, au simulateur.',
   'La formation s\'adapte à votre expérience. « Je découvre » présente toute la formation, une section à la fois. « J\'utilise déjà » commence par un test de classement : 26 questions, puis les 16 pièces clés du chariot. Vous revoyez ensuite seulement les notions manquées.',
   // mode classe (demande 238) : remplace la phrase précédente ; les deux choix sont alors désactivés
   'Le mode classe est activé : toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. Pour passer au mode individuel, touchez le bouton En classe, dans le menu.',
@@ -57,9 +57,9 @@ export const STEPS = [
     voice: 'Section 2, Le chariot. Objectif : identifier les pièces du chariot et leur rôle dans la sécurité. Commencez par les pièces clés, marquées d\'une étoile. Choisissez une pièce : elle s\'allume sur le chariot. Lisez ensuite sa fonction et sa bonne pratique.',
     // catalogue (grand écran) : la présentation affichée tant qu'aucune pièce n'est choisie
     voiceWide: ['Section 2, Le chariot. Objectif : identifier les pièces du chariot et leur rôle dans la sécurité. Le chariot élévateur à contrepoids.', ...INTRO, CATALOG_HINT].join(' ') },
-  { tab: 'demo', n: 3, icon: 'demos', title: 'Prévention', goal: 'Retenir les bons gestes', quiz: 'quiz-demos',
-    lead: 'Objectif : relever les gestes à risque et retenir le bon geste.',
-    voice: 'Section 3, Prévention. Objectif : relever les gestes à risque et retenir le bon geste. Chaque situation se déroule en 3 temps : ce qui peut arriver, les moments clés, puis le bon geste. Choisissez une situation parmi les cartes du haut.' },
+  { tab: 'demo', n: 3, icon: 'demos', title: 'Prévention', goal: 'Retenir la méthode sécuritaire', quiz: 'quiz-demos',
+    lead: 'Objectif : reconnaître une situation dangereuse, puis retenir la méthode de travail sécuritaire.',
+    voice: 'Section 3, Prévention. Objectif : reconnaître une situation dangereuse, puis retenir la méthode de travail sécuritaire. Chaque situation se déroule en 3 temps : la situation dangereuse, les moments clés, puis la méthode sécuritaire. Choisissez une situation parmi les cartes du haut.' },
   { tab: 'synth', n: 4, icon: 'synthese', title: 'Révision', goal: 'Réviser et se préparer',
     lead: 'Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.',
     // suivi des deux activités (VOICE_LINES.synthActs), des règles d'or (VOICE_LINES.synthGold, puis GOLDEN_RULES.v)
@@ -138,7 +138,7 @@ export const GOLDEN_RULES = GOLDEN_LIST.map((g, i) => ({ ...g, v: `Règle ${i + 
 export const READY = [
   { s: 'Je reconnais les situations à risque et les règles de prévention.', tab: 'theory' },
   { s: 'Je nomme les pièces clés et leur fonction.', tab: 'discover' },
-  { s: 'Je reconnais une situation à risque et le geste sécuritaire.', tab: 'demo' },
+  { s: 'Je reconnais une situation dangereuse et la méthode de travail sécuritaire.', tab: 'demo' },
   { s: 'J\'ai fait le quiz de révision et revu les questions manquées.', tab: 'synth' },
   { s: 'J\'ai terminé les défis de conduite.', tab: 'ex' },
 ];
@@ -175,7 +175,7 @@ export const lessonVoice = (d) => `À retenir : ${lowerFirst(d.retenir || d.less
 export const DEMO_VOICE = {
   observe: 'Observez la situation.',
   toReplay: 'La scène reprend aux moments clés.',
-  toGood: 'La scène reprend, cette fois avec le bon geste.',
+  toGood: 'La scène reprend, cette fois avec la méthode de travail sécuritaire.',
 };
 
 // Présentation de la situation, dite pendant que le film démarre : numéro et titre (comme la carte), puis
