@@ -80,7 +80,7 @@ const CRITERES = [
     test: (r) => { const ok = /HOME_MARKS/.test(read(r, 'src/course.js') + read(r, 'src/data.js') + read(r, 'src/main.js')) && /narr-hl/.test(read(r, 'src/main.js') + read(r, 'app/style.css')); return { ok, note: ok ? '' : 'voix seulement' }; } },
   { v: 'Commandes', d: 224, t: 'Manette dessinée : la fonction sur chaque bouton (pas une liste de boutons)', s: 'chariot : src/manette.js (padIconsSVG, padCardHTML)',
     test: (r) => { const ok = /<svg/.test(read(r, 'src/manette.js')); return { ok, note: ok ? '' : 'liste seulement' }; } },
-  { v: 'Structure', d: 211, t: 'Films de Prévention', s: 'chariot : 6', info: true,
+  { v: 'Structure', d: 211, t: 'Films de Prévention', s: 'chariot : 5 (demande 298 : seulement des cas réels documentés)', info: true,
     test: (r) => { const t = read(r, 'src/demos.js'); return { ok: null, note: t ? String((t.match(/^\s{2,4}id: '/gm) || []).length) : '—' }; } },
 
   // Critères ajoutés le 13 déc. (demande 236 : les sept propositions retenues)

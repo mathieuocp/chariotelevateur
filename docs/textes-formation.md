@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.91. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.93. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -9,7 +9,7 @@ Les mots entre ** ** sont affichés en gras.
 - Public : des **travailleurs adultes**, souvent avec des années d'expérience sur un chariot élévateur. Certains lisent difficilement ou maîtrisent moins bien le français.
 - But : montrer les **pratiques sécuritaires et responsables** du métier. Faire comprendre le fonctionnement de la machine (stabilité, charge, centre de gravité) pour reconnaître les situations qui pourraient mal tourner, et rappeler les obligations de la loi (RSST, LSST, CSTC, norme CSA B335).
 - Utilisation : en classe, projeté sur un téléviseur, avec un formateur ; ou seul, à l'ordinateur. Elle complète la formation pratique supervisée, elle ne la remplace pas.
-- Parcours : 1. Sécurité (fiches de loi et de prévention) ; 2. Le chariot (pièces et inspection) ; 3. Prévention (6 situations animées en 3D) ; 4. Révision (quiz) ; puis Conduire (simulateur).
+- Parcours : 1. Sécurité (fiches de loi et de prévention) ; 2. Le chariot (pièces et inspection) ; 3. Prévention (5 situations animées en 3D, tirées de cas réels) ; 4. Révision (quiz) ; puis Conduire (simulateur).
 
 ## 2. Règles d'écriture
 
@@ -453,72 +453,44 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 
 **À retenir :** Avant d'entrer, vérifiez que la remorque est retenue et que le voyant du quai est vert.
 
-### 5. Respecter la plaque de capacité
+### 5. Garder la zone de chute libre
 
-**Risque :** basculement vers l'avant
-**Résumé :** Dans l'aire de réception, le cariste prend une palette plus lourde que la capacité du chariot.
-**Ouverture (narration) :** Situation 5 : Respecter la plaque de capacité. Deux palettes attendent dans l'aire de réception, près du quai. Le cariste vient en prendre une.
-
-**Situation dangereuse (légendes) :**
-- Deux palettes attendent dans l'aire de réception, près du quai. Le cariste vient en prendre une.
-- Il engage les fourches sous la palette de 2 900 kg.
-- Le cariste lève la charge.
-- Le chariot bascule vers l'avant.
-
-**Méthode sécuritaire (légendes) :**
-- Même tâche : le cariste vient prendre une palette dans l'aire de réception.
-- Le cariste s'arrête devant les palettes et lit les étiquettes : la palette de blocs pèse 2 900 kg.
-- Il consulte la plaque : la capacité du chariot est de 2 000 kg. Il laisse cette palette.
-- Il prend la palette de 900 kg, sous la capacité du chariot.
-- Il lève la charge progressivement, à l'arrêt. Le chariot reste stable.
-
-**Les moments clés (narration) :**
-- 1. L'étiquette indique 2 900 kg. Le cariste ne l'a pas lue.
-- 2. La plaque indique une capacité de 2 000 kg : la charge la dépasse.
-- 3. Pendant la levée, le point du centre de gravité atteint l'avant du triangle de stabilité.
-- 4. Les roues arrière décollent du sol : le volant ne dirige plus le chariot.
-- 5. La charge glisse des fourches et le chariot retombe lourdement.
-
-**Analyse :**
-- La plaque de capacité indique la charge maximale pour un centre de charge précis, ici 600 mm.
-- Au-delà de cette limite, le centre de gravité passe devant l'essieu avant. Les roues arrière, qui dirigent le chariot, décollent du sol : le cariste perd la direction.
-- Si une charge dépasse la capacité du chariot, utilisez un chariot de plus grande capacité. Gardez le contrepoids d'origine, sans ajouter de poids ni de personne à l'arrière.
-
-**À retenir :** Avant de lever, comparez la masse de la charge à la plaque de capacité.
-
-### 6. Charge basse, freinage en douceur
-
-**Risque :** chute de la charge
-**Résumé :** Le cariste sort de l'allée avec la charge encore levée, puis freine brusquement devant l'allée piétonne.
-**Ouverture (narration) :** Situation 6 : Charge basse, freinage en douceur. Le cariste vient de retirer une palette de 600 kg du 2e niveau du palettier.
+**Risque :** écrasement par la chute de la charge
+**Résumé :** En vidant un conteneur, le cariste lève une pile de portes coincée. Elle bascule des fourches sur le travailleur qui l'aide.
+**Ouverture (narration) :** Situation 5 : Garder la zone de chute libre. Un conteneur est à quai. Le cariste en sort des piles de portes sur palette. Un travailleur l'aide, à côté de la charge.
 
 **Situation dangereuse (légendes) :**
-- Le cariste vient de retirer une palette de 600 kg du 2e niveau du palettier.
-- Il sort de l'allée sans baisser la charge.
-- Il roule vers la voie principale, la charge toujours haute.
-- Un employé arrive : le cariste freine brusquement.
-- La charge tombe devant le chariot.
+- Un conteneur est à quai. Le cariste en sort des piles de portes sur palette. Un travailleur l'aide, à côté de la charge.
+- Le cariste soulève une pile de portes de 910 kg.
+- Il recule pour sortir la pile du conteneur. La pile se coince.
+- Le cariste lève les fourches pour dégager la pile.
+- Il recule avec la pile levée à 1,35 m.
+- La pile bascule des fourches et tombe sur le travailleur.
 
 **Méthode sécuritaire (légendes) :**
-- Même tâche : le cariste vient de retirer la même palette du palettier.
-- Avant de rouler, il baisse la charge près du sol et incline le mât vers l'arrière.
-- Il sort de l'allée, charge basse, à vitesse modérée.
-- Un employé arrive. Le cariste s'arrête en douceur et lui cède le passage.
-- La voie est libre. Le cariste repart, la charge toujours basse.
+- Même tâche : le cariste vide le même conteneur, avec l'aide du même travailleur.
+- Avant de lever la pile, le travailleur s'éloigne de la charge, hors de la zone de chute.
+- La pile est attachée à sa palette : elle reste stable sur les fourches.
+- Le cariste soulève la pile de quelques centimètres seulement.
+- Il recule lentement. La pile se coince : il s'arrête aussitôt, sans forcer.
+- Il ne lève pas la pile pour la dégager : il la redépose au sol.
+- Il retire les fourches, puis replace le chariot bien droit devant la pile.
+- Il sort lentement la pile, fourches basses. Le travailleur reste à l'écart.
 
 **Les moments clés (narration) :**
-- 1. Le cariste garde la charge à 3 m pour rouler.
-- 2. Le mât est incliné vers l'avant : le dosseret ne retient pas la charge.
-- 3. Il roule vite avec la charge haute.
-- 4. Un employé arrive. Le cariste freine brusquement : la charge glisse vers l'avant.
-- 5. La charge de 600 kg tombe de près de 3 m, devant l'employé.
+- 1. Le travailleur aide le cariste. Il se tient à côté de la pile, dans la zone où elle peut tomber.
+- 2. La pile de portes de 910 kg se coince dans le conteneur.
+- 3. Pour dégager la pile, le cariste lève les fourches jusqu'à 1,35 m. Le travailleur reste à côté.
+- 4. La pile bascule des fourches.
+- 5. La pile tombe sur le travailleur et l'écrase.
 
 **Analyse :**
-- Une charge haute élève le centre de gravité. Au freinage, la charge glisse facilement vers l'avant.
-- Le mât incliné vers l'arrière appuie la charge contre le dosseret. Elle reste alors sur les fourches.
-- Circulez avec une charge basse, à environ 10 à 15 cm du sol, et le mât incliné vers l'arrière. Prévoyez vos arrêts pour freiner en douceur.
+- Le cas réel : en vidant un conteneur, une pile de portes de 910 kg s'est coincée. Elle a basculé des fourches levées à 1,35 m et a écrasé un travailleur qui se trouvait dans la zone de chute.
+- Gardez toute personne hors de la zone sous la charge et autour d'elle. Une charge levée peut tomber des fourches.
+- Si la charge se coince, arrêtez la manœuvre, sans forcer ni lever : une charge forcée peut basculer. L'employeur fixe la méthode pour la dégager.
+- Une pile instable se corrige avant le transport. Au besoin, attachez-la : elle reste ainsi en place sur les fourches. Circulez ensuite fourches basses.
 
-**À retenir :** Circulez avec une charge basse et le mât incliné vers l'arrière.
+**À retenir :** Avant de lever une charge, assurez-vous que personne ne se trouve dans la zone de chute.
 
 ## 7. Section 4 : Révision
 

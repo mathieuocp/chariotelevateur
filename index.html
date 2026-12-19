@@ -13,9 +13,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Chariot élévateur">
 <meta name="description" content="Formation à la conduite sécuritaire du chariot élévateur, avec simulateur 3D : sécurité, pièces du chariot, situations rejouées, quiz, défis de conduite et révision. Narration vocale, en français.">
-<link rel="stylesheet" href="app/style.css?v=1.99.92">
-<link rel="stylesheet" href="app/theme-clair.css?v=1.99.92">
-<link rel="stylesheet" href="app/theme-nuit.css?v=1.99.92">
+<link rel="stylesheet" href="app/style.css?v=1.99.93">
+<link rel="stylesheet" href="app/theme-clair.css?v=1.99.93">
+<link rel="stylesheet" href="app/theme-nuit.css?v=1.99.93">
 <script>/* polices de l'accueil demandées tout de suite (site en ligne seulement : refusé en fichier local) */
 if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-latin'].forEach(function (f) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = 'anonymous'; l.href = 'assets/polices/' + f + '.woff2'; document.head.appendChild(l); });</script>
 </head>
@@ -278,9 +278,10 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
     <div class="ds-now" aria-live="polite"><span class="ds-tag bad" id="ds-badge">Situation dangereuse</span><p class="ds-line" id="ds-line"></p></div>
     <button type="button" id="ds-more" class="ds-more" data-act="demo-log" aria-expanded="false" aria-controls="ds-full" title="Tout le texte de la situation" aria-label="Tout le texte de la situation"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/></svg></button>
     <div id="ds-full" class="ds-full">
-      <p class="ds-num" id="ds-num">Situation 1 sur 6</p>
+      <p class="ds-num" id="ds-num">Situation 1 sur 5</p>
       <h2 class="ds-title" id="ds-title"></h2>
       <p class="ds-risk" id="ds-risk"></p>
+      <p class="ds-src" id="ds-src"></p>
       <div id="ds-log" class="ds-log"></div>
     </div>
   </section>
@@ -544,6 +545,7 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <ul class="src-list">
 <li><i>Pour ne rien oublier concernant la sécurité des chariots élévateurs</i>, CNESST.</li>
 <li><i>Le chariot élévateur : un véhicule répandu, mais incompris</i>, revue <i>Prévention au travail</i>, CSST et IRSST, hiver 2014-2015.</li>
+<li>Rapport d'enquête EN004492, CNESST : pile de portes tombée des fourches en vidant un conteneur (Montréal, 13 décembre 2025).</li>
 <li><i>Avis de danger : levage avec plusieurs chariots élévateurs</i>, CNESST.</li>
 <li><i>Sécurité des machines : guide explicatif des exigences réglementaires</i>, CNESST.</li>
 </ul>
@@ -780,6 +782,6 @@ if (location.protocol !== 'file:') ['barlow-400-latin', 'barlow-condensed-700-la
 <script src="assets/voix/neutre/index.js"></script>
 <script src="app/plein-ecran.js" defer></script>
 <script src="app/correcteur.js" data-formation="Chariot élévateur" defer></script>
-<script src="app/simulateur.js?v=1.99.92"></script>
+<script src="app/simulateur.js?v=1.99.93"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
 // (d) Continuer ne fait pas reculer le temps de la démonstration (ni le plan du pilote).
 // (e) Film de la section Prévention, même voix lente : la fin (écran « À retenir ») attend la fin de la phrase, aucune coupure.
 // (f) Gros plans des films (demande 283) : chaque élément à observer (arrêt sur image, bon geste) a son plan, en place à la
-//     lecture ; aucune phrase coupée dans les six films ; reprise courte, arrêts sans temps mort.
+//     lecture ; aucune phrase coupée dans les films ; reprise courte, arrêts sans temps mort.
 // Temps virtuel : performance.now et l'horloge de la 3D sont remplacés ; la boucle d'images est arrêtée et chaque image
 // est calculée par le test (rendu 3D retiré pour aller vite). La voix simulée dit 10 caractères par seconde (lente).
 // Usage : npm run build, puis node tests/demo-narration.js (Playwright et Chromium).

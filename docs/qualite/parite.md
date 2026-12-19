@@ -1,6 +1,6 @@
 # Grille de parité des quatre formations
 
-Calculée le 19 décembre 2026 à 13 h 34. Outil : `node tools/parite/parite.mjs`.
+Calculée le 19 décembre 2026 à 15 h 23. Outil : `node tools/parite/parite.mjs`.
 
 | Critère | Demande | Chariot élévateur | Pont roulant | Chargeur sur roues | Camion-grue |
 |---|---|---|---|---|---|
@@ -8,7 +8,7 @@ Calculée le 19 décembre 2026 à 13 h 34. Outil : `node tools/parite/parite.mjs
 | Structure : Au moins quatre sections numérotées, puis le Simulateur | 211 | ✓ | ✓ | ✓ | ✓ |
 | Narration : Accueil : la section que la voix présente s'éclaire dans le menu | 234 | ✓ | ✓ | ✓ | ✓ |
 | Commandes : Manette dessinée : la fonction sur chaque bouton (pas une liste de boutons) | 224 | ✓ | ✓ | ✓ | ✓ |
-| Structure : Films de Prévention | 211 | 6 | 6 | — | — |
+| Structure : Films de Prévention | 211 | 5 | 3 | — | — |
 | Simulateur : Visite guidée de l'écran de conduite | 236 | ✓ | ✓ | ✓ | ✓ |
 | Simulateur : Démonstration d'une mission (pilote automatique) | 236 | ✓ | ✓ | ✓ | ✓ |
 | Simulateur : Téléphone : conduite seulement à l'horizontale | 236 | ✓ | ✓ | ✓ | ✓ |
@@ -70,7 +70,7 @@ Calculée le 19 décembre 2026 à 13 h 34. Outil : `node tools/parite/parite.mjs
 | Images : Images des cartes à jour : refaites depuis la scène 3D après la dernière modification du décor (personnages, machine, chantier) | 286 | ✓ | ✓ | ✓ | ✓ |
 | Interface : Plein écran sur téléphone : API plein écran (ordinateur, Android, iPad) ; iPhone : aide en images « Sur l’écran d’accueil », ligne « Plein écran » dans Options ; manifeste et icône d’application (module commun app/plein-ecran.js) | 284 | ✓ | ✓ | ✓ | ✓ |
 | Contenu : Points de l'inspection avant utilisation | 186 | 9 | 8 | 10 | 9 |
-| Contenu : Minutes de narration enregistrée (vitesse 1,1) | 203 | 49 min | 28 min | 49 min | 49 min |
-| Contenu : Version en ligne | 203 | 1.99.92 | 0.9.59 | 0.9.62 | 0.8.73 |
+| Contenu : Minutes de narration enregistrée (vitesse 1,1) | 203 | 49 min | 29 min | 49 min | 49 min |
+| Contenu : Version en ligne | 203 | 1.99.93 | 0.9.59 | 0.9.62 | 0.8.73 |
 
 Parité : Chariot élévateur 98 %, Pont roulant 98 %, Chargeur sur roues 100 %, Camion-grue 97 %.

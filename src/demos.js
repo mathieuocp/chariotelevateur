@@ -1,8 +1,12 @@
-import { bayInfo } from './world.js';
-import { localToWorld, clamp } from './geom.js';
+import { bayInfo, DOCK } from './world.js';
+import { clamp } from './geom.js';
 
 // ---------------------------------------------------------------------------
-// Démonstrations tirées d'exemples vécus (types d'accidents rapportés dans des enquêtes de la CNESST).
+// Démonstrations tirées d'accidents réels documentés (nouvelle règle du propriétaire, déc. 2026) : chaque film reproduit un
+// accident comme il a été vécu et cite sa source (source : affichée dans le texte du film et sur l'écran de fin). Un rapport
+// d'enquête de la CNESST : « Cas réel : rapport d'enquête EN…, CNESST » ; sinon, la revue Prévention au travail (CSST et
+// IRSST, hiver 2014-2015, docs/sources/dc600_202_144web.txt, pages du PDF) : « Statistiques et cas : … ». Aucun numéro de
+// rapport inventé ; un détail de mise en scène n'est jamais présenté comme un fait du rapport.
 // Consignes du propriétaire : .claude/skills/formation-ecran/SKILL.md, § 3 bis.
 //
 // Séquence d'une situation (src/main.js, startDemo) :
@@ -84,8 +88,6 @@ function occluders(world) {
 // Repères 3D des arrêts sur image
 const PED = (c) => c.state.ped.mesh;                                               // piéton (centre de sa silhouette, même renversé)
 const BODY = (c) => [c.fl.x, 1.1, c.fl.z];                                         // chariot
-const REAR = (c) => { const p = localToWorld(c.fl.x, c.fl.z, c.fl.h, 0, -1.5); return [p.x, 0.55, p.z]; };   // roues arrière
-const LOAD = (c) => c.state.p && c.state.p.mesh;                                   // charge (palette)
 
 // Gros plans (demande 283). Repère du chariot : lx = gauche du cariste, lz = avant, y = hauteur.
 const wp = (o) => { o.updateWorldMatrix(true, false); const e = o.matrixWorld.elements; return [e[12], e[13], e[14]]; };
@@ -102,16 +104,7 @@ const PLAN = {
   faceBack: { pos: (c) => off(c, HEAD(c), 1.0, 0.05, -0.75), look: HEAD, fov: 32 },
   // volant et mains, de haut, à gauche du cariste (bouton du klaxon au centre du volant)
   wheel: { pos: (c) => off(c, wp(c.fl.steeringWheel), 0.55, 0.62, -0.42), look: (c) => wp(c.fl.steeringWheel), fov: 40 },
-  // plaque de capacité sur le tableau de bord, vue du siège
-  plate: { pos: FL(0.3, 2.0, -0.66), look: FL(0.245, 1.377, -0.12), fov: 30 },
-  // roues arrière, au ras du sol, de côté : l'espace sous la roue se voit
-  rear: { pos: FL(2.6, 0.3, -1.3), look: FL(0, 0.2, -1.45), fov: 40 },
 };
-// de côté (s = 1 : à gauche du cariste, -1 : à droite) : hauteur de la charge et inclinaison du mât
-const SIDE = (s = 1) => ({ pos: (c) => FL(s * 5.0, 1.2 + 0.3 * c.fl.forkY, 1.0)(c), look: (c) => FL(0, 0.4 + 0.55 * c.fl.forkY, 1.1)(c), fov: 52 });
-// mât, dosseret et charge de plus près, de côté, à la hauteur de la charge
-const MAST = (s = 1) => ({ pos: (c) => FL(s * 4.2, 0.5 + c.fl.forkY, 1.7)(c), look: (c) => FL(0, 0.5 + c.fl.forkY, 1.8)(c), fov: 44 });
-
 // Film « Ralentir avant le virage » : allée transversale (ouest des palettiers) et allée de 5,8 m entre les rangées B et A.
 // Le chariot part arrêté sur la voie principale, juste au nord de l'allée piétonne (le contrepoids ne la touche pas).
 const AISLE_START = { x: -10.2, z: -1.3, h: 0 };
@@ -190,94 +183,153 @@ const PREP_BACK = { mode: 'fixed', pos: [-0.8, 3.0, -2.6], look: [-0.8, 1.3, -10
 const PREP_OVER = { pos: [5.0, 3.4, -5.6], look: [-1.8, 1.5, -9.6], fov: 50 };   // de l'est, derrière le chariot : l'employé et l'arrière
 const PREP_REAR = { pos: FL(0.8, 2.5, -7.4), look: FL(0, 1.7, -1.6), fov: 50 };
 
-// Film « Respecter la plaque de capacité » : aire de réception à l'ouest du quai 1 ; deux palettes viennent d'être
-// déchargées, étiquettes de masse tournées vers l'allée (nord). Le chariot arrive du nord, entre les deux palettes.
-const RECEP = { heavy: { x: 13.35, z: -17.8 }, light: { x: 14.65, z: -17.8 } };
-const RECEP_POSE = { x: 14.0, z: -10.6, h: Math.PI };
-function recepScene(ctx) {
-  const { world } = ctx;
-  world.addFloorArea(11.6, 16.6, -19.7, -16.3, 'RÉCEPTION', 0, 14.0, 2.6);
-  const heavy = world.addPallet({ id: 'R1', x: RECEP.heavy.x, z: RECEP.heavy.z, mass: 2900, load: 'blocks', loadH: 0.9 });
-  const light = world.addPallet({ id: 'R2', x: RECEP.light.x, z: RECEP.light.z, mass: 900, loadH: 0.9 });
-  // étiquettes aussi sur les côtés (copies de l'étiquette avant) : lisibles quand le mât cache la face avant
-  for (const p of [heavy, light]) {
-    const front = p.sprite.children[0], hw = 0.485;
-    for (const sx of [1, -1]) {
-      const t = front.clone();
-      t.position.set(sx * hw, front.position.y, 0);
-      t.rotation.set(0, sx * Math.PI / 2, 0);
-      p.sprite.add(t);
-    }
-  }
-  ctx.state.heavy = heavy; ctx.state.light = light;
-}
-// Approche d'une palette au sol : suit l'axe de la palette (x), ralentit, s'arrête fourches engagées à fond
-function engage(c, P, vMax = 1.0) {
-  const rem = c.fl.z - (P.z + 1.125);   // reste à parcourir jusqu'au dosseret (chariot vers le sud)
-  if (rem < 0.03) return { brake: 1 };
-  return aim(c, P.x, c.fl.z - 2.0, Math.min(vMax, 0.15 + 0.6 * rem));
-}
-// étiquette de masse (face nord de la charge) et plan rapproché, vu de l'allée, à hauteur des yeux du cariste
-const TAG = (P) => [P.x, 0.6, P.z + 0.6];
-const TAG_SHOT = (P) => ({ pos: [P.x + 0.5, 1.7, P.z + 3.0], look: TAG(P), fov: 22 });
-// étiquette du côté ouest, vue de l'ouest (version à risque : les fourches sont engagées, le mât cache la face avant)
-const TAG_W = (P) => [P.x - 0.49, 0.6, P.z];
-const TAG_SHOT_W = (P) => ({ pos: [P.x - 2.6, 1.3, P.z + 1.2], look: TAG_W(P), fov: 26 });
-const RECEP_WIDE = { mode: 'fixed', pos: [8.4, 5.2, -8.4], look: [14.2, 0.4, -15.6] };
-const RECEP_SIDE = { mode: 'fixed', pos: [8.6, 2.6, -13.2], look: [13.6, 0.9, -16.2] };
-
-// Film « Charge basse, freinage en douceur » : le cariste retire une palette du 2e niveau (lisses à 3,0 m) de la rangée B,
-// 1re travée, depuis l'allée de 5,8 m ; il sort de l'allée vers l'ouest, tourne vers le sud dans l'allée transversale, puis
-// roule vers la voie principale. Un employé longe l'allée piétonne (z ≈ -4) vers l'est et traverse devant le chariot.
-const HIGH_BAY = bayInfo('B', 0, 2);
-const HIGH_POSE = { x: HIGH_BAY.x, z: 3.5, h: Math.PI };   // palette sortie du palettier, encore à 3,0 m
-const HIGH_PED_Z = -4.0;
-const HIGH_X = -10.1;                                       // axe de l'allée transversale
-function highScene(ctx, forkY, tilt) {
+// Film « Garder la zone de chute libre » : cas réel EN004492 (CNESST, Montréal, 13 décembre 2025). En vidant un conteneur,
+// une pile de portes de 910 kg se coince, puis bascule des fourches levées à 1,35 m et écrase un travailleur qui se trouve
+// dans la zone de chute. Seuls ces faits viennent du rapport. Mise en scène (détails neutres) : le conteneur est au quai 1
+// (la remorque prend l'aspect d'un conteneur sur châssis : world.setTrailerLook) ; la pile, sur une palette longue, est en
+// travers des fourches ; elle accroche l'entrée du conteneur ; le travailleur aide le cariste, à côté de la charge.
+// Méthode sécuritaire (sources) : personne sous la partie élevée du chariot ni près de la charge (Prévention au travail,
+// hiver 2014-2015, p. 11, d'après ASME B56.1, 5.2.7 ; CSTC, art. 3.10.4, par. 4) ; pile stable, corrigée avant le transport
+// (même revue, p. 14) ; circuler fourches baissées (p. 11). La façon de dégager une charge coincée : décision de l'employeur.
+const CX = (DOCK.x0 + DOCK.x1) / 2;              // axe du conteneur
+const PILE_Z = -20.85;                             // pile à l'entrée du conteneur (plancher du conteneur : z < -20,5)
+const PILE_LZ = 1.0;                               // centre de la pile devant le chariot, fourches engagées à fond
+const CONT_POSE = { x: CX, z: PILE_Z + PILE_LZ, h: Math.PI };
+const WORKER = [CX - 1.8, -19.55];                // le travailleur, à gauche de l'entrée (à la gauche du cariste)
+const WORKER_AWAY = [CX - 4.6, -18.6];             // bonne version : à l'écart, hors de la zone de chute
+function contScene(ctx, straps) {
   const { world, fl } = ctx;
-  for (const [row, bay, lvl] of [['B', 0, 0], ['B', 0, 1], ['B', 1, 1], ['B', 1, 2], ['B', 2, 0], ['B', 2, 2], ['A', 0, 1], ['A', 0, 2], ['A', 1, 0], ['A', 1, 2], ['A', 2, 1]]) {
-    const b = bayInfo(row, bay, lvl);
-    world.addPallet({ id: '—', x: b.x, z: b.z, h: row === 'A' ? 0 : Math.PI, baseY: b.y, mass: 500, loadH: 1.1 });
-  }
-  const p = world.addPallet({ id: 'B3', x: 0, z: 0, mass: 600, loadH: 1.1 });
-  fl.attach(p, forkY);
-  fl.tilt = tilt;
-  ctx.state.p = p;
-  const ped = world.addPedestrian([[-26.6, HIGH_PED_Z], [-26.6, HIGH_PED_Z]], 0);
+  const o = world.addDoorPile({ mass: 910, straps });
+  ctx.state.p = o;   // cadrage du film : la pile reste dans l'image (demoFraming)
+  ctx.state.pile = { o, mode: 'held', lx: 0, lz: PILE_LZ, dh: 0, roll: 0, x: CX, y: 0, z: PILE_Z, h: Math.PI };
+  fl.forkY = 0.03; fl.tilt = 0;
+  const ped = world.addPedestrian([WORKER, WORKER], 0);
   ped.scripted = true;
+  ped.x = WORKER[0]; ped.z = WORKER[1]; ped.h = Math.PI / 2;   // tourné vers la pile (est)
   ctx.state.ped = ped;
+  guide(ped, true);
+  pilePlace(ctx);
 }
-// sortie de l'allée : recul de 1,2 m, quart de tour à droite (braquage à fond) vers l'ouest, quelques mètres dans l'allée,
-// quart de tour à gauche vers le sud au bout du palettier, puis ligne droite dans l'allée transversale (x = HIGH_X)
-function highRoute(c, vTurn, vLine) {
-  const fl = c.fl, s = c.state, W = 1.5 * Math.PI;
-  if (!s.leg) s.leg = 1;
-  if (s.leg === 1) { if (fl.z < 4.7) return { speed: -0.5 }; s.leg = 2; }
-  if (s.leg === 2) { if (wrapA(fl.h - W) < -0.3) return { speed: vTurn, steer: 1 }; s.leg = 3; s.z3 = fl.z; }
-  if (s.leg === 3) { if (fl.x > HIGH_X + 0.75) return aim(c, fl.x - 3.5, s.z3, vTurn); s.leg = 4; }
-  if (s.leg === 4) { if (wrapA(fl.h - Math.PI) > 0.5) return { speed: vTurn, steer: -1 }; s.leg = 5; }
-  return aim(c, HIGH_X, fl.z - 3.5, Math.abs(wrapA(fl.h - Math.PI)) < 0.3 ? vLine : vTurn);
+// le travailleur guide la pile : bras tendus vers elle (à l'arrêt)
+function guide(p, on) {
+  p.mesh.position.set(p.x, 0, p.z); p.mesh.rotation.y = p.h;
+  p.legs[0].rotation.x = p.legs[1].rotation.x = 0;
+  p.arms[0].rotation.x = p.arms[1].rotation.x = on ? -0.75 : 0;
 }
-// allure de l'employé : 1,1 m/s, puis, sur la ligne droite, de quoi arriver à 1,5 m de l'axe du chariot quand celui-ci
-// atteint zStop (il entre alors dans l'allée piétonne, devant le chariot)
-function pedPace(c, zStop) {
-  const { fl, state } = c;
-  if (state.leg !== 5 || fl.z <= zStop) return 1.1;
-  const t = (fl.z - zStop) / Math.max(0.6, fl.v);
-  return clamp((HIGH_X - 1.5 - state.ped.x) / t, 0.9, 1.6);
+// Pile sur les fourches (mode 'held' : décalage lx, lz, dh dans le repère du chariot, roulis) ou posée (mode 'floor')
+function pilePlace(c) {
+  const P = c.state.pile;
+  if (!P || P.mode === 'drop') return;
+  if (P.mode === 'held') {
+    const fl = c.fl, w = off(c, [fl.x, 0, fl.z], P.lx, 0, P.lz);
+    P.x = w[0]; P.z = w[2]; P.h = fl.h + P.dh;
+    P.y = (fl.y || 0) + Math.max(0, fl.forkY - 0.075);
+  }
+  const m = P.o.mesh;
+  m.position.set(P.x, P.y, P.z);
+  m.rotation.set(0, P.h, P.roll || 0, 'YXZ');
 }
-// vues : l'allée et le bout du palettier, de l'ouest-nord-ouest ; la traversée de l'allée piétonne, du sud-ouest
-const HIGH_WIDE = { mode: 'fixed', pos: [-15.6, 5.6, 9.6], look: [-7.6, 1.4, 2.6] };
-const HIGH_CROSS = { mode: 'fixed', pos: [-16.6, 3.6, -8.4], look: [-10.2, 1.2, -1.2] };
+// La pile quitte les fourches (chute réglée d'avance : la même à chaque lecture, retour en arrière compris). En travers des
+// fourches et déportée vers la gauche du cariste, elle pivote sur la fourche gauche, glisse, tombe d'abord sur son bout
+// gauche, puis se rabat sur le côté, sur le travailleur. Repère : u = vers la gauche de la pile, y = hauteur du centre de
+// gravité de la pile, th = roulis (négatif : le bout gauche descend).
+function pileDrop(c) {
+  const P = c.state.pile;
+  P.mode = 'drop';
+  P.base = { x: P.x, z: P.z, h: P.h, y: P.y };
+}
+const FALL_KEYS = (y0, hh) => {
+  // pivot : arête de la fourche gauche, 12 cm au-dessus du dessous de la palette ; centre de gravité à 2 cm à gauche
+  const rot = (u, y, t) => [u * Math.cos(t) - y * Math.sin(t), u * Math.sin(t) + y * Math.cos(t)];
+  const r1 = rot(0.02, hh - 0.12, -0.75);
+  return [
+    [0, 0, y0 + hh, 0],
+    [0.45, -0.02 + r1[0], y0 + 0.12 + r1[1], -0.75],
+    [0.85, 1.05, 1.18, -1.15],   // le bout gauche touche le sol
+    [1.25, 1.33, 0.69, 0.12],    // la pile se rabat ; son bout gauche repose sur les jambes du travailleur
+    [1.4, 1.35, 0.71, 0.1],
+  ];
+};
+function pileFall(c) {
+  const P = c.state.pile, B = P.base, hh = P.o.height / 2;
+  if (!B) return;
+  const K = FALL_KEYS(B.y, hh), t = Math.min(c.time, 1.4);
+  let k = 0;
+  while (k < K.length - 2 && t > K[k + 1][0]) k++;
+  const a = K[k], b = K[k + 1], f = clamp((t - a[0]) / (b[0] - a[0]), 0, 1);
+  const e = k === 0 ? f * f : k === 1 ? f * (1.4 - 0.4 * f) : k === 2 ? f * f : f;   // bascule et rabat accélérés
+  const u = a[1] + (b[1] - a[1]) * e, yc = a[2] + (b[2] - a[2]) * e, th = a[3] + (b[3] - a[3]) * e;
+  P.theta = th;
+  const lx = Math.cos(B.h), lz = -Math.sin(B.h), du = u + hh * Math.sin(th);
+  const m = P.o.mesh;
+  m.position.set(B.x + lx * du, yc - hh * Math.cos(th), B.z + lz * du);
+  m.rotation.set(0, B.h, th, 'YXZ');
+  if (!P.thud && t >= 0.85) { P.thud = true; c.sfx && c.sfx.thud(1); }
+}
+// la pile (en chute) atteint le travailleur : il est renversé, la pile tombe sur lui
+// la pile atteint le travailleur : il tombe sur le dos, la pile se rabat sur ses jambes (chute réglée d'avance, comme la pile)
+function crushWatch(c) {
+  const s = c.state, ped = s.ped;
+  pileFall(c);
+  if (c.time < 0.75) return;
+  if (!s.hit) { s.hit = true; ped.stopped = true; ped.x0 = ped.x; c.sfx && c.sfx.thud(0.8); }
+  const k = clamp((c.time - 0.75) / 0.45, 0, 1), e = k * k;
+  ped.x = ped.x0 - 0.3 * e;
+  ped.mesh.rotation.set(-(Math.PI / 2 - 0.1) * e, Math.PI / 2, 0, 'YXZ');
+  ped.mesh.position.set(ped.x, 0, ped.z);
+  ped.arms[0].rotation.x = ped.arms[1].rotation.x = -0.75 - 1.6 * e;
+  ped.arms[0].rotation.z = -0.35 * e; ped.arms[1].rotation.z = 0.35 * e;
+  ped.legs[0].rotation.x = ped.legs[1].rotation.x = 0;
+}
+const PILE = (c) => c.state.pile.o.mesh;
+const CONT_WIDE = { mode: 'fixed', pos: [17.5, 3.4, -15.5], look: [20.8, 0.9, -20.1] };
+const CONT_FALL = { mode: 'fixed', pos: [17.0, 3.4, -15.6], look: [20.2, 0.7, -19.8] };   // la pile tombe, le travailleur
+const CONT_NEAR = { mode: 'fixed', pos: [17.9, 3.0, -16.4], look: [20.7, 1.0, -20.0] };
+// gros plans : le travailleur à côté de la pile ; l'entrée du conteneur (pile coincée) ; les fourches levées et le travailleur
+const SH_WORKER = { pos: [CX - 3.1, 2.4, -17.0], look: [CX - 1.3, 1.0, -20.0], fov: 40 };
+const SH_JAM = { pos: [CX - 2.5, 2.6, -17.6], look: [CX - 0.9, 0.8, -20.4], fov: 52 };
+const SH_FORKS = { pos: [CX - 3.5, 2.8, -16.8], look: [CX - 0.7, 1.2, -20.0], fov: 42 };
+// bonne version
+const SH_AWAY = { pos: [CX - 2.0, 3.0, -15.0], look: [CX - 2.0, 0.9, -19.3], fov: 48 };
+const SH_STRAP = { pos: [CX - 1.3, 3.4, -19.6], look: [CX - 0.8, 0.9, -21.0], fov: 46 };
+const SH_LOW = { pos: [CX - 3.9, 1.5, -17.6], look: [CX - 0.5, 0.3, -20.4], fov: 42 };
+const SH_ALIGN = { pos: [CX - 3.5, 3.2, -16.8], look: [CX - 0.2, 0.4, -20.2], fov: 46 };
+const SH_EXIT = { pos: [CX - 2.9, 3.6, -14.6], look: [CX - 1.7, 0.8, -19.2], fov: 54 };
+// la pile accroche l'entrée du conteneur après « at » m de recul : son bout gauche reste en place, elle pivote sur les fourches
+function pullWatch(c, at, yaw, fy) {
+  const s = c.state, P = s.pile, fl = c.fl;
+  if (fl.forkY > fy) fl.forkY = fy;
+  if (s.zs == null) s.zs = fl.z;
+  if (!s.caught && fl.z - s.zs >= at) { s.caught = true; s.z0 = fl.z; }
+  if (s.caught) { const d = Math.max(0, fl.z - s.z0); P.lz = PILE_LZ + d * 0.5; P.dh = -Math.min(yaw, d * 1.2); }
+  pilePlace(c);
+}
+// inclinaison de la pile (rad) : 0 = à plat
+function face(p, x, z) { p.h = Math.atan2(x - p.x, z - p.z); p.mesh.rotation.y = p.h; }
+// le cariste tourne la tête vers un point
+function headTo(c, pt, dt) {
+  const fl = c.fl, want = clamp(wrapA(Math.atan2(pt[0] - fl.x, pt[2] - fl.z) - fl.h), -1.2, 1.2);
+  fl.headYaw = (fl.headYaw || 0) + (want - (fl.headYaw || 0)) * Math.min(1, dt * 4);
+}
+// bonne version : le chariot revient dans l'axe de la pile posée, fourches engagées à fond
+function alignIn(c) {
+  const P = c.state.pile, fl = c.fl, sn = Math.sin(P.h), co = Math.cos(P.h);
+  const ahead = (P.x - fl.x) * sn + (P.z - fl.z) * co;   // distance au centre de la pile, dans l'axe de la pile
+  if (ahead <= PILE_LZ + 0.01) return { brake: 1 };
+  // vise un point loin devant, dans l'axe de la pile : le chariot se remet dans cet axe en avançant
+  return aim(c, P.x + sn * 4, P.z + co * 4, Math.min(0.35, 0.1 + 0.5 * (ahead - PILE_LZ)));
+}
 
 // Ordre d'importance (demandes 264 et 265) : le cas le plus grave d'abord (renversement latéral, 1re cause de décès, PAT p. 11 ;
 // heurt d'un piéton, 2e cause, PAT p. 9 ; chute du quai, PAT p. 11), puis les autres. Images des cartes : assets/cartes/demo-N.jpg (N = rang).
+// Film retiré (déc. 2026) : « Respecter la plaque de capacité » (aucun accident réel documenté dans les sources).
 export const DEMOS = [
   {
     id: 'renversement',
     title: 'Ralentir avant le virage',
     risk: 'renversement latéral',
     icon: '⚠️',
+    source: 'Statistiques et cas : Prévention au travail, hiver 2014-2015, p. 10-11 (cas de Granby, 2013)',
     summary: 'Le chariot entre dans une allée sans ralentir, et la ceinture n\'est pas attachée.',
     // Mise en scène (demande du propriétaire) : le chariot roule à vide dans l'allée transversale, le long du bout des
     // palettiers, puis tourne à droite pour entrer dans l'allée de 5,8 m (entre les rangées B et A) où l'attend une palette.
@@ -348,6 +400,7 @@ export const DEMOS = [
     title: 'Ralentir, klaxonner, regarder',
     risk: 'heurt d\'un piéton (angle mort)',
     icon: 'person',
+    source: 'Statistiques : Prévention au travail, hiver 2014-2015, p. 9',
     summary: 'Le chariot sort d\'une allée, et un piéton est caché derrière le palettier.',
     reprise: { de: 2.8, a: 6.5 },
     stops: [
@@ -443,6 +496,7 @@ export const DEMOS = [
     title: 'Regarder dans le sens du déplacement',
     risk: 'heurt d\'un piéton en marche arrière',
     icon: 'uturn',
+    source: 'Statistiques : Prévention au travail, hiver 2014-2015, p. 9',
     summary: 'Le cariste recule pour sortir de l\'aire de préparation sans regarder derrière lui. Un employé passe derrière le chariot.',
     // Mise en scène (demande 295) : le cariste vient de prendre une palette dans l'aire de préparation (rangée avant, palettes
     // gerbées autour) ; il la soulève, puis recule vers le nord pour sortir de l'aire. L'employé se rend à pied au quai, vers l'est.
@@ -529,6 +583,7 @@ export const DEMOS = [
     title: 'Remorque retenue, voyant vert',
     risk: 'chute entre le quai et la remorque',
     icon: 'truck',
+    source: 'Statistiques et cas : Prévention au travail, hiver 2014-2015, p. 11 (cas du 10 février 2011)',
     summary: 'Le chariot entre dans une remorque sans retenue, et le camion démarre.',
     reprise: { de: 7.0, a: 10.2 },
     stops: [
@@ -588,148 +643,110 @@ export const DEMOS = [
         ],
       },
     ],
-  },  {
-    id: 'surcharge',
-    title: 'Respecter la plaque de capacité',
-    risk: 'basculement vers l\'avant',
-    icon: 'load',
-    summary: 'Dans l\'aire de réception, le cariste prend une palette plus lourde que la capacité du chariot.',
-    // Mise en scène (demande 295) : deux palettes déchargées dans l'aire de réception, près du quai, étiquettes de masse
-    // lisibles (2 900 kg et 900 kg). Version à risque : le cariste prend la palette de 2 900 kg sans lire l'étiquette ni la
-    // plaque, et la lève ; bonne version : il lit l'étiquette et la plaque, laisse la palette lourde et prend celle de 900 kg.
-    reprise: { de: 10.2, a: 15.2 },
-    stops: [
-      { t: 0.8, target: (c) => TAG_W(RECEP.heavy), shot: TAG_SHOT_W(RECEP.heavy), say: 'L\'étiquette indique 2 900 kg. Le cariste ne l\'a pas lue.' },
-      { t: 1.4, target: 'plate', shot: PLAN.plate, say: 'La plaque indique une capacité de 2 000 kg : la charge la dépasse.' },
-      { when: (c) => c.fl.carried && c.fl.stability >= 1, target: 'equilibre', say: 'Pendant la levée, le point du centre de gravité atteint l\'avant du triangle de stabilité.' },
-      { when: (c) => c.fl.pitch > 0.12, target: REAR, shot: PLAN.rear, say: 'Les roues arrière décollent du sol : le volant ne dirige plus le chariot.' },
-      { seg: 'after', after: 2.55, target: BODY, kind: 'consequence', say: 'La charge glisse des fourches et le chariot retombe lourdement.' },
-    ],
-    retenir: 'Avant de lever, comparez la masse de la charge à la plaque de capacité.',
-    lesson: [
-      'La plaque de capacité indique la charge maximale pour un centre de charge précis, ici 600 mm.',
-      'Au-delà de cette limite, le centre de gravité passe devant l\'essieu avant. Les roues arrière, qui dirigent le chariot, décollent du sol : le cariste perd la direction.',
-      'Si une charge dépasse la capacité du chariot, utilisez un chariot de plus grande capacité. Gardez le contrepoids d\'origine, sans ajouter de poids ni de personne à l\'arrière.',
-    ],
-    phases: [
-      {
-        kind: 'bad',
-        setup(ctx) {
-          base(ctx, RECEP_POSE);
-          recepScene(ctx);
-          ctx.fl.ignoreCapacity = true;
-          ctx.state.p = ctx.state.heavy;
-        },
-        cam: RECEP_WIDE,
-        segments: [
-          { d: 4, intro: true, in: {}, cap: 'Deux palettes attendent dans l\'aire de réception, près du quai. Le cariste vient en prendre une.' },
-          { d: 8.6, in: (c) => engage(c, RECEP.heavy), cap: 'Il engage les fourches sous la palette de 2 900 kg.', cam: RECEP_SIDE },
-          { d: 4.0, in: { lift: 1 }, cap: 'Le cariste lève la charge.' },
-          { id: 'after', d: 4.0, in: {}, cap: 'Le chariot bascule vers l\'avant.' },
-        ],
-      },
-      {
-        kind: 'good',
-        setup(ctx) {
-          base(ctx, RECEP_POSE);
-          recepScene(ctx);
-          ctx.state.p = ctx.state.light;
-        },
-        cam: RECEP_WIDE,
-        segments: [
-          { d: 3, intro: true, in: {}, cap: 'Même tâche : le cariste vient prendre une palette dans l\'aire de réception.' },
-          { d: 3.4, in: (c) => (c.fl.z > -11.5 ? { speed: 0.8 } : { brake: 1 }), cap: 'Le cariste s\'arrête devant les palettes et lit les étiquettes : la palette de blocs pèse 2 900 kg.',
-            shot: { ...TAG_SHOT(RECEP.heavy), de: 1.2 } },
-          { d: 2.8, in: { brake: 1 }, cap: 'Il consulte la plaque : la capacité du chariot est de 2 000 kg. Il laisse cette palette.', shot: PLAN.plate },
-          { d: 8.4, in: (c) => engage(c, RECEP.light, 0.9), cap: 'Il prend la palette de 900 kg, sous la capacité du chariot.', cam: RECEP_SIDE,
-            shot: { ...TAG_SHOT(RECEP.light), a: 2.6 } },
-          { d: 3.5, in: { lift: 0.6 }, cap: 'Il lève la charge progressivement, à l\'arrêt. Le chariot reste stable.', shot: SIDE(1) },
-        ],
-      },
-    ],
   },
   {
-    id: 'charge-haute',
-    title: 'Charge basse, freinage en douceur',
-    risk: 'chute de la charge',
+    id: 'zone-chute',
+    equilibre: false,   // tableau Équilibre caché : la pile n'est pas une charge portée par la physique du chariot
+    title: 'Garder la zone de chute libre',
+    risk: 'écrasement par la chute de la charge',
     icon: 'box',
-    summary: 'Le cariste sort de l\'allée avec la charge encore levée, puis freine brusquement devant l\'allée piétonne.',
-    // Mise en scène (demande 295) : le cariste retire une palette du 2e niveau du palettier (lisses à 3,0 m), sort de l'allée
-    // et tourne vers la voie principale sans baisser la charge, le mât incliné vers l'avant. Un employé longe l'allée
-    // piétonne et arrive devant lui : le cariste freine fort, la charge glisse et tombe. Bonne version : il baisse la charge et
-    // incline le mât vers l'arrière avant de rouler, puis s'arrête en douceur devant l'allée piétonne.
-    reprise: { de: 12.6, a: 17.4 },
+    source: 'Cas réel : rapport d\'enquête EN004492, CNESST (Montréal, 13 décembre 2025)',
+    summary: 'En vidant un conteneur, le cariste lève une pile de portes coincée. Elle bascule des fourches sur le travailleur qui l\'aide.',
+    // Faits du rapport : conteneur vidé, pile de portes de 910 kg coincée, bascule des fourches levées à 1,35 m, travailleur
+    // écrasé dans la zone de chute. Le reste est de la mise en scène (voir CX, plus haut).
+    reprise: { de: 6.6, a: 11.6 },
     stops: [
-      { t: 0.2, target: 'forks', shot: SIDE(-1), say: 'Le cariste garde la charge à 3 m pour rouler.' },
-      { t: 0.4, target: 'mast', shot: MAST(-1), say: 'Le mât est incliné vers l\'avant : le dosseret ne retient pas la charge.' },
-      { t: 12.6, target: 'speed', say: 'Il roule vite avec la charge haute.' },
-      { seg: 'impact', after: 0.25, target: 'equilibre', shot: MAST(-1), say: 'Un employé arrive. Le cariste freine brusquement : la charge glisse vers l\'avant.' },
-      { seg: 'impact', after: 1.3, target: LOAD, kind: 'consequence', say: 'La charge de 600 kg tombe de près de 3 m, devant l\'employé.' },
+      { t: 0.3, target: PED, shot: SH_WORKER, say: 'Le travailleur aide le cariste. Il se tient à côté de la pile, dans la zone où elle peut tomber.' },
+      { when: (c) => c.state.caught && c.fl.v < 0.05, target: (c) => off(c, [c.state.pile.x, 0, c.state.pile.z], 1.0, 0.7, 0), shot: SH_JAM, say: 'La pile de portes de 910 kg se coince dans le conteneur.' },
+      { when: (c) => c.fl.forkY >= 1.33, target: 'forks', shot: SH_FORKS, say: 'Pour dégager la pile, le cariste lève les fourches jusqu\'à 1,35 m. Le travailleur reste à côté.' },
+      { when: (c) => c.state.pile.mode === 'drop' && c.state.pile.theta < -0.35, target: PILE, shot: 'large', say: 'La pile bascule des fourches.' },
+      { seg: 'fall', after: 1.6, target: PED, kind: 'consequence', say: 'La pile tombe sur le travailleur et l\'écrase.' },
     ],
-    retenir: 'Circulez avec une charge basse et le mât incliné vers l\'arrière.',
+    retenir: 'Avant de lever une charge, assurez-vous que personne ne se trouve dans la zone de chute.',
     lesson: [
-      'Une charge haute élève le centre de gravité. Au freinage, la charge glisse facilement vers l\'avant.',
-      'Le mât incliné vers l\'arrière appuie la charge contre le dosseret. Elle reste alors sur les fourches.',
-      'Circulez avec une charge basse, à environ 10 à 15 cm du sol, et le mât incliné vers l\'arrière. Prévoyez vos arrêts pour freiner en douceur.',
+      'Le cas réel : en vidant un conteneur, une pile de portes de 910 kg s\'est coincée. Elle a basculé des fourches levées à 1,35 m et a écrasé un travailleur qui se trouvait dans la zone de chute.',
+      'Gardez toute personne hors de la zone sous la charge et autour d\'elle. Une charge levée peut tomber des fourches.',
+      'Si la charge se coince, arrêtez la manœuvre, sans forcer ni lever : une charge forcée peut basculer. L\'employeur fixe la méthode pour la dégager.',
+      'Une pile instable se corrige avant le transport. Au besoin, attachez-la : elle reste ainsi en place sur les fourches. Circulez ensuite fourches basses.',
     ],
     phases: [
       {
         kind: 'bad',
         setup(ctx) {
-          base(ctx, HIGH_POSE);
-          highScene(ctx, HIGH_BAY.y + 0.05, -4 * deg);
+          base(ctx, CONT_POSE, { dock: { trailer: true, locked: true, leveler: 1, container: true } });
+          contScene(ctx, false);
         },
-        cam: HIGH_WIDE,
-        replayCam: HIGH_CROSS,
+        cam: CONT_WIDE,
+        replayCam: CONT_NEAR,
         segments: [
-          { d: 4, intro: true, in: {}, cap: 'Le cariste vient de retirer une palette de 600 kg du 2e niveau du palettier.' },
-          { id: 'drive', d: 14, in: (c) => highRoute(c, 0.8, 3.0), cap: 'Il sort de l\'allée sans baisser la charge.',
+          { d: 4, intro: true, in: {}, cap: 'Un conteneur est à quai. Le cariste en sort des piles de portes sur palette. Un travailleur l\'aide, à côté de la charge.',
+            every: pilePlace },
+          { d: 1.0, in: (c) => (c.fl.forkY < 0.3 ? { lift: 0.8 } : {}), cap: 'Le cariste soulève une pile de portes de 910 kg.',
+            every(ctx) { if (ctx.fl.forkY > 0.3) ctx.fl.forkY = 0.3; pilePlace(ctx); } },
+          { id: 'pull', d: 3.2, in: (c) => (c.state.caught && c.fl.z - c.state.z0 > 0.16 ? { brake: 1 } : { speed: -0.35 }),
+            cap: 'Il recule pour sortir la pile du conteneur. La pile se coince.', every: (c) => pullWatch(c, 0.5, 0.12, 0.3) },
+          { id: 'force', d: 3.0, in: (c) => (c.fl.forkY < 1.35 ? { lift: 1 } : {}), cap: 'Le cariste lève les fourches pour dégager la pile.',
             every(ctx, dt) {
-              if (ctx.state.leg === 5) ctx.jump('line');
-              walkTo(ctx.state.ped, -6, HIGH_PED_Z, pedPace(ctx, -0.6), dt);
+              const fl = ctx.fl, P = ctx.state.pile;
+              if (fl.forkY > 1.35) fl.forkY = 1.35;
+              if (!P.free) {
+                P.roll = -Math.min(0.12, (fl.forkY - 0.3) * 0.3);   // le bout accroché reste plus bas
+                if (fl.forkY > 1.25) { P.free = true; P.ft = 0; P.r0 = P.roll; P.lz0 = P.lz; }
+              } else {
+                // la pile se décroche d'un coup : elle se replace sur les fourches, déportée vers la gauche du cariste
+                P.ft += dt;
+                const k = Math.min(1, P.ft / 0.4);
+                P.roll = P.r0 * (1 - k) + 0.04 * Math.sin(k * Math.PI);
+                P.lx = 0.32 * k; P.lz = P.lz0 + (PILE_LZ + 0.05 - P.lz0) * k;
+              }
+              pilePlace(ctx);
             } },
-          { id: 'line', d: 6, in: (c) => highRoute(c, 0.8, 3.0), cap: 'Il roule vers la voie principale, la charge toujours haute.', cam: HIGH_CROSS,
-            every(ctx, dt) {
-              if (ctx.fl.z < -0.6) ctx.jump('impact');
-              walkTo(ctx.state.ped, -6, HIGH_PED_Z, pedPace(ctx, -0.6), dt);
+          { id: 'back', d: 4, in: { speed: -0.5 }, cap: 'Il recule avec la pile levée à 1,35 m.',
+            every(ctx) {
+              const s = ctx.state;
+              if (s.zb == null) s.zb = ctx.fl.z;
+              pilePlace(ctx);
+              if (ctx.fl.z - s.zb > 0.85) { pileDrop(ctx); ctx.jump('fall'); }
             } },
-          { id: 'impact', d: 3.0, in: { brake: 1 }, cap: 'Un employé arrive : le cariste freine brusquement.',
-            every(ctx, dt) { const p = ctx.state.ped; walkTo(p, p.x, p.z, 1, dt); } },   // l'employé s'arrête net
-          { id: 'fall', d: 1.5, in: {}, cap: 'La charge tombe devant le chariot.' },
+          { id: 'fall', d: 3.0, in: { brake: 1 }, cap: 'La pile bascule des fourches et tombe sur le travailleur.', every: crushWatch,
+            cam: CONT_FALL, replayCam: CONT_FALL },
         ],
       },
       {
         kind: 'good',
         setup(ctx) {
-          base(ctx, HIGH_POSE);
-          highScene(ctx, HIGH_BAY.y + 0.05, -4 * deg);
+          base(ctx, CONT_POSE, { dock: { trailer: true, locked: true, leveler: 1, container: true } });
+          contScene(ctx, true);
         },
-        cam: HIGH_WIDE,
+        cam: CONT_WIDE,
         segments: [
-          { d: 3, intro: true, in: {}, cap: 'Même tâche : le cariste vient de retirer la même palette du palettier.' },
-          { d: 6.4, in: { lift: -1, tilt: 1 }, cap: 'Avant de rouler, il baisse la charge près du sol et incline le mât vers l\'arrière.',
-            shot: { pos: [-11.2, 2.4, 4.6], look: [-6.75, 1.5, 3.0], fov: 44 }, // du bout de l'allée : mât et charge de profil
-            every(ctx) { if (ctx.fl.forkY < 0.15) ctx.fl.forkY = 0.15; } },
-          { id: 'drive', d: 14, in: (c) => highRoute(c, 0.8, 1.8), cap: 'Il sort de l\'allée, charge basse, à vitesse modérée.', shot: 'large',
+          { d: 3, intro: true, in: {}, cap: 'Même tâche : le cariste vide le même conteneur, avec l\'aide du même travailleur.', every: pilePlace },
+          { d: 4.2, in: {}, cap: 'Avant de lever la pile, le travailleur s\'éloigne de la charge, hors de la zone de chute.', shot: SH_AWAY,
             every(ctx, dt) {
-              if (ctx.state.leg === 5) ctx.jump('line');
-              walkTo(ctx.state.ped, -6, HIGH_PED_Z, pedPace(ctx, 1.0), dt);
+              const p = ctx.state.ped;
+              if (ctx.time > 0.5 && walkTo(p, WORKER_AWAY[0], WORKER_AWAY[1], 1.3, dt)) face(p, ctx.fl.x, ctx.fl.z);
+              headTo(ctx, [p.x, 1.5, p.z], dt);
             } },
-          { id: 'line', d: 6, in: (c) => highRoute(c, 0.8, 1.8), cam: HIGH_CROSS,
-            every(ctx, dt) {
-              if (ctx.fl.z < 1.0) ctx.jump('stop');
-              walkTo(ctx.state.ped, -6, HIGH_PED_Z, pedPace(ctx, 1.0), dt);
-            } },
-          { id: 'stop', d: 3.6, in: { brake: 0.35 }, cap: 'Un employé arrive. Le cariste s\'arrête en douceur et lui cède le passage.',
-            // près du cariste, du côté de l'employé : le cariste tourne la tête vers lui
-            shot: { pos: [-15.0, 2.8, -7.4], look: [-10.6, 1.0, -2.2], fov: 40, de: 0.6 },
-            every(ctx, dt) {
-              const fl = ctx.fl, h = PEDH(ctx), want = Math.max(-1.2, Math.min(1.2, wrapA(Math.atan2(h[0] - fl.x, h[2] - fl.z) - fl.h)));
-              fl.headYaw = (fl.headYaw || 0) + (want - (fl.headYaw || 0)) * Math.min(1, dt * 4);
-              walkTo(ctx.state.ped, -6, HIGH_PED_Z, 1.2, dt);
-            } },
-          { d: 3.0, in: { speed: 1.2 }, cap: 'La voie est libre. Le cariste repart, la charge toujours basse.', shot: 'large',
-            every(ctx, dt) { ctx.fl.headYaw *= Math.max(0, 1 - dt * 4); walkTo(ctx.state.ped, -3, HIGH_PED_Z, 1.2, dt); } },
+          { d: 2.6, in: {}, cap: 'La pile est attachée à sa palette : elle reste stable sur les fourches.', shot: SH_STRAP,
+            every(ctx, dt) { ctx.fl.headYaw *= Math.max(0, 1 - dt * 4); } },
+          { d: 1.6, in: (c) => (c.fl.forkY < 0.15 ? { lift: 0.6 } : {}), cap: 'Le cariste soulève la pile de quelques centimètres seulement.', shot: SH_LOW,
+            every(ctx) { if (ctx.fl.forkY > 0.15) ctx.fl.forkY = 0.15; pilePlace(ctx); } },
+          { id: 'pull', d: 2.8, in: (c) => (c.state.caught && c.fl.z - c.state.z0 > 0.05 ? { brake: 1 } : { speed: -0.3 }),
+            cap: 'Il recule lentement. La pile se coince : il s\'arrête aussitôt, sans forcer.', shot: SH_JAM,
+            every: (c) => pullWatch(c, 0.45, 0.09, 0.15) },
+          { d: 2.2, in: (c) => (c.fl.forkY > 0.03 ? { lift: -0.6 } : {}), cap: 'Il ne lève pas la pile pour la dégager : il la redépose au sol.', shot: SH_LOW,
+            every: pilePlace },
+          { id: 'out', d: 3.4, in: (c) => (c.fl.z - c.state.zo < 0.9 ? { speed: -0.35 } : { brake: 1 }), cap: 'Il retire les fourches, puis replace le chariot bien droit devant la pile.', shot: SH_ALIGN,
+            at(ctx) { const P = ctx.state.pile; P.mode = 'floor'; P.y = 0; ctx.state.zo = ctx.fl.z; } },
+          { id: 'align', d: 4.0, in: (c) => alignIn(c), shot: SH_ALIGN },
+          { d: 6.5, in: (c) => (c.fl.forkY < 0.15 ? { lift: 0.6 } : c.fl.z - c.state.ze < 2.0 ? { speed: -0.35 } : { brake: 1 }),
+            cap: 'Il sort lentement la pile, fourches basses. Le travailleur reste à l\'écart.', shot: SH_EXIT,
+            at(ctx) {
+              const P = ctx.state.pile, fl = ctx.fl, dx = P.x - fl.x, dz = P.z - fl.z, sn = Math.sin(fl.h), co = Math.cos(fl.h);
+              Object.assign(P, { mode: 'held', lx: dx * co - dz * sn, lz: dx * sn + dz * co, dh: P.h - fl.h, roll: 0 });
+              ctx.state.ze = fl.z;
+            },
+            every(ctx) { if (ctx.fl.forkY > 0.15) ctx.fl.forkY = 0.15; pilePlace(ctx); } },
         ],
       },
     ],
