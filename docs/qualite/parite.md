@@ -1,6 +1,6 @@
 # Grille de parité des quatre formations
 
-Calculée le 18 décembre 2026 à 21 h 31. Outil : `node tools/parite/parite.mjs`.
+Calculée le 19 décembre 2026 à 13 h 34. Outil : `node tools/parite/parite.mjs`.
 
 | Critère | Demande | Chariot élévateur | Pont roulant | Chargeur sur roues | Camion-grue |
 |---|---|---|---|---|---|
@@ -66,11 +66,11 @@ Calculée le 18 décembre 2026 à 21 h 31. Outil : `node tools/parite/parite.mjs
 | Narration : La narration se termine toujours : aucune étape automatique, fin de démonstration ni bilan ne coupe une phrase ; seule une action du participant (Suivant, Continuer, Arrêter) l’arrête | 282 | ✓ | ✓ | ✓ | ✓ |
 | Simulateur : Démonstration sur téléphone : légende compacte hors du centre, scène visible ; Continuer reprend sans retour en arrière ; aucune consigne « appuyez sur Continuer » | 282 | ✓ | ✓ | ✓ | ✓ |
 | Prévention : Films de prévention : mise en situation crédible (tâche normale, piéton avec un trajet) ; gros plan sur chaque élément manqué et sur chaque bon geste ; ralentis courts | 283 | ✓ | ✓ | ✓ | ✓ |
-| Prévention : Films de prévention vraisemblables : chaque film représente une situation de travail qui a un sens (décor, tâche normale), avec des comportements ou des conditions dangereuses montrés de façon vraisemblable | 295 | ✗ à vérifier | ✗ à vérifier | ✗ à vérifier | ✓ |
+| Prévention : Films de prévention vraisemblables : chaque film représente une situation de travail qui a un sens (décor, tâche normale), avec des comportements ou des conditions dangereuses montrés de façon vraisemblable | 295 | ✓ | ✗ à vérifier | ✓ | ✓ |
 | Images : Images des cartes à jour : refaites depuis la scène 3D après la dernière modification du décor (personnages, machine, chantier) | 286 | ✓ | ✓ | ✓ | ✓ |
 | Interface : Plein écran sur téléphone : API plein écran (ordinateur, Android, iPad) ; iPhone : aide en images « Sur l’écran d’accueil », ligne « Plein écran » dans Options ; manifeste et icône d’application (module commun app/plein-ecran.js) | 284 | ✓ | ✓ | ✓ | ✓ |
 | Contenu : Points de l'inspection avant utilisation | 186 | 9 | 8 | 10 | 9 |
-| Contenu : Minutes de narration enregistrée (vitesse 1,1) | 203 | 48 min | 28 min | 49 min | 49 min |
-| Contenu : Version en ligne | 203 | 1.99.88 | 0.9.58 | 0.9.59 | 0.8.73 |
+| Contenu : Minutes de narration enregistrée (vitesse 1,1) | 203 | 49 min | 28 min | 49 min | 49 min |
+| Contenu : Version en ligne | 203 | 1.99.92 | 0.9.59 | 0.9.62 | 0.8.73 |
 
-Parité : Chariot élévateur 97 %, Pont roulant 98 %, Chargeur sur roues 98 %, Camion-grue 97 %.
+Parité : Chariot élévateur 98 %, Pont roulant 98 %, Chargeur sur roues 100 %, Camion-grue 97 %.

@@ -1,5 +1,5 @@
 {
- "date": "18 décembre 2026 à 21 h 31",
+ "date": "19 décembre 2026 à 13 h 34",
  "volets": [
   "Structure",
   "Narration",
@@ -15,9 +15,9 @@
   "Images"
  ],
  "score": {
-  "chariotelevateur": 97,
+  "chariotelevateur": 98,
   "pontsroulants": 98,
-  "chargeursurroues": 98,
+  "chargeursurroues": 100,
   "camiongrue": 97
  },
  "parVolet": {
@@ -32,7 +32,7 @@
    "Licence": 88,
    "Interface": 100,
    "Accessibilité": 100,
-   "Prévention": 50,
+   "Prévention": 100,
    "Images": 100
   },
   "pontsroulants": {
@@ -60,7 +60,7 @@
    "Licence": 100,
    "Interface": 100,
    "Accessibilité": 100,
-   "Prévention": 50,
+   "Prévention": 100,
    "Images": 100
   },
   "camiongrue": {
@@ -80,15 +80,12 @@
  },
  "manque": {
   "chariotelevateur": [
-   "Sceau « En attente de révision par un formateur » et consignes du formateur prioritaires",
-   "Films de prévention vraisemblables : chaque film représente une situation de travail qui a un sens (décor, tâche normale), avec des comportements ou des conditions dangereuses montrés de façon vraisemblable"
+   "Sceau « En attente de révision par un formateur » et consignes du formateur prioritaires"
   ],
   "pontsroulants": [
    "Films de prévention vraisemblables : chaque film représente une situation de travail qui a un sens (décor, tâche normale), avec des comportements ou des conditions dangereuses montrés de façon vraisemblable"
   ],
-  "chargeursurroues": [
-   "Films de prévention vraisemblables : chaque film représente une situation de travail qui a un sens (décor, tâche normale), avec des comportements ou des conditions dangereuses montrés de façon vraisemblable"
-  ],
+  "chargeursurroues": [],
   "camiongrue": [
    "Extincteur : seulement ce que disent les sources (fixé, plein, inspecté chaque mois par l'employeur, NFPA 10)",
    "Personnage commun : src/personnage.js identique à celui du chariot"
