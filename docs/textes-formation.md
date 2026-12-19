@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.89. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.90. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -434,13 +434,13 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 
 **Méthode sécuritaire (légendes) :**
 - Même situation, avec la remorque immobilisée.
-- Le voyant du quai est vert : la retenue de remorque est engagée.
+- Avant d'avancer, le cariste vérifie que le voyant du quai est vert : la remorque est retenue.
 - Le cariste entre lentement, fourches basses, sur le niveleur bien appuyé.
 - Il dépose la palette au fond de la remorque.
 - Il sort en marche arrière. Le camion peut repartir seulement une fois le niveleur relevé et la retenue libérée.
 
 **Les moments clés (narration) :**
-- 1. Le voyant du quai est rouge : la retenue de remorque n'est pas engagée.
+- 1. Le voyant du quai est rouge : la remorque n'est pas retenue. Le cariste avance quand même.
 - 2. Le camionneur démarre et la remorque s'éloigne du quai.
 - 3. Le chariot tombe entre le quai et la remorque.
 
