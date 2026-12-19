@@ -393,7 +393,7 @@ export const DEMOS = [
     summary: 'Le chariot entre dans une remorque sans retenue, et le camion démarre.',
     reprise: { de: 7.0, a: 10.2 },
     stops: [
-      { t: 0.3, target: (c) => c.world.lightRed, shot: { pos: [23.25, 1.62, -18.75], look: [23.4, 1.42, -19.9], fov: 34 }, say: 'Le voyant du quai est rouge : la retenue de remorque n\'est pas engagée.' },
+      { t: 0.3, target: (c) => c.world.lightRed, shot: { pos: [23.25, 1.62, -18.75], look: [23.4, 1.42, -19.9], fov: 34 }, say: 'Le voyant du quai est rouge : la remorque n\'est pas retenue. Le cariste avance quand même.' },
       { t: 7.4, target: (c) => [21.5, 0, (-20.3 + c.world.trailerRearZ()) / 2], shot: { pos: [24.4, 0.6, -22.4], look: [21.6, -0.1, -20.4], fov: 48 }, say: 'Le camionneur démarre et la remorque s\'éloigne du quai.' },
       { t: 9.6, target: BODY, kind: 'consequence', say: 'Le chariot tombe entre le quai et la remorque.' },
     ],
@@ -441,7 +441,7 @@ export const DEMOS = [
         cam: { mode: 'fixed', pos: [27, 1.4, -24.5], look: [21.5, -0.2, -19.8] },
         segments: [
           { d: 3, intro: true, in: {}, cap: 'Même situation, avec la remorque immobilisée.', cam: { mode: 'fixed', pos: [25.5, 2.6, -13], look: [21.5, 0.6, -19.5] } },
-          { d: 2.4, in: {}, cap: 'Le voyant du quai est vert : la retenue de remorque est engagée.', shot: { pos: [23.25, 1.62, -18.75], look: [23.4, 1.42, -19.9], fov: 34 } },
+          { d: 2.4, in: {}, cap: 'Avant d\'avancer, le cariste vérifie que le voyant du quai est vert : la remorque est retenue.', shot: { pos: [23.25, 1.62, -18.75], look: [23.4, 1.42, -19.9], fov: 34 } },
           { d: 8.5, in: { speed: 0.9 }, cap: 'Le cariste entre lentement, fourches basses, sur le niveleur bien appuyé.', cam: { mode: 'follow', offset: [1.0, 2.8, -6] },
             shot: { pos: [24.0, 1.3, -18.0], look: [21.6, 0.15, -19.8], fov: 46, de: 5.0, a: 8.2 } },
           { d: 2.2, in: { lift: -0.6, tilt: -0.5 }, cap: 'Il dépose la palette au fond de la remorque.', shot: 'large' },
