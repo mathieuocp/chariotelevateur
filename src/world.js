@@ -1033,6 +1033,33 @@ export class World {
     return p;
   }
 
+  // Aire d'entreposage peinte au sol (films de Prévention : réception, préparation) : contour jaune et nom peint au sol.
+  // rz : rotation du texte (0 : il se lit depuis le nord ; Math.PI : depuis le sud) ; lx, lw : centre et largeur du texte.
+  // Retirée avec l'exercice.
+  addFloorArea(minX, maxX, minZ, maxZ, label, rz = Math.PI, lx = (minX + maxX) / 2, lw = 3.2) {
+    const lm = mat('line' + 0xf2c200, { color: 0xf2c200, roughness: 0.6 });
+    for (const [x0, z0, x1, z1] of [[minX, minZ, maxX, minZ], [minX, maxZ, maxX, maxZ], [minX, minZ, minX, maxZ], [maxX, minZ, maxX, maxZ]]) {
+      const len = Math.hypot(x1 - x0, z1 - z0) + 0.1;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.1, len), lm);
+      m.rotation.x = -Math.PI / 2;
+      m.rotation.z = -Math.atan2(x1 - x0, z1 - z0);
+      m.position.set((x0 + x1) / 2, 0.007, (z0 + z1) / 2);
+      m.receiveShadow = true;
+      this.exGroup.add(m);
+    }
+    if (label) {
+      const t = textTexture(label, { w: 1024, h: 192, color: '#f2c200', font: 'bold 130px sans-serif' });
+      const w = Math.min(maxX - minX - 0.4, lw), h = w * 192 / 1024;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, transparent: true }));
+      m.rotation.x = -Math.PI / 2;
+      m.rotation.z = rz;
+      const zc = rz ? minZ + h / 2 + 0.2 : maxZ - h / 2 - 0.2;   // le long du bord d'où on le lit
+      m.position.set(lx, 0.008, zc);
+      m.receiveShadow = true;
+      this.exGroup.add(m);
+    }
+  }
+
   addTargetZone(minX, maxX, minZ, maxZ, label = 'ZONE') {
     const g = new THREE.Group();
     const fill = new THREE.Mesh(new THREE.PlaneGeometry(maxX - minX, maxZ - minZ),

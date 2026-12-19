@@ -3025,7 +3025,7 @@ class App {
     if (seg && !this.winOver()) {
       this.demoT += dt;
       this.runTime = (this.runTime || 0) + dt;
-      const I = seg.in || {};
+      const I = (typeof seg.in === 'function' ? seg.in(this.demoCtx) : seg.in) || {};   // fonction : conduite suivie (src/demos.js, aim)
       const fl = this.fl;
       let throttle = I.throttle || 0;
       if (I.speed !== undefined) throttle = clamp((I.speed - fl.v) * 1.5, -1, 1);
