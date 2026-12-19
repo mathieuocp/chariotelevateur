@@ -26,7 +26,7 @@ L("- Outil de formation du **Service aux entreprises (SAE)** du Centre de servic
 L("- Public : des **travailleurs adultes**, souvent avec des années d'expérience sur un chariot élévateur. Certains lisent difficilement ou maîtrisent moins bien le français.");
 L("- But : montrer les **pratiques sécuritaires et responsables** du métier. Faire comprendre le fonctionnement de la machine (stabilité, charge, centre de gravité) pour reconnaître les situations qui pourraient mal tourner, et rappeler les obligations de la loi (RSST, LSST, CSTC, norme CSA B335).");
 L("- Utilisation : en classe, projeté sur un téléviseur, avec un formateur ; ou seul, à l'ordinateur. Elle complète la formation pratique supervisée, elle ne la remplace pas.");
-L("- Parcours : 1. Sécurité (fiches de loi et de prévention) ; 2. Le chariot (pièces et inspection) ; 3. Prévention (6 situations animées en 3D) ; 4. Révision (quiz) ; puis Conduire (simulateur).");
+L("- Parcours : 1. Sécurité (fiches de loi et de prévention) ; 2. Le chariot (pièces et inspection) ; 3. Prévention (5 situations animées en 3D, tirées de cas réels) ; 4. Révision (quiz) ; puis Conduire (simulateur).");
 L();
 L('## 2. Règles d\'écriture');
 L();

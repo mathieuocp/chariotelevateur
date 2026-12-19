@@ -77,8 +77,8 @@ export const STEPS = [
 // - Sécurité : 2 325 mots (9 fiches) = 17,9 min ; quiz de 10 questions = 5 min ; total 22,9 → 25.
 // - Le chariot : 2 063 mots (pièces, sans la liste d'inspection, qui ouvre chaque défi) = 15,9 min ;
 //   2 quiz de 10 questions (nommer la pièce, trouver la pièce) = 10 min ; total 25,9 → 25.
-// - Prévention : 1 779 mots (6 situations) = 13,7 min ; films (somme des segments) = 2,8 min, plus la reprise aux
-//   moments clés ≈ 1,5 min ; quiz de 6 questions = 3 min ; total 21 → 20.
+// - Prévention (revu le 19 déc. 2026, 5 situations tirées de cas réels) : ≈ 1 590 mots = 12,3 min ; films (somme des
+//   segments) = 2,1 min, plus la reprise aux moments clés ≈ 1,3 min ; quiz de 5 questions = 2,5 min ; total 18,2 → 20.
 // - Révision : règles d'or 117 mots = 0,9 min ; quiz de 10 questions = 5 min ; 4 procédures à remettre en ordre
 //   (5–10, 5–10, 5–10 et 5 min : 27,5 min) ; total 33,4 → 35.
 // - Simulateur : 12 défis (4, 5, 6,5, 5, 10, 10, 12, 10, 10, 12,5, 12,5 et 10 min ; la conduite libre n'est pas comptée)

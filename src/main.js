@@ -3123,6 +3123,8 @@ class App {
     $('#ds-title').textContent = d.title;
     const rk = $('#ds-risk');
     if (rk) rk.innerHTML = d.risk ? `<b>Risque :</b> ${esc(d.risk)}` : '';
+    const sr = $('#ds-src');   // source du cas (rapport d'enquête de la CNESST ou revue Prévention au travail)
+    if (sr) sr.textContent = d.source || '';
     // parties déjà vues : d'après le passage en cours (les passages précédents sont complets)
     const runs = this.demoRuns || [], r = this.runIdx || 0;
     const caps = (kind, upto) => {
@@ -3227,7 +3229,9 @@ class App {
     if (wide) {
       const k = this.uiScale || 1, mx = Math.round(48 * k), mt = Math.round(22 * k), mb = Math.round(18 * k);
       x = nav + mx; aw = W - x - mx; bottom = H - mb; gap = 12;
-      const cw = (aw / k - 6 * 8) / 7;
+      const n = DEMOS.length + 1;   // les situations et la carte Quiz, sur une rangée
+      strip.style.setProperty('--ds-n', n);
+      const cw = (aw / k - (n - 1) * 8) / n;
       const ph = Math.round(clamp(Math.min(cw / 2.2, H * 0.075 / k), 34, 100));   // vignettes basses : le film garde la place
       strip.style.setProperty('--ds-ph', `${Math.round(ph * k)}px`);
       // en-tête de la section (numéro, titre, objectif), puis les cartes des situations
@@ -3610,9 +3614,11 @@ class App {
   }
 
   endDemo() {
-    const seenBefore = Object.keys((this.progress && this.progress.demos) || {}).length;
+    // films vus : seulement ceux de la liste actuelle (un film retiré reste dans les progrès enregistrés)
+    const seenN = () => DEMOS.filter((x) => this.progress && this.progress.demos && this.progress.demos[x.id]).length;
+    const seenBefore = seenN();
     if (this.demo && this.demo.id) { this.todoClear('demo:' + this.demo.id); this.progressSet('demos', this.demo.id); }
-    const allDemos = seenBefore < DEMOS.length && Object.keys(this.progress.demos || {}).length >= DEMOS.length;
+    const allDemos = seenBefore < DEMOS.length && seenN() >= DEMOS.length;
     this.mode = 'demo-end';
     this.demoHide();
     this.fl.engineOn = false;
@@ -3621,7 +3627,7 @@ class App {
     const d = this.demo;
     const di = DEMOS.indexOf(d), next = DEMOS[di + 1];
     // numéro de la démonstration et la suivante : l'élève sait où il en est
-    $('#demo-end-body').innerHTML = `<p class="de-num">Situation ${di + 1} sur ${DEMOS.length}</p><h2>${icon(d.icon)} ${esc(d.title)}</h2>${next ? `<p class="de-next">Prochaine : ${di + 2}. ${esc(next.title)}</p>` : '<p class="de-next">Cette démonstration est la dernière.</p>'}<h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+    $('#demo-end-body').innerHTML = `<p class="de-num">Situation ${di + 1} sur ${DEMOS.length}</p><h2>${icon(d.icon)} ${esc(d.title)}</h2>${next ? `<p class="de-next">Prochaine : ${di + 2}. ${esc(next.title)}</p>` : '<p class="de-next">Cette démonstration est la dernière.</p>'}<h4>À retenir</h4><ul>${d.lesson.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>${d.source ? `<p class="de-src">${esc(d.source)}</p>` : ''}
       <p class="note">Discutez de ce scénario en groupe. Quels gestes assurent la sécurité dans cette situation ? Quelles mesures d'aménagement, de signalisation ou de politique l'employeur peut-il prendre ?</p>`;
     this.showScreen('#demo-end');
     // dernière démonstration : pas de « suivante », le retour à la liste devient le bouton principal
@@ -5526,7 +5532,7 @@ class App {
     const P = this.progress || {};
     const read = this.theorySlides ? this.theorySlides.filter((sl) => this.theoryRead && this.theoryRead[sl.t]).length : 0;
     const nSl = this.theorySlides ? this.theorySlides.length : 8;
-    const seen = Object.keys(P.demos || {}).length;
+    const seen = DEMOS.filter((d) => P.demos && P.demos[d.id]).length;
     switch (tab) {
       case 'theory': return { done: read >= nSl || !!P.theoryQuiz, text: `voir les ${nSl} vignettes (${read}/${nSl})` };
       case 'discover': {
@@ -5554,7 +5560,7 @@ class App {
       case 'theory': return { done: (!!P.theoryQuiz || !!place) && !tT, text: `faire le quiz de la section${P.theoryQuiz || place ? ' ✔' : ''}${todo(tT)}` };
       case 'discover': return { done: !!P.partsQuiz, text: `faire le quiz des pièces${P.partsQuiz ? ' ✔' : ''}` };
       case 'demo': {
-        const seen = Object.keys(P.demos || {}).length;
+        const seen = DEMOS.filter((d) => P.demos && P.demos[d.id]).length;
         return { done: (!!P.demosQuiz || !!place || seen >= DEMOS.length) && !tD, text: `faire le quiz de prévention ou regarder les ${DEMOS.length} films${P.demosQuiz ? ' ✔' : ''}${todo(tD)}` };
       }
       case 'synth': return { done: !!P.review || !!place, text: `faire le quiz de révision${P.review || place ? ' ✔' : ''}` };

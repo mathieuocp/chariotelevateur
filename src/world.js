@@ -489,9 +489,70 @@ export class World {
     return d.levTarget;
   }
   dockReset(opts = {}) {
-    Object.assign(this.dock, { trailer: true, locked: false, leveler: 0, levTarget: 0, offset: 0, pull: 0, tractor: false, lastCreep: -9 }, opts);
+    Object.assign(this.dock, { trailer: true, locked: false, leveler: 0, levTarget: 0, offset: 0, pull: 0, tractor: false, lastCreep: -9, container: false }, opts);
+    this.setTrailerLook(!!this.dock.container);
     if (opts.leveler) this.dock.levTarget = this.dock.leveler;
     this.updateDock(0, null);
+  }
+
+  // Film « conteneur » (Prévention) : la remorque prend l'aspect d'un conteneur maritime sur châssis (tôle ondulée,
+  // bleu acier). Toujours remis en remorque blanche par dockReset() (films, défis) et clearExercise().
+  setTrailerLook(container) {
+    const m = mats.trwhite;
+    if (!m || !!this.containerLook === container) return;
+    this.containerLook = container;
+    if (container) {
+      if (!this.corrTex) {
+        const c = document.createElement('canvas'); c.width = 64; c.height = 8;
+        const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 64, 0);
+        gr.addColorStop(0, '#6f8fae'); gr.addColorStop(0.25, '#ffffff'); gr.addColorStop(0.5, '#9fb6cc'); gr.addColorStop(0.75, '#4d6b88'); gr.addColorStop(1, '#6f8fae');
+        g.fillStyle = gr; g.fillRect(0, 0, 64, 8);
+        const t = this.corrTex = new THREE.CanvasTexture(c);
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(40, 1);
+      }
+      m.map = this.corrTex; m.color.set(0x2f6496); m.roughness = 0.75; m.metalness = 0.25;
+    } else {
+      m.map = null; m.color.set(0xe9ecef); m.roughness = 0.6; m.metalness = 0;
+    }
+    m.needsUpdate = true;
+  }
+
+  // Pile de portes sur une palette longue (film « conteneur ») : portes couchées en travers des fourches, longerons dans le
+  // sens des fourches. Objet libre (pas dans this.pallets) : le film le place lui-même, puis le laisse tomber (addFalling).
+  // Origine : centre du dessous de la palette ; repère local : x = longueur des portes, z = sens des fourches.
+  addDoorPile({ mass = 910, straps = false, n = 22 } = {}) {
+    const g = new THREE.Group();
+    const L = 2.1, D = 0.95, deck = 0.15, t = 0.043;
+    const wood = mat('wood', { map: woodTexture(), roughness: 0.9 });
+    for (const sx of [-1.0, -0.56, 0.56, 1.0]) g.add(box(0.07, 0.12, D, wood, sx, 0.06, 0));
+    for (let i = 0; i < 5; i++) g.add(box(L, 0.03, 0.13, wood, 0, 0.135, -D / 2 + 0.065 + i * ((D - 0.13) / 4)));
+    const door = mat('doorslab', { color: 0xd8cdb6, roughness: 0.8 });
+    const edge = mat('dooredge', { color: 0xa88f6a, roughness: 0.85 });
+    for (let i = 0; i < n; i++) {
+      const d = box(2.03, t * 0.92, 0.86, i % 4 === 3 ? edge : door, Math.sin(i * 2.3) * 0.012, deck + t * (i + 0.5), Math.cos(i * 1.7) * 0.01);
+      g.add(d);
+    }
+    const H = deck + n * t;
+    if (straps) {
+      const sm = mat('strap', { color: 0x1d3f8f, roughness: 0.6 });
+      for (const sx of [-0.62, 0.62]) {
+        g.add(box(0.05, 0.012, 0.9, sm, sx, H + 0.006, 0));
+        for (const sz of [-1, 1]) g.add(box(0.05, H - 0.02, 0.012, sm, sx, H / 2, sz * 0.437));
+      }
+    }
+    // étiquette de masse, sur les deux faces longues
+    const tag = textTexture(`${mass} kg`, { w: 256, h: 128, bg: '#ffffff', color: '#111', font: 'bold 64px sans-serif', border: '#c0392b' });
+    for (const sz of [1, -1]) {
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.2), new THREE.MeshBasicMaterial({ map: tag }));
+      pl.position.set(0, deck + n * t * 0.5, sz * 0.437);
+      if (sz < 0) pl.rotation.y = Math.PI;
+      g.add(pl);
+    }
+    g.rotation.order = 'YXZ';
+    this.exGroup.add(g);
+    return { mesh: g, mass, height: H, w: L, d: D, loadGroup: null };
   }
 
   trailerRearZ() { return DOCK.wallZ - DOCK.gap - this.dock.offset; }
@@ -887,6 +948,7 @@ export class World {
 
   clearExercise() {
     this.setOpen(false);
+    this.setTrailerLook(false);
     // libère la mémoire vidéo des objets de l'exercice précédent (géométries et textures)
     const free = (o) => o && o.traverse((m) => {
       if (m.geometry) m.geometry.dispose();
