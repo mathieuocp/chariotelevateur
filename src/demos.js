@@ -16,7 +16,7 @@ import { localToWorld } from './geom.js';
 //        d'avant (ceinture, hauteur de la charge) se font dès le début de la reprise. Ajouter vitesse: 0.4 pour
 //        un ralenti ciblé sur la fenêtre (aucun film n'en a besoin : les arrêts sur image suffisent) ;
 //      reprise: false = pas de reprise, les arrêts se font pendant le premier passage ;
-//   4. le bon geste : la même situation faite correctement, légendes dites ;
+//   4. la méthode sécuritaire : la même situation faite correctement, légendes dites ;
 //   5. à retenir : « retenir » (une phrase), sur l'image de la bonne pratique, puis l'écran de fin.
 //
 // Arrêt sur image : { t | seg + after | when, target, say, kind }

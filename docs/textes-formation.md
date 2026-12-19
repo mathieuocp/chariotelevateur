@@ -17,7 +17,7 @@ Les règles de rédaction (registre, ton, phrases, oral, loi 101, vocabulaire of
 
 ## 3. Accueil
 
-- Conduite sécuritaire du chariot élévateur. Cette formation présente les lois et les règlements, puis les pièces du chariot. Elle présente ensuite des mises en situation : chaque situation à risque, puis le bon geste. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions dans des défis de conduite, au simulateur.
+- Conduite sécuritaire du chariot élévateur. Cette formation présente les lois et les règlements, puis les pièces du chariot. Elle présente ensuite des mises en situation : chaque situation dangereuse, puis la méthode de travail sécuritaire. Des quiz vérifient vos apprentissages. À la fin, vous appliquerez ces notions dans des défis de conduite, au simulateur.
 - La formation s'adapte à votre expérience. « Je découvre » présente toute la formation, une section à la fois. « J'utilise déjà » commence par un test de classement : 26 questions, puis les 16 pièces clés du chariot. Vous revoyez ensuite seulement les notions manquées.
 - Le mode classe est activé : toutes les sections sont ouvertes. Le mode individuel suit la progression de chaque participant. Pour passer au mode individuel, touchez le bouton En classe, dans le menu.
 - Choix « Je découvre » : Les sections s'ouvrent dans l'ordre. La narration vous accompagne.
@@ -26,7 +26,7 @@ Les règles de rédaction (registre, ton, phrases, oral, loi 101, vocabulaire of
 ### Étapes du parcours (narration)
 - Sécurité : Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de sécurité. Chaque vignette du haut de l'écran ouvre un thème. Les quatre premières vignettes sont Cadre légal, Stabilité, Centre de gravité, et Circulation et piétons. Les cinq suivantes sont Quai et remorque, Pentes et rampes, Levage de personnes, Charges spéciales, et Propane et batteries. Une coche marque les thèmes déjà consultés.
 - Le chariot : Section 2, Le chariot. Objectif : identifier les pièces du chariot et leur rôle dans la sécurité. Commencez par les pièces clés, marquées d'une étoile. Choisissez une pièce : elle s'allume sur le chariot. Lisez ensuite sa fonction et sa bonne pratique.
-- Prévention : Section 3, Prévention. Objectif : relever les gestes à risque et retenir le bon geste. Chaque situation se déroule en 3 temps : ce qui peut arriver, les moments clés, puis le bon geste. Choisissez une situation parmi les cartes du haut.
+- Prévention : Section 3, Prévention. Objectif : reconnaître une situation dangereuse, puis retenir la méthode de travail sécuritaire. Chaque situation se déroule en 3 temps : la situation dangereuse, les moments clés, puis la méthode sécuritaire. Choisissez une situation parmi les cartes du haut.
 - Révision : Section 4, Révision. Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.
 - Simulateur : Simulateur de conduite sécuritaire. Objectif : appliquer les règles de sécurité dans des situations de travail. La conduite d'un vrai chariot s'apprend en pratique supervisée. Regardez d'abord la démonstration d'une mission : le pilote automatique conduit, et la voix explique chaque geste. Faites ensuite la Découverte du simulateur : elle vous mène aux défis. Faites les défis dans l'ordre, du plus simple au plus difficile. Vous pouvez aussi passer à la conduite libre. La conduite libre garde une trace de votre conduite et présente un bilan à la fin.
 - Le chariot (grand écran, catalogue) : Section 2, Le chariot. Objectif : identifier les pièces du chariot et leur rôle dans la sécurité. Le chariot élévateur à contrepoids. Un chariot élévateur est un véhicule de manutention. Il sert à lever, à transporter et à empiler des charges, en général sur des palettes. Le simulateur utilise le modèle le plus courant : un chariot à contrepoids, avec un cariste assis. Les 2 fourches portent la charge à l'avant, et un lourd contrepoids l'équilibre à l'arrière. Le chariot fonctionne comme une balance dont l'essieu avant serait le pivot. Les roues arrière dirigent le chariot : dans les virages, l'arrière se déplace donc beaucoup sur le côté. Le chariot du simulateur fonctionne au propane, avec une bouteille fixée à l'arrière. D'autres modèles fonctionnent à batterie ou au diesel, avec des commandes semblables. Choisissez une catégorie en haut de l'écran, puis passez d'une pièce à l'autre avec **Suivante**. Vous pouvez aussi cliquer sur une pièce du chariot : elle s'allume.
@@ -315,11 +315,11 @@ e) Une **étincelle** peut enflammer l'hydrogène. **Coupez toujours le chargeur
 
 ## 6. Section 3 : Prévention (situations animées)
 
-Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à l'écran : « Ce qui peut arriver » (la scène, légendes affichées, puis la transition « La scène reprend et montre ce qui a mené à cette situation. »), « Les moments clés » (arrêts sur image qui expliquent les causes) et « Le bon geste » (la même scène, bien faite, légendes dites). Le titre de chaque situation nomme le bon geste ; le sous-titre « Risque : … » nomme le risque. La phrase en cours s'affiche en gros sous la vue 3D.
+Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à l'écran : « Situation dangereuse » (la scène, légendes affichées, puis la transition « La scène reprend et montre ce qui a mené à cette situation. »), « Les moments clés » (arrêts sur image qui expliquent les causes) et « Méthode sécuritaire » (la même scène, bien faite, légendes dites). Le titre de chaque situation nomme le bon geste ; le sous-titre « Risque : … » nomme le risque. La phrase en cours s'affiche en gros sous la vue 3D.
 
 - Au début de la situation : Observez la situation.
 - Transition vers les moments clés : La scène reprend aux moments clés.
-- Vers le bon geste : La scène reprend, cette fois avec le bon geste.
+- Vers la méthode sécuritaire : La scène reprend, cette fois avec la méthode de travail sécuritaire.
 
 ### 1. Ralentir avant le virage
 
@@ -327,13 +327,13 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 **Résumé :** Le chariot tourne vite avec une charge levée, et la ceinture n'est pas attachée.
 **Ouverture (narration) :** Situation 1 : Ralentir avant le virage. Le cariste est pressé de livrer une charge de 800 kg. La charge est levée à 2 m.
 
-**Ce qui peut arriver (légendes) :**
+**Situation dangereuse (légendes) :**
 - Le cariste est pressé de livrer une charge de 800 kg. La charge est levée à 2 m.
 - Il accélère vers le virage.
 - Il tourne brusquement.
 - Le chariot se renverse.
 
-**Le bon geste (légendes) :**
+**Méthode sécuritaire (légendes) :**
 - Même trajet et même charge.
 - Le cariste attache sa ceinture.
 - La charge est basse, et le mât est incliné vers l'arrière.
@@ -364,13 +364,13 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 **Résumé :** Le chariot sort d'une allée, et un piéton est caché derrière le palettier.
 **Ouverture (narration) :** Situation 2 : Ralentir, klaxonner, regarder. Le chariot va sortir de l'allée. Un employé en veste orange va chercher un outil au mur nord.
 
-**Ce qui peut arriver (légendes) :**
+**Situation dangereuse (légendes) :**
 - Le chariot va sortir de l'allée. Un employé en veste orange va chercher un outil au mur nord.
 - Vue du cariste : il sort de l'allée.
 - Il arrive à l'intersection.
 - Le chariot heurte le piéton.
 
-**Le bon geste (légendes) :**
+**Méthode sécuritaire (légendes) :**
 - Même situation : le chariot va sortir de l'allée pendant que l'employé passe derrière le palettier.
 - Le cariste approche de l'intersection à vitesse modérée.
 - Il ralentit et klaxonne avant l'intersection.
@@ -397,13 +397,13 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 **Résumé :** Le chariot recule pendant qu'un piéton passe derrière lui.
 **Ouverture (narration) :** Situation 3 : Regarder dans le sens du déplacement. Le chariot va reculer. Un employé en veste orange se rend à pied au quai de chargement.
 
-**Ce qui peut arriver (légendes) :**
+**Situation dangereuse (légendes) :**
 - Le chariot va reculer. Un employé en veste orange se rend à pied au quai de chargement.
 - Le cariste regarde vers l'avant.
 - Il recule en regardant vers l'avant.
 - L'arrière du chariot heurte le piéton.
 
-**Le bon geste (légendes) :**
+**Méthode sécuritaire (légendes) :**
 - Même situation : le chariot va reculer pendant que l'employé se rend au quai.
 - Le cariste se tourne et regarde dans le sens du déplacement.
 - Il recule lentement. L'alarme de recul et le point bleu signalent sa manœuvre.
@@ -429,12 +429,12 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 **Résumé :** Le chariot entre dans une remorque sans retenue, et le camion démarre.
 **Ouverture (narration) :** Situation 4 : Remorque retenue, voyant vert. La remorque est à quai et le camion est attelé.
 
-**Ce qui peut arriver (légendes) :**
+**Situation dangereuse (légendes) :**
 - La remorque est à quai et le camion est attelé.
 - Le cariste entre dans la remorque.
 - Le camion démarre. Le chariot tombe dans l'espace ouvert.
 
-**Le bon geste (légendes) :**
+**Méthode sécuritaire (légendes) :**
 - Même situation, avec la remorque immobilisée.
 - Le voyant du quai est vert : la retenue de remorque est engagée.
 - Le cariste entre lentement, fourches basses, sur le niveleur bien appuyé.
@@ -460,13 +460,13 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 **Résumé :** Le cariste lève une charge qui dépasse la capacité nominale.
 **Ouverture (narration) :** Situation 5 : Respecter la plaque de capacité. Une palette de 2 900 kg est au sol. Les fourches sont engagées dessous.
 
-**Ce qui peut arriver (légendes) :**
+**Situation dangereuse (légendes) :**
 - Une palette de 2 900 kg est au sol. Les fourches sont engagées dessous.
 - La plaque de capacité n'est pas consultée.
 - Le cariste lève la charge.
 - Le chariot bascule vers l'avant.
 
-**Le bon geste (légendes) :**
+**Méthode sécuritaire (légendes) :**
 - Même tâche, avec une charge qui respecte la capacité du chariot.
 - Le cariste consulte la plaque : la charge pèse 900 kg, et la capacité est de 2 000 kg.
 - Il lève la charge progressivement, à l'arrêt. Le chariot reste stable.
@@ -490,13 +490,13 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 **Résumé :** Le chariot roule avec la charge levée et le mât vers l'avant, puis freine brusquement.
 **Ouverture (narration) :** Situation 6 : Charge basse, freinage en douceur. Une charge de 600 kg est levée à 2,6 m. Le mât est incliné vers l'avant.
 
-**Ce qui peut arriver (légendes) :**
+**Situation dangereuse (légendes) :**
 - Une charge de 600 kg est levée à 2,6 m. Le mât est incliné vers l'avant.
 - Le cariste roule avec la charge haute.
 - Il freine brusquement.
 - La charge tombe devant le chariot.
 
-**Le bon geste (légendes) :**
+**Méthode sécuritaire (légendes) :**
 - Même charge et même trajet.
 - La charge est basse, et le mât est incliné vers l'arrière.
 - Le centre de gravité reste bas.

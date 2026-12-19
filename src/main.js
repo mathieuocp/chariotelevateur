@@ -3106,16 +3106,16 @@ class App {
 
   // Texte de la situation. Grand écran : bande sous le film avec l'étiquette discrète du temps en cours et la
   // phrase en cours en gros ; le texte complet (bouton ☰) s'ouvre au-dessus de la bande. Écran plus étroit :
-  // colonne avec tout ce qui a été montré, par partie (ce qui peut arriver, les moments clés, le bon geste,
+  // colonne avec tout ce qui a été montré, par partie (situation dangereuse, moments clés, méthode sécuritaire,
   // à retenir) ; la ligne en cours est en évidence. Pas d'étiquette « Conséquence » (dernier arrêt : texte en rouge).
   sideSync() {
     const d = this.demo;
     if (!d || !$('#demo-side')) return;
     const k = DEMOS.indexOf(d), seen = this.stopsSeen || [];
     const stopOn = this.demoHold && this.demoHold.type === 'stop';
-    let badge = 'Ce qui peut arriver', cls = 'bad';
+    let badge = 'Situation dangereuse', cls = 'bad';
     if (this.demoRetenir) { badge = 'À retenir'; cls = 'good'; }
-    else if (this.demoKind === 'good') { badge = 'Le bon geste'; cls = 'good'; }
+    else if (this.demoKind === 'good') { badge = 'Méthode sécuritaire'; cls = 'good'; }
     else if ((this.stopsOn && seen.length) || this.demoReplay) { badge = 'Les moments clés'; cls = 'key'; }
     $('#ds-num').textContent = `Situation ${k + 1} sur ${DEMOS.length}`;
     const b = $('#ds-badge');
@@ -3137,16 +3137,16 @@ class App {
     const runOf = (kind) => runs.findIndex((x) => x.kind === kind);
     const rBad = runOf('bad'), rGood = runOf('good');
     const rStops = runs.findIndex((x) => this.stopsIn(x));
-    // conduite risquée
+    // situation dangereuse
     const badUpto = r > rBad ? Infinity : (this.demoKind === 'bad' ? this.segIdx || 0 : -1);
-    parts.push({ cls: 'bad', h: 'Ce qui peut arriver', items: caps('bad', badUpto).map((t) => ({ t })) });
+    parts.push({ cls: 'bad', h: 'Situation dangereuse', items: caps('bad', badUpto).map((t) => ({ t })) });
     // les moments clés (et conséquence)
     const stops = r > rStops ? (d.stops || []) : (r === rStops ? seen : []);
     if (r === rStops && this.demoReplay && !seen.length) parts.push({ cls: 'key', h: 'Les moments clés', items: [{ t: DEMO_VOICE.toReplay }] });
     else parts.push({ cls: 'key', h: 'Les moments clés', items: stops.map((x) => ({ t: short(x.say), cons: x.kind === 'consequence' })) });
-    // le bon geste
+    // méthode sécuritaire
     const goodUpto = r > rGood || this.demoRetenir ? Infinity : (r === rGood ? this.segIdx || 0 : -1);
-    parts.push({ cls: 'good', h: 'Le bon geste', items: caps('good', goodUpto).map((t) => ({ t })) });
+    parts.push({ cls: 'good', h: 'Méthode sécuritaire', items: caps('good', goodUpto).map((t) => ({ t })) });
     if (this.demoRetenir && d.retenir) parts.push({ cls: 'ret', h: 'À retenir', items: [{ t: d.retenir }] });
     // la ligne en cours : la dernière de la partie active
     const active = this.demoRetenir ? 'ret' : (this.demoKind === 'good' ? 'good' : (r === rStops && (seen.length || this.demoReplay) ? 'key' : 'bad'));
@@ -3485,7 +3485,7 @@ class App {
 
   // Lecteur de la démonstration : une seule barre, comme un lecteur vidéo.
   //  ↺ revoir depuis le début ; ⏮ / ⏭ étape précédente / suivante (passage ou arrêt sur image) ;
-  //  ⏯ lecture / pause (Espace). Chaque partie de la barre (Le bon geste compris) se choisit d'un clic.
+  //  ⏯ lecture / pause (Espace). Chaque partie de la barre (Méthode sécuritaire comprise) se choisit d'un clic.
   //  La barre est divisée en passages colorés ; les petits traits rouges marquent les arrêts sur image.
   //  Reculer avant un arrêt sur image le rejoue. Flèches gauche et droite du clavier : 5 s.
   buildTimeline() {
@@ -3493,7 +3493,7 @@ class App {
     if (!el) return;
     const k = DEMOS.indexOf(this.demo), n = DEMOS.length;
     const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
-    const label = { bad: 'Ce qui peut arriver', replay: 'Les moments clés', good: 'Le bon geste' };
+    const label = { bad: 'Situation dangereuse', replay: 'Les moments clés', good: 'Méthode sécuritaire' };
     const { durs } = this.demoTimes();
     const ticks = (r) => (this.demoStopMarks[r] || []).map((t) => `<b class="dtl-stop" style="left:clamp(5px, ${(100 * Math.min(1, t / durs[r])).toFixed(1)}%, calc(100% - 5px))"></b>`).join('');
     el.innerHTML = `<div class="dtl-trans" role="group" aria-label="Lecture">
@@ -4652,9 +4652,9 @@ class App {
       const p = [];
       const bad = (d.phases || []).find((ph) => ph.kind === 'bad'), good = (d.phases || []).find((ph) => ph.kind === 'good');
       const caps = (ph) => (ph ? ph.segments.map((g) => g.cap).filter(Boolean) : []);
-      if (bad) p.push({ sub: 'Ce qui peut arriver' }, ...caps(bad), DEMO_VOICE.toReplay);
+      if (bad) p.push({ sub: 'Situation dangereuse' }, ...caps(bad), DEMO_VOICE.toReplay);
       if (d.stops && d.stops.length) p.push({ sub: 'Les moments clés' }, ...d.stops.map((s) => s.say));
-      if (good) p.push({ sub: 'Le bon geste' }, ...caps(good));
+      if (good) p.push({ sub: 'Méthode sécuritaire' }, ...caps(good));
       if (d.lesson && d.lesson.length) p.push({ sub: 'À retenir' }, ...(d.retenir ? [d.retenir] : []), ...d.lesson);
       return { h: d.title + (d.risk ? ` (risque : ${d.risk})` : ''), p };
     };
