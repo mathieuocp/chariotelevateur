@@ -86,6 +86,10 @@ function occluders(world) {
 }
 
 // Repères 3D des arrêts sur image
+// Film « Ralentir, klaxonner, regarder » : spectateur à l'ouest de l'intersection, dans l'axe de l'allée : le chariot vient vers lui
+const PED_FRONT = { mode: 'fixed', pos: [-15.0, 2.8, 4.4], look: [-2.0, 1.0, 4.8] };
+// Film « Remorque retenue, voyant vert » : spectateur sur le quai, à l'est de la porte (voyant, bord du quai, remorque)
+const DOCK_SIDE = { mode: 'fixed', pos: [25.2, 2.5, -14], look: [21.5, 0.3, -20.2] };
 const PED = (c) => c.state.ped.mesh;                                               // piéton (centre de sa silhouette, même renversé)
 const BODY = (c) => [c.fl.x, 1.1, c.fl.z];                                         // chariot
 
@@ -102,20 +106,64 @@ const PLAN = {
   face: { pos: (c) => off(c, HEAD(c), 0.45, 0.02, 0.9), look: HEAD, fov: 32 },
   // visage du cariste, de trois quarts arrière (côté molette) : il se tourne vers l'arrière, vers la caméra
   faceBack: { pos: (c) => off(c, HEAD(c), 1.0, 0.05, -0.75), look: HEAD, fov: 32 },
-  // volant et mains, de haut, à gauche du cariste (bouton du klaxon au centre du volant)
-  wheel: { pos: (c) => off(c, wp(c.fl.steeringWheel), 0.55, 0.62, -0.42), look: (c) => wp(c.fl.steeringWheel), fov: 40 },
+  // volant et mains, de l'avant gauche (spectateur devant le chariot, à côté du mât) : on voit le volant tourner
+  wheelFront: { pos: (c) => off(c, wp(c.fl.steeringWheel), 1.6, 1.0, 1.1), look: (c) => off(c, wp(c.fl.steeringWheel), 0, 0.05, 0), fov: 42 },
+  // klaxon (bouton au centre du volant), de plus loin que l'ancien gros plan du volant (demande du propriétaire, 20 déc. 2026) :
+  // le cariste en buste, la main sur le klaxon, de l'avant gauche
+  horn: { pos: (c) => off(c, HEAD(c), 2.4, 0.5, 1.4), look: (c) => off(c, wp(c.fl.steeringWheel), 0, 0.15, 0), fov: 32 },
+  // même plan, de côté (aire de préparation : palettes gerbées devant et sur les côtés du chariot)
+  hornSide: { pos: (c) => off(c, HEAD(c), 1.9, 0.45, -0.3), look: (c) => off(c, wp(c.fl.steeringWheel), 0, 0.15, 0), fov: 36 },
 };
-// Film « Ralentir avant le virage » : allée transversale (ouest des palettiers) et allée de 5,8 m entre les rangées B et A.
-// Le chariot part arrêté sur la voie principale, juste au nord de l'allée piétonne (le contrepoids ne la touche pas).
-const AISLE_START = { x: -10.2, z: -1.3, h: 0 };
-// gros plan de la bonne version : depuis l'intérieur de l'allée, vers l'ouest : le chariot tourne et entre vers la caméra
-const AISLE_IN = { pos: [-2.6, 2.5, 3.4], look: [-9.4, 0.8, 4.3], fov: 50 };
-// caméras de la version à risque : vue d'ensemble (le chariot, le bout des palettiers et l'entrée de l'allée) ; entrée de
-// l'allée vue de l'ouest-nord-ouest (le panneau KLAXONNEZ ne cache pas le chariot ; la bascule se voit de profil) ;
-// après la chute, de l'est, dans l'allée : le chariot couché et le cariste éjecté, au pied du palettier (sous la 1re lisse)
-const AISLE_WIDE = { mode: 'fixed', pos: [-14.2, 4.6, -7.4], look: [-7.8, 0.6, 2.4] };
-const AISLE_MOUTH = { mode: 'fixed', pos: [-14.8, 3.4, 6.4], look: [-8.0, 0.8, 4.2] };
+// Film « Ralentir avant le virage » (demande du propriétaire, 20 déc. 2026) : le chariot arrive de l'ouest sur la voie de
+// circulation (au nord de l'allée piétonne), tourne à DROITE pour entrer dans l'allée transversale (le long du bout des
+// palettiers), puis à GAUCHE pour entrer dans l'allée de 5,8 m (entre les rangées B et A), où l'attend une palette.
+// Sens mesuré : le chariot avance vers +z quand h = 0 ; la gauche du cariste est +x (voir off() et lx) ; h qui augmente =
+// virage à gauche (indicateur du volant « ← »). Voie vers l'est : h = 90° ; allée transversale vers le nord : h = 0 (virage à
+// droite) ; allée de 5,8 m vers l'est : h = 90° (virage à gauche).
+const LANE_Z = -1.0;                                      // voie de circulation, au nord du panneau MAX 8 km/h (z = -2,2)
+const AISLE_X = -10.2;                                    // allée transversale (bout des palettiers)
+const AISLE_START = { x: -24.0, z: LANE_Z, h: Math.PI / 2 };
+// trajet : la voie vers l'est, le virage à droite (rayon 2,5 m), l'allée transversale vers le nord ; la bonne version
+// continue par le virage à gauche (rayon 2,4 m) et l'allée de 5,8 m, vers l'est
+const R1 = 2.5, R2 = 2.4, Z2 = 2.6;
+// arc de cercle de centre (cx, cz), du cap h0 au cap h1 (points [x, z]) : virage à gauche si h1 > h0 (centre à gauche)
+const arc = (cx, cz, r, h0, h1, n = 9) => Array.from({ length: n + 1 }, (_, i) => {
+  const h = h0 + (h1 - h0) * i / n, s = h1 > h0 ? -1 : 1;
+  return [cx + s * r * Math.cos(h), cz - s * r * Math.sin(h)];
+});
+const ROUTE_RIGHT = [[AISLE_START.x, LANE_Z], ...arc(AISLE_X - R1, LANE_Z + R1, R1, Math.PI / 2, 0), [AISLE_X, 9]];
+const ROUTE_GOOD = [[AISLE_START.x, LANE_Z], ...arc(AISLE_X - R1, LANE_Z + R1, R1, Math.PI / 2, 0), [AISLE_X, Z2],
+  ...arc(AISLE_X + R2, Z2, R2, 0, Math.PI / 2), [6, Z2 + R2]];
+// Suit un trajet (points [x, z]) à la vitesse v : vise le point du trajet situé « look » m plus loin que le point le plus
+// proche (poursuite pure, voir aim)
+function follow(c, pts, v, look = 2.4, extra) {
+  const fl = c.fl;
+  let best = Infinity, bi = 0, bt = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, az] = pts[i], [bx, bz] = pts[i + 1], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1;
+    const t = clamp(((fl.x - ax) * dx + (fl.z - az) * dz) / L2, 0, 1), d = Math.hypot(ax + dx * t - fl.x, az + dz * t - fl.z);
+    if (d < best) { best = d; bi = i; bt = t; }
+  }
+  let i = bi, x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * bt, z = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * bt, rest = look;
+  while (i < pts.length - 1) {
+    const [bx, bz] = pts[i + 1], d = Math.hypot(bx - x, bz - z);
+    if (d >= rest) { x += (bx - x) * rest / d; z += (bz - z) * rest / d; break; }
+    rest -= d; x = bx; z = bz; i++;
+  }
+  return aim(c, x, z, v, extra);
+}
+// Caméras (spectateur, jamais derrière le cariste). Présentation : au bord de la voie, devant le chariot, du côté gauche du
+// cariste ; arrivée : au bout de la rangée A, face au chariot qui roule sur la voie puis tourne vers la caméra ; virage à
+// gauche : dans l'allée de 5,8 m, face au chariot qui s'y engage trop vite ; après la chute : de l'est, dans l'allée.
+const AISLE_WIDE = { mode: 'fixed', pos: [-15.8, 2.6, 0.8], look: [-24.0, 1.0, -1.2] };
+const AISLE_FRONT = { mode: 'fixed', pos: [-9.0, 3.0, 6.8], look: [-16.0, 0.9, -1.0] };
+const AISLE_MOUTH = { mode: 'fixed', pos: [-1.8, 2.7, 5.8], look: [-9.6, 0.9, 2.8] };
 const AISLE_FALL = { mode: 'fixed', pos: [0.6, 2.6, 4.6], look: [-5.6, 0.4, 6.0] };
+// bonne version : vitesse réduite sur la voie (6,5 km/h, sous la limite de 8 km/h), 3,6 km/h dans le virage à droite, 1,8 km/h
+// en approchant de l'allée (klaxon), 3,2 km/h dans le virage à gauche
+const goodV = (c) => (c.fl.x < -17 ? 1.8 : c.fl.z < 0.9 ? 1.0 : c.fl.z < Z2 ? 0.5 : 0.9);
+// bonne version : virage à gauche, de l'intérieur de l'allée (le chariot tourne et entre vers la caméra)
+const AISLE_IN = { pos: [-2.6, 2.5, 3.4], look: [-9.4, 0.8, 3.6], fov: 50 };
 function aisleScene(world) {
   // palettiers chargés à l'entrée de l'allée, et la palette à aller chercher (rangée A, 3e travée, au sol) ; la 2e travée
   // de la rangée A reste vide au sol : c'est là que retombe le cariste éjecté dans la version à risque
@@ -331,15 +379,16 @@ export const DEMOS = [
     icon: '⚠️',
     source: 'Statistiques et cas : Prévention au travail, hiver 2014-2015, p. 10-11 (cas de Granby, 2013)',
     summary: 'Le chariot entre dans une allée sans ralentir, et la ceinture n\'est pas attachée.',
-    // Mise en scène (demande du propriétaire) : le chariot roule à vide dans l'allée transversale, le long du bout des
-    // palettiers, puis tourne à droite pour entrer dans l'allée de 5,8 m (entre les rangées B et A) où l'attend une palette.
-    // Version à risque : virage pris à ≈ 11 km/h (physique des démos), le chariot vide se renverse sur le côté à l'entrée de
-    // l'allée ; bonne version : ≈ 2,5 km/h dans le virage, le chariot entre dans l'allée sans qu'une roue se soulève.
-    reprise: { de: 2.9, a: 7.4 },
+    // Mise en scène (demande du propriétaire, 20 déc. 2026) : le chariot roule à vide sur la voie de circulation, tourne à
+    // droite dans l'allée transversale (le long du bout des palettiers), puis à gauche dans l'allée de 5,8 m (entre les rangées
+    // B et A), où l'attend une palette. Version à risque : il s'engage dans l'allée transversale en accélérant, puis prend le
+    // virage à gauche à ≈ 11 km/h en tournant le volant vite et à fond : le chariot vide se renverse sur son côté droit, à
+    // l'entrée de l'allée. Bonne version : même trajet, vitesse réduite, virages progressifs, aucune roue ne se soulève.
+    reprise: { de: 7.5, a: 11.4 },
     stops: [
       { t: 0.2, target: 'belt', shot: PLAN.belt, say: 'La ceinture n\'est pas attachée.' },
-      { t: 2.9, target: 'speed', say: 'Le cariste arrive au virage trop vite, sans ralentir.' },
-      { t: 3.45, target: 'steer', shot: PLAN.wheel, say: 'Il braque fort pour entrer dans l\'allée.' },
+      { t: 7.5, target: 'speed', say: 'Le cariste arrive au virage trop vite, sans ralentir.' },
+      { t: 7.95, target: 'steer', shot: PLAN.wheelFront, say: 'Il tourne le volant vite et à fond vers la gauche pour entrer dans l\'allée.' },
       { when: (c) => c.fl.stability >= 1, target: 'equilibre', say: 'Le centre de gravité sort du triangle de stabilité.' },
       { when: (c) => c.fl.roll > 0.45, target: BODY, shot: 'large', say: 'Le chariot bascule sur le côté.' },
       { seg: 'after', after: 0.4, target: (c) => c.fl.driver, kind: 'consequence', say: 'Sans ceinture, le cariste sort de la zone protégée par le toit.' },
@@ -359,15 +408,15 @@ export const DEMOS = [
           base(ctx, AISLE_START, { belt: false });
           aisleScene(ctx.world);
         },
-        // de derrière, à gauche : le chariot, puis l'entrée de l'allée devant lui (à droite de l'image)
-        cam: { mode: 'follow', offset: [-4.5, 4, -6] },
-        replayCam: { mode: 'fixed', pos: [-14.6, 3.3, -3.2], look: [-9.4, 0.9, 2.6] },
+        cam: AISLE_FRONT,
+        replayCam: AISLE_MOUTH,
         segments: [
-          { d: 4, intro: true, in: {}, cap: 'Le cariste va chercher une palette dans l\'allée, à droite. Il est pressé.', cam: AISLE_WIDE },
-          { d: 3.0, in: { throttle: 1 }, cap: 'Il accélère le long des palettiers.',
-            every(ctx) { if (ctx.time > 1.2 && !ctx.state.horned) ctx.horn(0.6); } },
-          { d: 1.1, in: { throttle: 0.6, steer: 1 }, cap: 'Il tourne vite pour entrer dans l\'allée.', every: tipWatch, cam: AISLE_MOUTH, replayCam: AISLE_MOUTH },
-          { d: 2.5, in: { throttle: 0.3, steer: 0.2 }, every: tipWatch, replayCam: AISLE_MOUTH },
+          { d: 4, intro: true, in: {}, cap: 'Le cariste va chercher une palette dans une allée des palettiers. Il est pressé.', cam: AISLE_WIDE },
+          // voie, puis virage à droite sans ralentir ; dans l'allée transversale, il accélère (il s'enligne trop vite)
+          { id: 'run', d: 12, cam: AISLE_FRONT, in: (c) => follow(c, ROUTE_RIGHT, c.fl.h > 0.15 ? 2.8 : 4), cap: 'Il roule vite sur la voie, puis tourne à droite le long des palettiers.',
+            every(ctx) { if (ctx.fl.h < 0.3 && !ctx.state.horned) ctx.horn(0.5); if (ctx.fl.z >= 2.4) ctx.jump('turn'); } },
+          { id: 'turn', d: 0.8, in: { throttle: 0.6, steer: 1, fastSteer: true }, cap: 'Il accélère, puis tourne brusquement à gauche pour entrer dans l\'allée.', every: tipWatch, cam: AISLE_MOUTH },
+          { d: 2.5, in: { throttle: 0.2, steer: 0.3 }, every: tipWatch },
           { id: 'after', d: 1.6, in: {}, cap: 'Le chariot se renverse.', cam: AISLE_FALL, replayCam: AISLE_FALL },
         ],
       },
@@ -377,19 +426,18 @@ export const DEMOS = [
           base(ctx, AISLE_START, { belt: false });
           aisleScene(ctx.world);
         },
-        cam: { mode: 'follow', offset: [-4.5, 4, -6] },
+        cam: AISLE_FRONT,
         segments: [
           { d: 3, intro: true, in: {}, cap: 'Même trajet : le cariste va chercher la même palette.', cam: AISLE_WIDE },
           { d: 3.3, in: {}, cap: 'Le cariste attache sa ceinture.', shot: PLAN.belt,
             // le geste commence quand le gros plan est en place (fondu de 0,9 s)
             every(ctx) { const k = Math.max(0, Math.min(1, (ctx.time - 0.9) / 2.2)); ctx.fl.beltReach = k; ctx.fl.belt = k >= 0.65; } },
-          { d: 1.8, in: { speed: 1.6 } },
-          { d: 2.6, in: { speed: 0.7 }, cap: 'Il ralentit avant le virage et klaxonne.', shot: { ...PLAN.wheel, de: 0.4 },
-            every(ctx) { if (ctx.time > 1.4 && !ctx.state.horned) ctx.horn(0.8); } },
-          { d: 2.2, in: { speed: 0.7 } },
-          { d: 1.85, in: { speed: 0.7, steer: 1 }, cap: 'Il tourne lentement et entre dans l\'allée. Le chariot reste stable.',
-            shot: AISLE_IN },
-          { d: 4.0, in: { speed: 0.8 }, shot: AISLE_IN },
+          { d: 5.7, in: (c) => follow(c, ROUTE_GOOD, goodV(c), 1.6) },
+          { d: 7.6, in: (c) => follow(c, ROUTE_GOOD, goodV(c), 1.6), cap: 'Il ralentit avant le virage, puis tourne progressivement à droite.', shot: PLAN.wheelFront },
+          { d: 3.4, in: (c) => follow(c, ROUTE_GOOD, goodV(c), 1.6), cap: 'Il garde une vitesse réduite et klaxonne avant l\'allée.', shot: PLAN.horn,
+            every(ctx) { if (ctx.time > 1.0 && !ctx.state.honked) { ctx.state.honked = true; ctx.horn(0.8); } } },
+          { d: 5, in: (c) => follow(c, ROUTE_GOOD, goodV(c), 1.6), cap: 'Il tourne progressivement à gauche et entre dans l\'allée. Le chariot reste stable.', shot: AISLE_IN },
+          { d: 3.0, in: (c) => follow(c, ROUTE_GOOD, goodV(c), 1.6), shot: AISLE_IN },
         ],
       },
     ],
@@ -406,7 +454,7 @@ export const DEMOS = [
     stops: [
       // ordre : ce que le cariste ne voit pas (dès l'entrée dans l'allée), puis le klaxon, puis la vitesse
       { t: 1.0, target: PED, shot: { cab: true, pos: (c) => off(c, HEAD(c), 0, 0, 0.12), look: (c) => [c.state.ped.mesh.position.x, 1.1, c.state.ped.mesh.position.z], fov: 55 }, say: 'Le palettier cache le piéton : le cariste ne peut pas le voir.' },
-      { t: 2.8, target: (c) => c.fl.hornBtn, shot: PLAN.wheel, say: 'Le cariste arrive à l\'intersection sans klaxonner.' },
+      { t: 2.8, target: (c) => c.fl.hornBtn, shot: PLAN.horn, say: 'Le cariste arrive à l\'intersection sans klaxonner.' },
       { t: 4.2, target: 'speed', say: 'Il sort de l\'allée trop vite, à 11 km/h.' },
       { seg: 'impact', after: 0.3, target: PED, kind: 'consequence', say: 'Le cariste n\'a pas le temps de freiner, et le chariot heurte le piéton.' },
     ],
@@ -467,9 +515,9 @@ export const DEMOS = [
         cam: { mode: 'fixed', pos: [-15, 10, -6], look: [-5, 0, 4.5] },   // plus haut : la poutre du palettier ne cache pas le piéton
         segments: [
           { d: 3, intro: true, in: {}, cap: 'Même situation : le chariot va sortir de l\'allée pendant que l\'employé passe derrière le palettier.' },
-          { d: 5.5, in: { speed: 1.8 }, cap: 'Le cariste approche de l\'intersection à vitesse modérée.', cam: { mode: 'follow', offset: [1.5, 3.5, -7] }, shot: 'large',
+          { d: 5.5, in: { speed: 1.8 }, cap: 'Le cariste approche de l\'intersection à vitesse modérée.', cam: PED_FRONT, shot: 'large',
             every(ctx, dt) { walkTo(ctx.state.ped, -9.0, -0.4, 0.4, dt); } },
-          { d: 2.5, in: { speed: 0.6 }, cap: 'Il ralentit et klaxonne avant l\'intersection.', shot: PLAN.wheel,
+          { d: 2.5, in: { speed: 0.6 }, cap: 'Il ralentit et klaxonne avant l\'intersection.', shot: PLAN.horn,
             every(ctx, dt) {
               if (ctx.time > 0.9 && !ctx.state.honked) { ctx.state.honked = true; ctx.horn(1.2); }   // le gros plan est en place
               walkTo(ctx.state.ped, -10.2, 3.0, 1.1, dt);
@@ -564,7 +612,7 @@ export const DEMOS = [
           { d: 2.2, in: { lift: 0.5 }, cap: 'Il soulève la palette. Avant de reculer, il se tourne et regarde derrière le chariot.', shot: PLAN.faceBack,
             at(ctx) { ctx.fl.driverLook = 0; },
             every(ctx, dt) { if (ctx.fl.forkY > 0.15) ctx.fl.forkY = 0.15; if (ctx.time > 0.6) ctx.fl.driverLook = 1; walkTo(ctx.state.ped, -5.6, PREP_PED_Z, 0.8, dt); } },
-          { d: 1.8, in: {}, cap: 'Il klaxonne pour avertir les personnes proches.', shot: PLAN.wheel,
+          { d: 1.8, in: {}, cap: 'Il klaxonne pour avertir les personnes proches.', shot: PLAN.hornSide,
             every(ctx, dt) { if (ctx.time > 0.8 && !ctx.state.honked) { ctx.state.honked = true; ctx.horn(0.7); } walkTo(ctx.state.ped, -4.4, PREP_PED_Z, 0.8, dt); } },
           { d: 2.4, in: { speed: -0.6 }, cap: 'Il recule lentement. L\'alarme de recul et le point bleu signalent sa manœuvre.', cam: PREP_BACK,
             shot: { ...PREP_REAR },
@@ -612,9 +660,9 @@ export const DEMOS = [
         segments: [
           { d: 4.5, intro: true, in: {}, cap: 'La remorque est à quai et le camion est attelé.', cam: { mode: 'fixed', pos: [25.5, 2.6, -13], look: [21.5, 0.6, -19.5] } },
           { d: 7, in: { speed: 0.9 }, cap: 'Le cariste entre dans la remorque.',
-            cam: { mode: 'follow', offset: [1.2, 2.8, -5.5] },
+            cam: DOCK_SIDE,
             // reprise : vue fixe du quai (voyant, bord du quai, remorque qui s'éloigne)
-            replayCam: { mode: 'fixed', pos: [25.2, 2.5, -14], look: [21.5, 0.3, -20.2] },
+            replayCam: DOCK_SIDE,
             every(ctx) {
               const { fl, world, state } = ctx;
               if (fl.z < -19.0 && !state.pulled) { state.pulled = true; world.dock.pull = 1.4; }
@@ -636,7 +684,7 @@ export const DEMOS = [
         segments: [
           { d: 3, intro: true, in: {}, cap: 'Même situation, avec la remorque immobilisée.', cam: { mode: 'fixed', pos: [25.5, 2.6, -13], look: [21.5, 0.6, -19.5] } },
           { d: 2.4, in: {}, cap: 'Avant d\'avancer, le cariste vérifie que le voyant du quai est vert : la remorque est retenue.', shot: { pos: [23.25, 1.62, -18.75], look: [23.4, 1.42, -19.9], fov: 34 } },
-          { d: 8.5, in: { speed: 0.9 }, cap: 'Le cariste entre lentement, fourches basses, sur le niveleur bien appuyé.', cam: { mode: 'follow', offset: [1.0, 2.8, -6] },
+          { d: 8.5, in: { speed: 0.9 }, cap: 'Le cariste entre lentement, fourches basses, sur le niveleur bien appuyé.', cam: DOCK_SIDE,
             shot: { pos: [24.0, 1.3, -18.0], look: [21.6, 0.15, -19.8], fov: 46, de: 5.0, a: 8.2 } },
           { d: 2.2, in: { lift: -0.6, tilt: -0.5 }, cap: 'Il dépose la palette au fond de la remorque.', shot: 'large' },
           { d: 7.5, in: { speed: -0.9 }, cap: 'Il sort en marche arrière. Le camion peut repartir seulement une fois le niveleur relevé et la retenue libérée.', shot: 'large' },

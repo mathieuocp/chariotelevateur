@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.97. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.98. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -325,24 +325,25 @@ Chaque situation se déroule en trois temps, avec ces étiquettes discrètes à 
 
 **Risque :** renversement latéral
 **Résumé :** Le chariot entre dans une allée sans ralentir, et la ceinture n'est pas attachée.
-**Ouverture (narration) :** Situation 1 : Ralentir avant le virage. Le cariste va chercher une palette dans l'allée, à droite. Il est pressé.
+**Ouverture (narration) :** Situation 1 : Ralentir avant le virage. Le cariste va chercher une palette dans une allée des palettiers. Il est pressé.
 
 **Situation dangereuse (légendes) :**
-- Le cariste va chercher une palette dans l'allée, à droite. Il est pressé.
-- Il accélère le long des palettiers.
-- Il tourne vite pour entrer dans l'allée.
+- Le cariste va chercher une palette dans une allée des palettiers. Il est pressé.
+- Il roule vite sur la voie, puis tourne à droite le long des palettiers.
+- Il accélère, puis tourne brusquement à gauche pour entrer dans l'allée.
 - Le chariot se renverse.
 
 **Méthode sécuritaire (légendes) :**
 - Même trajet : le cariste va chercher la même palette.
 - Le cariste attache sa ceinture.
-- Il ralentit avant le virage et klaxonne.
-- Il tourne lentement et entre dans l'allée. Le chariot reste stable.
+- Il ralentit avant le virage, puis tourne progressivement à droite.
+- Il garde une vitesse réduite et klaxonne avant l'allée.
+- Il tourne progressivement à gauche et entre dans l'allée. Le chariot reste stable.
 
 **Les moments clés (narration) :**
 - 1. La ceinture n'est pas attachée.
 - 2. Le cariste arrive au virage trop vite, sans ralentir.
-- 3. Il braque fort pour entrer dans l'allée.
+- 3. Il tourne le volant vite et à fond vers la gauche pour entrer dans l'allée.
 - 4. Le centre de gravité sort du triangle de stabilité.
 - 5. Le chariot bascule sur le côté.
 - 6. Sans ceinture, le cariste sort de la zone protégée par le toit.
