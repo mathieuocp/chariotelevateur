@@ -539,6 +539,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 - **1.99.96** : relevés de sources du pont et du chargeur : le cadenassage est cité aux art. 195 à 207 du RSST ; registre : demande 299 en ligne.
 - **1.99.97** : Durées affichées pour des participants qui lisent en langue seconde : lecture, écoute et quiz comptés une fois et demie plus lents ; le simulateur garde sa durée. Total : environ 4 h 40.
 - **1.99.98** : Prévention, renversement refait : le cariste arrive par la voie, tourne à droite dans l'allée transversale, puis tourne vite et sec à gauche vers l'allée des palettiers et se renverse (la narration disait « à droite ») ; caméra de spectateur, de face et dans l'allée ; volant montré de l'avant ; klaxon de plus loin. Autres films : caméras qui suivaient derrière le chariot remplacées par des spectateurs fixes ; gauche et droite vérifiées du point de vue du cariste.
+- **1.99.99** : Films en 1/3 – 2/3 (choix du propriétaire, les quatre formations) : à l'horizontale, l'étiquette, le titre, la phrase dite en gros caractères et le lecteur sont dans le tiers de gauche ; la scène occupe les deux tiers de droite, sans texte par-dessus. Mise en page plus aérée.
 - **1.99.41** : guide de transposition de la signature de la formation (`docs/signature-formation.md`).
 - **1.99.40** : fiches Propane et batteries, Circulation et piétons, Levage de personnes réécrites selon la dictée du formateur.
 - **1.99.39** : fiches Centre de gravité, Quai et remorque, Pentes et rampes réécrites selon la dictée du formateur.
