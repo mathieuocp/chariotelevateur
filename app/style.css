@@ -5241,3 +5241,35 @@ body.demo:not(.demo-portrait) #demo-side .ds-line { display: block; min-height: 
 body.demo:not(.demo-portrait):not(.theme-nuit) #demo-side .ds-line.cons { color: #da3a42; }
 body.demo.theme-nuit:not(.demo-portrait) #demo-side .ds-line.cons { color: hsl(357 60% 80%); }
 body.demo:not(.demo-portrait) #demo-side .ds-more { display: none !important; }
+
+/* =====================================================================
+   Mode participant (téléphone ou iPad à la verticale, plan du 19 déc. 2026) : un point par écran.
+   Le dessin d'abord, puis le titre de la fiche et le seul point en cours, en grand, avec de l'air autour.
+   La zone du bas garde la position (2 / 5) et les flèches ; glisser la fiche passe au point suivant.
+   Style sobre et adulte, couleurs SAE. Le format formateur (téléviseur, à l'horizontale) ne change pas.
+   ===================================================================== */
+@media (orientation: portrait) and (max-width: 1000px) {
+  body #theory .sec-slide:not(.wide) { display: flex; flex-direction: column; gap: 22px; padding: 18px 18px 26px; }
+  body #theory .sec-slide:not(.wide) .th-fig { order: -1; width: 100%; max-width: none; margin: 0; padding: 6px; }
+  body #theory .sec-slide:not(.wide) .th-fig .th-svg { max-height: 38vh; }
+  body #theory .sec-slide:not(.wide) .th-fig figcaption { display: none; }
+  body #theory .sec-slide:not(.wide) .sec-text { font-size: 1em; }
+  body #theory .sec-slide:not(.wide) .sec-text h3 { margin: 0 0 14px; font-size: 22px; line-height: 1.25; letter-spacing: .01em; }
+  body #theory .sec-slide:not(.wide) .sec-text ul { margin: 0; padding: 0; list-style: none; display: block; }
+  body #theory .sec-slide:not(.wide) .sec-text [data-pt]:not(.pt-on) { display: none; }
+  body #theory .sec-slide:not(.wide) .sec-text .pt-on { display: block; margin: 0; padding: 4px 0 4px 16px; border: 0; border-left: 4px solid var(--sae-bleu, #2b7399); border-radius: 0; background: none; box-shadow: none; font-size: 20px; line-height: 1.6; color: var(--text); opacity: 1; }
+  body #theory .sec-slide:not(.wide) .sec-text .pt-on::before { content: none; }
+  body #theory .sec-slide:not(.wide) .sec-text .pt-on b, body #theory .sec-slide:not(.wide) .sec-text .pt-on strong { color: inherit; }
+  body #theory .sec-text .pt-on { animation: pt-in .25s ease-out; }
+  body #theory .sec-foot .sf-text { display: none; }
+  body #theory .sec-foot .sf-pos { justify-content: center; font-size: 17px; }
+  body #theory .sec-foot .sf-pos b { display: none; }
+}
+@media (orientation: portrait) and (min-width: 601px) and (max-width: 1000px) {
+  body #theory .sec-slide:not(.wide) { gap: 30px; padding: 28px 36px 36px; }
+  body #theory .sec-slide:not(.wide) .sec-text { max-width: 680px; margin: 0 auto; width: 100%; }
+  body #theory .sec-slide:not(.wide) .sec-text h3 { font-size: 28px; margin-bottom: 18px; }
+  body #theory .sec-slide:not(.wide) .sec-text .pt-on { font-size: 25px; padding-left: 20px; }
+}
+@keyframes pt-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { body #theory .sec-text .pt-on { animation: none; } }
