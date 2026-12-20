@@ -5216,3 +5216,22 @@ body:not(.mobile) #inspection .ic-grid { grid-template-columns: repeat(var(--ic-
 body.phone-ui #theory .sec-grp { min-width: calc(var(--n) * 132px + (var(--n) - 1) * 10px); }
 body.phone-ui #theory .sec-grp-row { grid-auto-columns: 132px; gap: 10px; }
 body.phone-ui #theory .sec-strip.sec-grouped > .sec-quiz { flex-basis: 132px; }
+
+/* Films en 1/3 – 2/3 (choix du propriétaire, 20 déc. 2026, les quatre formations) : à l'horizontale, le tiers de gauche
+   montre le titre et le risque, l'étiquette (Situation dangereuse, Moments clés, Méthode sécuritaire), la phrase dite en
+   gros caractères, puis le lecteur en bas de la colonne (layoutDemo) ; le film occupe les deux tiers de droite, sans
+   texte par-dessus. Mise en page aérée : de l'espace entre les blocs, une seule phrase à la fois. */
+body.demo:not(.demo-portrait) #demo-side { display: flex !important; flex-direction: column; justify-content: flex-start; gap: 18px; overflow: auto;
+  padding: clamp(16px, 1.8vw, 36px); border: 1px solid var(--line, #d5dde2); border-left: 6px solid #da3a42; border-radius: 0; box-shadow: none; }
+body.demo:not(.demo-portrait) #demo-side:has(.ds-tag.key) { border-left-color: #1e516d; }
+body.demo:not(.demo-portrait) #demo-side:has(.ds-tag.good) { border-left-color: #2e7d4f; }
+body.demo:not(.demo-portrait) #demo-side .ds-full { display: flex !important; position: static; order: 1; flex: none; width: auto; max-height: none; gap: 6px; padding: 0; border: 0; background: none; box-shadow: none; }
+body.demo:not(.demo-portrait) #demo-side :is(.ds-log, .ds-num, .ds-src) { display: none; }
+body.demo:not(.demo-portrait) #demo-side .ds-title { font-size: max(calc(var(--demo-min, 0px) * 1.15), calc(clamp(18px, 1.5vw, 30px) * (.4 + .6 * var(--ui-scale, 1)))); }
+body.demo:not(.demo-portrait) #demo-side .ds-now { display: flex !important; order: 2; flex-direction: column; align-items: flex-start; gap: 14px; }
+body.demo:not(.demo-portrait) #demo-side .ds-tag { width: auto; padding: 0; border-right: 0; line-height: 1.2; }
+body.demo:not(.demo-portrait) #demo-side .ds-line { display: block; min-height: 0; margin: 0; font-family: Barlow, system-ui, sans-serif; font-weight: 600; line-height: 1.4; color: inherit;
+  font-size: max(calc(var(--demo-min, 0px) * 1.3), calc(clamp(18px, 1.7vw, 34px) * (.4 + .6 * var(--ui-scale, 1)))); }
+body.demo:not(.demo-portrait):not(.theme-nuit) #demo-side .ds-line.cons { color: #da3a42; }
+body.demo.theme-nuit:not(.demo-portrait) #demo-side .ds-line.cons { color: hsl(357 60% 80%); }
+body.demo:not(.demo-portrait) #demo-side .ds-more { display: none !important; }

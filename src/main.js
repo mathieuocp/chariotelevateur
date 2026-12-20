@@ -3241,29 +3241,19 @@ class App {
       Object.assign(strip.style, { left: `${x - ox}px`, top: `${mt + hh + gap - oy}px`, width: `${aw}px` });
       y0 = mt + hh + gap + Math.round(strip.getBoundingClientRect().height) + gap;
     }
-    if (wide) {
-      // film sur toute la largeur, puis la bande du texte et le lecteur (leur hauteur réelle)
-      wrapCap(aw / (this.uiScale || 1) < 760);   // lecteur étroit (texte agrandi) : la barre du temps sur sa propre ligne
-      put(side, x, 0, aw, null);
-      put(cap, x, 0, aw, null);
-      const sh = side.offsetHeight, ch = cap.offsetHeight;
-      const fh = Math.round(Math.max(120, Math.min(aw * 9 / 16, bottom - y0 - sh - ch - 2 * gap)));
-      put(film, x, y0, aw, fh);
-      side.style.top = `${y0 + fh + gap - oy}px`;
-      cap.style.top = `${y0 + fh + gap + sh + gap - oy}px`;
-      this.filmVars(x - ox, y0 - oy, aw, fh, 560);   // film large et bas : panneaux réglés surtout sur la largeur
-      return;
-    }
-    const sideW = Math.round(clamp(aw * (W < 1000 ? 0.36 : 0.33), 230, 640));
+    // films en 1/3 – 2/3 (choix du propriétaire, 20 déc. 2026, les quatre formations) : à l'horizontale, le texte et
+    // le lecteur dans le tiers de gauche (le lecteur en bas de la colonne), le film dans les deux tiers de droite, sur
+    // toute la hauteur et sans rien par-dessus ; grand écran : sous les cartes des situations, au plus 16:9
+    const sideW = Math.round(clamp(aw * (W < 1000 ? 0.36 : 0.33), 230, 760));
     const fl = x + sideW + gap, fw = x + aw - fl;
-    wrapCap(fw);
-    put(side, x, y0, sideW, bottom - y0);
-    put(cap, fl, 0, fw, null);
+    wrapCap(true);   // colonne étroite : la barre du temps sur sa ligne, les boutons dessous
+    put(cap, x, 0, sideW, null);
     const ch = cap.offsetHeight;
-    const fh = bottom - y0 - gap - ch;
+    const fh = wide ? Math.round(Math.max(120, Math.min(fw * 9 / 16, bottom - y0))) : bottom - y0;
     put(film, fl, y0, fw, fh);
-    cap.style.top = `${y0 + fh + gap - oy}px`;
-    this.filmVars(fl - ox, y0 - oy, fw, fh);
+    put(side, x, y0, sideW, Math.max(80, fh - ch - gap));
+    cap.style.top = `${y0 + fh - ch - oy}px`;
+    this.filmVars(fl - ox, y0 - oy, fw, fh, wide ? 560 : 760);
   }
 
   // Position du film pour les panneaux du chariot (tableau Équilibre, tableau de bord) : variables CSS
