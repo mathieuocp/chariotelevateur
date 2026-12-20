@@ -85,7 +85,11 @@ export const STEPS = [
 // - Simulateur : 12 défis (4, 5, 6,5, 5, 10, 10, 12, 10, 10, 12,5, 12,5 et 10 min ; la conduite libre n'est pas comptée)
 //   = 107,5 min → 110.
 // Revoir ces valeurs quand une section change beaucoup.
-export const DUREES = { theory: 30, discover: 25, demo: 20, synth: 35, ex: 110 };
+// Participants qui lisent en langue seconde (demande du propriétaire, 20 déc. 2026, les quatre formations) : les valeurs
+// ci-dessus valent pour une lecture dans sa langue ; lecture, écoute et quiz sont comptés une fois et demie plus lents.
+// Le simulateur garde sa durée. Arrondi à 5 min.
+const DUREES_BASE = { theory: 30, discover: 25, demo: 20, synth: 35, ex: 110 }, LENT = 1.5;
+export const DUREES = Object.fromEntries(Object.entries(DUREES_BASE).map(([k, v]) => [k, k === 'ex' ? v : Math.round((v * LENT) / 5) * 5]));
 // Libellé commun aux quatre formations : « ≈ 20 min », « ≈ 1 h 50 » ; total : « Environ 3 h 35 »
 // (espaces insécables : le nombre ne se sépare jamais de son unité)
 export const dureeTxt = (m) => (m < 60 ? `${m}\u00a0min` : `${Math.floor(m / 60)}\u00a0h${m % 60 ? '\u00a0' + String(m % 60).padStart(2, '0') : ''}`);
