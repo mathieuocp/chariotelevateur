@@ -68,6 +68,18 @@ const SIZES = [[1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1440]
       });
       if (res.length) out.push(`${typeof size === 'string' ? size : W + 'x' + H} ${name} : ${res.join(' ; ')}`);
     }
+    // Sécurité en quatre groupes (20 déc. 2026) : titres, courts quiz, 9 fiches ; chaque court quiz se termine
+    const grp = await p.evaluate(() => {
+      const a = window.app; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('theory');
+      const r = { h: document.querySelectorAll('#theory .sec-grp-h').length, t: document.querySelectorAll('#theory .sec-thumb[data-slide]').length, q: [] };
+      for (const g of [1, 2, 3, 4]) {
+        document.querySelector(`#theory .sec-grp-quiz[data-grp="${g}"]`).click();
+        r.q.push(a.quiz && a.quiz.qs ? a.quiz.qs.length : 0);
+        a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('theory');
+      }
+      return r;
+    });
+    if (grp.h !== 4 || grp.t !== 9 || grp.q.some((n) => n < 1 || n > 4)) out.push(`${typeof size === 'string' ? size : W + 'x' + H} Sécurité en groupes : ${JSON.stringify(grp)}`);
     await ctx.close();
   }
   console.log(out.length ? out.join('\n') : 'Aucun contact entre les panneaux.');
