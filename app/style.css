@@ -455,6 +455,8 @@ body.big-ui .card button, body.big-ui .modal-actions button { padding: 10px 18px
 .thr-bar i { display: block; height: 100%; width: 0; background: var(--good); transition: width .12s; }
 .thr-bar i.r { background: #d08a10; }
 body.pad .kb-only, body.touch .kb-only { display: none; }
+/* écran tactile (téléphone, tablette) : pas de clavier pour conduire ; aucun tableau ni dessin des touches (la manette reste) */
+body.touch .kbd-only { display: none !important; }
 
 /* Présentation en tête de la liste des pièces (exploration 3D) */#xp-list { flex: 1 1 0; overflow: auto; min-height: 0; }
 
