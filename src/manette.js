@@ -165,7 +165,7 @@ export function guideStep(text, dev) {
 // Boutons de la main droite et manches, en clair, sous le dessin de l'aide-mémoire (fonction de chaque bouton)
 export function padFacesHTML() {
   const short = { lookLeft: 'Tête à gauche', lookRight: 'Tête à droite', belt: 'Ceinture', engine: 'Moteur', park: 'Frein P', horn: 'Klaxon', lookBack: 'Regarder derrière', camera: 'Caméra', pause: 'Pause', overview: 'Où suis-je ?', tour: 'Faire le tour' };
-  const items = ['y', 'x', 'a', 'b', 'lb', 'rb', 'up', 'down'].map((id) => [id, actionOf(id)]).filter(([, a]) => a)
+  const items = ['y', 'x', 'a', 'b', 'lb', 'rb', 'up', 'down', 'view'].map((id) => [id, actionOf(id)]).filter(([, a]) => a)
     .map(([id, a]) => [id, PAD_BUTTONS[id].short, short[a]]);
   const st = stick('steer'), fk = stick('forks');
   items.push([st.mark, cap(st.name), 'Volant'], [fk.mark, cap(fk.name), 'Fourches']);
