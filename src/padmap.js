@@ -76,7 +76,10 @@ export const PAD_ACTIONS = {
   tour: { label: 'Faire le tour du chariot', icon: 'orbit', color: '#2a3039', group: 'Autres' },
 };
 
-export const PAD_DEFAULT = { belt: 'up', engine: 'view', park: 'down', lookLeft: 'lb', lookRight: 'rb', horn: 'x', lookBack: 'a', camera: 'y', pause: 'menu', overview: 'ls', tour: 'rs', swapSticks: false };
+// Démarrage (demande du propriétaire) : moteur en haut de la croix (↑), frein de stationnement en bas (↓),
+// ceinture au bouton du centre de la manette, juste au-dessus de la croix (Affichage ⧉ / Partage / Créer) :
+// la croix n'a pas de bouton en son centre.
+export const PAD_DEFAULT = { belt: 'view', engine: 'up', park: 'down', lookLeft: 'lb', lookRight: 'rb', horn: 'x', lookBack: 'a', camera: 'y', pause: 'menu', overview: 'ls', tour: 'rs', swapSticks: false };
 
 let map = null;
 export function padMap() {
@@ -85,6 +88,11 @@ export function padMap() {
     map = Object.assign({}, PAD_DEFAULT);
     for (const k of Object.keys(PAD_ACTIONS)) if (PAD_BUTTONS[saved[k]]) map[k] = saved[k];
     map.swapSticks = !!saved.swapSticks;
+    // ancienne disposition par défaut (ceinture ↑, moteur au bouton Affichage) : passage unique à la nouvelle
+    if (!store.get('padMapV', 0)) {
+      if (saved.belt === 'up' && saved.engine === 'view') { map.belt = 'view'; map.engine = 'up'; store.set('padMap2', map); }
+      store.set('padMapV', 2);
+    }
     // une fonction par bouton : en cas de doublon (sauvegarde abîmée), on revient à la disposition par défaut
     const used = Object.keys(PAD_ACTIONS).map((k) => map[k]);
     if (new Set(used).size !== used.length) map = Object.assign({}, PAD_DEFAULT, { swapSticks: map.swapSticks });
