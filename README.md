@@ -537,6 +537,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 - **1.99.94** : lisibilité au téléphone : les textes des vignettes font au moins 7,5 (unités du dessin), lettres rapprochées ; les titres en capitales de l'interface sont moins espacés (.03em au plus), pour les participants qui lisent en langue seconde.
 - **1.99.95** : Sécurité en quatre groupes, comme les trois autres formations (plan du 19 déc. 2026) : Vos droits et obligations (Cadre légal), Avant de commencer (Stabilité, Centre de gravité), Pendant le travail (Circulation et piétons, Quai et remorque, Pentes et rampes, Levage de personnes, Charges spéciales), À la fin du travail (Propane et batteries). Chaque groupe a son titre et son court quiz (4 questions au plus) ; l'ordre d'importance des fiches ne change pas. Durée de la section : 30 min.
 - **1.99.96** : relevés de sources du pont et du chargeur : le cadenassage est cité aux art. 195 à 207 du RSST ; registre : demande 299 en ligne.
+- **1.99.97** : Durées affichées pour des participants qui lisent en langue seconde : lecture, écoute et quiz comptés une fois et demie plus lents ; le simulateur garde sa durée. Total : environ 4 h 40.
 - **1.99.41** : guide de transposition de la signature de la formation (`docs/signature-formation.md`).
 - **1.99.40** : fiches Propane et batteries, Circulation et piétons, Levage de personnes réécrites selon la dictée du formateur.
 - **1.99.39** : fiches Centre de gravité, Quai et remorque, Pentes et rampes réécrites selon la dictée du formateur.
