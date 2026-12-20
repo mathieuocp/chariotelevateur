@@ -101,11 +101,12 @@ const HEAD = (c) => off(c, wp(c.fl.driverHead), 0, 0.08, 0.02);                 
 const PEDH = (c) => { const m = c.state.ped.mesh; return [m.position.x, 1.55, m.position.z]; };   // tête du piéton
 const PLAN = {
   // ceinture : en hauteur, du côté des leviers (lx < 0) ; les cuisses, les brins et la main qui prend la languette
-  belt: { pos: FL(-0.95, 2.0, -0.45), look: FL(0, 1.25, -0.88), fov: 44 },
-  // visage du cariste, de face, entre le volant et le toit : il regarde devant lui, vers la caméra
-  face: { pos: (c) => off(c, HEAD(c), 0.45, 0.02, 0.9), look: HEAD, fov: 32 },
+  belt: { pos: FL(-0.95, 2.0, -0.45), look: FL(0, 1.25, -0.88), fov: 50 },
+  // visage du cariste, de face, entre le volant et le toit : il regarde devant lui, vers la caméra (champ de 42° : le buste et
+  // le volant restent dans le cadre du film en 1/3 – 2/3, pas seulement la tête)
+  face: { pos: (c) => off(c, HEAD(c), 0.45, 0.02, 0.9), look: HEAD, fov: 42 },
   // visage du cariste, de trois quarts arrière (côté molette) : il se tourne vers l'arrière, vers la caméra
-  faceBack: { pos: (c) => off(c, HEAD(c), 1.0, 0.05, -0.75), look: HEAD, fov: 32 },
+  faceBack: { pos: (c) => off(c, HEAD(c), 1.0, 0.05, -0.75), look: HEAD, fov: 42 },
   // volant et mains, de l'avant gauche (spectateur devant le chariot, à côté du mât) : on voit le volant tourner
   wheelFront: { pos: (c) => off(c, wp(c.fl.steeringWheel), 1.6, 1.0, 1.1), look: (c) => off(c, wp(c.fl.steeringWheel), 0, 0.05, 0), fov: 42 },
   // klaxon (bouton au centre du volant), de plus loin que l'ancien gros plan du volant (demande du propriétaire, 20 déc. 2026) :
@@ -340,7 +341,7 @@ const SH_FORKS = { pos: [CX - 3.5, 2.8, -16.8], look: [CX - 0.7, 1.2, -20.0], fo
 // bonne version
 const SH_AWAY = { pos: [CX - 2.0, 3.0, -15.0], look: [CX - 2.0, 0.9, -19.3], fov: 48 };
 const SH_STRAP = { pos: [CX - 1.3, 3.4, -19.6], look: [CX - 0.8, 0.9, -21.0], fov: 46 };
-const SH_LOW = { pos: [CX - 3.9, 1.5, -17.6], look: [CX - 0.5, 0.3, -20.4], fov: 42 };
+const SH_LOW = { pos: [CX - 2.2, 1.7, -17.9], look: [CX - 0.3, 0.4, -20.9], fov: 46 };   // de côté, par la porte : fourches et bas de la pile
 const SH_ALIGN = { pos: [CX - 3.5, 3.2, -16.8], look: [CX - 0.2, 0.4, -20.2], fov: 46 };
 const SH_EXIT = { pos: [CX - 2.9, 3.6, -14.6], look: [CX - 1.7, 0.8, -19.2], fov: 54 };
 // la pile accroche l'entrée du conteneur après « at » m de recul : son bout gauche reste en place, elle pivote sur les fourches
