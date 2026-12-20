@@ -6527,9 +6527,17 @@ class App {
       slide.style.transition = still() ? '' : 'transform .22s cubic-bezier(.2, .8, .2, 1)';
       slide.style.transform = '';
       const i = (this.theoryIdx || 0) + (dx < 0 ? 1 : -1);
-      if (Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(dy) || i < 0 || i >= this.theorySlides.length) return;
-      this.theoryUser = true;
-      this.showTheorySlide(i);
+      if (Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+      // mode participant (à la verticale, un point par écran) : glisser passe au point suivant ou précédent
+      if (matchMedia('(orientation: portrait) and (max-width: 1000px)').matches) {
+        const i0 = this.theoryIdx || 0, k0 = this.theoryPt || 0;
+        this.theoryStep(dx < 0 ? 1 : -1);
+        if (this.theoryIdx === i0 && this.theoryPt === k0) return;
+      } else {
+        if (i < 0 || i >= this.theorySlides.length) return;
+        this.theoryUser = true;
+        this.showTheorySlide(i);
+      }
       slide.style.transition = '';
       slide.classList.remove('swipe-l', 'swipe-r'); void slide.offsetWidth;
       if (!still()) slide.classList.add(dx < 0 ? 'swipe-l' : 'swipe-r');
