@@ -130,8 +130,12 @@ const CRITERES = [
     test: (r) => { const n = count(shown(r), /4\s*km\/h/i); return { ok: n === 0, note: n ? `${n} mention(s)` : '' }; } },
   { v: 'Exactitude', d: 173, t: 'Pas de « 3 longueurs » de distance', s: 'aucune source',
     test: (r) => { const n = count(shown(r), /(3|trois) longueurs/i); return { ok: n === 0, note: n ? `${n} mention(s)` : '' }; } },
-  { v: 'Exactitude', d: 287, t: 'Extincteur : seulement ce que disent les sources (fixé, plein, inspecté chaque mois par l\'employeur, NFPA 10)', s: 'guide CNESST p. 19 ; RSST 37 ; NFPA 10',
-    test: (r) => { const t = shown(r); if (!/extincteur/i.test(t)) return { ok: 'na', note: 'pas d\'extincteur' }; return { ok: /chaque mois/i.test(t) && /NFPA 10/.test(t), note: '' }; } },
+  // camion-grue (décision du propriétaire, 20 déc.) : sur un chantier, le CSTC s'applique : extincteur dans la vérification
+  // journalière du carnet de bord de la grue mobile (annexe 9), chargé et facilement accessible (art. 3.4.4)
+  { v: 'Exactitude', d: 287, t: 'Extincteur : seulement ce que disent les sources (fixé, plein, inspecté chaque mois par l\'employeur, NFPA 10 ; camion-grue : CSTC, annexe 9 et art. 3.4.4)', s: 'guide CNESST p. 19 ; RSST 37 ; NFPA 10 ; CSTC annexe 9, art. 3.4.4',
+    test: (r) => { const t = shown(r); if (!/extincteur/i.test(t)) return { ok: 'na', note: 'pas d\'extincteur' };
+      if (r === 'camiongrue') { const ok = /extincteur[^\n]*CSTC[^\n]*annexe 9/i.test(t); return { ok, note: ok ? 'CSTC : carnet de bord (annexe 9)' : 'CSTC, annexe 9 absent' }; }
+      return { ok: /chaque mois/i.test(t) && /NFPA 10/.test(t), note: '' }; } },
   { v: 'Exactitude', d: 187, t: 'Règle des sources dans les consignes du projet', s: 'CLAUDE.md',
     test: (r) => ({ ok: /source consultée|Chaque fait vient/i.test(claude(r)), note: '' }) },
 
