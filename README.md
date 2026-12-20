@@ -543,6 +543,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 - **1.99.100** : Mode participant : sur téléphone ou iPad à la verticale, la Sécurité montre un point par écran. Le dessin d'abord, puis le titre de la fiche et le point en cours, en grand, avec de l'air autour ; glisser passe au point suivant. Le format formateur, à l'horizontale, ne change pas.
 - **1.99.101** : Films en 1/3 – 2/3 : les plans sont recadrés pour la scène plus étroite (champ élargi, gros plans moins serrés). Téléphone et tablette : aucun clavier ni nom de touche ; on voit les commandes à l'écran et la manette.
 - **1.99.102** : Personnage commun : il peut tomber depuis un sol surélevé (plateau du camion-grue) ; copie identique dans les quatre formations. Grille de parité : au camion-grue, le critère de l'extincteur accepte la vérification du CSTC (annexe 9).
+- **1.99.103** : Prévention, film « Remorque retenue, voyant vert » : le chariot entre dans la remorque avant qu'elle parte, puis tombe entre le quai et la remorque ; la palette est déposée au fond de la remorque. Sens vérifiés à l'image.
 - **1.99.41** : guide de transposition de la signature de la formation (`docs/signature-formation.md`).
 - **1.99.40** : fiches Propane et batteries, Circulation et piétons, Levage de personnes réécrites selon la dictée du formateur.
 - **1.99.39** : fiches Centre de gravité, Quai et remorque, Pentes et rampes réécrites selon la dictée du formateur.
