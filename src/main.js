@@ -642,7 +642,7 @@ class App {
       if (fl.tipping) cam.position.y = Math.max(0.6, p.y);
       else this.director.cabClamp(cam.position);   // la tête reste dans le poste de conduite
       cam.lookAt(cam.position.clone().add(d));
-      cam.fov = 65;   // proche du champ de l'oeil : plus large, tout paraît loin et le cariste se sent « au fond »
+      cam.fov = this.demoWide(65);   // proche du champ de l'oeil : plus large, tout paraît loin et le cariste se sent « au fond »
     } else if (mode === 'chase') {
       // Vue Accompagnée : voir src/camera.js
       this.director.chase(dt, back);
@@ -3291,7 +3291,16 @@ class App {
   // Pose du plan : position, point regardé, champ (le point regardé tombe au centre de la zone libre du film : voir applyDemoShot)
   demoShotPose(plan) {
     const c = this.demoCtx, v = (p) => { const r = typeof p === 'function' ? p(c) : p; return r && r.isVector3 ? r.clone() : new THREE.Vector3(r[0], r[1], r[2]); };
-    return { pos: v(plan.pos), look: v(plan.look), fov: plan.fov || 40 };
+    return { pos: v(plan.pos), look: v(plan.look), fov: this.demoWide(plan.fov || 40) };
+  }
+
+  // Films en 1/3 – 2/3 : le cadre du film est plus étroit que 16:9. Pour les plans à champ fixe (gros plans, vue de la
+  // cabine), le champ vertical s'élargit pour garder le champ horizontal d'un écran 16:9 (plafonné à 75°). Les vues
+  // extérieures cadrées par frameDemo tiennent déjà compte des proportions du cadre.
+  demoWide(fov) {
+    const k = (16 / 9) / (this.camera.aspect || 16 / 9);
+    if (this.mode !== 'demo' || k <= 1) return fov;
+    return Math.max(fov, Math.min(75, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov) / 2) * k))));
   }
 
   // Applique le gros plan par-dessus la caméra du segment : fondu de 0,9 s à chaque changement (vers un plan, d'un plan à
