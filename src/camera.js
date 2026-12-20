@@ -1419,6 +1419,12 @@ export class CamDirector {
     s.s += (need - s.s) * k;
     const P = C.clone().add(P0.clone().sub(C).multiplyScalar(s.s));
     if (inside) { P.x = clamp(P.x, -29, 29); P.z = clamp(P.z, -19.3, 13.3); }
+    // caméra dans la remorque à quai (film « Remorque retenue ») : elle recule sans traverser les parois (le champ s'élargit)
+    const w = this.app.world, rear = w && w.trailerRearZ && w.dock && w.dock.trailer ? w.trailerRearZ() : null;
+    if (rear !== null && P0.z < rear && P0.z > rear - DOCK.trailerLen && P0.x > DOCK.inX0 && P0.x < DOCK.inX1) {
+      P.x = clamp(P.x, DOCK.inX0 + 0.1, DOCK.inX1 - 0.1); P.z = clamp(P.z, rear - DOCK.trailerLen + 0.15, rear);
+      P.y = Math.min(P.y, DOCK.roof - 0.15);
+    }
     P.y = clamp(P.y, 0.6, CEIL + 1.5);
     const { f, t } = solve(P);
     if (snap) s.d.copy(f); else s.d.lerp(f, k).normalize();
