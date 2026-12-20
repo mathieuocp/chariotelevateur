@@ -3029,7 +3029,7 @@ class App {
       const fl = this.fl;
       let throttle = I.throttle || 0;
       if (I.speed !== undefined) throttle = clamp((I.speed - fl.v) * 1.5, -1, 1);
-      const inp = { throttle, steer: I.steer || 0, brake: I.brake || 0, lift: I.lift || 0, tilt: I.tilt || 0, analogSteer: false, analogLift: true };
+      const inp = { throttle, steer: I.steer || 0, brake: I.brake || 0, lift: I.lift || 0, tilt: I.tilt || 0, analogSteer: !!I.fastSteer, analogLift: true };   // fastSteer : volant tourné vite (main sur la boule)
       fl.horn = this.demoT < this.hornUntil;
       if (fl.horn) { fl.lastHorn = fl.time; this.demoCtx.state.horned = true; }
       // pas de physique fixe (1/120 s) : même résultat à chaque lecture, quel que soit l'écran
