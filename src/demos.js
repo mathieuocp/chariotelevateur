@@ -90,6 +90,30 @@ function occluders(world) {
 const PED_FRONT = { mode: 'fixed', pos: [-15.0, 2.8, 4.4], look: [-2.0, 1.0, 4.8] };
 // Film « Remorque retenue, voyant vert » : spectateur sur le quai, à l'est de la porte (voyant, bord du quai, remorque)
 const DOCK_SIDE = { mode: 'fixed', pos: [25.2, 2.5, -14], look: [21.5, 0.3, -20.2] };
+// même film : spectateur dans la cour, à l'est, contre la face du quai : la remorque qui part, l'espace qui s'ouvre, la chute
+// même film, bonne version : spectateur au fond de la remorque, dans le coin (à la gauche du cariste qui arrive), tourné vers
+// la porte : le chariot arrive de face, la palette est posée devant la paroi avant, le quai reste loin derrière
+const TRAILER_IN = { mode: 'fixed', pos: [22.55, 2.3, -32.35], look: [21.3, 0.3, -28.0] };
+const DOCK_GAP_SHOT = { pos: [25.4, 0.7, -21.3], look: [21.5, -0.4, -20.9], fov: 55 };
+// Le camion démarre quand le chariot est entré dans la remorque (cas réel : le chauffeur avance la semi-remorque pendant le
+// chargement) : les roues avant et la charge sont dans la remorque, les roues arrière sur le niveleur. Départ progressif
+// du camion (accélération de 1,2 m/s², jusqu'à 1,5 m/s) ; le cariste freine 0,5 s plus tard. La lèvre du niveleur perd son
+// appui et l'espace s'ouvre sous les roues arrière.
+const TRUCK_GO_Z = -22.1;
+function truckGo(ctx, dt) {
+  const { fl, world, state } = ctx;
+  if (!state.pulled && fl.z < TRUCK_GO_Z) { state.pulled = true; state.pullT = 0; }
+  if (state.pulled) { state.pullT += dt; world.dock.pull = Math.min(1.5, 1.2 * state.pullT); }
+}
+// Bonne version : la palette va au fond de la remorque, contre la paroi avant (plancher : de z = -20,5 à -32,5 ; centre de la
+// palette porté à 1,13 m devant l'essieu avant). Le cariste roule au pas dans la remorque, s'arrête, puis pose la palette.
+const NOSE_Z = -30.35;                                    // essieu avant à l'arrêt : palette à 0,3 m de la paroi avant
+function toNose(c) {
+  const rest = c.fl.z - NOSE_Z;
+  if (!c.state.down && rest > 0.1) return { speed: Math.min(1.3, Math.max(0.3, rest * 0.9)) };
+  c.state.down = true;
+  return { speed: 0, lift: -0.6, tilt: -0.5 };
+}
 const PED = (c) => c.state.ped.mesh;                                               // piéton (centre de sa silhouette, même renversé)
 const BODY = (c) => [c.fl.x, 1.1, c.fl.z];                                         // chariot
 
@@ -634,11 +658,11 @@ export const DEMOS = [
     icon: 'truck',
     source: 'Statistiques et cas : Prévention au travail, hiver 2014-2015, p. 11 (cas du 10 février 2011)',
     summary: 'Le chariot entre dans une remorque sans retenue, et le camion démarre.',
-    reprise: { de: 7.0, a: 10.2 },
+    reprise: { de: 7.4, a: 11.8 },
     stops: [
       { t: 0.3, target: (c) => c.world.lightRed, shot: { pos: [23.25, 1.62, -18.75], look: [23.4, 1.42, -19.9], fov: 34 }, say: 'Le voyant du quai est rouge : la remorque n\'est pas retenue. Le cariste avance quand même.' },
-      { t: 7.4, target: (c) => [21.5, 0, (-20.3 + c.world.trailerRearZ()) / 2], shot: { pos: [24.4, 0.6, -22.4], look: [21.6, -0.1, -20.4], fov: 48 }, say: 'Le camionneur démarre et la remorque s\'éloigne du quai.' },
-      { t: 9.6, target: BODY, kind: 'consequence', say: 'Le chariot tombe entre le quai et la remorque.' },
+      { t: 8.6, target: (c) => [21.5, 0, (-20.3 + c.world.trailerRearZ()) / 2], shot: { pos: [23.1, 2.9, -18.9], look: [21.6, -0.3, -20.8], fov: 50 }, say: 'Le camionneur démarre et la remorque s\'éloigne du quai.' },
+      { t: 9.9, target: (c) => c.fl.bodyGroup, shot: DOCK_GAP_SHOT, kind: 'consequence', say: 'Le chariot tombe entre le quai et la remorque.' },
     ],
     retenir: 'Avant d\'entrer, vérifiez que la remorque est retenue et que le voyant du quai est vert.',
     lesson: [
@@ -651,7 +675,7 @@ export const DEMOS = [
       {
         kind: 'bad',
         setup(ctx) {
-          base(ctx, { x: 21.5, z: -14.5, h: Math.PI }, { dock: { trailer: true, locked: false, leveler: 1, tractor: true } });
+          base(ctx, { x: 21.5, z: -16.5, h: Math.PI }, { dock: { trailer: true, locked: false, leveler: 1, tractor: true } });
           const p = ctx.world.addPallet({ id: 'D7', x: 0, z: 0, mass: 700 });
           ctx.fl.attach(p, 0.15);
           ctx.state.p = p;
@@ -660,35 +684,35 @@ export const DEMOS = [
         cam: { mode: 'fixed', pos: [27, 1.4, -24.5], look: [21.5, -0.2, -19.8] },
         segments: [
           { d: 4.5, intro: true, in: {}, cap: 'La remorque est à quai et le camion est attelé.', cam: { mode: 'fixed', pos: [25.5, 2.6, -13], look: [21.5, 0.6, -19.5] } },
-          { d: 7, in: { speed: 0.9 }, cap: 'Le cariste entre dans la remorque.',
+          { d: 7.8, in: { speed: 0.9 }, cap: 'Le cariste entre dans la remorque.',
             cam: DOCK_SIDE,
             // reprise : vue fixe du quai (voyant, bord du quai, remorque qui s'éloigne)
             replayCam: DOCK_SIDE,
-            every(ctx) {
-              const { fl, world, state } = ctx;
-              if (fl.z < -19.0 && !state.pulled) { state.pulled = true; world.dock.pull = 1.4; }
-            } },
-          { d: 5, in: { speed: 0.5 }, cam: { mode: 'fixed', pos: [27, 1.4, -24.5], look: [21.5, -0.2, -19.8] }, cap: 'Le camion démarre. Le chariot tombe dans l\'espace ouvert.',
-            // reprise : du quai, la paroi de la remorque ne cache pas le chariot ni l'espace qui s'ouvre
-            replayCam: { mode: 'fixed', pos: [25.5, 3.0, -14.5], look: [21.5, 0, -20.5] } },
+            every: truckGo },
+          { d: 5, in: (c) => (c.state.pulled && c.state.pullT > 0.5 ? { brake: 1 } : { speed: 0.9 }), every: truckGo, cam: DOCK_SIDE, replayCam: DOCK_SIDE,
+            // la remorque part (vue du quai, par la porte), puis la chute, de la cour (la paroi ne cache plus le chariot)
+            shot: { ...DOCK_GAP_SHOT, de: 0.9, a: 5 },
+            cap: 'Le camion démarre. Le chariot tombe dans l\'espace ouvert.' },
         ],
       },
       {
         kind: 'good',
         setup(ctx) {
-          base(ctx, { x: 21.5, z: -12.5, h: Math.PI }, { dock: { trailer: true, locked: true, leveler: 1, tractor: true } });
+          base(ctx, { x: 21.5, z: -15.5, h: Math.PI }, { dock: { trailer: true, locked: true, leveler: 1, tractor: true } });
           const p = ctx.world.addPallet({ id: 'D7', x: 0, z: 0, mass: 700 });
           ctx.fl.attach(p, 0.15);
+          ctx.state.p = p;   // la palette posée au fond reste dans le cadre pendant la sortie
           ctx.fl.tilt = 4 * deg;
         },
         cam: { mode: 'fixed', pos: [27, 1.4, -24.5], look: [21.5, -0.2, -19.8] },
         segments: [
           { d: 3, intro: true, in: {}, cap: 'Même situation, avec la remorque immobilisée.', cam: { mode: 'fixed', pos: [25.5, 2.6, -13], look: [21.5, 0.6, -19.5] } },
           { d: 2.4, in: {}, cap: 'Avant d\'avancer, le cariste vérifie que le voyant du quai est vert : la remorque est retenue.', shot: { pos: [23.25, 1.62, -18.75], look: [23.4, 1.42, -19.9], fov: 34 } },
-          { d: 8.5, in: { speed: 0.9 }, cap: 'Le cariste entre lentement, fourches basses, sur le niveleur bien appuyé.', cam: DOCK_SIDE,
-            shot: { pos: [24.0, 1.3, -18.0], look: [21.6, 0.15, -19.8], fov: 46, de: 5.0, a: 8.2 } },
-          { d: 2.2, in: { lift: -0.6, tilt: -0.5 }, cap: 'Il dépose la palette au fond de la remorque.', shot: 'large' },
-          { d: 7.5, in: { speed: -0.9 }, cap: 'Il sort en marche arrière. Le camion peut repartir seulement une fois le niveleur relevé et la retenue libérée.', shot: 'large' },
+          { d: 8.0, in: { speed: 0.9 }, cap: 'Le cariste entre lentement, fourches basses, sur le niveleur bien appuyé.', cam: DOCK_SIDE,
+            shot: { pos: [24.0, 1.3, -18.0], look: [21.6, 0.15, -19.8], fov: 46, de: 3.6, a: 7.4 } },
+          { d: 10.5, in: toNose, cap: 'Il dépose la palette au fond de la remorque.', cam: TRAILER_IN, shot: 'large' },
+          { d: 9.5, in: { speed: -1.3 }, cam: TRAILER_IN, at(ctx) { ctx.fl.driverLook = 1; },   // il regarde vers l'arrière, où il recule
+            cap: 'Il sort en marche arrière. Le camion peut repartir seulement une fois le niveleur relevé et la retenue libérée.', shot: 'large' },
         ],
       },
     ],
