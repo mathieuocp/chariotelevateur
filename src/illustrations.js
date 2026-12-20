@@ -13,8 +13,10 @@ const r2 = (n) => Math.round(n * 100) / 100;
 const AXIS = 'stroke-dasharray="6 2 1 2"';
 
 // Texte : petites capitales techniques par défaut ; upper:false pour les phrases.
-function txt(x, y, t, { size = 7.5, fill = INK, anchor = 'start', weight = 600, upper = true, cls = '', ls = 0.04 } = {}) {
-  return `<text${cls ? ` class="${cls}"` : ''} x="${x}" y="${y}" fill="${fill}" font-size="${size}" font-weight="${weight}" letter-spacing="${ls}em" text-anchor="${anchor}">${upper ? t.toUpperCase() : t}</text>`;
+// Lisibilité au téléphone (demande du propriétaire, les quatre formations) : 7,5 au moins, lettres peu espacées (0,02 em au plus).
+function txt(x, y, t, { size = 7.5, fill = INK, anchor = 'start', weight = 600, upper = true, cls = '', ls = 0 } = {}) {
+  const fs = Math.max(size, 7.5), sp = Math.min(ls, 0.02);
+  return `<text${cls ? ` class="${cls}"` : ''} x="${x}" y="${y}" fill="${fill}" font-size="${fs}" font-weight="${weight}" letter-spacing="${sp}em" text-anchor="${anchor}">${upper ? t.toUpperCase() : t}</text>`;
 }
 const lines = (x, y, arr, o = {}, lh = 9) => arr.map((t, i) => txt(x, y + i * lh, t, o)).join('');
 
@@ -137,7 +139,7 @@ export const THEORY_ILLUS = {
     ${panel(164, 3, 'Norme', 'CSA B335', `
       <path d="M15 13 H45 L55 23 V84 H15 Z" fill="${WHT}" stroke="${INK}" stroke-width="1.2" stroke-linejoin="miter"/>
       <path d="M45 13 V23 H55" fill="none" stroke="${INK}" stroke-width=".8"/>
-      ${txt(19, 29, 'CSA B335', { size: 7, weight: 700, ls: 0 })}
+      ${txt(18, 31, 'CSA B335', { size: 7, weight: 700, ls: 0 })}
       <path d="M19 35 H51 M19 40 H51 M19 45 H51 M19 50 H44 M19 55 H51 M19 60 H40" stroke="${INK}" stroke-width=".6"/>
       <path d="M15 66 H55 M15 75 H55 M35 66 V84 M45 75 V84" stroke="${INK}" stroke-width=".7"/>
       <path d="M18 70.5 H31 M38 70.5 H52 M18 79.5 H31 M38 79.5 H42 M48 79.5 H52" stroke="${GRY}" stroke-width=".6"/>`)}`, 'Les trois exigences : formation du cariste, ceinture bouclée, norme CSA B335'),
