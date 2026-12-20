@@ -1447,7 +1447,7 @@ class App {
         // proche (↑) ou plus loin (↓) dans les vues extérieures
         const P = DOCK.panel;
         if (Math.hypot(fl.x - P.x, fl.z - (P.z + 2)) <= 6) { this.action(a === 'dpad-up' ? 'dock-level' : 'dock-lock'); break; }
-        // fonction attribuée à la croix ↑ ou ↓ (par défaut : ceinture ↑, frein de stationnement ↓)
+        // fonction attribuée à la croix ↑ ou ↓ (par défaut : moteur ↑, frein de stationnement ↓)
         const fn = actionOf(a === 'dpad-up' ? 'up' : 'down');
         if (fn) { this.action(fn); break; }
         const cid = CAMS[this.camIdx].id;
