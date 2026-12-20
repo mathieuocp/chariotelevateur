@@ -1,6 +1,6 @@
 # Formation « Conduite sécuritaire du chariot élévateur » : tous les textes
 
-Version 1.99.94. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
+Version 1.99.95. Document généré automatiquement à partir du code (tools/textes-formation.mjs).
 Les mots entre ** ** sont affichés en gras.
 
 ## 1. À quoi sert cette formation
@@ -24,7 +24,7 @@ Les règles de rédaction (registre, ton, phrases, oral, loi 101, vocabulaire of
 - Choix « J'utilise déjà » : Un test couvre toute la matière : 26 questions, puis les 16 pièces clés du chariot. Vous revoyez ensuite seulement les notions manquées.
 
 ### Étapes du parcours (narration)
-- Sécurité : Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de sécurité. Chaque vignette du haut de l'écran ouvre un thème. Les quatre premières vignettes sont Cadre légal, Stabilité, Centre de gravité, et Circulation et piétons. Les cinq suivantes sont Quai et remorque, Pentes et rampes, Levage de personnes, Charges spéciales, et Propane et batteries. Une coche marque les thèmes déjà consultés.
+- Sécurité : Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de sécurité. Les vignettes du haut de l'écran forment quatre groupes. Le premier présente le cadre légal. Avant de commencer, il y a Stabilité et Centre de gravité. Pendant le travail, il y a Circulation et piétons, Quai et remorque, Pentes et rampes, Levage de personnes, et Charges spéciales. À la fin du travail, il y a Propane et batteries. Un court quiz termine chaque groupe.
 - Le chariot : Section 2, Le chariot. Objectif : identifier les pièces du chariot et leur rôle dans la sécurité. Commencez par les pièces clés, marquées d'une étoile. Choisissez une pièce : elle s'allume sur le chariot. Lisez ensuite sa fonction et sa bonne pratique.
 - Prévention : Section 3, Prévention. Objectif : reconnaître une situation dangereuse, puis retenir la méthode de travail sécuritaire. Chaque situation se déroule en 3 temps : la situation dangereuse, les moments clés, puis la méthode sécuritaire. Choisissez une situation parmi les cartes du haut.
 - Révision : Section 4, Révision. Objectif : vérifier vos connaissances et vous préparer à la pratique supervisée.
