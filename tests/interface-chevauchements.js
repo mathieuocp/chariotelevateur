@@ -80,6 +80,17 @@ const SIZES = [[1280, 720], [1366, 768], [1600, 900], [1920, 1080], [2560, 1440]
       return r;
     });
     if (grp.h !== 4 || grp.t !== 9 || grp.q.some((n) => n < 1 || n > 4)) out.push(`${typeof size === 'string' ? size : W + 'x' + H} Sécurité en groupes : ${JSON.stringify(grp)}`);
+    // Mode participant (tablette ou téléphone à la verticale) : un seul point visible, le dessin au-dessus du texte ;
+    // à l'horizontale (format formateur), tous les points de la fiche restent visibles
+    const part = await p.evaluate(() => {
+      const a = window.app; a.mode = 'menu'; a.showScreen('#menu'); a.selectTab('theory'); a.showTheorySlide(1);
+      const vis = () => [...document.querySelectorAll('#sec-slide .sec-text [data-pt]')].filter((e) => e.offsetParent !== null).map((e) => +e.dataset.pt);
+      const fig = document.querySelector('#sec-slide .th-fig'), txt = document.querySelector('#sec-slide .sec-text');
+      const r = { n: document.querySelectorAll('#sec-slide .sec-text [data-pt]').length, v0: vis(), above: !!fig && fig.getBoundingClientRect().bottom <= txt.getBoundingClientRect().top + 1 };
+      a.theoryStep(1); r.v1 = vis(); return r;
+    });
+    const portrait = H > W && W <= 1000;
+    if (portrait ? (part.v0.join() !== '0' || part.v1.join() !== '1' || !part.above) : part.v0.length !== part.n) out.push(`${typeof size === 'string' ? size : W + 'x' + H} mode participant : ${JSON.stringify(part)}`);
     await ctx.close();
   }
   console.log(out.length ? out.join('\n') : 'Aucun contact entre les panneaux.');
