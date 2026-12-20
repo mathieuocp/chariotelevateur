@@ -399,6 +399,7 @@ export class Personnage {
     this.fallVec = { x: v.x / n, z: v.z / n };
     this.fallAxis = new THREE.Vector3(this.fallVec.z, 0, -this.fallVec.x);   // haut × sens : le corps bascule vers le sens
     this.yawQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), this.g.rotation.y);
+    this.y0 = this.g.position.y;   // sol sous les pieds (plateau d'un camion, par exemple)
     this.fallen = 0.0001;
   }
   majChute(dt) {
@@ -406,7 +407,7 @@ export class Personnage {
     this.fallen = Math.min(1, this.fallen + dt * 1.6);
     const k = this.fallen * this.fallen;
     this.g.quaternion.setFromAxisAngle(this.fallAxis, k * Math.PI / 2 * 0.97).multiply(this.yawQ);
-    this.g.position.y = 0.12 * k;
+    this.g.position.y = (this.y0 || 0) + 0.12 * k;
   }
   relever() {
     const ry = this.yawQ ? new THREE.Euler().setFromQuaternion(this.yawQ).y : this.g.rotation.y;

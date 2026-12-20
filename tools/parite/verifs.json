@@ -91,8 +91,8 @@
   },
   "cartes-vues": {
     "chariotelevateur": {
-      "le": "2026-12-18",
-      "note": "1.99.77 : gestes animés seulement (ceinture, klaxon), aucun changement au repos"
+      "le": "2026-12-20",
+      "note": "1.99.100 : chute du personnage depuis un sol surélevé (y0), sans effet au sol ; aucun changement des images"
     },
     "pontsroulants": {
       "le": "2026-12-18",
