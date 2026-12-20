@@ -13,7 +13,7 @@ Le contenu a été rédigé avec l'aide de l'intelligence artificielle et vérif
 
 - *Loi sur la santé et la sécurité du travail* (LSST), RLRQ, chapitre S-2.1, art. 49, 51 et 186.
   https://www.legisquebec.gouv.qc.ca/fr/document/lc/S-2.1
-- *Règlement sur la santé et la sécurité du travail* (RSST), RLRQ, chapitre S-2.1, r. 13, art. 188.1 à 188.13
+- *Règlement sur la santé et la sécurité du travail* (RSST), RLRQ, chapitre S-2.1, r. 13, art. 195 à 207
   (cadenassage). https://www.legisquebec.gouv.qc.ca/fr/document/rc/S-2.1,%20r.%2013
 - *Code de sécurité pour les travaux de construction* (CSTC), RLRQ, chapitre S-2.1, r. 4, art. 5.2.1 (distances des
   lignes électriques). https://www.legisquebec.gouv.qc.ca/fr/document/rc/S-2.1,%20r.%204
@@ -67,7 +67,7 @@ Le contenu a été rédigé avec l'aide de l'intelligence artificielle et vérif
 | Source | Où (fichier:ligne) |
 |---|---|
 | LSST art. 186, 51, 49 | `src/data.js:72,73,76`, quiz `src/data.js:451-452`, `index.html:140`, `README.md:13,132` |
-| RSST art. 188.1 à 188.13 | `src/data.js:215`, `README.md:133` |
+| RSST art. 195 à 207 | `src/data.js:215`, `README.md:133` |
 | CSTC art. 5.2.1 | `src/data.js:164,459`, `README.md:134`, `CLAUDE.md:61-63` |
 | ISO 3471, ISO 3449 | `src/data.js:130-131,457`, `README.md:135-136` |
 | ISO 14397-1, EN 474-3 | `src/data.js:421-423,482`, `src/sim-balance.js:7`, `src/sim-physics.js:39`, `README.md:23,137` |

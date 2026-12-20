@@ -14,7 +14,7 @@ Le contenu a été rédigé avec l'aide de l'intelligence artificielle et vérif
 - *Loi sur la santé et la sécurité du travail* (LSST), RLRQ, chapitre S-2.1, art. 186.
   https://www.legisquebec.gouv.qc.ca/fr/document/lc/S-2.1
 - *Règlement sur la santé et la sécurité du travail* (RSST), RLRQ, chapitre S-2.1, r. 13, art. 254.1 (formation
-  des opérateurs de pont roulant) et art. 188.1 à 188.13 (cadenassage).
+  des opérateurs de pont roulant) et art. 195 à 207 (cadenassage).
   https://www.legisquebec.gouv.qc.ca/fr/document/rc/S-2.1,%20r.%2013
 
 **Normes**
@@ -64,7 +64,7 @@ Le contenu a été rédigé avec l'aide de l'intelligence artificielle et vérif
 |---|---|
 | LSST art. 186 | `src/data.js:58` (fiche Cadre légal), quiz `src/data.js:211` |
 | RSST art. 254.1 | `src/data.js:59`, `src/illustrations.js:95`, `index.html:289` (note de l'accueil), `README.md:11,302`, `CLAUDE.md:115` |
-| RSST art. 188.1 à 188.13 | `src/data.js:152` (cadenassage), `README.md:302` |
+| RSST art. 195 à 207 | `src/data.js:152` (cadenassage), `README.md:302` |
 | CSA B167 | `src/data.js:61,64,144,213`, `src/illustrations.js:104-105`, `index.html:289`, `README.md:303` |
 | ASME B30.2, B30.9 | `/home/user/chariotelevateur/docs/qualite/verifs-valeurs-2026-12-12.md:24,83-87` (angle 30°, signal d'arrêt d'urgence) ; textes : `src/data.js:82-83,216-217` |
 | CNESST Carrefour SST, guide Gréage et levage | `verifs-valeurs-2026-12-12.md:22-23` ; décision D1 `docs/qualite/decisions.md:8` ; texte « au moins 45°, visez 60° » `src/data.js:79-83` |
