@@ -50,7 +50,7 @@ export const STEPS = [
     // demande 264 : ordre d'importance (cadre légal, renversement, piétons, puis le reste)
     cards: [['cadre légal', 'Cadre légal (Québec)'], ['stabilité', 'Stabilité'], ['centre de gravité', 'Centre de gravité'], ['circulation et piétons', 'Circulation et piétons'],
       ['quai et remorque', 'Quai et remorque'], ['pentes et rampes', 'Pentes et rampes'], ['levage de personnes', 'Levage de personnes'], ['charges spéciales', 'Charges spéciales'], ['propane et batteries', 'Propane et batteries']],
-    voice: 'Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de sécurité. Chaque vignette du haut de l\'écran ouvre un thème. Les quatre premières vignettes sont Cadre légal, Stabilité, Centre de gravité, et Circulation et piétons. Les cinq suivantes sont Quai et remorque, Pentes et rampes, Levage de personnes, Charges spéciales, et Propane et batteries. Une coche marque les thèmes déjà consultés.' },
+    voice: 'Section 1, Sécurité. Objectif : reconnaître les situations à risque et appliquer les règles de sécurité. Les vignettes du haut de l\'écran forment quatre groupes. Le premier présente le cadre légal. Avant de commencer, il y a Stabilité et Centre de gravité. Pendant le travail, il y a Circulation et piétons, Quai et remorque, Pentes et rampes, Levage de personnes, et Charges spéciales. À la fin du travail, il y a Propane et batteries. Un court quiz termine chaque groupe.' },
   { tab: 'discover', n: 2, icon: 'chariot', title: 'Le chariot', goal: 'Connaître ses pièces',
     lead: 'Objectif : identifier les pièces du chariot et leur rôle dans la sécurité.',
     // liste des pièces (téléphone, tablette, petite fenêtre) : l'objectif et les 3 étapes écrites au-dessus de la liste
@@ -74,7 +74,8 @@ export const STEPS = [
 // Affichée à l'accueil (« ≈ 25 min » par section, « Environ 3 h 35 » au total). Calcul du 18 déc. 2026 (version 1.99.84) :
 // mots narrés de la section (docs/textes-formation.md) ÷ 130 mots par minute, plus la durée des films, plus 30 s par
 // question de quiz ; Simulateur : somme des durées des défis affichés (milieu de chaque fourchette). Arrondi à 5 min.
-// - Sécurité : 2 325 mots (9 fiches) = 17,9 min ; quiz de 10 questions = 5 min ; total 22,9 → 25.
+// - Sécurité : 2 325 mots (9 fiches) = 17,9 min ; quiz de 10 questions = 5 min ; 4 courts quiz par groupe (20 déc. 2026),
+//   15 questions = 7,5 min ; total 30,4 → 30.
 // - Le chariot : 2 063 mots (pièces, sans la liste d'inspection, qui ouvre chaque défi) = 15,9 min ;
 //   2 quiz de 10 questions (nommer la pièce, trouver la pièce) = 10 min ; total 25,9 → 25.
 // - Prévention (revu le 19 déc. 2026, 5 situations tirées de cas réels) : ≈ 1 590 mots = 12,3 min ; films (somme des
@@ -84,7 +85,7 @@ export const STEPS = [
 // - Simulateur : 12 défis (4, 5, 6,5, 5, 10, 10, 12, 10, 10, 12,5, 12,5 et 10 min ; la conduite libre n'est pas comptée)
 //   = 107,5 min → 110.
 // Revoir ces valeurs quand une section change beaucoup.
-export const DUREES = { theory: 25, discover: 25, demo: 20, synth: 35, ex: 110 };
+export const DUREES = { theory: 30, discover: 25, demo: 20, synth: 35, ex: 110 };
 // Libellé commun aux quatre formations : « ≈ 20 min », « ≈ 1 h 50 » ; total : « Environ 3 h 35 »
 // (espaces insécables : le nombre ne se sépare jamais de son unité)
 export const dureeTxt = (m) => (m < 60 ? `${m}\u00a0min` : `${Math.floor(m / 60)}\u00a0h${m % 60 ? '\u00a0' + String(m % 60).padStart(2, '0') : ''}`);

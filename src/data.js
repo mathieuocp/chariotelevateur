@@ -184,8 +184,10 @@ export const DEMO_QUIZ = {
 // Ordre d'importance (demandes 264 et 265, les quatre formations) : les thèmes vont du cadre légal au risque le plus grave
 // (renversement latéral, 1re cause de décès, PAT p. 11), puis aux piétons (2e cause, PAT p. 9), puis au reste ; dans chaque
 // fiche, le geste qui protège la vie d'abord. Les animations des dessins suivent le numéro du point (app/style.css, figure[data-pt]).
+// quatre groupes (plan du 19 déc. 2026, les quatre formations) : champ g de chaque fiche ; l'ordre d'importance reste
+export const SAFETY_GROUPS = ['Vos droits et obligations', 'Avant de commencer', 'Pendant le travail', 'À la fin du travail'];
 export const THEORY = [
-  { t: 'Cadre légal (Québec)', w: 'Loi',
+  { t: 'Cadre légal (Québec)', g: 1, w: 'Loi',
     d: "La loi exige que les caristes suivent une **formation**. Cette formation vous apprend à **reconnaître les situations à risque**.",
     p: [
       "Avant de conduire un chariot, suivez une **formation théorique**, puis faites la **pratique sous la supervision** d'un formateur (RSST, art. 256.3).",
@@ -198,7 +200,7 @@ export const THEORY = [
     ],
     r: "Suivez la formation, attachez votre ceinture, restez vigilant et inspectez le chariot.",
     img: "Les 3 images montrent les exigences de la loi. La carte de cariste atteste la formation reçue. La ceinture est bouclée. La norme CSA B335 encadre la formation et l'inspection." },
-  { t: 'Stabilité', w: 'Stabilité',
+  { t: 'Stabilité', g: 2, w: 'Stabilité',
     d: "Un chariot élévateur se conduit autrement qu'une voiture : ses **roues arrière dirigent**. Il demande une **conduite douce** et des **virages lents**.",
     p: [
       "Le chariot repose sur 3 points d'appui : les 2 roues avant et le **pivot** de l'essieu arrière. L'essieu arrière porte 2 roues, mais il pivote en son centre. Le chariot réagit donc comme s'il avait **une seule roue arrière, au centre**. Ces 3 points forment le **triangle de stabilité**.",
@@ -208,7 +210,7 @@ export const THEORY = [
     ],
     r: "Tournez lentement et en douceur : le centre de gravité reste ainsi dans le triangle de stabilité.",
     img: "L'image montre le chariot vu de dessus. Le volant tourne, et les roues arrière dirigent le chariot. Les 2 roues avant et le pivot s'allument, puis le triangle de stabilité se trace. Le centre de gravité apparaît en jaune, dans le triangle. Dans un virage à gauche, il se déplace vers la droite. Dans un virage à droite, il se déplace vers la gauche. Dans un virage brusque, il sort du triangle, et le chariot bascule." },
-  { t: 'Centre de gravité', w: 'Équilibre',
+  { t: 'Centre de gravité', g: 2, w: 'Équilibre',
     d: "Pendant vos déplacements, gardez le **centre de gravité le plus bas possible**. Une charge **basse** qui **respecte la capacité** du chariot le garde stable. Une charge haute et lourde rend le chariot **moins stable**.",
     p: [
       "Dans un virage pris **2 fois plus vite**, la force qui pousse le chariot vers l'extérieur est **4 fois plus grande**. **Ralentissez avant chaque virage**.",
@@ -220,7 +222,7 @@ export const THEORY = [
     ],
     r: "Tournez lentement, gardez la charge basse et le mât incliné vers l'arrière, levez à l'arrêt.",
     img: "La ligne rouge passe par l'essieu avant : c'est l'axe de basculement. À vitesse double, la poussée vers l'extérieur est 4 fois plus forte. Quand les fourches lèvent la charge, le centre de gravité monte et le chariot devient moins stable. Au freinage brusque, l'arrière se soulève. Pour circuler, le mât s'incline vers l'arrière. Une personne sous la charge levée s'éloigne." },
-  { t: 'Circulation et piétons', w: 'Circulation',
+  { t: 'Circulation et piétons', g: 3, w: 'Circulation',
     d: "Conduisez avec attention pour **protéger les piétons**. La charge peut **cacher la vue** devant le chariot.",
     p: [
       "**Klaxonnez aux intersections** et **cédez toujours le passage aux piétons**.",
@@ -232,7 +234,7 @@ export const THEORY = [
     ],
     r: "Klaxonnez aux intersections, laissez passer les piétons, gardez la charge basse et stationnez fourches au sol.",
     img: "L'image montre 2 bonnes pratiques. À gauche, le chariot circule avec une charge basse et klaxonne à l'intersection. Quand un piéton entre dans la zone, le chariot s'immobilise. À droite, le chariot est stationné hors du passage, fourches au sol, frein serré et clé retirée. L'extincteur reste dégagé." },
-  { t: 'Quai et remorque', w: 'Quai',
+  { t: 'Quai et remorque', g: 3, w: 'Quai',
     d: "Au quai, une remorque doit toujours être **immobilisée** par la **retenue de remorque** ou par des **cales**. Sinon, elle peut **se déplacer** et ouvrir un espace devant le chariot.",
     p: [
       "Avant d'entrer, vérifiez que la **retenue de remorque** est engagée ou que des **cales** bloquent les roues. Attendez aussi que **le voyant du quai soit vert**.",
@@ -243,7 +245,7 @@ export const THEORY = [
     ],
     r: "Avant d'entrer, vérifiez la retenue, le voyant vert et le niveleur. Dans la remorque, freinez en douceur.",
     img: "L'image montre les vérifications à faire avant d'entrer. La retenue de remorque, numéro 1, accroche le pare-chocs de la remorque. La cale jaune bloque les roues. Le voyant passe au vert : le chariot peut entrer. Une remorque dételée repose sur une chandelle. Sans remorque, le bord du quai est à découvert. Le niveleur se pose sur le plancher de la remorque, puis le chariot entre lentement." },
-  { t: 'Pentes et rampes', w: 'Pentes',
+  { t: 'Pentes et rampes', g: 3, w: 'Pentes',
     d: "Dans une pente, la charge tend à **glisser vers le bas**. Le sens de marche dépend donc de la **position de la charge**.",
     p: [
       "**Circulez en ligne droite dans une pente.** Un virage ou un trajet en diagonale peut faire basculer le chariot sur le côté. Tournez seulement sur un sol plat.",
@@ -253,7 +255,7 @@ export const THEORY = [
     ],
     r: "Circulez en ligne droite, tournez sur le plat et gardez la charge du côté du haut.",
     img: "L'image montre un chariot dans une pente. Chargé, il garde la charge du côté du haut : il monte en marche avant et descend en marche arrière. À vide, il garde le contrepoids du côté du haut : il monte en marche arrière et descend en marche avant. Pour le stationnement, les fourches descendent au sol et une cale bloque la roue." },
-  { t: 'Levage de personnes', w: 'Levage',
+  { t: 'Levage de personnes', g: 3, w: 'Levage',
     d: "Les fourches et les palettes servent **seulement à déplacer des marchandises**. Pour lever une personne, utilisez un **équipement conçu à cette fin**.",
     p: [
       "Le chariot est conçu pour une seule personne : le cariste. **Circulez toujours seul**, sans passager sur le chariot ni sur les fourches.",
@@ -263,7 +265,7 @@ export const THEORY = [
     ],
     r: "Les fourches portent des marchandises. Pour lever une personne, utilisez une plateforme approuvée, harnais attaché.",
     img: "L'image montre une personne levée dans une plateforme de travail munie de garde-corps. La plateforme est posée sur les fourches et verrouillée au tablier. La longe, en pointillé, relie le harnais au point d'ancrage de la plateforme." },
-  { t: 'Charges spéciales', w: 'Charges',
+  { t: 'Charges spéciales', g: 3, w: 'Charges',
     d: "Dans un virage, une **charge longue** demande beaucoup d'espace, car elle déborde loin sur les côtés. Une **pile mal attachée** peut glisser ou tomber. Vérifiez la charge avant de la déplacer.",
     p: [
       "**Tout accessoire réduit la capacité** du chariot. Utilisez seulement un **accessoire approuvé** par le fabricant, et fiez-vous à la plaque de capacité modifiée.",
@@ -273,7 +275,7 @@ export const THEORY = [
     ],
     r: "Respectez la plaque de capacité, stabilisez la pile et équilibrez la charge.",
     img: "À droite, la pile de boîtes n'a pas de pellicule étirable : elle oscille. La pellicule l'enveloppe, et la pile reste stable. À gauche, vue de dessus, une charge longue est plus large que la porte : ses deux bouts frappent les montants. Le positionneur écarte ensuite les fourches." },
-  { t: 'Propane et batteries', w: 'Énergie',
+  { t: 'Propane et batteries', g: 4, w: 'Énergie',
     d: "Le moteur au propane produit du **monoxyde de carbone**, un gaz toxique. La bouteille de propane et la batterie en recharge dégagent aussi des **gaz inflammables** : le propane et l'hydrogène.",
     p: [
       "Le **monoxyde de carbone** est invisible et sans odeur. Travaillez dans un endroit **bien ventilé**. **Coupez le moteur** dès que vous n'utilisez plus le chariot.",

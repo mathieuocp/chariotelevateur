@@ -27,7 +27,7 @@ import { PHYS, massProps, forwardTipRatio } from './physics.js';
 import { HomeTurntable } from './home3d.js';
 import { StopBand, updateRadar, LANE, LOT, fig8Points, SLALOM, UTURN, LOADPAD, PARK, BASE_RACK, BASE_TRUCK } from './terrain.js';
 import { PupitreUI } from './pupitre-ui.js';
-import { CHECKLIST, QUIZ, THEORY, DEMO_QUIZ } from './data.js';
+import { CHECKLIST, QUIZ, THEORY, DEMO_QUIZ, SAFETY_GROUPS } from './data.js';
 import { inspectionArt, inspectionViews } from './inspection-art.js';
 import { THEORY_ILLUS } from './illustrations.js';
 import { Narrator, NARR_RATES } from './narrator.js';
@@ -3771,6 +3771,10 @@ class App {
     } else if (kind === 'demos') {
       // pour chaque démonstration : choisir le geste sécuritaire (objectif de l'étape 3)
       base = demoQ();
+    } else if (/^rules-\d$/.test(kind)) {
+      // court quiz d'un groupe de la Sécurité : les questions de ses fiches, 4 au plus
+      const ts = new Set(THEORY.filter((t) => t.g === +kind.slice(6)).map((t) => t.t));
+      base = shuffle(QUIZ.filter((q) => ts.has(q.r))).slice(0, 4); count = base.length;
     } else base = QUIZ;
     this.quizKind = kind;
     const qs = shuffle(base).slice(0, count).map((q) => ({ ...q, order: shuffle(q.a.map((_, i) => i)) }));
@@ -5460,7 +5464,7 @@ class App {
 
   // Ce qu'il faut faire pour terminer chaque étape (mode individuel)
   // section d'où vient chaque quiz (retour après le quiz)
-  quizHome() { return { rules: 'theory', demos: 'demo', review: 'synth', placement: 'synth' }[this.quizKind] || 'home'; }
+  quizHome() { return /^rules-\d$/.test(this.quizKind || '') ? 'theory' : { rules: 'theory', demos: 'demo', review: 'synth', placement: 'synth' }[this.quizKind] || 'home'; }
 
   // ------------------------------------------------------------- Niveaux d'expérience
   // Même contenu pour tous ; le niveau change le chemin (ordre, déverrouillage, questionnaire d'abord).
@@ -6124,7 +6128,7 @@ class App {
         case 'xq-start': this.explorer.startQuiz(10); break;
         case 'xq-touch': this.explorer.startQuiz(10, true); break;
         case 'mission-demo': this.sfx.init(); this.startMissionDemo(); break;
-        case 'quiz-rules': this.startQuiz('rules', b.dataset.from || null); break;
+        case 'quiz-rules': this.startQuiz(b.dataset.grp ? 'rules-' + b.dataset.grp : 'rules', b.dataset.from || null); break;
         case 'quiz-demos': if (this.mode === 'demo' || this.mode === 'demo-end') this.quitDemo(false); this.startQuiz('demos', b.dataset.from || null); break;
         case 'demo-go': this.setDemoPaused(false); break;
         case 'demo-log': this.demoLogToggle(); break;
@@ -6471,10 +6475,16 @@ class App {
     let read = {};
     try { read = store.get('theoryRead', {}) || {}; } catch (e) { read = {}; }
     this.theoryRead = read;
+    // quatre groupes (SAFETY_GROUPS, champ g), chacun avec son titre et son court quiz ; le quiz de la section au bout
+    const thumb = (sl, i) => `<button class="sec-thumb${read[sl.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(sl.t)}">
+        <span class="th-mini">${sl.kind === 'theory' ? (THEORY_ILLUS[sl.t] || '') : sl.art}</span><span class="th-word">${esc(sl.t).replace(/ et /g, ' et\u00a0')}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`;
     $('#theory').innerHTML = `<div class="sec-deck">
       <div class="sec-strip-wrap">
-      <div class="sec-strip" role="tablist">${this.theorySlides.map((sl, i) => `<button class="sec-thumb${read[sl.t] ? ' read' : ''}" role="tab" data-slide="${i}" title="${esc(sl.t)}">
-        <span class="th-mini">${sl.kind === 'theory' ? (THEORY_ILLUS[sl.t] || '') : sl.art}</span><span class="th-word">${esc(sl.t).replace(/ et /g, ' et\u00a0')}</span><i class="seen" aria-hidden="true">${icon('check')}</i></button>`).join('')}
+      <div class="sec-strip sec-grouped" role="tablist">${SAFETY_GROUPS.map((name, g) => {
+        const items = this.theorySlides.map((sl, i) => [sl, i]).filter(([sl]) => sl.s.g === g + 1);
+        return `<div class="sec-grp" style="--n:${items.length}"><div class="sec-grp-h"><span>${esc(name)}</span><button type="button" class="sec-grp-quiz" data-act="quiz-rules" data-grp="${g + 1}" data-from="theory" title="Court quiz : ${esc(name)}">Quiz</button></div>
+          <div class="sec-grp-row">${items.map(([sl, i]) => thumb(sl, i)).join('')}</div></div>`;
+      }).join('')}
         <button class="sec-thumb sec-quiz" data-act="quiz-rules" data-from="theory" title="Quiz de la section"><span class="th-mini"><svg class="sec-ico" aria-hidden="true"><use href="#ic-quiz"/></svg></span><span class="th-word">Quiz</span><i class="seen" aria-hidden="true">${icon('check')}</i></button></div>
       <button type="button" class="ss-arrow ss-l" tabindex="-1" aria-label="Fiches précédentes">${icon('back')}</button>
       <button type="button" class="ss-arrow ss-r" tabindex="-1" aria-label="Fiches suivantes">${icon('forward')}</button>
