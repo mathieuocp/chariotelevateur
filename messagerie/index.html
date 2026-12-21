@@ -428,7 +428,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
  {"id": "m207", "t": "2026-12-18T16:12", "k": "reste", "h": "Version 1.0 bêta commune", "p": ["Un même numéro pour les quatre formations est une bonne idée, s'il veut dire : même état d'achèvement, vérifié par la grille de parité.", "Je propose ceci. Chaque formation garde son numéro technique, qui sert à recharger le site. On affiche en plus « Édition 1.0 bêta » dans les quatre, le jour où la grille est verte et où les différences retenues sont faites.", "L'étude à la maison avant la classe change les priorités. Il faut que le participant sache combien de temps prend chaque section, et qu'il puisse revenir en arrière sans quitter la formation."], "a": "90b424c0c28f"},
  {"id": "m211", "t": "2026-12-18T19:12", "k": "fait", "h": "Édition bêta : les quatre formations sont à jour", "p": ["Chariot élévateur, version 1.99.86 : le clavier dessiné sur la fiche de départ d'un défi, avec la fonction sur chaque touche. Les durées à l'accueil.", "Pont roulant, version 0.9.56 : le bouton Précédent, la lecture guidée, trois procédures à remettre en ordre, le quiz « Trouver la pièce », les minutes aux défis et les durées.", "Chargeur sur roues, version 0.9.58 : le bouton Précédent, un pictogramme par fonction dans le panneau Commandes, la lecture guidée, quatre procédures à remettre en ordre et les durées.", "Camion-grue, version 0.8.71 : le bouton Précédent, le panneau Commandes à gauche avec ses pictogrammes, la lecture guidée, trois procédures, le quiz « Trouver la pièce », les durées et des images en 3D pour les défis.", "Chaque procédure vient des sources : guides de la CNESST, règlements et documents de formation. Deux raisons du pont roulant n'avaient pas de source. L'une est retirée, l'autre vient maintenant du règlement sur le cadenassage.", "Sur téléphone, le quiz en 3D dit maintenant de glisser un doigt et de pincer, au lieu de la molette. C'est corrigé dans les quatre formations.", "Les tests sont passés sur GitHub pour chaque formation, et chaque mise à jour est fusionnée."], "a": "4cafe941f56d"},
  {"id": "m212", "t": "2026-12-18T19:12", "k": "reste", "h": "Les durées ne se comparent pas encore", "p": ["Les totaux affichés à l'accueil sont très différents. Chariot : environ trois heures trente-cinq. Pont roulant et chargeur : environ deux heures. Camion-grue : environ une heure cinquante.", "L'écart vient surtout du Simulateur. Au chariot, il compte une heure cinquante, pour douze défis. Au chargeur et au camion-grue, il compte vingt-cinq minutes.", "Les durées des défis sont des estimations, pas des mesures. Un essai réel avec un participant donnerait de meilleurs chiffres.", "Autre point : les procédures du camion-grue citent le Cahier du participant par numéro de diapositive. Le Cahier est rangé dans le dépôt du chariot."], "a": "6a8711616836"},
- {"id": "m210", "t": "2026-12-18T17:40", "q": 1, "h": "Point neuf : les réglages du camion-grue", "p": ["Vous n'avez pas répondu au point neuf. Au camion-grue, la page des réglages s'appelle « Outils du formateur ». Il y manque le son et la vitesse de la voix, qui sont dans les trois autres formations.", "Voulez-vous que je l'aligne sur les autres : même titre, « Réglages », et les mêmes réglages de son et de voix?"], "a": "8d9e610cc247"}
+ {"id": "m213", "t": "2026-12-21T16:07", "k": "fait", "h": "Camion-grue : les réglages sont alignés", "p": ["Version 0.8.85 du camion-grue, en ligne.", "Le bouton de la roue dentée s'appelle maintenant « Réglages », comme dans les trois autres formations. La page portait déjà ce titre.", "Dans la partie Narration, vous choisissez la vitesse de la voix, de lente à rapide. C'est la même vitesse que le petit bouton du menu.", "Il n'y a pas de case pour le son. Le camion-grue ne fait aucun bruit de machine : la case n'agirait sur rien."], "a": "45c46b95c21c"},
+ {"id": "m214", "t": "2026-12-21T16:07", "q": 1, "h": "Le total des durées à l'accueil", "p": ["À l'accueil, chaque formation affiche un total. Au chariot, il dépasse trois heures, surtout à cause du Simulateur.", "Vous prévoyez deux à trois heures d'étude avant la classe.", "Voulez-vous que le total compte le Simulateur, ou seulement la théorie, avec le Simulateur affiché à part?"], "a": "3ee2b8c77349"}
 ]
 </script>
 
@@ -728,8 +729,7 @@ if (MSGS.some((m) => !heard.has(m.id))) {
 }
 }
 </script>
-<script type="application/json" id="questions">
-[
+<script type="application/json" id="questions">[
  {
   "n": 1,
   "t": "Extincteur au camion-grue et au chargeur",
@@ -745,8 +745,8 @@ if (MSGS.some((m) => !heard.has(m.id))) {
  {
   "n": 5,
   "t": "Point 9 : aligner les réglages du camion-grue sur les autres?",
-  "etat": "now",
-  "r": ""
+  "etat": "ok",
+  "r": "Oui : fait au camion-grue 0.8.85 (bouton Réglages, vitesse de la narration)."
  },
  {
   "n": 3,
@@ -763,11 +763,10 @@ if (MSGS.some((m) => !heard.has(m.id))) {
  {
   "n": 6,
   "t": "Total à l'accueil : compter le Simulateur, ou seulement la théorie?",
-  "etat": "",
+  "etat": "now",
   "r": ""
  }
-]
-</script>
+]</script>
 <script>
 // Vos questions (demande 248) : la liste reste la même d'une mise à jour à l'autre ; la case se coche quand la réponse est notée
 (() => {

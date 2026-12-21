@@ -48,7 +48,11 @@
   "text": "19 heures 12. Ce qui reste à faire. Les durées ne se comparent pas encore. Les totaux affichés à l'accueil sont très différents. Chariot : environ trois heures trente-cinq. Pont roulant et chargeur : environ deux heures. Camion-grue : environ une heure cinquante. L'écart vient surtout du Simulateur. Au chariot, il compte une heure cinquante, pour douze défis. Au chargeur et au camion-grue, il compte vingt-cinq minutes. Les durées des défis sont des estimations, pas des mesures. Un essai réel avec un participant donnerait de meilleurs chiffres. Autre point : les procédures du camion-grue citent le Cahier du participant par numéro de diapositive. Le Cahier est rangé dans le dépôt du chariot."
  },
  {
-  "id": "8d9e610cc247",
-  "text": "17 heures 40. Une question vous attend. Point neuf : les réglages du camion-grue. Vous n'avez pas répondu au point neuf. Au camion-grue, la page des réglages s'appelle Outils du formateur . Il y manque le son et la vitesse de la voix, qui sont dans les trois autres formations. Voulez-vous que je l'aligne sur les autres : même titre, Réglages , et les mêmes réglages de son et de voix? Avez-vous d'autres demandes, ou d'autres questions?"
+  "id": "45c46b95c21c",
+  "text": "16 heures 7. Ceci vient d'être fait. Camion-grue : les réglages sont alignés. Version 0.8.85 du camion-grue, en ligne. Le bouton de la roue dentée s'appelle maintenant Réglages , comme dans les trois autres formations. La page portait déjà ce titre. Dans la partie Narration, vous choisissez la vitesse de la voix, de lente à rapide. C'est la même vitesse que le petit bouton du menu. Il n'y a pas de case pour le son. Le camion-grue ne fait aucun bruit de machine : la case n'agirait sur rien."
+ },
+ {
+  "id": "3ee2b8c77349",
+  "text": "16 heures 7. Une question vous attend. Le total des durées à l'accueil. À l'accueil, chaque formation affiche un total. Au chariot, il dépasse trois heures, surtout à cause du Simulateur. Vous prévoyez deux à trois heures d'étude avant la classe. Voulez-vous que le total compte le Simulateur, ou seulement la théorie, avec le Simulateur affiché à part? Avez-vous d'autres demandes, ou d'autres questions?"
  }
 ]
