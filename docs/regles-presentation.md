@@ -121,6 +121,18 @@ Site du chariot élévateur : https://mathieuocp.github.io/chariotelevateur/
 - La carte de la visite guidée ne cache jamais la zone qu'elle montre : s'il manque de place, elle se rétrécit à côté.
 - La ligne « Manette : … = Suivant » s'affiche seulement si une manette est branchée.
 
+### R9. Téléphone : le contenu d'abord (demande du 22 déc. 2026)
+Styles : `app/mobile.css`, chargé en dernier, actif seulement avec `body.phone-ui`. Le téléviseur, l'ordinateur et l'iPad ne changent pas.
+1. **Le contenu commence dans le premier tiers de l'écran.** Sur un iPhone à la verticale, le texte d'une fiche se lit sans faire défiler.
+2. **En-tête d'une ligne** : numéro et titre. L'objectif tient sur une ligne ; on le touche pour le lire au complet. À l'horizontale, l'objectif est caché.
+3. **Les images servent le contenu** : au plus le quart de l'écran pour le dessin d'une fiche ; dans une liste (Prévention, Simulateur), une petite image à gauche du titre.
+4. **Une seule échelle de texte sur tous les téléphones** : 18 px pour le point d'une fiche (16 px à l'horizontale), 20 px pour son titre, 14 px pour les objectifs et les risques, 12 px au minimum.
+5. **Les flèches et la position (1 / 7) restent visibles** en bas, au-dessus de la barre (à l'horizontale : sous le texte).
+6. **Cibles tactiles de 44 px** (36 px à l'horizontale, faute de hauteur).
+7. **À l'horizontale : dessin à gauche, texte et flèches à droite.** Aucun bandeau ne prend plus de 15 % de la hauteur.
+8. **Catégories de Sécurité en pastilles de texte**, sans vignettes ; les outils du formateur (tout décocher) sont cachés sur téléphone.
+- Vérifier : iPhone 13 (390 × 844 et 844 × 390) et Android (Pixel 7, 412 × 915), dans les trois apparences.
+
 ### R8. Vérification
 - À chaque changement de présentation, une capture :
   - ordinateur 1920 × 1080 à 100 % ;

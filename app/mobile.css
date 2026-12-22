@@ -1,0 +1,135 @@
+/* =====================================================================
+   Téléphone : le contenu d'abord (demande du 22 déc. 2026, mode participant).
+   Chargé en dernier ; actif seulement avec body.phone-ui (écran ≤ 800 px ou navigateur de téléphone).
+   Le téléviseur, l'ordinateur et l'iPad ne changent pas.
+
+   Règles (docs/regles-presentation.md, « Téléphone : le contenu d'abord ») :
+   1. Le contenu commence dans le premier tiers de l'écran.
+   2. En-tête d'une ligne : numéro et titre. L'objectif tient sur une ligne ; on le touche pour le lire au complet.
+   3. Les images servent le contenu : au plus le tiers de l'écran en portrait ; dans une liste,
+      une petite image à gauche du titre.
+   4. Une seule échelle de texte sur tous les téléphones : 17 px pour lire, 20 px pour un titre, 13 px au minimum.
+   5. Les flèches et la position (2 / 7) restent visibles en bas, au-dessus de la barre.
+   6. Cibles tactiles de 44 px.
+   7. À l'horizontale : image à gauche, texte à droite ; aucun bandeau ne prend plus de 15 % de la hauteur.
+   8. Les outils du formateur (tout décocher…) sont cachés sur téléphone.
+   ===================================================================== */
+
+/* ---------- 2. En-tête d'une ligne ---------- */
+body.phone-ui .sec-head,
+body.theme-cahier.phone-ui .sec-head,
+body.theme-cahier.phone-ui .sec-head.teal { display: grid !important; grid-template-columns: auto 1fr; column-gap: 10px; row-gap: 2px; align-items: baseline; margin: 0 0 10px !important; padding: 0 0 8px !important; }
+body.phone-ui .sec-head::after { display: none !important; }
+body.phone-ui .sec-head > .sec-ico { display: none !important; }
+body.phone-ui .sec-head > div { display: contents; }
+body.phone-ui .sec-head .step-num { grid-column: 1; grid-row: 1; font-size: 26px !important; line-height: 1 !important; padding: 0 !important; margin: 0 !important; }
+body.phone-ui .sec-head .tab-title { grid-column: 2; grid-row: 1; font-size: 22px !important; line-height: 1.15 !important; margin: 0 !important; }
+body.phone-ui .sec-head .step-num ~ .tab-title,
+body.phone-ui .sec-head:has(.step-num) .tab-title { grid-column: 2; }
+body.phone-ui .sec-head:not(:has(.step-num)) .tab-title { grid-column: 1 / -1; }
+body.phone-ui .sec-head .lead { grid-column: 1 / -1; grid-row: 2; font-size: 14px !important; line-height: 1.4 !important; max-width: none; margin: 4px 0 0 !important;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+body.phone-ui .sec-head .lead.open { white-space: normal; overflow: visible; }
+body.phone-ui .sec-head .req { grid-column: 1 / -1; font-size: 14px; margin: 4px 0 0; }
+/* 8. outils du formateur cachés */
+body.phone-ui .sec-head .sec-reset,
+body.phone-ui .sec-head .sec-tools { display: none !important; }
+
+/* ---------- Sécurité : catégories en pastilles de texte (sans vignettes) ---------- */
+body.phone-ui #theory .sec-strip-wrap { margin: 0 0 10px !important; padding: 0 !important; }
+body.phone-ui #theory .sec-strip { gap: 14px !important; padding: 0 0 6px !important; align-items: flex-end; scroll-padding-inline: 12px; }
+body.phone-ui #theory .sec-grp { gap: 4px !important; padding: 0 !important; border: 0 !important; flex: none; }
+body.phone-ui #theory .sec-grp-h { display: flex; align-items: center; gap: 6px; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; font-size: 12px !important; line-height: 1.2; letter-spacing: .02em; text-transform: uppercase; opacity: .8; white-space: nowrap; }
+body.phone-ui #theory .sec-grp-h::before, body.phone-ui #theory .sec-grp-h::after { display: none !important; }
+body.phone-ui #theory .sec-grp-quiz { min-height: 24px !important; height: 24px; padding: 0 8px !important; font-size: 12px !important; line-height: 22px; }
+body.phone-ui #theory .sec-grp-row { gap: 6px !important; padding: 0 !important; border: 0 !important; }
+body.phone-ui #theory .sec-thumb { container-type: normal !important; width: auto !important; min-width: 0 !important; max-width: none !important; height: 44px !important; min-height: 44px !important; flex: none !important;
+  display: inline-flex !important; flex-direction: row !important; align-items: center; justify-content: center; gap: 6px; padding: 0 14px !important; margin: 0 !important;
+  border: 1px solid var(--line, #3a4350) !important; border-radius: 22px !important; background: transparent !important; box-shadow: none !important; transform: none !important; }
+body.phone-ui #theory .sec-thumb::before, body.phone-ui #theory .sec-thumb::after { display: none !important; }
+body.phone-ui #theory .sec-thumb .th-mini { display: none !important; }
+body.phone-ui #theory .sec-thumb .th-word { position: static !important; display: block !important; min-height: 0 !important; height: auto !important; max-width: none !important; overflow: visible !important; -webkit-line-clamp: unset !important; text-align: center; padding: 0 !important; margin: 0 !important; background: none !important; font-size: 15px !important; line-height: 1.1 !important; white-space: nowrap; text-transform: none !important; letter-spacing: 0 !important; font-family: Barlow, system-ui, sans-serif !important; font-weight: 600 !important; color: inherit !important; }
+body.phone-ui #theory .sec-thumb .seen { position: static !important; width: 16px !important; height: 16px !important; margin: 0 !important; order: -1; flex: none; }
+body.phone-ui #theory .sec-thumb:not(.read) .seen { display: none !important; }
+body.phone-ui #theory .sec-thumb.on { background: var(--sae-marine, #1e516d) !important; border-color: var(--sae-bleu-clair, #78b9d9) !important; color: #fff !important; }
+body.phone-ui #theory .sec-thumb.sec-quiz { align-self: flex-end; }
+body.phone-ui #theory .sec-thumb.sec-quiz > :not(.th-word) { display: none !important; }
+body.phone-ui #theory .ss-arrow { display: none !important; }
+
+/* ---------- Sécurité : la fiche (portrait) ---------- */
+body.phone-ui #theory .sec-slide,
+body.phone-ui #theory .sec-slide:not(.wide) { padding: 12px 14px 16px !important; gap: 14px !important; margin: 0 !important; }
+@media (orientation: portrait) {
+  /* 3. l'image : au plus le tiers de l'écran */
+  body.phone-ui #theory .sec-slide:not(.wide) .th-fig { padding: 4px !important; }
+  body.phone-ui #theory .sec-slide:not(.wide) .th-fig .th-svg,
+  body.phone-ui #theory .sec-slide .th-fig svg { max-height: 25dvh !important; width: 100%; }
+  /* 4. échelle de texte */
+  body.phone-ui #theory .sec-slide:not(.wide) .sec-text h3 { font-size: 20px !important; line-height: 1.2 !important; margin: 0 0 10px !important; padding-bottom: 6px !important; }
+  body.phone-ui #theory .sec-slide:not(.wide) .sec-text .pt-on { font-size: 18px !important; line-height: 1.5 !important; padding: 2px 0 2px 14px !important; }
+}
+/* 5. flèches et position toujours visibles, au-dessus de la barre du bas */
+body.phone-ui #theory .sec-foot { position: sticky; bottom: 0; z-index: 3; margin: 0 !important; padding: 6px 0 !important; background: var(--bg, #1b2129) !important; border-width: 1px 0 0 !important; }
+body.phone-ui #theory .sec-foot .sf-btn { width: 56px !important; min-width: 56px; height: 44px !important; min-height: 44px !important; padding: 0 !important; }
+body.phone-ui #theory .sec-foot .sf-btn svg { width: 24px !important; height: 24px !important; }
+body.phone-ui #theory .sec-foot .sf-body { min-height: 44px !important; }
+body.phone-ui #theory .sec-foot .sf-pos { font-size: 16px !important; }
+
+/* ---------- 7. Sécurité à l'horizontale : image à gauche, texte à droite ---------- */
+@media (orientation: landscape) {
+  body.phone-ui .sec-head .lead { display: none; }
+  body.phone-ui .sec-head { padding-bottom: 4px !important; margin-bottom: 6px !important; }
+  body.phone-ui .sec-head .step-num { font-size: 22px !important; }
+  body.phone-ui .sec-head .tab-title { font-size: 20px !important; }
+  body.phone-ui #theory .sec-grp-h { display: none !important; }
+  body.phone-ui #theory .sec-thumb { height: 36px !important; min-height: 36px !important; }
+  /* la fiche, le dessin et les flèches dans une même grille : dessin à gauche, texte et flèches à droite */
+  body.phone-ui #theory .sec-deck:has(.sec-slide:not(.wide)) { display: grid !important; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto auto auto; column-gap: 14px; row-gap: 6px; }
+  body.phone-ui #theory .sec-deck:has(.sec-slide:not(.wide)) > .sec-strip-wrap { grid-column: 1 / -1; grid-row: 1; }
+  body.phone-ui #theory .sec-slide:not(.wide) { display: contents !important; }
+  body.phone-ui #theory .sec-slide:not(.wide) .th-fig { grid-column: 1; grid-row: 2 / span 2; align-self: start; order: 0; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 4px !important; }
+  body.phone-ui #theory .sec-slide:not(.wide) .th-fig svg { max-height: calc(100dvh - 150px) !important; width: 100%; }
+  body.phone-ui #theory .sec-deck:has(.sec-slide:not(.wide)) > .sec-foot { grid-column: 2; grid-row: 3; position: static; border-width: 0 !important; background: none !important; padding: 0 !important; }
+  body.phone-ui #theory .sec-slide:not(.wide) .th-fig figcaption { display: none; }
+  body.phone-ui #theory .sec-slide:not(.wide) .sec-text { grid-column: 2; grid-row: 2; font-size: 1em !important; max-height: calc(100dvh - 205px); overflow-y: auto; }
+  body.phone-ui #theory .sec-slide:not(.wide) .sec-text h3 { font-size: 19px !important; line-height: 1.2 !important; margin: 0 0 8px !important; }
+  body.phone-ui #theory .sec-slide:not(.wide) .sec-text ul { margin: 0; padding: 0; list-style: none; }
+  body.phone-ui #theory .sec-slide:not(.wide) .sec-text [data-pt]:not(.pt-on) { display: none !important; }
+  body.phone-ui #theory .sec-slide:not(.wide) .sec-text .pt-on { display: block; margin: 0; padding: 2px 0 2px 12px !important; border: 0 !important; border-left: 4px solid var(--sae-bleu, #2b7399) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; font-size: 16px !important; line-height: 1.45 !important; }
+  body.phone-ui #theory .sec-slide:not(.wide) .sec-text .pt-on::before { content: none !important; }
+  body.phone-ui #theory .sec-foot .sf-text { display: none; }
+  body.phone-ui #theory .sec-foot .sf-pos b { display: none; }
+  body.phone-ui #theory .sec-foot .sf-pos { justify-content: center; }
+  body.phone-ui #theory .sec-foot .sf-btn { height: 36px !important; min-height: 36px !important; }
+  body.phone-ui #theory .sec-foot .sf-body { min-height: 36px !important; }
+}
+
+/* ---------- 3. Listes : petite image à gauche, titre à droite (Prévention, Révision, Simulateur) ---------- */
+@media (orientation: portrait) {
+  body.phone-ui #demo-list.cards { display: flex !important; flex-direction: column; gap: 10px !important; grid-template-columns: none !important; }
+  body.phone-ui #demo-list .vcard { display: grid !important; grid-template-columns: 38% 1fr; grid-template-rows: auto 1fr; column-gap: 12px; row-gap: 4px; align-items: start; min-height: 0 !important; padding: 0 !important; }
+  body.phone-ui #demo-list .vcard-pic { grid-column: 1; grid-row: 1 / span 2; aspect-ratio: 4 / 3; height: auto !important; align-self: stretch; overflow: hidden; }
+  body.phone-ui #demo-list .vcard-img { width: 100%; height: 100% !important; object-fit: cover; }
+  body.phone-ui #demo-list .vcard-play { transform: scale(.7); }
+  body.phone-ui #demo-list .vcard h3 { grid-column: 2; grid-row: 1; margin: 10px 10px 0 0 !important; padding: 0 !important; font-size: 17px !important; line-height: 1.2 !important; }
+  body.phone-ui #demo-list .vcard-risk { grid-column: 2; grid-row: 2; margin: 0 10px 10px 0 !important; padding: 0 !important; font-size: 14px !important; line-height: 1.35 !important; }
+
+  body.phone-ui #tab-ex .choice3 { display: flex !important; flex-direction: column; gap: 10px !important; }
+  body.phone-ui #tab-ex .choice-card { display: flex !important; flex-direction: row !important; align-items: stretch; padding: 0 !important; min-height: 0 !important; }
+  body.phone-ui #tab-ex .choice-card .vcard-pic { width: 30% !important; flex: none; min-height: 0 !important; aspect-ratio: auto !important; }
+  body.phone-ui #tab-ex .choice-card .vcard-img { width: 100%; height: 100% !important; object-fit: cover; }
+  body.phone-ui #tab-ex .choice-card .free-txt { padding: 10px 12px !important; gap: 2px; }
+  body.phone-ui #tab-ex .choice-card .free-kick { font-size: 12px !important; }
+  body.phone-ui #tab-ex .choice-card h3 { font-size: 18px !important; line-height: 1.2 !important; margin: 2px 0 !important; }
+  body.phone-ui #tab-ex .choice-card .free-d { font-size: 14px !important; line-height: 1.35 !important; }
+  body.phone-ui #tab-ex .choice-card .free-go { min-height: 36px !important; margin-top: 6px !important; padding: 0 12px !important; font-size: 14px !important; align-self: flex-start; }
+  body.phone-ui #tab-ex .choice-card .seen-mark { width: 26px !important; height: 26px !important; line-height: 26px !important; font-size: 15px !important; }
+}
+
+/* ---------- Accueil : le chariot 3D prend moins de place, le bouton Débuter monte ---------- */
+@media (orientation: portrait) {
+  body.phone-ui #tab-home .home-fig { height: 22dvh !important; min-height: 0 !important; max-height: 22dvh !important; margin: 0 0 8px !important; }
+  body.phone-ui #tab-home .home-fig canvas { height: 100% !important; width: 100% !important; }
+  body.phone-ui #tab-home .home-title { font-size: 26px !important; line-height: 1.1 !important; margin: 0 0 8px !important; }
+  body.phone-ui #tab-home .home-intro .lead { font-size: 16px !important; line-height: 1.5 !important; }
+}
