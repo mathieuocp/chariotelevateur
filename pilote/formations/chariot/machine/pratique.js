@@ -1,6 +1,6 @@
 // Pratique au simulateur : même endroit que le film. Aucune note ni vitesse affichée (décision du propriétaire).
 import { creerScene, placer, THREE } from './scene.js';
-import { VOIE_Z, ALLEE_X, DEPART, DEBUT_VIRAGE_X, ARRIVEE_Z, PORTES, DEMI_PORTE, ZONE_FREINAGE } from './trajet.js';
+import { VOIE_Z, ALLEE_X, DEPART, DEBUT_VIRAGE_X, ARRIVEE_Z, PORTES, DEMI_PORTE, ZONE_FREINAGE, TRAJET } from './trajet.js';
 
 const PAS = 1 / 120;
 // Seuils internes, à valider par le formateur. La charge du virage est la force latérale du chariot divisée par
@@ -9,7 +9,7 @@ const CHARGE_MAX = 0.5;
 const RAYON_ENTREE = 2.5;
 const FREIN_EN_VIRAGE = 0.3;
 
-// Bande jaune au sol : « ralentissez ici »
+// Aide au sol : chevrons jaunes « ralentissez ici », puis flèche du virage
 function zoneAide() {
   const groupe = new THREE.Group();
   const jaune = new THREE.MeshBasicMaterial({ color: 0xf2c200, transparent: true, opacity: 0.55, depthWrite: false });
@@ -26,6 +26,25 @@ function zoneAide() {
     m.renderOrder = 2;
     groupe.add(m);
   }
+  // flèche bleue : le virage à suivre, entre les cônes
+  const bleu = new THREE.MeshBasicMaterial({ color: 0x4590b7, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide });
+  const trajet = [[ZONE_FREINAGE.x1 + 0.4, VOIE_Z], ...TRAJET.slice(1, -1), [ALLEE_X, 3.2]];
+  const L = 0.16, points = [], faces = [];
+  trajet.forEach(([x, z], i) => {
+    const a = trajet[Math.max(0, i - 1)], b = trajet[Math.min(trajet.length - 1, i + 1)];
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / d * L, nz = (b[0] - a[0]) / d * L;
+    points.push(x + nx, 0.014, z + nz, x - nx, 0.014, z - nz);
+    if (i) { const k = 2 * i; faces.push(k - 2, k - 1, k, k - 1, k + 1, k); }
+  });
+  const k = points.length / 3;
+  points.push(ALLEE_X - 0.45, 0.014, 3.2, ALLEE_X + 0.45, 0.014, 3.2, ALLEE_X, 0.014, 4.1);
+  faces.push(k, k + 1, k + 2);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+  g.setIndex(faces);
+  const fleche = new THREE.Mesh(g, bleu);
+  fleche.renderOrder = 2;
+  groupe.add(fleche);
   return groupe;
 }
 

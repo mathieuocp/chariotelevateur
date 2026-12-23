@@ -26,6 +26,16 @@ function demonstration(e, ctx) {
   const video = $('video'), legende = $('.legende'), bPause = $('[data-pause]'), revoir = $('[data-revoir]');
   let fini = false, enPause = false, boucle = 0, i = -1, phrase = null, ouvert = true;
   video.src = ctx.film(e.film);
+  // certains hébergements ne servent pas les vidéos par morceaux (exigé par Safari) : on charge alors le fichier entier
+  video.onerror = () => {
+    video.onerror = null;
+    fetch(ctx.film(e.film)).then((r) => r.blob()).then((b) => {
+      if (!ouvert) return;
+      video.src = URL.createObjectURL(b);
+      video.currentTime = e.segments[Math.max(0, i)].de;
+      if (!enPause) video.play().catch(() => {});
+    }).catch(() => {});
+  };
 
   const segment = (n) => {
     i = n;

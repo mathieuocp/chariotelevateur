@@ -1,42 +1,24 @@
 // Parcourt le module construit (pilote/site/) sur les formats de référence : rien ne dépasse, tout s'utilise.
 //   node pilote/tests/ecrans.mjs [dossier des captures]
-import { createRequire } from 'node:module';
-import { execSync } from 'node:child_process';
-import { createServer } from 'node:http';
-import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ADRESSE, SITE, ouvrirNavigateur, serveur } from './commun.mjs';
 
-const require = createRequire(import.meta.url);
-let chromium;
-try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require(path.join(execSync('npm root -g').toString().trim(), 'playwright'))); }
-const SITE = path.join(path.dirname(fileURLToPath(import.meta.url)), '../site');
 const SORTIE = process.argv[2] || path.join(SITE, '../tests/captures');
 mkdirSync(SORTIE, { recursive: true });
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.mp4': 'video/mp4', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
-const serveur = createServer((q, r) => {
-  const f = path.join(SITE, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
-  if (!existsSync(f)) { r.writeHead(404); r.end(); return; }
-  const n = statSync(f).size, m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || '');
-  const [a, b] = m ? [+m[1], m[2] ? +m[2] : n - 1] : [0, n - 1];
-  r.writeHead(m ? 206 : 200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Content-Length': b - a + 1, ...(m && { 'Content-Range': `bytes ${a}-${b}/${n}` }) });
-  r.end(readFileSync(f).subarray(a, b + 1));
-}).listen(0);
-const URL0 = `http://localhost:${serveur.address().port}/`;
-
 const FORMATS = [
   ['telephone-portrait', 390, 844, true], ['telephone-paysage', 844, 390, true], ['tablette-portrait', 820, 1180, true],
   ['tablette-paysage', 1180, 820, true], ['ordinateur', 1366, 768, false], ['televiseur', 1920, 1080, false],
 ];
 const erreurs = [];
-const nav = await chromium.launch({ args: ['--use-gl=angle', '--ignore-gpu-blocklist'] });
+const nav = await ouvrirNavigateur();
 
 async function ouvrir(l, h, tactile, reglages = {}) {
   const c = await nav.newContext({ viewport: { width: l, height: h }, hasTouch: tactile, isMobile: tactile });
   await c.addInitScript((r) => localStorage.setItem('sae.virage', JSON.stringify({ reglages: r })), { son: false, ...reglages });
   const p = await c.newPage();
   p.on('pageerror', (e) => erreurs.push(`JavaScript : ${e.message}`));
-  await p.goto(URL0);
+  await p.goto(ADRESSE);
   await p.waitForFunction(() => window.Socle);
   await p.evaluate(() => document.fonts.ready);
   return p;
@@ -46,7 +28,7 @@ async function ouvrir(l, h, tactile, reglages = {}) {
 const mesurer = (p) => p.evaluate(() => {
   const d = [], L = innerWidth;
   if (document.documentElement.scrollWidth > L + 1) d.push(`page plus large que l'écran (${document.documentElement.scrollWidth})`);
-  const vu = (e) => { const r = e.getBoundingClientRect(); return r.width > 2 && getComputedStyle(e).visibility !== 'hidden' ? r : null; };
+  const vu = (e) => { const r = e.getBoundingClientRect(); return r.width > 2 && getComputedStyle(e).visibility !== 'hidden' && !(document.body.dataset.gabarit === 'pratique' && document.querySelector('.tourner')?.offsetParent && !e.closest('.tourner')) ? r : null; };
   for (const e of document.querySelectorAll('button, .volant, .pedale')) {
     const r = vu(e);
     if (r && (r.width < 47.5 || r.height < 47.5)) d.push(`cible trop petite : ${e.textContent.trim() || e.getAttribute('aria-label')} ${Math.round(r.width)}×${Math.round(r.height)}`);
@@ -74,7 +56,7 @@ await Promise.all(FORMATS.map(async ([nom, l, h, tactile]) => {
       await p.evaluate((k) => window.Socle.aller(k), i);
       const g = await p.evaluate(() => document.body.dataset.gabarit);
       if (g === 'question') await p.locator('.choix button').first().click();
-      if (g === 'pratique') { await p.waitForFunction(() => window.Socle.ctx.machine && document.querySelector('.carte').hidden, null, { timeout: 90000 }); await p.evaluate(() => window.Socle.ctx.machine.pause()); }
+      if (g === 'pratique') { await p.waitForFunction(() => window.Socle.ctx.machine && document.querySelector('.carte').hidden, null, { timeout: 90000 }); await p.waitForTimeout(900); await p.evaluate(() => window.Socle.ctx.machine.pause()); }
       await p.waitForTimeout(350);
       const m = await mesurer(p);
       for (const x of m.d) erreurs.push(`${nom}, ${taille} %, écran ${i + 1} : ${x}`);
