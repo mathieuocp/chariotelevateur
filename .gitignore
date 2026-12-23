@@ -4,3 +4,5 @@ tests/captures/
 .claude/worktrees/
 messagerie/export/
 __pycache__/
+pilote/site/
+pilote/tests/captures/

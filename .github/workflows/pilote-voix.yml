@@ -1,0 +1,44 @@
+# Module pilote (dossier pilote/) : enregistre les phrases nouvelles et les ajoute à la même branche.
+name: Voix du pilote
+
+on:
+  push:
+    branches: ['claude/project-thread-ewzb95']
+    paths:
+      - 'pilote/formations/**/fr-CA/*.json'
+      - 'pilote/outils/phrases.mjs'
+      - 'pilote/outils/voix.py'
+      - '.github/workflows/pilote-voix.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pilote-voix
+  cancel-in-progress: false
+
+jobs:
+  voix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: pip install edge-tts==7.4.2
+      - run: node pilote/outils/phrases.mjs > "$RUNNER_TEMP/phrases.json"
+      - run: python pilote/outils/voix.py "$RUNNER_TEMP/phrases.json" pilote/formations/chariot/voix/fr-CA
+      - name: Ajout à la branche
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A pilote/formations/chariot/voix
+          if git diff --cached --quiet; then echo "Aucun changement."; exit 0; fi
+          git commit -m "Pilote : enregistrements de la narration"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
