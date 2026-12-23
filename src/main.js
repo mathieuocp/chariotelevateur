@@ -207,6 +207,11 @@ class App {
       } else if (this.sfxHidden) { this.sfxHidden = false; this.sfx.init(); }
     });
     window.addEventListener('resize', () => { if (this.mode === 'inspection') this.fitInsp(); if (this.mode === 'brief') this.fitBrief(); if (!$('#pad-help').classList.contains('hidden')) this.fitPadHelp(); this.applyPhoneUI(); this.placeNarr(); if (this.settings.scale === 'auto') this.applyLook(); this.fitHome(); this.fitSlideText(); this.fitNav(); this.demoPageCheck(); });
+    // téléphone : l'objectif d'une section tient sur une ligne ; le toucher l'affiche au complet (app/mobile.css)
+    document.addEventListener('click', (e) => {
+      const l = e.target.closest && e.target.closest('.sec-head .lead');
+      if (l && document.body.classList.contains('phone-ui') && !e.target.closest('button, a')) l.classList.toggle('open');
+    });
     // noms du menu : après le chargement des polices (leur largeur change)
     if (document.fonts) document.fonts.ready.then(() => this.fitNav());
     requestAnimationFrame(() => this.fitNav());

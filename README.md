@@ -545,6 +545,7 @@ Après une modification de l'interface : `npm run build`, puis `npm run test:int
 - **1.99.102** : Personnage commun : il peut tomber depuis un sol surélevé (plateau du camion-grue) ; copie identique dans les quatre formations. Grille de parité : au camion-grue, le critère de l'extincteur accepte la vérification du CSTC (annexe 9).
 - **1.99.103** : Prévention, film « Remorque retenue, voyant vert » : le chariot entre dans la remorque avant qu'elle parte, puis tombe entre le quai et la remorque ; la palette est déposée au fond de la remorque. Sens vérifiés à l'image.
 - **1.99.104** : Manette : la croix porte le moteur en haut et le frein P en bas ; la ceinture passe au bouton Affichage, au centre de la manette. Une disposition enregistrée avec l'ancienne paire passe à la nouvelle.
+- **1.99.105** : Téléphone, le contenu d'abord : en-tête d'une ligne (l'objectif s'ouvre au toucher), catégories de Sécurité en pastilles de texte, dessin d'une fiche au plus au quart de l'écran, flèches toujours visibles ; à l'horizontale, dessin à gauche et texte à droite ; Prévention et Simulateur en rangées (petite image à gauche). Le téléviseur et l'ordinateur ne changent pas.
 - **1.99.41** : guide de transposition de la signature de la formation (`docs/signature-formation.md`).
 - **1.99.40** : fiches Propane et batteries, Circulation et piétons, Levage de personnes réécrites selon la dictée du formateur.
 - **1.99.39** : fiches Centre de gravité, Quai et remorque, Pentes et rampes réécrites selon la dictée du formateur.
