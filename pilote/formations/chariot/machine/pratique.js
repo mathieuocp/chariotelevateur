@@ -84,8 +84,8 @@ export function ouvrir(canvas) {
     cam.cap += (chariot.h - cam.cap) * k;
     const sin = Math.sin(cam.cap), cos = Math.cos(cam.cap);
     // derrière le chariot, un peu à gauche du cariste, pour voir l'entrée du virage à droite
-    cam.pos.set(chariot.x - sin * 5 + cos * 0.9, 3.1, chariot.z - cos * 5 - sin * 0.9);
-    cam.vers.set(chariot.x + sin * 3.4, 0.7, chariot.z + cos * 3.4);
+    cam.pos.set(Math.max(-29.4, chariot.x - sin * 5.6 + cos * 1.3), 4, chariot.z - cos * 5.6 - sin * 1.3);
+    cam.vers.set(chariot.x + sin * 3.2, 0.3, chariot.z + cos * 3.2);
     camera.position.copy(cam.pos);
     camera.lookAt(cam.vers);
   };

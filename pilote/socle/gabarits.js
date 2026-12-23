@@ -82,7 +82,7 @@ function question(e, ctx) {
       if (c.bon) for (const x of boutons) x.disabled = true; else b.disabled = true;
       suite.hidden = false;
       ctx.dire(c.retour);
-      retour.scrollIntoView({ block: 'nearest' });
+      suite.parentElement.scrollIntoView({ block: 'nearest' });
     };
   }
   ctx.dire(e.narration);

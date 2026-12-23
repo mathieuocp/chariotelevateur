@@ -7,7 +7,7 @@ export const RAYON = 2.5;
 export const DEBUT_VIRAGE_X = ALLEE_X - RAYON;
 export const FIN_VIRAGE_Z = VOIE_Z + RAYON;
 export const ARRIVEE_Z = 5;
-export const DEPART = { x: -26.5, z: VOIE_Z, h: Math.PI / 2 };
+export const DEPART = { x: -24, z: VOIE_Z, h: Math.PI / 2 };
 export const ZONE_FREINAGE = { x0: -19, x1: -14.6 };
 // portes de cônes : milieu, puis direction de la porte (x ou z)
 export const PORTES = [
