@@ -102,7 +102,7 @@ dialog .fermer { float: right; margin: -8px -8px 0 0; }
 dialog p { margin-top: 12px; overflow-wrap: anywhere; }
 dialog a { color: var(--accent); }
 .options { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.options button { flex: 1; border: 2px solid var(--bord); padding: 8px 12px; }
+.options button { flex: 1 1 auto; border: 2px solid var(--bord); padding: 8px 10px; }
 .options button[aria-pressed=true] { border-color: var(--accent); background: var(--accent); color: var(--carte); font-weight: 600; }
 .options output { min-width: 5rem; text-align: center; }
 .credit { color: var(--doux); font-size: 1rem; }
