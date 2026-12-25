@@ -157,6 +157,9 @@ footer .lien { align-self: center; min-height: 48px; }
 }
 :is([data-gabarit=question], [data-gabarit=equilibre]) .retour, .choix button { scroll-margin-bottom: max(118px, 5.6rem); }
 [data-grand] .choix.trouve button:not(.bon, .autre) { display: none; }
+/* le texte s'estompe au-dessus du bouton : on voit qu'il continue */
+@media (orientation: portrait), (max-height: 500px) { body:not([data-gabarit=bilan]) .texte .pied::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 20px; background: linear-gradient(to top, var(--fond), transparent); pointer-events: none; } }
+.principal, .second { hyphens: none; }
 .lecture-ouverte .ecran { padding-bottom: var(--lecture, 0); }
 @media (orientation: portrait) { .lecture-ouverte .texte .pied { bottom: var(--lecture, 0); } }
 
@@ -282,7 +285,7 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--fond); 
   #barre .etapes { grid-row: 2; }
   [data-gabarit=accueil] .ecran { overflow: auto; }
   .tete { flex-direction: row; min-height: 100dvh; }
-  .tete .image { height: auto; }
+  .tete .image { height: 100dvh; position: sticky; top: 0; }
   .tete .texte .pied { bottom: 0; }
   .tete .image img { position: absolute; inset: 0; }
   .tete .texte { overflow: visible; }

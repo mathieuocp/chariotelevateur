@@ -386,7 +386,7 @@ export const PRATIQUES = {
     commandes: ['ceinture', 'moteur', 'frein', 'klaxon', 'lever', 'abaisser', 'inclinerArriere', 'inclinerAvant', 'retenue', 'niveleur', ...DEUX_SENS],
     depart(c) {
       c.monde.dockReset({ trailer: true, locked: false, leveler: 0 });
-      placer(c.chariot, { x: -17.6, z: -7.4, h: 2.75 });
+      placer(c.chariot, { x: -16, z: -4.4, h: 3.5 });
       Object.assign(c.chariot, { belt: false, engineOn: false, parkBrake: true, forkY: 0, tilt: 0 });
       palettiers(c.monde);
       const z0 = CHARGE.zone;
