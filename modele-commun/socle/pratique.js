@@ -1,17 +1,17 @@
-// Gabarit « Pratique » : avec aide, puis sans aide. Il ne connaît pas la machine : les commandes, leurs dessins et leurs
+// Gabarit « À votre tour » : une seule pratique. L'aide paraît si la personne hésite, se trompe ou la demande. Il ne connaît pas la machine : les commandes, leurs dessins et leurs
 // noms viennent de la formation ; la scène et les étapes viennent de machine/pratique.js.
 import { ICONES, TOURNER_APPAREIL } from './dessins.js';
 import { ech, txt } from './texte.js';
 
 export function pratique(e, ctx) {
   const ui = ctx.ui, id = ctx.module?.id || 'libre', tactile = matchMedia('(pointer: coarse)').matches;
-  let machine = null, ouvert = true, avecAide = !e.libre, etat = 'attente', gestes = [], dites = new Set(), revele = 0;
+  let machine = null, ouvert = true, etat = 'attente', gestes = [], dites = new Set(), etape = null, action = null, guide = false, retour = 0;
   ctx.zone.innerHTML = `<h1 tabindex="-1" class="cache">${txt(e.titre)}</h1><div class="scene"></div>
-    <div class="consigne" role="status" hidden></div><button class="rondbouton" data-pause aria-label="${ui.pause}" hidden>${ICONES.pause}</button>
+    <div class="consigne" role="status" hidden></div><button class="rondbouton" data-pause aria-label="${ui.pause}" hidden>${ICONES.pause}</button><button class="rondbouton aide" data-aide aria-label="${ui.aide}" hidden>${ICONES.aide}</button>
     <div class="commandes"></div><div class="carte" hidden></div>
     <div class="tourner">${TOURNER_APPAREIL}<p>${ui.tournerAppareil}</p></div>`;
   const $ = (s) => ctx.zone.querySelector(s);
-  const consigne = $('.consigne'), carte = $('.carte'), bPause = $('[data-pause]'), zoneCmd = $('.commandes');
+  const consigne = $('.consigne'), carte = $('.carte'), bPause = $('[data-pause]'), bAide = $('[data-aide]'), zoneCmd = $('.commandes');
   const portrait = matchMedia('(orientation: portrait) and (max-width: 700px)');
 
   const montrer = (html) => { carte.innerHTML = html; carte.hidden = !html; };
@@ -31,8 +31,8 @@ export function pratique(e, ctx) {
     machine.pause();
     ctx.voix.suspendre();
     montrer(`<h2>${ui.pause}</h2><button class="principal" data-c>${ui.continuer}</button><button class="second" data-r>${ui.recommencer}</button>
-      ${e.libre ? '' : `<button class="second" data-a>${ui.revoirAide}</button>`}<button class="second" data-q>${ui.quitter}</button>`);
-    boutons([['c', fermerPause], ['r', () => lancer(avecAide)], ...(e.libre ? [] : [['a', () => lancer(true)]]), ['q', ctx.accueil]]);
+      ${e.libre ? '' : `<button class="second" data-a>${ui.avecAide}</button>`}<button class="second" data-q>${ui.quitter}</button>`);
+    boutons([['c', fermerPause], ['r', () => lancer(false)], ...(e.libre ? [] : [['a', () => lancer(true)]]), ['q', ctx.accueil]]);
   };
 
   // ---------------------------------------------------------------- Commandes : seulement celles de la pratique
@@ -85,49 +85,78 @@ export function pratique(e, ctx) {
   }
 
   // ---------------------------------------------------------------- Déroulement
-  function lancer(aide) {
+  // aideToutDeSuite : après un accident, ou à la demande, chaque étape se montre
+  let toujours = false;
+  function lancer(aideToutDeSuite) {
     montrer('');
-    avecAide = aide && !e.libre;
+    toujours = aideToutDeSuite && !e.libre;
     etat = 'conduite';
     gestes = [];
     dites = new Set();
+    etape = action = null;
+    clearTimeout(retour);
     bPause.hidden = false;
-    direConsigne('');
+    bAide.hidden = !!(e.libre || e.bonEtat);
     ctx.voix.couper();
-    if (e.bonEtat) { machine.demarrer(id, avecAide); inspecter(); } else {
+    direConsigne(e.but || '');
+    if (e.bonEtat) { machine.demarrer(id); inspecter(); } else {
       poserCommandes(machine.liste(id));
-      machine.demarrer(id, avecAide, { surEtape, surFin: fini });
+      machine.demarrer(id, { surEtape, surHesite: aider, surErreur, surFin: fini });
       etats();
       if (e.libre) ctx.dire([e.narration, tactile ? ctx.phraseVolant : '']);
+      else if (!toujours) ctx.dire([`${ui.pratiquer}.`, e.but, tactile && machine.liste(id).includes('tourner') ? ctx.phraseVolant : '']);
     }
     ajuster();
   }
-  function surEtape(etape, action) {
+  const eteindre = () => { for (const b of zoneCmd.querySelectorAll('.encours')) b.classList.remove('encours'); };
+  function surEtape(nouvelle, commande) {
     etats();
-    for (const b of zoneCmd.querySelectorAll('.encours')) b.classList.remove('encours');
-    if (!avecAide) return;
+    const reste = guide && !toujours;
+    [etape, action, guide] = [nouvelle, commande, false];
+    clearTimeout(retour);
+    eteindre();
+    // le bon geste est fait : l'aide se retire et le but revient
+    if (toujours) aider(); else if (reste) direConsigne(e.but);
+  }
+  function aider() {
+    if (etat !== 'conduite' || guide || e.libre || !etape) return;
+    guide = true;
+    clearTimeout(retour);
+    machine.aider();
     zoneCmd.querySelector(`[data-g="${action}"]`)?.classList.add('encours');
     zoneCmd.querySelector(`[data-c="${action}"]`)?.classList.add('encours');
-    const t = e.etapes.find((x) => x.id === etape).texte, premiere = !dites.size;
+    const t = e.etapes.find((x) => x.id === etape).texte;
     direConsigne(t);
     // la voix nomme la touche, une fois par commande
     const commande = !tactile && !dites.has(action) ? noms[action].clavier : '';
     dites.add(action);
-    ctx.ensuite([t, commande, tactile && premiere && machine.liste(id).includes('tourner') ? ctx.phraseVolant : '']);
+    ctx.ensuite([t, commande]);
+  }
+  // erreur en cours de route : le bon geste s'affiche et se dit, puis l'étape en cours se montre
+  function surErreur(g) {
+    if (etat !== 'conduite' || !e.gestes[g]) return;
+    machine.aider();
+    direConsigne(e.gestes[g]);
+    ctx.ensuite(e.gestes[g]);
+    clearTimeout(retour);
+    retour = setTimeout(() => { if (ouvert && etat === 'conduite') { guide = false; aider(); } }, 4000);
   }
 
   // Inspection : la caméra va d'un point à l'autre ; deux réponses possibles
   function inspecter(i = 0) {
     machine.point(i);
     const p = e.etapes[i];
-    direConsigne(avecAide ? p.texte : '');
-    if (avecAide) ctx.ensuite(p.texte);
+    direConsigne(p.texte);
+    ctx.ensuite(i ? p.texte : [`${ui.pratiquer}.`, p.texte]);
     zoneCmd.innerHTML = `<div class="reponses"><button class="second" data-bon>${txt(e.bonEtat)}</button><button class="second" data-defaut>${txt(e.aSignaler)}</button></div>`;
     const repondre = (signaler) => {
       if (etat !== 'conduite') return;
       if (!machine.juste(signaler)) {
-        if (avecAide) { const c = signaler ? e.corrections.bon : e.corrections.defaut; direConsigne(c); ctx.dire(c); return; }
-        gestes.push(p.id);
+        const c = signaler ? e.corrections.bon : e.corrections.defaut;
+        if (!gestes.includes(p.id)) gestes.push(p.id);
+        direConsigne(c);
+        ctx.dire(c);
+        return;
       }
       if (i + 1 < e.etapes.length) inspecter(i + 1); else fini({ cause: 'arrivee', gestes });
     };
@@ -135,25 +164,21 @@ export function pratique(e, ctx) {
     zoneCmd.querySelector('[data-defaut]').onclick = () => repondre(true);
   }
 
+  // Activité terminée : le bouton principal mène toujours à la suite. Le geste à améliorer attend dans le bilan.
+  // Seul un accident propose d'abord de reprendre, avec l'aide.
   function fini(r) {
     if (!ouvert) return;
     etat = 'fin';
     machine.pause();
-    bPause.hidden = true;
+    bPause.hidden = bAide.hidden = true;
     direConsigne('');
-    clearTimeout(revele);
-    if (avecAide && r.cause === 'arrivee') {
-      montrer(`<h2>${txt(e.transition)}</h2><button class="principal" data-c>${ui.commencer}</button>`);
-      boutons([['c', () => lancer(false)]]);
-      ctx.ensuite(e.transition);
-      return;
-    }
-    // le geste le plus important, tout de suite ; la liste complète est dans le bilan final
+    eteindre();
+    clearTimeout(retour);
     ctx.noter(id, r.gestes);
-    const g = r.gestes[0];
-    montrer(`${g ? `<p>${ui.ameliorer}</p>` : ''}<h2>${txt(g ? e.gestes[g] : e.reussi)}</h2>
-      <button class="${g ? 'principal' : 'second'}" data-r>${ui.refaire}</button><button class="${g ? 'second' : 'principal'}" data-c>${ui.continuer}</button>`);
-    boutons([['r', () => lancer(true)], ['c', ctx.apresPratique]]);
+    const g = r.gestes[0], accident = r.cause !== 'arrivee', suite = ctx.ensuiteTitre();
+    montrer(`${g ? `<p>${ui.ameliorer}</p>` : ''}<h2>${txt(g ? e.gestes[g] : e.reussi)}</h2>${suite ? `<p class="suite">${ui.ensuite} ${txt(suite)}</p>` : ''}
+      ${accident ? `<button class="principal" data-r>${ui.avecAide}</button><button class="second" data-c>${ui.continuer}</button>` : `<button class="principal" data-c>${ui.continuer}</button><button class="second" data-r>${ui.refaire}</button>`}`);
+    boutons([['r', () => lancer(accident)], ['c', ctx.apresPratique]]);
     ctx.ensuite(g ? e.gestes[g] : e.reussi);
   }
 
@@ -173,6 +198,7 @@ export function pratique(e, ctx) {
   };
 
   bPause.onclick = pause;
+  bAide.onclick = aider;
   const clavier = (ev) => {
     if (ev.key === 'Escape') { if (etat === 'conduite') pause(); else if (etat === 'pause') fermerPause(); }
     if (e.bonEtat && etat === 'conduite' && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) machine.tourner(ev.key === 'ArrowLeft' ? -6 : 6);
@@ -192,10 +218,11 @@ export function pratique(e, ctx) {
   canvas.onpointerdown = (ev) => { if (e.bonEtat) { x0 = ev.clientX; canvas.setPointerCapture(ev.pointerId); } };
   canvas.onpointermove = (ev) => { if (x0 !== null) { machine.tourner((x0 - ev.clientX) * 0.3); x0 = ev.clientX; } };
   canvas.onpointerup = canvas.onpointercancel = () => { x0 = null; };
-  ctx.machine().then((m) => { if (!ouvert) return; machine = m; lancer(true); }).catch((err) => { console.warn(err); secours(); });
+  ctx.machine().then((m) => { if (!ouvert) return; machine = m; lancer(false); }).catch((err) => { console.warn(err); secours(); });
 
   return () => {
     ouvert = false;
+    clearTimeout(retour);
     canvas.onpointerdown = canvas.onpointermove = canvas.onpointerup = canvas.onpointercancel = null;
     canvas.removeEventListener('webglcontextlost', secours);
     removeEventListener('keydown', clavier);

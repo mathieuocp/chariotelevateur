@@ -31,17 +31,20 @@ export const CONTROLES = {
     .filter(([, t]) => !/^(?:À vide, )?(?:[\p{L}][\p{L}'’-]*(?:ez|tes)(?:-vous)?)(?=\s|,|$)/u.test(t)).map(([ou, t]) => `${ou} : « ${t} » ne commence pas par un geste`),
   sources: () => ecrans.filter(({ e }) => !c.sources[e.source]).map(({ ou }) => `${ou} : source manquante`)
     .concat(Object.entries(c.sources).filter(([, s]) => !/(p\. ?\d|page|art\. ?\d|article)/i.test(s.titre)).map(([k, s]) => `source « ${k} » sans page ni article : ${s.titre}`)),
+  // d'abord comprendre (deux modules au plus), puis faire (un module par geste, toujours dans le même ordre)
   structure: () => {
-    const p = [];
-    if (c.modules.length < 6 || c.modules.length > 8) p.push(`${c.modules.length} modules (6 à 8)`);
-    c.modules.forEach((m, i) => {
-      const n = (g) => m.ecrans.filter((e) => e.gabarit === g).length;
-      if (n('piece') > 8 || (i && n('piece'))) p.push(`${m.id} : pièces mal placées`);
+    const p = [], savoirs = c.modules.filter((m) => m.partie === 'comprendre'), gestes = c.modules.filter((m) => m.partie === 'faire');
+    if (gestes.length < 6 || gestes.length > 8) p.push(`${gestes.length} modules de gestes (6 à 8)`);
+    if (!savoirs.length || savoirs.length > 2 || savoirs.length + gestes.length !== c.modules.length) p.push(`${savoirs.length} modules de savoirs (1 ou 2)`);
+    if (c.modules.findIndex((m) => m.partie === 'faire') !== savoirs.length) p.push('un geste vient avant les savoirs');
+    for (const m of c.modules) {
+      const g = m.ecrans.map((e) => e.gabarit), n = (x) => g.filter((y) => y === x).length;
+      if (n('piece') > 8) p.push(`${m.id} : ${n('piece')} pièces`);
       if (n('fiche') > 3) p.push(`${m.id} : ${n('fiche')} fiches`);
-      if (n('demonstration') !== 1) p.push(`${m.id} : ${n('demonstration')} démonstration`);
-      if (n('question') + n('ordre') !== 2) p.push(`${m.id} : ${n('question') + n('ordre')} questions`);
-      if (n('pratique') !== 1 || m.ecrans.at(-1).gabarit !== 'pratique') p.push(`${m.id} : la pratique termine le module`);
-    });
+      if (n('question') !== 1) p.push(`${m.id} : ${n('question')} questions`);
+      if (m.partie === 'faire' && !/^(fiche ){1,3}question demonstration pratique$/.test(g.join(' '))) p.push(`${m.id} : ordre attendu fiches, question, démonstration, pratique (${g.join(', ')})`);
+      if (m.partie === 'comprendre' && n('pratique')) p.push(`${m.id} : une pratique dans les savoirs`);
+    }
     return p;
   },
   rappel: () => [c.textes.accueil.rappel, c.textes.bilan.rappel].filter((t) => !/supervis/i.test(t) || !/instructeur/i.test(t)).map((t) => `rappel incomplet : « ${t} »`),

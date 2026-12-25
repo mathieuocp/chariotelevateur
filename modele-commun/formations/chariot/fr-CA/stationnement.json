@@ -1,5 +1,6 @@
 {
   "id": "stationnement",
+  "partie": "faire",
   "titre": "Stationnez avec les fourches au sol",
   "carte": "stationnement-fiche",
   "ecrans": [
@@ -62,6 +63,29 @@
       "source": "cnesst-stationnement-p25"
     },
     {
+      "gabarit": "question",
+      "titre": "Vous devez stationner ici. Que faites-vous ?",
+      "image": "stationnement-pente",
+      "description": "Chariot arrêté dans une rampe, sans cariste.",
+      "narration": "Vous devez stationner ici. Que faites-vous ?",
+      "choix": [
+        {
+          "texte": "Je serre le frein et je cale les roues.",
+          "bon": true,
+          "retour": "Bonne réponse. Le chariot reste immobile."
+        },
+        {
+          "texte": "Je serre seulement le frein.",
+          "retour": "Sur une pente, calez aussi les roues."
+        },
+        {
+          "texte": "Je laisse les fourches retenir le chariot.",
+          "retour": "Le frein et les cales retiennent le chariot."
+        }
+      ],
+      "source": "cnesst-stationnement-p25"
+    },
+    {
       "gabarit": "demonstration",
       "titre": "Démonstration : stationnez le chariot",
       "film": "stationnement",
@@ -93,55 +117,10 @@
       "source": "cnesst-stationnement-p25"
     },
     {
-      "gabarit": "question",
-      "titre": "Que faites-vous avant de quitter ce chariot ?",
-      "image": "stationnement-leve",
-      "description": "Chariot stationné sans cariste. Les fourches sont levées au-dessus du sol.",
-      "narration": "Que faites-vous avant de quitter ce chariot ?",
-      "choix": [
-        {
-          "texte": "Je laisse les fourches levées.",
-          "retour": "Une personne peut se blesser sur les fourches."
-        },
-        {
-          "texte": "J'abaisse les fourches au sol.",
-          "bon": true,
-          "retour": "Bonne réponse. Le passage est plus sûr."
-        },
-        {
-          "texte": "J'incline le mât vers l'arrière.",
-          "retour": "Les fourches restent levées. Abaissez-les au sol."
-        }
-      ],
-      "source": "cnesst-stationnement-p25"
-    },
-    {
-      "gabarit": "question",
-      "titre": "Vous devez stationner ici. Que faites-vous ?",
-      "image": "stationnement-pente",
-      "description": "Chariot arrêté dans une rampe, sans cariste.",
-      "narration": "Vous devez stationner ici. Que faites-vous ?",
-      "choix": [
-        {
-          "texte": "Je serre le frein et je cale les roues.",
-          "bon": true,
-          "retour": "Bonne réponse. Le chariot reste immobile."
-        },
-        {
-          "texte": "Je serre seulement le frein.",
-          "retour": "Sur une pente, calez aussi les roues."
-        },
-        {
-          "texte": "Je laisse les fourches retenir le chariot.",
-          "retour": "Le frein et les cales retiennent le chariot."
-        }
-      ],
-      "source": "cnesst-stationnement-p25"
-    },
-    {
       "gabarit": "pratique",
-      "titre": "Pratique : stationnez le chariot",
+      "titre": "À votre tour : stationnez le chariot",
       "image": "stationnement-fiche",
+      "but": "Stationnez dans la zone marquée, puis arrêtez le moteur.",
       "etapes": [
         {
           "id": "entrer",
@@ -160,7 +139,6 @@
           "texte": "Arrêtez le moteur."
         }
       ],
-      "transition": "Refaites le stationnement sans aide.",
       "gestes": {
         "fourches": "Abaissez les fourches au sol.",
         "frein": "Serrez le frein de stationnement.",

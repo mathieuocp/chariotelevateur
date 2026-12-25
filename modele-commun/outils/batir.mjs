@@ -12,6 +12,7 @@ const brouillon = process.argv.includes('--brouillon');
 const c = contenu(), { formation, modules, sources, points, ui, textes, commandes, voix } = c;
 const { PICTOS, VOLANT } = await importer('machine/pictos.js');
 const { PRATIQUES } = await importer('machine/pratiques.js');
+const { SITUATIONS } = await importer('machine/equilibre.js');
 
 // --- Contrôles du contenu
 const erreurs = [], avis = [];
@@ -28,7 +29,8 @@ const controler = (e, ou, id) => {
   if (e.film && !(existsSync(path.join(F, `images/${e.film}.mp4`)) && image(`film-${e.film}`))) erreurs.push(`${ou} : film manquant`);
   if (e.segments?.some((s) => s.de === undefined)) erreurs.push(`${ou} : plan du film inconnu`);
   if (e.gabarit === 'question' && e.choix.filter((x) => x.bon).length !== 1) erreurs.push(`${ou} : une seule bonne réponse attendue`);
-  if (['piece', 'fiche', 'question', 'ordre', 'accueil'].includes(e.gabarit) && !e.narration) erreurs.push(`${ou} : narration manquante`);
+  if (['piece', 'fiche', 'question', 'equilibre', 'accueil'].includes(e.gabarit) && !e.narration) erreurs.push(`${ou} : narration manquante`);
+  if (e.situations?.some((s) => !SITUATIONS[s.id])) erreurs.push(`${ou} : situation inconnue de la machine`);
   if (e.gabarit === 'pratique') {
     const p = PRATIQUES[id], ids = p.points || p.etapes.map((x) => x.id);
     if (ids.join() !== e.etapes.map((x) => x.id).join()) erreurs.push(`${ou} : étapes différentes de la machine (${ids.join(', ')})`);

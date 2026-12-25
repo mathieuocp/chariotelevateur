@@ -1,25 +1,9 @@
 {
   "id": "depart",
+  "partie": "faire",
   "titre": "Attachez votre ceinture",
   "carte": "depart-ceinture",
   "ecrans": [
-    {
-      "gabarit": "fiche",
-      "titre": "Suivez la formation avant de conduire",
-      "image": "depart-formation",
-      "description": "Une personne debout, à côté du chariot, guide la personne assise au poste de conduite.",
-      "reperes": [
-        {
-          "texte": "Vous avez au moins 16 ans."
-        },
-        {
-          "texte": "Un instructeur supervise votre pratique."
-        }
-      ],
-      "raison": "Le règlement l'exige pour tout cariste.",
-      "narration": "Pour conduire un chariot élévateur, vous avez au moins 16 ans et vous suivez une formation. Elle comprend une pratique supervisée par un instructeur. Le règlement l'exige pour tout cariste.",
-      "source": "rsst-256-2-3"
-    },
     {
       "gabarit": "fiche",
       "titre": "Attachez votre ceinture",
@@ -33,6 +17,29 @@
       ],
       "raison": "Si le chariot se renverse, la ceinture vous garde dans le siège.",
       "narration": "Bouclez la ceinture avant de démarrer le moteur. Si le chariot se renverse, la ceinture vous garde dans le siège, sous le toit du chariot.",
+      "source": "pat-ceinture-p13"
+    },
+    {
+      "gabarit": "question",
+      "titre": "Le chariot bascule. Que faites-vous ?",
+      "image": "depart-bascule",
+      "description": "Le chariot est renversé sur le côté. Le cariste, attaché, est dans son siège.",
+      "narration": "Le chariot bascule. Que faites-vous ?",
+      "choix": [
+        {
+          "texte": "Je saute hors du chariot.",
+          "retour": "Le toit du chariot peut vous écraser au sol."
+        },
+        {
+          "texte": "Je détache ma ceinture.",
+          "retour": "La ceinture vous garde sous le toit du chariot."
+        },
+        {
+          "texte": "Je reste assis et attaché.",
+          "bon": true,
+          "retour": "Bonne réponse. Le toit du chariot vous protège."
+        }
+      ],
       "source": "pat-ceinture-p13"
     },
     {
@@ -71,55 +78,10 @@
       "source": "pat-ceinture-p13"
     },
     {
-      "gabarit": "question",
-      "titre": "Le chariot bascule. Que faites-vous ?",
-      "image": "depart-bascule",
-      "description": "Le chariot est renversé sur le côté. Le cariste, attaché, est dans son siège.",
-      "narration": "Le chariot bascule. Que faites-vous ?",
-      "choix": [
-        {
-          "texte": "Je saute hors du chariot.",
-          "retour": "Le toit du chariot peut vous écraser au sol."
-        },
-        {
-          "texte": "Je détache ma ceinture.",
-          "retour": "La ceinture vous garde sous le toit du chariot."
-        },
-        {
-          "texte": "Je reste assis et attaché.",
-          "bon": true,
-          "retour": "Bonne réponse. Le toit du chariot vous protège."
-        }
-      ],
-      "source": "pat-ceinture-p13"
-    },
-    {
-      "gabarit": "question",
-      "titre": "Que manque-t-il avant de partir ?",
-      "image": "depart-sans",
-      "description": "Le cariste est assis au poste de conduite. La ceinture n'est pas bouclée.",
-      "narration": "Que manque-t-il avant de partir ?",
-      "choix": [
-        {
-          "texte": "La ceinture bouclée",
-          "bon": true,
-          "retour": "Bonne réponse. Bouclez-la avant de démarrer."
-        },
-        {
-          "texte": "Les mains sur le volant",
-          "retour": "Les mains sont en place. Regardez le siège."
-        },
-        {
-          "texte": "Le casque",
-          "retour": "Le casque est en place. Regardez le siège."
-        }
-      ],
-      "source": "pat-ceinture-p13"
-    },
-    {
       "gabarit": "pratique",
-      "titre": "Pratique : attachez votre ceinture",
+      "titre": "À votre tour : attachez votre ceinture",
       "image": "depart-ceinture",
+      "but": "Préparez le chariot, puis roulez jusqu'à l'arrivée.",
       "etapes": [
         {
           "id": "ceinture",
@@ -138,7 +100,6 @@
           "texte": "Avancez jusqu'à l'arrivée."
         }
       ],
-      "transition": "Refaites le départ sans aide.",
       "gestes": {
         "ceinture": "Bouclez la ceinture avant de partir."
       },

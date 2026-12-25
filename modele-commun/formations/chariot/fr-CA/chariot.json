@@ -1,0 +1,133 @@
+{
+  "id": "chariot",
+  "partie": "comprendre",
+  "titre": "Repérez les pièces du chariot",
+  "carte": "piece-contrepoids",
+  "ecrans": [
+    {
+      "gabarit": "fiche",
+      "titre": "Suivez la formation avant de conduire",
+      "image": "depart-formation",
+      "description": "Une personne debout, à côté du chariot, guide la personne assise au poste de conduite.",
+      "reperes": [
+        {
+          "texte": "Vous avez au moins 16 ans."
+        },
+        {
+          "texte": "Un instructeur supervise votre pratique."
+        }
+      ],
+      "raison": "Le règlement l'exige pour tout cariste.",
+      "narration": "Pour conduire un chariot élévateur, vous avez au moins 16 ans et vous suivez une formation. Elle comprend une pratique supervisée par un instructeur. Le règlement l'exige pour tout cariste.",
+      "source": "rsst-256-2-3"
+    },
+    {
+      "gabarit": "piece",
+      "titre": "Contrepoids",
+      "piece": "contrepoids",
+      "image": "piece-contrepoids",
+      "description": "Vue arrière du chariot. Le contrepoids, à l'arrière, est éclairé en bleu.",
+      "texte": "Son poids équilibre la charge à l'avant.",
+      "narration": "Contrepoids. Son poids équilibre la charge à l'avant.",
+      "source": "pat-stabilite-p11"
+    },
+    {
+      "gabarit": "piece",
+      "titre": "Chaînes",
+      "piece": "chaines",
+      "image": "piece-chaines",
+      "description": "Vue avant du chariot. Les chaînes du mât sont éclairées en bleu.",
+      "texte": "Les chaînes lèvent les fourches le long du mât.",
+      "narration": "Chaînes. Les chaînes lèvent les fourches le long du mât.",
+      "source": "cnesst-chaines-p12"
+    },
+    {
+      "gabarit": "piece",
+      "titre": "Fourches",
+      "piece": "fourches",
+      "image": "piece-fourches",
+      "description": "Vue avant du chariot. Les deux fourches sont éclairées en bleu.",
+      "texte": "Elles portent la charge. Cherchez les fissures.",
+      "narration": "Fourches. Elles portent la charge. Cherchez les fissures.",
+      "source": "cnesst-fourches-p13"
+    },
+    {
+      "gabarit": "piece",
+      "titre": "Dosseret",
+      "piece": "dosseret",
+      "image": "piece-dosseret",
+      "description": "Vue avant du chariot. Le dosseret, au-dessus des fourches, est éclairé en bleu.",
+      "texte": "Il empêche la charge de tomber sur le cariste.",
+      "narration": "Dosseret. Il empêche la charge de tomber sur le cariste.",
+      "source": "cnesst-chaines-p12"
+    },
+    {
+      "gabarit": "piece",
+      "titre": "Plaque de capacité",
+      "piece": "plaque",
+      "image": "piece-plaque",
+      "description": "Tableau du poste de conduite. La plaque de capacité est éclairée en bleu.",
+      "texte": "Elle indique la charge maximale permise.",
+      "narration": "Plaque de capacité. Elle indique la charge maximale permise.",
+      "source": "cnesst-plaque-p10"
+    },
+    {
+      "gabarit": "piece",
+      "titre": "Ceinture",
+      "piece": "ceinture",
+      "image": "piece-ceinture",
+      "description": "Siège du cariste. La ceinture est éclairée en bleu.",
+      "texte": "Elle vous retient si le chariot se renverse.",
+      "narration": "Ceinture. Elle vous retient si le chariot se renverse.",
+      "source": "pat-ceinture-p13"
+    },
+    {
+      "gabarit": "piece",
+      "titre": "Klaxon",
+      "piece": "klaxon",
+      "image": "piece-klaxon",
+      "description": "Volant du chariot. Le bouton du klaxon, au centre, est éclairé en bleu.",
+      "texte": "Il avertit les personnes de votre présence.",
+      "narration": "Klaxon. Il avertit les personnes de votre présence.",
+      "source": "cnesst-klaxon-p17"
+    },
+    {
+      "gabarit": "piece",
+      "titre": "Frein de stationnement",
+      "piece": "frein-park",
+      "image": "piece-frein-park",
+      "description": "Poste de conduite. Le levier du frein de stationnement est éclairé en bleu.",
+      "texte": "Il garde le chariot immobile à l'arrêt.",
+      "narration": "Frein de stationnement. Il garde le chariot immobile à l'arrêt.",
+      "source": "cnesst-frein-p18"
+    },
+    {
+      "gabarit": "question",
+      "titre": "Quelle pièce équilibre la charge ?",
+      "image": "equilibre-levier",
+      "description": "Chariot chargé, vu de côté. L'endroit A est à l'arrière, l'endroit B sur le toit, l'endroit C sur une roue avant.",
+      "lettres": [
+        "A",
+        "B",
+        "C"
+      ],
+      "narration": "Quelle pièce équilibre la charge ? A : à l'arrière. B : sur le toit. C : à la roue avant.",
+      "choix": [
+        {
+          "texte": "Le contrepoids",
+          "bon": true,
+          "retour": "Bonne réponse. Son poids, à l'arrière, équilibre la charge à l'avant."
+        },
+        {
+          "texte": "Le toit",
+          "retour": "Le toit protège le cariste. Regardez à l'arrière."
+        },
+        {
+          "texte": "La roue avant",
+          "retour": "La roue avant sert d'appui. Regardez à l'arrière."
+        }
+      ],
+      "source": "pat-stabilite-p11"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 {
   "id": "charge",
+  "partie": "faire",
   "titre": "Gardez la charge basse",
   "carte": "charge-basse",
   "ecrans": [
@@ -59,6 +60,29 @@
       "source": "cnesst-en004492"
     },
     {
+      "gabarit": "question",
+      "titre": "La charge dépasse la capacité indiquée. Que faites-vous ?",
+      "image": "charge-lourde",
+      "description": "Un chariot est arrêté devant une palette de blocs très lourds.",
+      "narration": "La charge dépasse la capacité indiquée. Que faites-vous ?",
+      "choix": [
+        {
+          "texte": "Je la lève très lentement.",
+          "retour": "Trop lourde, elle fait basculer le chariot."
+        },
+        {
+          "texte": "Une personne monte sur le contrepoids.",
+          "retour": "La personne peut tomber. La capacité reste la même."
+        },
+        {
+          "texte": "Je la laisse au sol et j'avise le responsable.",
+          "bon": true,
+          "retour": "Bonne réponse. Le chariot reste sous sa limite."
+        }
+      ],
+      "source": "rsst-248-249"
+    },
+    {
       "gabarit": "demonstration",
       "titre": "Démonstration : gardez la charge basse",
       "film": "charge",
@@ -99,55 +123,10 @@
       "source": "cnesst-en004492"
     },
     {
-      "gabarit": "question",
-      "titre": "Vous partez avec cette charge. Que faites-vous d'abord ?",
-      "image": "charge-haute",
-      "description": "Le chariot porte une palette, les fourches levées plus haut que le toit.",
-      "narration": "Vous partez avec cette charge. Que faites-vous d'abord ?",
-      "choix": [
-        {
-          "texte": "J'abaisse la charge près du sol.",
-          "bon": true,
-          "retour": "Bonne réponse. Le chariot est plus stable."
-        },
-        {
-          "texte": "Je roule lentement, charge levée.",
-          "retour": "Une charge levée peut renverser le chariot."
-        },
-        {
-          "texte": "J'incline la charge vers l'avant.",
-          "retour": "La charge peut glisser des fourches."
-        }
-      ],
-      "source": "pat-charge-p12"
-    },
-    {
-      "gabarit": "question",
-      "titre": "La charge dépasse la capacité indiquée. Que faites-vous ?",
-      "image": "charge-lourde",
-      "description": "Un chariot est arrêté devant une palette de blocs très lourds.",
-      "narration": "La charge dépasse la capacité indiquée. Que faites-vous ?",
-      "choix": [
-        {
-          "texte": "Je la lève très lentement.",
-          "retour": "Trop lourde, elle fait basculer le chariot."
-        },
-        {
-          "texte": "Une personne monte sur le contrepoids.",
-          "retour": "La personne peut tomber. La capacité reste la même."
-        },
-        {
-          "texte": "Je la laisse au sol et j'avise le responsable.",
-          "bon": true,
-          "retour": "Bonne réponse. Le chariot reste sous sa limite."
-        }
-      ],
-      "source": "rsst-248-249"
-    },
-    {
       "gabarit": "pratique",
-      "titre": "Pratique : gardez la charge basse",
+      "titre": "À votre tour : gardez la charge basse",
       "image": "charge-basse",
+      "but": "Déplacez la palette jusqu'à la zone verte.",
       "etapes": [
         {
           "id": "engager",
@@ -170,7 +149,6 @@
           "texte": "Reculez pour dégager les fourches."
         }
       ],
-      "transition": "Déplacez une autre charge, sans aide.",
       "gestes": {
         "basse": "Roulez avec la charge basse.",
         "fond": "Engagez les fourches à fond.",

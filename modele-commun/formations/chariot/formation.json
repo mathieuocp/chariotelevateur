@@ -1,8 +1,10 @@
 {
   "id": "chariotelevateur",
-  "version": "1.0.0-brouillon.1",
+  "version": "1.0.0-brouillon.2",
   "langue": "fr-CA",
   "modules": [
+    "chariot",
+    "equilibre",
     "inspection",
     "depart",
     "virage",
@@ -23,8 +25,8 @@
     }
   ],
   "anciennes": {
-    "theory": "inspection",
-    "discover": "inspection",
+    "theory": "chariot",
+    "discover": "chariot",
     "demo": "virage",
     "quiz": "bilan",
     "course": "libre",

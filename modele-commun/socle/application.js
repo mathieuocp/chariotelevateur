@@ -38,7 +38,7 @@ const ACCUEIL = { gabarit: 'accueil', titre: F.titre, ...F.accueil }, BILAN = { 
 const LIBRE = { gabarit: 'pratique', libre: true, etapes: [], gestes: {}, ...F.libre };
 const moduleDe = (id) => MODULES.find((m) => m.id === id);
 const ecranDe = ({ id, i }) => (id === 'accueil' ? ACCUEIL : id === 'bilan' ? BILAN : id === 'libre' ? LIBRE : moduleDe(id).ecrans[i]);
-const PHASES = { piece: 1, fiche: 1, demonstration: 2, question: 3, ordre: 3, pratique: 4 };
+const PHASES = { piece: 1, fiche: 1, equilibre: 2, question: 3, demonstration: 4, pratique: 5 };
 
 let machine = null;
 const chargerMachine = () => (machine ||= new Promise((oui, non) => {
@@ -71,7 +71,14 @@ const ctx = {
   },
   ouvrir: (id, i = 0) => { retourBilan = false; aller({ id, i }); },
   accueil: () => aller({ id: 'accueil', i: 0 }),
-  suivant: () => { const s = voisin(1); if (s) aller(s); },
+  suivant: () => {
+    const m = ctx.module, s = voisin(1);
+    // un module de savoirs est terminé quand son dernier écran est vu ; un geste, quand sa pratique est faite
+    if (m && lieu.i === m.ecrans.length - 1 && !m.ecrans[lieu.i].gestes) ctx.noter(m.id, []);
+    if (s) aller(s);
+  },
+  // ce qui vient après la pratique : le titre du module suivant
+  ensuiteTitre: () => (retourBilan ? '' : MODULES[MODULES.indexOf(ctx.module) + 1]?.titre || ''),
   precedent: () => { const s = voisin(-1); if (s) aller(s); },
   apresPratique: () => { if (retourBilan) { retourBilan = false; aller({ id: 'bilan', i: 0 }); } else ctx.suivant(); },
   refaire: (id) => { retourBilan = true; aller({ id, i: moduleDe(id).ecrans.findIndex((e) => e.gabarit === 'pratique') }); },
@@ -79,7 +86,7 @@ const ctx = {
   noter: (id, gestes) => garder({ gestes: { ...memoire.gestes, [id]: gestes } }),
   // un geste par module d'abord, puis les autres
   aAmeliorer() {
-    const l = MODULES.flatMap((m) => (memoire.gestes[m.id] || []).map((g, rang) => ({ module: m.id, rang, texte: m.ecrans.at(-1).gestes[g] })));
+    const l = MODULES.flatMap((m) => (memoire.gestes[m.id] || []).map((g, rang) => ({ module: m.id, rang, texte: m.ecrans.at(-1).gestes?.[g] })));
     return l.filter((g) => g.texte).sort((a, b) => a.rang - b.rang);
   },
   reprise: () => (memoire.lieu && lisible(memoire.lieu) ? memoire.lieu : null),
@@ -110,14 +117,15 @@ function aller(l, { historique = true, focus = true } = {}) {
   if (historique) { try { history.pushState(null, '', l.id === 'accueil' ? '#' : `#${l.id}${l.i ? `-${l.i + 1}` : ''}`); } catch { /* adresse figée par l'hébergement */ } }
   zone.scrollTop = 0;
   scrollTo(0, 0);
-  // avancement : quatre étapes ; l'étape en cours se remplit écran par écran
+  // avancement : les étapes du module ; l'étape en cours se remplit écran par écran
   const etapes = barre.querySelector('.etapes');
   etapes.hidden = !ctx.module;
   if (ctx.module) {
-    const phase = PHASES[e.gabarit], meme = ctx.module.ecrans.map((x, n) => [PHASES[x.gabarit], n]).filter(([p]) => p === phase);
+    const phases = [...new Set(ctx.module.ecrans.map((x) => PHASES[x.gabarit]))], phase = PHASES[e.gabarit], rang = phases.indexOf(phase), meme = ctx.module.ecrans.map((x, n) => [PHASES[x.gabarit], n]).filter(([p]) => p === phase);
     const part = (meme.findIndex(([, n]) => n === l.i) + 1) / meme.length;
-    etapes.setAttribute('aria-label', ui.etape.replace('{m}', k + 1).replace('{n}', MODULES.length).replace('{e}', phase));
-    [...etapes.children].forEach((p, n) => p.style.setProperty('--part', n + 1 < phase ? 1 : n + 1 === phase ? part : 0));
+    etapes.setAttribute('aria-label', ui.etape.replace('{m}', k + 1).replace('{n}', MODULES.length).replace('{e}', rang + 1).replace('{t}', phases.length));
+    etapes.innerHTML = '<i></i>'.repeat(phases.length);
+    [...etapes.children].forEach((p, n) => p.style.setProperty('--part', n < rang ? 1 : n === rang ? part : 0));
   }
   barre.querySelector('[data-accueil]').hidden = barre.querySelector('[data-retour]').hidden = l.id === 'accueil';
   sortie = GABARITS[e.gabarit](e, ctx) || null;
@@ -130,7 +138,7 @@ function aller(l, { historique = true, focus = true } = {}) {
 
 // ---------------------------------------------------------------- Barre
 barre.innerHTML = `<div class="gauche"><button data-accueil aria-label="${ui.accueil}">${ICONES.accueil}</button><button data-retour aria-label="${ui.retour}">${ICONES.retour}</button></div>
-  <div class="etapes" role="img">${'<i></i>'.repeat(4)}</div>
+  <div class="etapes" role="img"></div>
   <div class="outils"><button data-lire aria-label="${ui.lire}" aria-expanded="false">${ICONES.lire}</button><button data-son aria-label="${ui.son}"></button><button data-reglages aria-label="${ui.reglages}">${ICONES.reglages}</button></div>`;
 const bSon = barre.querySelector('[data-son]');
 const dessinSon = () => { bSon.innerHTML = reglages.son ? ICONES.son : ICONES.muet; bSon.setAttribute('aria-pressed', reglages.son); };
@@ -234,6 +242,6 @@ addEventListener('load', () => {
     }).catch(() => { /* hébergement sans mode hors ligne */ });
   }
   // la narration commence en moins d'une seconde : les phrases du module se chargent d'avance
-  const textes = (m) => m.ecrans.flatMap((e) => [e.narration, ...(e.segments || e.etapes || []).map((s) => s.texte)]).filter(Boolean);
+  const textes = (m) => m.ecrans.flatMap((e) => [e.narration, ...(e.segments || e.etapes || []).map((s) => s.texte), ...(e.situations || []).map((s) => s.retour)]).filter(Boolean);
   setTimeout(() => voix.prechauffer([textes(ctx.module || MODULES[0])]), 1500);
 });

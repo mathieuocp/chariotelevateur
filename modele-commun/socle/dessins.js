@@ -7,6 +7,7 @@ export const ICONES = {
   lire: trait('<path d="M4 6h16M4 10.5h16M4 15h16M4 19.5h9"/>'),
   reglages: trait('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
   fermer: trait('<path d="M6 6l12 12M18 6L6 18"/>'),
+  aide: trait('<path d="M8.2 9a3.9 3.9 0 1 1 5.6 3.5c-1.3.7-1.8 1.4-1.8 2.7M12 19v.3" stroke-width="2.8"/>'),
   pause: trait('<path d="M8 5v14M16 5v14" stroke-width="4"/>'),
   lecture: trait('<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>'),
   accueil: trait('<path d="M4 11.5L12 4l8 7.5M6.5 9.5V20h11V9.5M10 20v-5.5h4V20"/>'),

@@ -1,5 +1,6 @@
 {
   "id": "pietons",
+  "partie": "faire",
   "titre": "Cédez le passage aux piétons",
   "carte": "pietons-intersection",
   "ecrans": [
@@ -63,6 +64,29 @@
       "source": "cnesst-vue-p24"
     },
     {
+      "gabarit": "question",
+      "titre": "La charge cache la vue. Comment circulez-vous ?",
+      "image": "pietons-charge",
+      "description": "Vue de derrière le cariste. La charge, plus haute que ses yeux, cache la voie devant le chariot.",
+      "narration": "La charge cache la vue. Comment circulez-vous ?",
+      "choix": [
+        {
+          "texte": "J'avance lentement.",
+          "retour": "La charge cache aussi les personnes proches."
+        },
+        {
+          "texte": "Je recule en regardant derrière.",
+          "bon": true,
+          "retour": "Bonne réponse. Vous voyez votre trajet."
+        },
+        {
+          "texte": "Je lève la charge pour voir dessous.",
+          "retour": "Une charge levée peut renverser le chariot."
+        }
+      ],
+      "source": "cnesst-vue-p24"
+    },
+    {
       "gabarit": "demonstration",
       "titre": "Démonstration : cédez le passage",
       "film": "pietons",
@@ -98,55 +122,10 @@
       "source": "pat-pietons-p9"
     },
     {
-      "gabarit": "question",
-      "titre": "Vous arrivez au bout de l'allée. Que faites-vous ?",
-      "image": "pietons-cabine",
-      "description": "Vue du poste de conduite. L'allée se termine entre deux palettiers.",
-      "narration": "Vous arrivez au bout de l'allée. Que faites-vous ?",
-      "choix": [
-        {
-          "texte": "Je ralentis et je klaxonne.",
-          "bon": true,
-          "retour": "Bonne réponse. Les piétons sont avertis."
-        },
-        {
-          "texte": "Je klaxonne et je garde ma vitesse.",
-          "retour": "Ralentissez aussi : un piéton peut traverser."
-        },
-        {
-          "texte": "Je passe vite pour libérer l'allée.",
-          "retour": "Un piéton caché peut traverser devant vous."
-        }
-      ],
-      "source": "pat-pietons-p9"
-    },
-    {
-      "gabarit": "question",
-      "titre": "La charge cache la vue. Comment circulez-vous ?",
-      "image": "pietons-charge",
-      "description": "Vue de derrière le cariste. La charge, plus haute que ses yeux, cache la voie devant le chariot.",
-      "narration": "La charge cache la vue. Comment circulez-vous ?",
-      "choix": [
-        {
-          "texte": "J'avance lentement.",
-          "retour": "La charge cache aussi les personnes proches."
-        },
-        {
-          "texte": "Je recule en regardant derrière.",
-          "bon": true,
-          "retour": "Bonne réponse. Vous voyez votre trajet."
-        },
-        {
-          "texte": "Je lève la charge pour voir dessous.",
-          "retour": "Une charge levée peut renverser le chariot."
-        }
-      ],
-      "source": "cnesst-vue-p24"
-    },
-    {
       "gabarit": "pratique",
-      "titre": "Pratique : cédez le passage",
+      "titre": "À votre tour : cédez le passage",
       "image": "pietons-intersection",
+      "but": "Traversez l'intersection jusqu'à l'arrivée.",
       "etapes": [
         {
           "id": "ralentir",
@@ -165,7 +144,6 @@
           "texte": "La voie est libre. Avancez."
         }
       ],
-      "transition": "Refaites le trajet sans aide.",
       "gestes": {
         "ceder": "Cédez le passage au piéton.",
         "klaxonner": "Klaxonnez avant l'intersection.",

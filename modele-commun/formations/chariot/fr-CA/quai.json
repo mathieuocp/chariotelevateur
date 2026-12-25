@@ -1,5 +1,6 @@
 {
   "id": "quai",
+  "partie": "faire",
   "titre": "Vérifiez la remorque avant d'entrer",
   "carte": "quai-fiche",
   "ecrans": [
@@ -42,6 +43,29 @@
       "source": "rsst-256-1"
     },
     {
+      "gabarit": "question",
+      "titre": "Le voyant est rouge. Que faites-vous ?",
+      "image": "quai-rouge",
+      "description": "Quai de chargement. Le voyant rouge est allumé, à droite de la porte.",
+      "narration": "Le voyant est rouge. Que faites-vous ?",
+      "choix": [
+        {
+          "texte": "J'entre lentement.",
+          "retour": "La remorque peut s'éloigner sous le chariot."
+        },
+        {
+          "texte": "J'attends : la remorque n'est pas retenue.",
+          "bon": true,
+          "retour": "Bonne réponse. Entrez au voyant vert."
+        },
+        {
+          "texte": "Je klaxonne, puis j'entre.",
+          "retour": "Le klaxon avertit, mais la remorque reste libre."
+        }
+      ],
+      "source": "rsst-256-1"
+    },
+    {
       "gabarit": "demonstration",
       "titre": "Démonstration : vérifiez la remorque",
       "film": "quai",
@@ -77,48 +101,10 @@
       "source": "pat-quai-p11"
     },
     {
-      "gabarit": "question",
-      "titre": "Le voyant est rouge. Que faites-vous ?",
-      "image": "quai-rouge",
-      "description": "Quai de chargement. Le voyant rouge est allumé, à droite de la porte.",
-      "narration": "Le voyant est rouge. Que faites-vous ?",
-      "choix": [
-        {
-          "texte": "J'entre lentement.",
-          "retour": "La remorque peut s'éloigner sous le chariot."
-        },
-        {
-          "texte": "J'attends : la remorque n'est pas retenue.",
-          "bon": true,
-          "retour": "Bonne réponse. Entrez au voyant vert."
-        },
-        {
-          "texte": "Je klaxonne, puis j'entre.",
-          "retour": "Le klaxon avertit, mais la remorque reste libre."
-        }
-      ],
-      "source": "rsst-256-1"
-    },
-    {
-      "gabarit": "ordre",
-      "titre": "Placez les étapes en ordre",
-      "image": "quai-fiche",
-      "description": "Quai de chargement avec sa remorque, son voyant et son niveleur.",
-      "narration": "Placez les étapes en ordre. Touchez la première étape, puis les suivantes.",
-      "etapes": [
-        "Engagez la retenue.",
-        "Attendez le voyant vert.",
-        "Déployez le niveleur.",
-        "Entrez lentement."
-      ],
-      "retour": "Bonne réponse. La remorque est retenue avant votre entrée.",
-      "autre": "Cette étape vient plus tard.",
-      "source": "rsst-256-1"
-    },
-    {
       "gabarit": "pratique",
-      "titre": "Pratique : entrez dans la remorque",
+      "titre": "À votre tour : entrez dans la remorque",
       "image": "quai-fiche",
+      "but": "Entrez dans la remorque.",
       "etapes": [
         {
           "id": "retenue",
@@ -133,7 +119,6 @@
           "texte": "Entrez lentement dans la remorque."
         }
       ],
-      "transition": "Refaites l'entrée sans aide.",
       "gestes": {
         "retenue": "Engagez la retenue avant d'entrer.",
         "niveleur": "Déployez le niveleur avant d'entrer.",

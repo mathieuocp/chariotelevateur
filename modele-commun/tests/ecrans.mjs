@@ -74,11 +74,12 @@ for (const format of FORMATS.filter(([n]) => !args.length || args.includes(n))) 
     const ecrans = await p.evaluate(() => [['accueil', 0], ...window.Socle.ctx.modules.flatMap((m) => m.ecrans.map((e, i) => [m.id, i])), ['bilan', 0], ['libre', 0]]);
     let n = 0;
     for (const [id, i] of ecrans) {
-      if (look !== 'nuit' && !['accueil', 'virage', 'quai', 'bilan'].includes(id)) continue;
+      if (look !== 'nuit' && !['accueil', 'equilibre', 'virage', 'quai', 'bilan'].includes(id)) continue;
       await p.evaluate(([a, b]) => window.Socle.aller(a, b), [id, i]);
       const g = await p.evaluate(() => document.body.dataset.gabarit);
       if (g === 'question') { await p.locator('.choix button').first().click(); }
       if (g === 'pratique') { await p.waitForFunction(() => document.querySelector('.commandes')?.children.length, null, { timeout: 60000 }); await p.waitForTimeout(400); if (await sceneVide(p)) r.erreurs.add(`${nom}, ${taille} %, ${look}, ${id} ${i + 1} : scène 3D vide`); await p.evaluate(async () => (await window.Socle.ctx.machine()).pause()); }
+      if (g === 'equilibre') { await p.waitForSelector('.image canvas', { timeout: 60000 }); await p.locator('.situations button').nth(3).click(); await p.waitForTimeout(200); }
       if (g === 'piece') await p.waitForSelector('.tourneurs', { timeout: 60000 });
       await p.evaluate(() => { for (const i of document.images) i.loading = 'eager'; return Promise.all([...document.images].map((i) => i.decode().catch(() => {}))); });
       await p.waitForTimeout(40);

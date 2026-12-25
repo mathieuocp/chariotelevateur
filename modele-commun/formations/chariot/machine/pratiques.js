@@ -1,9 +1,10 @@
 // Les pratiques de la formation. Chaque pratique est décrite, jamais programmée au cas par cas :
-//   commandes : commandes montrées et permises ; depart(c) : mise en place ; aide(c) : repères au sol (avec aide seulement)
+//   commandes : commandes montrées et permises ; depart(c) : mise en place ; aide(c) : repères au sol (quand l'aide paraît)
 //   etapes : [{ id, fait(c), action }] dans l'ordre ; action = commande mise en évidence
 //   suivre(c, entree, dt) : mesures internes (jamais affichées) ; arrivee(c) : fin de l'essai
+//   erreur(c) : geste à montrer dès que l'erreur se produit
 //   gestes(c, cause) : gestes à améliorer, le plus important d'abord ; camera(c) : point de vue
-// c = { chariot, monde, m (mesures), etape, avecAide }
+// c = { chariot, monde, m (mesures), etape }
 import { placer, THREE } from './scene.js';
 import { VOIE_Z, ALLEE_X, DEPART, DEBUT_VIRAGE_X, ARRIVEE_Z, PORTES, DEMI_PORTE, ZONE_FREINAGE, TRAJET } from './trajet.js';
 import { fissure, huile } from './defauts.js';
@@ -96,14 +97,15 @@ export const PRATIQUES = {
   // Quatre points à regarder ; à chaque point, « En bon état » ou « À signaler »
   inspection: {
     inspection: true,
-    defauts: (avecAide) => (avecAide ? ['sol'] : ['fourches']),
+    defauts: ['fourches', 'sol'],
     points: ['fourches', 'pneus', 'sol', 'plaque'],
     depart(c) {
       placer(c.chariot, { x: -14, z: -9.5, h: 0.5 });
       Object.assign(c.chariot, { belt: false, engineOn: false, parkBrake: true, forkY: 0, tilt: 0 });
       c.chariot.driver.visible = false;
       c.chariot.syncMesh();
-      c.retirer = c.avecAide ? huile(c.scene, c.chariot) : fissure(c.chariot);
+      const retirer = [huile(c.scene, c.chariot), fissure(c.chariot)];
+      c.retirer = () => retirer.forEach((r) => r());
     },
     vue(c, point) {
       const f = c.chariot;
@@ -131,6 +133,7 @@ export const PRATIQUES = {
       { id: 'avancer', action: 'avancer', fait: () => false },
     ],
     suivre(c) { if (vite(c, 0.15) && !c.chariot.belt) c.m.ceinture = true; },
+    erreur: (c) => c.m.ceinture && !c.chariot.belt && 'ceinture',
     arrivee: (c) => c.chariot.x > -16.6,
     gestes: (c) => (c.m.ceinture ? ['ceinture'] : []),
     camera: (c) => (c.chariot.parkBrake || !c.chariot.engineOn || !c.chariot.belt && !vite(c, 0.1) ? VUES.poste(c) : VUES.derriere(c)),
@@ -161,6 +164,8 @@ export const PRATIQUES = {
         if (entree.brake > 0.2 && v > 1.2) c.m.frein += dt;
       }
     },
+    // trop vite, juste avant le virage : il reste la place pour freiner
+    erreur: (c) => (c.chariot.x > DEBUT_VIRAGE_X - 3.2 && c.chariot.x < DEBUT_VIRAGE_X && c.chariot.v ** 2 / S.rayon / c.chariot.aLatLimit > S.virage ? 'ralentir' : c.m.frein > S.freinVirage && 'freiner'),
     arrivee: (c) => c.chariot.z > ARRIVEE_Z && Math.abs(c.chariot.x - ALLEE_X) < 3,
     hors: (c) => dehors(c, -29, -5, -6, 9),
     gestes(c, cause) {
@@ -205,6 +210,7 @@ export const PRATIQUES = {
       if (type === 'picked') c.m.horsZone = false;
       if (type === 'load_fall') c.m.chute = true;
     },
+    erreur: (c) => (c.m.haute ? 'basse' : c.m.fond ? 'fond' : c.m.horsZone && 'depot'),
     arrivee: (c) => c.m.depose && !c.chariot.carried && c.m.ins < 0.02,
     hors: (c) => dehors(c, -20, -9, -19, -1),
     gestes(c, cause) {
@@ -246,6 +252,7 @@ export const PRATIQUES = {
       if (c.m.parti && p.z > INTERSECTION.z + 1.9) { c.m.passe = true; if (p.idx === 0) p.stopped = true; }
       if (!c.m.passe && c.m.parti && avant < -7.6 && vite(c, 0.2)) c.m.force = true;
     },
+    erreur: (c) => (c.m.force ? 'ceder' : c.m.muet ? 'klaxonner' : c.m.vite && 'ralentir'),
     arrivee: (c) => c.chariot.x < -13.4,
     hors: (c) => dehors(c, -29, 14, 1.5, 9),
     gestes(c, cause) {
@@ -282,6 +289,7 @@ export const PRATIQUES = {
         if (c.m.haut && Math.sin(f.h) < 0) c.m.bas = true;   // la charge est du côté du bas
       }
     },
+    erreur: (c) => (c.m.bas ? 'haut' : c.m.travers ? 'droit' : c.m.vite && 'lentement'),
     arrivee: (c) => c.m.haut && c.chariot.x < 10.6,
     hors: (c) => dehors(c, 2, 29, 6, 14.5),
     gestes(c, cause) {
@@ -312,6 +320,7 @@ export const PRATIQUES = {
       // l'essai s'arrête avant la chute : roues avant au bord du quai
       if (f.z < DOCK.wallZ + 0.35 && !(d.locked && d.leveler > 0.95)) { c.m.retenue = !d.locked; c.m.niveleur = d.leveler <= 0.95; c.finir('danger'); }
     },
+    erreur: (c) => c.m.vite && 'lentement',
     arrivee: (c) => c.chariot.z < -25,
     hors: (c) => dehors(c, 14, 29, -34, -6),
     gestes(c, cause) {

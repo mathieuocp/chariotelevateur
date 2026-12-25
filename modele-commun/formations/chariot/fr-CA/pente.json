@@ -1,5 +1,6 @@
 {
   "id": "pente",
+  "partie": "faire",
   "titre": "Gardez la charge du côté du haut",
   "carte": "pente-fiche",
   "ecrans": [
@@ -74,6 +75,25 @@
       "source": "cnesst-pente-p24"
     },
     {
+      "gabarit": "question",
+      "titre": "Vous descendez sans charge. Où sont les fourches ?",
+      "image": "pente-vide",
+      "description": "Un chariot sans charge est dans une rampe.",
+      "narration": "Vous descendez sans charge. Où sont les fourches ?",
+      "choix": [
+        {
+          "texte": "Vers le bas",
+          "bon": true,
+          "retour": "Bonne réponse. Le contrepoids reste en haut."
+        },
+        {
+          "texte": "Vers le haut",
+          "retour": "À vide, le contrepoids va du côté du haut."
+        }
+      ],
+      "source": "cnesst-pente-p24"
+    },
+    {
       "gabarit": "demonstration",
       "titre": "Démonstration : la charge du côté du haut",
       "film": "pente",
@@ -109,51 +129,10 @@
       "source": "cnesst-pente-p24"
     },
     {
-      "gabarit": "question",
-      "titre": "Vous êtes chargé, en haut de la pente. Comment descendez-vous ?",
-      "image": "pente-haut",
-      "description": "Un chariot chargé est en haut de la rampe. La charge est tournée vers la plateforme.",
-      "narration": "Vous êtes chargé, en haut de la pente. Comment descendez-vous ?",
-      "choix": [
-        {
-          "texte": "En marche avant",
-          "retour": "La charge serait du côté du bas."
-        },
-        {
-          "texte": "En marche arrière",
-          "bon": true,
-          "retour": "Bonne réponse. La charge reste du côté du haut."
-        },
-        {
-          "texte": "En travers de la pente",
-          "retour": "Le chariot peut se renverser sur le côté."
-        }
-      ],
-      "source": "cnesst-pente-p24"
-    },
-    {
-      "gabarit": "question",
-      "titre": "Vous descendez sans charge. Où sont les fourches ?",
-      "image": "pente-vide",
-      "description": "Un chariot sans charge est dans une rampe.",
-      "narration": "Vous descendez sans charge. Où sont les fourches ?",
-      "choix": [
-        {
-          "texte": "Vers le bas",
-          "bon": true,
-          "retour": "Bonne réponse. Le contrepoids reste en haut."
-        },
-        {
-          "texte": "Vers le haut",
-          "retour": "À vide, le contrepoids va du côté du haut."
-        }
-      ],
-      "source": "cnesst-pente-p24"
-    },
-    {
       "gabarit": "pratique",
-      "titre": "Pratique : montez et descendez la pente",
+      "titre": "À votre tour : montez et descendez la pente",
       "image": "pente-fiche",
+      "but": "Montez la pente, puis redescendez.",
       "etapes": [
         {
           "id": "monter",
@@ -168,7 +147,6 @@
           "texte": "Descendez lentement en marche arrière."
         }
       ],
-      "transition": "Refaites le trajet sans aide.",
       "gestes": {
         "haut": "Gardez la charge du côté du haut.",
         "droit": "Roulez droit dans la pente.",

@@ -29,25 +29,25 @@ export function contenu() {
 }
 
 // --- Mots affichés en même temps, dans le pire cas (titre, texte, étiquettes, boutons). Menu et mots de la scène exclus.
-export const MAX = { accueil: 35, piece: 20, fiche: 30, demonstration: 12, question: 40, ordre: 40, pratique: 15, bilan: 40 };
+export const MAX = { accueil: 60, piece: 20, fiche: 30, equilibre: 40, demonstration: 12, question: 40, pratique: 15, bilan: 40 };
 export const mots = (...t) => t.flat().filter(Boolean).join(' ').split(/\s+/).filter((m) => /[\p{L}\p{N}]/u.test(m)).length;
 const longs = (l, n = 1) => [...l].sort((a, b) => mots(b) - mots(a)).slice(0, n);
 export function compter(e, c, commandes = []) {
   const { ui } = c, fin = e.source ? ui.source : '';
-  const bouton = { piece: ui.continuer, fiche: ui.demonstration, question: ui.pratiquer, ordre: ui.pratiquer }[e.gabarit];
+  const bouton = { piece: ui.continuer, fiche: ui.continuer, equilibre: ui.continuer, question: ui.demonstration }[e.gabarit];
   const noms = commandes.filter((k) => ['pedale', 'volant'].includes(c.commandes[k].type)).map((k) => c.commandes[k].nom);
   return {
-    accueil: () => mots(c.textes.titre, e.texte, e.rappel, ui.source, ui.commencer),
+    accueil: () => mots(c.textes.titre, e.texte, Object.values(c.textes.parties).flatMap((p) => Object.values(p)), e.rappel, ui.source, ui.commencer),
     piece: () => mots(e.titre, e.texte, fin, bouton),
     fiche: () => mots(e.titre, e.reperes?.map((r) => r.texte), e.raison, fin, bouton),
-    demonstration: () => mots(longs(e.segments.map((s) => s.texte)), ui.revoir, ui.continuer),
+    demonstration: () => mots(longs(e.segments.map((s) => s.texte)), ui.revoir, ui.pratiquer),
     question: () => mots(e.titre, e.choix.map((x) => x.texte), longs(e.choix.map((x) => x.retour)), fin, bouton),
-    ordre: () => mots(e.titre, e.etapes, longs([e.retour, e.autre]), fin, bouton),
+    equilibre: () => mots(e.titre, e.situations.map((x) => x.texte), longs(e.situations.map((x) => x.retour)), fin, bouton),
     pratique: () => Math.max(
-      mots(longs([...e.etapes.map((x) => x.texte), ...Object.values(e.corrections || {})]), noms, noms.length ? c.commandes.freiner.touches : '', e.bonEtat, e.aSignaler),
-      mots(e.transition, ui.commencer), mots(ui.ameliorer, longs(Object.values(e.gestes)), ui.refaire, ui.continuer), mots(e.reussi, ui.refaire, ui.continuer)),
+      mots(longs([e.but || '', ...e.etapes.map((x) => x.texte), ...Object.values(e.gestes), ...Object.values(e.corrections || {})]), noms, noms.length ? c.commandes.freiner.touches : '', e.bonEtat, e.aSignaler),
+      mots(ui.ameliorer, longs(Object.values(e.gestes)), ui.refaire, ui.continuer), mots(e.reussi, ui.refaire, ui.continuer)),
     bilan: () => Math.max(
-      mots(e.titre, longs(c.modules.flatMap((m) => Object.values(m.ecrans.at(-1).gestes)), 3), ui.refaire, ui.refaire, ui.refaire, e.rappel, ui.source, ui.continuer),
+      mots(e.titre, longs(c.modules.flatMap((m) => Object.values(m.ecrans.at(-1).gestes || {})), 3), ui.refaire, ui.refaire, ui.refaire, e.rappel, ui.source, ui.continuer),
       mots(e.titreReussi, e.reussi, e.rappel, ui.source, ui.accueil), mots(e.titreReste, e.reste, e.rappel, ui.source, ui.continuer)),
   }[e.gabarit]?.();
 }

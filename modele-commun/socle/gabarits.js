@@ -7,13 +7,15 @@ const image = (e, ctx) => `<div class="image"><img src="${ctx.image(e.image)}" a
 const source = (e, ctx) => (e.source ? `<button class="lien" data-source="${e.source}">${ctx.ui.source}</button>` : '');
 const suite = (e, ctx, cachee) => `<div class="pied">${source(e, ctx)}<button class="principal" data-suite${cachee ? ' hidden' : ''}>${txt(ctx.bouton(e))}</button></div>`;
 
-// Accueil : un bouton principal, puis tous les modules, visibles d'un coup
+// Accueil : le but, le parcours et sa durée, un bouton principal ; puis tous les modules, par partie
 function accueil(e, ctx) {
-  const ui = ctx.ui, reprise = ctx.reprise();
+  const ui = ctx.ui, reprise = ctx.reprise(), parties = Object.entries(ctx.formation.parties);
   const carte = (id, titre, image, fait) => `<li><a href="#${id}" data-module="${id}"><img src="${ctx.image(image)}" alt="" width="1200" height="900" loading="lazy" decoding="async"><span>${txt(titre)}</span>${fait ? `<i role="img" aria-label="${ui.termine}">${ICONES.oui}</i>` : ''}</a></li>`;
   ctx.zone.innerHTML = `<section class="tete">${image({ image: e.image, description: e.description }, ctx)}<div class="texte"><h1 tabindex="-1">${txt(ctx.formation.titre)}</h1>
-      <p>${txt(e.texte)}</p><p class="rappel">${txt(e.rappel)}</p><div class="pied">${source(e, ctx)}<button class="principal" data-suite>${reprise ? ui.reprendre : ui.commencer}</button></div></div></section>
-    <nav class="menu" aria-label="${ui.modules}"><ol>${ctx.modules.map((m) => carte(m.id, m.titre, m.carte, ctx.fait(m.id))).join('')}</ol>
+      <p>${txt(e.texte)}</p>
+      <ol class="parcours">${parties.map(([, p], i) => `<li><span class="rond" aria-hidden="true">${i + 1}</span><span><b>${txt(p.titre)}</b> ${txt(p.texte)}</span><span class="duree">${txt(p.duree)}</span></li>`).join('')}</ol>
+      <p class="rappel">${txt(e.rappel)}</p><div class="pied">${source(e, ctx)}<button class="principal" data-suite>${reprise ? ui.reprendre : ui.commencer}</button></div></div></section>
+    <nav class="menu" aria-label="${ui.modules}">${parties.map(([p, t]) => `<h2>${txt(t.titre)}</h2><ol>${ctx.modules.filter((m) => m.partie === p).map((m) => carte(m.id, m.titre, m.carte, ctx.fait(m.id))).join('')}</ol>`).join('')}
       <ul>${carte('libre', ctx.formation.libre.titre, ctx.formation.libre.image)}</ul>
       <button class="second" data-bilan>${ui.ameliorer}</button></nav>
     <footer>${ctx.formation.logos.map((l) => `<img src="images/${l.fichier.split('/').at(-1)}" alt="${ech(l.nom)}" loading="lazy">`).join('')}</footer>`;
@@ -153,31 +155,44 @@ function question(e, ctx) {
   ctx.dire(e.narration);
 }
 
-// Ordre : toucher les étapes dans l'ordre. Le rang s'écrit devant l'étape placée.
-function ordre(e, ctx) {
-  const n = e.etapes.length, melange = e.etapes.map((_, i) => (i * 2 + 2) % (n + 1 - n % 2)).filter((k) => k < n);
-  const ordreAffiche = [...new Set([...melange, ...e.etapes.keys()])];
-  let place = 0;
+// Équilibre : une situation à la fois ; la scène 3D montre où va le poids. Sans 3D, l'image et les phrases restent.
+function equilibre(e, ctx) {
+  const ui = ctx.ui, fixe = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let ouvert = true, x = null, y = 0, machine = null, choisie = null;
   ctx.zone.innerHTML = `${image(e, ctx)}<div class="texte"><h1 tabindex="-1">${txt(e.titre)}</h1>
-    <div class="choix" role="group">${ordreAffiche.map((i) => `<button data-i="${i}"><span class="rond vide" aria-hidden="true"></span><span>${txt(e.etapes[i])}</span></button>`).join('')}</div>
-    <p class="retour" role="status"></p>${suite(e, ctx, true)}</div>`;
-  const retour = ctx.zone.querySelector('.retour'), bSuite = ctx.zone.querySelector('[data-suite]');
-  bSuite.onclick = ctx.suivant;
-  const dire = (t, bon) => { retour.innerHTML = txt(t); retour.className = `retour ${bon ? 'bon' : 'autre'}`; ctx.dire(t); };
-  for (const b of ctx.zone.querySelectorAll('.choix button')) {
+    <div class="situations" role="group">${e.situations.map((s, i) => `<button data-i="${i}" aria-pressed="false">${txt(s.texte)}</button>`).join('')}</div>
+    <p class="retour" role="status"></p>${suite(e, ctx)}</div>`;
+  const retour = ctx.zone.querySelector('.retour'), boutons = [...ctx.zone.querySelectorAll('[data-i]')];
+  ctx.zone.querySelector('[data-suite]').onclick = ctx.suivant;
+  for (const b of boutons) {
     b.onclick = () => {
-      if (+b.dataset.i !== place) { dire(e.autre, false); return; }
-      place++;
-      b.disabled = true;
-      b.classList.add('bon');
-      const r = b.querySelector('.rond');
-      r.textContent = place;
-      r.classList.remove('vide');
-      retour.textContent = ''; retour.className = 'retour';
-      if (place === n) { dire(e.retour, true); bSuite.hidden = false; bSuite.parentElement.scrollIntoView({ block: 'nearest' }); }
+      choisie = e.situations[+b.dataset.i];
+      for (const o of boutons) o.setAttribute('aria-pressed', o === b);
+      machine?.situation(choisie.id, fixe);
+      retour.innerHTML = txt(choisie.retour);
+      retour.className = `retour ${choisie.risque ? 'risque' : 'bon'}`;
+      ctx.dire(choisie.retour);
     };
   }
   ctx.dire(e.narration);
+  const cadre = ctx.zone.querySelector('.image'), canvas = ctx.canvas;
+  new Promise((f) => { requestAnimationFrame(() => setTimeout(f)); }).then(ctx.machine).then((m) => {
+    if (!ouvert) return;
+    machine = m;
+    canvas.setAttribute('aria-label', e.description);
+    canvas.classList.add('tourne');
+    cadre.append(canvas);
+    m.equilibre((choisie || e.situations[0]).id);
+    canvas.onpointerdown = (ev) => { x = ev.clientX; y = ev.clientY; canvas.setPointerCapture(ev.pointerId); };
+    canvas.onpointermove = (ev) => { if (x === null) return; m.tourner((x - ev.clientX) * 0.5, (ev.clientY - y) * 0.3); x = ev.clientX; y = ev.clientY; };
+    canvas.onpointerup = canvas.onpointercancel = () => { x = null; };
+  }).catch(() => { /* sans 3D, l'image reste */ });
+  return () => {
+    ouvert = false;
+    canvas.onpointerdown = canvas.onpointermove = canvas.onpointerup = canvas.onpointercancel = null;
+    canvas.classList.remove('tourne');
+    machine?.arreter();
+  };
 }
 
 // Bilan unique, à la fin : au plus trois gestes, chacun avec sa pratique à refaire
@@ -192,4 +207,4 @@ function bilan(e, ctx) {
   ctx.dire([titre + '.', ...(l.length ? l.map((g) => g.texte) : [phrase]), e.rappel]);
 }
 
-export const GABARITS = { accueil, piece, fiche, demonstration, question, ordre, pratique, bilan };
+export const GABARITS = { accueil, piece, fiche, demonstration, question, equilibre, pratique, bilan };

@@ -1,0 +1,113 @@
+{
+  "id": "equilibre",
+  "partie": "comprendre",
+  "titre": "Gardez le chariot en équilibre",
+  "carte": "virage-triangle",
+  "ecrans": [
+    {
+      "gabarit": "fiche",
+      "titre": "Équilibrez la charge et le contrepoids",
+      "image": "equilibre-levier",
+      "description": "Chariot chargé, vu de côté. Le repère 1 est sur la charge, à l'avant. Le repère 2 est sur le contrepoids, à l'arrière.",
+      "reperes": [
+        {
+          "point": "r1",
+          "texte": "La charge pèse à l'avant."
+        },
+        {
+          "point": "r2",
+          "texte": "Le contrepoids pèse à l'arrière."
+        }
+      ],
+      "raison": "Une charge trop lourde fait basculer le chariot vers l'avant.",
+      "narration": "La charge pèse à l'avant du chariot. Le contrepoids pèse à l'arrière. Les roues avant servent d'appui entre les deux. Une charge trop lourde fait basculer le chariot vers l'avant.",
+      "source": "pat-charge-p12"
+    },
+    {
+      "gabarit": "fiche",
+      "titre": "Gardez le poids dans le triangle",
+      "image": "virage-triangle",
+      "description": "Chariot transparent, vu de trois quarts. Un triangle au sol relie les deux roues avant et le centre de l'essieu arrière.",
+      "trace": [
+        {
+          "ligne": "triangle",
+          "ton": "marine",
+          "droit": true
+        }
+      ],
+      "reperes": [
+        {
+          "point": "r1",
+          "texte": "Deux points sont aux roues avant."
+        },
+        {
+          "point": "r2",
+          "texte": "Le troisième est au centre de l'essieu arrière."
+        }
+      ],
+      "raison": "Hors du triangle, le chariot bascule.",
+      "narration": "Le chariot repose sur un triangle de stabilité. Deux points sont aux roues avant. Le troisième est au centre de l'essieu arrière. Un virage rapide pousse le poids hors du triangle, et le chariot bascule.",
+      "source": "pat-stabilite-p11"
+    },
+    {
+      "gabarit": "equilibre",
+      "titre": "Observez le poids dans le triangle",
+      "image": "virage-triangle",
+      "description": "Chariot transparent, sur son triangle de stabilité. Une boule jaune montre la position du poids.",
+      "narration": "La boule jaune montre le poids du chariot et de sa charge. Touchez chaque situation et regardez où le poids se déplace.",
+      "situations": [
+        {
+          "id": "vide",
+          "texte": "Sans charge",
+          "retour": "Le poids est à l'arrière, dans le triangle."
+        },
+        {
+          "id": "basse",
+          "texte": "Charge basse",
+          "retour": "La charge attire le poids vers l'avant."
+        },
+        {
+          "id": "haute",
+          "texte": "Charge levée",
+          "retour": "Le poids monte. Le chariot se renverse plus facilement."
+        },
+        {
+          "id": "virage",
+          "texte": "Charge levée, virage rapide",
+          "retour": "Le poids sort du triangle. Le chariot se renverse.",
+          "risque": true
+        },
+        {
+          "id": "lourde",
+          "texte": "Charge trop lourde",
+          "retour": "Le poids dépasse les roues avant. Le chariot bascule.",
+          "risque": true
+        }
+      ],
+      "source": "pat-stabilite-p11"
+    },
+    {
+      "gabarit": "question",
+      "titre": "Quand le chariot est-il le plus stable ?",
+      "image": "charge-haute",
+      "description": "Le chariot porte une palette, les fourches levées plus haut que le toit.",
+      "narration": "Quand le chariot est-il le plus stable ?",
+      "choix": [
+        {
+          "texte": "Avec la charge levée",
+          "retour": "Levée, la charge fait monter le poids. Le chariot se renverse plus facilement."
+        },
+        {
+          "texte": "Dans un virage rapide",
+          "retour": "Un virage rapide pousse le poids hors du triangle."
+        },
+        {
+          "texte": "Avec la charge basse, en ligne droite",
+          "bon": true,
+          "retour": "Bonne réponse. Le poids est bas et dans le triangle."
+        }
+      ],
+      "source": "pat-stabilite-p11"
+    }
+  ]
+}

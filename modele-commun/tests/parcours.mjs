@@ -1,6 +1,6 @@
 // Comportement de la formation construite : narration jamais coupée, clavier, écran tactile, bilan, mode classe, corrections,
 // animations réduites, hors ligne, secours sans 3D.
-//   node modele-commun/tests/parcours.mjs [voix|clavier|tactile|reglages|secours…]
+//   node modele-commun/tests/parcours.mjs [suite|aide|voix|clavier|tactile|reglages|secours…]
 import path from 'node:path';
 import esbuild from 'esbuild';
 import { ADRESSE, FORMATS, RACINE, ouvrirNavigateur, ouvrirPage, rapport } from './commun.mjs';
@@ -25,7 +25,61 @@ async function conduire(p, id, nom) {
   }, [id, nom]);
 }
 
+// Inspection : chaque point au toucher, avec la bonne réponse
+async function inspecter(p) {
+  await p.waitForSelector('.reponses button', { timeout: 60000 });
+  for (let i = 0; i < 12 && await p.isHidden('.carte'); i++) {
+    const defaut = await p.evaluate(async () => (await window.Socle.ctx.machine()).juste(true));
+    await p.locator(defaut ? '[data-defaut]' : '[data-bon]').dispatchEvent('click');
+    await p.waitForTimeout(50);
+  }
+}
+
 const ESSAIS = {
+  // Critères 21, 22 et 24 : de l'accueil au bilan avec le seul bouton principal, chaque écran une seule fois, même après une erreur
+  async suite() {
+    const p = await ouvrir('ordinateur');
+    const prevus = await p.evaluate(() => window.Socle.ctx.modules.flatMap((m) => m.ecrans.map((e, i) => `${m.id} ${i}`)));
+    const vus = [], parties = [];
+    for (let n = 0; n < 80; n++) {
+      const g = await gabarit(p), e = await p.evaluate(() => ({ ...window.Socle.etat(), partie: window.Socle.ctx.module?.partie }));
+      if (g === 'bilan') break;
+      if (g !== 'accueil') { vus.push(`${e.id} ${e.i}`); parties.push(e.partie); }
+      if (g === 'question') await p.locator('.choix button').first().click();
+      if (g === 'pratique') {
+        if (e.id === 'inspection') await inspecter(p);
+        else { await pret(p); await conduire(p, e.id, e.id === 'virage' ? 'vite' : 'bien'); }
+        await p.waitForSelector('.carte .principal');
+        r.attendre(await p.textContent('.carte .principal') === 'Continuer', `${e.id} : « Continuer » est le bouton principal${e.id === 'virage' ? ', même avec un geste à améliorer' : ''}`);
+        await p.locator('.carte .principal').click();
+      } else await p.locator('.principal:visible').first().click();
+      await p.waitForTimeout(60);
+    }
+    r.attendre(await gabarit(p) === 'bilan' && vus.join() === prevus.join(), `de l'accueil au bilan avec le bouton principal : ${vus.length} écrans sur ${prevus.length}, chacun une seule fois`);
+    r.attendre(parties.indexOf('faire') > 0 && !parties.slice(parties.indexOf('faire')).includes('comprendre'), 'les savoirs viennent avant le premier geste');
+    r.attendre(await p.locator('.gestes li').count() === 1, 'le geste à améliorer attend dans le bilan');
+  },
+
+  // Critère 23 : aucune aide au départ ; elle paraît après 10 s sans action, une erreur ou un toucher, puis se retire
+  async aide() {
+    const p = await ouvrir('ordinateur');
+    const consigne = () => p.textContent('.consigne'), avance = (s, e = {}) => p.evaluate(async ([n, x]) => { const a = await window.Socle.ctx.machine(); a.pause(); a.essaiPas(n * 120, { throttle: 0, steer: 0, brake: 0, lift: 0, tilt: 0, ...x }); }, [s, e]);
+    const ouvre = async (id) => { await vers(p, 'accueil'); await vers(p, id, await rang(p, id, 'pratique')); await pret(p); await suivreMachine(p); return p.evaluate(() => { const e = window.Socle.ctx.module.ecrans.at(-1); return { but: e.but, premiere: e.etapes[0].texte, gestes: e.gestes }; }); };
+    const net = (t) => t.replace(/\*\*|\s/g, '');
+    let e = await ouvre('depart');
+    r.attendre(net(await consigne()) === net(e.but) && !await p.locator('.encours').count(), 'au départ : le but seulement, aucune aide');
+    await avance(9); r.attendre(net(await consigne()) === net(e.but), 'après 9 s sans action : toujours aucune aide');
+    await avance(2); r.attendre(net(await consigne()) === net(e.premiere) && await p.locator('.encours').count() > 0, 'après 10 s sans action : l\'étape et sa commande se montrent');
+    await p.evaluate(async () => { (await window.Socle.ctx.machine()).commandes.surAppui('ceinture'); }); await avance(1);
+    r.attendre(net(await consigne()) === net(e.but) && !await p.locator('.encours').count(), 'le bon geste est fait : l\'aide se retire');
+    e = await ouvre('depart');
+    await p.click('[data-aide]'); r.attendre(net(await consigne()) === net(e.premiere), 'un toucher sur « Aide » la montre tout de suite');
+    e = await ouvre('depart');
+    await p.evaluate(async () => { (await window.Socle.ctx.machine()).commandes.surAppui('moteur'); }); await avance(0.1);
+    await p.evaluate(async () => { (await window.Socle.ctx.machine()).commandes.surAppui('frein'); }); await avance(3, { throttle: 1 });
+    r.attendre(net(await consigne()) === net(e.gestes.ceinture), 'une erreur montre le bon geste');
+  },
+
   // Critères 6 et 17 : la voix part vite, chaque phrase va au bout ; seul le participant la coupe
   async voix() {
     const p = await ouvrir('ordinateur', { son: true, mouvement: 'no-preference', avant: () => {
@@ -51,7 +105,7 @@ const ESSAIS = {
     await p.click('[data-revoir]');
     await p.waitForTimeout(600);
     await p.click('[data-suite]');
-    r.attendre(await gabarit(p) === 'question', '« Continuer » reste possible pendant une phrase');
+    r.attendre(await gabarit(p) === 'pratique', '« Continuer » reste possible pendant une phrase');
   },
 
   // Critère 10 : tout au clavier
@@ -65,7 +119,6 @@ const ESSAIS = {
     let n = 0;
     while (await gabarit(p) !== 'pratique' && n++ < 12) {
       if (await gabarit(p) === 'question') { await entree('.choix button:nth-child(1)'); r.attendre(await p.isVisible('.retour.bon, .retour.autre'), 'chaque réponse montre son explication'); }
-      if (await gabarit(p) === 'ordre') break;
       await entree('[data-suite]');
     }
     await pret(p); await suivreMachine(p);
@@ -77,12 +130,8 @@ const ESSAIS = {
     await p.keyboard.press('Escape');
     r.attendre(await p.isVisible('.carte [data-r]'), 'Échap ouvre la pause');
     await entree('.carte [data-r]');
-    await conduire(p, 'virage', 'bien');
-    await p.waitForSelector('.carte [data-c]');
-    await entree('.carte [data-c]');
-    r.attendre(await p.isHidden('.consigne'), 'sans aide, la consigne disparaît');
     await conduire(p, 'virage', 'vite');
-    await p.waitForSelector('.carte [data-r]');
+    await p.waitForSelector('.carte [data-c]');
     const carte = await p.textContent('.carte');
     r.attendre(/ralenti/i.test(carte) && !/bravo|échec|point|note/i.test(carte), 'virage pris vite : la carte nomme le geste, sans note ni verdict');
     await vers(p, 'bilan');
@@ -109,9 +158,6 @@ const ESSAIS = {
     r.attendre(true, 'écran tactile : pédale, puis volant vers la droite');
     await conduire(p, 'virage', 'bien');
     await p.tap('.carte [data-c]');
-    r.attendre(await p.isHidden('.carte') && await p.isHidden('.consigne'), '« Commencer » lance l\'essai sans aide');
-    await conduire(p, 'virage', 'bien');
-    await p.tap('.carte [data-c]');
     r.attendre(await p.evaluate(() => window.Socle.etat().id) === 'charge', '« Continuer » passe au module suivant');
     await vers(p, 'depart', await rang(p, 'depart', 'pratique'));
     await pret(p);
@@ -119,12 +165,7 @@ const ESSAIS = {
     await p.waitForFunction(() => document.querySelector('[data-c=ceinture]').getAttribute('aria-pressed') === 'true', null, { timeout: 10000 });
     r.attendre(true, 'écran tactile : la ceinture se boucle d\'un toucher');
     await vers(p, 'inspection', await rang(p, 'inspection', 'pratique'));
-    await p.waitForSelector('.reponses button', { timeout: 60000 });
-    for (let i = 0; i < 40 && await p.locator('.reponses button').count() && await p.isHidden('.carte'); i++) {
-      const juste = await p.evaluate(async () => (await window.Socle.ctx.machine()).juste(true));
-      await p.tap(juste ? '[data-defaut]' : '[data-bon]');
-      await p.waitForTimeout(50);
-    }
+    await inspecter(p);
     r.attendre(await p.isVisible('.carte .principal'), 'inspection : chaque point se fait au toucher, jusqu\'à la fin');
     const q2 = await ouvrir('telephone-portrait');
     await vers(q2, 'virage', await rang(q2, 'virage', 'pratique'));
@@ -162,7 +203,7 @@ const ESSAIS = {
   async secours() {
     const sansTrois = () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...x) { return /webgl/.test(k) ? null : g.call(this, k, ...x); }; };
     const p = await ouvrir('telephone-paysage', { avant: sansTrois });
-    for (const id of await p.evaluate(() => window.Socle.ctx.modules.map((m) => m.id))) {
+    for (const id of await p.evaluate(() => window.Socle.ctx.modules.filter((m) => m.partie === 'faire').map((m) => m.id))) {
       await vers(p, id, await rang(p, id, 'pratique'));
       r.attendre(await p.waitForSelector('.film video', { timeout: 20000 }).then(() => true, () => false), `sans 3D, ${id} : la vidéo remplace la pratique`);
     }

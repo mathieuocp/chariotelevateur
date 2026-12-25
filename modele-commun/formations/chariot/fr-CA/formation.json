@@ -1,14 +1,14 @@
 {
-  "recherche": "Formation interactive sur le chariot élévateur, en huit modules courts : inspection, départ, virage, charge, piétons, pente, quai et stationnement. Chaque module comprend des fiches en images, une démonstration, des questions et une pratique en 3D. Elle se suit seul, avant la classe, sur un téléphone, une tablette ou un ordinateur.",
+  "recherche": "Formation interactive sur le chariot élévateur. Elle explique d'abord les pièces et l'équilibre du chariot, puis huit gestes sécuritaires : inspection, départ, virage, charge, piétons, pente, quai et stationnement. Chaque geste comprend des fiches en images, une question, une démonstration et une pratique en 3D. Elle se suit seul, avant la classe, sur un téléphone, une tablette ou un ordinateur.",
   "titre": "Chariot élévateur",
   "sousTitre": "Utilisation sécuritaire",
   "accueil": {
     "image": "accueil",
     "description": "Un chariot élévateur transporte une palette dans un entrepôt. Le cariste porte sa ceinture.",
-    "texte": "Pratiquez huit gestes avant la classe.",
+    "texte": "Apprenez à utiliser le chariot de façon sécuritaire, avant la pratique en classe.",
     "rappel": "La pratique supervisée par un instructeur reste obligatoire.",
     "source": "rsst-256-2-3",
-    "narration": "Pratiquez huit gestes avant la classe. La formation en ligne prépare à la pratique supervisée par un instructeur, qui reste obligatoire."
+    "narration": "Apprenez à utiliser le chariot de façon sécuritaire, avant la pratique en classe. Vous verrez d'abord les pièces du chariot et son équilibre. Vous pratiquerez ensuite huit gestes : regardez la démonstration, puis c'est à votre tour. La pratique supervisée par un instructeur reste obligatoire."
   },
   "bilan": {
     "titre": "À améliorer",
@@ -29,5 +29,17 @@
   "licence": {
     "texte": "Licence CC BY-NC-SA 4.0",
     "adresse": "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr"
+  },
+  "parties": {
+    "comprendre": {
+      "titre": "Comprendre",
+      "texte": "Les pièces et l'équilibre",
+      "duree": "? min"
+    },
+    "faire": {
+      "titre": "Faire",
+      "texte": "Huit gestes à pratiquer",
+      "duree": "? min"
+    }
   }
 }

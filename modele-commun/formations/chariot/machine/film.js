@@ -6,6 +6,7 @@ import { DEMOS } from '../../../../src/demos.js';
 import { bayInfo, DOCK, RAMP, PLATFORM } from '../../../../src/world.js';
 import { textTexture } from '../../../../src/textures.js';
 import { PIECES, POSE_PIECE, vuePiece, eclairer } from './pieces.js';
+import { transparent } from './equilibre.js';
 import { fissure, huile, cale, etiquette, crochet, calesRemorque, CROCHET, CALE_REMORQUE } from './defauts.js';
 
 const PI = Math.PI, deg = PI / 180;
@@ -258,12 +259,6 @@ function DERRIERE(fl) {
   return { pos: [fl.x - s * 6 - c * 1.2, 3.3, fl.z - c * 6 + s * 1.2], vers: [fl.x + s * 2.6, 0.8, fl.z + c * 2.6], angle: 48 };
 }
 
-// carrosserie transparente, roues pleines : l'essieu arrière se voit
-function transparent(f) {
-  const pleines = new Set(), avant = []; for (const w of [...f.frontWheels, ...f.rearWheels]) w.traverse((o) => pleines.add(o));
-  f.root.traverse((o) => { if (o.isMesh && !pleines.has(o)) { avant.push([o, o.material, o.castShadow]); o.material = o.material.clone(); Object.assign(o.material, { transparent: true, opacity: 0.28, depthWrite: false }); o.castShadow = false; } });
-  return () => { for (const [o, m, ombre] of avant) { o.material.dispose(); o.material = m; o.castShadow = ombre; } };
-}
 // Porte de sortie et extincteur au mur, dégagés
 function sortie(scene) {
   const g = new THREE.Group(), boite = (l, h, p, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(l, h, p), new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 })); m.position.set(x, y, z); g.add(m); };
@@ -302,6 +297,8 @@ const VUES = {
     points: () => ({ trajet: [[-17.6, VOIE_Z], [-13.0, VOIE_Z], [-12.0, -0.88], [-11.1, -0.35], [-10.5, 0.5], [-10.2, 1.6], [-10.2, 5.8]], A: [[-15.4, VOIE_Z]], B: [[-11.1, -0.35]], C: [[-10.2, 4.0]] }) },
   'virage-triangle': { sansPlafond: true, prep: (s) => { vide(s, { x: -14, z: -10, h: PI / 2 }, { incl: 0 }); s.ajouts = [transparent(s.chariot)]; }, camera: (s) => ({ pos: pres(s.chariot, 4.0, 4.4, 1.6), vers: pres(s.chariot, 0, 0.6, -0.4), angle: 44 }),
     points: (s) => { const a = pres(s.chariot, 0.5, 0.02, 0), b = pres(s.chariot, -0.5, 0.02, 0), c = pres(s.chariot, 0, 0.02, -1.6); return { triangle: [a, b, c, a], r1: [a, b], r2: [c] }; } },
+  'equilibre-levier': { prep: (s) => { vide(s, { x: -14, z: -12, h: 0 }, { incl: 0 }); porter(s, { mass: 1000 }); }, camera: (s) => ({ pos: pres(s.chariot, 6.4, 1.5, -0.4), vers: pres(s.chariot, 0, 0.95, -0.45), angle: 44 }),
+    points: (s) => ({ r1: [pres(s.chariot, 0.5, 0.75, 1.15)], r2: [pres(s.chariot, 0.5, 0.95, -1.95)], A: [pres(s.chariot, 0.5, 0.95, -1.95)], B: [pres(s.chariot, 0.3, 2.15, -0.5)], C: [pres(s.chariot, 0.5, 0.33, 0.0)] }) },
   'charge-plaque': { prep: (s) => vide(s, { x: -14, z: -10, h: 0.35 }), camera: (s) => vuePiece(s.chariot, 'plaque', { zoom: 0.62 }) },
   'charge-engager': { prep: (s) => { vide(s, { x: -14, z: -13.4, h: 0 }, { incl: 0, fourches: 0.05 }); const p = s.monde.addPallet({ id: 'P1', x: -14, z: -12.27, h: 0, mass: 500 }); s.chariot.attach(p, 0.06, true); s.chariot.updateCarried(); s.chariot.syncMesh(); }, pos: [-9.6, 1.5, -11.4], vers: [-14, 0.85, -13.0], angle: 42,
     points: (s) => ({ r1: [pres(s.chariot, 0.5, 0.75, 0.62)], r2: [pres(s.chariot, 0.5, 1.15, 1.35)] }) },

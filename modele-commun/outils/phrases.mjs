@@ -13,8 +13,8 @@ export function phrases({ modules, textes, commandes, ui }) {
   for (const c of Object.values(commandes)) t.push(c.clavier);
   for (const e of modules.flatMap((m) => m.ecrans)) {
     t.push(e.narration, ...(e.segments || []).map((s) => s.texte), ...(e.choix || []).map((c) => c.retour));
-    if (e.gabarit === 'ordre') t.push(e.retour, e.autre);
-    if (e.gabarit === 'pratique') t.push(...e.etapes.map((x) => x.texte), e.transition, e.reussi, ...Object.values(e.gestes), ...Object.values(e.corrections || {}));
+    t.push(...(e.situations || []).map((s) => s.retour));
+    if (e.gabarit === 'pratique') t.push(`${ui.pratiquer}.`, e.but, ...e.etapes.map((x) => x.texte), e.reussi, ...Object.values(e.gestes), ...Object.values(e.corrections || {}));
   }
   return [...new Set(t.filter(Boolean))].map((texte) => ({ cle: voiceKey(texte), texte, dit: forVoice(clean(texte)) }));
 }

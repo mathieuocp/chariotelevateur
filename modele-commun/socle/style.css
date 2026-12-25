@@ -71,11 +71,18 @@ button svg { width: 28px; height: 28px; margin: auto; fill: none; stroke: curren
 .retour.autre { border-left-color: var(--bord); }
 
 [data-gabarit=question] .image { height: min(27dvh, 76vw); }
+[data-gabarit=equilibre] .image { height: min(36dvh, 76vw); }
 
 /* Accueil : le bouton principal, puis tous les modules visibles d'un coup */
 [data-gabarit=accueil] .ecran { display: block; }
 .tete { display: flex; flex-direction: column; }
 .tete .image { height: min(34dvh, 60vw); }
+.parcours { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.parcours li { display: flex; gap: 12px; align-items: center; }
+.parcours li span:nth-child(2) { flex: 1; min-width: 0; line-height: 1.25; }
+.parcours b { display: block; }
+.parcours .duree { flex: none; font-weight: 600; }
+.menu h2 { margin: 14px 0 10px; font-size: 1.7rem; }
 .rappel { color: var(--doux); font-size: max(1.12rem, 18px); }
 .menu { padding: 8px max(16px, env(safe-area-inset-right)) 20px max(16px, env(safe-area-inset-left)); }
 .menu ol, .menu ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 12px; }
@@ -86,6 +93,12 @@ button svg { width: 28px; height: 28px; margin: auto; fill: none; stroke: curren
 .menu a svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 footer { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: center; margin: 0 16px calc(20px + env(safe-area-inset-bottom)); padding: 14px; background: #fff; border-radius: 4px; }
 footer img { height: 44px; width: auto; max-width: 42%; object-fit: contain; }
+
+/* Équilibre : une situation à la fois */
+.situations { display: grid; gap: 8px; }
+.situations button { text-align: left; min-height: 52px; padding: 8px 14px; border: 2px solid var(--moyen); line-height: 1.2; }
+.situations button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--fond); font-weight: 600; }
+.retour.risque { background: var(--carte); border-left: 5px solid var(--rouge); padding: 12px 14px; }
 
 /* Pièce en 3D, dans le cadre de l'image */
 .image canvas { touch-action: pan-y; cursor: grab; }
@@ -102,8 +115,9 @@ footer img { height: 44px; width: auto; max-width: 42%; object-fit: contain; }
 [data-gabarit=pratique] .ecran { position: fixed; inset: 0; background: #c9d3dd; color: #e3e8ee; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
 [data-gabarit=pratique] #barre { display: none; }
-.consigne { position: absolute; z-index: 1; left: max(14px, env(safe-area-inset-left)); top: calc(12px + env(safe-area-inset-top)); max-width: min(28rem, calc(100% - 100px)); padding: 10px 16px; background: rgba(18, 22, 28, .92); border-radius: 4px; font-weight: 600; line-height: 1.25; }
+.consigne { position: absolute; z-index: 1; left: max(14px, env(safe-area-inset-left)); top: calc(12px + env(safe-area-inset-top)); max-width: min(28rem, calc(100% - 160px)); padding: 10px 16px; background: rgba(18, 22, 28, .92); border-radius: 4px; font-weight: 600; line-height: 1.25; }
 .ecran > .rondbouton { position: absolute; z-index: 1; right: max(14px, env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); }
+.ecran > .rondbouton.aide { right: calc(max(14px, env(safe-area-inset-right)) + 62px); }
 .commandes button, .commandes .pedale { background: rgba(18, 22, 28, .92); color: #e3e8ee; }
 .actions { display: grid; grid-auto-flow: column; gap: 8px; justify-content: end; }
 .actions button { width: 60px; height: 60px; border: 2px solid #babbbd; display: grid; place-content: center; justify-items: center; }
