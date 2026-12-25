@@ -62,7 +62,7 @@
       "gabarit": "demonstration",
       "titre": "Démonstration : gardez la charge basse",
       "film": "charge",
-      "description": "Le cariste engage les fourches à fond et roule charge basse. Une charge levée tombe ensuite sur un travailleur. La manœuvre est refaite, la personne à distance.",
+      "description": "Le cariste engage les fourches à fond et roule charge basse. Une pile levée, sans sangle, tombe ensuite sur un travailleur. La manœuvre est refaite, la personne à distance.",
       "segments": [
         {
           "plan": "engager",
@@ -74,12 +74,12 @@
         },
         {
           "plan": "coincee",
-          "texte": "Ici, la pile coincée est levée de force.",
+          "texte": "Ici, la pile n'est pas attachée.",
           "risque": true
         },
         {
           "plan": "levee",
-          "texte": "La pile est levée près d'un travailleur.",
+          "texte": "Elle est levée près d'un travailleur.",
           "risque": true
         },
         {
