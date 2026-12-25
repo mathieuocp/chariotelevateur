@@ -21,6 +21,7 @@ const appliquer = () => {
   const h = document.documentElement;
   h.dataset.look = reglages.look;
   h.dataset.mode = reglages.classe ? 'classe' : 'seul';
+  h.toggleAttribute('data-grand', reglages.taille > 115);
   h.style.setProperty('--taille', reglages.taille / 100);
   garder({ reglages });
 };

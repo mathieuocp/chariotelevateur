@@ -3,3 +3,5 @@
 Une ligne par tour. Ce que chaque tour a fait corriger est noté dessous.
 
 - **25 décembre 2026 à 00 h 54** : 41 règles respectées, 2 à corriger, 10 à regarder, 3 à valider par une personne. À corriger : C7, S4.
+
+- **25 décembre 2026 à 01 h 33** : 43 règles respectées, 0 à corriger, 10 à regarder, 3 à valider par une personne.

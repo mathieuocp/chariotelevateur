@@ -201,6 +201,8 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--fond); 
   h1, h2 { font-size: 1.85rem; }
   .image, [data-gabarit=question] .image { width: 48%; }
   .texte { padding-top: 14px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); gap: 10px; }
+  /* la question reste visible quand la réponse fait défiler le texte */
+  html:not([data-grand]) [data-gabarit=question] .texte h1 { position: sticky; top: -14px; z-index: 1; margin: -14px 0 0; padding: 14px 0 6px; background: var(--fond); }
   .principal, .second { min-height: 50px; padding: 6px 14px; }
   .choix { gap: 8px; }
   .choix button { min-height: 50px; padding: 6px 12px; }

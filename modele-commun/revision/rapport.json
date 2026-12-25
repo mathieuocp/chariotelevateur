@@ -1,35 +1,35 @@
 {
  "version": "1.0.0-brouillon.1",
- "quand": "25 décembre 2026 à 00 h 54",
- "empreinte": "b1e842068b2b",
+ "quand": "25 décembre 2026 à 01 h 33",
+ "empreinte": "4b9960a7cb8e",
  "resultats": [
   {
    "id": "C1",
    "regle": "Le premier écran s'affiche en 2,5 s au plus, en 4G lente.",
    "origine": "Cahier, critère 1",
    "etat": "réussi",
-   "preuve": "affichage principal : 0,81 s (cible 2,5)"
+   "preuve": "affichage principal : 0,84 s (cible 2,5)"
   },
   {
    "id": "C2",
    "regle": "La page réagit en 200 ms au plus et ne se déplace pas pendant la lecture.",
    "origine": "Cahier, critère 2",
    "etat": "réussi",
-   "preuve": "réaction au toucher la plus lente, simulateur prêt : 192 ms (cible 200) ; déplacements de la mise en page : 0,00  (cible 0,1)"
+   "preuve": "réaction au toucher la plus lente, simulateur prêt : 120 ms (cible 200) ; déplacements de la mise en page : 0,00  (cible 0,1)"
   },
   {
    "id": "C3",
    "regle": "Au plus 300 Ko avant le premier écran.",
    "origine": "Cahier, critère 3",
    "etat": "réussi",
-   "preuve": "poids avant le premier écran : 78 Ko (cible 300)"
+   "preuve": "poids avant le premier écran : 79 Ko (cible 300)"
   },
   {
    "id": "C4",
    "regle": "Le simulateur est prêt en 12 s au plus, en 4G lente.",
    "origine": "Cahier, critère 4",
    "etat": "réussi",
-   "preuve": "simulateur téléchargé après l'entrée dans le module : 8,70 s (cible 12) ; réaction au toucher la plus lente, simulateur prêt : 192 ms (cible 200)"
+   "preuve": "simulateur téléchargé après l'entrée dans le module : 8,90 s (cible 12) ; réaction au toucher la plus lente, simulateur prêt : 120 ms (cible 200)"
   },
   {
    "id": "C5",
@@ -43,28 +43,28 @@
    "regle": "La narration commence en 1 s au plus.",
    "origine": "Cahier, critère 6",
    "etat": "réussi",
-   "preuve": "la narration commence 83 ms après le toucher (cible 1 000)"
+   "preuve": "la narration commence 85 ms après le toucher (cible 1 000)"
   },
   {
    "id": "C7",
    "regle": "Rien ne se chevauche, n'est coupé ni ne défile de côté, sur six formats, à 100 % et à 200 %.",
    "origine": "Cahier, critère 7",
-   "etat": "à corriger",
-   "preuve": "9 cas"
+   "etat": "réussi",
+   "preuve": "16 vérifications"
   },
   {
    "id": "C8",
    "regle": "Le texte contraste avec son fond (4,5 ; 3 pour un gros texte), dans les trois apparences.",
    "origine": "Cahier, critère 8",
    "etat": "réussi",
-   "preuve": "11 vérifications"
+   "preuve": "16 vérifications"
   },
   {
    "id": "C9",
    "regle": "Chaque zone à toucher mesure au moins 48 px.",
    "origine": "Cahier, critère 9",
    "etat": "réussi",
-   "preuve": "11 vérifications"
+   "preuve": "16 vérifications"
   },
   {
    "id": "C10",
@@ -169,14 +169,14 @@
    "regle": "Sur un téléphone à la verticale, l'image prend au plus 40 % de l'écran.",
    "origine": "Cahier, dispositions",
    "etat": "réussi",
-   "preuve": "11 vérifications"
+   "preuve": "16 vérifications"
   },
   {
    "id": "S4",
    "regle": "Le texte mesure au moins 18 px (16 px pour un lien) et 28 px au téléviseur.",
    "origine": "Cahier, visuel ; demande 299",
-   "etat": "à corriger",
-   "preuve": "19 cas"
+   "etat": "réussi",
+   "preuve": "16 vérifications"
   },
   {
    "id": "S5",
@@ -348,7 +348,7 @@
   },
   {
    "id": "I1",
-   "regle": "Chaque écran a une image qui démontre, avec sa description.",
+   "regle": "Chaque écran a une image qui démontre, avec sa description et des repères bien visibles.",
    "origine": "Consigne « Images d'abord »",
    "etat": "réussi",
    "preuve": "contrôle du texte"

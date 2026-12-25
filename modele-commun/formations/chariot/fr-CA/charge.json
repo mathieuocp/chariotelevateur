@@ -73,8 +73,13 @@
           "texte": "Roulez avec la charge basse."
         },
         {
+          "plan": "coincee",
+          "texte": "Ici, la pile coincée est levée de force.",
+          "risque": true
+        },
+        {
           "plan": "levee",
-          "texte": "Ici, la charge est levée près d'un travailleur.",
+          "texte": "La pile est levée près d'un travailleur.",
           "risque": true
         },
         {

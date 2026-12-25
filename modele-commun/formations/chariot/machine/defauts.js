@@ -61,6 +61,22 @@ export function cale(scene, chariot) {
   }
   return () => { mises.forEach((q) => q.removeFromParent()); g.dispose(); m.dispose(); };
 }
+// Au pied du quai : crochet de retenue sur le pare-chocs de la remorque, et cales contre ses roues
+export const CROCHET = [22.0, -0.72, -20.75], CALE_REMORQUE = [22.52, -1.1, -23.0];
+export function crochet(scene) {
+  const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0xe8641b, roughness: 0.6 });
+  const piece = (l, h, p, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(l, h, p), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); };
+  piece(0.34, 0.75, 0.08, 0, -0.18, 0.34); piece(0.16, 0.12, 0.75, 0, -0.2, 0); piece(0.16, 0.42, 0.1, 0, -0.03, -0.32);
+  g.position.set(CROCHET[0], -0.75, -20.72); scene.add(g);
+  return () => { g.removeFromParent(); m.dispose(); };
+}
+export function calesRemorque(scene) {
+  const f = new THREE.Shape();
+  f.moveTo(0, 0); f.lineTo(0.42, 0); f.lineTo(0.42, 0.07); f.quadraticCurveTo(0.17, 0.11, 0.03, 0.3); f.lineTo(0, 0.3);
+  const o = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: 0.6, bevelEnabled: false }).translate(0, 0, -0.3), new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.7 }));
+  o.position.set(22.22, -1.25, -22.78); o.rotation.y = Math.PI / 2; o.castShadow = true; scene.add(o);
+  return () => { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); };
+}
 // Étiquette « Ne pas utiliser » suspendue au montant du toit
 export function etiquette(chariot) {
   const c = document.createElement('canvas'); c.width = 360; c.height = 480;

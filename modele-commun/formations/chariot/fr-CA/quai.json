@@ -6,24 +6,39 @@
     {
       "gabarit": "fiche",
       "titre": "Vérifiez la remorque avant d'entrer",
-      "image": "quai-fiche",
-      "description": "Quai de chargement. Le repère 1 est sur la remorque, le repère 2 sur le voyant vert, le repère 3 sur le niveleur.",
+      "image": "quai-retenue",
+      "description": "Vu de l'extérieur, au pied du quai. Le repère 1 est sur le crochet qui retient la remorque, le repère 2 sur une cale contre une roue.",
       "reperes": [
         {
-          "point": "r2",
-          "texte": "Vérifiez la retenue ou les cales."
+          "point": "r1",
+          "texte": "Vérifiez que la remorque est retenue."
         },
+        {
+          "point": "r2",
+          "texte": "Sinon, vérifiez que ses roues sont calées."
+        }
+      ],
+      "raison": "Une remorque libre peut s'éloigner du quai.",
+      "narration": "Avant d'entrer, vérifiez que la remorque est retenue. Sinon, vérifiez que ses roues sont calées. Une remorque libre peut s'éloigner du quai, et le chariot tombe dans l'espace.",
+      "source": "rsst-256-1"
+    },
+    {
+      "gabarit": "fiche",
+      "titre": "Entrez au voyant vert",
+      "image": "quai-fiche",
+      "description": "Quai de chargement. Le repère 1 est sur le voyant vert, le repère 2 sur le niveleur.",
+      "reperes": [
         {
           "point": "r1",
           "texte": "Attendez le voyant vert."
         },
         {
           "point": "r3",
-          "texte": "Vérifiez le niveleur."
+          "texte": "Déployez le niveleur."
         }
       ],
-      "raison": "Une remorque libre peut s'éloigner du quai.",
-      "narration": "Avant d'entrer dans la remorque, vérifiez la retenue ou les cales. Attendez le voyant vert, puis vérifiez le niveleur. Une remorque libre peut s'éloigner du quai, et le chariot tombe dans l'espace.",
+      "raison": "Le niveleur couvre l'espace entre le quai et la remorque.",
+      "narration": "Attendez le voyant vert, puis déployez le niveleur. Le niveleur couvre l'espace entre le quai et la remorque. Entrez ensuite lentement.",
       "source": "rsst-256-1"
     },
     {

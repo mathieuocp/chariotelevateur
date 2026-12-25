@@ -264,7 +264,6 @@ export const PRATIQUES = {
       placer(c.chariot, { x: 9.4, z: RAMPE_Z, h: PI / 2 });
       porter(c);
       c.monde.addTargetZone(24.6, 27.4, RAMPE_Z - 1.3, RAMPE_Z + 1.3, 'EN HAUT').group.position.y = RAMP.h;
-      c.monde.addTargetZone(8.2, 11, RAMPE_Z - 1.4, RAMPE_Z + 1.4, 'EN BAS');
     },
     aide: () => [fleche([[12.4, RAMPE_Z], [14, RAMPE_Z], [18, RAMPE_Z], [21, RAMPE_Z]], rampe)],
     etapes: [
@@ -274,7 +273,8 @@ export const PRATIQUES = {
     ],
     suivre(c) {
       const f = c.chariot;
-      if (f.x > 23.2) c.m.haut = true;
+      // la destination du bas s'affiche quand on y va : son panneau ne cache pas la montée
+      if (f.x > 23.2 && !c.m.haut) { c.m.haut = true; c.monde.addTargetZone(8.2, 11, RAMPE_Z - 1.4, RAMPE_Z + 1.4, 'EN BAS'); }
       if (c.m.haut && !vite(c, 0.1)) c.m.arrete = true;
       if (f.x > RAMP.x0 && f.x < RAMP.x1) {
         if (Math.abs(Math.sin(f.h - PI / 2)) > 0.22) c.m.travers = true;

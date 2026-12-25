@@ -5,8 +5,8 @@ réussi  film inspection, chute : 0.0 km/h, volant 0.00 tour/s, 0.0 m/s²
 réussi  film inspection, signaler : 0.0 km/h, volant 0.00 tour/s, 0.0 m/s²
 réussi  film inspection, arret : 0.0 km/h, volant 0.00 tour/s, 0.0 m/s²
 réussi  film depart, boucler : 0.0 km/h, volant 0.00 tour/s, 0.0 m/s²
-réussi  film depart, demarrer : 4.4 km/h, volant 0.00 tour/s, 1.0 m/s²
-réussi  film depart, sans : 9.8 km/h, volant 1.19 tour/s, 1.2 m/s²
+réussi  film depart, demarrer : 4.2 km/h, volant 0.00 tour/s, 1.0 m/s²
+réussi  film depart, sans : 9.8 km/h, volant 1.25 tour/s, 1.2 m/s²
 réussi  film depart, ejecte : 9.4 km/h, volant 1.37 tour/s, 0.0 m/s², le chariot bascule
 réussi  film depart, attache : 9.8 km/h, volant 1.38 tour/s, 1.2 m/s², le chariot bascule
 réussi  film depart, toujours : 0.0 km/h, volant 0.00 tour/s, 0.0 m/s²
@@ -37,7 +37,7 @@ réussi  film pente, droit : 4.7 km/h, volant 0.00 tour/s, 0.7 m/s²
 réussi  film quai, voyant : 0.0 km/h, volant 0.00 tour/s, 0.0 m/s²
 réussi  film quai, entrer : 2.9 km/h, volant 0.00 tour/s, 0.6 m/s²
 réussi  film quai, rouge : 2.9 km/h, volant 0.00 tour/s, 0.0 m/s²
-réussi  film quai, chute : 3.2 km/h, volant 0.00 tour/s, 4.0 m/s²
+réussi  film quai, chute : 3.1 km/h, volant 0.00 tour/s, 4.0 m/s²
 réussi  film quai, vert : 0.0 km/h, volant 0.00 tour/s, 0.0 m/s²
 réussi  film quai, lentement : 2.9 km/h, volant 0.00 tour/s, 0.1 m/s²
 réussi  film stationnement, abaisser : 4.1 km/h, volant 0.00 tour/s, 3.3 m/s²
