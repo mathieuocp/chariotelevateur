@@ -33,7 +33,7 @@
       ],
       "raison": "Freiner brusquement en virage augmente le risque de renversement.",
       "narration": "Ralentissez en ligne droite, avant le virage. Tournez ensuite le volant progressivement. Freiner brusquement en virage augmente le risque de renversement.",
-      "source": "cnesst-ed004206-p10"
+      "source": "cchst-maitrise"
     },
     {
       "gabarit": "fiche",
@@ -74,16 +74,16 @@
       "narration": "Vous approchez du virage. Que faites-vous ?",
       "choix": [
         {
-          "texte": "Je tourne vite le volant.",
-          "retour": "Tourner vite pousse le centre de gravité hors du triangle."
+          "texte": "Je garde ma vitesse et je tourne",
+          "retour": "Le chariot est poussé vers l'extérieur du virage. Il peut se renverser."
         },
         {
-          "texte": "Je ralentis, puis je tourne progressivement.",
+          "texte": "Je ralentis, puis je tourne progressivement",
           "bon": true,
           "retour": "Bonne réponse. Le freinage se fait en ligne droite."
         },
         {
-          "texte": "Je tourne, puis je freine.",
+          "texte": "Je tourne, puis je freine",
           "retour": "Freiner brusquement en virage augmente le risque de renversement."
         }
       ],
@@ -105,7 +105,7 @@
         },
         {
           "plan": "vite",
-          "texte": "Ici, le chariot arrive trop vite.",
+          "texte": "Ici, le cariste se dépêche et arrive trop vite.",
           "risque": true
         },
         {
@@ -131,8 +131,12 @@
       "but": "Tournez à droite, entre les cônes, jusqu'à l'arrivée.",
       "etapes": [
         {
+          "id": "approcher",
+          "texte": "Avancez vers le virage."
+        },
+        {
           "id": "ralentir",
-          "texte": "Avancez, puis ralentissez avant le virage."
+          "texte": "Roulez lentement jusqu'au virage."
         },
         {
           "id": "tourner",

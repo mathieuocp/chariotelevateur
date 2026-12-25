@@ -25,7 +25,7 @@
         }
       ],
       "raison": "Des fourches levées peuvent blesser une personne.",
-      "narration": "Pour stationner, abaissez les fourches au sol et serrez le frein de stationnement. Arrêtez ensuite le moteur. Des fourches levées peuvent blesser une personne qui passe.",
+      "narration": "Pour stationner, abaissez les fourches au sol et serrez le frein de stationnement. Arrêtez ensuite le moteur. Avec un chariot au propane, fermez la bouteille selon la consigne de votre employeur. Des fourches levées peuvent blesser une personne qui passe.",
       "source": "cnesst-stationnement-p25"
     },
     {
@@ -49,25 +49,24 @@
       "gabarit": "fiche",
       "titre": "Sur une pente, calez les roues",
       "image": "stationnement-cales",
-      "description": "Chariot arrêté dans une rampe, sans cariste. Des cales jaunes bloquent les roues. Le repère 2 est à côté d'une cale.",
+      "description": "Chariot arrêté dans une rampe, sans cariste. Des cales orange bloquent les roues.",
       "reperes": [
         {
           "texte": "Choisissez d'abord un sol plat."
         },
         {
-          "point": "r2",
-          "texte": "Sinon, placez des cales du côté du bas."
+          "texte": "Sinon, serrez le frein et calez les roues."
         }
       ],
       "raison": "Sans cales, le chariot peut rouler seul.",
-      "narration": "Choisissez d'abord un sol plat. Si vous devez stationner sur une pente, serrez le frein et placez des cales du côté du bas. Sans cales, le chariot peut rouler seul.",
+      "narration": "Choisissez d'abord un sol plat. Si vous devez stationner sur une pente, serrez le frein et calez les roues. Sans cales, le chariot peut rouler seul.",
       "source": "cnesst-stationnement-p25"
     },
     {
       "gabarit": "question",
       "titre": "Quel chariot est bien stationné ?",
       "image": "question-stationnement",
-      "description": "Trois chariots stationnés. Le chariot A a les fourches levées. Le chariot B a les fourches au sol, loin des portes. Le chariot C est devant la sortie et l'extincteur.",
+      "description": "Trois chariots stationnés, de gauche à droite. Le chariot A a les fourches levées. Le chariot B a les fourches au sol, loin des portes. Le chariot C est devant la sortie et l'extincteur.",
       "lettres": [
         "A",
         "B",
@@ -130,7 +129,7 @@
       "etapes": [
         {
           "id": "entrer",
-          "texte": "Avancez dans la zone, puis arrêtez."
+          "texte": "Avancez dans la zone, puis arrêtez-vous."
         },
         {
           "id": "abaisser",
@@ -159,7 +158,7 @@
       },
       "source": "cnesst-stationnement-p25",
       "messages": {
-        "arrive": "Vous êtes dans la zone. Arrêtez.",
+        "arrive": "Vous êtes dans la zone. Arrêtez-vous.",
         "recule": "Vous dépassez la zone. Reculez."
       }
     }

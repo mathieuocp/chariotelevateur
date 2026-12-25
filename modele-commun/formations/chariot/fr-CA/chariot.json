@@ -80,12 +80,17 @@
         {
           "id": "pedales",
           "nom": "Pédales",
-          "texte": "Elles servent à avancer, à reculer et à freiner."
+          "texte": "Celle de droite accélère, celle du centre freine et celle de gauche ralentit l'approche."
+        },
+        {
+          "id": "inverseur",
+          "nom": "Inverseur",
+          "texte": "Il choisit la marche avant ou la marche arrière."
         },
         {
           "id": "leviers",
           "nom": "Leviers",
-          "texte": "Ils lèvent les fourches et inclinent le mât."
+          "texte": "Ils lèvent les fourches, les écartent et inclinent le mât."
         },
         {
           "id": "plaque",

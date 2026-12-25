@@ -37,7 +37,7 @@
         }
       ],
       "raison": "Les palettiers et le mât cachent les piétons.",
-      "narration": "À chaque intersection, ralentissez et klaxonnez. Regardez des deux côtés, puis cédez le passage au piéton. Les palettiers et le mât cachent les piétons : ils peuvent apparaître au dernier moment.",
+      "narration": "À chaque intersection, ralentissez et klaxonnez. Regardez des deux côtés et cherchez le regard du piéton. Cédez-lui ensuite le passage. Les palettiers et le mât cachent les piétons : ils peuvent apparaître au dernier moment.",
       "source": "pat-visibilite-p10"
     },
     {
@@ -73,19 +73,19 @@
       "choix": [
         {
           "texte": "Je passe vite avant lui",
-          "retour": "Un chariot a besoin de plusieurs mètres pour arrêter."
+          "retour": "Un chariot a besoin de plusieurs mètres pour s'arrêter."
         },
         {
-          "texte": "Je klaxonne et je continue",
+          "texte": "Je klaxonne de nouveau et je continue",
           "retour": "Le piéton peut ne pas entendre ou ne pas comprendre."
         },
         {
-          "texte": "J'arrête et j'attends qu'il passe",
+          "texte": "Je m'arrête et j'attends qu'il passe",
           "bon": true,
           "retour": "Bonne réponse. Repartez quand la voie est libre."
         }
       ],
-      "source": "pat-stabilite-p11"
+      "source": "pat-pietons-arret-p11"
     },
     {
       "gabarit": "demonstration",
@@ -113,7 +113,7 @@
         },
         {
           "plan": "ceder",
-          "texte": "Cédez le passage au piéton."
+          "texte": "Arrêtez-vous et cédez le passage."
         },
         {
           "plan": "repartir",
@@ -129,8 +129,12 @@
       "but": "Traversez l'intersection jusqu'au panneau ARRIVÉE.",
       "etapes": [
         {
+          "id": "approcher",
+          "texte": "Avancez vers l'intersection."
+        },
+        {
           "id": "ralentir",
-          "texte": "Avancez, puis ralentissez avant l'intersection."
+          "texte": "Ralentissez avant l'intersection."
         },
         {
           "id": "klaxonner",
@@ -138,7 +142,7 @@
         },
         {
           "id": "ceder",
-          "texte": "Un piéton arrive. Arrêtez et cédez le passage."
+          "texte": "Un piéton arrive. Arrêtez-vous et laissez-le passer."
         },
         {
           "id": "repartir",

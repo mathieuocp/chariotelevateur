@@ -1,7 +1,8 @@
 // Rend les images et les films à partir de la scène 3D. Relancer après un changement de la scène.
 //   node modele-commun/outils/rendre.mjs images [ids…]        images (toutes, ou celles nommées)
 //   node modele-commun/outils/rendre.mjs film <id…>           films (« tous » : tous les films)
-//   node modele-commun/outils/rendre.mjs essai <film>         une planche du film (une image par seconde), dans /tmp/essai-film
+//   node modele-commun/outils/rendre.mjs essai <film>         une planche du film (une image par seconde), dans /tmp/essai-film ;
+//                                                           entre les traits rouges : ce qui reste visible sur un ordinateur
 import { createRequire } from 'node:module';
 import { execSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -63,7 +64,7 @@ if (mode === 'images') {
     const sortie = essai ? path.join(dossier, `${id}.jpg`) : path.join(FORMATION, `images/${id}.mp4`);
     const N = Math.round(films[id].at(-1).a * (essai ? 1 : IPS));
     const f = ffmpeg(essai
-      ? ['-f', 'mjpeg', '-framerate', '1', '-i', '-', '-frames:v', '1', '-vf', `tile=6x${Math.ceil(N / 6)}`, sortie]
+      ? ['-f', 'mjpeg', '-framerate', '1', '-i', '-', '-frames:v', '1', '-vf', `drawbox=x=iw*0.13:y=-2:w=iw*0.74:h=ih+4:color=red@0.7:t=1,tile=6x${Math.ceil(N / 6)}`, sortie]
       : ['-f', 'mjpeg', '-framerate', String(IPS), '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-pix_fmt', 'yuv420p', '-g', String(IPS), '-movflags', '+faststart', sortie]);
     for (let i = 0; i < N; i++) {
       const b = await page.evaluate((t) => { window.film.image(t); return document.getElementById('c').toDataURL('image/jpeg', 0.92).split(',')[1]; }, essai ? i + 0.5 : i / IPS);

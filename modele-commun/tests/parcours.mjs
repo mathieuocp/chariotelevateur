@@ -196,7 +196,7 @@ const ESSAIS = {
   async reglages() {
     const p = await ouvrir('televiseur', { son: true });
     await vers(p, 'virage');
-    await p.click('[data-reglages]'); await p.click('[data-classe]'); await p.keyboard.press('Escape');
+    await p.click('[data-reglages]'); await p.click('summary'); await p.click('[data-classe]'); await p.keyboard.press('Escape');
     r.attendre(await p.getAttribute('[data-son]', 'aria-pressed') === 'false', 'mode classe : narration coupée au départ');
     const i0 = (await p.evaluate(() => window.Socle.etat())).i;
     await p.keyboard.press('ArrowRight');
@@ -208,7 +208,7 @@ const ESSAIS = {
     r.attendre(await p.evaluate(() => document.documentElement.dataset.mode) === 'classe', 'le mode classe est gardé sur l\'appareil');
     // correction d'un texte : proposée, puis exportée ; rien n'est publié
     await vers(p, 'virage');
-    await p.click('[data-reglages]'); await p.click('[data-corriger]');
+    await p.click('[data-reglages]'); await p.click('summary'); await p.click('[data-corriger]');
     const avant = await p.textContent('h1');
     await p.click('h1'); await p.fill('#correction', `${avant} (essai)`); await p.click('[data-ok]');
     const f = await p.evaluate(() => window.Socle.corrige.fichier());

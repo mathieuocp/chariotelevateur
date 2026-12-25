@@ -9,10 +9,9 @@
       "gabarit": "fiche",
       "titre": "Attachez votre ceinture",
       "image": "depart-ceinture",
-      "description": "Le cariste est assis au poste de conduite. Le repère 1 montre la ceinture bouclée.",
+      "description": "Le cariste est assis au poste de conduite, la ceinture bouclée sur les hanches.",
       "reperes": [
         {
-          "point": "r1",
           "texte": "Bouclez la ceinture avant de démarrer."
         },
         {
@@ -20,8 +19,8 @@
         }
       ],
       "raison": "La ceinture vous garde sous le toit du chariot.",
-      "narration": "Bouclez la ceinture avant de démarrer le moteur. Si le chariot se renverse, restez assis. La ceinture vous garde dans le siège, sous le toit du chariot.",
-      "source": "rsst-256-1"
+      "narration": "Bouclez la ceinture avant de démarrer le moteur, même pour un court trajet. Si le chariot se renverse, restez assis. La ceinture vous garde dans le siège, sous le toit du chariot. Cette consigne vaut pour un chariot conduit assis. Elle est différente pour un chariot conduit debout.",
+      "source": "pat-ceinture-p13"
     },
     {
       "gabarit": "fiche",
@@ -59,23 +58,23 @@
     },
     {
       "gabarit": "question",
-      "titre": "Le chariot bascule. Que faites-vous ?",
-      "image": "depart-bascule",
-      "description": "Le chariot est renversé sur le côté. Le cariste, attaché, est dans son siège.",
-      "narration": "Le chariot bascule. Que faites-vous ?",
+      "titre": "Vous déplacez le chariot de trois mètres. Que faites-vous ?",
+      "image": "depart-sans",
+      "description": "Le cariste est assis au poste de conduite. Sa ceinture n'est pas bouclée.",
+      "narration": "Vous déplacez le chariot de trois mètres. Que faites-vous ?",
       "choix": [
         {
-          "texte": "Je saute hors du chariot.",
-          "retour": "Le toit du chariot peut vous coincer au sol."
+          "texte": "Je roule lentement, sans ceinture",
+          "retour": "Le chariot peut se renverser, même sur un court trajet."
         },
         {
-          "texte": "Je détache ma ceinture.",
-          "retour": "La ceinture vous garde sous le toit du chariot."
-        },
-        {
-          "texte": "Je reste assis et attaché.",
+          "texte": "Je boucle la ceinture, puis je démarre",
           "bon": true,
-          "retour": "Bonne réponse. Le toit du chariot vous protège."
+          "retour": "Bonne réponse. La ceinture vous garde sous le toit du chariot."
+        },
+        {
+          "texte": "Je boucle la ceinture en roulant",
+          "retour": "Une main quitte alors le volant. Bouclez-la avant de démarrer."
         }
       ],
       "source": "pat-ceinture-p13"
@@ -84,19 +83,23 @@
       "gabarit": "demonstration",
       "titre": "Démonstration : attachez votre ceinture",
       "film": "depart",
-      "description": "Le cariste boucle sa ceinture et part. Sans ceinture, un cariste est éjecté pendant un renversement. Avec la ceinture, il reste dans son siège.",
+      "description": "Le cariste boucle sa ceinture, regarde derrière et part. Sans ceinture, un cariste pressé arrive trop vite dans un virage et il est éjecté. Avec la ceinture, il reste dans son siège.",
       "segments": [
         {
           "plan": "boucler",
-          "texte": "Attachez votre ceinture."
+          "texte": "Bouclez la ceinture."
         },
         {
           "plan": "demarrer",
-          "texte": "Démarrez le moteur, puis desserrez le frein."
+          "texte": "Démarrez le moteur."
+        },
+        {
+          "plan": "regarder",
+          "texte": "Regardez autour, puis partez."
         },
         {
           "plan": "sans",
-          "texte": "Ici, la ceinture n'est pas attachée.",
+          "texte": "Ici, le cariste se dépêche, sans ceinture.",
           "risque": true
         },
         {
@@ -110,7 +113,7 @@
         },
         {
           "plan": "toujours",
-          "texte": "Attachez votre ceinture à chaque départ."
+          "texte": "Bouclez-la, même pour un court trajet."
         }
       ],
       "source": "pat-ceinture-p13"
@@ -130,8 +133,12 @@
           "texte": "Démarrez le moteur."
         },
         {
+          "id": "regarder",
+          "texte": "Regardez autour du chariot."
+        },
+        {
           "id": "frein",
-          "texte": "Desserrez le frein de stationnement."
+          "texte": "La voie est libre. Desserrez le frein de stationnement."
         },
         {
           "id": "avancer",
@@ -140,9 +147,10 @@
       ],
       "gestes": {
         "ceinture": "Bouclez la ceinture avant de partir.",
+        "regarder": "Regardez autour avant de partir.",
         "obstacle": "Ralentissez près des obstacles."
       },
-      "reussi": "Vous partez avec la ceinture bouclée.",
+      "reussi": "Vous partez attaché, après avoir regardé autour.",
       "secours": {
         "plans": [
           "attache",

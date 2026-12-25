@@ -1,12 +1,11 @@
 {
-  "tourner": {
-    "type": "volant",
-    "nom": "Tourner",
+  "avancer": {
+    "type": "pedale",
+    "nom": "Avancer",
     "touches": [
-      "←",
-      "→"
+      "↑"
     ],
-    "clavier": "Pour tourner, flèches vers la gauche et vers la droite."
+    "clavier": "Pour avancer, touche flèche vers le haut."
   },
   "reculer": {
     "type": "pedale",
@@ -16,6 +15,15 @@
     ],
     "clavier": "Pour reculer, touche flèche vers le bas."
   },
+  "tourner": {
+    "type": "volant",
+    "nom": "Tourner",
+    "touches": [
+      "←",
+      "→"
+    ],
+    "clavier": "Pour tourner, flèches vers la gauche et vers la droite."
+  },
   "freiner": {
     "type": "pedale",
     "nom": "Freiner",
@@ -23,14 +31,6 @@
       "Espace"
     ],
     "clavier": "Pour freiner, touche Espace."
-  },
-  "avancer": {
-    "type": "pedale",
-    "nom": "Avancer",
-    "touches": [
-      "↑"
-    ],
-    "clavier": "Pour avancer, touche flèche vers le haut."
   },
   "ceinture": {
     "type": "appui",
@@ -47,6 +47,15 @@
       "M"
     ],
     "clavier": "Touche M."
+  },
+  "regarder": {
+    "type": "appui",
+    "nom": "Regarder autour",
+    "court": "Regarder",
+    "touches": [
+      "A"
+    ],
+    "clavier": "Touche A."
   },
   "frein": {
     "type": "appui",

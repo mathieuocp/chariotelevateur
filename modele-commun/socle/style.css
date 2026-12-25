@@ -140,7 +140,14 @@ footer .lien { align-self: center; min-height: 48px; }
 
 /* Téléphone : après une réponse, le bouton de la suite reste visible */
 @media (max-width: 700px) and (orientation: portrait) {
-  [data-gabarit=question] .pied, .texte:has(.situations) .pied { position: sticky; bottom: 0; background: var(--fond); padding-bottom: 10px; margin-bottom: -10px; }
+  /* le bouton de la suite reste à l'écran sur toutes les pages ; la source se place à côté */
+  .texte .pied { position: sticky; bottom: 0; z-index: 1; background: var(--fond); padding-bottom: calc(10px + env(safe-area-inset-bottom)); margin-bottom: calc(-10px - env(safe-area-inset-bottom)); }
+  [data-gabarit=bilan] .texte .pied { position: static; }
+  html:not([data-grand]) .pied:has(> .lien) { flex-direction: row; align-items: center; gap: 16px; }
+  html:not([data-grand]) .pied .lien { align-self: center; }
+  html:not([data-grand]) .pied .lien ~ .principal { flex: 1; width: auto; }
+  /* l'explication prend la place de la réponse écartée : les autres réponses restent visibles */
+  .choix button.autre { display: none; }
   .titre-film { font-size: 1.7rem; color: var(--doux); }
 }
 [data-gabarit=question] .retour, [data-gabarit=equilibre] .retour { scroll-margin-bottom: 130px; }
@@ -182,27 +189,35 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: 
 .touches > div > span { margin: 0 8px 0 6px; }
 .touches .actions { justify-content: start; margin-bottom: 4px; }
 .touches .actions button { font-size: clamp(18px, 1rem, 20px); gap: 4px; padding: 8px 6px; }
-.touches .actions[data-n="10"] { grid-auto-flow: row; grid-template-columns: repeat(5, auto); }
 .touches button { background: none; }
 kbd { font: 600 1.15rem Barlow, sans-serif; border: 2px solid #babbbd; border-radius: 4px; min-width: 2.5rem; padding: .35rem .45rem; text-align: center; }
 .actions kbd { min-width: 1.9rem; padding: .1rem .3rem; font-size: 1rem; }
 .volant { position: absolute; left: calc(14px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom)); width: clamp(132px, 40vh, 190px); aspect-ratio: 1; touch-action: none; cursor: grab; border-radius: 50%; }
 .volant svg { width: 100%; height: 100%; }
 .droite { position: absolute; right: calc(20px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); display: grid; gap: 14px; justify-items: end; }
-.droite .actions[data-n="10"] { grid-auto-flow: row; grid-template-columns: repeat(5, auto); gap: 6px; }
-.droite .actions[data-n="10"] button { min-width: 88px; min-height: 58px; }
+/* beaucoup de commandes (conduite libre) : elles forment une rangée en haut, le chariot reste visible */
+.beaucoup .actions { position: fixed; left: max(14px, env(safe-area-inset-left)); right: calc(80px + env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+.beaucoup .actions button { min-width: 78px; max-width: 118px; min-height: 58px; background: rgba(18, 22, 28, .92); }
+.ecran:has(.beaucoup) .consigne { top: calc(102px + env(safe-area-inset-top)); }
+.beaucoup [hidden] { display: none; }
 .pedales { display: flex; gap: 12px; align-items: flex-end; }
 .pedale { min-width: 84px; padding: 0 8px 10px; height: 96px; display: flex; align-items: flex-end; justify-content: center; border: 3px solid #e3e8ee; border-radius: 6px; font-weight: 600; font-size: clamp(18px, 1.1rem, 24px); touch-action: none; }
 .pedale.grande { height: 126px; }
 .reponses { position: absolute; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 14px; width: min(34rem, calc(100% - 40px)); }
 .reponses .second { border-color: #e3e8ee; }
 .carte { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(26rem, calc(100% - 40px)); max-height: calc(100% - 24px); overflow: auto; display: grid; gap: 12px; padding: 20px; background: #1d242e; color: #e3e8ee; border-radius: 4px; text-align: center; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .35); --bouton: #78b9d9; --surbouton: #12161c; --bord: #6b7a8b; }
+.carte .liste { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-weight: 600; text-align: left; }
+.carte .liste li { border-left: 5px solid #78b9d9; padding-left: 12px; }
+@media (max-height: 500px) { .carte { width: min(38rem, calc(100% - 40px)); gap: 8px; padding: 12px 20px; font-size: min(1em, 26px); } .carte :is(.principal, .second) { min-height: 48px; padding: 4px 14px; } }
 .carte .cause { color: #a9b4c0; font-weight: 600; }
 .carte .suite { color: #a9b4c0; font-size: max(18px, 1.1rem); }
 .tourner { display: none; }
 @media (orientation: portrait) and (max-width: 700px) {
   [data-gabarit=pratique] :is(.commandes, .consigne, .ecran > .rondbouton) { visibility: hidden; }
   .tourner { position: absolute; z-index: 4; inset: 0; background: #12161c; color: #e3e8ee; display: grid; place-content: center; justify-items: center; gap: 20px; font: 700 2rem 'Barlow Condensed', sans-serif; }
+  .tourner p { padding: 0 24px; text-align: center; }
+  .tourner .verrou { font: 400 20px/1.35 Barlow, sans-serif; max-width: 22rem; }
+  .tourner .reponses { font: 600 20px Barlow, sans-serif; }
   .tourner svg { width: min(70vw, 320px); }
 }
 
@@ -220,7 +235,10 @@ dialog a { color: var(--accent); }
 .options output { min-width: 5rem; text-align: center; }
 .credit { color: var(--doux); font-size: 1rem; }
 .references { margin: 12px 0; padding-left: 1.2em; font-size: 1.05rem; }
-.references li { margin-bottom: 8px; overflow-wrap: anywhere; }
+.references li { margin-bottom: 14px; overflow-wrap: anywhere; }
+.references small { display: block; margin-top: 2px; color: var(--doux); font-size: max(16px, 1em); }
+sup { font-size: .65em; line-height: 0; }
+summary { font: 600 1.15rem/1.3 Barlow, sans-serif; margin-top: 1.2rem; min-height: 48px; padding: 10px 0; cursor: pointer; }
 
 a.principal { display: inline-grid; place-items: center; text-decoration: none; width: auto; border-radius: 4px; color: var(--surbouton); }
 .bascule button { display: flex; align-items: center; gap: 12px; font-weight: 600; }
@@ -268,6 +286,8 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--fond); 
   .ecran { flex-direction: row; height: 100dvh; }
   .image, [data-gabarit=question] .image { width: 58%; height: 100%; }
   .texte { overflow: auto; min-width: 0; padding: 24px max(28px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) 28px; gap: 18px; }
+  .texte .pied { position: sticky; bottom: calc(-24px - env(safe-area-inset-bottom)); z-index: 1; background: var(--fond); padding-bottom: 12px; }
+  [data-gabarit=bilan] .texte .pied { position: static; }
   .legende { margin: auto 0; }
   .titre-film { font-size: 1.7rem; color: var(--doux); }
   html:not([data-grand]) [data-gabarit=equilibre] .situations { grid-template-columns: 1fr 1fr; }

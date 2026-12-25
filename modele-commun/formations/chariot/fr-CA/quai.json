@@ -21,14 +21,14 @@
         }
       ],
       "raison": "Une remorque libre peut s'éloigner du quai.",
-      "narration": "Avant d'entrer, engagez la retenue de la remorque. Sans retenue, vérifiez que les roues sont calées. Une remorque libre peut s'éloigner du quai. Le chariot tombe alors entre les deux.",
+      "narration": "Avant d'entrer, avisez le camionneur et engagez la retenue de la remorque. Sans retenue, vérifiez que les freins sont serrés et les roues calées. Une remorque libre peut s'éloigner du quai. Le chariot tombe alors entre les deux. Si la remorque risque de se cabrer, des béquilles la soutiennent.",
       "source": "cnesst-quai-p26"
     },
     {
       "gabarit": "fiche",
       "titre": "Entrez au voyant vert",
       "image": "quai-fiche",
-      "description": "Quai de chargement. Le repère 1 est sur le voyant vert, le repère 2 sur le niveleur.",
+      "description": "Quai de chargement. Le repère 1 est sur le voyant vert, le repère 2 sur le niveleur, le repère 3 sur le plancher de la remorque.",
       "reperes": [
         {
           "point": "r1",
@@ -39,7 +39,8 @@
           "texte": "Déployez le niveleur."
         },
         {
-          "texte": "Vérifiez le plancher de la remorque."
+          "texte": "Vérifiez le plancher de la remorque.",
+          "point": "r4"
         }
       ],
       "raison": "Le niveleur couvre l'espace entre le quai et la remorque.",
@@ -48,32 +49,32 @@
     },
     {
       "gabarit": "question",
-      "titre": "Le voyant est rouge. Que faites-vous ?",
-      "image": "quai-rouge",
-      "description": "Quai de chargement. Le voyant rouge est allumé, à droite de la porte.",
-      "narration": "Le voyant est rouge. Que faites-vous ?",
+      "titre": "Le voyant est vert. Le niveleur n'est pas déployé. Que faites-vous ?",
+      "image": "quai-niveleur",
+      "description": "Quai de chargement. Le voyant vert est allumé. Un espace sépare le quai de la remorque.",
+      "narration": "Le voyant est vert. Le niveleur n'est pas déployé. Que faites-vous ?",
       "choix": [
         {
-          "texte": "J'entre lentement",
-          "retour": "La remorque peut s'éloigner sous le chariot."
+          "texte": "J'entre, car la remorque est retenue",
+          "retour": "La retenue ne couvre pas l'espace entre le quai et la remorque."
         },
         {
-          "texte": "J'entre après un coup de klaxon",
-          "retour": "Le klaxon avertit, mais la remorque reste libre."
+          "texte": "Je traverse l'espace lentement",
+          "retour": "Les roues avant peuvent tomber dans l'espace."
         },
         {
-          "texte": "J'attends le voyant vert",
+          "texte": "Je déploie le niveleur, puis j'entre",
           "bon": true,
-          "retour": "Bonne réponse. Le voyant vert indique une remorque retenue."
+          "retour": "Bonne réponse. Le niveleur couvre l'espace devant les roues."
         }
       ],
-      "source": "pat-quai-p11"
+      "source": "cnesst-quai-p26"
     },
     {
       "gabarit": "demonstration",
       "titre": "Démonstration : vérifiez la remorque",
       "film": "quai",
-      "description": "La retenue est engagée, le voyant est vert et le chariot entre dans la remorque. Une remorque libre s'éloigne ensuite du quai et le chariot tombe. Le bon geste est refait.",
+      "description": "Le crochet retient la remorque, le voyant passe au vert et le niveleur se déploie. Un cariste entre ensuite au voyant rouge : la remorque avance et le chariot tombe. Le bon geste est refait.",
       "segments": [
         {
           "plan": "retenue",
@@ -89,17 +90,17 @@
         },
         {
           "plan": "rouge",
-          "texte": "Ici, la remorque n'est pas retenue.",
+          "texte": "Ici, le cariste entre au voyant rouge.",
           "risque": true
         },
         {
           "plan": "chute",
-          "texte": "Elle s'éloigne du quai. Le chariot tombe.",
+          "texte": "Le camionneur avance la remorque. Le chariot tombe.",
           "risque": true
         },
         {
           "plan": "vert",
-          "texte": "Vérifiez la retenue avant d'entrer."
+          "texte": "Attendez toujours le voyant vert."
         },
         {
           "plan": "lentement",

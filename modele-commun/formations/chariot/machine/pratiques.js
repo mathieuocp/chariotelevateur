@@ -2,10 +2,12 @@
 //   commandes : commandes montrées et permises ; depart(c) : mise en place ; trajet() : flèches visibles dès le départ
 //   etapes : [{ id, fait(c), action, annonce }] dans l'ordre ; action = commande mise en évidence (nom, ou fonction du moment) ;
 //     annonce = l'étape se dit même sans aide (la personne vient d'arriver quelque part)
+//   retour : une étape défaite revient (sinon, une étape faite reste faite) ; caches(c) : commandes sans effet pour le moment
 //   aide(c) : repères au sol de l'étape en cours, quand l'aide paraît
-//   alertes : { geste: { si(c, entree), delai } } : le geste se montre dès que l'erreur commence ; elle est notée seulement si elle
+//   alertes : { geste: { si(c, entree), delai, action } } : le geste se montre dès que l'erreur commence ; elle est notée seulement si elle
 //     dure plus que le délai (s), ou par c.faute(geste) quand une limite est franchie. L'ordre va du plus important au moins important
-//   messages : { nom: si(c, entree) } : renseignements, jamais notés ; conseil(c, cause) : geste montré après un accident sans erreur notée
+//   messages : { nom: si(c, entree) } : renseignements, jamais notés ; corriger : { nom: commande à montrer }
+//   conseil(c, cause) : geste montré après un accident sans erreur notée
 //   arrivee(c), hors(c) : fin de l'essai ; suivre(c, entree, dt) : mesures internes, jamais affichées ; camera(c) : point de vue
 // c = { chariot, monde, m (mesures), etape, fautes, faute(geste), finir(cause) }
 import { placer, THREE } from './scene.js';
@@ -18,6 +20,7 @@ const PI = Math.PI;
 export const RAMPE_Z = (RAMP.z0 + RAMP.z1) / 2;
 export const QUAI_X = (DOCK.x0 + DOCK.x1) / 2;
 export const CHARGE = { x: -14, depart: -6.4, palette: -10.6, zone: { x0: -15.1, x1: -12.9, z0: -16.2, z1: -13.6 } };
+const MARCHE = 3.6;   // temps (s) de marche du piéton jusqu'à la voie du chariot
 export const INTERSECTION = { z: 5, attente: [-7.4, -0.4], fin: [-10.2, 10] };
 
 // Seuils internes, à valider par le formateur. Aucun ne s'affiche.
@@ -92,6 +95,8 @@ export const VUES = {
   quai: (c) => (c.chariot.z < -20 ? { pos: pres(c.chariot, 0.35, 2.45, -4.3), vers: pres(c.chariot, 0, 1.0, 2) } : { pos: pres(c.chariot, -2.7, 3.5, -5.0), vers: pres(c.chariot, 0.2, 0.7, 3.6) }),
   // de plus haut : l'emplacement au sol reste visible devant le chariot
   haute: (c) => ({ pos: pres(c.chariot, 2.7, 5.4, -4.6), vers: pres(c.chariot, -0.2, 0.3, 3.8) }),
+  // le cariste regarde derrière lui avant de partir
+  autour: (c) => ({ pos: pres(c.chariot, 1.7, 2.9, 2.7), vers: pres(c.chariot, -0.2, 0.9, -3.4), angle: 52 }),
   poste: (c) => ({ pos: pres(c.chariot, 2.5, 2.6, 1.0), vers: pres(c.chariot, 0, 1.25, -0.7), angle: 46 }),
   // du côté libre de la rampe : de l'autre côté, un mur cacherait le chariot
   flanc: (c) => ({ pos: pres(c.chariot, 5.4, 2.5, 1.6), vers: pres(c.chariot, 0, 0.7, 0.1), angle: 50 }),
@@ -103,6 +108,7 @@ const CONDUIRE = ['avancer', 'freiner', 'tourner'], DEUX_SENS = ['reculer', ...C
 const roule = (c) => vite(c, 0.15);
 const demarre = (c, e) => Math.abs(e.throttle) > 0.1;
 // Commandes de départ oubliées : un rappel, jamais un geste à améliorer
+const EN_MARCHE_ACTIONS = { moteur: 'moteur', frein: 'frein' };
 const EN_MARCHE = { moteur: (c, e) => demarre(c, e) && !c.chariot.engineOn, frein: (c, e) => demarre(c, e) && c.chariot.engineOn && c.chariot.parkBrake };
 
 export const PRATIQUES = {
@@ -131,7 +137,7 @@ export const PRATIQUES = {
   },
 
   depart: {
-    commandes: ['ceinture', 'moteur', 'frein', ...CONDUIRE],
+    commandes: ['ceinture', 'moteur', 'regarder', 'frein', ...CONDUIRE],
     depart(c) {
       placer(c.chariot, { x: -24, z: VOIE_Z, h: PI / 2 });
       Object.assign(c.chariot, { belt: false, engineOn: false, parkBrake: true });
@@ -141,14 +147,18 @@ export const PRATIQUES = {
     etapes: [
       { id: 'ceinture', action: 'ceinture', fait: (c) => c.chariot.belt },
       { id: 'moteur', action: 'moteur', fait: (c) => c.chariot.engineOn },
+      { id: 'regarder', action: 'regarder', fait: (c) => c.m.regarde !== undefined && !regarde(c) },
       { id: 'frein', action: 'frein', fait: (c) => !c.chariot.parkBrake },
       { id: 'avancer', action: 'avancer', fait: () => false },
     ],
-    alertes: { ceinture: { si: (c) => roule(c) && !c.chariot.belt, delai: 2.5 } },
-    messages: EN_MARCHE,
+    alertes: {
+      ceinture: { si: (c) => roule(c) && !c.chariot.belt, delai: 2.5, action: 'ceinture' },
+      regarder: { si: (c) => roule(c) && c.m.regarde === undefined, delai: 2.5, action: 'regarder' },
+    },
+    messages: EN_MARCHE, corriger: EN_MARCHE_ACTIONS,
     arrivee: (c) => c.chariot.x > -16.6,
     hors: (c) => dehors(c, -29, -5, -5, 4),
-    camera: (c) => (c.chariot.parkBrake || !c.chariot.engineOn || !c.chariot.belt && !vite(c, 0.1) ? VUES.poste(c) : VUES.derriere(c)),
+    camera: (c) => (regarde(c) ? VUES.autour(c) : c.chariot.parkBrake || !c.chariot.engineOn || !c.chariot.belt && !vite(c, 0.1) ? VUES.poste(c) : VUES.derriere(c)),
   },
 
   virage: {
@@ -163,16 +173,18 @@ export const PRATIQUES = {
     trajet: () => [fleche([[ZONE_FREINAGE.x1 + 0.4, VOIE_Z], ...TRAJET.slice(1, -1), [ALLEE_X, 3.2]])],
     aide: () => [chevrons(ZONE_FREINAGE.x0, VOIE_Z, PI / 2, ZONE_FREINAGE.x1 - ZONE_FREINAGE.x0, 4)],
     etapes: [
-      { id: 'ralentir', action: (c) => (c.chariot.x > ZONE_FREINAGE.x0 && poussee(c) > S.virage * 0.8 ? 'freiner' : 'avancer'), fait: (c) => c.chariot.x > DEBUT_VIRAGE_X - 1 },
+      { id: 'approcher', action: 'avancer', fait: (c) => c.chariot.x > ZONE_FREINAGE.x0 },
+      { id: 'ralentir', action: (c) => (poussee(c) > S.virage * 0.8 ? 'freiner' : 'avancer'), fait: (c) => c.chariot.x > DEBUT_VIRAGE_X - 1 },
       { id: 'tourner', action: 'tourner', fait: () => false },
     ],
     alertes: {
       // trop vite, avant le virage : il reste la place pour freiner ; à l'entrée du virage, c'est noté
-      ralentir: { si: (c) => c.chariot.x > ZONE_FREINAGE.x0 + 1.5 && c.chariot.x < DEBUT_VIRAGE_X && poussee(c) > S.virage },
+      ralentir: { si: (c) => c.chariot.x > ZONE_FREINAGE.x0 + 1.5 && c.chariot.x < DEBUT_VIRAGE_X && poussee(c) > S.virage, action: 'freiner' },
       freiner: { si: (c, e) => enVirage(c) && e.brake > 0.2 && Math.abs(c.chariot.v) > 1.2, delai: S.freinVirage },
       tourner: { si: (c) => enVirage(c) && (c.chariot.liftRatio || 0) > S.virage && !c.fautes.has('ralentir'), delai: 0.15 },
       cones: { si: (c) => c.m.cone, delai: 0 },
     },
+    corriger: { reculer: 'reculer' },
     messages: { reculer: (c) => c.chariot.x > ALLEE_X + 2 || (c.chariot.x < ALLEE_X - 3.6 && c.chariot.z > 1.6) || c.chariot.z < -3.4 },
     suivre(c) {
       // entrée du virage : force latérale que la vitesse donnerait sur le trajet prévu (limite de la physique, pas une vitesse choisie)
@@ -187,7 +199,8 @@ export const PRATIQUES = {
   },
 
   charge: {
-    commandes: ['lever', 'abaisser', ...DEUX_SENS],
+    retour: true,
+    commandes: ['lever', 'abaisser', 'inclinerArriere', 'inclinerAvant', ...DEUX_SENS],
     depart(c) {
       placer(c.chariot, { x: CHARGE.x, z: CHARGE.depart, h: PI });
       Object.assign(c.chariot, { forkY: 0.05, tilt: 0 });
@@ -201,10 +214,13 @@ export const PRATIQUES = {
       rouler: [fleche([[CHARGE.x, CHARGE.palette - 1.2], [CHARGE.x, CHARGE.zone.z1 + 0.2]])],
     }[c.etape] || []),
     etapes: [
-      { id: 'engager', action: 'avancer', fait: (c) => !!c.chariot.carried || c.m.ins > 0.97 },
-      { id: 'lever', annonce: true, action: 'lever', fait: (c) => !!c.chariot.carried && c.chariot.forkY > 0.13 },
-      { id: 'rouler', annonce: true, action: 'avancer', fait: (c) => c.m.depose || !!c.chariot.carried && dansZone(c.palette) },
-      { id: 'deposer', annonce: true, action: (c) => (vite(c, 0.08) ? 'freiner' : 'abaisser'), fait: (c) => c.m.depose },
+      { id: 'engager', action: 'avancer', fait: (c) => c.m.depose || !!c.chariot.carried || c.m.ins > 0.97 },
+      { id: 'lever', annonce: true, action: 'lever', fait: (c) => c.m.depose || !!c.chariot.carried && (c.chariot.forkY > 0.1 || dansZone(c.palette)) },
+      { id: 'incliner', annonce: true, action: 'inclinerArriere', fait: (c) => c.m.depose || c.chariot.tilt > 0.035 || dansZone(c.palette) },
+      { id: 'revenir', annonce: true, action: 'reculer', fait: (c) => c.m.depose || !tropLoin(c.palette) },
+      { id: 'rouler', annonce: true, action: 'avancer', fait: (c) => c.m.depose || dansZone(c.palette) },
+      // d'abord l'arrêt, puis le mât droit, puis la charge au sol
+      { id: 'deposer', annonce: true, action: (c) => (vite(c, 0.08) ? 'freiner' : c.chariot.tilt > 0.01 ? 'inclinerAvant' : c.chariot.tilt < -0.03 ? 'inclinerArriere' : 'abaisser'), fait: (c) => c.m.depose },
       { id: 'reculer', annonce: true, action: 'reculer', fait: () => false },
     ],
     suivre(c) {
@@ -220,11 +236,10 @@ export const PRATIQUES = {
       if (type === 'load_fall') c.faute('basse');
     },
     alertes: {
-      basse: { si: (c) => !!c.chariot.carried && vite(c, 0.25) && c.chariot.forkY > S.haute, delai: 2.5 },
-      fond: { si: (c) => c.m.mauvais !== undefined, delai: 2.5 },
-      depot: { si: (c) => c.m.horsZone, delai: 12 },
+      basse: { si: (c) => !!c.chariot.carried && vite(c, 0.25) && c.chariot.forkY > S.haute, delai: 2.5, action: 'abaisser' },
+      fond: { si: (c) => c.m.mauvais !== undefined, delai: 2.5, action: 'avancer' },
+      depot: { si: (c) => c.m.horsZone, action: 'lever' },   // jamais notée : la charge se reprend
     },
-    messages: { recule: (c) => !!c.chariot.carried && c.palette.z < CHARGE.zone.z0 + 0.2 && !dansZone(c.palette) },
     arrivee: (c) => c.m.depose && !c.chariot.carried && c.m.ins < 0.02,
     hors: (c) => dehors(c, -20, -9, -19, -1),
     conseil: (c) => (c.m.horsZone ? 'depot' : 'obstacle'),
@@ -244,22 +259,23 @@ export const PRATIQUES = {
     },
     aide: (c) => (c.etape === 'repartir' ? [fleche([[-5.6, INTERSECTION.z], [-12, INTERSECTION.z]])] : [chevrons(-0.6, INTERSECTION.z, -PI / 2, 3.6, 3)]),
     etapes: [
-      { id: 'ralentir', action: (c) => (c.chariot.x < 2.4 && vite(c, S.intersection * 0.85) ? 'freiner' : 'avancer'), fait: (c) => c.chariot.x < 1.5 && !vite(c, S.intersection) },
+      { id: 'approcher', action: 'avancer', fait: (c) => c.chariot.x < 3 },
+      { id: 'ralentir', action: 'freiner', fait: (c) => !vite(c, S.intersection) },
       { id: 'klaxonner', action: 'klaxon', fait: (c) => c.m.klaxon },
       { id: 'ceder', action: 'freiner', fait: (c) => c.m.passe },
       { id: 'repartir', annonce: true, action: 'avancer', fait: () => false },
     ],
     alertes: {
-      ceder: { si: (c) => c.m.parti && !c.m.passe && c.chariot.x < -2.2 && vite(c, 0.5) },
-      klaxonner: { si: (c) => !c.m.klaxon && c.chariot.x < -0.4 && c.chariot.x > -3.4 },
-      ralentir: { si: (c) => c.chariot.x < 1.2 && c.chariot.x > -3.4 && vite(c, S.intersection) },
+      ceder: { si: (c) => c.m.parti && !c.m.passe && c.chariot.x < -2.2 && vite(c, 0.5), action: 'freiner' },
+      klaxonner: { si: (c) => !c.m.klaxon && c.chariot.x < -0.4 && c.chariot.x > -3.4, action: 'klaxon' },
+      ralentir: { si: (c) => c.chariot.x < 1.2 && c.chariot.x > -3.4 && vite(c, S.intersection), action: 'freiner' },
     },
     suivre(c, entree, dt) {
       const f = c.chariot, avant = f.x - 1.9, p = c.pieton;   // avant : pointe des fourches
       if (!p.ko) c.monde.updatePedestrian(p, dt, null);   // la personne marche sans regarder le chariot
       if (f.horn && f.x < 4.5 && f.x > -8) c.m.klaxon = true;
-      // la personne arrive quand le cariste a ralenti et klaxonné, ou au plus tard à l'entrée de l'intersection
-      if (!c.m.parti && (c.etape === 'ceder' || avant < -2.6)) { c.m.parti = true; p.path = [INTERSECTION.attente, [-8.6, 2.4], INTERSECTION.fin]; p.idx = 1; }
+      // la personne arrive quand le cariste a ralenti et klaxonné ; s'il garde sa vitesse, elle arrive en même temps que lui
+      if (!c.m.parti && (c.etape === 'ceder' || avant < -2.6 || vite(c, S.intersection) && f.x < 3 && (avant + 7.4) / Math.abs(f.v) < MARCHE)) { c.m.parti = true; p.path = [INTERSECTION.attente, [-8.6, 2.4], INTERSECTION.fin]; p.idx = 1; }
       if (c.m.x > -3.4 && f.x <= -3.4) { if (vite(c, S.intersection)) c.faute('ralentir'); if (!c.m.klaxon) c.faute('klaxonner'); }
       c.m.x = f.x;
       if (c.m.parti && p.z > INTERSECTION.z + 1.9) { c.m.passe = true; if (p.idx === 0) p.stopped = true; }
@@ -286,8 +302,8 @@ export const PRATIQUES = {
     ],
     alertes: {
       haut: { si: (c) => c.m.haut && surRampe(c) && Math.sin(c.chariot.h) < 0, delai: 0.2 },   // la charge est du côté du bas
-      droit: { si: (c) => surRampe(c) && Math.abs(Math.sin(c.chariot.h - PI / 2)) > 0.17, delai: 2.5 },
-      lentement: { si: (c) => c.m.haut && surRampe(c) && c.chariot.v < -S.pente, delai: 2 },
+      droit: { si: (c) => surRampe(c) && Math.abs(Math.sin(c.chariot.h - PI / 2)) > 0.17, delai: 2.5, action: 'tourner' },
+      lentement: { si: (c) => c.m.haut && surRampe(c) && c.chariot.v < -S.pente, delai: 2, action: 'freiner' },
     },
     suivre(c) {
       // la destination du bas s'affiche quand on y va : son panneau ne cache pas la montée
@@ -314,9 +330,9 @@ export const PRATIQUES = {
     ],
     alertes: {
       // prévenu avant le bord : il reste la place pour arrêter
-      retenue: { si: (c) => !c.monde.dock.locked && c.chariot.z < -15.4 && roule(c) },
-      niveleur: { si: (c) => c.monde.dock.locked && c.monde.dock.leveler < 0.95 && c.chariot.z < -15.4 && roule(c) },
-      lentement: { si: (c) => c.chariot.z < -18 && vite(c, S.quai), delai: 1.5 },
+      retenue: { si: (c) => !c.monde.dock.locked && c.chariot.z < -15.4 && roule(c), action: 'retenue' },
+      niveleur: { si: (c) => c.monde.dock.locked && c.monde.dock.leveler < 0.95 && c.chariot.z < -15.4 && roule(c), action: 'niveleur' },
+      lentement: { si: (c) => c.chariot.z < -18 && vite(c, S.quai), delai: 1.5, action: 'freiner' },
     },
     suivre(c) {
       const f = c.chariot, d = c.monde.dock;
@@ -344,6 +360,7 @@ export const PRATIQUES = {
       { id: 'freiner', action: 'frein', fait: (c) => c.chariot.parkBrake },
       { id: 'arreter', action: 'moteur', fait: (c) => !c.chariot.engineOn },
     ],
+    corriger: { arrive: 'freiner', recule: 'reculer' },
     messages: { arrive: (c) => c.etape === 'entrer' && enPlace(c), recule: (c) => c.etape === 'entrer' && c.chariot.z < -12.6 },
     // l'essai finit quand le moteur est arrêté : ce qui manque alors devient le geste à améliorer
     arrivee(c) {
@@ -372,6 +389,9 @@ export const PRATIQUES = {
       for (const [id, x, z] of [['P1', -10, -12], ['P2', 2, -13], ['P3', 12, -12]]) c.monde.addPallet({ id, x, z, h: 0, mass: 500 });
     },
     etapes: [], arrivee: () => false,
+    // le quai est loin : ses commandes attendent qu'on s'en approche
+    caches: (c) => (Math.hypot(c.chariot.x - QUAI_X, c.chariot.z - DOCK.wallZ) < 9 ? '' : 'retenue niveleur'),
+    corriger: { ceinture: 'ceinture', ...EN_MARCHE_ACTIONS },
     messages: { ceinture: (c, e) => demarre(c, e) && !c.chariot.belt, ...EN_MARCHE, choc: (c) => c.m.choc },
     camera: VUES.derriere,
   },
@@ -381,5 +401,8 @@ function poussee(c) { return c.chariot.v ** 2 / S.rayon / c.chariot.aLatLimit; }
 function enVirage(c) { return c.chariot.x > DEBUT_VIRAGE_X - 0.8 && Math.abs(c.chariot.yawRate) > 0.2; }
 function surRampe(c) { return c.chariot.x > RAMP.x0 && c.chariot.x < RAMP.x1; }
 function dansZone(p) { const z = CHARGE.zone; return p.x - 0.4 > z.x0 - 0.3 && p.x + 0.4 < z.x1 + 0.3 && p.z - 0.5 > z.z0 - 0.2 && p.z + 0.5 < z.z1 + 0.2; }
+// la palette a dépassé la zone, ou passe à côté
+function tropLoin(p) { const z = CHARGE.zone; return !dansZone(p) && p.z - 0.5 < (Math.abs(p.x - CHARGE.x) > 0.95 ? z.z1 - 0.5 : z.z0); }
+const regarde = (c) => c.m.regarde !== undefined && c.t - c.m.regarde < 1.8;
 function enPlace(c) { const f = c.chariot; return Math.abs(f.x + 22) < 0.95 && f.z < -9 && f.z > -12.6 && Math.abs(Math.sin(f.h)) < 0.25; }
 export { PIECES, vuePiece };

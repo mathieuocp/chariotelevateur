@@ -14,6 +14,7 @@ export const PIECES = {
   protege: { tour: 40, haut: 14, dist: 4.4 },
   volant: { tour: 168, haut: 30, dist: 1.5 },
   pedales: { objets: ['pedale-acc', 'pedale-frein', 'pedale-approche'], tour: 170, haut: 50, dist: 1.1 },
+  inverseur: { tour: 160, haut: 30, dist: 1.0 },
   leviers: { objets: ['levier-levee', 'levier-incl', 'levier-aux'], tour: 190, haut: 34, dist: 1.1 },
 };
 export const POSE_PIECE = { x: -4, z: -11, h: 0.5 };

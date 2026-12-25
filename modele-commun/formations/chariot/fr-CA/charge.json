@@ -18,7 +18,7 @@
           "texte": "Plus haut : 1 200 kg"
         }
       ],
-      "raison": "Plus la charge monte, moins le chariot peut en porter.",
+      "raison": "Plus la charge monte, moins le chariot peut porter.",
       "narration": "Lisez la plaque de capacité et comparez-la avec le poids de la charge. Ce chariot lève deux mille kilogrammes jusqu'à trois mètres. Plus haut, il lève mille deux cents kilogrammes. Ces chiffres sont un exemple. Lisez toujours la plaque de votre chariot.",
       "source": "cnesst-plaque-p10"
     },
@@ -43,42 +43,46 @@
     },
     {
       "gabarit": "fiche",
-      "titre": "Roulez avec la charge basse",
+      "titre": "Roulez charge basse",
       "image": "charge-basse",
-      "description": "Le chariot roule avec une charge près du sol. Le repère 1 est sur les fourches. Le repère 2 est sur un travailleur, à distance de la charge.",
+      "description": "Le chariot roule avec une charge près du sol. Le repère 1 est sur les fourches, le repère 2 sur le mât incliné, le repère 3 sur un travailleur, à distance de la charge.",
       "reperes": [
         {
           "point": "r1",
-          "texte": "Gardez les fourches près du sol."
+          "texte": "Fourches : 10 à 15 cm du sol"
+        },
+        {
+          "point": "r3",
+          "texte": "Inclinez le mât vers l'arrière."
         },
         {
           "point": "r2",
-          "texte": "Éloignez les personnes de la charge."
+          "texte": "Éloignez les personnes."
         }
       ],
       "raison": "Une charge levée rend le chariot moins stable.",
-      "narration": "Roulez avec les fourches près du sol et le mât incliné vers l'arrière. Une charge levée rend le chariot moins stable. Éloignez les personnes de la charge. Personne ne passe sous des fourches levées.",
+      "narration": "Roulez avec les fourches à dix ou quinze centimètres du sol. Inclinez le mât vers l'arrière : la charge s'appuie sur le dosseret. Une charge levée rend le chariot moins stable. Éloignez les personnes de la charge. Personne ne passe sous des fourches levées.",
       "source": "cchst-maitrise"
     },
     {
       "gabarit": "question",
-      "titre": "Vous transportez cette charge. À quelle hauteur la tenez-vous ?",
+      "titre": "Vous partez avec cette charge. Comment la placez-vous ?",
       "image": "charge-engagee",
       "description": "Le chariot est prêt à partir avec une palette, fourches au sol.",
-      "narration": "Vous transportez cette charge. À quelle hauteur la tenez-vous ?",
+      "narration": "Vous partez avec cette charge. Comment la placez-vous ?",
       "choix": [
         {
-          "texte": "Près du sol",
+          "texte": "Près du sol, mât vers l'avant",
+          "retour": "Vers l'avant, la charge peut glisser des fourches."
+        },
+        {
+          "texte": "Près du sol, mât vers l'arrière",
           "bon": true,
-          "retour": "Bonne réponse. Le centre de gravité reste bas."
+          "retour": "Bonne réponse. La charge est basse et appuyée sur le dosseret."
         },
         {
-          "texte": "À la hauteur des yeux",
-          "retour": "La charge cache la vue et rend le chariot moins stable."
-        },
-        {
-          "texte": "À un mètre du sol",
-          "retour": "Le chariot est moins stable, surtout au freinage."
+          "texte": "À un mètre, mât vers l'arrière",
+          "retour": "À un mètre, le chariot est moins stable, surtout au freinage."
         }
       ],
       "source": "cchst-maitrise"
@@ -95,11 +99,11 @@
         },
         {
           "plan": "basse",
-          "texte": "Roulez avec la charge basse."
+          "texte": "Levez un peu, inclinez le mât, puis roulez."
         },
         {
           "plan": "haute",
-          "texte": "Ici, la charge roule levée.",
+          "texte": "Ici, le cariste roule sans abaisser la charge.",
           "risque": true
         },
         {
@@ -118,10 +122,10 @@
         },
         {
           "plan": "doucement",
-          "texte": "Roulez charge basse, puis freinez doucement."
+          "texte": "Roulez charge basse et freinez doucement."
         }
       ],
-      "source": "cnesst-en004492"
+      "source": "pat-renversement-p12"
     },
     {
       "gabarit": "pratique",
@@ -135,7 +139,15 @@
         },
         {
           "id": "lever",
-          "texte": "Les fourches sont à fond. Levez un peu la charge."
+          "texte": "Levez un peu la charge."
+        },
+        {
+          "id": "incliner",
+          "texte": "Inclinez le mât vers l'arrière."
+        },
+        {
+          "id": "revenir",
+          "texte": "Vous dépassez la zone. Reculez."
         },
         {
           "id": "rouler",
@@ -143,7 +155,7 @@
         },
         {
           "id": "deposer",
-          "texte": "Vous êtes dans la zone. Arrêtez, puis abaissez la charge."
+          "texte": "Arrêtez, redressez le mât, puis abaissez la charge."
         },
         {
           "id": "reculer",
@@ -153,7 +165,7 @@
       "gestes": {
         "basse": "Roulez avec la charge basse.",
         "fond": "Engagez les fourches à fond.",
-        "depot": "Déposez la charge dans la zone.",
+        "depot": "Reprenez la charge et déposez-la dans la zone.",
         "obstacle": "Ralentissez près des obstacles."
       },
       "reussi": "Vous roulez avec la charge basse et bien appuyée.",
@@ -162,10 +174,7 @@
           "basse"
         ]
       },
-      "source": "pat-charge-p12",
-      "messages": {
-        "recule": "Vous dépassez la zone. Reculez."
-      }
+      "source": "pat-charge-p12"
     }
   ]
 }

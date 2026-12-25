@@ -20,8 +20,8 @@ const NOIR = () => new THREE.MeshBasicMaterial({ color: 0x0b0d10, side: THREE.Do
 export function fissure(chariot) {
   const fourche = chariot.partObjs.fourches.map((o) => o.parent).find((g) => g.position.x > 0), faits = [];
   const poser = (trace, x, y, z, ry) => {
-    const bord = new THREE.Mesh(ruban(trace, 0.016), new THREE.MeshBasicMaterial({ color: 0xa8623a, side: THREE.DoubleSide }));
-    const trait = new THREE.Mesh(ruban(trace, 0.006), NOIR());
+    const bord = new THREE.Mesh(ruban(trace, 0.011), new THREE.MeshBasicMaterial({ color: 0xa8623a, side: THREE.DoubleSide }));
+    const trait = new THREE.Mesh(ruban(trace, 0.005), NOIR());
     trait.position.z = 0.001;
     const g = new THREE.Group();
     g.add(bord, trait);
@@ -47,11 +47,11 @@ export function huile(scene, chariot) {
   scene.add(m);
   return () => { scene.remove(m); m.geometry.dispose(); };
 }
-// Cales jaunes contre les roues, du côté du bas de la pente (le chariot est face au haut)
+// Cales orange contre les roues, du côté du bas de la pente (le chariot est face au haut)
 export function cale(scene, chariot) {
   const f = new THREE.Shape();
   f.moveTo(0, 0); f.lineTo(0.3, 0); f.lineTo(0.3, 0.05); f.quadraticCurveTo(0.12, 0.08, 0.02, 0.2); f.lineTo(0, 0.2);
-  const g = new THREE.ExtrudeGeometry(f, { depth: 0.24, bevelEnabled: false }).translate(0, 0, -0.12), m = new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.7 });
+  const g = new THREE.ExtrudeGeometry(f, { depth: 0.24, bevelEnabled: false }).translate(0, 0, -0.12), m = new THREE.MeshStandardMaterial({ color: 0xe8641b, roughness: 0.7 });
   const mises = [];
   chariot.root.updateMatrixWorld(true);
   for (const [roues, r] of [[chariot.frontWheels, 0.33], [chariot.rearWheels, 0.27]]) for (const o of roues) {
@@ -68,12 +68,14 @@ export function crochet(scene) {
   const piece = (l, h, p, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(l, h, p), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); };
   piece(0.34, 0.75, 0.08, 0, -0.18, 0.34); piece(0.16, 0.12, 0.75, 0, -0.2, 0); piece(0.16, 0.42, 0.1, 0, -0.03, -0.32);
   g.position.set(CROCHET[0], -0.75, -20.72); scene.add(g);
-  return () => { g.removeFromParent(); m.dispose(); };
+  const retirer = () => { g.removeFromParent(); m.dispose(); };
+  retirer.monter = (k) => { g.position.y = -0.75 - 0.62 * (1 - k); };   // 0 : abaissé, 1 : contre le pare-chocs
+  return retirer;
 }
 export function calesRemorque(scene) {
   const f = new THREE.Shape();
   f.moveTo(0, 0); f.lineTo(0.42, 0); f.lineTo(0.42, 0.07); f.quadraticCurveTo(0.17, 0.11, 0.03, 0.3); f.lineTo(0, 0.3);
-  const o = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: 0.6, bevelEnabled: false }).translate(0, 0, -0.3), new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.7 }));
+  const o = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: 0.6, bevelEnabled: false }).translate(0, 0, -0.3), new THREE.MeshStandardMaterial({ color: 0xe8641b, roughness: 0.7 }));
   o.position.set(22.22, -1.25, -22.78); o.rotation.y = Math.PI / 2; o.castShadow = true; scene.add(o);
   return () => { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); };
 }

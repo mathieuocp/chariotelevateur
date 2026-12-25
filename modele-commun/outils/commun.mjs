@@ -30,7 +30,7 @@ export function contenu() {
 
 // --- Mots affichés en même temps, dans le pire cas (titre, texte, étiquettes, boutons). Menu et mots de la scène exclus.
 // accueil et bilan : les phrases, sans la liste des modules (un menu)
-export const MAX = { accueil: 75, pieces: 40, fiche: 30, equilibre: 40, demonstration: 14, question: 45, pratique: 16, bilan: 40 };
+export const MAX = { accueil: 75, pieces: 40, fiche: 30, equilibre: 40, demonstration: 14, question: 45, pratique: 16, bilan: 45 };
 export const mots = (...t) => t.flat().filter(Boolean).join(' ').split(/\s+/).filter((m) => /[\p{L}\p{N}]/u.test(m)).length;
 const longs = (l, n = 1) => [...l].sort((a, b) => mots(b) - mots(a)).slice(0, n);
 export function compter(e, c, commandes = []) {

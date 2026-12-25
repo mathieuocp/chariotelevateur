@@ -3,9 +3,9 @@
 export const TOUCHES = {
   ArrowUp: 'avancer', ArrowDown: 'reculer', ArrowLeft: 'gauche', ArrowRight: 'droite', ' ': 'freiner',
   r: 'lever', f: 'abaisser', t: 'inclinerArriere', g: 'inclinerAvant', k: 'klaxon',
-  b: 'ceinture', m: 'moteur', p: 'frein', q: 'retenue', n: 'niveleur',
+  b: 'ceinture', m: 'moteur', p: 'frein', q: 'retenue', n: 'niveleur', a: 'regarder',
 };
-const APPUIS = new Set(['ceinture', 'moteur', 'frein', 'retenue', 'niveleur']);
+const APPUIS = new Set(['ceinture', 'moteur', 'frein', 'retenue', 'niveleur', 'regarder']);
 
 export class Commandes {
   constructor() {

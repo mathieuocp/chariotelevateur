@@ -22,7 +22,7 @@
           "retour": "Bonne réponse. À 4 m, la limite est de 1 200 kg."
         },
         {
-          "texte": "J'incline le mât, puis je lève",
+          "texte": "J'incline le mât et je lève",
           "retour": "Incliner le mât n'augmente pas la capacité."
         }
       ],
@@ -32,28 +32,35 @@
     },
     {
       "gabarit": "question",
-      "titre": "Un collègue veut monter sur les fourches. Que faites-vous ?",
-      "image": "verif-personne",
-      "description": "Un travailleur, devant le chariot, montre les fourches, puis une tablette du palettier.",
-      "narration": "Un collègue veut monter sur les fourches. Que faites-vous ?",
-      "choix": [
+      "titre": "Vous roulez à vide vers un virage serré. Que faites-vous ?",
+      "image": "approche",
+      "description": "Vue de l'arrière du chariot, sans charge. Une flèche montre le virage à droite, devant le chariot.",
+      "trace": [
         {
-          "texte": "Je refuse de le lever",
-          "bon": true,
-          "retour": "Bonne réponse. Les fourches ne sont pas faites pour lever une personne."
-        },
-        {
-          "texte": "Je le lève s'il se tient",
-          "retour": "Il peut tomber, même s'il se tient."
-        },
-        {
-          "texte": "Je le lève sur une palette",
-          "retour": "Une palette n'a ni garde-corps ni attache."
+          "ligne": "virage",
+          "ton": "marine",
+          "fleche": true
         }
       ],
-      "source": "rsst-260",
-      "module": "depart",
-      "geste": "Conduisez toujours seul."
+      "narration": "Vous roulez à vide vers un virage serré. Que faites-vous ?",
+      "choix": [
+        {
+          "texte": "Je garde ma vitesse, car je n'ai pas de charge",
+          "retour": "Le chariot peut se renverser, même sans charge."
+        },
+        {
+          "texte": "Je freine pendant le virage",
+          "retour": "Freiner brusquement en virage augmente le risque de renversement."
+        },
+        {
+          "texte": "Je ralentis avant le virage",
+          "bon": true,
+          "retour": "Bonne réponse. Le chariot entre lentement dans le virage."
+        }
+      ],
+      "source": "cchst-maitrise",
+      "module": "virage",
+      "geste": "Ralentissez avant le virage."
     },
     {
       "gabarit": "question",
@@ -71,7 +78,7 @@
           "retour": "Le frein peut lâcher pendant ce travail."
         },
         {
-          "texte": "J'arrête et je le signale",
+          "texte": "J'arrête le chariot et je signale le défaut",
           "bon": true,
           "retour": "Bonne réponse. Le chariot attend sa réparation."
         }
@@ -82,10 +89,35 @@
     },
     {
       "gabarit": "question",
-      "titre": "Vous descendez la rampe sans charge. Où sont vos fourches ?",
+      "titre": "La charge cache la vue. Des piétons circulent. Que faites-vous ?",
+      "image": "pietons-charge",
+      "description": "Vue de derrière le cariste. La charge, plus haute que ses yeux, cache la voie devant le chariot.",
+      "narration": "La charge cache la vue. Des piétons circulent. Que faites-vous ?",
+      "choix": [
+        {
+          "texte": "J'avance en klaxonnant",
+          "retour": "Vous ne voyez pas si une personne est devant."
+        },
+        {
+          "texte": "Je lève la charge pour voir dessous",
+          "retour": "Levée, la charge rend le chariot moins stable."
+        },
+        {
+          "texte": "Je recule en regardant derrière",
+          "bon": true,
+          "retour": "Bonne réponse. Vous voyez votre trajet."
+        }
+      ],
+      "source": "cnesst-vue-p24",
+      "module": "pietons",
+      "geste": "Regardez dans le sens du déplacement."
+    },
+    {
+      "gabarit": "question",
+      "titre": "Vous descendez la rampe à vide. Où sont vos fourches ?",
       "image": "verif-vide",
       "description": "Un chariot sans charge est arrêté près d'une rampe.",
-      "narration": "Vous descendez la rampe sans charge. Où sont vos fourches ?",
+      "narration": "Vous descendez la rampe à vide. Où sont vos fourches ?",
       "choix": [
         {
           "texte": "Du côté du bas",
@@ -132,28 +164,28 @@
     },
     {
       "gabarit": "question",
-      "titre": "La charge cache la vue. Des piétons circulent. Que faites-vous ?",
-      "image": "pietons-charge",
-      "description": "Vue de derrière le cariste. La charge, plus haute que ses yeux, cache la voie devant le chariot.",
-      "narration": "La charge cache la vue. Des piétons circulent. Que faites-vous ?",
+      "titre": "Vous prenez une courte pause. Le chariot est dans une pente. Que faites-vous ?",
+      "image": "stationnement-pente",
+      "description": "Un chariot est arrêté dans une rampe, sans cariste.",
+      "narration": "Vous prenez une courte pause. Le chariot est dans une pente. Que faites-vous ?",
       "choix": [
         {
-          "texte": "J'avance en klaxonnant",
-          "retour": "Vous ne voyez pas si une personne est devant."
+          "texte": "Je serre le frein, puis je descends",
+          "retour": "Dans une pente, les roues doivent aussi être calées."
         },
         {
-          "texte": "Je lève la charge pour voir dessous",
-          "retour": "Levée, la charge rend le chariot moins stable."
-        },
-        {
-          "texte": "Je recule en regardant derrière",
+          "texte": "Je le stationne sur un sol plat",
           "bon": true,
-          "retour": "Bonne réponse. Vous voyez votre trajet."
+          "retour": "Bonne réponse. Sur un sol plat, le chariot reste immobile."
+        },
+        {
+          "texte": "J'abaisse les fourches, sans cales",
+          "retour": "Le chariot peut rouler seul dans la pente."
         }
       ],
-      "source": "cnesst-vue-p24",
-      "module": "pietons",
-      "geste": "Regardez dans le sens du déplacement."
+      "source": "cnesst-stationnement-p25",
+      "module": "stationnement",
+      "geste": "Sur une pente, calez les roues."
     }
   ]
 }

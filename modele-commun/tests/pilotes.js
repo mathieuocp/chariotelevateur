@@ -13,6 +13,7 @@ export const PILOTES = {
   depart: {
     bien: (a, f, c) => { if (c.etape !== 'avancer') { appui(a, c.etape, c.etape !== 'frein'); return arret(); } return droite(f, 0, -1, PI / 2, 1.8); },
     'sans ceinture': [(a, f) => { appui(a, 'moteur', true); appui(a, 'frein', false); return droite(f, 0, -1, PI / 2, 1.8); }, 'ceinture'],
+    'sans regarder': [(a, f) => { appui(a, 'ceinture', true); appui(a, 'moteur', true); appui(a, 'frein', false); return droite(f, 0, -1, PI / 2, 1.8); }, 'regarder'],
   },
   virage: {
     bien: (a, f) => rouler(suivre(f, f.x < -19.5 ? 2.5 : 1.1)),
@@ -22,10 +23,14 @@ export const PILOTES = {
     bien: charge(0.18, 1),
     'charge haute': [charge(1.2, 1), 'basse'],
     'hors de la zone': [charge(0.18, 1, -12), 'depot'],
+    // la charge posée avant ou après la zone se reprend : l'aide mène à la réussite
+    'posée trop tôt, reprise': [reprendre(-12), null],
+    'posée trop loin, reprise': [reprendre(-17), null],
   },
   pietons: {
     bien: pietons(true, true),
     'sans klaxon': [pietons(false, true), 'klaxonner'],
+    'pleine vitesse': [(a, f) => ({ ...droite(f, 0, INTERSECTION.z, -PI / 2, 9), throttle: 1, brake: 0 }), 'ceder'],
     'sans céder': [pietons(true, false), 'ceder'],
   },
   pente: {
@@ -52,10 +57,15 @@ function charge(hauteur, v, zDepot = (CHARGE.zone.z0 + CHARGE.zone.z1) / 2) {
     if (!f.carried && c.x_porte) { c.x_pose = true; return arret(); }
     c.x_porte = !!f.carried;
     if (!f.carried) return c.m.ins < 0.98 ? droite(f, CHARGE.x, 0, PI, 0.7) : { ...arret(), lift: 1 };
+    if (p.z > zDepot + 0.05 && f.forkY >= hauteur - 0.02 && f.tilt < 0.05) return { ...arret(), tilt: 1 };
     if (p.z > zDepot + 0.05) return f.forkY < hauteur - 0.02 ? { ...arret(), lift: 1 } : droite(f, CHARGE.x, 0, PI, borner((p.z - zDepot) * 1.2, 0.25, v));
     if (Math.abs(f.v) > 0.03) return arret();
-    return { ...arret(), lift: -0.6 };
+    return { ...arret(), ...(f.tilt > 0.005 ? { tilt: -0.5 } : { lift: -0.6 }) };
   };
+}
+function reprendre(z) {
+  const d = charge(0.18, 1, z);
+  return (a, f, c) => (c.x_pose ? obeir('charge')(a, f, c) : d(a, f, c));
 }
 function pietons(klaxon, cede) {
   return (a, f, c) => {
@@ -90,6 +100,7 @@ const obeir = (id) => (a, f, c) => {
   if (x === 'avancer' || x === 'tourner') return rouler(r(f, id === 'charge' ? 0.8 : 1.2));
   if (x === 'reculer') return r(f, -1);
   if (x === 'lever' || x === 'abaisser') return { ...arret(), lift: x === 'lever' ? 0.6 : -0.6 };
+  if (x === 'inclinerArriere' || x === 'inclinerAvant') return { ...arret(), tilt: x === 'inclinerArriere' ? 0.6 : -0.6 };
   if (x === 'klaxon') return { ...arret(), klaxon: true };
   if (c.x_t > 0.3 && !c.x_appui) { c.x_appui = true; a.commandes.surAppui(x); }   // un seul appui, puis attendre
   return arret();

@@ -95,7 +95,7 @@
       "gabarit": "question",
       "titre": "Vous descendez avec cette charge. Comment roulez-vous ?",
       "image": "pente-haut",
-      "description": "Un chariot chargé est arrêté en haut d'une rampe.",
+      "description": "Un chariot chargé est arrêté sur une plateforme, à côté du haut de la rampe.",
       "narration": "Vous descendez avec cette charge. Comment roulez-vous ?",
       "choix": [
         {
@@ -153,7 +153,7 @@
       "gabarit": "pratique",
       "titre": "À votre tour : montez et descendez la pente",
       "image": "pente-fiche",
-      "but": "Montez la pente, arrêtez, puis redescendez.",
+      "but": "Montez la pente, arrêtez-vous, puis redescendez.",
       "etapes": [
         {
           "id": "monter",

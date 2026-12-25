@@ -129,5 +129,10 @@
   "cchst-maitrise": {
     "titre": "CCHST, Chariots élévateurs à fourche : garder la maîtrise du chariot, page Web (virages, fourches basses, mât incliné)",
     "adresse": "https://www.cchst.ca/oshanswers/safety_haz/forklift/control.pdf"
+  },
+  "pat-pietons-arret-p11": {
+    "titre": "Prévention au travail, hiver 2014-2015, page 11 (distance d'arrêt, contact visuel avec les piétons)",
+    "document": "docs/sources/dc600_202_144web.pdf",
+    "page": 11
   }
 }

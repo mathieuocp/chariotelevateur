@@ -71,8 +71,8 @@ const ctx = {
     return g === 'demonstration' ? ui.demonstration : g === 'pratique' ? ui.pratiquer : ui.continuer;
   },
   ouvrir: (id, i = 0) => { retourBilan = false; aller({ id, i }); },
-  relire: (id) => { aller({ id, i: 0 }); retourBilan = true; },
-  accueil: () => aller({ id: 'accueil', i: 0 }),
+  relire: (id) => { retourBilan = true; aller({ id, i: 0 }); },
+  accueil: () => { retourBilan = false; aller({ id: 'accueil', i: 0 }); },
   suivant: () => {
     const m = ctx.module, s = voisin(1);
     // un module de savoirs est terminé quand son dernier écran est vu ; un geste, quand sa pratique est faite
@@ -82,7 +82,11 @@ const ctx = {
   },
   // ce qui vient après la pratique : le titre du module suivant
   ensuiteTitre: () => (retourBilan ? '' : MODULES[MODULES.indexOf(ctx.module) + 1]?.titre || ''),
-  precedent: () => { const s = voisin(-1); if (s) aller(s); },
+  precedent: () => {
+    const s = voisin(-1);
+    // module relu ou refait depuis le bilan : avant son premier écran, il y a le bilan
+    if (retourBilan && s?.id !== lieu.id) { retourBilan = false; aller({ id: 'bilan', i: 0 }); } else if (s) aller(s);
+  },
   apresPratique: () => { if (retourBilan) { retourBilan = false; aller({ id: 'bilan', i: 0 }); } else ctx.suivant(); },
   refaire: (id) => { retourBilan = true; aller({ id, i: moduleDe(id).ecrans.findIndex((e) => e.gabarit === 'pratique') }); },
   fait: (id) => Array.isArray(memoire.gestes[id]),
@@ -104,6 +108,8 @@ const ctx = {
     });
     return l;
   },
+  termine: () => MODULES.every((m) => ctx.fait(m.id)),
+  recommencer: () => { retourBilan = false; aller({ id: MODULES[0].id, i: 0 }); },
   reprise: () => (memoire.lieu && memoire.lieu.id !== 'bilan' && lisible(memoire.lieu) ? memoire.lieu : null),
   commencer: () => aller(ctx.reprise() || { id: MODULES[0].id, i: 0 }),
 };
@@ -129,7 +135,7 @@ function aller(l, { historique = true, focus = true } = {}) {
   ctx.module = MODULES[k] || null;
   zone.className = 'ecran';
   document.body.dataset.gabarit = e.gabarit;
-  if (historique) { try { history.pushState(null, '', l.id === 'accueil' ? '#' : `#${l.id}${l.i ? `-${l.i + 1}` : ''}`); } catch { /* adresse figée par l'hébergement */ } }
+  if (historique) { try { history.pushState({ retourBilan }, '', l.id === 'accueil' ? '#' : `#${l.id}${l.i ? `-${l.i + 1}` : ''}`); } catch { /* adresse figée par l'hébergement */ } }
   zone.scrollTop = 0;
   scrollTo(0, 0);
   // avancement : les étapes du module ; l'étape en cours se remplit écran par écran
@@ -176,7 +182,7 @@ bSon.onclick = () => {
   if (reglages.son && !['demonstration', 'pratique'].includes(document.body.dataset.gabarit)) voix.dire(dernierTexte);
 };
 barre.querySelector('[data-accueil]').onclick = ctx.accueil;
-barre.querySelector('[data-retour]').onclick = () => { retourBilan = false; ctx.precedent(); };
+barre.querySelector('[data-retour]').onclick = () => ctx.precedent();
 const bLire = barre.querySelector('[data-lire]');
 function montrerTexte(oui) { lecture.hidden = !oui; document.body.classList.toggle('lecture-ouverte', oui); bLire.setAttribute('aria-expanded', oui); }
 bLire.onclick = () => montrerTexte(lecture.hidden);
@@ -202,8 +208,15 @@ zone.addEventListener('click', (e) => {
 // Sources et licence : la page de service de l'ouvrage
 const mention = () => `<p class="credit">${txt(F.credit)} <a href="${F.licence.adresse}" ${nouvelOnglet}>${txt(F.licence.texte)}</a>. Version ${F.version}.</p>`;
 function ouvrirReferences() {
-  const vues = new Set([...MODULES.flatMap((m) => m.ecrans), ACCUEIL, BILAN].map((e) => e.source)), l = Object.entries(D.sources).filter(([k]) => vues.has(k)).map(([, s]) => s).sort((a, b) => a.titre.localeCompare(b.titre, 'fr'));
-  ouvrirDialogue(`<h2>${txt(F.references.titre)}</h2><ul class="references">${l.map((s) => `<li>${s.adresse ? `<a href="${s.adresse}" ${nouvelOnglet}>${txt(s.titre)}</a>` : txt(s.titre)}</li>`).join('')}</ul>${mention()}`);
+  const vues = new Set([...MODULES.flatMap((m) => m.ecrans), ACCUEIL, BILAN].map((e) => e.source)), l = Object.entries(D.sources).filter(([k]) => vues.has(k)).map(([, s]) => s);
+  // un document paraît une seule fois, avec ses pages ou ses articles dans l'ordre
+  const documents = {};
+  for (const s of l) {
+    const [, nom, ou] = /^(.*?), ((?:pages?|articles?) .*)$/.exec(s.titre) || [0, s.titre, ''];
+    (documents[nom] ||= []).push({ ou, adresse: s.adresse });
+  }
+  const lien = (t, adresse) => (adresse ? `<a href="${adresse}" ${nouvelOnglet}>${txt(t)}</a>` : txt(t));
+  ouvrirDialogue(`<h2>${txt(F.references.titre)}</h2><ul class="references">${Object.keys(documents).sort((a, b) => a.localeCompare(b, 'fr')).map((nom) => `<li>${lien(nom, documents[nom][0].adresse)}<small>${documents[nom].map((s) => s.ou).filter(Boolean).sort((a, b) => a.localeCompare(b, 'fr', { numeric: true })).map(txt).join('<br>')}</small></li>`).join('')}</ul>${mention()}`);
 }
 const corrige = correcteur({
   ui, formation: F, ouvrirDialogue, fermerDialogue: () => dialogue.close(),
@@ -216,7 +229,7 @@ barre.querySelector('[data-reglages]').onclick = () => {
   if (document.body.dataset.gabarit === 'pratique') zone.querySelector(':scope > [data-pause]:not([hidden])')?.click();
   ouvrirDialogue(`<h2>${ui.reglages}</h2><h3>${ui.apparence}</h3><div class="options">${['nuit', 'classique', 'claire'].map((l) => `<button data-look="${l}" aria-pressed="${reglages.look === l}">${ui[l]}</button>`).join('')}</div>
     <h3>${ui.taille}</h3><div class="options"><button data-t="-1" aria-label="${ui.plusPetit}">A−</button><output>${reglages.taille} %</output><button data-t="1" aria-label="${ui.plusGrand}">A+</button></div>
-    <h3>${ui.formateur}</h3>${bascule('classe', reglages.classe, ui.modeClasseAide)}${bascule('corriger', corrige.actif(), ui.corrigerAide)}
+    <details${reglages.classe || corrige.actif() ? ' open' : ''}><summary>${ui.formateur}</summary>${bascule('classe', reglages.classe, ui.modeClasseAide)}${bascule('corriger', corrige.actif(), ui.corrigerAide)}</details>
     ${mention()}`);
   const d = (s) => dialogue.querySelector(s);
   dialogue.querySelectorAll('[data-look]').forEach((b) => {
@@ -258,8 +271,9 @@ function lireAdresse() {
   const ancien = F.anciennes[h.split(/[/:=]/)[0]];
   return { id: ancien || 'accueil', i: 0 };
 }
-addEventListener('popstate', () => aller(lireAdresse(), { historique: false }));
+addEventListener('popstate', (e) => { retourBilan = !!e.state?.retourBilan; aller(lireAdresse(), { historique: false }); });
 window.Socle = { aller: (id, i = 0) => aller({ id, i }), ctx, corrige, etat: () => ({ ...lieu, memoire }) };   // essais automatiques
+retourBilan = !!history.state?.retourBilan;   // page rechargée
 aller(lireAdresse(), { historique: false, focus: false });
 
 addEventListener('load', () => {

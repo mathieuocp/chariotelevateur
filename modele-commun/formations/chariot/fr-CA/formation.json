@@ -1,32 +1,33 @@
 {
-  "recherche": "Formation interactive sur le chariot élévateur. Elle explique d'abord les pièces et l'équilibre du chariot, puis huit gestes sécuritaires : inspection, départ, virage, charge, piétons, pente, quai et stationnement. Chaque geste comprend des fiches en images, une question, une démonstration et une pratique en 3D. Six situations terminent la formation. Elle se suit seul, avant la classe, sur un téléphone, une tablette ou un ordinateur.",
+  "recherche": "Formation interactive sur le chariot élévateur à contrepoids, à conducteur assis. Elle explique d'abord les pièces et l'équilibre du chariot, puis huit gestes sécuritaires : inspection, départ, virage, charge, piétons, pente, quai et stationnement. Chaque geste comprend des fiches en images, une question, une démonstration et une pratique en 3D. Sept situations terminent la formation. On la suit seul, avant la classe, sur un téléphone, une tablette ou un ordinateur.",
   "titre": "Chariot élévateur",
   "sousTitre": "Utilisation sécuritaire",
   "accueil": {
     "image": "couverture",
     "description": "Un cariste, attaché, transporte une palette près du sol dans un entrepôt.",
-    "texte": "Le renversement et le heurt d'un piéton sont les deux principaux risques. Cette formation vous montre comment les éviter.",
+    "texte": "Le renversement et le heurt d'un piéton sont les deux principaux risques du chariot à contrepoids, conduit assis.",
     "objectifsTitre": "À la fin, vous saurez :",
     "objectifs": [
-      "Inspecter le chariot",
-      "Garder l'équilibre",
+      "Inspecter le chariot et partir attaché",
+      "Rester stable en virage et en pente",
+      "Déplacer une charge, même au quai",
       "Circuler près des piétons",
-      "Déplacer une charge"
+      "Stationner le chariot"
     ],
     "duree": "Environ 40 minutes, à votre rythme",
-    "rappel": "Vous devez avoir au moins 16 ans, et 18 ans sur un chantier. La pratique supervisée par un instructeur reste obligatoire.",
+    "rappel": "Âge minimal : 16 ans, ou 18 ans sur un chantier. La pratique supervisée reste obligatoire.",
     "source": "rsst-256-2-3",
-    "narration": "Le renversement et le heurt d'un piéton sont les deux principaux risques du chariot élévateur. Cette formation vous montre comment les éviter. Vous verrez d'abord les pièces du chariot et son équilibre. Vous pratiquerez ensuite huit gestes. Vous finirez par six situations. La pratique supervisée par un instructeur reste obligatoire."
+    "narration": "Cette formation porte sur le chariot élévateur à contrepoids, à conducteur assis. Ses deux principaux risques sont le renversement et le heurt d'un piéton. Vous verrez d'abord les pièces du chariot et son équilibre. Vous pratiquerez ensuite huit gestes. Vous finirez par sept situations. La pratique supervisée par un instructeur reste obligatoire."
   },
   "bilan": {
     "titre": "Votre bilan",
     "aRevoir": "À revoir",
-    "pratique": "Vous avez pratiqué",
+    "pratique": "Vous avez terminé",
     "reste": "À faire",
-    "reussi": "Aucun geste à revoir pour le moment.",
-    "rappel": "Montrez cette page à votre instructeur. La pratique supervisée reste obligatoire.",
+    "reussi": "Aucun geste à revoir pour le moment",
+    "rappel": "Discutez-en avec votre instructeur. Voyez aussi le dépôt en hauteur, la recharge ou le propane, et les règles du lieu de travail.",
     "source": "rsst-256-2-3",
-    "narration": "Votre bilan montre les gestes pratiqués et ceux à revoir. Montrez cette page à votre instructeur. La pratique supervisée reste obligatoire."
+    "narration": "Votre bilan montre les modules terminés et les gestes à revoir. Discutez de ces gestes avec votre instructeur. Trois sujets restent à voir sur votre lieu de travail : le dépôt en hauteur, la recharge ou le propane, et les règles de circulation. La pratique supervisée reste obligatoire."
   },
   "libre": {
     "titre": "Conduite libre",

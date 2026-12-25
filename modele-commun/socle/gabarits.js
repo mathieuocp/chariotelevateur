@@ -9,21 +9,24 @@ const suite = (e, ctx, cachee) => `<div class="pied">${source(e, ctx)}<button cl
 
 // Accueil : la raison, les objectifs, un bouton principal ; puis tous les modules, numérotés, par partie
 function accueil(e, ctx) {
-  const ui = ctx.ui, reprise = ctx.reprise(), commence = ctx.modules.some((m) => ctx.fait(m.id)), parties = Object.entries(ctx.formation.parties);
+  const ui = ctx.ui, termine = ctx.termine(), reprise = ctx.reprise(), commence = ctx.modules.some((m) => ctx.fait(m.id)), parties = Object.entries(ctx.formation.parties);
   const carte = (id, titre, image, { n = '', etat = '' } = {}) => `<li><a href="#${id}" data-module="${id}"><img src="${ctx.image(image)}" alt="" width="1200" height="900" loading="lazy" decoding="async"><span>${n ? `<b class="numero">${n}</b>` : ''}${txt(titre)}</span>${etat ? `<i role="img" class="${etat}" aria-label="${etat === 'fait' ? ui.termine : ui.aRevoir}">${etat === 'fait' ? ICONES.oui : ICONES.refaire}</i>` : ''}</a></li>`;
   const etat = (id) => (!ctx.fait(id) ? '' : ctx.aRevoir().some((g) => g.module === id) ? 'refaire' : 'fait');
   ctx.zone.innerHTML = `<section class="tete">${image({ image: e.image, description: e.description }, ctx)}<div class="texte"><header><h1 tabindex="-1">${txt(ctx.formation.titre)}</h1><p class="sous-titre">${txt(ctx.formation.sousTitre)}</p></header>
       <p>${txt(e.texte)}</p>
       <div class="objectifs"><p>${txt(e.objectifsTitre)}</p><ul>${e.objectifs.map((o) => `<li>${txt(o)}</li>`).join('')}</ul></div>
-      <div class="pied"><button class="principal" data-suite>${reprise ? ui.reprendre : ui.commencer}</button><p class="duree">${txt(e.duree)}</p></div></div></section>
+      <p class="rappel">${txt(e.rappel)}</p>
+      <div class="pied"><button class="principal" data-suite>${termine ? ui.bilan : reprise ? ui.reprendre : ui.commencer}</button>${termine ? `<button class="second" data-debut>${ui.recommence}</button>` : `<p class="duree">${txt(e.duree)}</p>`}</div></div></section>
     <nav class="menu" aria-label="${ui.modules}">${parties.map(([p, t]) => `<h2>${txt(t.titre)}<small>${txt(t.duree)}</small></h2><ol>${ctx.modules.filter((m) => m.partie === p).map((m) => carte(m.id, m.titre, m.carte, { n: ctx.modules.indexOf(m) + 1, etat: etat(m.id) })).join('')}</ol>`).join('')}
       <h2>${txt(ui.pratiqueLibre)}</h2><ul>${carte('libre', ctx.formation.libre.titre, ctx.formation.libre.image)}</ul>
-      ${commence ? `<button class="second" data-bilan>${txt(ui.bilan)}</button>` : ''}
-      <p class="rappel">${txt(e.rappel)}</p></nav>
+      ${commence && !termine ? `<button class="second" data-bilan>${txt(ui.bilan)}</button>` : ''}
+      </nav>
     <footer>${ctx.formation.logos.map((l) => `<img src="images/${l.fichier.split('/').at(-1)}" alt="${ech(l.nom)}" loading="lazy">`).join('')}<button class="lien" data-references>${txt(ctx.formation.references.titre)}</button></footer>`;
   const b = ctx.zone.querySelector('[data-bilan]');
   if (b) b.onclick = () => ctx.ouvrir('bilan');
-  ctx.zone.querySelector('[data-suite]').onclick = () => ctx.commencer();
+  ctx.zone.querySelector('[data-suite]').onclick = () => (termine ? ctx.ouvrir('bilan') : ctx.commencer());
+  const debut = ctx.zone.querySelector('[data-debut]');
+  if (debut) debut.onclick = ctx.recommencer;
   for (const a of ctx.zone.querySelectorAll('[data-module]')) a.onclick = (ev) => { ev.preventDefault(); ctx.ouvrir(a.dataset.module, 0); };
   ctx.texteLu(e.narration);
 }
@@ -182,7 +185,7 @@ function question(e, ctx) {
       retour.innerHTML = txt(c.retour);
       retour.className = `retour ${c.bon ? 'bon' : 'autre'}`;
       if (c.bon) { b.parentElement.classList.add('trouve'); for (const x of boutons) x.disabled = true; } else b.disabled = true;
-      // l'explication suit la réponse touchée : les deux se lisent ensemble
+      // l'explication suit la réponse touchée : les deux se lisent ensemble. Au téléphone, elle prend la place de la réponse écartée
       b.after(retour);
       bSuite.hidden = false;
       ctx.dire(c.retour);

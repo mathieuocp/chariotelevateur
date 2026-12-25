@@ -5,6 +5,7 @@ export const PICTOS = {
   ceinture: t('<circle cx="12" cy="4.4" r="2.4"/><path d="M7.5 20v-7a4.5 4.5 0 0 1 9 0v7M8 9.5l8.5 8M7.5 20h9"/>'),
   moteur: t('<path d="M12 3.5v8M6.6 6.6a7.8 7.8 0 1 0 10.8 0"/>'),
   frein: t('<circle cx="12" cy="12" r="6.4"/><path d="M10.4 15.4V8.8h2.2a1.9 1.9 0 0 1 0 3.9h-2.2M3.6 6.4a10.4 10.4 0 0 0 0 11.2M20.4 6.4a10.4 10.4 0 0 1 0 11.2"/>'),
+  regarder: t('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'),
   klaxon: t('<path d="M4 10v4h3l8 4.5v-13L7 10zM18.5 8.5a5 5 0 0 1 0 7"/>'),
   lever: t(`${fourche}<path d="M14.5 13.5v-9M11 8l3.5-3.5L18 8"/>`),
   abaisser: t(`${fourche}<path d="M14.5 4v9M11 9.5l3.5 3.5L18 9.5"/>`),

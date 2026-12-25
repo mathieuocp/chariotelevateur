@@ -77,6 +77,8 @@ export function ouvrir(canvas) {
   }
   const actionDe = (e) => (typeof e?.action === 'function' ? e.action(c) : e?.action);
   function etapes() {
+    // d'habitude, une étape faite reste faite ; avec « retour », on reprend à la première qui ne l'est plus (charge posée au mauvais endroit)
+    if (def.retour) c.i = 0;
     while (c.i < def.etapes.length && def.etapes[c.i].fait(c)) c.i++;
     const e = def.etapes[Math.min(c.i, def.etapes.length - 1)];
     if (!e) return;
@@ -99,11 +101,13 @@ export function ouvrir(canvas) {
       c.depuis[g] = oui ? 1 : 0;
     }
     // le même message ne revient pas avant 6 s
-    if (montrer && c.t - (c.montre[montrer] ?? -9) > 6) { c.montre[montrer] = c.t; c.surErreur?.(montrer); }
+    if (montrer && c.t - (c.montre[montrer] ?? -9) > 6) { c.montre[montrer] = c.t; c.surErreur?.(montrer, def.alertes?.[montrer]?.action || def.corriger?.[montrer]); }
   }
   function pas(entree) {
     if (entree.klaxon !== undefined && entree.klaxon !== chariot.horn) { chariot.horn = entree.klaxon; if (son || !entree.klaxon) klaxon(entree.klaxon); }
     if (chariot.horn) chariot.lastHorn = chariot.time;
+    // le cariste regarde dans le sens du déplacement
+    chariot.driverLook = chariot.v < -0.15 || c.t - (c.m.regarde ?? -9) < 1.8 ? 1 : null;
     chariot.update(PAS, entree, monde);
     c.t += PAS;
     if (++c.n % 2 === 0) monde.update(PAS * 2, chariot);
@@ -115,6 +119,8 @@ export function ouvrir(canvas) {
     const agit = entree.throttle || entree.brake || entree.steer || entree.lift || entree.tilt || entree.klaxon;
     c.inactif = agit ? 0 : c.inactif + PAS;
     c.duree += PAS;
+    const caches = def.caches?.(c) || '';
+    if (caches !== c.caches) { c.caches = caches; api.surEtat?.(); }
     if (c.hesite !== c.etape && (c.inactif > HESITE || c.duree > LONGUE)) { c.hesite = c.etape; c.surHesite?.(); }
     veiller(entree);
     if (c.arret !== undefined) { c.arret -= PAS; if (c.arret <= 0) finir(c.cause); }
@@ -141,6 +147,7 @@ export function ouvrir(canvas) {
     if (nom === 'ceinture') { chariot.belt = !chariot.belt; if (chariot.belt) c.boucle = 0; else { c.boucle = undefined; chariot.beltReach = 0; } }
     if (nom === 'moteur') chariot.engineOn = !chariot.engineOn;
     if (nom === 'frein') chariot.parkBrake = !chariot.parkBrake;
+    if (nom === 'regarder') c.m.regarde = c.t;
     if (nom === 'retenue') monde.dockToggleLock();
     if (nom === 'niveleur') monde.dockToggleLeveler();
     api.surEtat?.();
@@ -177,6 +184,7 @@ export function ouvrir(canvas) {
     monde.dockReset({});
     vider(aide); vider(trajet);
     chariot.driver.visible = true;
+    chariot.driverLook = null;
     chariot.noFwd = false; chariot.horn = false;
     monde.root.visible = true;
     scene.background = fond; scene.fog = brume;
@@ -253,7 +261,9 @@ export function ouvrir(canvas) {
     },
     arreter() { api.pause(); nettoyer(); },
     // état des commandes à deux positions, pour leurs boutons
-    actives: () => ({ ceinture: chariot.belt, moteur: chariot.engineOn, frein: chariot.parkBrake, retenue: monde.dock.locked, niveleur: !!monde.dock.levTarget }),
+    actives: () => ({ regarder: c?.m.regarde !== undefined, ceinture: chariot.belt, moteur: chariot.engineOn, frein: chariot.parkBrake, retenue: monde.dock.locked, niveleur: !!monde.dock.levTarget }),
+    // commandes sans effet pour le moment (conduite libre) : leurs boutons se retirent
+    caches: () => (c?.caches || '').split(' '),
     // pour les essais automatiques : la physique sans attendre le rendu
     essaiPas(n, entree) { for (let i = 0; i < n && c && !c.fini; i++) pas({ klaxon: false, ...(entree || commandes.lire()) }); },
     // part du chariot visible : points de la carrosserie que rien ne cache à la caméra

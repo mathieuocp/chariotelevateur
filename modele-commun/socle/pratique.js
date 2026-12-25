@@ -9,11 +9,15 @@ export function pratique(e, ctx) {
   ctx.zone.innerHTML = `<h1 tabindex="-1" class="cache">${txt(e.titre)}</h1><div class="scene"></div>
     <div class="consigne" role="status" hidden></div><button class="rondbouton" data-pause aria-label="${ui.pause}" hidden>${ICONES.pause}</button><button class="rondbouton aide" data-aide aria-label="${ui.aide}" hidden>${ICONES.aide}</button>
     <div class="commandes"></div><div class="carte" hidden></div>
-    <div class="tourner">${TOURNER_APPAREIL}<p>${ui.tournerAppareil}</p></div>`;
+    <div class="tourner">${TOURNER_APPAREIL}<p>${ui.tournerAppareil}</p><p class="verrou">${ui.verrou}</p>
+      <div class="reponses"><button class="second" data-avant>${ui.retour}</button>${e.libre ? '' : `<button class="second" data-passer>${ui.passer}</button>`}</div></div>`;
   const $ = (s) => ctx.zone.querySelector(s);
   const consigne = $('.consigne'), carte = $('.carte'), bPause = $('[data-pause]'), bAide = $('[data-aide]'), zoneCmd = $('.commandes');
   const portrait = matchMedia('(orientation: portrait) and (max-width: 700px)');
 
+  // l'écran reste vertical (rotation verrouillée) : on peut toujours revenir ou passer à la suite
+  $('[data-avant]').onclick = ctx.precedent;
+  if (!e.libre) $('[data-passer]').onclick = ctx.apresPratique;
   const montrer = (html) => { carte.innerHTML = html; carte.hidden = !html; };
   const boutons = (l) => {
     for (const [cle, f] of l) $(`.carte [data-${cle}]`).onclick = f;
@@ -38,8 +42,10 @@ export function pratique(e, ctx) {
   // ---------------------------------------------------------------- Commandes : seulement celles de la pratique
   const noms = ctx.commandes, dessins = ctx.pictos;
   function poserCommandes(liste) {
+    zoneCmd.classList.toggle('beaucoup', liste.filter((c) => dessins[c]).length > 4);
     const picto = (c) => `<button data-c="${c}" aria-label="${ech(noms[c].nom)}" title="${ech(noms[c].nom)}"${noms[c].type === 'appui' ? ' aria-pressed="false"' : ''}>${dessins[c]}<span>${noms[c].court || noms[c].nom}</span>${tactile ? '' : `<kbd>${noms[c].touches[0]}</kbd>`}</button>`;
-    const actions = liste.filter((c) => dessins[c]), conduite = Object.keys(noms).filter((c) => liste.includes(c) && !dessins[c]);   // ordre de la formation : frein à gauche de l'accélérateur
+    const actions = liste.filter((c) => dessins[c]), conduite = Object.keys(noms).filter((c) => liste.includes(c) && !dessins[c]);
+    if (tactile) conduite.reverse();   // pédales : le frein à gauche, l'accélérateur à droite
     const rangee = actions.length ? `<div class="actions" data-n="${actions.length}">${actions.map(picto).join('')}</div>` : '';
     if (tactile) {
       zoneCmd.innerHTML = `${conduite.includes('tourner') ? `<div class="volant" data-c="tourner" role="slider" aria-label="${ech(noms.tourner.nom)}" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">${ctx.volant}</div>` : ''}
@@ -61,7 +67,9 @@ export function pratique(e, ctx) {
   }
   function etats() {
     const a = machine.actives();
+    const caches = machine.caches();
     for (const b of zoneCmd.querySelectorAll('[aria-pressed]')) b.setAttribute('aria-pressed', !!a[b.dataset.c]);
+    for (const b of zoneCmd.querySelectorAll('.actions [data-c]')) b.hidden = caches.includes(b.dataset.c);
   }
   // volant : le doigt tourne autour du centre ; relâché, le volant revient au centre
   function volant(v) {
@@ -94,6 +102,7 @@ export function pratique(e, ctx) {
     gestes = [];
     dites = new Set();
     etape = action = null;
+    corrige = false;
     clearTimeout(retour);
     bPause.hidden = zoneCmd.hidden = false;
     bAide.hidden = !!(e.libre || e.bonEtat);
@@ -111,12 +120,14 @@ export function pratique(e, ctx) {
   const eteindre = () => { for (const b of zoneCmd.querySelectorAll('.encours')) b.classList.remove('encours'); };
   function surEtape(nouvelle, commande, annonce) {
     etats();
-    const reste = guide && !toujours;
     [etape, action, guide] = [nouvelle, commande, false];
+    // un geste à corriger reste affiché ses quatre secondes ; l'aide montre ensuite la nouvelle étape
+    if (corrige && !annonce) return;
     clearTimeout(retour);
+    corrige = false;
     eteindre();
     // la personne vient d'arriver quelque part : l'étape se dit ; sinon, le bon geste est fait et le but revient
-    if (toujours || annonce) aider(); else if (reste) direConsigne(e.but);
+    if (toujours || annonce) aider(); else direConsigne(e.but);
   }
   // la commande du moment change pendant l'aide : le cadre jaune la suit
   function surAction(commande) {
@@ -125,7 +136,7 @@ export function pratique(e, ctx) {
     eteindre();
     eclairer();
   }
-  const eclairer = () => { for (const b of zoneCmd.querySelectorAll(`[data-g="${action}"], [data-c="${action}"]`)) b.classList.add('encours'); };
+  const eclairer = (a = action) => { for (const b of zoneCmd.querySelectorAll(`[data-g="${a}"], [data-c="${a}"]`)) b.classList.add('encours'); };
   function aider() {
     if (etat !== 'conduite' || guide || e.libre || !etape) return;
     guide = true;
@@ -140,14 +151,20 @@ export function pratique(e, ctx) {
     ctx.ensuite([t, commande]);
   }
   // erreur ou renseignement en cours de route : il s'affiche et se dit, puis l'étape en cours se montre
-  function surErreur(g) {
+  let corrige = false;
+  function surErreur(g, commande) {
     const t = e.gestes[g] || e.messages?.[g];
     if (etat !== 'conduite' || !t) return;
     machine.aider();
     direConsigne(t);
     ctx.ensuite(t);
     clearTimeout(retour);
-    retour = setTimeout(() => { if (ouvert && etat === 'conduite') { guide = false; if (e.libre) direConsigne(''); else aider(); } }, 4000);
+    // la commande encadrée est celle qui corrige, jamais celle de l'étape
+    guide = false;
+    corrige = !!e.gestes[g];
+    eteindre();
+    if (commande) eclairer(commande);
+    retour = setTimeout(() => { corrige = false; if (!ouvert || etat !== 'conduite') return; guide = false; eteindre(); if (e.libre) direConsigne(''); else aider(); }, 4000);
   }
 
   // Inspection : la caméra va d'un point à l'autre ; deux réponses possibles
@@ -184,14 +201,15 @@ export function pratique(e, ctx) {
     clearTimeout(retour);
     ctx.noter(id, r.gestes);
     const l = r.gestes.map((g) => e.gestes[g]).filter(Boolean), accident = ctx.formation.accidents[r.cause], suite = ctx.ensuiteTitre();
-    const titre = l[0] || e.reussi;
-    montrer(`${l.length ? `<p class="cause">${txt(accident || `${ui.ameliorer} :`)}</p>` : ''}<h2>${txt(titre)}</h2>
+    const titre = l.length > 1 ? ui.ameliorer : l[0] || e.reussi;
+    montrer(`${accident && l.length ? `<p class="cause">${txt(accident)}</p>` : l.length === 1 ? `<p class="cause">${txt(ui.ameliorer)}</p>` : ''}<h2>${txt(titre)}</h2>
+      ${l.length > 1 ? `<ul class="liste">${l.map((t) => `<li>${txt(t)}</li>`).join('')}</ul>` : ''}
       ${accident ? `<button class="principal" data-r>${ui.avecAide}</button><button class="second" data-c>${ui.continuer}</button>` : `<button class="principal" data-c>${ui.continuer}</button><button class="second" data-r>${ui.refaire}</button>`}
       ${suite ? `<p class="suite">${ui.ensuite} ${txt(suite)}</p>` : ''}`);
     // une pédale ou une touche encore tenue ne doit pas fermer la carte : elle répond après une seconde
     const des = performance.now() + 900, sur = (f) => () => { if (performance.now() > des) f(); };
     boutons([['r', sur(() => lancer(!!accident))], ['c', sur(ctx.apresPratique)]]);
-    ctx.ensuite([accident && l.length ? accident : '', titre]);
+    ctx.ensuite([accident && l.length ? accident : '', ...(l.length ? l : [e.reussi])]);
   }
 
   // Appareil sans 3D : la vidéo du geste remplace la pratique

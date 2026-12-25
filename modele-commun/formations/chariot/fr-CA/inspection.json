@@ -3,13 +3,13 @@
   "partie": "faire",
   "court": "Inspection",
   "titre": "Inspectez le chariot avant de l'utiliser",
-  "carte": "inspection-fiche",
+  "carte": "inspection-huile",
   "ecrans": [
     {
       "gabarit": "fiche",
       "titre": "Inspectez le chariot avant de l'utiliser",
-      "image": "inspection-fiche",
-      "description": "Chariot arrêté, fourches au sol. Le repère 1 est sur les fourches et les chaînes, le repère 2 sur un pneu, le repère 3 au sol, sous le mât, le repère 4 au poste de conduite.",
+      "image": "inspection-huile",
+      "description": "Chariot arrêté, fourches au sol. Le repère 1 est sur les fourches et les chaînes, le repère 2 sur un pneu, le repère 3 sur une flaque d'huile au sol, le repère 4 au poste de conduite.",
       "reperes": [
         {
           "point": "r1",
@@ -29,7 +29,7 @@
         }
       ],
       "raison": "Une pièce brisée peut faire tomber la charge.",
-      "narration": "Avant d'utiliser le chariot, faites-en le tour. Vérifiez les fourches et les chaînes, puis les pneus. Cherchez une fuite au sol. Vérifiez que la plaque de capacité est lisible. Une fourche ou une chaîne brisée peut faire tomber la charge.",
+      "narration": "Au début de votre quart, faites le tour du chariot avec la liste de votre employeur. Vérifiez les fourches et les chaînes, puis les pneus. Cherchez une fuite au sol. Vérifiez que la plaque de capacité est lisible. Regardez aussi le dosseret, les lumières et la ceinture. Une fourche ou une chaîne brisée peut faire tomber la charge.",
       "source": "cnesst-inspection-p9"
     },
     {
@@ -80,16 +80,16 @@
       "narration": "Cette fourche est fissurée. Que faites-vous ?",
       "choix": [
         {
-          "texte": "Je lève seulement des charges légères.",
+          "texte": "Je lève seulement des charges légères",
           "retour": "La fourche peut casser, même avec une charge légère."
         },
         {
-          "texte": "J'arrête le chariot et je le signale.",
+          "texte": "J'arrête le chariot et je signale le défaut",
           "bon": true,
           "retour": "Bonne réponse. Le chariot attend sa réparation."
         },
         {
-          "texte": "Je termine mon travail, puis je le signale.",
+          "texte": "Je termine mon travail, puis je le signale",
           "retour": "La fourche peut casser pendant ce travail."
         }
       ],
@@ -133,7 +133,7 @@
     {
       "gabarit": "pratique",
       "titre": "À votre tour : inspectez le chariot",
-      "image": "inspection-fiche",
+      "image": "inspection-huile",
       "etapes": [
         {
           "id": "fourches",
@@ -153,10 +153,10 @@
         }
       ],
       "gestes": {
-        "fourches": "Vérifiez l'état des fourches.",
-        "pneus": "Vérifiez l'état des pneus.",
-        "sol": "Cherchez une fuite au sol.",
-        "plaque": "Vérifiez que la plaque est lisible."
+        "fourches": "Cherchez une fissure sur les fourches.",
+        "pneus": "Cherchez une entaille sur les pneus.",
+        "sol": "Cherchez une fuite d'huile au sol.",
+        "plaque": "Vérifiez que la plaque se lit bien."
       },
       "reussi": "Vous avez trouvé les défauts. Ce chariot attend sa réparation.",
       "secours": {

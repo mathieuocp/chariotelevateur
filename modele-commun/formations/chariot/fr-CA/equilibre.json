@@ -32,7 +32,7 @@
       "gabarit": "fiche",
       "titre": "Gardez le centre de gravité dans le triangle",
       "image": "virage-triangle",
-      "description": "Chariot transparent, vu de haut. Un triangle au sol relie les deux roues avant et le milieu de l'essieu arrière.",
+      "description": "Chariot transparent, vu de haut, de trois quarts. Un triangle au sol relie les deux roues avant et le milieu de l'essieu arrière.",
       "trace": [
         {
           "ligne": "triangle",
@@ -64,28 +64,28 @@
         {
           "id": "vide",
           "texte": "Sans charge",
-          "retour": "Il est à l'arrière, dans le triangle."
+          "retour": "Le rond est à l'arrière, dans le triangle."
         },
         {
           "id": "basse",
           "texte": "Charge basse",
-          "retour": "La charge l'attire vers l'avant. Il reste dans le triangle."
+          "retour": "Le rond avance. Il reste dans le triangle."
         },
         {
           "id": "haute",
           "texte": "Charge levée",
-          "retour": "Il monte. Le chariot se renverse plus facilement."
+          "retour": "La boule monte. Le chariot se renverse plus facilement."
         },
         {
           "id": "virage",
           "texte": "Charge levée, virage rapide",
-          "retour": "Il sort du triangle. Le chariot se renverse sur le côté.",
+          "retour": "Le rond sort du triangle. Le chariot se renverse sur le côté.",
           "risque": true
         },
         {
           "id": "lourde",
           "texte": "Charge trop lourde",
-          "retour": "Il dépasse les roues avant. Le chariot bascule vers l'avant.",
+          "retour": "Le rond dépasse les roues avant. Le chariot bascule vers l'avant.",
           "risque": true
         }
       ],
