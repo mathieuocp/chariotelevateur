@@ -210,7 +210,7 @@
       ],
       "source": "cnesst-stationnement-p25",
       "module": "stationnement",
-      "geste": "Sur une pente, calez les roues."
+      "geste": "Stationnez sur un sol plat."
     }
   ]
 }

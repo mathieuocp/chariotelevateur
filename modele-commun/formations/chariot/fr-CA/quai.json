@@ -45,7 +45,11 @@
       ],
       "raison": "Le niveleur couvre l'espace entre le quai et la remorque.",
       "narration": "Attendez le voyant vert, puis déployez le niveleur. Il couvre l'espace entre le quai et la remorque. Vérifiez que le plancher de la remorque est en bon état. Entrez ensuite lentement. Sans voyant, suivez la procédure affichée au quai.",
-      "source": "pat-quai-p11"
+      "source": "pat-quai-p11",
+      "aussi": [
+        "cchst-quai",
+        "cnesst-quai-p26"
+      ]
     },
     {
       "gabarit": "question",
@@ -68,7 +72,10 @@
           "retour": "Bonne réponse. Le niveleur couvre l'espace devant les roues."
         }
       ],
-      "source": "pat-quai-p11"
+      "source": "pat-quai-p11",
+      "aussi": [
+        "cchst-quai"
+      ]
     },
     {
       "gabarit": "demonstration",
@@ -107,7 +114,10 @@
           "texte": "Entrez lentement, charge basse."
         }
       ],
-      "source": "pat-quai-p11"
+      "source": "pat-quai-p11",
+      "aussi": [
+        "cchst-quai"
+      ]
     },
     {
       "gabarit": "pratique",

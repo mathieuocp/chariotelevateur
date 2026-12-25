@@ -9,7 +9,7 @@ export function pratique(e, ctx) {
   ctx.zone.innerHTML = `<h1 tabindex="-1" class="cache">${txt(e.titre)}</h1><div class="scene"></div>
     <div class="consigne" role="status" hidden></div><button class="rondbouton" data-pause aria-label="${ui.pause}" hidden>${ICONES.pause}</button><button class="rondbouton aide" data-aide aria-label="${ui.aide}" hidden>${ICONES.aide}</button>
     <div class="commandes"></div><div class="carte" hidden></div>
-    <div class="tourner">${TOURNER_APPAREIL}<p>${ui.tournerAppareil}</p><p class="verrou">${ui.verrou}</p>
+    <div class="tourner">${TOURNER_APPAREIL}<p>${txt(ui.tournerAppareil)}</p><p class="verrou">${txt(ui.verrou)}</p>
       <div class="reponses"><button class="second" data-avant>${ui.retour}</button>${e.libre ? '' : `<button class="second" data-passer>${ui.passer}</button>`}</div></div>`;
   const $ = (s) => ctx.zone.querySelector(s);
   const consigne = $('.consigne'), carte = $('.carte'), bPause = $('[data-pause]'), bAide = $('[data-aide]'), zoneCmd = $('.commandes');
@@ -36,7 +36,7 @@ export function pratique(e, ctx) {
     machine.pause();
     ctx.voix.suspendre();
     montrer(`<h2>${ui.pause}</h2><button class="principal" data-c>${ui.continuer}</button><button class="second" data-r>${ui.recommencer}</button>
-      ${sansAide ? '' : `<button class="second" data-a>${ui.avecAide}</button>`}<button class="second" data-son aria-pressed="${ctx.son()}">${libelleSon()}</button><button class="second" data-q>${ui.quitter}</button>`);
+      ${sansAide ? '' : `<button class="second" data-a>${txt(ui.avecAide)}</button>`}<button class="second" data-son aria-pressed="${ctx.son()}">${libelleSon()}</button><button class="second" data-q>${ui.quitter}</button>`);
     boutons([['c', fermerPause], ['r', () => lancer(false)], ...(sansAide ? [] : [['a', () => lancer(true)]]), ['q', ctx.accueil],
       ['son', () => { ctx.basculerSon(); const b = $('.carte [data-son]'); b.setAttribute('aria-pressed', ctx.son()); b.innerHTML = libelleSon(); }]]);
   };
@@ -104,6 +104,7 @@ export function pratique(e, ctx) {
   let toujours = false;
   function lancer(aideToutDeSuite) {
     montrer('');
+    $('.tourner').hidden = false;
     toujours = aideToutDeSuite && !e.libre;
     etat = 'conduite';
     gestes = [];
@@ -202,6 +203,7 @@ export function pratique(e, ctx) {
   function fini(r) {
     if (!ouvert) return;
     etat = 'fin';
+    $('.tourner').hidden = true;   // la carte de fin se lit aussi téléphone debout
     machine.pause();
     bPause.hidden = bAide.hidden = zoneCmd.hidden = true;
     direConsigne('');
@@ -219,7 +221,7 @@ export function pratique(e, ctx) {
     const titre = l.length > 1 ? ui.ameliorer : l[0] || e.reussi;
     montrer(`${accident && l.length ? `<p class="cause">${txt(accident)}</p>` : l.length === 1 ? `<p class="cause">${txt(ui.ameliorer)}</p>` : ''}<h2>${txt(titre)}</h2>
       ${l.length > 1 ? `<ul class="liste">${l.map((t) => `<li>${txt(t)}</li>`).join('')}</ul>` : ''}
-      ${accident ? `<button class="principal" data-r>${ui.avecAide}</button><button class="second" data-c>${ctx.finBouton()}</button>` : `<button class="principal" data-c>${ctx.finBouton()}</button><button class="second" data-r>${ui.refaire}</button>`}
+      ${accident ? `<button class="principal" data-r>${txt(ui.avecAide)}</button><button class="second" data-c>${ctx.finBouton()}</button>` : `<button class="principal" data-c>${ctx.finBouton()}</button><button class="second" data-r>${ui.refaire}</button>`}
       ${suite ? `<p class="suite">${ui.ensuite} ${txt(suite)}</p>` : ''}`);
     // une pédale ou une touche encore tenue ne doit pas fermer la carte : elle répond après une seconde
     const des = performance.now() + 900, sur = (f) => () => { if (performance.now() > des) f(); };

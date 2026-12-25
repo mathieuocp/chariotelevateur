@@ -60,9 +60,12 @@
           "texte": "Gardez les personnes à distance."
         }
       ],
-      "raison": "Une charge levée rend le chariot moins stable.",
-      "narration": "Roulez avec les fourches à dix ou quinze centimètres du sol. Inclinez le mât vers l'arrière : la charge s'appuie sur le dosseret. Une charge levée rend le chariot moins stable. Gardez les personnes à distance de la charge. Personne ne passe sous des fourches levées.",
-      "source": "cchst-maitrise"
+      "raison": "Un objet au sol peut renverser le chariot.",
+      "narration": "Roulez avec les fourches à dix ou quinze centimètres du sol. Inclinez le mât vers l'arrière : la charge s'appuie sur le dosseret. Contournez les trous et les objets au sol. Quand la charge est levée, ils peuvent renverser le chariot. Gardez les personnes à distance de la charge. Personne ne passe sous des fourches levées.",
+      "source": "cchst-maitrise",
+      "aussi": [
+        "pat-sol-p11"
+      ]
     },
     {
       "gabarit": "question",
@@ -154,7 +157,7 @@
         },
         {
           "id": "reculer",
-          "texte": "La charge est déposée. Reculez."
+          "texte": "Regardez derrière, puis reculez."
         }
       ],
       "gestes": {

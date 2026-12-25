@@ -2,6 +2,7 @@
 // Aucune note ni vitesse affichée (décision du propriétaire). Les pratiques elles-mêmes sont dans pratiques.js.
 import { creerScene, placer, THREE } from './scene.js';
 import { Commandes, klaxon } from './commandes.js';
+import { retenirCap } from './conduite.js';
 import { PRATIQUES, vuePiece } from './pratiques.js';
 import { POSE_PIECE, eclairer } from './pieces.js';
 import { equilibre } from './equilibre.js';
@@ -54,9 +55,12 @@ export function ouvrir(canvas) {
     rendu.setSize(l, h, false);
     camera.aspect = l / h;
     // téléphone à l'horizontale : le sujet se place au-dessus des boutons et à gauche des pédales
-    if (couche() && !piece && !balance) camera.setViewOffset(l, h, def?.inspection ? 0 : l * 0.12, h * (def?.inspection ? 0.14 : -0.02), l, h);
+    // rangée de commandes en haut : la scène descend, les panneaux restent visibles sous la consigne
+    const rangee = def && (def.commandes || []).filter((x) => !['avancer', 'reculer', 'freiner', 'tourner'].includes(x)).length > 3;
+    if (couche() && !piece && !balance) camera.setViewOffset(l, h, def?.inspection ? 0 : l * 0.12, h * (def?.inspection ? 0.14 : rangee ? -0.13 : -0.02), l, h);
     // ordinateur : les touches occupent le coin droit, le sujet se place un peu à gauche
-    else if (!tactile && def && !def.inspection && !piece && !balance) camera.setViewOffset(l, h, l * 0.1, 0, l, h);
+    else if (!tactile && def && !def.inspection && !piece && !balance) camera.setViewOffset(l, h, l * 0.1, rangee ? h * -0.12 : 0, l, h);
+    else if (!tactile && def?.inspection) camera.setViewOffset(l, h, 0, h * 0.08, l, h);
     else camera.clearViewOffset();
     camera.updateProjectionMatrix();
     cadrer(boucle ? 0 : null);
@@ -111,6 +115,7 @@ export function ouvrir(canvas) {
     // le cariste regarde dans le sens du déplacement
     chariot.driverLook = chariot.v < -0.15 || c.t - (c.m.regarde ?? -9) < 1.8 ? 1 : null;
     chariot.update(PAS, entree, monde);
+    if (chariot.tipping) retenirCap(chariot); else chariot.capAvant = chariot.h;
     c.t += PAS;
     if (++c.n % 2 === 0) monde.update(PAS * 2, chariot);
     if (c.boucle !== undefined) { c.boucle = Math.min(1, c.boucle + PAS / 0.9); chariot.beltReach = c.boucle; if (c.boucle >= 1) c.boucle = undefined; }

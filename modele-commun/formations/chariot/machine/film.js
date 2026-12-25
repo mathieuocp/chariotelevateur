@@ -2,7 +2,7 @@
 import { creerScene, placer, THREE } from './scene.js';
 import { Forklift } from '../../../../src/forklift.js';
 import { suivre, VOIE_Z, DEBUT_VIRAGE_X } from './trajet.js';
-import { viser, droite, arret, repos, marcher, borner, Phase } from './conduite.js';
+import { viser, droite, arret, repos, marcher, borner, retenirCap, Phase } from './conduite.js';
 import { DEMOS } from '../../../../src/demos.js';
 import { bayInfo, DOCK, RAMP, PLATFORM } from '../../../../src/world.js';
 import { textTexture } from '../../../../src/textures.js';
@@ -95,7 +95,7 @@ const bouger = (t, d, a, b) => { const u = borner(t / d, 0, 1), k = u * u * (3 -
 // Dehors, au pied du quai : le crochet de retenue et les roues de la remorque
 const DEHORS = { pos: [26.0, -0.1, -20.9], vers: [22.2, -0.75, -21.75], angle: 42 };
 // Dans l'entrepôt, devant la porte : le voyant de près, puis le niveleur
-const VOYANT = { pos: [22.7, 1.85, -17.2], vers: [22.9, 1.35, -19.9], angle: 40 }, NIVELEUR = { pos: [24.2, 2.7, -16.6], vers: [21.7, 0.1, -20.2], angle: 46 };
+const VOYANT = { pos: [22.7, 1.85, -17.2], vers: [22.9, 1.35, -19.9], angle: 40 }, NIVELEUR = { pos: [23.7, 2.2, -17.5], vers: [21.8, 0.15, -20.2], angle: 48 };
 function attendreQuai(s, niveleur) { vide(s, { x: QUAI_X, z: -14.4, h: PI }, { quai: { trailer: true, locked: false, leveler: niveleur ? 1 : 0, tractor: true } }); porter(s); }
 const FILMS = {
   inspection: [
@@ -166,7 +166,7 @@ const FILMS = {
   quai: [
     // le crochet monte contre le pare-chocs ; le voyant passe au vert ; le niveleur se déploie
     { id: 'retenue', d: 4.0, debut: (s) => { attendreQuai(s, false); s.ajouts = [crochet(s.scene)]; }, conduite: () => arret(), chaque: (s) => s.ajouts[0].monter(bouger(s.t - 0.9, 1.5, 0, 1)), camera: () => ({ ...DEHORS, vers: [22.2, -0.75, -21.15] }) },
-    { id: 'voyant', d: 6.0, net: true, debut: (s) => attendreQuai(s, false), conduite: () => arret(),
+    { id: 'voyant', d: 6.0, net: true, debut: (s) => { attendreQuai(s, false); s.monde.dock.offset = 0.24; fosse(s); }, conduite: () => arret(),
       chaque: (s) => { const q = s.monde.dock; q.locked = s.t > 1.2; if (s.t > 2.4 && !q.levTarget) s.monde.dockToggleLeveler(); }, camera: (s) => glisse(VOYANT, NIVELEUR, bouger(s.t - 1.9, 1.0, 0, 1)) },
     { id: 'entrer', d: 5.4, debut: demo('remorque', 'good', 6.4), camera: fixe([25.7, 2.6, -13.9], [21.1, 0.7, -18.6], 50) },
     { id: 'rouge', d: 5.4, net: true, debut: demo('remorque', 'bad', 7.0), chaque: (s) => { s.monde.dock.locked = false; }, camera: (s) => (s.t < 2.0 ? VOYANT : { pos: [25.4, 2.4, -14.6], vers: [22.0, 0.6, -20], angle: 46 }) },
@@ -343,6 +343,12 @@ function planchePercee(s) {
   g.position.set(QUAI_X, 0.004, -22.6); s.scene.add(g);
   (s.ajouts ||= []).push(() => g.removeFromParent());
 }
+// Le vide entre le quai et la remorque, dans l'ombre
+function fosse(s) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 0.6), new THREE.MeshBasicMaterial({ color: 0x07090c }));
+  m.rotation.x = -PI / 2; m.position.set(QUAI_X, -0.06, DOCK.wallZ - 0.3); s.scene.add(m);
+  (s.ajouts ||= []).push(() => m.removeFromParent());
+}
 const ESSAI = { x: -14, z: -10, h: 0.35 };
 const VUES = {
   couverture: { prep: (s) => { vide(s, { x: -15.2, z: VOIE_Z, h: PI / 2 }); palettiers(s); porter(s); }, camera: (s) => ({ pos: pres(s.chariot, 4.9, 1.7, 2.6), vers: pres(s.chariot, 0.0, 1.02, 0.1), angle: 41 }) },
@@ -366,6 +372,8 @@ const VUES = {
   'verif-personne': { prep: (s) => { vide(s, { x: -14, z: -9, h: 0 }, { fourches: 0.1, incl: 0 }); const p = personne(s, [1.0, 2.0], [0.1, 1.0]); p.arms[0].rotation.x = -0.75; p.arms[1].rotation.x = -2.5; }, camera: (s) => ({ pos: pres(s.chariot, 3.6, 1.9, 4.2), vers: pres(s.chariot, 0.35, 1.05, 0.6), angle: 42 }) },
   'verif-virage': { sansPlafond: true, prep: (s) => { vide(s, { x: -14, z: -11, h: 0 }); personne(s, [1.75, -1.5], [1.75, 6]); }, camera: (s) => ({ pos: pres(s.chariot, 0.9, 5.2, -6.4), vers: pres(s.chariot, 0, 0.3, 1.1), angle: 44 }),
     points: (s) => ({ virage: [[-1.05, 1.5], [-1.1, 2.1], [-1.4, 2.7], [-2.1, 3.1], [-3.0, 3.2]].map(([x, z]) => pres(s.chariot, x, 0.02, z)) }) },
+  'inspection-devie': { sansPlafond: true, prep: (s) => { vide(s, { x: -14, z: -14.5, h: 0 }, { fourches: 0.1 }); }, camera: (s) => ({ pos: pres(s.chariot, -1.4, 8.0, -3.4), vers: pres(s.chariot, 0.8, 0.2, 1.7), angle: 44 }),
+    points: (s) => ({ devie: [[0.1, 2.0], [0.25, 2.9], [0.7, 3.7], [1.5, 4.3], [2.5, 4.6]].map(([x, z]) => pres(s.chariot, x, 0.02, z)) }) },
   'verif-frein': { prep: (s) => { vide(s, ESSAI, { ceinture: false }); s.chariot.driver.visible = false; const l = []; s.chariot.pedals['pedale-frein'].traverse((o) => { if (o.isMesh) { l.push([o, o.material]); o.material = o.material.clone(); o.material.color.set(0x5fb0dd); } }); s.ajouts = [() => l.forEach(([o, m]) => { o.material = m; })]; }, camera: (s) => vuePiece(s.chariot, 'pedales', { zoom: 0.95 }) },
   'verif-vide': { prep: (s) => { vide(s, { x: 22.6, z: RAMPE_Z, h: PI / 2 }); placer(s.chariot, { x: 24.4, z: RAMPE_Z, h: PI }); for (let k = 0; k < 40; k++) s.chariot.update(1 / 120, arret(), s.monde); }, sansPlafond: true, pos: [17.6, 4.3, 4.6], vers: [22.4, 0.9, RAMPE_Z], angle: 50 },
   'verif-plancher': { prep: (s) => { VUES['quai-fiche'].prep(s); s.chariot.root.visible = false; (s.ajouts ||= []).push(() => { s.chariot.root.visible = true; }); planchePercee(s); }, pos: [21.6, 2.0, -18.3], vers: [21.6, 0.25, -22.4], angle: 48 },
@@ -378,7 +386,7 @@ const VUES = {
     points: (s) => ({ r1: [pres(s.chariot, 0.1, 1.0, 0.55)], r2: [pres(s.chariot, 0.75, 0.45, 0.0)], r3: [pres(s.chariot, 0.95, 0.02, 1.15)], r4: [centre(s.chariot, 'plaque').toArray()] }) },
   'depart-formation': { prep: (s) => { vide(s, { x: -14, z: -10, h: 0.35 }); const p = s.monde.addPedestrian([[0, 0], [0, 0]], 0); const q = pres(s.chariot, 1.7, 0, -1.3), r = pres(s.chariot, 0, 0, -0.5); p.h = Math.atan2(r[0] - q[0], r[2] - q[2]); p.mesh.position.set(q[0], 0, q[2]); p.mesh.rotation.y = p.h; p.arms[0].rotation.x = -1.0; }, camera: (s) => ({ pos: pres(s.chariot, 4.0, 2.1, 2.6), vers: pres(s.chariot, 0.7, 1.15, -0.3), angle: 42 }) },
   'depart-ceinture': { prep: (s) => vide(s, { x: -14, z: -10, h: 0.35 }), camera: (s) => ({ ...P.ceinture(s) }), points: (s) => ({ r1: [pres(s.chariot, 0.0, 1.38, -0.85)] }) },
-  'depart-bascule': { prep: (s) => { basculer(s, -16, true); for (let k = 0; k < 1200 && s.chariot.roll < 0.75; k++) s.chariot.update(1 / 120, brusque(s.chariot), s.monde); }, camera: (s) => ({ ...CHUTE(), vers: [s.chariot.x, 1.0, s.chariot.z], angle: 24 }) },
+  'depart-bascule': { prep: (s) => { basculer(s, -16, true); for (let k = 0; k < 1200 && s.chariot.roll < 0.75; k++) { s.chariot.update(1 / 120, brusque(s.chariot), s.monde); retenirCap(s.chariot); } }, camera: (s) => ({ ...CHUTE(), vers: [s.chariot.x, 1.0, s.chariot.z], angle: 24 }) },
   'depart-sans': { prep: (s) => vide(s, { x: -14, z: -10, h: 0.35 }, { ceinture: false }), camera: (s) => P.ceinture(s) },
   fiche: { sansPlafond: true, prep: (s) => vide(s, { x: -16.9, z: VOIE_Z, h: PI / 2 }), pos: [-6.6, 6.8, -7.8], vers: [-13.7, 0.2, 0.4], angle: 47,
     points: () => ({ ligne: [[-15.2, VOIE_Z], [-13.1, VOIE_Z]], virage: [[-13.1, VOIE_Z], [-12.2, -0.92], [-11.2, -0.45], [-10.5, 0.4], [-10.2, 1.5], [-10.2, 3.6]], r1: [[-13.9, -2.1]], r2: [[-10.0, -1.3]] }) },
@@ -414,7 +422,7 @@ const VUES = {
   'pente-haut': { prep: (s) => { vide(s, { x: 23.6, z: RAMPE_Z, h: PI }); porter(s); for (let k = 0; k < 40; k++) s.chariot.update(1 / 120, arret(), s.monde); }, pos: [17.0, 3.4, 4.0], vers: [21.8, 0.8, RAMPE_Z], angle: 46 },
   'quai-fiche': { prep: (s) => { s.monde.clearExercise(); vide(s, { x: QUAI_X, z: -15.6, h: PI }, { quai: { trailer: true, locked: true, leveler: 1 } }); }, pos: [24.2, 2.6, -14.2], vers: [22.0, 0.7, -20.0], angle: 50,
     points: () => ({ r1: [[23.4, 1.97, -19.95]], r3: [[21.5, 0.02, -19.9]], r4: [[21.5, 0.02, -23.2]] }) },
-  'quai-niveleur': { prep: (s) => { s.monde.clearExercise(); vide(s, { x: QUAI_X, z: -15.6, h: PI }, { quai: { trailer: true, locked: true, leveler: 0, offset: 0.22 } }); s.chariot.root.visible = false; (s.ajouts ||= []).push(() => { s.chariot.root.visible = true; }); }, pos: [22.2, 2.9, -16.3], vers: [22.2, 0.7, -20.6], angle: 50 },
+  'quai-niveleur': { prep: (s) => { s.monde.clearExercise(); vide(s, { x: QUAI_X, z: -15.6, h: PI }, { quai: { trailer: true, locked: true, leveler: 0, offset: 0.24 } }); fosse(s); s.chariot.root.visible = false; (s.ajouts ||= []).push(() => { s.chariot.root.visible = true; }); }, pos: [22.2, 2.9, -16.3], vers: [22.2, 0.7, -20.6], angle: 50 },
   'quai-retenue': { prep: (s) => { VUES['quai-fiche'].prep(s); s.ajouts = [crochet(s.scene), calesRemorque(s.scene)]; }, ...DEHORS,
     points: () => ({ r1: [[CROCHET[0] + 0.42, CROCHET[1] + 0.25, CROCHET[2]]], r2: [[CALE_REMORQUE[0] + 0.3, CALE_REMORQUE[1] - 0.05, CALE_REMORQUE[2] + 0.35]] }) },
   'quai-rouge': { prep: (s) => { s.monde.clearExercise(); vide(s, { x: QUAI_X, z: -15.6, h: PI }, { quai: { trailer: true, locked: false, leveler: 0 } }); }, pos: [22.6, 1.9, -16.4], vers: [22.9, 1.2, -20.0], angle: 44 },
@@ -469,7 +477,7 @@ export function ouvrir(canvas) {
         const dt = Math.min(1 / 60, t - debut - fait);
         fait += dt; s.t = fait;
         if (s.phase) { if (!p.fige && !s.phase.fige) s.phase.avancer(dt); } else {
-          if (p.conduite) { const n2 = Math.max(1, Math.round(dt / PAS)), e = p.conduite(s); for (let k = 0; k < n2; k++) chariot.update(dt / n2, e, monde); }
+          if (p.conduite) { const n2 = Math.max(1, Math.round(dt / PAS)), e = p.conduite(s); for (let k = 0; k < n2; k++) { chariot.update(dt / n2, e, monde); retenirCap(chariot); } }
           monde.update(dt, chariot);
         }
         p.chaque?.(s, dt);

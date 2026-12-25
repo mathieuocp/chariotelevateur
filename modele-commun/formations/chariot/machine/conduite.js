@@ -18,6 +18,12 @@ export function droite(fl, x, z, h, v, plus) {
 export const arret = (plus) => ({ throttle: 0, brake: 1, steer: 0, lift: 0, tilt: 0, analogSteer: true, analogLift: true, ...plus });
 export const repos = (plus) => ({ throttle: 0, brake: 0, steer: 0, lift: 0, tilt: 0, analogSteer: true, analogLift: true, ...plus });
 
+// Roues soulevées : elles ne dirigent plus. Le chariot cesse de tourner et glisse sur le côté pendant qu'il tombe.
+export function retenirCap(fl) {
+  if (fl.roll > 0.03 && fl.capAvant !== undefined) fl.h = fl.capAvant + angle(fl.h - fl.capAvant) * borner(1 - fl.roll / 0.4, 0, 1);
+  fl.capAvant = fl.h;
+}
+
 // Fait marcher une personne vers (x, z) ; rend vrai à l'arrivée.
 export function marcher(p, x, z, vitesse, dt) {
   const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz);

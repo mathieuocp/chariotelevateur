@@ -45,8 +45,8 @@ export function equilibre({ scene, monde, chariot }) {
   const marine = plein(0x1e516d);
   for (const [a, b] of [[[T, 0], [-T, 0]], [[-T, 0], [0, -L]], [[0, -L], [T, 0]]]) bord.add(trait(a, b, 0.05, marine));
   // le poids : une boule à sa hauteur, une ligne jusqu'au sol, un rond à l'endroit où il pousse
-  const dedans = new THREE.Color(0xf2c200), dehors = new THREE.Color(0xda3a42), couleur = plein(dedans);
-  const boule = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), couleur), rond = new THREE.Mesh(new THREE.CircleGeometry(0.13, 28), couleur), fil = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 10), couleur);
+  const dedans = new THREE.Color(0xf2c200), dehors = new THREE.Color(0xda3a42), couleur = plein(dedans), jaune = plein(dedans);
+  const boule = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), jaune), rond = new THREE.Mesh(new THREE.CircleGeometry(0.13, 28), couleur), fil = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 10), jaune);
   const contour = new THREE.Mesh(new THREE.RingGeometry(0.13, 0.165, 28), plein(0x12161c));
   rond.rotation.x = contour.rotation.x = -Math.PI / 2;
   const nom = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTexture('CENTRE DE GRAVITÉ', { w: 640, h: 96, bg: '#12161c', color: '#ffffff', font: 'bold 60px sans-serif' }), depthTest: false }));

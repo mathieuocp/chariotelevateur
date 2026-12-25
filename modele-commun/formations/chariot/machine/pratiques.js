@@ -128,7 +128,7 @@ export const PRATIQUES = {
     vue(c, point) {
       const f = c.chariot;
       return {
-        fourches: { pos: pres(f, 0.9, 0.95, 2.6), vers: pres(f, 0, 0.18, 0.75), angle: 40 },
+        fourches: { pos: pres(f, 1.0, 1.15, 3.0), vers: pres(f, 0, -0.02, 0.95), angle: 42 },
         pneus: { pos: pres(f, 1.9, 0.62, 0.75), vers: pres(f, 0.5, 0.36, 0.02), angle: 40 },
         sol: { pos: pres(f, 2.6, 1.7, 3.0), vers: pres(f, 0.2, 0.1, 0.4), angle: 48 },
         plaque: { ...vuePiece(f, 'plaque', { zoom: 0.72 }) },
@@ -335,7 +335,7 @@ export const PRATIQUES = {
       // prévenu avant le bord : il reste la place pour arrêter
       retenue: { si: (c) => !c.monde.dock.locked && c.chariot.z < -15.4 && roule(c), action: 'retenue' },
       niveleur: { si: (c) => c.monde.dock.locked && c.monde.dock.leveler < 0.95 && c.chariot.z < -15.4 && roule(c), action: 'niveleur' },
-      lentement: { si: (c) => c.chariot.z < -18 && vite(c, S.quai), delai: 1.5, action: 'freiner' },
+      lentement: { si: (c) => c.monde.dock.locked && c.monde.dock.leveler > 0.95 && c.chariot.z < -18 && vite(c, S.quai), delai: 1.5, action: 'freiner' },
     },
     suivre(c) {
       const f = c.chariot, d = c.monde.dock;
@@ -386,7 +386,7 @@ export const PRATIQUES = {
     commandes: ['ceinture', 'moteur', 'frein', 'klaxon', 'lever', 'abaisser', 'inclinerArriere', 'inclinerAvant', 'retenue', 'niveleur', ...DEUX_SENS],
     depart(c) {
       c.monde.dockReset({ trailer: true, locked: false, leveler: 0 });
-      placer(c.chariot, { x: -17.6, z: -10, h: 0 });
+      placer(c.chariot, { x: -17.6, z: -7.4, h: 2.5 });
       Object.assign(c.chariot, { belt: false, engineOn: false, parkBrake: true, forkY: 0, tilt: 0 });
       palettiers(c.monde);
       const z0 = CHARGE.zone;

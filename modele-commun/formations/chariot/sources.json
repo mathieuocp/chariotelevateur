@@ -134,5 +134,19 @@
     "titre": "Prévention au travail, hiver 2014-2015, page 11 (distance d'arrêt, contact visuel avec les piétons)",
     "document": "docs/sources/dc600_202_144web.pdf",
     "page": 11
+  },
+  "pat-sol-p11": {
+    "titre": "Prévention au travail, hiver 2014-2015, pages 11 et 12 (sol instable, dénivellation, objet au sol)",
+    "document": "docs/sources/dc600_202_144web.pdf",
+    "page": 11
+  },
+  "pat-assis-p12": {
+    "titre": "Prévention au travail, hiver 2014-2015, page 12 (rester assis pendant un renversement)",
+    "document": "docs/sources/dc600_202_144web.pdf",
+    "page": 12
+  },
+  "cchst-quai": {
+    "titre": "CCHST, Chariots élévateurs à fourche : Chargement et déchargement, page Web (niveleur de quai, vitesse, plancher)",
+    "adresse": "https://www.cchst.ca/oshanswers/safety_haz/forklift/loading.pdf"
   }
 }

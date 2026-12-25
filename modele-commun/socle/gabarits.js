@@ -189,7 +189,8 @@ function question(e, ctx) {
       if (!c.bon) { boutons[bonne].classList.add('bon'); boutons[bonne].querySelector('i').innerHTML = ICONES.oui; }
       bSuite.hidden = false;
       ctx.dire(c.retour);
-      (c.bon ? bSuite.parentElement : retour).scrollIntoView({ block: 'nearest' });
+      // la bonne réponse reste visible, avec l'explication
+      (c.bon ? bSuite.parentElement : bonne > +b.dataset.i ? boutons[bonne] : retour).scrollIntoView({ block: 'nearest' });
     };
   }
   ctx.dire(e.narration);
@@ -220,7 +221,7 @@ function bilan(e, ctx) {
   const vignette = (id) => `<img src="${ctx.image(ctx.modules.find((m) => m.id === id).carte)}" alt="" width="1200" height="900" decoding="async">`;
   const bloc = (titre, html, classe) => (html ? `<h2>${txt(titre)}</h2><ul class="gestes ${classe}">${html}</ul>` : '');
   ctx.zone.innerHTML = `<div class="texte"><h1 tabindex="-1">${txt(e.titre)}</h1>
-    ${l.length || !faits.length ? bloc(e.aRevoir, l.map((g, i) => `<li>${vignette(g.module)}<span>${txt(g.texte)}</span><button class="second" data-i="${i}" aria-label="${ui[g.relire ? 'relire' : 'refaire']} : ${ech(g.texte)}">${ui[g.relire ? 'relire' : 'refaire']}</button></li>`).join(''), 'revoir') : `<p>${txt(e.reussi)}</p>`}
+    ${l.length || !faits.length ? bloc(e.aRevoir, l.map((g, i) => `<li>${vignette(g.module)}<span>${txt(g.texte.replace(/\.$/, ''))}</span><button class="second" data-i="${i}" aria-label="${ui[g.relire ? 'relire' : 'refaire']} : ${ech(g.texte)}">${ui[g.relire ? 'relire' : 'refaire']}</button></li>`).join(''), 'revoir') : `<p>${txt(e.reussi)}</p>`}
     ${bloc(e.pratique, faits.map((m) => `<li>${vignette(m.id)}<span>${txt(m.titre)}</span><i role="img" aria-label="${ui.termine}">${ICONES.oui}</i></li>`).join(''), 'faits')}
     ${bloc(e.reste, reste.map((m) => `<li>${vignette(m.id)}<span>${txt(m.titre)}</span><button class="second" data-m="${m.id}" aria-label="${ui.ouvrir} : ${ech(m.titre)}">${ui.ouvrir}</button></li>`).join(''), 'reste')}
     <p class="rappel">${txt(e.rappel)}</p><div class="pied">${source(e, ctx)}${reste.length ? '' : `<button class="second" data-libre>${txt(ctx.formation.libre.titre)}</button>`}<button class="principal" data-suite>${reste.length ? ui.continuer : ui.accueil}</button></div></div>`;

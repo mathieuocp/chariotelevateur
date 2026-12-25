@@ -74,14 +74,14 @@
     },
     {
       "gabarit": "question",
-      "titre": "Cette fourche est fissurée. Que faites-vous ?",
-      "image": "inspection-fissure",
-      "description": "Gros plan sur le talon d'une fourche. Une fissure traverse le métal.",
-      "narration": "Cette fourche est fissurée. Que faites-vous ?",
+      "titre": "Le chariot tire à gauche au freinage. Que faites-vous ?",
+      "image": "inspection-devie",
+      "description": "Vue de derrière, de haut. Pendant l'essai des freins, un chariot dévie vers la gauche. Une flèche montre son trajet.",
+      "narration": "Vous essayez les freins. Le chariot tire à gauche. Que faites-vous ?",
       "choix": [
         {
-          "texte": "Je lève seulement des charges légères",
-          "retour": "La fourche peut casser, même avec une charge légère."
+          "texte": "Je roule plus lentement",
+          "retour": "Le chariot dévie aussi à basse vitesse."
         },
         {
           "texte": "J'arrête le chariot et je signale le défaut",
@@ -89,11 +89,18 @@
           "retour": "Bonne réponse. Le chariot attend sa réparation."
         },
         {
-          "texte": "Je termine mon travail, puis je le signale",
-          "retour": "La fourche peut casser pendant ce travail."
+          "texte": "Je corrige avec le volant",
+          "retour": "Un frein défectueux fait perdre la maîtrise du chariot."
         }
       ],
-      "source": "cnesst-inspection-p9"
+      "source": "pat-inspection-p8",
+      "trace": [
+        {
+          "ligne": "devie",
+          "ton": "rouge",
+          "fleche": true
+        }
+      ]
     },
     {
       "gabarit": "demonstration",
@@ -153,9 +160,9 @@
         }
       ],
       "gestes": {
-        "fourches": "Cherchez une fissure sur les fourches.",
+        "fourches": "Regardez les fourches de près avant de répondre.",
         "pneus": "Cherchez une entaille sur les pneus.",
-        "sol": "Cherchez une fuite d'huile au sol.",
+        "sol": "Regardez le sol de près avant de répondre.",
         "plaque": "Vérifiez que la plaque se lit bien."
       },
       "reussi": "Vous avez trouvé les défauts. Ce chariot attend sa réparation.",

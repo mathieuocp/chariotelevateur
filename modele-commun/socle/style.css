@@ -86,7 +86,7 @@ button svg { width: 28px; height: 28px; margin: auto; fill: none; stroke: curren
 [data-gabarit=accueil] .ecran { display: block; }
 .tete { display: flex; flex-direction: column; }
 .tete .image { height: min(26dvh, 66vw); }
-.tete h1 { font-size: 3rem; }
+.tete h1 { font-size: min(3rem, 18vw); }
 .sous-titre { font-size: 1.35rem; color: var(--doux); }
 .objectifs ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .objectifs li { display: flex; gap: 12px; align-items: baseline; font-weight: 600; }
@@ -202,7 +202,7 @@ kbd { display: inline-block; font: 600 1.15rem Barlow, sans-serif; border: 2px s
 /* beaucoup de commandes (charge, départ, conduite libre) : elles forment une rangée en haut, la scène reste visible */
 .beaucoup .actions { position: fixed; left: max(14px, env(safe-area-inset-left)); right: calc(80px + env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
 .beaucoup .actions button { min-width: 78px; max-width: max(118px, 7.6rem); min-height: 58px; }
-.beaucoup .actions button:not([aria-pressed=true]) { background: rgba(18, 22, 28, .92); }
+.beaucoup .actions button:not([aria-pressed=true], .on) { background: rgba(18, 22, 28, .92); }
 [data-grand] .beaucoup .actions button { max-width: max-content; }
 .ecran:has(.beaucoup) .consigne { top: calc(var(--rangee, 80px) + 22px + env(safe-area-inset-top)); }
 .beaucoup [hidden] { display: none; }
@@ -309,6 +309,9 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--fond); 
   .texte { padding-top: 14px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); gap: 10px; }
   /* la question reste visible quand la réponse fait défiler le texte */
   html:not([data-grand]) [data-gabarit=question] .texte h1 { position: sticky; top: -14px; z-index: 1; margin: -14px 0 0; padding: 14px 0 6px; background: var(--fond); }
+  /* après une erreur, la réponse touchée, son explication et la bonne réponse passent avant la question */
+  html:not([data-grand]) [data-gabarit=question] .texte:has(.trouve) h1 { position: static; }
+  .choix button, [data-gabarit=question] .retour { scroll-margin-bottom: 96px; }
   .principal, .second { min-height: 50px; padding: 6px 14px; }
   .choix { gap: 8px; }
   .choix button { min-height: 50px; padding: 6px 12px; }
@@ -326,7 +329,7 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--fond); 
   /* cinq choix : deux rangées, l'explication reste visible */
   html:not([data-grand]) .ecran .situations:has(button:nth-child(5)) { grid-template-columns: 1fr 1fr 1fr; }
   html:not([data-grand]) .ecran .situations:has(button:nth-child(5)) button { grid-column: auto; padding: 6px 8px; }
-  .tete h1 { font-size: 2.3rem; }
+  .tete h1 { font-size: min(2.3rem, 7.5vw); }
   .tete .texte { gap: 6px; padding-bottom: 0; }
   .tete .pied { margin-bottom: 0; }
   .tete .pied .principal { flex: 0 1 12rem; }
@@ -334,8 +337,9 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--fond); 
 @media (orientation: landscape) and (min-width: 1100px) {
   :root { --ecran-large: 1.12; }
   h1 { font-size: 2.7rem; }
-  [data-gabarit=question] h1 { font-size: 2.3rem; }
-  .tete h1 { font-size: 4rem; }
+  [data-gabarit=question] h1 { font-size: min(2.3rem, 3.4vw); }
+  .tete h1 { font-size: min(4rem, 6.6vw); }
+  .tete { min-height: calc(100dvh - 72px); }   /* le premier titre du menu dépasse : on sait que la page continue */
   .texte { padding-left: 44px; padding-right: 44px; gap: 22px; }
   /* d'une page à l'autre, le module et le bouton gardent leur place ; le texte est centré entre les deux */
   .image ~ .texte::before, .image ~ .texte::after { content: ''; flex: 1 1 0; }

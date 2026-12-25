@@ -20,7 +20,10 @@
       ],
       "raison": "La ceinture vous garde sous le toit du chariot.",
       "narration": "Bouclez la ceinture avant de démarrer le moteur, même pour un court trajet. Si le chariot se renverse, restez assis. La ceinture vous garde dans le siège, sous le toit du chariot. Cette consigne vaut pour un chariot conduit assis. Elle est différente pour un chariot conduit debout.",
-      "source": "pat-ceinture-p13"
+      "source": "pat-ceinture-p13",
+      "aussi": [
+        "pat-assis-p12"
+      ]
     },
     {
       "gabarit": "fiche",

@@ -6,7 +6,7 @@ les autres. Elle ne change rien à la formation en ligne : tout se trouve dans c
 Trois parties. **Comprendre** : les pièces du chariot, puis son équilibre (le poids se déplace dans le triangle, en 3D).
 **Faire** : huit modules, un geste par module : une à trois fiches, une question, une démonstration, puis une seule pratique,
 « À votre tour ». L'aide paraît après 10 s sans action, après une erreur ou au toucher du bouton « ? ». « Continuer » mène
-toujours à la suite. **Vérifier** : sept situations à résoudre, puis le bilan (à revoir, pratiqué, à faire). Aucune note.
+toujours à la suite. **Vérifier** : huit situations à résoudre, puis le bilan (à revoir, pratiqué, à faire). Aucune note.
 
 | Dossier | Contenu |
 |---|---|
