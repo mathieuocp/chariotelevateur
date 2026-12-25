@@ -3,7 +3,10 @@
 Nouvelle version complète, construite d'après le cahier des charges du modèle commun. Elle sert de formation modèle pour
 les autres. Elle ne change rien à la formation en ligne : tout se trouve dans ce dossier.
 
-Deux parties. **Comprendre** : les pièces du chariot, puis son équilibre (le poids se déplace dans le triangle, en 3D). **Faire** : huit modules, un geste par module : une à trois fiches, une question, une démonstration, puis une seule pratique, « À votre tour ». L'aide paraît après 10 s sans action, après une erreur ou au toucher du bouton « ? ». « Continuer » mène toujours à la suite ; les gestes à améliorer attendent dans le bilan.
+Trois parties. **Comprendre** : les pièces du chariot, puis son équilibre (le poids se déplace dans le triangle, en 3D).
+**Faire** : huit modules, un geste par module : une à trois fiches, une question, une démonstration, puis une seule pratique,
+« À votre tour ». L'aide paraît après 10 s sans action, après une erreur ou au toucher du bouton « ? ». « Continuer » mène
+toujours à la suite. **Vérifier** : six situations à résoudre, puis le bilan (à revoir, pratiqué, à faire). Aucune note.
 
 | Dossier | Contenu |
 |---|---|
@@ -34,7 +37,8 @@ dictée. Une nouvelle remarque du propriétaire devient une nouvelle règle de l
 2. **Essais** (`tests/`) : vitesse, clavier, toucher, narration, formats, contrastes, pratiques conduites au complet
    (bien faites et avec chaque erreur prévue), rythme réel des démonstrations.
 3. **Regard** (`revision/regard.json`) : un relecteur qui n'a pas fait le travail juge les captures et les films. Son avis
-   porte une empreinte : dès qu'une image, un film ou un texte change, la règle repasse « à regarder ».
+   porte une empreinte : dès qu'une image, un film ou un texte change, la règle repasse « à regarder ». Les dix questions
+   « ouvrage » (O-A à O-J) jugent la formation entière et reçoivent une cote sur 10 : il en faut 8 partout.
 4. **Personne** : formateur, participants, vrais téléphones. Ces règles ne se cochent jamais toutes seules.
 
 Résultat : `revision/rapport.md` (règle par règle, avec la preuve) et `revision/journal.md` (une ligne par tour).
