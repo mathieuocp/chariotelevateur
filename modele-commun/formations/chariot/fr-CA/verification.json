@@ -75,7 +75,7 @@
         },
         {
           "texte": "Je klaxonne, puis je tourne",
-          "retour": "Averti ou non, il reste près de l'arrière, qui s'écarte vers lui."
+          "retour": "Même averti, il reste trop près de l'arrière du chariot."
         },
         {
           "texte": "J'attends qu'il s'éloigne, puis je tourne",
@@ -89,23 +89,23 @@
     },
     {
       "gabarit": "question",
-      "titre": "La pédale de frein devient molle pendant le travail. Que faites-vous ?",
-      "image": "verif-frein",
-      "description": "Gros plan sur les pédales du chariot. La pédale de frein est éclairée en bleu.",
-      "narration": "La pédale de frein devient molle pendant le travail. Que faites-vous ?",
+      "titre": "De l'huile coule sous le chariot. Que faites-vous ?",
+      "image": "verif-huile",
+      "description": "Gros plan sur le côté d'un chariot arrêté. Une flaque d'huile s'étend au sol, sous le mât.",
+      "narration": "Après la pause, de l'huile coule sous le chariot. Que faites-vous ?",
       "choix": [
         {
-          "texte": "Je roule plus lentement",
-          "retour": "Le frein peut lâcher, même à basse vitesse."
+          "texte": "J'essuie le sol et je repars",
+          "retour": "La fuite continue pendant le travail."
         },
         {
-          "texte": "Je termine, puis je le signale",
-          "retour": "Le frein peut lâcher pendant ce travail."
-        },
-        {
-          "texte": "J'arrête le chariot et je signale le défaut",
+          "texte": "Je laisse le chariot arrêté et je signale la fuite",
           "bon": true,
-          "retour": "Bonne réponse. Le chariot attend sa réparation."
+          "retour": "Bonne réponse. Du personnel qualifié trouve la fuite et la répare."
+        },
+        {
+          "texte": "Je finis mon quart, puis je la signale",
+          "retour": "La fuite peut s'aggraver pendant ce travail."
         }
       ],
       "source": "cnesst-inspection-p9",

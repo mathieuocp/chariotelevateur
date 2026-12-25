@@ -57,9 +57,11 @@ export function ouvrir(canvas) {
     // téléphone à l'horizontale : le sujet se place au-dessus des boutons et à gauche des pédales
     // rangée de commandes en haut : la scène descend, les panneaux restent visibles sous la consigne
     const rangee = def && (def.commandes || []).filter((x) => !['avancer', 'reculer', 'freiner', 'tourner'].includes(x)).length > 3;
-    if (couche() && !piece && !balance) camera.setViewOffset(l, h, def?.inspection ? 0 : l * 0.12, h * (def?.inspection ? 0.14 : rangee ? -0.13 : -0.02), l, h);
+    // grands caractères : la consigne prend plus de hauteur
+    const bas = document.documentElement.hasAttribute('data-grand') ? 0.08 : 0;
+    if (couche() && !piece && !balance) camera.setViewOffset(l, h, def?.inspection ? 0 : l * 0.12, h * (def?.inspection ? 0.14 : (rangee ? -0.13 : -0.02) - bas * (rangee ? 1.9 : 1)), l, h);
     // ordinateur : les touches occupent le coin droit, le sujet se place un peu à gauche
-    else if (!tactile && def && !def.inspection && !piece && !balance) camera.setViewOffset(l, h, l * 0.1, rangee ? h * -0.12 : 0, l, h);
+    else if (!tactile && def && !def.inspection && !piece && !balance) camera.setViewOffset(l, h, l * 0.1, h * -((rangee ? 0.12 : 0) + bas), l, h);
     else if (!tactile && def?.inspection) camera.setViewOffset(l, h, 0, h * 0.08, l, h);
     else camera.clearViewOffset();
     camera.updateProjectionMatrix();
