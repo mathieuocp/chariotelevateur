@@ -22,6 +22,22 @@ export const serveur = createServer((q, r) => {
 }).listen(0);
 export const ADRESSE = `http://localhost:${serveur.address().port}/`;
 export const ouvrirNavigateur = () => chromium.launch({ args: ['--use-gl=angle', '--ignore-gpu-blocklist'] });
+export const FORMATS = [
+  ['telephone-portrait', 390, 844, true], ['telephone-paysage', 844, 390, true], ['tablette-portrait', 820, 1180, true],
+  ['tablette-paysage', 1180, 820, true], ['ordinateur', 1366, 768, false], ['televiseur', 1920, 1080, false],
+];
+// Une page neuve, avec une mémoire choisie (réglages, gestes) ; toute erreur JavaScript est notée au rapport
+export async function ouvrirPage(nav, [, l, h, tactile], memoire = {}, r = null, { avant, adresse = '', mouvement = 'reduce' } = {}) {
+  const c = await nav.newContext({ viewport: { width: l, height: h }, hasTouch: tactile, isMobile: tactile, reducedMotion: mouvement, serviceWorkers: 'block' });
+  await c.addInitScript((m) => { for (const [k, v] of Object.entries(m)) if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, { 'sae.chariotelevateur': JSON.stringify(memoire) });
+  if (avant) await c.addInitScript(avant);
+  const p = await c.newPage();
+  p.on('pageerror', (e) => r?.erreurs.add(`JavaScript : ${e.message}`));
+  await p.goto(ADRESSE + adresse);
+  await p.waitForFunction(() => window.Socle);
+  await p.evaluate(() => document.fonts.ready);
+  return p;
+}
 // Rapport commun : une ligne par vérification, puis le total ; le code de sortie dit si tout est réussi.
 export function rapport() {
   const erreurs = new Set();
@@ -29,7 +45,7 @@ export function rapport() {
     erreurs,
     attendre(vrai, quoi) { console.log(`${vrai ? 'réussi' : 'ÉCHEC '}  ${quoi}`); if (!vrai) erreurs.add(quoi); return !!vrai; },
     async finir(nav) {
-      console.log(erreurs.size ? `\n${erreurs.size} erreur(s) :\n- ${[...erreurs].join('\n- ')}` : '\nAucune erreur.');
+      console.log(erreurs.size ? `\n${[...erreurs].map((e) => `ERREUR  ${e}`).join('\n')}` : '\nAucune erreur.');
       await nav?.close();
       serveur.close();
       process.exit(erreurs.size ? 1 : 0);

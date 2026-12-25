@@ -5,15 +5,11 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, rea
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import esbuild from 'esbuild';
-import { F, MAX, RACINE, SITE, compter, contenu, ecransGeneraux } from './commun.mjs';
+import { F, MAX, RACINE, SITE, compter, contenu, ecransGeneraux, importer } from './commun.mjs';
 import { phrases } from './phrases.mjs';
 
 const brouillon = process.argv.includes('--brouillon');
 const c = contenu(), { formation, modules, sources, points, ui, textes, commandes, voix } = c;
-const importer = async (f) => {
-  const code = (await esbuild.build({ entryPoints: [path.join(F, f)], bundle: true, format: 'esm', write: false, loader: { '.webp': 'dataurl', '.png': 'dataurl' }, logLevel: 'error' })).outputFiles[0].text;
-  return import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
-};
 const { PICTOS, VOLANT } = await importer('machine/pictos.js');
 const { PRATIQUES } = await importer('machine/pratiques.js');
 

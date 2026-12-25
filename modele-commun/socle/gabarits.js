@@ -40,7 +40,9 @@ function piece(e, ctx) {
   ctx.zone.querySelector('[data-suite]').onclick = ctx.suivant;
   ctx.dire(e.narration);
   const cadre = ctx.zone.querySelector('.image'), canvas = ctx.canvas;
-  ctx.machine().then((m) => {
+  // le texte et l'image s'affichent d'abord ; la vue 3D vient à l'image suivante
+  const apresAffichage = () => new Promise((f) => { requestAnimationFrame(() => setTimeout(f)); });
+  apresAffichage().then(ctx.machine).then((m) => {
     if (!ouvert) return;
     machine = m;
     canvas.setAttribute('aria-label', e.description);
@@ -63,7 +65,8 @@ function piece(e, ctx) {
 }
 
 function demonstration(e, ctx) {
-  const ui = ctx.ui;
+  // animations réduites : l'image finale de chaque plan, sans mouvement
+  const ui = ctx.ui, fixe = matchMedia('(prefers-reduced-motion: reduce)').matches;
   ctx.zone.innerHTML = `<div class="image film"><video playsinline muted preload="auto" poster="${ctx.image(ctx.module.carte)}" aria-label="${ech(e.description)}"></video>
     <button class="rondbouton" data-pause aria-label="${ui.pause}">${ICONES.pause}</button></div>
     <div class="texte"><h1 tabindex="-1" class="cache">${txt(e.titre)}</h1><p class="legende" aria-live="polite"></p>
@@ -79,7 +82,7 @@ function demonstration(e, ctx) {
       if (!ouvert) return;
       video.src = adresse = URL.createObjectURL(b);
       video.currentTime = e.segments[Math.max(0, i)].de;
-      if (!enPause) video.play().catch(() => {});
+      if (!enPause && !fixe) video.play().catch(() => {});
     }).catch(() => {});
   };
 
@@ -91,9 +94,9 @@ function demonstration(e, ctx) {
     let dite = false;
     phrase = { finie: () => dite };
     ctx.dire(s.texte).then((ok) => { dite = true; if (ok && ouvert) suivre(); });
-    if (Math.abs(video.currentTime - s.de) > 0.3) video.currentTime = s.de;
+    if (fixe) video.currentTime = s.a - 0.08; else if (Math.abs(video.currentTime - s.de) > 0.3) video.currentTime = s.de;
     garde = performance.now();
-    if (!enPause) video.play().catch(() => {});
+    if (!enPause && !fixe) video.play().catch(() => {});
   };
   // le film attend la fin de la phrase avant de passer au segment suivant
   const suivre = () => {
@@ -101,7 +104,8 @@ function demonstration(e, ctx) {
     const s = e.segments[i];
     // vidéo impossible à lire : les légendes continuent, au rythme prévu
     const bloquee = video.readyState < 2 && performance.now() - garde > (s.a - s.de) * 1000 + 4000;
-    if (!s || video.currentTime < s.a - 0.04 && !video.ended && !bloquee) return;
+    if (fixe && performance.now() - garde < Math.max(3000, (s.a - s.de) * 1000)) return;
+    if (!s || !fixe && video.currentTime < s.a - 0.04 && !video.ended && !bloquee) return;
     if (!phrase.finie()) { video.pause(); return; }
     if (i + 1 < e.segments.length) segment(i + 1);
     else { fini = true; video.pause(); revoir.hidden = false; bPause.hidden = true; }
@@ -115,7 +119,7 @@ function demonstration(e, ctx) {
   bPause.onclick = () => {
     enPause = !enPause;
     dessin();
-    if (enPause) { video.pause(); ctx.voix.suspendre(); } else { ctx.voix.reprendre(); video.play().catch(() => {}); }
+    if (enPause) { video.pause(); ctx.voix.suspendre(); } else { ctx.voix.reprendre(); if (!fixe) video.play().catch(() => {}); }
   };
   revoir.onclick = lancer;
   $('[data-suite]').onclick = ctx.suivant;

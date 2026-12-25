@@ -31,6 +31,9 @@ export function marcher(p, x, z, vitesse, dt) {
   return false;
 }
 
+// Rythme réel : au plus 10 km/h, comme le simulateur ; un choc ou un freinage arrête le chariot en une fraction de seconde, pas d'un coup.
+const VITESSE_MAX = 10 / 3.6, FREINAGE_MAX = 4;
+
 // Joue la physique d'une phase de src/demos.js (accidents documentés, déjà validés), sans voix ni caméra.
 export class Phase {
   constructor(phase, monde, chariot, scene) {
@@ -52,15 +55,17 @@ export class Phase {
     if (!s) return;
     this.total += dt;
     const I = (typeof s.in === 'function' ? s.in(this.c) : s.in) || {};
-    const gaz = I.speed !== undefined ? borner((I.speed - fl.v) * 1.5, -1, 1) : I.throttle || 0;
+    const gaz = I.speed !== undefined ? borner((borner(I.speed, -VITESSE_MAX, VITESSE_MAX) - fl.v) * 1.5, -1, 1) : I.throttle || 0;
     fl.horn = this.total < this.klaxon;
     if (fl.horn) fl.lastHorn = fl.time;
     fl.demoPhys = true;
     this.reste += dt;
+    const avant = borner(fl.v, -VITESSE_MAX, VITESSE_MAX);
     while (this.reste >= 1 / 120 - 1e-9) { fl.update(1 / 120, { throttle: gaz, steer: I.steer || 0, brake: I.brake || 0, lift: I.lift || 0, tilt: I.tilt || 0, rateSteer: false, analogSteer: !!I.fastSteer, analogLift: true }, world); this.reste -= 1 / 120; }
     this.c.time += dt;
     s.every?.(this.c, dt);
     this.t += dt;
+    if (!fl.tipping && !fl.pitching) fl.v = borner(borner(fl.v, -VITESSE_MAX, VITESSE_MAX), avant - FREINAGE_MAX * dt, avant + FREINAGE_MAX * dt);
     world.update(dt, fl);
     if (this.segment === s && this.t >= s.d) { this.i++; this.t = 0; if (this.segment) this.entrer(); }
   }

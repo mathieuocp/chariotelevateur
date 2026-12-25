@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import esbuild from 'esbuild';
 
 export const RACINE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const FORMATION = process.env.FORMATION || 'chariot';
@@ -51,3 +52,8 @@ export function compter(e, c, commandes = []) {
   }[e.gabarit]?.();
 }
 export const ecransGeneraux = (c) => [{ gabarit: 'accueil', titre: c.textes.titre, ...c.textes.accueil }, { gabarit: 'bilan', ...c.textes.bilan }];
+// Charge un module de la formation dans Node (images comprises).
+export async function importer(f) {
+  const code = (await esbuild.build({ entryPoints: [path.join(F, f)], bundle: true, format: 'esm', write: false, loader: { '.webp': 'dataurl', '.png': 'dataurl' }, logLevel: 'error' })).outputFiles[0].text;
+  return import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
+}

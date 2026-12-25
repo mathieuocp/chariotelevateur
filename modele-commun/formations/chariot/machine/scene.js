@@ -6,6 +6,12 @@ import { addEnvironment } from '../../../../src/materials.js';
 
 export { THREE };
 
+// L'entrepôt du simulateur, sans le poteau « Klaxonnez » du coin du virage : le chariot qui bascule le heurtait,
+// et le renversement semblait venir du choc. Aucune vitesse chiffrée non plus : elle cachait le chariot, et l'employeur la fixe.
+class Entrepot extends World {
+  sign(x, z, ...reste) { if ((x > -13 && x < -10 && z > 0) || /km\/h/.test(reste.join())) return; super.sign(x, z, ...reste); }
+}
+
 export function creerScene(canvas, { ombres = 2048, ratio = 1 } = {}) {
   const rendu = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   rendu.setPixelRatio(ratio);
@@ -26,7 +32,7 @@ export function creerScene(canvas, { ombres = 2048, ratio = 1 } = {}) {
   soleil.shadow.bias = -0.0005;
   scene.add(soleil);
   const camera = new THREE.PerspectiveCamera(50, 4 / 3, 0.05, 200);
-  const monde = new World(scene);
+  const monde = new Entrepot(scene);
   const chariot = new Forklift(scene);
   return { rendu, scene, camera, monde, chariot };
 }

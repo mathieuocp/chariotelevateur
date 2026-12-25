@@ -74,17 +74,16 @@ const FILMS = {
     { id: 'demarrer', d: 4.2, conduite: (s) => (s.t > 1.6 ? droite(s.chariot, 0, VOIE_Z, PI / 2, 1.3) : repos()),
       chaque: (s) => { s.chariot.engineOn = s.t > 0.5; s.chariot.parkBrake = s.t < 1.4; },
       camera: fixe([-16.6, 2.5, -5.4], [-22.6, 1.1, -0.6], 42) },
-    { id: 'sans', d: 3.4, net: true, debut: demo('renversement', 'bad', 10.0), camera: (s) => ({ pos: [-9, 3, 6.8], vers: [s.chariot.x, 0.9, s.chariot.z], angle: 38 }) },
-    { id: 'ejecte', d: 4.2, camera: fixe([0.8, 2.9, 4.6], [-6.2, 0.2, 5.2], 42) },
-    { id: 'attache', d: 6.0, net: true, debut: (s) => { demo('renversement', 'bad', 11.9)(s); s.chariot.belt = true; },
-      chaque: (s) => { s.chariot.belt = true; }, camera: fixe([0.8, 2.9, 4.6], [-6.2, 0.2, 5.2], 42) },
+    { id: 'sans', d: 3.4, net: true, debut: (s) => basculer(s, -22, false), conduite: (s) => brusque(s.chariot), camera: (s) => FACE(s.chariot), suivi: 3.5 },
+    { id: 'ejecte', d: 4.2, net: true, conduite: (s) => brusque(s.chariot), camera: CHUTE },
+    { id: 'attache', d: 6.0, net: true, debut: (s) => basculer(s, -18, true), conduite: (s) => brusque(s.chariot), camera: CHUTE },
     { id: 'toujours', d: 4.2, net: true, debut: (s) => vide(s, { x: -24, z: VOIE_Z, h: PI / 2 }, { ceinture: false, moteur: false, frein: true }),
       conduite: () => repos(), chaque: (s) => { const k = borner((s.t - 0.4) / 2.2, 0, 1); s.chariot.beltReach = k; s.chariot.belt = k >= 0.65; }, camera: P.ceinture },
   ],
   virage: [
     { id: 'ralentir', d: 4.6, debut: (s) => { vide(s, { x: -21.4, z: VOIE_Z, h: PI / 2 }); s.chariot.v = 2.4; }, conduite: (s) => suivre(s.chariot, s.chariot.x < -18 ? 2.4 : 1.1), camera: (s) => FACE(s.chariot), suivi: 3.5 },
     { id: 'tourner', d: 5, conduite: (s) => suivre(s.chariot, 1.1), camera: (s) => FACE(s.chariot), suivi: 3.5 },
-    { id: 'vite', d: 2.9, net: true, debut: (s) => { vide(s, { x: -22, z: VOIE_Z, h: PI / 2 }); s.chariot.v = VITE; }, conduite: (s) => brusque(s.chariot), camera: (s) => FACE(s.chariot), suivi: 3.5 },
+    { id: 'vite', d: 2.9, net: true, debut: (s) => basculer(s, -22, true), conduite: (s) => brusque(s.chariot), camera: (s) => FACE(s.chariot), suivi: 3.5 },
     { id: 'renverse', d: 3.4, conduite: (s) => brusque(s.chariot), camera: (s) => FACE(s.chariot), suivi: 3.5 },
     { id: 'encore', d: 4.4, net: true, debut: (s) => { vide(s, { x: -21, z: VOIE_Z, h: PI / 2 }); s.chariot.v = 2.4; }, conduite: (s) => suivre(s.chariot, s.chariot.x < -18 ? 2.4 : 1.1), camera: (s) => DERRIERE(s.chariot), suivi: 3.5 },
     { id: 'stable', d: 4.4, conduite: (s) => suivre(s.chariot, 1.1), camera: (s) => DERRIERE(s.chariot), suivi: 3.5 },
@@ -110,7 +109,7 @@ const FILMS = {
     { id: 'monter', d: 5.0, debut: (s) => { vide(s, { x: 13.2, z: RAMPE_Z, h: PI / 2 }); porter(s); }, conduite: (s) => droite(s.chariot, 0, RAMPE_Z, PI / 2, 1.5), camera: PENTE, suivi: 3 },
     { id: 'descendre', d: 5.0, net: true, debut: (s) => { vide(s, { x: 22.4, z: RAMPE_Z, h: PI / 2 }); porter(s); s.chariot.driverLook = 1; }, conduite: (s) => droite(s.chariot, 0, RAMPE_Z, PI / 2, -1.3), camera: PENTE, suivi: 3 },
     { id: 'bas', d: 3.4, net: true, debut: (s) => { vide(s, { x: 23.6, z: RAMPE_Z, h: -PI / 2 }, { incl: 0 }); s.palette = porter(s, { loadH: 0.9 }); }, conduite: (s) => droite(s.chariot, 0, RAMPE_Z, -PI / 2, 2.4), camera: PENTE, suivi: 3 },
-    { id: 'glisse', d: 3.4, conduite: () => arret(), chaque: glisser, camera: PENTE, suivi: 3 },
+    { id: 'glisse', d: 3.4, conduite: () => arret({ brake: 0.85 }), chaque: glisser, camera: PENTE, suivi: 3 },
     { id: 'recule', d: 4.6, net: true, debut: (s) => { vide(s, { x: 21.4, z: RAMPE_Z, h: PI / 2 }); porter(s); s.chariot.driverLook = 1; }, conduite: (s) => droite(s.chariot, 0, RAMPE_Z, PI / 2, -1.2), camera: PENTE, suivi: 3 },
     { id: 'droit', d: 4.0, conduite: (s) => droite(s.chariot, 0, RAMPE_Z, PI / 2, -1.2), camera: PENTE, suivi: 3 },
   ],
@@ -146,9 +145,12 @@ function rouler(s, dt) {
   f.v = -s.vr;
 }
 // allure constante, trop grande ; le cariste tourne tard et à fond, à la vitesse d'une main : la physique renverse le chariot
-const VITE = 3.1;
-const brusque = (fl) => (fl.x < DEBUT_VIRAGE_X - 0.9 ? suivre(fl, VITE)
+// (rythme réel, remarque du propriétaire : au plus 10 km/h et 1,7 tour de volant par seconde, vérifié par tests/films.mjs)
+const VITE = 2.72;
+const brusque = (fl) => (fl.x < DEBUT_VIRAGE_X - 0.4 ? suivre(fl, VITE)
   : { ...suivre(fl, VITE), steer: -1 });
+function basculer(s, x, ceinture) { vide(s, { x, z: VOIE_Z, h: PI / 2 }, { ceinture }); s.chariot.v = VITE; }
+function CHUTE() { return { pos: [-8.2, 3.2, 9.6], vers: [-12.8, 0.6, 1.4], angle: 38 }; }
 function FACE(fl) { return { pos: [-5.0, 3.3, -5.8], vers: [borner(fl.x + 0.9, -17.5, -11.6), 0.8, fl.z * 0.6], angle: 40 }; }
 function DERRIERE(fl) {
   const s = Math.sin(fl.h), c = Math.cos(fl.h);
@@ -167,7 +169,7 @@ const VUES = {
     points: (s) => ({ A: [pres(s.chariot, 0.05, 1.15, 0.5)], B: [pres(s.chariot, -0.15, 0.02, 1.35)], C: [pres(s.chariot, 0.75, 0.5, -1.5)] }) },
   'depart-formation': { prep: (s) => { vide(s, { x: -14, z: -10, h: 0.35 }); const p = s.monde.addPedestrian([[0, 0], [0, 0]], 0); const q = pres(s.chariot, 2.1, 0, 0.7), r = pres(s.chariot, 0, 0, -0.6); p.h = Math.atan2(r[0] - q[0], r[2] - q[2]); p.mesh.position.set(q[0], 0, q[2]); p.mesh.rotation.y = p.h; p.arms[0].rotation.x = -1.0; }, camera: (s) => ({ pos: pres(s.chariot, 2.2, 2.0, 5.2), vers: pres(s.chariot, 0.5, 1.05, -0.2), angle: 42 }) },
   'depart-ceinture': { prep: (s) => vide(s, { x: -14, z: -10, h: 0.35 }), camera: (s) => ({ ...P.ceinture(s) }), points: (s) => ({ r1: [pres(s.chariot, 0.0, 1.38, -0.85)] }) },
-  'depart-bascule': { prep: (s) => { FILMS.depart[4].debut(s); for (let k = 0; k < 96; k++) { s.chariot.belt = true; s.phase.avancer(1 / 60); } }, camera: () => ({ pos: [-1.6, 3.0, 7.6], vers: [-7.4, 0.7, 4.3], angle: 44 }) },
+  'depart-bascule': { prep: (s) => { basculer(s, -16, true); for (let k = 0; k < 1200 && s.chariot.roll < 0.75; k++) s.chariot.update(1 / 120, brusque(s.chariot), s.monde); }, camera: (s) => ({ ...CHUTE(), vers: [s.chariot.x, 1.0, s.chariot.z], angle: 24 }) },
   'depart-sans': { prep: (s) => vide(s, { x: -14, z: -10, h: 0.35 }, { ceinture: false }), camera: (s) => P.ceinture(s) },
   fiche: { sansPlafond: true, prep: (s) => vide(s, { x: -16.9, z: VOIE_Z, h: PI / 2 }), pos: [-6.6, 6.8, -7.8], vers: [-13.7, 0.2, 0.4], angle: 47,
     points: () => ({ ligne: [[-15.2, VOIE_Z], [-13.1, VOIE_Z]], virage: [[-13.1, VOIE_Z], [-12.2, -0.92], [-11.2, -0.45], [-10.5, 0.4], [-10.2, 1.5], [-10.2, 3.6]], r1: [[-13.9, -2.1]], r2: [[-10.0, -1.3]] }) },

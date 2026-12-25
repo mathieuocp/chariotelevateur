@@ -16,7 +16,7 @@ export function pratique(e, ctx) {
 
   const montrer = (html) => { carte.innerHTML = html; carte.hidden = !html; };
   const boutons = (l) => {
-    for (const [cle, f] of l) $(`[data-${cle}]`).onclick = f;
+    for (const [cle, f] of l) $(`.carte [data-${cle}]`).onclick = f;
     $('.carte .principal')?.focus({ preventScroll: true });
   };
   const direConsigne = (t) => { consigne.innerHTML = txt(t); consigne.hidden = !t; };
@@ -39,7 +39,7 @@ export function pratique(e, ctx) {
   const noms = ctx.commandes, dessins = ctx.pictos;
   function poserCommandes(liste) {
     const picto = (c) => `<button data-c="${c}" aria-label="${ech(noms[c].nom)}" title="${ech(noms[c].nom)}"${noms[c].type === 'appui' ? ' aria-pressed="false"' : ''}>${dessins[c]}${tactile ? '' : `<kbd>${noms[c].touches[0]}</kbd>`}</button>`;
-    const actions = liste.filter((c) => dessins[c]), conduite = liste.filter((c) => !dessins[c]);
+    const actions = liste.filter((c) => dessins[c]), conduite = Object.keys(noms).filter((c) => liste.includes(c) && !dessins[c]);   // ordre de la formation : frein à gauche de l'accélérateur
     const rangee = actions.length ? `<div class="actions" data-n="${actions.length}">${actions.map(picto).join('')}</div>` : '';
     if (tactile) {
       zoneCmd.innerHTML = `${conduite.includes('tourner') ? `<div class="volant" data-c="tourner" role="slider" aria-label="${ech(noms.tourner.nom)}" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">${ctx.volant}</div>` : ''}

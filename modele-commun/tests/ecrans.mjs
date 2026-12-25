@@ -1,73 +1,76 @@
-// Parcourt la formation construite (modele-commun/site/) sur les formats de référence : rien ne dépasse, tout s'utilise.
-//   node modele-commun/tests/ecrans.mjs [dossier des captures]
+// Tous les écrans, sur les six formats de référence, à 100 % et à 200 % : rien ne dépasse, tout se lit, tout se touche.
+//   node modele-commun/tests/ecrans.mjs [format…] [--captures <dossier>]
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { ADRESSE, SITE, ouvrirNavigateur, serveur } from './commun.mjs';
+import { ADRESSE, FORMATS, RACINE, ouvrirNavigateur, ouvrirPage, rapport } from './commun.mjs';
 
-const SORTIE = process.argv[2] || path.join(SITE, '../tests/captures');
+const args = process.argv.slice(2), k = args.indexOf('--captures');
+const SORTIE = k >= 0 ? args.splice(k, 2)[1] : path.join(RACINE, 'tests/captures');
 mkdirSync(SORTIE, { recursive: true });
-const FORMATS = [
-  ['telephone-portrait', 390, 844, true], ['telephone-paysage', 844, 390, true], ['tablette-portrait', 820, 1180, true],
-  ['tablette-paysage', 1180, 820, true], ['ordinateur', 1366, 768, false], ['televiseur', 1920, 1080, false],
-];
-const erreurs = [];
-const nav = await ouvrirNavigateur();
+const r = rapport(), nav = await ouvrirNavigateur();
 
-async function ouvrir(l, h, tactile, reglages = {}) {
-  const c = await nav.newContext({ viewport: { width: l, height: h }, hasTouch: tactile, isMobile: tactile });
-  await c.addInitScript((r) => localStorage.setItem('sae.virage', JSON.stringify({ reglages: r })), { son: false, ...reglages });
-  const p = await c.newPage();
-  p.on('pageerror', (e) => erreurs.push(`JavaScript : ${e.message}`));
-  await p.goto(ADRESSE);
-  await p.waitForFunction(() => window.Socle);
-  await p.evaluate(() => document.fonts.ready);
-  return p;
-}
-
-// rien ne dépasse, cibles de 48 px, texte d'au moins 16 px (28 px au téléviseur pour le texte principal)
+// Mesures dans la page : débordements, chevauchements, tailles, contrastes
 const mesurer = (p) => p.evaluate(() => {
-  const d = [], L = innerWidth;
+  const d = [], L = innerWidth, g = document.body.dataset.gabarit;
   if (document.documentElement.scrollWidth > L + 1) d.push(`page plus large que l'écran (${document.documentElement.scrollWidth})`);
-  const vu = (e) => { const r = e.getBoundingClientRect(); return r.width > 2 && getComputedStyle(e).visibility !== 'hidden' && !(document.body.dataset.gabarit === 'pratique' && document.querySelector('.tourner')?.offsetParent && !e.closest('.tourner')) ? r : null; };
-  for (const e of document.querySelectorAll('button, .volant, .pedale')) {
-    const r = vu(e);
-    if (r && (r.width < 47.5 || r.height < 47.5)) d.push(`cible trop petite : ${e.textContent.trim() || e.getAttribute('aria-label')} ${Math.round(r.width)}×${Math.round(r.height)}`);
+  const debout = g === 'pratique' && getComputedStyle(document.querySelector('.tourner')).display !== 'none';
+  const vu = (e) => { const b = e.getBoundingClientRect(); return b.width > 2 && b.height > 2 && getComputedStyle(e).visibility !== 'hidden' && !(debout && !e.closest('.tourner')) && !e.closest('.cache') ? b : null; };
+  const nom = (e) => (e.textContent.trim() || e.getAttribute('aria-label') || e.className).slice(0, 40);
+  for (const e of document.querySelectorAll('button, a[href], .volant, .pedale')) {
+    const b = vu(e);
+    if (b && !e.closest('p') && (b.width < 47.5 || b.height < 47.5)) d.push(`cible trop petite : ${nom(e)} ${Math.round(b.width)}×${Math.round(b.height)}`);
   }
-  for (const e of document.querySelectorAll('h1, h2, p, li, button, .pedale, .touches span, kbd, .consigne')) {
-    const r = vu(e);
-    if (!r || !e.textContent.trim()) continue;
-    const t = parseFloat(getComputedStyle(e).fontSize);
-    if (t < 16) d.push(`texte de ${t} px : ${e.textContent.trim().slice(0, 30)}`);
-    if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth) d.push(`texte coupé : ${e.textContent.trim().slice(0, 40)}`);
-    if (!e.closest('.cache') && !e.classList.contains('cache') && (r.left < -1 || r.right > L + 1)) d.push(`hors de l'écran : ${e.textContent.trim().slice(0, 40)}`);
+  // contraste : couleur du texte sur le premier fond plein derrière lui
+  const rgb = (c) => { const m = c.match(/[\d.]+/g).map(Number); return /^color\(srgb/.test(c) ? [m[0] * 255, m[1] * 255, m[2] * 255, m[3] ?? 1] : [m[0], m[1], m[2], m[3] ?? 1]; };
+  const lum = (c) => c.slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((s, x, i) => s + x * [0.2126, 0.7152, 0.0722][i], 0);
+  const fond = (e) => { for (let n = e; n; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c[3] > 0.85) return c; } return [255, 255, 255, 1]; };
+  for (const e of document.querySelectorAll('h1, h2, h3, p, li, a, button, .pedale, .touches span, kbd, .consigne, .rond')) {
+    const b = vu(e);
+    if (!b || !e.textContent.trim()) continue;
+    const s = getComputedStyle(e), t = parseFloat(s.fontSize), direct = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    if (direct && t < 16) d.push(`texte de ${t} px : ${nom(e)}`);
+    if (direct && t < 18 && !e.closest('.lien, kbd, .credit')) d.push(`texte principal de ${t} px : ${nom(e)}`);
+    if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth && s.display !== 'inline') d.push(`texte coupé : ${nom(e)}`);
+    if (b.left < -1 || b.right > L + 1) d.push(`hors de l'écran : ${nom(e)}`);
+    if (direct) {
+      const a = lum(rgb(s.color)), f = lum(fond(e)), c = (Math.max(a, f) + 0.05) / (Math.min(a, f) + 0.05);
+      if (c < (t >= 24 || (t >= 18.6 && +s.fontWeight >= 600) ? 3 : 4.5) - 0.01) d.push(`contraste ${c.toFixed(1)} : ${nom(e)}`);
+    }
   }
-  const z = [...document.querySelectorAll('.ecran > .consigne, .ecran > .rondbouton, .volant, .pedales, .touches')].filter((e) => vu(e)).map((e) => [e.className, e.getBoundingClientRect()]);
-  z.forEach(([a, r], i) => z.slice(i + 1).forEach(([b, s]) => { if (r.left < s.right && s.left < r.right && r.top < s.bottom && s.top < r.bottom) d.push(`${a} et ${b} se chevauchent`); }));
-  const t = document.querySelector('.texte'), defile = Math.max(document.documentElement.scrollHeight - innerHeight, t ? t.scrollHeight - t.clientHeight : 0);
+  const z = [...document.querySelectorAll('.ecran > .consigne, .ecran > .rondbouton, .volant, .droite, .touches, .reponses, .tourneurs')].filter(vu).map((e) => [e.className, e.getBoundingClientRect()]);
+  z.forEach(([a, x]) => { if (x.top < -1 || x.bottom > innerHeight + 1) d.push(`${a} hors de l'écran`); });
+  z.forEach(([a, x], i) => z.slice(i + 1).forEach(([b, y]) => { if (x.left < y.right && y.left < x.right && x.top < y.bottom && y.top < x.bottom) d.push(`${a} et ${b} se chevauchent`); }));
+  const im = document.querySelector('.ecran > .image')?.getBoundingClientRect();
+  if (im && innerHeight > innerWidth && L <= 700 && im.height > innerHeight * 0.405) d.push(`image de ${Math.round(im.height / innerHeight * 100)} % de l'écran`);
+  const t = document.querySelector('.ecran > .texte'), defile = Math.max(document.documentElement.scrollHeight - innerHeight, t ? t.scrollHeight - t.clientHeight : 0);
   return { d, defile, corps: parseFloat(getComputedStyle(document.body).fontSize) };
 });
 
-await Promise.all(FORMATS.map(async ([nom, l, h, tactile]) => {
-  for (const taille of [100, 200]) {
-    const p = await ouvrir(l, h, tactile, { taille });
-    const n = await p.evaluate(() => window.Socle.module.ecrans.length);
-    for (let i = 0; i < n; i++) {
-      if (await p.evaluate((k) => window.Socle.module.ecrans[k].gabarit, i) === 'bilan') await p.evaluate(() => { window.Socle.ctx.resultat = { gestes: ['ralentir', 'freiner', 'cones'] }; });
-      await p.evaluate((k) => window.Socle.aller(k), i);
+await Promise.all(FORMATS.filter(([n]) => !args.length || args.includes(n)).map(async (format) => {
+  const [nom] = format;
+  const cas = [[100, 'nuit'], [200, 'nuit'], ...(nom === 'telephone-portrait' || nom === 'ordinateur' ? [[100, 'claire'], [100, 'classique']] : [])];
+  await Promise.all(cas.map(async ([taille, look]) => {
+    const gestes = Object.fromEntries([['inspection', ['fourches', 'sol']], ['charge', ['basse']], ['pietons', ['klaxonner']]]);
+    const p = await ouvrirPage(nav, format, { reglages: { son: false, taille, look }, gestes }, r);
+    const ecrans = await p.evaluate(() => [['accueil', 0], ...window.Socle.ctx.modules.flatMap((m) => m.ecrans.map((e, i) => [m.id, i])), ['bilan', 0], ['libre', 0]]);
+    let n = 0;
+    for (const [id, i] of ecrans) {
+      if (look !== 'nuit' && !['accueil', 'virage', 'quai', 'bilan'].includes(id)) continue;
+      await p.evaluate(([a, b]) => window.Socle.aller(a, b), [id, i]);
       const g = await p.evaluate(() => document.body.dataset.gabarit);
-      if (g === 'question') await p.locator('.choix button').first().click();
-      if (g === 'pratique') { await p.waitForFunction(() => window.Socle.ctx.machine && document.querySelector('.carte').hidden, null, { timeout: 90000 }); await p.waitForTimeout(900); await p.evaluate(() => window.Socle.ctx.machine.pause()); }
-      await p.waitForTimeout(350);
-      const m = await mesurer(p);
-      for (const x of m.d) erreurs.push(`${nom}, ${taille} %, écran ${i + 1} : ${x}`);
-      if (nom === 'televiseur' && m.corps < 28) erreurs.push(`téléviseur : texte de ${m.corps} px`);
-      if (taille === 100 && m.defile > 1) console.log(`${nom}, écran ${i + 1} : la page défile de ${Math.round(m.defile)} px`);
-      await p.screenshot({ path: path.join(SORTIE, `${nom}-${taille}-${i + 1}.jpg`), type: 'jpeg', quality: 80 });
+      if (g === 'question') { await p.locator('.choix button').first().click(); }
+      if (g === 'pratique') { await p.waitForFunction(() => document.querySelector('.commandes')?.children.length, null, { timeout: 60000 }); await p.evaluate(async () => (await window.Socle.ctx.machine()).pause()); }
+      if (g === 'piece') await p.waitForSelector('.tourneurs', { timeout: 60000 });
+      await p.waitForTimeout(40);
+      const m = await mesurer(p), ou = `${nom}, ${taille} %, ${look}, ${id} ${i + 1}`;
+      n++;
+      for (const x of m.d) r.erreurs.add(`${ou} : ${x}`);
+      if (nom === 'televiseur' && m.corps < 28) r.erreurs.add(`téléviseur : texte de ${m.corps} px`);
+      if (taille === 100 && look === 'nuit' && m.defile > 1 && g !== 'accueil') console.log(`info    ${ou} : la page défile de ${Math.round(m.defile)} px`);
+      if (taille === 100 && look === 'nuit' || id === 'virage' || id === 'accueil') await p.screenshot({ path: path.join(SORTIE, `${nom}-${taille}-${look}-${id}-${i + 1}.jpg`), type: 'jpeg', quality: 78 });
     }
+    r.attendre(![...r.erreurs].some((e) => e.startsWith(`${nom}, ${taille} %, ${look},`)), `${nom}, ${taille} %, ${look} : ${n} écrans`);
     await p.context().close();
-  }
+  }));
 }));
-console.log(erreurs.length ? `\n${erreurs.length} erreur(s) :\n- ${[...new Set(erreurs)].join('\n- ')}` : '\nAucune erreur.');
-await nav.close();
-serveur.close();
-process.exit(erreurs.length ? 1 : 0);
+await r.finir(nav);
