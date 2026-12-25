@@ -97,7 +97,7 @@ export const VUES = {
   haute: (c) => ({ pos: pres(c.chariot, 2.7, 5.4, -4.6), vers: pres(c.chariot, -0.2, 0.3, 3.8) }),
   // le cariste regarde derrière lui avant de partir
   autour: (c) => ({ pos: pres(c.chariot, 1.7, 2.9, 2.7), vers: pres(c.chariot, -0.2, 0.9, -3.4), angle: 52 }),
-  poste: (c) => ({ pos: pres(c.chariot, 2.5, 2.6, 1.0), vers: pres(c.chariot, 0, 1.25, -0.7), angle: 46 }),
+  poste: (c) => ({ pos: pres(c.chariot, 2.9, 2.8, 1.2), vers: pres(c.chariot, 0, 1.6, -0.6), angle: 52 }),
   // du côté libre de la rampe : de l'autre côté, un mur cacherait le chariot
   flanc: (c) => ({ pos: pres(c.chariot, 5.4, 2.5, 1.6), vers: pres(c.chariot, 0, 0.7, 0.1), angle: 50 }),
   cote: (c) => ({ pos: pres(c.chariot, -5.4, 2.6, 2.4), vers: pres(c.chariot, 0, 0.7, 0.1), angle: 50 }),
@@ -386,7 +386,7 @@ export const PRATIQUES = {
     commandes: ['ceinture', 'moteur', 'frein', 'klaxon', 'lever', 'abaisser', 'inclinerArriere', 'inclinerAvant', 'retenue', 'niveleur', ...DEUX_SENS],
     depart(c) {
       c.monde.dockReset({ trailer: true, locked: false, leveler: 0 });
-      placer(c.chariot, { x: -22, z: -9, h: 0 });
+      placer(c.chariot, { x: -17.6, z: -10, h: 0 });
       Object.assign(c.chariot, { belt: false, engineOn: false, parkBrake: true, forkY: 0, tilt: 0 });
       palettiers(c.monde);
       const z0 = CHARGE.zone;

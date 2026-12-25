@@ -64,9 +64,14 @@ export function pratique(e, ctx) {
       b.onpointerdown = (ev) => { b.setPointerCapture(ev.pointerId); if (etat === 'conduite') mettre(true); };
       b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => mettre(false);
     }
+    // la consigne se place sous la rangée des commandes, quelle que soit sa hauteur
+    hauteur.disconnect();
+    const r = zoneCmd.querySelector('.actions');
+    if (r) hauteur.observe(r);
     machine.surEtat = etats;
     etats();
   }
+  const hauteur = new ResizeObserver(([r]) => ctx.zone.style.setProperty('--rangee', `${r.target.offsetHeight}px`));
   function etats() {
     const a = machine.actives();
     const caches = machine.caches();
@@ -264,6 +269,7 @@ export function pratique(e, ctx) {
 
   return () => {
     ouvert = false;
+    hauteur.disconnect();
     clearTimeout(retour);
     canvas.onpointerdown = canvas.onpointermove = canvas.onpointerup = canvas.onpointercancel = null;
     canvas.removeEventListener('webglcontextlost', secours);

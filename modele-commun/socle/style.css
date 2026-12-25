@@ -167,9 +167,11 @@ footer .lien { align-self: center; min-height: 48px; }
 .gestes.revoir li { border-left: 5px solid var(--accent); }
 .gestes li .second { flex: none; width: auto; min-height: 50px; padding: 6px 14px; white-space: nowrap; overflow-wrap: normal; }
 @media (max-width: 500px) {   /* le bouton passe sous le texte : aucun mot coupé */
-  .gestes li:has(.second) { display: grid; grid-template-columns: 100px 1fr; gap: 0 14px; padding-bottom: 10px; }
-  .gestes li:has(.second) img { grid-row: 1 / 3; margin-bottom: -10px; }
+  .gestes.revoir li:has(.second) { display: grid; grid-template-columns: 100px 1fr; gap: 0 14px; padding-bottom: 10px; }
+  .gestes.revoir li:has(.second) img { grid-row: 1 / 3; margin-bottom: -10px; }
   .gestes li .second { justify-self: start; }
+  .gestes.reste li { gap: 10px; }
+  .gestes.reste li img { width: 76px; }
 }
 
 /* Pratique : le simulateur occupe tout l'écran */
@@ -192,7 +194,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: 
 .touches .actions { justify-content: start; margin-bottom: 4px; }
 .touches .actions button { font-size: clamp(18px, 1rem, 20px); gap: 4px; padding: 8px 6px; }
 .touches button { background: none; }
-kbd { font: 600 1.15rem Barlow, sans-serif; border: 2px solid #babbbd; border-radius: 4px; min-width: 2.5rem; padding: .35rem .45rem; text-align: center; }
+kbd { display: inline-block; font: 600 1.15rem Barlow, sans-serif; border: 2px solid #babbbd; border-radius: 4px; min-width: 2.5rem; padding: .35rem .45rem; text-align: center; }
 .actions kbd { min-width: 1.9rem; padding: .1rem .3rem; font-size: 1rem; }
 .volant { position: absolute; left: calc(14px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom)); width: clamp(132px, 40vh, 190px); aspect-ratio: 1; touch-action: none; cursor: grab; border-radius: 50%; }
 .volant svg { width: 100%; height: 100%; }
@@ -200,8 +202,9 @@ kbd { font: 600 1.15rem Barlow, sans-serif; border: 2px solid #babbbd; border-ra
 /* beaucoup de commandes (charge, départ, conduite libre) : elles forment une rangée en haut, la scène reste visible */
 .beaucoup .actions { position: fixed; left: max(14px, env(safe-area-inset-left)); right: calc(80px + env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
 .beaucoup .actions button { min-width: 78px; max-width: max(118px, 7.6rem); min-height: 58px; }
+.beaucoup .actions button:not([aria-pressed=true]) { background: rgba(18, 22, 28, .92); }
 [data-grand] .beaucoup .actions button { max-width: max-content; }
-.ecran:has(.beaucoup) .consigne { top: calc(102px + env(safe-area-inset-top)); }
+.ecran:has(.beaucoup) .consigne { top: calc(var(--rangee, 80px) + 22px + env(safe-area-inset-top)); }
 .beaucoup [hidden] { display: none; }
 .pedales { display: flex; gap: 12px; align-items: flex-end; }
 .pedale { min-width: 84px; padding: 0 8px 10px; height: 96px; display: flex; align-items: flex-end; justify-content: center; border: 3px solid #e3e8ee; border-radius: 6px; font-weight: 600; font-size: clamp(18px, 1.1rem, 24px); touch-action: none; }

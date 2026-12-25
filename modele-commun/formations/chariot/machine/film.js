@@ -395,7 +395,7 @@ const VUES = {
   'charge-plaque': { prep: (s) => vide(s, { x: -14, z: -10, h: 0.35 }), camera: (s) => vuePiece(s.chariot, 'plaque', { zoom: 0.62 }) },
   'charge-engager': { prep: (s) => { vide(s, { x: -14, z: -13.4, h: 0 }, { incl: 0, fourches: 0.05 }); const p = s.monde.addPallet({ id: 'P1', x: -14, z: -12.27, h: 0, mass: 500 }); s.chariot.attach(p, 0.06, true); s.chariot.updateCarried(); s.chariot.syncMesh(); }, pos: [-9.6, 1.5, -11.4], vers: [-14, 0.85, -13.0], angle: 42,
     points: (s) => ({ r1: [pres(s.chariot, 0.5, 1.12, 0.6)], r2: [pres(s.chariot, 0.5, 1.15, 1.35)] }) },
-  'charge-basse': { prep: (s) => { vide(s, { x: -14, z: -10.2, h: 0 }); porter(s); const p = s.monde.addPedestrian([[0, 0], [0, 0]], 0); p.mesh.position.set(-15.4, 0, -4.0); p.mesh.rotation.y = 2.8; }, pos: [-7.4, 2.5, -6.6], vers: [-14.4, 0.8, -7.8], angle: 50,
+  'charge-basse': { prep: (s) => { vide(s, { x: -14, z: -9.2, h: 0 }); porter(s); const p = s.monde.addPedestrian([[0, 0], [0, 0]], 0); p.mesh.position.set(-15.4, 0, -4.0); p.mesh.rotation.y = 2.8; }, pos: [-9.2, 2.3, -2.0], vers: [-14.6, 0.75, -6.7], angle: 50,
     points: (s) => ({ r1: [pres(s.chariot, 0.55, 0.1, 1.0)], r2: [[-15.0, 1.2, -4.3]], r3: [pres(s.chariot, 0.4, 1.75, 0.3)] }) },
   'charge-haute': { prep: (s) => { vide(s, { x: -14, z: -12.4, h: 0 }); porter(s, {}, 2.0); }, pos: [-19.4, 2.2, -8.6], vers: [-14, 1.5, -11.9], angle: 48 },
   'charge-lourde': { prep: (s) => { vide(s, { x: -14, z: -13.6, h: 0 }, { incl: 0, fourches: 0.05 }); s.monde.addPallet({ id: '3 000 kg', x: -14, z: -11.2, h: 0, mass: 3000, load: 'blocks', loadH: 0.8 }); s.ajouts = [panneau(s.scene, '3 000 kg', [-13.3, 0.6, -11.2], PI / 2)]; }, pos: [-9.9, 1.8, -9.4], vers: [-14, 0.8, -12.2], angle: 44 },

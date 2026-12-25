@@ -14,7 +14,7 @@
       "Circuler près des piétons",
       "Stationner le chariot"
     ],
-    "duree": "Environ 40 minutes, à votre rythme",
+    "duree": "Environ 40 minutes",
     "rappel": "La pratique supervisée par un instructeur reste obligatoire. Âge minimal : 16 ans, ou 18 ans sur un chantier.",
     "source": "rsst-256-2-3",
     "narration": "Cette formation porte sur le chariot élévateur à contrepoids, conduit assis. Les renversements et les heurts de piétons causent les accidents les plus graves. Vous verrez d'abord les pièces du chariot et son équilibre. Vous pratiquerez ensuite huit gestes. Vous finirez par huit situations. La pratique supervisée par un instructeur reste obligatoire.",
@@ -46,7 +46,7 @@
       "depose": "La palette est déposée. Stationnez maintenant au P.",
       "gare": "Le trajet est terminé. Vous pouvez continuer à conduire."
     },
-    "but": "Déplacez une palette jusqu'à la zone DÉPÔT, puis stationnez au P."
+    "but": "Déposez une palette au DÉPÔT, puis stationnez au P."
   },
   "volant": "Le volant est à gauche. Les pédales sont à droite.",
   "credit": "Conçu par Mathieu Ouellet, conseiller pédagogique du numérique, en collaboration avec Gilbert Michaud, formateur. © Service aux entreprises du Centre de services scolaire de Kamouraska–Rivière-du-Loup.",
