@@ -42,6 +42,7 @@ Résultat : `revision/rapport.md` (règle par règle, avec la preuve) et `revisi
 ## À valider par le formateur
 
 - L'arrêt du moteur au stationnement, l'ordre du démarrage et l'ordre des étapes au quai.
+- L'étiquette « Ne pas utiliser » posée sur le chariot défectueux, dans la démonstration de l'inspection.
 - Les explications des réponses et les phrases du bilan.
 - Les seuils internes qui déclenchent un conseil (`machine/pratiques.js`). Aucune vitesse ni aucune note ne s'affiche.
 

@@ -8,7 +8,7 @@ const { PRATIQUES } = await importer('machine/pratiques.js');
 const c = contenu(), ecrans = [...ecransGeneraux(c).map((e) => ({ e, ou: e.gabarit })), ...c.modules.flatMap((m) => m.ecrans.map((e, i) => ({ e, m, ou: `${m.id}, écran ${i + 1}` })))];
 const dites = phrases(c);
 // tous les textes affichés, avec leur endroit
-const HORS = new Set(['id', 'image', 'source', 'carte', 'film', 'plan', 'plans', 'gabarit', 'point', 'piece', 'trace', 'lettres', 'clavier', 'type']);
+const HORS = new Set(['id', 'image', 'source', 'carte', 'film', 'plan', 'plans', 'gabarit', 'point', 'piece', 'trace', 'lettres', 'clavier', 'type', 'recherche']);
 const textes = [];
 const parcourir = (o, ou) => {
   if (typeof o === 'string') textes.push({ t: o, ou });

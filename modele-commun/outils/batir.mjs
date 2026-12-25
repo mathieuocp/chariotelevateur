@@ -53,7 +53,7 @@ writeFileSync(path.join(SITE, 'application.js'), `window.FORMATION=${JSON.string
 await esbuild.build({ ...commun, entryPoints: [path.join(F, 'machine/pratique.js')], outfile: path.join(SITE, 'pratique.js') });
 await esbuild.build({ entryPoints: [path.join(RACINE, 'socle/style.css')], minify: true, external: ['*.woff2'], bundle: true, outfile: path.join(SITE, 'style.css') });
 writeFileSync(path.join(SITE, 'index.html'), readFileSync(path.join(RACINE, 'socle/index.html'), 'utf8')
-  .replaceAll('{{langue}}', formation.langue).replaceAll('{{titre}}', textes.titre).replaceAll('{{image}}', textes.accueil.image));
+  .replaceAll('{{langue}}', formation.langue).replaceAll('{{titre}}', textes.titre).replaceAll('{{description}}', textes.recherche).replaceAll('{{image}}', textes.accueil.image));
 for (const f of ['barlow-400-latin', 'barlow-600-latin', 'barlow-condensed-700-latin']) cpSync(path.join(RACINE, `../assets/polices/${f}.woff2`), path.join(SITE, `polices/${f}.woff2`));
 cpSync(path.join(F, 'images'), path.join(SITE, 'images'), { recursive: true, filter: (f) => !f.endsWith('.json') });
 for (const l of formation.logos) cpSync(path.join(RACINE, '..', l.fichier), path.join(SITE, 'images', path.basename(l.fichier)));
