@@ -143,9 +143,11 @@ function question(e, ctx) {
       retour.innerHTML = txt(c.retour);
       retour.className = `retour ${c.bon ? 'bon' : 'autre'}`;
       if (c.bon) { b.parentElement.classList.add('trouve'); for (const x of boutons) x.disabled = true; } else b.disabled = true;
+      // l'explication suit la réponse touchée : les deux se lisent ensemble
+      b.after(retour);
       bSuite.hidden = false;
       ctx.dire(c.retour);
-      bSuite.parentElement.scrollIntoView({ block: 'nearest' });
+      (c.bon ? bSuite.parentElement : retour).scrollIntoView({ block: 'nearest' });
     };
   }
   ctx.dire(e.narration);

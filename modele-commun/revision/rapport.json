@@ -1,14 +1,14 @@
 {
  "version": "1.0.0-brouillon.1",
- "quand": "25 décembre 2026 à 01 h 33",
- "empreinte": "4b9960a7cb8e",
+ "quand": "25 décembre 2026 à 02 h 02",
+ "empreinte": "2c341f2d7553",
  "resultats": [
   {
    "id": "C1",
    "regle": "Le premier écran s'affiche en 2,5 s au plus, en 4G lente.",
    "origine": "Cahier, critère 1",
    "etat": "réussi",
-   "preuve": "affichage principal : 0,84 s (cible 2,5)"
+   "preuve": "affichage principal : 0,89 s (cible 2,5)"
   },
   {
    "id": "C2",
@@ -29,7 +29,7 @@
    "regle": "Le simulateur est prêt en 12 s au plus, en 4G lente.",
    "origine": "Cahier, critère 4",
    "etat": "réussi",
-   "preuve": "simulateur téléchargé après l'entrée dans le module : 8,90 s (cible 12) ; réaction au toucher la plus lente, simulateur prêt : 120 ms (cible 200)"
+   "preuve": "simulateur téléchargé après l'entrée dans le module : 8,61 s (cible 12) ; réaction au toucher la plus lente, simulateur prêt : 120 ms (cible 200)"
   },
   {
    "id": "C5",
@@ -43,7 +43,7 @@
    "regle": "La narration commence en 1 s au plus.",
    "origine": "Cahier, critère 6",
    "etat": "réussi",
-   "preuve": "la narration commence 85 ms après le toucher (cible 1 000)"
+   "preuve": "la narration commence 91 ms après le toucher (cible 1 000)"
   },
   {
    "id": "C7",
@@ -211,7 +211,7 @@
    "regle": "Les films ont le rythme de la vraie vie : au plus 10 km/h, un volant tourné à la vitesse d'une main, aucun arrêt net.",
    "origine": "Mathieu, 25 décembre 2026",
    "etat": "réussi",
-   "preuve": "47 vérifications"
+   "preuve": "48 vérifications"
   },
   {
    "id": "F2",

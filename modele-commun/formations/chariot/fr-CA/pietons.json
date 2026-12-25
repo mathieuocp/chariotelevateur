@@ -7,7 +7,7 @@
       "gabarit": "fiche",
       "titre": "Ralentissez et klaxonnez aux intersections",
       "image": "pietons-intersection",
-      "description": "Intersection vue de haut. Le chariot sort d'une allée. Un piéton arrive, caché par les palettiers. Les repères 1, 2 et 3 suivent l'ordre des gestes.",
+      "description": "Intersection vue de haut. Le chariot sort d'une allée. Un piéton arrive de côté, derrière les palettiers. Les repères 1, 2 et 3 suivent l'ordre des gestes.",
       "trace": [
         {
           "ligne": "trajet",

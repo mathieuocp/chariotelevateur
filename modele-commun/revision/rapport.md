@@ -1,15 +1,15 @@
 # Révision : chariot, version 1.0.0-brouillon.1
 
-25 décembre 2026 à 01 h 33. 43 règles respectées, 0 à corriger, 10 à regarder, 3 à valider par une personne.
+25 décembre 2026 à 02 h 02. 43 règles respectées, 0 à corriger, 10 à regarder, 3 à valider par une personne.
 
 | Règle | Ce qui est vérifié | Origine | Résultat | Preuve |
 |---|---|---|---|---|
-| C1 | Le premier écran s'affiche en 2,5 s au plus, en 4G lente. | Cahier, critère 1 | **réussi** | affichage principal : 0,84 s (cible 2,5) |
+| C1 | Le premier écran s'affiche en 2,5 s au plus, en 4G lente. | Cahier, critère 1 | **réussi** | affichage principal : 0,89 s (cible 2,5) |
 | C2 | La page réagit en 200 ms au plus et ne se déplace pas pendant la lecture. | Cahier, critère 2 | **réussi** | réaction au toucher la plus lente, simulateur prêt : 120 ms (cible 200) ; déplacements de la mise en page : 0,00  (cible 0,1) |
 | C3 | Au plus 300 Ko avant le premier écran. | Cahier, critère 3 | **réussi** | poids avant le premier écran : 79 Ko (cible 300) |
-| C4 | Le simulateur est prêt en 12 s au plus, en 4G lente. | Cahier, critère 4 | **réussi** | simulateur téléchargé après l'entrée dans le module : 8,90 s (cible 12) ; réaction au toucher la plus lente, simulateur prêt : 120 ms (cible 200) |
+| C4 | Le simulateur est prêt en 12 s au plus, en 4G lente. | Cahier, critère 4 | **réussi** | simulateur téléchargé après l'entrée dans le module : 8,61 s (cible 12) ; réaction au toucher la plus lente, simulateur prêt : 120 ms (cible 200) |
 | C5 | Le simulateur affiche au moins 30 images par seconde sur les deux téléphones de référence. | Cahier, critère 5 | **à valider** | par Mathieu, sur l'iPhone et l'Android de référence |
-| C6 | La narration commence en 1 s au plus. | Cahier, critère 6 | **réussi** | la narration commence 85 ms après le toucher (cible 1 000) |
+| C6 | La narration commence en 1 s au plus. | Cahier, critère 6 | **réussi** | la narration commence 91 ms après le toucher (cible 1 000) |
 | C7 | Rien ne se chevauche, n'est coupé ni ne défile de côté, sur six formats, à 100 % et à 200 %. | Cahier, critère 7 | **réussi** | 16 vérifications |
 | C8 | Le texte contraste avec son fond (4,5 ; 3 pour un gros texte), dans les trois apparences. | Cahier, critère 8 | **réussi** | 16 vérifications |
 | C9 | Chaque zone à toucher mesure au moins 48 px. | Cahier, critère 9 | **réussi** | 16 vérifications |
@@ -33,7 +33,7 @@
 | S6 | Mode classe : narration coupée, une touche par écran, image figée d'une touche. | Cahier, formateur ; demande 263 | **réussi** | 6 vérifications |
 | S7 | Le formateur corrige un texte, puis exporte un fichier. | Cahier, formateur ; demande 274 | **réussi** | correction exportée dans un fichier (corrections-chariotelevateur-1.0.0-brouillon.1-2026-12-25.md) |
 | S8 | La formation s'ouvre sans réseau après une première visite. | Cahier, téléphone | **réussi** | hors ligne : la formation s'ouvre après une première visite |
-| F1 | Les films ont le rythme de la vraie vie : au plus 10 km/h, un volant tourné à la vitesse d'une main, aucun arrêt net. | Mathieu, 25 décembre 2026 | **réussi** | 47 vérifications |
+| F1 | Les films ont le rythme de la vraie vie : au plus 10 km/h, un volant tourné à la vitesse d'une main, aucun arrêt net. | Mathieu, 25 décembre 2026 | **réussi** | 48 vérifications |
 | F2 | La cause de l'accident vient d'une tâche normale, et la réaction est crédible. | Demandes 212, 283 et 295 | **à regarder** | aucun regard |
 | F3 | Chaque plan montre l'élément nommé par la légende, sans rien qui le cache. | Demandes 190, 262, 267 et 283 | **à regarder** | aucun regard |
 | F4 | Aucun ralenti, aucune vitesse chiffrée dans la scène du virage. | Demande 213 ; décision du 23 décembre | **à regarder** | aucun regard |

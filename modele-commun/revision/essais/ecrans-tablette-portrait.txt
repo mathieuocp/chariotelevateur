@@ -1,4 +1,4 @@
-réussi  tablette-portrait, 100 %, nuit : 61 écrans
-réussi  tablette-portrait, 200 %, nuit : 61 écrans
+réussi  tablette-portrait, 100 %, nuit : 62 écrans
+réussi  tablette-portrait, 200 %, nuit : 62 écrans
 
 Aucune erreur.

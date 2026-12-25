@@ -1,4 +1,4 @@
-réussi  televiseur, 100 %, nuit : 61 écrans
-réussi  televiseur, 200 %, nuit : 61 écrans
+réussi  televiseur, 100 %, nuit : 62 écrans
+réussi  televiseur, 200 %, nuit : 62 écrans
 
 Aucune erreur.

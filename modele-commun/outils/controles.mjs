@@ -70,6 +70,7 @@ export const CONTROLES = {
   reperesVisibles: () => ecrans.flatMap(({ e, ou }) => {
     const p = c.points[e.image] || {}, l = [...(e.reperes || []).map((r, i) => [i + 1, p[r.point]]), ...(e.lettres || []).map((x) => [x, p[x]?.slice(0, 1)])].flatMap(([n, q]) => (q || []).map((xy) => [n, xy]));
     return [...l.filter(([, [x, y]]) => x < 190 || x > 1010 || y < 130 || y > 770).map(([n]) => `${ou} : repère ${n} trop près du bord`),
+      ...(e.trace || []).filter((t) => t.fleche).flatMap((t) => { const [x, y] = p[t.ligne]?.at(-1) || [0, 0]; return x < 150 || x > 1050 || y < 90 || y > 810 ? [`${ou} : pointe de la flèche « ${t.ligne} » trop près du bord`] : []; }),
       ...l.flatMap(([n, a], i) => l.slice(i + 1).filter(([, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 78).map(([m]) => `${ou} : repères ${n} et ${m} superposés`))];
   }),
   descriptions: () => ecrans.filter(({ e }) => (e.image || e.film) && e.gabarit !== 'pratique' && !e.description).map(({ ou }) => `${ou} : image sans description`),

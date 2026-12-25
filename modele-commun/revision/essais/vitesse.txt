@@ -1,7 +1,7 @@
-réussi  affichage principal : 0,84 s (cible 2,5)
+réussi  affichage principal : 0,89 s (cible 2,5)
 réussi  poids avant le premier écran : 79 Ko (cible 300)
-réussi  simulateur téléchargé après l'entrée dans le module : 8,90 s (cible 12)
-info    préparation du simulateur : la page est occupée 3.6 s, pendant la première fiche (sans carte graphique ici)
+réussi  simulateur téléchargé après l'entrée dans le module : 8,61 s (cible 12)
+info    préparation du simulateur : la page est occupée 3.3 s, pendant la première fiche (sans carte graphique ici)
 réussi  réaction au toucher la plus lente, simulateur prêt : 120 ms (cible 200)
 réussi  déplacements de la mise en page : 0,00  (cible 0,1)
 
