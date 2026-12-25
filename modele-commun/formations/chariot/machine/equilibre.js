@@ -8,7 +8,7 @@ const { halfTrack: T, rearPivot: L, g: G } = PHYS;
 const POSE = { x: -14, z: -9, h: 0 };
 // Situations : masse et hauteur de la charge, poussée du virage (m/s²)
 export const SITUATIONS = {
-  vide: {}, basse: { m: 1000, y: 0.15 }, haute: { m: 1000, y: 1.8 }, virage: { m: 1000, y: 1.8, a: 3.9 }, lourde: { m: 3000, y: 0.15 },
+  vide: {}, basse: { m: 1000, y: 0.15 }, haute: { m: 1000, y: 1.8 }, virage: { m: 1000, y: 1.8, a: 3.9 }, lourde: { m: 3000, y: 0.4 },
 };
 
 // carrosserie transparente, roues pleines : l'essieu arrière et le triangle se voient
@@ -98,15 +98,15 @@ export function equilibre({ scene, monde, chariot }) {
       // le chariot penche quand le poids est sorti du triangle, puis s'arrête : la démonstration du virage montre la suite
       const hors = !dansTriangle(vu.sx, vu.sz);
       vu.roulis += ((hors && but.sx > 0.1 ? 0.2 : 0) - vu.roulis) * k;
-      vu.tangage += ((hors && but.sz > 0 ? 0.1 : 0) - vu.tangage) * k;
+      vu.tangage += ((hors && but.sz > 0 ? 0.17 : 0) - vu.tangage) * k;
       poser();
     },
     // endroit du sol où le poids pousse
     sol: () => [POSE.x + vu.sx, 0.03, POSE.z + vu.sz],
     dedans: () => dansTriangle(but.sx, but.sz),
     vue: (tour, haut, debout) => {
-      const a = (128 + tour) * Math.PI / 180, e = Math.max(4, Math.min(80, 34 + haut)) * Math.PI / 180, d = debout ? 7.6 : 6.6;
-      return { pos: [POSE.x + Math.sin(a) * Math.cos(e) * d, 0.8 + Math.sin(e) * d, POSE.z - 0.2 + Math.cos(a) * Math.cos(e) * d], vers: [POSE.x, 0.95, POSE.z - 0.1], angle: 42 };
+      const a = (128 + tour) * Math.PI / 180, e = Math.max(4, Math.min(80, 34 + haut)) * Math.PI / 180, d = debout ? 6.4 : 5.9;
+      return { pos: [POSE.x + Math.sin(a) * Math.cos(e) * d, 0.8 + Math.sin(e) * d, POSE.z - 0.2 + Math.cos(a) * Math.cos(e) * d], vers: [POSE.x, 0.95, POSE.z + 0.15], angle: 42 };
     },
     retirer() { g.removeFromParent(); g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); opaque(); chariot.root.rotation.set(0, 0, 0); },
   };

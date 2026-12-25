@@ -96,7 +96,9 @@ footer img { height: 44px; width: auto; max-width: 42%; object-fit: contain; }
 /* Équilibre : une situation à la fois */
 .situations { display: grid; gap: 8px; }
 @media (orientation: portrait) and (max-width: 700px) {
-  [data-gabarit=equilibre] .image { height: min(34dvh, 76vw); }
+  [data-gabarit=equilibre] .image { height: min(29dvh, 76vw); }
+}
+@media (orientation: portrait) and (max-width: 700px), (max-height: 500px) {
   html:not([data-grand]) .situations { grid-template-columns: 1fr 1fr; }
   .situations button:first-child { grid-column: 1 / -1; }
 }
