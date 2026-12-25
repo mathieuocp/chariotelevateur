@@ -23,7 +23,8 @@ const sceneVide = (p) => p.evaluate(async () => {
 
 // Mesures dans la page : débordements, chevauchements, tailles, contrastes
 const mesurer = (p) => p.evaluate(() => {
-  const d = [], L = innerWidth, g = document.body.dataset.gabarit;
+  // innerWidth grandit avec une page trop large, sur téléphone
+  const d = [], L = document.documentElement.clientWidth, g = document.body.dataset.gabarit;
   if (document.documentElement.scrollWidth > L + 1) d.push(`page plus large que l'écran (${document.documentElement.scrollWidth})`);
   const debout = g === 'pratique' && getComputedStyle(document.querySelector('.tourner')).display !== 'none';
   const vu = (e) => { const b = e.getBoundingClientRect(); return b.width > 2 && b.height > 2 && getComputedStyle(e).visibility !== 'hidden' && !(debout && !e.closest('.tourner')) && !e.closest('.cache') ? b : null; };

@@ -103,7 +103,8 @@ button svg { width: 28px; height: 28px; margin: auto; fill: none; stroke: curren
 .rappel { color: var(--doux); font-size: max(1.12rem, 18px); }
 .menu { padding: 0 max(20px, env(safe-area-inset-right)) 24px max(20px, env(safe-area-inset-left)); }
 .menu .rappel { margin-top: 24px; }
-.menu ol, .menu ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 12px; }
+.menu ol, .menu ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+[data-grand] .menu a span { hyphens: auto; }
 .menu a { display: flex; align-items: center; gap: 14px; min-height: 84px; padding-right: 12px; background: var(--carte); color: inherit; text-decoration: none; border-radius: 4px; overflow: hidden; font-weight: 600; line-height: 1.2; }
 .menu a img { flex: none; width: 112px; height: 84px; object-fit: cover; align-self: stretch; }
 .menu a span { flex: 1; min-width: 0; overflow-wrap: break-word; }
@@ -151,7 +152,8 @@ footer .lien { align-self: center; min-height: 48px; }
   html:not([data-grand]) .pied .lien ~ .principal { flex: 1; width: auto; }
   .titre-film { font-size: 1.7rem; color: var(--doux); }
 }
-[data-gabarit=question] .retour, [data-gabarit=equilibre] .retour { scroll-margin-bottom: 130px; }
+:is([data-gabarit=question], [data-gabarit=equilibre]) .retour, .choix button { scroll-margin-bottom: max(118px, 5.6rem); }
+[data-grand] .choix.trouve button:not(.bon, .autre) { display: none; }
 .lecture-ouverte .ecran { padding-bottom: var(--lecture, 0); }
 @media (orientation: portrait) { .lecture-ouverte .texte .pied { bottom: var(--lecture, 0); } }
 
@@ -311,7 +313,6 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--fond); 
   html:not([data-grand]) [data-gabarit=question] .texte h1 { position: sticky; top: -14px; z-index: 1; margin: -14px 0 0; padding: 14px 0 6px; background: var(--fond); }
   /* après une erreur, la réponse touchée, son explication et la bonne réponse passent avant la question */
   html:not([data-grand]) [data-gabarit=question] .texte:has(.trouve) h1 { position: static; }
-  .choix button, [data-gabarit=question] .retour { scroll-margin-bottom: 96px; }
   .principal, .second { min-height: 50px; padding: 6px 14px; }
   .choix { gap: 8px; }
   .choix button { min-height: 50px; padding: 6px 12px; }
