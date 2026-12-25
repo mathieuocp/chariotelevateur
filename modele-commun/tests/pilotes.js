@@ -15,7 +15,7 @@ export const PILOTES = {
     'sans ceinture': [(a, f) => { appui(a, 'moteur', true); appui(a, 'frein', false); return droite(f, 0, -1, PI / 2, 1.8); }, 'ceinture'],
   },
   virage: {
-    bien: (a, f) => rouler(suivre(f, f.x < -17 ? 2.5 : 1.1)),
+    bien: (a, f) => rouler(suivre(f, f.x < -19.5 ? 2.5 : 1.1)),
     vite: [(a, f) => rouler(suivre(f, 2.75)), 'ralentir'],
   },
   charge: {
@@ -42,7 +42,7 @@ export const PILOTES = {
     bien: stationner(true, true, -10.4),
     'fourches levées': [stationner(false, true, -10.4), 'fourches'],
     'sans frein': [stationner(true, false, -10.4), 'frein'],
-    'hors de la zone': [stationner(true, true, -5), 'place'],
+    'hors de la zone': [stationner(true, true, -7.5), 'place'],
   },
 };
 function charge(hauteur, v, zDepot = (CHARGE.zone.z0 + CHARGE.zone.z1) / 2) {
@@ -59,7 +59,7 @@ function charge(hauteur, v, zDepot = (CHARGE.zone.z0 + CHARGE.zone.z1) / 2) {
 }
 function pietons(klaxon, cede) {
   return (a, f, c) => {
-    const e = cede && !c.m.passe && f.x < -4 ? arret() : rouler(droite(f, 0, INTERSECTION.z, -PI / 2, f.x > 1.5 ? 2 : 1.2));
+    const e = cede && !c.m.passe && f.x < -4 ? arret() : rouler(droite(f, 0, INTERSECTION.z, -PI / 2, f.x > 3 ? 2 : 1.2));
     return { ...e, klaxon: klaxon && f.x < 1 && f.x > 0 };
   };
 }
@@ -77,4 +77,22 @@ function stationner(fourches, frein, z) {
     return arret();
   };
 }
+// Personne qui suit seulement l'aide : elle fait l'action mise en évidence, rien d'autre, jusqu'à la réussite.
+const ROUTE = {
+  depart: (f, v) => droite(f, 0, -1, PI / 2, v), virage: (f, v) => suivre(f, v), charge: (f, v) => droite(f, CHARGE.x, 0, PI, v), pietons: (f, v) => droite(f, 0, INTERSECTION.z, -PI / 2, v),
+  pente: (f, v) => droite(f, 0, RAMPE_Z, PI / 2, v), quai: (f, v) => droite(f, QUAI_X, 0, PI, v), stationnement: (f, v) => droite(f, -22, 0, PI, v),
+};
+const obeir = (id) => (a, f, c) => {
+  const x = c.x_action, r = ROUTE[id];
+  if (c.x_faite !== x) { c.x_faite = x; c.x_t = 0; c.x_appui = false; }
+  c.x_t += 1 / 120;
+  if (x === 'freiner') return arret();
+  if (x === 'avancer' || x === 'tourner') return rouler(r(f, id === 'charge' ? 0.8 : 1.2));
+  if (x === 'reculer') return r(f, -1);
+  if (x === 'lever' || x === 'abaisser') return { ...arret(), lift: x === 'lever' ? 0.6 : -0.6 };
+  if (x === 'klaxon') return { ...arret(), klaxon: true };
+  if (c.x_t > 0.3 && !c.x_appui) { c.x_appui = true; a.commandes.surAppui(x); }   // un seul appui, puis attendre
+  return arret();
+};
+for (const id of Object.keys(ROUTE)) PILOTES[id]["suit l'aide"] = obeir(id);
 window.Pilotes = PILOTES;

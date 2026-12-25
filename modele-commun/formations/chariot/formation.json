@@ -1,6 +1,6 @@
 {
   "id": "chariotelevateur",
-  "version": "1.0.0-brouillon.2",
+  "version": "1.0.0",
   "langue": "fr-CA",
   "modules": [
     "chariot",
@@ -12,7 +12,8 @@
     "pietons",
     "pente",
     "quai",
-    "stationnement"
+    "stationnement",
+    "verification"
   ],
   "logos": [
     {

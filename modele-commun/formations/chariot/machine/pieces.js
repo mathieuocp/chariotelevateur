@@ -5,20 +5,25 @@ import * as THREE from 'three';
 export const PIECES = {
   contrepoids: { tour: 215, haut: 14, dist: 4.6 },
   chaines: { tour: 20, haut: 8, dist: 2.7 },
-  fourches: { tour: 38, haut: 22, dist: 3.2 },
+  fourches: { tour: 42, haut: 20, dist: 4.3 },
   dosseret: { tour: 28, haut: 14, dist: 3.4 },
   plaque: { tour: 172, haut: 48, dist: 0.75 },
   ceinture: { tour: 112, haut: 40, dist: 1.7 },
   klaxon: { tour: 168, haut: 36, dist: 0.85 },
   'frein-park': { tour: 118, haut: 34, dist: 1.5 },
+  protege: { tour: 40, haut: 14, dist: 4.4 },
+  volant: { tour: 168, haut: 30, dist: 1.5 },
+  pedales: { objets: ['pedale-acc', 'pedale-frein', 'pedale-approche'], tour: 170, haut: 50, dist: 1.1 },
+  leviers: { objets: ['levier-levee', 'levier-incl', 'levier-aux'], tour: 190, haut: 34, dist: 1.1 },
 };
 export const POSE_PIECE = { x: -4, z: -11, h: 0.5 };
 const rad = Math.PI / 180;
 
+const objets = (chariot, id) => (PIECES[id].objets || [id]).flatMap((x) => chariot.partObjs[x] || []);
 export function centre(chariot, id) {
   chariot.root.updateMatrixWorld(true);
   const b = new THREE.Box3();
-  for (const o of chariot.partObjs[id] || []) {
+  for (const o of objets(chariot, id)) {
     o.traverse((m) => {
       let v = m;
       while (v && v.visible) v = v.parent;
@@ -35,7 +40,7 @@ export function vuePiece(chariot, id, { tour = 0, haut = 0, zoom = 1 } = {}) {
 // La pièce présentée s'éclaire ; rend une fonction qui remet les couleurs.
 export function eclairer(chariot, id) {
   const faits = [];
-  for (const o of chariot.partObjs[id] || []) {
+  for (const o of objets(chariot, id)) {
     o.traverse((m) => {
       if (!m.isMesh || !m.material?.emissive) return;
       const avant = m.material;

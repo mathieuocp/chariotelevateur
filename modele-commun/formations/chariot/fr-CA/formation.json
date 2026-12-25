@@ -1,28 +1,43 @@
 {
-  "recherche": "Formation interactive sur le chariot élévateur. Elle explique d'abord les pièces et l'équilibre du chariot, puis huit gestes sécuritaires : inspection, départ, virage, charge, piétons, pente, quai et stationnement. Chaque geste comprend des fiches en images, une question, une démonstration et une pratique en 3D. Elle se suit seul, avant la classe, sur un téléphone, une tablette ou un ordinateur.",
+  "recherche": "Formation interactive sur le chariot élévateur. Elle explique d'abord les pièces et l'équilibre du chariot, puis huit gestes sécuritaires : inspection, départ, virage, charge, piétons, pente, quai et stationnement. Chaque geste comprend des fiches en images, une question, une démonstration et une pratique en 3D. Six situations terminent la formation. Elle se suit seul, avant la classe, sur un téléphone, une tablette ou un ordinateur.",
   "titre": "Chariot élévateur",
   "sousTitre": "Utilisation sécuritaire",
   "accueil": {
-    "image": "accueil",
-    "description": "Un chariot élévateur transporte une palette dans un entrepôt. Le cariste porte sa ceinture.",
-    "texte": "Apprenez à utiliser le chariot de façon sécuritaire, avant la pratique en classe.",
-    "rappel": "La pratique supervisée par un instructeur reste obligatoire.",
+    "image": "couverture",
+    "description": "Un cariste, attaché, transporte une palette près du sol dans un entrepôt.",
+    "texte": "Le renversement et le heurt d'un piéton sont les deux principaux risques. Cette formation vous montre comment les éviter.",
+    "objectifsTitre": "À la fin, vous saurez :",
+    "objectifs": [
+      "Inspecter le chariot",
+      "Garder l'équilibre",
+      "Circuler près des piétons",
+      "Déplacer une charge"
+    ],
+    "duree": "Environ 40 minutes, à votre rythme",
+    "rappel": "Vous devez avoir au moins 16 ans, et 18 ans sur un chantier. La pratique supervisée par un instructeur reste obligatoire.",
     "source": "rsst-256-2-3",
-    "narration": "Apprenez à utiliser le chariot de façon sécuritaire, avant la pratique en classe. Vous verrez d'abord les pièces du chariot et son équilibre. Vous pratiquerez ensuite huit gestes : regardez la démonstration, puis c'est à votre tour. La pratique supervisée par un instructeur reste obligatoire."
+    "narration": "Le renversement et le heurt d'un piéton sont les deux principaux risques du chariot élévateur. Cette formation vous montre comment les éviter. Vous verrez d'abord les pièces du chariot et son équilibre. Vous pratiquerez ensuite huit gestes. Vous finirez par six situations. La pratique supervisée par un instructeur reste obligatoire."
   },
   "bilan": {
-    "titre": "À améliorer",
-    "titreReussi": "Continuez en classe",
-    "reussi": "Aucun geste à améliorer dans vos pratiques.",
-    "titreReste": "Pratiques à faire",
-    "reste": "Pratiquez chaque geste avant la classe.",
-    "rappel": "La pratique supervisée par un instructeur reste obligatoire.",
-    "source": "rsst-256-2-3"
+    "titre": "Votre bilan",
+    "aRevoir": "À revoir",
+    "pratique": "Vous avez pratiqué",
+    "reste": "À faire",
+    "reussi": "Aucun geste à revoir pour le moment.",
+    "rappel": "Montrez cette page à votre instructeur. La pratique supervisée reste obligatoire.",
+    "source": "rsst-256-2-3",
+    "narration": "Votre bilan montre les gestes pratiqués et ceux à revoir. Montrez cette page à votre instructeur. La pratique supervisée reste obligatoire."
   },
   "libre": {
     "titre": "Conduite libre",
     "image": "approche",
-    "narration": "Conduisez librement dans l'entrepôt. Bouclez la ceinture, démarrez le moteur, puis desserrez le frein."
+    "narration": "Conduisez librement dans l'entrepôt. Bouclez la ceinture, démarrez le moteur, puis desserrez le frein.",
+    "messages": {
+      "ceinture": "Bouclez d'abord la ceinture.",
+      "moteur": "Démarrez d'abord le moteur.",
+      "frein": "Desserrez le frein de stationnement.",
+      "choc": "Vous avez heurté un obstacle. Éloignez-vous lentement."
+    }
   },
   "volant": "Le volant est à gauche. Les pédales sont à droite.",
   "credit": "Conçu par Mathieu Ouellet, conseiller pédagogique du numérique, en collaboration avec Gilbert Michaud, formateur. © Service aux entreprises du Centre de services scolaire de Kamouraska–Rivière-du-Loup.",
@@ -33,13 +48,26 @@
   "parties": {
     "comprendre": {
       "titre": "Comprendre",
-      "texte": "Les pièces et l'équilibre",
       "duree": "5 min"
     },
     "faire": {
       "titre": "Faire",
-      "texte": "Huit gestes à pratiquer",
-      "duree": "25 min"
+      "duree": "30 min"
+    },
+    "verifier": {
+      "titre": "Vérifier",
+      "duree": "5 min"
     }
+  },
+  "accidents": {
+    "obstacle": "Vous avez heurté un obstacle.",
+    "hors": "Vous avez quitté le trajet.",
+    "renverse": "Le chariot s'est renversé.",
+    "heurt": "Le chariot a heurté le piéton.",
+    "danger": "Le chariot allait tomber du quai.",
+    "chute": "La charge est tombée."
+  },
+  "references": {
+    "titre": "Sources et licence"
   }
 }

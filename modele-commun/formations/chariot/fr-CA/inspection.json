@@ -1,6 +1,7 @@
 {
   "id": "inspection",
   "partie": "faire",
+  "court": "Inspection",
   "titre": "Inspectez le chariot avant de l'utiliser",
   "carte": "inspection-fiche",
   "ecrans": [
@@ -8,24 +9,51 @@
       "gabarit": "fiche",
       "titre": "Inspectez le chariot avant de l'utiliser",
       "image": "inspection-fiche",
-      "description": "Chariot arrêté, fourches au sol. Le repère 1 est sur les fourches et les chaînes, le repère 2 sur un pneu, le repère 3 au sol, sous le mât.",
+      "description": "Chariot arrêté, fourches au sol. Le repère 1 est sur les fourches et les chaînes, le repère 2 sur un pneu, le repère 3 au sol, sous le mât, le repère 4 au poste de conduite.",
       "reperes": [
         {
           "point": "r1",
-          "texte": "Vérifiez les fourches et les chaînes."
+          "texte": "Fourches et chaînes"
         },
         {
           "point": "r2",
-          "texte": "Vérifiez les pneus."
+          "texte": "Pneus"
         },
         {
           "point": "r3",
-          "texte": "Cherchez une fuite au sol."
+          "texte": "Fuite au sol"
+        },
+        {
+          "point": "r4",
+          "texte": "Plaque de capacité"
         }
       ],
       "raison": "Une pièce brisée peut faire tomber la charge.",
-      "narration": "Inspectez le chariot avant de l'utiliser. Vérifiez les fourches et les chaînes. Vérifiez ensuite les pneus, puis cherchez une fuite au sol. Une fourche ou une chaîne brisée peut faire tomber la charge.",
+      "narration": "Avant d'utiliser le chariot, faites-en le tour. Vérifiez les fourches et les chaînes, puis les pneus. Cherchez une fuite au sol. Vérifiez que la plaque de capacité est lisible. Une fourche ou une chaîne brisée peut faire tomber la charge.",
       "source": "cnesst-inspection-p9"
+    },
+    {
+      "gabarit": "fiche",
+      "titre": "Essayez les freins, la direction et le klaxon",
+      "image": "inspection-essai",
+      "description": "Poste de conduite, vu du siège. Le repère 1 est sur le frein de stationnement, le repère 2 sur le volant, le repère 3 sur le klaxon.",
+      "reperes": [
+        {
+          "point": "r1",
+          "texte": "Freins"
+        },
+        {
+          "point": "r2",
+          "texte": "Direction"
+        },
+        {
+          "point": "r3",
+          "texte": "Klaxon"
+        }
+      ],
+      "raison": "Un frein défectueux fait perdre la maîtrise du chariot.",
+      "narration": "Démarrez ensuite le moteur, à l'écart des personnes. Essayez les freins, la direction et le klaxon. Un frein défectueux fait perdre la maîtrise du chariot.",
+      "source": "pat-inspection-p8"
     },
     {
       "gabarit": "fiche",
@@ -40,7 +68,7 @@
           "texte": "Avisez la personne responsable."
         }
       ],
-      "raison": "Du personnel qualifié fait la réparation.",
+      "raison": "Le chariot reste arrêté jusqu'à sa réparation.",
       "narration": "Si vous trouvez un défaut, arrêtez d'utiliser le chariot et avisez la personne responsable. Du personnel qualifié fait la réparation. Le chariot reste arrêté jusque-là.",
       "source": "cnesst-inspection-p9"
     },
@@ -109,28 +137,28 @@
       "etapes": [
         {
           "id": "fourches",
-          "texte": "Regardez les fourches. Sont-elles fissurées ?"
+          "texte": "Regardez les fourches."
         },
         {
           "id": "pneus",
-          "texte": "Regardez les pneus. Sont-ils usés ou coupés ?"
+          "texte": "Regardez le pneu."
         },
         {
           "id": "sol",
-          "texte": "Regardez le sol. Voyez-vous une fuite ?"
+          "texte": "Regardez le sol."
         },
         {
           "id": "plaque",
-          "texte": "Regardez la plaque. Est-elle lisible ?"
+          "texte": "Regardez la plaque de capacité."
         }
       ],
       "gestes": {
-        "fourches": "Vérifiez les fourches.",
-        "pneus": "Vérifiez les pneus.",
+        "fourches": "Vérifiez l'état des fourches.",
+        "pneus": "Vérifiez l'état des pneus.",
         "sol": "Cherchez une fuite au sol.",
-        "plaque": "Vérifiez la plaque de capacité."
+        "plaque": "Vérifiez que la plaque est lisible."
       },
-      "reussi": "Vous trouvez le défaut avant d'utiliser le chariot.",
+      "reussi": "Vous avez trouvé les défauts. Ce chariot attend sa réparation.",
       "secours": {
         "plans": [
           "signaler",
@@ -141,9 +169,12 @@
       "bonEtat": "En bon état",
       "aSignaler": "À signaler",
       "corrections": {
-        "bon": "Cette partie est en bon état.",
-        "defaut": "Il y a un défaut ici. Signalez-le."
-      }
+        "fourches": "Ces fourches sont droites, sans fissure.",
+        "pneus": "Ce pneu est entaillé. Signalez-le.",
+        "sol": "Le sol est sec, sans fuite.",
+        "plaque": "Cette plaque est illisible. Signalez-la."
+      },
+      "but": "Trouvez ce qui doit être signalé."
     }
   ]
 }

@@ -28,25 +28,29 @@ export const CONTROLES = {
   moyenne: () => { const l = dites.flatMap((p) => phrasesDe(p.texte)).map((p) => mots(p)), m = l.reduce((a, b) => a + b, 0) / l.length; return m <= 14 ? [] : [`moyenne de ${m.toFixed(1)} mots par phrase`]; },
   // fiches, pièces et modules : le geste à l'impératif, jamais la faute
   titres: () => [...c.modules.map((m) => [m.id, m.titre]), ...ecrans.filter(({ e }) => e.gabarit === 'fiche').map(({ e, ou }) => [ou, e.titre])]
-    .filter(([, t]) => !/^(?:À vide, )?(?:[\p{L}][\p{L}'’-]*(?:ez|tes)(?:-vous)?)(?=\s|,|$)/u.test(t)).map(([ou, t]) => `${ou} : « ${t} » ne commence pas par un geste`),
+    .filter(([, t]) => !/^(?:À vide, |Sur une pente, |Sans charge, )?(?:[\p{L}][\p{L}'’-]*(?:ez|tes)(?:-vous)?)(?=\s|,|$)/u.test(t)).map(([ou, t]) => `${ou} : « ${t} » ne commence pas par un geste`),
   sources: () => ecrans.filter(({ e }) => !c.sources[e.source]).map(({ ou }) => `${ou} : source manquante`)
     .concat(Object.entries(c.sources).filter(([, s]) => !/(p\. ?\d|page|art\. ?\d|article)/i.test(s.titre)).map(([k, s]) => `source « ${k} » sans page ni article : ${s.titre}`)),
-  // d'abord comprendre (deux modules au plus), puis faire (un module par geste, toujours dans le même ordre)
+  // comprendre (deux modules au plus), faire (un module par geste, toujours dans le même ordre), puis vérifier (des situations nouvelles)
   structure: () => {
-    const p = [], savoirs = c.modules.filter((m) => m.partie === 'comprendre'), gestes = c.modules.filter((m) => m.partie === 'faire');
+    const p = [], de = (x) => c.modules.filter((m) => m.partie === x), savoirs = de('comprendre'), gestes = de('faire'), fin = de('verifier');
     if (gestes.length < 6 || gestes.length > 8) p.push(`${gestes.length} modules de gestes (6 à 8)`);
-    if (!savoirs.length || savoirs.length > 2 || savoirs.length + gestes.length !== c.modules.length) p.push(`${savoirs.length} modules de savoirs (1 ou 2)`);
-    if (c.modules.findIndex((m) => m.partie === 'faire') !== savoirs.length) p.push('un geste vient avant les savoirs');
+    if (!savoirs.length || savoirs.length > 2) p.push(`${savoirs.length} modules de savoirs (1 ou 2)`);
+    if (fin.length !== 1) p.push(`${fin.length} modules de vérification (1)`);
+    if ([...savoirs, ...gestes, ...fin].some((m, i) => m !== c.modules[i])) p.push('ordre attendu : comprendre, faire, vérifier');
     for (const m of c.modules) {
       const g = m.ecrans.map((e) => e.gabarit), n = (x) => g.filter((y) => y === x).length;
-      if (n('piece') > 8) p.push(`${m.id} : ${n('piece')} pièces`);
+      if (!m.court) p.push(`${m.id} : sans nom court`);
       if (n('fiche') > 3) p.push(`${m.id} : ${n('fiche')} fiches`);
-      if (n('question') !== 1) p.push(`${m.id} : ${n('question')} questions`);
+      if (m.partie !== 'verifier' && n('question') !== 1) p.push(`${m.id} : ${n('question')} questions`);
       if (m.partie === 'faire' && !/^(fiche ){1,3}question demonstration pratique$/.test(g.join(' '))) p.push(`${m.id} : ordre attendu fiches, question, démonstration, pratique (${g.join(', ')})`);
       if (m.partie === 'comprendre' && n('pratique')) p.push(`${m.id} : une pratique dans les savoirs`);
+      if (m.partie === 'verifier' && (g.length < 5 || g.length > 8 || n('question') !== g.length || m.ecrans.some((e) => !e.module || !e.geste))) p.push(`${m.id} : 5 à 8 questions, chacune liée au module à relire`);
     }
     return p;
   },
+  // la question n'a pas sa réponse sous les yeux : son image n'est pas celle d'une fiche du même module
+  questionLoyale: () => c.modules.flatMap((m) => { const vues = new Set(m.ecrans.filter((e) => e.gabarit === 'fiche').map((e) => e.image)); return m.ecrans.filter((e) => e.gabarit === 'question' && vues.has(e.image)).map(() => `${m.id} : la question reprend l'image d'une fiche`); }),
   rappel: () => [c.textes.accueil.rappel, c.textes.bilan.rappel].filter((t) => !/supervis/i.test(t) || !/instructeur/i.test(t)).map((t) => `rappel incomplet : « ${t} »`),
   verdict: () => chercher(/\b(points?|score|note|étoiles?|bravo|félicitations|réussite|échec|échoué|réussi)\b/i, formation.filter(({ t }) => !/Deux points sont|point de/i.test(t))),
   sensation: () => chercher(/\b(mort\w*|décès|décéd\w*|tué\w*|écras\w*|drame|tragi\w*|catastroph\w*)\b/i),

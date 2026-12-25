@@ -13,6 +13,7 @@ export const ICONES = {
   accueil: trait('<path d="M4 11.5L12 4l8 7.5M6.5 9.5V20h11V9.5M10 20v-5.5h4V20"/>'),
   tournerGauche: trait('<path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3M8 4.5L3.5 9L8 13.5"/>'),
   tournerDroite: trait('<path d="M20 9H10a5.5 5.5 0 0 0 0 11h3M16 4.5L20.5 9L16 13.5"/>'),
+  refaire: trait('<path d="M19 12a7 7 0 1 1-2.2-5.1M17.5 3v4.5H13"/>'),
   oui: trait('<path d="M4 12.5l5.5 5.5L20 6.5" stroke-width="3"/>'),
   non: trait('<path d="M6 6l12 12M18 6L6 18" stroke-width="3"/>'),
 };
@@ -38,7 +39,7 @@ export function calque(ecran, points) {
     return `${bout}<path d="${d}" stroke="#fff" stroke-width="26" stroke-linecap="round" fill="none" opacity=".75"/>
       <path d="${d}" stroke="${c}" stroke-width="17" stroke-linecap="${t.fleche ? 'butt' : 'round'}" fill="none"${t.fleche ? ` marker-end="url(#fl${i})"` : ''}/>`;
   }).join('');
-  const rond = ([x, y], t) => `<circle cx="${x}" cy="${y}" r="36" fill="#DA3A42" stroke="#fff" stroke-width="5"/><text x="${x}" y="${y + 16}" text-anchor="middle">${t}</text>`;
-  const reperes = (ecran.reperes || []).map((r, i) => (p[r.point] ? p[r.point].map((q) => rond(q, i + 1)).join('') : '')).join('') + (ecran.lettres || []).map((l) => rond(p[l][0], l)).join('');
+  const rond = ([x, y], t, c = COULEURS.rouge) => `<circle cx="${x}" cy="${y}" r="36" fill="${c}" stroke="#fff" stroke-width="5"/><text x="${x}" y="${y + 16}" text-anchor="middle">${t}</text>`;
+  const reperes = (ecran.reperes || []).map((r, i) => (p[r.point] ? p[r.point].map((q) => rond(q, i + 1)).join('') : '')).join('') + (ecran.lettres || []).map((l) => rond(p[l][0], l, COULEURS.marine)).join('');
   return `<svg class="calque" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${traces}${reperes}</svg>`;
 }

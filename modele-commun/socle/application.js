@@ -13,7 +13,8 @@ const $ = (s) => document.querySelector(s);
 const CLE = `sae.${F.id}`;
 const memoire = (() => { try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch { return {}; } })();
 const garder = (o) => { Object.assign(memoire, o); try { localStorage.setItem(CLE, JSON.stringify(memoire)); } catch { /* stockage refusé */ } };
-memoire.gestes ||= {};   // { module: [gestes à améliorer] } : une clé par pratique terminée
+memoire.gestes ||= {};     // { module: [gestes à améliorer] } : une clé par pratique terminée
+memoire.reponses ||= {};   // { 'module écran': vrai si la première réponse était la bonne }
 
 const TAILLES = [100, 115, 130, 150, 175, 200];
 const reglages = { look: 'nuit', taille: 100, son: true, classe: false, ...memoire.reglages };
@@ -38,7 +39,7 @@ const ACCUEIL = { gabarit: 'accueil', titre: F.titre, ...F.accueil }, BILAN = { 
 const LIBRE = { gabarit: 'pratique', libre: true, etapes: [], gestes: {}, ...F.libre };
 const moduleDe = (id) => MODULES.find((m) => m.id === id);
 const ecranDe = ({ id, i }) => (id === 'accueil' ? ACCUEIL : id === 'bilan' ? BILAN : id === 'libre' ? LIBRE : moduleDe(id).ecrans[i]);
-const PHASES = { piece: 1, fiche: 1, equilibre: 2, question: 3, demonstration: 4, pratique: 5 };
+const PHASES = { pieces: 1, fiche: 1, equilibre: 2, question: 3, demonstration: 4, pratique: 5 };
 
 let machine = null;
 const chargerMachine = () => (machine ||= new Promise((oui, non) => {
@@ -70,11 +71,13 @@ const ctx = {
     return g === 'demonstration' ? ui.demonstration : g === 'pratique' ? ui.pratiquer : ui.continuer;
   },
   ouvrir: (id, i = 0) => { retourBilan = false; aller({ id, i }); },
+  relire: (id) => { aller({ id, i: 0 }); retourBilan = true; },
   accueil: () => aller({ id: 'accueil', i: 0 }),
   suivant: () => {
     const m = ctx.module, s = voisin(1);
     // un module de savoirs est terminé quand son dernier écran est vu ; un geste, quand sa pratique est faite
     if (m && lieu.i === m.ecrans.length - 1 && !m.ecrans[lieu.i].gestes) ctx.noter(m.id, []);
+    if (retourBilan && m && lieu.i === m.ecrans.length - 1) { ctx.apresPratique(); return; }
     if (s) aller(s);
   },
   // ce qui vient après la pratique : le titre du module suivant
@@ -83,16 +86,28 @@ const ctx = {
   apresPratique: () => { if (retourBilan) { retourBilan = false; aller({ id: 'bilan', i: 0 }); } else ctx.suivant(); },
   refaire: (id) => { retourBilan = true; aller({ id, i: moduleDe(id).ecrans.findIndex((e) => e.gabarit === 'pratique') }); },
   fait: (id) => Array.isArray(memoire.gestes[id]),
-  noter: (id, gestes) => garder({ gestes: { ...memoire.gestes, [id]: gestes } }),
-  // un geste par module d'abord, puis les autres
-  aAmeliorer() {
-    const l = MODULES.flatMap((m) => (memoire.gestes[m.id] || []).map((g, rang) => ({ module: m.id, rang, texte: m.ecrans.at(-1).gestes?.[g] })));
-    return l.filter((g) => g.texte).sort((a, b) => a.rang - b.rang);
+  noter(id, gestes) {
+    // module relu ou refait depuis le bilan : ses questions ne sont plus à revoir
+    const reponses = Object.fromEntries(Object.entries(memoire.reponses).filter(([k, bonne]) => {
+      const [m, i] = k.split(' ');
+      return !(retourBilan && !bonne && (moduleDe(m)?.ecrans[i]?.module || m) === id);
+    }));
+    garder({ gestes: { ...memoire.gestes, [id]: gestes }, reponses });
   },
-  reprise: () => (memoire.lieu && lisible(memoire.lieu) ? memoire.lieu : null),
+  noterReponse: (bonne) => garder({ reponses: { ...memoire.reponses, [`${lieu.id} ${lieu.i}`]: bonne } }),
+  // les gestes des pratiques, puis les fiches à relire après une réponse à revoir ; un module paraît une seule fois à relire
+  aRevoir() {
+    const l = MODULES.flatMap((m) => (memoire.gestes[m.id] || []).map((g) => ({ module: m.id, texte: m.ecrans.at(-1).gestes?.[g] })).filter((g) => g.texte));
+    for (const m of MODULES) m.ecrans.forEach((e, i) => {
+      const module = e.module || m.id;
+      if (memoire.reponses[`${m.id} ${i}`] === false && !l.some((g) => g.module === module)) l.push({ module, relire: true, texte: e.geste || moduleDe(module).titre });
+    });
+    return l;
+  },
+  reprise: () => (memoire.lieu && memoire.lieu.id !== 'bilan' && lisible(memoire.lieu) ? memoire.lieu : null),
   commencer: () => aller(ctx.reprise() || { id: MODULES[0].id, i: 0 }),
 };
-const lisible = (l) => ['accueil', 'bilan', 'libre'].includes(l.id) || !!moduleDe(l.id)?.ecrans[l.i];
+const lisible = (l) => !!l && ['accueil', 'bilan', 'libre'].includes(l.id) || !!moduleDe(l.id)?.ecrans[l.i];
 function voisin(sens) {
   const { id, i } = lieu;
   if (id === 'accueil') return sens > 0 ? { id: MODULES[0].id, i: 0 } : null;
@@ -125,10 +140,16 @@ function aller(l, { historique = true, focus = true } = {}) {
     const part = (meme.findIndex(([, n]) => n === l.i) + 1) / meme.length;
     etapes.setAttribute('aria-label', ui.etape.replace('{m}', k + 1).replace('{n}', MODULES.length).replace('{e}', rang + 1).replace('{t}', phases.length));
     etapes.innerHTML = '<i></i>'.repeat(phases.length);
-    [...etapes.children].forEach((p, n) => p.style.setProperty('--part', n < rang ? 1 : n === rang ? part : 0));
+    etapes.querySelectorAll('i').forEach((p, n) => p.style.setProperty('--part', n < rang ? 1 : n === rang ? part : 0));
   }
   barre.querySelector('[data-accueil]').hidden = barre.querySelector('[data-retour]').hidden = l.id === 'accueil';
   sortie = GABARITS[e.gabarit](e, ctx) || null;
+  // où l'on est : le module, puis l'écran
+  if (ctx.module) {
+    const fil = `<b>${k + 1}</b> ${txt(ctx.module.court)}<span>${l.i + 1} / ${ctx.module.ecrans.length}</span>`;
+    etapes.insertAdjacentHTML('afterbegin', `<p class="fil" aria-hidden="true">${fil}</p>`);
+    zone.querySelector('.texte')?.insertAdjacentHTML('afterbegin', `<p class="fil" aria-hidden="true">${fil}</p>`);
+  }
   document.title = l.id === 'accueil' ? F.titre : `${e.titre} – ${F.titre}`;
   if (focus) zone.querySelector('h1')?.focus({ preventScroll: true });
   if (ctx.module || l.id === 'bilan') garder({ lieu: l });
@@ -157,7 +178,7 @@ bSon.onclick = () => {
 barre.querySelector('[data-accueil]').onclick = ctx.accueil;
 barre.querySelector('[data-retour]').onclick = () => { retourBilan = false; ctx.precedent(); };
 const bLire = barre.querySelector('[data-lire]');
-function montrerTexte(oui) { lecture.hidden = !oui; bLire.setAttribute('aria-expanded', oui); }
+function montrerTexte(oui) { lecture.hidden = !oui; document.body.classList.toggle('lecture-ouverte', oui); bLire.setAttribute('aria-expanded', oui); }
 bLire.onclick = () => montrerTexte(lecture.hidden);
 lecture.querySelector('button').innerHTML = ICONES.fermer;
 lecture.querySelector('button').setAttribute('aria-label', ui.fermer);
@@ -172,11 +193,18 @@ function ouvrirDialogue(html) {
 dialogue.addEventListener('click', (e) => { if (e.target === dialogue) dialogue.close(); });
 const nouvelOnglet = 'target="_blank" rel="noopener"';
 zone.addEventListener('click', (e) => {
+  if (e.target.closest('[data-references]')) { ouvrirReferences(); return; }
   const b = e.target.closest('[data-source]');
   if (!b) return;
   const s = D.sources[b.dataset.source];
   ouvrirDialogue(`<h2>${ui.source}</h2><p>${s.adresse ? `<a href="${s.adresse}" ${nouvelOnglet}>${txt(s.titre)}</a>` : txt(s.titre)}</p>`);
 });
+// Sources et licence : la page de service de l'ouvrage
+const mention = () => `<p class="credit">${txt(F.credit)} <a href="${F.licence.adresse}" ${nouvelOnglet}>${txt(F.licence.texte)}</a>. Version ${F.version}.</p>`;
+function ouvrirReferences() {
+  const vues = new Set([...MODULES.flatMap((m) => m.ecrans), ACCUEIL, BILAN].map((e) => e.source)), l = Object.entries(D.sources).filter(([k]) => vues.has(k)).map(([, s]) => s).sort((a, b) => a.titre.localeCompare(b.titre, 'fr'));
+  ouvrirDialogue(`<h2>${txt(F.references.titre)}</h2><ul class="references">${l.map((s) => `<li>${s.adresse ? `<a href="${s.adresse}" ${nouvelOnglet}>${txt(s.titre)}</a>` : txt(s.titre)}</li>`).join('')}</ul>${mention()}`);
+}
 const corrige = correcteur({
   ui, formation: F, ouvrirDialogue, fermerDialogue: () => dialogue.close(),
   donnees: { formation: D.textes, ...Object.fromEntries(MODULES.map((m) => [m.id, m])) },
@@ -189,7 +217,7 @@ barre.querySelector('[data-reglages]').onclick = () => {
   ouvrirDialogue(`<h2>${ui.reglages}</h2><h3>${ui.apparence}</h3><div class="options">${['nuit', 'classique', 'claire'].map((l) => `<button data-look="${l}" aria-pressed="${reglages.look === l}">${ui[l]}</button>`).join('')}</div>
     <h3>${ui.taille}</h3><div class="options"><button data-t="-1" aria-label="${ui.plusPetit}">A−</button><output>${reglages.taille} %</output><button data-t="1" aria-label="${ui.plusGrand}">A+</button></div>
     <h3>${ui.formateur}</h3>${bascule('classe', reglages.classe, ui.modeClasseAide)}${bascule('corriger', corrige.actif(), ui.corrigerAide)}
-    <p class="credit">${txt(F.credit)} <a href="${F.licence.adresse}" ${nouvelOnglet}>${txt(F.licence.texte)}</a>. Version ${F.version}.</p>`);
+    ${mention()}`);
   const d = (s) => dialogue.querySelector(s);
   dialogue.querySelectorAll('[data-look]').forEach((b) => {
     b.onclick = () => { reglages.look = b.dataset.look; appliquer(); dialogue.querySelectorAll('[data-look]').forEach((x) => x.setAttribute('aria-pressed', x === b)); };
@@ -242,6 +270,6 @@ addEventListener('load', () => {
     }).catch(() => { /* hébergement sans mode hors ligne */ });
   }
   // la narration commence en moins d'une seconde : les phrases du module se chargent d'avance
-  const textes = (m) => m.ecrans.flatMap((e) => [e.narration, ...(e.segments || e.etapes || []).map((s) => s.texte), ...(e.situations || []).map((s) => s.retour)]).filter(Boolean);
+  const textes = (m) => m.ecrans.flatMap((e) => [e.narration, ...(e.segments || e.etapes || []).map((s) => s.texte), ...(e.situations || []).map((s) => s.retour), ...(e.pieces || []).flatMap((s) => [`${s.nom}.`, s.texte])]).filter(Boolean);
   setTimeout(() => voix.prechauffer([textes(ctx.module || MODULES[0])]), 1500);
 });

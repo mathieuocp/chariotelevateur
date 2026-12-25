@@ -15,8 +15,8 @@ export function ouvrir(canvas) {
   const ratio = Math.min(devicePixelRatio || 1, tactile ? 1.5 : 1.75);
   const { rendu, scene, camera, monde, chariot } = creerScene(canvas, { ombres: tactile ? 1024 : 2048, ratio });
   const commandes = new Commandes();
-  const fond = scene.background, brume = scene.fog, aide = new THREE.Group();
-  scene.add(aide);
+  const fond = scene.background, brume = scene.fog, aide = new THREE.Group(), trajet = new THREE.Group();
+  scene.add(aide, trajet);
 
   let c = null, def = null, piece = null, balance = null, eteindre = null;
   let boucle = 0, dernier = 0, reste = 0, lent = 0, qualite = ratio, son = true;
@@ -52,7 +52,9 @@ export function ouvrir(canvas) {
     rendu.setSize(l, h, false);
     camera.aspect = l / h;
     // téléphone à l'horizontale : le sujet se place au-dessus des boutons et à gauche des pédales
-    if (tactile && h <= 500 && l > h && !piece && !balance) camera.setViewOffset(l, h, def?.inspection ? 0 : l * 0.05, h * (def?.inspection ? 0.14 : 0.08), l, h);
+    if (tactile && h <= 500 && l > h && !piece && !balance) camera.setViewOffset(l, h, def?.inspection ? 0 : l * 0.05, h * (def?.inspection ? 0.14 : 0.03), l, h);
+    // ordinateur : les touches occupent le coin droit, le sujet se place un peu à gauche
+    else if (!tactile && def && !def.inspection && !piece && !balance) camera.setViewOffset(l, h, l * 0.07, 0, l, h);
     else camera.clearViewOffset();
     camera.updateProjectionMatrix();
     cadrer(boucle ? 0 : null);
@@ -68,12 +70,36 @@ export function ouvrir(canvas) {
     commandes.actif = false;
     commandes.vider();
     klaxon(false);
-    c.surFin?.({ cause, gestes: [...new Set(def.gestes(c, cause))].slice(0, 3) });
+    // les erreurs notées, dans l'ordre d'importance de la pratique ; après un accident sans erreur notée, le geste qui l'évite
+    const ordre = def.ordre || Object.keys(def.alertes || {}), gestes = ordre.filter((g) => c.fautes.has(g));
+    if (!gestes.length && cause !== 'arrivee' && def.conseil) gestes.push(def.conseil(c, cause));
+    c.surFin?.({ cause, gestes });
   }
+  const actionDe = (e) => (typeof e?.action === 'function' ? e.action(c) : e?.action);
   function etapes() {
     while (c.i < def.etapes.length && def.etapes[c.i].fait(c)) c.i++;
     const e = def.etapes[Math.min(c.i, def.etapes.length - 1)];
-    if (e && c.etape !== e.id) { c.etape = e.id; c.inactif = c.duree = 0; c.surEtape?.(e.id, e.action); }
+    if (!e) return;
+    if (c.etape !== e.id) { c.etape = e.id; c.inactif = c.duree = 0; vider(aide); c.action = actionDe(e); c.surEtape?.(e.id, c.action, !!e.annonce); }
+    const a = actionDe(e);
+    if (a !== c.action) { c.action = a; c.surAction?.(a); }
+  }
+  // Prévenir d'abord : le geste se montre dès que l'erreur commence ; elle est notée seulement si elle dure
+  function veiller(entree) {
+    let montrer = null;
+    for (const [g, a] of Object.entries(def.alertes || {})) {
+      if (!a.si(c, entree)) { c.depuis[g] = 0; continue; }
+      if (!c.depuis[g]) montrer ||= g;
+      c.depuis[g] = (c.depuis[g] || 0) + PAS;
+      if (a.delai !== undefined && c.depuis[g] > a.delai) c.faute(g);
+    }
+    for (const [g, si] of Object.entries(def.messages || {})) {
+      const oui = !!si(c, entree);
+      if (oui && !c.depuis[g]) montrer ||= g;
+      c.depuis[g] = oui ? 1 : 0;
+    }
+    // le même message ne revient pas avant 6 s
+    if (montrer && c.t - (c.montre[montrer] ?? -9) > 6) { c.montre[montrer] = c.t; c.surErreur?.(montrer); }
   }
   function pas(entree) {
     if (entree.klaxon !== undefined && entree.klaxon !== chariot.horn) { chariot.horn = entree.klaxon; if (son || !entree.klaxon) klaxon(entree.klaxon); }
@@ -83,19 +109,18 @@ export function ouvrir(canvas) {
     if (++c.n % 2 === 0) monde.update(PAS * 2, chariot);
     if (c.boucle !== undefined) { c.boucle = Math.min(1, c.boucle + PAS / 0.9); chariot.beltReach = c.boucle; if (c.boucle >= 1) c.boucle = undefined; }
     def.suivre?.(c, entree, PAS);
+    if (c.m.choc && c.t - c.m.choc > 1) c.m.choc = 0;
     if (c.fini) return;
     etapes();
     const agit = entree.throttle || entree.brake || entree.steer || entree.lift || entree.tilt || entree.klaxon;
     c.inactif = agit ? 0 : c.inactif + PAS;
     c.duree += PAS;
     if (c.hesite !== c.etape && (c.inactif > HESITE || c.duree > LONGUE)) { c.hesite = c.etape; c.surHesite?.(); }
-    // une erreur en cours de route montre le bon geste, une fois
-    const g = def.erreur?.(c);
-    if (g && !c.erreurs.has(g)) { c.erreurs.add(g); c.surErreur?.(g); }
+    veiller(entree);
     if (c.arret !== undefined) { c.arret -= PAS; if (c.arret <= 0) finir(c.cause); }
     else if (chariot.tipping || chariot.pitch > 0.2) { c.chute += PAS; if (c.chute > 1.6) finir('renverse'); }
     else if (def.arrivee(c)) finir('arrivee');
-    else if (def.hors?.(c)) finir('obstacle');
+    else if (def.hors?.(c)) finir('hors');
   }
   const bientot = (cause, dans) => { if (c.arret === undefined && !def.libre) { c.cause = cause; c.arret = dans; } };
 
@@ -105,9 +130,9 @@ export function ouvrir(canvas) {
     if (type === 'cone') c.m.cone = true;
     if (type === 'pedestrian_hit') bientot('heurt', 1.6);
     if (type === 'dock_fall') bientot('danger', 1.6);
-    if (type === 'load_fall') bientot('obstacle', 1.4);
+    if (type === 'load_fall') bientot('chute', 1.4);
     // une palette frôlée à basse allure se reprend ; un mur ou un palettier heurté termine l'essai
-    if (type === 'collision' && d.speed > 0.35 && d.obs?.kind !== 'pallet') bientot('obstacle', 0.7);
+    if (type === 'collision' && d.speed > 0.35 && d.obs?.kind !== 'pallet') { c.m.choc = c.t || PAS; bientot('obstacle', 0.7); }
   });
 
   commandes.surAppui = (nom) => {
@@ -142,6 +167,7 @@ export function ouvrir(canvas) {
     rendu.render(scene, camera);
   }
 
+  const vider = (g) => { for (const m of [...g.children]) { g.remove(m); m.traverse((o) => o.geometry?.dispose()); } };
   function nettoyer() {
     eteindre?.(); eteindre = null; piece = null;
     balance?.retirer(); balance = null;
@@ -149,7 +175,7 @@ export function ouvrir(canvas) {
     c = def = null;
     monde.clearExercise();
     monde.dockReset({});
-    for (const m of [...aide.children]) { aide.remove(m); m.traverse((o) => o.geometry?.dispose()); }
+    vider(aide); vider(trajet);
     chariot.driver.visible = true;
     chariot.noFwd = false; chariot.horn = false;
     monde.root.visible = true;
@@ -165,22 +191,24 @@ export function ouvrir(canvas) {
     preparer(id) {
       nettoyer();
       def = PRATIQUES[id];
-      c = { chariot, monde, scene, m: {}, t: 0, n: 0, i: 0, chute: 0, inactif: 0, duree: 0, erreurs: new Set(), point: 0, etape: null, fini: true, finir };
+      c = { chariot, monde, scene, m: {}, t: 0, n: 0, i: 0, chute: 0, inactif: 0, duree: 0, fautes: new Set(), depuis: {}, montre: {}, point: 0, etape: null, action: null, fini: true, finir };
+      c.faute = (g) => c.fautes.add(g);
       commandes.permises = new Set(def.commandes || []);
       def.depart(c);
+      for (const m of def.trajet?.(c) || []) trajet.add(m);
       chariot.syncMesh();
       monde.update(0, chariot);
       taille();
       cadrer(null);
       rendu.render(scene, camera);
     },
-    demarrer(id, { surEtape, surHesite, surErreur, surFin } = {}) {
+    demarrer(id, { surEtape, surAction, surHesite, surErreur, surFin } = {}) {
       api.preparer(id);
-      Object.assign(c, { fini: false, surEtape, surHesite, surErreur, surFin });
+      Object.assign(c, { fini: false, surEtape, surAction, surHesite, surErreur, surFin });
       if (!def.inspection) etapes();
       api.reprendre();
     },
-    // repères au sol, posés au premier besoin d'aide
+    // repères au sol de l'étape, posés au premier besoin d'aide
     aider() { if (c && !aide.children.length) for (const m of def.aide?.(c) || []) aide.add(m); },
     // Inspection : point regardé, puis réponse du participant (true = à signaler)
     point(i) { c.point = i; cam.tour = 0; return def.points[i]; },
@@ -228,6 +256,20 @@ export function ouvrir(canvas) {
     actives: () => ({ ceinture: chariot.belt, moteur: chariot.engineOn, frein: chariot.parkBrake, retenue: monde.dock.locked, niveleur: !!monde.dock.levTarget }),
     // pour les essais automatiques : la physique sans attendre le rendu
     essaiPas(n, entree) { for (let i = 0; i < n && c && !c.fini; i++) pas({ klaxon: false, ...(entree || commandes.lire()) }); },
+    // part du chariot visible : points de la carrosserie que rien ne cache à la caméra
+    visible() {
+      cadrer(null); camera.updateMatrixWorld(); scene.updateMatrixWorld(true);
+      const r = new THREE.Raycaster(), pts = [[0, 1, -1.6], [0, 2, -0.6], [0.5, 0.4, 0], [-0.5, 0.4, 0], [0, 1.2, 0.4]], v = new THREE.Vector3();
+      return pts.filter((q) => {
+        const but = chariot.bodyGroup.localToWorld(new THREE.Vector3(...q)), e = v.copy(but).project(camera);
+        if (Math.abs(e.x) > 0.95 || Math.abs(e.y) > 0.95 || e.z > 1) return false;
+        r.set(camera.position, but.clone().sub(camera.position).normalize()); r.far = camera.position.distanceTo(but); r.camera = camera;
+        const t = r.intersectObjects(scene.children, true).find((h) => { for (let o = h.object; o; o = o.parent) if (!o.visible) return false; return h.object.isMesh && !(h.object.material.transparent && h.object.material.opacity < 0.9); });
+        if (!t) return true;
+        for (let o = t.object; o; o = o.parent) if (o === chariot.root || o === c?.palette?.mesh) return true;
+        return false;
+      }).length / pts.length;
+    },
     rendre() { cadrer(null); rendu.render(scene, camera); },
     essai: () => c,
     etat: () => ({ x: chariot.x, z: chariot.z, h: chariot.h, v: chariot.v, volant: chariot.steer, fourches: chariot.forkY, etape: c?.etape, fini: c?.fini }),

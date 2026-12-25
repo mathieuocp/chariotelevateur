@@ -38,7 +38,7 @@ export function pratique(e, ctx) {
   // ---------------------------------------------------------------- Commandes : seulement celles de la pratique
   const noms = ctx.commandes, dessins = ctx.pictos;
   function poserCommandes(liste) {
-    const picto = (c) => `<button data-c="${c}" aria-label="${ech(noms[c].nom)}" title="${ech(noms[c].nom)}"${noms[c].type === 'appui' ? ' aria-pressed="false"' : ''}>${dessins[c]}${tactile ? '' : `<kbd>${noms[c].touches[0]}</kbd>`}</button>`;
+    const picto = (c) => `<button data-c="${c}" aria-label="${ech(noms[c].nom)}" title="${ech(noms[c].nom)}"${noms[c].type === 'appui' ? ' aria-pressed="false"' : ''}>${dessins[c]}<span>${noms[c].court || noms[c].nom}</span>${tactile ? '' : `<kbd>${noms[c].touches[0]}</kbd>`}</button>`;
     const actions = liste.filter((c) => dessins[c]), conduite = Object.keys(noms).filter((c) => liste.includes(c) && !dessins[c]);   // ordre de la formation : frein à gauche de l'accélérateur
     const rangee = actions.length ? `<div class="actions" data-n="${actions.length}">${actions.map(picto).join('')}</div>` : '';
     if (tactile) {
@@ -95,13 +95,13 @@ export function pratique(e, ctx) {
     dites = new Set();
     etape = action = null;
     clearTimeout(retour);
-    bPause.hidden = false;
+    bPause.hidden = zoneCmd.hidden = false;
     bAide.hidden = !!(e.libre || e.bonEtat);
     ctx.voix.couper();
     direConsigne(e.but || '');
     if (e.bonEtat) { machine.demarrer(id); inspecter(); } else {
       poserCommandes(machine.liste(id));
-      machine.demarrer(id, { surEtape, surHesite: aider, surErreur, surFin: fini });
+      machine.demarrer(id, { surEtape, surAction, surHesite: aider, surErreur, surFin: fini });
       etats();
       if (e.libre) ctx.dire([e.narration, tactile ? ctx.phraseVolant : '']);
       else if (!toujours) ctx.dire([`${ui.pratiquer}.`, e.but, tactile && machine.liste(id).includes('tourner') ? ctx.phraseVolant : '']);
@@ -109,22 +109,29 @@ export function pratique(e, ctx) {
     ajuster();
   }
   const eteindre = () => { for (const b of zoneCmd.querySelectorAll('.encours')) b.classList.remove('encours'); };
-  function surEtape(nouvelle, commande) {
+  function surEtape(nouvelle, commande, annonce) {
     etats();
     const reste = guide && !toujours;
     [etape, action, guide] = [nouvelle, commande, false];
     clearTimeout(retour);
     eteindre();
-    // le bon geste est fait : l'aide se retire et le but revient
-    if (toujours) aider(); else if (reste) direConsigne(e.but);
+    // la personne vient d'arriver quelque part : l'étape se dit ; sinon, le bon geste est fait et le but revient
+    if (toujours || annonce) aider(); else if (reste) direConsigne(e.but);
   }
+  // la commande du moment change pendant l'aide : le cadre jaune la suit
+  function surAction(commande) {
+    action = commande;
+    if (!guide) return;
+    eteindre();
+    eclairer();
+  }
+  const eclairer = () => { for (const b of zoneCmd.querySelectorAll(`[data-g="${action}"], [data-c="${action}"]`)) b.classList.add('encours'); };
   function aider() {
     if (etat !== 'conduite' || guide || e.libre || !etape) return;
     guide = true;
     clearTimeout(retour);
     machine.aider();
-    zoneCmd.querySelector(`[data-g="${action}"]`)?.classList.add('encours');
-    zoneCmd.querySelector(`[data-c="${action}"]`)?.classList.add('encours');
+    eclairer();
     const t = e.etapes.find((x) => x.id === etape).texte;
     direConsigne(t);
     // la voix nomme la touche, une fois par commande
@@ -132,14 +139,15 @@ export function pratique(e, ctx) {
     dites.add(action);
     ctx.ensuite([t, commande]);
   }
-  // erreur en cours de route : le bon geste s'affiche et se dit, puis l'étape en cours se montre
+  // erreur ou renseignement en cours de route : il s'affiche et se dit, puis l'étape en cours se montre
   function surErreur(g) {
-    if (etat !== 'conduite' || !e.gestes[g]) return;
+    const t = e.gestes[g] || e.messages?.[g];
+    if (etat !== 'conduite' || !t) return;
     machine.aider();
-    direConsigne(e.gestes[g]);
-    ctx.ensuite(e.gestes[g]);
+    direConsigne(t);
+    ctx.ensuite(t);
     clearTimeout(retour);
-    retour = setTimeout(() => { if (ouvert && etat === 'conduite') { guide = false; aider(); } }, 4000);
+    retour = setTimeout(() => { if (ouvert && etat === 'conduite') { guide = false; if (e.libre) direConsigne(''); else aider(); } }, 4000);
   }
 
   // Inspection : la caméra va d'un point à l'autre ; deux réponses possibles
@@ -147,12 +155,12 @@ export function pratique(e, ctx) {
     machine.point(i);
     const p = e.etapes[i];
     direConsigne(p.texte);
-    ctx.ensuite(i ? p.texte : [`${ui.pratiquer}.`, p.texte]);
+    ctx.ensuite(i ? p.texte : [`${ui.pratiquer}.`, e.but, p.texte]);
     zoneCmd.innerHTML = `<div class="reponses"><button class="second" data-bon>${txt(e.bonEtat)}</button><button class="second" data-defaut>${txt(e.aSignaler)}</button></div>`;
     const repondre = (signaler) => {
       if (etat !== 'conduite') return;
       if (!machine.juste(signaler)) {
-        const c = signaler ? e.corrections.bon : e.corrections.defaut;
+        const c = e.corrections[p.id];
         if (!gestes.includes(p.id)) gestes.push(p.id);
         direConsigne(c);
         ctx.dire(c);
@@ -164,22 +172,26 @@ export function pratique(e, ctx) {
     zoneCmd.querySelector('[data-defaut]').onclick = () => repondre(true);
   }
 
-  // Activité terminée : le bouton principal mène toujours à la suite. Le geste à améliorer attend dans le bilan.
+  // Activité terminée : le bouton principal mène toujours à la suite. Les gestes à améliorer attendent dans le bilan.
   // Seul un accident propose d'abord de reprendre, avec l'aide.
   function fini(r) {
     if (!ouvert) return;
     etat = 'fin';
     machine.pause();
-    bPause.hidden = bAide.hidden = true;
+    bPause.hidden = bAide.hidden = zoneCmd.hidden = true;
     direConsigne('');
     eteindre();
     clearTimeout(retour);
     ctx.noter(id, r.gestes);
-    const g = r.gestes[0], accident = r.cause !== 'arrivee', suite = ctx.ensuiteTitre();
-    montrer(`${g ? `<p>${ui.ameliorer}</p>` : ''}<h2>${txt(g ? e.gestes[g] : e.reussi)}</h2>${suite ? `<p class="suite">${ui.ensuite} ${txt(suite)}</p>` : ''}
-      ${accident ? `<button class="principal" data-r>${ui.avecAide}</button><button class="second" data-c>${ui.continuer}</button>` : `<button class="principal" data-c>${ui.continuer}</button><button class="second" data-r>${ui.refaire}</button>`}`);
-    boutons([['r', () => lancer(accident)], ['c', ctx.apresPratique]]);
-    ctx.ensuite(g ? e.gestes[g] : e.reussi);
+    const l = r.gestes.map((g) => e.gestes[g]).filter(Boolean), accident = ctx.formation.accidents[r.cause], suite = ctx.ensuiteTitre();
+    const titre = l[0] || e.reussi;
+    montrer(`${l.length ? `<p class="cause">${txt(accident || `${ui.ameliorer} :`)}</p>` : ''}<h2>${txt(titre)}</h2>
+      ${accident ? `<button class="principal" data-r>${ui.avecAide}</button><button class="second" data-c>${ui.continuer}</button>` : `<button class="principal" data-c>${ui.continuer}</button><button class="second" data-r>${ui.refaire}</button>`}
+      ${suite ? `<p class="suite">${ui.ensuite} ${txt(suite)}</p>` : ''}`);
+    // une pédale ou une touche encore tenue ne doit pas fermer la carte : elle répond après une seconde
+    const des = performance.now() + 900, sur = (f) => () => { if (performance.now() > des) f(); };
+    boutons([['r', sur(() => lancer(!!accident))], ['c', sur(ctx.apresPratique)]]);
+    ctx.ensuite([accident && l.length ? accident : '', titre]);
   }
 
   // Appareil sans 3D : la vidéo du geste remplace la pratique
@@ -193,6 +205,7 @@ export function pratique(e, ctx) {
     ctx.zone.innerHTML = `<div class="image film"><video playsinline muted controls src="${ctx.film(id)}#t=${s.de},${s.a}"></video></div>
       <div class="texte"><h1 tabindex="-1">${txt(e.titre)}</h1><p>${txt(ui.secours)}</p><div class="pied"><button class="principal" data-suite>${ui.continuer}</button></div></div>`;
     ctx.zone.querySelector('[data-suite]').onclick = ctx.apresPratique;
+    ctx.noter(id, []);   // le geste a été regardé : le module est parcouru
     ctx.zone.querySelector('video').play().catch(() => {});
     ctx.dire(ui.secours);
   };
@@ -200,6 +213,7 @@ export function pratique(e, ctx) {
   bPause.onclick = pause;
   bAide.onclick = aider;
   const clavier = (ev) => {
+    if (ev.repeat && etat === 'fin') ev.preventDefault();   // touche tenue à la fin de l'essai
     if (ev.key === 'Escape') { if (etat === 'conduite') pause(); else if (etat === 'pause') fermerPause(); }
     if (e.bonEtat && etat === 'conduite' && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) machine.tourner(ev.key === 'ArrowLeft' ? -6 : 6);
   };

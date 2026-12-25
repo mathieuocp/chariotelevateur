@@ -11,6 +11,13 @@ export { THREE };
 // et le renversement semblait venir du choc. Aucune vitesse chiffrée non plus : l'employeur la fixe. Les deux poteaux du bas de la rampe cachaient le chariot, celui du quai cachait la porte.
 class Entrepot extends World {
   sign(x, z, ...reste) { if ((x > -13 && x < -10 && z > 0) || /km\/h|PENTE|AMONT|RETENUE/.test(reste.join())) return; super.sign(x, z, ...reste); }
+  // une seule étiquette par charge : son poids
+  addPallet(o) {
+    const p = super.addPallet({ ...o, id: '' }), t = textTexture(`${p.mass.toLocaleString('fr-CA')} kg`, { w: 256, h: 128, bg: '#ffffff', color: '#111', font: 'bold 56px sans-serif', border: '#c0392b' });
+    p.id = o.id;
+    for (const plaque of p.sprite.children) plaque.material.map = t;
+    return p;
+  }
   // nom de la destination : blanc sur vert foncé, lisible sur un téléphone
   addTargetZone(x0, x1, z0, z1, nom) {
     const z = super.addTargetZone(x0, x1, z0, z1, nom), e = z.group.children.find((o) => o.isSprite);
@@ -43,6 +50,8 @@ export function creerScene(canvas, { ombres = 2048, ratio = 1 } = {}) {
   const camera = new THREE.PerspectiveCamera(50, 4 / 3, 0.05, 200);
   const monde = new Entrepot(scene);
   const chariot = new Forklift(scene);
+  // le rond du feu bleu au sol demanderait une explication : il ne se montre pas ici
+  chariot.blueSpotRear.material.visible = false;
   return { rendu, scene, camera, monde, chariot };
 }
 

@@ -1,0 +1,159 @@
+{
+  "id": "verification",
+  "partie": "verifier",
+  "court": "Situations",
+  "titre": "Choisissez le bon geste",
+  "carte": "verif-hauteur",
+  "ecrans": [
+    {
+      "gabarit": "question",
+      "titre": "Cette charge pèse 1 700 kg. La tablette est à 4 m. Que faites-vous ?",
+      "image": "verif-hauteur",
+      "description": "Un chariot porte une charge de 1 700 kg devant un palettier. La plaque de capacité, agrandie dans un coin, indique 2 000 kg jusqu'à 3 mètres et 1 200 kg plus haut.",
+      "narration": "Cette charge pèse mille sept cents kilogrammes. La tablette est à quatre mètres. Que faites-vous ?",
+      "choix": [
+        {
+          "texte": "Je la lève lentement",
+          "retour": "La vitesse ne change pas la capacité."
+        },
+        {
+          "texte": "Je la dépose sous 3 m",
+          "bon": true,
+          "retour": "Bonne réponse. À 4 m, la limite est de 1 200 kg."
+        },
+        {
+          "texte": "J'incline le mât, puis je lève",
+          "retour": "Incliner le mât n'augmente pas la capacité."
+        }
+      ],
+      "source": "cnesst-plaque-p10",
+      "module": "charge",
+      "geste": "Lisez la plaque avant de lever."
+    },
+    {
+      "gabarit": "question",
+      "titre": "Un collègue veut monter sur les fourches. Que faites-vous ?",
+      "image": "verif-personne",
+      "description": "Un travailleur, devant le chariot, montre les fourches, puis une tablette du palettier.",
+      "narration": "Un collègue veut monter sur les fourches. Que faites-vous ?",
+      "choix": [
+        {
+          "texte": "Je refuse de le lever",
+          "bon": true,
+          "retour": "Bonne réponse. Les fourches ne sont pas faites pour lever une personne."
+        },
+        {
+          "texte": "Je le lève s'il se tient",
+          "retour": "Il peut tomber, même s'il se tient."
+        },
+        {
+          "texte": "Je le lève sur une palette",
+          "retour": "Une palette n'a ni garde-corps ni attache."
+        }
+      ],
+      "source": "rsst-260",
+      "module": "depart",
+      "geste": "Conduisez toujours seul."
+    },
+    {
+      "gabarit": "question",
+      "titre": "La pédale de frein devient molle pendant le travail. Que faites-vous ?",
+      "image": "verif-frein",
+      "description": "Gros plan sur les pédales du chariot. La pédale de frein est éclairée en bleu.",
+      "narration": "La pédale de frein devient molle pendant le travail. Que faites-vous ?",
+      "choix": [
+        {
+          "texte": "Je roule plus lentement",
+          "retour": "Le frein peut lâcher, même à basse vitesse."
+        },
+        {
+          "texte": "Je termine, puis je le signale",
+          "retour": "Le frein peut lâcher pendant ce travail."
+        },
+        {
+          "texte": "J'arrête et je le signale",
+          "bon": true,
+          "retour": "Bonne réponse. Le chariot attend sa réparation."
+        }
+      ],
+      "source": "cnesst-inspection-p9",
+      "module": "inspection",
+      "geste": "Signalez tout défaut."
+    },
+    {
+      "gabarit": "question",
+      "titre": "Vous descendez la rampe sans charge. Où sont vos fourches ?",
+      "image": "verif-vide",
+      "description": "Un chariot sans charge est arrêté près d'une rampe.",
+      "narration": "Vous descendez la rampe sans charge. Où sont vos fourches ?",
+      "choix": [
+        {
+          "texte": "Du côté du bas",
+          "bon": true,
+          "retour": "Bonne réponse. Le contrepoids reste du côté du haut."
+        },
+        {
+          "texte": "Du côté du haut",
+          "retour": "Avec les fourches en haut, le contrepoids est du côté du bas."
+        },
+        {
+          "texte": "D'un côté ou de l'autre",
+          "retour": "La position du contrepoids change l'équilibre dans la pente."
+        }
+      ],
+      "source": "cnesst-pente-p24",
+      "module": "pente",
+      "geste": "À vide, dirigez les fourches vers le bas."
+    },
+    {
+      "gabarit": "question",
+      "titre": "Le voyant est vert. Le plancher de la remorque est percé. Que faites-vous ?",
+      "image": "verif-plancher",
+      "description": "Vue du quai vers l'intérieur d'une remorque. Le plancher de bois est percé, au milieu.",
+      "narration": "Le voyant est vert. Le plancher de la remorque est percé. Que faites-vous ?",
+      "choix": [
+        {
+          "texte": "Je contourne le trou",
+          "retour": "Le plancher peut céder autour du trou."
+        },
+        {
+          "texte": "Je reste dehors et j'avise le responsable",
+          "bon": true,
+          "retour": "Bonne réponse. Le plancher peut céder sous le chariot."
+        },
+        {
+          "texte": "J'entre, car le voyant est vert",
+          "retour": "Le voyant indique la retenue, pas l'état du plancher."
+        }
+      ],
+      "source": "cnesst-quai-p26",
+      "module": "quai",
+      "geste": "Vérifiez le plancher de la remorque."
+    },
+    {
+      "gabarit": "question",
+      "titre": "La charge cache la vue. Des piétons circulent. Que faites-vous ?",
+      "image": "pietons-charge",
+      "description": "Vue de derrière le cariste. La charge, plus haute que ses yeux, cache la voie devant le chariot.",
+      "narration": "La charge cache la vue. Des piétons circulent. Que faites-vous ?",
+      "choix": [
+        {
+          "texte": "J'avance en klaxonnant",
+          "retour": "Vous ne voyez pas si une personne est devant."
+        },
+        {
+          "texte": "Je lève la charge pour voir dessous",
+          "retour": "Levée, la charge rend le chariot moins stable."
+        },
+        {
+          "texte": "Je recule en regardant derrière",
+          "bon": true,
+          "retour": "Bonne réponse. Vous voyez votre trajet."
+        }
+      ],
+      "source": "cnesst-vue-p24",
+      "module": "pietons",
+      "geste": "Regardez dans le sens du déplacement."
+    }
+  ]
+}

@@ -51,13 +51,30 @@ const ESSAIS = {
         else { await pret(p); await conduire(p, e.id, e.id === 'virage' ? 'vite' : 'bien'); }
         await p.waitForSelector('.carte .principal');
         r.attendre(await p.textContent('.carte .principal') === 'Continuer', `${e.id} : « Continuer » est le bouton principal${e.id === 'virage' ? ', même avec un geste à améliorer' : ''}`);
+        await p.waitForTimeout(950);
         await p.locator('.carte .principal').click();
       } else await p.locator('.principal:visible').first().click();
       await p.waitForTimeout(60);
     }
     r.attendre(await gabarit(p) === 'bilan' && vus.join() === prevus.join(), `de l'accueil au bilan avec le bouton principal : ${vus.length} écrans sur ${prevus.length}, chacun une seule fois`);
     r.attendre(parties.indexOf('faire') > 0 && !parties.slice(parties.indexOf('faire')).includes('comprendre'), 'les savoirs viennent avant le premier geste');
-    r.attendre(await p.locator('.gestes li').count() === 1, 'le geste à améliorer attend dans le bilan');
+    r.attendre(parties.at(-1) === 'verifier', 'la formation finit par des situations à résoudre');
+    const l = await p.$$eval('.gestes.revoir li span', (x) => x.map((s) => s.textContent)), faits = await p.locator('.gestes.faits li').count();
+    r.attendre(l.some((x) => /^Ralentissez avant le virage/.test(x)) && new Set(l).size === l.length && faits > 0 && !await p.locator('.gestes.reste').count(), `bilan : ${l.length} gestes à revoir, sans doublon, et ${faits} modules pratiqués`);
+    // relire un module depuis le bilan : il revient au bilan, et ne s'y trouve plus à revoir
+    const k = await p.$$eval('.gestes.revoir li button', (b) => b.findIndex((x) => /Relire/.test(x.textContent)));
+    if (r.attendre(k >= 0, 'une réponse à revoir propose de relire le module')) {
+      const texte = l[k];
+    const net = (t) => t.replace(/’/g, "'").replace(/\*\*|\s/g, '');
+      for (let n = 0; n < 12 && await gabarit(p) !== 'bilan'; n++) {
+        const g = await gabarit(p), id = await p.evaluate(() => window.Socle.etat().id);
+        if (g === 'question') { const i = await p.evaluate(() => { const e = window.Socle.etat(); return window.Socle.ctx.modules.find((m) => m.id === e.id).ecrans[e.i].choix.findIndex((x) => x.bon); }); await p.locator('.choix button').nth(i).click(); }
+        if (g === 'pratique') { if (id === 'inspection') await inspecter(p); else { await pret(p); await conduire(p, id, 'bien'); } await p.waitForSelector('.carte .principal'); await p.waitForTimeout(950); await p.locator('.carte .principal').click(); } else await p.locator('[data-suite]').click();
+        await p.waitForTimeout(60);
+      }
+      const apres = await p.$$eval('.gestes.revoir li span', (x) => x.map((s) => s.textContent));
+      r.attendre(await gabarit(p) === 'bilan' && !apres.includes(texte), `« ${texte} » relu : retour au bilan, il n'est plus à revoir`);
+    }
   },
 
   // Critère 23 : aucune aide au départ ; elle paraît après 10 s sans action, une erreur ou un toucher, puis se retire
@@ -137,8 +154,8 @@ const ESSAIS = {
     const carte = await p.textContent('.carte');
     r.attendre(/ralenti/i.test(carte) && !/bravo|échec|point|note/i.test(carte), 'virage pris vite : la carte nomme le geste, sans note ni verdict');
     await vers(p, 'bilan');
-    r.attendre(await p.locator('.gestes li').count() === 1, 'bilan : le geste à améliorer, et seulement lui');
-    await entree('.gestes button');
+    r.attendre(await p.locator('.gestes.revoir li').count() === 1 && await p.locator('.gestes.reste li').count() === 10, 'bilan partiel : le geste à revoir, puis ce qui reste à faire');
+    await entree('.gestes.revoir button');
     r.attendre(await gabarit(p) === 'pratique', '« Refaire » ouvre la pratique de ce geste');
     await p.reload(); await p.waitForFunction(() => window.Socle);
     await vers(p, 'accueil');
@@ -150,7 +167,7 @@ const ESSAIS = {
     await vers(p, 'virage', await rang(p, 'virage', 'pratique'));
     await pret(p); await suivreMachine(p);
     const ordre = await p.$$eval('.pedale', (l) => l.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map((e) => e.dataset.c));
-    r.attendre(ordre.join() === 'freiner,avancer', `pédales : frein à gauche, avancer à droite (${ordre.join(', ')})`);
+    r.attendre(ordre.join() === 'reculer,freiner,avancer', `pédales : reculer, frein, puis avancer à droite (${ordre.join(', ')})`);
     const v = await p.locator('.volant').boundingBox(), a = await p.locator('[data-c=avancer]').boundingBox();
     await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await etat(p, '(e) => e.v > 0.4'); await p.mouse.up();
     const cx = v.x + v.width / 2, cy = v.y + v.height / 2, q = v.width * 0.4;
@@ -159,7 +176,10 @@ const ESSAIS = {
     await etat(p, '(e) => e.volant < -0.2'); await p.mouse.up();
     r.attendre(true, 'écran tactile : pédale, puis volant vers la droite');
     await conduire(p, 'virage', 'bien');
+    await p.waitForSelector('.carte [data-c]');
     await p.tap('.carte [data-c]');
+    r.attendre(await gabarit(p) === 'pratique', 'un toucher trop rapide ne ferme pas la carte de fin');
+    await p.waitForTimeout(1000); await p.tap('.carte [data-c]');
     r.attendre(await p.evaluate(() => window.Socle.etat().id) === 'charge', '« Continuer » passe au module suivant');
     await vers(p, 'depart', await rang(p, 'depart', 'pratique'));
     await pret(p);

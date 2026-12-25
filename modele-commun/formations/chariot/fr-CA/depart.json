@@ -1,6 +1,7 @@
 {
   "id": "depart",
   "partie": "faire",
+  "court": "Départ",
   "titre": "Attachez votre ceinture",
   "carte": "depart-ceinture",
   "ecrans": [
@@ -13,11 +14,48 @@
         {
           "point": "r1",
           "texte": "Bouclez la ceinture avant de démarrer."
+        },
+        {
+          "texte": "Restez assis si le chariot se renverse."
         }
       ],
-      "raison": "Si le chariot se renverse, la ceinture vous garde dans le siège.",
-      "narration": "Bouclez la ceinture avant de démarrer le moteur. Si le chariot se renverse, la ceinture vous garde dans le siège, sous le toit du chariot.",
-      "source": "pat-ceinture-p13"
+      "raison": "La ceinture vous garde sous le toit du chariot.",
+      "narration": "Bouclez la ceinture avant de démarrer le moteur. Si le chariot se renverse, restez assis. La ceinture vous garde dans le siège, sous le toit du chariot.",
+      "source": "rsst-256-1"
+    },
+    {
+      "gabarit": "fiche",
+      "titre": "Regardez autour avant de partir",
+      "image": "depart-regarder",
+      "description": "Le cariste, assis au poste de conduite, tourne la tête vers l'arrière. Un travailleur marche derrière le chariot.",
+      "reperes": [
+        {
+          "texte": "Regardez des deux côtés et derrière."
+        },
+        {
+          "texte": "Attendez que la voie soit libre."
+        }
+      ],
+      "raison": "Une personne peut se trouver près du chariot.",
+      "narration": "Avant de partir, regardez des deux côtés et derrière. Attendez que la voie soit libre. Une personne peut se trouver près du chariot sans que vous la voyiez.",
+      "source": "asp-p11"
+    },
+    {
+      "gabarit": "fiche",
+      "titre": "Conduisez toujours seul",
+      "image": "depart-seul",
+      "description": "Un travailleur demande à monter. Le cariste, seul à bord, l'arrête d'un geste de la main.",
+      "reperes": [
+        {
+          "texte": "Refusez les passagers."
+        },
+        {
+          "texte": "Ne levez personne sur les fourches."
+        }
+      ],
+      "raison": "Le chariot a un seul siège et une seule ceinture.",
+      "narration": "Conduisez toujours seul. Refusez les passagers et ne levez jamais une personne sur les fourches. Le chariot a un seul siège et une seule ceinture.",
+      "source": "asp-p14"
     },
     {
       "gabarit": "question",
@@ -101,7 +139,8 @@
         }
       ],
       "gestes": {
-        "ceinture": "Bouclez la ceinture avant de partir."
+        "ceinture": "Bouclez la ceinture avant de partir.",
+        "obstacle": "Ralentissez près des obstacles."
       },
       "reussi": "Vous partez avec la ceinture bouclée.",
       "secours": {
@@ -110,7 +149,11 @@
           "toujours"
         ]
       },
-      "source": "pat-ceinture-p13"
+      "source": "pat-ceinture-p13",
+      "messages": {
+        "moteur": "Démarrez d'abord le moteur.",
+        "frein": "Desserrez le frein de stationnement."
+      }
     }
   ]
 }

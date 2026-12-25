@@ -1,6 +1,7 @@
 {
   "id": "pente",
   "partie": "faire",
+  "court": "Pente",
   "titre": "Gardez la charge du côté du haut",
   "carte": "pente-fiche",
   "ecrans": [
@@ -8,7 +9,7 @@
       "gabarit": "fiche",
       "titre": "Gardez la charge du côté du haut",
       "image": "pente-fiche",
-      "description": "Un chariot chargé est dans une rampe, la charge du côté du haut. Une flèche monte, une autre descend en marche arrière.",
+      "description": "Un chariot chargé est dans une rampe, la charge du côté du haut. La flèche 1 monte. La flèche 2 descend en marche arrière.",
       "trace": [
         {
           "ligne": "haut",
@@ -23,14 +24,16 @@
       ],
       "reperes": [
         {
+          "point": "r1",
           "texte": "Montez en marche avant."
         },
         {
+          "point": "r2",
           "texte": "Descendez en marche arrière."
         }
       ],
       "raison": "Du côté du bas, la charge peut glisser des fourches.",
-      "narration": "Avec une charge, montez la pente en marche avant et descendez en marche arrière. La charge reste ainsi du côté du haut. Du côté du bas, elle peut glisser des fourches.",
+      "narration": "Avec une charge, montez la pente en marche avant et descendez en marche arrière. La charge reste ainsi du côté du haut. Du côté du bas, elle peut glisser des fourches. Cette règle vaut pour toute pente de plus de cinq pour cent.",
       "source": "cnesst-pente-p24"
     },
     {
@@ -54,41 +57,59 @@
         }
       ],
       "raison": "Un virage en pente peut renverser le chariot.",
-      "narration": "Roulez droit et lentement dans la pente. Tournez seulement sur un sol plat. La pente déplace le centre de gravité : un virage peut renverser le chariot.",
+      "narration": "Roulez droit et lentement dans la pente. Tournez seulement sur un sol plat. Dans une pente, le centre de gravité se déplace : un virage peut renverser le chariot.",
       "source": "pat-pente-p12"
     },
     {
       "gabarit": "fiche",
       "titre": "À vide, dirigez les fourches vers le bas",
       "image": "pente-vide",
-      "description": "Un chariot sans charge est dans une rampe. Ses fourches sont du côté du bas.",
+      "description": "Un chariot sans charge est dans une rampe, les fourches du côté du bas. La flèche 1 descend. La flèche 2 monte en marche arrière.",
       "reperes": [
         {
-          "texte": "Montez en marche arrière."
+          "point": "r1",
+          "texte": "Descendez en marche avant."
         },
         {
-          "texte": "Descendez en marche avant."
+          "point": "r2",
+          "texte": "Montez en marche arrière."
         }
       ],
       "raison": "Le contrepoids, plus lourd, reste du côté du haut.",
-      "narration": "Sans charge, dirigez les fourches vers le bas de la pente. Montez en marche arrière et descendez en marche avant. Le contrepoids, plus lourd, reste du côté du haut.",
-      "source": "cnesst-pente-p24"
+      "narration": "Sans charge, dirigez les fourches vers le bas de la pente. Descendez en marche avant et montez en marche arrière. Le contrepoids, plus lourd, reste du côté du haut.",
+      "source": "cnesst-pente-p24",
+      "trace": [
+        {
+          "ligne": "bas",
+          "ton": "marine",
+          "fleche": true
+        },
+        {
+          "ligne": "haut",
+          "ton": "marine",
+          "fleche": true
+        }
+      ]
     },
     {
       "gabarit": "question",
-      "titre": "Vous descendez sans charge. Où sont les fourches ?",
-      "image": "pente-vide",
-      "description": "Un chariot sans charge est dans une rampe.",
-      "narration": "Vous descendez sans charge. Où sont les fourches ?",
+      "titre": "Vous descendez avec cette charge. Comment roulez-vous ?",
+      "image": "pente-haut",
+      "description": "Un chariot chargé est arrêté en haut d'une rampe.",
+      "narration": "Vous descendez avec cette charge. Comment roulez-vous ?",
       "choix": [
         {
-          "texte": "Vers le bas",
+          "texte": "En marche arrière, bien droit",
           "bon": true,
-          "retour": "Bonne réponse. Le contrepoids reste en haut."
+          "retour": "Bonne réponse. La charge reste du côté du haut."
         },
         {
-          "texte": "Vers le haut",
-          "retour": "À vide, le contrepoids va du côté du haut."
+          "texte": "En marche avant, lentement",
+          "retour": "La charge serait du côté du bas. Elle peut glisser."
+        },
+        {
+          "texte": "En diagonale, lentement",
+          "retour": "En diagonale, le chariot peut se renverser."
         }
       ],
       "source": "cnesst-pente-p24"
@@ -132,7 +153,7 @@
       "gabarit": "pratique",
       "titre": "À votre tour : montez et descendez la pente",
       "image": "pente-fiche",
-      "but": "Montez la pente, puis redescendez.",
+      "but": "Montez la pente, arrêtez, puis redescendez.",
       "etapes": [
         {
           "id": "monter",
@@ -140,17 +161,17 @@
         },
         {
           "id": "arreter",
-          "texte": "Arrêtez."
+          "texte": "Vous êtes en haut. Arrêtez."
         },
         {
           "id": "descendre",
-          "texte": "Descendez lentement en marche arrière."
+          "texte": "Descendez en marche arrière, lentement."
         }
       ],
       "gestes": {
         "haut": "Gardez la charge du côté du haut.",
         "droit": "Roulez droit dans la pente.",
-        "lentement": "Descendez lentement."
+        "lentement": "Descendez lentement, par petits coups de pédale."
       },
       "reussi": "Vous gardez la charge du côté du haut.",
       "secours": {

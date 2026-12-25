@@ -1,6 +1,7 @@
 {
   "id": "virage",
   "partie": "faire",
+  "court": "Virage",
   "titre": "Ralentissez avant le virage",
   "carte": "fiche",
   "ecrans": [
@@ -36,18 +37,27 @@
     },
     {
       "gabarit": "fiche",
-      "titre": "Gardez le poids dans le triangle",
-      "image": "virage-poids",
-      "description": "Chariot transparent qui penche dans un virage. Le repère 1 est au sol, à l'endroit où le poids pousse, hors du triangle.",
-      "reperes": [
+      "titre": "Surveillez l'arrière du chariot",
+      "image": "virage-arriere",
+      "description": "Le chariot tourne à droite, vu de haut. Une flèche rouge montre son arrière, qui s'écarte vers la gauche, près d'un travailleur.",
+      "trace": [
         {
-          "point": "r1",
-          "texte": "Trop vite, le poids sort du triangle."
+          "ligne": "arriere",
+          "ton": "rouge",
+          "fleche": true
         }
       ],
-      "raison": "Le chariot se renverse alors sur le côté.",
-      "narration": "Dans un virage pris trop vite, le poids sort du triangle. Le chariot se renverse alors sur le côté. Ralentir avant le virage garde le poids à l'intérieur.",
-      "source": "pat-stabilite-p11"
+      "reperes": [
+        {
+          "texte": "Les roues arrière dirigent le chariot."
+        },
+        {
+          "texte": "L'arrière s'écarte du côté opposé au virage."
+        }
+      ],
+      "raison": "L'arrière peut heurter une personne.",
+      "narration": "Les roues arrière dirigent le chariot. Quand vous tournez à droite, l'arrière s'écarte donc vers la gauche. Regardez de ce côté avant de tourner. L'arrière peut heurter une personne ou un palettier.",
+      "source": "cchst-maitrise"
     },
     {
       "gabarit": "question",
@@ -65,7 +75,7 @@
       "choix": [
         {
           "texte": "Je tourne vite le volant.",
-          "retour": "Tournez le volant progressivement."
+          "retour": "Tourner vite pousse le centre de gravité hors du triangle."
         },
         {
           "texte": "Je ralentis, puis je tourne progressivement.",
@@ -118,22 +128,22 @@
       "gabarit": "pratique",
       "titre": "À votre tour : ralentissez avant le virage",
       "image": "fiche",
-      "but": "Prenez le virage entre les cônes.",
+      "but": "Tournez à droite, entre les cônes, jusqu'à l'arrivée.",
       "etapes": [
         {
           "id": "ralentir",
-          "texte": "Ralentissez en ligne droite."
+          "texte": "Avancez, puis ralentissez avant le virage."
         },
         {
           "id": "tourner",
-          "texte": "Tournez progressivement entre les cônes."
+          "texte": "Tournez à droite, progressivement."
         }
       ],
       "gestes": {
         "ralentir": "Ralentissez avant le virage.",
         "freiner": "Freinez en ligne droite.",
         "tourner": "Tournez progressivement.",
-        "cones": "Passez entre les cônes."
+        "cones": "Suivez la flèche, entre les cônes."
       },
       "reussi": "Vous ralentissez avant le virage. Le chariot reste stable.",
       "secours": {
@@ -142,7 +152,10 @@
           "stable"
         ]
       },
-      "source": "cnesst-ed004206-p10"
+      "source": "cnesst-ed004206-p10",
+      "messages": {
+        "reculer": "Vous quittez le trajet. Reculez."
+      }
     }
   ]
 }

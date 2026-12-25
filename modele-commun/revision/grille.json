@@ -1,62 +1,598 @@
 [
-  {"id": "C1", "regle": "Le premier écran s'affiche en 2,5 s au plus, en 4G lente.", "origine": "Cahier, critère 1", "par": "essai", "essai": "vitesse", "motif": "affichage principal"},
-  {"id": "C2", "regle": "La page réagit en 200 ms au plus et ne se déplace pas pendant la lecture.", "origine": "Cahier, critère 2", "par": "essai", "essai": "vitesse", "motif": "réaction|déplacements"},
-  {"id": "C3", "regle": "Au plus 300 Ko avant le premier écran.", "origine": "Cahier, critère 3", "par": "essai", "essai": "vitesse", "motif": "poids"},
-  {"id": "C4", "regle": "Le simulateur est prêt en 12 s au plus, en 4G lente.", "origine": "Cahier, critère 4", "par": "essai", "essai": "vitesse", "motif": "simulateur"},
-  {"id": "C5", "regle": "Le simulateur affiche au moins 30 images par seconde sur les deux téléphones de référence.", "origine": "Cahier, critère 5", "par": "personne", "qui": "Mathieu, sur l'iPhone et l'Android de référence"},
-  {"id": "C6", "regle": "La narration commence en 1 s au plus.", "origine": "Cahier, critère 6", "par": "essai", "essai": "voix", "motif": "narration commence|^voix"},
-  {"id": "C7", "regle": "Rien ne se chevauche, n'est coupé ni ne défile de côté, sur six formats, à 100 % et à 200 %.", "origine": "Cahier, critère 7", "par": "essai", "essai": "ecrans", "motif": "coupé|chevauche|hors de|plus large"},
-  {"id": "C8", "regle": "Le texte contraste avec son fond (4,5 ; 3 pour un gros texte), dans les trois apparences.", "origine": "Cahier, critère 8", "par": "essai", "essai": "ecrans", "motif": "contraste"},
-  {"id": "C9", "regle": "Chaque zone à toucher mesure au moins 48 px.", "origine": "Cahier, critère 9", "par": "essai", "essai": "ecrans", "motif": "cible"},
-  {"id": "C10", "regle": "Tout se fait au clavier et l'élément choisi se voit.", "origine": "Cahier, critère 10", "par": "essai", "essai": "clavier"},
-  {"id": "C11", "regle": "Tout se comprend sans le son.", "origine": "Cahier, critère 11", "par": "essai", "essai": "secours", "motif": "sans son"},
-  {"id": "C12", "regle": "Animations réduites : l'image finale reste fixe.", "origine": "Cahier, critère 12", "par": "essai", "essai": "secours", "motif": "animations réduites"},
-  {"id": "C13", "regle": "Chaque écran respecte son nombre de mots.", "origine": "Cahier, critère 13", "par": "texte", "controles": ["motsParEcran"]},
-  {"id": "C14", "regle": "Aucune consigne de plus de 20 mots ; 14 mots en moyenne au plus.", "origine": "Cahier, critère 14", "par": "texte", "controles": ["consignes", "moyenne"]},
-  {"id": "C15", "regle": "Chaque titre nomme le bon geste.", "origine": "Cahier, critère 15 ; demande 96", "par": "texte", "controles": ["titres"]},
-  {"id": "C15b", "regle": "Les gestes, leur ordre et les explications sont justes.", "origine": "Cahier, critère 15 ; demande 261", "par": "personne", "qui": "un formateur"},
-  {"id": "C16", "regle": "Chaque écran a sa source, avec la page ou l'article.", "origine": "Cahier, critère 16 ; demande 187", "par": "texte", "controles": ["sources"]},
-  {"id": "C17", "regle": "Aucune phrase de la narration n'est coupée par la formation.", "origine": "Cahier, critère 17 ; demandes 269 et 282", "par": "essai", "essai": "voix", "motif": "phrase dite|reste possible|^voix"},
-  {"id": "C18", "regle": "Aucun point, aucune note, aucune étoile, aucun verdict.", "origine": "Cahier, critère 18 ; demandes 271, 275 et 276", "par": "texte", "controles": ["verdict"]},
-  {"id": "C19", "regle": "Le socle ne contient aucun mot propre à une machine : une correction vaut pour toutes les formations.", "origine": "Cahier, critère 19 ; demande 199", "par": "texte", "controles": ["socleNeutre"]},
-  {"id": "C20", "regle": "Aucune page publiée ne permet de modifier le contenu.", "origine": "Cahier, critère 20 ; demande 111", "par": "texte", "controles": ["editionPublique"]},
-  {"id": "C21", "regle": "De l'accueil au bilan avec le bouton principal seulement : tout s'enchaîne, même après une erreur.", "origine": "Mathieu, 25 décembre 2026 ; cahier, critère 21", "par": "essai", "essai": "suite", "motif": "bouton principal"},
-  {"id": "C22", "regle": "Un seul passage obligatoire par exercice ; « Refaire » reste un choix.", "origine": "Mathieu, 25 décembre 2026 ; cahier, critère 22", "par": "essai", "essai": "suite", "motif": "une seule fois|bilan"},
-  {"id": "C23", "regle": "Aucune aide sans hésitation (10 s), erreur ni demande ; elle se retire quand le bon geste est fait.", "origine": "Mathieu, 25 décembre 2026 ; cahier, critère 23", "par": "essai", "essai": "aide"},
-  {"id": "C24", "regle": "L'accueil et les savoirs viennent avant le premier geste.", "origine": "Mathieu, 25 décembre 2026 ; cahier, critère 24", "par": "essai", "essai": "suite", "motif": "savoirs|^suite"},
-  {"id": "S1", "regle": "D'abord comprendre (2 modules au plus), puis faire (6 à 8 gestes) ; pour un geste : au plus 3 fiches, une question, une démonstration, puis « À votre tour ».", "origine": "Cahier, structure ; Mathieu, 25 décembre 2026", "par": "texte", "controles": ["structure"]},
-  {"id": "S2", "regle": "L'accueil et le bilan rappellent la pratique supervisée par un instructeur.", "origine": "Cahier ; RSST, article 256.3", "par": "texte", "controles": ["rappel"]},
-  {"id": "S3", "regle": "Sur un téléphone à la verticale, l'image prend au plus 40 % de l'écran.", "origine": "Cahier, dispositions", "par": "essai", "essai": "ecrans", "motif": "image de"},
-  {"id": "S4", "regle": "Le texte mesure au moins 18 px (16 px pour un lien) et 28 px au téléviseur.", "origine": "Cahier, visuel ; demande 299", "par": "essai", "essai": "ecrans", "motif": "texte de|texte principal|téléviseur : "},
-  {"id": "S5", "regle": "L'accueil propose de reprendre là où le participant s'est arrêté.", "origine": "Cahier, participant", "par": "essai", "essai": "clavier", "motif": "reprendre|^clavier"},
-  {"id": "S6", "regle": "Mode classe : narration coupée, une touche par écran, image figée d'une touche.", "origine": "Cahier, formateur ; demande 263", "par": "essai", "essai": "reglages", "motif": "classe|^reglages"},
-  {"id": "S7", "regle": "Le formateur corrige un texte, puis exporte un fichier.", "origine": "Cahier, formateur ; demande 274", "par": "essai", "essai": "reglages", "motif": "correction|^reglages"},
-  {"id": "S8", "regle": "La formation s'ouvre sans réseau après une première visite.", "origine": "Cahier, téléphone", "par": "essai", "essai": "secours", "motif": "hors ligne"},
-  {"id": "F1", "regle": "Les films ont le rythme de la vraie vie : au plus 10 km/h, un volant tourné à la vitesse d'une main, aucun arrêt net.", "origine": "Mathieu, 25 décembre 2026", "par": "essai", "essai": "films"},
-  {"id": "F2", "regle": "La cause de l'accident vient d'une tâche normale, et la réaction est crédible.", "origine": "Demandes 212, 283 et 295", "par": "oeil", "question": "films-credibles"},
-  {"id": "F3", "regle": "Chaque plan montre l'élément nommé par la légende, sans rien qui le cache.", "origine": "Demandes 190, 262, 267 et 283", "par": "oeil", "question": "films-cadrage"},
-  {"id": "F4", "regle": "Aucun ralenti, aucune vitesse chiffrée dans la scène du virage.", "origine": "Demande 213 ; décision du 23 décembre", "par": "oeil", "question": "films-sobres"},
-  {"id": "P1", "regle": "Chaque pratique se réussit du premier coup, dans l'ordre des étapes.", "origine": "Demandes 17 et 180", "par": "essai", "essai": "pratiques", "motif": "bien conduit|JavaScript"},
-  {"id": "P2", "regle": "Chaque erreur donne le geste à améliorer.", "origine": "Cahier, pratique", "par": "essai", "essai": "pratiques", "motif": "geste «"},
-  {"id": "P3", "regle": "Pédales : le frein à gauche, avancer à droite ; un toucher suffit pour chaque commande.", "origine": "Cahier, dispositions", "par": "essai", "essai": "tactile"},
-  {"id": "P4", "regle": "Sans 3D, la vidéo du geste remplace chaque pratique.", "origine": "Cahier, secours", "par": "essai", "essai": "secours", "motif": "sans 3D"},
-  {"id": "P5", "regle": "La caméra montre l'endroit où aller et la tâche, sans obstacle devant.", "origine": "Demandes 84, 273 et 277", "par": "oeil", "question": "pratique-camera"},
-  {"id": "P6", "regle": "Aucun panneau ne cache le chariot, la charge ou la destination.", "origine": "Demandes 25, 33 et 282", "par": "oeil", "question": "pratique-panneaux"},
-  {"id": "T1", "regle": "Ton de la CNESST : ni sensation, ni reproche, ni remplissage.", "origine": "Demandes 157 et 200", "par": "texte", "controles": ["sensation", "reproche", "remplissage"]},
-  {"id": "T2", "regle": "Vocabulaire : formateur, participant, conduire ; aucun calque.", "origine": "Demandes 99 et 152", "par": "texte", "controles": ["vocabulaire", "verbesTernes"]},
-  {"id": "T3", "regle": "La voix suit le texte affiché, sans symbole ni abréviation.", "origine": "Demandes 65 et 142", "par": "texte", "controles": ["narrationProche", "symboles"]},
-  {"id": "T4", "regle": "La voix ne commence pas deux phrases de suite par les mêmes mots.", "origine": "Demande 152", "par": "texte", "controles": ["repetitions"]},
-  {"id": "T5", "regle": "Aucune touche nommée dans le texte des modules ; la voix nomme la touche.", "origine": "Demandes 53 et 70", "par": "texte", "controles": ["touches"]},
-  {"id": "T6", "regle": "CNESST se dit lettre par lettre.", "origine": "Demandes 66 et 235", "par": "texte", "controles": ["cnesst"]},
-  {"id": "T7", "regle": "Toutes les phrases ont leur enregistrement, avec la voix d'homme.", "origine": "Demandes 35 et 259", "par": "texte", "controles": ["enregistrements", "voixHomme"]},
-  {"id": "T8", "regle": "Chaque réponse a son explication ; la bonne réponse change de place.", "origine": "Cahier, question", "par": "texte", "controles": ["bonneReponse"]},
-  {"id": "T9", "regle": "La mention de l'auteur et du formateur est complète.", "origine": "Demandes 174 et 241", "par": "texte", "controles": ["credit"]},
-  {"id": "T10", "regle": "Le texte, l'image et la voix d'un écran disent la même chose.", "origine": "Demande 264", "par": "oeil", "question": "coherence"},
-  {"id": "I1", "regle": "Chaque écran a une image qui démontre, avec sa description et des repères bien visibles.", "origine": "Consigne « Images d'abord »", "par": "texte", "controles": ["images", "reperesVisibles", "descriptions"]},
-  {"id": "I2", "regle": "Les images montrent la scène actuelle, sont nettes et bien cadrées.", "origine": "Demandes 60 et 286", "par": "oeil", "question": "images"},
-  {"id": "I3", "regle": "Le même personnage partout, avec un casque réaliste.", "origine": "Demande 214", "par": "texte", "controles": ["personnage"]},
-  {"id": "I4", "regle": "Les cartes sont alignées, de même taille ; un seul bouton principal par écran.", "origine": "Demandes 15, 266, 268 et 278", "par": "oeil", "question": "mise-en-page"},
-  {"id": "I5", "regle": "Aucune information montrée deux fois sur un même écran.", "origine": "Demandes 43 et 230", "par": "oeil", "question": "doublons"},
-  {"id": "I6", "regle": "La présentation reste simple et facile à consulter, sur ordinateur et sur mobile.", "origine": "Mathieu, 25 décembre 2026 (site MCN)", "par": "oeil", "question": "simplicite"},
-  {"id": "E1", "regle": "Un participant qui lit difficilement termine un module seul.", "origine": "Cahier, essai", "par": "personne", "qui": "trois à cinq participants"}
+ {
+  "id": "C1",
+  "regle": "Le premier écran s'affiche en 2,5 s au plus, en 4G lente.",
+  "origine": "Cahier, critère 1",
+  "par": "essai",
+  "essai": "vitesse",
+  "motif": "affichage principal"
+ },
+ {
+  "id": "C2",
+  "regle": "La page réagit en 200 ms au plus et ne se déplace pas pendant la lecture.",
+  "origine": "Cahier, critère 2",
+  "par": "essai",
+  "essai": "vitesse",
+  "motif": "réaction|déplacements"
+ },
+ {
+  "id": "C3",
+  "regle": "Au plus 300 Ko avant le premier écran.",
+  "origine": "Cahier, critère 3",
+  "par": "essai",
+  "essai": "vitesse",
+  "motif": "poids"
+ },
+ {
+  "id": "C4",
+  "regle": "Le simulateur est prêt en 12 s au plus, en 4G lente.",
+  "origine": "Cahier, critère 4",
+  "par": "essai",
+  "essai": "vitesse",
+  "motif": "simulateur"
+ },
+ {
+  "id": "C5",
+  "regle": "Le simulateur affiche au moins 30 images par seconde sur les deux téléphones de référence.",
+  "origine": "Cahier, critère 5",
+  "par": "personne",
+  "qui": "Mathieu, sur l'iPhone et l'Android de référence"
+ },
+ {
+  "id": "C6",
+  "regle": "La narration commence en 1 s au plus.",
+  "origine": "Cahier, critère 6",
+  "par": "essai",
+  "essai": "voix",
+  "motif": "narration commence|^voix"
+ },
+ {
+  "id": "C7",
+  "regle": "Rien ne se chevauche, n'est coupé ni ne défile de côté, sur six formats, à 100 % et à 200 %.",
+  "origine": "Cahier, critère 7",
+  "par": "essai",
+  "essai": "ecrans",
+  "motif": "coupé|chevauche|hors de|plus large"
+ },
+ {
+  "id": "C8",
+  "regle": "Le texte contraste avec son fond (4,5 ; 3 pour un gros texte), dans les trois apparences.",
+  "origine": "Cahier, critère 8",
+  "par": "essai",
+  "essai": "ecrans",
+  "motif": "contraste"
+ },
+ {
+  "id": "C9",
+  "regle": "Chaque zone à toucher mesure au moins 48 px.",
+  "origine": "Cahier, critère 9",
+  "par": "essai",
+  "essai": "ecrans",
+  "motif": "cible"
+ },
+ {
+  "id": "C10",
+  "regle": "Tout se fait au clavier et l'élément choisi se voit.",
+  "origine": "Cahier, critère 10",
+  "par": "essai",
+  "essai": "clavier"
+ },
+ {
+  "id": "C11",
+  "regle": "Tout se comprend sans le son.",
+  "origine": "Cahier, critère 11",
+  "par": "essai",
+  "essai": "secours",
+  "motif": "sans son"
+ },
+ {
+  "id": "C12",
+  "regle": "Animations réduites : l'image finale reste fixe.",
+  "origine": "Cahier, critère 12",
+  "par": "essai",
+  "essai": "secours",
+  "motif": "animations réduites"
+ },
+ {
+  "id": "C13",
+  "regle": "Chaque écran respecte son nombre de mots.",
+  "origine": "Cahier, critère 13",
+  "par": "texte",
+  "controles": [
+   "motsParEcran"
+  ]
+ },
+ {
+  "id": "C14",
+  "regle": "Aucune consigne de plus de 20 mots ; 14 mots en moyenne au plus.",
+  "origine": "Cahier, critère 14",
+  "par": "texte",
+  "controles": [
+   "consignes",
+   "moyenne"
+  ]
+ },
+ {
+  "id": "C15",
+  "regle": "Chaque titre nomme le bon geste.",
+  "origine": "Cahier, critère 15 ; demande 96",
+  "par": "texte",
+  "controles": [
+   "titres"
+  ]
+ },
+ {
+  "id": "C15b",
+  "regle": "Les gestes, leur ordre et les explications sont justes.",
+  "origine": "Cahier, critère 15 ; demande 261",
+  "par": "personne",
+  "qui": "un formateur"
+ },
+ {
+  "id": "C16",
+  "regle": "Chaque écran a sa source, avec la page ou l'article.",
+  "origine": "Cahier, critère 16 ; demande 187",
+  "par": "texte",
+  "controles": [
+   "sources"
+  ]
+ },
+ {
+  "id": "C17",
+  "regle": "Aucune phrase de la narration n'est coupée par la formation.",
+  "origine": "Cahier, critère 17 ; demandes 269 et 282",
+  "par": "essai",
+  "essai": "voix",
+  "motif": "phrase dite|reste possible|^voix"
+ },
+ {
+  "id": "C18",
+  "regle": "Aucun point, aucune note, aucune étoile, aucun verdict.",
+  "origine": "Cahier, critère 18 ; demandes 271, 275 et 276",
+  "par": "texte",
+  "controles": [
+   "verdict"
+  ]
+ },
+ {
+  "id": "C19",
+  "regle": "Le socle ne contient aucun mot propre à une machine : une correction vaut pour toutes les formations.",
+  "origine": "Cahier, critère 19 ; demande 199",
+  "par": "texte",
+  "controles": [
+   "socleNeutre"
+  ]
+ },
+ {
+  "id": "C20",
+  "regle": "Aucune page publiée ne permet de modifier le contenu.",
+  "origine": "Cahier, critère 20 ; demande 111",
+  "par": "texte",
+  "controles": [
+   "editionPublique"
+  ]
+ },
+ {
+  "id": "C21",
+  "regle": "De l'accueil au bilan avec le bouton principal seulement : tout s'enchaîne, même après une erreur.",
+  "origine": "Mathieu, 25 décembre 2026 ; cahier, critère 21",
+  "par": "essai",
+  "essai": "suite",
+  "motif": "bouton principal"
+ },
+ {
+  "id": "C22",
+  "regle": "Un seul passage obligatoire par exercice ; « Refaire » reste un choix.",
+  "origine": "Mathieu, 25 décembre 2026 ; cahier, critère 22",
+  "par": "essai",
+  "essai": "suite",
+  "motif": "une seule fois|bilan"
+ },
+ {
+  "id": "C23",
+  "regle": "Aucune aide sans hésitation (10 s), erreur ni demande ; elle se retire quand le bon geste est fait.",
+  "origine": "Mathieu, 25 décembre 2026 ; cahier, critère 23",
+  "par": "essai",
+  "essai": "aide"
+ },
+ {
+  "id": "C24",
+  "regle": "L'accueil et les savoirs viennent avant le premier geste.",
+  "origine": "Mathieu, 25 décembre 2026 ; cahier, critère 24",
+  "par": "essai",
+  "essai": "suite",
+  "motif": "savoirs|^suite"
+ },
+ {
+  "id": "S1",
+  "regle": "D'abord comprendre (2 modules au plus), puis faire (6 à 8 gestes : 1 à 3 fiches, une question, une démonstration, une pratique), puis vérifier (5 à 8 situations).",
+  "origine": "Cahier, structure ; Mathieu, 25 décembre 2026",
+  "par": "texte",
+  "controles": [
+   "structure"
+  ]
+ },
+ {
+  "id": "S2",
+  "regle": "L'accueil et le bilan rappellent la pratique supervisée par un instructeur.",
+  "origine": "Cahier ; RSST, article 256.3",
+  "par": "texte",
+  "controles": [
+   "rappel"
+  ]
+ },
+ {
+  "id": "S3",
+  "regle": "Sur un téléphone à la verticale, l'image prend au plus 40 % de l'écran.",
+  "origine": "Cahier, dispositions",
+  "par": "essai",
+  "essai": "ecrans",
+  "motif": "image de"
+ },
+ {
+  "id": "S4",
+  "regle": "Le texte mesure au moins 18 px (16 px pour un lien) et 28 px au téléviseur.",
+  "origine": "Cahier, visuel ; demande 299",
+  "par": "essai",
+  "essai": "ecrans",
+  "motif": "texte de|texte principal|téléviseur : "
+ },
+ {
+  "id": "S5",
+  "regle": "L'accueil propose de reprendre là où le participant s'est arrêté.",
+  "origine": "Cahier, participant",
+  "par": "essai",
+  "essai": "clavier",
+  "motif": "reprendre|^clavier"
+ },
+ {
+  "id": "S6",
+  "regle": "Mode classe : narration coupée, une touche par écran, image figée d'une touche.",
+  "origine": "Cahier, formateur ; demande 263",
+  "par": "essai",
+  "essai": "reglages",
+  "motif": "classe|^reglages"
+ },
+ {
+  "id": "S7",
+  "regle": "Le formateur corrige un texte, puis exporte un fichier.",
+  "origine": "Cahier, formateur ; demande 274",
+  "par": "essai",
+  "essai": "reglages",
+  "motif": "correction|^reglages"
+ },
+ {
+  "id": "S8",
+  "regle": "La formation s'ouvre sans réseau après une première visite.",
+  "origine": "Cahier, téléphone",
+  "par": "essai",
+  "essai": "secours",
+  "motif": "hors ligne"
+ },
+ {
+  "id": "F1",
+  "regle": "Les films ont le rythme de la vraie vie : au plus 10 km/h, un volant tourné à la vitesse d'une main, aucun arrêt net.",
+  "origine": "Mathieu, 25 décembre 2026",
+  "par": "essai",
+  "essai": "films"
+ },
+ {
+  "id": "F2",
+  "regle": "La cause de l'accident vient d'une tâche normale, et la réaction est crédible.",
+  "origine": "Demandes 212, 283 et 295",
+  "par": "oeil",
+  "question": "films-credibles"
+ },
+ {
+  "id": "F3",
+  "regle": "Chaque plan montre l'élément nommé par la légende, sans rien qui le cache.",
+  "origine": "Demandes 190, 262, 267 et 283",
+  "par": "oeil",
+  "question": "films-cadrage"
+ },
+ {
+  "id": "F4",
+  "regle": "Aucun ralenti, aucune vitesse chiffrée dans la scène du virage.",
+  "origine": "Demande 213 ; décision du 23 décembre",
+  "par": "oeil",
+  "question": "films-sobres"
+ },
+ {
+  "id": "P1",
+  "regle": "Chaque pratique se réussit du premier coup, aussi en suivant seulement l'aide.",
+  "origine": "Demandes 17 et 180",
+  "par": "essai",
+  "essai": "pratiques",
+  "motif": "bien conduit|JavaScript"
+ },
+ {
+  "id": "P2",
+  "regle": "Chaque erreur donne le geste à améliorer.",
+  "origine": "Cahier, pratique",
+  "par": "essai",
+  "essai": "pratiques",
+  "motif": "geste «"
+ },
+ {
+  "id": "P3",
+  "regle": "Pédales : le frein à gauche, avancer à droite ; un toucher suffit pour chaque commande.",
+  "origine": "Cahier, dispositions",
+  "par": "essai",
+  "essai": "tactile"
+ },
+ {
+  "id": "P4",
+  "regle": "Sans 3D, la vidéo du geste remplace chaque pratique.",
+  "origine": "Cahier, secours",
+  "par": "essai",
+  "essai": "secours",
+  "motif": "sans 3D"
+ },
+ {
+  "id": "P5",
+  "regle": "La caméra montre l'endroit où aller et la tâche, sans obstacle devant.",
+  "origine": "Demandes 84, 273 et 277",
+  "par": "oeil",
+  "question": "pratique-camera"
+ },
+ {
+  "id": "P6",
+  "regle": "Aucun panneau ne cache le chariot, la charge ou la destination.",
+  "origine": "Demandes 25, 33 et 282",
+  "par": "oeil",
+  "question": "pratique-panneaux"
+ },
+ {
+  "id": "T1",
+  "regle": "Ton de la CNESST : ni sensation, ni reproche, ni remplissage.",
+  "origine": "Demandes 157 et 200",
+  "par": "texte",
+  "controles": [
+   "sensation",
+   "reproche",
+   "remplissage"
+  ]
+ },
+ {
+  "id": "T2",
+  "regle": "Vocabulaire : formateur, participant, conduire ; aucun calque.",
+  "origine": "Demandes 99 et 152",
+  "par": "texte",
+  "controles": [
+   "vocabulaire",
+   "verbesTernes"
+  ]
+ },
+ {
+  "id": "T3",
+  "regle": "La voix suit le texte affiché, sans symbole ni abréviation.",
+  "origine": "Demandes 65 et 142",
+  "par": "texte",
+  "controles": [
+   "narrationProche",
+   "symboles"
+  ]
+ },
+ {
+  "id": "T4",
+  "regle": "La voix ne commence pas deux phrases de suite par les mêmes mots.",
+  "origine": "Demande 152",
+  "par": "texte",
+  "controles": [
+   "repetitions"
+  ]
+ },
+ {
+  "id": "T5",
+  "regle": "Aucune touche nommée dans le texte des modules ; la voix nomme la touche.",
+  "origine": "Demandes 53 et 70",
+  "par": "texte",
+  "controles": [
+   "touches"
+  ]
+ },
+ {
+  "id": "T6",
+  "regle": "CNESST se dit lettre par lettre.",
+  "origine": "Demandes 66 et 235",
+  "par": "texte",
+  "controles": [
+   "cnesst"
+  ]
+ },
+ {
+  "id": "T7",
+  "regle": "Toutes les phrases ont leur enregistrement, avec la voix d'homme.",
+  "origine": "Demandes 35 et 259",
+  "par": "texte",
+  "controles": [
+   "enregistrements",
+   "voixHomme"
+  ]
+ },
+ {
+  "id": "T8",
+  "regle": "Chaque réponse a son explication ; la bonne réponse change de place.",
+  "origine": "Cahier, question",
+  "par": "texte",
+  "controles": [
+   "bonneReponse"
+  ]
+ },
+ {
+  "id": "T9",
+  "regle": "La mention de l'auteur et du formateur est complète.",
+  "origine": "Demandes 174 et 241",
+  "par": "texte",
+  "controles": [
+   "credit"
+  ]
+ },
+ {
+  "id": "T10",
+  "regle": "Le texte, l'image et la voix d'un écran disent la même chose.",
+  "origine": "Demande 264",
+  "par": "oeil",
+  "question": "coherence"
+ },
+ {
+  "id": "I1",
+  "regle": "Chaque écran a une image qui démontre, avec sa description et des repères bien visibles.",
+  "origine": "Consigne « Images d'abord »",
+  "par": "texte",
+  "controles": [
+   "images",
+   "reperesVisibles",
+   "descriptions"
+  ]
+ },
+ {
+  "id": "I2",
+  "regle": "Les images montrent la scène actuelle, sont nettes et bien cadrées.",
+  "origine": "Demandes 60 et 286",
+  "par": "oeil",
+  "question": "images"
+ },
+ {
+  "id": "I3",
+  "regle": "Le même personnage partout, avec un casque réaliste.",
+  "origine": "Demande 214",
+  "par": "texte",
+  "controles": [
+   "personnage"
+  ]
+ },
+ {
+  "id": "I4",
+  "regle": "Les cartes sont alignées, de même taille ; un seul bouton principal par écran.",
+  "origine": "Demandes 15, 266, 268 et 278",
+  "par": "oeil",
+  "question": "mise-en-page"
+ },
+ {
+  "id": "I5",
+  "regle": "Aucune information montrée deux fois sur un même écran.",
+  "origine": "Demandes 43 et 230",
+  "par": "oeil",
+  "question": "doublons"
+ },
+ {
+  "id": "I6",
+  "regle": "La présentation reste simple et facile à consulter, sur ordinateur et sur mobile.",
+  "origine": "Mathieu, 25 décembre 2026 (site MCN)",
+  "par": "oeil",
+  "question": "simplicite"
+ },
+ {
+  "id": "E1",
+  "regle": "Un participant qui lit difficilement termine un module seul.",
+  "origine": "Cahier, essai",
+  "par": "personne",
+  "qui": "trois à cinq participants"
+ },
+ {
+  "id": "P7",
+  "regle": "Le chariot reste visible à chaque étape de chaque pratique.",
+  "origine": "Relecture du 25 décembre 2026",
+  "par": "essai",
+  "essai": "pratiques",
+  "motif": "visible"
+ },
+ {
+  "id": "Q1",
+  "regle": "La question ne reprend pas l'image d'une fiche du même module : la réponse n'est pas sous les yeux.",
+  "origine": "Relecture du 25 décembre 2026",
+  "par": "texte",
+  "controles": [
+   "questionLoyale"
+  ]
+ },
+ {
+  "id": "Q2",
+  "regle": "Le bilan dit ce qui est à revoir (pratiques et questions), sans doublon ; relire un module le retire de la liste.",
+  "origine": "Relecture du 25 décembre 2026",
+  "par": "essai",
+  "essai": "suite",
+  "motif": "bilan|relu"
+ },
+ {
+  "id": "O-A",
+  "regle": "Plan : chaque objectif a son savoir, sa démonstration, sa pratique et sa vérification. Au moins 8 sur 10.",
+  "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
+  "par": "oeil",
+  "question": "ouvrage-plan",
+  "seuil": 8
+ },
+ {
+  "id": "O-B",
+  "regle": "Couverture : aucun geste essentiel de l'utilisation sécuritaire ne manque ; ce qui est exclu est dit. Au moins 8 sur 10.",
+  "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
+  "par": "oeil",
+  "question": "ouvrage-couverture",
+  "seuil": 8
+ },
+ {
+  "id": "O-C",
+  "regle": "Fil conducteur : l'ordre des modules se comprend et mène du simple au complet. Au moins 8 sur 10.",
+  "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
+  "par": "oeil",
+  "question": "ouvrage-fil",
+  "seuil": 8
+ },
+ {
+  "id": "O-D",
+  "regle": "Répétitions : chaque écran apporte quelque chose de nouveau. Au moins 8 sur 10.",
+  "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
+  "par": "oeil",
+  "question": "ouvrage-repetitions",
+  "seuil": 8
+ },
+ {
+  "id": "O-E",
+  "regle": "Cohérence : un mot, une forme et une couleur pour une chose, du début à la fin. Au moins 8 sur 10.",
+  "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
+  "par": "oeil",
+  "question": "ouvrage-coherence",
+  "seuil": 8
+ },
+ {
+  "id": "O-F",
+  "regle": "Fonctionnement : tout a été essayé, réussi, raté, abandonné et repris ; aucun cul-de-sac. Au moins 8 sur 10.",
+  "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
+  "par": "oeil",
+  "question": "ouvrage-fonctionnement",
+  "seuil": 8
+ },
+ {
+  "id": "O-G",
+  "regle": "Crédibilité : faits exacts, sources justes, scènes possibles au travail. Au moins 8 sur 10.",
+  "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
+  "par": "oeil",
+  "question": "ouvrage-credibilite",
+  "seuil": 8
+ },
+ {
+  "id": "O-H",
+  "regle": "Finition : les pages soutiennent la comparaison avec un manuel publié. Au moins 8 sur 10.",
+  "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
+  "par": "oeil",
+  "question": "ouvrage-finition",
+  "seuil": 8
+ },
+ {
+  "id": "O-I",
+  "regle": "Autonomie : une personne seule comprend quoi faire à chaque écran. Au moins 8 sur 10.",
+  "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
+  "par": "oeil",
+  "question": "ouvrage-autonomie",
+  "seuil": 8
+ },
+ {
+  "id": "O-J",
+  "regle": "Transfert : la personne sait appliquer le geste dans une situation nouvelle. Au moins 8 sur 10.",
+  "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
+  "par": "oeil",
+  "question": "ouvrage-transfert",
+  "seuil": 8
+ }
 ]

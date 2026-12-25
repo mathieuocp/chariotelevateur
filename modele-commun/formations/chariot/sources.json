@@ -1,46 +1,46 @@
 {
   "cnesst-inspection-p9": {
-    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 9 (inspection avant l'utilisation, avis au responsable)",
+    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 7 (inspection avant l'utilisation, avis au responsable)",
     "document": "docs/sources/securite-des-chariots-elevateurs.pdf",
     "page": 9
   },
   "cnesst-plaque-p10": {
-    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 10 (plaque de capacité)",
+    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 8 (plaque de capacité)",
     "document": "docs/sources/securite-des-chariots-elevateurs.pdf",
     "page": 10
   },
   "cnesst-chaines-p12": {
-    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 12 (chaînes et dosseret)",
+    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 10 (chaînes et dosseret)",
     "document": "docs/sources/securite-des-chariots-elevateurs.pdf",
     "page": 12
   },
   "cnesst-fourches-p13": {
-    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 13 (fourches)",
+    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 11 (fourches)",
     "document": "docs/sources/securite-des-chariots-elevateurs.pdf",
     "page": 13
   },
   "cnesst-klaxon-p17": {
-    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 17 (avertisseur sonore)",
+    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 15 (avertisseur sonore)",
     "document": "docs/sources/securite-des-chariots-elevateurs.pdf",
     "page": 17
   },
   "cnesst-frein-p18": {
-    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 18 (frein de stationnement)",
+    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 16 (frein de stationnement)",
     "document": "docs/sources/securite-des-chariots-elevateurs.pdf",
     "page": 18
   },
   "cnesst-vue-p24": {
-    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 24 (visibilité)",
+    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 22 (visibilité)",
     "document": "docs/sources/securite-des-chariots-elevateurs.pdf",
     "page": 24
   },
   "cnesst-pente-p24": {
-    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 24 (plans inclinés)",
+    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 22 (plans inclinés)",
     "document": "docs/sources/securite-des-chariots-elevateurs.pdf",
     "page": 24
   },
   "cnesst-stationnement-p25": {
-    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 25 (stationnement)",
+    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 23 (stationnement)",
     "document": "docs/sources/securite-des-chariots-elevateurs.pdf",
     "page": 25
   },
@@ -83,7 +83,7 @@
     "adresse": "https://www.legisquebec.gouv.qc.ca/fr/document/rc/S-2.1,%20r.%2013"
   },
   "rsst-256-1": {
-    "titre": "Règlement sur la santé et la sécurité du travail, article 256.1 (retenue de la remorque)",
+    "titre": "Règlement sur la santé et la sécurité du travail, article 256.1 (dispositif de retenue du cariste)",
     "adresse": "https://www.legisquebec.gouv.qc.ca/fr/document/rc/S-2.1,%20r.%2013"
   },
   "cnesst-en004492": {
@@ -93,5 +93,41 @@
   "cnesst-ed004206-p10": {
     "titre": "CNESST, rapport d'enquête ED004206, page 10, qui cite la norme ASME B56.1, article 5.3.18 b)",
     "adresse": "https://www.centredoc.cnesst.gouv.qc.ca/pdf/Enquete/ed004206.pdf"
+  },
+  "cnesst-quai-p26": {
+    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 24 (chargement et déchargement au quai)",
+    "document": "docs/sources/securite-des-chariots-elevateurs.pdf",
+    "page": 26
+  },
+  "pat-inspection-p8": {
+    "titre": "Prévention au travail, hiver 2014-2015, page 8 (inspection quotidienne)",
+    "document": "docs/sources/dc600_202_144web.pdf",
+    "page": 8
+  },
+  "pat-visibilite-p10": {
+    "titre": "Prévention au travail, hiver 2014-2015, page 10 (intersections, klaxon et visibilité)",
+    "document": "docs/sources/dc600_202_144web.pdf",
+    "page": 10
+  },
+  "pat-renversement-p12": {
+    "titre": "Prévention au travail, hiver 2014-2015, page 12 (renversement vers l'avant, charge appuyée)",
+    "document": "docs/sources/dc600_202_144web.pdf",
+    "page": 12
+  },
+  "rsst-260": {
+    "titre": "Règlement sur la santé et la sécurité du travail, articles 260 et 261 (levage d'un travailleur)",
+    "adresse": "https://www.legisquebec.gouv.qc.ca/fr/document/rc/S-2.1,%20r.%2013"
+  },
+  "asp-p11": {
+    "titre": "ASP Construction, Les chariots élévateurs, guide de prévention, 3e édition, page 11 (personne près du véhicule)",
+    "adresse": "https://asp-construction.org/publications/publication/dl/les-chariots-elevateurs-2018-rev2024-24-p"
+  },
+  "asp-p14": {
+    "titre": "ASP Construction, Les chariots élévateurs, guide de prévention, 3e édition, page 14 (passagers, charge basse)",
+    "adresse": "https://asp-construction.org/publications/publication/dl/les-chariots-elevateurs-2018-rev2024-24-p"
+  },
+  "cchst-maitrise": {
+    "titre": "CCHST, Chariots élévateurs à fourche : garder la maîtrise du chariot, page Web (virages, fourches basses, mât incliné)",
+    "adresse": "https://www.cchst.ca/oshanswers/safety_haz/forklift/control.pdf"
   }
 }

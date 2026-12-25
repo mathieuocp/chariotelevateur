@@ -1,6 +1,7 @@
 {
   "id": "stationnement",
   "partie": "faire",
+  "court": "Stationnement",
   "titre": "Stationnez avec les fourches au sol",
   "carte": "stationnement-fiche",
   "ecrans": [
@@ -37,7 +38,7 @@
           "texte": "Stationnez à l'endroit désigné."
         },
         {
-          "texte": "Gardez les portes et les escaliers dégagés."
+          "texte": "Gardez les portes et les extincteurs dégagés."
         }
       ],
       "raison": "Les accès servent à évacuer et à combattre un incendie.",
@@ -46,41 +47,46 @@
     },
     {
       "gabarit": "fiche",
-      "titre": "Calez les roues sur une pente",
+      "titre": "Sur une pente, calez les roues",
       "image": "stationnement-cales",
-      "description": "Chariot arrêté dans une rampe, sans cariste. Des cales jaunes bloquent les roues. Le repère 2 est sur une cale.",
+      "description": "Chariot arrêté dans une rampe, sans cariste. Des cales jaunes bloquent les roues. Le repère 2 est à côté d'une cale.",
       "reperes": [
         {
           "texte": "Choisissez d'abord un sol plat."
         },
         {
           "point": "r2",
-          "texte": "Sur une pente, calez les roues."
+          "texte": "Sinon, placez des cales du côté du bas."
         }
       ],
-      "raison": "Le chariot peut rouler sans cariste.",
-      "narration": "Choisissez d'abord un sol plat. Si vous stationnez sur une pente, calez les roues en plus de serrer le frein. Sinon, le chariot peut rouler sans cariste.",
+      "raison": "Sans cales, le chariot peut rouler seul.",
+      "narration": "Choisissez d'abord un sol plat. Si vous devez stationner sur une pente, serrez le frein et placez des cales du côté du bas. Sans cales, le chariot peut rouler seul.",
       "source": "cnesst-stationnement-p25"
     },
     {
       "gabarit": "question",
-      "titre": "Vous devez stationner ici. Que faites-vous ?",
-      "image": "stationnement-pente",
-      "description": "Chariot arrêté dans une rampe, sans cariste.",
-      "narration": "Vous devez stationner ici. Que faites-vous ?",
+      "titre": "Quel chariot est bien stationné ?",
+      "image": "question-stationnement",
+      "description": "Trois chariots stationnés. Le chariot A a les fourches levées. Le chariot B a les fourches au sol, loin des portes. Le chariot C est devant la sortie et l'extincteur.",
+      "lettres": [
+        "A",
+        "B",
+        "C"
+      ],
+      "narration": "Quel chariot est bien stationné ?",
       "choix": [
         {
-          "texte": "Je serre le frein et je cale les roues.",
+          "texte": "Le chariot A",
+          "retour": "Ses fourches sont levées. Une personne peut s'y blesser."
+        },
+        {
+          "texte": "Le chariot B",
           "bon": true,
-          "retour": "Bonne réponse. Le chariot reste immobile."
+          "retour": "Bonne réponse. Ses fourches sont au sol et la sortie est libre."
         },
         {
-          "texte": "Je serre seulement le frein.",
-          "retour": "Sur une pente, calez aussi les roues."
-        },
-        {
-          "texte": "Je laisse les fourches retenir le chariot.",
-          "retour": "Le frein et les cales retiennent le chariot."
+          "texte": "Le chariot C",
+          "retour": "Il bloque la sortie et l'extincteur."
         }
       ],
       "source": "cnesst-stationnement-p25"
@@ -120,7 +126,7 @@
       "gabarit": "pratique",
       "titre": "À votre tour : stationnez le chariot",
       "image": "stationnement-fiche",
-      "but": "Stationnez dans la zone marquée, puis arrêtez le moteur.",
+      "but": "Stationnez sous le panneau P, puis arrêtez le moteur.",
       "etapes": [
         {
           "id": "entrer",
@@ -142,7 +148,8 @@
       "gestes": {
         "fourches": "Abaissez les fourches au sol.",
         "frein": "Serrez le frein de stationnement.",
-        "place": "Stationnez dans la zone désignée."
+        "place": "Stationnez dans la zone désignée.",
+        "obstacle": "Ralentissez près des obstacles."
       },
       "reussi": "Le chariot est immobile, fourches au sol.",
       "secours": {
@@ -150,7 +157,11 @@
           "plat"
         ]
       },
-      "source": "cnesst-stationnement-p25"
+      "source": "cnesst-stationnement-p25",
+      "messages": {
+        "arrive": "Vous êtes dans la zone. Arrêtez.",
+        "recule": "Vous dépassez la zone. Reculez."
+      }
     }
   ]
 }

@@ -80,7 +80,7 @@ for (const format of FORMATS.filter(([n]) => !args.length || args.includes(n))) 
       if (g === 'question') { await p.locator('.choix button').first().click(); }
       if (g === 'pratique') { await p.waitForFunction(() => document.querySelector('.commandes')?.children.length, null, { timeout: 60000 }); await p.waitForTimeout(400); if (await sceneVide(p)) r.erreurs.add(`${nom}, ${taille} %, ${look}, ${id} ${i + 1} : scène 3D vide`); await p.evaluate(async () => (await window.Socle.ctx.machine()).pause()); }
       if (g === 'equilibre') { await p.waitForSelector('.image canvas', { timeout: 60000 }); await p.locator('.situations button').nth(3).click(); await p.waitForTimeout(200); }
-      if (g === 'piece') await p.waitForSelector('.tourneurs', { timeout: 60000 });
+      if (g === 'pieces') { await p.waitForSelector('.tourneurs', { timeout: 60000 }); await p.locator('.situations button').nth(1).click(); await p.waitForTimeout(150); }
       await p.evaluate(() => { for (const i of document.images) i.loading = 'eager'; return Promise.all([...document.images].map((i) => i.decode().catch(() => {}))); });
       await p.waitForTimeout(40);
       const m = await mesurer(p), ou = `${nom}, ${taille} %, ${look}, ${id} ${i + 1}`;

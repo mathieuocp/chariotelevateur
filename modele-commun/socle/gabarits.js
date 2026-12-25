@@ -7,19 +7,22 @@ const image = (e, ctx) => `<div class="image"><img src="${ctx.image(e.image)}" a
 const source = (e, ctx) => (e.source ? `<button class="lien" data-source="${e.source}">${ctx.ui.source}</button>` : '');
 const suite = (e, ctx, cachee) => `<div class="pied">${source(e, ctx)}<button class="principal" data-suite${cachee ? ' hidden' : ''}>${txt(ctx.bouton(e))}</button></div>`;
 
-// Accueil : le but, le parcours et sa durée, un bouton principal ; puis tous les modules, par partie
+// Accueil : la raison, les objectifs, un bouton principal ; puis tous les modules, numérotés, par partie
 function accueil(e, ctx) {
-  const ui = ctx.ui, reprise = ctx.reprise(), parties = Object.entries(ctx.formation.parties);
-  const carte = (id, titre, image, fait) => `<li><a href="#${id}" data-module="${id}"><img src="${ctx.image(image)}" alt="" width="1200" height="900" loading="lazy" decoding="async"><span>${txt(titre)}</span>${fait ? `<i role="img" aria-label="${ui.termine}">${ICONES.oui}</i>` : ''}</a></li>`;
-  ctx.zone.innerHTML = `<section class="tete">${image({ image: e.image, description: e.description }, ctx)}<div class="texte"><h1 tabindex="-1">${txt(ctx.formation.titre)}</h1>
+  const ui = ctx.ui, reprise = ctx.reprise(), commence = ctx.modules.some((m) => ctx.fait(m.id)), parties = Object.entries(ctx.formation.parties);
+  const carte = (id, titre, image, { n = '', etat = '' } = {}) => `<li><a href="#${id}" data-module="${id}"><img src="${ctx.image(image)}" alt="" width="1200" height="900" loading="lazy" decoding="async"><span>${n ? `<b class="numero">${n}</b>` : ''}${txt(titre)}</span>${etat ? `<i role="img" class="${etat}" aria-label="${etat === 'fait' ? ui.termine : ui.aRevoir}">${etat === 'fait' ? ICONES.oui : ICONES.refaire}</i>` : ''}</a></li>`;
+  const etat = (id) => (!ctx.fait(id) ? '' : ctx.aRevoir().some((g) => g.module === id) ? 'refaire' : 'fait');
+  ctx.zone.innerHTML = `<section class="tete">${image({ image: e.image, description: e.description }, ctx)}<div class="texte"><header><h1 tabindex="-1">${txt(ctx.formation.titre)}</h1><p class="sous-titre">${txt(ctx.formation.sousTitre)}</p></header>
       <p>${txt(e.texte)}</p>
-      <ol class="parcours">${parties.map(([, p], i) => `<li><span class="rond" aria-hidden="true">${i + 1}</span><span><b>${txt(p.titre)}</b> ${txt(p.texte)}</span><span class="duree">${txt(p.duree)}</span></li>`).join('')}</ol>
-      <p class="rappel">${txt(e.rappel)}</p><div class="pied">${source(e, ctx)}<button class="principal" data-suite>${reprise ? ui.reprendre : ui.commencer}</button></div></div></section>
-    <nav class="menu" aria-label="${ui.modules}">${parties.map(([p, t]) => `<h2>${txt(t.titre)}</h2><ol>${ctx.modules.filter((m) => m.partie === p).map((m) => carte(m.id, m.titre, m.carte, ctx.fait(m.id))).join('')}</ol>`).join('')}
-      <ul>${carte('libre', ctx.formation.libre.titre, ctx.formation.libre.image)}</ul>
-      <button class="second" data-bilan>${ui.ameliorer}</button></nav>
-    <footer>${ctx.formation.logos.map((l) => `<img src="images/${l.fichier.split('/').at(-1)}" alt="${ech(l.nom)}" loading="lazy">`).join('')}</footer>`;
-  ctx.zone.querySelector('[data-bilan]').onclick = () => ctx.ouvrir('bilan');
+      <div class="objectifs"><p>${txt(e.objectifsTitre)}</p><ul>${e.objectifs.map((o) => `<li>${txt(o)}</li>`).join('')}</ul></div>
+      <div class="pied"><button class="principal" data-suite>${reprise ? ui.reprendre : ui.commencer}</button><p class="duree">${txt(e.duree)}</p></div></div></section>
+    <nav class="menu" aria-label="${ui.modules}">${parties.map(([p, t]) => `<h2>${txt(t.titre)}<small>${txt(t.duree)}</small></h2><ol>${ctx.modules.filter((m) => m.partie === p).map((m) => carte(m.id, m.titre, m.carte, { n: ctx.modules.indexOf(m) + 1, etat: etat(m.id) })).join('')}</ol>`).join('')}
+      <h2>${txt(ui.pratiqueLibre)}</h2><ul>${carte('libre', ctx.formation.libre.titre, ctx.formation.libre.image)}</ul>
+      ${commence ? `<button class="second" data-bilan>${txt(ui.bilan)}</button>` : ''}
+      <p class="rappel">${txt(e.rappel)}</p></nav>
+    <footer>${ctx.formation.logos.map((l) => `<img src="images/${l.fichier.split('/').at(-1)}" alt="${ech(l.nom)}" loading="lazy">`).join('')}<button class="lien" data-references>${txt(ctx.formation.references.titre)}</button></footer>`;
+  const b = ctx.zone.querySelector('[data-bilan]');
+  if (b) b.onclick = () => ctx.ouvrir('bilan');
   ctx.zone.querySelector('[data-suite]').onclick = () => ctx.commencer();
   for (const a of ctx.zone.querySelectorAll('[data-module]')) a.onclick = (ev) => { ev.preventDefault(); ctx.ouvrir(a.dataset.module, 0); };
   ctx.texteLu(e.narration);
@@ -34,36 +37,64 @@ function fiche(e, ctx) {
   ctx.dire(e.narration);
 }
 
-// Pièce : l'image, puis la même vue en 3D dès que la machine est prête ; on la tourne du doigt, à la souris ou au clavier
-function piece(e, ctx) {
-  const ui = ctx.ui;
+// Vue 3D dans le cadre de l'image, dès que la machine est prête : on la tourne du doigt, à la souris ou au clavier
+function vue3D(ctx, description, ouvrir) {
+  const cadre = ctx.zone.querySelector('.image'), canvas = ctx.canvas, ui = ctx.ui;
   let ouvert = true, x = null, y = 0, machine = null;
-  ctx.zone.innerHTML = `${image(e, ctx)}<div class="texte"><h1 tabindex="-1">${txt(e.titre)}</h1><p>${txt(e.texte)}</p>${suite(e, ctx)}</div>`;
-  ctx.zone.querySelector('[data-suite]').onclick = ctx.suivant;
-  ctx.dire(e.narration);
-  const cadre = ctx.zone.querySelector('.image'), canvas = ctx.canvas;
   // le texte et l'image s'affichent d'abord ; la vue 3D vient à l'image suivante
-  const apresAffichage = () => new Promise((f) => { requestAnimationFrame(() => setTimeout(f)); });
-  apresAffichage().then(ctx.machine).then((m) => {
+  new Promise((f) => { requestAnimationFrame(() => setTimeout(f)); }).then(ctx.machine).then((m) => {
     if (!ouvert) return;
     machine = m;
-    canvas.setAttribute('aria-label', e.description);
+    canvas.setAttribute('aria-label', description);
     canvas.classList.add('tourne');
     cadre.append(canvas);
-    m.piece(e.piece);
+    ouvrir(m);
     cadre.insertAdjacentHTML('beforeend', `<div class="tourneurs"><button class="rondbouton" data-g aria-label="${ui.tournerGauche}">${ICONES.tournerGauche}</button><button class="rondbouton" data-d aria-label="${ui.tournerDroite}">${ICONES.tournerDroite}</button></div>`);
     cadre.querySelector('[data-g]').onclick = () => m.tourner(-20);
     cadre.querySelector('[data-d]').onclick = () => m.tourner(20);
     canvas.onpointerdown = (ev) => { x = ev.clientX; y = ev.clientY; canvas.setPointerCapture(ev.pointerId); };
     canvas.onpointermove = (ev) => { if (x === null) return; m.tourner((x - ev.clientX) * 0.5, (ev.clientY - y) * 0.3); x = ev.clientX; y = ev.clientY; };
     canvas.onpointerup = canvas.onpointercancel = () => { x = null; };
-  }).catch(() => { /* sans 3D, l'image reste */ });
-  return () => {
-    ouvert = false;
-    canvas.onpointerdown = canvas.onpointermove = canvas.onpointerup = canvas.onpointercancel = null;
-    canvas.classList.remove('tourne');
-    machine?.arreter();
+  }).catch(() => { /* sans 3D, l'image et les phrases restent */ });
+  return {
+    machine: () => machine,
+    fermer() {
+      ouvert = false;
+      canvas.onpointerdown = canvas.onpointermove = canvas.onpointerup = canvas.onpointercancel = null;
+      canvas.classList.remove('tourne');
+      machine?.arreter();
+    },
   };
+}
+
+// Choix à toucher, un à la fois ; une coche marque ce qui a été vu. Sert aux pièces et à l'équilibre.
+const choixVus = (l, classe) => `<div class="situations ${classe}" role="group">${l.map((s, i) => `<button data-i="${i}" aria-pressed="false"><span>${txt(s.nom || s.texte)}</span><i aria-hidden="true">${ICONES.oui}</i></button>`).join('')}</div>`;
+function surChoix(ctx, l, f) {
+  const boutons = [...ctx.zone.querySelectorAll('.situations [data-i]')];
+  for (const b of boutons) {
+    b.onclick = () => {
+      for (const o of boutons) { if (o !== b && o.getAttribute('aria-pressed') === 'true') o.classList.add('vu'); o.setAttribute('aria-pressed', o === b); }
+      f(l[+b.dataset.i]);
+      ctx.zone.querySelector('.retour').scrollIntoView({ block: 'nearest' });
+    };
+  }
+}
+
+function pieces(e, ctx) {
+  let choisie = e.pieces[0];
+  ctx.zone.innerHTML = `${image(e, ctx)}<div class="texte"><h1 tabindex="-1">${txt(e.titre)}</h1>
+    ${choixVus(e.pieces, 'pieces')}<p class="retour bon" role="status">${txt(choisie.texte)}</p>${suite(e, ctx)}</div>`;
+  ctx.zone.querySelector('[data-i]').setAttribute('aria-pressed', true);
+  const retour = ctx.zone.querySelector('.retour'), vue = vue3D(ctx, e.description, (m) => m.piece(choisie.id));
+  ctx.zone.querySelector('[data-suite]').onclick = ctx.suivant;
+  surChoix(ctx, e.pieces, (p) => {
+    choisie = p;
+    retour.innerHTML = txt(p.texte);
+    vue.machine()?.piece(p.id);
+    ctx.dire([`${p.nom}.`, p.texte]);
+  });
+  ctx.dire(e.narration);
+  return vue.fermer;
 }
 
 function demonstration(e, ctx) {
@@ -71,7 +102,7 @@ function demonstration(e, ctx) {
   const ui = ctx.ui, fixe = matchMedia('(prefers-reduced-motion: reduce)').matches;
   ctx.zone.innerHTML = `<div class="image film"><video playsinline muted preload="auto" poster="${ctx.image(`film-${e.film}`)}" aria-label="${ech(e.description)}"></video>
     <button class="rondbouton" data-pause aria-label="${ui.pause}">${ICONES.pause}</button></div>
-    <div class="texte"><h1 tabindex="-1" class="cache">${txt(e.titre)}</h1><p class="legende" aria-live="polite"></p>
+    <div class="texte"><h1 tabindex="-1" class="titre-film">${txt(e.titre)}</h1><p class="legende" aria-live="polite"></p>
     <div class="pied"><button class="second" data-revoir hidden>${ui.revoir}</button><button class="principal" data-suite>${txt(ctx.bouton(e))}</button></div></div>`;
   const $ = (s) => ctx.zone.querySelector(s);
   const video = $('video'), legende = $('.legende'), bPause = $('[data-pause]'), revoir = $('[data-revoir]');
@@ -131,15 +162,21 @@ function demonstration(e, ctx) {
 }
 
 function question(e, ctx) {
-  ctx.zone.innerHTML = `${image(e, ctx)}<div class="texte"><h1 tabindex="-1">${txt(e.titre)}</h1>
-    <div class="choix" role="group">${e.choix.map((c, i) => `<button data-i="${i}">${e.lettres ? `<span class="rond" aria-hidden="true">${e.lettres[i]}</span>` : ''}<span>${txt(c.texte)}</span><i aria-hidden="true"></i></button>`).join('')}</div>
+  // une phrase par ligne : la situation, puis la question
+  const lignes = e.titre.split(/(?<=\.) /);
+  ctx.zone.innerHTML = `${image(e, ctx)}<div class="texte"><h1 tabindex="-1">${lignes.map((l) => `<span class="ligne">${txt(l)}</span>`).join(' ')}</h1>
+    <div class="choix" role="group">${e.choix.map((c, i) => `<button data-i="${i}">${e.lettres?.[i] ? `<span class="rond" aria-hidden="true">${e.lettres[i]}</span>` : ''}<span>${txt(c.texte)}</span><i aria-hidden="true"></i></button>`).join('')}</div>
     <p class="retour" role="status"></p>${suite(e, ctx, true)}</div>`;
   const boutons = [...ctx.zone.querySelectorAll('.choix button')], retour = ctx.zone.querySelector('.retour');
   const bSuite = ctx.zone.querySelector('[data-suite]');
   bSuite.onclick = ctx.suivant;
+  let premiere = true;
   for (const b of boutons) {
     b.onclick = () => {
       const c = e.choix[+b.dataset.i];
+      // seule la première réponse compte pour le bilan : elle dit quoi relire
+      if (premiere) ctx.noterReponse(!!c.bon);
+      premiere = false;
       b.classList.add(c.bon ? 'bon' : 'autre');
       b.querySelector('i').innerHTML = c.bon ? ICONES.oui : ICONES.non;
       retour.innerHTML = txt(c.retour);
@@ -155,56 +192,39 @@ function question(e, ctx) {
   ctx.dire(e.narration);
 }
 
-// Équilibre : une situation à la fois ; la scène 3D montre où va le poids. Sans 3D, l'image et les phrases restent.
+// Équilibre : une situation à la fois ; la scène 3D montre où va le centre de gravité
 function equilibre(e, ctx) {
-  const ui = ctx.ui, fixe = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let ouvert = true, x = null, y = 0, machine = null, choisie = null;
+  const fixe = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let choisie = null;
   ctx.zone.innerHTML = `${image(e, ctx)}<div class="texte"><h1 tabindex="-1">${txt(e.titre)}</h1>
-    <div class="situations" role="group">${e.situations.map((s, i) => `<button data-i="${i}" aria-pressed="false">${txt(s.texte)}</button>`).join('')}</div>
-    <p class="retour" role="status"></p>${suite(e, ctx)}</div>`;
-  const retour = ctx.zone.querySelector('.retour'), boutons = [...ctx.zone.querySelectorAll('[data-i]')];
+    ${choixVus(e.situations, '')}<p class="retour" role="status"></p>${suite(e, ctx)}</div>`;
+  const retour = ctx.zone.querySelector('.retour'), vue = vue3D(ctx, e.description, (m) => m.equilibre((choisie || e.situations[0]).id));
   ctx.zone.querySelector('[data-suite]').onclick = ctx.suivant;
-  for (const b of boutons) {
-    b.onclick = () => {
-      choisie = e.situations[+b.dataset.i];
-      for (const o of boutons) o.setAttribute('aria-pressed', o === b);
-      machine?.situation(choisie.id, fixe);
-      retour.innerHTML = txt(choisie.retour);
-      retour.className = `retour ${choisie.risque ? 'risque' : 'bon'}`;
-      ctx.dire(choisie.retour);
-    };
-  }
+  surChoix(ctx, e.situations, (s) => {
+    choisie = s;
+    vue.machine()?.situation(s.id, fixe);
+    retour.innerHTML = txt(s.retour);
+    retour.className = `retour ${s.risque ? 'risque' : 'bon'}`;
+    ctx.dire(s.retour);
+  });
   ctx.dire(e.narration);
-  const cadre = ctx.zone.querySelector('.image'), canvas = ctx.canvas;
-  new Promise((f) => { requestAnimationFrame(() => setTimeout(f)); }).then(ctx.machine).then((m) => {
-    if (!ouvert) return;
-    machine = m;
-    canvas.setAttribute('aria-label', e.description);
-    canvas.classList.add('tourne');
-    cadre.append(canvas);
-    m.equilibre((choisie || e.situations[0]).id);
-    canvas.onpointerdown = (ev) => { x = ev.clientX; y = ev.clientY; canvas.setPointerCapture(ev.pointerId); };
-    canvas.onpointermove = (ev) => { if (x === null) return; m.tourner((x - ev.clientX) * 0.5, (ev.clientY - y) * 0.3); x = ev.clientX; y = ev.clientY; };
-    canvas.onpointerup = canvas.onpointercancel = () => { x = null; };
-  }).catch(() => { /* sans 3D, l'image reste */ });
-  return () => {
-    ouvert = false;
-    canvas.onpointerdown = canvas.onpointermove = canvas.onpointerup = canvas.onpointercancel = null;
-    canvas.classList.remove('tourne');
-    machine?.arreter();
-  };
+  return vue.fermer;
 }
 
-// Bilan unique, à la fin : au plus trois gestes, chacun avec sa pratique à refaire
+// Bilan unique, à la fin : ce qui est à revoir, ce qui a été pratiqué, ce qui n'est pas encore fait. Aucune note.
 function bilan(e, ctx) {
-  const ui = ctx.ui, l = ctx.aAmeliorer().slice(0, 3), manque = ctx.modules.find((m) => !ctx.fait(m.id));
-  const titre = l.length ? e.titre : manque ? e.titreReste : e.titreReussi, phrase = l.length ? '' : manque ? e.reste : e.reussi;
-  ctx.zone.innerHTML = `<div class="texte"><h1 tabindex="-1">${txt(titre)}</h1>
-    ${l.length ? `<ul class="gestes">${l.map((g, i) => `<li><span>${txt(g.texte)}</span><button class="second" data-i="${i}" aria-label="${ui.refaire} : ${ech(g.texte)}">${ui.refaire}</button></li>`).join('')}</ul>` : `<p>${txt(phrase)}</p>`}
-    <p class="rappel">${txt(e.rappel)}</p><div class="pied">${source(e, ctx)}<button class="principal" data-suite>${manque ? ui.continuer : ui.accueil}</button></div></div>`;
-  for (const b of ctx.zone.querySelectorAll('[data-i]')) b.onclick = () => ctx.refaire(l[+b.dataset.i].module);
-  ctx.zone.querySelector('[data-suite]').onclick = () => (manque ? ctx.ouvrir(manque.id, 0) : ctx.accueil());
-  ctx.dire([titre + '.', ...(l.length ? l.map((g) => g.texte) : [phrase]), e.rappel]);
+  const ui = ctx.ui, l = ctx.aRevoir(), faits = ctx.modules.filter((m) => ctx.fait(m.id) && !l.some((g) => g.module === m.id)), reste = ctx.modules.filter((m) => !ctx.fait(m.id));
+  const vignette = (id) => `<img src="${ctx.image(ctx.modules.find((m) => m.id === id).carte)}" alt="" width="1200" height="900" decoding="async">`;
+  const bloc = (titre, html, classe) => (html ? `<h2>${txt(titre)}</h2><ul class="gestes ${classe}">${html}</ul>` : '');
+  ctx.zone.innerHTML = `<div class="texte"><h1 tabindex="-1">${txt(e.titre)}</h1>
+    ${l.length || !faits.length ? bloc(e.aRevoir, l.map((g, i) => `<li>${vignette(g.module)}<span>${txt(g.texte)}</span><button class="second" data-i="${i}" aria-label="${ui[g.relire ? 'relire' : 'refaire']} : ${ech(g.texte)}">${ui[g.relire ? 'relire' : 'refaire']}</button></li>`).join(''), 'revoir') : `<p>${txt(e.reussi)}</p>`}
+    ${bloc(e.pratique, faits.map((m) => `<li>${vignette(m.id)}<span>${txt(m.titre)}</span><i role="img" aria-label="${ui.termine}">${ICONES.oui}</i></li>`).join(''), 'faits')}
+    ${bloc(e.reste, reste.map((m) => `<li>${vignette(m.id)}<span>${txt(m.titre)}</span><button class="second" data-m="${m.id}" aria-label="${ui.ouvrir} : ${ech(m.titre)}">${ui.ouvrir}</button></li>`).join(''), 'reste')}
+    <p class="rappel">${txt(e.rappel)}</p><div class="pied">${source(e, ctx)}<button class="principal" data-suite>${reste.length ? ui.continuer : ui.accueil}</button></div></div>`;
+  for (const b of ctx.zone.querySelectorAll('[data-i]')) b.onclick = () => { const g = l[+b.dataset.i]; if (g.relire) ctx.relire(g.module); else ctx.refaire(g.module); };
+  for (const b of ctx.zone.querySelectorAll('[data-m]')) b.onclick = () => ctx.ouvrir(b.dataset.m);
+  ctx.zone.querySelector('[data-suite]').onclick = () => (reste.length ? ctx.ouvrir(reste[0].id, 0) : ctx.accueil());
+  ctx.dire(e.narration);
 }
 
-export const GABARITS = { accueil, piece, fiche, demonstration, question, equilibre, pratique, bilan };
+export const GABARITS = { accueil, pieces, fiche, demonstration, question, equilibre, pratique, bilan };

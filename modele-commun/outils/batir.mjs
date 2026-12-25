@@ -13,6 +13,7 @@ const c = contenu(), { formation, modules, sources, points, ui, textes, commande
 const { PICTOS, VOLANT } = await importer('machine/pictos.js');
 const { PRATIQUES } = await importer('machine/pratiques.js');
 const { SITUATIONS } = await importer('machine/equilibre.js');
+const { PIECES } = await importer('machine/pieces.js');
 
 // --- Contrôles du contenu
 const erreurs = [], avis = [];
@@ -29,7 +30,9 @@ const controler = (e, ou, id) => {
   if (e.film && !(existsSync(path.join(F, `images/${e.film}.mp4`)) && image(`film-${e.film}`))) erreurs.push(`${ou} : film manquant`);
   if (e.segments?.some((s) => s.de === undefined)) erreurs.push(`${ou} : plan du film inconnu`);
   if (e.gabarit === 'question' && e.choix.filter((x) => x.bon).length !== 1) erreurs.push(`${ou} : une seule bonne réponse attendue`);
-  if (['piece', 'fiche', 'question', 'equilibre', 'accueil'].includes(e.gabarit) && !e.narration) erreurs.push(`${ou} : narration manquante`);
+  if (['pieces', 'fiche', 'question', 'equilibre', 'accueil', 'bilan'].includes(e.gabarit) && !e.narration) erreurs.push(`${ou} : narration manquante`);
+  if (e.pieces?.some((x) => !PIECES[x.id] || !image(`piece-${x.id}`))) erreurs.push(`${ou} : pièce inconnue de la machine ou sans image`);
+  if (e.module && !modules.some((m) => m.id === e.module)) erreurs.push(`${ou} : module « ${e.module} » inconnu`);
   if (e.situations?.some((s) => !SITUATIONS[s.id])) erreurs.push(`${ou} : situation inconnue de la machine`);
   if (e.gabarit === 'pratique') {
     const p = PRATIQUES[id], ids = p.points || p.etapes.map((x) => x.id);

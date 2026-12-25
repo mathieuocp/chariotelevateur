@@ -35,12 +35,12 @@ export function fissure(chariot) {
 // Flaque d'huile sous le mât, à côté des fourches
 export function huile(scene, chariot) {
   const forme = new THREE.Shape();
-  const n = 26;
+  const n = 96;
   for (let i = 0; i <= n; i++) {
-    const a = i / n * Math.PI * 2, r = 0.42 * (1 + 0.22 * Math.sin(3 * a + 1) + 0.1 * Math.sin(7 * a));
-    forme[i ? 'lineTo' : 'moveTo'](r * 1.3 * Math.cos(a), r * Math.sin(a));
+    const a = i / n * Math.PI * 2, r = 0.2 * (1 + 0.16 * Math.sin(2 * a + 1) + 0.09 * Math.sin(5 * a));
+    forme[i ? 'lineTo' : 'moveTo'](r * 1.4 * Math.cos(a), r * Math.sin(a));
   }
-  const m = new THREE.Mesh(new THREE.ShapeGeometry(forme), new THREE.MeshStandardMaterial({ color: 0x14100b, roughness: 0.08, metalness: 0.2 }));
+  const m = new THREE.Mesh(new THREE.ShapeGeometry(forme), new THREE.MeshStandardMaterial({ color: 0x4a2f16, roughness: 0.12, metalness: 0.1 }));
   m.rotation.x = -Math.PI / 2;
   const s = Math.sin(chariot.h), c = Math.cos(chariot.h);
   m.position.set(chariot.x + s * 0.95 + c * 0.55, 0.011, chariot.z + c * 0.95 - s * 0.55);
@@ -90,4 +90,39 @@ export function etiquette(chariot) {
   m.position.set(0, 1.35, 0.62);
   chariot.bodyGroup.add(m);
   return () => { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); t.dispose(); };
+}
+// Pneu avant gauche entaillé : coupure ouverte sur le flanc et la bande de roulement, le caoutchouc intérieur se voit
+export function entaille(chariot) {
+  const roue = chariot.frontWheels, f = chariot;
+  f.root.updateMatrixWorld(true);
+  const gauche = roue.find((o) => f.bodyGroup.worldToLocal(o.getWorldPosition(new THREE.Vector3())).x > 0), c = f.bodyGroup.worldToLocal(gauche.getWorldPosition(new THREE.Vector3()));
+  const g = new THREE.Group(), clair = new THREE.MeshBasicMaterial({ color: 0xb9a48c, side: THREE.DoubleSide });
+  const trace = [[-0.075, 0.03], [-0.035, -0.008], [0.0, 0.012], [0.035, -0.012], [0.08, 0.006]];
+  const bord = new THREE.Mesh(ruban(trace, 0.022), clair), trait = new THREE.Mesh(ruban(trace, 0.012), NOIR());
+  trait.position.z = 0.002; g.add(bord, trait);
+  const b = new THREE.Box3().setFromObject(gauche), L = (b.max.y - b.min.y) / 2;
+  g.position.set(ENTAILLE.x, c.y + Math.sin(ENTAILLE.a) * L * 0.8, c.z + Math.cos(ENTAILLE.a) * L * 0.8);
+  g.rotation.set(0, Math.PI / 2, 0); g.rotateZ(0.9);
+  f.bodyGroup.add(g);
+  return () => g.removeFromParent();
+}
+const ENTAILLE = { x: 0.62, a: 0.75 };
+// Plaque de capacité illisible : encre effacée et éraflures
+export function plaqueUsee(chariot) {
+  const m = chariot.partObjs.plaque.find((o) => o.material?.map), avant = m.material, c = document.createElement('canvas'), i = avant.map.image;
+  c.width = i.width; c.height = i.height;
+  const x = c.getContext('2d');
+  x.drawImage(i, 0, 0);
+  let n = 7; const h = () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
+  const W = c.width, H = c.height;
+  for (let k = 0; k < 26; k++) {
+    const px = W * (0.08 + 0.84 * h()), py = H * (0.18 + 0.72 * h()), r = W * (0.05 + 0.08 * h()), d = x.createRadialGradient(px, py, 0, px, py, r);
+    d.addColorStop(0, 'rgba(206,208,208,1)'); d.addColorStop(0.7, 'rgba(206,208,208,.95)'); d.addColorStop(1, 'rgba(206,208,208,0)');
+    x.fillStyle = d; x.fillRect(px - r, py - r, 2 * r, 2 * r);
+  }
+  x.strokeStyle = 'rgba(95,92,86,.75)'; x.lineCap = 'round';
+  for (let k = 0; k < 30; k++) { x.lineWidth = W * (0.002 + 0.004 * h()); const px = W * h(), py = H * h(); x.beginPath(); x.moveTo(px, py); x.lineTo(px + W * (0.1 + 0.2 * h()), py + H * (h() - 0.5) * 0.4); x.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = avant.map.colorSpace; t.flipY = avant.map.flipY; t.anisotropy = 8;
+  m.material = avant.clone(); m.material.map = t;
+  return () => { m.material.dispose(); t.dispose(); m.material = avant; };
 }

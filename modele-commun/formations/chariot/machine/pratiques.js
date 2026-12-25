@@ -1,13 +1,16 @@
 // Les pratiques de la formation. Chaque pratique est décrite, jamais programmée au cas par cas :
-//   commandes : commandes montrées et permises ; depart(c) : mise en place ; aide(c) : repères au sol (quand l'aide paraît)
-//   etapes : [{ id, fait(c), action }] dans l'ordre ; action = commande mise en évidence
-//   suivre(c, entree, dt) : mesures internes (jamais affichées) ; arrivee(c) : fin de l'essai
-//   erreur(c) : geste à montrer dès que l'erreur se produit
-//   gestes(c, cause) : gestes à améliorer, le plus important d'abord ; camera(c) : point de vue
-// c = { chariot, monde, m (mesures), etape }
+//   commandes : commandes montrées et permises ; depart(c) : mise en place ; trajet() : flèches visibles dès le départ
+//   etapes : [{ id, fait(c), action, annonce }] dans l'ordre ; action = commande mise en évidence (nom, ou fonction du moment) ;
+//     annonce = l'étape se dit même sans aide (la personne vient d'arriver quelque part)
+//   aide(c) : repères au sol de l'étape en cours, quand l'aide paraît
+//   alertes : { geste: { si(c, entree), delai } } : le geste se montre dès que l'erreur commence ; elle est notée seulement si elle
+//     dure plus que le délai (s), ou par c.faute(geste) quand une limite est franchie. L'ordre va du plus important au moins important
+//   messages : { nom: si(c, entree) } : renseignements, jamais notés ; conseil(c, cause) : geste montré après un accident sans erreur notée
+//   arrivee(c), hors(c) : fin de l'essai ; suivre(c, entree, dt) : mesures internes, jamais affichées ; camera(c) : point de vue
+// c = { chariot, monde, m (mesures), etape, fautes, faute(geste), finir(cause) }
 import { placer, THREE } from './scene.js';
 import { VOIE_Z, ALLEE_X, DEPART, DEBUT_VIRAGE_X, ARRIVEE_Z, PORTES, DEMI_PORTE, ZONE_FREINAGE, TRAJET } from './trajet.js';
-import { fissure, huile } from './defauts.js';
+import { entaille, plaqueUsee } from './defauts.js';
 import { PIECES, vuePiece } from './pieces.js';
 import { bayInfo, DOCK, RAMP } from '../../../../src/world.js';
 
@@ -82,44 +85,53 @@ const pres = (f, lx, y, lz) => [f.x + lx * Math.cos(f.h) + lz * Math.sin(f.h), (
 export const VUES = {
   derriere: (c) => ({ pos: pres(c.chariot, 1.9, 4.6, -5.4), vers: pres(c.chariot, 0, 0.3, 3.2) }),
   // dans l'axe d'une allée : la caméra reste entre les palettiers
-  allee: (c) => ({ pos: pres(c.chariot, 0.5, 4.6, -5.4), vers: pres(c.chariot, 0, 0.3, 3.2) }),
+  allee: (c) => ({ pos: pres(c.chariot, 0.9, 5.7, -4.9), vers: pres(c.chariot, -0.15, 0.3, 3.2) }),
   // de côté : la hauteur des fourches se voit
-  charge: (c) => ({ pos: pres(c.chariot, 3.4, 2.9, -3.9), vers: pres(c.chariot, 0, 0.35, 1.9) }),
-  quai: (c) => ({ pos: pres(c.chariot, -2.7, 3.5, -5.0), vers: pres(c.chariot, 0.2, 0.7, 3.6) }),
+  charge: (c) => ({ pos: pres(c.chariot, 3.4, 2.9, -3.9), vers: pres(c.chariot, 0, 0.45, 3.0) }),
+  // dans la remorque, la caméra suit par la porte, sous le toit
+  quai: (c) => (c.chariot.z < -20 ? { pos: pres(c.chariot, 0.35, 2.45, -4.3), vers: pres(c.chariot, 0, 1.0, 2) } : { pos: pres(c.chariot, -2.7, 3.5, -5.0), vers: pres(c.chariot, 0.2, 0.7, 3.6) }),
+  // de plus haut : l'emplacement au sol reste visible devant le chariot
+  haute: (c) => ({ pos: pres(c.chariot, 2.7, 5.4, -4.6), vers: pres(c.chariot, -0.2, 0.3, 3.8) }),
   poste: (c) => ({ pos: pres(c.chariot, 2.5, 2.6, 1.0), vers: pres(c.chariot, 0, 1.25, -0.7), angle: 46 }),
+  // du côté libre de la rampe : de l'autre côté, un mur cacherait le chariot
+  flanc: (c) => ({ pos: pres(c.chariot, 5.4, 2.5, 1.6), vers: pres(c.chariot, 0, 0.7, 0.1), angle: 50 }),
   cote: (c) => ({ pos: pres(c.chariot, -5.4, 2.6, 2.4), vers: pres(c.chariot, 0, 0.7, 0.1), angle: 50 }),
 };
 
 // ------------------------------------------------------------------ Pratiques
 const CONDUIRE = ['avancer', 'freiner', 'tourner'], DEUX_SENS = ['reculer', ...CONDUIRE];
+const roule = (c) => vite(c, 0.15);
+const demarre = (c, e) => Math.abs(e.throttle) > 0.1;
+// Commandes de départ oubliées : un rappel, jamais un geste à améliorer
+const EN_MARCHE = { moteur: (c, e) => demarre(c, e) && !c.chariot.engineOn, frein: (c, e) => demarre(c, e) && c.chariot.engineOn && c.chariot.parkBrake };
 
 export const PRATIQUES = {
   // Quatre points à regarder ; à chaque point, « En bon état » ou « À signaler »
   inspection: {
     inspection: true,
-    defauts: ['fourches', 'sol'],
+    defauts: ['pneus', 'plaque'],
     points: ['fourches', 'pneus', 'sol', 'plaque'],
     depart(c) {
       placer(c.chariot, { x: -14, z: -9.5, h: 0.5 });
       Object.assign(c.chariot, { belt: false, engineOn: false, parkBrake: true, forkY: 0, tilt: 0 });
       c.chariot.driver.visible = false;
       c.chariot.syncMesh();
-      const retirer = [huile(c.scene, c.chariot), fissure(c.chariot)];
+      const retirer = [entaille(c.chariot), plaqueUsee(c.chariot)];
       c.retirer = () => retirer.forEach((r) => r());
     },
     vue(c, point) {
       const f = c.chariot;
       return {
         fourches: { pos: pres(f, 0.9, 0.95, 2.6), vers: pres(f, 0, 0.18, 0.75), angle: 40 },
-        pneus: { pos: pres(f, 2.7, 0.9, 0.2), vers: pres(f, 0.4, 0.42, -0.6), angle: 46 },
-        sol: { pos: pres(f, 1.6, 1.7, 3.2), vers: pres(f, 0, 0.1, 0.8), angle: 44 },
+        pneus: { pos: pres(f, 1.9, 0.62, 0.75), vers: pres(f, 0.5, 0.36, 0.02), angle: 40 },
+        sol: { pos: pres(f, 2.6, 1.7, 3.0), vers: pres(f, 0.2, 0.1, 0.4), angle: 48 },
         plaque: { ...vuePiece(f, 'plaque', { zoom: 0.72 }) },
       }[point];
     },
   },
 
   depart: {
-    commandes: ['ceinture', 'moteur', 'frein', 'avancer', 'freiner'],
+    commandes: ['ceinture', 'moteur', 'frein', ...CONDUIRE],
     depart(c) {
       placer(c.chariot, { x: -24, z: VOIE_Z, h: PI / 2 });
       Object.assign(c.chariot, { belt: false, engineOn: false, parkBrake: true });
@@ -132,51 +144,45 @@ export const PRATIQUES = {
       { id: 'frein', action: 'frein', fait: (c) => !c.chariot.parkBrake },
       { id: 'avancer', action: 'avancer', fait: () => false },
     ],
-    suivre(c) { if (vite(c, 0.15) && !c.chariot.belt) c.m.ceinture = true; },
-    erreur: (c) => c.m.ceinture && !c.chariot.belt && 'ceinture',
+    alertes: { ceinture: { si: (c) => roule(c) && !c.chariot.belt, delai: 2.5 } },
+    messages: EN_MARCHE,
     arrivee: (c) => c.chariot.x > -16.6,
-    gestes: (c) => (c.m.ceinture ? ['ceinture'] : []),
+    hors: (c) => dehors(c, -29, -5, -5, 4),
     camera: (c) => (c.chariot.parkBrake || !c.chariot.engineOn || !c.chariot.belt && !vite(c, 0.1) ? VUES.poste(c) : VUES.derriere(c)),
   },
 
   virage: {
-    commandes: CONDUIRE,
+    commandes: DEUX_SENS,
     depart(c) {
       placer(c.chariot, DEPART);
       for (const p of PORTES) for (const d of [-DEMI_PORTE, DEMI_PORTE]) c.monde.addCone(p.x + (p.axe === 'x' ? d : 0), p.z + (p.axe === 'z' ? d : 0));
-      Object.assign(c.m, { x: DEPART.x, entree: 0, charge: 0, frein: 0 });
+      c.monde.addTargetZone(ALLEE_X - 1.4, ALLEE_X + 1.4, ARRIVEE_Z - 0.2, ARRIVEE_Z + 2.6, 'ARRIVÉE');
+      Object.assign(c.m, { x: DEPART.x });
     },
-    aide: () => [
-      chevrons(ZONE_FREINAGE.x0, VOIE_Z, PI / 2, ZONE_FREINAGE.x1 - ZONE_FREINAGE.x0, 4),
-      fleche([[ZONE_FREINAGE.x1 + 0.4, VOIE_Z], ...TRAJET.slice(1, -1), [ALLEE_X, 3.2]]),
-    ],
+    // le trajet se voit dès le départ : la personne sait où tourner
+    trajet: () => [fleche([[ZONE_FREINAGE.x1 + 0.4, VOIE_Z], ...TRAJET.slice(1, -1), [ALLEE_X, 3.2]])],
+    aide: () => [chevrons(ZONE_FREINAGE.x0, VOIE_Z, PI / 2, ZONE_FREINAGE.x1 - ZONE_FREINAGE.x0, 4)],
     etapes: [
-      { id: 'ralentir', action: 'freiner', fait: (c) => c.chariot.x > DEBUT_VIRAGE_X - 1 },
+      { id: 'ralentir', action: (c) => (c.chariot.x > ZONE_FREINAGE.x0 && poussee(c) > S.virage * 0.8 ? 'freiner' : 'avancer'), fait: (c) => c.chariot.x > DEBUT_VIRAGE_X - 1 },
       { id: 'tourner', action: 'tourner', fait: () => false },
     ],
-    suivre(c, entree, dt) {
-      const f = c.chariot, v = Math.abs(f.v), seuil = DEBUT_VIRAGE_X - 0.8;
-      // entrée du virage : force latérale que la vitesse donnerait sur le trajet prévu (limite de la physique, pas une vitesse choisie)
-      if (c.m.x < seuil && f.x >= seuil) c.m.entree = v * v / S.rayon / f.aLatLimit;
-      c.m.x = f.x;
-      if (f.x > seuil && Math.abs(f.yawRate) > 0.2) {
-        c.m.charge = Math.max(c.m.charge, f.liftRatio || 0);
-        if (entree.brake > 0.2 && v > 1.2) c.m.frein += dt;
-      }
+    alertes: {
+      // trop vite, avant le virage : il reste la place pour freiner ; à l'entrée du virage, c'est noté
+      ralentir: { si: (c) => c.chariot.x > ZONE_FREINAGE.x0 + 1.5 && c.chariot.x < DEBUT_VIRAGE_X && poussee(c) > S.virage },
+      freiner: { si: (c, e) => enVirage(c) && e.brake > 0.2 && Math.abs(c.chariot.v) > 1.2, delai: S.freinVirage },
+      tourner: { si: (c) => enVirage(c) && (c.chariot.liftRatio || 0) > S.virage && !c.fautes.has('ralentir'), delai: 0.15 },
+      cones: { si: (c) => c.m.cone, delai: 0 },
     },
-    // trop vite, juste avant le virage : il reste la place pour freiner
-    erreur: (c) => (c.chariot.x > DEBUT_VIRAGE_X - 3.2 && c.chariot.x < DEBUT_VIRAGE_X && c.chariot.v ** 2 / S.rayon / c.chariot.aLatLimit > S.virage ? 'ralentir' : c.m.frein > S.freinVirage && 'freiner'),
+    messages: { reculer: (c) => c.chariot.x > ALLEE_X + 2 || (c.chariot.x < ALLEE_X - 3.6 && c.chariot.z > 1.6) || c.chariot.z < -3.4 },
+    suivre(c) {
+      // entrée du virage : force latérale que la vitesse donnerait sur le trajet prévu (limite de la physique, pas une vitesse choisie)
+      const f = c.chariot, seuil = DEBUT_VIRAGE_X - 0.8;
+      if (c.m.x < seuil && f.x >= seuil && poussee(c) > S.virage) c.faute('ralentir');
+      c.m.x = f.x;
+    },
     arrivee: (c) => c.chariot.z > ARRIVEE_Z && Math.abs(c.chariot.x - ALLEE_X) < 3,
     hors: (c) => dehors(c, -29, -5, -6, 9),
-    gestes(c, cause) {
-      const m = c.m, g = [];
-      if (m.entree > S.virage) g.push('ralentir');
-      if (m.frein > S.freinVirage) g.push('freiner');
-      if (m.entree <= S.virage && m.charge > S.virage) g.push('tourner');
-      if (m.cone || cause === 'obstacle') g.push('cones');
-      if (cause === 'renverse' && !g.length) g.push('ralentir');
-      return g;
-    },
+    conseil: (c, cause) => (cause === 'renverse' ? 'ralentir' : 'cones'),
     camera: VUES.derriere,
   },
 
@@ -190,36 +196,38 @@ export const PRATIQUES = {
       c.monde.addTargetZone(z.x0, z.x1, z.z0, z.z1, 'DÉPÔT');
       c.m.ins = 0;
     },
-    aide: () => [fleche([[CHARGE.x, CHARGE.depart - 1.9], [CHARGE.x, CHARGE.palette + 1.7]])],
+    aide: (c) => ({
+      engager: [fleche([[CHARGE.x, CHARGE.depart - 1.9], [CHARGE.x, CHARGE.palette + 1.7]])],
+      rouler: [fleche([[CHARGE.x, CHARGE.palette - 1.2], [CHARGE.x, CHARGE.zone.z1 + 0.2]])],
+    }[c.etape] || []),
     etapes: [
       { id: 'engager', action: 'avancer', fait: (c) => !!c.chariot.carried || c.m.ins > 0.97 },
-      { id: 'lever', action: 'lever', fait: (c) => !!c.chariot.carried && c.chariot.forkY > 0.13 },
-      { id: 'rouler', action: 'avancer', fait: (c) => c.m.depose || !!c.chariot.carried && dansZone(c.palette) },
-      { id: 'deposer', action: 'abaisser', fait: (c) => c.m.depose },
-      { id: 'reculer', action: 'reculer', fait: () => false },
+      { id: 'lever', annonce: true, action: 'lever', fait: (c) => !!c.chariot.carried && c.chariot.forkY > 0.13 },
+      { id: 'rouler', annonce: true, action: 'avancer', fait: (c) => c.m.depose || !!c.chariot.carried && dansZone(c.palette) },
+      { id: 'deposer', annonce: true, action: (c) => (vite(c, 0.08) ? 'freiner' : 'abaisser'), fait: (c) => c.m.depose },
+      { id: 'reculer', annonce: true, action: 'reculer', fait: () => false },
     ],
     suivre(c) {
       const f = c.chariot;
       if (!f.carried) c.m.ins = f.insertion(f, c.palette);
       f.noFwd = !f.carried && c.m.ins > 0.985;   // les fourches sont à fond : le chariot ne pousse pas la palette
-      if (f.carried && vite(c, 0.25) && f.forkY > S.haute) c.m.haute = true;
+      if (c.m.mauvais !== undefined) c.m.mauvais = c.m.mauvais > 0.4 ? undefined : c.m.mauvais + 1 / 120;
     },
     evenement(c, type) {
-      if (type === 'bad_engage') c.m.fond = true;
-      if (type === 'placed') { c.m.depose = dansZone(c.palette); c.m.horsZone ||= !c.m.depose; }
+      if (type === 'bad_engage') c.m.mauvais = 0;
+      if (type === 'placed') { c.m.depose = dansZone(c.palette); c.m.horsZone = !c.m.depose; }
       if (type === 'picked') c.m.horsZone = false;
-      if (type === 'load_fall') c.m.chute = true;
+      if (type === 'load_fall') c.faute('basse');
     },
-    erreur: (c) => (c.m.haute ? 'basse' : c.m.fond ? 'fond' : c.m.horsZone && 'depot'),
+    alertes: {
+      basse: { si: (c) => !!c.chariot.carried && vite(c, 0.25) && c.chariot.forkY > S.haute, delai: 2.5 },
+      fond: { si: (c) => c.m.mauvais !== undefined, delai: 2.5 },
+      depot: { si: (c) => c.m.horsZone, delai: 12 },
+    },
+    messages: { recule: (c) => !!c.chariot.carried && c.palette.z < CHARGE.zone.z0 + 0.2 && !dansZone(c.palette) },
     arrivee: (c) => c.m.depose && !c.chariot.carried && c.m.ins < 0.02,
     hors: (c) => dehors(c, -20, -9, -19, -1),
-    gestes(c, cause) {
-      const g = [];
-      if (c.m.haute || c.m.chute) g.push('basse');
-      if (c.m.fond) g.push('fond');
-      if (c.m.horsZone || cause === 'obstacle') g.push('depot');
-      return g;
-    },
+    conseil: (c) => (c.m.horsZone ? 'depot' : 'obstacle'),
     camera: VUES.charge,
   },
 
@@ -232,36 +240,34 @@ export const PRATIQUES = {
       c.pieton = c.monde.addPedestrian([[x, z], [x, z]], 1.25);
       c.pieton.scripted = true;
       c.monde.addTargetZone(-16.8, -13.6, INTERSECTION.z - 1.4, INTERSECTION.z + 1.4, 'ARRIVÉE');
-      Object.assign(c.m, { x: 6, entree: 0 });
+      Object.assign(c.m, { x: 6 });
     },
-    aide: () => [chevrons(-0.6, INTERSECTION.z, -PI / 2, 3.6, 3), fleche([[-5.6, INTERSECTION.z], [-12, INTERSECTION.z]])],
+    aide: (c) => (c.etape === 'repartir' ? [fleche([[-5.6, INTERSECTION.z], [-12, INTERSECTION.z]])] : [chevrons(-0.6, INTERSECTION.z, -PI / 2, 3.6, 3)]),
     etapes: [
-      { id: 'ralentir', action: 'freiner', fait: (c) => c.chariot.x < 1.5 && !vite(c, S.intersection) },
+      { id: 'ralentir', action: (c) => (c.chariot.x < 2.4 && vite(c, S.intersection * 0.85) ? 'freiner' : 'avancer'), fait: (c) => c.chariot.x < 1.5 && !vite(c, S.intersection) },
       { id: 'klaxonner', action: 'klaxon', fait: (c) => c.m.klaxon },
       { id: 'ceder', action: 'freiner', fait: (c) => c.m.passe },
-      { id: 'repartir', action: 'avancer', fait: () => false },
+      { id: 'repartir', annonce: true, action: 'avancer', fait: () => false },
     ],
-    suivre(c, entree, dt) {
-      const f = c.chariot, avant = f.x - 1.9;   // pointe des fourches
-      if (!c.pieton.ko) c.monde.updatePedestrian(c.pieton, dt, null);   // la personne marche sans regarder le chariot
-      if (f.horn && f.x < 4.5 && f.x > -8) c.m.klaxon = true;
-      if (!c.m.parti && avant < -2.6) { c.m.parti = true; c.pieton.path = [INTERSECTION.attente, [-8.6, 2.4], INTERSECTION.fin]; c.pieton.idx = 1; }
-      if (c.m.x > -3.4 && f.x <= -3.4) { c.m.vite = vite(c, S.intersection); c.m.muet = !c.m.klaxon; }
-      c.m.x = f.x;
-      const p = c.pieton;
-      if (c.m.parti && p.z > INTERSECTION.z + 1.9) { c.m.passe = true; if (p.idx === 0) p.stopped = true; }
-      if (!c.m.passe && c.m.parti && avant < -7.6 && vite(c, 0.2)) c.m.force = true;
+    alertes: {
+      ceder: { si: (c) => c.m.parti && !c.m.passe && c.chariot.x < -2.2 && vite(c, 0.5) },
+      klaxonner: { si: (c) => !c.m.klaxon && c.chariot.x < -0.4 && c.chariot.x > -3.4 },
+      ralentir: { si: (c) => c.chariot.x < 1.2 && c.chariot.x > -3.4 && vite(c, S.intersection) },
     },
-    erreur: (c) => (c.m.force ? 'ceder' : c.m.muet ? 'klaxonner' : c.m.vite && 'ralentir'),
+    suivre(c, entree, dt) {
+      const f = c.chariot, avant = f.x - 1.9, p = c.pieton;   // avant : pointe des fourches
+      if (!p.ko) c.monde.updatePedestrian(p, dt, null);   // la personne marche sans regarder le chariot
+      if (f.horn && f.x < 4.5 && f.x > -8) c.m.klaxon = true;
+      // la personne arrive quand le cariste a ralenti et klaxonné, ou au plus tard à l'entrée de l'intersection
+      if (!c.m.parti && (c.etape === 'ceder' || avant < -2.6)) { c.m.parti = true; p.path = [INTERSECTION.attente, [-8.6, 2.4], INTERSECTION.fin]; p.idx = 1; }
+      if (c.m.x > -3.4 && f.x <= -3.4) { if (vite(c, S.intersection)) c.faute('ralentir'); if (!c.m.klaxon) c.faute('klaxonner'); }
+      c.m.x = f.x;
+      if (c.m.parti && p.z > INTERSECTION.z + 1.9) { c.m.passe = true; if (p.idx === 0) p.stopped = true; }
+      if (!c.m.passe && c.m.parti && avant < -7.6 && vite(c, 0.2)) c.faute('ceder');
+    },
     arrivee: (c) => c.chariot.x < -13.4,
     hors: (c) => dehors(c, -29, 14, 1.5, 9),
-    gestes(c, cause) {
-      const g = [];
-      if (cause === 'heurt' || c.m.force) g.push('ceder');
-      if (c.m.muet) g.push('klaxonner');
-      if (c.m.vite) g.push('ralentir');
-      return g.length || cause === 'arrivee' ? g : ['ralentir'];
-    },
+    conseil: (c, cause) => (cause === 'heurt' ? 'ceder' : 'ralentir'),
     camera: VUES.allee,
   },
 
@@ -272,92 +278,86 @@ export const PRATIQUES = {
       porter(c);
       c.monde.addTargetZone(24.6, 27.4, RAMPE_Z - 1.3, RAMPE_Z + 1.3, 'EN HAUT').group.position.y = RAMP.h;
     },
-    aide: () => [fleche([[12.4, RAMPE_Z], [14, RAMPE_Z], [18, RAMPE_Z], [21, RAMPE_Z]], rampe)],
+    aide: (c) => (c.etape === 'monter' ? [fleche([[12.4, RAMPE_Z], [14, RAMPE_Z], [18, RAMPE_Z], [21, RAMPE_Z]], rampe)] : c.etape === 'descendre' ? [fleche([[21, RAMPE_Z], [18, RAMPE_Z], [14, RAMPE_Z], [12.4, RAMPE_Z]], rampe)] : []),
     etapes: [
       { id: 'monter', action: 'avancer', fait: (c) => c.m.haut },
-      { id: 'arreter', action: 'freiner', fait: (c) => c.m.arrete },
-      { id: 'descendre', action: 'reculer', fait: () => false },
+      { id: 'arreter', annonce: true, action: 'freiner', fait: (c) => c.m.arrete },
+      { id: 'descendre', annonce: true, action: 'reculer', fait: () => false },
     ],
-    suivre(c) {
-      const f = c.chariot;
-      // la destination du bas s'affiche quand on y va : son panneau ne cache pas la montée
-      if (f.x > 23.2 && !c.m.haut) { c.m.haut = true; c.monde.addTargetZone(8.2, 11, RAMPE_Z - 1.4, RAMPE_Z + 1.4, 'EN BAS'); }
-      if (c.m.haut && !vite(c, 0.1)) c.m.arrete = true;
-      if (f.x > RAMP.x0 && f.x < RAMP.x1) {
-        if (Math.abs(Math.sin(f.h - PI / 2)) > 0.22) c.m.travers = true;
-        if (c.m.haut && f.v < -S.pente) c.m.vite = true;
-        if (c.m.haut && Math.sin(f.h) < 0) c.m.bas = true;   // la charge est du côté du bas
-      }
+    alertes: {
+      haut: { si: (c) => c.m.haut && surRampe(c) && Math.sin(c.chariot.h) < 0, delai: 0.2 },   // la charge est du côté du bas
+      droit: { si: (c) => surRampe(c) && Math.abs(Math.sin(c.chariot.h - PI / 2)) > 0.17, delai: 2.5 },
+      lentement: { si: (c) => c.m.haut && surRampe(c) && c.chariot.v < -S.pente, delai: 2 },
     },
-    erreur: (c) => (c.m.bas ? 'haut' : c.m.travers ? 'droit' : c.m.vite && 'lentement'),
+    suivre(c) {
+      // la destination du bas s'affiche quand on y va : son panneau ne cache pas la montée
+      if (c.chariot.x > 23.2 && !c.m.haut) { c.m.haut = true; c.monde.addTargetZone(8.2, 11, RAMPE_Z - 1.4, RAMPE_Z + 1.4, 'EN BAS'); }
+      if (c.m.haut && !vite(c, 0.1)) c.m.arrete = true;
+    },
     arrivee: (c) => c.m.haut && c.chariot.x < 10.6,
     hors: (c) => dehors(c, 2, 29, 6, 14.5),
-    gestes(c, cause) {
-      const g = [];
-      if (c.m.bas) g.push('haut');
-      if (c.m.travers || cause === 'obstacle' || cause === 'renverse') g.push('droit');
-      if (c.m.vite) g.push('lentement');
-      return g;
-    },
-    camera: (c) => (c.m.haut ? VUES.cote(c) : VUES.allee(c)),
+    conseil: () => 'droit',
+    camera: (c) => (c.m.haut ? VUES.flanc(c) : VUES.allee(c)),
   },
 
   quai: {
-    commandes: ['retenue', 'niveleur', ...CONDUIRE],
+    commandes: ['retenue', 'niveleur', ...DEUX_SENS],
     depart(c) {
       c.monde.dockReset({ trailer: true, locked: false, leveler: 0 });
       placer(c.chariot, { x: QUAI_X, z: -13.6, h: PI });
     },
-    aide: () => [fleche([[QUAI_X, -16.2], [QUAI_X, -18.4]])],
+    aide: (c) => (c.etape === 'entrer' ? [fleche([[QUAI_X, -16.2], [QUAI_X, -18.4]])] : []),
     etapes: [
       { id: 'retenue', action: 'retenue', fait: (c) => c.monde.dock.locked },
       { id: 'niveleur', action: 'niveleur', fait: (c) => c.monde.dock.levTarget && c.monde.dock.leveler > 0.95 },
-      { id: 'entrer', action: 'avancer', fait: () => false },
+      { id: 'entrer', annonce: true, action: 'avancer', fait: () => false },
     ],
+    alertes: {
+      // prévenu avant le bord : il reste la place pour arrêter
+      retenue: { si: (c) => !c.monde.dock.locked && c.chariot.z < -15.4 && roule(c) },
+      niveleur: { si: (c) => c.monde.dock.locked && c.monde.dock.leveler < 0.95 && c.chariot.z < -15.4 && roule(c) },
+      lentement: { si: (c) => c.chariot.z < -18 && vite(c, S.quai), delai: 1.5 },
+    },
     suivre(c) {
       const f = c.chariot, d = c.monde.dock;
-      if (f.z < -19.2 && vite(c, S.quai)) c.m.vite = true;
       // l'essai s'arrête avant la chute : roues avant au bord du quai
-      if (f.z < DOCK.wallZ + 0.35 && !(d.locked && d.leveler > 0.95)) { c.m.retenue = !d.locked; c.m.niveleur = d.leveler <= 0.95; c.finir('danger'); }
+      if (f.z < DOCK.wallZ + 0.35 && !(d.locked && d.leveler > 0.95)) { if (!d.locked) c.faute('retenue'); if (d.leveler <= 0.95) c.faute('niveleur'); c.finir('danger'); }
     },
-    erreur: (c) => c.m.vite && 'lentement',
     arrivee: (c) => c.chariot.z < -25,
     hors: (c) => dehors(c, 14, 29, -34, -6),
-    gestes(c, cause) {
-      const g = [];
-      if (c.m.retenue) g.push('retenue');
-      if (c.m.niveleur) g.push('niveleur');
-      if (c.m.vite || (cause === 'obstacle' && !g.length)) g.push('lentement');
-      return g;
-    },
+    conseil: () => 'lentement',
     camera: VUES.quai,
   },
 
   stationnement: {
-    commandes: ['abaisser', 'frein', 'moteur', ...CONDUIRE],
+    commandes: ['abaisser', 'frein', 'moteur', ...DEUX_SENS],
     depart(c) {
-      placer(c.chariot, { x: -22, z: -1.6, h: PI });
+      // hors de l'allée des piétons
+      placer(c.chariot, { x: -22, z: -6, h: PI });
       Object.assign(c.chariot, { forkY: 0.18, tilt: 0 });
       c.monde.addTargetZone(-23.3, -20.7, -13.4, -8, 'P');
     },
-    aide: () => [fleche([[-22, -3.8], [-22, -8.2]])],
+    aide: (c) => (c.etape === 'entrer' ? [fleche([[-22, -8.2], [-22, -10.8]])] : []),
     etapes: [
-      { id: 'entrer', action: 'avancer', fait: (c) => enPlace(c) && !vite(c, 0.15) },
+      { id: 'entrer', action: (c) => (enPlace(c) ? 'freiner' : c.chariot.z < -12 ? 'reculer' : 'avancer'), fait: (c) => enPlace(c) && !vite(c, 0.15) },
       { id: 'abaisser', action: 'abaisser', fait: (c) => c.chariot.forkY < 0.02 },
       { id: 'freiner', action: 'frein', fait: (c) => c.chariot.parkBrake },
       { id: 'arreter', action: 'moteur', fait: (c) => !c.chariot.engineOn },
     ],
+    messages: { arrive: (c) => c.etape === 'entrer' && enPlace(c), recule: (c) => c.etape === 'entrer' && c.chariot.z < -12.6 },
     // l'essai finit quand le moteur est arrêté : ce qui manque alors devient le geste à améliorer
-    arrivee: (c) => !c.chariot.engineOn && !vite(c, 0.05),
-    hors: (c) => dehors(c, -29, -12, -18, 4),
-    gestes(c) {
-      const g = [];
-      if (c.chariot.forkY > 0.03) g.push('fourches');
-      if (!c.chariot.parkBrake) g.push('frein');
-      if (!enPlace(c)) g.push('place');
-      return g;
+    arrivee(c) {
+      if (c.chariot.engineOn || vite(c, 0.05)) return false;
+      if (!enPlace(c)) c.faute('place');
+      if (c.chariot.forkY > 0.03) c.faute('fourches');
+      if (!c.chariot.parkBrake) c.faute('frein');
+      return true;
     },
-    camera: (c) => (c.etape === 'entrer' && !(enPlace(c) && !vite(c, 0.15)) ? VUES.derriere(c) : VUES.cote(c)),
+    alertes: {},
+    ordre: ['fourches', 'frein', 'place'],
+    hors: (c) => dehors(c, -29, -12, -18, 4),
+    conseil: () => 'obstacle',
+    camera: (c) => (c.etape === 'entrer' ? VUES.haute(c) : VUES.cote(c)),
   },
 
   // Conduite libre : toutes les commandes, aucune étape, aucune fin
@@ -371,10 +371,15 @@ export const PRATIQUES = {
       palettiers(c.monde);
       for (const [id, x, z] of [['P1', -10, -12], ['P2', 2, -13], ['P3', 12, -12]]) c.monde.addPallet({ id, x, z, h: 0, mass: 500 });
     },
-    etapes: [], arrivee: () => false, gestes: () => [],
+    etapes: [], arrivee: () => false,
+    messages: { ceinture: (c, e) => demarre(c, e) && !c.chariot.belt, ...EN_MARCHE, choc: (c) => c.m.choc },
     camera: VUES.derriere,
   },
 };
+// force latérale que la vitesse actuelle donnerait dans le virage prévu, en part de celle qui soulève une roue
+function poussee(c) { return c.chariot.v ** 2 / S.rayon / c.chariot.aLatLimit; }
+function enVirage(c) { return c.chariot.x > DEBUT_VIRAGE_X - 0.8 && Math.abs(c.chariot.yawRate) > 0.2; }
+function surRampe(c) { return c.chariot.x > RAMP.x0 && c.chariot.x < RAMP.x1; }
 function dansZone(p) { const z = CHARGE.zone; return p.x - 0.4 > z.x0 - 0.3 && p.x + 0.4 < z.x1 + 0.3 && p.z - 0.5 > z.z0 - 0.2 && p.z + 0.5 < z.z1 + 0.2; }
 function enPlace(c) { const f = c.chariot; return Math.abs(f.x + 22) < 0.95 && f.z < -9 && f.z > -12.6 && Math.abs(Math.sin(f.h)) < 0.25; }
 export { PIECES, vuePiece };

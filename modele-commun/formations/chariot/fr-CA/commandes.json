@@ -67,6 +67,7 @@
   "lever": {
     "type": "tenir",
     "nom": "Lever les fourches",
+    "court": "Lever",
     "touches": [
       "R"
     ],
@@ -75,6 +76,7 @@
   "abaisser": {
     "type": "tenir",
     "nom": "Abaisser les fourches",
+    "court": "Abaisser",
     "touches": [
       "F"
     ],
@@ -83,6 +85,7 @@
   "inclinerArriere": {
     "type": "tenir",
     "nom": "Incliner le mât vers l'arrière",
+    "court": "Mât arrière",
     "touches": [
       "T"
     ],
@@ -91,6 +94,7 @@
   "inclinerAvant": {
     "type": "tenir",
     "nom": "Incliner le mât vers l'avant",
+    "court": "Mât avant",
     "touches": [
       "G"
     ],
@@ -99,6 +103,7 @@
   "retenue": {
     "type": "appui",
     "nom": "Retenue de la remorque",
+    "court": "Retenue",
     "touches": [
       "Q"
     ],
@@ -107,6 +112,7 @@
   "niveleur": {
     "type": "appui",
     "nom": "Niveleur de quai",
+    "court": "Niveleur",
     "touches": [
       "N"
     ],

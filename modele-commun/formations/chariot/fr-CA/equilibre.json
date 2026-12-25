@@ -1,14 +1,15 @@
 {
   "id": "equilibre",
   "partie": "comprendre",
+  "court": "Équilibre",
   "titre": "Gardez le chariot en équilibre",
   "carte": "virage-triangle",
   "ecrans": [
     {
       "gabarit": "fiche",
-      "titre": "Équilibrez la charge et le contrepoids",
+      "titre": "Comprenez l'équilibre du chariot",
       "image": "equilibre-levier",
-      "description": "Chariot chargé, vu de côté. Le repère 1 est sur la charge, à l'avant. Le repère 2 est sur le contrepoids, à l'arrière.",
+      "description": "Chariot chargé, vu de côté. Le repère 1 est sur la charge, à l'avant. Le repère 2 est sur le contrepoids, à l'arrière. Le repère 3 est sur une roue avant.",
       "reperes": [
         {
           "point": "r1",
@@ -17,17 +18,21 @@
         {
           "point": "r2",
           "texte": "Le contrepoids pèse à l'arrière."
+        },
+        {
+          "point": "r3",
+          "texte": "Les roues avant servent d'appui."
         }
       ],
-      "raison": "Une charge trop lourde fait basculer le chariot vers l'avant.",
-      "narration": "La charge pèse à l'avant du chariot. Le contrepoids pèse à l'arrière. Les roues avant servent d'appui entre les deux. Une charge trop lourde fait basculer le chariot vers l'avant.",
-      "source": "pat-charge-p12"
+      "raison": "Trop lourde, la charge fait basculer le chariot.",
+      "narration": "Le chariot tient en équilibre comme une balançoire. La charge pèse à l'avant. Le contrepoids pèse à l'arrière. Les roues avant servent d'appui entre les deux. Une charge trop lourde fait basculer le chariot vers l'avant.",
+      "source": "pat-renversement-p12"
     },
     {
       "gabarit": "fiche",
-      "titre": "Gardez le poids dans le triangle",
+      "titre": "Gardez le centre de gravité dans le triangle",
       "image": "virage-triangle",
-      "description": "Chariot transparent, vu de trois quarts. Un triangle au sol relie les deux roues avant et le centre de l'essieu arrière.",
+      "description": "Chariot transparent, vu de haut. Un triangle au sol relie les deux roues avant et le milieu de l'essieu arrière.",
       "trace": [
         {
           "ligne": "triangle",
@@ -38,49 +43,49 @@
       "reperes": [
         {
           "point": "r1",
-          "texte": "Deux points sont aux roues avant."
+          "texte": "Deux coins : les roues avant."
         },
         {
           "point": "r2",
-          "texte": "Le troisième est au centre de l'essieu arrière."
+          "texte": "Un coin : le milieu de l'essieu arrière."
         }
       ],
-      "raison": "Si le poids en sort, le chariot bascule.",
-      "narration": "Le chariot repose sur un triangle de stabilité. Deux points sont aux roues avant. Le troisième est au centre de l'essieu arrière. Un virage rapide pousse le poids hors du triangle, et le chariot bascule.",
+      "raison": "S'il en sort, le chariot se renverse.",
+      "narration": "Le centre de gravité est l'endroit où se concentre le poids du chariot et de sa charge. Il doit rester dans un triangle. Deux coins sont aux roues avant. Le troisième est au milieu de l'essieu arrière, la pièce qui relie les roues arrière.",
       "source": "pat-stabilite-p11"
     },
     {
       "gabarit": "equilibre",
-      "titre": "Observez le poids dans le triangle",
-      "image": "virage-triangle",
-      "description": "Chariot transparent, sur son triangle de stabilité. Une boule jaune montre la position du poids.",
-      "narration": "La boule jaune montre le poids du chariot et de sa charge. Touchez chaque situation et regardez où le poids se déplace.",
+      "titre": "Déplacez le centre de gravité",
+      "image": "equilibre-centre",
+      "description": "Chariot transparent, sur son triangle de stabilité. Une boule jaune montre le centre de gravité.",
+      "narration": "La boule jaune montre le centre de gravité. Le rond, au sol, montre où il pousse. Touchez chaque situation et regardez le rond se déplacer.",
       "situations": [
         {
           "id": "vide",
           "texte": "Sans charge",
-          "retour": "Le poids est à l'arrière, dans le triangle."
+          "retour": "Il est à l'arrière, dans le triangle."
         },
         {
           "id": "basse",
           "texte": "Charge basse",
-          "retour": "La charge attire le poids vers l'avant."
+          "retour": "La charge l'attire vers l'avant. Il reste dans le triangle."
         },
         {
           "id": "haute",
           "texte": "Charge levée",
-          "retour": "Le poids monte. Le chariot se renverse plus facilement."
+          "retour": "Il monte. Le chariot se renverse plus facilement."
         },
         {
           "id": "virage",
           "texte": "Charge levée, virage rapide",
-          "retour": "Le poids sort du triangle. Le chariot se renverse.",
+          "retour": "Il sort du triangle. Le chariot se renverse sur le côté.",
           "risque": true
         },
         {
           "id": "lourde",
           "texte": "Charge trop lourde",
-          "retour": "Le poids dépasse les roues avant. Le chariot bascule.",
+          "retour": "Il dépasse les roues avant. Le chariot bascule vers l'avant.",
           "risque": true
         }
       ],
@@ -88,23 +93,27 @@
     },
     {
       "gabarit": "question",
-      "titre": "Quand le chariot est-il le plus stable ?",
-      "image": "charge-haute",
-      "description": "Le chariot porte une palette, les fourches levées plus haut que le toit.",
-      "narration": "Quand le chariot est-il le plus stable ?",
+      "titre": "Ces deux chariots prennent le même virage. Lequel est le plus stable ?",
+      "image": "question-equilibre",
+      "description": "Deux chariots portent la même palette. Le chariot A la porte levée, plus haut que le toit. Le chariot B la porte près du sol.",
+      "lettres": [
+        "A",
+        "B"
+      ],
+      "narration": "Ces deux chariots prennent le même virage. Lequel est le plus stable ?",
       "choix": [
         {
-          "texte": "Avec la charge levée",
-          "retour": "Levée, la charge fait monter le poids. Le chariot se renverse plus facilement."
+          "texte": "Le chariot A",
+          "retour": "Sa charge est levée. Son centre de gravité est plus haut."
         },
         {
-          "texte": "Dans un virage rapide",
-          "retour": "Un virage rapide pousse le poids hors du triangle."
-        },
-        {
-          "texte": "Avec la charge basse, en ligne droite",
+          "texte": "Le chariot B",
           "bon": true,
-          "retour": "Bonne réponse. Le poids est bas et dans le triangle."
+          "retour": "Bonne réponse. Son centre de gravité est plus bas."
+        },
+        {
+          "texte": "Ils sont aussi stables",
+          "retour": "La hauteur de la charge change l'équilibre du chariot."
         }
       ],
       "source": "pat-stabilite-p11"

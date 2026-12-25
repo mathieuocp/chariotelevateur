@@ -1,6 +1,7 @@
 {
   "id": "pietons",
   "partie": "faire",
+  "court": "Piétons",
   "titre": "Cédez le passage aux piétons",
   "carte": "pietons-intersection",
   "ecrans": [
@@ -36,8 +37,8 @@
         }
       ],
       "raison": "Les palettiers et le mât cachent les piétons.",
-      "narration": "À chaque intersection, ralentissez et klaxonnez. Cédez ensuite le passage au piéton. Les palettiers et le mât cachent les piétons : ils peuvent apparaître au dernier moment.",
-      "source": "pat-pietons-p9"
+      "narration": "À chaque intersection, ralentissez et klaxonnez. Regardez des deux côtés, puis cédez le passage au piéton. Les palettiers et le mât cachent les piétons : ils peuvent apparaître au dernier moment.",
+      "source": "pat-visibilite-p10"
     },
     {
       "gabarit": "fiche",
@@ -65,26 +66,26 @@
     },
     {
       "gabarit": "question",
-      "titre": "La charge cache la vue. Comment circulez-vous ?",
-      "image": "pietons-charge",
-      "description": "Vue de derrière le cariste. La charge, plus haute que ses yeux, cache la voie devant le chariot.",
-      "narration": "La charge cache la vue. Comment circulez-vous ?",
+      "titre": "Vous klaxonnez. Un piéton arrive. Que faites-vous ?",
+      "image": "pietons-cabine",
+      "description": "Vue du cariste. Un piéton s'engage dans l'intersection, devant le chariot.",
+      "narration": "Vous klaxonnez. Un piéton arrive. Que faites-vous ?",
       "choix": [
         {
-          "texte": "J'avance lentement.",
-          "retour": "La charge cache aussi les personnes proches."
+          "texte": "Je passe vite avant lui",
+          "retour": "Un chariot a besoin de plusieurs mètres pour arrêter."
         },
         {
-          "texte": "Je recule en regardant derrière.",
+          "texte": "Je klaxonne et je continue",
+          "retour": "Le piéton peut ne pas entendre ou ne pas comprendre."
+        },
+        {
+          "texte": "J'arrête et j'attends qu'il passe",
           "bon": true,
-          "retour": "Bonne réponse. Vous voyez votre trajet."
-        },
-        {
-          "texte": "Je lève la charge pour voir dessous.",
-          "retour": "Une charge levée peut renverser le chariot."
+          "retour": "Bonne réponse. Repartez quand la voie est libre."
         }
       ],
-      "source": "cnesst-vue-p24"
+      "source": "pat-stabilite-p11"
     },
     {
       "gabarit": "demonstration",
@@ -119,13 +120,13 @@
           "texte": "Repartez quand la voie est libre."
         }
       ],
-      "source": "pat-pietons-p9"
+      "source": "pat-visibilite-p10"
     },
     {
       "gabarit": "pratique",
       "titre": "À votre tour : cédez le passage",
       "image": "pietons-intersection",
-      "but": "Traversez l'intersection jusqu'à l'arrivée.",
+      "but": "Traversez l'intersection jusqu'au panneau ARRIVÉE.",
       "etapes": [
         {
           "id": "ralentir",
@@ -137,7 +138,7 @@
         },
         {
           "id": "ceder",
-          "texte": "Arrêtez et cédez le passage."
+          "texte": "Un piéton arrive. Arrêtez et cédez le passage."
         },
         {
           "id": "repartir",
@@ -156,7 +157,7 @@
           "repartir"
         ]
       },
-      "source": "pat-pietons-p9"
+      "source": "pat-visibilite-p10"
     }
   ]
 }

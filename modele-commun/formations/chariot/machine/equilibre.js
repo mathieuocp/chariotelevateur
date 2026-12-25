@@ -29,6 +29,9 @@ const plein = (couleur, o = {}) => new THREE.MeshBasicMaterial({ color: couleur,
 
 export function equilibre({ scene, monde, chariot }) {
   placer(chariot, POSE);
+  // sol uni : le triangle et la boule sont seuls à regarder
+  const uni = new THREE.Mesh(new THREE.CircleGeometry(30, 48), new THREE.MeshStandardMaterial({ color: 0xdfe5ea, roughness: 0.95 }));
+  uni.rotation.x = -Math.PI / 2; uni.position.set(POSE.x, 0.012, POSE.z); uni.receiveShadow = true; scene.add(uni);
   Object.assign(chariot, { tilt: 0, forkY: 0.15 });
   chariot.syncMesh();
   const opaque = transparent(chariot), g = new THREE.Group(), palettes = {};
@@ -46,8 +49,8 @@ export function equilibre({ scene, monde, chariot }) {
   const boule = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), couleur), rond = new THREE.Mesh(new THREE.CircleGeometry(0.13, 28), couleur), fil = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 10), couleur);
   const contour = new THREE.Mesh(new THREE.RingGeometry(0.13, 0.165, 28), plein(0x12161c));
   rond.rotation.x = contour.rotation.x = -Math.PI / 2;
-  const nom = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTexture('POIDS', { w: 256, h: 96, bg: '#12161c', color: '#ffffff', font: 'bold 64px sans-serif' }), depthTest: false }));
-  nom.scale.set(0.5, 0.19, 1);
+  const nom = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTexture('CENTRE DE GRAVITÉ', { w: 640, h: 96, bg: '#12161c', color: '#ffffff', font: 'bold 60px sans-serif' }), depthTest: false }));
+  nom.scale.set(1.15, 0.1725, 1);
   [boule, rond, contour, fil, nom].forEach((o) => { o.renderOrder = 6; });
   g.add(surface, bord, boule, rond, contour, fil, nom);
 
@@ -76,7 +79,7 @@ export function equilibre({ scene, monde, chariot }) {
     boule.position.copy(a); rond.position.copy(b); contour.position.copy(b);
     fil.position.copy(a).add(b).multiplyScalar(0.5); fil.scale.y = d.length();
     fil.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
-    nom.position.set(vu.x, vu.h + 0.28, vu.z);
+    nom.position.set(vu.x, vu.h + 0.27, vu.z);
     couleur.color.copy(dansTriangle(vu.sx, vu.sz) ? dedans : dehors);
   };
   const charge = (id) => {
@@ -97,17 +100,17 @@ export function equilibre({ scene, monde, chariot }) {
       for (const c of ['x', 'h', 'z', 'sx', 'sz', 'y']) vu[c] += (but[c] - vu[c]) * k;
       // le chariot penche quand le poids est sorti du triangle, puis s'arrête : la démonstration du virage montre la suite
       const hors = !dansTriangle(vu.sx, vu.sz);
-      vu.roulis += ((hors && but.sx > 0.1 ? 0.2 : 0) - vu.roulis) * k;
-      vu.tangage += ((hors && but.sz > 0 ? 0.17 : 0) - vu.tangage) * k;
+      vu.roulis += ((hors && but.sx > 0.1 ? 0.3 : 0) - vu.roulis) * k;
+      vu.tangage += ((hors && but.sz > 0 ? 0.22 : 0) - vu.tangage) * k;
       poser();
     },
     // endroit du sol où le poids pousse
     sol: () => [POSE.x + vu.sx, 0.03, POSE.z + vu.sz],
     dedans: () => dansTriangle(but.sx, but.sz),
     vue: (tour, haut, debout) => {
-      const a = (128 + tour) * Math.PI / 180, e = Math.max(4, Math.min(80, 34 + haut)) * Math.PI / 180, d = debout ? 6.4 : 5.9;
+      const a = (128 + tour) * Math.PI / 180, e = Math.max(4, Math.min(80, 40 + haut)) * Math.PI / 180, d = debout ? 6.0 : 5.3;
       return { pos: [POSE.x + Math.sin(a) * Math.cos(e) * d, 0.8 + Math.sin(e) * d, POSE.z - 0.2 + Math.cos(a) * Math.cos(e) * d], vers: [POSE.x, 0.95, POSE.z + 0.15], angle: 42 };
     },
-    retirer() { g.removeFromParent(); g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); opaque(); chariot.root.rotation.set(0, 0, 0); },
+    retirer() { uni.removeFromParent(); uni.geometry.dispose(); uni.material.dispose(); g.removeFromParent(); g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); opaque(); chariot.root.rotation.set(0, 0, 0); },
   };
 }

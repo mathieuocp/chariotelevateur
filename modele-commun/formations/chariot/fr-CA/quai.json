@@ -1,6 +1,7 @@
 {
   "id": "quai",
   "partie": "faire",
+  "court": "Quai",
   "titre": "Vérifiez la remorque avant d'entrer",
   "carte": "quai-fiche",
   "ecrans": [
@@ -12,16 +13,16 @@
       "reperes": [
         {
           "point": "r1",
-          "texte": "Vérifiez que la remorque est retenue."
+          "texte": "Engagez la retenue de la remorque."
         },
         {
           "point": "r2",
-          "texte": "Sinon, vérifiez que ses roues sont calées."
+          "texte": "Sans retenue, vérifiez que les roues sont calées."
         }
       ],
       "raison": "Une remorque libre peut s'éloigner du quai.",
-      "narration": "Avant d'entrer, vérifiez que la remorque est retenue. Sinon, vérifiez que ses roues sont calées. Une remorque libre peut s'éloigner du quai, et le chariot tombe dans l'espace.",
-      "source": "rsst-256-1"
+      "narration": "Avant d'entrer, engagez la retenue de la remorque. Sans retenue, vérifiez que les roues sont calées. Une remorque libre peut s'éloigner du quai. Le chariot tombe alors entre les deux.",
+      "source": "cnesst-quai-p26"
     },
     {
       "gabarit": "fiche",
@@ -36,11 +37,14 @@
         {
           "point": "r3",
           "texte": "Déployez le niveleur."
+        },
+        {
+          "texte": "Vérifiez le plancher de la remorque."
         }
       ],
       "raison": "Le niveleur couvre l'espace entre le quai et la remorque.",
-      "narration": "Attendez le voyant vert, puis déployez le niveleur. Le niveleur couvre l'espace entre le quai et la remorque. Entrez ensuite lentement.",
-      "source": "rsst-256-1"
+      "narration": "Attendez le voyant vert, puis déployez le niveleur. Il couvre l'espace entre le quai et la remorque. Vérifiez que le plancher de la remorque est en bon état. Entrez ensuite lentement.",
+      "source": "cnesst-quai-p26"
     },
     {
       "gabarit": "question",
@@ -50,30 +54,34 @@
       "narration": "Le voyant est rouge. Que faites-vous ?",
       "choix": [
         {
-          "texte": "J'entre lentement.",
+          "texte": "J'entre lentement",
           "retour": "La remorque peut s'éloigner sous le chariot."
         },
         {
-          "texte": "J'attends : la remorque n'est pas retenue.",
-          "bon": true,
-          "retour": "Bonne réponse. Entrez au voyant vert."
+          "texte": "J'entre après un coup de klaxon",
+          "retour": "Le klaxon avertit, mais la remorque reste libre."
         },
         {
-          "texte": "Je klaxonne, puis j'entre.",
-          "retour": "Le klaxon avertit, mais la remorque reste libre."
+          "texte": "J'attends le voyant vert",
+          "bon": true,
+          "retour": "Bonne réponse. Le voyant vert indique une remorque retenue."
         }
       ],
-      "source": "rsst-256-1"
+      "source": "pat-quai-p11"
     },
     {
       "gabarit": "demonstration",
       "titre": "Démonstration : vérifiez la remorque",
       "film": "quai",
-      "description": "Le voyant est vert et le chariot entre dans la remorque. Une remorque libre s'éloigne ensuite du quai et le chariot tombe. Le bon geste est refait.",
+      "description": "La retenue est engagée, le voyant est vert et le chariot entre dans la remorque. Une remorque libre s'éloigne ensuite du quai et le chariot tombe. Le bon geste est refait.",
       "segments": [
         {
+          "plan": "retenue",
+          "texte": "Engagez la retenue de la remorque."
+        },
+        {
           "plan": "voyant",
-          "texte": "Attendez le voyant vert."
+          "texte": "Voyant vert : déployez le niveleur."
         },
         {
           "plan": "entrer",
@@ -104,7 +112,7 @@
       "gabarit": "pratique",
       "titre": "À votre tour : entrez dans la remorque",
       "image": "quai-fiche",
-      "but": "Entrez dans la remorque.",
+      "but": "Préparez le quai, puis entrez dans la remorque.",
       "etapes": [
         {
           "id": "retenue",
@@ -116,7 +124,7 @@
         },
         {
           "id": "entrer",
-          "texte": "Entrez lentement dans la remorque."
+          "texte": "Le niveleur est en place. Entrez lentement."
         }
       ],
       "gestes": {
@@ -131,7 +139,7 @@
           "lentement"
         ]
       },
-      "source": "rsst-256-1"
+      "source": "pat-quai-p11"
     }
   ]
 }

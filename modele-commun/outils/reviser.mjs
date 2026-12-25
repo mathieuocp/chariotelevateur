@@ -62,7 +62,9 @@ const juger = (g) => {
     const x = regards[g.question];
     if (!x) return { etat: 'à regarder', preuve: 'aucun regard' };
     if (x.empreinte !== vu) return { etat: 'à regarder', preuve: `modifié depuis le regard du ${x.date}` };
-    return { etat: x.reussi ? 'réussi' : 'à corriger', preuve: x.note, detail: x.problemes };
+    // l'ouvrage entier se cote sur 10 : la cote doit atteindre le seuil
+    const reussi = g.seuil ? x.cote >= g.seuil : x.reussi;
+    return { etat: reussi ? 'réussi' : 'à corriger', preuve: g.seuil ? `${x.cote} sur 10. ${x.note}` : x.note, detail: x.problemes };
   }
   const j = journal(g.essai);
   if (!j) return { etat: 'à corriger', preuve: `essai « ${g.essai} » absent` };
