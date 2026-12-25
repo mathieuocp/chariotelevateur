@@ -317,7 +317,7 @@ function planchePercee(s) {
 }
 const ESSAI = { x: -14, z: -10, h: 0.35 };
 const VUES = {
-  couverture: { prep: (s) => { vide(s, { x: -15.2, z: VOIE_Z, h: PI / 2 }); palettiers(s); porter(s); }, camera: (s) => ({ pos: pres(s.chariot, 3.5, 1.75, 4.0), vers: pres(s.chariot, 0.0, 1.06, 0.1), angle: 36 }) },
+  couverture: { prep: (s) => { vide(s, { x: -15.2, z: VOIE_Z, h: PI / 2 }); palettiers(s); porter(s); }, camera: (s) => ({ pos: pres(s.chariot, 3.5, 1.75, 4.0), vers: pres(s.chariot, 0.05, 1.06, 0.15), angle: 42 }) },
   'question-pieces': { prep: (s) => { vide(s, { x: -14, z: -12, h: 0 }, { incl: 0 }); porter(s, { mass: 1000 }); studio(s); }, camera: (s) => ({ pos: pres(s.chariot, 6.0, 1.7, 0.2), vers: pres(s.chariot, 0, 1.02, -0.25), angle: 42 }),
     points: (s) => ({ A: [pres(s.chariot, 0.5, 0.85, -1.75)], B: [pres(s.chariot, 0.5, 1.3, 0.62)], C: [pres(s.chariot, 0.45, 2.2, -0.75)] }) },
   'question-equilibre': { prep: (s) => { vide(s, { x: -14, z: -10, h: 0.5 }, { incl: 0 }); porter(s, { mass: 1000 }, 2.3); autre(s, { x: -10.6, z: -11.8, h: 0.5 }, { forkY: 0.15 }, { mass: 1000 }); studio(s); }, pos: [-8.4, 2.4, -2.6], vers: [-12.15, 1.6, -10.4], angle: 39,
@@ -371,7 +371,7 @@ const VUES = {
   'charge-lourde': { prep: (s) => { vide(s, { x: -14, z: -13.6, h: 0 }, { incl: 0, fourches: 0.05 }); s.monde.addPallet({ id: '3 000 kg', x: -14, z: -11.2, h: 0, mass: 3000, load: 'blocks', loadH: 0.8 }); s.ajouts = [panneau(s.scene, '3 000 kg', [-13.3, 0.6, -11.2], PI / 2)]; }, pos: [-9.9, 1.8, -9.4], vers: [-14, 0.8, -12.2], angle: 44 },
   'pietons-intersection': { prep: (s) => { vide(s, { x: -3.4, z: 5, h: -PI / 2 }); palettiers(s); const p = s.monde.addPedestrian([[0, 0], [0, 0]], 0); p.mesh.position.set(-9.6, 0, 1.2); p.mesh.rotation.y = 0; }, sansPlafond: true, pos: [-15.4, 7.2, 10.4], vers: [-7.4, 0.3, 3.8], angle: 44,
     points: () => ({ trajet: [[-5.6, 5], [-7.9, 5]], pieton: [[-9.8, 2.1], [-10.0, 7.4]], r1: [[-5.6, 6.0]], r2: [[-7.3, 6.0]], r3: [[-8.6, 5]] }) },
-  'pietons-cabine': { prep: (s) => { vide(s, { x: 0.5, z: 5, h: -PI / 2 }); palettiers(s); s.chariot.driver.visible = false; }, camera: (s) => ({ pos: pres(s.chariot, 0.62, 2.1, -0.7), vers: pres(s.chariot, 0.5, 1.2, 5), angle: 66 }) },
+  'pietons-cabine': { prep: (s) => { vide(s, { x: -1.2, z: 5, h: -PI / 2 }); palettiers(s); s.chariot.driver.visible = false; const p = s.monde.addPedestrian([[0, 0], [0, 0]], 0); p.mesh.position.set(-6.9, 0, 5.6); p.mesh.rotation.y = 0; }, camera: (s) => ({ pos: pres(s.chariot, 0.62, 2.1, -0.7), vers: pres(s.chariot, 0.5, 1.2, 5), angle: 66 }) },
   'pietons-recul': { prep: (s) => { vide(s, { x: -14, z: -9, h: PI }); porter(s, { loadH: 1.9 }); enArriere(s.chariot); }, camera: (s) => ({ pos: pres(s.chariot, 4.0, 2.0, -3.3), vers: pres(s.chariot, 0.1, 1.0, -1.1), angle: 48 }),
     points: (s) => ({ recul: [pres(s.chariot, 0.3, 0.02, -2.15), pres(s.chariot, 0.3, 0.02, -2.75)], r1: [pres(s.chariot, 0, 2.05, -1.6)] }) },
   'pietons-charge': { prep: (s) => { vide(s, { x: -14, z: -13, h: 0 }); porter(s, { loadH: 1.9 }); }, camera: (s) => ({ pos: pres(s.chariot, 1.7, 2.35, -3.4), vers: pres(s.chariot, -0.1, 1.35, 1.2), angle: 46 }) },

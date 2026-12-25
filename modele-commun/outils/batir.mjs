@@ -60,7 +60,12 @@ await esbuild.build({ entryPoints: [path.join(RACINE, 'socle/style.css')], minif
 writeFileSync(path.join(SITE, 'index.html'), readFileSync(path.join(RACINE, 'socle/index.html'), 'utf8')
   .replaceAll('{{langue}}', formation.langue).replaceAll('{{titre}}', textes.titre).replaceAll('{{description}}', textes.recherche).replaceAll('{{image}}', textes.accueil.image));
 for (const f of ['barlow-400-latin', 'barlow-600-latin', 'barlow-condensed-700-latin']) cpSync(path.join(RACINE, `../assets/polices/${f}.woff2`), path.join(SITE, `polices/${f}.woff2`));
-cpSync(path.join(F, 'images'), path.join(SITE, 'images'), { recursive: true, filter: (f) => !f.endsWith('.json') });
+// seulement les images et les films que la formation montre
+const montrees = new Set([textes.libre.image, ...modules.map((m) => m.carte)]);
+for (const e of [...modules.flatMap((m) => m.ecrans), ...ecransGeneraux(c)]) { if (e.image) montrees.add(e.image); if (e.film) montrees.add(`film-${e.film}`); for (const x of e.pieces || []) montrees.add(`piece-${x.id}`); }
+mkdirSync(path.join(SITE, 'images'), { recursive: true });
+for (const i of montrees) cpSync(path.join(F, `images/${i}.webp`), path.join(SITE, `images/${i}.webp`));
+for (const e of modules.flatMap((m) => m.ecrans)) if (e.film) cpSync(path.join(F, `images/${e.film}.mp4`), path.join(SITE, `images/${e.film}.mp4`));
 for (const l of formation.logos) cpSync(path.join(RACINE, '..', l.fichier), path.join(SITE, 'images', path.basename(l.fichier)));
 // seulement les enregistrements utiles à cette version
 const utiles = new Set(phrases(c).map((p) => p.cle));

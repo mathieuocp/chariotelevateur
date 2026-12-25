@@ -6,6 +6,7 @@ import esbuild from 'esbuild';
 import { ADRESSE, FORMATS, RACINE, ouvrirNavigateur, ouvrirPage, rapport } from './commun.mjs';
 
 const r = rapport(), nav = await ouvrirNavigateur();
+const net = (t) => t.replace(/’/g, "'").replace(/\*\*|\s/g, '');   // comparer deux textes sans les apostrophes, le gras ni les espaces
 const F = Object.fromEntries(FORMATS.map((f) => [f[0], f]));
 const pilotes = (await esbuild.build({ entryPoints: [path.join(RACINE, 'tests/pilotes.js')], bundle: true, write: false, format: 'iife', loader: { '.webp': 'dataurl', '.png': 'dataurl' } })).outputFiles[0].text;
 const ouvrir = (format, { son = false, ...o } = {}) => ouvrirPage(nav, F[format], { reglages: { son } }, r, o);
@@ -65,7 +66,6 @@ const ESSAIS = {
     const k = await p.$$eval('.gestes.revoir li button', (b) => b.findIndex((x) => /Relire/.test(x.textContent)));
     if (r.attendre(k >= 0, 'une réponse à revoir propose de relire le module')) {
       const texte = l[k];
-    const net = (t) => t.replace(/’/g, "'").replace(/\*\*|\s/g, '');
       for (let n = 0; n < 12 && await gabarit(p) !== 'bilan'; n++) {
         const g = await gabarit(p), id = await p.evaluate(() => window.Socle.etat().id);
         if (g === 'question') { const i = await p.evaluate(() => { const e = window.Socle.etat(); return window.Socle.ctx.modules.find((m) => m.id === e.id).ecrans[e.i].choix.findIndex((x) => x.bon); }); await p.locator('.choix button').nth(i).click(); }
@@ -82,7 +82,6 @@ const ESSAIS = {
     const p = await ouvrir('ordinateur');
     const consigne = () => p.textContent('.consigne'), avance = (s, e = {}) => p.evaluate(async ([n, x]) => { const a = await window.Socle.ctx.machine(); a.pause(); a.essaiPas(n * 120, { throttle: 0, steer: 0, brake: 0, lift: 0, tilt: 0, ...x }); }, [s, e]);
     const ouvre = async (id) => { await vers(p, 'accueil'); await vers(p, id, await rang(p, id, 'pratique')); await pret(p); await suivreMachine(p); return p.evaluate(() => { const e = window.Socle.ctx.module.ecrans.at(-1); return { but: e.but, premiere: e.etapes[0].texte, gestes: e.gestes }; }); };
-    const net = (t) => t.replace(/\*\*|\s/g, '');
     let e = await ouvre('depart');
     r.attendre(net(await consigne()) === net(e.but) && !await p.locator('.encours').count(), 'au départ : le but seulement, aucune aide');
     await avance(9); r.attendre(net(await consigne()) === net(e.but), 'après 9 s sans action : toujours aucune aide');

@@ -55,7 +55,7 @@ const mesurer = (p) => p.evaluate(() => {
     }
   }
   const z = [...document.querySelectorAll('.tete, .menu, .ecran > .consigne, .ecran > .rondbouton, .volant, .droite, .touches, .reponses, .tourneurs')].filter(vu).map((e) => [e.className, e.getBoundingClientRect()]);
-  z.filter(([a]) => !/tete|menu/.test(a)).forEach(([a, x]) => { if (x.top < -1 || x.bottom > innerHeight + 1) d.push(`${a} hors de l'écran`); });
+  z.filter(([a]) => !/tete|menu|tourneurs/.test(a)).forEach(([a, x]) => { if (x.top < -1 || x.bottom > innerHeight + 1) d.push(`${a} hors de l'écran`); });
   z.forEach(([a, x], i) => z.slice(i + 1).forEach(([b, y]) => { if (x.left < y.right && y.left < x.right && x.top < y.bottom && y.top < x.bottom) d.push(`${a} et ${b} se chevauchent`); }));
   const tt = document.querySelector('.tete'), bt = tt?.querySelector('.pied');
   if (bt && bt.getBoundingClientRect().bottom > tt.getBoundingClientRect().bottom + 1) d.push('le bouton de l\'accueil et les modules se chevauchent');

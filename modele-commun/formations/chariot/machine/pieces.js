@@ -5,7 +5,7 @@ import * as THREE from 'three';
 export const PIECES = {
   contrepoids: { tour: 215, haut: 14, dist: 4.6 },
   chaines: { tour: 20, haut: 8, dist: 2.7 },
-  fourches: { tour: 42, haut: 20, dist: 4.3 },
+  fourches: { tour: 42, haut: 20, dist: 4.6, monter: 0.65 },
   dosseret: { tour: 28, haut: 14, dist: 3.4 },
   plaque: { tour: 172, haut: 48, dist: 0.75 },
   ceinture: { tour: 112, haut: 40, dist: 1.7 },
@@ -34,6 +34,7 @@ export function centre(chariot, id) {
 }
 export function vuePiece(chariot, id, { tour = 0, haut = 0, zoom = 1 } = {}) {
   const p = PIECES[id], c = centre(chariot, id);
+  c.y += p.monter || 0;   // la pièce est au sol : le reste du chariot tient aussi dans l'image
   const a = chariot.h + (p.tour + tour) * rad, e = Math.max(-4, Math.min(80, p.haut + haut)) * rad, d = p.dist * zoom;
   return { pos: [c.x + Math.sin(a) * Math.cos(e) * d, Math.max(0.15, c.y + Math.sin(e) * d), c.z + Math.cos(a) * Math.cos(e) * d], vers: c.toArray(), angle: 46 };
 }

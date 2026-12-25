@@ -50,6 +50,11 @@ export function creerScene(canvas, { ombres = 2048, ratio = 1 } = {}) {
   const camera = new THREE.PerspectiveCamera(50, 4 / 3, 0.05, 200);
   const monde = new Entrepot(scene);
   const chariot = new Forklift(scene);
+  // roues de la remorque : bien rondes, avec leur jante
+  const pneu = new THREE.CylinderGeometry(0.5, 0.5, 0.28, 48), jante = new THREE.CylinderGeometry(0.27, 0.27, 0.3, 32), acier = new THREE.MeshStandardMaterial({ color: 0xb8bec4, roughness: 0.6 }), gomme = new THREE.MeshStandardMaterial({ color: 0x33373c, roughness: 0.95 });
+  const roues = [];
+  monde.trailer.traverse((o) => { if (o.isMesh && o.geometry.parameters?.radiusTop === 0.5) roues.push(o); });
+  for (const o of roues) { o.geometry = pneu; o.material = gomme; o.add(new THREE.Mesh(jante, acier)); }
   // le rond du feu bleu au sol demanderait une explication : il ne se montre pas ici
   chariot.blueSpotRear.material.visible = false;
   return { rendu, scene, camera, monde, chariot };
