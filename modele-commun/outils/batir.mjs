@@ -25,7 +25,7 @@ const controler = (e, ou, id) => {
   if ((e.image || e.film) && !e.description && e.gabarit !== 'pratique') erreurs.push(`${ou} : description de l'image manquante`);
   if (e.reperes?.some((r) => r.point && !points[e.image]?.[r.point])) erreurs.push(`${ou} : repère sans point sur l'image`);
   if (e.lettres?.some((l) => !points[e.image]?.[l])) erreurs.push(`${ou} : lettre sans point sur l'image`);
-  if (e.film && !existsSync(path.join(F, `images/${e.film}.mp4`))) erreurs.push(`${ou} : film manquant`);
+  if (e.film && !(existsSync(path.join(F, `images/${e.film}.mp4`)) && image(`film-${e.film}`))) erreurs.push(`${ou} : film manquant`);
   if (e.segments?.some((s) => s.de === undefined)) erreurs.push(`${ou} : plan du film inconnu`);
   if (e.gabarit === 'question' && e.choix.filter((x) => x.bon).length !== 1) erreurs.push(`${ou} : une seule bonne réponse attendue`);
   if (['piece', 'fiche', 'question', 'ordre', 'accueil'].includes(e.gabarit) && !e.narration) erreurs.push(`${ou} : narration manquante`);

@@ -78,6 +78,12 @@ export class Narration {
     });
   }
 
+  // Tenue dès que la phrase demandée se fait entendre, ou s'il n'y a rien à dire ; au plus tard après 2 s.
+  partie() {
+    if (!this.fin || !this.cles.size || this.parole) return Promise.resolve();
+    return new Promise((f) => { this.audio.addEventListener('playing', f, { once: true }); setTimeout(f, 2000); if (!this.audio.paused && this.audio.currentTime > 0) f(); });
+  }
+
   suspendre() { this.suspendue = true; this.audio.pause(); window.speechSynthesis?.pause(); }
 
   reprendre() {

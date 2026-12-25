@@ -108,7 +108,8 @@ export function ouvrir(canvas) {
 
   function image(maintenant) {
     boucle = requestAnimationFrame(image);
-    const dt = Math.min(0.1, (maintenant - dernier) / 1000);
+    // l'heure de l'image peut précéder celle de la mise en route : jamais de temps négatif
+    const dt = Math.max(0, Math.min(0.1, (maintenant - dernier) / 1000));
     dernier = maintenant;
     const entree = commandes.lire();
     reste += dt;

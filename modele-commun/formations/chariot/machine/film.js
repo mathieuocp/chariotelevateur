@@ -135,7 +135,7 @@ function PENTE(s) { const x = borner(s.chariot.x, 15, 21); return { pos: [x - 2.
 // la charge, du côté du bas, glisse des fourches au freinage
 function glisser(s, dt) {
   const f = s.chariot, p = s.palette;
-  if (p.carried && s.t > 0.35) { f.releaseLoad(s.monde, { x: Math.sin(f.h) * 1.5, z: Math.cos(f.h) * 1.5 }, true); }
+  if (p.carried && s.t > 0.35) { f.releaseLoad(s.monde, new THREE.Vector3(Math.sin(f.h), 0, Math.cos(f.h)).multiplyScalar(0.9), true); }
 }
 // chariot sans cariste, frein desserré : il descend la rampe
 function rouler(s, dt) {
@@ -258,7 +258,7 @@ export function ouvrir(canvas) {
         cadrer(p, dt, false);
       }
       rendu.render(scene, camera);
-      return { t, volant: chariot.steer, penche: chariot.tipping, x: chariot.x, y: chariot.y, z: chariot.z, v: chariot.v, fourche: chariot.forkY, roulis: chariot.roll };
+      return { t, volant: chariot.steer, penche: chariot.tipping, x: chariot.x, y: chariot.y, z: chariot.z, v: chariot.v, fourche: chariot.forkY, roulis: chariot.roll, perdu: monde.pallets.some((q) => !Number.isFinite(q.mesh.position.y)) };
     },
     vue(id) {
       neuf();

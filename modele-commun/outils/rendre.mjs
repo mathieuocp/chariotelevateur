@@ -71,6 +71,8 @@ if (mode === 'images') {
     }
     f.stdin.end();
     await once(f, 'close');
+    // première image du film, montrée pendant son chargement
+    if (!essai) await once(ffmpeg(['-i', sortie, '-frames:v', '1', '-quality', '70', path.join(FORMATION, `images/film-${id}.webp`)]), 'close');
     console.log(`${id} : ${N} images`);
   }
 }

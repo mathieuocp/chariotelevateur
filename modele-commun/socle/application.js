@@ -41,11 +41,14 @@ const PHASES = { piece: 1, fiche: 1, demonstration: 2, question: 3, ordre: 3, pr
 
 let machine = null;
 const chargerMachine = () => (machine ||= new Promise((oui, non) => {
+  // le téléchargement commence tout de suite ; la préparation, qui occupe l'appareil, attend que la voix soit partie
+  const l = Object.assign(document.createElement('link'), { rel: 'preload', as: 'script', href: 'pratique.js' });
+  document.head.append(l);
   const s = document.createElement('script');
   s.src = 'pratique.js';
   s.onload = () => { try { const m = window.Pratique.ouvrir(canvas); m.son = reglages.son; oui(m); } catch (e) { non(e); } };
   s.onerror = () => { machine = null; non(new Error('pratique.js')); };
-  document.head.append(s);
+  voix.partie().then(() => document.head.append(s));
 }));
 
 const texteLu = (t) => {

@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,9 +16,16 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 export const serveur = createServer((q, r) => {
   const f = path.join(SITE, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
   if (!existsSync(f)) { r.writeHead(404); r.end(); return; }
+  const type = TYPES[path.extname(f)] || 'application/octet-stream';
+  if (/^text|json/.test(type) && /gzip/.test(q.headers['accept-encoding'] || '')) {   // comme un vrai hébergement
+    const g = gzipSync(readFileSync(f));
+    r.writeHead(200, { 'Content-Type': type, 'Content-Encoding': 'gzip', 'Content-Length': g.length });
+    r.end(g);
+    return;
+  }
   const n = statSync(f).size, m = /bytes=(\d+)-(\d*)/.exec(q.headers.range || '');
   const [a, b] = m ? [+m[1], m[2] ? +m[2] : n - 1] : [0, n - 1];
-  r.writeHead(m ? 206 : 200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Accept-Ranges': 'bytes', 'Content-Length': b - a + 1, ...(m && { 'Content-Range': `bytes ${a}-${b}/${n}` }) });
+  r.writeHead(m ? 206 : 200, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': b - a + 1, ...(m && { 'Content-Range': `bytes ${a}-${b}/${n}` }) });
   r.end(readFileSync(f).subarray(a, b + 1));
 }).listen(0);
 export const ADRESSE = `http://localhost:${serveur.address().port}/`;

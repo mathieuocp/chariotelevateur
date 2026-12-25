@@ -7,9 +7,9 @@ import { addEnvironment } from '../../../../src/materials.js';
 export { THREE };
 
 // L'entrepôt du simulateur, sans le poteau « Klaxonnez » du coin du virage : le chariot qui bascule le heurtait,
-// et le renversement semblait venir du choc. Aucune vitesse chiffrée non plus : elle cachait le chariot, et l'employeur la fixe.
+// et le renversement semblait venir du choc. Aucune vitesse chiffrée non plus : l'employeur la fixe. Les deux poteaux du bas de la rampe cachaient le chariot.
 class Entrepot extends World {
-  sign(x, z, ...reste) { if ((x > -13 && x < -10 && z > 0) || /km\/h/.test(reste.join())) return; super.sign(x, z, ...reste); }
+  sign(x, z, ...reste) { if ((x > -13 && x < -10 && z > 0) || /km\/h|PENTE|AMONT/.test(reste.join())) return; super.sign(x, z, ...reste); }
 }
 
 export function creerScene(canvas, { ombres = 2048, ratio = 1 } = {}) {

@@ -79,10 +79,10 @@ const rampe = (x) => 0.02 + RAMP.h * Math.max(0, Math.min(1, (x - RAMP.x0) / (RA
 // ------------------------------------------------------------------ Points de vue
 const pres = (f, lx, y, lz) => [f.x + lx * Math.cos(f.h) + lz * Math.sin(f.h), (f.y || 0) + y, f.z - lx * Math.sin(f.h) + lz * Math.cos(f.h)];
 export const VUES = {
-  derriere: (c) => ({ pos: pres(c.chariot, 1.3, 4, -5.6), vers: pres(c.chariot, 0, 0.3, 3.2) }),
+  derriere: (c) => ({ pos: pres(c.chariot, 1.9, 4.6, -5.4), vers: pres(c.chariot, 0, 0.3, 3.2) }),
   // de côté : la hauteur des fourches se voit
   charge: (c) => ({ pos: pres(c.chariot, 3.4, 2.9, -3.9), vers: pres(c.chariot, 0, 0.35, 1.9) }),
-  quai: (c) => ({ pos: pres(c.chariot, 2.9, 3.6, -5.2), vers: pres(c.chariot, -0.2, 0.6, 3.4) }),
+  quai: (c) => ({ pos: pres(c.chariot, -2.7, 3.5, -5.0), vers: pres(c.chariot, 0.2, 0.7, 3.6) }),
   poste: (c) => ({ pos: pres(c.chariot, 2.5, 2.6, 1.0), vers: pres(c.chariot, 0, 1.25, -0.7), angle: 46 }),
   cote: (c) => ({ pos: pres(c.chariot, -5.4, 2.6, 2.4), vers: pres(c.chariot, 0, 0.7, 0.1), angle: 50 }),
 };

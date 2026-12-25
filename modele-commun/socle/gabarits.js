@@ -67,7 +67,7 @@ function piece(e, ctx) {
 function demonstration(e, ctx) {
   // animations réduites : l'image finale de chaque plan, sans mouvement
   const ui = ctx.ui, fixe = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  ctx.zone.innerHTML = `<div class="image film"><video playsinline muted preload="auto" poster="${ctx.image(ctx.module.carte)}" aria-label="${ech(e.description)}"></video>
+  ctx.zone.innerHTML = `<div class="image film"><video playsinline muted preload="auto" poster="${ctx.image(`film-${e.film}`)}" aria-label="${ech(e.description)}"></video>
     <button class="rondbouton" data-pause aria-label="${ui.pause}">${ICONES.pause}</button></div>
     <div class="texte"><h1 tabindex="-1" class="cache">${txt(e.titre)}</h1><p class="legende" aria-live="polite"></p>
     <div class="pied"><button class="second" data-revoir hidden>${ui.revoir}</button><button class="principal" data-suite>${txt(ctx.bouton(e))}</button></div></div>`;

@@ -26,6 +26,7 @@ for (const id of Object.keys(films).filter((k) => process.argv.length < 3 || pro
           if (!e.penche) m.acceleration = Math.max(m.acceleration, Math.abs(e.v - avant.v) * 24);
         }
         m.penche ||= !!e.penche;
+        m.perdu ||= e.perdu;
         avant = e;
       }
       return m;
@@ -33,7 +34,7 @@ for (const id of Object.keys(films).filter((k) => process.argv.length < 3 || pro
   }, [id, films[id]]);
   for (const m of mesures) {
     m.volant *= TOURS;
-    r.attendre(Object.entries(LIMITES).every(([k, max]) => m[k] <= max + 0.01), `film ${id}, ${m.id} : ${m.vitesse.toFixed(1)} km/h, volant ${m.volant.toFixed(2)} tour/s, ${m.acceleration.toFixed(1)} m/s²${m.penche ? ', le chariot bascule' : ''}`);
+    r.attendre(!m.perdu && Object.entries(LIMITES).every(([k, max]) => m[k] <= max + 0.01), `film ${id}, ${m.id} : ${m.vitesse.toFixed(1)} km/h, volant ${m.volant.toFixed(2)} tour/s, ${m.acceleration.toFixed(1)} m/s²${m.penche ? ', le chariot bascule' : ''}${m.perdu ? ', une charge disparaît' : ''}`);
   }
 }
 await r.finir(nav);

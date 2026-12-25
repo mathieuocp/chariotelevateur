@@ -18,6 +18,7 @@ button { font: inherit; color: inherit; background: none; border: 0; border-radi
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 svg { display: block; }
+.insecable { white-space: nowrap; }
 button svg { width: 28px; height: 28px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Barre : en haut sur téléphone, rail étroit à gauche sur grand écran. Sa taille ne suit pas celle du texte. */
@@ -175,8 +176,9 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--fond); 
   #barre .outils { grid-column: auto; grid-row: 3; align-self: end; }
   #barre .etapes { grid-row: 2; }
   [data-gabarit=accueil] .ecran { overflow: auto; }
-  .tete { flex-direction: row; height: min(46dvh, 34rem); }
-  .tete .image { height: 100%; }
+  .tete { flex-direction: row; min-height: min(39dvh, 34rem); }
+  .tete .image { height: auto; }
+  .tete .image img { position: absolute; inset: 0; }
   .tete .texte { overflow: visible; }
   .menu { padding: 20px 28px; }
   .menu ol, .menu ul { grid-template-columns: repeat(auto-fill, minmax(max(15rem, 23%), 1fr)); }
@@ -204,8 +206,7 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--fond); 
   .pied .lien { align-self: center; font-size: 1.1rem; padding-right: 10px; }
   .etapes i { height: 12px; }
   #barre { gap: 2px; }
-  .tete { height: auto; min-height: 88dvh; }
-  .tete .image { height: auto; }
+  .tete { min-height: 88dvh; }
 }
 @media (orientation: landscape) and (min-width: 1100px) { :root { --ecran-large: 1.1; } h1 { font-size: 2.6rem; } }
 /* Téléviseur : texte de 28 px au moins */

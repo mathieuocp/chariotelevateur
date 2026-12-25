@@ -9,6 +9,18 @@ const SORTIE = k >= 0 ? args.splice(k, 2)[1] : path.join(RACINE, 'tests/captures
 mkdirSync(SORTIE, { recursive: true });
 const r = rapport(), nav = await ouvrirNavigateur();
 
+// La scène 3D montre quelque chose : au moins quelques couleurs différentes dans l'image
+const sceneVide = (p) => p.evaluate(async () => {
+  const m = await window.Socle.ctx.machine(), c = document.createElement('canvas');
+  c.width = 40; c.height = 24;
+  const x = c.getContext('2d');
+  m.rendre();
+  x.drawImage(document.querySelector('canvas'), 0, 0, 40, 24);
+  const d = x.getImageData(0, 0, 40, 24).data, t = new Set();
+  for (let i = 0; i < d.length; i += 4) t.add(`${d[i] >> 4},${d[i + 1] >> 4},${d[i + 2] >> 4}`);
+  return t.size < 12;
+});
+
 // Mesures dans la page : débordements, chevauchements, tailles, contrastes
 const mesurer = (p) => p.evaluate(() => {
   const d = [], L = innerWidth, g = document.body.dataset.gabarit;
@@ -37,19 +49,21 @@ const mesurer = (p) => p.evaluate(() => {
       if (c < (t >= 24 || (t >= 18.6 && +s.fontWeight >= 600) ? 3 : 4.5) - 0.01) d.push(`contraste ${c.toFixed(1)} : ${nom(e)}`);
     }
   }
-  const z = [...document.querySelectorAll('.ecran > .consigne, .ecran > .rondbouton, .volant, .droite, .touches, .reponses, .tourneurs')].filter(vu).map((e) => [e.className, e.getBoundingClientRect()]);
-  z.forEach(([a, x]) => { if (x.top < -1 || x.bottom > innerHeight + 1) d.push(`${a} hors de l'écran`); });
+  const z = [...document.querySelectorAll('.tete, .menu, .ecran > .consigne, .ecran > .rondbouton, .volant, .droite, .touches, .reponses, .tourneurs')].filter(vu).map((e) => [e.className, e.getBoundingClientRect()]);
+  z.filter(([a]) => !/tete|menu/.test(a)).forEach(([a, x]) => { if (x.top < -1 || x.bottom > innerHeight + 1) d.push(`${a} hors de l'écran`); });
   z.forEach(([a, x], i) => z.slice(i + 1).forEach(([b, y]) => { if (x.left < y.right && y.left < x.right && x.top < y.bottom && y.top < x.bottom) d.push(`${a} et ${b} se chevauchent`); }));
+  const tt = document.querySelector('.tete'), bt = tt?.querySelector('.pied');
+  if (bt && bt.getBoundingClientRect().bottom > tt.getBoundingClientRect().bottom + 1) d.push('le bouton de l\'accueil et les modules se chevauchent');
   const im = document.querySelector('.ecran > .image')?.getBoundingClientRect();
   if (im && innerHeight > innerWidth && L <= 700 && im.height > innerHeight * 0.405) d.push(`image de ${Math.round(im.height / innerHeight * 100)} % de l'écran`);
   const t = document.querySelector('.ecran > .texte'), defile = Math.max(document.documentElement.scrollHeight - innerHeight, t ? t.scrollHeight - t.clientHeight : 0);
   return { d, defile, corps: parseFloat(getComputedStyle(document.body).fontSize) };
 });
 
-await Promise.all(FORMATS.filter(([n]) => !args.length || args.includes(n)).map(async (format) => {
+for (const format of FORMATS.filter(([n]) => !args.length || args.includes(n))) {
   const [nom] = format;
   const cas = [[100, 'nuit'], [200, 'nuit'], ...(nom === 'telephone-portrait' || nom === 'ordinateur' ? [[100, 'claire'], [100, 'classique']] : [])];
-  await Promise.all(cas.map(async ([taille, look]) => {
+  for (const [taille, look] of cas) {
     const gestes = Object.fromEntries([['inspection', ['fourches', 'sol']], ['charge', ['basse']], ['pietons', ['klaxonner']]]);
     const p = await ouvrirPage(nav, format, { reglages: { son: false, taille, look }, gestes }, r);
     const ecrans = await p.evaluate(() => [['accueil', 0], ...window.Socle.ctx.modules.flatMap((m) => m.ecrans.map((e, i) => [m.id, i])), ['bilan', 0], ['libre', 0]]);
@@ -59,8 +73,9 @@ await Promise.all(FORMATS.filter(([n]) => !args.length || args.includes(n)).map(
       await p.evaluate(([a, b]) => window.Socle.aller(a, b), [id, i]);
       const g = await p.evaluate(() => document.body.dataset.gabarit);
       if (g === 'question') { await p.locator('.choix button').first().click(); }
-      if (g === 'pratique') { await p.waitForFunction(() => document.querySelector('.commandes')?.children.length, null, { timeout: 60000 }); await p.evaluate(async () => (await window.Socle.ctx.machine()).pause()); }
+      if (g === 'pratique') { await p.waitForFunction(() => document.querySelector('.commandes')?.children.length, null, { timeout: 60000 }); await p.waitForTimeout(400); if (await sceneVide(p)) r.erreurs.add(`${nom}, ${taille} %, ${look}, ${id} ${i + 1} : scène 3D vide`); await p.evaluate(async () => (await window.Socle.ctx.machine()).pause()); }
       if (g === 'piece') await p.waitForSelector('.tourneurs', { timeout: 60000 });
+      await p.evaluate(() => { for (const i of document.images) i.loading = 'eager'; return Promise.all([...document.images].map((i) => i.decode().catch(() => {}))); });
       await p.waitForTimeout(40);
       const m = await mesurer(p), ou = `${nom}, ${taille} %, ${look}, ${id} ${i + 1}`;
       n++;
@@ -71,6 +86,6 @@ await Promise.all(FORMATS.filter(([n]) => !args.length || args.includes(n)).map(
     }
     r.attendre(![...r.erreurs].some((e) => e.startsWith(`${nom}, ${taille} %, ${look},`)), `${nom}, ${taille} %, ${look} : ${n} écrans`);
     await p.context().close();
-  }));
-}));
+  }
+}
 await r.finir(nav);
