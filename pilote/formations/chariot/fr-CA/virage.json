@@ -23,10 +23,10 @@
       "segments": [
         { "de": 0, "a": 4.6, "texte": "Ralentissez en ligne droite." },
         { "de": 4.6, "a": 9.55, "texte": "Tournez progressivement." },
-        { "de": 9.6, "a": 12.4, "texte": "Ici, le chariot arrive trop vite.", "risque": true },
-        { "de": 12.4, "a": 15.7, "texte": "Il tourne brusquement et se renverse.", "risque": true },
-        { "de": 15.8, "a": 20.4, "texte": "Ralentissez avant le virage." },
-        { "de": 20.4, "a": 24.5, "texte": "Le chariot reste stable." }
+        { "de": 9.65, "a": 12.6, "texte": "Ici, le chariot arrive trop vite.", "risque": true },
+        { "de": 12.6, "a": 17.5, "texte": "Il tourne brusquement et se renverse.", "risque": true },
+        { "de": 17.65, "a": 22.2, "texte": "Ralentissez avant le virage." },
+        { "de": 22.2, "a": 26.3, "texte": "Le chariot reste stable." }
       ],
       "source": "cnesst-ed004206-p10",
       "bouton": "Continuer"
@@ -70,7 +70,7 @@
       "narrationTactile": "Le volant est à gauche. Les pédales sont à droite.",
       "narrationClavier": "Pour avancer, touche flèche vers le haut. Pour freiner, touche Espace. Pour tourner, flèches vers la gauche et vers la droite.",
       "transition": "Refaites le trajet sans aide.",
-      "secours": { "film": "virage.mp4", "de": 15.8, "a": 24.5, "texte": "Le simulateur ne s'ouvre pas sur cet appareil. Regardez le geste." },
+      "secours": { "film": "virage.mp4", "de": 17.65, "a": 26.3, "texte": "Le simulateur ne s'ouvre pas sur cet appareil. Regardez le geste." },
       "source": "cnesst-ed004206-p10"
     },
     {

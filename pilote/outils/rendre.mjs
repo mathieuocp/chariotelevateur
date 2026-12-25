@@ -1,7 +1,7 @@
 // Rend les images et le film du module à partir de la scène 3D. Relancer après un changement de la scène.
 //   node pilote/outils/rendre.mjs            images et film
 //   node pilote/outils/rendre.mjs images     images seulement
-//   node pilote/outils/rendre.mjs essai      une image du film par demi-seconde, dans /tmp/essai-film
+//   node pilote/outils/rendre.mjs essai      une image du film par quart de seconde, dans /tmp/essai-film
 import { createRequire } from 'node:module';
 import { execSync, spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -57,7 +57,7 @@ if (mode !== 'essai') {
 if (mode !== 'images') {
   await page.evaluate(() => window.film.taille(960, 720));
   const duree = await page.evaluate(() => window.film.duree);
-  const pas = mode === 'essai' ? 0.5 : 1 / IPS;
+  const pas = mode === 'essai' ? 0.25 : 1 / IPS;
   const essai = path.join(tmpdir(), 'essai-film');
   mkdirSync(essai, { recursive: true });
   const sortie = path.join(FORMATION, 'images/virage.mp4');
@@ -69,6 +69,8 @@ if (mode !== 'images') {
       const e = window.film.image(t);
       return { e, b: document.getElementById('c').toDataURL('image/jpeg', 0.92).split(',')[1] };
     }, i * pas);
+    // rythme réel : 10 km/h et 1,7 tour de volant par seconde au plus, sinon le film paraît accéléré
+    if (r.e.v > 10 / 3.6 + 0.01 || r.e.volant > 1.7) { console.error(`Rythme irréaliste à ${r.e.t.toFixed(2)} s : ${(r.e.v * 3.6).toFixed(1)} km/h, ${r.e.volant.toFixed(2)} tour/s`); process.exit(1); }
     const b = Buffer.from(r.b, 'base64');
     if (f) { if (!f.stdin.write(b)) await once(f.stdin, 'drain'); } else {
       writeFileSync(path.join(essai, `${String(i).padStart(3, '0')}.jpg`), b);

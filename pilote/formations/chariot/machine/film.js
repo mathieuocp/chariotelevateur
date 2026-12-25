@@ -3,13 +3,22 @@ import { creerScene, placer, THREE } from './scene.js';
 import { suivre, VOIE_Z, DEBUT_VIRAGE_X } from './trajet.js';
 
 const PAS = 1 / 120;
+const TOURS = 2.25 / 1.25;   // tours de volant par radian de braquage (src/forklift.js)
 const bon = (fl) => suivre(fl, fl.x < -18 ? 2.4 : 1.1);
-const brusque = (fl) => (fl.x < DEBUT_VIRAGE_X - 0.6
-  ? suivre(fl, 4)
-  : { throttle: 0.6, steer: -1, brake: 0, lift: 0, tilt: 0, analogSteer: true, analogLift: true });
+// Rythme réel (remarque du propriétaire : le film paraissait accéléré) : 10 km/h, la vitesse maximale du simulateur,
+// et un volant tourné à la vitesse d'une main (1,4 tour par seconde en braquant). Contrôlé par outils/rendre.mjs.
+let lache = false;
+const brusque = (fl) => {
+  if (fl.x < DEBUT_VIRAGE_X - 0.4) { lache = false; return suivre(fl, 2.76); }
+  // le cariste braque à fond ; quand les roues se soulèvent, il relâche tout et redresse, trop tard
+  if (fl.roll > 0.08) lache = true;
+  const throttle = lache ? 0 : Math.max(0, Math.min(1, (2.76 - fl.v) * 3));
+  const steer = lache ? +(fl.steer < -0.05) : -(fl.steer > -0.9);
+  return { throttle, steer, brake: 0, lift: 0, tilt: 0, rateSteer: true };
+};
 
 // Au bord de la voie, devant le chariot : le regard le suit
-const FACE = (fl) => ({ pos: [-5.0, 3.3, -5.8], vers: [Math.max(-17.5, Math.min(-11.6, fl.x + 0.9)), 0.8, fl.z * 0.6], angle: 40 });
+const FACE = (fl) => ({ pos: [-6.2, 3.3, -6.2], vers: [Math.max(-17.5, Math.min(-11.3, fl.x + 0.7)), 0.8, fl.z * 0.7], angle: 40 });
 const DERRIERE = (fl) => {
   const s = Math.sin(fl.h), c = Math.cos(fl.h);
   return { pos: [fl.x - s * 6 - c * 1.2, 3.3, fl.z - c * 6 + s * 1.2], vers: [fl.x + s * 2.6, 0.8, fl.z + c * 2.6], angle: 48 };
@@ -18,7 +27,7 @@ const DERRIERE = (fl) => {
 // Trois passages : le bon geste, le risque, le bon geste.
 const PASSAGES = [
   { duree: 9.6, depart: -21.4, vitesse: 2.4, conduite: bon, camera: FACE, suivi: true },
-  { duree: 6.2, depart: -22, vitesse: 3.2, conduite: brusque, camera: FACE, suivi: true },
+  { duree: 8, depart: -22, vitesse: 2.7, conduite: brusque, rapide: true, camera: FACE, suivi: true },
   { duree: 8.8, depart: -21, vitesse: 2.4, conduite: bon, camera: DERRIERE, suivi: true },
 ];
 export const DUREE = PASSAGES.reduce((s, p) => s + p.duree, 0);
@@ -69,15 +78,21 @@ export function ouvrir(canvas) {
         passage = n; fait = 0; reste = 0;
         for (const m of monde.ceilingMats) m.visible = true;
         placer(chariot, { x: p.depart, z: VOIE_Z, h: Math.PI / 2 }, p.vitesse);
-        chariot.demoPhys = true;
+        chariot.demoPhys = !!p.rapide;
       }
       const avant = fait;
       reste += (t - debut) - fait; fait = t - debut;
-      while (reste >= PAS) { chariot.update(PAS, p.conduite(chariot), monde); reste -= PAS; }
+      let volant = 0;   // tours par seconde
+      while (reste >= PAS) {
+        const b = chariot.steer;
+        chariot.update(PAS, p.conduite(chariot), monde);
+        reste -= PAS;
+        volant = Math.max(volant, Math.abs(chariot.steer - b) / PAS * TOURS);
+      }
       monde.update(Math.max(0, fait - avant), chariot);
       cadrer(p.camera(chariot), nouveau || !p.suivi ? 1 : 1 - Math.exp(-3.5 * (fait - avant)));
       rendu.render(scene, camera);
-      return { t, x: chariot.x, z: chariot.z, v: chariot.v, lift: chariot.liftRatio, roulis: chariot.roll };
+      return { t, passage: n, volant, x: chariot.x, z: chariot.z, v: chariot.v, lift: chariot.liftRatio, roulis: chariot.roll };
     },
     vue(id) {
       const v = VUES[id];
