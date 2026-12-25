@@ -1,35 +1,35 @@
 {
- "version": "1.0.0-brouillon.1",
- "quand": "25 décembre 2026 à 02 h 54",
- "empreinte": "3b82b9f16328",
+ "version": "1.0.0-brouillon.2",
+ "quand": "25 décembre 2026 à 09 h 27",
+ "empreinte": "aae008fc3277",
  "resultats": [
   {
    "id": "C1",
    "regle": "Le premier écran s'affiche en 2,5 s au plus, en 4G lente.",
    "origine": "Cahier, critère 1",
    "etat": "réussi",
-   "preuve": "affichage principal : 0,82 s (cible 2,5)"
+   "preuve": "affichage principal : 0,89 s (cible 2,5)"
   },
   {
    "id": "C2",
    "regle": "La page réagit en 200 ms au plus et ne se déplace pas pendant la lecture.",
    "origine": "Cahier, critère 2",
    "etat": "réussi",
-   "preuve": "réaction au toucher la plus lente, simulateur prêt : 200 ms (cible 200) ; déplacements de la mise en page : 0,00  (cible 0,1)"
+   "preuve": "réaction au toucher la plus lente, simulateur prêt : 160 ms (cible 200) ; déplacements de la mise en page : 0,00  (cible 0,1)"
   },
   {
    "id": "C3",
    "regle": "Au plus 300 Ko avant le premier écran.",
    "origine": "Cahier, critère 3",
    "etat": "réussi",
-   "preuve": "poids avant le premier écran : 79 Ko (cible 300)"
+   "preuve": "poids avant le premier écran : 80 Ko (cible 300)"
   },
   {
    "id": "C4",
    "regle": "Le simulateur est prêt en 12 s au plus, en 4G lente.",
    "origine": "Cahier, critère 4",
    "etat": "réussi",
-   "preuve": "simulateur téléchargé après l'entrée dans le module : 9,14 s (cible 12) ; réaction au toucher la plus lente, simulateur prêt : 200 ms (cible 200)"
+   "preuve": "simulateur téléchargé après l'entrée dans le module : 7,55 s (cible 12) ; réaction au toucher la plus lente, simulateur prêt : 160 ms (cible 200)"
   },
   {
    "id": "C5",
@@ -42,8 +42,8 @@
    "id": "C6",
    "regle": "La narration commence en 1 s au plus.",
    "origine": "Cahier, critère 6",
-   "etat": "réussi",
-   "preuve": "la narration commence 137 ms après le toucher (cible 1 000)"
+   "etat": "à corriger",
+   "preuve": "1 cas"
   },
   {
    "id": "C7",
@@ -71,7 +71,7 @@
    "regle": "Tout se fait au clavier et l'élément choisi se voit.",
    "origine": "Cahier, critère 10",
    "etat": "réussi",
-   "preuve": "10 vérifications"
+   "preuve": "8 vérifications"
   },
   {
    "id": "C11",
@@ -126,8 +126,8 @@
    "id": "C17",
    "regle": "Aucune phrase de la narration n'est coupée par la formation.",
    "origine": "Cahier, critère 17 ; demandes 269 et 282",
-   "etat": "réussi",
-   "preuve": "film : 6 légendes, chaque phrase dite en entier avant la suivante ; « Continuer » reste possible pendant une phrase"
+   "etat": "à corriger",
+   "preuve": "1 cas"
   },
   {
    "id": "C18",
@@ -151,9 +151,37 @@
    "preuve": "contrôle du texte"
   },
   {
+   "id": "C21",
+   "regle": "De l'accueil au bilan avec le bouton principal seulement : tout s'enchaîne, même après une erreur.",
+   "origine": "Mathieu, 25 décembre 2026 ; cahier, critère 21",
+   "etat": "réussi",
+   "preuve": "11 vérifications"
+  },
+  {
+   "id": "C22",
+   "regle": "Un seul passage obligatoire par exercice ; « Refaire » reste un choix.",
+   "origine": "Mathieu, 25 décembre 2026 ; cahier, critère 22",
+   "etat": "réussi",
+   "preuve": "de l'accueil au bilan avec le bouton principal : 56 écrans sur 56, chacun une seule fois ; le geste à améliorer attend dans le bilan"
+  },
+  {
+   "id": "C23",
+   "regle": "Aucune aide sans hésitation (10 s), erreur ni demande ; elle se retire quand le bon geste est fait.",
+   "origine": "Mathieu, 25 décembre 2026 ; cahier, critère 23",
+   "etat": "réussi",
+   "preuve": "6 vérifications"
+  },
+  {
+   "id": "C24",
+   "regle": "L'accueil et les savoirs viennent avant le premier geste.",
+   "origine": "Mathieu, 25 décembre 2026 ; cahier, critère 24",
+   "etat": "réussi",
+   "preuve": "les savoirs viennent avant le premier geste"
+  },
+  {
    "id": "S1",
-   "regle": "6 à 8 modules ; au plus 3 fiches, une démonstration, 2 questions, puis la pratique.",
-   "origine": "Cahier, structure",
+   "regle": "D'abord comprendre (2 modules au plus), puis faire (6 à 8 gestes) ; pour un geste : au plus 3 fiches, une question, une démonstration, puis « À votre tour ».",
+   "origine": "Cahier, structure ; Mathieu, 25 décembre 2026",
    "etat": "réussi",
    "preuve": "contrôle du texte"
   },
@@ -197,7 +225,7 @@
    "regle": "Le formateur corrige un texte, puis exporte un fichier.",
    "origine": "Cahier, formateur ; demande 274",
    "etat": "réussi",
-   "preuve": "correction exportée dans un fichier (corrections-chariotelevateur-1.0.0-brouillon.1-2026-12-25.md)"
+   "preuve": "correction exportée dans un fichier (corrections-chariotelevateur-1.0.0-brouillon.2-2026-12-25.md)"
   },
   {
    "id": "S8",
@@ -217,26 +245,26 @@
    "id": "F2",
    "regle": "La cause de l'accident vient d'une tâche normale, et la réaction est crédible.",
    "origine": "Demandes 212, 283 et 295",
-   "etat": "réussi",
-   "preuve": "Relecteur indépendant : cause et réaction comprises. Le freinage du film « charge » a ensuite été adouci (3,5 m/s²), vérifié sur planche par l'auteur. Finitions restantes : 2."
+   "etat": "à regarder",
+   "preuve": "modifié depuis le regard du 25 décembre 2026"
   },
   {
    "id": "F3",
    "regle": "Chaque plan montre l'élément nommé par la légende, sans rien qui le cache.",
    "origine": "Demandes 190, 262, 267 et 283",
-   "etat": "réussi",
-   "preuve": "Relecteur indépendant : chaque plan montre ce que nomme sa légende. Finitions restantes : 3."
+   "etat": "à regarder",
+   "preuve": "modifié depuis le regard du 25 décembre 2026"
   },
   {
    "id": "F4",
    "regle": "Aucun ralenti, aucune vitesse chiffrée dans la scène du virage.",
    "origine": "Demande 213 ; décision du 23 décembre",
-   "etat": "réussi",
-   "preuve": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Le rythme est mesuré par tests/films.mjs."
+   "etat": "à regarder",
+   "preuve": "modifié depuis le regard du 25 décembre 2026"
   },
   {
    "id": "P1",
-   "regle": "Chaque pratique se réussit en suivant les consignes, dans l'ordre.",
+   "regle": "Chaque pratique se réussit du premier coup, dans l'ordre des étapes.",
    "origine": "Demandes 17 et 180",
    "etat": "réussi",
    "preuve": "20 vérifications"
@@ -253,7 +281,7 @@
    "regle": "Pédales : le frein à gauche, avancer à droite ; un toucher suffit pour chaque commande.",
    "origine": "Cahier, dispositions",
    "etat": "réussi",
-   "preuve": "7 vérifications"
+   "preuve": "6 vérifications"
   },
   {
    "id": "P4",
@@ -266,15 +294,15 @@
    "id": "P5",
    "regle": "La caméra montre l'endroit où aller et la tâche, sans obstacle devant.",
    "origine": "Demandes 84, 273 et 277",
-   "etat": "réussi",
-   "preuve": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis."
+   "etat": "à regarder",
+   "preuve": "modifié depuis le regard du 25 décembre 2026"
   },
   {
    "id": "P6",
    "regle": "Aucun panneau ne cache le chariot, la charge ou la destination.",
    "origine": "Demandes 25, 33 et 282",
-   "etat": "réussi",
-   "preuve": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis."
+   "etat": "à regarder",
+   "preuve": "modifié depuis le regard du 25 décembre 2026"
   },
   {
    "id": "T1",
@@ -343,8 +371,8 @@
    "id": "T10",
    "regle": "Le texte, l'image et la voix d'un écran disent la même chose.",
    "origine": "Demande 264",
-   "etat": "réussi",
-   "preuve": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Finitions restantes : 1."
+   "etat": "à regarder",
+   "preuve": "modifié depuis le regard du 25 décembre 2026"
   },
   {
    "id": "I1",
@@ -357,8 +385,8 @@
    "id": "I2",
    "regle": "Les images montrent la scène actuelle, sont nettes et bien cadrées.",
    "origine": "Demandes 60 et 286",
-   "etat": "réussi",
-   "preuve": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Finitions restantes : 1."
+   "etat": "à regarder",
+   "preuve": "modifié depuis le regard du 25 décembre 2026"
   },
   {
    "id": "I3",
@@ -371,22 +399,22 @@
    "id": "I4",
    "regle": "Les cartes sont alignées, de même taille ; un seul bouton principal par écran.",
    "origine": "Demandes 15, 266, 268 et 278",
-   "etat": "réussi",
-   "preuve": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Finitions restantes : 1."
+   "etat": "à regarder",
+   "preuve": "modifié depuis le regard du 25 décembre 2026"
   },
   {
    "id": "I5",
    "regle": "Aucune information montrée deux fois sur un même écran.",
    "origine": "Demandes 43 et 230",
-   "etat": "réussi",
-   "preuve": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis."
+   "etat": "à regarder",
+   "preuve": "modifié depuis le regard du 25 décembre 2026"
   },
   {
    "id": "I6",
    "regle": "La présentation reste simple et facile à consulter, sur ordinateur et sur mobile.",
    "origine": "Mathieu, 25 décembre 2026 (site MCN)",
-   "etat": "réussi",
-   "preuve": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis."
+   "etat": "à regarder",
+   "preuve": "modifié depuis le regard du 25 décembre 2026"
   },
   {
    "id": "E1",

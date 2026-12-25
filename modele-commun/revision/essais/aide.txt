@@ -1,0 +1,8 @@
+réussi  au départ : le but seulement, aucune aide
+réussi  après 9 s sans action : toujours aucune aide
+réussi  après 10 s sans action : l'étape et sa commande se montrent
+réussi  le bon geste est fait : l'aide se retire
+réussi  un toucher sur « Aide » la montre tout de suite
+réussi  une erreur montre le bon geste
+
+Aucune erreur.

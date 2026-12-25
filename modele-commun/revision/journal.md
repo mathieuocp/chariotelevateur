@@ -14,3 +14,5 @@ Une ligne par tour. Ce que chaque tour a fait corriger est noté dessous.
   - Corrigé au deuxième regard : gestes de près, repères superposés, flèches hors cadre ; deux contrôles automatiques ajoutés (repères visibles, texte qui dépasse son cadre).
   - Corrigé au troisième regard : films du quai, de la charge et du virage, image des accès libres, réponse coupée au téléphone horizontal.
   - Corrigé au quatrième regard : la cause de la chute de la charge ne se voyait pas. Nouvelle scène : charge levée, freinage, glissement, chute. Un regard ciblé l'a jugée réussie. L'essai de rythme y a trouvé un arrêt trop brusque, corrigé. Films, voix et écrans refaits.
+
+- **25 décembre 2026 à 09 h 27** : 45 règles respectées, 2 à corriger, 10 à regarder, 3 à valider par une personne. À corriger : C6, C17.

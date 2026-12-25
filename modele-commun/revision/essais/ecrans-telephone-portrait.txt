@@ -1,10 +1,12 @@
-info    telephone-portrait, 100 %, nuit, inspection 12 : la page défile de 39 px
-info    telephone-portrait, 100 %, nuit, charge 6 : la page défile de 61 px
-info    telephone-portrait, 100 %, nuit, pietons 5 : la page défile de 23 px
-info    telephone-portrait, 100 %, nuit, quai 4 : la page défile de 7 px
-réussi  telephone-portrait, 100 %, nuit : 62 écrans
-réussi  telephone-portrait, 200 %, nuit : 62 écrans
-réussi  telephone-portrait, 100 %, claire : 14 écrans
-réussi  telephone-portrait, 100 %, classique : 14 écrans
+info    telephone-portrait, 100 %, nuit, equilibre 3 : la page défile de 2 px
+info    telephone-portrait, 100 %, nuit, equilibre 4 : la page défile de 36 px
+info    telephone-portrait, 100 %, nuit, inspection 3 : la page défile de 39 px
+info    telephone-portrait, 100 %, nuit, charge 4 : la page défile de 61 px
+info    telephone-portrait, 100 %, nuit, pietons 3 : la page défile de 23 px
+info    telephone-portrait, 100 %, nuit, quai 3 : la page défile de 7 px
+réussi  telephone-portrait, 100 %, nuit : 59 écrans
+réussi  telephone-portrait, 200 %, nuit : 59 écrans
+réussi  telephone-portrait, 100 %, claire : 16 écrans
+réussi  telephone-portrait, 100 %, classique : 16 écrans
 
 Aucune erreur.

@@ -1,9 +1,7 @@
 réussi  le contour de l'élément choisi se voit
 réussi  chaque réponse montre son explication
-réussi  chaque réponse montre son explication
 réussi  clavier : avancer, tourner à droite, freiner
 réussi  Échap ouvre la pause
-réussi  sans aide, la consigne disparaît
 réussi  virage pris vite : la carte nomme le geste, sans note ni verdict
 réussi  bilan : le geste à améliorer, et seulement lui
 réussi  « Refaire » ouvre la pratique de ce geste

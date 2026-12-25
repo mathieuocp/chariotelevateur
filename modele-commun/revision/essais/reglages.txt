@@ -2,7 +2,7 @@ réussi  mode classe : narration coupée au départ
 réussi  mode classe : une touche, un écran
 réussi  mode classe : Espace fige l'image
 réussi  le mode classe est gardé sur l'appareil
-réussi  correction exportée dans un fichier (corrections-chariotelevateur-1.0.0-brouillon.1-2026-12-25.md)
+réussi  correction exportée dans un fichier (corrections-chariotelevateur-1.0.0-brouillon.2-2026-12-25.md)
 réussi  texte agrandi de 22.88 à 45.76 px
 
 Aucune erreur.

@@ -1,0 +1,13 @@
+réussi  inspection : « Continuer » est le bouton principal
+réussi  depart : « Continuer » est le bouton principal
+réussi  virage : « Continuer » est le bouton principal, même avec un geste à améliorer
+réussi  charge : « Continuer » est le bouton principal
+réussi  pietons : « Continuer » est le bouton principal
+réussi  pente : « Continuer » est le bouton principal
+réussi  quai : « Continuer » est le bouton principal
+réussi  stationnement : « Continuer » est le bouton principal
+réussi  de l'accueil au bilan avec le bouton principal : 56 écrans sur 56, chacun une seule fois
+réussi  les savoirs viennent avant le premier geste
+réussi  le geste à améliorer attend dans le bilan
+
+Aucune erreur.

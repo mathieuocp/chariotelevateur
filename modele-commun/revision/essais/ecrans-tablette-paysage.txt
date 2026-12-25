@@ -1,4 +1,4 @@
-réussi  tablette-paysage, 100 %, nuit : 62 écrans
-réussi  tablette-paysage, 200 %, nuit : 62 écrans
+réussi  tablette-paysage, 100 %, nuit : 59 écrans
+réussi  tablette-paysage, 200 %, nuit : 59 écrans
 
 Aucune erreur.

@@ -1,6 +1,6 @@
-réussi  ordinateur, 100 %, nuit : 62 écrans
-réussi  ordinateur, 200 %, nuit : 62 écrans
-réussi  ordinateur, 100 %, claire : 14 écrans
-réussi  ordinateur, 100 %, classique : 14 écrans
+réussi  ordinateur, 100 %, nuit : 59 écrans
+réussi  ordinateur, 200 %, nuit : 59 écrans
+réussi  ordinateur, 100 %, claire : 16 écrans
+réussi  ordinateur, 100 %, classique : 16 écrans
 
 Aucune erreur.

@@ -94,6 +94,8 @@ const ESSAIS = {
     const delai = await p.evaluate((t) => window.journal[0][1] - t, t0);
     r.attendre(delai < 1000, `la narration commence ${Math.round(delai)} ms après le toucher (cible 1 000)`);
     await vers(p, 'virage', await rang(p, 'virage', 'demonstration') - 1);
+    await p.locator('.choix button').nth(1).click();
+    await p.waitForTimeout(800);
     await p.evaluate(() => {
       window.journal = [];
       new MutationObserver(() => { const l = document.querySelector('.legende'); if (l && l.textContent !== window.der) { window.der = l.textContent; window.journal.push(['légende', performance.now()]); } }).observe(document.querySelector('#ecran'), { childList: true, subtree: true, characterData: true });
