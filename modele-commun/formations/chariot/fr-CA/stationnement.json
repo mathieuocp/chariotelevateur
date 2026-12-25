@@ -9,7 +9,7 @@
       "gabarit": "fiche",
       "titre": "Stationnez avec les fourches au sol",
       "image": "stationnement-fiche",
-      "description": "Chariot stationné. Le repère 1 est sur les fourches, au sol. Le repère 2 est sur le frein de stationnement, le repère 3 sur le capot du moteur.",
+      "description": "Chariot stationné dans la zone P. Le repère 1 est sur les fourches, au sol. Le repère 2 est sur le frein de stationnement, le repère 3 sur le côté du moteur.",
       "reperes": [
         {
           "point": "r1",
@@ -66,7 +66,7 @@
       "gabarit": "question",
       "titre": "Quel chariot est bien stationné ?",
       "image": "question-stationnement",
-      "description": "Trois chariots stationnés, de gauche à droite. Le chariot A a les fourches levées. Le chariot B a les fourches au sol, loin des portes. Le chariot C est devant la sortie et l'extincteur.",
+      "description": "Trois chariots stationnés, de gauche à droite. Le chariot A a les fourches levées, hors de la zone. Le chariot B est dans la zone, fourches au sol. Le chariot C est devant la sortie et l'extincteur.",
       "lettres": [
         "A",
         "B",
@@ -81,7 +81,7 @@
         {
           "texte": "Le chariot B",
           "bon": true,
-          "retour": "Bonne réponse. Ses fourches sont au sol et la sortie est libre."
+          "retour": "Bonne réponse. Il est dans la zone, fourches au sol."
         },
         {
           "texte": "Le chariot C",
@@ -159,7 +159,8 @@
       "source": "cnesst-stationnement-p25",
       "messages": {
         "arrive": "Vous êtes dans la zone. Arrêtez-vous.",
-        "recule": "Vous dépassez la zone. Reculez."
+        "recule": "Vous dépassez la zone. Reculez.",
+        "approche": "Ralentissez en approchant de la zone."
       }
     }
   ]

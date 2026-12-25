@@ -59,7 +59,7 @@
       "titre": "Déplacez le centre de gravité",
       "image": "equilibre-centre",
       "description": "Chariot transparent, sur son triangle de stabilité. Une boule jaune montre le centre de gravité.",
-      "narration": "La boule jaune montre le centre de gravité. Le rond, au sol, montre où il pousse. Touchez chaque situation et regardez le rond se déplacer.",
+      "narration": "La boule jaune est le centre de gravité. Le rond montre où il pousse au sol. Touchez chaque situation et regardez le rond se déplacer.",
       "situations": [
         {
           "id": "vide",
@@ -89,7 +89,8 @@
           "risque": true
         }
       ],
-      "source": "pat-stabilite-p11"
+      "source": "pat-stabilite-p11",
+      "legende": "La boule jaune est le centre de gravité. Le rond montre où il pousse au sol."
     },
     {
       "gabarit": "question",

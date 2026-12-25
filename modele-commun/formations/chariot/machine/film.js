@@ -6,7 +6,7 @@ import { viser, droite, arret, repos, marcher, borner, Phase } from './conduite.
 import { DEMOS } from '../../../../src/demos.js';
 import { bayInfo, DOCK, RAMP, PLATFORM } from '../../../../src/world.js';
 import { textTexture } from '../../../../src/textures.js';
-import { PIECES, POSE_PIECE, vuePiece, eclairer } from './pieces.js';
+import { PIECES, POSE_PIECE, centre, vuePiece, eclairer } from './pieces.js';
 import { equilibre, transparent } from './equilibre.js';
 import { fissure, huile, cale, etiquette, crochet, calesRemorque, CROCHET, CALE_REMORQUE } from './defauts.js';
 
@@ -124,7 +124,7 @@ const FILMS = {
       chaque: (s) => { const f = s.chariot; f.driverLook = s.t > 0.8 && s.t < 2.8 ? 1 : 0; f.headYaw = 1.2 * bouger(s.t - 0.8, 0.6, 0, 1) * (1 - bouger(s.t - 2.6, 0.5, 0, 1)); f.parkBrake = s.t < 4.4; main(s, 'gauche', f.parkLever, geste(s.t, 3.2, 4.9), FREIN_MAIN); },
       camera: (s) => glisse({ pos: [-23.4, 2.35, 2.5], vers: [-24.6, 1.45, -1.0], angle: 44 }, { pos: [-19.8, 2.5, 3.6], vers: [-22.6, 1.0, -1.0], angle: 48 }, bouger(s.t - 4.3, 1.4, 0, 1)) },
     { id: 'sans', d: 4.2, net: true, debut: (s) => { lacher(s); basculer(s, -24.2, false); }, conduite: (s) => brusque(s.chariot), camera: (s) => glisse(P.ceinture(s), FACE(s.chariot), bouger(s.t - 2.2, 1.1, 0, 1)) },
-    { id: 'ejecte', d: 4.2, net: true, conduite: (s) => brusque(s.chariot), camera: () => ({ ...CHUTE(), vers: [-13.3, 0.6, 1.8], angle: 42 }) },
+    { id: 'ejecte', d: 4.2, net: true, conduite: (s) => brusque(s.chariot), camera: () => ({ ...CHUTE(), vers: [-13.1, 0.6, 1.9], angle: 47 }) },
     { id: 'attache', d: 6.0, net: true, debut: (s) => basculer(s, -18, true), conduite: (s) => brusque(s.chariot), camera: (s) => (s.t < 1.5 ? P.ceinture(s) : { pos: [-18.4, 2.6, 6.2], vers: [bouger(s.t - 2.5, 2, -13.2, -12.3), 0.8, bouger(s.t - 2.5, 2, 1.2, 2.0)], angle: bouger(s.t - 3, 2, 46, 32) }) },
     { id: 'toujours', d: 4.2, net: true, debut: (s) => vide(s, { x: -24, z: VOIE_Z, h: PI / 2 }, { ceinture: false, moteur: false, frein: true }),
       conduite: () => repos(), chaque: (s) => { const k = borner((s.t - 0.4) / 2.2, 0, 1); s.chariot.beltReach = k; s.chariot.belt = k >= 0.65; }, camera: P.ceinture },
@@ -142,11 +142,10 @@ const FILMS = {
       conduite: (s) => (s.chariot.insertion(s.chariot, s.palette) < 0.985 ? droite(s.chariot, -14, 0, 0, 0.42) : arret()), camera: (s) => ({ pos: [-10.9, 1.1, -12.1], vers: [-14, 0.6, -13.1], angle: 50 }) },
     { id: 'basse', d: 5.2, conduite: (s) => (s.t < 1.2 ? arret({ lift: s.chariot.forkY < 0.14 ? 0.4 : 0, tilt: s.t > 0.4 ? 1 : 0 }) : droite(s.chariot, -14, 0, 0, 1.0)), camera: (s) => ({ pos: [-10.4, 1.5, -10.4], vers: [-14, 0.6, borner(s.chariot.z + 0.3, -13.6, -9)], angle: 48 }), suivi: 4 },
     { id: 'haute', d: 4.0, net: true, debut: (s) => { transport(s, -18.7, 1.75); s.personne = attendre(s, -14.2, -6.3); }, conduite: (s) => droite(s.chariot, -14, 0, 0, 2.3), camera: ALLEE, suivi: 3 },
-    { id: 'freine', d: 2.2, conduite: (s) => (s.chariot.z < -12.2 ? droite(s.chariot, -14, 0, 0, 2.3) : arret({ brake: 0.8 })), chaque: verser, camera: ALLEE, suivi: 3 },
-    { id: 'tombe', d: 4.6, conduite: () => arret(), chaque: verser, camera: ALLEE, suivi: 3 },
-    { id: 'eloigner', d: 4.4, net: true, debut: (s) => { lacher(s); transport(s, -12.6, 0.15, 0); s.personne = attendre(s, -14.2, -6.3); }, conduite: () => arret(),
+    { id: 'freine', d: 6.4, conduite: (s) => (s.chariot.z < -12.2 ? droite(s.chariot, -14, 0, 0, 2.3) : arret({ brake: 0.8 })), chaque: verser, camera: ALLEE, suivi: 3 },
+    { id: 'eloigner', d: 4.4, net: true, debut: (s) => { lacher(s); transport(s, -10.7, 0.15, 0); s.personne = attendre(s, -14.2, -6.3); }, conduite: () => arret(),
       chaque: (s, dt) => { if (s.t > 0.5) ecarter(s, dt); }, camera: ALLEE, suivi: 3 },
-    { id: 'doucement', d: 5.0, conduite: (s) => droite(s.chariot, -14, 0, 0, borner((-8.9 - s.chariot.z) * 0.8, 0, 1.1)), chaque: ecarter, camera: ALLEE, suivi: 3 },
+    { id: 'doucement', d: 5.0, conduite: (s) => droite(s.chariot, -14, 0, 0, borner((-7.7 - s.chariot.z) * 0.8, 0, 1.1)), chaque: ecarter, camera: ALLEE, suivi: 3 },
   ],
   pietons: [
     { id: 'approcher', d: 4.4, debut: demo('pieton', 'good', 4.2), camera: fixe([-14.6, 2.8, 4.4], [-3.0, 0.9, 4.8], 40) },
@@ -159,7 +158,7 @@ const FILMS = {
   pente: [
     { id: 'monter', d: 5.0, debut: (s) => { vide(s, { x: 13.2, z: RAMPE_Z, h: PI / 2 }); porter(s); }, conduite: (s) => droite(s.chariot, 0, RAMPE_Z, PI / 2, 1.5), camera: PENTE_BAS, suivi: 3 },
     { id: 'descendre', d: 5.0, net: true, debut: (s) => { vide(s, { x: 22.4, z: RAMPE_Z, h: PI / 2 }); porter(s); enArriere(s.chariot); }, conduite: (s) => droite(s.chariot, 0, RAMPE_Z, PI / 2, -1.3), camera: PENTE, suivi: 3 },
-    { id: 'bas', d: 3.4, net: true, debut: (s) => { vide(s, { x: 23.6, z: RAMPE_Z, h: -PI / 2 }, { incl: 0 }); s.palette = porter(s, { loadH: 0.9 }); }, conduite: (s) => droite(s.chariot, 0, RAMPE_Z, -PI / 2, 2.4), camera: PENTE, suivi: 3 },
+    { id: 'bas', d: 2.9, net: true, debut: (s) => { vide(s, { x: 23.6, z: RAMPE_Z, h: -PI / 2 }, { incl: 0 }); s.palette = porter(s, { loadH: 0.9 }); s.chariot.v = 2.2; }, conduite: (s) => droite(s.chariot, 0, RAMPE_Z, -PI / 2, 2.4), camera: PENTE, suivi: 3 },
     { id: 'glisse', d: 3.4, conduite: () => arret({ brake: 0.85 }), chaque: glisser, camera: PENTE, suivi: 3 },
     { id: 'recule', d: 4.6, net: true, debut: (s) => { vide(s, { x: 21.4, z: RAMPE_Z, h: PI / 2 }); porter(s); enArriere(s.chariot); }, conduite: (s) => droite(s.chariot, 0, RAMPE_Z, PI / 2, -1.2), camera: PENTE_BAS, suivi: 3 },
     { id: 'droit', d: 4.0, conduite: (s) => droite(s.chariot, 0, RAMPE_Z, PI / 2, -1.2), camera: PENTE_BAS, suivi: 3 },
@@ -176,15 +175,15 @@ const FILMS = {
     { id: 'lentement', d: 5.0, net: true, debut: demo('remorque', 'good', 7.4), camera: fixe([25.7, 2.6, -13.9], [21.1, 0.7, -18.6], 50) },
   ],
   stationnement: [
-    { id: 'abaisser', d: 5.0, debut: (s) => vide(s, { x: -22, z: -8.4, h: PI }, { fourches: 0.35 }),
-      conduite: (s) => (s.chariot.z > -9.6 ? droite(s.chariot, -22, 0, PI, Math.min(1.0, 0.3 + (s.chariot.z + 9.6))) : arret({ lift: s.t > 2.6 ? -0.35 : 0, tilt: s.t > 2.6 && s.chariot.tilt > 0.002 ? -1 : 0 })),
-      camera: (s) => ({ pos: [-18.7, 1.2, -13.6], vers: [-21.9, 0.55, -11.0], angle: 44 }) },
+    { id: 'abaisser', d: 5.0, debut: (s) => vide(s, { x: -22, z: -9.6, h: PI }, { fourches: 0.35 }),
+      conduite: (s) => (s.chariot.z > -10.8 ? droite(s.chariot, -22, 0, PI, Math.min(1.0, 0.3 + (s.chariot.z + 10.8))) : arret({ lift: s.t > 2.6 ? -0.35 : 0, tilt: s.t > 2.6 && s.chariot.tilt > 0.002 ? -1 : 0 })),
+      camera: (s) => ({ pos: [-18.7, 1.2, -14.8], vers: [-21.9, 0.55, -11.7], angle: 44 }) },
     { id: 'freiner', d: 5.2, net: true, conduite: () => arret({ lift: -0.6, tilt: 0 }), chaque: (s) => { s.chariot.forkY = Math.max(0, s.chariot.forkY - 0.01); const f = s.chariot; if (s.t > 1.5) f.parkBrake = true; if (s.t > 3.5) f.engineOn = false; main(s, 'gauche', f.parkLever, geste(s.t, 0.4, 2.4), FREIN_MAIN); main(s, 'droite', f.key, geste(s.t, 2.3, 5.2), CLE); }, camera: (s) => (s.t < 2.5 ? P.frein(s) : P.cle(s)) },
-    { id: 'desserre', d: 5.0, net: true, debut: (s) => { lacher(s); vide(s, { x: 20.2, z: RAMPE_Z, h: PI / 2 }, { moteur: false, fourches: 0.1 }); s.chariot.driver.visible = false; s.cariste = personne(s, [-2.7, -1.0], [-2.7, -9]); },
-      conduite: () => repos(), chaque: (s, dt) => { rouler(s, dt); marcher(s.cariste, 6, RAMPE_Z + 2.7, 1.0, dt); }, camera: (s) => (s.t < 2.0 ? P.frein(s) : PENTE_BAS(s)), suivi: 3 },
-    { id: 'roule', d: 3.6, conduite: () => repos(), chaque: (s, dt) => { rouler(s, dt); marcher(s.cariste, 6, RAMPE_Z + 2.7, 1.0, dt); }, camera: PENTE_BAS, suivi: 3 },
-    { id: 'plat', d: 4.4, net: true, debut: (s) => { vide(s, { x: -22, z: -10, h: PI }, { fourches: 0, incl: 0, frein: true, moteur: false, ceinture: false }); s.chariot.driver.visible = false; }, conduite: () => repos(),
-      camera: (s) => ({ pos: [bouger(s.t, 4.4, -17.4, -18.2), 2.4, bouger(s.t, 4.4, -14.8, -14.2)], vers: [-22, 0.6, -10.6], angle: 44 }) },
+    { id: 'desserre', d: 5.0, net: true, debut: (s) => { lacher(s); vide(s, { x: 20.2, z: RAMPE_Z, h: PI / 2 }, { moteur: false, fourches: 0.1 }); s.chariot.driver.visible = false; },
+      conduite: () => repos(), chaque: rouler, camera: (s) => (s.t < 2.0 ? P.frein(s) : PENTE_BAS(s)), suivi: 3 },
+    { id: 'roule', d: 3.6, conduite: () => repos(), chaque: rouler, camera: PENTE_BAS, suivi: 3 },
+    { id: 'plat', d: 4.4, net: true, debut: (s) => { vide(s, { x: -22, z: -10.8, h: PI }, { fourches: 0, incl: 0, frein: true, moteur: false, ceinture: false }); s.chariot.driver.visible = false; }, conduite: () => repos(),
+      camera: (s) => ({ pos: [bouger(s.t, 4.4, -17.4, -18.2), 2.4, bouger(s.t, 4.4, -15.6, -15.0)], vers: [-22, 0.6, -11.4], angle: 44 }) },
   ],
 };
 // Chariot arrêté pour l'inspection, sans cariste, fourches au sol
@@ -202,11 +201,15 @@ function briser(s) {
 }
 function PENTE(s) { const x = borner(s.chariot.x, 15, 21); return { pos: [x - 2.0, 2.9, 4.75], vers: [x + 0.2, 0.75, RAMPE_Z], angle: 56 }; }
 // La charge voyage vers l'emplacement où un travailleur l'attend
-function ALLEE(s) { const z = borner(s.chariot.z + 2.6, -15.6, s.plan?.id === 'eloigner' || s.plan?.id === 'doucement' ? -7.3 : -8.1) + (s.plan?.id === 'eloigner' || s.plan?.id === 'doucement' ? 0.6 : 0); return { pos: [-6.6, 2.7, z + 2.2], vers: [-14, 1.15, z], angle: 52 }; }
+function ALLEE(s) {
+  // le travailleur rejoint son allée : le chariot, la charge et lui restent ensemble dans l'image
+  if (s.plan?.id === 'eloigner' || s.plan?.id === 'doucement') return { pos: [-5.7, 2.7, -5.2], vers: [-14, 1.1, -7.3], angle: 52 };
+  const z = borner(s.chariot.z + 2.6, -15.6, -8.1); return { pos: [-6.6, 2.7, z + 2.2], vers: [-14, 1.15, z], angle: 52 };
+}
 function transport(s, z, haut, v = 2.3) { vide(s, { x: -14, z, h: 0 }); s.palette = porter(s, { loadH: 0.9 }, haut); s.chariot.v = v; }
 function attendre(s, x, z) { const p = s.monde.addPedestrian([[0, 0], [0, 0]], 0); p.scripted = true; p.x = x; p.z = z; p.h = PI; p.mesh.position.set(x, 0, z); p.mesh.rotation.y = PI; return p; }
-// le travailleur quitte le trajet, puis se retourne vers le chariot
-function ecarter(s, dt) { const p = s.personne; if (marcher(p, -16.7, -6.0, 1.2, dt)) { p.h += (2.4 - p.h) * Math.min(1, 4 * dt); p.mesh.rotation.y = p.h; } }
+// le travailleur rejoint l'allée des piétons, puis se retourne vers le chariot
+function ecarter(s, dt) { const p = s.personne; if (marcher(p, -15.6, -4.0, 1.2, dt)) { p.h += (2.4 - p.h) * Math.min(1, 4 * dt); p.mesh.rotation.y = p.h; } }
 // Freinage, charge haute : le chariot ralentit plus vite que la charge, qui glisse, dépasse le bout des fourches, pique et tombe.
 // Le travailleur recule ; le cariste serre le frein, arrête le moteur et regarde le travailleur.
 function verser(s, dt) {
@@ -231,13 +234,26 @@ function verser(s, dt) {
     marcher(q, -14.8, -4.6, 1.5, dt); q.h = PI - 0.1; q.mesh.rotation.y = q.h;
     if (u < 1) for (const b of q.arms) b.rotation.x = -1.3 * Math.sin(PI * u);
   }
-  if (s.plan.id === 'tombe') { main(s, 'gauche', f.parkLever, geste(s.t, 0.5, 2.4), FREIN_MAIN); if (s.t > 1.5) f.parkBrake = true; main(s, 'droite', f.key, geste(s.t, 2.0, 4.2), CLE); if (s.t > 3.2) f.engineOn = false; }
+  if (s.t > 2.6) { main(s, 'gauche', f.parkLever, geste(s.t, 2.7, 4.6), FREIN_MAIN); if (s.t > 3.7) f.parkBrake = true; main(s, 'droite', f.key, geste(s.t, 4.2, 6.3), CLE); if (s.t > 5.4) f.engineOn = false; }
 }
 function PENTE_BAS(s) { const x = borner(s.chariot.x, 9, 21); return { pos: [x - 2.0, 2.9, 4.75], vers: [x + 0.2, 0.75, RAMPE_Z], angle: 56 }; }
-// la charge, du côté du bas, glisse des fourches au freinage
+// la charge, du côté du bas, glisse des fourches au freinage : une seule glissade, puis elle repose sur la rampe
+const PENTE_RAMPE = RAMP.h / (RAMP.x1 - RAMP.x0), solRampe = (x) => borner((x - RAMP.x0) * PENTE_RAMPE, 0, RAMP.h);
 function glisser(s, dt) {
-  const f = s.chariot, p = s.palette;
-  if (p.carried && s.t > 0.35) { f.releaseLoad(s.monde, new THREE.Vector3(Math.sin(f.h), 0, Math.cos(f.h)).multiplyScalar(0.9), true); }
+  const f = s.chariot, p = s.palette, m = p.mesh;
+  if (p.carried && s.t > 0.3) {
+    p.carried = false; f.carried = null; f.carriedLocal = null;
+    p.baseY = 6;   // sa trajectoire est tracée ici : elle n'arrête pas le chariot
+    s.glissade = { x: m.position.x, v: Math.abs(f.v), ecart: f.x - m.position.x, haut: m.position.y - solRampe(m.position.x), q: m.quaternion.clone() };
+  }
+  const g = s.glissade;
+  if (!g || p.carried) return;
+  g.v = Math.max(0, g.v - 1.1 * dt);
+  g.x -= g.v * dt;
+  // les fourches portent la charge jusqu'à leur bout ; elle descend ensuite sur la rampe, l'avant d'abord
+  const sorti = borner((f.x - g.x - g.ecart - 0.3) / 0.6, 0, 1), k = sorti * sorti * (3 - 2 * sorti);
+  m.position.set(g.x, solRampe(g.x) + g.haut * (1 - k), m.position.z);
+  m.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), 0.09 * Math.sin(Math.PI * sorti)).multiply(g.q);
 }
 // le camion s'arrête : le chariot reste coincé, basculé entre le quai et la remorque
 function penche(f) { const e = f.bodyGroup.matrixWorld.elements; return Math.abs(Math.asin(borner(e[9] / Math.hypot(e[8], e[9], e[10]), -1, 1))); }
@@ -342,14 +358,16 @@ const VUES = {
   'virage-arriere': { sansPlafond: true, prep: (s) => { vide(s, { x: -14, z: -9, h: 0.5 }); s.chariot.steer = -0.9; s.chariot.syncMesh(); personne(s, [2.1, -2.2], [0, -1.2]); }, camera: (s) => ({ pos: pres(s.chariot, 1.6, 6.4, -4.6), vers: pres(s.chariot, 0.45, 0.3, -0.9), angle: 42 }),
     points: (s) => ({ arriere: [[0.55, -1.75], [0.95, -1.95], [1.35, -2.0], [1.75, -1.95]].map(([x, z]) => pres(s.chariot, x, 0.6, z)) }) },
   'charge-engagee': { prep: (s) => { vide(s, { x: -14, z: -13.4, h: 0 }, { incl: 0, fourches: 0.05 }); const p = s.monde.addPallet({ id: 'P1', x: -14, z: -12.27, h: 0, mass: 500 }); s.chariot.attach(p, 0.06, true); s.chariot.updateCarried(); s.chariot.syncMesh(); }, camera: (s) => ({ pos: pres(s.chariot, 3.6, 1.7, 4.0), vers: pres(s.chariot, 0, 0.95, 0.2), angle: 42 }) },
-  'question-stationnement': { sansPlafond: true, prep: (s) => { const bas = { fourches: 0, incl: 0, frein: true, moteur: false, ceinture: false }; vide(s, { x: -20.9, z: -16.4, h: 0.45 }, bas); s.chariot.driver.visible = false;
-      for (const [x, z, h, fourche] of [[-24.4, -16.4, 0.45, 1.1], [-17.4, -17.2, 0.45, 0]]) { const f = autre(s, { x, z, h }, { forkY: fourche, parkBrake: true, engineOn: false }); f.driver.visible = false; }
-      s.ajouts.push(sortie(s.scene, -18.2)); }, pos: [-19.6, 3.6, -7.6], vers: [-20.9, 1.05, -16.2], angle: 55,
-    points: () => ({ A: [[-24.7, 2.75, -17.0]], B: [[-21.2, 2.75, -17.0]], C: [[-17.7, 2.75, -17.8]] }) },
+  'question-stationnement': { sansPlafond: true, prep: (s) => { const bas = { fourches: 0, incl: 0, frein: true, moteur: false, ceinture: false }; vide(s, { x: -22, z: -10.7, h: 0 }, bas); s.chariot.driver.visible = false;
+      for (const [x, z, h, fourche] of [[-26.0, -12.2, 0.25, 1.1], [-17.6, -17.2, 0.25, 0]]) { const f = autre(s, { x, z, h }, { forkY: fourche, parkBrake: true, engineOn: false }); f.driver.visible = false; }
+      s.ajouts.push(sortie(s.scene, -18.4)); }, pos: [-20.0, 4.2, -2.6], vers: [-21.7, 0.9, -13.0], angle: 48,
+    points: () => ({ A: [[-26.0, 2.9, -12.4]], B: [[-22, 2.9, -10.9]], C: [[-17.6, 2.9, -17.4]] }) },
   'verif-hauteur': { prep: (s) => { const i = bayInfo('B', 0, 0); vide(s, { x: i.x, z: i.z + (i.face === 0 ? 1 : -1) * 0, h: 0 }, { incl: 0 }); s.monde.clearExercise(); const h = i.face === 0 ? PI : 0, k = i.face === 0 ? 1 : -1; placer(s.chariot, { x: i.x, z: (k > 0 ? i.maxZ : i.minZ) + k * 1.75, h }); porter(s, { mass: 1700, load: 'blocks', loadH: 0.9 }); s.ajouts = [panneau(s.scene, '1 700 kg', pres(s.chariot, 0.64, 0.75, 1.2), h + PI / 2)]; plaqueAgrandie(s); }, camera: (s) => ({ pos: pres(s.chariot, 6.0, 2.0, -1.2), vers: pres(s.chariot, 0.3, 1.75, 0.75), angle: 52 }) },
   'verif-personne': { prep: (s) => { vide(s, { x: -14, z: -9, h: 0 }, { fourches: 0.1, incl: 0 }); const p = personne(s, [1.0, 2.0], [0.1, 1.0]); p.arms[0].rotation.x = -0.75; p.arms[1].rotation.x = -2.5; }, camera: (s) => ({ pos: pres(s.chariot, 3.6, 1.9, 4.2), vers: pres(s.chariot, 0.35, 1.05, 0.6), angle: 42 }) },
+  'verif-virage': { sansPlafond: true, prep: (s) => { vide(s, { x: -14, z: -11, h: 0 }); personne(s, [1.75, -1.5], [1.75, 6]); }, camera: (s) => ({ pos: pres(s.chariot, 0.9, 5.2, -6.4), vers: pres(s.chariot, 0, 0.3, 1.1), angle: 44 }),
+    points: (s) => ({ virage: [[-1.05, 1.5], [-1.1, 2.1], [-1.4, 2.7], [-2.1, 3.1], [-3.0, 3.2]].map(([x, z]) => pres(s.chariot, x, 0.02, z)) }) },
   'verif-frein': { prep: (s) => { vide(s, ESSAI, { ceinture: false }); s.chariot.driver.visible = false; const l = []; s.chariot.pedals['pedale-frein'].traverse((o) => { if (o.isMesh) { l.push([o, o.material]); o.material = o.material.clone(); o.material.color.set(0x5fb0dd); } }); s.ajouts = [() => l.forEach(([o, m]) => { o.material = m; })]; }, camera: (s) => vuePiece(s.chariot, 'pedales', { zoom: 0.95 }) },
-  'verif-vide': { prep: (s) => { vide(s, { x: 22.6, z: RAMPE_Z, h: PI / 2 }); s.chariot.h = PI; for (let k = 0; k < 40; k++) s.chariot.update(1 / 120, arret(), s.monde); }, sansPlafond: true, pos: [16.2, 3.6, 3.6], vers: [21.2, 0.8, RAMPE_Z], angle: 46 },
+  'verif-vide': { prep: (s) => { vide(s, { x: 22.6, z: RAMPE_Z, h: PI / 2 }); placer(s.chariot, { x: 24.4, z: RAMPE_Z, h: PI }); for (let k = 0; k < 40; k++) s.chariot.update(1 / 120, arret(), s.monde); }, sansPlafond: true, pos: [17.6, 4.3, 4.6], vers: [22.4, 0.9, RAMPE_Z], angle: 50 },
   'verif-plancher': { prep: (s) => { VUES['quai-fiche'].prep(s); s.chariot.root.visible = false; (s.ajouts ||= []).push(() => { s.chariot.root.visible = true; }); planchePercee(s); }, pos: [21.6, 2.0, -18.3], vers: [21.6, 0.25, -22.4], angle: 48 },
   accueil: { prep: (s) => { vide(s, { x: -15.5, z: VOIE_Z, h: PI / 2 }); palettiers(s); porter(s, { id: 'P7' }); }, pos: [-9.2, 2.2, -4.0], vers: [-14.9, 1.0, -0.6], angle: 46 },
   'inspection-fiche': { prep: (s) => { vide(s, INSPECTION, { ceinture: false, moteur: false, frein: true, fourches: 0, incl: 0 }); s.chariot.driver.visible = false; }, camera: (s) => ({ pos: pres(s.chariot, 2.9, 1.7, 4.2), vers: pres(s.chariot, 0, 0.75, 0.2), angle: 44 }),
@@ -357,7 +375,7 @@ const VUES = {
   'inspection-signaler': { prep: (s) => { VUES['inspection-fiche'].prep(s); const p = s.monde.addPedestrian([[0, 0], [0, 0]], 0); const q = pres(s.chariot, 1.35, 0, 1.75), r = pres(s.chariot, 0.25, 0, 0.75); p.h = Math.atan2(r[0] - q[0], r[2] - q[2]); p.mesh.position.set(q[0], 0, q[2]); p.mesh.rotation.y = p.h; p.arms[1].rotation.x = -0.75; p.fig.head.rotation.x = 0.4; s.defaut = fissure(s.chariot); }, camera: (s) => ({ pos: pres(s.chariot, 0.6, 1.9, 6.4), vers: pres(s.chariot, 1.0, 0.85, 0.6), angle: 40 }) },
   'inspection-fissure': { prep: (s) => { VUES['inspection-fiche'].prep(s); s.defaut = fissure(s.chariot); }, camera: (s) => ({ pos: pres(s.chariot, 0.75, 0.5, 1.6), vers: pres(s.chariot, 0.24, 0.14, 0.5), angle: 34 }) },
   'inspection-huile': { prep: (s) => { VUES['inspection-fiche'].prep(s); s.defaut = huile(s.scene, s.chariot); }, camera: (s) => ({ pos: pres(s.chariot, 4.1, 2.0, 2.9), vers: pres(s.chariot, 0, 0.6, 0.0), angle: 44 }),
-    points: (s) => ({ r1: [pres(s.chariot, 0.1, 1.0, 0.55)], r2: [pres(s.chariot, 0.75, 0.45, 0.0)], r3: [pres(s.chariot, 0.95, 0.02, 1.15)], r4: [pres(s.chariot, -0.1, 1.45, -0.1)] }) },
+    points: (s) => ({ r1: [pres(s.chariot, 0.1, 1.0, 0.55)], r2: [pres(s.chariot, 0.75, 0.45, 0.0)], r3: [pres(s.chariot, 0.95, 0.02, 1.15)], r4: [centre(s.chariot, 'plaque').toArray()] }) },
   'depart-formation': { prep: (s) => { vide(s, { x: -14, z: -10, h: 0.35 }); const p = s.monde.addPedestrian([[0, 0], [0, 0]], 0); const q = pres(s.chariot, 1.7, 0, -1.3), r = pres(s.chariot, 0, 0, -0.5); p.h = Math.atan2(r[0] - q[0], r[2] - q[2]); p.mesh.position.set(q[0], 0, q[2]); p.mesh.rotation.y = p.h; p.arms[0].rotation.x = -1.0; }, camera: (s) => ({ pos: pres(s.chariot, 4.0, 2.1, 2.6), vers: pres(s.chariot, 0.7, 1.15, -0.3), angle: 42 }) },
   'depart-ceinture': { prep: (s) => vide(s, { x: -14, z: -10, h: 0.35 }), camera: (s) => ({ ...P.ceinture(s) }), points: (s) => ({ r1: [pres(s.chariot, 0.0, 1.38, -0.85)] }) },
   'depart-bascule': { prep: (s) => { basculer(s, -16, true); for (let k = 0; k < 1200 && s.chariot.roll < 0.75; k++) s.chariot.update(1 / 120, brusque(s.chariot), s.monde); }, camera: (s) => ({ ...CHUTE(), vers: [s.chariot.x, 1.0, s.chariot.z], angle: 24 }) },
@@ -377,8 +395,8 @@ const VUES = {
   'charge-plaque': { prep: (s) => vide(s, { x: -14, z: -10, h: 0.35 }), camera: (s) => vuePiece(s.chariot, 'plaque', { zoom: 0.62 }) },
   'charge-engager': { prep: (s) => { vide(s, { x: -14, z: -13.4, h: 0 }, { incl: 0, fourches: 0.05 }); const p = s.monde.addPallet({ id: 'P1', x: -14, z: -12.27, h: 0, mass: 500 }); s.chariot.attach(p, 0.06, true); s.chariot.updateCarried(); s.chariot.syncMesh(); }, pos: [-9.6, 1.5, -11.4], vers: [-14, 0.85, -13.0], angle: 42,
     points: (s) => ({ r1: [pres(s.chariot, 0.5, 1.12, 0.6)], r2: [pres(s.chariot, 0.5, 1.15, 1.35)] }) },
-  'charge-basse': { prep: (s) => { vide(s, { x: -14, z: -12.4, h: 0 }); porter(s); const p = s.monde.addPedestrian([[0, 0], [0, 0]], 0); p.mesh.position.set(-16.4, 0, -8.6); p.mesh.rotation.y = 2.4; }, pos: [-8.4, 2.1, -6.6], vers: [-14.7, 0.8, -10.6], angle: 41,
-    points: (s) => ({ r1: [pres(s.chariot, 0.55, 0.1, 1.0)], r2: [[-15.6, 1.2, -8.7]], r3: [pres(s.chariot, 0.4, 1.75, 0.3)] }) },
+  'charge-basse': { prep: (s) => { vide(s, { x: -14, z: -10.2, h: 0 }); porter(s); const p = s.monde.addPedestrian([[0, 0], [0, 0]], 0); p.mesh.position.set(-15.4, 0, -4.0); p.mesh.rotation.y = 2.8; }, pos: [-7.4, 2.5, -6.6], vers: [-14.4, 0.8, -7.8], angle: 50,
+    points: (s) => ({ r1: [pres(s.chariot, 0.55, 0.1, 1.0)], r2: [[-15.0, 1.2, -4.3]], r3: [pres(s.chariot, 0.4, 1.75, 0.3)] }) },
   'charge-haute': { prep: (s) => { vide(s, { x: -14, z: -12.4, h: 0 }); porter(s, {}, 2.0); }, pos: [-19.4, 2.2, -8.6], vers: [-14, 1.5, -11.9], angle: 48 },
   'charge-lourde': { prep: (s) => { vide(s, { x: -14, z: -13.6, h: 0 }, { incl: 0, fourches: 0.05 }); s.monde.addPallet({ id: '3 000 kg', x: -14, z: -11.2, h: 0, mass: 3000, load: 'blocks', loadH: 0.8 }); s.ajouts = [panneau(s.scene, '3 000 kg', [-13.3, 0.6, -11.2], PI / 2)]; }, pos: [-9.9, 1.8, -9.4], vers: [-14, 0.8, -12.2], angle: 44 },
   'pietons-intersection': { prep: (s) => { vide(s, { x: -3.4, z: 5, h: -PI / 2 }); palettiers(s); const p = s.monde.addPedestrian([[0, 0], [0, 0]], 0); p.mesh.position.set(-9.6, 0, 1.2); p.mesh.rotation.y = 0; }, sansPlafond: true, pos: [-15.4, 7.2, 10.4], vers: [-7.4, 0.3, 3.8], angle: 44,
@@ -400,13 +418,13 @@ const VUES = {
   'quai-retenue': { prep: (s) => { VUES['quai-fiche'].prep(s); s.ajouts = [crochet(s.scene), calesRemorque(s.scene)]; }, ...DEHORS,
     points: () => ({ r1: [[CROCHET[0] + 0.42, CROCHET[1] + 0.25, CROCHET[2]]], r2: [[CALE_REMORQUE[0] + 0.3, CALE_REMORQUE[1] - 0.05, CALE_REMORQUE[2] + 0.35]] }) },
   'quai-rouge': { prep: (s) => { s.monde.clearExercise(); vide(s, { x: QUAI_X, z: -15.6, h: PI }, { quai: { trailer: true, locked: false, leveler: 0 } }); }, pos: [22.6, 1.9, -16.4], vers: [22.9, 1.2, -20.0], angle: 44 },
-  'stationnement-fiche': { prep: (s) => { vide(s, { x: -22, z: -10, h: PI }, { fourches: 0, incl: 0, frein: true, moteur: false, ceinture: false }); s.chariot.driver.visible = false; }, pos: [-17.2, 2.0, -14.2], vers: [-21.8, 0.75, -10.3], angle: 44,
-    points: (s) => ({ r1: [pres(s.chariot, 0.55, 0.12, 1.2)], r2: [pres(s.chariot, 0.45, 1.3, -0.35)], r3: [pres(s.chariot, -0.12, 1.95, -0.35)] }) },
-  'stationnement-libre': { prep: (s) => { vide(s, { x: -22, z: -10, h: PI }, { fourches: 0, incl: 0, frein: true, moteur: false, ceinture: false }); s.chariot.driver.visible = false; s.ajouts = [sortie(s.scene)]; }, sansPlafond: true, pos: [-15.4, 4.2, -5.4], vers: [-23.4, 0.7, -13.4], angle: 50 },
+  'stationnement-fiche': { prep: (s) => { vide(s, { x: -22, z: -10.8, h: PI }, { fourches: 0, incl: 0, frein: true, moteur: false, ceinture: false }); s.chariot.driver.visible = false; }, pos: [-26.3, 2.3, -14.6], vers: [-22.2, 0.8, -11.3], angle: 46,
+    points: (s) => ({ r1: [pres(s.chariot, 0.55, 0.12, 1.2)], r2: [mondeDe(s.chariot.parkLever)], r3: [pres(s.chariot, 0.58, 0.95, -1.15)] }) },
+  'stationnement-libre': { prep: (s) => { vide(s, { x: -22, z: -10.8, h: PI }, { fourches: 0, incl: 0, frein: true, moteur: false, ceinture: false }); s.chariot.driver.visible = false; s.ajouts = [sortie(s.scene)]; }, sansPlafond: true, pos: [-15.4, 4.2, -5.4], vers: [-23.4, 0.7, -13.4], angle: 50 },
   'stationnement-pente': { prep: (s) => { vide(s, { x: 17.6, z: RAMPE_Z, h: PI / 2 }, { frein: true, moteur: false }); for (let k = 0; k < 40; k++) s.chariot.update(1 / 120, arret(), s.monde); s.chariot.driver.visible = false; }, pos: [14.8, 2.4, 4.0], vers: [17.8, 0.6, RAMPE_Z], angle: 46 },
   'stationnement-cales': { prep: (s) => { VUES['stationnement-pente'].prep(s); s.defaut = cale(s.scene, s.chariot); }, pos: [13.6, 1.9, 5.2], vers: [17.4, 0.5, RAMPE_Z], angle: 40,
     points: (s) => ({ r2: [pres(s.chariot, 1.15, 0.12, -1.95)] }) },
-  'stationnement-leve': { prep: (s) => { vide(s, { x: -22, z: -10, h: PI }, { fourches: 0.7, incl: 0, moteur: false, ceinture: false }); s.chariot.driver.visible = false; }, pos: [-17.2, 2.0, -14.2], vers: [-21.8, 0.75, -10.3], angle: 44 },
+  'stationnement-leve': { prep: (s) => { vide(s, { x: -22, z: -10.8, h: PI }, { fourches: 0.7, incl: 0, moteur: false, ceinture: false }); s.chariot.driver.visible = false; }, pos: [-17.2, 2.0, -14.2], vers: [-21.8, 0.75, -10.3], angle: 44 },
 };
 
 export function ouvrir(canvas) {
@@ -472,7 +490,7 @@ export function ouvrir(canvas) {
       if (s.incruste) {   // coin supérieur droit de l'image
         const d = 1.6, hh = Math.tan(camera.fov * deg / 2) * d, ww = hh * camera.aspect, g = s.incruste;
         const b = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3());
-        g.position.set(ww * 0.66 - b.x / 2, hh - b.y / 2 - 0.07, -d); camera.add(g); scene.add(camera);
+        g.position.set(ww * 0.66 - b.x / 2, hh - b.y / 2 - 0.2, -d); camera.add(g); scene.add(camera);
       }
       rendu.render(scene, camera);
       s.incruste?.removeFromParent(); s.incruste = null;

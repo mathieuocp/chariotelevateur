@@ -7,6 +7,31 @@
   "ecrans": [
     {
       "gabarit": "question",
+      "titre": "Le chariot bascule. Votre ceinture est bouclée. Que faites-vous ?",
+      "image": "depart-bascule",
+      "description": "Le chariot bascule sur le côté, dans un virage. Le cariste est dans son siège, attaché.",
+      "narration": "Le chariot bascule. Votre ceinture est bouclée. Que faites-vous ?",
+      "choix": [
+        {
+          "texte": "Je détache la ceinture et je saute",
+          "retour": "Le toit du chariot peut tomber sur vous."
+        },
+        {
+          "texte": "Je reste assis, attaché",
+          "bon": true,
+          "retour": "Bonne réponse. La ceinture vous garde sous le toit du chariot."
+        },
+        {
+          "texte": "Je mets un pied au sol",
+          "retour": "Le chariot peut coincer votre jambe."
+        }
+      ],
+      "source": "pat-ceinture-p13",
+      "module": "depart",
+      "geste": "Restez assis, attaché."
+    },
+    {
+      "gabarit": "question",
       "titre": "Cette charge pèse 1 700 kg. La tablette est à 4 m. Que faites-vous ?",
       "image": "verif-hauteur",
       "description": "Un chariot porte une charge de 1 700 kg devant un palettier. La plaque de capacité, agrandie dans un coin, indique 2 000 kg jusqu'à 3 mètres et 1 200 kg plus haut.",
@@ -32,9 +57,9 @@
     },
     {
       "gabarit": "question",
-      "titre": "Vous roulez à vide vers un virage serré. Que faites-vous ?",
-      "image": "approche",
-      "description": "Vue de l'arrière du chariot, sans charge. Une flèche montre le virage à droite, devant le chariot.",
+      "titre": "Vous tournez à droite. Un travailleur est à votre gauche. Que faites-vous ?",
+      "image": "verif-virage",
+      "description": "Le chariot, vu de l'arrière et de haut. Une flèche montre un virage à droite. Un travailleur se tient à gauche, près de l'arrière du chariot.",
       "trace": [
         {
           "ligne": "virage",
@@ -42,25 +67,25 @@
           "fleche": true
         }
       ],
-      "narration": "Vous roulez à vide vers un virage serré. Que faites-vous ?",
+      "narration": "Vous tournez à droite. Un travailleur est à votre gauche. Que faites-vous ?",
       "choix": [
         {
-          "texte": "Je garde ma vitesse, car je n'ai pas de charge",
-          "retour": "Le chariot peut se renverser, même sans charge."
+          "texte": "Je tourne, car il est de l'autre côté",
+          "retour": "L'arrière s'écarte vers la gauche. Il peut heurter le travailleur."
         },
         {
-          "texte": "Je freine pendant le virage",
-          "retour": "Freiner brusquement en virage augmente le risque de renversement."
+          "texte": "Je klaxonne, puis je tourne",
+          "retour": "Averti ou non, il reste près de l'arrière, qui s'écarte vers lui."
         },
         {
-          "texte": "Je ralentis avant le virage",
+          "texte": "J'attends qu'il s'éloigne, puis je tourne",
           "bon": true,
-          "retour": "Bonne réponse. Le chariot entre lentement dans le virage."
+          "retour": "Bonne réponse. L'arrière du chariot s'écarte vers la gauche."
         }
       ],
       "source": "cchst-maitrise",
       "module": "virage",
-      "geste": "Ralentissez avant le virage."
+      "geste": "Surveillez l'arrière du chariot."
     },
     {
       "gabarit": "question",
@@ -114,10 +139,10 @@
     },
     {
       "gabarit": "question",
-      "titre": "Vous descendez la rampe à vide. Où sont vos fourches ?",
+      "titre": "Vous allez descendre la rampe à vide. De quel côté placez-vous les fourches ?",
       "image": "verif-vide",
-      "description": "Un chariot sans charge est arrêté près d'une rampe.",
-      "narration": "Vous descendez la rampe à vide. Où sont vos fourches ?",
+      "description": "Un chariot sans charge est arrêté sur une plateforme, de travers, avant une rampe.",
+      "narration": "Vous allez descendre la rampe à vide. De quel côté placez-vous les fourches ?",
       "choix": [
         {
           "texte": "Du côté du bas",

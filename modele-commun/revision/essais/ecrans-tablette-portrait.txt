@@ -1,4 +1,5 @@
-réussi  tablette-portrait, 100 %, nuit : 59 écrans
-réussi  tablette-portrait, 200 %, nuit : 59 écrans
+info    tablette-portrait, 100 %, nuit, bilan 1 : la page défile de 859 px
+réussi  tablette-portrait, 100 %, nuit : 63 écrans
+réussi  tablette-portrait, 200 %, nuit : 63 écrans
 
 Aucune erreur.

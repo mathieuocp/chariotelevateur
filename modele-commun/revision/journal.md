@@ -16,3 +16,5 @@ Une ligne par tour. Ce que chaque tour a fait corriger est noté dessous.
   - Corrigé au quatrième regard : la cause de la chute de la charge ne se voyait pas. Nouvelle scène : charge levée, freinage, glissement, chute. Un regard ciblé l'a jugée réussie. L'essai de rythme y a trouvé un arrêt trop brusque, corrigé. Films, voix et écrans refaits.
 
 - **25 décembre 2026 à 09 h 27** : 45 règles respectées, 2 à corriger, 10 à regarder, 3 à valider par une personne. À corriger : C6, C17.
+
+- **25 décembre 2026 à 12 h 47** : 41 règles respectées, 9 à corriger, 20 à regarder, 3 à valider par une personne. À corriger : C7, C14, C19, C22, S2, S6, S7, P3, Q2.

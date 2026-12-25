@@ -32,11 +32,11 @@
           "texte": "Regardez des deux côtés et derrière."
         },
         {
-          "texte": "Attendez que la voie soit libre."
+          "texte": "Voie libre : desserrez le frein."
         }
       ],
       "raison": "Une personne peut se trouver près du chariot.",
-      "narration": "Avant de partir, regardez des deux côtés et derrière. Attendez que la voie soit libre. Une personne peut se trouver près du chariot sans que vous la voyiez.",
+      "narration": "Avant de partir, regardez des deux côtés et derrière. Une personne peut se trouver près du chariot sans que vous la voyiez. Attendez que la voie soit libre, puis desserrez le frein de stationnement.",
       "source": "asp-p11"
     },
     {
@@ -95,7 +95,7 @@
         },
         {
           "plan": "regarder",
-          "texte": "Regardez autour, puis partez."
+          "texte": "Regardez autour, desserrez le frein, puis partez."
         },
         {
           "plan": "sans",

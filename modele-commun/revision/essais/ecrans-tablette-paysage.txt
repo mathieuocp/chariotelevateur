@@ -1,4 +1,20 @@
-réussi  tablette-paysage, 100 %, nuit : 59 écrans
-réussi  tablette-paysage, 200 %, nuit : 59 écrans
+info    tablette-paysage, 100 %, nuit, chariot 3 : la page défile de 38 px
+info    tablette-paysage, 100 %, nuit, chariot 4 : la page défile de 15 px
+info    tablette-paysage, 100 %, nuit, equilibre 4 : la page défile de 67 px
+info    tablette-paysage, 100 %, nuit, inspection 4 : la page défile de 22 px
+info    tablette-paysage, 100 %, nuit, depart 4 : la page défile de 76 px
+info    tablette-paysage, 100 %, nuit, virage 3 : la page défile de 32 px
+info    tablette-paysage, 100 %, nuit, charge 4 : la page défile de 10 px
+info    tablette-paysage, 100 %, nuit, pente 4 : la page défile de 10 px
+info    tablette-paysage, 100 %, nuit, quai 3 : la page défile de 54 px
+info    tablette-paysage, 100 %, nuit, verification 1 : la page défile de 10 px
+info    tablette-paysage, 100 %, nuit, verification 3 : la page défile de 32 px
+info    tablette-paysage, 100 %, nuit, verification 4 : la page défile de 108 px
+info    tablette-paysage, 100 %, nuit, verification 5 : la page défile de 10 px
+info    tablette-paysage, 100 %, nuit, verification 6 : la page défile de 32 px
+info    tablette-paysage, 100 %, nuit, verification 7 : la page défile de 108 px
+info    tablette-paysage, 100 %, nuit, bilan 1 : la page défile de 1247 px
+réussi  tablette-paysage, 100 %, nuit : 63 écrans
+réussi  tablette-paysage, 200 %, nuit : 63 écrans
 
 Aucune erreur.

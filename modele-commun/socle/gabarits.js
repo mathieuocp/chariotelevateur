@@ -4,7 +4,7 @@ import { ech, txt } from './texte.js';
 import { pratique } from './pratique.js';
 
 const image = (e, ctx) => `<div class="image"><img src="${ctx.image(e.image)}" alt="${ech(e.description)}" width="1200" height="900" decoding="async">${calque(e, ctx.points)}</div>`;
-const source = (e, ctx) => (e.source ? `<button class="lien" data-source="${e.source}">${ctx.ui.source}</button>` : '');
+const source = (e, ctx) => (e.source ? `<button class="lien" data-source="${[e.source, ...(e.aussi || [])].join(' ')}">${ctx.ui.source}</button>` : '');
 const suite = (e, ctx, cachee) => `<div class="pied">${source(e, ctx)}<button class="principal" data-suite${cachee ? ' hidden' : ''}>${txt(ctx.bouton(e))}</button></div>`;
 
 // Accueil : la raison, les objectifs, un bouton principal ; puis tous les modules, numérotés, par partie
@@ -14,8 +14,8 @@ function accueil(e, ctx) {
   const etat = (id) => (!ctx.fait(id) ? '' : ctx.aRevoir().some((g) => g.module === id) ? 'refaire' : 'fait');
   ctx.zone.innerHTML = `<section class="tete">${image({ image: e.image, description: e.description }, ctx)}<div class="texte"><header><h1 tabindex="-1">${txt(ctx.formation.titre)}</h1><p class="sous-titre">${txt(ctx.formation.sousTitre)}</p></header>
       <p>${txt(e.texte)}</p>
-      <div class="objectifs"><p>${txt(e.objectifsTitre)}</p><ul>${e.objectifs.map((o) => `<li>${txt(o)}</li>`).join('')}</ul></div>
       <p class="rappel">${txt(e.rappel)}</p>
+      <div class="objectifs"><p>${txt(e.objectifsTitre)}</p><ul>${e.objectifs.map((o) => `<li>${txt(o)}</li>`).join('')}</ul></div>
       <div class="pied"><button class="principal" data-suite>${termine ? ui.bilan : reprise ? ui.reprendre : ui.commencer}</button>${termine ? `<button class="second" data-debut>${ui.recommence}</button>` : `<p class="duree">${txt(e.duree)}</p>`}</div></div></section>
     <nav class="menu" aria-label="${ui.modules}">${parties.map(([p, t]) => `<h2>${txt(t.titre)}<small>${txt(t.duree)}</small></h2><ol>${ctx.modules.filter((m) => m.partie === p).map((m) => carte(m.id, m.titre, m.carte, { n: ctx.modules.indexOf(m) + 1, etat: etat(m.id) })).join('')}</ol>`).join('')}
       <h2>${txt(ui.pratiqueLibre)}</h2><ul>${carte('libre', ctx.formation.libre.titre, ctx.formation.libre.image)}</ul>
@@ -173,20 +173,20 @@ function question(e, ctx) {
   const boutons = [...ctx.zone.querySelectorAll('.choix button')], retour = ctx.zone.querySelector('.retour');
   const bSuite = ctx.zone.querySelector('[data-suite]');
   bSuite.onclick = ctx.suivant;
-  let premiere = true;
   for (const b of boutons) {
     b.onclick = () => {
       const c = e.choix[+b.dataset.i];
-      // seule la première réponse compte pour le bilan : elle dit quoi relire
-      if (premiere) ctx.noterReponse(!!c.bon);
-      premiere = false;
+      // une seule réponse : après une erreur, la bonne se montre aussitôt ; le bilan dira quoi relire
+      ctx.noterReponse(!!c.bon);
       b.classList.add(c.bon ? 'bon' : 'autre');
       b.querySelector('i').innerHTML = c.bon ? ICONES.oui : ICONES.non;
       retour.innerHTML = txt(c.retour);
       retour.className = `retour ${c.bon ? 'bon' : 'autre'}`;
-      if (c.bon) { b.parentElement.classList.add('trouve'); for (const x of boutons) x.disabled = true; } else b.disabled = true;
-      // l'explication suit la réponse touchée : les deux se lisent ensemble. Au téléphone, elle prend la place de la réponse écartée
+      b.parentElement.classList.add('trouve');
+      for (const x of boutons) x.disabled = true;
       b.after(retour);
+      const bonne = e.choix.findIndex((x) => x.bon);
+      if (!c.bon) { boutons[bonne].classList.add('bon'); boutons[bonne].querySelector('i').innerHTML = ICONES.oui; }
       bSuite.hidden = false;
       ctx.dire(c.retour);
       (c.bon ? bSuite.parentElement : retour).scrollIntoView({ block: 'nearest' });
@@ -200,7 +200,7 @@ function equilibre(e, ctx) {
   const fixe = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let choisie = null;
   ctx.zone.innerHTML = `${image(e, ctx)}<div class="texte"><h1 tabindex="-1">${txt(e.titre)}</h1>
-    ${choixVus(e.situations, '')}<p class="retour" role="status"></p>${suite(e, ctx)}</div>`;
+    ${choixVus(e.situations, '')}<p class="retour${e.legende ? ' bon' : ''}" role="status">${txt(e.legende || '')}</p>${suite(e, ctx)}</div>`;
   const retour = ctx.zone.querySelector('.retour'), vue = vue3D(ctx, e.description, (m) => m.equilibre((choisie || e.situations[0]).id));
   ctx.zone.querySelector('[data-suite]').onclick = ctx.suivant;
   surChoix(ctx, e.situations, (s) => {
@@ -223,7 +223,8 @@ function bilan(e, ctx) {
     ${l.length || !faits.length ? bloc(e.aRevoir, l.map((g, i) => `<li>${vignette(g.module)}<span>${txt(g.texte)}</span><button class="second" data-i="${i}" aria-label="${ui[g.relire ? 'relire' : 'refaire']} : ${ech(g.texte)}">${ui[g.relire ? 'relire' : 'refaire']}</button></li>`).join(''), 'revoir') : `<p>${txt(e.reussi)}</p>`}
     ${bloc(e.pratique, faits.map((m) => `<li>${vignette(m.id)}<span>${txt(m.titre)}</span><i role="img" aria-label="${ui.termine}">${ICONES.oui}</i></li>`).join(''), 'faits')}
     ${bloc(e.reste, reste.map((m) => `<li>${vignette(m.id)}<span>${txt(m.titre)}</span><button class="second" data-m="${m.id}" aria-label="${ui.ouvrir} : ${ech(m.titre)}">${ui.ouvrir}</button></li>`).join(''), 'reste')}
-    <p class="rappel">${txt(e.rappel)}</p><div class="pied">${source(e, ctx)}<button class="principal" data-suite>${reste.length ? ui.continuer : ui.accueil}</button></div></div>`;
+    <p class="rappel">${txt(e.rappel)}</p><div class="pied">${source(e, ctx)}${reste.length ? '' : `<button class="second" data-libre>${txt(ctx.formation.libre.titre)}</button>`}<button class="principal" data-suite>${reste.length ? ui.continuer : ui.accueil}</button></div></div>`;
+  ctx.zone.querySelector('[data-libre]')?.addEventListener('click', () => ctx.ouvrir('libre'));
   for (const b of ctx.zone.querySelectorAll('[data-i]')) b.onclick = () => { const g = l[+b.dataset.i]; if (g.relire) ctx.relire(g.module); else ctx.refaire(g.module); };
   for (const b of ctx.zone.querySelectorAll('[data-m]')) b.onclick = () => ctx.ouvrir(b.dataset.m);
   ctx.zone.querySelector('[data-suite]').onclick = () => (reste.length ? ctx.ouvrir(reste[0].id, 0) : ctx.accueil());

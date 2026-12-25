@@ -66,6 +66,7 @@ const ESSAIS = {
     const k = await p.$$eval('.gestes.revoir li button', (b) => b.findIndex((x) => /Relire/.test(x.textContent)));
     if (r.attendre(k >= 0, 'une réponse à revoir propose de relire le module')) {
       const texte = l[k];
+      await p.locator('.gestes.revoir li button').nth(k).click();
       for (let n = 0; n < 12 && await gabarit(p) !== 'bilan'; n++) {
         const g = await gabarit(p), id = await p.evaluate(() => window.Socle.etat().id);
         if (g === 'question') { const i = await p.evaluate(() => { const e = window.Socle.etat(); return window.Socle.ctx.modules.find((m) => m.id === e.id).ecrans[e.i].choix.findIndex((x) => x.bon); }); await p.locator('.choix button').nth(i).click(); }
@@ -166,7 +167,7 @@ const ESSAIS = {
     await vers(p, 'virage', await rang(p, 'virage', 'pratique'));
     await pret(p); await suivreMachine(p);
     const ordre = await p.$$eval('.pedale', (l) => l.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map((e) => e.dataset.c));
-    r.attendre(ordre.join() === 'reculer,freiner,avancer', `pédales : reculer, frein, puis avancer à droite (${ordre.join(', ')})`);
+    r.attendre(ordre.join() === 'freiner,reculer,avancer', `pédales : frein à gauche, accélérateur à droite (${ordre.join(', ')})`);
     const v = await p.locator('.volant').boundingBox(), a = await p.locator('[data-c=avancer]').boundingBox();
     await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await etat(p, '(e) => e.v > 0.4'); await p.mouse.up();
     const cx = v.x + v.width / 2, cy = v.y + v.height / 2, q = v.width * 0.4;
@@ -208,7 +209,7 @@ const ESSAIS = {
     r.attendre(await p.evaluate(() => document.documentElement.dataset.mode) === 'classe', 'le mode classe est gardé sur l\'appareil');
     // correction d'un texte : proposée, puis exportée ; rien n'est publié
     await vers(p, 'virage');
-    await p.click('[data-reglages]'); await p.click('summary'); await p.click('[data-corriger]');
+    await p.click('[data-reglages]'); await p.click('[data-corriger]');   // en mode classe, la partie du formateur est ouverte
     const avant = await p.textContent('h1');
     await p.click('h1'); await p.fill('#correction', `${avant} (essai)`); await p.click('[data-ok]');
     const f = await p.evaluate(() => window.Socle.corrige.fichier());

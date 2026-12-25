@@ -1,11 +1,11 @@
 {
-  "recherche": "Formation interactive sur le chariot élévateur à contrepoids, à conducteur assis. Elle explique d'abord les pièces et l'équilibre du chariot, puis huit gestes sécuritaires : inspection, départ, virage, charge, piétons, pente, quai et stationnement. Chaque geste comprend des fiches en images, une question, une démonstration et une pratique en 3D. Sept situations terminent la formation. On la suit seul, avant la classe, sur un téléphone, une tablette ou un ordinateur.",
+  "recherche": "Formation interactive sur le chariot élévateur à contrepoids, à conducteur assis. Elle explique d'abord les pièces et l'équilibre du chariot, puis huit gestes sécuritaires : inspection, départ, virage, charge, piétons, pente, quai et stationnement. Chaque geste comprend des fiches en images, une question, une démonstration et une pratique en 3D. Huit situations terminent la formation. On la suit seul, avant la classe, sur un téléphone, une tablette ou un ordinateur.",
   "titre": "Chariot élévateur",
   "sousTitre": "Utilisation sécuritaire",
   "accueil": {
     "image": "couverture",
     "description": "Un cariste, attaché, transporte une palette près du sol dans un entrepôt.",
-    "texte": "Le renversement et le heurt d'un piéton sont les deux principaux risques du chariot à contrepoids, conduit assis.",
+    "texte": "Les renversements et les heurts de piétons causent les accidents les plus graves. Cette formation porte sur le chariot à contrepoids, conduit assis.",
     "objectifsTitre": "À la fin, vous saurez :",
     "objectifs": [
       "Inspecter le chariot et partir attaché",
@@ -15,9 +15,13 @@
       "Stationner le chariot"
     ],
     "duree": "Environ 40 minutes, à votre rythme",
-    "rappel": "Âge minimal : 16 ans, ou 18 ans sur un chantier. La pratique supervisée reste obligatoire.",
+    "rappel": "La pratique supervisée par un instructeur reste obligatoire. Âge minimal : 16 ans, ou 18 ans sur un chantier.",
     "source": "rsst-256-2-3",
-    "narration": "Cette formation porte sur le chariot élévateur à contrepoids, à conducteur assis. Ses deux principaux risques sont le renversement et le heurt d'un piéton. Vous verrez d'abord les pièces du chariot et son équilibre. Vous pratiquerez ensuite huit gestes. Vous finirez par sept situations. La pratique supervisée par un instructeur reste obligatoire."
+    "narration": "Cette formation porte sur le chariot élévateur à contrepoids, conduit assis. Les renversements et les heurts de piétons causent les accidents les plus graves. Vous verrez d'abord les pièces du chariot et son équilibre. Vous pratiquerez ensuite huit gestes. Vous finirez par huit situations. La pratique supervisée par un instructeur reste obligatoire.",
+    "aussi": [
+      "pat-pietons-p9",
+      "pat-stabilite-p11"
+    ]
   },
   "bilan": {
     "titre": "Votre bilan",
@@ -25,20 +29,24 @@
     "pratique": "Vous avez terminé",
     "reste": "À faire",
     "reussi": "Aucun geste à revoir pour le moment",
-    "rappel": "Discutez-en avec votre instructeur. Voyez aussi le dépôt en hauteur, la recharge ou le propane, et les règles du lieu de travail.",
+    "rappel": "La pratique supervisée par un instructeur reste obligatoire. Voyez aussi avec lui le dépôt en hauteur, la recharge ou le propane, et les règles du lieu de travail.",
     "source": "rsst-256-2-3",
-    "narration": "Votre bilan montre les modules terminés et les gestes à revoir. Discutez de ces gestes avec votre instructeur. Trois sujets restent à voir sur votre lieu de travail : le dépôt en hauteur, la recharge ou le propane, et les règles de circulation. La pratique supervisée reste obligatoire."
+    "narration": "Votre bilan montre les modules terminés et les gestes à revoir. Discutez de ces gestes avec votre instructeur. Voyez aussi avec lui le dépôt en hauteur et la recharge ou le propane. Demandez-lui les règles de circulation du lieu de travail. La pratique supervisée reste obligatoire."
   },
   "libre": {
     "titre": "Conduite libre",
     "image": "approche",
-    "narration": "Conduisez librement dans l'entrepôt. Bouclez la ceinture, démarrez le moteur, puis desserrez le frein.",
+    "narration": "Conduisez librement dans l'entrepôt. Déplacez une palette jusqu'à la zone de dépôt, puis stationnez.",
     "messages": {
       "ceinture": "Bouclez d'abord la ceinture.",
       "moteur": "Démarrez d'abord le moteur.",
       "frein": "Desserrez le frein de stationnement.",
-      "choc": "Vous avez heurté un obstacle. Éloignez-vous lentement."
-    }
+      "choc": "Vous avez heurté un obstacle. Éloignez-vous lentement.",
+      "quai": "Engagez la retenue, puis déployez le niveleur.",
+      "depose": "La palette est déposée. Stationnez maintenant au P.",
+      "gare": "Le trajet est terminé. Vous pouvez continuer à conduire."
+    },
+    "but": "Déplacez une palette jusqu'à la zone DÉPÔT, puis stationnez au P."
   },
   "volant": "Le volant est à gauche. Les pédales sont à droite.",
   "credit": "Conçu par Mathieu Ouellet, conseiller pédagogique du numérique, en collaboration avec Gilbert Michaud, formateur. © Service aux entreprises du Centre de services scolaire de Kamouraska–Rivière-du-Loup.",

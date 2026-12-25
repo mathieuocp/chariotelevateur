@@ -36,7 +36,7 @@
       "gabarit": "fiche",
       "titre": "Essayez les freins, la direction et le klaxon",
       "image": "inspection-essai",
-      "description": "Poste de conduite, vu du siège. Le repère 1 est sur le frein de stationnement, le repère 2 sur le volant, le repère 3 sur le klaxon.",
+      "description": "Poste de conduite, vu du siège. Le repère 1 est sur la pédale de frein, le repère 2 sur le volant, le repère 3 sur le klaxon.",
       "reperes": [
         {
           "point": "r1",

@@ -130,7 +130,7 @@ export function ouvrir(canvas) {
     else if (def.arrivee(c)) finir('arrivee');
     else if (def.hors?.(c)) finir('hors');
   }
-  const bientot = (cause, dans) => { if (c.arret === undefined && !def.libre) { c.cause = cause; c.arret = dans; } };
+  const bientot = (cause, dans) => { if (c.arret === undefined && (!def.libre || cause === 'danger')) { c.cause = cause; c.arret = dans; } };
 
   chariot.on((type, d) => {
     if (!c || c.fini || def.inspection) return;

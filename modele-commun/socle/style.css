@@ -10,7 +10,7 @@ html { font-size: calc(16px * var(--taille, 1) * var(--ecran-large)); -webkit-te
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; min-height: 100dvh; background: var(--fond); color: var(--texte); font: 400 1.3rem/1.4 Barlow, sans-serif; display: flex; flex-direction: column; }
-h1, h2 { overflow-wrap: anywhere; font: 700 2.1rem/1.12 'Barlow Condensed', Barlow, sans-serif; margin: 0; text-wrap: balance; }
+h1, h2 { overflow-wrap: break-word; font: 700 min(2.1rem, 12.5vw)/1.12 'Barlow Condensed', Barlow, sans-serif; margin: 0; text-wrap: balance; }
 h1:focus-visible, h1:focus { outline: none; }
 h3 { font: 600 1.15rem/1.3 Barlow, sans-serif; margin: 1.2rem 0 .5rem; }
 p { margin: 0; text-wrap: pretty; }
@@ -48,7 +48,8 @@ button svg { width: 28px; height: 28px; margin: auto; fill: none; stroke: curren
 .texte > * { flex-shrink: 0; }
 .texte, .legende, .carte { overflow-wrap: anywhere; }
 /* aucun mot coupé à la taille normale : plus facile à lire */
-[data-grand] :is(h1, h2, .texte, .legende, .carte) { hyphens: auto; }
+[data-grand] :is(.texte, .legende, .carte) { hyphens: auto; }
+[data-grand] :is(h1, h2) { hyphens: manual; }
 .pied { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
 .principal, .second { min-height: 58px; padding: 10px 18px; font-weight: 600; width: 100%; }
 .principal { background: var(--bouton); color: var(--surbouton); }
@@ -72,10 +73,8 @@ button svg { width: 28px; height: 28px; margin: auto; fill: none; stroke: curren
 .choix button i { flex: none; width: 28px; }
 .choix button:disabled { cursor: default; color: var(--doux); border-color: var(--eteint); }
 .choix button.bon { color: var(--texte); border-color: var(--accent); background: var(--carte); }
-/* petit écran : la bonne réponse reste seule, le titre et l'explication tiennent ensemble */
-@media (max-width: 700px), (max-height: 500px) { .choix.trouve button:not(.bon) { display: none; }
-  /* l'explication prend la place de la réponse écartée : les autres réponses restent visibles */
-  .choix button.autre { display: none; } }
+/* petit écran : la réponse touchée, son explication et la bonne réponse tiennent ensemble */
+@media (max-width: 700px), (max-height: 500px) { .choix.trouve button:not(.bon, .autre) { display: none; } }
 .choix button.bon i { color: var(--accent); }
 .retour { min-height: 0; }
 .retour.bon, .retour.autre { background: var(--carte); border-left: 5px solid var(--accent); padding: 12px 14px; }
@@ -86,7 +85,7 @@ button svg { width: 28px; height: 28px; margin: auto; fill: none; stroke: curren
 /* Accueil : le bouton principal, puis tous les modules visibles d'un coup */
 [data-gabarit=accueil] .ecran { display: block; }
 .tete { display: flex; flex-direction: column; }
-.tete .image { height: min(38dvh, 66vw); }
+.tete .image { height: min(26dvh, 66vw); }
 .tete h1 { font-size: 3rem; }
 .sous-titre { font-size: 1.35rem; color: var(--doux); }
 .objectifs ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
@@ -143,7 +142,7 @@ footer .lien { align-self: center; min-height: 48px; }
 .tourneurs button { pointer-events: auto; }
 
 /* Téléphone : après une réponse, le bouton de la suite reste visible */
-@media (max-width: 700px) and (orientation: portrait) {
+@media (orientation: portrait) {
   /* le bouton de la suite reste à l'écran sur toutes les pages ; la source se place à côté */
   .texte .pied { position: sticky; bottom: 0; z-index: 1; background: var(--fond); padding-bottom: calc(10px + env(safe-area-inset-bottom)); margin-bottom: calc(-10px - env(safe-area-inset-bottom)); }
   [data-gabarit=bilan] .texte .pied { position: static; }
@@ -153,7 +152,8 @@ footer .lien { align-self: center; min-height: 48px; }
   .titre-film { font-size: 1.7rem; color: var(--doux); }
 }
 [data-gabarit=question] .retour, [data-gabarit=equilibre] .retour { scroll-margin-bottom: 130px; }
-.lecture-ouverte .ecran { padding-bottom: 45dvh; }
+.lecture-ouverte .ecran { padding-bottom: var(--lecture, 0); }
+@media (orientation: portrait) { .lecture-ouverte .texte .pied { bottom: var(--lecture, 0); } }
 
 /* Bilan */
 [data-gabarit=bilan] .texte { width: 100%; max-width: 46rem; margin: 0 auto; }
@@ -182,7 +182,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: 
 .commandes button, .commandes .pedale { background: rgba(18, 22, 28, .92); color: #e3e8ee; }
 .actions { display: grid; grid-auto-flow: column; gap: 8px; justify-content: end; }
 .actions button { min-width: 92px; max-width: 142px; min-height: 66px; padding: 5px 6px; border: 2px solid #babbbd; display: grid; place-content: center; justify-items: center; gap: 1px; font-weight: 600; font-size: clamp(16px, 1rem, 20px); line-height: 1.1; }
-.actions button[aria-pressed=true] { background: #2b7399; color: #fff; }
+.commandes .actions button[aria-pressed=true] { background: #2b7399; color: #fff; border-color: #fff; }
 .commandes .on, .commandes button.on kbd { background: #78b9d9; color: #12161c; }
 /* la commande à utiliser maintenant */
 .commandes .encours { outline: 4px solid #f2c200; outline-offset: 2px; }
@@ -197,9 +197,9 @@ kbd { font: 600 1.15rem Barlow, sans-serif; border: 2px solid #babbbd; border-ra
 .volant { position: absolute; left: calc(14px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom)); width: clamp(132px, 40vh, 190px); aspect-ratio: 1; touch-action: none; cursor: grab; border-radius: 50%; }
 .volant svg { width: 100%; height: 100%; }
 .droite { position: absolute; right: calc(20px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); display: grid; gap: 14px; justify-items: end; }
-/* beaucoup de commandes (conduite libre) : elles forment une rangée en haut, le chariot reste visible */
+/* beaucoup de commandes (charge, départ, conduite libre) : elles forment une rangée en haut, la scène reste visible */
 .beaucoup .actions { position: fixed; left: max(14px, env(safe-area-inset-left)); right: calc(80px + env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
-.beaucoup .actions button { min-width: 78px; max-width: 118px; min-height: 58px; background: rgba(18, 22, 28, .92); }
+.beaucoup .actions button { min-width: 78px; max-width: max(118px, 7.6rem); min-height: 58px; }
 [data-grand] .beaucoup .actions button { max-width: max-content; }
 .ecran:has(.beaucoup) .consigne { top: calc(102px + env(safe-area-inset-top)); }
 .beaucoup [hidden] { display: none; }
@@ -225,7 +225,7 @@ kbd { font: 600 1.15rem Barlow, sans-serif; border: 2px solid #babbbd; border-ra
 }
 
 /* Texte de la narration, réglages, source */
-#lecture { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; align-items: flex-start; max-height: 45dvh; overflow: auto; background: var(--carte); border-top: 2px solid var(--accent); padding: 14px max(12px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
+#lecture { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; align-items: flex-start; max-height: 34dvh; overflow: auto; background: var(--carte); border-top: 2px solid var(--accent); padding: 14px max(12px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
 #lecture p { flex: 1; padding-top: 8px; }
 dialog { width: min(34rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; background: var(--carte); color: var(--texte); border: 1px solid var(--bord); border-radius: 4px; padding: 20px; }
 dialog::backdrop { background: rgba(0, 0, 0, .6); }
@@ -277,6 +277,7 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--fond); 
   [data-gabarit=accueil] .ecran { overflow: auto; }
   .tete { flex-direction: row; min-height: 100dvh; }
   .tete .image { height: auto; }
+  .tete .texte .pied { bottom: 0; }
   .tete .image img { position: absolute; inset: 0; }
   .tete .texte { overflow: visible; }
   .menu { padding: 0 28px 24px; }

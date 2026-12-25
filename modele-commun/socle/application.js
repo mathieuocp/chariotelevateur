@@ -32,7 +32,7 @@ const voix = new Narration({ dossier: `voix/${F.langue}/`, langue: F.langue, cle
 const zone = $('#ecran'), barre = $('#barre'), lecture = $('#lecture'), dialogue = $('#dialogue');
 const canvas = document.createElement('canvas');
 canvas.setAttribute('role', 'img');
-let lieu = null, sortie = null, dernierTexte = [], retourBilan = false;
+let lieu = null, sortie = null, dernierTexte = [], retourBilan = false, relecture = false;
 
 // ---------------------------------------------------------------- Écrans
 const ACCUEIL = { gabarit: 'accueil', titre: F.titre, ...F.accueil }, BILAN = { gabarit: 'bilan', ...F.bilan };
@@ -67,10 +67,12 @@ const ctx = {
   ensuite(t) { texteLu(t); voix.ensuite(dernierTexte); },
   // le bouton principal annonce ce qui suit
   bouton() {
+    if (dernierModule()) return ui.bilan;
     const s = ctx.module?.ecrans[lieu.i + 1], g = s?.gabarit;
     return g === 'demonstration' ? ui.demonstration : g === 'pratique' ? ui.pratiquer : ui.continuer;
   },
-  ouvrir: (id, i = 0) => { retourBilan = false; aller({ id, i }); },
+  // tout est terminé et la personne revient : les modules se suivent ; sinon, la suite est le prochain module à faire
+  ouvrir: (id, i = 0) => { retourBilan = false; relecture = ctx.termine(); aller({ id, i }); },
   relire: (id) => { retourBilan = true; aller({ id, i: 0 }); },
   accueil: () => { retourBilan = false; aller({ id: 'accueil', i: 0 }); },
   suivant: () => {
@@ -81,7 +83,8 @@ const ctx = {
     if (s) aller(s);
   },
   // ce qui vient après la pratique : le titre du module suivant
-  ensuiteTitre: () => (retourBilan ? '' : MODULES[MODULES.indexOf(ctx.module) + 1]?.titre || ''),
+  ensuiteTitre: () => (retourBilan ? '' : moduleSuivant(MODULES.indexOf(ctx.module))?.titre || ''),
+  finBouton: () => (retourBilan || !moduleSuivant(MODULES.indexOf(ctx.module)) ? ui.bilan : ui.continuer),
   precedent: () => {
     const s = voisin(-1);
     // module relu ou refait depuis le bilan : avant son premier écran, il y a le bilan
@@ -94,7 +97,7 @@ const ctx = {
     // module relu ou refait depuis le bilan : ses questions ne sont plus à revoir
     const reponses = Object.fromEntries(Object.entries(memoire.reponses).filter(([k, bonne]) => {
       const [m, i] = k.split(' ');
-      return !(retourBilan && !bonne && (moduleDe(m)?.ecrans[i]?.module || m) === id);
+      return !(retourBilan && ctx.fait(id) && !bonne && (moduleDe(m)?.ecrans[i]?.module || m) === id);
     }));
     garder({ gestes: { ...memoire.gestes, [id]: gestes }, reponses });
   },
@@ -109,20 +112,22 @@ const ctx = {
     return l;
   },
   termine: () => MODULES.every((m) => ctx.fait(m.id)),
-  recommencer: () => { retourBilan = false; aller({ id: MODULES[0].id, i: 0 }); },
+  recommencer: () => { retourBilan = false; relecture = true; aller({ id: MODULES[0].id, i: 0 }); },
   reprise: () => (memoire.lieu && memoire.lieu.id !== 'bilan' && lisible(memoire.lieu) ? memoire.lieu : null),
   commencer: () => aller(ctx.reprise() || { id: MODULES[0].id, i: 0 }),
 };
 const lisible = (l) => !!l && ['accueil', 'bilan', 'libre'].includes(l.id) || !!moduleDe(l.id)?.ecrans[l.i];
+const moduleSuivant = (k) => MODULES.slice(k + 1).find((m) => relecture || reglages.classe || !ctx.fait(m.id));
+const dernierModule = () => !!ctx.module && lieu.i === ctx.module.ecrans.length - 1 && !ctx.module.ecrans[lieu.i].etapes && (retourBilan || !moduleSuivant(MODULES.indexOf(ctx.module)));
 function voisin(sens) {
   const { id, i } = lieu;
   if (id === 'accueil') return sens > 0 ? { id: MODULES[0].id, i: 0 } : null;
   if (id === 'libre') return { id: 'accueil', i: 0 };
   const k = id === 'bilan' ? MODULES.length : MODULES.findIndex((m) => m.id === id);
   if (MODULES[k]?.ecrans[i + sens]) return { id, i: i + sens };
-  const m = MODULES[k + sens];
+  const m = sens > 0 && ctx.module ? moduleSuivant(k) : MODULES[k + sens];
   if (m) return { id: m.id, i: sens > 0 ? 0 : m.ecrans.length - 1 };
-  return k + sens >= MODULES.length && id !== 'bilan' ? { id: 'bilan', i: 0 } : { id: 'accueil', i: 0 };
+  return sens > 0 && id !== 'bilan' ? { id: 'bilan', i: 0 } : { id: 'accueil', i: 0 };
 }
 
 function aller(l, { historique = true, focus = true } = {}) {
@@ -135,6 +140,7 @@ function aller(l, { historique = true, focus = true } = {}) {
   ctx.module = MODULES[k] || null;
   zone.className = 'ecran';
   document.body.dataset.gabarit = e.gabarit;
+  if (e.gabarit === 'pratique') montrerTexte(false);   // le texte ouvert couvrirait les commandes
   if (historique) { try { history.pushState({ retourBilan }, '', l.id === 'accueil' ? '#' : `#${l.id}${l.i ? `-${l.i + 1}` : ''}`); } catch { /* adresse figée par l'hébergement */ } }
   zone.scrollTop = 0;
   scrollTo(0, 0);
@@ -177,6 +183,8 @@ const mettreSon = (oui) => {
   appliquer();
 };
 dessinSon();
+ctx.son = () => reglages.son;
+ctx.basculerSon = () => mettreSon(!reglages.son);
 bSon.onclick = () => {
   mettreSon(!reglages.son);
   if (reglages.son && !['demonstration', 'pratique'].includes(document.body.dataset.gabarit)) voix.dire(dernierTexte);
@@ -185,30 +193,35 @@ barre.querySelector('[data-accueil]').onclick = ctx.accueil;
 barre.querySelector('[data-retour]').onclick = () => ctx.precedent();
 const bLire = barre.querySelector('[data-lire]');
 function montrerTexte(oui) { lecture.hidden = !oui; document.body.classList.toggle('lecture-ouverte', oui); bLire.setAttribute('aria-expanded', oui); }
+// la page garde sous elle la hauteur exacte du texte ouvert
+new ResizeObserver(() => document.documentElement.style.setProperty('--lecture', `${lecture.offsetHeight}px`)).observe(lecture);
 bLire.onclick = () => montrerTexte(lecture.hidden);
 lecture.querySelector('button').innerHTML = ICONES.fermer;
 lecture.querySelector('button').setAttribute('aria-label', ui.fermer);
 lecture.querySelector('button').onclick = () => { montrerTexte(false); bLire.focus(); };
 
 // ---------------------------------------------------------------- Dialogues : source, réglages
+let filmArrete = null;
 function ouvrirDialogue(html) {
+  // la démonstration attend pendant qu'un dialogue est ouvert
+  if (!dialogue.open && document.body.dataset.gabarit === 'demonstration') { const v = zone.querySelector('video'); filmArrete = v && !v.ended && zone.querySelector(`.film [data-pause][aria-label="${ui.pause}"]:not([hidden])`); filmArrete?.click(); }
   dialogue.innerHTML = `<button class="fermer" aria-label="${ui.fermer}">${ICONES.fermer}</button>${html}`;
   dialogue.querySelector('.fermer').onclick = () => dialogue.close();
   if (!dialogue.open) dialogue.showModal();
 }
+dialogue.addEventListener('close', () => { const b = filmArrete; filmArrete = null; if (b?.isConnected && b.getAttribute('aria-label') === ui.lecture) b.click(); });
 dialogue.addEventListener('click', (e) => { if (e.target === dialogue) dialogue.close(); });
 const nouvelOnglet = 'target="_blank" rel="noopener"';
 zone.addEventListener('click', (e) => {
   if (e.target.closest('[data-references]')) { ouvrirReferences(); return; }
   const b = e.target.closest('[data-source]');
   if (!b) return;
-  const s = D.sources[b.dataset.source];
-  ouvrirDialogue(`<h2>${ui.source}</h2><p>${s.adresse ? `<a href="${s.adresse}" ${nouvelOnglet}>${txt(s.titre)}</a>` : txt(s.titre)}</p>`);
+  ouvrirDialogue(`<h2>${ui.source}</h2>${b.dataset.source.split(' ').map((k) => D.sources[k]).map((s) => `<p>${s.adresse ? `<a href="${s.adresse}" ${nouvelOnglet}>${txt(s.titre)}</a>` : txt(s.titre)}</p>`).join('')}`);
 });
 // Sources et licence : la page de service de l'ouvrage
 const mention = () => `<p class="credit">${txt(F.credit)} <a href="${F.licence.adresse}" ${nouvelOnglet}>${txt(F.licence.texte)}</a>. Version ${F.version}.</p>`;
 function ouvrirReferences() {
-  const vues = new Set([...MODULES.flatMap((m) => m.ecrans), ACCUEIL, BILAN].map((e) => e.source)), l = Object.entries(D.sources).filter(([k]) => vues.has(k)).map(([, s]) => s);
+  const vues = new Set([...MODULES.flatMap((m) => m.ecrans), ACCUEIL, BILAN].flatMap((e) => [e.source, ...(e.aussi || [])])), l = Object.entries(D.sources).filter(([k]) => vues.has(k)).map(([, s]) => s);
   // un document paraît une seule fois, avec ses pages ou ses articles dans l'ordre
   const documents = {};
   for (const s of l) {

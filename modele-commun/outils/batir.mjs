@@ -22,7 +22,7 @@ const controler = (e, ou, id) => {
   const n = compter(e, c, PRATIQUES[id]?.commandes);
   if (n === undefined) { erreurs.push(`${ou} : gabarit inconnu`); return; }
   if (n > MAX[e.gabarit]) erreurs.push(`${ou} : ${n} mots, maximum ${MAX[e.gabarit]}`);
-  if (!sources[e.source]) erreurs.push(`${ou} : source manquante`);
+  if ([e.source, ...(e.aussi || [])].some((k) => !sources[k])) erreurs.push(`${ou} : source manquante`);
   if (e.image && !image(e.image)) erreurs.push(`${ou} : image « ${e.image} » manquante`);
   if ((e.image || e.film) && !e.description && e.gabarit !== 'pratique') erreurs.push(`${ou} : description de l'image manquante`);
   if (e.reperes?.some((r) => r.point && !points[e.image]?.[r.point])) erreurs.push(`${ou} : repère sans point sur l'image`);

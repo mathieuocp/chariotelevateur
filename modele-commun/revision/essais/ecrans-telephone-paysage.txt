@@ -1,13 +1,17 @@
-info    telephone-paysage, 100 %, nuit, equilibre 3 : la page défile de 18 px
-info    telephone-paysage, 100 %, nuit, equilibre 4 : la page défile de 73 px
-info    telephone-paysage, 100 %, nuit, inspection 3 : la page défile de 60 px
-info    telephone-paysage, 100 %, nuit, depart 2 : la page défile de 33 px
-info    telephone-paysage, 100 %, nuit, virage 3 : la page défile de 20 px
-info    telephone-paysage, 100 %, nuit, charge 4 : la page défile de 60 px
-info    telephone-paysage, 100 %, nuit, pietons 3 : la page défile de 46 px
-info    telephone-paysage, 100 %, nuit, quai 3 : la page défile de 46 px
-info    telephone-paysage, 100 %, nuit, bilan 1 : la page défile de 26 px
-réussi  telephone-paysage, 100 %, nuit : 59 écrans
-réussi  telephone-paysage, 200 %, nuit : 59 écrans
+info    telephone-paysage, 100 %, nuit, equilibre 3 : la page défile de 12 px
+info    telephone-paysage, 100 %, nuit, equilibre 4 : la page défile de 7 px
+info    telephone-paysage, 100 %, nuit, inspection 1 : la page défile de 32 px
+info    telephone-paysage, 100 %, nuit, inspection 4 : la page défile de 4 px
+info    telephone-paysage, 100 %, nuit, depart 4 : la page défile de 21 px
+info    telephone-paysage, 100 %, nuit, pietons 3 : la page défile de 21 px
+info    telephone-paysage, 100 %, nuit, quai 3 : la page défile de 7 px
+info    telephone-paysage, 100 %, nuit, verification 2 : la page défile de 7 px
+info    telephone-paysage, 100 %, nuit, verification 3 : la page défile de 21 px
+info    telephone-paysage, 100 %, nuit, verification 4 : la page défile de 21 px
+info    telephone-paysage, 100 %, nuit, verification 6 : la page défile de 25 px
+info    telephone-paysage, 100 %, nuit, verification 7 : la page défile de 7 px
+info    telephone-paysage, 100 %, nuit, bilan 1 : la page défile de 1484 px
+réussi  telephone-paysage, 100 %, nuit : 63 écrans
+réussi  telephone-paysage, 200 %, nuit : 63 écrans
 
 Aucune erreur.

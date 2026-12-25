@@ -1,5 +1,23 @@
-réussi  ordinateur, 100 %, nuit : 59 écrans
-réussi  ordinateur, 200 %, nuit : 59 écrans
+info    ordinateur, 100 %, nuit, chariot 3 : la page défile de 36 px
+info    ordinateur, 100 %, nuit, chariot 4 : la page défile de 12 px
+info    ordinateur, 100 %, nuit, equilibre 4 : la page défile de 11 px
+info    ordinateur, 100 %, nuit, inspection 4 : la page défile de 74 px
+info    ordinateur, 100 %, nuit, depart 4 : la page défile de 7 px
+info    ordinateur, 100 %, nuit, virage 3 : la page défile de 30 px
+info    ordinateur, 100 %, nuit, charge 4 : la page défile de 7 px
+info    ordinateur, 100 %, nuit, pietons 3 : la page défile de 7 px
+info    ordinateur, 100 %, nuit, pente 4 : la page défile de 7 px
+info    ordinateur, 100 %, nuit, quai 3 : la page défile de 62 px
+info    ordinateur, 100 %, nuit, verification 1 : la page défile de 29 px
+info    ordinateur, 100 %, nuit, verification 2 : la page défile de 30 px
+info    ordinateur, 100 %, nuit, verification 3 : la page défile de 30 px
+info    ordinateur, 100 %, nuit, verification 4 : la page défile de 7 px
+info    ordinateur, 100 %, nuit, verification 5 : la page défile de 7 px
+info    ordinateur, 100 %, nuit, verification 6 : la page défile de 51 px
+info    ordinateur, 100 %, nuit, verification 7 : la page défile de 116 px
+info    ordinateur, 100 %, nuit, bilan 1 : la page défile de 1299 px
+réussi  ordinateur, 100 %, nuit : 63 écrans
+réussi  ordinateur, 200 %, nuit : 63 écrans
 réussi  ordinateur, 100 %, claire : 16 écrans
 réussi  ordinateur, 100 %, classique : 16 écrans
 

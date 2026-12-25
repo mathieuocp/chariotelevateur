@@ -19,7 +19,7 @@
         }
       ],
       "raison": "Plus la charge monte, moins le chariot peut porter.",
-      "narration": "Lisez la plaque de capacité et comparez-la avec le poids de la charge. Ce chariot lève deux mille kilogrammes jusqu'à trois mètres. Plus haut, il lève mille deux cents kilogrammes. Ces chiffres sont un exemple. Lisez toujours la plaque de votre chariot.",
+      "narration": "Lisez la plaque de capacité et comparez-la avec le poids de la charge. Ce chariot lève deux mille kilogrammes jusqu'à trois mètres. Plus haut, il lève mille deux cents kilogrammes. Une charge longue réduit aussi la capacité. Lisez toujours la plaque de votre chariot.",
       "source": "cnesst-plaque-p10"
     },
     {
@@ -34,18 +34,18 @@
         },
         {
           "point": "r2",
-          "texte": "Vérifiez que la charge est stable."
+          "texte": "Vérifiez la charge et la palette."
         }
       ],
       "raison": "Mal appuyée, la charge peut glisser au freinage.",
-      "narration": "Engagez les fourches à fond pour appuyer la charge contre le dosseret. Vérifiez que la charge est stable. Mal appuyée, elle peut glisser au freinage.",
+      "narration": "Engagez les fourches à fond pour appuyer la charge contre le dosseret. Vérifiez que la charge est stable et que la palette est en bon état. Mal appuyée, la charge peut glisser au freinage.",
       "source": "pat-renversement-p12"
     },
     {
       "gabarit": "fiche",
       "titre": "Roulez charge basse",
       "image": "charge-basse",
-      "description": "Le chariot roule avec une charge près du sol. Le repère 1 est sur les fourches, le repère 2 sur le mât incliné, le repère 3 sur un travailleur, à distance de la charge.",
+      "description": "Le chariot roule avec une charge près du sol. Le repère 1 est sur les fourches, le repère 2 sur le mât incliné, le repère 3 sur un travailleur, dans l'allée des piétons.",
       "reperes": [
         {
           "point": "r1",
@@ -57,11 +57,11 @@
         },
         {
           "point": "r2",
-          "texte": "Éloignez les personnes."
+          "texte": "Gardez les personnes à distance."
         }
       ],
       "raison": "Une charge levée rend le chariot moins stable.",
-      "narration": "Roulez avec les fourches à dix ou quinze centimètres du sol. Inclinez le mât vers l'arrière : la charge s'appuie sur le dosseret. Une charge levée rend le chariot moins stable. Éloignez les personnes de la charge. Personne ne passe sous des fourches levées.",
+      "narration": "Roulez avec les fourches à dix ou quinze centimètres du sol. Inclinez le mât vers l'arrière : la charge s'appuie sur le dosseret. Une charge levée rend le chariot moins stable. Gardez les personnes à distance de la charge. Personne ne passe sous des fourches levées.",
       "source": "cchst-maitrise"
     },
     {
@@ -108,12 +108,7 @@
         },
         {
           "plan": "freine",
-          "texte": "Au freinage, elle glisse des fourches.",
-          "risque": true
-        },
-        {
-          "plan": "tombe",
-          "texte": "Elle tombe devant un travailleur.",
+          "texte": "Au freinage, elle tombe devant un travailleur.",
           "risque": true
         },
         {
@@ -174,7 +169,10 @@
           "basse"
         ]
       },
-      "source": "pat-charge-p12"
+      "source": "pat-charge-p12",
+      "messages": {
+        "approche": "Approchez lentement de la palette."
+      }
     }
   ]
 }

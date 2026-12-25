@@ -235,6 +235,8 @@ export const PRATIQUES = {
       if (type === 'picked') c.m.horsZone = false;
       if (type === 'load_fall') c.faute('basse');
     },
+    messages: { approche: (c) => c.etape === 'engager' && c.m.ins < 0.9 && c.chariot.z < CHARGE.palette + 3.2 && vite(c, 1.1) },
+    corriger: { approche: 'freiner' },
     alertes: {
       basse: { si: (c) => !!c.chariot.carried && vite(c, 0.25) && c.chariot.forkY > S.haute, delai: 2.5, action: 'abaisser' },
       fond: { si: (c) => c.m.mauvais !== undefined, delai: 2.5, action: 'avancer' },
@@ -265,6 +267,7 @@ export const PRATIQUES = {
       { id: 'ceder', action: 'freiner', fait: (c) => c.m.passe },
       { id: 'repartir', annonce: true, action: 'avancer', fait: () => false },
     ],
+    ordre: ['ralentir', 'klaxonner', 'ceder'],
     alertes: {
       ceder: { si: (c) => c.m.parti && !c.m.passe && c.chariot.x < -2.2 && vite(c, 0.5), action: 'freiner' },
       klaxonner: { si: (c) => !c.m.klaxon && c.chariot.x < -0.4 && c.chariot.x > -3.4, action: 'klaxon' },
@@ -353,19 +356,19 @@ export const PRATIQUES = {
       Object.assign(c.chariot, { forkY: 0.18, tilt: 0 });
       c.monde.addTargetZone(-23.3, -20.7, -13.4, -8, 'P');
     },
-    aide: (c) => (c.etape === 'entrer' ? [fleche([[-22, -8.2], [-22, -10.8]])] : []),
+    aide: (c) => (c.etape === 'entrer' ? [fleche([[-22, -8.6], [-22, -11.4]])] : []),
     etapes: [
-      { id: 'entrer', action: (c) => (enPlace(c) ? 'freiner' : c.chariot.z < -12 ? 'reculer' : 'avancer'), fait: (c) => enPlace(c) && !vite(c, 0.15) },
+      { id: 'entrer', action: (c) => (enPlace(c.chariot) ? 'freiner' : c.chariot.z < -12 ? 'reculer' : 'avancer'), fait: (c) => enPlace(c.chariot) && !vite(c, 0.15) },
       { id: 'abaisser', action: 'abaisser', fait: (c) => c.chariot.forkY < 0.02 },
       { id: 'freiner', action: 'frein', fait: (c) => c.chariot.parkBrake },
       { id: 'arreter', action: 'moteur', fait: (c) => !c.chariot.engineOn },
     ],
-    corriger: { arrive: 'freiner', recule: 'reculer' },
-    messages: { arrive: (c) => c.etape === 'entrer' && enPlace(c), recule: (c) => c.etape === 'entrer' && c.chariot.z < -12.6 },
+    corriger: { approche: 'freiner', arrive: 'freiner', recule: 'reculer' },
+    messages: { approche: (c) => c.etape === 'entrer' && c.chariot.z < -8 && c.chariot.z > -11 && vite(c, 1.6), arrive: (c) => c.etape === 'entrer' && enPlace(c.chariot), recule: (c) => c.etape === 'entrer' && c.chariot.z < -12.6 },
     // l'essai finit quand le moteur est arrêté : ce qui manque alors devient le geste à améliorer
     arrivee(c) {
       if (c.chariot.engineOn || vite(c, 0.05)) return false;
-      if (!enPlace(c)) c.faute('place');
+      if (!enPlace(c.chariot)) c.faute('place');
       if (c.chariot.forkY > 0.03) c.faute('fourches');
       if (!c.chariot.parkBrake) c.faute('frein');
       return true;
@@ -386,13 +389,23 @@ export const PRATIQUES = {
       placer(c.chariot, { x: -22, z: -9, h: 0 });
       Object.assign(c.chariot, { belt: false, engineOn: false, parkBrake: true, forkY: 0, tilt: 0 });
       palettiers(c.monde);
+      const z0 = CHARGE.zone;
+      c.monde.addTargetZone(z0.x0, z0.x1, z0.z0, z0.z1, 'DÉPÔT');
+      c.monde.addTargetZone(-23.3, -20.7, -13.4, -8, 'P');
       for (const [id, x, z] of [['P1', -10, -12], ['P2', 2, -13], ['P3', 12, -12]]) c.monde.addPallet({ id, x, z, h: 0, mass: 500 });
     },
     etapes: [], arrivee: () => false,
     // le quai est loin : ses commandes attendent qu'on s'en approche
     caches: (c) => (Math.hypot(c.chariot.x - QUAI_X, c.chariot.z - DOCK.wallZ) < 9 ? '' : 'retenue niveleur'),
-    corriger: { ceinture: 'ceinture', ...EN_MARCHE_ACTIONS },
-    messages: { ceinture: (c, e) => demarre(c, e) && !c.chariot.belt, ...EN_MARCHE, choc: (c) => c.m.choc },
+    corriger: { ceinture: 'ceinture', ...EN_MARCHE_ACTIONS, quai: 'retenue' },
+    messages: {
+      ceinture: (c, e) => demarre(c, e) && !c.chariot.belt, ...EN_MARCHE, choc: (c) => c.m.choc,
+      quai: (c) => Math.abs(c.chariot.x - QUAI_X) < 3 && c.chariot.z < DOCK.wallZ + 6 && c.chariot.z > DOCK.wallZ && !(c.monde.dock.locked && c.monde.dock.leveler > 0.95),
+      // le trajet complet : une palette déposée, puis le chariot stationné
+      depose: (c) => c.m.depose, gare: (c) => c.m.gare,
+    },
+    evenement(c, type) { if (type === 'placed') c.m.depose ||= c.monde.pallets.some((p) => !p.carried && dansZone(p)); },
+    suivre(c) { const f = c.chariot; if (c.m.depose && enPlace(f) && f.forkY < 0.03 && f.parkBrake && !f.engineOn) c.m.gare = true; },
     camera: VUES.derriere,
   },
 };
@@ -404,5 +417,5 @@ function dansZone(p) { const z = CHARGE.zone; return p.x - 0.4 > z.x0 - 0.3 && p
 // la palette a dépassé la zone, ou passe à côté
 function tropLoin(p) { const z = CHARGE.zone; return !dansZone(p) && p.z - 0.5 < (Math.abs(p.x - CHARGE.x) > 0.95 ? z.z1 - 0.5 : z.z0); }
 const regarde = (c) => c.m.regarde !== undefined && c.t - c.m.regarde < 1.8;
-function enPlace(c) { const f = c.chariot; return Math.abs(f.x + 22) < 0.95 && f.z < -9 && f.z > -12.6 && Math.abs(Math.sin(f.h)) < 0.25; }
+function enPlace(f) { return Math.abs(f.x + 22) < 0.95 && f.z < -9.9 && f.z > -12.6 && Math.abs(Math.sin(f.h)) < 0.25; }
 export { PIECES, vuePiece };

@@ -63,7 +63,10 @@
           "texte": "Il garde le chariot immobile à l'arrêt."
         }
       ],
-      "source": "pat-inspection-p8"
+      "source": "pat-inspection-p8",
+      "aussi": [
+        "pat-ceinture-p13"
+      ]
     },
     {
       "gabarit": "pieces",
@@ -80,12 +83,12 @@
         {
           "id": "pedales",
           "nom": "Pédales",
-          "texte": "Celle de droite accélère, celle du centre freine et celle de gauche ralentit l'approche."
+          "texte": "À droite, l'accélérateur. Au centre, le frein. À gauche, la pédale d'approche lente."
         },
         {
           "id": "inverseur",
           "nom": "Inverseur",
-          "texte": "Il choisit la marche avant ou la marche arrière."
+          "texte": "Il choisit la marche avant ou arrière. Dans vos pratiques, un bouton « Reculer » le remplace."
         },
         {
           "id": "leviers",

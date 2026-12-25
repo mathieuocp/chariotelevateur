@@ -28,6 +28,7 @@ export function pratique(e, ctx) {
     if (!machine || etat !== 'conduite') return;
     if (!portrait.matches && !document.hidden) { machine.reprendre(); ctx.voix.reprendre(); } else { machine.pause(); ctx.voix.suspendre(); }
   };
+  const sansAide = e.libre || !!e.bonEtat, libelleSon = () => txt(ctx.son() ? ui.couperSon : ui.mettreSon);
   const fermerPause = () => { montrer(''); etat = 'conduite'; ajuster(); };
   const pause = () => {
     if (etat !== 'conduite') return;
@@ -35,14 +36,15 @@ export function pratique(e, ctx) {
     machine.pause();
     ctx.voix.suspendre();
     montrer(`<h2>${ui.pause}</h2><button class="principal" data-c>${ui.continuer}</button><button class="second" data-r>${ui.recommencer}</button>
-      ${e.libre ? '' : `<button class="second" data-a>${ui.avecAide}</button>`}<button class="second" data-q>${ui.quitter}</button>`);
-    boutons([['c', fermerPause], ['r', () => lancer(false)], ...(e.libre ? [] : [['a', () => lancer(true)]]), ['q', ctx.accueil]]);
+      ${sansAide ? '' : `<button class="second" data-a>${ui.avecAide}</button>`}<button class="second" data-son aria-pressed="${ctx.son()}">${libelleSon()}</button><button class="second" data-q>${ui.quitter}</button>`);
+    boutons([['c', fermerPause], ['r', () => lancer(false)], ...(sansAide ? [] : [['a', () => lancer(true)]]), ['q', ctx.accueil],
+      ['son', () => { ctx.basculerSon(); const b = $('.carte [data-son]'); b.setAttribute('aria-pressed', ctx.son()); b.innerHTML = libelleSon(); }]]);
   };
 
   // ---------------------------------------------------------------- Commandes : seulement celles de la pratique
   const noms = ctx.commandes, dessins = ctx.pictos;
   function poserCommandes(liste) {
-    zoneCmd.classList.toggle('beaucoup', liste.filter((c) => dessins[c]).length > 4);
+    zoneCmd.classList.toggle('beaucoup', liste.filter((c) => dessins[c]).length > 3);
     const picto = (c) => `<button data-c="${c}" aria-label="${ech(noms[c].nom)}" title="${ech(noms[c].nom)}"${noms[c].type === 'appui' ? ' aria-pressed="false"' : ''}>${dessins[c]}<span>${noms[c].court || noms[c].nom}</span>${tactile ? '' : `<kbd>${noms[c].touches[0]}</kbd>`}</button>`;
     const actions = liste.filter((c) => dessins[c]), conduite = Object.keys(noms).filter((c) => liste.includes(c) && !dessins[c]);
     if (tactile) conduite.reverse();   // pédales : le frein à gauche, l'accélérateur à droite
@@ -164,7 +166,7 @@ export function pratique(e, ctx) {
     corrige = !!e.gestes[g];
     eteindre();
     if (commande) eclairer(commande);
-    retour = setTimeout(() => { corrige = false; if (!ouvert || etat !== 'conduite') return; guide = false; eteindre(); if (e.libre) direConsigne(''); else aider(); }, 4000);
+    retour = setTimeout(() => { corrige = false; if (!ouvert || etat !== 'conduite') return; guide = false; eteindre(); if (e.libre) direConsigne(e.but || ''); else aider(); }, 4000);
   }
 
   // Inspection : la caméra va d'un point à l'autre ; deux réponses possibles
@@ -172,7 +174,8 @@ export function pratique(e, ctx) {
     machine.point(i);
     const p = e.etapes[i];
     direConsigne(p.texte);
-    ctx.ensuite(i ? p.texte : [`${ui.pratiquer}.`, e.but, p.texte]);
+    // la réponse du participant fait passer au point suivant : la voix suit
+    ctx.dire(i ? p.texte : [`${ui.pratiquer}.`, e.but, p.texte]);
     zoneCmd.innerHTML = `<div class="reponses"><button class="second" data-bon>${txt(e.bonEtat)}</button><button class="second" data-defaut>${txt(e.aSignaler)}</button></div>`;
     const repondre = (signaler) => {
       if (etat !== 'conduite') return;
@@ -199,12 +202,19 @@ export function pratique(e, ctx) {
     direConsigne('');
     eteindre();
     clearTimeout(retour);
+    if (e.libre) {   // conduite libre : seul un accident l'arrête
+      const t = ctx.formation.accidents[r.cause];
+      montrer(`<h2>${txt(t)}</h2><button class="principal" data-r>${ui.recommencer}</button><button class="second" data-q>${ui.quitter}</button>`);
+      boutons([['r', () => lancer(false)], ['q', ctx.accueil]]);
+      ctx.ensuite(t);
+      return;
+    }
     ctx.noter(id, r.gestes);
     const l = r.gestes.map((g) => e.gestes[g]).filter(Boolean), accident = ctx.formation.accidents[r.cause], suite = ctx.ensuiteTitre();
     const titre = l.length > 1 ? ui.ameliorer : l[0] || e.reussi;
     montrer(`${accident && l.length ? `<p class="cause">${txt(accident)}</p>` : l.length === 1 ? `<p class="cause">${txt(ui.ameliorer)}</p>` : ''}<h2>${txt(titre)}</h2>
       ${l.length > 1 ? `<ul class="liste">${l.map((t) => `<li>${txt(t)}</li>`).join('')}</ul>` : ''}
-      ${accident ? `<button class="principal" data-r>${ui.avecAide}</button><button class="second" data-c>${ui.continuer}</button>` : `<button class="principal" data-c>${ui.continuer}</button><button class="second" data-r>${ui.refaire}</button>`}
+      ${accident ? `<button class="principal" data-r>${ui.avecAide}</button><button class="second" data-c>${ctx.finBouton()}</button>` : `<button class="principal" data-c>${ctx.finBouton()}</button><button class="second" data-r>${ui.refaire}</button>`}
       ${suite ? `<p class="suite">${ui.ensuite} ${txt(suite)}</p>` : ''}`);
     // une pédale ou une touche encore tenue ne doit pas fermer la carte : elle répond après une seconde
     const des = performance.now() + 900, sur = (f) => () => { if (performance.now() > des) f(); };

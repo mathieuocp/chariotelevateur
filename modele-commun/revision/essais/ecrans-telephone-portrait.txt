@@ -1,11 +1,6 @@
-info    telephone-portrait, 100 %, nuit, equilibre 3 : la page défile de 2 px
-info    telephone-portrait, 100 %, nuit, equilibre 4 : la page défile de 36 px
-info    telephone-portrait, 100 %, nuit, inspection 3 : la page défile de 39 px
-info    telephone-portrait, 100 %, nuit, charge 4 : la page défile de 61 px
-info    telephone-portrait, 100 %, nuit, pietons 3 : la page défile de 23 px
-info    telephone-portrait, 100 %, nuit, quai 3 : la page défile de 7 px
-réussi  telephone-portrait, 100 %, nuit : 59 écrans
-réussi  telephone-portrait, 200 %, nuit : 59 écrans
+info    telephone-portrait, 100 %, nuit, bilan 1 : la page défile de 2004 px
+réussi  telephone-portrait, 100 %, nuit : 63 écrans
+réussi  telephone-portrait, 200 %, nuit : 63 écrans
 réussi  telephone-portrait, 100 %, claire : 16 écrans
 réussi  telephone-portrait, 100 %, classique : 16 écrans
 
