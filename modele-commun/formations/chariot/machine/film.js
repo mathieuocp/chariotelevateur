@@ -134,8 +134,8 @@ const FILMS = {
     { id: 'engager', d: 4.6, debut: (s) => { vide(s, { x: -14, z: -14.6, h: 0 }, { fourches: 0.05, incl: 0 }); s.palette = s.monde.addPallet({ id: 'P1', x: -14, z: -12.2, h: 0, mass: 500 }); },
       conduite: (s) => (s.chariot.insertion(s.chariot, s.palette) < 0.985 ? droite(s.chariot, -14, 0, 0, 0.42) : arret()), camera: (s) => ({ pos: [-10.9, 1.1, -12.1], vers: [-14, 0.5, -13.0], angle: 44 }) },
     { id: 'basse', d: 5.2, conduite: (s) => (s.t < 1.2 ? arret({ lift: s.chariot.forkY < 0.14 ? 0.4 : 0, tilt: s.t > 0.4 ? 1 : 0 }) : droite(s.chariot, -14, 0, 0, 1.0)), camera: (s) => ({ pos: [-10.4, 1.5, -10.4], vers: [-14, 0.6, borner(s.chariot.z + 0.9, -13.6, -9)], angle: 44 }), suivi: 4 },
-    { id: 'haute', d: 4.0, net: true, debut: (s) => { transport(s, -18.5, 1.75); s.personne = attendre(s, -14.2, -6.3); }, conduite: (s) => droite(s.chariot, -14, 0, 0, 2.3), camera: ALLEE, suivi: 3 },
-    { id: 'freine', d: 2.6, conduite: (s) => (s.chariot.z < -12.2 ? droite(s.chariot, -14, 0, 0, 2.3) : arret({ brake: 0.8 })), chaque: verser, camera: ALLEE, suivi: 3 },
+    { id: 'haute', d: 4.0, net: true, debut: (s) => { transport(s, -18.7, 1.75); s.personne = attendre(s, -14.2, -6.3); }, conduite: (s) => droite(s.chariot, -14, 0, 0, 2.3), camera: ALLEE, suivi: 3 },
+    { id: 'freine', d: 2.2, conduite: (s) => (s.chariot.z < -12.2 ? droite(s.chariot, -14, 0, 0, 2.3) : arret({ brake: 0.8 })), chaque: verser, camera: ALLEE, suivi: 3 },
     { id: 'tombe', d: 4.6, conduite: () => arret(), chaque: verser, camera: ALLEE, suivi: 3 },
     { id: 'eloigner', d: 4.4, net: true, debut: (s) => { lacher(s); transport(s, -12.6, 0.15, 0); s.personne = attendre(s, -14.2, -6.3); }, conduite: () => arret(),
       chaque: (s, dt) => { if (s.t > 0.5) ecarter(s, dt); }, camera: ALLEE, suivi: 3 },
@@ -203,6 +203,7 @@ function verser(s, dt) {
   const f = s.chariot, p = s.palette, m = p.mesh;
   if (p.carried && f.v < 2.1 && s.plan.id === 'freine') {
     p.carried = false; f.carried = null; f.carriedLocal = null;
+    p.baseY = 6;   // sa trajectoire est tracée ici : elle n'arrête pas le chariot
     s.chute = { z: m.position.z, y: m.position.y, y0: m.position.y, v: f.v, vy: 0, a: 0, w: 0, t: 0 };
   }
   const c = s.chute;

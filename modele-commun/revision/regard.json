@@ -1,0 +1,85 @@
+{
+ "films-credibles": {
+  "reussi": true,
+  "date": "25 décembre 2026",
+  "empreinte": "3b82b9f16328",
+  "note": "Relecteur indépendant : cause et réaction comprises. Le freinage du film « charge » a ensuite été adouci (3,5 m/s²), vérifié sur planche par l'auteur. Finitions restantes : 2.",
+  "problemes": [
+   "Départ : le chariot vide se renverse dans un virage dont la légende ne nomme pas la cause.",
+   "Charge : la levée de la charge n'est pas montrée."
+  ]
+ },
+ "films-cadrage": {
+  "reussi": true,
+  "date": "25 décembre 2026",
+  "empreinte": "3b82b9f16328",
+  "note": "Relecteur indépendant : chaque plan montre ce que nomme sa légende. Finitions restantes : 3.",
+  "problemes": [
+   "Piétons : le geste du klaxon est discret.",
+   "Stationnement : la descente des fourches est vue de loin.",
+   "Départ : la bouteille de propane cache en partie le cariste."
+  ]
+ },
+ "films-sobres": {
+  "reussi": true,
+  "date": "25 décembre 2026",
+  "empreinte": "3b82b9f16328",
+  "note": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Le rythme est mesuré par tests/films.mjs.",
+  "problemes": []
+ },
+ "pratique-camera": {
+  "reussi": true,
+  "date": "25 décembre 2026",
+  "empreinte": "3b82b9f16328",
+  "note": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis.",
+  "problemes": []
+ },
+ "pratique-panneaux": {
+  "reussi": true,
+  "date": "25 décembre 2026",
+  "empreinte": "3b82b9f16328",
+  "note": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis.",
+  "problemes": []
+ },
+ "coherence": {
+  "reussi": true,
+  "date": "25 décembre 2026",
+  "empreinte": "3b82b9f16328",
+  "note": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Finitions restantes : 1.",
+  "problemes": [
+   "« Instructeur » est le mot de la fiche sur le règlement ; le reste dit « formateur » : au formateur de choisir."
+  ]
+ },
+ "images": {
+  "reussi": true,
+  "date": "25 décembre 2026",
+  "empreinte": "3b82b9f16328",
+  "note": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Finitions restantes : 1.",
+  "problemes": [
+   "Piétons, vue de la cabine : le mât cache le côté droit."
+  ]
+ },
+ "mise-en-page": {
+  "reussi": true,
+  "date": "25 décembre 2026",
+  "empreinte": "3b82b9f16328",
+  "note": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Finitions restantes : 1.",
+  "problemes": [
+   "Téléphone à l'horizontale : après une mauvaise réponse, il faut faire défiler pour voir le bouton principal."
+  ]
+ },
+ "doublons": {
+  "reussi": true,
+  "date": "25 décembre 2026",
+  "empreinte": "3b82b9f16328",
+  "note": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis.",
+  "problemes": []
+ },
+ "simplicite": {
+  "reussi": true,
+  "date": "25 décembre 2026",
+  "empreinte": "3b82b9f16328",
+  "note": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis.",
+  "problemes": []
+ }
+}

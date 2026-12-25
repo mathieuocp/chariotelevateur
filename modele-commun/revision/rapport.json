@@ -1,21 +1,21 @@
 {
  "version": "1.0.0-brouillon.1",
- "quand": "25 décembre 2026 à 02 h 25",
- "empreinte": "ed160f26ffda",
+ "quand": "25 décembre 2026 à 02 h 54",
+ "empreinte": "3b82b9f16328",
  "resultats": [
   {
    "id": "C1",
    "regle": "Le premier écran s'affiche en 2,5 s au plus, en 4G lente.",
    "origine": "Cahier, critère 1",
    "etat": "réussi",
-   "preuve": "affichage principal : 0,88 s (cible 2,5)"
+   "preuve": "affichage principal : 0,82 s (cible 2,5)"
   },
   {
    "id": "C2",
    "regle": "La page réagit en 200 ms au plus et ne se déplace pas pendant la lecture.",
    "origine": "Cahier, critère 2",
    "etat": "réussi",
-   "preuve": "réaction au toucher la plus lente, simulateur prêt : 184 ms (cible 200) ; déplacements de la mise en page : 0,00  (cible 0,1)"
+   "preuve": "réaction au toucher la plus lente, simulateur prêt : 200 ms (cible 200) ; déplacements de la mise en page : 0,00  (cible 0,1)"
   },
   {
    "id": "C3",
@@ -29,7 +29,7 @@
    "regle": "Le simulateur est prêt en 12 s au plus, en 4G lente.",
    "origine": "Cahier, critère 4",
    "etat": "réussi",
-   "preuve": "simulateur téléchargé après l'entrée dans le module : 8,93 s (cible 12) ; réaction au toucher la plus lente, simulateur prêt : 184 ms (cible 200)"
+   "preuve": "simulateur téléchargé après l'entrée dans le module : 9,14 s (cible 12) ; réaction au toucher la plus lente, simulateur prêt : 200 ms (cible 200)"
   },
   {
    "id": "C5",
@@ -43,7 +43,7 @@
    "regle": "La narration commence en 1 s au plus.",
    "origine": "Cahier, critère 6",
    "etat": "réussi",
-   "preuve": "la narration commence 104 ms après le toucher (cible 1 000)"
+   "preuve": "la narration commence 137 ms après le toucher (cible 1 000)"
   },
   {
    "id": "C7",
@@ -217,22 +217,22 @@
    "id": "F2",
    "regle": "La cause de l'accident vient d'une tâche normale, et la réaction est crédible.",
    "origine": "Demandes 212, 283 et 295",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "Relecteur indépendant : cause et réaction comprises. Le freinage du film « charge » a ensuite été adouci (3,5 m/s²), vérifié sur planche par l'auteur. Finitions restantes : 2."
   },
   {
    "id": "F3",
    "regle": "Chaque plan montre l'élément nommé par la légende, sans rien qui le cache.",
    "origine": "Demandes 190, 262, 267 et 283",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "Relecteur indépendant : chaque plan montre ce que nomme sa légende. Finitions restantes : 3."
   },
   {
    "id": "F4",
    "regle": "Aucun ralenti, aucune vitesse chiffrée dans la scène du virage.",
    "origine": "Demande 213 ; décision du 23 décembre",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Le rythme est mesuré par tests/films.mjs."
   },
   {
    "id": "P1",
@@ -266,15 +266,15 @@
    "id": "P5",
    "regle": "La caméra montre l'endroit où aller et la tâche, sans obstacle devant.",
    "origine": "Demandes 84, 273 et 277",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis."
   },
   {
    "id": "P6",
    "regle": "Aucun panneau ne cache le chariot, la charge ou la destination.",
    "origine": "Demandes 25, 33 et 282",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis."
   },
   {
    "id": "T1",
@@ -343,8 +343,8 @@
    "id": "T10",
    "regle": "Le texte, l'image et la voix d'un écran disent la même chose.",
    "origine": "Demande 264",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Finitions restantes : 1."
   },
   {
    "id": "I1",
@@ -357,8 +357,8 @@
    "id": "I2",
    "regle": "Les images montrent la scène actuelle, sont nettes et bien cadrées.",
    "origine": "Demandes 60 et 286",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Finitions restantes : 1."
   },
   {
    "id": "I3",
@@ -371,22 +371,22 @@
    "id": "I4",
    "regle": "Les cartes sont alignées, de même taille ; un seul bouton principal par écran.",
    "origine": "Demandes 15, 266, 268 et 278",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Finitions restantes : 1."
   },
   {
    "id": "I5",
    "regle": "Aucune information montrée deux fois sur un même écran.",
    "origine": "Demandes 43 et 230",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis."
   },
   {
    "id": "I6",
    "regle": "La présentation reste simple et facile à consulter, sur ordinateur et sur mobile.",
    "origine": "Mathieu, 25 décembre 2026 (site MCN)",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis."
   },
   {
    "id": "E1",

@@ -1,4 +1,4 @@
-réussi  la narration commence 205 ms après le toucher (cible 1 000)
+réussi  la narration commence 137 ms après le toucher (cible 1 000)
 réussi  film : 6 légendes, chaque phrase dite en entier avant la suivante
 réussi  « Continuer » reste possible pendant une phrase
 

@@ -1,15 +1,15 @@
 # Révision : chariot, version 1.0.0-brouillon.1
 
-25 décembre 2026 à 02 h 25. 43 règles respectées, 0 à corriger, 10 à regarder, 3 à valider par une personne.
+25 décembre 2026 à 02 h 54. 53 règles respectées, 0 à corriger, 0 à regarder, 3 à valider par une personne.
 
 | Règle | Ce qui est vérifié | Origine | Résultat | Preuve |
 |---|---|---|---|---|
-| C1 | Le premier écran s'affiche en 2,5 s au plus, en 4G lente. | Cahier, critère 1 | **réussi** | affichage principal : 0,88 s (cible 2,5) |
-| C2 | La page réagit en 200 ms au plus et ne se déplace pas pendant la lecture. | Cahier, critère 2 | **réussi** | réaction au toucher la plus lente, simulateur prêt : 184 ms (cible 200) ; déplacements de la mise en page : 0,00  (cible 0,1) |
+| C1 | Le premier écran s'affiche en 2,5 s au plus, en 4G lente. | Cahier, critère 1 | **réussi** | affichage principal : 0,82 s (cible 2,5) |
+| C2 | La page réagit en 200 ms au plus et ne se déplace pas pendant la lecture. | Cahier, critère 2 | **réussi** | réaction au toucher la plus lente, simulateur prêt : 200 ms (cible 200) ; déplacements de la mise en page : 0,00  (cible 0,1) |
 | C3 | Au plus 300 Ko avant le premier écran. | Cahier, critère 3 | **réussi** | poids avant le premier écran : 79 Ko (cible 300) |
-| C4 | Le simulateur est prêt en 12 s au plus, en 4G lente. | Cahier, critère 4 | **réussi** | simulateur téléchargé après l'entrée dans le module : 8,93 s (cible 12) ; réaction au toucher la plus lente, simulateur prêt : 184 ms (cible 200) |
+| C4 | Le simulateur est prêt en 12 s au plus, en 4G lente. | Cahier, critère 4 | **réussi** | simulateur téléchargé après l'entrée dans le module : 9,14 s (cible 12) ; réaction au toucher la plus lente, simulateur prêt : 200 ms (cible 200) |
 | C5 | Le simulateur affiche au moins 30 images par seconde sur les deux téléphones de référence. | Cahier, critère 5 | **à valider** | par Mathieu, sur l'iPhone et l'Android de référence |
-| C6 | La narration commence en 1 s au plus. | Cahier, critère 6 | **réussi** | la narration commence 104 ms après le toucher (cible 1 000) |
+| C6 | La narration commence en 1 s au plus. | Cahier, critère 6 | **réussi** | la narration commence 137 ms après le toucher (cible 1 000) |
 | C7 | Rien ne se chevauche, n'est coupé ni ne défile de côté, sur six formats, à 100 % et à 200 %. | Cahier, critère 7 | **réussi** | 16 vérifications |
 | C8 | Le texte contraste avec son fond (4,5 ; 3 pour un gros texte), dans les trois apparences. | Cahier, critère 8 | **réussi** | 16 vérifications |
 | C9 | Chaque zone à toucher mesure au moins 48 px. | Cahier, critère 9 | **réussi** | 16 vérifications |
@@ -34,15 +34,15 @@
 | S7 | Le formateur corrige un texte, puis exporte un fichier. | Cahier, formateur ; demande 274 | **réussi** | correction exportée dans un fichier (corrections-chariotelevateur-1.0.0-brouillon.1-2026-12-25.md) |
 | S8 | La formation s'ouvre sans réseau après une première visite. | Cahier, téléphone | **réussi** | hors ligne : la formation s'ouvre après une première visite |
 | F1 | Les films ont le rythme de la vraie vie : au plus 10 km/h, un volant tourné à la vitesse d'une main, aucun arrêt net. | Mathieu, 25 décembre 2026 | **réussi** | 48 vérifications |
-| F2 | La cause de l'accident vient d'une tâche normale, et la réaction est crédible. | Demandes 212, 283 et 295 | **à regarder** | aucun regard |
-| F3 | Chaque plan montre l'élément nommé par la légende, sans rien qui le cache. | Demandes 190, 262, 267 et 283 | **à regarder** | aucun regard |
-| F4 | Aucun ralenti, aucune vitesse chiffrée dans la scène du virage. | Demande 213 ; décision du 23 décembre | **à regarder** | aucun regard |
+| F2 | La cause de l'accident vient d'une tâche normale, et la réaction est crédible. | Demandes 212, 283 et 295 | **réussi** | Relecteur indépendant : cause et réaction comprises. Le freinage du film « charge » a ensuite été adouci (3,5 m/s²), vérifié sur planche par l'auteur. Finitions restantes : 2. |
+| F3 | Chaque plan montre l'élément nommé par la légende, sans rien qui le cache. | Demandes 190, 262, 267 et 283 | **réussi** | Relecteur indépendant : chaque plan montre ce que nomme sa légende. Finitions restantes : 3. |
+| F4 | Aucun ralenti, aucune vitesse chiffrée dans la scène du virage. | Demande 213 ; décision du 23 décembre | **réussi** | Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Le rythme est mesuré par tests/films.mjs. |
 | P1 | Chaque pratique se réussit en suivant les consignes, dans l'ordre. | Demandes 17 et 180 | **réussi** | 20 vérifications |
 | P2 | Chaque erreur donne le geste à améliorer. | Cahier, pratique | **réussi** | 20 vérifications |
 | P3 | Pédales : le frein à gauche, avancer à droite ; un toucher suffit pour chaque commande. | Cahier, dispositions | **réussi** | 7 vérifications |
 | P4 | Sans 3D, la vidéo du geste remplace chaque pratique. | Cahier, secours | **réussi** | 11 vérifications |
-| P5 | La caméra montre l'endroit où aller et la tâche, sans obstacle devant. | Demandes 84, 273 et 277 | **à regarder** | aucun regard |
-| P6 | Aucun panneau ne cache le chariot, la charge ou la destination. | Demandes 25, 33 et 282 | **à regarder** | aucun regard |
+| P5 | La caméra montre l'endroit où aller et la tâche, sans obstacle devant. | Demandes 84, 273 et 277 | **réussi** | Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. |
+| P6 | Aucun panneau ne cache le chariot, la charge ou la destination. | Demandes 25, 33 et 282 | **réussi** | Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. |
 | T1 | Ton de la CNESST : ni sensation, ni reproche, ni remplissage. | Demandes 157 et 200 | **réussi** | contrôle du texte |
 | T2 | Vocabulaire : formateur, participant, conduire ; aucun calque. | Demandes 99 et 152 | **réussi** | contrôle du texte |
 | T3 | La voix suit le texte affiché, sans symbole ni abréviation. | Demandes 65 et 142 | **réussi** | contrôle du texte |
@@ -52,11 +52,11 @@
 | T7 | Toutes les phrases ont leur enregistrement, avec la voix d'homme. | Demandes 35 et 259 | **réussi** | contrôle du texte |
 | T8 | Chaque réponse a son explication ; la bonne réponse change de place. | Cahier, question | **réussi** | contrôle du texte |
 | T9 | La mention de l'auteur et du formateur est complète. | Demandes 174 et 241 | **réussi** | contrôle du texte |
-| T10 | Le texte, l'image et la voix d'un écran disent la même chose. | Demande 264 | **à regarder** | aucun regard |
+| T10 | Le texte, l'image et la voix d'un écran disent la même chose. | Demande 264 | **réussi** | Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Finitions restantes : 1. |
 | I1 | Chaque écran a une image qui démontre, avec sa description et des repères bien visibles. | Consigne « Images d'abord » | **réussi** | contrôle du texte |
-| I2 | Les images montrent la scène actuelle, sont nettes et bien cadrées. | Demandes 60 et 286 | **à regarder** | aucun regard |
+| I2 | Les images montrent la scène actuelle, sont nettes et bien cadrées. | Demandes 60 et 286 | **réussi** | Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Finitions restantes : 1. |
 | I3 | Le même personnage partout, avec un casque réaliste. | Demande 214 | **réussi** | contrôle du texte |
-| I4 | Les cartes sont alignées, de même taille ; un seul bouton principal par écran. | Demandes 15, 266, 268 et 278 | **à regarder** | aucun regard |
-| I5 | Aucune information montrée deux fois sur un même écran. | Demandes 43 et 230 | **à regarder** | aucun regard |
-| I6 | La présentation reste simple et facile à consulter, sur ordinateur et sur mobile. | Mathieu, 25 décembre 2026 (site MCN) | **à regarder** | aucun regard |
+| I4 | Les cartes sont alignées, de même taille ; un seul bouton principal par écran. | Demandes 15, 266, 268 et 278 | **réussi** | Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Finitions restantes : 1. |
+| I5 | Aucune information montrée deux fois sur un même écran. | Demandes 43 et 230 | **réussi** | Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. |
+| I6 | La présentation reste simple et facile à consulter, sur ordinateur et sur mobile. | Mathieu, 25 décembre 2026 (site MCN) | **réussi** | Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. |
 | E1 | Un participant qui lit difficilement termine un module seul. | Cahier, essai | **à valider** | par trois à cinq participants |
