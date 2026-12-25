@@ -1,0 +1,155 @@
+{
+  "id": "depart",
+  "titre": "Attachez votre ceinture",
+  "carte": "depart-ceinture",
+  "ecrans": [
+    {
+      "gabarit": "fiche",
+      "titre": "Suivez la formation avant de conduire",
+      "image": "depart-formation",
+      "description": "Une personne debout, à côté du chariot, guide la personne assise au poste de conduite.",
+      "reperes": [
+        {
+          "texte": "Vous avez au moins 16 ans."
+        },
+        {
+          "texte": "Un instructeur supervise votre pratique."
+        }
+      ],
+      "raison": "Le règlement l'exige pour tout cariste.",
+      "narration": "Pour conduire un chariot élévateur, vous avez au moins 16 ans et vous suivez une formation. Elle comprend une pratique supervisée par un instructeur. Le règlement l'exige pour tout cariste.",
+      "source": "rsst-256-2-3"
+    },
+    {
+      "gabarit": "fiche",
+      "titre": "Attachez votre ceinture",
+      "image": "depart-ceinture",
+      "description": "Le cariste est assis au poste de conduite. Le repère 1 montre la ceinture bouclée.",
+      "reperes": [
+        {
+          "point": "r1",
+          "texte": "Bouclez la ceinture avant de démarrer."
+        }
+      ],
+      "raison": "Si le chariot se renverse, la ceinture vous garde dans le siège.",
+      "narration": "Bouclez la ceinture avant de démarrer le moteur. Si le chariot se renverse, la ceinture vous garde dans le siège, sous le toit du chariot.",
+      "source": "pat-ceinture-p13"
+    },
+    {
+      "gabarit": "demonstration",
+      "titre": "Démonstration : attachez votre ceinture",
+      "film": "depart",
+      "description": "Le cariste boucle sa ceinture et part. Sans ceinture, un cariste est éjecté pendant un renversement. Avec la ceinture, il reste dans son siège.",
+      "segments": [
+        {
+          "plan": "boucler",
+          "texte": "Attachez votre ceinture."
+        },
+        {
+          "plan": "demarrer",
+          "texte": "Démarrez le moteur, puis desserrez le frein."
+        },
+        {
+          "plan": "sans",
+          "texte": "Ici, la ceinture n'est pas attachée.",
+          "risque": true
+        },
+        {
+          "plan": "ejecte",
+          "texte": "Le chariot se renverse. Le cariste est éjecté.",
+          "risque": true
+        },
+        {
+          "plan": "attache",
+          "texte": "Attaché, le cariste reste dans son siège."
+        },
+        {
+          "plan": "toujours",
+          "texte": "Attachez votre ceinture à chaque départ."
+        }
+      ],
+      "source": "pat-ceinture-p13"
+    },
+    {
+      "gabarit": "question",
+      "titre": "Le chariot bascule. Que faites-vous ?",
+      "image": "depart-bascule",
+      "description": "Le chariot est renversé sur le côté. Le cariste, attaché, est dans son siège.",
+      "narration": "Le chariot bascule. Que faites-vous ?",
+      "choix": [
+        {
+          "texte": "Je saute hors du chariot.",
+          "retour": "Le toit du chariot peut vous écraser au sol."
+        },
+        {
+          "texte": "Je détache ma ceinture.",
+          "retour": "La ceinture vous garde sous le toit du chariot."
+        },
+        {
+          "texte": "Je reste assis et attaché.",
+          "bon": true,
+          "retour": "Bonne réponse. Le toit du chariot vous protège."
+        }
+      ],
+      "source": "pat-ceinture-p13"
+    },
+    {
+      "gabarit": "question",
+      "titre": "Que manque-t-il avant de partir ?",
+      "image": "depart-sans",
+      "description": "Le cariste est assis au poste de conduite. La ceinture n'est pas bouclée.",
+      "narration": "Que manque-t-il avant de partir ?",
+      "choix": [
+        {
+          "texte": "La ceinture bouclée",
+          "bon": true,
+          "retour": "Bonne réponse. Bouclez-la avant de démarrer."
+        },
+        {
+          "texte": "Les mains sur le volant",
+          "retour": "Les mains sont en place. Regardez le siège."
+        },
+        {
+          "texte": "Le casque",
+          "retour": "Le casque est en place. Regardez le siège."
+        }
+      ],
+      "source": "pat-ceinture-p13"
+    },
+    {
+      "gabarit": "pratique",
+      "titre": "Pratique : attachez votre ceinture",
+      "image": "depart-ceinture",
+      "etapes": [
+        {
+          "id": "ceinture",
+          "texte": "Bouclez la ceinture."
+        },
+        {
+          "id": "moteur",
+          "texte": "Démarrez le moteur."
+        },
+        {
+          "id": "frein",
+          "texte": "Desserrez le frein de stationnement."
+        },
+        {
+          "id": "avancer",
+          "texte": "Avancez jusqu'à l'arrivée."
+        }
+      ],
+      "transition": "Refaites le départ sans aide.",
+      "gestes": {
+        "ceinture": "Bouclez la ceinture avant de partir."
+      },
+      "reussi": "Vous partez avec la ceinture bouclée.",
+      "secours": {
+        "plans": [
+          "attache",
+          "toujours"
+        ]
+      },
+      "source": "pat-ceinture-p13"
+    }
+  ]
+}

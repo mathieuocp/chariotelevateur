@@ -1,0 +1,32 @@
+{
+  "titre": "Chariot élévateur",
+  "sousTitre": "Utilisation sécuritaire",
+  "accueil": {
+    "image": "accueil",
+    "description": "Un chariot élévateur transporte une palette dans un entrepôt. Le cariste porte sa ceinture.",
+    "texte": "Pratiquez huit gestes avant la classe.",
+    "rappel": "La pratique supervisée par un instructeur reste obligatoire.",
+    "source": "rsst-256-2-3",
+    "narration": "Pratiquez huit gestes avant la classe. La formation en ligne prépare à la pratique supervisée par un instructeur, qui reste obligatoire."
+  },
+  "bilan": {
+    "titre": "À améliorer",
+    "titreReussi": "Continuez en classe",
+    "reussi": "Aucun geste à améliorer dans vos pratiques.",
+    "titreReste": "Pratiques à faire",
+    "reste": "Pratiquez chaque geste avant la classe.",
+    "rappel": "La pratique supervisée par un instructeur reste obligatoire.",
+    "source": "rsst-256-2-3"
+  },
+  "libre": {
+    "titre": "Conduite libre",
+    "image": "approche",
+    "narration": "Conduisez librement dans l'entrepôt. Bouclez la ceinture, démarrez le moteur, puis desserrez le frein."
+  },
+  "volant": "Le volant est à gauche. Les pédales sont à droite.",
+  "credit": "Conçu par Mathieu Ouellet, conseiller pédagogique du numérique, en collaboration avec Gilbert Michaud, formateur. © Service aux entreprises du Centre de services scolaire de Kamouraska–Rivière-du-Loup.",
+  "licence": {
+    "texte": "Licence CC BY-NC-SA 4.0",
+    "adresse": "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr"
+  }
+}

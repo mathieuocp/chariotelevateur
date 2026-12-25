@@ -1,0 +1,35 @@
+{
+  "id": "chariotelevateur",
+  "version": "1.0.0-brouillon.1",
+  "langue": "fr-CA",
+  "modules": [
+    "inspection",
+    "depart",
+    "virage",
+    "charge",
+    "pietons",
+    "pente",
+    "quai",
+    "stationnement"
+  ],
+  "logos": [
+    {
+      "fichier": "assets/logo-sae.webp",
+      "nom": "Service aux entreprises, Centre de services scolaire de Kamouraska–Rivière-du-Loup"
+    },
+    {
+      "fichier": "assets/logo-pavillon-avenir.webp",
+      "nom": "Pavillon-de-l'Avenir"
+    }
+  ],
+  "anciennes": {
+    "theory": "inspection",
+    "discover": "inspection",
+    "demo": "virage",
+    "quiz": "bilan",
+    "course": "libre",
+    "play": "libre",
+    "home": "accueil",
+    "help": "accueil"
+  }
+}

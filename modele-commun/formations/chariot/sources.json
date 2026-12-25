@@ -1,0 +1,96 @@
+{
+  "cnesst-inspection-p9": {
+    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 9 (inspection avant l'utilisation, avis au responsable)",
+    "document": "docs/sources/securite-des-chariots-elevateurs.pdf",
+    "page": 9
+  },
+  "cnesst-plaque-p10": {
+    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 10 (plaque de capacité)",
+    "document": "docs/sources/securite-des-chariots-elevateurs.pdf",
+    "page": 10
+  },
+  "cnesst-chaines-p12": {
+    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 12 (chaînes et dosseret)",
+    "document": "docs/sources/securite-des-chariots-elevateurs.pdf",
+    "page": 12
+  },
+  "cnesst-fourches-p13": {
+    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 13 (fourches)",
+    "document": "docs/sources/securite-des-chariots-elevateurs.pdf",
+    "page": 13
+  },
+  "cnesst-klaxon-p17": {
+    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 17 (avertisseur sonore)",
+    "document": "docs/sources/securite-des-chariots-elevateurs.pdf",
+    "page": 17
+  },
+  "cnesst-frein-p18": {
+    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 18 (frein de stationnement)",
+    "document": "docs/sources/securite-des-chariots-elevateurs.pdf",
+    "page": 18
+  },
+  "cnesst-vue-p24": {
+    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 24 (visibilité)",
+    "document": "docs/sources/securite-des-chariots-elevateurs.pdf",
+    "page": 24
+  },
+  "cnesst-pente-p24": {
+    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 24 (plans inclinés)",
+    "document": "docs/sources/securite-des-chariots-elevateurs.pdf",
+    "page": 24
+  },
+  "cnesst-stationnement-p25": {
+    "titre": "CNESST, Pour ne rien oublier concernant la sécurité des chariots élévateurs, page 25 (stationnement)",
+    "document": "docs/sources/securite-des-chariots-elevateurs.pdf",
+    "page": 25
+  },
+  "pat-pietons-p9": {
+    "titre": "Prévention au travail, hiver 2014-2015, page 9 (piétons et intersections)",
+    "document": "docs/sources/dc600_202_144web.pdf",
+    "page": 9
+  },
+  "pat-stabilite-p11": {
+    "titre": "Prévention au travail, hiver 2014-2015, page 11 (triangle de stabilité)",
+    "document": "docs/sources/dc600_202_144web.pdf",
+    "page": 11
+  },
+  "pat-quai-p11": {
+    "titre": "Prévention au travail, hiver 2014-2015, page 11 (quai de chargement)",
+    "document": "docs/sources/dc600_202_144web.pdf",
+    "page": 11
+  },
+  "pat-charge-p12": {
+    "titre": "Prévention au travail, hiver 2014-2015, page 12 (position de la charge)",
+    "document": "docs/sources/dc600_202_144web.pdf",
+    "page": 12
+  },
+  "pat-pente-p12": {
+    "titre": "Prévention au travail, hiver 2014-2015, page 12 (plans inclinés)",
+    "document": "docs/sources/dc600_202_144web.pdf",
+    "page": 12
+  },
+  "pat-ceinture-p13": {
+    "titre": "Prévention au travail, hiver 2014-2015, page 13 (ceinture de sécurité)",
+    "document": "docs/sources/dc600_202_144web.pdf",
+    "page": 13
+  },
+  "rsst-256-2-3": {
+    "titre": "Règlement sur la santé et la sécurité du travail, articles 256.2 et 256.3 (âge et formation)",
+    "adresse": "https://www.legisquebec.gouv.qc.ca/fr/document/rc/S-2.1,%20r.%2013"
+  },
+  "rsst-248-249": {
+    "titre": "Règlement sur la santé et la sécurité du travail, articles 248 et 249 (charge nominale)",
+    "adresse": "https://www.legisquebec.gouv.qc.ca/fr/document/rc/S-2.1,%20r.%2013"
+  },
+  "rsst-256-1": {
+    "titre": "Règlement sur la santé et la sécurité du travail, article 256.1 (retenue de la remorque)",
+    "adresse": "https://www.legisquebec.gouv.qc.ca/fr/document/rc/S-2.1,%20r.%2013"
+  },
+  "cnesst-en004492": {
+    "titre": "CNESST, rapport d'enquête EN004492 (chute d'une pile de portes, zone de chute)"
+  },
+  "cnesst-ed004206-p10": {
+    "titre": "CNESST, rapport d'enquête ED004206, page 10, qui cite la norme ASME B56.1, article 5.3.18 b)",
+    "adresse": "https://www.centredoc.cnesst.gouv.qc.ca/pdf/Enquete/ed004206.pdf"
+  }
+}

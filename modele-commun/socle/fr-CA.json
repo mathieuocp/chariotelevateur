@@ -1,0 +1,17 @@
+{
+  "accueil": "Accueil", "retour": "Retour", "son": "Narration", "lire": "Lire le texte", "reglages": "Réglages", "fermer": "Fermer",
+  "source": "Source", "pause": "Pause", "lecture": "Lecture", "revoir": "Revoir", "continuer": "Continuer",
+  "demonstration": "Démonstration", "pratiquer": "Pratiquer",
+  "recommencer": "Recommencer", "revoirAide": "Revoir l'aide", "quitter": "Quitter", "refaire": "Refaire", "commencer": "Commencer", "reprendre": "Reprendre",
+  "ameliorer": "À améliorer", "modules": "Modules", "termine": "Terminé",
+  "tournerGauche": "Tourner la vue vers la gauche", "tournerDroite": "Tourner la vue vers la droite",
+  "tournerAppareil": "Tournez l'appareil.", "preparation": "Le simulateur se prépare.",
+  "secours": "Le simulateur ne s'ouvre pas sur cet appareil. Regardez le geste.",
+  "apparence": "Apparence", "nuit": "Nuit", "classique": "Classique", "claire": "Claire", "taille": "Taille du texte",
+  "plusPetit": "Réduire le texte", "plusGrand": "Agrandir le texte",
+  "formateur": "Pour le formateur", "modeClasse": "Mode classe", "modeClasseAide": "Une touche change d'écran : flèches ou télécommande. Espace fige la démonstration.",
+  "corriger": "Corriger les textes", "corrigerAide": "Touchez un texte pour proposer une correction.",
+  "avant": "Texte actuel", "apres": "Correction proposée", "enregistrer": "Enregistrer", "retirer": "Retirer",
+  "exporter": "Exporter", "copier": "Copier", "copie": "Copié", "terminer": "Terminer", "corrections": "Corrections",
+  "etape": "Module {m} sur {n}, étape {e} sur 4"
+}

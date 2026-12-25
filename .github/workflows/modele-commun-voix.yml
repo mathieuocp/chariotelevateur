@@ -1,0 +1,46 @@
+# Modèle commun (dossier modele-commun/) : enregistre les phrases nouvelles et les ajoute à la même branche.
+name: Voix du modèle commun
+
+on:
+  push:
+    branches: ['claude/project-thread-u3yppo']
+    paths:
+      - 'modele-commun/formations/**/fr-CA/*.json'
+      - 'modele-commun/socle/fr-CA.json'
+      - 'modele-commun/outils/phrases.mjs'
+      - 'modele-commun/outils/commun.mjs'
+      - 'modele-commun/outils/voix.py'
+      - '.github/workflows/modele-commun-voix.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: modele-commun-voix
+  cancel-in-progress: false
+
+jobs:
+  voix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: pip install edge-tts==7.4.2
+      - run: node modele-commun/outils/phrases.mjs > "$RUNNER_TEMP/phrases.json"
+      - run: python modele-commun/outils/voix.py "$RUNNER_TEMP/phrases.json" modele-commun/formations/chariot/voix/fr-CA
+      - name: Ajout à la branche
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A modele-commun/formations/chariot/voix
+          if git diff --cached --quiet; then echo "Aucun changement."; exit 0; fi
+          git commit -m "Modèle commun : enregistrements de la narration"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

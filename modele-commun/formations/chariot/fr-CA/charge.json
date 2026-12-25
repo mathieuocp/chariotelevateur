@@ -1,0 +1,183 @@
+{
+  "id": "charge",
+  "titre": "Gardez la charge basse",
+  "carte": "charge-basse",
+  "ecrans": [
+    {
+      "gabarit": "fiche",
+      "titre": "Vérifiez le poids de la charge",
+      "image": "charge-plaque",
+      "description": "Gros plan sur la plaque de capacité, au poste de conduite.",
+      "reperes": [
+        {
+          "texte": "Lisez la plaque de capacité."
+        },
+        {
+          "texte": "Comparez avec le poids de la charge."
+        }
+      ],
+      "raison": "Une charge trop lourde fait basculer le chariot.",
+      "narration": "Lisez la plaque de capacité du chariot. Comparez-la avec le poids de la charge. Une charge trop lourde fait basculer le chariot vers l'avant.",
+      "source": "rsst-248-249"
+    },
+    {
+      "gabarit": "fiche",
+      "titre": "Engagez les fourches à fond",
+      "image": "charge-engager",
+      "description": "Les fourches sont engagées à fond sous une palette. Le repère 1 est au dos des fourches, le repère 2 sur la pile.",
+      "reperes": [
+        {
+          "point": "r1",
+          "texte": "Appuyez la charge au dos des fourches."
+        },
+        {
+          "point": "r2",
+          "texte": "Vérifiez que la pile est stable."
+        }
+      ],
+      "raison": "La charge reste ainsi en place pendant le trajet.",
+      "narration": "Engagez les fourches à fond pour appuyer la charge au dos des fourches. Vérifiez que la pile est stable. La charge reste ainsi en place pendant le trajet.",
+      "source": "pat-charge-p12"
+    },
+    {
+      "gabarit": "fiche",
+      "titre": "Roulez avec la charge basse",
+      "image": "charge-basse",
+      "description": "Le chariot roule avec une charge près du sol. Le repère 1 est sur les fourches. Le repère 2 est sur un travailleur, à distance de la charge.",
+      "reperes": [
+        {
+          "point": "r1",
+          "texte": "Gardez les fourches près du sol."
+        },
+        {
+          "point": "r2",
+          "texte": "Éloignez les personnes de la charge."
+        }
+      ],
+      "raison": "Une charge levée peut tomber ou renverser le chariot.",
+      "narration": "Roulez avec les fourches près du sol. Éloignez les personnes de la charge. Une charge levée peut tomber sur une personne ou renverser le chariot.",
+      "source": "cnesst-en004492"
+    },
+    {
+      "gabarit": "demonstration",
+      "titre": "Démonstration : gardez la charge basse",
+      "film": "charge",
+      "description": "Le cariste engage les fourches à fond et roule charge basse. Une charge levée tombe ensuite sur un travailleur. La manœuvre est refaite, la personne à distance.",
+      "segments": [
+        {
+          "plan": "engager",
+          "texte": "Engagez les fourches à fond."
+        },
+        {
+          "plan": "basse",
+          "texte": "Roulez avec la charge basse."
+        },
+        {
+          "plan": "levee",
+          "texte": "Ici, la charge est levée près d'un travailleur.",
+          "risque": true
+        },
+        {
+          "plan": "bascule",
+          "texte": "La charge tombe sur le travailleur.",
+          "risque": true
+        },
+        {
+          "plan": "eloigner",
+          "texte": "Éloignez les personnes de la charge."
+        },
+        {
+          "plan": "sortir",
+          "texte": "Reculez lentement, charge basse."
+        }
+      ],
+      "source": "cnesst-en004492"
+    },
+    {
+      "gabarit": "question",
+      "titre": "Vous partez avec cette charge. Que faites-vous d'abord ?",
+      "image": "charge-haute",
+      "description": "Le chariot porte une palette, les fourches levées plus haut que le toit.",
+      "narration": "Vous partez avec cette charge. Que faites-vous d'abord ?",
+      "choix": [
+        {
+          "texte": "J'abaisse la charge près du sol.",
+          "bon": true,
+          "retour": "Bonne réponse. Le chariot est plus stable."
+        },
+        {
+          "texte": "Je roule lentement, charge levée.",
+          "retour": "Une charge levée peut renverser le chariot."
+        },
+        {
+          "texte": "J'incline la charge vers l'avant.",
+          "retour": "La charge peut glisser des fourches."
+        }
+      ],
+      "source": "pat-charge-p12"
+    },
+    {
+      "gabarit": "question",
+      "titre": "La charge dépasse la capacité indiquée. Que faites-vous ?",
+      "image": "charge-lourde",
+      "description": "Un chariot est arrêté devant une palette de blocs très lourds.",
+      "narration": "La charge dépasse la capacité indiquée. Que faites-vous ?",
+      "choix": [
+        {
+          "texte": "Je la lève très lentement.",
+          "retour": "Trop lourde, elle fait basculer le chariot."
+        },
+        {
+          "texte": "Une personne monte sur le contrepoids.",
+          "retour": "La personne peut tomber. La capacité reste la même."
+        },
+        {
+          "texte": "Je la laisse au sol et j'avise le responsable.",
+          "bon": true,
+          "retour": "Bonne réponse. Le chariot reste sous sa limite."
+        }
+      ],
+      "source": "rsst-248-249"
+    },
+    {
+      "gabarit": "pratique",
+      "titre": "Pratique : gardez la charge basse",
+      "image": "charge-basse",
+      "etapes": [
+        {
+          "id": "engager",
+          "texte": "Engagez les fourches à fond."
+        },
+        {
+          "id": "lever",
+          "texte": "Levez un peu la charge."
+        },
+        {
+          "id": "rouler",
+          "texte": "Roulez jusqu'à la zone verte."
+        },
+        {
+          "id": "deposer",
+          "texte": "Arrêtez, puis déposez la charge."
+        },
+        {
+          "id": "reculer",
+          "texte": "Reculez pour dégager les fourches."
+        }
+      ],
+      "transition": "Déplacez une autre charge, sans aide.",
+      "gestes": {
+        "basse": "Roulez avec la charge basse.",
+        "fond": "Engagez les fourches à fond.",
+        "depot": "Déposez la charge dans la zone."
+      },
+      "reussi": "Vous roulez avec la charge basse et appuyée.",
+      "secours": {
+        "plans": [
+          "basse"
+        ]
+      },
+      "source": "pat-charge-p12"
+    }
+  ]
+}

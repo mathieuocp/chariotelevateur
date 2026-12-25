@@ -1,8 +1,0 @@
-{
-  "titre": "Chariot élévateur",
-  "version": "0.1.0",
-  "langue": "fr-CA",
-  "modules": ["virage"],
-  "credit": "Conçu par Mathieu Ouellet, conseiller pédagogique du numérique, en collaboration avec Gilbert Michaud, formateur. © Service aux entreprises du Centre de services scolaire de Kamouraska–Rivière-du-Loup.",
-  "licence": { "texte": "Licence CC BY-NC-SA 4.0", "adresse": "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" }
-}

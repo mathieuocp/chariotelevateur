@@ -1,0 +1,115 @@
+{
+  "tourner": {
+    "type": "volant",
+    "nom": "Tourner",
+    "touches": [
+      "←",
+      "→"
+    ],
+    "clavier": "Pour tourner, flèches vers la gauche et vers la droite."
+  },
+  "reculer": {
+    "type": "pedale",
+    "nom": "Reculer",
+    "touches": [
+      "↓"
+    ],
+    "clavier": "Pour reculer, touche flèche vers le bas."
+  },
+  "freiner": {
+    "type": "pedale",
+    "nom": "Freiner",
+    "touches": [
+      "Espace"
+    ],
+    "clavier": "Pour freiner, touche Espace."
+  },
+  "avancer": {
+    "type": "pedale",
+    "nom": "Avancer",
+    "touches": [
+      "↑"
+    ],
+    "clavier": "Pour avancer, touche flèche vers le haut."
+  },
+  "ceinture": {
+    "type": "appui",
+    "nom": "Ceinture",
+    "touches": [
+      "B"
+    ],
+    "clavier": "Touche B."
+  },
+  "moteur": {
+    "type": "appui",
+    "nom": "Moteur",
+    "touches": [
+      "M"
+    ],
+    "clavier": "Touche M."
+  },
+  "frein": {
+    "type": "appui",
+    "nom": "Frein de stationnement",
+    "touches": [
+      "P"
+    ],
+    "clavier": "Touche P."
+  },
+  "klaxon": {
+    "type": "tenir",
+    "nom": "Klaxon",
+    "touches": [
+      "K"
+    ],
+    "clavier": "Touche K."
+  },
+  "lever": {
+    "type": "tenir",
+    "nom": "Lever les fourches",
+    "touches": [
+      "R"
+    ],
+    "clavier": "Pour lever, touche R."
+  },
+  "abaisser": {
+    "type": "tenir",
+    "nom": "Abaisser les fourches",
+    "touches": [
+      "F"
+    ],
+    "clavier": "Pour abaisser, touche F."
+  },
+  "inclinerArriere": {
+    "type": "tenir",
+    "nom": "Incliner le mât vers l'arrière",
+    "touches": [
+      "T"
+    ],
+    "clavier": "Pour incliner vers l'arrière, touche T."
+  },
+  "inclinerAvant": {
+    "type": "tenir",
+    "nom": "Incliner le mât vers l'avant",
+    "touches": [
+      "G"
+    ],
+    "clavier": "Pour incliner vers l'avant, touche G."
+  },
+  "retenue": {
+    "type": "appui",
+    "nom": "Retenue de la remorque",
+    "touches": [
+      "Q"
+    ],
+    "clavier": "Touche Q."
+  },
+  "niveleur": {
+    "type": "appui",
+    "nom": "Niveleur de quai",
+    "touches": [
+      "N"
+    ],
+    "clavier": "Touche N."
+  }
+}

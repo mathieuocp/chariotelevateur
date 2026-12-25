@@ -1,0 +1,258 @@
+{
+  "id": "inspection",
+  "titre": "Inspectez le chariot avant de l'utiliser",
+  "carte": "inspection-fiche",
+  "ecrans": [
+    {
+      "gabarit": "piece",
+      "titre": "Contrepoids",
+      "piece": "contrepoids",
+      "image": "piece-contrepoids",
+      "description": "Vue arrière du chariot. Le contrepoids, à l'arrière, est éclairé en bleu.",
+      "texte": "Son poids équilibre la charge à l'avant.",
+      "narration": "Contrepoids. Son poids équilibre la charge à l'avant.",
+      "source": "pat-stabilite-p11"
+    },
+    {
+      "gabarit": "piece",
+      "titre": "Chaînes",
+      "piece": "chaines",
+      "image": "piece-chaines",
+      "description": "Vue avant du chariot. Les chaînes du mât sont éclairées en bleu.",
+      "texte": "Les chaînes lèvent les fourches le long du mât.",
+      "narration": "Chaînes. Les chaînes lèvent les fourches le long du mât.",
+      "source": "cnesst-chaines-p12"
+    },
+    {
+      "gabarit": "piece",
+      "titre": "Fourches",
+      "piece": "fourches",
+      "image": "piece-fourches",
+      "description": "Vue avant du chariot. Les deux fourches sont éclairées en bleu.",
+      "texte": "Elles portent la charge. Cherchez les fissures.",
+      "narration": "Fourches. Elles portent la charge. Cherchez les fissures.",
+      "source": "cnesst-fourches-p13"
+    },
+    {
+      "gabarit": "piece",
+      "titre": "Dosseret",
+      "piece": "dosseret",
+      "image": "piece-dosseret",
+      "description": "Vue avant du chariot. Le dosseret, au-dessus des fourches, est éclairé en bleu.",
+      "texte": "Il empêche la charge de tomber sur le cariste.",
+      "narration": "Dosseret. Il empêche la charge de tomber sur le cariste.",
+      "source": "cnesst-chaines-p12"
+    },
+    {
+      "gabarit": "piece",
+      "titre": "Plaque de capacité",
+      "piece": "plaque",
+      "image": "piece-plaque",
+      "description": "Tableau du poste de conduite. La plaque de capacité est éclairée en bleu.",
+      "texte": "Elle indique la charge maximale permise.",
+      "narration": "Plaque de capacité. Elle indique la charge maximale permise.",
+      "source": "cnesst-plaque-p10"
+    },
+    {
+      "gabarit": "piece",
+      "titre": "Ceinture",
+      "piece": "ceinture",
+      "image": "piece-ceinture",
+      "description": "Siège du cariste. La ceinture est éclairée en bleu.",
+      "texte": "Elle vous retient si le chariot se renverse.",
+      "narration": "Ceinture. Elle vous retient si le chariot se renverse.",
+      "source": "pat-ceinture-p13"
+    },
+    {
+      "gabarit": "piece",
+      "titre": "Klaxon",
+      "piece": "klaxon",
+      "image": "piece-klaxon",
+      "description": "Volant du chariot. Le bouton du klaxon, au centre, est éclairé en bleu.",
+      "texte": "Il avertit les personnes de votre présence.",
+      "narration": "Klaxon. Il avertit les personnes de votre présence.",
+      "source": "cnesst-klaxon-p17"
+    },
+    {
+      "gabarit": "piece",
+      "titre": "Frein de stationnement",
+      "piece": "frein-park",
+      "image": "piece-frein-park",
+      "description": "Poste de conduite. Le levier du frein de stationnement est éclairé en bleu.",
+      "texte": "Il garde le chariot immobile à l'arrêt.",
+      "narration": "Frein de stationnement. Il garde le chariot immobile à l'arrêt.",
+      "source": "cnesst-frein-p18"
+    },
+    {
+      "gabarit": "fiche",
+      "titre": "Inspectez le chariot avant de l'utiliser",
+      "image": "inspection-fiche",
+      "description": "Chariot arrêté, fourches au sol. Le repère 1 est sur les fourches et les chaînes, le repère 2 sur un pneu, le repère 3 au sol, sous le mât.",
+      "reperes": [
+        {
+          "point": "r1",
+          "texte": "Vérifiez les fourches et les chaînes."
+        },
+        {
+          "point": "r2",
+          "texte": "Vérifiez les pneus."
+        },
+        {
+          "point": "r3",
+          "texte": "Cherchez une fuite au sol."
+        }
+      ],
+      "raison": "Une pièce brisée peut faire tomber la charge.",
+      "narration": "Inspectez le chariot avant de l'utiliser. Vérifiez les fourches et les chaînes. Vérifiez ensuite les pneus, puis cherchez une fuite au sol. Une fourche ou une chaîne brisée peut faire tomber la charge.",
+      "source": "cnesst-inspection-p9"
+    },
+    {
+      "gabarit": "fiche",
+      "titre": "Signalez tout défaut",
+      "image": "inspection-signaler",
+      "description": "Une personne montre du doigt une fourche fissurée. Le chariot est arrêté.",
+      "reperes": [
+        {
+          "texte": "Arrêtez d'utiliser le chariot."
+        },
+        {
+          "texte": "Avisez la personne responsable."
+        }
+      ],
+      "raison": "Du personnel qualifié fait la réparation.",
+      "narration": "Si vous trouvez un défaut, arrêtez d'utiliser le chariot et avisez la personne responsable. Du personnel qualifié fait la réparation. Le chariot reste arrêté jusque-là.",
+      "source": "cnesst-inspection-p9"
+    },
+    {
+      "gabarit": "demonstration",
+      "titre": "Démonstration : inspectez le chariot",
+      "film": "inspection",
+      "description": "Les fourches, puis les pneus sont vérifiés. Une fourche est fissurée. Le défaut est signalé et le chariot reste arrêté.",
+      "segments": [
+        {
+          "plan": "fourches",
+          "texte": "Vérifiez les fourches et les chaînes."
+        },
+        {
+          "plan": "pneus",
+          "texte": "Vérifiez les pneus."
+        },
+        {
+          "plan": "fissure",
+          "texte": "Ici, une fourche est fissurée.",
+          "risque": true
+        },
+        {
+          "plan": "chute",
+          "texte": "Une fourche brisée laisse tomber la charge.",
+          "risque": true
+        },
+        {
+          "plan": "signaler",
+          "texte": "Signalez le défaut au responsable."
+        },
+        {
+          "plan": "arret",
+          "texte": "Laissez ce chariot arrêté."
+        }
+      ],
+      "source": "cnesst-inspection-p9"
+    },
+    {
+      "gabarit": "question",
+      "titre": "Cette fourche est fissurée. Que faites-vous ?",
+      "image": "inspection-fissure",
+      "description": "Gros plan sur le talon d'une fourche. Une fissure traverse le métal.",
+      "narration": "Cette fourche est fissurée. Que faites-vous ?",
+      "choix": [
+        {
+          "texte": "Je lève seulement des charges légères.",
+          "retour": "La fourche peut casser, même avec une charge légère."
+        },
+        {
+          "texte": "J'arrête le chariot et je le signale.",
+          "bon": true,
+          "retour": "Bonne réponse. Le chariot attend sa réparation."
+        },
+        {
+          "texte": "Je termine mon travail, puis je le signale.",
+          "retour": "La fourche peut casser pendant ce travail."
+        }
+      ],
+      "source": "cnesst-inspection-p9"
+    },
+    {
+      "gabarit": "question",
+      "titre": "Où est le défaut ?",
+      "image": "inspection-huile",
+      "description": "Chariot arrêté. L'endroit A est sur le mât, l'endroit B au sol sous le mât, l'endroit C sur la roue arrière.",
+      "lettres": [
+        "A",
+        "B",
+        "C"
+      ],
+      "trace": [],
+      "narration": "Où est le défaut ? A : sur le mât. B : au sol. C : sur la roue.",
+      "choix": [
+        {
+          "texte": "Sur le mât",
+          "retour": "Le mât est en bon état. Regardez le sol."
+        },
+        {
+          "texte": "Au sol",
+          "bon": true,
+          "retour": "Bonne réponse. Cette flaque d'huile indique une fuite."
+        },
+        {
+          "texte": "Sur la roue",
+          "retour": "Le pneu est en bon état. Regardez le sol."
+        }
+      ],
+      "source": "cnesst-inspection-p9"
+    },
+    {
+      "gabarit": "pratique",
+      "titre": "Pratique : inspectez le chariot",
+      "image": "inspection-fiche",
+      "etapes": [
+        {
+          "id": "fourches",
+          "texte": "Regardez les fourches. Sont-elles fissurées ?"
+        },
+        {
+          "id": "pneus",
+          "texte": "Regardez les pneus. Sont-ils usés ou coupés ?"
+        },
+        {
+          "id": "sol",
+          "texte": "Regardez le sol. Voyez-vous une fuite ?"
+        },
+        {
+          "id": "plaque",
+          "texte": "Regardez la plaque. Est-elle lisible ?"
+        }
+      ],
+      "transition": "Inspectez un autre chariot, sans aide.",
+      "gestes": {
+        "fourches": "Vérifiez les fourches.",
+        "pneus": "Vérifiez les pneus.",
+        "sol": "Cherchez une fuite au sol.",
+        "plaque": "Vérifiez la plaque de capacité."
+      },
+      "reussi": "Vous trouvez le défaut avant d'utiliser le chariot.",
+      "secours": {
+        "plans": [
+          "signaler",
+          "arret"
+        ]
+      },
+      "source": "cnesst-inspection-p9",
+      "bonEtat": "En bon état",
+      "aSignaler": "À signaler",
+      "corrections": {
+        "bon": "Cette partie est en bon état.",
+        "defaut": "Il y a un défaut ici. Signalez-le."
+      }
+    }
+  ]
+}

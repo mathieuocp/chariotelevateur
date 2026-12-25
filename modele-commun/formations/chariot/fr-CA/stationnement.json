@@ -1,0 +1,177 @@
+{
+  "id": "stationnement",
+  "titre": "Stationnez les fourches au sol",
+  "carte": "stationnement-fiche",
+  "ecrans": [
+    {
+      "gabarit": "fiche",
+      "titre": "Stationnez les fourches au sol",
+      "image": "stationnement-fiche",
+      "description": "Chariot stationné. Le repère 1 est sur les fourches, au sol. Le repère 2 est sur le frein de stationnement, le repère 3 sur le tableau de bord.",
+      "reperes": [
+        {
+          "point": "r1",
+          "texte": "Abaissez les fourches au sol."
+        },
+        {
+          "point": "r2",
+          "texte": "Serrez le frein de stationnement."
+        },
+        {
+          "point": "r3",
+          "texte": "Arrêtez le moteur."
+        }
+      ],
+      "raison": "Des fourches levées peuvent blesser une personne.",
+      "narration": "Pour stationner, abaissez les fourches au sol et serrez le frein de stationnement. Arrêtez ensuite le moteur. Des fourches levées peuvent blesser une personne qui passe.",
+      "source": "cnesst-stationnement-p25"
+    },
+    {
+      "gabarit": "fiche",
+      "titre": "Laissez les accès libres",
+      "image": "stationnement-libre",
+      "description": "Aire de stationnement vue de haut. Le chariot est dans les lignes, loin des portes et des équipements d'incendie.",
+      "reperes": [
+        {
+          "texte": "Stationnez à l'endroit désigné."
+        },
+        {
+          "texte": "Gardez les portes et les escaliers dégagés."
+        }
+      ],
+      "raison": "Les accès servent à évacuer et à combattre un incendie.",
+      "narration": "Stationnez à l'endroit désigné. Gardez les portes, les escaliers et les équipements d'incendie dégagés. Ces accès servent à évacuer et à combattre un incendie.",
+      "source": "cnesst-stationnement-p25"
+    },
+    {
+      "gabarit": "fiche",
+      "titre": "Calez les roues sur une pente",
+      "image": "stationnement-pente",
+      "description": "Chariot arrêté dans une rampe, sans cariste.",
+      "reperes": [
+        {
+          "texte": "Choisissez d'abord un sol plat."
+        },
+        {
+          "texte": "Sur une pente, calez les roues."
+        }
+      ],
+      "raison": "Le chariot peut rouler sans cariste.",
+      "narration": "Choisissez d'abord un sol plat. Si vous stationnez sur une pente, calez les roues en plus de serrer le frein. Sinon, le chariot peut rouler sans cariste.",
+      "source": "cnesst-stationnement-p25"
+    },
+    {
+      "gabarit": "demonstration",
+      "titre": "Démonstration : stationnez le chariot",
+      "film": "stationnement",
+      "description": "Le cariste stationne, abaisse les fourches et serre le frein. Un autre chariot, frein desserré, descend une rampe sans cariste. Le bon stationnement est montré de nouveau.",
+      "segments": [
+        {
+          "plan": "abaisser",
+          "texte": "Abaissez les fourches au sol."
+        },
+        {
+          "plan": "freiner",
+          "texte": "Serrez le frein, puis arrêtez le moteur."
+        },
+        {
+          "plan": "desserre",
+          "texte": "Ici, le frein est desserré, en pente.",
+          "risque": true
+        },
+        {
+          "plan": "roule",
+          "texte": "Le chariot descend sans cariste.",
+          "risque": true
+        },
+        {
+          "plan": "plat",
+          "texte": "Stationnez sur un sol plat, frein serré."
+        }
+      ],
+      "source": "cnesst-stationnement-p25"
+    },
+    {
+      "gabarit": "question",
+      "titre": "Que faites-vous avant de quitter ce chariot ?",
+      "image": "stationnement-leve",
+      "description": "Chariot stationné sans cariste. Les fourches sont levées au-dessus du sol.",
+      "narration": "Que faites-vous avant de quitter ce chariot ?",
+      "choix": [
+        {
+          "texte": "Je laisse les fourches levées.",
+          "retour": "Une personne peut se blesser sur les fourches."
+        },
+        {
+          "texte": "J'abaisse les fourches au sol.",
+          "bon": true,
+          "retour": "Bonne réponse. Le passage est plus sûr."
+        },
+        {
+          "texte": "J'incline le mât vers l'arrière.",
+          "retour": "Les fourches restent levées. Abaissez-les au sol."
+        }
+      ],
+      "source": "cnesst-stationnement-p25"
+    },
+    {
+      "gabarit": "question",
+      "titre": "Vous devez stationner ici. Que faites-vous ?",
+      "image": "stationnement-pente",
+      "description": "Chariot arrêté dans une rampe, sans cariste.",
+      "narration": "Vous devez stationner ici. Que faites-vous ?",
+      "choix": [
+        {
+          "texte": "Je serre le frein et je cale les roues.",
+          "bon": true,
+          "retour": "Bonne réponse. Le chariot reste immobile."
+        },
+        {
+          "texte": "Je serre seulement le frein.",
+          "retour": "Sur une pente, calez aussi les roues."
+        },
+        {
+          "texte": "Je laisse les fourches retenir le chariot.",
+          "retour": "Le frein et les cales retiennent le chariot."
+        }
+      ],
+      "source": "cnesst-stationnement-p25"
+    },
+    {
+      "gabarit": "pratique",
+      "titre": "Pratique : stationnez le chariot",
+      "image": "stationnement-fiche",
+      "etapes": [
+        {
+          "id": "entrer",
+          "texte": "Avancez dans la zone, puis arrêtez."
+        },
+        {
+          "id": "abaisser",
+          "texte": "Abaissez les fourches au sol."
+        },
+        {
+          "id": "freiner",
+          "texte": "Serrez le frein de stationnement."
+        },
+        {
+          "id": "arreter",
+          "texte": "Arrêtez le moteur."
+        }
+      ],
+      "transition": "Refaites le stationnement sans aide.",
+      "gestes": {
+        "fourches": "Abaissez les fourches au sol.",
+        "frein": "Serrez le frein de stationnement.",
+        "place": "Stationnez dans la zone désignée."
+      },
+      "reussi": "Le chariot est immobile, fourches au sol.",
+      "secours": {
+        "plans": [
+          "plat"
+        ]
+      },
+      "source": "cnesst-stationnement-p25"
+    }
+  ]
+}

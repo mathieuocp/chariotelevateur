@@ -1,0 +1,49 @@
+// Pièces présentées en 3D : même vue pour l'image d'attente et pour la vue 3D qui la remplace.
+// tour : angle autour du chariot en degrés (0 = devant, 90 = à la gauche du cariste) ; haut : angle vertical ; dist : distance (m).
+import * as THREE from 'three';
+
+export const PIECES = {
+  contrepoids: { tour: 215, haut: 14, dist: 4.6 },
+  chaines: { tour: 24, haut: 10, dist: 3.4 },
+  fourches: { tour: 38, haut: 22, dist: 3.2 },
+  dosseret: { tour: 28, haut: 14, dist: 3.4 },
+  plaque: { tour: 172, haut: 48, dist: 0.75 },
+  ceinture: { tour: 112, haut: 40, dist: 1.7 },
+  klaxon: { tour: 168, haut: 36, dist: 0.85 },
+  'frein-park': { tour: 118, haut: 34, dist: 1.5 },
+};
+export const POSE_PIECE = { x: -4, z: -11, h: 0.5 };
+const rad = Math.PI / 180;
+
+export function centre(chariot, id) {
+  chariot.root.updateMatrixWorld(true);
+  const b = new THREE.Box3();
+  for (const o of chariot.partObjs[id] || []) {
+    o.traverse((m) => {
+      let v = m;
+      while (v && v.visible) v = v.parent;
+      if (m.isMesh && !v) b.union(new THREE.Box3().setFromObject(m));
+    });
+  }
+  return b.getCenter(new THREE.Vector3());
+}
+export function vuePiece(chariot, id, { tour = 0, haut = 0, zoom = 1 } = {}) {
+  const p = PIECES[id], c = centre(chariot, id);
+  const a = chariot.h + (p.tour + tour) * rad, e = Math.max(-4, Math.min(80, p.haut + haut)) * rad, d = p.dist * zoom;
+  return { pos: [c.x + Math.sin(a) * Math.cos(e) * d, Math.max(0.15, c.y + Math.sin(e) * d), c.z + Math.cos(a) * Math.cos(e) * d], vers: c.toArray(), angle: 46 };
+}
+// La pièce présentée s'éclaire ; rend une fonction qui remet les couleurs.
+export function eclairer(chariot, id) {
+  const faits = [];
+  for (const o of chariot.partObjs[id] || []) {
+    o.traverse((m) => {
+      if (!m.isMesh || !m.material?.emissive) return;
+      const avant = m.material;
+      m.material = avant.clone();
+      m.material.emissive.set(0x2b7399); m.material.emissiveIntensity = avant.map ? 0.5 : 0.6;
+      if (!avant.map) m.material.color.lerp(new THREE.Color(0x78b9d9), 0.6);
+      faits.push([m, avant]);
+    });
+  }
+  return () => { for (const [m, avant] of faits) { m.material.dispose(); m.material = avant; } };
+}

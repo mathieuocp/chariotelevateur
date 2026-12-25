@@ -1,0 +1,193 @@
+{
+  "id": "virage",
+  "titre": "Ralentissez avant le virage",
+  "carte": "fiche",
+  "ecrans": [
+    {
+      "gabarit": "fiche",
+      "titre": "Ralentissez avant le virage",
+      "image": "fiche",
+      "description": "Un chariot élévateur roule en ligne droite vers un virage à droite. Le repère 1 est avant le virage, le repère 2 est dans le virage.",
+      "trace": [
+        {
+          "ligne": "ligne",
+          "ton": "rouge"
+        },
+        {
+          "ligne": "virage",
+          "ton": "marine",
+          "fleche": true
+        }
+      ],
+      "reperes": [
+        {
+          "point": "r1",
+          "texte": "Ralentissez en ligne droite."
+        },
+        {
+          "point": "r2",
+          "texte": "Tournez progressivement."
+        }
+      ],
+      "raison": "Une vitesse excessive augmente le risque de renversement latéral.",
+      "narration": "Ralentissez en ligne droite, avant le virage. Tournez ensuite le volant progressivement. Une vitesse excessive augmente le risque de renversement latéral.",
+      "source": "cnesst-ed004206-p10"
+    },
+    {
+      "gabarit": "fiche",
+      "titre": "Gardez le poids dans le triangle",
+      "image": "virage-triangle",
+      "description": "Chariot vu de côté. Un triangle au sol relie les deux roues avant et le centre de l'essieu arrière.",
+      "trace": [
+        {
+          "ligne": "triangle",
+          "ton": "marine",
+          "droit": true
+        }
+      ],
+      "reperes": [
+        {
+          "point": "r1",
+          "texte": "Deux points sont aux roues avant."
+        },
+        {
+          "point": "r2",
+          "texte": "Le troisième est au centre de l'essieu arrière."
+        }
+      ],
+      "raison": "Hors du triangle, le chariot bascule.",
+      "narration": "Le chariot repose sur un triangle de stabilité. Deux points sont aux roues avant. Le troisième est au centre de l'essieu arrière. Un virage rapide pousse le poids hors du triangle, et le chariot bascule.",
+      "source": "pat-stabilite-p11"
+    },
+    {
+      "gabarit": "demonstration",
+      "titre": "Démonstration : ralentissez avant le virage",
+      "film": "virage",
+      "description": "Le chariot ralentit et tourne sans se renverser. Il refait ensuite le trajet trop vite et se renverse. Il termine par le bon geste.",
+      "segments": [
+        {
+          "plan": "ralentir",
+          "texte": "Ralentissez en ligne droite."
+        },
+        {
+          "plan": "tourner",
+          "texte": "Tournez progressivement."
+        },
+        {
+          "plan": "vite",
+          "texte": "Ici, le chariot arrive trop vite.",
+          "risque": true
+        },
+        {
+          "plan": "renverse",
+          "texte": "Il tourne brusquement et se renverse.",
+          "risque": true
+        },
+        {
+          "plan": "encore",
+          "texte": "Ralentissez avant le virage."
+        },
+        {
+          "plan": "stable",
+          "texte": "Le chariot reste stable."
+        }
+      ],
+      "source": "cnesst-ed004206-p10"
+    },
+    {
+      "gabarit": "question",
+      "titre": "Vous approchez du virage. Que faites-vous ?",
+      "image": "approche",
+      "description": "Vue de l'arrière du chariot. Une flèche montre le virage à droite, devant le chariot.",
+      "trace": [
+        {
+          "ligne": "virage",
+          "ton": "marine",
+          "fleche": true
+        }
+      ],
+      "narration": "Vous approchez du virage. Que faites-vous ?",
+      "choix": [
+        {
+          "texte": "Je tourne vite le volant.",
+          "retour": "Tournez le volant progressivement."
+        },
+        {
+          "texte": "Je ralentis, puis je tourne progressivement.",
+          "bon": true,
+          "retour": "Bonne réponse. Le freinage se fait en ligne droite."
+        },
+        {
+          "texte": "Je tourne, puis je freine.",
+          "retour": "Freiner brusquement en virage augmente le risque de renversement."
+        }
+      ],
+      "source": "cnesst-ed004206-p10"
+    },
+    {
+      "gabarit": "question",
+      "titre": "À quel endroit ralentissez-vous ?",
+      "image": "endroit",
+      "description": "Trajet vu de haut. L'endroit A est avant le virage, l'endroit B dans le virage, l'endroit C après le virage.",
+      "trace": [
+        {
+          "ligne": "trajet",
+          "ton": "marine",
+          "fleche": true
+        }
+      ],
+      "lettres": [
+        "A",
+        "B",
+        "C"
+      ],
+      "narration": "À quel endroit ralentissez-vous ? A : avant le virage. B : dans le virage. C : après le virage.",
+      "choix": [
+        {
+          "texte": "Avant le virage",
+          "bon": true,
+          "retour": "Bonne réponse. Vous tournez ensuite à vitesse réduite."
+        },
+        {
+          "texte": "Dans le virage",
+          "retour": "Freiner brusquement en virage augmente le risque de renversement."
+        },
+        {
+          "texte": "Après le virage",
+          "retour": "Le risque de renversement est dans le virage."
+        }
+      ],
+      "source": "cnesst-ed004206-p10"
+    },
+    {
+      "gabarit": "pratique",
+      "titre": "Pratique : ralentissez avant le virage",
+      "image": "fiche",
+      "etapes": [
+        {
+          "id": "ralentir",
+          "texte": "Ralentissez en ligne droite."
+        },
+        {
+          "id": "tourner",
+          "texte": "Tournez progressivement entre les cônes."
+        }
+      ],
+      "transition": "Refaites le trajet sans aide.",
+      "gestes": {
+        "ralentir": "Ralentissez avant le virage.",
+        "freiner": "Freinez en ligne droite.",
+        "tourner": "Tournez progressivement.",
+        "cones": "Passez entre les cônes."
+      },
+      "reussi": "Vous ralentissez avant le virage. Le chariot reste stable.",
+      "secours": {
+        "plans": [
+          "encore",
+          "stable"
+        ]
+      },
+      "source": "cnesst-ed004206-p10"
+    }
+  ]
+}
