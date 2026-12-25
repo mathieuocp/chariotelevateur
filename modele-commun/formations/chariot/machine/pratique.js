@@ -29,7 +29,9 @@ export function ouvrir(canvas) {
     if (!def) return null;
     return def.inspection ? def.vue(c, def.points[c.point]) : def.camera(c);
   };
-  const angleDe = (v) => (v.angle ? v.angle + (camera.aspect < 1 ? 14 : 0) : camera.aspect > 1.2 ? 55 : 68);
+  // téléphone à l'horizontale : vue plus large, car les commandes couvrent les coins
+  const couche = () => tactile && canvas.clientHeight <= 500 && canvas.clientWidth > canvas.clientHeight;
+  const angleDe = (v) => (v.angle ? v.angle + (camera.aspect < 1 ? 14 : 0) : camera.aspect > 1.2 ? (couche() ? 64 : 55) : 78);
   function cadrer(dt) {
     const v = voulue();
     if (!v) return;
@@ -52,9 +54,9 @@ export function ouvrir(canvas) {
     rendu.setSize(l, h, false);
     camera.aspect = l / h;
     // téléphone à l'horizontale : le sujet se place au-dessus des boutons et à gauche des pédales
-    if (tactile && h <= 500 && l > h && !piece && !balance) camera.setViewOffset(l, h, def?.inspection ? 0 : l * 0.05, h * (def?.inspection ? 0.14 : 0.03), l, h);
+    if (couche() && !piece && !balance) camera.setViewOffset(l, h, def?.inspection ? 0 : l * 0.12, h * (def?.inspection ? 0.14 : -0.02), l, h);
     // ordinateur : les touches occupent le coin droit, le sujet se place un peu à gauche
-    else if (!tactile && def && !def.inspection && !piece && !balance) camera.setViewOffset(l, h, l * 0.07, 0, l, h);
+    else if (!tactile && def && !def.inspection && !piece && !balance) camera.setViewOffset(l, h, l * 0.1, 0, l, h);
     else camera.clearViewOffset();
     camera.updateProjectionMatrix();
     cadrer(boucle ? 0 : null);

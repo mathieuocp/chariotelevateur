@@ -176,7 +176,7 @@ footer .lien { align-self: center; min-height: 48px; }
 [data-gabarit=pratique] .ecran { position: fixed; inset: 0; background: #c9d3dd; color: #e3e8ee; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
 [data-gabarit=pratique] #barre { display: none; }
-.consigne { position: absolute; z-index: 1; left: max(14px, env(safe-area-inset-left)); top: calc(12px + env(safe-area-inset-top)); max-width: min(28rem, calc(100% - 160px)); padding: 10px 16px; background: rgba(18, 22, 28, .92); border-radius: 4px; font-weight: 600; line-height: 1.25; }
+.consigne { position: absolute; z-index: 1; left: max(14px, env(safe-area-inset-left)); top: calc(12px + env(safe-area-inset-top)); max-width: min(36rem, calc(100% - 160px)); padding: 10px 16px; background: rgba(18, 22, 28, .92); border-radius: 4px; font-weight: 600; line-height: 1.25; }
 .ecran > .rondbouton { position: absolute; z-index: 1; right: max(14px, env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); }
 .ecran > .rondbouton.aide { right: calc(max(14px, env(safe-area-inset-right)) + 62px); }
 .commandes button, .commandes .pedale { background: rgba(18, 22, 28, .92); color: #e3e8ee; }
@@ -200,6 +200,7 @@ kbd { font: 600 1.15rem Barlow, sans-serif; border: 2px solid #babbbd; border-ra
 /* beaucoup de commandes (conduite libre) : elles forment une rangée en haut, le chariot reste visible */
 .beaucoup .actions { position: fixed; left: max(14px, env(safe-area-inset-left)); right: calc(80px + env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
 .beaucoup .actions button { min-width: 78px; max-width: 118px; min-height: 58px; background: rgba(18, 22, 28, .92); }
+[data-grand] .beaucoup .actions button { max-width: max-content; }
 .ecran:has(.beaucoup) .consigne { top: calc(102px + env(safe-area-inset-top)); }
 .beaucoup [hidden] { display: none; }
 .pedales { display: flex; gap: 12px; align-items: flex-end; }
@@ -259,6 +260,7 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--fond); 
   :root { --ecran-large: 1.12; }
   .texte { padding-left: 32px; padding-right: 32px; }
   .menu { padding-left: 32px; padding-right: 32px; }
+  [data-gabarit=question] .image { height: 38dvh; }
   .menu ol, .menu ul { grid-template-columns: 1fr 1fr; }
 }
 /* Largeur : image à gauche, texte à droite */
@@ -308,9 +310,9 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--fond); 
   .choix button { min-height: 50px; padding: 6px 12px; }
   /* le bouton reste à l'écran, même quand le texte défile */
   .texte .pied { flex-flow: row wrap; align-items: center; position: sticky; bottom: 0; background: var(--fond); padding: 8px 0 calc(14px + env(safe-area-inset-bottom)); margin-bottom: calc(-14px - env(safe-area-inset-bottom)); }
-  [data-gabarit=question] .texte > .fil { display: none; }
+  :is([data-gabarit=question], [data-gabarit=pieces], [data-gabarit=equilibre]) .texte > .fil { display: none; }
   [data-gabarit=bilan] .texte .pied { position: static; margin-bottom: 0; }
-  .consigne { font-size: clamp(18px, 1rem, 24px); }
+  .consigne { font-size: clamp(18px, 1rem, 24px); max-width: calc(100% - 170px); padding: 6px 14px; }
   .pied .principal, .pied .second { flex: 1 1 0; width: auto; min-width: min-content; }
   .pied .lien { align-self: center; font-size: max(18px, 1.1rem); padding-right: 10px; }
   .etapes i { height: 12px; }
@@ -330,9 +332,12 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--fond); 
   h1 { font-size: 2.7rem; }
   .tete h1 { font-size: 4rem; }
   .texte { padding-left: 44px; padding-right: 44px; gap: 22px; }
-  /* le texte forme un bloc, centré à côté de l'image ; le bouton reste avec lui */
+  /* d'une page à l'autre, le module et le bouton gardent leur place ; le texte est centré entre les deux */
   .image ~ .texte::before, .image ~ .texte::after { content: ''; flex: 1 1 0; }
-  .image ~ .texte .pied { margin-top: 14px; }
+  .image ~ .texte .fil { order: -2; }
+  .image ~ .texte::before { order: -1; }
+  .image ~ .texte::after { order: 1; }
+  .image ~ .texte .pied { order: 2; margin-top: 0; }
   .menu, footer { max-width: 82rem; margin-left: auto; margin-right: auto; }
   footer { width: calc(100% - 56px); }
 }

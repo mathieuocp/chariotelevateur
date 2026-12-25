@@ -88,7 +88,7 @@ const pres = (f, lx, y, lz) => [f.x + lx * Math.cos(f.h) + lz * Math.sin(f.h), (
 export const VUES = {
   derriere: (c) => ({ pos: pres(c.chariot, 1.9, 4.6, -5.4), vers: pres(c.chariot, 0, 0.3, 3.2) }),
   // dans l'axe d'une allée : la caméra reste entre les palettiers
-  allee: (c) => ({ pos: pres(c.chariot, 0.9, 5.7, -4.9), vers: pres(c.chariot, -0.15, 0.3, 3.2) }),
+  allee: (c) => ({ pos: pres(c.chariot, 0.9, 5.7, -5.3), vers: pres(c.chariot, -0.15, 0.6, 4.0) }),
   // de côté : la hauteur des fourches se voit
   charge: (c) => ({ pos: pres(c.chariot, 3.4, 2.9, -3.9), vers: pres(c.chariot, 0, 0.45, 3.0) }),
   // dans la remorque, la caméra suit par la porte, sous le toit
