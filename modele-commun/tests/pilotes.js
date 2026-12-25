@@ -1,0 +1,80 @@
+// Conducteurs automatiques : un essai bien conduit, puis des erreurs voulues. Prouvent que chaque pratique est faisable
+// et que chaque erreur donne le bon geste à améliorer. Injecté dans la page par tests/pratiques.mjs, jamais publié.
+import { viser, droite, arret, borner } from '../formations/chariot/machine/conduite.js';
+import { suivre } from '../formations/chariot/machine/trajet.js';
+import { CHARGE, INTERSECTION, QUAI_X, RAMPE_Z } from '../formations/chariot/machine/pratiques.js';
+
+const PI = Math.PI;
+const rouler = (e) => ({ ...e, brake: e.throttle < -0.4 ? 0.5 : 0, throttle: Math.max(0, e.throttle) });
+const appui = (a, nom, vrai) => { if (!a.actives()[nom] === vrai) a.commandes.surAppui(nom); };
+const lever = (f, y) => ({ lift: f.forkY < y - 0.01 ? 1 : f.forkY > y + 0.01 ? -1 : 0 });
+
+export const PILOTES = {
+  depart: {
+    bien: (a, f, c) => { if (c.etape !== 'avancer') { appui(a, c.etape, c.etape !== 'frein'); return arret(); } return droite(f, 0, -1, PI / 2, 1.8); },
+    'sans ceinture': [(a, f) => { appui(a, 'moteur', true); appui(a, 'frein', false); return droite(f, 0, -1, PI / 2, 1.8); }, 'ceinture'],
+  },
+  virage: {
+    bien: (a, f) => rouler(suivre(f, f.x < -17 ? 2.5 : 1.1)),
+    vite: [(a, f) => rouler(suivre(f, 2.75)), 'ralentir'],
+  },
+  charge: {
+    bien: charge(0.18, 1),
+    'charge haute': [charge(1.2, 1), 'basse'],
+    'hors de la zone': [charge(0.18, 1, -12), 'depot'],
+  },
+  pietons: {
+    bien: pietons(true, true),
+    'sans klaxon': [pietons(false, true), 'klaxonner'],
+    'sans céder': [pietons(true, false), 'ceder'],
+  },
+  pente: {
+    bien: pente(1.2, 1.6),
+    'descente rapide': [pente(2.4, 1.6), 'lentement'],
+  },
+  quai: {
+    bien: (a, f, c) => { appui(a, 'retenue', true); appui(a, 'niveleur', true); return c.monde.dock.leveler > 0.95 ? droite(f, QUAI_X, 0, PI, 0.9) : arret(); },
+    'sans retenue': [(a, f) => droite(f, QUAI_X, 0, PI, 0.9), 'retenue'],
+    'sans niveleur': [(a, f) => { appui(a, 'retenue', true); return droite(f, QUAI_X, 0, PI, 0.9); }, 'niveleur'],
+    vite: [(a, f, c) => { appui(a, 'retenue', true); appui(a, 'niveleur', true); return c.monde.dock.leveler > 0.95 ? droite(f, QUAI_X, 0, PI, 2.4) : arret(); }, 'lentement'],
+  },
+  stationnement: {
+    bien: stationner(true, true, -10.4),
+    'fourches levées': [stationner(false, true, -10.4), 'fourches'],
+    'sans frein': [stationner(true, false, -10.4), 'frein'],
+    'hors de la zone': [stationner(true, true, -5), 'place'],
+  },
+};
+function charge(hauteur, v, zDepot = (CHARGE.zone.z0 + CHARGE.zone.z1) / 2) {
+  return (a, f, c) => {
+    const p = c.palette;
+    if (c.x_pose) return droite(f, CHARGE.x, 0, PI, -0.8);
+    if (!f.carried && c.x_porte) { c.x_pose = true; return arret(); }
+    c.x_porte = !!f.carried;
+    if (!f.carried) return c.m.ins < 0.98 ? droite(f, CHARGE.x, 0, PI, 0.7) : { ...arret(), lift: 1 };
+    if (p.z > zDepot + 0.05) return f.forkY < hauteur - 0.02 ? { ...arret(), lift: 1 } : droite(f, CHARGE.x, 0, PI, borner((p.z - zDepot) * 1.2, 0.25, v));
+    if (Math.abs(f.v) > 0.03) return arret();
+    return { ...arret(), lift: -0.6 };
+  };
+}
+function pietons(klaxon, cede) {
+  return (a, f, c) => {
+    const e = cede && !c.m.passe && f.x < -4 ? arret() : rouler(droite(f, 0, INTERSECTION.z, -PI / 2, f.x > 1.5 ? 2 : 1.2));
+    return { ...e, klaxon: klaxon && f.x < 1 && f.x > 0 };
+  };
+}
+function pente(descente, montee) {
+  return (a, f, c) => (!c.m.haut ? droite(f, 0, RAMPE_Z, PI / 2, montee) : !c.m.arrete ? arret() : droite(f, 0, RAMPE_Z, PI / 2, -descente));
+}
+function stationner(fourches, frein, z) {
+  return (a, f, c) => {
+    if (f.z > z && !c.x_la) return rouler(viser(f, -22, f.z - 2.4, borner((f.z - z) * 1.1, 0.3, 1.4)));
+    c.x_la = true;
+    if (Math.abs(f.v) > 0.03) return arret();
+    if (fourches && f.forkY > 0.005) return arret({ lift: -0.7 });
+    if (frein) appui(a, 'frein', true);
+    appui(a, 'moteur', false);
+    return arret();
+  };
+}
+window.Pilotes = PILOTES;

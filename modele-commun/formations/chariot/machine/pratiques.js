@@ -82,6 +82,7 @@ export const VUES = {
   derriere: (c) => ({ pos: pres(c.chariot, 1.3, 4, -5.6), vers: pres(c.chariot, 0, 0.3, 3.2) }),
   // de côté : la hauteur des fourches se voit
   charge: (c) => ({ pos: pres(c.chariot, 3.4, 2.9, -3.9), vers: pres(c.chariot, 0, 0.35, 1.9) }),
+  quai: (c) => ({ pos: pres(c.chariot, 2.9, 3.6, -5.2), vers: pres(c.chariot, -0.2, 0.6, 3.4) }),
   poste: (c) => ({ pos: pres(c.chariot, 2.5, 2.6, 1.0), vers: pres(c.chariot, 0, 1.25, -0.7), angle: 46 }),
   cote: (c) => ({ pos: pres(c.chariot, -5.4, 2.6, 2.4), vers: pres(c.chariot, 0, 0.7, 0.1), angle: 50 }),
 };
@@ -221,7 +222,7 @@ export const PRATIQUES = {
       palettiers(c.monde);
       const [x, z] = INTERSECTION.attente;
       c.pieton = c.monde.addPedestrian([[x, z], [x, z]], 1.25);
-      c.pieton.scripted = true;   // la personne ne s'arrête pas : c'est au cariste de céder
+      c.pieton.scripted = true;
       c.monde.addTargetZone(-16.8, -13.6, INTERSECTION.z - 1.4, INTERSECTION.z + 1.4, 'ARRIVÉE');
       Object.assign(c.m, { x: 6, entree: 0 });
     },
@@ -232,8 +233,9 @@ export const PRATIQUES = {
       { id: 'ceder', action: 'freiner', fait: (c) => c.m.passe },
       { id: 'repartir', action: 'avancer', fait: () => false },
     ],
-    suivre(c) {
+    suivre(c, entree, dt) {
       const f = c.chariot, avant = f.x - 1.9;   // pointe des fourches
+      if (!c.pieton.ko) c.monde.updatePedestrian(c.pieton, dt, null);   // la personne marche sans regarder le chariot
       if (f.horn && f.x < 4.5 && f.x > -8) c.m.klaxon = true;
       if (!c.m.parti && avant < -2.6) { c.m.parti = true; c.pieton.path = [INTERSECTION.attente, [-8.6, 2.4], INTERSECTION.fin]; c.pieton.idx = 1; }
       if (c.m.x > -3.4 && f.x <= -3.4) { c.m.vite = vite(c, S.intersection); c.m.muet = !c.m.klaxon; }
@@ -317,7 +319,7 @@ export const PRATIQUES = {
       if (c.m.vite || (cause === 'obstacle' && !g.length)) g.push('lentement');
       return g;
     },
-    camera: VUES.derriere,
+    camera: VUES.quai,
   },
 
   stationnement: {
