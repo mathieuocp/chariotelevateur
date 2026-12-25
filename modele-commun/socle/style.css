@@ -73,7 +73,9 @@ button svg { width: 28px; height: 28px; margin: auto; fill: none; stroke: curren
 .choix button:disabled { cursor: default; color: var(--doux); border-color: var(--eteint); }
 .choix button.bon { color: var(--texte); border-color: var(--accent); background: var(--carte); }
 /* petit écran : la bonne réponse reste seule, le titre et l'explication tiennent ensemble */
-@media (max-width: 700px), (max-height: 500px) { .choix.trouve button:not(.bon) { display: none; } }
+@media (max-width: 700px), (max-height: 500px) { .choix.trouve button:not(.bon) { display: none; }
+  /* l'explication prend la place de la réponse écartée : les autres réponses restent visibles */
+  .choix button.autre { display: none; } }
 .choix button.bon i { color: var(--accent); }
 .retour { min-height: 0; }
 .retour.bon, .retour.autre { background: var(--carte); border-left: 5px solid var(--accent); padding: 12px 14px; }
@@ -136,7 +138,9 @@ footer .lien { align-self: center; min-height: 48px; }
 
 /* Pièce en 3D, dans le cadre de l'image */
 .image canvas { touch-action: pan-y; cursor: grab; }
-.tourneurs { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 8px; }
+/* un bouton dans chaque coin : le dessin reste libre au centre */
+.tourneurs { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; justify-content: space-between; pointer-events: none; }
+.tourneurs button { pointer-events: auto; }
 
 /* Téléphone : après une réponse, le bouton de la suite reste visible */
 @media (max-width: 700px) and (orientation: portrait) {
@@ -146,8 +150,6 @@ footer .lien { align-self: center; min-height: 48px; }
   html:not([data-grand]) .pied:has(> .lien) { flex-direction: row; align-items: center; gap: 16px; }
   html:not([data-grand]) .pied .lien { align-self: center; }
   html:not([data-grand]) .pied .lien ~ .principal { flex: 1; width: auto; }
-  /* l'explication prend la place de la réponse écartée : les autres réponses restent visibles */
-  .choix button.autre { display: none; }
   .titre-film { font-size: 1.7rem; color: var(--doux); }
 }
 [data-gabarit=question] .retour, [data-gabarit=equilibre] .retour { scroll-margin-bottom: 130px; }
@@ -314,7 +316,10 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--fond); 
   .etapes i { height: 12px; }
   #barre { gap: 2px; }
   .tete { min-height: 100dvh; }
-  .objectifs ul { grid-template-columns: 1fr 1fr; gap: 4px 14px; }
+  .objectifs ul { gap: 2px; margin-top: 2px; }
+  /* cinq choix : deux rangées, l'explication reste visible */
+  html:not([data-grand]) .ecran .situations:has(button:nth-child(5)) { grid-template-columns: 1fr 1fr 1fr; }
+  html:not([data-grand]) .ecran .situations:has(button:nth-child(5)) button { grid-column: auto; padding: 6px 8px; }
   .tete h1 { font-size: 2.3rem; }
   .tete .texte { gap: 6px; padding-bottom: 0; }
   .tete .pied { margin-bottom: 0; }
