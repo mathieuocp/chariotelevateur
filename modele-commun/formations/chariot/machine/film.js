@@ -6,7 +6,7 @@ import { DEMOS } from '../../../../src/demos.js';
 import { bayInfo, DOCK, RAMP, PLATFORM } from '../../../../src/world.js';
 import { textTexture } from '../../../../src/textures.js';
 import { PIECES, POSE_PIECE, vuePiece, eclairer } from './pieces.js';
-import { transparent } from './equilibre.js';
+import { equilibre, transparent } from './equilibre.js';
 import { fissure, huile, cale, etiquette, crochet, calesRemorque, CROCHET, CALE_REMORQUE } from './defauts.js';
 
 const PI = Math.PI, deg = PI / 180;
@@ -299,6 +299,8 @@ const VUES = {
     points: (s) => { const a = pres(s.chariot, 0.5, 0.02, 0), b = pres(s.chariot, -0.5, 0.02, 0), c = pres(s.chariot, 0, 0.02, -1.6); return { triangle: [a, b, c, a], r1: [a, b], r2: [c] }; } },
   'equilibre-levier': { prep: (s) => { vide(s, { x: -14, z: -12, h: 0 }, { incl: 0 }); porter(s, { mass: 1000 }); }, camera: (s) => ({ pos: pres(s.chariot, 6.4, 1.5, -0.4), vers: pres(s.chariot, 0, 0.95, -0.45), angle: 44 }),
     points: (s) => ({ r1: [pres(s.chariot, 0.5, 0.75, 1.15)], r2: [pres(s.chariot, 0.5, 0.95, -1.95)], A: [pres(s.chariot, 0.5, 0.95, -1.95)], B: [pres(s.chariot, 0.3, 2.15, -0.5)], C: [pres(s.chariot, 0.5, 0.33, 0.0)] }) },
+  'virage-poids': { sansPlafond: true, prep: (s) => { vide(s, { x: -14, z: -9, h: 0 }, { incl: 0 }); const q = equilibre(s); q.montrer('virage', true); s.ajouts = [() => q.retirer()]; s.sol = q.sol(); }, pos: [-8.6, 4.2, -13.2], vers: [-13.9, 0.95, -9.1], angle: 42,
+    points: (s) => ({ r1: [s.sol] }) },
   'charge-plaque': { prep: (s) => vide(s, { x: -14, z: -10, h: 0.35 }), camera: (s) => vuePiece(s.chariot, 'plaque', { zoom: 0.62 }) },
   'charge-engager': { prep: (s) => { vide(s, { x: -14, z: -13.4, h: 0 }, { incl: 0, fourches: 0.05 }); const p = s.monde.addPallet({ id: 'P1', x: -14, z: -12.27, h: 0, mass: 500 }); s.chariot.attach(p, 0.06, true); s.chariot.updateCarried(); s.chariot.syncMesh(); }, pos: [-9.6, 1.5, -11.4], vers: [-14, 0.85, -13.0], angle: 42,
     points: (s) => ({ r1: [pres(s.chariot, 0.5, 0.75, 0.62)], r2: [pres(s.chariot, 0.5, 1.15, 1.35)] }) },

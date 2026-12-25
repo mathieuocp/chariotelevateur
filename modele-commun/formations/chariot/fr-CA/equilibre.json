@@ -45,7 +45,7 @@
           "texte": "Le troisième est au centre de l'essieu arrière."
         }
       ],
-      "raison": "Hors du triangle, le chariot bascule.",
+      "raison": "Si le poids en sort, le chariot bascule.",
       "narration": "Le chariot repose sur un triangle de stabilité. Deux points sont aux roues avant. Le troisième est au centre de l'essieu arrière. Un virage rapide pousse le poids hors du triangle, et le chariot bascule.",
       "source": "pat-stabilite-p11"
     },

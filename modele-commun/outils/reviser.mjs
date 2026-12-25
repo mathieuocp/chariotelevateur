@@ -20,6 +20,7 @@ const VAGUES = [
   [['vitesse', 'vitesse.mjs']],
   [['voix', 'parcours.mjs', 'voix']],
   [['clavier', 'parcours.mjs', 'clavier'], ['reglages', 'parcours.mjs', 'reglages']],
+  [['suite', 'parcours.mjs', 'suite'], ['aide', 'parcours.mjs', 'aide']],
   [['tactile', 'parcours.mjs', 'tactile'], ['secours', 'parcours.mjs', 'secours']],
   [['pratiques', 'pratiques.mjs'], ['films', 'films.mjs']],
   ...[['telephone-portrait', 'ordinateur'], ['telephone-paysage', 'televiseur'], ['tablette-portrait', 'tablette-paysage']].map((l) => l.map((f) => [`ecrans-${f}`, 'ecrans.mjs', f])),

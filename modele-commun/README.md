@@ -3,7 +3,7 @@
 Nouvelle version complète, construite d'après le cahier des charges du modèle commun. Elle sert de formation modèle pour
 les autres. Elle ne change rien à la formation en ligne : tout se trouve dans ce dossier.
 
-Huit modules, un geste par module. Chaque module a une à trois fiches, une démonstration, deux questions et une pratique 3D.
+Deux parties. **Comprendre** : les pièces du chariot, puis son équilibre (le poids se déplace dans le triangle, en 3D). **Faire** : huit modules, un geste par module : une à trois fiches, une question, une démonstration, puis une seule pratique, « À votre tour ». L'aide paraît après 10 s sans action, après une erreur ou au toucher du bouton « ? ». « Continuer » mène toujours à la suite ; les gestes à améliorer attendent dans le bilan.
 
 | Dossier | Contenu |
 |---|---|

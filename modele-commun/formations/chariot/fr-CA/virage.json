@@ -30,9 +30,24 @@
           "texte": "Tournez progressivement."
         }
       ],
-      "raison": "Un virage rapide pousse le poids hors du triangle.",
-      "narration": "Ralentissez en ligne droite, avant le virage. Tournez ensuite le volant progressivement. Un virage rapide pousse le poids hors du triangle, et le chariot se renverse.",
+      "raison": "Freiner brusquement en virage augmente le risque de renversement.",
+      "narration": "Ralentissez en ligne droite, avant le virage. Tournez ensuite le volant progressivement. Freiner brusquement en virage augmente le risque de renversement.",
       "source": "cnesst-ed004206-p10"
+    },
+    {
+      "gabarit": "fiche",
+      "titre": "Gardez le poids dans le triangle",
+      "image": "virage-poids",
+      "description": "Chariot transparent qui penche dans un virage. Le repère 1 est au sol, à l'endroit où le poids pousse, hors du triangle.",
+      "reperes": [
+        {
+          "point": "r1",
+          "texte": "Trop vite, le poids sort du triangle."
+        }
+      ],
+      "raison": "Le chariot se renverse alors sur le côté.",
+      "narration": "Dans un virage pris trop vite, le poids sort du triangle. Le chariot se renverse alors sur le côté. Ralentir avant le virage garde le poids à l'intérieur.",
+      "source": "pat-stabilite-p11"
     },
     {
       "gabarit": "question",

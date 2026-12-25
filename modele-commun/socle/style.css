@@ -71,7 +71,6 @@ button svg { width: 28px; height: 28px; margin: auto; fill: none; stroke: curren
 .retour.autre { border-left-color: var(--bord); }
 
 [data-gabarit=question] .image { height: min(27dvh, 76vw); }
-[data-gabarit=equilibre] .image { height: min(36dvh, 76vw); }
 
 /* Accueil : le bouton principal, puis tous les modules visibles d'un coup */
 [data-gabarit=accueil] .ecran { display: block; }
@@ -96,6 +95,11 @@ footer img { height: 44px; width: auto; max-width: 42%; object-fit: contain; }
 
 /* Équilibre : une situation à la fois */
 .situations { display: grid; gap: 8px; }
+@media (orientation: portrait) and (max-width: 700px) {
+  [data-gabarit=equilibre] .image { height: min(34dvh, 76vw); }
+  html:not([data-grand]) .situations { grid-template-columns: 1fr 1fr; }
+  .situations button:first-child { grid-column: 1 / -1; }
+}
 .situations button { text-align: left; min-height: 52px; padding: 8px 14px; border: 2px solid var(--moyen); line-height: 1.2; }
 .situations button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--fond); font-weight: 600; }
 .retour.risque { background: var(--carte); border-left: 5px solid var(--rouge); padding: 12px 14px; }

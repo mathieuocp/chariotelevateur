@@ -101,6 +101,8 @@ export function equilibre({ scene, monde, chariot }) {
       vu.tangage += ((hors && but.sz > 0 ? 0.1 : 0) - vu.tangage) * k;
       poser();
     },
+    // endroit du sol où le poids pousse
+    sol: () => [POSE.x + vu.sx, 0.03, POSE.z + vu.sz],
     dedans: () => dansTriangle(but.sx, but.sz),
     vue: (tour, haut, debout) => {
       const a = (128 + tour) * Math.PI / 180, e = Math.max(4, Math.min(80, 34 + haut)) * Math.PI / 180, d = debout ? 7.6 : 6.6;
