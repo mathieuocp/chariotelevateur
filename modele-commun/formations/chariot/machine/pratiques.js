@@ -80,6 +80,8 @@ const rampe = (x) => 0.02 + RAMP.h * Math.max(0, Math.min(1, (x - RAMP.x0) / (RA
 const pres = (f, lx, y, lz) => [f.x + lx * Math.cos(f.h) + lz * Math.sin(f.h), (f.y || 0) + y, f.z - lx * Math.sin(f.h) + lz * Math.cos(f.h)];
 export const VUES = {
   derriere: (c) => ({ pos: pres(c.chariot, 1.9, 4.6, -5.4), vers: pres(c.chariot, 0, 0.3, 3.2) }),
+  // dans l'axe d'une allée : la caméra reste entre les palettiers
+  allee: (c) => ({ pos: pres(c.chariot, 0.5, 4.6, -5.4), vers: pres(c.chariot, 0, 0.3, 3.2) }),
   // de côté : la hauteur des fourches se voit
   charge: (c) => ({ pos: pres(c.chariot, 3.4, 2.9, -3.9), vers: pres(c.chariot, 0, 0.35, 1.9) }),
   quai: (c) => ({ pos: pres(c.chariot, -2.7, 3.5, -5.0), vers: pres(c.chariot, 0.2, 0.7, 3.6) }),
@@ -253,7 +255,7 @@ export const PRATIQUES = {
       if (c.m.vite) g.push('ralentir');
       return g.length || cause === 'arrivee' ? g : ['ralentir'];
     },
-    camera: VUES.derriere,
+    camera: VUES.allee,
   },
 
   pente: {
@@ -289,7 +291,7 @@ export const PRATIQUES = {
       if (c.m.vite) g.push('lentement');
       return g;
     },
-    camera: (c) => (c.m.haut ? VUES.cote(c) : VUES.derriere(c)),
+    camera: (c) => (c.m.haut ? VUES.cote(c) : VUES.allee(c)),
   },
 
   quai: {

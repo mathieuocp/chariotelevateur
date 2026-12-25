@@ -7,7 +7,7 @@
       "gabarit": "fiche",
       "titre": "Stationnez les fourches au sol",
       "image": "stationnement-fiche",
-      "description": "Chariot stationné. Le repère 1 est sur les fourches, au sol. Le repère 2 est sur le frein de stationnement, le repère 3 sur le tableau de bord.",
+      "description": "Chariot stationné. Le repère 1 est sur les fourches, au sol. Le repère 2 est sur le frein de stationnement, le repère 3 sur le capot du moteur.",
       "reperes": [
         {
           "point": "r1",
@@ -46,13 +46,14 @@
     {
       "gabarit": "fiche",
       "titre": "Calez les roues sur une pente",
-      "image": "stationnement-pente",
-      "description": "Chariot arrêté dans une rampe, sans cariste.",
+      "image": "stationnement-cales",
+      "description": "Chariot arrêté dans une rampe, sans cariste. Des cales jaunes bloquent les roues. Le repère 2 est sur une cale.",
       "reperes": [
         {
           "texte": "Choisissez d'abord un sol plat."
         },
         {
+          "point": "r2",
           "texte": "Sur une pente, calez les roues."
         }
       ],

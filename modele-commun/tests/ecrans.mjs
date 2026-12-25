@@ -43,6 +43,11 @@ const mesurer = (p) => p.evaluate(() => {
     if (direct && t < 16) d.push(`texte de ${t} px : ${nom(e)}`);
     if (direct && t < 18 && !e.closest('.lien, kbd, .credit')) d.push(`texte principal de ${t} px : ${nom(e)}`);
     if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth && s.display !== 'inline') d.push(`texte coupé : ${nom(e)}`);
+    if (direct) {   // le texte lui-même, pas seulement sa boîte
+      const plage = document.createRange(), cadre = e.closest('.ecran > .texte, .carte, dialog, .consigne, .menu')?.getBoundingClientRect();
+      plage.selectNodeContents(e);
+      if (cadre && plage.getBoundingClientRect().right > cadre.right + 1) d.push(`texte qui dépasse : ${nom(e)}`);
+    }
     if (b.left < -1 || b.right > L + 1) d.push(`hors de l'écran : ${nom(e)}`);
     if (direct) {
       const a = lum(rgb(s.color)), f = lum(fond(e)), c = (Math.max(a, f) + 0.05) / (Math.min(a, f) + 0.05);

@@ -1,5 +1,6 @@
 // Scène commune au film, aux images et à la pratique : l'entrepôt et le chariot du simulateur actuel.
 import * as THREE from 'three';
+import { textTexture } from '../../../../src/textures.js';
 import { World } from '../../../../src/world.js';
 import { Forklift } from '../../../../src/forklift.js';
 import { addEnvironment } from '../../../../src/materials.js';
@@ -7,9 +8,17 @@ import { addEnvironment } from '../../../../src/materials.js';
 export { THREE };
 
 // L'entrepôt du simulateur, sans le poteau « Klaxonnez » du coin du virage : le chariot qui bascule le heurtait,
-// et le renversement semblait venir du choc. Aucune vitesse chiffrée non plus : l'employeur la fixe. Les deux poteaux du bas de la rampe cachaient le chariot.
+// et le renversement semblait venir du choc. Aucune vitesse chiffrée non plus : l'employeur la fixe. Les deux poteaux du bas de la rampe cachaient le chariot, celui du quai cachait la porte.
 class Entrepot extends World {
-  sign(x, z, ...reste) { if ((x > -13 && x < -10 && z > 0) || /km\/h|PENTE|AMONT/.test(reste.join())) return; super.sign(x, z, ...reste); }
+  sign(x, z, ...reste) { if ((x > -13 && x < -10 && z > 0) || /km\/h|PENTE|AMONT|RETENUE/.test(reste.join())) return; super.sign(x, z, ...reste); }
+  // nom de la destination : blanc sur vert foncé, lisible sur un téléphone
+  addTargetZone(x0, x1, z0, z1, nom) {
+    const z = super.addTargetZone(x0, x1, z0, z1, nom), e = z.group.children.find((o) => o.isSprite);
+    e.material.map = textTexture(nom, { w: 512, h: 128, bg: '#1b6b3f', color: '#ffffff', font: 'bold 84px sans-serif' });
+    e.scale.set(nom.length < 3 ? 1 : 2.4, 0.6, 1);
+    if (nom.length < 3) e.material.map = textTexture(nom, { w: 214, h: 128, bg: '#1b6b3f', color: '#ffffff', font: 'bold 96px sans-serif' });
+    return z;
+  }
 }
 
 export function creerScene(canvas, { ombres = 2048, ratio = 1 } = {}) {

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 
 export const PIECES = {
   contrepoids: { tour: 215, haut: 14, dist: 4.6 },
-  chaines: { tour: 24, haut: 10, dist: 3.4 },
+  chaines: { tour: 20, haut: 8, dist: 2.7 },
   fourches: { tour: 38, haut: 22, dist: 3.2 },
   dosseret: { tour: 28, haut: 14, dist: 3.4 },
   plaque: { tour: 172, haut: 48, dist: 0.75 },
@@ -40,8 +40,10 @@ export function eclairer(chariot, id) {
       if (!m.isMesh || !m.material?.emissive) return;
       const avant = m.material;
       m.material = avant.clone();
-      m.material.emissive.set(0x2b7399); m.material.emissiveIntensity = avant.map ? 0.5 : 0.6;
-      if (!avant.map) m.material.color.lerp(new THREE.Color(0x78b9d9), 0.6);
+      // une pièce blanche ou imprimée se teinte, une pièce foncée s'éclaire
+      const clair = avant.map || avant.color.getHSL({}).l > 0.6;
+      m.material.emissive.set(0x2b7399); m.material.emissiveIntensity = clair ? 0.15 : 0.6;
+      if (clair) m.material.color.set(0x5fb0dd); else m.material.color.lerp(new THREE.Color(0x4fa6d6), 0.85);
       faits.push([m, avant]);
     });
   }

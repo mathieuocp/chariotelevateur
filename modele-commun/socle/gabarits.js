@@ -142,7 +142,7 @@ function question(e, ctx) {
       b.querySelector('i').innerHTML = c.bon ? ICONES.oui : ICONES.non;
       retour.innerHTML = txt(c.retour);
       retour.className = `retour ${c.bon ? 'bon' : 'autre'}`;
-      if (c.bon) for (const x of boutons) x.disabled = true; else b.disabled = true;
+      if (c.bon) { b.parentElement.classList.add('trouve'); for (const x of boutons) x.disabled = true; } else b.disabled = true;
       bSuite.hidden = false;
       ctx.dire(c.retour);
       bSuite.parentElement.scrollIntoView({ block: 'nearest' });

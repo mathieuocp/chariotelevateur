@@ -20,7 +20,7 @@ const NOIR = () => new THREE.MeshBasicMaterial({ color: 0x0b0d10, side: THREE.Do
 export function fissure(chariot) {
   const fourche = chariot.partObjs.fourches.map((o) => o.parent).find((g) => g.position.x > 0), faits = [];
   const poser = (trace, x, y, z, ry) => {
-    const bord = new THREE.Mesh(ruban(trace, 0.02), new THREE.MeshBasicMaterial({ color: 0xc8662a, side: THREE.DoubleSide }));
+    const bord = new THREE.Mesh(ruban(trace, 0.016), new THREE.MeshBasicMaterial({ color: 0xa8623a, side: THREE.DoubleSide }));
     const trait = new THREE.Mesh(ruban(trace, 0.006), NOIR());
     trait.position.z = 0.001;
     const g = new THREE.Group();
@@ -32,18 +32,46 @@ export function fissure(chariot) {
   for (const c of [1, -1]) poser([[-0.022, 0.006], [0, -0.008], [0.022, -0.002]], c * 0.0612, 0.11, 0, c * Math.PI / 2);
   return () => faits.forEach((g) => g.removeFromParent());
 }
-// Flaque d'huile sous le mât
+// Flaque d'huile sous le mât, à côté des fourches
 export function huile(scene, chariot) {
   const forme = new THREE.Shape();
   const n = 26;
   for (let i = 0; i <= n; i++) {
     const a = i / n * Math.PI * 2, r = 0.42 * (1 + 0.22 * Math.sin(3 * a + 1) + 0.1 * Math.sin(7 * a));
-    forme[i ? 'lineTo' : 'moveTo'](r * 1.5 * Math.cos(a), r * Math.sin(a));
+    forme[i ? 'lineTo' : 'moveTo'](r * 1.3 * Math.cos(a), r * Math.sin(a));
   }
   const m = new THREE.Mesh(new THREE.ShapeGeometry(forme), new THREE.MeshStandardMaterial({ color: 0x14100b, roughness: 0.08, metalness: 0.2 }));
   m.rotation.x = -Math.PI / 2;
   const s = Math.sin(chariot.h), c = Math.cos(chariot.h);
-  m.position.set(chariot.x + s * 0.75 + c * 0.1, 0.011, chariot.z + c * 0.75 - s * 0.1);
+  m.position.set(chariot.x + s * 0.95 + c * 0.55, 0.011, chariot.z + c * 0.95 - s * 0.55);
   scene.add(m);
   return () => { scene.remove(m); m.geometry.dispose(); };
+}
+// Cales jaunes contre les roues, du côté du bas de la pente (le chariot est face au haut)
+export function cale(scene, chariot) {
+  const f = new THREE.Shape();
+  f.moveTo(0, 0); f.lineTo(0.3, 0); f.lineTo(0.3, 0.05); f.quadraticCurveTo(0.12, 0.08, 0.02, 0.2); f.lineTo(0, 0.2);
+  const g = new THREE.ExtrudeGeometry(f, { depth: 0.24, bevelEnabled: false }).translate(0, 0, -0.12), m = new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.7 });
+  const mises = [];
+  chariot.root.updateMatrixWorld(true);
+  for (const [roues, r] of [[chariot.frontWheels, 0.33], [chariot.rearWheels, 0.27]]) for (const o of roues) {
+    const q = new THREE.Mesh(g, m), c = chariot.rollGroup.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
+    q.position.set(c.x, c.y - r, c.z - r - 0.2); q.rotation.y = -Math.PI / 2; q.castShadow = true;
+    chariot.rollGroup.add(q); mises.push(q);
+  }
+  return () => { mises.forEach((q) => q.removeFromParent()); g.dispose(); m.dispose(); };
+}
+// Étiquette « Ne pas utiliser » suspendue au montant du toit
+export function etiquette(chariot) {
+  const c = document.createElement('canvas'); c.width = 360; c.height = 480;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 360, 480); x.fillStyle = '#da3a42'; x.fillRect(0, 0, 360, 190);
+  x.strokeStyle = '#fff'; x.lineWidth = 22; x.beginPath(); x.arc(180, 95, 62, 0, 7); x.moveTo(136, 51); x.lineTo(224, 139); x.stroke();
+  x.fillStyle = '#12161c'; x.textAlign = 'center'; x.font = 'bold 74px sans-serif';
+  ['NE PAS', 'UTILISER'].forEach((t, i) => x.fillText(t, 180, 290 + i * 100, 330));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.56), new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.8 }));
+  m.position.set(0, 1.35, 0.62);
+  chariot.bodyGroup.add(m);
+  return () => { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); t.dispose(); };
 }

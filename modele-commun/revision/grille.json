@@ -406,11 +406,12 @@
  },
  {
   "id": "I1",
-  "regle": "Chaque écran a une image qui démontre, avec sa description.",
+  "regle": "Chaque écran a une image qui démontre, avec sa description et des repères bien visibles.",
   "origine": "Consigne « Images d'abord »",
   "par": "texte",
   "controles": [
    "images",
+   "reperesVisibles",
    "descriptions"
   ]
  },

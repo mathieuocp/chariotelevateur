@@ -22,8 +22,8 @@ export const TOURNER_APPAREIL = `<svg viewBox="0 0 220 160" aria-hidden="true" f
 const COULEURS = { rouge: '#DA3A42', marine: '#1E516D' };
 // Repères et trajets posés sur une image de 1200 × 900 (points projetés par outils/rendre.mjs)
 export function calque(ecran, points) {
-  if (!ecran.trace) return '';
   const p = points[ecran.image];
+  if (!p || !(ecran.trace?.length || ecran.lettres || ecran.reperes?.some((r) => p[r.point]))) return '';
   const lisse = (l, droit) => l.reduce((d, [x, y], i) => {
     if (!i) return `M${x} ${y}`;
     if (droit || l.length < 3) return `${d} L${x} ${y}`;
@@ -31,13 +31,13 @@ export function calque(ecran, points) {
     const a = l[Math.max(0, i - 2)], b = l[i - 1], c = l[Math.min(l.length - 1, i + 1)];
     return `${d} C${b[0] + (x - a[0]) / 6} ${b[1] + (y - a[1]) / 6} ${x - (c[0] - b[0]) / 6} ${y - (c[1] - b[1]) / 6} ${x} ${y}`;
   }, '');
-  const traces = ecran.trace.map((t, i) => {
+  const traces = (ecran.trace || []).map((t, i) => {
     const c = COULEURS[t.ton], d = lisse(p[t.ligne], t.droit);
     const bout = t.fleche ? `<marker id="fl${i}" markerWidth="4" markerHeight="4" refX="1.4" refY="2" orient="auto" markerUnits="strokeWidth"><path d="M0 0L4 2L0 4z" fill="${c}"/></marker>` : '';
     return `${bout}<path d="${d}" stroke="#fff" stroke-width="26" stroke-linecap="round" fill="none" opacity=".75"/>
       <path d="${d}" stroke="${c}" stroke-width="17" stroke-linecap="${t.fleche ? 'butt' : 'round'}" fill="none"${t.fleche ? ` marker-end="url(#fl${i})"` : ''}/>`;
   }).join('');
   const rond = ([x, y], t) => `<circle cx="${x}" cy="${y}" r="36" fill="#DA3A42" stroke="#fff" stroke-width="5"/><text x="${x}" y="${y + 16}" text-anchor="middle">${t}</text>`;
-  const reperes = (ecran.reperes || []).map((r, i) => (p[r.point] ? rond(p[r.point][0], i + 1) : '')).join('') + (ecran.lettres || []).map((l) => rond(p[l][0], l)).join('');
+  const reperes = (ecran.reperes || []).map((r, i) => (p[r.point] ? p[r.point].map((q) => rond(q, i + 1)).join('') : '')).join('') + (ecran.lettres || []).map((l) => rond(p[l][0], l)).join('');
   return `<svg class="calque" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${traces}${reperes}</svg>`;
 }

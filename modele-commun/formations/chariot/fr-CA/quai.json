@@ -7,15 +7,15 @@
       "gabarit": "fiche",
       "titre": "Vérifiez la remorque avant d'entrer",
       "image": "quai-fiche",
-      "description": "Quai de chargement. Le repère 1 est sur le voyant vert, le repère 2 sur la remorque, le repère 3 sur le niveleur.",
+      "description": "Quai de chargement. Le repère 1 est sur la remorque, le repère 2 sur le voyant vert, le repère 3 sur le niveleur.",
       "reperes": [
-        {
-          "point": "r1",
-          "texte": "Attendez le voyant vert."
-        },
         {
           "point": "r2",
           "texte": "Vérifiez la retenue ou les cales."
+        },
+        {
+          "point": "r1",
+          "texte": "Attendez le voyant vert."
         },
         {
           "point": "r3",
@@ -23,7 +23,7 @@
         }
       ],
       "raison": "Une remorque libre peut s'éloigner du quai.",
-      "narration": "Avant d'entrer dans la remorque, attendez le voyant vert. Vérifiez la retenue ou les cales, puis le niveleur. Une remorque libre peut s'éloigner du quai, et le chariot tombe dans l'espace.",
+      "narration": "Avant d'entrer dans la remorque, vérifiez la retenue ou les cales. Attendez le voyant vert, puis vérifiez le niveleur. Une remorque libre peut s'éloigner du quai, et le chariot tombe dans l'espace.",
       "source": "rsst-256-1"
     },
     {

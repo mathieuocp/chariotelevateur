@@ -47,6 +47,9 @@ export function ouvrir(canvas) {
     if (!l || !h) return;
     rendu.setSize(l, h, false);
     camera.aspect = l / h;
+    // téléphone à l'horizontale : le sujet se place au-dessus des boutons et à gauche des pédales
+    if (tactile && h <= 500 && l > h && !piece) camera.setViewOffset(l, h, def?.inspection ? 0 : l * 0.05, h * (def?.inspection ? 0.14 : 0.08), l, h);
+    else camera.clearViewOffset();
     camera.updateProjectionMatrix();
     cadrer(boucle ? 0 : null);
     rendu.render(scene, camera);

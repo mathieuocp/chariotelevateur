@@ -66,6 +66,12 @@ export const CONTROLES = {
   }).map(({ ou }) => `${ou} : la narration s'éloigne du texte affiché`),
   enregistrements: () => dites.filter((p) => !c.voix.includes(p.cle)).map((p) => `sans enregistrement : « ${p.texte} »`),
   images: () => ecrans.filter(({ e }) => !e.image && !e.film && !['bilan'].includes(e.gabarit)).map(({ ou }) => `${ou} : sans image`),
+  // un repère reste visible quand l'image est recadrée (téléphone, téléviseur), et n'en cache pas un autre
+  reperesVisibles: () => ecrans.flatMap(({ e, ou }) => {
+    const p = c.points[e.image] || {}, l = [...(e.reperes || []).map((r, i) => [i + 1, p[r.point]]), ...(e.lettres || []).map((x) => [x, p[x]?.slice(0, 1)])].flatMap(([n, q]) => (q || []).map((xy) => [n, xy]));
+    return [...l.filter(([, [x, y]]) => x < 190 || x > 1010 || y < 130 || y > 770).map(([n]) => `${ou} : repère ${n} trop près du bord`),
+      ...l.flatMap(([n, a], i) => l.slice(i + 1).filter(([, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 78).map(([m]) => `${ou} : repères ${n} et ${m} superposés`))];
+  }),
   descriptions: () => ecrans.filter(({ e }) => (e.image || e.film) && e.gabarit !== 'pratique' && !e.description).map(({ ou }) => `${ou} : image sans description`),
   socleNeutre: () => fichiers(path.join(RACINE, 'socle')).flatMap((f) => (/\.(js|json|css|html)$/.test(f) ? readFileSync(f, 'utf8').split('\n').flatMap((l, i) => (/\b(chariot|élévateur|fourches?|cariste|mât|palette|godet|pont roulant|grue)\b/i.test(l) ? [`${path.relative(RACINE, f)}:${i + 1}`] : [])) : [])),
   editionPublique: () => (existsSync(SITE) ? fichiers(SITE).filter((f) => /edit|admin/i.test(path.basename(f))).map((f) => path.relative(SITE, f)) : ['site non construit']),

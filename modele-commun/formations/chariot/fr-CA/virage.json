@@ -11,7 +11,7 @@
       "trace": [
         {
           "ligne": "ligne",
-          "ton": "rouge"
+          "ton": "marine"
         },
         {
           "ligne": "virage",
@@ -37,7 +37,7 @@
       "gabarit": "fiche",
       "titre": "Gardez le poids dans le triangle",
       "image": "virage-triangle",
-      "description": "Chariot vu de côté. Un triangle au sol relie les deux roues avant et le centre de l'essieu arrière.",
+      "description": "Chariot vu de trois quarts. Un triangle au sol relie les deux roues avant et le centre de l'essieu arrière.",
       "trace": [
         {
           "ligne": "triangle",
