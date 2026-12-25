@@ -1,4 +1,4 @@
-"""Enregistre les phrases nouvelles de la formation modèle (voix Sylvie, fr-CA, comme la formation actuelle).
+"""Enregistre les phrases nouvelles de la formation modèle (voix d'homme par défaut, fr-CA, demande 259).
 
 Usage : node modele-commun/outils/phrases.mjs > phrases.json ; python modele-commun/outils/voix.py phrases.json <dossier>
 """
@@ -6,7 +6,7 @@ import asyncio, json, os, sys
 
 import edge_tts
 
-VOIX, VITESSE = 'fr-CA-SylvieNeural', '+10%'
+VOIX, VITESSE = 'fr-CA-AntoineNeural', '+10%'
 
 
 async def une(limite, p, dossier):
