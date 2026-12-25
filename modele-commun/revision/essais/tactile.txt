@@ -1,0 +1,9 @@
+réussi  pédales : frein à gauche, avancer à droite (freiner, avancer)
+réussi  écran tactile : pédale, puis volant vers la droite
+réussi  « Commencer » lance l'essai sans aide
+réussi  « Continuer » passe au module suivant
+réussi  écran tactile : la ceinture se boucle d'un toucher
+réussi  inspection : chaque point se fait au toucher, jusqu'à la fin
+réussi  téléphone à la verticale : l'image demande de tourner l'appareil
+
+Aucune erreur.

@@ -1,0 +1,16 @@
+info    telephone-paysage, 100 %, nuit, inspection 12 : la page défile de 56 px
+info    telephone-paysage, 100 %, nuit, depart 4 : la page défile de 29 px
+info    telephone-paysage, 100 %, nuit, virage 4 : la page défile de 16 px
+info    telephone-paysage, 100 %, nuit, charge 5 : la page défile de 29 px
+info    telephone-paysage, 100 %, nuit, charge 6 : la page défile de 56 px
+info    telephone-paysage, 100 %, nuit, pietons 4 : la page défile de 42 px
+info    telephone-paysage, 100 %, nuit, pietons 5 : la page défile de 42 px
+info    telephone-paysage, 100 %, nuit, pente 5 : la page défile de 2 px
+info    telephone-paysage, 100 %, nuit, quai 3 : la page défile de 42 px
+info    telephone-paysage, 100 %, nuit, stationnement 5 : la page défile de 29 px
+info    telephone-paysage, 100 %, nuit, stationnement 6 : la page défile de 56 px
+info    telephone-paysage, 100 %, nuit, bilan 1 : la page défile de 26 px
+réussi  telephone-paysage, 100 %, nuit : 61 écrans
+réussi  telephone-paysage, 200 %, nuit : 61 écrans
+
+Aucune erreur.

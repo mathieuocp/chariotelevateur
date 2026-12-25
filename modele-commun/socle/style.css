@@ -18,7 +18,7 @@ button { font: inherit; color: inherit; background: none; border: 0; border-radi
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 svg { display: block; }
-.insecable { white-space: nowrap; }
+.insecable { display: inline-block; max-width: 100%; }
 button svg { width: 28px; height: 28px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Barre : en haut sur téléphone, rail étroit à gauche sur grand écran. Sa taille ne suit pas celle du texte. */
@@ -121,7 +121,7 @@ kbd { font: 600 1.15rem Barlow, sans-serif; border: 2px solid #babbbd; border-ra
 .droite .actions[data-n="10"] { grid-auto-flow: row; grid-template-columns: repeat(5, 54px); gap: 6px; }
 .droite .actions[data-n="10"] button { width: 54px; height: 54px; }
 .pedales { display: flex; gap: 12px; align-items: flex-end; }
-.pedale { min-width: 84px; padding: 0 8px 10px; height: 96px; display: flex; align-items: flex-end; justify-content: center; border: 3px solid #e3e8ee; border-radius: 6px; font-weight: 600; font-size: min(1.1rem, 24px); touch-action: none; }
+.pedale { min-width: 84px; padding: 0 8px 10px; height: 96px; display: flex; align-items: flex-end; justify-content: center; border: 3px solid #e3e8ee; border-radius: 6px; font-weight: 600; font-size: clamp(18px, 1.1rem, 24px); touch-action: none; }
 .pedale.grande { height: 126px; }
 .reponses { position: absolute; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 14px; width: min(34rem, calc(100% - 40px)); }
 .reponses .second { border-color: #e3e8ee; }

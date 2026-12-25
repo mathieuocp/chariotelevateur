@@ -1,0 +1,399 @@
+{
+ "version": "1.0.0-brouillon.1",
+ "quand": "25 décembre 2026 à 00 h 54",
+ "empreinte": "b1e842068b2b",
+ "resultats": [
+  {
+   "id": "C1",
+   "regle": "Le premier écran s'affiche en 2,5 s au plus, en 4G lente.",
+   "origine": "Cahier, critère 1",
+   "etat": "réussi",
+   "preuve": "affichage principal : 0,81 s (cible 2,5)"
+  },
+  {
+   "id": "C2",
+   "regle": "La page réagit en 200 ms au plus et ne se déplace pas pendant la lecture.",
+   "origine": "Cahier, critère 2",
+   "etat": "réussi",
+   "preuve": "réaction au toucher la plus lente, simulateur prêt : 192 ms (cible 200) ; déplacements de la mise en page : 0,00  (cible 0,1)"
+  },
+  {
+   "id": "C3",
+   "regle": "Au plus 300 Ko avant le premier écran.",
+   "origine": "Cahier, critère 3",
+   "etat": "réussi",
+   "preuve": "poids avant le premier écran : 78 Ko (cible 300)"
+  },
+  {
+   "id": "C4",
+   "regle": "Le simulateur est prêt en 12 s au plus, en 4G lente.",
+   "origine": "Cahier, critère 4",
+   "etat": "réussi",
+   "preuve": "simulateur téléchargé après l'entrée dans le module : 8,70 s (cible 12) ; réaction au toucher la plus lente, simulateur prêt : 192 ms (cible 200)"
+  },
+  {
+   "id": "C5",
+   "regle": "Le simulateur affiche au moins 30 images par seconde sur les deux téléphones de référence.",
+   "origine": "Cahier, critère 5",
+   "etat": "à valider",
+   "preuve": "par Mathieu, sur l'iPhone et l'Android de référence"
+  },
+  {
+   "id": "C6",
+   "regle": "La narration commence en 1 s au plus.",
+   "origine": "Cahier, critère 6",
+   "etat": "réussi",
+   "preuve": "la narration commence 83 ms après le toucher (cible 1 000)"
+  },
+  {
+   "id": "C7",
+   "regle": "Rien ne se chevauche, n'est coupé ni ne défile de côté, sur six formats, à 100 % et à 200 %.",
+   "origine": "Cahier, critère 7",
+   "etat": "à corriger",
+   "preuve": "9 cas"
+  },
+  {
+   "id": "C8",
+   "regle": "Le texte contraste avec son fond (4,5 ; 3 pour un gros texte), dans les trois apparences.",
+   "origine": "Cahier, critère 8",
+   "etat": "réussi",
+   "preuve": "11 vérifications"
+  },
+  {
+   "id": "C9",
+   "regle": "Chaque zone à toucher mesure au moins 48 px.",
+   "origine": "Cahier, critère 9",
+   "etat": "réussi",
+   "preuve": "11 vérifications"
+  },
+  {
+   "id": "C10",
+   "regle": "Tout se fait au clavier et l'élément choisi se voit.",
+   "origine": "Cahier, critère 10",
+   "etat": "réussi",
+   "preuve": "10 vérifications"
+  },
+  {
+   "id": "C11",
+   "regle": "Tout se comprend sans le son.",
+   "origine": "Cahier, critère 11",
+   "etat": "réussi",
+   "preuve": "sans son ni mouvement, la démonstration va au bout avec ses légendes"
+  },
+  {
+   "id": "C12",
+   "regle": "Animations réduites : l'image finale reste fixe.",
+   "origine": "Cahier, critère 12",
+   "etat": "réussi",
+   "preuve": "animations réduites : l'image finale du plan reste fixe (4.5 s)"
+  },
+  {
+   "id": "C13",
+   "regle": "Chaque écran respecte son nombre de mots.",
+   "origine": "Cahier, critère 13",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "C14",
+   "regle": "Aucune consigne de plus de 20 mots ; 14 mots en moyenne au plus.",
+   "origine": "Cahier, critère 14",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "C15",
+   "regle": "Chaque titre nomme le bon geste.",
+   "origine": "Cahier, critère 15 ; demande 96",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "C15b",
+   "regle": "Les gestes, leur ordre et les explications sont justes.",
+   "origine": "Cahier, critère 15 ; demande 261",
+   "etat": "à valider",
+   "preuve": "par un formateur"
+  },
+  {
+   "id": "C16",
+   "regle": "Chaque écran a sa source, avec la page ou l'article.",
+   "origine": "Cahier, critère 16 ; demande 187",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "C17",
+   "regle": "Aucune phrase de la narration n'est coupée par la formation.",
+   "origine": "Cahier, critère 17 ; demandes 269 et 282",
+   "etat": "réussi",
+   "preuve": "film : 6 légendes, chaque phrase dite en entier avant la suivante ; « Continuer » reste possible pendant une phrase"
+  },
+  {
+   "id": "C18",
+   "regle": "Aucun point, aucune note, aucune étoile, aucun verdict.",
+   "origine": "Cahier, critère 18 ; demandes 271, 275 et 276",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "C19",
+   "regle": "Le socle ne contient aucun mot propre à une machine : une correction vaut pour toutes les formations.",
+   "origine": "Cahier, critère 19 ; demande 199",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "C20",
+   "regle": "Aucune page publiée ne permet de modifier le contenu.",
+   "origine": "Cahier, critère 20 ; demande 111",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "S1",
+   "regle": "6 à 8 modules ; au plus 3 fiches, une démonstration, 2 questions, puis la pratique.",
+   "origine": "Cahier, structure",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "S2",
+   "regle": "L'accueil et le bilan rappellent la pratique supervisée par un instructeur.",
+   "origine": "Cahier ; RSST, article 256.3",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "S3",
+   "regle": "Sur un téléphone à la verticale, l'image prend au plus 40 % de l'écran.",
+   "origine": "Cahier, dispositions",
+   "etat": "réussi",
+   "preuve": "11 vérifications"
+  },
+  {
+   "id": "S4",
+   "regle": "Le texte mesure au moins 18 px (16 px pour un lien) et 28 px au téléviseur.",
+   "origine": "Cahier, visuel ; demande 299",
+   "etat": "à corriger",
+   "preuve": "19 cas"
+  },
+  {
+   "id": "S5",
+   "regle": "L'accueil propose de reprendre là où le participant s'est arrêté.",
+   "origine": "Cahier, participant",
+   "etat": "réussi",
+   "preuve": "clavier : avancer, tourner à droite, freiner ; au retour, l'accueil propose de reprendre"
+  },
+  {
+   "id": "S6",
+   "regle": "Mode classe : narration coupée, une touche par écran, image figée d'une touche.",
+   "origine": "Cahier, formateur ; demande 263",
+   "etat": "réussi",
+   "preuve": "6 vérifications"
+  },
+  {
+   "id": "S7",
+   "regle": "Le formateur corrige un texte, puis exporte un fichier.",
+   "origine": "Cahier, formateur ; demande 274",
+   "etat": "réussi",
+   "preuve": "correction exportée dans un fichier (corrections-chariotelevateur-1.0.0-brouillon.1-2026-12-25.md)"
+  },
+  {
+   "id": "S8",
+   "regle": "La formation s'ouvre sans réseau après une première visite.",
+   "origine": "Cahier, téléphone",
+   "etat": "réussi",
+   "preuve": "hors ligne : la formation s'ouvre après une première visite"
+  },
+  {
+   "id": "F1",
+   "regle": "Les films ont le rythme de la vraie vie : au plus 10 km/h, un volant tourné à la vitesse d'une main, aucun arrêt net.",
+   "origine": "Mathieu, 25 décembre 2026",
+   "etat": "réussi",
+   "preuve": "47 vérifications"
+  },
+  {
+   "id": "F2",
+   "regle": "La cause de l'accident vient d'une tâche normale, et la réaction est crédible.",
+   "origine": "Demandes 212, 283 et 295",
+   "etat": "à regarder",
+   "preuve": "aucun regard"
+  },
+  {
+   "id": "F3",
+   "regle": "Chaque plan montre l'élément nommé par la légende, sans rien qui le cache.",
+   "origine": "Demandes 190, 262, 267 et 283",
+   "etat": "à regarder",
+   "preuve": "aucun regard"
+  },
+  {
+   "id": "F4",
+   "regle": "Aucun ralenti, aucune vitesse chiffrée dans la scène du virage.",
+   "origine": "Demande 213 ; décision du 23 décembre",
+   "etat": "à regarder",
+   "preuve": "aucun regard"
+  },
+  {
+   "id": "P1",
+   "regle": "Chaque pratique se réussit en suivant les consignes, dans l'ordre.",
+   "origine": "Demandes 17 et 180",
+   "etat": "réussi",
+   "preuve": "20 vérifications"
+  },
+  {
+   "id": "P2",
+   "regle": "Chaque erreur donne le geste à améliorer.",
+   "origine": "Cahier, pratique",
+   "etat": "réussi",
+   "preuve": "20 vérifications"
+  },
+  {
+   "id": "P3",
+   "regle": "Pédales : le frein à gauche, avancer à droite ; un toucher suffit pour chaque commande.",
+   "origine": "Cahier, dispositions",
+   "etat": "réussi",
+   "preuve": "7 vérifications"
+  },
+  {
+   "id": "P4",
+   "regle": "Sans 3D, la vidéo du geste remplace chaque pratique.",
+   "origine": "Cahier, secours",
+   "etat": "réussi",
+   "preuve": "11 vérifications"
+  },
+  {
+   "id": "P5",
+   "regle": "La caméra montre l'endroit où aller et la tâche, sans obstacle devant.",
+   "origine": "Demandes 84, 273 et 277",
+   "etat": "à regarder",
+   "preuve": "aucun regard"
+  },
+  {
+   "id": "P6",
+   "regle": "Aucun panneau ne cache le chariot, la charge ou la destination.",
+   "origine": "Demandes 25, 33 et 282",
+   "etat": "à regarder",
+   "preuve": "aucun regard"
+  },
+  {
+   "id": "T1",
+   "regle": "Ton de la CNESST : ni sensation, ni reproche, ni remplissage.",
+   "origine": "Demandes 157 et 200",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "T2",
+   "regle": "Vocabulaire : formateur, participant, conduire ; aucun calque.",
+   "origine": "Demandes 99 et 152",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "T3",
+   "regle": "La voix suit le texte affiché, sans symbole ni abréviation.",
+   "origine": "Demandes 65 et 142",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "T4",
+   "regle": "La voix ne commence pas deux phrases de suite par les mêmes mots.",
+   "origine": "Demande 152",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "T5",
+   "regle": "Aucune touche nommée dans le texte des modules ; la voix nomme la touche.",
+   "origine": "Demandes 53 et 70",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "T6",
+   "regle": "CNESST se dit lettre par lettre.",
+   "origine": "Demandes 66 et 235",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "T7",
+   "regle": "Toutes les phrases ont leur enregistrement, avec la voix d'homme.",
+   "origine": "Demandes 35 et 259",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "T8",
+   "regle": "Chaque réponse a son explication ; la bonne réponse change de place.",
+   "origine": "Cahier, question",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "T9",
+   "regle": "La mention de l'auteur et du formateur est complète.",
+   "origine": "Demandes 174 et 241",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "T10",
+   "regle": "Le texte, l'image et la voix d'un écran disent la même chose.",
+   "origine": "Demande 264",
+   "etat": "à regarder",
+   "preuve": "aucun regard"
+  },
+  {
+   "id": "I1",
+   "regle": "Chaque écran a une image qui démontre, avec sa description.",
+   "origine": "Consigne « Images d'abord »",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "I2",
+   "regle": "Les images montrent la scène actuelle, sont nettes et bien cadrées.",
+   "origine": "Demandes 60 et 286",
+   "etat": "à regarder",
+   "preuve": "aucun regard"
+  },
+  {
+   "id": "I3",
+   "regle": "Le même personnage partout, avec un casque réaliste.",
+   "origine": "Demande 214",
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
+  },
+  {
+   "id": "I4",
+   "regle": "Les cartes sont alignées, de même taille ; un seul bouton principal par écran.",
+   "origine": "Demandes 15, 266, 268 et 278",
+   "etat": "à regarder",
+   "preuve": "aucun regard"
+  },
+  {
+   "id": "I5",
+   "regle": "Aucune information montrée deux fois sur un même écran.",
+   "origine": "Demandes 43 et 230",
+   "etat": "à regarder",
+   "preuve": "aucun regard"
+  },
+  {
+   "id": "I6",
+   "regle": "La présentation reste simple et facile à consulter, sur ordinateur et sur mobile.",
+   "origine": "Mathieu, 25 décembre 2026 (site MCN)",
+   "etat": "à regarder",
+   "preuve": "aucun regard"
+  },
+  {
+   "id": "E1",
+   "regle": "Un participant qui lit difficilement termine un module seul.",
+   "origine": "Cahier, essai",
+   "etat": "à valider",
+   "preuve": "par trois à cinq participants"
+  }
+ ]
+}

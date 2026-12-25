@@ -1,0 +1,13 @@
+réussi  sans 3D, inspection : la vidéo remplace la pratique
+réussi  sans 3D, depart : la vidéo remplace la pratique
+réussi  sans 3D, virage : la vidéo remplace la pratique
+réussi  sans 3D, charge : la vidéo remplace la pratique
+réussi  sans 3D, pietons : la vidéo remplace la pratique
+réussi  sans 3D, pente : la vidéo remplace la pratique
+réussi  sans 3D, quai : la vidéo remplace la pratique
+réussi  sans 3D, stationnement : la vidéo remplace la pratique
+réussi  animations réduites : l'image finale du plan reste fixe (4.5 s)
+réussi  sans son ni mouvement, la démonstration va au bout avec ses légendes
+réussi  hors ligne : la formation s'ouvre après une première visite
+
+Aucune erreur.

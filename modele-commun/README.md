@@ -1,33 +1,51 @@
-# Module pilote : « Ralentissez avant le virage »
+# Modèle commun : formation chariot élévateur (brouillon)
 
-Premier module du modèle commun aux formations du Service aux entreprises. Il ne change rien à la formation en ligne.
+Nouvelle version complète, construite d'après le cahier des charges du modèle commun. Elle sert de formation modèle pour
+les autres. Elle ne change rien à la formation en ligne : tout se trouve dans ce dossier.
+
+Huit modules, un geste par module. Chaque module a une à trois fiches, une démonstration, deux questions et une pratique 3D.
 
 | Dossier | Contenu |
 |---|---|
-| `socle/` | Interface commune : gabarits, narration, réglages, style. Aucun texte de formation. |
-| `formations/chariot/fr-CA/` | Contenu, un fichier par module. |
-| `formations/chariot/machine/` | Scène 3D, film et pratique (réutilise `src/world.js` et `src/forklift.js`). |
+| `socle/` | Interface commune : gabarits, narration, réglages, style. Aucun texte ni mot propre à une machine. |
+| `formations/chariot/fr-CA/` | Contenu, un fichier par module. Une autre langue = un autre dossier. |
+| `formations/chariot/machine/` | Scène 3D, démonstrations et pratiques (réutilise `src/world.js` et `src/forklift.js`). |
+| `formations/chariot/sources.json` | Sources citées par les fiches et les questions. |
 | `formations/chariot/images/`, `voix/` | Fichiers générés : ne pas les modifier à la main. |
-| `outils/` | Construction et contrôles, rendu du film, enregistrement des voix. |
+| `outils/` | Construction, contrôles du texte, rendu des images et des films, voix, révision. |
+| `tests/` | Essais dans un vrai navigateur. |
+| `revision/` | Grille, regard indépendant, rapport et journal des tours. |
 | `site/` | Résultat de la construction (non versionné). |
 
 ## Commandes (à la racine du dépôt)
 
-- `node pilote/outils/batir.mjs` : contrôle le contenu, puis construit. S'arrête si un écran dépasse son maximum de mots,
-  ou s'il manque une source, une image ou un enregistrement (`--brouillon` accepte la voix de l'appareil).
-- `node pilote/outils/rendre.mjs` : refait les images et le film après un changement de la scène (environ 2 min).
-- `node pilote/tests/ecrans.mjs` : six formats, à 100 % et à 200 %.
-- `node pilote/tests/parcours.mjs` : narration, clavier, écran tactile, bilan, appareil sans 3D.
-- `node pilote/tests/vitesse.mjs` : cibles de vitesse sur une connexion lente.
+- `node modele-commun/outils/reviser.mjs` : **révision complète**, à faire avant de montrer le travail.
+- `node modele-commun/outils/batir.mjs` : contrôle le contenu, puis construit (`--brouillon` accepte la voix de l'appareil).
+- `node modele-commun/outils/rendre.mjs` : refait les images et les films après un changement de la scène.
 
-Les voix s'enregistrent d'elles-mêmes sur la branche du pilote (`.github/workflows/pilote-voix.yml`).
+Les voix s'enregistrent d'elles-mêmes sur la branche (`.github/workflows/modele-commun-voix.yml`).
+
+## Mécanisme de révision
+
+`revision/grille.json` contient toutes les règles, avec leur origine : critère du cahier, demande du propriétaire ou remarque
+dictée. Une nouvelle remarque du propriétaire devient une nouvelle règle de la grille : elle est ensuite vérifiée à chaque tour.
+
+1. **Texte** (`outils/controles.mjs`) : longueur, ton, vocabulaire, répétitions, sources, structure, voix manquantes.
+2. **Essais** (`tests/`) : vitesse, clavier, toucher, narration, formats, contrastes, pratiques conduites au complet
+   (bien faites et avec chaque erreur prévue), rythme réel des démonstrations.
+3. **Regard** (`revision/regard.json`) : un relecteur qui n'a pas fait le travail juge les captures et les films. Son avis
+   porte une empreinte : dès qu'une image, un film ou un texte change, la règle repasse « à regarder ».
+4. **Personne** : formateur, participants, vrais téléphones. Ces règles ne se cochent jamais toutes seules.
+
+Résultat : `revision/rapport.md` (règle par règle, avec la preuve) et `revision/journal.md` (une ligne par tour).
 
 ## À valider par le formateur
 
+- L'arrêt du moteur au stationnement, l'ordre du démarrage et l'ordre des étapes au quai.
 - Les explications des réponses et les phrases du bilan.
-- Le seuil interne qui déclenche « Ralentissez avant le virage » : la force latérale atteint la moitié de celle qui
-  soulève une roue (`CHARGE_MAX`, `machine/pratique.js`). Aucune vitesse ni aucune note ne s'affiche.
+- Les seuils internes qui déclenchent un conseil (`machine/pratiques.js`). Aucune vitesse ni aucune note ne s'affiche.
 
-## Pas encore fait
+## Appliquer le modèle à une autre formation
 
-Mode classe, éditeur de corrections, manette, essai sur un iPhone et un Android réels.
+Créer `formations/<machine>/` avec les mêmes fichiers. Le `socle/` ne change pas ; la grille non plus, sauf les règles
+propres à la machine.
