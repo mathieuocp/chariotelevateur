@@ -1,6 +1,6 @@
-info    telephone-portrait, 100 %, nuit, bilan 1 : la page défile de 2004 px
-réussi  telephone-portrait, 100 %, nuit : 63 écrans
-réussi  telephone-portrait, 200 %, nuit : 63 écrans
+info    telephone-portrait, 100 %, nuit, bilan 1 : la page défile de 2055 px
+réussi  telephone-portrait, 100 %, nuit : 64 écrans
+réussi  telephone-portrait, 200 %, nuit : 64 écrans
 réussi  telephone-portrait, 100 %, claire : 16 écrans
 réussi  telephone-portrait, 100 %, classique : 16 écrans
 

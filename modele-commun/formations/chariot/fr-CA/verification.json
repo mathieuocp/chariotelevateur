@@ -42,13 +42,13 @@
           "retour": "La vitesse ne change pas la capacité."
         },
         {
+          "texte": "J'incline le mât et je lève",
+          "retour": "Incliner le mât n'augmente pas la capacité."
+        },
+        {
           "texte": "Je la dépose sous 3 m",
           "bon": true,
           "retour": "Bonne réponse. À 4 m, la limite est de 1 200 kg."
-        },
-        {
-          "texte": "J'incline le mât et je lève",
-          "retour": "Incliner le mât n'augmente pas la capacité."
         }
       ],
       "source": "cnesst-plaque-p10",
@@ -99,13 +99,13 @@
           "retour": "La fuite continue pendant le travail."
         },
         {
+          "texte": "Je finis mon quart, puis je la signale",
+          "retour": "La fuite peut s'aggraver pendant ce travail."
+        },
+        {
           "texte": "Je laisse le chariot arrêté et je signale la fuite",
           "bon": true,
           "retour": "Bonne réponse. Du personnel qualifié trouve la fuite et la répare."
-        },
-        {
-          "texte": "Je finis mon quart, puis je la signale",
-          "retour": "La fuite peut s'aggraver pendant ce travail."
         }
       ],
       "source": "cnesst-inspection-p9",
@@ -195,13 +195,13 @@
       "narration": "Vous prenez une courte pause. Le chariot est dans une pente. Que faites-vous ?",
       "choix": [
         {
-          "texte": "Je serre le frein, puis je descends",
-          "retour": "Dans une pente, les roues doivent aussi être calées."
-        },
-        {
           "texte": "Je le stationne sur un sol plat",
           "bon": true,
           "retour": "Bonne réponse. Sur un sol plat, le chariot reste immobile."
+        },
+        {
+          "texte": "Je serre le frein, puis je descends",
+          "retour": "Dans une pente, les roues doivent aussi être calées."
         },
         {
           "texte": "J'abaisse les fourches, sans cales",

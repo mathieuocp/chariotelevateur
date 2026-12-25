@@ -79,13 +79,13 @@
           "retour": "Vers l'avant, la charge peut glisser des fourches."
         },
         {
+          "texte": "À un mètre, mât vers l'arrière",
+          "retour": "À un mètre, le chariot est moins stable, surtout au freinage."
+        },
+        {
           "texte": "Près du sol, mât vers l'arrière",
           "bon": true,
           "retour": "Bonne réponse. La charge est basse et appuyée sur le dosseret."
-        },
-        {
-          "texte": "À un mètre, mât vers l'arrière",
-          "retour": "À un mètre, le chariot est moins stable, surtout au freinage."
         }
       ],
       "source": "cchst-maitrise"

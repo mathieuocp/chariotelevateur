@@ -1,4 +1,4 @@
-ÉCHEC   pédales : reculer, frein, puis avancer à droite (freiner, reculer, avancer)
+réussi  pédales : frein à gauche, accélérateur à droite (freiner, reculer, avancer)
 réussi  écran tactile : pédale, puis volant vers la droite
 réussi  un toucher trop rapide ne ferme pas la carte de fin
 réussi  « Continuer » passe au module suivant
@@ -6,4 +6,4 @@ réussi  écran tactile : la ceinture se boucle d'un toucher
 réussi  inspection : chaque point se fait au toucher, jusqu'à la fin
 réussi  téléphone à la verticale : l'image demande de tourner l'appareil
 
-ERREUR  pédales : reculer, frein, puis avancer à droite (freiner, reculer, avancer)
+Aucune erreur.

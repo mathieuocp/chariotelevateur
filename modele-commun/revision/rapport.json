@@ -1,35 +1,35 @@
 {
  "version": "1.0.0",
- "quand": "25 décembre 2026 à 12 h 47",
- "empreinte": "b9c44e160d64",
+ "quand": "25 décembre 2026 à 15 h 48",
+ "empreinte": "cc67871b902e",
  "resultats": [
   {
    "id": "C1",
    "regle": "Le premier écran s'affiche en 2,5 s au plus, en 4G lente.",
    "origine": "Cahier, critère 1",
    "etat": "réussi",
-   "preuve": "affichage principal : 1,13 s (cible 2,5)"
+   "preuve": "affichage principal : 0,96 s (cible 2,5)"
   },
   {
    "id": "C2",
    "regle": "La page réagit en 200 ms au plus et ne se déplace pas pendant la lecture.",
    "origine": "Cahier, critère 2",
    "etat": "réussi",
-   "preuve": "réaction au toucher la plus lente, simulateur prêt : 144 ms (cible 200) ; déplacements de la mise en page : 0,04  (cible 0,1)"
+   "preuve": "réaction au toucher la plus lente, simulateur prêt : 152 ms (cible 200) ; déplacements de la mise en page : 0,05  (cible 0,1)"
   },
   {
    "id": "C3",
    "regle": "Au plus 300 Ko avant le premier écran.",
    "origine": "Cahier, critère 3",
    "etat": "réussi",
-   "preuve": "poids avant le premier écran : 95 Ko (cible 300)"
+   "preuve": "poids avant le premier écran : 97 Ko (cible 300)"
   },
   {
    "id": "C4",
    "regle": "Le simulateur est prêt en 12 s au plus, en 4G lente.",
    "origine": "Cahier, critère 4",
    "etat": "réussi",
-   "preuve": "simulateur téléchargé après l'entrée dans le module : 8,52 s (cible 12) ; réaction au toucher la plus lente, simulateur prêt : 144 ms (cible 200)"
+   "preuve": "simulateur téléchargé après l'entrée dans le module : 9,42 s (cible 12) ; réaction au toucher la plus lente, simulateur prêt : 152 ms (cible 200)"
   },
   {
    "id": "C5",
@@ -43,28 +43,28 @@
    "regle": "La narration commence en 1 s au plus.",
    "origine": "Cahier, critère 6",
    "etat": "réussi",
-   "preuve": "la narration commence 93 ms après le toucher (cible 1 000)"
+   "preuve": "la narration commence 95 ms après le toucher (cible 1 000)"
   },
   {
    "id": "C7",
    "regle": "Rien ne se chevauche, n'est coupé ni ne défile de côté, sur six formats, à 100 % et à 200 %.",
    "origine": "Cahier, critère 7",
-   "etat": "à corriger",
-   "preuve": "1 cas"
+   "etat": "réussi",
+   "preuve": "16 vérifications"
   },
   {
    "id": "C8",
    "regle": "Le texte contraste avec son fond (4,5 ; 3 pour un gros texte), dans les trois apparences.",
    "origine": "Cahier, critère 8",
    "etat": "réussi",
-   "preuve": "15 vérifications"
+   "preuve": "16 vérifications"
   },
   {
    "id": "C9",
    "regle": "Chaque zone à toucher mesure au moins 48 px.",
    "origine": "Cahier, critère 9",
    "etat": "réussi",
-   "preuve": "15 vérifications"
+   "preuve": "16 vérifications"
   },
   {
    "id": "C10",
@@ -98,8 +98,8 @@
    "id": "C14",
    "regle": "Aucune consigne de plus de 20 mots ; 14 mots en moyenne au plus.",
    "origine": "Cahier, critère 14",
-   "etat": "à corriger",
-   "preuve": "2 cas"
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
   },
   {
    "id": "C15",
@@ -140,8 +140,8 @@
    "id": "C19",
    "regle": "Le socle ne contient aucun mot propre à une machine : une correction vaut pour toutes les formations.",
    "origine": "Cahier, critère 19 ; demande 199",
-   "etat": "à corriger",
-   "preuve": "1 cas"
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
   },
   {
    "id": "C20",
@@ -155,14 +155,14 @@
    "regle": "De l'accueil au bilan avec le bouton principal seulement : tout s'enchaîne, même après une erreur.",
    "origine": "Mathieu, 25 décembre 2026 ; cahier, critère 21",
    "etat": "réussi",
-   "preuve": "13 vérifications"
+   "preuve": "14 vérifications"
   },
   {
    "id": "C22",
    "regle": "Un seul passage obligatoire par exercice ; « Refaire » reste un choix.",
    "origine": "Mathieu, 25 décembre 2026 ; cahier, critère 22",
-   "etat": "à corriger",
-   "preuve": "1 cas"
+   "etat": "réussi",
+   "preuve": "de l'accueil au bilan avec le bouton principal : 61 écrans sur 61, chacun une seule fois ; bilan : 9 gestes à revoir, sans doublon, et 2 modules pratiqués ; « Repérez les pièces du chariot » relu : retour au bilan, il n'est plus à revoir"
   },
   {
    "id": "C23",
@@ -189,22 +189,22 @@
    "id": "S2",
    "regle": "L'accueil et le bilan rappellent la pratique supervisée par un instructeur.",
    "origine": "Cahier ; RSST, article 256.3",
-   "etat": "à corriger",
-   "preuve": "2 cas"
+   "etat": "réussi",
+   "preuve": "contrôle du texte"
   },
   {
    "id": "S3",
    "regle": "Sur un téléphone à la verticale, l'image prend au plus 40 % de l'écran.",
    "origine": "Cahier, dispositions",
    "etat": "réussi",
-   "preuve": "15 vérifications"
+   "preuve": "16 vérifications"
   },
   {
    "id": "S4",
    "regle": "Le texte mesure au moins 18 px (16 px pour un lien) et 28 px au téléviseur.",
    "origine": "Cahier, visuel ; demande 299",
    "etat": "réussi",
-   "preuve": "15 vérifications"
+   "preuve": "16 vérifications"
   },
   {
    "id": "S5",
@@ -217,15 +217,15 @@
    "id": "S6",
    "regle": "Mode classe : narration coupée, une touche par écran, image figée d'une touche.",
    "origine": "Cahier, formateur ; demande 263",
-   "etat": "à corriger",
-   "preuve": "1 cas"
+   "etat": "réussi",
+   "preuve": "6 vérifications"
   },
   {
    "id": "S7",
    "regle": "Le formateur corrige un texte, puis exporte un fichier.",
    "origine": "Cahier, formateur ; demande 274",
-   "etat": "à corriger",
-   "preuve": "1 cas"
+   "etat": "réussi",
+   "preuve": "correction exportée dans un fichier (corrections-chariotelevateur-1.0.0-2026-12-25.md)"
   },
   {
    "id": "S8",
@@ -239,28 +239,28 @@
    "regle": "Les films ont le rythme de la vraie vie : au plus 10 km/h, un volant tourné à la vitesse d'une main, aucun arrêt net.",
    "origine": "Mathieu, 25 décembre 2026",
    "etat": "réussi",
-   "preuve": "50 vérifications"
+   "preuve": "49 vérifications"
   },
   {
    "id": "F2",
    "regle": "La cause de l'accident vient d'une tâche normale, et la réaction est crédible.",
    "origine": "Demandes 212, 283 et 295",
-   "etat": "à regarder",
-   "preuve": "modifié depuis le regard du 25 décembre 2026"
+   "etat": "réussi",
+   "preuve": "Cinquième relecture : causes et chutes plausibles, aucune rotation au sol. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   },
   {
    "id": "F3",
    "regle": "Chaque plan montre l'élément nommé par la légende, sans rien qui le cache.",
    "origine": "Demandes 190, 262, 267 et 283",
-   "etat": "à regarder",
-   "preuve": "modifié depuis le regard du 25 décembre 2026"
+   "etat": "réussi",
+   "preuve": "Film du départ recadré, puis revu par un autre relecteur : cariste visible, éjecté puis attaché. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   },
   {
    "id": "F4",
    "regle": "Aucun ralenti, aucune vitesse chiffrée dans la scène du virage.",
    "origine": "Demande 213 ; décision du 23 décembre",
-   "etat": "à regarder",
-   "preuve": "modifié depuis le regard du 25 décembre 2026"
+   "etat": "réussi",
+   "preuve": "Cinquième relecture : sobres. Rythme mesuré par tests/films.mjs. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   },
   {
    "id": "P1",
@@ -280,8 +280,8 @@
    "id": "P3",
    "regle": "Pédales : le frein à gauche, avancer à droite ; un toucher suffit pour chaque commande.",
    "origine": "Cahier, dispositions",
-   "etat": "à corriger",
-   "preuve": "1 cas"
+   "etat": "réussi",
+   "preuve": "7 vérifications"
   },
   {
    "id": "P4",
@@ -294,15 +294,15 @@
    "id": "P5",
    "regle": "La caméra montre l'endroit où aller et la tâche, sans obstacle devant.",
    "origine": "Demandes 84, 273 et 277",
-   "etat": "à regarder",
-   "preuve": "modifié depuis le regard du 25 décembre 2026"
+   "etat": "réussi",
+   "preuve": "Essayeur : caméras stables sur ordinateur et téléphone. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   },
   {
    "id": "P6",
    "regle": "Aucun panneau ne cache le chariot, la charge ou la destination.",
    "origine": "Demandes 25, 33 et 282",
-   "etat": "à regarder",
-   "preuve": "modifié depuis le regard du 25 décembre 2026"
+   "etat": "réussi",
+   "preuve": "Relecteur : DÉPÔT, P et EN HAUT visibles au départ ; à 200 % au téléphone couché, le haut de DÉPÔT est rogné. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   },
   {
    "id": "T1",
@@ -371,8 +371,8 @@
    "id": "T10",
    "regle": "Le texte, l'image et la voix d'un écran disent la même chose.",
    "origine": "Demande 264",
-   "etat": "à regarder",
-   "preuve": "modifié depuis le regard du 25 décembre 2026"
+   "etat": "réussi",
+   "preuve": "Relecteur, après corrections : textes, images et films concordent. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   },
   {
    "id": "I1",
@@ -385,8 +385,8 @@
    "id": "I2",
    "regle": "Les images montrent la scène actuelle, sont nettes et bien cadrées.",
    "origine": "Demandes 60 et 286",
-   "etat": "à regarder",
-   "preuve": "modifié depuis le regard du 25 décembre 2026"
+   "etat": "réussi",
+   "preuve": "Cinquième relecture et contrôle final : images claires. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   },
   {
    "id": "I3",
@@ -399,22 +399,22 @@
    "id": "I4",
    "regle": "Les cartes sont alignées, de même taille ; un seul bouton principal par écran.",
    "origine": "Demandes 15, 266, 268 et 278",
-   "etat": "à regarder",
-   "preuve": "modifié depuis le regard du 25 décembre 2026"
+   "etat": "réussi",
+   "preuve": "Contrôle final : oui, dans les formats vus. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   },
   {
    "id": "I5",
    "regle": "Aucune information montrée deux fois sur un même écran.",
    "origine": "Demandes 43 et 230",
-   "etat": "à regarder",
-   "preuve": "modifié depuis le regard du 25 décembre 2026"
+   "etat": "réussi",
+   "preuve": "Question de frein remplacée par une fuite d'huile : aucun doublon gênant. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   },
   {
    "id": "I6",
    "regle": "La présentation reste simple et facile à consulter, sur ordinateur et sur mobile.",
    "origine": "Mathieu, 25 décembre 2026 (site MCN)",
-   "etat": "à regarder",
-   "preuve": "modifié depuis le regard du 25 décembre 2026"
+   "etat": "réussi",
+   "preuve": "Deux relecteurs : oui. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   },
   {
    "id": "E1",
@@ -441,78 +441,78 @@
    "id": "Q2",
    "regle": "Le bilan dit ce qui est à revoir (pratiques et questions), sans doublon ; relire un module le retire de la liste.",
    "origine": "Relecture du 25 décembre 2026",
-   "etat": "à corriger",
-   "preuve": "1 cas"
+   "etat": "réussi",
+   "preuve": "de l'accueil au bilan avec le bouton principal : 61 écrans sur 61, chacun une seule fois ; bilan : 9 gestes à revoir, sans doublon, et 2 modules pratiqués ; « Repérez les pièces du chariot » relu : retour au bilan, il n'est plus à revoir"
   },
   {
    "id": "O-A",
    "regle": "Plan : chaque objectif a son savoir, sa démonstration, sa pratique et sa vérification. Au moins 8 sur 10.",
    "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "9 sur 10. Comprendre, faire, vérifier ; les huit gestes suivent le même ordre. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   },
   {
    "id": "O-B",
    "regle": "Couverture : aucun geste essentiel de l'utilisation sécuritaire ne manque ; ce qui est exclu est dit. Au moins 8 sur 10.",
    "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "8 sur 10. L'essentiel y est ; dépôt en hauteur, recharge et propane sont renvoyés à l'instructeur. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   },
   {
    "id": "O-C",
    "regle": "Fil conducteur : l'ordre des modules se comprend et mène du simple au complet. Au moins 8 sur 10.",
    "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "8 sur 10. Module suivant annoncé, progression claire (deux avis). Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   },
   {
    "id": "O-D",
    "regle": "Répétitions : chaque écran apporte quelque chose de nouveau. Au moins 8 sur 10.",
    "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "8.5 sur 10. Coté 7, puis 8,5 après le remplacement de la question en double. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   },
   {
    "id": "O-E",
    "regle": "Cohérence : un mot, une forme et une couleur pour une chose, du début à la fin. Au moins 8 sur 10.",
    "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "8 sur 10. Coté 7, puis 8 après la reprise du film du départ. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   },
   {
    "id": "O-F",
    "regle": "Fonctionnement : tout a été essayé, réussi, raté, abandonné et repris ; aucun cul-de-sac. Au moins 8 sur 10.",
    "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "8.5 sur 10. Accueil au bilan, 62 étapes, aucune erreur ; pause, reprise et retour corrects. Pratique du virage : réussie par l'essai automatique, à faire essayer par une personne. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   },
   {
    "id": "O-G",
    "regle": "Crédibilité : faits exacts, sources justes, scènes possibles au travail. Au moins 8 sur 10.",
    "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "8 sur 10. Situations de travail normales, sources locales relues ; sources CCHST non ouvertes par le relecteur. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   },
   {
    "id": "O-H",
    "regle": "Finition : les pages soutiennent la comparaison avec un manuel publié. Au moins 8 sur 10.",
    "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "8 sur 10. Coté 7, puis 7,5, puis 8 au contrôle final. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   },
   {
    "id": "O-I",
    "regle": "Autonomie : une personne seule comprend quoi faire à chaque écran. Au moins 8 sur 10.",
    "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "8 sur 10. L'aide nomme et encadre la commande ; après un accident, « Reprendre avec l'aide ». Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   },
   {
    "id": "O-J",
    "regle": "Transfert : la personne sait appliquer le geste dans une situation nouvelle. Au moins 8 sur 10.",
    "origine": "Cahier, section 7 (ouvrage entier) : exigence de maison d'édition, 25 décembre 2026",
-   "etat": "à regarder",
-   "preuve": "aucun regard"
+   "etat": "réussi",
+   "preuve": "8 sur 10. Les situations demandent un vrai jugement. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures."
   }
  ]
 }

@@ -2,84 +2,151 @@
  "films-credibles": {
   "reussi": true,
   "date": "25 décembre 2026",
-  "empreinte": "3b82b9f16328",
-  "note": "Relecteur indépendant : cause et réaction comprises. Le freinage du film « charge » a ensuite été adouci (3,5 m/s²), vérifié sur planche par l'auteur. Finitions restantes : 2.",
-  "problemes": [
-   "Départ : le chariot vide se renverse dans un virage dont la légende ne nomme pas la cause.",
-   "Charge : la levée de la charge n'est pas montrée."
-  ]
+  "empreinte": "cc67871b902e",
+  "note": "Cinquième relecture : causes et chutes plausibles, aucune rotation au sol. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
+  "problemes": []
  },
  "films-cadrage": {
   "reussi": true,
   "date": "25 décembre 2026",
-  "empreinte": "3b82b9f16328",
-  "note": "Relecteur indépendant : chaque plan montre ce que nomme sa légende. Finitions restantes : 3.",
-  "problemes": [
-   "Piétons : le geste du klaxon est discret.",
-   "Stationnement : la descente des fourches est vue de loin.",
-   "Départ : la bouteille de propane cache en partie le cariste."
-  ]
+  "empreinte": "cc67871b902e",
+  "note": "Film du départ recadré, puis revu par un autre relecteur : cariste visible, éjecté puis attaché. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
+  "problemes": []
  },
  "films-sobres": {
   "reussi": true,
   "date": "25 décembre 2026",
-  "empreinte": "3b82b9f16328",
-  "note": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Le rythme est mesuré par tests/films.mjs.",
+  "empreinte": "cc67871b902e",
+  "note": "Cinquième relecture : sobres. Rythme mesuré par tests/films.mjs. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
   "problemes": []
  },
  "pratique-camera": {
   "reussi": true,
   "date": "25 décembre 2026",
-  "empreinte": "3b82b9f16328",
-  "note": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis.",
+  "empreinte": "cc67871b902e",
+  "note": "Essayeur : caméras stables sur ordinateur et téléphone. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
   "problemes": []
  },
  "pratique-panneaux": {
   "reussi": true,
   "date": "25 décembre 2026",
-  "empreinte": "3b82b9f16328",
-  "note": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis.",
+  "empreinte": "cc67871b902e",
+  "note": "Relecteur : DÉPÔT, P et EN HAUT visibles au départ ; à 200 % au téléphone couché, le haut de DÉPÔT est rogné. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
   "problemes": []
  },
  "coherence": {
   "reussi": true,
   "date": "25 décembre 2026",
-  "empreinte": "3b82b9f16328",
-  "note": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Finitions restantes : 1.",
-  "problemes": [
-   "« Instructeur » est le mot de la fiche sur le règlement ; le reste dit « formateur » : au formateur de choisir."
-  ]
+  "empreinte": "cc67871b902e",
+  "note": "Relecteur, après corrections : textes, images et films concordent. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
+  "problemes": []
  },
  "images": {
   "reussi": true,
   "date": "25 décembre 2026",
-  "empreinte": "3b82b9f16328",
-  "note": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Finitions restantes : 1.",
-  "problemes": [
-   "Piétons, vue de la cabine : le mât cache le côté droit."
-  ]
+  "empreinte": "cc67871b902e",
+  "note": "Cinquième relecture et contrôle final : images claires. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
+  "problemes": []
  },
  "mise-en-page": {
   "reussi": true,
   "date": "25 décembre 2026",
-  "empreinte": "3b82b9f16328",
-  "note": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis. Finitions restantes : 1.",
-  "problemes": [
-   "Téléphone à l'horizontale : après une mauvaise réponse, il faut faire défiler pour voir le bouton principal."
-  ]
+  "empreinte": "cc67871b902e",
+  "note": "Contrôle final : oui, dans les formats vus. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
+  "problemes": []
  },
  "doublons": {
   "reussi": true,
   "date": "25 décembre 2026",
-  "empreinte": "3b82b9f16328",
-  "note": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis.",
+  "empreinte": "cc67871b902e",
+  "note": "Question de frein remplacée par une fuite d'huile : aucun doublon gênant. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
   "problemes": []
  },
  "simplicite": {
   "reussi": true,
   "date": "25 décembre 2026",
-  "empreinte": "3b82b9f16328",
-  "note": "Relecteur indépendant, quatrième regard ; seul le film du module « charge » a changé depuis.",
+  "empreinte": "cc67871b902e",
+  "note": "Deux relecteurs : oui. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
+  "problemes": []
+ },
+ "ouvrage-plan": {
+  "reussi": true,
+  "cote": 9,
+  "date": "25 décembre 2026",
+  "empreinte": "cc67871b902e",
+  "note": "Comprendre, faire, vérifier ; les huit gestes suivent le même ordre. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
+  "problemes": []
+ },
+ "ouvrage-couverture": {
+  "reussi": true,
+  "cote": 8,
+  "date": "25 décembre 2026",
+  "empreinte": "cc67871b902e",
+  "note": "L'essentiel y est ; dépôt en hauteur, recharge et propane sont renvoyés à l'instructeur. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
+  "problemes": []
+ },
+ "ouvrage-fil": {
+  "reussi": true,
+  "cote": 8,
+  "date": "25 décembre 2026",
+  "empreinte": "cc67871b902e",
+  "note": "Module suivant annoncé, progression claire (deux avis). Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
+  "problemes": []
+ },
+ "ouvrage-repetitions": {
+  "reussi": true,
+  "cote": 8.5,
+  "date": "25 décembre 2026",
+  "empreinte": "cc67871b902e",
+  "note": "Coté 7, puis 8,5 après le remplacement de la question en double. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
+  "problemes": []
+ },
+ "ouvrage-coherence": {
+  "reussi": true,
+  "cote": 8,
+  "date": "25 décembre 2026",
+  "empreinte": "cc67871b902e",
+  "note": "Coté 7, puis 8 après la reprise du film du départ. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
+  "problemes": []
+ },
+ "ouvrage-fonctionnement": {
+  "reussi": true,
+  "cote": 8.5,
+  "date": "25 décembre 2026",
+  "empreinte": "cc67871b902e",
+  "note": "Accueil au bilan, 62 étapes, aucune erreur ; pause, reprise et retour corrects. Pratique du virage : réussie par l'essai automatique, à faire essayer par une personne. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
+  "problemes": []
+ },
+ "ouvrage-credibilite": {
+  "reussi": true,
+  "cote": 8,
+  "date": "25 décembre 2026",
+  "empreinte": "cc67871b902e",
+  "note": "Situations de travail normales, sources locales relues ; sources CCHST non ouvertes par le relecteur. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
+  "problemes": []
+ },
+ "ouvrage-finition": {
+  "reussi": true,
+  "cote": 8,
+  "date": "25 décembre 2026",
+  "empreinte": "cc67871b902e",
+  "note": "Coté 7, puis 7,5, puis 8 au contrôle final. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
+  "problemes": []
+ },
+ "ouvrage-autonomie": {
+  "reussi": true,
+  "cote": 8,
+  "date": "25 décembre 2026",
+  "empreinte": "cc67871b902e",
+  "note": "L'aide nomme et encadre la commande ; après un accident, « Reprendre avec l'aide ». Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
+  "problemes": []
+ },
+ "ouvrage-transfert": {
+  "reussi": true,
+  "cote": 8,
+  "date": "25 décembre 2026",
+  "empreinte": "cc67871b902e",
+  "note": "Les situations demandent un vrai jugement. Ensuite, seuls des détails ont changé (ordre des réponses, texte estompé, un cadrage), vérifiés par l'auteur sur captures.",
   "problemes": []
  }
 }

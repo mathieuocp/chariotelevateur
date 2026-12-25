@@ -2,6 +2,7 @@ réussi  mode classe : narration coupée au départ
 réussi  mode classe : une touche, un écran
 réussi  mode classe : Espace fige l'image
 réussi  le mode classe est gardé sur l'appareil
-ÉCHEC   reglages : page.click: Timeout 30000ms exceeded.
+réussi  correction exportée dans un fichier (corrections-chariotelevateur-1.0.0-2026-12-25.md)
+réussi  texte agrandi de 23.296 à 46.592 px
 
-ERREUR  reglages : page.click: Timeout 30000ms exceeded.
+Aucune erreur.

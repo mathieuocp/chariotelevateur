@@ -6,11 +6,11 @@ réussi  pietons : « Continuer » est le bouton principal
 réussi  pente : « Continuer » est le bouton principal
 réussi  quai : « Continuer » est le bouton principal
 réussi  stationnement : « Continuer » est le bouton principal
-réussi  de l'accueil au bilan avec le bouton principal : 60 écrans sur 60, chacun une seule fois
+réussi  de l'accueil au bilan avec le bouton principal : 61 écrans sur 61, chacun une seule fois
 réussi  les savoirs viennent avant le premier geste
 réussi  la formation finit par des situations à résoudre
 réussi  bilan : 9 gestes à revoir, sans doublon, et 2 modules pratiqués
 réussi  une réponse à revoir propose de relire le module
-ÉCHEC   « Repérez les pièces du chariot » relu : retour au bilan, il n'est plus à revoir
+réussi  « Repérez les pièces du chariot » relu : retour au bilan, il n'est plus à revoir
 
-ERREUR  « Repérez les pièces du chariot » relu : retour au bilan, il n'est plus à revoir
+Aucune erreur.

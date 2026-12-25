@@ -1,6 +1,5 @@
 info    televiseur, 100 %, nuit, bilan 1 : la page défile de 1091 px
-ÉCHEC   televiseur, 100 %, nuit : 63 écrans
-réussi  televiseur, 200 %, nuit : 63 écrans
+réussi  televiseur, 100 %, nuit : 64 écrans
+réussi  televiseur, 200 %, nuit : 64 écrans
 
-ERREUR  televiseur, 100 %, nuit, libre 1 : texte coupé : Frein de stationnementP
-ERREUR  televiseur, 100 %, nuit : 63 écrans
+Aucune erreur.

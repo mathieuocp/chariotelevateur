@@ -80,13 +80,13 @@
       "narration": "Vous essayez les freins. Le chariot tire à gauche. Que faites-vous ?",
       "choix": [
         {
-          "texte": "Je roule plus lentement",
-          "retour": "Le chariot dévie aussi à basse vitesse."
-        },
-        {
           "texte": "J'arrête le chariot et je signale le défaut",
           "bon": true,
           "retour": "Bonne réponse. Le chariot attend sa réparation."
+        },
+        {
+          "texte": "Je roule plus lentement",
+          "retour": "Le chariot dévie aussi à basse vitesse."
         },
         {
           "texte": "Je corrige avec le volant",

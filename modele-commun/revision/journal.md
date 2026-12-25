@@ -18,3 +18,7 @@ Une ligne par tour. Ce que chaque tour a fait corriger est noté dessous.
 - **25 décembre 2026 à 09 h 27** : 45 règles respectées, 2 à corriger, 10 à regarder, 3 à valider par une personne. À corriger : C6, C17.
 
 - **25 décembre 2026 à 12 h 47** : 41 règles respectées, 9 à corriger, 20 à regarder, 3 à valider par une personne. À corriger : C7, C14, C19, C22, S2, S6, S7, P3, Q2.
+
+- **25 décembre 2026 à 15 h 46** : 48 règles respectées, 2 à corriger, 20 à regarder, 3 à valider par une personne. À corriger : T8, I1.
+
+  Corrigé après ce tour : ordre des bonnes réponses (5, 6, 7), repère A du stationnement. Regard des relecteurs reporté, cotes de 8 à 9.
