@@ -97,7 +97,7 @@ button svg { width: 28px; height: 28px; margin: auto; fill: none; stroke: curren
 .parcours li span:nth-child(2) { flex: 1; min-width: 0; line-height: 1.25; }
 .parcours b { display: block; }
 .parcours .duree { flex: none; font-weight: 600; }
-.menu h2 { margin: 26px 0 12px; font-size: 1.8rem; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 2px solid var(--eteint); padding-bottom: 6px; }
+.menu h2 { margin: 26px 0 12px; font-size: 1.8rem; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0 16px; border-bottom: 2px solid var(--eteint); padding-bottom: 6px; }
 .menu h2 small { font: 400 max(18px, 1.1rem) Barlow, sans-serif; color: var(--doux); }
 .numero { color: var(--accent); margin-right: .5em; }
 .rappel { color: var(--doux); font-size: max(1.12rem, 18px); }
@@ -334,6 +334,7 @@ textarea { width: 100%; font: inherit; color: inherit; background: var(--fond); 
 @media (orientation: landscape) and (min-width: 1100px) {
   :root { --ecran-large: 1.12; }
   h1 { font-size: 2.7rem; }
+  [data-gabarit=question] h1 { font-size: 2.3rem; }
   .tete h1 { font-size: 4rem; }
   .texte { padding-left: 44px; padding-right: 44px; gap: 22px; }
   /* d'une page à l'autre, le module et le bouton gardent leur place ; le texte est centré entre les deux */

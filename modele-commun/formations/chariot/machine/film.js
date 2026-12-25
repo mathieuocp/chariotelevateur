@@ -414,7 +414,7 @@ const VUES = {
   'pente-haut': { prep: (s) => { vide(s, { x: 23.6, z: RAMPE_Z, h: PI }); porter(s); for (let k = 0; k < 40; k++) s.chariot.update(1 / 120, arret(), s.monde); }, pos: [17.0, 3.4, 4.0], vers: [21.8, 0.8, RAMPE_Z], angle: 46 },
   'quai-fiche': { prep: (s) => { s.monde.clearExercise(); vide(s, { x: QUAI_X, z: -15.6, h: PI }, { quai: { trailer: true, locked: true, leveler: 1 } }); }, pos: [24.2, 2.6, -14.2], vers: [22.0, 0.7, -20.0], angle: 50,
     points: () => ({ r1: [[23.4, 1.97, -19.95]], r3: [[21.5, 0.02, -19.9]], r4: [[21.5, 0.02, -23.2]] }) },
-  'quai-niveleur': { prep: (s) => { s.monde.clearExercise(); vide(s, { x: QUAI_X, z: -15.6, h: PI }, { quai: { trailer: true, locked: true, leveler: 0, offset: 0.22 } }); s.chariot.root.visible = false; (s.ajouts ||= []).push(() => { s.chariot.root.visible = true; }); }, pos: [22.3, 2.9, -17.5], vers: [22.2, 0.35, -20.6], angle: 52 },
+  'quai-niveleur': { prep: (s) => { s.monde.clearExercise(); vide(s, { x: QUAI_X, z: -15.6, h: PI }, { quai: { trailer: true, locked: true, leveler: 0, offset: 0.22 } }); s.chariot.root.visible = false; (s.ajouts ||= []).push(() => { s.chariot.root.visible = true; }); }, pos: [22.2, 2.9, -16.3], vers: [22.2, 0.7, -20.6], angle: 50 },
   'quai-retenue': { prep: (s) => { VUES['quai-fiche'].prep(s); s.ajouts = [crochet(s.scene), calesRemorque(s.scene)]; }, ...DEHORS,
     points: () => ({ r1: [[CROCHET[0] + 0.42, CROCHET[1] + 0.25, CROCHET[2]]], r2: [[CALE_REMORQUE[0] + 0.3, CALE_REMORQUE[1] - 0.05, CALE_REMORQUE[2] + 0.35]] }) },
   'quai-rouge': { prep: (s) => { s.monde.clearExercise(); vide(s, { x: QUAI_X, z: -15.6, h: PI }, { quai: { trailer: true, locked: false, leveler: 0 } }); }, pos: [22.6, 1.9, -16.4], vers: [22.9, 1.2, -20.0], angle: 44 },

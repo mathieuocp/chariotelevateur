@@ -99,7 +99,7 @@ export const VUES = {
   autour: (c) => ({ pos: pres(c.chariot, 1.7, 2.9, 2.7), vers: pres(c.chariot, -0.2, 0.9, -3.4), angle: 52 }),
   poste: (c) => ({ pos: pres(c.chariot, 2.9, 2.8, 1.2), vers: pres(c.chariot, 0, 1.6, -0.6), angle: 52 }),
   // du côté libre de la rampe : de l'autre côté, un mur cacherait le chariot
-  flanc: (c) => ({ pos: pres(c.chariot, 5.4, 2.5, 1.6), vers: pres(c.chariot, 0, 0.7, 0.1), angle: 50 }),
+  flanc: (c) => ({ pos: pres(c.chariot, 5.9, 3.6, 2.0), vers: pres(c.chariot, 0, 0.4, -2.6), angle: 58 }),
   cote: (c) => ({ pos: pres(c.chariot, -5.4, 2.6, 2.4), vers: pres(c.chariot, 0, 0.7, 0.1), angle: 50 }),
 };
 
@@ -406,7 +406,7 @@ export const PRATIQUES = {
     },
     evenement(c, type) { if (type === 'placed') c.m.depose ||= c.monde.pallets.some((p) => !p.carried && dansZone(p)); },
     suivre(c) { const f = c.chariot; if (c.m.depose && enPlace(f) && f.forkY < 0.03 && f.parkBrake && !f.engineOn) c.m.gare = true; },
-    camera: VUES.derriere,
+    camera: (c) => (c.chariot.z < DOCK.wallZ ? VUES.quai(c) : VUES.derriere(c)),
   },
 };
 // force latérale que la vitesse actuelle donnerait dans le virage prévu, en part de celle qui soulève une roue
